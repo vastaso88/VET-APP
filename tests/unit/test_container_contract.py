@@ -186,6 +186,7 @@ PUBLIC_NAMES = [
     "retention_dry_run_service",
     "select_plan_service",
     "send_chat_message_service",
+    "session_revoker",
     "set_account_consent_service",
     "set_medical_record_consent_service",
     "store_billing_service",
@@ -530,8 +531,9 @@ def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_
     for name in _factories():
         getattr(container, name)()
 
-    # Every factory builds its lazy collaborators too (the notices build the deletion service).
-    assert (fake_supabase.service, fake_supabase.public) == (41, 1)
+    # Every factory builds its lazy collaborators too (the notices build the deletion service;
+    # the session revoker has its own admin client).
+    assert (fake_supabase.service, fake_supabase.public) == (42, 1)
     assert type(container._event_catalog_repository).__name__ == "SupabaseEventCatalogRepository"
     submissions = type(container._event_submission_repository).__name__
     assert submissions == "SupabaseEventSubmissionRepository"

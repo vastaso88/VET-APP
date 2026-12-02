@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
+from apps.api.routes.admin_access_log import record_admin_access
 from apps.api.routes.admin_common import (
     _admin_client,
     _require_admin,
@@ -195,6 +196,7 @@ def admin_moderation_detail(queue: str, item_id: str) -> dict[str, object]:
         return {"queue": queue, "item": detail}
 
     client = _admin_client()
+    record_admin_access(admin.id, "moderation_item", client=client)
 
     if queue == "radar":
         response = (

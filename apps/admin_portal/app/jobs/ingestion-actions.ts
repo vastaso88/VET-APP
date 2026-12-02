@@ -6,7 +6,7 @@ import {
   executeGeographicIngestion,
   previewGeographicIngestion,
   type GeographicOperationResult,
-} from "../../../lib/admin-api";
+} from "../../lib/admin-api";
 
 export type GeographicActionState = {
   status: "idle" | "success" | "error";
@@ -43,7 +43,7 @@ export async function runGeographicOperation(
         : await previewGeographicIngestion(input);
 
     if (operation === "execute") {
-      revalidatePath("/data/geographic");
+      revalidatePath("/jobs");
       revalidatePath("/jobs");
       revalidatePath("/");
     }

@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 
+from apps.api.routes.admin_access_log import record_admin_access
 from apps.api.routes.admin_common import _admin_client, _require_admin
 from packages.infrastructure.admin.user_reports import pets_directory
 
@@ -20,9 +21,10 @@ def list_admin_pets(
     country: str = Query(default="", max_length=2),
     region: str = Query(default="", max_length=200),
 ) -> dict[str, Any]:
-    _require_admin()
+    admin = _require_admin()
     try:
         client = _admin_client()
+        record_admin_access(admin.id, "pets_list", client=client)
         # Search, filters, order and page run in the database (QK-07): the directory
         # fields of one page come back, never medical notes or the whole pet table.
         directory = pets_directory(

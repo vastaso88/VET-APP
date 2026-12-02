@@ -11,8 +11,10 @@ from packages.core.application.ports.image_analyzer import ImageAnalyzer
 from packages.core.application.ports.llm_client import LLMClient
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
 from packages.core.application.ports.pii_anonymizer import PiiAnonymizer
+from packages.core.application.ports.session_revoker import SessionRevoker
 from packages.infrastructure.auth.age_guarded_auth_provider import AgeGuardedAuthProvider
 from packages.infrastructure.auth.bootstrap_auth_provider import BootstrapAuthProvider
+from packages.infrastructure.auth.session_revoker import NoSessionRevoker
 from packages.infrastructure.email.in_memory_email_sender import (
     DisabledEmailSender,
     InMemoryEmailSender,
@@ -92,6 +94,23 @@ class PlatformWiring(ContainerState):
             lambda: self.account_consents_repository,
             lambda: self.settings.consent_enforcement_enabled,
         )
+
+    def session_revoker(self) -> SessionRevoker:
+        """Ends every session of an account (a deletion was asked): Supabase Auth, or nothing
+        to end in a local run."""
+        if self.settings.auth_backend == "supabase":
+            try:
+                from packages.infrastructure.auth.session_revoker import SupabaseSessionRevoker
+                from packages.infrastructure.persistence.supabase.client import (
+                    build_supabase_client,
+                )
+
+                return SupabaseSessionRevoker(build_supabase_client(self.settings))
+            except ModuleNotFoundError:
+                if self.settings.environment != "production":
+                    return NoSessionRevoker()
+                raise
+        return NoSessionRevoker()
 
     def _build_inner_auth_provider(self) -> AuthProvider:
         if self.settings.auth_backend == "supabase":

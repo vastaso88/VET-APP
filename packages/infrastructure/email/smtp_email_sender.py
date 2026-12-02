@@ -28,6 +28,11 @@ _TEMPORARY_REFUSALS = (
 )
 
 
+# The header every e-mail of the server carries (see `build`).
+QUOKKA_MAILER_HEADER = "X-Quokka-Mailer"
+QUOKKA_MAILER_VALUE = "server"
+
+
 class SmtpEmailSender(EmailSender):
     """Any SMTP provider, standard library only, certificate always verified. Credentials come
     from the environment. Never logs an address, a subject, a text or the provider's own error
@@ -67,6 +72,10 @@ class SmtpEmailSender(EmailSender):
         mime["Subject"] = message.subject
         mime["Date"] = formatdate(localtime=False)
         mime["Message-ID"] = make_msgid()
+        # Marks the copy that stays in the mailbox's «Sent» folder as written by the server: the
+        # job that deletes those copies after 30 days recognises it by this, never a message the
+        # team wrote by hand (scripts/maintenance/gmail_sent_cleanup.gs). No personal data in it.
+        mime[QUOKKA_MAILER_HEADER] = QUOKKA_MAILER_VALUE
         if message.category == "commercial" and message.unsubscribe_url:
             mime["List-Unsubscribe"] = f"<{message.unsubscribe_url}>"
             mime["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"

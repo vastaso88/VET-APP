@@ -139,6 +139,11 @@ RETAINED_AFTER_DELETION: dict[str, str] = {
         "dell'annuncio, esito, motivo, data, id di chi ha deciso; nessun id di chi vende e "
         "nessun testo; 24 mesi"
     ),
+    "admin_access_log": (
+        "registro delle consultazioni del portale (docs/security/02, 2026-11-27): id di chi del "
+        "team ha guardato, codice dell'azione, impronta dell'id dell'account (la stessa del "
+        "registro delle cancellazioni), data; nessuna e-mail o testo; 24 mesi"
+    ),
     "account_deletion_log": (
         "art. 17(3)(b)/(e) e 5(2), impronta senza dati identificativi; conservato "
         "per la finestra di ripristino dei backup e, come prova, per 5 anni"

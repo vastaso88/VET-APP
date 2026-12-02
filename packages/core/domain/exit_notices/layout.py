@@ -21,12 +21,12 @@ import re
 from dataclasses import dataclass
 from html import escape
 
-from packages.core.domain.exit_notices import texts
+from packages.core.domain.exit_notices import texts, translations
 from packages.core.domain.exit_notices.sender_lines import SIGNATURES
 from packages.core.domain.localization import SupportedLocale
 
 LOGO_CID = "quokka-logo"
-# The exit e-mails exist only in Italian; the other service e-mails name their language.
+# The language of a message when none is named (the exit e-mails exist in all five).
 LANGUAGE: SupportedLocale = "it"
 SIGNATURE = SIGNATURES[LANGUAGE]
 
@@ -47,10 +47,34 @@ LINK_WORDS = "dal pulsante qui sotto"
 _COMPANY_MARK = "\x00T"
 _CONTACT_MARK = "\x00C"
 _LINK_MARK = "\x00L"
-_LINK_IN_SENTENCE = re.compile(r"\s+con questa e-mail\s+" + re.escape(_LINK_MARK))
+_DATE_MARK = "\x00D"
+_END_DATE_MARK = "\x00E"
 _GREETING = re.compile(r"^((?:Ciao|Hi|Hola|Hallo|Bonjour)[^,]*,)\s+(.*)$", re.DOTALL)
 _QUESTION = "Hai cambiato idea?"
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý«])")
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ý«¿„“])")
+# The words of each language the layout needs (Italian here, the others in translations.py).
+_WORDS: dict[str, dict[str, str]] = {
+    "it": {
+        "link_phrase": "con questa e-mail",
+        "link_words": LINK_WORDS,
+        "question": _QUESTION,
+        "privacy_word": "informativa",
+        "button_cancel": "Apri Quokka e annulla l'eliminazione",
+        "button_open": "Apri Quokka",
+    },
+    **translations.LAYOUT,
+}
+
+
+def _words(language: str) -> dict[str, str]:
+    return _WORDS.get(language, _WORDS["it"])
+
+
+def button_label(template_id: str, language: str = LANGUAGE) -> str | None:
+    """What the single button says in [language]; None: nothing to do any more, no button."""
+    kind = {"D1": "button_cancel", "D2": "button_cancel", "D3": "button_cancel"}.get(template_id)
+    kind = kind or {"D_LATE": "button_cancel", "R1": "button_open"}.get(template_id)
+    return _words(language)[kind] if kind else None
 
 
 @dataclass(frozen=True)
@@ -61,20 +85,41 @@ class RenderedEmail:
     button_label: str | None
 
 
-def _split_body(template_id: str, variables: dict[str, str]) -> tuple[str, list[str], str]:
-    """(subject, paragraphs, what-stays) with the link left as a mark and no signature line."""
+def _split_body(
+    template_id: str, variables: dict[str, str], language: str = LANGUAGE
+) -> tuple[str, list[str], str]:
+    """(subject, paragraphs, what-stays) with the link left as a mark and no signature line.
+    The dates are cut into paragraphs as marks and filled in after: a German date holds a full
+    stop («16. Dezember») that would look like the end of a sentence."""
     marked = {
         **variables,
         "titolare": _COMPANY_MARK,
         "contatto": _CONTACT_MARK,
         "link_recupera": _LINK_MARK,
+        "data": _DATE_MARK,
+        "data_fine": _END_DATE_MARK,
     }
-    subject, body, block = texts.render_notice_split(template_id, marked)
+    subject, body, block = texts.render_notice_split(template_id, marked, language)
     body = body.replace(f"{_COMPANY_MARK}, {_CONTACT_MARK}.", "").strip()
-    return subject, split_paragraphs(body), block
+    dates = {
+        _DATE_MARK: variables.get("data", ""),
+        _END_DATE_MARK: variables.get("data_fine", ""),
+    }
+
+    def dated(part: str) -> str:
+        for mark, value in dates.items():
+            part = part.replace(mark, value)
+        return part
+
+    question = _words(language)["question"]
+    return (
+        dated(subject),
+        [dated(p) for p in split_paragraphs(body, question)],
+        dated(block),
+    )
 
 
-def split_paragraphs(body: str) -> list[str]:
+def split_paragraphs(body: str, question: str = _QUESTION) -> list[str]:
     """The same words in short paragraphs. Called on the text BEFORE its dates are filled in when
     a date may hold a full stop («16. Dezember»): the stop would look like the end of a sentence."""
     # «Ciao Giulia,» alone on the first line; the next paragraph starts with a capital.
@@ -88,7 +133,7 @@ def split_paragraphs(body: str) -> list[str]:
     # the paragraph that follows instead of closing the one before.
     current: list[str] = []
     for sentence in _SENTENCE_END.split(body):
-        if current and (len(current) >= 2 or sentence.startswith(_QUESTION)):
+        if current and (len(current) >= 2 or sentence.startswith(question)):
             paragraphs.append(" ".join(current))
             current = []
         current.append(sentence)
@@ -122,17 +167,20 @@ def render_email(
     *,
     login_url: str,
     footer_line: str = "",
+    language: SupportedLocale = LANGUAGE,
 ) -> RenderedEmail:
-    """The subject, the plain text and the HTML of one notice. [variables] are the text's own
-    (dates, greeting, links); [login_url] is where the button goes."""
-    subject, paragraphs, block = _split_body(template_id, variables)
-    label = BUTTON_LABELS.get(template_id)
-    text_parts = [_plain(p) for p in paragraphs]
+    """The subject, the plain text and the HTML of one notice in [language]. [variables] are the
+    text's own (dates already written in that language, greeting, links); [login_url] is where the
+    button goes."""
+    subject, paragraphs, block = _split_body(template_id, variables, language)
+    label = button_label(template_id, language)
+    text_parts = [_plain(p, language) for p in paragraphs]
     if block:
-        text_parts.append(_plain(block))
+        text_parts.append(_plain(block, language))
     if label:
         text_parts.append(f"{label}: {login_url}")
-    text_parts.append(SIGNATURE)
+    signature = SIGNATURES[language]
+    text_parts.append(signature)
     if footer_line.strip():
         text_parts.append(footer_line.strip())
     text = "\n\n".join(text_parts) + "\n"
@@ -145,14 +193,18 @@ def render_email(
         login_url,
         footer_line,
         variables.get("link_informativa", ""),
+        language=language,
+        signature=signature,
     )
     return RenderedEmail(subject=subject, text=text, html=html, button_label=label)
 
 
-def _plain(paragraph: str) -> str:
-    """The sentence with the link turned into «dal pulsante qui sotto»."""
-    paragraph = _LINK_IN_SENTENCE.sub(f" {LINK_WORDS}", paragraph)
-    return paragraph.replace(_LINK_MARK, LINK_WORDS)
+def _plain(paragraph: str, language: str = LANGUAGE) -> str:
+    """The sentence with the link turned into «dal pulsante qui sotto» (in [language])."""
+    words = _words(language)
+    phrase = re.compile(r"\s+" + re.escape(words["link_phrase"]) + r"\s+" + re.escape(_LINK_MARK))
+    paragraph = phrase.sub(f" {words['link_words']}", paragraph)
+    return paragraph.replace(_LINK_MARK, words["link_words"])
 
 
 def _html(
@@ -167,15 +219,18 @@ def _html(
     language: SupportedLocale = LANGUAGE,
     signature: str = SIGNATURE,
 ) -> str:
+    words = _words(language)
+    question, privacy_word = escape(words["question"]), escape(words["privacy_word"])
+
     def para(paragraph: str, cls: str = "p") -> str:
-        safe = escape(_plain(paragraph))
+        safe = escape(_plain(paragraph, language))
         if privacy_url:
-            # The word «informativa» is the link; in the plain text the address stays written.
+            # The name of the notice is the link; in the plain text the address stays written.
             safe = safe.replace(
-                f"informativa {escape(privacy_url)}",
-                f'<a href="{escape(privacy_url, quote=True)}" class="lnk">informativa</a>',
+                f"{privacy_word} {escape(privacy_url)}",
+                f'<a href="{escape(privacy_url, quote=True)}" class="lnk">{privacy_word}</a>',
             )
-        safe = safe.replace(_QUESTION, f"<strong>{_QUESTION}</strong>")
+        safe = safe.replace(question, f"<strong>{question}</strong>")
         return f'<p class="{cls}">{safe}</p>'
 
     body = "\n".join(para(p) for p in paragraphs)

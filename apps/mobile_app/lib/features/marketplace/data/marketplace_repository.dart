@@ -219,12 +219,21 @@ class MarketplaceRepository {
     Coordinates center,
     double radiusKm,
   ) async {
-    final query = Uri(queryParameters: {
-      'latitude': center.latitude.toString(),
-      'longitude': center.longitude.toString(),
-      'radius_km': radiusKm.toString(),
-    }).query;
-    final response = await _callApi('GET', '/marketplace/listings?$query');
+    // The buyer's position in the body, never in the address of the request (the hosting
+    // keeps the addresses in its request log).
+    final search = {
+      'latitude': center.latitude,
+      'longitude': center.longitude,
+      'radius_km': radiusKm,
+    };
+    var response = await _callApi('POST', '/marketplace/listings/nearby', body: search);
+    if (response != null && (response.statusCode == 404 || response.statusCode == 405)) {
+      // A backend older than this build: the old door, with the position in the address.
+      final query = Uri(queryParameters: {
+        for (final entry in search.entries) entry.key: '${entry.value}',
+      }).query;
+      response = await _callApi('GET', '/marketplace/listings?$query');
+    }
     if (response == null) return null;
     if (response.statusCode == 400 || response.statusCode == 422) {
       throw InvalidListingRadiusException(radiusKm);

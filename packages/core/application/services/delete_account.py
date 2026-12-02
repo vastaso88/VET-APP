@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from packages.core.application.ports.account_eraser import AccountEraser, ErasureReport
 from packages.core.application.services.deletion_log import DeletionLogService
-from packages.core.application.services.notice_mailer import NoticeMailer, Recipient
+from packages.core.application.services.notice_mailer import SENT, NoticeMailer, Recipient
 from packages.core.domain.account_deletion.log import DeletionReason
 from packages.shared.errors.base import AuthenticationError
 
@@ -73,6 +73,47 @@ class DeleteAccountService:
             else:
                 send()
         return report
+
+    def erase_on_request(
+        self, owner_id: str, now: datetime | None = None
+    ) -> tuple[ErasureReport, str]:
+        """The owner asked by e-mail (or through the Garante) and the team checked the request
+        came from the account's address: the same erasure as «Elimina subito» (data, files,
+        identity) with the reason `support_request` in the register, no sign-in needed. Then
+        the confirmation e-mail (D4) to the address read BEFORE the erase, written here and
+        not after the answer, so the team knows whether it went: "sent", or why not
+        ("sending_off", "language_not_ready", "no_address", ...), and then confirms by
+        hand. Only the numbers are logged."""
+        now = now or datetime.now(UTC)
+        recipient: Recipient | str
+        if self._mailer is None:
+            recipient = "sending_off"
+        elif not self._mailer.ready:
+            recipient = self._mailer.blocked_reason or "sending_off"
+        else:
+            try:
+                recipient = self._mailer.recipient_for(owner_id, now)
+            except Exception:  # noqa: BLE001 - the erase goes on; the team confirms by hand
+                recipient = "lookup_failed"
+        if self._log is not None:
+            report = self._log.erase_account(
+                self._eraser, owner_id, DeletionReason.SUPPORT_REQUEST, now
+            )
+        else:
+            report = self._eraser.erase_data(owner_id)
+            self._eraser.delete_identity(owner_id)
+        logger.info(
+            "account erased on request: rows=%d files=%d",
+            sum(report.rows_deleted.values()),
+            report.files_removed,
+        )
+        if not isinstance(recipient, Recipient) or self._mailer is None:
+            return report, str(recipient)
+        try:
+            outcome = self._mailer.deliver(recipient, "D4", {})
+        except Exception:  # noqa: BLE001 - the erase is done; the team confirms by hand
+            return report, "failed"
+        return report, SENT if outcome.kind == SENT else (outcome.reason or outcome.kind)
 
     def _recipient_before_erase(self, data: DeleteAccountInput, now: datetime) -> Recipient | None:
         # Only the owner's own immediate deletion writes the closing e-mail: an account closed

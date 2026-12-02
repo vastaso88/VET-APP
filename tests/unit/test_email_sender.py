@@ -69,6 +69,13 @@ def test_a_commercial_message_carries_a_one_click_unsubscribe_and_a_service_one_
     assert _smtp().build(SERVICE)["List-Unsubscribe"] is None
 
 
+def test_every_message_of_the_server_says_so_for_the_cleanup_of_the_sent_copies() -> None:
+    # The Gmail job that deletes the copies after 30 days keys on this header
+    # (scripts/maintenance/gmail_sent_cleanup.gs).
+    for message in (SERVICE, COMMERCIAL):
+        assert _smtp().build(message)["X-Quokka-Mailer"] == "server"
+
+
 def test_a_failure_returns_a_code_and_logs_neither_the_address_nor_the_text(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

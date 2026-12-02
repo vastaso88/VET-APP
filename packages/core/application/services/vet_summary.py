@@ -38,6 +38,7 @@ from packages.core.domain.conversation.models import (
 )
 from packages.core.domain.localization import language_name, translate
 from packages.core.domain.medical_record.consent_text import effective_decision
+from packages.core.domain.pet_profile.memorial import ensure_not_in_memories
 from packages.core.domain.pet_profile.models import PetProfile
 from packages.core.domain.safety.harmful_requests import QUOTA_TEXTS
 from packages.shared.errors.base import ServiceUnavailableError, ValidationError
@@ -115,6 +116,12 @@ class VetSummaryService:
             raise ValidationError("conversation not found")
         if not any(message.role == "user" for message in conversation.messages):
             raise ValidationError("conversation_empty: la conversazione non ha ancora messaggi")
+        pet = self._pet_profile_repository.get(conversation.pet_id)
+        # A pet in Ricordi: its past chats stay readable, nothing new is written about it, and
+        # its story does not go to the provider again (Normativa, 2026-11-27). Checked before
+        # the allowance, so a refusal costs nothing.
+        if pet is not None:
+            ensure_not_in_memories(pet)
         require_feature_allowance(
             self._budget,
             owner_id=data.owner_id,
@@ -123,7 +130,6 @@ class VetSummaryService:
             exempt=data.quota_exempt,
             language=data.language,
         )
-        pet = self._pet_profile_repository.get(conversation.pet_id)
         owner_names = data.owner_names or owner_names_for_anonymization(
             data.owner_display_name, pet_name=pet.name if pet else ""
         )

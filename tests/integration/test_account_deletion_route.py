@@ -203,3 +203,55 @@ def test_delete_now_needs_a_recent_sign_in_too(
 
     assert client.delete("/account?immediate=true").status_code == 401
     assert _spy().erased == []
+
+
+class _SpyRevoker:
+    def __init__(self, fail: bool = False) -> None:
+        self.tokens: list[str] = []
+        self._fail = fail
+
+    def revoke_all(self, access_token: str) -> None:
+        self.tokens.append(access_token)
+        if self._fail:
+            raise RuntimeError("auth down")
+
+
+def test_asking_to_delete_ends_every_session_of_the_owner(
+    as_user: Callable[[str], None], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    revoker = _SpyRevoker()
+    monkeypatch.setattr(get_container(), "session_revoker", lambda: revoker)
+
+    response = TestClient(app).delete("/account", headers={"Authorization": "Bearer token-of-a"})
+
+    assert response.status_code == 200 and response.json()["scheduled"] is True
+    # The caller's own token: there is no way to name another account's sessions.
+    assert revoker.tokens == ["token-of-a"]
+
+
+def test_sessions_that_cannot_be_ended_do_not_undo_the_deletion(
+    as_user: Callable[[str], None],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setattr(get_container(), "session_revoker", lambda: _SpyRevoker(fail=True))
+    client = TestClient(app)
+
+    response = client.delete("/account", headers={"Authorization": "Bearer token-of-a"})
+
+    assert response.status_code == 200 and response.json()["scheduled"] is True
+    assert client.get("/pets").status_code == 403  # deactivated all the same
+    assert "token-of-a" not in caplog.text
+
+
+def test_cancelling_ends_no_session(
+    as_user: Callable[[str], None], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = TestClient(app)
+    client.delete("/account")
+    revoker = _SpyRevoker()
+    monkeypatch.setattr(get_container(), "session_revoker", lambda: revoker)
+
+    client.post("/account/deletion/cancel", headers={"Authorization": "Bearer token-of-a"})
+
+    assert revoker.tokens == []

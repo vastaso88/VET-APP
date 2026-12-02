@@ -82,6 +82,7 @@ def _ask(
     species: str = "Cane",
     pet_name: str = "Rex",
     history: list[ChatMessage] | None = None,
+    owner_is_minor: bool = False,
 ) -> object:
     return orchestrator.answer(
         ChatOrchestratorInput(
@@ -91,6 +92,7 @@ def _ask(
             age_years=3,
             notes="allergico al pollo",
             conversation_history=history or [],
+            owner_is_minor=owner_is_minor,
         )
     )
 
@@ -169,3 +171,18 @@ def test_an_expired_answer_is_regenerated() -> None:
 
     assert result.answer == "Risposta nuova."  # type: ignore[attr-defined]
     assert cache.get(key).answer == "Risposta nuova."  # type: ignore[union-attr]
+
+
+def test_an_answer_written_for_a_minor_is_never_served_to_an_adult_nor_the_reverse() -> None:
+    client = RecordingLLMClient("Sì, qualche fragola ogni tanto va benissimo.")
+    orchestrator = _orchestrator(client, InMemoryAnswerCacheRepository())
+
+    _ask(orchestrator, CURIOSITY, owner_is_minor=True)
+    _ask(orchestrator, CURIOSITY)  # an adult: written again
+    _ask(orchestrator, CURIOSITY, owner_is_minor=True)  # the minor's own copy
+    _ask(orchestrator, CURIOSITY)  # the adult's own copy
+
+    assert len(client.requests_for("answer")) == 2
+    adult = cache_key(CURIOSITY, species="dog", language="it")
+    assert cache_key(CURIOSITY, species="dog", language="it", minor=True) != adult
+    assert cache_key(CURIOSITY, species="dog", language="it", minor=False) == adult

@@ -41,6 +41,26 @@ SKIPPED = "skipped"
 FAILED = "failed"
 
 
+# The fields of the exit texts that hold a date.
+_DATE_FIELDS = ("data", "data_fine")
+
+
+def _dates_in(variables: dict[str, str], language: str) -> dict[str, str]:
+    """The ISO moments of [_DATE_FIELDS] written in [language] («16 dicembre 2026», „16. Dezember
+    2026“). Anything else is left as it came."""
+    written = dict(variables)
+    for name in _DATE_FIELDS:
+        value = variables.get(name)
+        if not value:
+            continue
+        try:
+            moment = datetime.fromisoformat(value)
+        except ValueError:
+            continue
+        written[name] = texts.format_date(moment, language)
+    return written
+
+
 @dataclass(frozen=True)
 class NoticeConfig:
     """What the texts say about who writes and where to sign in. All of it comes from the
@@ -196,11 +216,11 @@ class NoticeMailer:
         self,
         owner_id: str,
         now: datetime | None = None,
-        languages: frozenset[str] = frozenset({texts.LANGUAGE}),
+        languages: frozenset[str] = texts.LANGUAGES,
     ) -> Recipient | str:
         """The person to write to, or the reason not to ("no_contact", "no_address",
         "unconfirmed", "closed_by_age", "language_not_ready"). [languages] are the ones the text
-        exists in: the exit e-mails only in Italian."""
+        exists in: the exit e-mails in the five languages of the app."""
         contact = self._contacts.get(owner_id)
         if contact is None:
             return "no_contact"
@@ -231,20 +251,23 @@ class NoticeMailer:
     def deliver(
         self, recipient: Recipient, template_id: str, variables: dict[str, str]
     ) -> NoticeOutcome:
-        """Writes one notice. Never raises. [variables] are the ones of the text (dates,
-        durations); the greeting, the company, the contact and the links are added here."""
+        """Writes one notice in the recipient's language. Never raises. [variables] are the ones
+        of the text; a date may come as an ISO moment («data», «data_fine») and is written here in
+        that language. The greeting, the company, the contact and the links are added here."""
+        language = recipient.language
         return self.deliver_rendered(
             recipient,
             lambda: layout.render_email(
                 template_id,
                 {
-                    **variables,
-                    "saluto": texts.greeting(recipient.first_name),
+                    **_dates_in(variables, language),
+                    "saluto": texts.greeting(recipient.first_name, language),
                     "link_informativa": self._config.privacy_url,
                     "anni_registro": str(self._config.proof_years),
                 },
                 login_url=self._config.login_url,
-                footer_line=self._config.footer_line(),
+                footer_line=self._config.footer_line(language),
+                language=language,
             ),
         )
 
@@ -341,7 +364,7 @@ def send_booked(
     counts: NoticeCounts,
     budget: SendBudget,
     attempted_when: frozenset[str] = frozenset(),
-    languages: frozenset[str] = frozenset({texts.LANGUAGE}),
+    languages: frozenset[str] = texts.LANGUAGES,
 ) -> bool:
     """One notice of a sequence, booked BEFORE it is sent so two runs can never both send it.
 

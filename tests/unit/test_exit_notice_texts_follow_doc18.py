@@ -83,11 +83,12 @@ def test_the_subjects_doc_18_gives_are_used_as_given(template_id: str, subject: 
     assert f"«{subject}»" in DOC
 
 
-def test_every_rewritten_text_is_marked_as_a_proposal_until_the_owner_reads_it() -> None:
-    """The 23 November evening rewrite (warmer, one thing to do) waits for the owner's reading:
-    all six bodies carry the PROPOSTA mark; the owner's yes only removes the labels."""
+def test_the_owners_yes_removed_every_proposal_mark() -> None:
+    """The 23 November rewrite was approved by the owner on 2 December 2026: no text is a
+    proposal any more."""
     proposals = {key for key, text in texts.TEXTS.items() if "PROPOSTA" in text.source}
-    assert proposals == {"D1", "D2", "D3", "D4", "D_LATE", "R1"}
+    assert proposals == set()
+    assert all("2 dicembre 2026" in text.source for text in texts.TEXTS.values())
 
 
 def test_the_seven_days_in_d1_are_the_one_constant_of_the_wait() -> None:

@@ -102,7 +102,15 @@ class _Table:
         self._in = (column, values)
         return self
 
+    def insert(self, rows: list[dict[str, Any]]) -> "_Table":
+        # The access register of the portal (admin_access_log): written, never read back here.
+        self.owner.tables.setdefault(self.name, []).extend(rows)
+        self._inserted = True
+        return self
+
     def execute(self) -> SimpleNamespace:
+        if getattr(self, "_inserted", False):
+            return SimpleNamespace(data=[])
         rows = (
             self.owner.pets if self.name == "pet_profiles" else self.owner.tables.get(self.name, [])
         )

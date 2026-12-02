@@ -1,9 +1,9 @@
 # ruff: noqa: E501
-"""The e-mails sent when an account is deleted or restored: Italian texts, apart from the code.
+"""The e-mails sent when an account is deleted or restored, apart from the code.
 
-Source: docs/compliance/18 §4-§6 (Normativa). The texts are copied from there word for
-word; the few that doc 18 does not give are marked PROPOSTA below and go to Normativa and the
-owner before sending is switched on. Translations: after the owner's yes (doc 18 header).
+Source: docs/compliance/18 §4-§6 (Normativa), rewritten on 23 November and approved by the owner
+on 2 December 2026 («attiva tutto ciò che serve per avviarlo»). Italian here; English, Spanish,
+German and French in `translations.py`, the same sentences with the same {fields}.
 
 Rules the texts keep (doc 18): service messages only, never commercial; no name, address or
 number of any person or company in this file (the company, the contact and the links come from
@@ -18,9 +18,13 @@ from __future__ import annotations
 import re
 import string
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
+
+from packages.core.domain.exit_notices import translations
 
 LANGUAGE = "it"
+# The languages the exit e-mails exist in (the app's five).
+LANGUAGES: frozenset[str] = frozenset({"it", *translations.TEXTS})
 
 # Shared blocks (doc 18 §4 and §6): one model in the code, used by every e-mail.
 _BLOCCO_COSA_RESTA = (
@@ -51,32 +55,32 @@ TEXTS: dict[str, NoticeText] = {
     "D1": NoticeText(
         "Abbiamo ricevuto la tua richiesta: eliminiamo il tuo account Quokka",
         "{saluto} abbiamo ricevuto la tua richiesta: il {data} ci hai chiesto di eliminare il tuo account Quokka e l'abbiamo disattivato subito. Lo cancelliamo definitivamente, insieme ai tuoi dati, il {data_fine}. Se un guasto nostro ritarda l'avviso finale, la cancellazione definitiva può slittare di qualche giorno (al massimo 7) e ti scriviamo la nuova data. Hai cambiato idea? Fino a quel giorno basta accedere con questa e-mail {link_recupera} (se serve, reimposta la password) e toccare «Annulla l'eliminazione»: ritrovi i tuoi animali e i tuoi dati. Dopo la cancellazione non si potrà più ripristinare. Se non sei stato tu, accedi subito e cambia la password, oppure scrivici. {blocco_cosa_resta} Questa è una comunicazione di servizio sulla tua richiesta. {titolare}, {contatto}.",
-        "PROPOSTA: doc 18, D1 (riscritto dalla Normativa il 23 novembre sera; in attesa della lettura del proprietario)",
+        "doc 18, D1 (riscritto dalla Normativa il 23 novembre; approvato dal proprietario il 2 dicembre 2026)",
     ),
     "D2": NoticeText(
         "Tra 7 giorni cancelliamo il tuo account Quokka",
         "{saluto} mancano 7 giorni: il {data_fine} cancelliamo il tuo account Quokka e i tuoi dati, come ci hai chiesto. Hai cambiato idea? Accedi con questa e-mail {link_recupera} e tocca «Annulla l'eliminazione»: ritrovi i tuoi animali e i tuoi dati. Se invece va bene così, non devi fare nulla. {blocco_cosa_resta} Comunicazione di servizio sulla tua richiesta. {titolare}, {contatto}.",
-        "PROPOSTA: doc 18, D2 (riscritto dalla Normativa il 23 novembre sera; in attesa della lettura del proprietario)",
+        "doc 18, D2 (riscritto dalla Normativa il 23 novembre; approvato dal proprietario il 2 dicembre 2026)",
     ),
     "D3": NoticeText(
         "Domani cancelliamo il tuo account Quokka",
         "{saluto} domani, {data_fine}, cancelliamo il tuo account Quokka e i tuoi dati, come ci hai chiesto. Questa è l'ultima e-mail prima della cancellazione. Hai cambiato idea? Accedi oggi con questa e-mail {link_recupera} e tocca «Annulla l'eliminazione»: ritrovi i tuoi animali e i tuoi dati; se invece va bene così, non devi fare nulla. {blocco_cosa_resta} Comunicazione di servizio sulla tua richiesta. {titolare}, {contatto}.",
-        "PROPOSTA: doc 18, D3 (riscritto dalla Normativa il 23 novembre sera; in attesa della lettura del proprietario)",
+        "doc 18, D3 (riscritto dalla Normativa il 23 novembre; approvato dal proprietario il 2 dicembre 2026)",
     ),
     "D4": NoticeText(
         "Il tuo account Quokka è stato eliminato",
         "{saluto} abbiamo eliminato il tuo account Quokka e i dati che conteneva. Grazie per il tempo passato con noi. {blocco_cosa_resta} Non ti scriveremo più su questa richiesta. {titolare}, {contatto}.",
-        "PROPOSTA: doc 18, D4 (riscritto dalla Normativa il 23 novembre sera; in attesa della lettura del proprietario)",
+        "doc 18, D4 (riscritto dalla Normativa il 23 novembre; approvato dal proprietario il 2 dicembre 2026)",
     ),
     "R1": NoticeText(
         "Hai ripristinato il tuo account Quokka",
         "{saluto} hai ripristinato il tuo account Quokka: l'eliminazione che avevi chiesto è annullata e i tuoi dati sono di nuovo disponibili. Le scelte sui consensi facoltativi ripartono da zero: te le chiederemo di nuovo quando servono. Se non sei stato tu, accedi subito e cambia la password, oppure scrivici. Comunicazione di servizio sulla tua richiesta. {titolare}, {contatto}.",
-        "PROPOSTA: doc 18, R1 (riscritto dalla Normativa il 23 novembre sera; in attesa della lettura del proprietario)",
+        "doc 18, R1 (riscritto dalla Normativa il 23 novembre; approvato dal proprietario il 2 dicembre 2026)",
     ),
     "D_LATE": NoticeText(
         "Cancelliamo il tuo account Quokka",
         "{saluto} il {data_fine} cancelliamo il tuo account Quokka e i tuoi dati, come ci hai chiesto. Hai cambiato idea? Accedi con questa e-mail {link_recupera} e tocca «Annulla l'eliminazione»: ritrovi i tuoi animali e i tuoi dati. Se invece va bene così, non devi fare nulla. {blocco_cosa_resta} Comunicazione di servizio sulla tua richiesta. {titolare}, {contatto}.",
-        "PROPOSTA: doc 18 §5, D_LATE (rivisto dalla Normativa il 23 novembre; in attesa del sì del proprietario)",
+        "doc 18 §5, D_LATE (rivisto dalla Normativa il 23 novembre; approvato dal proprietario il 2 dicembre 2026)",
     ),
 }
 
@@ -87,9 +91,40 @@ _ITALIAN_MONTHS = (
 _YEARS_AGO = {1: "Un anno dopo", 2: "Due anni dopo", 3: "Tre anni dopo"}
 
 
-def format_date(moment: datetime) -> str:
-    """«16 dicembre 2026»."""
-    return f"{moment.day} {_ITALIAN_MONTHS[moment.month - 1]} {moment.year}"
+_MONTHS: dict[str, tuple[str, ...]] = {
+    "it": _ITALIAN_MONTHS,
+    "en": (
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    ),
+    "es": (
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+    ),
+    "de": (
+        "Januar", "Februar", "März", "April", "Mai", "Juni",
+        "Juli", "August", "September", "Oktober", "November", "Dezember",
+    ),
+    "fr": (
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+    ),
+}  # fmt: skip
+
+
+def format_date(moment: datetime, language: str = LANGUAGE) -> str:
+    """«16 dicembre 2026», “16 December 2026”, «16 de diciembre de 2026», „16. Dezember 2026“,
+    « 16 décembre 2026 » (« 1er » on the first of the month). An aware moment is read in UTC,
+    like the other e-mails of the server."""
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(UTC)
+    month = _MONTHS.get(language, _ITALIAN_MONTHS)[moment.month - 1]
+    if language == "es":
+        return f"{moment.day} de {month} de {moment.year}"
+    if language == "de":
+        return f"{moment.day}. {month} {moment.year}"
+    day = "1er" if language == "fr" and moment.day == 1 else str(moment.day)
+    return f"{day} {month} {moment.year}"
 
 
 def years_after(years: int) -> str:
@@ -117,10 +152,25 @@ def first_word(first_name: str | None) -> str:
     return word[:40]
 
 
-def greeting(first_name: str | None) -> str:
-    """«Ciao Mario,» or «Ciao,». The name never goes into a subject."""
+def greeting(first_name: str | None, language: str = LANGUAGE) -> str:
+    """«Ciao Mario,» or «Ciao,» (“Hi Mario,”, «Hola Mario,», „Hallo Mario,“, « Bonjour Mario, »).
+    The name never goes into a subject."""
     word = first_word(first_name)
-    return f"Ciao {word}," if word else "Ciao,"
+    hello = translations.GREETINGS.get(language, "Ciao")
+    return f"{hello} {word}," if word else f"{hello},"
+
+
+def text_for(template_id: str, language: str = LANGUAGE) -> NoticeText:
+    """The text of [template_id] in [language] (Italian for a language it does not exist in)."""
+    italian = TEXTS[template_id]
+    translated = translations.TEXTS.get(language, {}).get(template_id)
+    if translated is None:
+        return italian
+    return NoticeText(translated[0], translated[1], italian.source)
+
+
+def blocks_for(language: str = LANGUAGE) -> dict[str, str]:
+    return {"blocco_cosa_resta": translations.BLOCKS.get(language, _BLOCCO_COSA_RESTA)}
 
 
 class NoticeTextError(ValueError):
@@ -143,12 +193,15 @@ def _fill(template: str, variables: dict[str, str], blocks: dict[str, str]) -> s
     return template.format(**variables)
 
 
-def render_notice(template_id: str, variables: dict[str, str]) -> tuple[str, str]:
+def render_notice(
+    template_id: str, variables: dict[str, str], language: str = LANGUAGE
+) -> tuple[str, str]:
     """(subject, body) with the shared blocks expanded and every {name} filled. A name with no
     value, or any {name} still in the result, raises [NoticeTextError]: a legal sentence is
     never sent with a hole in it."""
-    text = TEXTS[template_id]
-    subject, body = _fill(text.subject, variables, _BLOCKS), _fill(text.body, variables, _BLOCKS)
+    text = text_for(template_id, language)
+    blocks = blocks_for(language)
+    subject, body = _fill(text.subject, variables, blocks), _fill(text.body, variables, blocks)
     for part in (subject, body):
         if _FIELD.search(part):
             raise NoticeTextError("a field is left in the text")
@@ -158,19 +211,25 @@ def render_notice(template_id: str, variables: dict[str, str]) -> tuple[str, str
 _BLOCK_MARK = "\x00B"
 
 
-def render_notice_split(template_id: str, variables: dict[str, str]) -> tuple[str, str, str]:
+def render_notice_split(
+    template_id: str, variables: dict[str, str], language: str = LANGUAGE
+) -> tuple[str, str, str]:
     """(subject, body without the «what stays» block, that block): the same words as
     [render_notice], split so a layout can set the long block apart. The body and the block
     put together in order are the text of [render_notice]."""
-    text = TEXTS[template_id]
-    subject = _fill(text.subject, variables, _BLOCKS)
-    body = _fill(text.body, variables, {**_BLOCKS, "blocco_cosa_resta": _BLOCK_MARK})
+    text = text_for(template_id, language)
+    blocks = blocks_for(language)
+    subject = _fill(text.subject, variables, blocks)
+    body = _fill(text.body, variables, {**blocks, "blocco_cosa_resta": _BLOCK_MARK})
     # Only the e-mails that really say what stays after an erasure carry that paragraph (R1 does
     # not: nothing is erased there).
     block = (
-        _fill(_BLOCCO_COSA_RESTA, variables, _BLOCKS) if "{blocco_cosa_resta}" in text.body else ""
+        _fill(blocks["blocco_cosa_resta"], variables, blocks)
+        if "{blocco_cosa_resta}" in text.body
+        else ""
     )
-    body = re.sub(r"\s+", " ", body.replace(_BLOCK_MARK, " ")).strip()
+    # Plain spaces only: the no-break spaces of French typography stay («avis\u00a0?»).
+    body = re.sub(r"[ \t\r\n]+", " ", body.replace(_BLOCK_MARK, " ")).strip()
     for part in (subject, body, block):
         if _FIELD.search(part):
             raise NoticeTextError("a field is left in the text")

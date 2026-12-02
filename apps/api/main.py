@@ -19,6 +19,7 @@ from apps.api.routes.admin import router as admin_router
 from apps.api.routes.admin_age import router as admin_age_router
 from apps.api.routes.admin_llm_usage import router as admin_llm_usage_router
 from apps.api.routes.admin_pets import router as admin_pets_router
+from apps.api.routes.admin_support_erasure import router as admin_support_erasure_router
 from apps.api.routes.admin_user_actions import router as admin_user_actions_router
 from apps.api.routes.admin_users import router as admin_users_router
 from apps.api.routes.auth import router as auth_router
@@ -420,6 +421,7 @@ app.include_router(admin_llm_usage_router)
 app.include_router(admin_users_router)
 app.include_router(admin_pets_router)
 app.include_router(admin_user_actions_router)
+app.include_router(admin_support_erasure_router)
 app.include_router(lifecycle_router)
 app.include_router(auth_router)
 app.include_router(pets_router)

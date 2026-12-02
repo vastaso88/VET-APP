@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, BackgroundTasks, Query, Request
 from fastapi.responses import JSONResponse
 
@@ -12,8 +14,10 @@ from packages.infrastructure.auth.age_guarded_auth_provider import (
     allow_closed_account,
     allow_missing_consent,
 )
+from packages.shared.auth_context import get_access_token
 
 router = APIRouter(prefix="/account", tags=["account"])
+logger = logging.getLogger(__name__)
 
 
 @router.get("/export")
@@ -82,6 +86,7 @@ def delete_account(
     # cancel until then).
     status = container.account_deletion_service().request(user.id, signed_in_at)
     _forget_cached_answer(user.id)
+    _end_every_session()
     # Deactivated now, erased on [purge_after]: not "deleted" yet, so `deleted` is
     # false (it was true, which read as a contradiction next to `pending`).
     return {
@@ -159,6 +164,21 @@ def cancel_deletion(background: BackgroundTasks) -> dict[str, object]:
     # The security message (R1) goes after the answer: never delays or breaks the request.
     background.add_task(container.account_deletion_service().send_restore_notice, user.id)
     return status.model_dump(mode="json")
+
+
+def _end_every_session() -> None:
+    """The account is deactivated: its sessions end on every device, so the app cannot go on
+    writing straight into the database with them. Never in the way of the answer: the
+    deletion is already on record, and the database refuses the writes of a deactivated
+    account anyway (scripts/setup/account_closing_writes.sql). Restoring means signing in
+    again, which the cancellation asks for in any case."""
+    token = get_access_token()
+    if not token:
+        return
+    try:
+        get_container().session_revoker().revoke_all(token)
+    except Exception as exc:  # noqa: BLE001 - only the kind of error, never the token
+        logger.warning("sessions not ended after a deletion request (%s)", type(exc).__name__)
 
 
 def _forget_cached_answer(owner_id: str) -> None:

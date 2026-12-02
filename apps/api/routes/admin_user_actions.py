@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
 from apps.api.dependencies.container import get_container
+from apps.api.routes.admin_access_log import record_admin_access
 from apps.api.routes.admin_common import (
     _admin_client,
     _configured_admin_emails,
@@ -146,6 +147,12 @@ def preview(request: PreviewRequest) -> dict[str, Any]:
                     "case": case.model_dump() if case else None,
                 }
             )
+        record_admin_access(
+            admin.id,
+            "user_actions_preview",
+            [target["owner_id"] for target in targets],
+            client=client,
+        )
         payload = {
             "admin_id": admin.id,
             "expires": int(time.time()) + 600,
@@ -187,6 +194,12 @@ def execute(request: ExecuteRequest) -> dict[str, Any]:
             status_code=409, detail="Preview expired or invalid; prepare it again"
         ) from None
     client = _admin_client()
+    record_admin_access(
+        admin.id,
+        "user_actions_execute",
+        [target["owner_id"] for target in payload["targets"]],
+        client=client,
+    )
     results = []
     for target in payload["targets"]:
         owner_id = target["owner_id"]

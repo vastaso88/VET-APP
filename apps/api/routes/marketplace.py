@@ -83,6 +83,24 @@ def _public_row(listing: MarketplaceListing, requester_id: str) -> dict[str, obj
 # is refused (400), whatever the app sends. Ads are found by distance alone, so
 # near a border the ads across it show up too (each carries its seller's country).
 # `country` is accepted for older app builds and ignored.
+#
+# The buyer's position travels in the body of `POST /listings/nearby`, which no request log of
+# the hosting keeps. `GET /listings` stays for the app builds that still use it, until they are
+# gone (docs/security/02, 2026-11-27).
+class NearbyListingsSearch(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    # Bounded only against absurd values; the Mercatino range is checked below.
+    radius_km: float = Field(le=20_000)
+    category: PublishableCategory | None = None
+
+
+@router.post("/listings/nearby")
+def search_nearby_listings(search: NearbyListingsSearch) -> dict[str, object]:
+    """The ads around the buyer, the position in the body: the same answer as `GET /listings`."""
+    return _nearby_listings(search.latitude, search.longitude, search.radius_km, search.category)
+
+
 @router.get("/listings")
 def list_nearby_listings(
     latitude: Annotated[float, Query(ge=-90, le=90)],
@@ -90,6 +108,16 @@ def list_nearby_listings(
     radius_km: Annotated[float, Query()],
     country: Annotated[str | None, Query(max_length=2)] = None,
     category: PublishableCategory | None = None,
+) -> dict[str, object]:
+    """Older app builds: the position in the address. New builds use `POST /listings/nearby`."""
+    return _nearby_listings(latitude, longitude, radius_km, category)
+
+
+def _nearby_listings(
+    latitude: float,
+    longitude: float,
+    radius_km: float,
+    category: PublishableCategory | None,
 ) -> dict[str, object]:
     container = get_container()
     user = container.auth_provider.get_current_user()

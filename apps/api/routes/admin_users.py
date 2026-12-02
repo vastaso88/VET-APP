@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
+from apps.api.routes.admin_access_log import record_admin_access
 from apps.api.routes.admin_common import _admin_client, _parse_datetime, _require_admin
 from packages.core.domain.subscription.models import Subscription
 from packages.infrastructure.admin.user_reports import moderation, users_directory
@@ -94,9 +95,10 @@ def list_users(
     page_size: int = Query(default=50, ge=1, le=100),
     country: str = Query(default="", pattern=r"^(|unknown|[A-Z]{2})$"),
 ) -> dict[str, Any]:
-    _require_admin()
+    admin = _require_admin()
     try:
         client = _admin_client()
+        record_admin_access(admin.id, "users_list", client=client)
         # Search, country filter, order and page are applied in the database (QK-07):
         # one page of accounts comes back, not every account of the project.
         directory = users_directory(
@@ -156,10 +158,11 @@ def auth_user(client: Any, owner_id: str) -> Any:
 def user_detail(
     owner_id: str = Path(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$"),
 ) -> dict[str, Any]:
-    _require_admin()
+    admin = _require_admin()
     try:
         client = _admin_client()
         user = auth_user(client, owner_id)
+        record_admin_access(admin.id, "user_detail", [owner_id], client=client)
         subscription = (
             client.table("subscriptions")
             .select("owner_id,plan,trial_ends_at,created_at")

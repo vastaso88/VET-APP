@@ -5,7 +5,7 @@ import { useActionState, useMemo, useState } from "react";
 import {
   runGeographicOperation,
   type GeographicActionState,
-} from "../app/data/geographic/actions";
+} from "../app/jobs/ingestion-actions";
 import { GeographicCenterPicker } from "./geographic-center-picker";
 
 const initialState: GeographicActionState = { status: "idle" };

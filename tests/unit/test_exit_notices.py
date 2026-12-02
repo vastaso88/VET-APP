@@ -244,7 +244,7 @@ def test_the_company_and_the_contact_are_optional_the_signature_is_the_team() ->
         (_contact(None), "no_address"),  # type: ignore[arg-type]
         (_contact("c@example.com", email_confirmed=False), "unconfirmed"),
         (_contact("c@example.com", birth_date=date(2018, 1, 1)), "closed_by_age"),
-        (_contact("c@example.com", language="de"), "language_not_ready"),
+        (_contact("c@example.com", language="pt"), "language_not_ready"),
     ],
 )
 def test_an_account_that_cannot_or_must_not_be_written_to_is_skipped_not_failed(
@@ -825,8 +825,38 @@ def test_the_erase_of_elimina_never_looks_at_the_notices() -> None:
     assert world.deletions.get(OWNER_A) is None
 
 
+def test_with_the_sending_off_on_purpose_nothing_is_late() -> None:
+    world = World(enabled=False)  # EMAIL_SENDING_ENABLED off: nothing is meant to go
+    world.request(OWNER_A, at=T0)
+
+    report = world.runner.run(T0 + timedelta(days=29, hours=1))
+
+    assert report.deletion.overdue == {}
+    assert report.alarm == 0
+
+
+@pytest.mark.parametrize(
+    "contact",
+    [
+        _contact("c@example.com", language="pt"),  # a language the texts do not exist in
+        _contact("c@example.com", email_confirmed=False),
+        _contact(None),  # type: ignore[arg-type]
+    ],
+)
+def test_an_account_no_notice_can_reach_is_never_late(contact: OwnerContact) -> None:
+    world = World()  # switched on and working
+    world.contacts.register(OWNER_A, contact)
+    world.request(OWNER_A, at=T0)
+
+    report = world.runner.run(T0 + timedelta(days=29, hours=1))
+
+    assert report.deletion.overdue == {}
+    assert report.alarm == 0
+
+
 def test_the_team_is_told_when_d1_or_d3_have_not_gone() -> None:
-    world = World(enabled=False)  # nothing goes, as when the provider is down
+    world = World()  # switched on, but the provider refuses everything
+    world.mailer._sender = _Sender(*[SendResult(sent=False, reason=NOT_SENT)] * 9)  # type: ignore[attr-defined]
     world.request(OWNER_A, at=T0)
 
     young = world.runner.run(T0 + timedelta(hours=23)).deletion
@@ -1068,7 +1098,7 @@ def test_whoever_cannot_be_written_to_is_not_waited_for() -> None:
     cases = {
         "no_address": _contact("", email=None),
         "unconfirmed": _contact("a@example.com", email_confirmed=False),
-        "language": _contact("a@example.com", language="de"),
+        "language": _contact("a@example.com", language="pt"),
     }
     for name, contact in cases.items():
         world = World(required=True)

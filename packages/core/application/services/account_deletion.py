@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from functools import partial
 
@@ -36,9 +37,21 @@ from packages.core.domain.account_deletion.models import AccountDeletionRequest
 from packages.core.domain.common.entity import utc_now
 from packages.core.domain.consent.models import AccountConsentType
 from packages.core.domain.exit_notices import timing
-from packages.core.domain.exit_notices.texts import format_date
 
 logger = logging.getLogger(__name__)
+
+# Why a notice can never reach an account (NoticeMailer.recipient_for and the mailbox rules).
+# "no_contact" is not here: a contact that cannot be read may be our fault.
+_NEVER_WRITABLE = frozenset(
+    {
+        "no_address",
+        "unconfirmed",
+        "closed_by_age",
+        "language_not_ready",
+        "reserved_recipient",
+        "recipient_not_allowed",
+    }
+)
 
 # The template of each notice of the sequence (packages/core/domain/exit_notices/texts.py).
 _TEMPLATES = {
@@ -306,8 +319,13 @@ class AccountDeletionService:
         now = now or utc_now()
         counts = NoticeCounts()
         due: list[tuple[AccountDeletionRequest, str]] = []
+        # With the sending switched off on purpose nothing is expected to go: no notice is
+        # "late", and the scheduler job is not red for that alone (Normativa, verifica 31).
+        # Switched on but half configured, or failing, the late ones are counted.
+        sending_off = self._mailer is None or self._mailer.blocked_reason == "sending_off"
         for request in self._repository.list_pending():
-            self._count_overdue(request, now, counts)
+            if not sending_off:
+                self._count_overdue(request, now, counts, self._never_writable)
             final = notices.final_notice(request.requested_at, request.purge_after)
             if now >= request.purge_after:
                 # The date is here. Without the notices required the erase takes it and a
@@ -348,8 +366,9 @@ class AccountDeletionService:
                 now,
                 template,
                 {
-                    "data": format_date(request.requested_at),
-                    "data_fine": format_date(erasure),
+                    # Written in the recipient's language by the mailer.
+                    "data": request.requested_at.isoformat(),
+                    "data_fine": erasure.isoformat(),
                 },
                 book=partial(
                     self._repository.claim_notice,
@@ -372,19 +391,42 @@ class AccountDeletionService:
                 break
         return counts
 
+    def _never_writable(self, owner_id: str, now: datetime) -> bool:
+        """True for an account no notice can reach, whatever we do: no address, an address not
+        confirmed, closed for age, a language the texts do not exist in yet, a recipient the
+        mailbox rules refuse. Not late: there was never anything to send (verifica 31). A
+        failed lookup is not one of these: it stays late, it may be our fault."""
+        if self._mailer is None or not self._mailer.ready:
+            return False
+        try:
+            found = self._mailer.recipient_for(owner_id, now)
+        except Exception:  # noqa: BLE001 - counted as late: the team looks at it
+            return False
+        return isinstance(found, str) and found in _NEVER_WRITABLE
+
     @staticmethod
     def _count_overdue(
-        request: AccountDeletionRequest, now: datetime, counts: NoticeCounts
+        request: AccountDeletionRequest,
+        now: datetime,
+        counts: NoticeCounts,
+        never_writable: Callable[[str, datetime], bool] | None = None,
     ) -> None:
         """For the team, as numbers (docs/compliance/18 §8.9): D1 not gone within 24 hours of
         the request, D3 not gone by the day before the erasure. The erase itself never
-        waits for them: the 30 days are the legal maximum."""
-        if request.last_notice is None and now - request.requested_at > timedelta(hours=24):
-            counts.overdue["D1"] = counts.overdue.get("D1", 0) + 1
-        if (
+        waits for them: the 30 days are the legal maximum. An account no notice can reach is
+        never late (looked up only when it would be)."""
+        late_d1 = request.last_notice is None and now - request.requested_at > timedelta(hours=24)
+        late_d3 = (
             now >= request.purge_after - timedelta(days=1)
             and request.last_notice != notices.TOMORROW
-        ):
+        )
+        if not (late_d1 or late_d3):
+            return
+        if never_writable is not None and never_writable(request.owner_id, now):
+            return
+        if late_d1:
+            counts.overdue["D1"] = counts.overdue.get("D1", 0) + 1
+        if late_d3:
             counts.overdue["D3"] = counts.overdue.get("D3", 0) + 1
 
     def send_restore_notice(self, owner_id: str) -> NoticeOutcome:

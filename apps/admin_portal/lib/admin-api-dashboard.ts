@@ -34,8 +34,6 @@ export type AdminOverview = {
   };
   user_details: {
     auth_accounts: number;
-    profiles: number;
-    geolocated: number;
     with_pets: number;
     new_7d: number;
     new_30d: number;
@@ -57,53 +55,6 @@ export type AdminOverview = {
   recent_runs: ScrapeRunSummary[];
 };
 
-export type GeographicSource = {
-  source: string;
-  release: string;
-  license: string | null;
-  attribution: string | null;
-  url: string | null;
-  place_count: number;
-  imported_at: string;
-  min_latitude: number | null;
-  max_latitude: number | null;
-  min_longitude: number | null;
-  max_longitude: number | null;
-};
-
-export type GeographicCoverage = {
-  coverage_key: string;
-  center_latitude: number;
-  center_longitude: number;
-  radius_km: number;
-  source_name: string;
-  place_count: number;
-  refreshed_at: string;
-  expires_at: string;
-};
-
-export type GeographicUser = {
-  owner_id: string;
-  email: string | null;
-  city: string | null;
-  address_label: string | null;
-  latitude: number;
-  longitude: number;
-  created_at: string;
-};
-
-export type AdminGeographicData = {
-  users_available: boolean;
-  counts: {
-    osm: number;
-    open: number;
-    cache: number;
-  };
-  sources: GeographicSource[];
-  coverage: GeographicCoverage[];
-  users: GeographicUser[];
-};
-
 export async function getAdminOverview(): Promise<AdminOverview> {
   await requireAdminSession();
   const payload = await authenticatedAdminRequest<Omit<AdminOverview, "detail_available"> & {
@@ -116,8 +67,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     detail_available: detailAvailable,
     user_details: payload.user_details ?? {
       auth_accounts: payload.metrics.users,
-      profiles: 0,
-      geolocated: 0,
       with_pets: 0,
       new_7d: 0,
       new_30d: 0,
@@ -129,18 +78,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       memorial: 0,
       species: {},
     },
-  };
-}
-
-export async function getAdminGeographic(): Promise<AdminGeographicData> {
-  await requireAdminSession();
-  const payload = await authenticatedAdminRequest<Omit<AdminGeographicData, "users_available"> & {
-    users?: GeographicUser[];
-  }>("/admin/geographic");
-  return {
-    ...payload,
-    users_available: Array.isArray(payload.users),
-    users: payload.users ?? [],
   };
 }
 

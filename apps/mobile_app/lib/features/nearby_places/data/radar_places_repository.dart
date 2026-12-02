@@ -12,17 +12,25 @@ import '../domain/radar_data_source.dart';
 import '../domain/radar_place.dart';
 import '../../../l10n/l10n.dart';
 
-/// Pet services around a point, from the backend's `/local-services/places`.
+/// Pet services around a point, from the backend's `POST /local-services/places/search`:
+/// the point travels in the body, never in the address of the request, which the hosting
+/// keeps in its request log. A backend older than this build only knows
+/// `GET /local-services/places`, which is asked only then.
 /// The radius is honored by the backend up to its configured maximum
 /// (RADAR_SEARCH_RADIUS_KM); [RadarPlacesResult.searchRadiusKm] reports the
 /// radius actually served.
 class RadarPlacesRepository {
-  RadarPlacesRepository({http.Client? client, AppRuntimeConfigLoader? configLoader})
-      : _client = client ?? http.Client(),
-        _configLoader = configLoader ?? const AppRuntimeConfigLoader();
+  RadarPlacesRepository({
+    http.Client? client,
+    AppRuntimeConfigLoader? configLoader,
+    String? Function()? tokenProvider,
+  })  : _client = client ?? http.Client(),
+        _configLoader = configLoader ?? const AppRuntimeConfigLoader(),
+        _tokenProvider = tokenProvider ?? CurrentUser.accessToken;
 
   final http.Client _client;
   final AppRuntimeConfigLoader _configLoader;
+  final String? Function() _tokenProvider;
 
   // The first request for an area makes the backend import it from
   // OpenStreetMap (the backend gives up after ~40 s); later ones hit the
@@ -58,7 +66,7 @@ class RadarPlacesRepository {
   Future<RadarSourcesInfo> loadSources() async {
     const nothing = RadarSourcesInfo();
     final baseUrl = _configLoader.load().apiBaseUrl;
-    final token = CurrentUser.accessToken();
+    final token = _tokenProvider();
     if (baseUrl.isEmpty || token == null || token.isEmpty) {
       return nothing;
     }
@@ -96,25 +104,36 @@ class RadarPlacesRepository {
         AppNetworkError(code: notConfiguredErrorCode, message: appL10n.placesErrNotConfigured),
       );
     }
-    final token = CurrentUser.accessToken();
+    final token = _tokenProvider();
     if (token == null || token.isEmpty) {
       return Result.failure(
         AppNetworkError(code: signedOutErrorCode, message: appL10n.placesErrSignedOut),
       );
     }
 
-    final uri = Uri.parse('$baseUrl/local-services/places').replace(
-      queryParameters: {
-        'latitude': center.latitude.toString(),
-        'longitude': center.longitude.toString(),
-        'radius_km': radiusKm.toString(),
-        'per_type_limit': perTypeLimitFor(radiusKm).toString(),
-      },
-    );
+    final search = {
+      'latitude': center.latitude,
+      'longitude': center.longitude,
+      'radius_km': radiusKm,
+      'per_type_limit': perTypeLimitFor(radiusKm),
+    };
 
     try {
-      final response =
-          await _client.get(uri, headers: {'Authorization': 'Bearer $token'}).timeout(_timeout);
+      var response = await _client
+          .post(
+            Uri.parse('$baseUrl/local-services/places/search'),
+            headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+            body: jsonEncode(search),
+          )
+          .timeout(_timeout);
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        // A backend older than this build: the old door, with the point in the address.
+        final uri = Uri.parse('$baseUrl/local-services/places').replace(
+          queryParameters: {for (final entry in search.entries) entry.key: '${entry.value}'},
+        );
+        response =
+            await _client.get(uri, headers: {'Authorization': 'Bearer $token'}).timeout(_timeout);
+      }
 
       if (const {502, 503, 504}.contains(response.statusCode)) {
         // The backend could not import this area from OpenStreetMap right

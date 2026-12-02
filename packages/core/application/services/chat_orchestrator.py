@@ -4106,6 +4106,7 @@ class ChatOrchestrator:
                 species=self._specific_species(data, effective_species),
                 language=data.language,
                 prompt_version=PROMPT_VERSION + ("+v2" if self._answer_v2 else ""),
+                minor=self._under_18(data),
             )
             cached = self._cached_answer_result(cache_id)
             if cached is not None:

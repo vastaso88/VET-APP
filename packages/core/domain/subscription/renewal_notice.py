@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from packages.core.domain.exit_notices import layout
-from packages.core.domain.exit_notices.texts import first_word
+from packages.core.domain.exit_notices.texts import first_word, format_date
 from packages.core.domain.localization import SupportedLocale
 from packages.core.domain.subscription.renewal_texts import BODIES, SUBJECTS
 from packages.core.domain.subscription.store import (
@@ -69,43 +69,6 @@ def event_id(entitlement: StoreEntitlement) -> str:
 
 
 # --------------------------------------------------------------------------- the words
-
-_MONTHS: dict[SupportedLocale, tuple[str, ...]] = {
-    "it": (
-        "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
-        "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
-    ),
-    "en": (
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December",
-    ),
-    "es": (
-        "enero", "febrero", "marzo", "abril", "mayo", "junio",
-        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
-    ),
-    "de": (
-        "Januar", "Februar", "März", "April", "Mai", "Juni",
-        "Juli", "August", "September", "Oktober", "November", "Dezember",
-    ),
-    "fr": (
-        "janvier", "février", "mars", "avril", "mai", "juin",
-        "juillet", "août", "septembre", "octobre", "novembre", "décembre",
-    ),
-}  # fmt: skip
-
-
-def format_date(moment: datetime, language: SupportedLocale) -> str:
-    """«3 dicembre 2026», “3 December 2026”, «3 de diciembre de 2026», „3. Dezember 2026“,
-    « 3 décembre 2026 » (« 1er » on the first of the month)."""
-    moment = moment.astimezone(UTC)
-    month = _MONTHS[language][moment.month - 1]
-    if language == "es":
-        return f"{moment.day} de {month} de {moment.year}"
-    if language == "de":
-        return f"{moment.day}. {month} {moment.year}"
-    day = "1er" if language == "fr" and moment.day == 1 else str(moment.day)
-    return f"{day} {month} {moment.year}"
-
 
 _NBSP = " "
 # (thousands, decimals) of each language.
