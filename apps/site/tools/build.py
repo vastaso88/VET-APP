@@ -144,13 +144,15 @@ def _page_shell(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
-{robots}<link rel="stylesheet" href="/assets/style.css">
+{robots}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <a class="skip" href="#contenuto">{T["skip"]}</a>
 <header class="site-header">
 <div class="wrap">
-<a class="brand" href="/{lang_mod.LANG}/">Quokka</a>
+<a class="brand" href="/{lang_mod.LANG}/">
+<img src="/assets/logo.svg" alt="" width="36" height="36">Quokka</a>
 {f'<nav aria-label="{T["nav_label"]}"><ul>{links}</ul></nav>' if nav else ""}
 </div>
 </header>
@@ -373,6 +375,7 @@ def build_root() -> None:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quokka</title>
 {robots}<meta http-equiv="refresh" content="0; url=/{first}/">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>

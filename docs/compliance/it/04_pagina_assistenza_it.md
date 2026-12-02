@@ -41,7 +41,7 @@ Dall'app: Impostazioni → Contattaci.
 
 **Quanti anni bisogna avere?** Almeno 14 anni. Il Mercatino, con i messaggi, è per chi ha 18 anni o più. Quando ti iscrivi ti chiediamo la data di nascita, solo per applicare queste regole. Se hai scritto la data per sbaglio, scrivici da Impostazioni → Contattaci.
 
-**L'assistente ha sbagliato.** Usa il pulsante per segnalare la risposta: ci aiuta a correggere il problema. Ricorda che l'assistente è un'intelligenza artificiale: dà informazioni generali, non fa diagnosi né prescrizioni e non sostituisce il veterinario.
+**La chat ha sbagliato.** Sotto le risposte sui temi di salute tocca «Non mi ha aiutato»: la segnalazione arriva a noi e ci aiuta a correggere il problema. Per altri errori scrivici. Ricorda che la chat usa un'intelligenza artificiale: dà informazioni generali, non fa diagnosi né prescrizioni e non sostituisce il veterinario.
 
 **Il mio animale sta male.** Quokka non gestisce le urgenze: non aspettare la risposta dell'app. Chiama subito il tuo veterinario o la clinica veterinaria più vicina.
 

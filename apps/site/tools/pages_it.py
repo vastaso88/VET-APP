@@ -63,8 +63,8 @@ PAGES = [
         "title": "Quokka",
         "description": "Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, i tuoi doveri e quando serve il veterinario.",
         "body": """<h1>Quokka</h1>
-<p class="lead">Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, quali sono i tuoi doveri e quando serve il veterinario. Risposte in parole semplici, pensate per ogni specie.</p>
-<p>Nell'app trovi un assistente basato su intelligenza artificiale, le schede dei tuoi animali con referti e vaccini, i promemoria, le passeggiate e i servizi vicino a te. Quokka non è un veterinario e non sostituisce un educatore o un comportamentalista.</p>
+<p class="lead">Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, quali sono i tuoi doveri e quando serve il veterinario. Risposte in parole semplici, pensate per la specie del tuo animale.</p>
+<p>Nell'app trovi una chat che usa un'intelligenza artificiale per rispondere alle tue domande, le schede dei tuoi animali con referti, vaccini e peso, i promemoria, le passeggiate con il cane, i servizi per animali vicino a te, notizie ed eventi e un mercatino dell'usato tra privati. Quokka non è un veterinario e non sostituisce un educatore o un comportamentalista.</p>
 <!--PLAY-->
 <!--CARDS-->
 <h2 id="contatti">Contatti</h2>
@@ -123,19 +123,19 @@ PAGES = [
 <li>Apri Quokka e accedi.</li>
 <li>Vai in <strong>Impostazioni</strong>, sezione <strong>Account</strong>.</li>
 <li>Tocca <strong>Elimina account</strong>.</li>
-<li>Leggi l'avviso, scrivi la tua password per conferma, spunta «Ho capito» e tocca <strong>Elimina definitivamente il mio account</strong>.</li>
+<li>Leggi l'avviso, scrivi la tua password per conferma, spunta la casella «Ho capito…» e tocca <strong>Elimina definitivamente il mio account</strong>.</li>
 </ol>
-<p>L'account si disattiva subito. Se preferisci che la cancellazione sia immediata, nella stessa pagina tocca <strong>Elimina subito, senza possibilità di recupero</strong>.</p>
+<p>L'account si disattiva subito. Se preferisci che la cancellazione sia immediata, nella stessa pagina, dopo aver scritto la password e spuntato la casella, tocca <strong>Elimina subito, senza possibilità di recupero</strong>.</p>
 <p>Prima di eliminare puoi scaricare una copia dei tuoi dati da <strong>Impostazioni → Account → Scarica i miei dati</strong>.</p>
 
 <h2 id="ripensamento">Se cambi idea</h2>
-<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella schermata di accesso e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>.</p>
+<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app, sotto «Accedi», e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>.</p>
 
 <h2 id="tempi">Quando cancelliamo i dati</h2>
 <ul>
 <li>Appena chiedi l'eliminazione dall'app l'account si disattiva: non è più visibile e non lo usiamo.</li>
 <li>Dopo 30 giorni cancelliamo l'account e i dati.</li>
-<li>Se abbiamo un indirizzo e-mail confermato a cui scriverti, ti scriviamo quando riceviamo la richiesta, 7 giorni prima, il giorno prima e a cancellazione fatta. Sono messaggi di servizio, senza offerte. Se un guasto nostro ritarda l'avviso finale, la cancellazione può slittare di qualche giorno, al massimo 7, e ti scriviamo la nuova data.</li>
+<li>Se abbiamo un indirizzo e-mail confermato a cui scriverti, ti scriviamo quando riceviamo la richiesta, 7 giorni prima, il giorno prima e a cancellazione fatta. Sono messaggi di servizio, senza offerte. Se un guasto nostro ritarda l'avviso finale, la cancellazione può slittare di qualche giorno, al massimo 7; se riusciamo a scriverti, ti indichiamo la nuova data.</li>
 </ul>
 
 <h2 id="senza-app">Se non hai più l'app</h2>
@@ -155,7 +155,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <h2 id="cosa-si-cancella">Cosa viene cancellato</h2>
 <ul>
 <li>I profili dei tuoi animali, le misurazioni, le foto e i video.</li>
-<li>Le chat con l'assistente e i loro allegati.</li>
+<li>Le chat e i loro allegati.</li>
 <li>I promemoria e le passeggiate, compresi i percorsi.</li>
 <li>I referti e i documenti che hai caricato.</li>
 <li>I tuoi consensi, la posizione salvata e l'elenco dei tuoi dispositivi.</li>
@@ -169,25 +169,26 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <li><strong>Un registro della cancellazione</strong>: un'impronta non reversibile dell'identificativo dell'account, la data e il motivo, senza nome, e-mail né contenuti. Resta 5 anni, come prova di aver rispettato la tua richiesta.</li>
 <li><strong>Una conversazione del Mercatino che è stata segnalata</strong>, se la segnalazione è aperta o è stata accolta: resta, senza i tuoi dati di account, fino a 6 mesi dopo la decisione, perché serve a difendere un diritto. Le conversazioni non segnalate, o la cui segnalazione è stata respinta, si cancellano subito.</li>
 <li><strong>I registri delle decisioni del team</strong> sul Mercatino, senza testi e senza dati del tuo account: 24 mesi.</li>
-<li>Le segnalazioni e i voti che hai dato sui luoghi della mappa non portano il tuo nome. Il contenuto può restare nella mappa, senza alcun riferimento a te.</li>
+<li><strong>Il registro degli accessi del team</strong>: quando una persona del team ha consultato il tuo account, con un'impronta non reversibile dell'identificativo e la data, senza e-mail né testi. Resta 24 mesi.</li>
+<li>Le segnalazioni e i voti che hai dato sui luoghi della mappa si cancellano con l'account. Le correzioni che il team ha già fatto ai luoghi in base a essi possono restare, senza alcun riferimento a te.</li>
 <li>Ciò che la legge ci obbliga a conservare, per esempio i documenti fiscali, se hai fatto acquisti.</li>
-<li>I testi che l'assistente ha già inviato al fornitore di intelligenza artificiale per scriverti le risposte: di norma il fornitore li cancella entro 30 giorni dall'invio; più a lungo solo in casi eccezionali, descritti nell'informativa.</li>
+<li>I testi che la chat ha già inviato al fornitore di intelligenza artificiale per scriverti le risposte: di norma il fornitore li cancella entro 30 giorni dall'invio; più a lungo solo in casi eccezionali, descritti nell'informativa.</li>
 <li>Eventuali copie di sicurezza si cancellano entro 30 giorni dalla cancellazione definitiva.</li>
 </ul>
 <p>Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, sezione «Per quanto tempo conserviamo i dati».</p>""",
     },
     {
         "slug": "avviso-ia",
-        "card": "L'assistente non è un veterinario.",
+        "card": "La chat usa un'intelligenza artificiale: non è un veterinario.",
         "nav": "Avviso IA",
         "title": "Avviso sull'intelligenza artificiale",
-        "description": "L'assistente di Quokka è un'intelligenza artificiale: non fa diagnosi e non sostituisce il veterinario.",
+        "description": "La chat di Quokka usa un'intelligenza artificiale: non fa diagnosi e non sostituisce il veterinario.",
         "draft": True,
         "body": """<h1>Avviso sull'intelligenza artificiale</h1>
-<p class="lead">L'assistente di Quokka è un'intelligenza artificiale. Non è una persona e non è un veterinario.</p>
+<p class="lead">La chat di Quokka usa un'intelligenza artificiale: non è una persona e non è un veterinario.</p>
 
 <h2 id="cosa-fa">Cosa può fare</h2>
-<p>Dà informazioni generali: ti aiuta a capire un termine o un esame, a organizzare i dubbi e a preparare le domande da fare al tuo veterinario.</p>
+<p>La chat dà informazioni generali: ti aiuta a capire un termine o un esame, a organizzare i dubbi e a preparare le domande da fare al tuo veterinario.</p>
 
 <h2 id="cosa-non-fa">Cosa non fa</h2>
 <ul>
@@ -197,7 +198,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 </ul>
 
 <h2 id="puo-sbagliare">Può sbagliare</h2>
-<p>Le risposte possono essere incomplete o sbagliate. Usale come informazione generale e controlla ogni cosa importante con il tuo veterinario. Se una risposta non ti convince, tocca «Non mi ha aiutato»: l'assistente riprova con più attenzione. Per segnalarci un errore scrivici da Impostazioni → Contattaci.</p>
+<p>Le risposte possono essere incomplete o sbagliate. Usale come informazione generale e controlla ogni cosa importante con il tuo veterinario. Se una risposta su un tema di salute non ti convince, tocca «Non mi ha aiutato» e scrivi cosa non ti è stato utile: la risposta successiva viene preparata con più attenzione. Per segnalarci un errore scrivici da Impostazioni → Assistenza → Contattaci.</p>
 
 <h2 id="emergenze">Se il tuo animale sta male</h2>
 <div class="callout">
@@ -205,8 +206,8 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 </div>
 
 <h2 id="dati">Che fine fanno le tue domande</h2>
-<p>Per rispondere, il testo delle tue domande viene inviato a un fornitore esterno di intelligenza artificiale. Prima, il sistema toglie in automatico alcuni dati personali riconoscibili, come e-mail e telefono. Non può riconoscerli tutti: evita di scrivere dati personali tuoi o di altri. Se alleghi un documento PDF a un messaggio, anche il suo testo, ripulito allo stesso modo, viene inviato al fornitore per essere letto; le foto non vengono lette da nessun fornitore.</p>
-<p>La chat legge la cartella clinica di un tuo animale solo se lo consenti, animale per animale, e puoi revocare il consenso quando vuoi. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, nella sezione «Come usiamo l'intelligenza artificiale».</p>""",
+<p>Per rispondere, la chat invia a un fornitore esterno di intelligenza artificiale il testo delle tue domande e alcuni dati del profilo dell'animale (specie, razza, età, peso). Prima, il sistema toglie in automatico alcuni dati riconoscibili, come nome, e-mail, telefono e numero di microchip. Non può riconoscerli tutti: evita di scrivere dati personali tuoi o di altri. Se alleghi un documento PDF a un messaggio, anche il suo testo, ripulito allo stesso modo, viene inviato al fornitore per essere letto; i PDF scansionati senza testo e le foto non vengono letti da nessun fornitore.</p>
+<p>La chat legge la cartella clinica di un tuo animale solo se lo consenti, animale per animale: in quel caso anche quei dati, ripuliti allo stesso modo, vengono inviati al fornitore. Puoi revocare il consenso quando vuoi. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, nella sezione «Come usiamo l'intelligenza artificiale».</p>""",
     },
 ]
 
