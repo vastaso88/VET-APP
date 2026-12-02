@@ -18,7 +18,6 @@ import '../../../../shared/auth/current_owner.dart';
 import '../../../dog_walks/data/dog_walks_repository.dart';
 import '../../../dog_walks/domain/photo_walk_match.dart';
 import '../../../dog_walks/domain/walk_session.dart';
-import '../../application/pet_face.dart';
 import '../../data/pet_demo_store.dart';
 import '../../data/pet_media_capture.dart';
 import '../../data/pet_media_importer.dart';
@@ -130,7 +129,6 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
         ...photos,
       ];
     }
-    unawaited(adoptFace(widget.pet.id, photos: photos));
     return photos;
   }
 

@@ -6,11 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
-import 'package:vet_app_mobile/features/pets/application/pet_face.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
-import 'package:vet_app_mobile/features/pets/data/pet_photo_repository.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
-import 'package:vet_app_mobile/features/pets/domain/pet_video_rules.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_gallery_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
@@ -19,15 +16,6 @@ import 'package:vet_app_mobile/l10n/l10n.dart';
 /// One face for an animal, on every page (cards G1-D01 and G1-H02).
 
 final _pet = samplePets.first;
-
-PetPhotoEntry _photo(String id, {bool chosen = false, bool video = false}) => PetPhotoEntry(
-      id: id,
-      petId: _pet.id,
-      storagePath: 'owner/pet/$id.jpg',
-      createdAt: DateTime(2026, 11, 25),
-      isProfile: chosen,
-      kind: video ? PetMediaKind.video : PetMediaKind.photo,
-    );
 
 Uint8List _jpeg(int width, int height) =>
     Uint8List.fromList(img.encodeJpg(img.Image(width: width, height: height)));
@@ -61,25 +49,6 @@ void main() {
       expect(store.byId(_pet.id)!.photoPath, 'owner/pet/new.jpg');
       expect(store.byId(_pet.id)!.photoBytes, isNull);
       expect(PetDemoStore.changes.value, greaterThan(before));
-    });
-
-    test('photos only added to the gallery: the newest becomes the face by itself', () {
-      expect(faceToAdopt(_pet, [_photo('new'), _photo('old')])!.id, 'new');
-      expect(faceToAdopt(_pet, [_photo('film', video: true), _photo('old')])!.id, 'old');
-      expect(faceToAdopt(_pet, [_photo('film', video: true)]), isNull);
-      expect(faceToAdopt(_pet, const []), isNull);
-    });
-
-    test('the face deleted from the gallery: the newest photo left takes its place', () {
-      // The row of the deleted face went with it: nothing says "chosen" any more.
-      expect(faceToAdopt(_pet, [_photo('newer'), _photo('older')])!.id, 'newer');
-    });
-
-    test('a face already there, or taken away by the owner, is left as it is', () {
-      expect(faceToAdopt(_pet.copyWith(photoPath: 'owner/pet/x.jpg'), [_photo('new')]), isNull);
-      expect(faceToAdopt(_pet.copyWith(photoBytes: Uint8List(1)), [_photo('new')]), isNull);
-      expect(faceToAdopt(_pet, [_photo('new'), _photo('old', chosen: true)]), isNull);
-      expect(faceToAdopt(_pet.copyWith(isMemorial: true), [_photo('new')]), isNull);
     });
   });
 
