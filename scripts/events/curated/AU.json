@@ -1,0 +1,180 @@
+{
+  "events": [
+    {
+      "slug": "au-fci-gold-coast-2027-01",
+      "title": "Gold Coast Canine Club FCI International CACIB show",
+      "event_type": "dog_show",
+      "level": "international",
+      "level_basis": "federation_title",
+      "starts_on": "2027-01-23",
+      "ends_on": "2027-01-23",
+      "country": "AU",
+      "region": "Queensland",
+      "city": "Gold Coast",
+      "organizer_name": "Dogs Queensland",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/fci-international-shows-cacib/",
+      "verified_on": "2026-12-02",
+      "verification_note": "Città dedotta dal nome del club o dell'evento: la pagina non indica la sede.",
+      "status": "published"
+    },
+    {
+      "slug": "au-fci-ulverstone-2027-02",
+      "title": "Ulverstone Kennel Club FCI International Show",
+      "event_type": "dog_show",
+      "level": "international",
+      "level_basis": "federation_title",
+      "starts_on": "2027-02-07",
+      "ends_on": "2027-02-07",
+      "country": "AU",
+      "region": "Tasmania",
+      "city": "Ulverstone",
+      "organizer_name": "Dogs Tasmania",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/fci-international-shows-cacib/",
+      "verified_on": "2026-12-02",
+      "verification_note": "Città dedotta dal nome del club o dell'evento: la pagina non indica la sede.",
+      "status": "published"
+    },
+    {
+      "slug": "au-fci-durack-2027-02",
+      "title": "Gundog & Heavy Breeds Club FCI International Show, Durack",
+      "event_type": "dog_show",
+      "level": "international",
+      "level_basis": "federation_title",
+      "starts_on": "2027-02-27",
+      "ends_on": "2027-02-27",
+      "country": "AU",
+      "region": "Queensland",
+      "city": "Durack",
+      "organizer_name": "Dogs Queensland",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/fci-international-shows-cacib/",
+      "verified_on": "2026-12-02",
+      "status": "published"
+    },
+    {
+      "slug": "au-sydney-royal-fci-2027-03",
+      "title": "The Sydney Royal FCI International CACIB Show",
+      "event_type": "dog_show",
+      "level": "international",
+      "level_basis": "federation_title",
+      "starts_on": "2027-03-19",
+      "ends_on": "2027-03-29",
+      "country": "AU",
+      "region": "New South Wales",
+      "city": "Sydney",
+      "organizer_name": "Dogs NSW",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/fci-international-shows-cacib/",
+      "verified_on": "2026-12-02",
+      "verification_note": "Città dedotta dal nome del club o dell'evento: la pagina non indica la sede.",
+      "status": "published"
+    },
+    {
+      "slug": "au-fci-bulla-2027-05",
+      "title": "Bulla FCI International CACIB Show",
+      "event_type": "dog_show",
+      "level": "international",
+      "level_basis": "federation_title",
+      "starts_on": "2027-05-02",
+      "ends_on": "2027-05-02",
+      "country": "AU",
+      "region": "Victoria",
+      "city": "Bulla",
+      "organizer_name": "Dogs Victoria",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/fci-international-shows-cacib/",
+      "verified_on": "2026-12-02",
+      "status": "published"
+    },
+    {
+      "slug": "au-fci-dublin-2027-05",
+      "title": "Dublin Kennel Club of SA FCI International CACIB Show",
+      "event_type": "dog_show",
+      "level": "international",
+      "level_basis": "federation_title",
+      "starts_on": "2027-05-09",
+      "ends_on": "2027-05-09",
+      "country": "AU",
+      "region": "South Australia",
+      "city": "Dublin",
+      "organizer_name": "Dogs SA",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/fci-international-shows-cacib/",
+      "verified_on": "2026-12-02",
+      "verification_note": "Città dedotta dal nome del club o dell'evento: la pagina non indica la sede.",
+      "status": "published"
+    },
+    {
+      "slug": "au-gsd-victoria-championship-2027-04",
+      "title": "German Shepherd Dog Club of Victoria Inc: championship show",
+      "event_type": "dog_show",
+      "level": "national",
+      "level_basis": "federation_title",
+      "starts_on": "2027-04-16",
+      "ends_on": "2027-04-18",
+      "country": "AU",
+      "region": "Victoria",
+      "city": "Skye",
+      "venue_name": "KCC Park, Skye",
+      "organizer_name": "German Shepherd Dog Club of Victoria Inc",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/national-events/",
+      "verified_on": "2026-12-02",
+      "status": "published"
+    },
+    {
+      "slug": "au-dances-with-dogs-2027-04",
+      "title": "Dances with Dogs Competition (national)",
+      "event_type": "dog_sport",
+      "level": "national",
+      "level_basis": "federation_title",
+      "starts_on": "2027-04-24",
+      "ends_on": "2027-04-24",
+      "country": "AU",
+      "region": "South Australia",
+      "organizer_name": "Dogs SA",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/national-events/",
+      "verified_on": "2026-12-02",
+      "verification_note": "La pagina dà solo lo Stato organizzatore (Dogs SA): sede non indicata.",
+      "status": "published"
+    },
+    {
+      "slug": "au-trick-dog-test-2027-04",
+      "title": "Trick Dog tests (national)",
+      "event_type": "dog_sport",
+      "level": "national",
+      "level_basis": "federation_title",
+      "starts_on": "2027-04-25",
+      "ends_on": "2027-04-25",
+      "country": "AU",
+      "region": "South Australia",
+      "organizer_name": "Dogs SA",
+      "species": [
+        "dog"
+      ],
+      "source_url": "https://dogsaustralia.org.au/members/events/national-events/",
+      "verified_on": "2026-12-02",
+      "verification_note": "La pagina dà solo lo Stato organizzatore (Dogs SA): sede non indicata.",
+      "status": "published"
+    }
+  ]
+}
