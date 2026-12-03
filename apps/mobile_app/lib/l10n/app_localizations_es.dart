@@ -7637,7 +7637,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '# días',
       one: '# día',
     );
-    return 'La cuenta se desactivará de inmediato. Durante $_temp0 puedes cambiar de opinión: inicia sesión con el mismo correo (restablece la contraseña si hace falta) y cancela la eliminación. Después del $date borraremos la cuenta y tus datos, sin posibilidad de recuperarlos. Quedan algunos datos, por ejemplo las facturas, que la ley nos obliga a conservar, y un código, sin tu nombre ni tu correo, que prueba la eliminación.';
+    return 'La cuenta se desactivará de inmediato. Durante $_temp0 puedes cambiar de opinión: inicia sesión con el mismo correo (restablece la contraseña si hace falta) y cancela la eliminación. Después del $date borraremos la cuenta y tus datos, sin posibilidad de recuperarlos. Queda un código, sin tu nombre ni tu correo, que prueba la eliminación.';
   }
 
   @override
@@ -7677,7 +7677,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountRestoreDeleteNowBody =>
-      'Borramos la cuenta y tus datos ahora mismo, sin posibilidad de recuperarlos. Quedan algunos datos, por ejemplo las facturas, que la ley nos obliga a conservar, y un código, sin tu nombre ni tu correo, que prueba la eliminación. Después podrás registrarte de nuevo con el mismo correo.';
+      'Borramos la cuenta y tus datos ahora mismo, sin posibilidad de recuperarlos. Queda un código, sin tu nombre ni tu correo, que prueba la eliminación. Después podrás registrarte de nuevo con el mismo correo.';
 
   @override
   String get authRegisterEmailInUseRecoverHint =>

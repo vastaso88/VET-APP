@@ -12617,7 +12617,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeletePeriodNote.
   ///
   /// In it, this message translates to:
-  /// **'L\'account verrà disattivato subito. Per {days, plural, one{# giorno} other{# giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il {date} cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua email, che prova la cancellazione.'**
+  /// **'L\'account verrà disattivato subito. Per {days, plural, one{# giorno} other{# giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il {date} cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.'**
   String accountDeletePeriodNote(int days, String date);
 
   /// No description provided for @accountDeleteScheduledDone.
@@ -12677,7 +12677,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountRestoreDeleteNowBody.
   ///
   /// In it, this message translates to:
-  /// **'Cancelliamo subito l\'account e i tuoi dati, senza possibilità di recupero. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua email, che prova la cancellazione. Dopo potrai iscriverti di nuovo con la stessa email.'**
+  /// **'Cancelliamo subito l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione. Dopo potrai iscriverti di nuovo con la stessa email.'**
   String get accountRestoreDeleteNowBody;
 
   /// No description provided for @authRegisterEmailInUseRecoverHint.

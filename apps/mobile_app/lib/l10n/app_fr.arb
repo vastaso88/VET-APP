@@ -4336,7 +4336,7 @@
   "authRecoverLogin": "Se connecter avec la même adresse e-mail",
   "authRecoverReset": "Réinitialiser le mot de passe",
   "authRecoverExpired": "Si le délai est écoulé, le compte et ses données ont été supprimés : vous pouvez créer un nouveau compte avec la même adresse e-mail.",
-  "accountDeletePeriodNote": "Le compte sera désactivé immédiatement. Pendant {days, plural, one{# jour} other{# jours}}, vous pouvez changer d'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le {date}, nous supprimerons le compte et vos données, sans possibilité de récupération. Quelques données restent, par exemple les factures, que la loi nous oblige à conserver, et un code, sans votre nom ni votre e-mail, qui prouve la suppression.",
+  "accountDeletePeriodNote": "Le compte sera désactivé immédiatement. Pendant {days, plural, one{# jour} other{# jours}}, vous pouvez changer d'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le {date}, nous supprimerons le compte et vos données, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {
@@ -4370,7 +4370,7 @@
   "accountRestoreFailed": "Je n'ai pas pu annuler la suppression. Réessayez.",
   "accountDeleteNowLink": "Supprimer tout de suite, sans possibilité de récupération",
   "accountRestoreDeleteNow": "Supprimer tout de suite",
-  "accountRestoreDeleteNowBody": "Nous supprimons le compte et vos données tout de suite, sans possibilité de récupération. Quelques données restent, par exemple les factures, que la loi nous oblige à conserver, et un code, sans votre nom ni votre e-mail, qui prouve la suppression. Ensuite, vous pourrez vous réinscrire avec la même adresse e-mail.",
+  "accountRestoreDeleteNowBody": "Nous supprimons le compte et vos données tout de suite, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression. Ensuite, vous pourrez vous réinscrire avec la même adresse e-mail.",
   "authRegisterEmailInUseRecoverHint": "Si vous l'avez supprimé récemment et que le délai d'attente n'est pas écoulé, utilisez « Récupérer le compte » : vous pouvez annuler la suppression ou le supprimer tout de suite pour recommencer.",
   "consentGateTitle": "Avant de continuer",
   "consentGateBody": "Pour utiliser Quokka, vous devez accepter les Conditions d'utilisation et la Politique de confidentialité dans leur version actuelle. Vous pouvez les lire avant d'accepter.",

@@ -4336,7 +4336,7 @@
   "authRecoverLogin": "Mit derselben E-Mail anmelden",
   "authRecoverReset": "Passwort zurücksetzen",
   "authRecoverExpired": "Ist die Frist abgelaufen, wurden das Konto und seine Daten gelöscht: Sie können mit derselben E-Mail-Adresse ein neues Konto anlegen.",
-  "accountDeletePeriodNote": "Das Konto wird sofort deaktiviert. {days, plural, one{# Tag} other{# Tage}} lang können Sie es sich anders überlegen: Melden Sie sich mit derselben E-Mail-Adresse an (setzen Sie bei Bedarf das Passwort zurück) und brechen Sie die Löschung ab. Nach dem {date} löschen wir das Konto und Ihre Daten endgültig, ohne Wiederherstellungsmöglichkeit. Es bleiben einige Daten, zum Beispiel Rechnungen, die wir von Gesetzes wegen aufbewahren müssen, und ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt.",
+  "accountDeletePeriodNote": "Das Konto wird sofort deaktiviert. {days, plural, one{# Tag} other{# Tage}} lang können Sie es sich anders überlegen: Melden Sie sich mit derselben E-Mail-Adresse an (setzen Sie bei Bedarf das Passwort zurück) und brechen Sie die Löschung ab. Nach dem {date} löschen wir das Konto und Ihre Daten endgültig, ohne Wiederherstellungsmöglichkeit. Es bleibt ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {
@@ -4370,7 +4370,7 @@
   "accountRestoreFailed": "Die Löschung konnte nicht abgebrochen werden. Bitte versuchen Sie es erneut.",
   "accountDeleteNowLink": "Jetzt sofort löschen, ohne Wiederherstellungsmöglichkeit",
   "accountRestoreDeleteNow": "Jetzt löschen",
-  "accountRestoreDeleteNowBody": "Wir löschen das Konto und Ihre Daten sofort und endgültig, ohne Wiederherstellungsmöglichkeit. Es bleiben einige Daten, zum Beispiel Rechnungen, die wir von Gesetzes wegen aufbewahren müssen, und ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt. Danach können Sie sich mit derselben E-Mail-Adresse neu registrieren.",
+  "accountRestoreDeleteNowBody": "Wir löschen das Konto und Ihre Daten sofort und endgültig, ohne Wiederherstellungsmöglichkeit. Es bleibt ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt. Danach können Sie sich mit derselben E-Mail-Adresse neu registrieren.",
   "authRegisterEmailInUseRecoverHint": "Falls Sie es gerade erst gelöscht haben und die Wartezeit noch nicht abgelaufen ist, nutzen Sie „Konto wiederherstellen“: Sie können die Löschung abbrechen oder das Konto sofort löschen, um neu zu beginnen.",
   "consentGateTitle": "Bevor Sie fortfahren",
   "consentGateBody": "Um Quokka zu nutzen, müssen Sie die Nutzungsbedingungen und die Datenschutzerklärung in der aktuellen Fassung akzeptieren. Sie können sie vor der Zustimmung lesen.",

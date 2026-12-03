@@ -7642,7 +7642,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '# giorni',
       one: '# giorno',
     );
-    return 'L\'account verrà disattivato subito. Per $_temp0 puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il $date cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua email, che prova la cancellazione.';
+    return 'L\'account verrà disattivato subito. Per $_temp0 puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il $date cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.';
   }
 
   @override
@@ -7681,7 +7681,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get accountRestoreDeleteNowBody =>
-      'Cancelliamo subito l\'account e i tuoi dati, senza possibilità di recupero. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua email, che prova la cancellazione. Dopo potrai iscriverti di nuovo con la stessa email.';
+      'Cancelliamo subito l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione. Dopo potrai iscriverti di nuovo con la stessa email.';
 
   @override
   String get authRegisterEmailInUseRecoverHint =>

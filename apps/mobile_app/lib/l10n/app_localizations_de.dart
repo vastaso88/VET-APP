@@ -7668,7 +7668,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '# Tage',
       one: '# Tag',
     );
-    return 'Das Konto wird sofort deaktiviert. $_temp0 lang können Sie es sich anders überlegen: Melden Sie sich mit derselben E-Mail-Adresse an (setzen Sie bei Bedarf das Passwort zurück) und brechen Sie die Löschung ab. Nach dem $date löschen wir das Konto und Ihre Daten endgültig, ohne Wiederherstellungsmöglichkeit. Es bleiben einige Daten, zum Beispiel Rechnungen, die wir von Gesetzes wegen aufbewahren müssen, und ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt.';
+    return 'Das Konto wird sofort deaktiviert. $_temp0 lang können Sie es sich anders überlegen: Melden Sie sich mit derselben E-Mail-Adresse an (setzen Sie bei Bedarf das Passwort zurück) und brechen Sie die Löschung ab. Nach dem $date löschen wir das Konto und Ihre Daten endgültig, ohne Wiederherstellungsmöglichkeit. Es bleibt ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt.';
   }
 
   @override
@@ -7707,7 +7707,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountRestoreDeleteNowBody =>
-      'Wir löschen das Konto und Ihre Daten sofort und endgültig, ohne Wiederherstellungsmöglichkeit. Es bleiben einige Daten, zum Beispiel Rechnungen, die wir von Gesetzes wegen aufbewahren müssen, und ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt. Danach können Sie sich mit derselben E-Mail-Adresse neu registrieren.';
+      'Wir löschen das Konto und Ihre Daten sofort und endgültig, ohne Wiederherstellungsmöglichkeit. Es bleibt ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt. Danach können Sie sich mit derselben E-Mail-Adresse neu registrieren.';
 
   @override
   String get authRegisterEmailInUseRecoverHint =>

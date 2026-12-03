@@ -7678,7 +7678,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '# jours',
       one: '# jour',
     );
-    return 'Le compte sera désactivé immédiatement. Pendant $_temp0, vous pouvez changer d\'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le $date, nous supprimerons le compte et vos données, sans possibilité de récupération. Quelques données restent, par exemple les factures, que la loi nous oblige à conserver, et un code, sans votre nom ni votre e-mail, qui prouve la suppression.';
+    return 'Le compte sera désactivé immédiatement. Pendant $_temp0, vous pouvez changer d\'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le $date, nous supprimerons le compte et vos données, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression.';
   }
 
   @override
@@ -7717,7 +7717,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountRestoreDeleteNowBody =>
-      'Nous supprimons le compte et vos données tout de suite, sans possibilité de récupération. Quelques données restent, par exemple les factures, que la loi nous oblige à conserver, et un code, sans votre nom ni votre e-mail, qui prouve la suppression. Ensuite, vous pourrez vous réinscrire avec la même adresse e-mail.';
+      'Nous supprimons le compte et vos données tout de suite, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression. Ensuite, vous pourrez vous réinscrire avec la même adresse e-mail.';
 
   @override
   String get authRegisterEmailInUseRecoverHint =>

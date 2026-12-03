@@ -4336,7 +4336,7 @@
   "authRecoverLogin": "Sign in with the same email",
   "authRecoverReset": "Reset the password",
   "authRecoverExpired": "If the period is over, the account and its data have been deleted: you can create a new account with the same email.",
-  "accountDeletePeriodNote": "The account will be deactivated right away. For {days, plural, one{# day} other{# days}} you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After {date} we delete the account and your data, with no way to recover them. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion.",
+  "accountDeletePeriodNote": "The account will be deactivated right away. For {days, plural, one{# day} other{# days}} you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After {date} we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {
@@ -4370,7 +4370,7 @@
   "accountRestoreFailed": "I couldn't cancel the deletion. Try again.",
   "accountDeleteNowLink": "Delete now, with no way to recover",
   "accountRestoreDeleteNow": "Delete now",
-  "accountRestoreDeleteNowBody": "We delete the account and your data right now, with no way to recover them. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion. Afterwards you can sign up again with the same email.",
+  "accountRestoreDeleteNowBody": "We delete the account and your data right now, with no way to recover them. A code remains, without your name or email, that proves the deletion. Afterwards you can sign up again with the same email.",
   "authRegisterEmailInUseRecoverHint": "If you deleted it recently and the waiting period isn't over, use \"Recover account\": you can cancel the deletion or delete it right away to start over.",
   "consentGateTitle": "Before you continue",
   "consentGateBody": "To use Quokka you need to accept the Terms of service and the Privacy policy in their current version. You can read them before accepting.",

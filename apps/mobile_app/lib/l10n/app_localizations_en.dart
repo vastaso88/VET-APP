@@ -7592,7 +7592,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '# days',
       one: '# day',
     );
-    return 'The account will be deactivated right away. For $_temp0 you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After $date we delete the account and your data, with no way to recover them. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion.';
+    return 'The account will be deactivated right away. For $_temp0 you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After $date we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.';
   }
 
   @override
@@ -7630,7 +7630,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountRestoreDeleteNowBody =>
-      'We delete the account and your data right now, with no way to recover them. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion. Afterwards you can sign up again with the same email.';
+      'We delete the account and your data right now, with no way to recover them. A code remains, without your name or email, that proves the deletion. Afterwards you can sign up again with the same email.';
 
   @override
   String get authRegisterEmailInUseRecoverHint =>

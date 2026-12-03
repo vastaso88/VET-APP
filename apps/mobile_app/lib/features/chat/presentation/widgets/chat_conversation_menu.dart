@@ -38,8 +38,11 @@ class ChatConversationMenuButton extends StatelessWidget {
             value: _Action.rename, child: Text(context.l10n.chatMenuRename)),
         PopupMenuItem(
             value: _Action.export, child: Text(context.l10n.chatMenuExport)),
-        PopupMenuItem(
-            value: _Action.summary, child: Text(context.l10n.chatMenuSummary)),
+        // An animal in Ricordi gets no AI summary: the server refuses it.
+        if (PetDemoStore.instance.byName(petName)?.isMemorial != true)
+          PopupMenuItem(
+              value: _Action.summary,
+              child: Text(context.l10n.chatMenuSummary)),
         // The same decision as on the pet's page and in Settings.
         if (PetDemoStore.instance.byName(petName) != null)
           PopupMenuItem(

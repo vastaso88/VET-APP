@@ -4336,7 +4336,7 @@
   "authRecoverLogin": "Iniciar sesión con el mismo correo",
   "authRecoverReset": "Restablecer la contraseña",
   "authRecoverExpired": "Si el periodo ha terminado, la cuenta y sus datos se han borrado: puedes crear una cuenta nueva con el mismo correo.",
-  "accountDeletePeriodNote": "La cuenta se desactivará de inmediato. Durante {days, plural, one{# día} other{# días}} puedes cambiar de opinión: inicia sesión con el mismo correo (restablece la contraseña si hace falta) y cancela la eliminación. Después del {date} borraremos la cuenta y tus datos, sin posibilidad de recuperarlos. Quedan algunos datos, por ejemplo las facturas, que la ley nos obliga a conservar, y un código, sin tu nombre ni tu correo, que prueba la eliminación.",
+  "accountDeletePeriodNote": "La cuenta se desactivará de inmediato. Durante {days, plural, one{# día} other{# días}} puedes cambiar de opinión: inicia sesión con el mismo correo (restablece la contraseña si hace falta) y cancela la eliminación. Después del {date} borraremos la cuenta y tus datos, sin posibilidad de recuperarlos. Queda un código, sin tu nombre ni tu correo, que prueba la eliminación.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {
@@ -4370,7 +4370,7 @@
   "accountRestoreFailed": "No he podido cancelar la eliminación. Inténtalo de nuevo.",
   "accountDeleteNowLink": "Eliminar ahora, sin posibilidad de recuperación",
   "accountRestoreDeleteNow": "Eliminar ahora",
-  "accountRestoreDeleteNowBody": "Borramos la cuenta y tus datos ahora mismo, sin posibilidad de recuperarlos. Quedan algunos datos, por ejemplo las facturas, que la ley nos obliga a conservar, y un código, sin tu nombre ni tu correo, que prueba la eliminación. Después podrás registrarte de nuevo con el mismo correo.",
+  "accountRestoreDeleteNowBody": "Borramos la cuenta y tus datos ahora mismo, sin posibilidad de recuperarlos. Queda un código, sin tu nombre ni tu correo, que prueba la eliminación. Después podrás registrarte de nuevo con el mismo correo.",
   "authRegisterEmailInUseRecoverHint": "Si la eliminaste hace poco y el periodo de espera no ha terminado, usa «Recuperar cuenta»: puedes cancelar la eliminación o eliminarla ahora para empezar de nuevo.",
   "consentGateTitle": "Antes de continuar",
   "consentGateBody": "Para usar Quokka necesitas aceptar los Términos del servicio y la Política de privacidad en su versión actual. Puedes leerlos antes de aceptar.",
