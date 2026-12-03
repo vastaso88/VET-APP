@@ -39,7 +39,7 @@ Riferimento: `docs/security/` (audit, checklist, registro rischi, procedura viol
   (`supabase_account_eraser`) + riga in `docs/security/06_inventario_dati_fornitori.md`.
   Tabelle pubbliche per scelta vanno commentate come tali e aggiunte
   all'allowlist di `scripts/security/check_anon_exposure.py`.
-- Tutto ciò che esce verso Groq o altri provider passa da `_anonymize_for_provider`
+- Tutto ciò che esce verso Anthropic o altri provider passa da `_anonymize_for_provider`
   (o dall'anonimizzatore) prima dell'invio; mai e-mail, id utente, telefono,
   posizione, microchip nel prompt. Nuovo fornitore o nuovo paese = riga
   nell'inventario fornitori prima del rilascio.
@@ -79,7 +79,7 @@ Riferimento: `docs/compliance/20` §22.
   se il nome non inizia con «Quokka» (`tests/unit/test_user_agents.py`).
 - **Ordine**: prima `robots.txt` (per nome e per `*`; contano anche `ai-train=no` e
   `Content-Signal`), poi i termini d'uso, poi il contenuto. Se c'è un divieto, non si
-  legge da programma.
+  legge da programma (salvo il ponte per i calendari di eventi, nelle Eccezioni).
 - **Stop** a sfida, CAPTCHA, pagina di verifica, 403, 429 o blocco: nessun altro
   strumento o nome «per passare», nessuna riprova. L'host resta fuori.
 - **Comandi a mano e sotto-agenti**: stesse regole; 10 secondi tra richieste allo stesso
@@ -95,4 +95,14 @@ Riferimento: `docs/compliance/20` §22.
 - **Se succede**: avvisare subito l'Orchestratore, scrivere nel registro interno
   (`.local/`, mai nel repository pubblico), nessuna nuova richiesta a quell'host, nessuna
   prova «per capire».
-- **Eccezioni**: solo con permesso scritto del titolare del sito, valido per ciò che dice.
+- **Eccezioni**: (1) permesso scritto del titolare del sito, valido per ciò che dice;
+  (2) **ponte per i calendari di eventi** (decisione del proprietario, 2 dicembre 2026;
+  `docs/compliance/20` §23.12): il programma del progetto (nome «Quokka…», registro per
+  richiesta; mai `WebFetch` né il browser) può leggere da un calendario di eventi **solo i
+  fatti** (nome, date, città, sede, collegamento), una pagina per volta, anche se i termini
+  del sito dicono «non riprodurre senza permesso», **host per host e solo dopo il via di
+  Normativa**. Restano **sempre** fuori: un `robots.txt` che vieta, termini che vietano
+  espressamente gli strumenti automatici, blocchi e sfide (403, 429, CAPTCHA, verifica) e
+  ogni sito che chieda di smettere (si smette e, entro 24 ore, si tolgono i suoi eventi).
+  Il ponte finisce con il permesso, con un «no», con una richiesta di smettere e comunque
+  il 31 marzo 2027.

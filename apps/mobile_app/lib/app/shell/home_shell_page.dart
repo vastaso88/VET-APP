@@ -30,6 +30,7 @@ import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
 import '../launch/route_restoration.dart';
+import 'shell_bottom_bar.dart';
 
 class HomeShellPage extends StatefulWidget {
   const HomeShellPage({super.key, this.initialIndex = 0});
@@ -176,8 +177,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
   /// A deactivated account (waiting to be erased) is offered the cancellation
   /// and nothing else; otherwise the declared age is checked.
   Future<void> _checkAccountAfterSignIn() async {
-    // Paused or put in deletion from another device: nothing of it may run here.
-    if (await checkAccountSession(context) == SessionOutcome.paused) return;
+    // Put in deletion from another device: nothing of it may run here.
+    await checkAccountSession(context);
     if (!mounted) return;
     if (await checkPendingDeletionAfterSignIn(context)) return;
     if (!mounted) return;
@@ -193,13 +194,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (!mounted) return;
     await checkAgeAfterSignIn(context);
     if (!mounted) return;
-    // The pause is over: said once, with the new date for an account without a plan.
-    await showPauseEndedIfAny(context);
   }
 
   DateTime? _lastSessionCheck;
 
-  /// Back from the background: an account paused or put in deletion elsewhere
+  /// Back from the background: an account put in deletion elsewhere
   /// meanwhile is found out here (at most once a minute).
   Future<void> _checkSessionOnResume() async {
     final now = DateTime.now();
@@ -208,6 +207,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _lastSessionCheck = now;
     if (!mounted) return;
     final outcome = await checkAccountSession(context);
+    if (!mounted) return;
+    // A newer device may have taken this phone's place while the app stayed open.
+    if (outcome == SessionOutcome.ok && await checkDeviceStillActive(context)) return;
     if (!mounted) return;
     if (outcome == SessionOutcome.deactivated) {
       await checkPendingDeletionAfterSignIn(context);
@@ -309,10 +311,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
               return const SizedBox.shrink();
             }
 
-            return NavigationBar(
-              height: 76,
-              backgroundColor: AppColors.surfaceElevated,
-              indicatorColor: AppColors.secondarySoft,
+            return ShellBottomBar(
+              width: constraints.maxWidth,
               selectedIndex: _currentIndex,
               onDestinationSelected: _handleDestinationSelected,
               destinations: _bottomDestinations,
@@ -344,7 +344,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border.all(color: AppColors.border),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
                     color: AppColors.shadowSoft,
                     blurRadius: 28,
@@ -364,11 +364,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
                     labelType: isExtendedRail
                         ? NavigationRailLabelType.none
                         : NavigationRailLabelType.selected,
-                    selectedLabelTextStyle: const TextStyle(
+                    selectedLabelTextStyle: TextStyle(
                       color: AppColors.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
-                    unselectedLabelTextStyle: const TextStyle(
+                    unselectedLabelTextStyle: TextStyle(
                       color: AppColors.secondarySoft,
                     ),
                     leading: Padding(
@@ -540,7 +540,7 @@ class _ShellBrand extends StatelessWidget {
             color: AppColors.secondarySoft.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.pets_rounded,
             color: AppColors.onPrimary,
           ),
@@ -553,7 +553,7 @@ class _ShellBrand extends StatelessWidget {
               context.l10n.appTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.onPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -666,13 +666,13 @@ class _ActiveWalkBannerState extends State<_ActiveWalkBanner> {
                   Expanded(
                     child: Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.onPrimary,
                           fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
+                  Icon(Icons.chevron_right_rounded,
                       color: AppColors.onPrimary),
                 ],
               ),

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pet_medical_records_tab.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   Future<void> pumpTab(WidgetTester tester) async {
     final moka = samplePets.firstWhere((pet) => pet.name == 'Moka');
     await tester.pumpWidget(

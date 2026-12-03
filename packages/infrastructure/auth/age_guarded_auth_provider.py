@@ -19,7 +19,6 @@ from packages.core.application.ports.auth_provider import (
     AuthProvider,
     AuthSession,
 )
-from packages.core.application.services.account_pause import AccountPauseService
 from packages.core.domain.age.models import AgeBand, band_for
 from packages.core.domain.common.entity import utc_now
 from packages.core.domain.consent.account_consent_text import CURRENT_VERSIONS
@@ -58,6 +57,21 @@ def allow_missing_consent() -> Iterator[None]:
         _allow_missing_consent.reset(token)
 
 
+_chat_route: ContextVar[bool] = ContextVar("chat_route", default=False)
+
+
+@contextmanager
+def require_chat_notice() -> Iterator[None]:
+    """For the routes that make the chat answer: besides the Terms and the Privacy notice,
+    the owner must have acknowledged that Quokka does not handle emergencies (asked when
+    the first chat is opened, docs/compliance/22). No other route needs it."""
+    token = _chat_route.set(True)
+    try:
+        yield
+    finally:
+        _chat_route.reset(token)
+
+
 def forget_gate_cache(provider: object, owner_id: str) -> None:
     """Drops what the guard remembers about an owner (after a consent changed)."""
     if isinstance(provider, AgeGuardedAuthProvider):
@@ -81,7 +95,6 @@ class AgeGuardedAuthProvider(AuthProvider):
         inner: AuthProvider,
         repository: Callable[[], AccountAgeRepository],
         deletions: Callable[[], AccountDeletionRepository] | None = None,
-        pauses: Callable[[], AccountPauseService] | None = None,
         consents: Callable[[], AccountConsentsRepository] | None = None,
         enforce_consent: Callable[[], bool] | None = None,
         *,
@@ -91,10 +104,9 @@ class AgeGuardedAuthProvider(AuthProvider):
         self._inner = inner
         self._repository = repository
         self._deletions = deletions
-        self._pauses = pauses
         self._consents = consents
         self._enforce_consent = enforce_consent
-        self._consent_missing: dict[str, tuple[bool, float]] = {}
+        self._consent_missing: dict[str, tuple[frozenset[str], float]] = {}
         self._ttl = ttl_seconds
         self._clock = clock
         self._blocked: dict[str, tuple[str | None, float]] = {}
@@ -103,29 +115,26 @@ class AgeGuardedAuthProvider(AuthProvider):
         user = self._inner.get_current_user()
         if not _allow_closed_account.get():
             code = self._block_for(user.id)
-            if code == "account_paused" and self._pauses is not None:
-                # A paused account is usable again from the first sign-in made after
-                # the pause began; the session that paused it is refused.
-                if self._pauses().resume_if_signed_in_again(user.id, self._inner.last_sign_in_at()):
-                    self.forget(user.id)
-                    code = None
             if code is not None:
                 raise AgeRestrictedError(code)
             if (
                 not _allow_missing_consent.get()
                 and self._enforce_consent is not None
                 and self._enforce_consent()
-                and self._consent_missing_for(user.id)
             ):
-                raise ConsentRequiredError("consent_required")
+                needed = AccountConsentType.MANDATORY
+                if _chat_route.get():
+                    needed = needed | AccountConsentType.CHAT_REQUIRED
+                if self._consents_missing_for(user.id) & needed:
+                    raise ConsentRequiredError("consent_required")
         return user
 
-    def _consent_missing_for(self, owner_id: str) -> bool:
-        """True when the Terms or the Privacy notice are not accepted at the current
+    def _consents_missing_for(self, owner_id: str) -> frozenset[str]:
+        """The texts (Terms, Privacy notice, emergency notice) not accepted at the current
         version. Looked up at most once a minute per account; a failed lookup lets the
         caller through (an outage must not lock everybody out)."""
         if self._consents is None:
-            return False
+            return frozenset()
         now = self._clock()
         cached = self._consent_missing.get(owner_id)
         if cached is not None and cached[1] > now:
@@ -133,17 +142,18 @@ class AgeGuardedAuthProvider(AuthProvider):
         try:
             record = self._consents().get(owner_id)
             given = record.consents if record is not None else {}
-            missing = any(
-                not (
+            missing = frozenset(
+                key
+                for key in AccountConsentType.NOT_REVOCABLE
+                if not (
                     key in given
                     and given[key].granted
                     and given[key].version == CURRENT_VERSIONS[key]
                 )
-                for key in sorted(AccountConsentType.MANDATORY)
             )
         except Exception:  # noqa: BLE001 - fail open
             logger.warning("could not read the consent gate", exc_info=False)
-            return False
+            return frozenset()
         self._consent_missing[owner_id] = (missing, now + self._ttl)
         return missing
 
@@ -168,8 +178,6 @@ class AgeGuardedAuthProvider(AuthProvider):
                 code = "under_minimum_age"
             elif self._deletions is not None and self._deletions().get(owner_id) is not None:
                 code = "account_deactivated"
-            elif self._pauses is not None and self._pauses().is_paused(owner_id):
-                code = "account_paused"
         except Exception:  # noqa: BLE001 - fail open, see the class docstring
             logger.warning("could not read the account gate", exc_info=False)
             return None

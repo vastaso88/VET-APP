@@ -1,12 +1,15 @@
 import logging
+import re
 import uuid
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from apps.api.rate_limit import SlidingWindowLimiter, build_middleware
+from apps.api.request_errors import request_error_body
 from apps.api.request_language import request_language
 from apps.api.routes.account import router as account_router
 from apps.api.routes.account_age import router as account_age_router
@@ -16,9 +19,11 @@ from apps.api.routes.admin import router as admin_router
 from apps.api.routes.admin_age import router as admin_age_router
 from apps.api.routes.admin_llm_usage import router as admin_llm_usage_router
 from apps.api.routes.admin_pets import router as admin_pets_router
+from apps.api.routes.admin_support_erasure import router as admin_support_erasure_router
 from apps.api.routes.admin_user_actions import router as admin_user_actions_router
 from apps.api.routes.admin_users import router as admin_users_router
 from apps.api.routes.auth import router as auth_router
+from apps.api.routes.auth_pages import router as auth_pages_router
 from apps.api.routes.billing import router as billing_router
 from apps.api.routes.chat import router as chat_router
 from apps.api.routes.chat_attachments import router as chat_attachments_router
@@ -36,12 +41,12 @@ from apps.api.routes.marketplace_messages import router as marketplace_messages_
 from apps.api.routes.news import router as news_router
 from apps.api.routes.pets import router as pets_router
 from apps.api.routes.reminders import router as reminders_router
-from apps.api.routes.speech_to_text import router as speech_to_text_router
 from apps.api.routes.subscription import router as subscription_router
 from apps.api.routes.travel import router as travel_router
 from packages.bootstrap.container import get_container
 from packages.core.domain.common.language import language_from_accept_header
 from packages.core.domain.localization import translate
+from packages.core.domain.localized_errors import LocalizedValidationError
 from packages.core.domain.pet_profile.validation import PetInputError
 from packages.infrastructure.logging.logger import configure_logging
 from packages.infrastructure.telemetry.noop import setup_telemetry
@@ -51,6 +56,7 @@ from packages.shared.errors.base import (
     AgeRestrictedError,
     AuthenticationError,
     ConsentRequiredError,
+    ContentRefusedError,
     ConversationLimitError,
     MarketplaceRestrictedError,
     MarketplaceRulesRequiredError,
@@ -59,6 +65,7 @@ from packages.shared.errors.base import (
     ProviderError,
     QuotaExceededError,
     RequirementMissingError,
+    ServiceUnavailableError,
     SubscriptionRequiredError,
     ValidationError,
 )
@@ -161,11 +168,19 @@ async def inject_access_token(
     return response
 
 
+@app.exception_handler(ContentRefusedError)
+async def handle_content_refused(_: Request, exc: ContentRefusedError) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={"detail": str(exc), "code": exc.code, "terms": exc.terms},
+    )
+
+
 @app.exception_handler(RequirementMissingError)
 async def handle_requirement_missing(_: Request, exc: RequirementMissingError) -> JSONResponse:
     return JSONResponse(
         status_code=400,
-        content={"detail": exc.code, "code": exc.code, "message": exc.message, "fix": exc.fix},
+        content={"detail": exc.detail, "code": exc.code, "message": exc.message, "fix": exc.fix},
     )
 
 
@@ -180,8 +195,43 @@ async def handle_pet_input_error(request: Request, exc: PetInputError) -> JSONRe
     )
 
 
+@app.exception_handler(RequestValidationError)
+async def handle_request_validation(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """A body or a parameter that does not fit its schema: 422, as before, with the list the
+    apps read (`type`, `loc`) but a short sentence in the owner's language instead of FastAPI's
+    technical English, and never the text the owner typed (K08)."""
+    return JSONResponse(
+        status_code=422,
+        content=request_error_body(exc.errors(), request_language(request)),
+    )
+
+
+# "<thing> not found" (also "message not found in this conversation"): a thing that is not there,
+# or is not the caller's, answers 404 with the same `detail` the apps already map to a sentence.
+_NOT_FOUND = re.compile(r"^[a-z_]+ not found( in this conversation)?$")
+
+
 @app.exception_handler(ValidationError)
-async def handle_validation_error(_: Request, exc: ValidationError) -> JSONResponse:
+async def handle_validation_error(request: Request, exc: ValidationError) -> JSONResponse:
+    if isinstance(exc, LocalizedValidationError):
+        # `detail` is what it always was; `message` is the sentence in the caller's language.
+        return JSONResponse(
+            status_code=400,
+            content={
+                "detail": str(exc),
+                "code": exc.key,
+                "message": exc.message(request_language(request)),
+            },
+        )
+    if _NOT_FOUND.match(str(exc)):
+        return JSONResponse(
+            status_code=404,
+            content={
+                "detail": str(exc),
+                "code": "not_found",
+                "message": translate("not_found", request_language(request)),
+            },
+        )
     return JSONResponse(status_code=400, content={"detail": str(exc)})
 
 
@@ -331,11 +381,19 @@ async def handle_quota_exceeded(_: Request, exc: QuotaExceededError) -> JSONResp
 
 @app.exception_handler(ProviderError)
 async def handle_provider_error(_: Request, exc: ProviderError) -> JSONResponse:
-    # Provider error bodies (Groq quota lines, model names, request ids)
+    # Provider error bodies (quota lines, model names, request ids)
     # stay in the server log; the client gets a fixed message plus a
     # correlation id to quote when reporting the problem.
     error_id = uuid.uuid4().hex[:12]
     logger.warning("provider error %s: %s", error_id, exc)
+    if isinstance(exc, ServiceUnavailableError):
+        # A fixed text of ours, already in the owner's language.
+        wait = exc.retry_after_seconds
+        return JSONResponse(
+            status_code=502,
+            headers={"Retry-After": str(wait)} if wait is not None else None,
+            content={"detail": exc.message, "error_id": error_id},
+        )
     return JSONResponse(
         status_code=502,
         content={
@@ -356,12 +414,14 @@ async def handle_unexpected_error(_: Request, exc: Exception) -> JSONResponse:
 
 
 app.include_router(health_router)
+app.include_router(auth_pages_router)
 app.include_router(admin_router)
 app.include_router(admin_age_router)
 app.include_router(admin_llm_usage_router)
 app.include_router(admin_users_router)
 app.include_router(admin_pets_router)
 app.include_router(admin_user_actions_router)
+app.include_router(admin_support_erasure_router)
 app.include_router(lifecycle_router)
 app.include_router(auth_router)
 app.include_router(pets_router)
@@ -374,7 +434,6 @@ app.include_router(account_age_router)
 app.include_router(account_preferences_router)
 app.include_router(legal_router)
 app.include_router(chat_response_reports_router)
-app.include_router(speech_to_text_router)
 app.include_router(chat_attachments_router)
 app.include_router(subscription_router)
 app.include_router(billing_router)

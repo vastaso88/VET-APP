@@ -1,3 +1,4 @@
+from typing import Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
@@ -7,18 +8,23 @@ from apps.api.dependencies.container import get_container
 from apps.api.dependencies.subscription import allowlist_email, require_active_subscription
 from packages.core.application.services.upload_chat_attachment import UploadChatAttachmentInput
 from packages.core.domain.common.language import resolve_language
+from packages.infrastructure.auth.age_guarded_auth_provider import require_chat_notice
 
 router = APIRouter(prefix="/chat-attachments", tags=["chat-attachments"])
 
 
 @router.post("", dependencies=[Depends(require_active_subscription)])
 async def upload_attachment(
-    pet_id: str = Form(...),
+    pet_id: str = Form(..., max_length=100),
     file: UploadFile = File(...),
     accept_language: str | None = Header(default=None),
+    # "medical_record" from the record's upload page, "pet_condition" from an illness
+    # (2/12/2026); absent = chat, as before.
+    purpose: Literal["chat", "medical_record", "pet_condition"] = Form("chat"),
 ) -> dict[str, object]:
     container = get_container()
-    user = container.auth_provider.get_current_user()
+    with require_chat_notice():
+        user = container.auth_provider.get_current_user()
     file_bytes = await file.read()
     result = container.upload_chat_attachment_service().execute(
         UploadChatAttachmentInput(
@@ -30,6 +36,7 @@ async def upload_attachment(
             owner_display_name=user.display_name,
             quota_exempt=allowlist_email(user) in container.developer_emails,
             language=resolve_language(None, accept_language),
+            purpose=purpose,
         )
     )
     body: dict[str, object] = result.model_dump()

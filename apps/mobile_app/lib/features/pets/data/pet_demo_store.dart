@@ -26,13 +26,11 @@ enum _SaveOutcome { saved, failed, refusedByPlan }
 class PetSpeciesOption {
   const PetSpeciesOption({
     required this.label,
-    required this.avatarEmoji,
     required this.accentColor,
     required this.breeds,
   });
 
   final String label;
-  final String avatarEmoji;
   final Color accentColor;
   final List<String> breeds;
 }
@@ -51,7 +49,6 @@ class PetDemoStore {
   static final List<PetSpeciesOption> speciesOptions = [
     const PetSpeciesOption(
       label: 'Cane',
-      avatarEmoji: '🐶',
       accentColor: AppIdentityColors.tintGreen,
       breeds: [
         'Akita',
@@ -95,7 +92,6 @@ class PetDemoStore {
     ),
     const PetSpeciesOption(
       label: 'Gatto',
-      avatarEmoji: '🐱',
       accentColor: AppIdentityColors.tintAmber,
       breeds: [
         'Abissino',
@@ -127,31 +123,26 @@ class PetDemoStore {
     ),
     PetSpeciesOption(
       label: 'Piccoli mammiferi',
-      avatarEmoji: '🐹',
       accentColor: AppIdentityColors.tintYellow,
       breeds: smallMammalBreeds,
     ),
     PetSpeciesOption(
       label: 'Uccello',
-      avatarEmoji: '🦜',
       accentColor: AppIdentityColors.tintBlue,
       breeds: birdBreeds,
     ),
     PetSpeciesOption(
       label: 'Rettili e anfibi',
-      avatarEmoji: '🦎',
       accentColor: AppIdentityColors.tintOlive,
       breeds: reptileAmphibianBreeds,
     ),
     PetSpeciesOption(
       label: 'Pesce',
-      avatarEmoji: '🐠',
       accentColor: AppIdentityColors.tintTeal,
       breeds: aquariumFishSpecies,
     ),
     PetSpeciesOption(
       label: 'Altro',
-      avatarEmoji: '🐾',
       accentColor: AppIdentityColors.tintViolet,
       breeds: otherAnimalBreeds,
     ),
@@ -560,7 +551,8 @@ class PetDemoStore {
       nextVisitLabel: (row['next_visit_label'] ?? '').toString(),
       avatarEmoji: (row['avatar_emoji'] ?? (name.isEmpty ? '' : name[0].toUpperCase())).toString(),
       accentColor: _colorFromValue(row['accent_color_value']) ?? option.accentColor,
-      identityColor: _colorFromValue(row['identity_color_value']) ?? option.accentColor,
+      identityColor:
+          _colorFromValue(row['identity_color_value']) ?? defaultIdentityColorForId(id),
       dogSizeCategory: row['dog_size_category'] as String?,
       isMemorial: row['is_memorial'] as bool? ?? false,
       memorialDate: parsePetBirthDateLabel(row['memorial_date_label'] as String?),
@@ -699,6 +691,16 @@ class PetDemoStore {
     }
   }
 
+  /// The pet's photo as the server already has it (see
+  /// [PetPhotoRepository.setProfile]): every page shows it at once.
+  void setPhotoLocal(String petId, String storagePath) {
+    final pet = byId(petId);
+    if (pet == null) return;
+    _putLocal(pet.copyWith(photoPath: storagePath, clearPhoto: true));
+    changes.value++;
+    _saveToCache();
+  }
+
   /// Applies a consent decision to the in-memory pet and notifies listeners,
   /// so the records tab and anything else showing the pet update at once.
   void setMedicalRecordConsentLocal(String petId, bool granted) {
@@ -711,25 +713,31 @@ class PetDemoStore {
 
   /// Reads this pet's consent from its Supabase row (the same data the backend
   /// stores in `pet_profiles.medical_record_consent`). Null when unavailable.
-  Future<bool?> fetchMedicalRecordConsent(String petId) async {
+  Future<bool?> fetchMedicalRecordConsent(String petId) async =>
+      (await readMedicalRecordConsent(petId)).granted;
+
+  /// Same read, but telling "the server answered, no decision yet" (`reachable`
+  /// true, `granted` null) from "could not read it" (`reachable` false): the
+  /// first used to be shown as a connection problem.
+  Future<({bool reachable, bool? granted})> readMedicalRecordConsent(String petId) async {
     final client = _resolveClient();
-    if (client == null) return null;
+    if (client == null) return (reachable: false, granted: null);
     try {
       final row = await client
           .from('pet_profiles')
           .select('medical_record_consent')
           .eq('id', petId)
           .maybeSingle();
-      return _grantedFromConsentJson(row?['medical_record_consent']);
+      return (reachable: true, granted: _grantedFromConsentJson(row?['medical_record_consent']));
     } catch (_) {
-      return null;
+      return (reachable: false, granted: null);
     }
   }
 
   /// The consent text version the app shows today (see
   /// medical_record_consent_card.dart and, on the backend,
   /// packages/core/domain/medical_record/consent_text.py).
-  static const _currentConsentVersion = 'v5';
+  static const _currentConsentVersion = 'v6';
 
   /// A decision taken under an earlier consent text counts as no decision
   /// (2026-10-06): the switch shows "off / not decided" and the owner
@@ -795,7 +803,7 @@ class PetDemoStore {
       medicalNote: medicalNote.trim().isEmpty ? appL10n.petsDemoNewProfileNote : medicalNote.trim(),
       healthBadge: '',
       nextVisitLabel: appL10n.petsDemoNextVisitToPlan,
-      avatarEmoji: name.trim().isEmpty ? option.avatarEmoji : name.trim()[0].toUpperCase(),
+      avatarEmoji: name.trim().isEmpty ? '' : name.trim()[0].toUpperCase(),
       accentColor: option.accentColor,
       identityColor: identityColor,
       photoBytes: photoBytes,

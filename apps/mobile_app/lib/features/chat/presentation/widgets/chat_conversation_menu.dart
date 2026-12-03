@@ -11,6 +11,7 @@ import '../../../../shared/types/result.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../data/chat_demo_store.dart';
 import '../../domain/chat_models.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// The three-dot menu of one conversation: Rinomina, Esporta chat, Riassunto
 /// and Elimina. Used in the conversation header and on each conversation row.
@@ -30,25 +31,29 @@ class ChatConversationMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<_Action>(
       tooltip: context.l10n.chatMenuTooltip,
-      icon: const Icon(Icons.more_vert_rounded, color: AppColors.text),
+      icon: Icon(Icons.more_vert_rounded, color: AppColors.text),
       onSelected: (action) => _run(context, action),
       itemBuilder: (_) => [
         PopupMenuItem(
             value: _Action.rename, child: Text(context.l10n.chatMenuRename)),
         PopupMenuItem(
             value: _Action.export, child: Text(context.l10n.chatMenuExport)),
-        PopupMenuItem(
-            value: _Action.summary, child: Text(context.l10n.chatMenuSummary)),
+        // An animal in Ricordi gets no AI summary: the server refuses it.
+        if (PetDemoStore.instance.byName(petName)?.isMemorial != true)
+          PopupMenuItem(
+              value: _Action.summary,
+              child: Text(context.l10n.chatMenuSummary)),
         // The same decision as on the pet's page and in Settings.
         if (PetDemoStore.instance.byName(petName) != null)
           PopupMenuItem(
               value: _Action.clinicalConsent,
               child: Text(context.l10n.petsConsentCardTitle(petName))),
+        const PopupMenuDivider(),
         PopupMenuItem(
           value: _Action.delete,
           child: Text(
             context.l10n.commonDelete,
-            style: const TextStyle(color: AppColors.danger),
+            style: TextStyle(color: AppColors.danger),
           ),
         ),
       ],
@@ -100,7 +105,7 @@ class ChatConversationMenuButton extends StatelessWidget {
         '${message.author == ChatMessageAuthor.user ? you : assistant}: ${message.text}',
     ];
     // The transparency notice travels with the conversation (AI Act, art. 50).
-    final notice = context.l10n.chatAiNotice;
+    final notice = context.l10n.chatFixedLine;
     await SharePlus.instance.share(
       ShareParams(
         text: '$displayTitle\n$notice\n\n${lines.join('\n\n')}',
@@ -115,12 +120,13 @@ class ChatConversationMenuButton extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.chatRenameTitle),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-              labelText: dialogContext.l10n.chatRenameFieldLabel),
+        content: AppField(
+          label: dialogContext.l10n.chatRenameFieldLabel,
+          child: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+          ),
         ),
         actions: [
           TextButton(
@@ -197,7 +203,7 @@ class ChatConversationMenuButton extends StatelessWidget {
                     FilledButton.icon(
                       onPressed: () => SharePlus.instance.share(
                         ShareParams(
-                          text: '${context.l10n.chatAiNotice}\n\n$summary',
+                          text: '${context.l10n.chatFixedLine}\n\n$summary',
                           subject: displayTitle,
                         ),
                       ),
@@ -219,8 +225,11 @@ class ChatConversationMenuButton extends StatelessWidget {
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => SafeArea(
-        child: Padding(
+        // The whole text of the consent scrolls, whatever the text size.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: MedicalRecordConsentCard(pet: pet),
         ),

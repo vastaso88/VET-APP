@@ -7,6 +7,8 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../../shared/widgets/pill_row.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_format.dart';
@@ -14,20 +16,14 @@ import '../../domain/pet_models.dart';
 import '../../domain/pet_value_labels.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pets_scaffold.dart';
-import '../widgets/pets_state_views.dart';
 import 'pet_create_page.dart';
 import 'pet_detail_page.dart';
 import 'pet_memories_page.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../widgets/species_figure.dart';
 
 class PetsListPage extends StatefulWidget {
-  const PetsListPage({
-    super.key,
-    this.state = PetsScreenStatus.success,
-    this.errorMessage,
-  });
-
-  final PetsScreenStatus state;
-  final String? errorMessage;
+  const PetsListPage({super.key});
 
   @override
   State<PetsListPage> createState() => _PetsListPageState();
@@ -68,8 +64,6 @@ class _PetsListPageState extends State<PetsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.state;
-
     return PetsScaffold(
       title: context.l10n.petsListTitle,
       subtitle: petProfilesCountLabel(PetDemoStore.instance.list().length),
@@ -77,42 +71,27 @@ class _PetsListPageState extends State<PetsListPage> {
         // Ricordi is NOT up here on purpose: it sits quietly at the bottom of
         // the list (docs/product/17_ricordi_animali.md §2).
         IconButton(
+          tooltip: context.l10n.petsListEmptyOnlyMemoriesAction,
           onPressed: () => _openCreate(context),
           icon: const Icon(Icons.add_rounded),
           color: AppColors.onPrimary,
-          style: IconButton.styleFrom(backgroundColor: AppColors.primaryStrong),
+          style: IconButton.styleFrom(backgroundColor: AppColors.primary),
         ),
       ],
-      body: switch (state) {
-        PetsScreenStatus.loading =>
-          PetsLoadingView(label: context.l10n.petsListLoading),
-        PetsScreenStatus.error => PetsErrorView(
-            title: context.l10n.petsListErrorTitle,
-            subtitle: widget.errorMessage ?? context.l10n.petsListErrorDefault,
-            actionLabel: context.l10n.commonBack,
-            onRetry: () => Navigator.of(context).maybePop(),
-          ),
-        PetsScreenStatus.empty => PetsEmptyView(
-            title: context.l10n.petsListEmptyTitle,
-            subtitle: context.l10n.petsListEmptySubtitle,
-            actionLabel: context.l10n.petsListEmptyAction,
-            onAction: () => _openCreate(context),
-          ),
-        PetsScreenStatus.success => _PetsListContent(
-            pets: _pets,
-            selectedSpecies: _selectedSpecies,
-            onSpeciesChanged: (species) {
-              setState(() {
-                _selectedSpecies = species;
-                _pets = PetDemoStore.instance.list(species: _selectedSpecies);
-              });
-            },
-            onOpenPet: (pet) => _openDetail(context, pet),
-            memorialCount: PetDemoStore.instance.memorialPets().length,
-            onOpenMemories: () => _openMemories(context),
-            onCreate: () => _openCreate(context),
-          ),
-      },
+      body: _PetsListContent(
+        pets: _pets,
+        selectedSpecies: _selectedSpecies,
+        onSpeciesChanged: (species) {
+          setState(() {
+            _selectedSpecies = species;
+            _pets = PetDemoStore.instance.list(species: _selectedSpecies);
+          });
+        },
+        onOpenPet: (pet) => _openDetail(context, pet),
+        memorialCount: PetDemoStore.instance.memorialPets().length,
+        onOpenMemories: () => _openMemories(context),
+        onCreate: () => _openCreate(context),
+      ),
     );
   }
 
@@ -167,51 +146,39 @@ class _PetsListContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _SpeciesChip(
-                label: localizedSpeciesLabel('Tutti'),
-                selected: selectedSpecies == 'Tutti',
-                onTap: () => onSpeciesChanged('Tutti'),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              ...PetDemoStore.speciesOptions.map(
-                (option) => Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: _SpeciesChip(
-                    label: localizedSpeciesLabel(option.label),
-                    selected: selectedSpecies == option.label,
-                    onTap: () => onSpeciesChanged(option.label),
-                  ),
+        PillRow(
+          children: [
+            _SpeciesChip(
+              label: localizedSpeciesLabel('Tutti'),
+              selected: selectedSpecies == 'Tutti',
+              onTap: () => onSpeciesChanged('Tutti'),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            ...PetDemoStore.speciesOptions.map(
+              (option) => Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: _SpeciesChip(
+                  label: localizedSpeciesLabel(option.label),
+                  selected: selectedSpecies == option.label,
+                  onTap: () => onSpeciesChanged(option.label),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: pets.isEmpty
               ? Column(
                   children: [
-                    Expanded(
-                      child: Center(
-                        child: memorialCount > 0 && selectedSpecies == 'Tutti'
-                            ? _OnlyMemoriesEmpty(onCreate: onCreate)
-                            : Text(
-                                context.l10n.petsListFilterEmpty,
-                                style: AppTextStyles.body,
-                              ),
-                      ),
-                    ),
+                    Expanded(child: CenteredPageState(child: _empty(context))),
                     if (memorialCount > 0)
                       MemoriesListRow(count: memorialCount, onTap: onOpenMemories),
                   ],
                 )
               : ListView.separated(
                   itemCount: pets.length + (memorialCount > 0 ? 1 : 0),
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.border),
+                  separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
                   itemBuilder: (context, index) {
                     if (index == pets.length) {
                       return Padding(
@@ -227,40 +194,39 @@ class _PetsListContent extends StatelessWidget {
       ],
     );
   }
-}
 
-/// No active pet left, only memories: no "Crea pet" push — a new profile is
-/// offered softly, for whenever the owner wants it.
-class _OnlyMemoriesEmpty extends StatelessWidget {
-  const _OnlyMemoriesEmpty({required this.onCreate});
-
-  final VoidCallback onCreate;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.l10n.petsListEmptyOnlyMemoriesTitle,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.title.copyWith(fontSize: 17),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            context.l10n.petsListEmptyOnlyMemoriesSubtitle,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodySmall,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextButton(
-            onPressed: onCreate,
-            child: Text(context.l10n.petsListEmptyOnlyMemoriesAction),
-          ),
-        ],
-      ),
+  Widget _empty(BuildContext context) {
+    final l10n = context.l10n;
+    if (selectedSpecies != 'Tutti') {
+      return EmptyState.figure(
+        figure: SpeciesFigure(species: selectedSpecies, size: EmptyState.figureSize),
+        title: l10n.petsListFilterEmpty,
+        padding: EmptyState.insidePage,
+        action: FilledButton(
+          onPressed: onCreate,
+          child: Text(l10n.petsListEmptyOnlyMemoriesAction),
+        ),
+      );
+    }
+    if (memorialCount > 0) {
+      // No active pet left, only memories: no mascot and no push, a new profile
+      // is offered softly, for whenever the owner wants it.
+      return EmptyState.icon(
+        icon: Icons.auto_awesome_outlined,
+        title: l10n.petsListEmptyOnlyMemoriesTitle,
+        text: l10n.petsListEmptyOnlyMemoriesSubtitle,
+        padding: EmptyState.insidePage,
+        action: TextButton(
+          onPressed: onCreate,
+          child: Text(l10n.petsListEmptyOnlyMemoriesAction),
+        ),
+      );
+    }
+    return EmptyState(
+      title: l10n.petsListEmptyTitle,
+      text: l10n.petsListEmptySubtitle,
+      padding: EmptyState.insidePage,
+      action: FilledButton(onPressed: onCreate, child: Text(l10n.petsListEmptyAction)),
     );
   }
 }
@@ -285,7 +251,7 @@ class MemoriesListRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
           child: Row(
             children: [
-              const Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
+              Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -309,7 +275,7 @@ class MemoriesListRow extends StatelessWidget {
                 '$count',
                 style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
         ),
@@ -334,14 +300,7 @@ class _PetRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           child: Row(
             children: [
-              PetAvatar(
-                label: pet.avatarEmoji,
-                backgroundColor: pet.accentColor,
-                photoBytes: pet.photoBytes,
-                photoPath: pet.photoPath,
-                identityColor: pet.identityColor,
-                size: 52,
-              ),
+              PetRingAvatar(pet: pet, size: 52),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -349,14 +308,14 @@ class _PetRow extends StatelessWidget {
                   children: [
                     Text(
                       pet.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.title.copyWith(fontSize: 17),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodySmall,
                     ),
@@ -364,7 +323,7 @@ class _PetRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
         ),
@@ -386,22 +345,25 @@ class _SpeciesChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primaryStrong : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primaryStrong : AppColors.border),
-          ),
-          child: Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+    return MinTapTarget(
+      onTap: onTap,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+            ),
+            child: Text(
+              label,
+              style: AppTextStyles.caption.copyWith(
+                color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+              ),
             ),
           ),
         ),

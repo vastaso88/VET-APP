@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
@@ -103,8 +102,6 @@ Future<void> _pumpPage(WidgetTester tester, List<MarketplaceListing> listings) a
 }
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   setUp(() async {
     // The first-opening notice is not what these tests are about.
     SharedPreferences.setMockInitialValues({'vet_app.short_notice.marketplace': true});

@@ -1,4 +1,5 @@
 import { AdminShell } from "../../components/admin-shell";
+import { GeographicIngestionPanel } from "../../components/geographic-ingestion-panel";
 import { JobsFilterTable } from "../../components/jobs-filter-table";
 import {
   getAdminJobs,
@@ -28,6 +29,9 @@ export default async function JobsPage() {
 
   return (
     <AdminShell title="Ingestion jobs" eyebrow="Data operations">
+      {/* One-off import of the places around a chosen point (no data of any user). */}
+      <GeographicIngestionPanel />
+
       <section className="panel">
         <div className="panel-heading">
           <div>

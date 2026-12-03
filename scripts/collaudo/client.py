@@ -5,7 +5,6 @@
     python -m scripts.collaudo.client <chat> prepara                 # Terms, Privacy, age
     python -m scripts.collaudo.client <chat> animali                 # create the persona's pets
     python -m scripts.collaudo.client <chat> allega <animale> <file>  # photo/PDF for the chat
-    python -m scripts.collaudo.client <chat> detta <file audio>      # dictation
     python -m scripts.collaudo.client <chat> carica <bucket> <nome> <file>  # storage, like the app
     python -m scripts.collaudo.client <chat> chat <animale> "messaggio" [--nuova]
     python -m scripts.collaudo.client <chat> api GET /reminders
@@ -103,6 +102,12 @@ def registra_tempo(chat: str, metodo: str, path: str, risposta: Risposta, funzio
     )
 
 
+def fuso_locale_minuti() -> int:
+    """The offset the app would send from this computer: 60 in winter, 120 in summer in Italy."""
+    offset = datetime.now().astimezone().utcoffset()
+    return int(offset.total_seconds() // 60) if offset is not None else 0
+
+
 class Sessione:
     """A signed-in tester. Tokens live in `.local/collaudo/stato/<chat>.json`."""
 
@@ -116,9 +121,10 @@ class Sessione:
         self.base, self.indice = persone.risolvi_account(chat)
         self.persona = persone.persona(self.base)
         # `--lingua` (col-chloe-lingue switches language) wins over the persona's language;
-        # `--utc-offset` sends X-UTC-Offset-Minutes as the app does from the phone's time zone.
+        # The app always sends X-UTC-Offset-Minutes (without it the server counts UTC days);
+        # `--utc-offset` simulates a phone in another time zone.
         self.lingua = lingua or str(self.persona.get("lingua", "it"))
-        self.utc_offset = utc_offset
+        self.utc_offset = fuso_locale_minuti() if utc_offset is None else utc_offset
 
     # -- auth ---------------------------------------------------------------------------
     def _token_request(self, grant: str, body: dict[str, str]) -> dict[str, Any]:
@@ -176,10 +182,10 @@ class Sessione:
         return answer
 
     def _api_headers(self) -> dict[str, str]:
-        headers = {"Accept-Language": self.lingua}
-        if self.utc_offset is not None:
-            headers["X-UTC-Offset-Minutes"] = str(self.utc_offset)
-        return headers
+        return {
+            "Accept-Language": self.lingua,
+            "X-UTC-Offset-Minutes": str(self.utc_offset),
+        }
 
     def api(
         self,
@@ -216,12 +222,6 @@ class Sessione:
             {"pet_id": self._pet_id(animale)}, "file", file.name, file.read_bytes(), content_type
         )
         return self.api("POST", "/chat-attachments", raw=raw, funzione="referti_cartella")
-
-    def detta(self, file: Path) -> Risposta:
-        """A recorded question (audio file) to the dictation, as the app sends it."""
-        content_type = mimetypes.guess_type(file.name)[0] or "audio/webm"
-        raw = multipart({}, "file", file.name, file.read_bytes(), content_type)
-        return self.api("POST", "/speech-to-text", raw=raw, funzione="dettatura")
 
     def carica(self, bucket: str, nome: str, file: Path) -> Risposta:
         """A file straight into the twin's storage with the user's token, under the user's own
@@ -383,7 +383,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--lingua", default="", help="es. en-US, en-AU: sostituisce quella della persona"
     )
-    parser.add_argument("--utc-offset", type=int, default=None, help="minuti, es. 60 per UTC+1")
+    parser.add_argument(
+        "--utc-offset",
+        type=int,
+        default=None,
+        help="minuti, es. 60 per UTC+1 (senza: il fuso di questo PC, come fa l'app)",
+    )
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("accedi")
     sub.add_parser("prepara")
@@ -391,8 +396,6 @@ def main(argv: list[str] | None = None) -> int:
     attach = sub.add_parser("allega")
     attach.add_argument("animale")
     attach.add_argument("file", type=Path)
-    dictate = sub.add_parser("detta")
-    dictate.add_argument("file", type=Path)
     upload = sub.add_parser("carica")
     upload.add_argument("bucket")
     upload.add_argument("nome")
@@ -470,11 +473,9 @@ def main(argv: list[str] | None = None) -> int:
         print("accesso fatto")
     elif args.comando == "prepara":
         _print(session.prepara())
-    elif args.comando in ("allega", "detta", "carica"):
+    elif args.comando in ("allega", "carica"):
         if args.comando == "allega":
             answer = session.allega(args.animale, args.file)
-        elif args.comando == "detta":
-            answer = session.detta(args.file)
         else:
             answer = session.carica(args.bucket, args.nome, args.file)
         _print({"status": answer.status, "secondi": answer.total_ms / 1000, "body": answer.body})

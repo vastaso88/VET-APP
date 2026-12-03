@@ -17,9 +17,13 @@ import '../../data/billing_demo_store.dart';
 import '../../data/subscription_remote_data_source.dart';
 import '../../domain/billing_models.dart';
 import '../plan_over_pet_limit.dart';
+import '../widgets/cancel_subscription_section.dart';
 import '../widgets/plan_feature_list.dart';
 import '../widgets/store_subscription_section.dart';
 import '../../../../l10n/regional_defaults.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// "Abbonamento e metodi di pagamento" — reached from Impostazioni.
 /// Structured like the subscription/billing screen of most consumer apps:
@@ -106,37 +110,45 @@ class _BillingPageState extends State<BillingPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      // The plan arrives after the page is open: the whole page follows it.
+      ListenableBuilder(listenable: _store, builder: (context, _) => _page(context));
+
+  Widget _page(BuildContext context) {
     if (!BillingAccountPanel.demoEnabled && !_store.isTestPeriod) {
       return Scaffold(
-        appBar: AppBar(title: Text(context.l10n.billingTitle)),
-        body: ListView(children: [
-          _CurrentPlanCard(store: _store),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
-            child: StoreSubscriptionSection(),
+        appBar: PageHeader(title: context.l10n.billingTitle),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            AppSpacing.xxxl,
           ),
-          const BillingAccountPanel(),
-        ]),
+          children: [
+            _CurrentPlanCard(store: _store),
+            const CancelSubscriptionSection(),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: StoreSubscriptionSection(),
+            ),
+            const BillingAccountPanel(),
+          ],
+        ),
       );
     }
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(context.l10n.billingTitle, style: AppTextStyles.title),
-      ),
+      appBar: PageHeader(title: context.l10n.billingTitle),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {
             return ListView(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
+                AppSpacing.page,
+                0,
+                AppSpacing.page,
                 AppSpacing.xxxl,
               ),
               children: [
@@ -154,6 +166,7 @@ class _BillingPageState extends State<BillingPage> {
                   const SizedBox(height: AppSpacing.md),
                 ],
                 _CurrentPlanCard(store: _store),
+                const CancelSubscriptionSection(),
                 const SizedBox(height: AppSpacing.xl),
                 if (_store.isTestPeriod) ...[
                   const IncludedInAllPlansCard(),
@@ -228,7 +241,7 @@ class _TrialBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.celebration_outlined, color: AppColors.info, size: 20),
+          Icon(Icons.celebration_outlined, color: AppColors.info, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -275,7 +288,7 @@ class _TestPeriodBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.science_outlined, color: AppColors.info, size: 20),
+          Icon(Icons.science_outlined, color: AppColors.info, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -310,14 +323,8 @@ class _TestPeriodLimits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (features.isEmpty) return const SizedBox.shrink();
-    return Container(
+    return AppCard(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
       child: PlanFeatureList(features: features),
     );
   }
@@ -337,7 +344,7 @@ class _DeveloperBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.verified_user_outlined, color: AppColors.success, size: 20),
+          Icon(Icons.verified_user_outlined, color: AppColors.success, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
@@ -365,49 +372,57 @@ class _CurrentPlanCard extends StatelessWidget {
     final renewal = store.renewalDate;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.primaryStrong,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.billingCurrentPlanLabel,
-                  style: AppTextStyles.caption.copyWith(color: AppColors.onPrimary.withValues(alpha: 0.7)),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  plan?.displayName ??
-                      (store.isOnTrial
-                          ? context.l10n.billingTrialPlanName
-                          : context.l10n.billingNoPlanName),
-                  style: AppTextStyles.title.copyWith(color: AppColors.onPrimary),
-                ),
-                if (renewal != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    context.l10n.billingRenewalOn(
-                      formatAppDate(
-                        renewal,
-                        appNumericDatePattern(context.l10n.settingsNumericDatePattern),
-                      ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.billingCurrentPlanLabel,
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.onPrimary.withValues(alpha: 0.7)),
                     ),
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.onPrimary.withValues(alpha: 0.85)),
-                  ),
-                ],
-              ],
+                    const SizedBox(height: 2),
+                    Text(
+                      plan?.displayName ??
+                          (store.isOnTrial
+                              ? context.l10n.billingTrialPlanName
+                              : context.l10n.billingNoPlanName),
+                      style: AppTextStyles.title.copyWith(color: AppColors.onPrimary),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                plan == null ? Icons.spa_outlined : Icons.workspace_premium_outlined,
+                color: AppColors.onPrimary,
+                size: 32,
+              ),
+            ],
+          ),
+          if (renewal != null) ...[
+            const SizedBox(height: 2),
+            // The whole width of the card: «Disdici» below stays on the first screen.
+            Text(
+              context.l10n.billingRenewalOn(
+                formatAppDate(
+                  renewal,
+                  appNumericDatePattern(context.l10n.settingsNumericDatePattern),
+                ),
+              ),
+              style: AppTextStyles.bodySmall
+                  .copyWith(color: AppColors.onPrimary.withValues(alpha: 0.85)),
             ),
-          ),
-          Icon(
-            plan == null ? Icons.spa_outlined : Icons.workspace_premium_outlined,
-            color: AppColors.onPrimary,
-            size: 32,
-          ),
+          ],
         ],
       ),
     );
@@ -463,7 +478,7 @@ class _CyclePill extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
           ),
           child: Text(
             label,
@@ -495,13 +510,8 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: isCurrent ? AppColors.primary : AppColors.border, width: isCurrent ? 2 : 1),
-      ),
+    return AppCard(
+      selected: isCurrent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -536,7 +546,7 @@ class _PlanCard extends StatelessWidget {
                     onPressed: null,
                     style: OutlinedButton.styleFrom(
                       disabledForegroundColor: AppColors.mutedText,
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: AppColors.border),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
                     ),
                     child: Text(context.l10n.billingCurrentPlanButton),
@@ -571,7 +581,7 @@ class _PaymentMethodTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -584,7 +594,7 @@ class _PaymentMethodTile extends StatelessWidget {
               color: AppColors.info.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(AppRadii.medium),
             ),
-            child: const Icon(Icons.credit_card_outlined, size: 18, color: AppColors.info),
+            child: Icon(Icons.credit_card_outlined, size: 18, color: AppColors.info),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -606,7 +616,7 @@ class _PaymentMethodTile extends StatelessWidget {
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: AppColors.mutedText),
+            icon: Icon(Icons.more_vert_rounded, color: AppColors.mutedText),
             onSelected: (value) => value == 'default' ? onSetDefault() : onRemove(),
             itemBuilder: (context) => [
               if (!method.isDefault)
@@ -680,47 +690,55 @@ class _AddPaymentMethodDialogState extends State<_AddPaymentMethodDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DropdownButtonFormField<CardBrand>(
-              initialValue: _brand,
-              decoration: InputDecoration(labelText: context.l10n.billingCardBrandLabel),
-              items: CardBrand.values
-                  .map((brand) => DropdownMenuItem(value: brand, child: Text(brand.label)))
-                  .toList(),
-              onChanged: (value) => setState(() => _brand = value ?? _brand),
+            AppField(
+              label: context.l10n.billingCardBrandLabel,
+              child: DropdownButtonFormField<CardBrand>(
+                initialValue: _brand,
+                items: CardBrand.values
+                    .map((brand) => DropdownMenuItem(value: brand, child: Text(brand.label)))
+                    .toList(),
+                onChanged: (value) => setState(() => _brand = value ?? _brand),
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            TextFormField(
-              controller: _last4Controller,
-              decoration: InputDecoration(labelText: context.l10n.billingCardLast4Label),
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              validator: (value) =>
-                  (value == null || !RegExp(r'^\d{4}$').hasMatch(value)) ? context.l10n.billingCardLast4Error : null,
+            AppField(
+              label: context.l10n.billingCardLast4Label,
+              child: TextFormField(
+                controller: _last4Controller,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                validator: (value) =>
+                    (value == null || !RegExp(r'^\d{4}$').hasMatch(value)) ? context.l10n.billingCardLast4Error : null,
+              ),
             ),
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _expiryMonth,
-                    decoration: InputDecoration(labelText: context.l10n.billingExpiryMonthLabel),
-                    items: [
-                      for (var month = 1; month <= 12; month++)
-                        DropdownMenuItem(value: month, child: Text(month.toString().padLeft(2, '0'))),
-                    ],
-                    onChanged: (value) => setState(() => _expiryMonth = value ?? _expiryMonth),
+                  child: AppField(
+                    label: context.l10n.billingExpiryMonthLabel,
+                    child: DropdownButtonFormField<int>(
+                      initialValue: _expiryMonth,
+                      items: [
+                        for (var month = 1; month <= 12; month++)
+                          DropdownMenuItem(value: month, child: Text(month.toString().padLeft(2, '0'))),
+                      ],
+                      onChanged: (value) => setState(() => _expiryMonth = value ?? _expiryMonth),
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: DropdownButtonFormField<int>(
-                    initialValue: _expiryYear,
-                    decoration: InputDecoration(labelText: context.l10n.billingExpiryYearLabel),
-                    items: [
-                      for (var year = DateTime.now().year; year <= DateTime.now().year + 10; year++)
-                        DropdownMenuItem(value: year, child: Text('$year')),
-                    ],
-                    onChanged: (value) => setState(() => _expiryYear = value ?? _expiryYear),
+                  child: AppField(
+                    label: context.l10n.billingExpiryYearLabel,
+                    child: DropdownButtonFormField<int>(
+                      initialValue: _expiryYear,
+                      items: [
+                        for (var year = DateTime.now().year; year <= DateTime.now().year + 10; year++)
+                          DropdownMenuItem(value: year, child: Text('$year')),
+                      ],
+                      onChanged: (value) => setState(() => _expiryYear = value ?? _expiryYear),
+                    ),
                   ),
                 ),
               ],
@@ -777,7 +795,7 @@ class _Row extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
@@ -799,7 +817,7 @@ class _Row extends StatelessWidget {
                   style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
         ),

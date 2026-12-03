@@ -94,7 +94,7 @@ class _TutorialPageState extends State<TutorialPage> {
                     width: i == _index ? 20 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _index ? AppColors.primary : AppColors.border,
+                      color: i == _index ? AppColors.primary : AppColors.borderStrong,
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                   ),
@@ -106,10 +106,6 @@ class _TutorialPageState extends State<TutorialPage> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _next,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
-                  ),
                   child: Text(isLast ? context.l10n.firstRunTutorialStart : context.l10n.commonNext),
                 ),
               ),

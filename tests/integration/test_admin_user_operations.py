@@ -88,7 +88,13 @@ class Database:
             )
         )
 
-    def table(self, table: str) -> Query:
+    def table(self, table: str) -> Any:
+        if table == "admin_access_log":
+            # The portal's access register: written, never read back here.
+            register = self.data.setdefault(table, [])
+            return SimpleNamespace(
+                insert=lambda rows: SimpleNamespace(execute=lambda: register.extend(rows))
+            )
         return Query(self.data.get(table, []))
 
 

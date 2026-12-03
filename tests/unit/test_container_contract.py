@@ -33,7 +33,6 @@ IN_MEMORY = {
     "account_age_repository": "InMemoryAccountAgeRepository",
     "account_consents_repository": "InMemoryAccountConsentsRepository",
     "account_deletion_repository": "InMemoryAccountDeletionRepository",
-    "account_pause_repository": "InMemoryAccountPauseRepository",
     "answer_cache_repository": "InMemoryAnswerCacheRepository",
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "InMemoryChatAttachmentRepository",
@@ -48,7 +47,9 @@ IN_MEMORY = {
     "evidence_retriever": "InMemoryEvidenceRetriever",
     "geocoding_service": "GeocodingService",
     "image_analyzer": "EchoImageAnalyzer",
+    "listing_photo_vault": "InMemoryListingPhotoVault",
     "listing_report_repository": "InMemoryListingReportRepository",
+    "listing_review_repository": "InMemoryListingReviewRepository",
     "llm_budget": "LlmBudget",
     "llm_client": "InstrumentedLLMClient",
     "llm_usage_repository": "InMemoryLlmUsageRepository",
@@ -65,7 +66,6 @@ IN_MEMORY = {
     "radar_places_source": "OverpassRadarPlacesSource",
     "radar_reports_repository": "InMemoryRadarReportsRepository",
     "reminder_repository": "InMemoryReminderRepository",
-    "speech_to_text_provider": "EchoSpeechToTextProvider",
     "store_entitlement_repository": "InMemoryStoreEntitlementRepository",
     "subscription_repository": "InMemorySubscriptionRepository",
     "user_device_repository": "InMemoryUserDeviceRepository",
@@ -77,7 +77,6 @@ SUPABASE = {
     "account_age_repository": "SupabaseAccountAgeRepository",
     "account_consents_repository": "SupabaseAccountConsentsRepository",
     "account_deletion_repository": "SupabaseAccountDeletionRepository",
-    "account_pause_repository": "SupabaseAccountPauseRepository",
     "answer_cache_repository": "SupabaseAnswerCacheRepository",
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "SupabaseChatAttachmentRepository",
@@ -92,7 +91,9 @@ SUPABASE = {
     "evidence_retriever": "SupabaseEvidenceRetriever",
     "geocoding_service": "GeocodingService",
     "image_analyzer": "EchoImageAnalyzer",
+    "listing_photo_vault": "SupabaseListingPhotoVault",
     "listing_report_repository": "SupabaseListingReportRepository",
+    "listing_review_repository": "SupabaseListingReviewRepository",
     "llm_budget": "LlmBudget",
     "llm_client": "InstrumentedLLMClient",
     "llm_usage_repository": "SupabaseLlmUsageRepository",
@@ -110,7 +111,6 @@ SUPABASE = {
     "radar_places_source": "OverpassRadarPlacesSource",
     "radar_reports_repository": "SupabaseRadarReportsRepository",
     "reminder_repository": "SupabaseReminderRepository",
-    "speech_to_text_provider": "EchoSpeechToTextProvider",
     "store_entitlement_repository": "SupabaseStoreEntitlementRepository",
     "subscription_repository": "SupabaseSubscriptionRepository",
     "user_device_repository": "SupabaseUserDeviceRepository",
@@ -129,12 +129,11 @@ FACTORIES_RETURNING_NONE_WITHOUT_CONFIGURATION = [
     "store_billing_service",
 ]
 FACTORIES_WITH_ARGUMENTS = ["cached_access", "owner_can_write_on_marketplace"]
-PROPERTIES = ["photo_reading_enabled"]
+PROPERTIES = ["marketplace_photo_base", "photo_reading_enabled"]
 
 PUBLIC_NAMES = [
     "account_deletion_service",
     "account_eraser",
-    "account_pause_service",
     "age_gate_service",
     "age_review_admin_service",
     "apple_signed_data_decoder",
@@ -146,9 +145,11 @@ PUBLIC_NAMES = [
     "create_reminder_service",
     "delete_account_service",
     "delete_conversation_service",
+    "delete_listing_service",
     "edit_chat_message_service",
     "event_catalog_repository",
     "event_submission_repository",
+    "exit_notice_service",
     "export_account_data_service",
     "get_account_consents_service",
     "get_or_create_subscription_service",
@@ -161,14 +162,18 @@ PUBLIC_NAMES = [
     "list_nearby_radar_places_service",
     "list_pet_profiles_service",
     "list_reminders_service",
+    "listing_review_service",
     "llm_usage_report_service",
     "mark_not_helpful_service",
     "marketplace_messaging_moderation_service",
     "marketplace_messaging_service",
+    "marketplace_photo_base",
+    "notice_mailer",
     "owner_can_write_on_marketplace",
     "owner_limits_lookup",
     "pet_news_service",
     "photo_reading_enabled",
+    "prune_removed_listings_service",
     "radar_community_view",
     "radar_open_sources",
     "radar_report_settings",
@@ -181,13 +186,13 @@ PUBLIC_NAMES = [
     "retention_dry_run_service",
     "select_plan_service",
     "send_chat_message_service",
+    "session_revoker",
     "set_account_consent_service",
     "set_medical_record_consent_service",
     "store_billing_service",
     "submit_competence_claim_service",
     "submit_event_service",
     "submit_radar_report_service",
-    "transcribe_audio_service",
     "travel_cards_service",
     "underage_review_dry_run_service",
     "update_listing_service",
@@ -204,7 +209,6 @@ BUILD_HOOKS = [
     "_build_account_deletion_repository",
     "_build_account_eraser",
     "_build_account_exporter",
-    "_build_account_pause_repository",
     "_build_answer_cache_repository",
     "_build_auth_provider",
     "_build_chat_attachment_repository",
@@ -219,7 +223,9 @@ BUILD_HOOKS = [
     "_build_evidence_retriever",
     "_build_image_analyzer",
     "_build_inner_auth_provider",
+    "_build_listing_photo_vault",
     "_build_listing_report_repository",
+    "_build_listing_review_repository",
     "_build_llm_client",
     "_build_llm_usage_repository",
     "_build_local_activity_repository",
@@ -234,8 +240,9 @@ BUILD_HOOKS = [
     "_build_radar_catalog_repository",
     "_build_radar_places_repository",
     "_build_radar_reports_repository",
+    "_build_renewal_notice_log",
+    "_build_renewal_notice_service",
     "_build_repositories",
-    "_build_speech_to_text_provider",
     "_build_store_entitlement_repository",
     "_build_subscription_repository",
     "_build_user_device_repository",
@@ -263,7 +270,6 @@ MODULE_NAMES = [
     "_resolve_subscription_test_plan",
     "answer_models",
     "get_container",
-    "groq_reserve_configured",
     "reset_container",
     "resolve_memorial_pets_max",
 ]
@@ -288,7 +294,6 @@ PINNED = {
     "llm_provider": "echo",
     "pii_anonymizer_backend": "rules",
     "vision_provider": "echo",
-    "stt_provider": "echo",
     "billing_account_token_secret": "",
     "subscription_test_plan": "",
     "email_sending_enabled": False,
@@ -445,7 +450,7 @@ def test_get_container_is_cached_per_process_and_reset_starts_a_new_one() -> Non
 # --- what tests and jobs override on the instance --------------------------------
 
 
-def test_replacing_the_eraser_hook_reaches_both_services_that_erase_accounts(
+def test_replacing_the_eraser_hook_reaches_the_service_that_erases_accounts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     container = ApplicationContainer(_settings())
@@ -453,7 +458,6 @@ def test_replacing_the_eraser_hook_reaches_both_services_that_erase_accounts(
     monkeypatch.setattr(container, "_build_account_eraser", lambda: fake)
 
     assert _holds(container.account_deletion_service(), fake)
-    assert _holds(container.account_pause_service(), fake)
 
 
 def test_replacing_a_repository_or_the_settings_changes_what_the_next_factory_builds(
@@ -517,7 +521,7 @@ def test_supabase_configuration_wires_supabase_collaborators_with_fake_clients(
     assert type(inner).__name__ == "SupabaseAuthProvider"
     # Construction asks for the service-role client once per collaborator and for the
     # anon client once (the auth provider); `client.py` turns the former into one per process.
-    assert (fake_supabase.service, fake_supabase.public) == (31, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (32, 1)
 
 
 def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_client(
@@ -527,7 +531,9 @@ def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_
     for name in _factories():
         getattr(container, name)()
 
-    assert (fake_supabase.service, fake_supabase.public) == (40, 1)
+    # Every factory builds its lazy collaborators too (the notices build the deletion service;
+    # the session revoker has its own admin client).
+    assert (fake_supabase.service, fake_supabase.public) == (42, 1)
     assert type(container._event_catalog_repository).__name__ == "SupabaseEventCatalogRepository"
     submissions = type(container._event_submission_repository).__name__
     assert submissions == "SupabaseEventSubmissionRepository"

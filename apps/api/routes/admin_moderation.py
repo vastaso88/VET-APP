@@ -1,16 +1,26 @@
 """Admin moderation: chat, radar, marketplace reports and marketplace restrictions."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Any, Literal, get_args
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
+from apps.api.routes.admin_access_log import record_admin_access
 from apps.api.routes.admin_common import (
     _admin_client,
     _require_admin,
 )
+from packages.core.application.services.listing_review import (
+    ListingReviewConflictError,
+    ListingReviewNotFoundError,
+    ListingReviewService,
+)
+from packages.core.domain.marketplace.content_review import RemovalReason
+from packages.core.domain.marketplace.models import ListingReportReason
+from packages.core.domain.marketplace.photos import owner_links
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -27,7 +37,16 @@ class RadarModerationRequest(BaseModel):
 
 class MarketplaceModerationRequest(BaseModel):
     action: Literal["remove_listing", "dismiss_report", "restore_listing", "reopen_report"]
+    # What the seller is told when the ad is taken down; the report's own reason when
+    # the team does not choose another.
+    removal_reason: RemovalReason | None = None
     resolution_note: str | None = Field(default=None, max_length=1000)
+
+
+class ListingReviewDecisionRequest(BaseModel):
+    outcome: Literal["checked", "removed", "restored"]
+    reason: Literal["food", "supplement", "medicine", "other"] | None = None
+    note: str | None = Field(default=None, max_length=1000)
 
 
 class MarketplaceMessageModerationRequest(BaseModel):
@@ -117,6 +136,51 @@ def admin_marketplace_message_reports() -> dict[str, object]:
     return {"reports": get_container().marketplace_messaging_moderation_service().queue()}
 
 
+# Published ads whose seller confirmed they sell no food, supplements or treatments, to be
+# checked by the team (content_review.py).
+@router.get("/moderation/listing_reviews")
+def admin_listing_reviews() -> dict[str, object]:
+    _require_admin()
+    return {"reviews": get_container().listing_review_service().queue()}
+
+
+@router.get("/moderation/listing_reviews/{review_id}")
+def admin_listing_review_detail(review_id: str) -> dict[str, object]:
+    _require_admin()
+    detail = get_container().listing_review_service().detail(review_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Listing review not found")
+    return {"item": detail}
+
+
+@router.post("/moderation/listing_reviews/{review_id}")
+def admin_decide_listing_review(
+    review_id: str, request: ListingReviewDecisionRequest
+) -> dict[str, object]:
+    admin = _require_admin()
+    if request.outcome == "removed" and request.reason is None:
+        raise HTTPException(status_code=422, detail="A removal needs a reason")
+    try:
+        listing = (
+            get_container()
+            .listing_review_service()
+            .decide(
+                review_id,
+                request.outcome,
+                admin_id=admin.id,
+                reason=request.reason,
+                note=request.note,
+            )
+        )
+    except ListingReviewNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Listing review not found") from exc
+    except ListingReviewConflictError as exc:
+        raise HTTPException(
+            status_code=409, detail="The ad changed or was already decided: reload it"
+        ) from exc
+    return {"listing_id": listing.id, "listing_status": listing.status}
+
+
 @router.get("/moderation/{queue}/{item_id}")
 def admin_moderation_detail(queue: str, item_id: str) -> dict[str, object]:
     admin = _require_admin()
@@ -132,6 +196,7 @@ def admin_moderation_detail(queue: str, item_id: str) -> dict[str, object]:
         return {"queue": queue, "item": detail}
 
     client = _admin_client()
+    record_admin_access(admin.id, "moderation_item", client=client)
 
     if queue == "radar":
         response = (
@@ -185,7 +250,7 @@ def admin_moderation_detail(queue: str, item_id: str) -> dict[str, object]:
             .execute()
         )
         listing_rows = getattr(listing_response, "data", None) or []
-        report["listing"] = listing_rows[0] if listing_rows else None
+        report["listing"] = _with_own_photos(listing_rows[0]) if listing_rows else None
         return {"queue": queue, "item": report}
 
     raise HTTPException(status_code=404, detail="Unknown moderation queue")
@@ -277,6 +342,32 @@ def admin_resolve_radar_report(
     return {"report": (getattr(updated, "data", None) or [report])[0]}
 
 
+def _with_own_photos(listing: dict[str, Any]) -> dict[str, Any]:
+    """Only the files of the ad."""
+    links = listing.get("photo_urls")
+    return {
+        **listing,
+        "photo_urls": owner_links(
+            [link for link in links if isinstance(link, str)] if isinstance(links, list) else [],
+            str(listing.get("id") or ""),
+            str(listing.get("owner_id") or ""),
+            get_container().marketplace_photo_base,
+        ),
+    }
+
+
+def _report_reason(reason: object) -> RemovalReason:
+    known: tuple[RemovalReason, ...] = get_args(ListingReportReason)
+    return next((item for item in known if item == reason), "other")
+
+
+def _decide_reported(decide: Callable[[ListingReviewService], object]) -> None:
+    try:
+        decide(get_container().listing_review_service())
+    except ListingReviewNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="The listing is gone") from exc
+
+
 @router.post("/moderation/marketplace/{report_id}")
 def admin_resolve_marketplace_report(
     report_id: str,
@@ -299,9 +390,14 @@ def admin_resolve_marketplace_report(
     now = datetime.now(UTC).isoformat()
 
     if request.action == "remove_listing":
-        client.table("marketplace_listings").update({"status": "removed", "updated_at": now}).eq(
-            "id", listing_id
-        ).execute()
+        _decide_reported(
+            lambda service: service.remove_reported(
+                listing_id,
+                request.removal_reason or _report_reason(report.get("reason")),
+                admin_id=admin.id,
+                note=request.resolution_note,
+            )
+        )
         report_update = {
             "status": "resolved",
             "resolution_action": "remove_listing",
@@ -318,9 +414,7 @@ def admin_resolve_marketplace_report(
             "resolved_by_admin_id": admin.id,
         }
     elif request.action == "restore_listing":
-        client.table("marketplace_listings").update({"status": "active", "updated_at": now}).eq(
-            "id", listing_id
-        ).execute()
+        _decide_reported(lambda service: service.restore_reported(listing_id, admin_id=admin.id))
         report_update = {
             "status": "resolved",
             "resolution_action": "restore_listing",

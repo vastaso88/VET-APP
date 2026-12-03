@@ -39,7 +39,7 @@ from packages.core.application.ports.user_location_repository import UserLocatio
 from packages.core.application.ports.weight_measurement_repository import (
     WeightMeasurementRepository,
 )
-from packages.core.domain.consent.models import AccountConsents
+from packages.core.domain.consent.models import AccountConsents, ConsentRecord
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import Conversation
 from packages.core.domain.coverage.models import RadarCoverage
@@ -57,7 +57,11 @@ from packages.core.domain.marketplace.models import (
 )
 from packages.core.domain.medical_record.models import ClinicalEvent, PetCondition
 from packages.core.domain.pet_profile.models import PetProfile
-from packages.core.domain.pet_profile.weight_measurement import WeightMeasurement
+from packages.core.domain.pet_profile.weight_measurement import (
+    EARLIEST_WEIGHT_DATE,
+    WeightMeasurement,
+    latest_allowed_date,
+)
 from packages.core.domain.radar_places.competences import RadarCompetenceClaim
 from packages.core.domain.radar_places.models import (
     RadarCountryCoverage,
@@ -170,6 +174,17 @@ class InMemoryWeightMeasurementRepository(WeightMeasurementRepository):
     ) -> WeightMeasurement | None:
         return self._latest(owner_id, pet_id, with_body_condition=True)
 
+    def recent_for_pet(self, owner_id: str, pet_id: str, limit: int) -> list[WeightMeasurement]:
+        own = [
+            measurement
+            for owner, measurement in self._items
+            if owner == owner_id
+            and measurement.pet_id == pet_id
+            and EARLIEST_WEIGHT_DATE <= measurement.measured_at <= latest_allowed_date()
+        ]
+        # a stable sort keeps the order of the same day
+        return sorted(own, key=lambda measurement: measurement.measured_at)[-limit:]
+
     def _latest(
         self, owner_id: str, pet_id: str, *, with_body_condition: bool
     ) -> WeightMeasurement | None:
@@ -178,6 +193,7 @@ class InMemoryWeightMeasurementRepository(WeightMeasurementRepository):
             for owner, measurement in self._items
             if owner == owner_id
             and measurement.pet_id == pet_id
+            and EARLIEST_WEIGHT_DATE <= measurement.measured_at <= latest_allowed_date()
             and (not with_body_condition or measurement.body_condition is not None)
         ]
         if not own:
@@ -198,6 +214,10 @@ class InMemoryClinicalEventRepository(ClinicalEventRepository):
     def list_by_pet(self, pet_id: str) -> list[ClinicalEvent]:
         return [item for item in self._items if item.pet_id == pet_id]
 
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        wanted = set(attachment_ids)
+        return {item.attachment_id for item in self._items if item.attachment_id in wanted}
+
 
 class InMemoryPetConditionRepository(PetConditionRepository):
     def __init__(self, seed: list[PetCondition] | None = None) -> None:
@@ -210,10 +230,15 @@ class InMemoryPetConditionRepository(PetConditionRepository):
     def list_by_pet(self, pet_id: str) -> list[PetCondition]:
         return [item for item in self._items if item.pet_id == pet_id]
 
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        wanted = set(attachment_ids)
+        return {item.attachment_id for item in self._items if item.attachment_id in wanted}
+
 
 class InMemoryAccountConsentsRepository(AccountConsentsRepository):
     def __init__(self) -> None:
         self._items: dict[str, AccountConsents] = {}
+        self._lock = threading.Lock()
 
     def get(self, owner_id: str) -> AccountConsents | None:
         return self._items.get(owner_id)
@@ -221,6 +246,15 @@ class InMemoryAccountConsentsRepository(AccountConsentsRepository):
     def save(self, account_consents: AccountConsents) -> AccountConsents:
         self._items[account_consents.owner_id] = account_consents
         return account_consents
+
+    def record(self, owner_id: str, consent_key: str, decision: ConsentRecord) -> AccountConsents:
+        with self._lock:
+            known = self._items.get(owner_id) or AccountConsents(owner_id=owner_id)
+            updated = known.model_copy(
+                update={"consents": {**known.consents, consent_key: decision}}
+            )
+            self._items[owner_id] = updated
+            return updated
 
 
 class InMemorySubscriptionRepository(SubscriptionRepository):
@@ -497,6 +531,42 @@ class InMemoryMarketplaceListingRepository(MarketplaceListingRepository):
             if item_id in self._items
         }
 
+    def list_by_owner(self, owner_id: str, limit: int) -> list[MarketplaceListing]:
+        mine = [item for item in self._items.values() if item.owner_id == owner_id]
+        mine.sort(key=lambda item: item.created_at, reverse=True)
+        return mine[:limit]
+
+    def delete(self, listing_id: str) -> None:
+        self._items.pop(listing_id, None)
+
+    def list_after(self, listing_id: str, limit: int) -> list[MarketplaceListing]:
+        ids = sorted(item_id for item_id in self._items if item_id > listing_id)
+        return [self._items[item_id] for item_id in ids[:limit]]
+
+    def set_photos(self, listing_id: str, photo_urls: list[str]) -> None:
+        listing = self._items.get(listing_id)
+        if listing is not None:
+            self._items[listing_id] = listing.model_copy(update={"photo_urls": photo_urls})
+
+    def list_hidden(self, limit: int) -> list[MarketplaceListing]:
+        hidden = [
+            item for item in self._items.values() if item.status in ("removed", "removed_policy")
+        ]
+        hidden.sort(key=lambda item: item.updated_at)
+        return hidden[:limit]
+
+    def record_reports(self, listing_id: str, count: int, *, hide: bool) -> None:
+        listing = self._items.get(listing_id)
+        if listing is None:
+            return
+        updates: dict[str, object] = {"report_count": count}
+        if hide and listing.status in ("active", "reserved"):
+            updates["status"] = "removed"
+        self._items[listing_id] = listing.model_copy(update=updates)
+
+    def list_by_ids(self, listing_ids: list[str]) -> list[MarketplaceListing]:
+        return [self._items[item_id] for item_id in set(listing_ids) if item_id in self._items]
+
 
 class InMemoryListingReportRepository(ListingReportRepository):
     def __init__(self) -> None:
@@ -508,6 +578,9 @@ class InMemoryListingReportRepository(ListingReportRepository):
 
     def list_by_listing(self, listing_id: str) -> list[ListingReport]:
         return [item for item in self._items if item.listing_id == listing_id]
+
+    def list_by_listings(self, listing_ids: list[str]) -> list[ListingReport]:
+        return [item for item in self._items if item.listing_id in set(listing_ids)]
 
 
 class InMemoryChatResponseReportRepository(ChatResponseReportRepository):
@@ -556,11 +629,18 @@ class InMemoryChatAttachmentRepository(ChatAttachmentRepository):
     def list_by_conversation(self, conversation_id: str) -> list[ChatAttachment]:
         return [a for a in self._items.values() if a.conversation_id == conversation_id]
 
-    def list_orphans_before(self, cutoff: datetime, *, limit: int = 200) -> list[ChatAttachment]:
-        orphans = [
-            a for a in self._items.values() if a.conversation_id is None and a.created_at < cutoff
-        ]
-        return orphans[:limit]
+    def list_orphans_before(
+        self, cutoff: datetime, *, limit: int = 200, offset: int = 0
+    ) -> list[ChatAttachment]:
+        orphans = sorted(
+            (
+                a
+                for a in self._items.values()
+                if a.conversation_id is None and a.created_at < cutoff
+            ),
+            key=lambda a: (a.created_at, a.id),
+        )
+        return orphans[offset : offset + limit]
 
     def delete(self, attachment_id: str) -> None:
         self._items.pop(attachment_id, None)
@@ -609,10 +689,6 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
             if start <= d <= end
         ]
 
-    def mark_exhausted(self, model: str, day: date, until: datetime) -> None:
-        usage = self._daily.setdefault((day, model), ModelDailyUsage(day=day, model=model))
-        usage.exhausted_until = until
-
     def add_user_message(self, owner_id: str, day: date) -> int:
         return self.add_user_usage(owner_id, day, "messages")
 
@@ -620,6 +696,13 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
         key = (owner_id, day)
         counters = self._user_usage.setdefault(key, {})
         counters[kind] = counters.get(kind, 0) + 1
+        self._user_messages[key] = counters.get("messages", 0)
+        return counters[kind]
+
+    def remove_user_usage(self, owner_id: str, day: date, kind: str) -> int:
+        key = (owner_id, day)
+        counters = self._user_usage.setdefault(key, {})
+        counters[kind] = max(0, counters.get(kind, 0) - 1)
         self._user_messages[key] = counters.get("messages", 0)
         return counters[kind]
 

@@ -8,31 +8,11 @@ import '../../../../l10n/l10n.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_details.dart';
 import '../../domain/pet_value_labels.dart';
+import '../../../../shared/widgets/app_field.dart';
+import 'species_figure.dart';
 
 /// Shared by the single-page profile form and the step-by-step creation flow:
 /// the fields that exist in both.
-
-/// The look of every text/dropdown field of the pet forms.
-InputDecoration petFieldDecoration(String label, String hint) {
-  return InputDecoration(
-    labelText: label,
-    hintText: hint,
-    filled: true,
-    fillColor: AppColors.surfaceElevated,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.border),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.border),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
-    ),
-  );
-}
 
 /// Maschio / Femmina / Non so. Neutering is a separate switch, not a sex value.
 /// Leaving it unselected is the same as "Non so".
@@ -53,11 +33,7 @@ class PetSexField extends FormField<String> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  context.l10n.petsFormSexLabel,
-                  style: AppTextStyles.caption,
-                ),
-                const SizedBox(height: AppSpacing.xs),
+                FieldLabel(context.l10n.petsFormSexLabel),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<String>(
@@ -83,13 +59,6 @@ class PetSexField extends FormField<String> {
                       state.didChange(selection.first);
                       onChanged(selection.first);
                     },
-                    style: ButtonStyle(
-                      textStyle: WidgetStatePropertyAll(
-                        AppTextStyles.bodySmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -98,8 +67,8 @@ class PetSexField extends FormField<String> {
         );
 }
 
-/// One chip per species, each with its emoji (the same one the pet's avatar
-/// falls back to).
+/// One chip per species, each with its figure (the one the pet's avatar falls
+/// back to).
 class PetSpeciesChips extends FormField<String> {
   PetSpeciesChips({
     required String? value,
@@ -119,7 +88,7 @@ class PetSpeciesChips extends FormField<String> {
                   children: [
                     for (final option in PetDemoStore.speciesOptions)
                       _SpeciesChoiceChip(
-                        emoji: option.avatarEmoji,
+                        species: option.label,
                         label: localizedSpeciesLabel(option.label),
                         selected: state.value == option.label,
                         onTap: () {
@@ -129,19 +98,19 @@ class PetSpeciesChips extends FormField<String> {
                       ),
                   ],
                 ),
-                if (state.hasError)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      top: AppSpacing.xs,
-                      left: AppSpacing.xs,
-                    ),
-                    child: Text(
-                      state.errorText!,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.danger,
-                      ),
+                // The place of the error is kept: nothing jumps when it comes.
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSpacing.xs,
+                    left: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    state.errorText ?? ' ',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.danger,
                     ),
                   ),
+                ),
               ],
             );
           },
@@ -150,13 +119,13 @@ class PetSpeciesChips extends FormField<String> {
 
 class _SpeciesChoiceChip extends StatelessWidget {
   const _SpeciesChoiceChip({
-    required this.emoji,
+    required this.species,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final String emoji;
+  final String species;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -179,16 +148,20 @@ class _SpeciesChoiceChip extends StatelessWidget {
               vertical: AppSpacing.sm,
             ),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primaryStrong : AppColors.surface,
+              color: selected ? AppColors.primary : AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadii.pill),
               border: Border.all(
-                color: selected ? AppColors.primaryStrong : AppColors.border,
+                color: selected ? AppColors.primary : AppColors.borderStrong,
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 16)),
+                SpeciesFigure.glyph(
+                  species: species,
+                  size: 20,
+                  color: selected ? AppColors.onPrimary : AppColors.secondaryStrong,
+                ),
                 const SizedBox(width: AppSpacing.xs),
                 Flexible(
                   child: Text(
@@ -239,11 +212,6 @@ class PetTwoWayToggle extends StatelessWidget {
         ],
         selected: {secondSelected},
         onSelectionChanged: (selection) => onChanged(selection.first),
-        style: ButtonStyle(
-          textStyle: WidgetStatePropertyAll(
-            AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700),
-          ),
-        ),
       ),
     );
   }
@@ -267,10 +235,10 @@ class PetSwitchTile extends StatelessWidget {
     // A Material (not a decorated Container): the tile paints its ink on the
     // nearest Material, which a coloured box in between would hide.
     return Material(
-      color: AppColors.onMedia,
+      color: AppColors.surfaceElevated,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadii.medium),
+        side: BorderSide(color: AppColors.borderStrong, width: 1.5),
       ),
       child: SwitchListTile(
         value: value,
@@ -280,7 +248,9 @@ class PetSwitchTile extends StatelessWidget {
           style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.medium),
+        ),
       ),
     );
   }
@@ -307,15 +277,18 @@ class PetCodeDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      initialValue: codes.contains(value) ? value : null,
-      isExpanded: true,
-      decoration: petFieldDecoration(label, hint),
-      items: [
-        for (final code in codes)
-          DropdownMenuItem<String>(value: code, child: Text(labelOf(code))),
-      ],
-      onChanged: onChanged,
+    return AppField(
+      label: label,
+      child: DropdownButtonFormField<String>(
+        initialValue: codes.contains(value) ? value : null,
+        isExpanded: true,
+        decoration: InputDecoration(hintText: hint),
+        items: [
+          for (final code in codes)
+            DropdownMenuItem<String>(value: code, child: Text(labelOf(code))),
+        ],
+        onChanged: onChanged,
+      ),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../../territory/domain/territory.dart';
 import '../domain/animal_policy.dart';
 import '../domain/content_policy.dart';
 import '../../billing/data/subscription_required_signal.dart';
+import '../domain/listing_content.dart';
 import '../domain/marketplace_listing.dart';
 import '../domain/marketplace_restriction.dart';
 import 'listing_photo_store.dart';
@@ -44,7 +45,11 @@ class ListingRejectedException implements Exception {
 /// decides is unreachable. Ads of others are never read from the database
 /// directly, so there is no fallback.
 class ListingBackendUnavailableException implements Exception {
-  const ListingBackendUnavailableException();
+  const ListingBackendUnavailableException({this.answered = false});
+
+  /// The server answered, only not with this (an older one, an error of its own): the
+  /// connection is fine and must not be blamed.
+  final bool answered;
 
   @override
   String toString() => appL10n.marketplaceBackendUnavailable;
@@ -169,6 +174,22 @@ class MarketplaceRepository {
     return null;
   }
 
+  /// The caller's own ads, whatever their state (`GET /marketplace/listings/mine`),
+  /// with the reason when the team took one down.
+  Future<List<MarketplaceListing>> loadMyListings({required String requesterId}) async {
+    if (!_localOnly) {
+      final response = await _callApi('GET', '/marketplace/listings/mine');
+      if (response != null && response.statusCode == 200) {
+        final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        return _parseRows(json['listings'] as List<dynamic>? ?? const []);
+      }
+      if (response != null || _resolveClient() != null) {
+        throw ListingBackendUnavailableException(answered: response != null);
+      }
+    }
+    return _local.where((listing) => canManageListing(listing, requesterId)).toList();
+  }
+
   /// Calls the backend with the user's session; null when it cannot be asked
   /// (no address or no session) or did not answer at all (network, timeout).
   Future<http.Response?> _callApi(String method, String path, {Object? body}) async {
@@ -198,12 +219,21 @@ class MarketplaceRepository {
     Coordinates center,
     double radiusKm,
   ) async {
-    final query = Uri(queryParameters: {
-      'latitude': center.latitude.toString(),
-      'longitude': center.longitude.toString(),
-      'radius_km': radiusKm.toString(),
-    }).query;
-    final response = await _callApi('GET', '/marketplace/listings?$query');
+    // The buyer's position in the body, never in the address of the request (the hosting
+    // keeps the addresses in its request log).
+    final search = {
+      'latitude': center.latitude,
+      'longitude': center.longitude,
+      'radius_km': radiusKm,
+    };
+    var response = await _callApi('POST', '/marketplace/listings/nearby', body: search);
+    if (response != null && (response.statusCode == 404 || response.statusCode == 405)) {
+      // A backend older than this build: the old door, with the position in the address.
+      final query = Uri(queryParameters: {
+        for (final entry in search.entries) entry.key: '${entry.value}',
+      }).query;
+      response = await _callApi('GET', '/marketplace/listings?$query');
+    }
     if (response == null) return null;
     if (response.statusCode == 400 || response.statusCode == 422) {
       throw InvalidListingRadiusException(radiusKm);
@@ -253,14 +283,17 @@ class MarketplaceRepository {
   ///
   /// [privateSellerDeclared]: the seller ticked "I sell as a private person"
   /// (owner decision 2026-11-09); the backend refuses the ad without it.
+  /// [confirmations]: the notices whose box the seller ticked, after a
+  /// [ListingConfirmationRequiredException].
   Future<void> createListing(
     MarketplaceListing listing, {
     bool privateSellerDeclared = false,
+    List<ListingContentNotice> confirmations = const [],
   }) async {
     _refuseAnimals(listing);
     if (!_localOnly) {
       if (await _writeViaApi('POST', '/marketplace/listings', listing,
-          privateSellerDeclared: privateSellerDeclared)) {
+          privateSellerDeclared: privateSellerDeclared, confirmations: confirmations)) {
         return;
       }
       if (_resolveClient() != null) throw const ListingBackendUnavailableException();
@@ -280,11 +313,11 @@ class MarketplaceRepository {
 
   /// The backend speaks Italian; these are its refusals the owner reads in
   /// their own language. Anything else is shown as it came.
-  String _localizedRefusal(String? detail) {
+  String _localizedRefusal(String? detail, {List<String> words = const []}) {
     if (detail == null) return appL10n.marketplaceSaveFailed;
     if (detail == animalPolicyBackendMessage) return appL10n.marketplaceNoAnimalsMessage;
     if (detail == contactPolicyBackendMessage) return appL10n.marketplaceNoContactsMessage;
-    if (detail == medicinePolicyBackendMessage) return appL10n.marketplaceNoMedicinesMessage;
+    if (detail == medicinePolicyBackendMessage) return refusedMedicineMessage(appL10n, words);
     if (detail == 'private_seller_declaration_required') {
       return appL10n.marketplacePrivateSellerRequired;
     }
@@ -295,6 +328,7 @@ class MarketplaceRepository {
   Map<String, dynamic> _toApiBody(
     MarketplaceListing listing, {
     required bool privateSellerDeclared,
+    required List<ListingContentNotice> confirmations,
   }) =>
       {
         'title': listing.title,
@@ -309,6 +343,7 @@ class MarketplaceRepository {
         'city_label': listing.cityLabel,
         'country': listing.country,
         'private_seller_declared': privateSellerDeclared,
+        'content_confirmations': confirmations.map((notice) => notice.wire).toList(),
       };
 
   /// True once the backend took the ad; false when it cannot be asked (no
@@ -319,11 +354,16 @@ class MarketplaceRepository {
     String path,
     MarketplaceListing listing, {
     required bool privateSellerDeclared,
+    required List<ListingContentNotice> confirmations,
   }) async {
     final response = await _callApi(
       method,
       path,
-      body: _toApiBody(listing, privateSellerDeclared: privateSellerDeclared),
+      body: _toApiBody(
+        listing,
+        privateSellerDeclared: privateSellerDeclared,
+        confirmations: confirmations,
+      ),
     );
     if (response == null) return false;
     if (response.statusCode == 200) return true;
@@ -341,11 +381,18 @@ class MarketplaceRepository {
     }
     if (response.statusCode == 400) {
       String? detail;
+      ListingConfirmationRequiredException? confirmation;
+      var words = const <String>[];
       try {
-        detail = (jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>)['detail']
-            as String?;
+        final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        detail = body['detail'] as String?;
+        if (body['code'] == photoRefusedCode) detail = null;
+        confirmation = ListingConfirmationRequiredException.fromJson(body);
+        final terms = body['terms'];
+        if (terms is List<dynamic>) words = terms.map((term) => term.toString()).toList();
       } catch (_) {}
-      throw ListingRejectedException(_localizedRefusal(detail));
+      if (confirmation != null) throw confirmation;
+      throw ListingRejectedException(_localizedRefusal(detail, words: words));
     }
     throw const ListingBackendUnavailableException();
   }
@@ -381,12 +428,13 @@ class MarketplaceRepository {
     MarketplaceListing listing, {
     required String requesterId,
     bool privateSellerDeclared = false,
+    List<ListingContentNotice> confirmations = const [],
   }) async {
     _refuseAnimals(listing);
     if (!_localOnly && canManageListing(listing, requesterId)) {
       final path = '/marketplace/listings/${Uri.encodeComponent(listing.id)}';
       if (await _writeViaApi('PUT', path, listing,
-          privateSellerDeclared: privateSellerDeclared)) {
+          privateSellerDeclared: privateSellerDeclared, confirmations: confirmations)) {
         return;
       }
       if (_resolveClient() != null) throw const ListingBackendUnavailableException();
@@ -408,8 +456,19 @@ class MarketplaceRepository {
         : const ListingPermissionException();
   }
 
-  /// Author only; the listing's photos are removed from storage afterwards.
+  /// Author only; the listing's photos go too. The backend deletes them: they are where
+  /// no account can write (K23).
   Future<void> deleteListing(MarketplaceListing listing, {required String requesterId}) async {
+    if (!_localOnly && canManageListing(listing, requesterId)) {
+      final response =
+          await _callApi('DELETE', '/marketplace/listings/${Uri.encodeComponent(listing.id)}');
+      if (response != null) {
+        if (response.statusCode == 200) return;
+        if (response.statusCode == 404) throw const ListingPermissionException();
+        // 405: a backend older than the route. Anything else is a refusal.
+        if (response.statusCode != 405) throw const ListingBackendUnavailableException();
+      }
+    }
     final client = _resolveClient();
     if (client == null) {
       final index = _local.indexWhere((item) => item.id == listing.id);
@@ -493,6 +552,7 @@ class MarketplaceRepository {
       reportCount: (row['report_count'] as num?)?.toInt() ?? 0,
       createdAt: createdAt,
       updatedAt: updatedAt,
+      removal: ListingRemoval.fromJson(row['removal']),
     );
   }
 
@@ -561,6 +621,8 @@ class MarketplaceRepository {
         return ListingStatus.sold;
       case 'removed':
         return ListingStatus.removed;
+      case 'removed_policy':
+        return ListingStatus.removedPolicy;
       default:
         return null;
     }

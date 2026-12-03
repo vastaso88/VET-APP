@@ -225,3 +225,48 @@ export async function changeAdminUserPlan(ownerId: string, plan: "plus" | "pro" 
     body: JSON.stringify({ plan, totp_code: totpCode }),
   });
 }
+
+/** Erasing an account on the owner's request by e-mail or through the Garante. */
+export type SupportErasureAccount = {
+  id: string;
+  email: string | null;
+  created_at: string | null;
+  /** To type again by hand before the erasure. */
+  ref: string;
+};
+
+export type SupportErasureInput = {
+  owner_id: string;
+  confirm_ref: string;
+  request_received_on: string;
+  channel: "email" | "garante" | "other";
+  sender_verified: boolean;
+  /** The administrator's six-digit TOTP code, as for a plan change. */
+  totp_code: string;
+};
+
+export type SupportErasureOutcome = {
+  erased: boolean;
+  rows_deleted: number;
+  files_removed: number;
+  channel: string;
+  /** "sent", or why not ("sending_off", "language_not_ready", ...). */
+  confirmation_email: string;
+};
+
+export async function searchAccountsForErasure(email: string): Promise<SupportErasureAccount[]> {
+  await requireAdminSession();
+  const payload = await authenticatedAdminRequest<{ accounts: SupportErasureAccount[] }>(
+    `/admin/support-erasures/search?email=${encodeURIComponent(email.trim())}`,
+  );
+  return payload.accounts;
+}
+
+export async function eraseAccountOnRequest(
+  input: SupportErasureInput,
+): Promise<SupportErasureOutcome> {
+  await requireAdminSession();
+  return authenticatedAdminRequest<SupportErasureOutcome>("/admin/support-erasures", {
+    method: "POST", body: JSON.stringify(input),
+  });
+}

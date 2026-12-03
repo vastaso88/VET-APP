@@ -3,17 +3,22 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/pill_row.dart';
 
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../pets/data/pet_demo_store.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import '../../data/pet_news_repository.dart';
 import '../../domain/pet_news_item.dart';
 import '../widgets/pet_news_card.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 class NewsFeedPage extends StatefulWidget {
   const NewsFeedPage({super.key});
@@ -131,32 +136,22 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: PageHeader(
+        title: context.l10n.petNewsTitle,
+        showBack: true,
+        actions: [
+          OutlineIconButton(
+            tooltip: context.l10n.settingsLocationRefresh,
+            onPressed: _refreshing ? null : _refresh,
+            icon: Icons.refresh_rounded,
+            child: _refreshing ? const PetLoader.small() : null,
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.md,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    color: AppColors.onPrimary,
-                    style: IconButton.styleFrom(backgroundColor: AppColors.primaryStrong),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(context.l10n.petNewsTitle, style: AppTextStyles.display.copyWith(fontSize: 26)),
-                  ),
-                  _RefreshButton(refreshing: _refreshing, onTap: _refresh),
-                ],
-              ),
-            ),
             _CategoryBar(
               categories: _categories,
               selected: _selectedCategory,
@@ -170,15 +165,11 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
                       onRefresh: _refresh,
                       child: _shown.isEmpty
                           ? ListView(
-                              padding: const EdgeInsets.all(AppSpacing.xl),
                               children: [
-                                const SizedBox(height: AppSpacing.xxxl),
-                                Text(
-                                  petNewsEditionServed()
+                                EmptyState(
+                                  text: petNewsEditionServed()
                                       ? context.l10n.petNewsEmpty
                                       : context.l10n.petNewsEmptyLocal,
-                                  textAlign: TextAlign.center,
-                                  style: AppTextStyles.bodySmall,
                                 ),
                               ],
                             )
@@ -202,27 +193,6 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   }
 }
 
-class _RefreshButton extends StatelessWidget {
-  const _RefreshButton({required this.refreshing, required this.onTap});
-
-  final bool refreshing;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: refreshing ? null : onTap,
-      icon: refreshing
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: PetLoader.small(),
-            )
-          : const Icon(Icons.refresh_rounded, color: AppColors.secondaryStrong),
-    );
-  }
-}
-
 class _CategoryBar extends StatelessWidget {
   const _CategoryBar({
     required this.categories,
@@ -236,29 +206,25 @@ class _CategoryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-        children: [
+    return PillRow(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      children: [
+        _CategoryChip(
+          label: context.l10n.petNewsCategoryAll,
+          isAll: true,
+          selected: selected == null,
+          onTap: () => onSelect(null),
+        ),
+        for (final category in categories) ...[
+          const SizedBox(width: AppSpacing.sm),
           _CategoryChip(
-            label: context.l10n.petNewsCategoryAll,
-            isAll: true,
-            selected: selected == null,
-            onTap: () => onSelect(null),
+            label: petNewsCategoryLabel(context, category),
+            species: category,
+            selected: selected == category,
+            onTap: () => onSelect(category),
           ),
-          for (final category in categories) ...[
-            const SizedBox(width: AppSpacing.sm),
-            _CategoryChip(
-              label: petNewsCategoryLabel(context, category),
-              species: category,
-              selected: selected == category,
-              onTap: () => onSelect(category),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
@@ -302,7 +268,9 @@ class _CategoryChip extends StatelessWidget {
     final isGenerale = species == 'Generale';
     final isTutti = isAll;
 
-    return Material(
+    return MinTapTarget(
+      onTap: onTap,
+      child: Material(
       color: selected ? AppColors.primary : AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
@@ -312,7 +280,7 @@ class _CategoryChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -322,9 +290,10 @@ class _CategoryChip extends StatelessWidget {
               else if (isGenerale)
                 Icon(Icons.campaign_outlined, size: 15, color: selected ? AppColors.onPrimary : AppColors.text)
               else
-                Text(
-                  PetDemoStore.optionForSpecies(species ?? label).avatarEmoji,
-                  style: const TextStyle(fontSize: 14),
+                SpeciesFigure.glyph(
+                  species: species ?? label,
+                  size: 20,
+                  color: selected ? AppColors.onPrimary : AppColors.text,
                 ),
               const SizedBox(width: 6),
               Text(
@@ -338,6 +307,7 @@ class _CategoryChip extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

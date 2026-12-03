@@ -14,6 +14,7 @@ import '../../../billing/data/billing_demo_store.dart';
 import '../../../billing/data/subscription_remote_data_source.dart';
 import '../../../billing/domain/billing_models.dart';
 import '../../../billing/presentation/widgets/plan_feature_list.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// First screen after signup: proposes the 14-day free trial (already
 /// started server-side by the time this shows — see register_page.dart)
@@ -81,7 +82,7 @@ class _PlanIntroPageState extends State<PlanIntroPage> {
   @override
   Widget build(BuildContext context) {
     if (!_loaded) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.background,
         body: SafeArea(child: Center(child: PetLoader())),
       );
@@ -168,7 +169,7 @@ class _TestPeriodView extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
-                color: AppColors.primaryStrong,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(AppRadii.large),
               ),
               child: Column(
@@ -176,7 +177,7 @@ class _TestPeriodView extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.science_outlined,
+                      Icon(Icons.science_outlined,
                           color: AppColors.onPrimary),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
@@ -201,9 +202,7 @@ class _TestPeriodView extends StatelessWidget {
                       onPressed: () => Navigator.of(context).pop(),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.onPrimary,
-                        foregroundColor: AppColors.primaryStrong,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadii.pill)),
+                        foregroundColor: AppColors.primary,
                       ),
                       child: Text(context.l10n.commonContinue),
                     ),
@@ -230,7 +229,7 @@ class _TrialCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.primaryStrong,
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
       child: Column(
@@ -238,7 +237,7 @@ class _TrialCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.celebration_outlined, color: AppColors.onPrimary),
+              Icon(Icons.celebration_outlined, color: AppColors.onPrimary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -262,8 +261,7 @@ class _TrialCard extends StatelessWidget {
               onPressed: isLoading ? null : onStart,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.onPrimary,
-                foregroundColor: AppColors.primaryStrong,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
+                foregroundColor: AppColors.primary,
               ),
               child: Text(context.l10n.firstRunTrialStartButton),
             ),
@@ -294,13 +292,8 @@ class _CompactPlanCard extends StatelessWidget {
         '${l10n.billingPricePerYear(formatPlanAmount(plan.priceFor(BillingCycle.yearly)))}'
         ' · ${l10n.billingPricePerMonth(formatPlanAmount(plan.priceFor(BillingCycle.monthly)))}';
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
       child: Row(
         children: [
           Expanded(

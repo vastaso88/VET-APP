@@ -128,8 +128,8 @@ def test_the_page_comes_from_the_database_and_accounts_without_subscriptions_are
     reply(client, [], total=0)
     client.table.reset_mock()
     assert browser.get(PATH, params={"q": "not-found"}).json()["users"] == []
-    client.table.assert_not_called()
-    client.table.return_value.insert.assert_not_called()
+    # Only the portal's access register is written; no subscription is looked up.
+    assert [call.args[0] for call in client.table.call_args_list] == ["admin_access_log"]
     client.table.return_value.upsert.assert_not_called()
 
 

@@ -4,7 +4,7 @@ guard credentials.
 Why "best effort": the API runs as serverless functions, so this counter
 lives in each instance's memory and is not shared across instances or
 cold starts. It still stops the cheap attacks (a loop from one client
-hammering /auth/login or /speech-to-text through a single warm
+hammering /auth/login or /chat-attachments through a single warm
 instance) and documents the intended ceilings; a shared store (the
 `chat_user_daily_usage` table, or Supabase's own auth rate limits) is the
 place for hard guarantees.
@@ -17,6 +17,7 @@ client address. Vercel puts the real client in `X-Forwarded-For`
 from __future__ import annotations
 
 import hashlib
+import math
 import threading
 import time
 from collections import deque
@@ -25,6 +26,10 @@ from dataclasses import dataclass
 
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
+
+from apps.api.request_language import request_language
+from packages.core.application.services.llm_budget import format_wait
+from packages.core.domain.localization import translate
 
 
 @dataclass(frozen=True)
@@ -51,7 +56,6 @@ DEFAULT_RULES: tuple[RateLimitRule, ...] = (
     # per-admin Postgres attempt counter so cold starts do not reset the limit.
     RateLimitRule(prefix="/admin/users/", suffix="/plan", limit=30, window_seconds=300.0),
     # Model calls outside the per-user daily chat quota.
-    RateLimitRule(prefix="/speech-to-text", limit=20, window_seconds=600.0),
     RateLimitRule(prefix="/chat-attachments", limit=20, window_seconds=600.0),
     # Messages of the Mercatino: a person does not send one a second for a
     # minute; a script does. The daily limit on new conversations is in the service.
@@ -116,6 +120,16 @@ class SlidingWindowLimiter:
                     del self._hits[k]
             return True
 
+    def wait_seconds(self, rule: RateLimitRule, key: str) -> int:
+        """Whole seconds until the caller's oldest counted request leaves the window, i.e.
+        until a new one is allowed again (the whole window when nothing is counted)."""
+        now = self._clock()
+        with self._lock:
+            bucket = self._hits.get((rule.bucket or rule.prefix, key))
+            if not bucket:
+                return max(1, math.ceil(rule.window_seconds))
+            return max(1, math.ceil(rule.window_seconds - (now - bucket[0])))
+
 
 def client_key(request: Request) -> str:
     auth_header = request.headers.get("Authorization", "")
@@ -137,12 +151,22 @@ def build_middleware(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         rule = limiter.rule_for(request.method, request.url.path)
-        if rule is not None and not limiter.allow(rule, client_key(request)):
-            return JSONResponse(
-                status_code=429,
-                content={"detail": "Troppe richieste: riprova tra poco."},
-                headers={"Retry-After": str(int(rule.window_seconds))},
-            )
+        if rule is not None:
+            key = client_key(request)
+            if not limiter.allow(rule, key):
+                # Says how long, in the caller's language (collaudo F44: "in a moment" left
+                # whoever asked for their data twice guessing). Retry-After is the exact wait.
+                wait = limiter.wait_seconds(rule, key)
+                language = request_language(request)
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": translate(
+                            "too_many_requests", language, wait=format_wait(wait, language)
+                        )
+                    },
+                    headers={"Retry-After": str(wait)},
+                )
         return await call_next(request)
 
     return middleware

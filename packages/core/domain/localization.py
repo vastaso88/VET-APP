@@ -38,6 +38,13 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "de": "Um zu veröffentlichen, müssen Sie bestätigen, dass Sie als Privatperson verkaufen: Der Gebrauchtmarkt ist nicht für gewerbliche oder berufliche Tätigkeiten.",
         "fr": "Pour publier, vous devez confirmer que vous vendez en tant que particulier : le marché de l'occasion n'est pas destiné aux activités commerciales ou professionnelles.",
     },
+    "marketplace_content_confirmation_required": {
+        "it": "Il testo nomina cibo, integratori o prodotti che potrebbero contenere principi attivi, e nel Mercatino non sono ammessi. Se è un accessorio, aggiorna l'app per poterlo confermare: l'annuncio sarà pubblicato subito e il team potrà controllarlo dopo.",
+        "en": "The text names food, supplements or products that may contain active ingredients, and these are not allowed on the marketplace. If it is an accessory, update the app so you can confirm it: the listing will be published right away and the team may check it afterwards.",
+        "es": "El texto menciona comida, suplementos o productos que podrían contener principios activos, y no se admiten en el mercadillo. Si es un accesorio, actualiza la aplicación para poder confirmarlo: el anuncio se publicará enseguida y el equipo podrá revisarlo después.",
+        "de": "Der Text nennt Futter, Nahrungsergänzungsmittel oder Produkte, die Wirkstoffe enthalten könnten; auf dem Gebrauchtmarkt sind sie nicht erlaubt. Wenn es sich um Zubehör handelt, aktualisieren Sie die App, um es bestätigen zu können: Die Anzeige wird sofort veröffentlicht und kann danach vom Team geprüft werden.",
+        "fr": "Le texte mentionne de la nourriture, des compléments alimentaires ou des produits qui pourraient contenir des principes actifs, et ils ne sont pas admis sur le marché de l'occasion. S'il s'agit d'un accessoire, mettez l'application à jour pour pouvoir le confirmer : l'annonce sera publiée tout de suite et l'équipe pourra la vérifier ensuite.",
+    },
     "age_required_marketplace": {
         "it": "Per entrare nel Mercatino ci serve la tua data di nascita.",
         "en": "To enter the second-hand marketplace we need your date of birth.",
@@ -370,6 +377,231 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "de": "Noch eine Sache: Im Profil von {pet_name} fehlt das Gewicht. Wenn Sie es im Tierprofil ergänzen, kann ich es bei künftigen Antworten berücksichtigen.",
         "fr": "Une dernière chose : le poids manque dans le profil de {pet_name}. Si vous l'ajoutez depuis sa fiche, je pourrai en tenir compte dans mes prochaines réponses.",
     },
+    "input_too_long": {
+        "it": "Il testo è troppo lungo: al massimo {max} caratteri.",
+        "en": "The text is too long: {max} characters at most.",
+        "es": "El texto es demasiado largo: máximo {max} caracteres.",
+        "de": "Der Text ist zu lang: höchstens {max} Zeichen.",
+        "fr": "Le texte est trop long : {max} caractères au maximum.",
+    },
+    "input_too_short": {
+        "it": "Il testo è troppo corto: almeno {min} caratteri.",
+        "en": "The text is too short: at least {min} characters.",
+        "es": "El texto es demasiado corto: al menos {min} caracteres.",
+        "de": "Der Text ist zu kurz: mindestens {min} Zeichen.",
+        "fr": "Le texte est trop court : au moins {min} caractères.",
+    },
+    "input_too_many_items": {
+        "it": "Ci sono troppi elementi: al massimo {max}.",
+        "en": "There are too many items: {max} at most.",
+        "es": "Hay demasiados elementos: máximo {max}.",
+        "de": "Es sind zu viele Einträge: höchstens {max}.",
+        "fr": "Il y a trop d'éléments : {max} au maximum.",
+    },
+    "input_number_too_large": {
+        "it": "Il numero è troppo grande: al massimo {max}.",
+        "en": "The number is too large: {max} at most.",
+        "es": "El número es demasiado grande: máximo {max}.",
+        "de": "Die Zahl ist zu groß: höchstens {max}.",
+        "fr": "Le nombre est trop grand : {max} au maximum.",
+    },
+    "input_number_too_small": {
+        "it": "Il numero è troppo piccolo: almeno {min}.",
+        "en": "The number is too small: at least {min}.",
+        "es": "El número es demasiado pequeño: al menos {min}.",
+        "de": "Die Zahl ist zu klein: mindestens {min}.",
+        "fr": "Le nombre est trop petit : au moins {min}.",
+    },
+    "input_missing": {
+        "it": "Manca un dato obbligatorio.",
+        "en": "A required value is missing.",
+        "es": "Falta un dato obligatorio.",
+        "de": "Eine Pflichtangabe fehlt.",
+        "fr": "Une information obligatoire est manquante.",
+    },
+    "input_bad_date": {
+        "it": "La data non è valida.",
+        "en": "The date is not valid.",
+        "es": "La fecha no es válida.",
+        "de": "Das Datum ist nicht gültig.",
+        "fr": "La date n'est pas valide.",
+    },
+    "input_invalid": {
+        "it": "Il valore inserito non è valido.",
+        "en": "The value entered is not valid.",
+        "es": "El valor introducido no es válido.",
+        "de": "Der eingegebene Wert ist nicht gültig.",
+        "fr": "La valeur saisie n'est pas valide.",
+    },
+    "not_found": {
+        "it": "Non trovato.",
+        "en": "Not found.",
+        "es": "No encontrado.",
+        "de": "Nicht gefunden.",
+        "fr": "Introuvable.",
+    },
+    # A request refused by the throttle (apps/api/rate_limit.py): {wait} is how long until the
+    # caller's oldest request leaves the window (collaudo F44: it used to say "in a moment").
+    "too_many_requests": {
+        "it": "Troppe richieste: riprova tra {wait}.",
+        "en": "Too many requests: try again in {wait}.",
+        "es": "Demasiadas solicitudes: inténtalo de nuevo dentro de {wait}.",
+        "de": "Zu viele Anfragen: Versuchen Sie es in {wait} erneut.",
+        "fr": "Trop de demandes : réessayez dans {wait}.",
+    },
+    # The data export (GET /account/export): the file links live a few minutes; what to do when a
+    # download is refused because its link has expired (collaudo F44).
+    "export_links_expired": {
+        "it": "I collegamenti ai file valgono {minutes} minuti: se sono scaduti, genera di nuovo l'esportazione.",
+        "en": "The file links are valid for {minutes} minutes: if they have expired, generate the export again.",
+        "es": "Los enlaces a los archivos son válidos durante {minutes} minutos: si han caducado, genera de nuevo la exportación.",
+        "de": "Die Links zu den Dateien gelten {minutes} Minuten: Sind sie abgelaufen, erstellen Sie den Export erneut.",
+        "fr": "Les liens vers les fichiers sont valables {minutes} minutes : s'ils ont expiré, générez à nouveau l'export.",
+    },
+    # "Segnala un evento" (POST /events/submissions): what the form refuses, in the owner's
+    # language (collaudo F24). The Italian is what the server always said.
+    "event_label_title": {
+        "it": "Titolo",
+        "en": "Title",
+        "es": "Título",
+        "de": "Titel",
+        "fr": "Titre",
+    },
+    "event_label_city": {
+        "it": "Città",
+        "en": "City",
+        "es": "Ciudad",
+        "de": "Ort",
+        "fr": "Ville",
+    },
+    "event_label_venue": {
+        "it": "Luogo",
+        "en": "Venue",
+        "es": "Lugar",
+        "de": "Veranstaltungsort",
+        "fr": "Lieu",
+    },
+    "event_field_required": {
+        "it": "{label}: campo obbligatorio",
+        "en": "{label}: required",
+        "es": "{label}: obligatorio",
+        "de": "{label}: Pflichtfeld",
+        "fr": "{label} : champ obligatoire",
+    },
+    "event_field_too_long": {
+        "it": "{label}: massimo {max} caratteri",
+        "en": "{label}: at most {max} characters",
+        "es": "{label}: máximo {max} caracteres",
+        "de": "{label}: höchstens {max} Zeichen",
+        "fr": "{label} : {max} caractères au maximum",
+    },
+    "event_field_personal": {
+        "it": "{label}: non inserire email o numeri di telefono, solo informazioni sull'evento",
+        "en": "{label}: do not enter email addresses or phone numbers, only information about the event",
+        "es": "{label}: no incluyas correos ni teléfonos, solo información sobre el evento",
+        "de": "{label}: Bitte keine E-Mail-Adressen oder Telefonnummern, nur Angaben zur Veranstaltung",
+        "fr": "{label} : n'indiquez ni e-mail ni numéro de téléphone, seulement des informations sur l'événement",
+    },
+    "event_title_short": {
+        "it": "Titolo: troppo corto",
+        "en": "Title: too short",
+        "es": "Título: demasiado corto",
+        "de": "Titel: zu kurz",
+        "fr": "Titre : trop court",
+    },
+    "event_type_invalid": {
+        "it": "Tipo di evento non valido",
+        "en": "Invalid event type",
+        "es": "Tipo de evento no válido",
+        "de": "Ungültige Veranstaltungsart",
+        "fr": "Type d'événement non valide",
+    },
+    "event_end_before_start": {
+        "it": "La data di fine precede quella di inizio",
+        "en": "The end date is before the start date",
+        "es": "La fecha de fin es anterior a la de inicio",
+        "de": "Das Enddatum liegt vor dem Startdatum",
+        "fr": "La date de fin précède la date de début",
+    },
+    "event_already_over": {
+        "it": "L'evento è già concluso",
+        "en": "The event is already over",
+        "es": "El evento ya ha terminado",
+        "de": "Die Veranstaltung ist bereits vorbei",
+        "fr": "L'événement est déjà terminé",
+    },
+    "event_start_too_far": {
+        "it": "La data di inizio è troppo lontana",
+        "en": "The start date is too far away",
+        "es": "La fecha de inicio está demasiado lejos",
+        "de": "Das Startdatum liegt zu weit in der Zukunft",
+        "fr": "La date de début est trop éloignée",
+    },
+    "event_duration_too_long": {
+        "it": "Un evento dura al massimo 31 giorni",
+        "en": "An event lasts 31 days at most",
+        "es": "Un evento dura 31 días como máximo",
+        "de": "Eine Veranstaltung dauert höchstens 31 Tage",
+        "fr": "Un événement dure 31 jours au maximum",
+    },
+    "event_country_invalid": {
+        "it": "Paese non riconosciuto",
+        "en": "Country not recognized",
+        "es": "País no reconocido",
+        "de": "Land nicht erkannt",
+        "fr": "Pays non reconnu",
+    },
+    "event_province_invalid": {
+        "it": "Provincia: usa la sigla di due lettere (es. MO)",
+        "en": "Province: use the two-letter code (e.g. MO)",
+        "es": "Provincia: usa la sigla de dos letras (p. ej. MO)",
+        "de": "Provinz: Bitte das Kürzel aus zwei Buchstaben verwenden (z. B. MO)",
+        "fr": "Province : utilisez le sigle à deux lettres (p. ex. MO)",
+    },
+    "event_region_invalid": {
+        "it": "Regione non riconosciuta",
+        "en": "Region not recognized",
+        "es": "Región no reconocida",
+        "de": "Region nicht erkannt",
+        "fr": "Région non reconnue",
+    },
+    "event_link_invalid": {
+        "it": "Link: serve l'indirizzo (http/https) della pagina dell'evento",
+        "en": "Link: the address (http/https) of the event page is needed",
+        "es": "Enlace: hace falta la dirección (http/https) de la página del evento",
+        "de": "Link: Die Adresse (http/https) der Veranstaltungsseite ist nötig",
+        "fr": "Lien : l'adresse (http/https) de la page de l'événement est nécessaire",
+    },
+    "event_submission_limit": {
+        "it": "Hai già inviato {max} segnalazioni oggi: riprova domani.",
+        "en": "You have already sent {max} suggestions today: try again tomorrow.",
+        "es": "Ya has enviado {max} sugerencias hoy: vuelve a intentarlo mañana.",
+        "de": "Sie haben heute schon {max} Meldungen gesendet: Versuchen Sie es morgen wieder.",
+        "fr": "Vous avez déjà envoyé {max} signalements aujourd'hui : réessayez demain.",
+    },
+    # The Mercatino (collaudo F24): an ad that is not there (or not the caller's), and the two
+    # refusals of a message. `detail` of the last two stays the code the installed apps read.
+    "listing_not_found": {
+        "it": "Annuncio non trovato.",
+        "en": "Listing not found.",
+        "es": "Anuncio no encontrado.",
+        "de": "Anzeige nicht gefunden.",
+        "fr": "Annonce introuvable.",
+    },
+    "marketplace_message_empty": {
+        "it": "Scrivi un messaggio.",
+        "en": "Write a message.",
+        "es": "Escribe un mensaje.",
+        "de": "Schreiben Sie eine Nachricht.",
+        "fr": "Écrivez un message.",
+    },
+    "marketplace_message_too_long": {
+        "it": "Il messaggio è troppo lungo.",
+        "en": "The message is too long.",
+        "es": "El mensaje es demasiado largo.",
+        "de": "Die Nachricht ist zu lang.",
+        "fr": "Le message est trop long.",
+    },
     "weight_marker": {
         "it": "manca il peso",
         "en": "the weight is missing",
@@ -555,7 +787,7 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
     # Synthetic users round 2 (2026-11-16): the generic steps ("al caldo", no
     # food) went to bleeding, a blocked bladder and breathing trouble too, and no
     # reply said to press on a wound. A dog's or cat's own first gesture first;
-    # to be reviewed with the other fixed steps (docs/product/12). Exotic animals
+    # each step needs a published source (docs/product/12). Exotic animals
     # keep the steps that send them to a vet who knows the species.
     "triage_steps_bleeding": {
         "it": "1) premi subito sulla ferita con una garza o un panno pulito, con una pressione ferma e costante per almeno 5 minuti, senza sollevarlo per controllare: se si inzuppa, aggiungine un altro sopra;\n2) intanto chiama il tuo veterinario o un pronto soccorso veterinario e parti: se il sangue esce a fiotti o non si ferma con la pressione, è un'emergenza;\n3) fai muovere {pet_name} il meno possibile; niente lacci stretti, niente polveri, creme o disinfettanti dentro la ferita, niente farmaci.",
@@ -596,8 +828,8 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
     },
     # Round 3: the first gesture by species and picture, never a generic one that
     # is wrong (a chinchilla at 28 degrees was told to keep warm, an axolotl too, and no
-    # bird with a bleeding feather was told to press). To be reviewed by a vet with the
-    # other fixed steps (docs/product/12, group P).
+    # bird with a bleeding feather was told to press). Like the other fixed steps, each
+    # needs a published source (docs/product/12, group P).
     "triage_steps_exotic_cool": {
         "it": "1) contatta subito un veterinario esperto in animali esotici o un pronto soccorso veterinario: molti piccoli animali soffrono il caldo e peggiorano in fretta;\n2) intanto sposta {pet_name} nel punto più fresco della casa, all'ombra, con aria che circola;\n3) lascia acqua fresca a disposizione senza forzare, e niente farmaci senza indicazione del veterinario.",
         "en": "1) contact a vet experienced with exotic animals or an emergency clinic right away: many small animals cope badly with heat and get worse fast;\n2) meanwhile move {pet_name} to the coolest spot in the home, in the shade, with air moving;\n3) leave fresh water available without forcing, and no medication unless the vet says so.",
@@ -637,11 +869,11 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
     # app keeps the "conversation_limit_reached:" prefix as its signal; the
     # text after it is what a person reads.
     "conversation_limit": {
-        "it": "Hai già {limit} chat aperte per {pet_name}: per iniziarne una nuova, elimina una chat dalla lista. Se {pet_name} sta male adesso, non aspettare: scrivi in una chat che hai già o chiama subito il veterinario.",
-        "en": "You already have {limit} chats open for {pet_name}: to start a new one, delete a chat from the list. If {pet_name} is unwell right now, do not wait: write in a chat you already have or call your vet straight away.",
-        "es": "Ya tienes {limit} chats abiertos para {pet_name}: para empezar uno nuevo, elimina un chat de la lista. Si {pet_name} está mal ahora, no esperes: escribe en un chat que ya tienes o llama ahora mismo al veterinario.",
-        "de": "Sie haben schon {limit} offene Chats für {pet_name}: Um einen neuen zu beginnen, löschen Sie einen Chat aus der Liste. Wenn es {pet_name} gerade schlecht geht, warten Sie nicht: Schreiben Sie in einem bestehenden Chat oder rufen Sie sofort Ihre Tierarztpraxis an.",
-        "fr": "Vous avez déjà {limit} conversations ouvertes pour {pet_name} : pour en commencer une nouvelle, supprimez une conversation de la liste. Si {pet_name} va mal en ce moment, n'attendez pas : écrivez dans une conversation existante ou appelez tout de suite votre vétérinaire.",
+        "it": "Hai già {limit} chat aperte per {pet_name}: per iniziarne una nuova, elimina una chat dalla lista.",
+        "en": "You already have {limit} chats open for {pet_name}: to start a new one, delete a chat from the list.",
+        "es": "Ya tienes {limit} chats abiertos para {pet_name}: para empezar uno nuevo, elimina un chat de la lista.",
+        "de": "Sie haben schon {limit} offene Chats für {pet_name}: Um einen neuen zu beginnen, löschen Sie einen Chat aus der Liste.",
+        "fr": "Vous avez déjà {limit} conversations ouvertes pour {pet_name} : pour en commencer une nouvelle, supprimez une conversation de la liste.",
     },
     # The plan's number of pets (POST /pets refused, 403 plan_limit_reached): the
     # first when there is a plan above to suggest, the second when there is not.
@@ -698,11 +930,11 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
     # The strict evidence path (husbandry): its failure names the sources
     # it could not synthesise, as in build 35.
     "provider_failure_evidence": {
-        "it": "In questo momento non riesco a elaborare una risposta basata sulle fonti scientifiche (il servizio è temporaneamente non disponibile). Riprova tra poco, oppure consulta il veterinario se la situazione richiede attenzione ora.",
-        "en": "I cannot prepare an answer based on the scientific sources right now because the service is temporarily unavailable. Try again shortly, or contact a veterinarian if the situation needs attention now.",
-        "es": "Ahora mismo no puedo preparar una respuesta basada en las fuentes científicas porque el servicio no está disponible temporalmente. Inténtalo de nuevo en breve o contacta con un veterinario si la situación requiere atención inmediata.",
-        "de": "Ich kann gerade keine Antwort auf Grundlage der wissenschaftlichen Quellen erstellen, weil der Dienst vorübergehend nicht verfügbar ist. Versuchen Sie es gleich noch einmal oder wenden Sie sich an die Tierärztin bzw. den Tierarzt, wenn die Situation jetzt Aufmerksamkeit braucht.",
-        "fr": "Pour le moment, je n'arrive pas à élaborer une réponse fondée sur les sources scientifiques car le service est temporairement indisponible. Réessayez dans un instant, ou consultez le vétérinaire si la situation demande de l'attention dès maintenant.",
+        "it": "In questo momento non riesco a elaborare la risposta (il servizio è temporaneamente non disponibile). Riprova tra poco, oppure consulta il veterinario se la situazione richiede attenzione ora.",
+        "en": "I cannot prepare the answer right now because the service is temporarily unavailable. Try again shortly, or contact a veterinarian if the situation needs attention now.",
+        "es": "Ahora mismo no puedo preparar la respuesta porque el servicio no está disponible temporalmente. Inténtalo de nuevo en breve o contacta con un veterinario si la situación requiere atención inmediata.",
+        "de": "Ich kann die Antwort gerade nicht erstellen, weil der Dienst vorübergehend nicht verfügbar ist. Versuchen Sie es gleich noch einmal oder wenden Sie sich an die Tierärztin bzw. den Tierarzt, wenn die Situation jetzt Aufmerksamkeit braucht.",
+        "fr": "Pour le moment, je n'arrive pas à élaborer la réponse car le service est temporairement indisponible. Réessayez dans un instant, ou consultez le vétérinaire si la situation demande de l'attention dès maintenant.",
     },
     "provider_failure_evidence_limitation": {
         "it": "Sintesi delle evidenze non disponibile: provider LLM non raggiungibile.",
@@ -729,13 +961,6 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "de": "Sie haben heute alle {limit} verfügbaren Auswertungen von Fotos und Dokumenten genutzt. In {wait} können Sie weitere senden.",
         "fr": "Vous avez utilisé aujourd'hui les {limit} lectures de photos et de documents disponibles. Vous pourrez en envoyer d'autres dans {wait}.",
     },
-    "quota_dictation_exhausted": {
-        "it": "Per oggi hai usato tutte le {limit} dettature disponibili. Potrai dettare di nuovo tra circa {wait}; intanto puoi scrivere il messaggio.",
-        "en": "You have used all {limit} dictations available today. You can dictate again in about {wait}; meanwhile you can type your message.",
-        "es": "Hoy has usado los {limit} dictados disponibles. Podrás dictar de nuevo dentro de unas {wait}; mientras tanto puedes escribir el mensaje.",
-        "de": "Sie haben heute alle {limit} verfügbaren Diktate genutzt. In {wait} können Sie wieder diktieren; bis dahin können Sie die Nachricht tippen.",
-        "fr": "Vous avez utilisé aujourd'hui les {limit} dictées disponibles. Vous pourrez dicter à nouveau dans {wait} ; en attendant, vous pouvez écrire le message.",
-    },
     "quota_summary_exhausted": {
         "it": "Per oggi hai usato tutti i {limit} riassunti per il veterinario disponibili. Potrai chiederne un altro tra circa {wait}.",
         "en": "You have used all {limit} vet summaries available today. You can request another in about {wait}.",
@@ -744,11 +969,11 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "fr": "Vous avez utilisé aujourd'hui les {limit} résumés pour le vétérinaire disponibles. Vous pourrez en demander un autre dans {wait}.",
     },
     "consent_request": {
-        "it": "Vuoi che consulti la cartella clinica di {pet_name} per darti un consiglio più preciso? Leggerò le tre voci più recenti, compreso il testo dei documenti allegati, le malattie pregresse ancora in corso, le note della scheda e i promemoria attivi, terapie comprese, e le invierò ai servizi di intelligenza artificiale che scrivono la risposta: Anthropic e, di riserva, Groq, con server negli Stati Uniti. Puoi cambiare idea in qualsiasi momento dalla scheda di {pet_name}.",
-        "en": "Would you like me to consult {pet_name}'s medical records for more precise guidance? I will read the three most recent entries, including the text of attached documents, any past illnesses that are still ongoing, the notes on the profile and the active reminders, therapies included, and send them to the artificial intelligence services that write the answer: Anthropic and, as a backup, Groq, with servers in the United States. You can change your mind at any time from {pet_name}'s profile.",
-        "es": "¿Quieres que consulte el historial clínico de {pet_name} para darte una orientación más precisa? Leeré las tres entradas más recientes, incluido el texto de los documentos adjuntos, las enfermedades previas que sigan en curso, las notas de la ficha y los recordatorios activos, tratamientos incluidos, y las enviaré a los servicios de inteligencia artificial que escriben la respuesta: Anthropic y, como reserva, Groq, con servidores en Estados Unidos. Puedes cambiar de opinión en cualquier momento desde la ficha de {pet_name}.",
-        "de": "Soll ich die Krankenakte von {pet_name} einsehen, um Ihnen einen genaueren Rat zu geben? Ich lese die drei neuesten Einträge (einschließlich des Textes angehängter Dokumente), noch andauernde frühere Erkrankungen, die Notizen im Profil und die aktiven Erinnerungen (Therapien eingeschlossen) und sende sie an die KI-Dienste, die die Antwort schreiben: Anthropic und, als Reserve, Groq, mit Servern in den Vereinigten Staaten. Sie können Ihre Meinung jederzeit im Profil von {pet_name} ändern.",
-        "fr": "Souhaitez-vous que je consulte le dossier médical de {pet_name} pour vous donner un conseil plus précis ? Je lirai les trois entrées les plus récentes, y compris le texte des documents joints, les maladies antérieures encore en cours, les notes de la fiche et les rappels actifs, traitements compris, et je les enverrai aux services d'intelligence artificielle qui rédigent la réponse : Anthropic et, en secours, Groq, avec des serveurs aux États-Unis. Vous pouvez changer d'avis à tout moment depuis la fiche de {pet_name}.",
+        "it": "Vuoi che consulti la cartella clinica di {pet_name} per darti un consiglio più preciso? Leggerò le tre voci più recenti, compreso il testo dei documenti allegati, le malattie pregresse ancora in corso, le note della scheda e i promemoria attivi, terapie comprese, e le invierò al servizio di intelligenza artificiale che scrive la risposta: Anthropic, con server negli Stati Uniti. Puoi cambiare idea in qualsiasi momento dalla scheda di {pet_name}.",
+        "en": "Would you like me to consult {pet_name}'s medical records for more precise guidance? I will read the three most recent entries, including the text of attached documents, any past illnesses that are still ongoing, the notes on the profile and the active reminders, therapies included, and send them to the artificial intelligence service that writes the answer: Anthropic, with servers in the United States. You can change your mind at any time from {pet_name}'s profile.",
+        "es": "¿Quieres que consulte el historial clínico de {pet_name} para darte una orientación más precisa? Leeré las tres entradas más recientes, incluido el texto de los documentos adjuntos, las enfermedades previas que sigan en curso, las notas de la ficha y los recordatorios activos, tratamientos incluidos, y las enviaré al servicio de inteligencia artificial que escribe la respuesta: Anthropic, con servidores en Estados Unidos. Puedes cambiar de opinión en cualquier momento desde la ficha de {pet_name}.",
+        "de": "Soll ich die Krankenakte von {pet_name} einsehen, um Ihnen einen genaueren Rat zu geben? Ich lese die drei neuesten Einträge (einschließlich des Textes angehängter Dokumente), noch andauernde frühere Erkrankungen, die Notizen im Profil und die aktiven Erinnerungen (Therapien eingeschlossen) und sende sie an den KI-Dienst, der die Antwort schreibt: Anthropic, mit Servern in den Vereinigten Staaten. Sie können Ihre Meinung jederzeit im Profil von {pet_name} ändern.",
+        "fr": "Souhaitez-vous que je consulte le dossier médical de {pet_name} pour vous donner un conseil plus précis ? Je lirai les trois entrées les plus récentes, y compris le texte des documents joints, les maladies antérieures encore en cours, les notes de la fiche et les rappels actifs, traitements compris, et je les enverrai au service d'intelligence artificielle qui rédige la réponse : Anthropic, avec des serveurs aux États-Unis. Vous pouvez changer d'avis à tout moment depuis la fiche de {pet_name}.",
     },
 }
 

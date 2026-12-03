@@ -1,4 +1,8 @@
-"""Admin dashboard: who am I, overview numbers, geographic map data, billing."""
+"""Admin dashboard: who am I, overview numbers, billing.
+
+No map of the users and nothing read from the old profile table (`owner_profiles`: e-mail,
+address, coordinates): the Geographic page and `GET /admin/geographic` were removed on
+2026-11-27 (docs/security/02, BE-8)."""
 
 import time
 from collections import Counter
@@ -12,6 +16,7 @@ from postgrest.types import CountMethod
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
+from apps.api.routes.admin_access_log import record_admin_access
 from apps.api.routes.admin_common import (
     _admin_client,
     _count_rows,
@@ -46,17 +51,6 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
     auth_ids = {str(getattr(user, "id", "")) for user in auth_users if getattr(user, "id", None)}
     now = datetime.now(UTC)
 
-    owner_profiles_response = (
-        client.table("owner_profiles")
-        .select("owner_id,city,latitude,longitude,created_at")
-        .execute()
-    )
-    owner_profiles = [
-        row
-        for row in (getattr(owner_profiles_response, "data", None) or [])
-        if str(row.get("owner_id")) in auth_ids
-    ]
-
     pet_profiles_response = (
         client.table("pet_profiles").select("id,owner_id,species,is_memorial").execute()
     )
@@ -86,6 +80,12 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
     def optional_message_reports() -> int:
         try:
             return count_table("marketplace_conversation_reports", field="status", values=["open"])
+        except Exception:
+            return 0
+
+    def optional_listing_reviews() -> int:
+        try:
+            return count_table("marketplace_listing_reviews", field="status", values=["open"])
         except Exception:
             return 0
 
@@ -129,6 +129,7 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
                 count_table, "marketplace_listing_reports", field="status", values=["open"]
             ),
             "marketplace_message_reports": pool.submit(optional_message_reports),
+            "listing_reviews": pool.submit(optional_listing_reviews),
             "scrape_runs": pool.submit(count_table, "scrape_runs"),
             "sources_response": pool.submit(load_sources),
             "recent_runs_response": pool.submit(load_runs),
@@ -141,6 +142,7 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
     chat_reports = results["chat_reports"]
     marketplace_reports = results["marketplace_reports"]
     marketplace_message_reports = results["marketplace_message_reports"]
+    listing_reviews = results["listing_reviews"]
     scrape_runs = results["scrape_runs"]
     sources_response = results["sources_response"]
     recent_runs_response = results["recent_runs_response"]
@@ -154,18 +156,16 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
             "radar_osm": radar_osm,
             "radar_open": radar_open,
             "open_moderation": (
-                radar_reports + chat_reports + marketplace_reports + marketplace_message_reports
+                radar_reports
+                + chat_reports
+                + marketplace_reports
+                + marketplace_message_reports
+                + listing_reviews
             ),
             "scrape_runs": scrape_runs,
         },
         "user_details": {
             "auth_accounts": users,
-            "profiles": len(owner_profiles),
-            "geolocated": sum(
-                1
-                for row in owner_profiles
-                if row.get("latitude") is not None and row.get("longitude") is not None
-            ),
             "with_pets": len(auth_ids & pet_owner_ids),
             "new_7d": new_7d,
             "new_30d": new_30d,
@@ -178,73 +178,10 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
             "chat_reports": chat_reports,
             "marketplace_reports": marketplace_reports,
             "marketplace_message_reports": marketplace_message_reports,
+            "listing_reviews": listing_reviews,
         },
         "data_sources": getattr(sources_response, "data", None) or [],
         "recent_runs": getattr(recent_runs_response, "data", None) or [],
-    }
-
-
-@router.get("/geographic")
-def admin_geographic() -> dict[str, object]:
-    _require_admin()
-    client = _admin_client()
-
-    sources_response = (
-        client.table("data_sources")
-        .select(
-            "source,release,license,attribution,url,place_count,imported_at,"
-            "min_latitude,max_latitude,min_longitude,max_longitude"
-        )
-        .order("source")
-        .execute()
-    )
-    coverage_response = (
-        client.table("radar_coverage_cells")
-        .select(
-            "coverage_key,center_latitude,center_longitude,radius_km,source_name,"
-            "place_count,refreshed_at,expires_at"
-        )
-        .order("refreshed_at", desc=True)
-        .limit(500)
-        .execute()
-    )
-
-    auth_users = _list_auth_users(client)
-    auth_by_id = {
-        str(user.id): getattr(user, "email", None)
-        for user in auth_users
-        if getattr(user, "id", None)
-    }
-    users_response = (
-        client.table("owner_profiles")
-        .select("owner_id,city,address_label,latitude,longitude,created_at")
-        .limit(500)
-        .execute()
-    )
-    users = []
-    for row in getattr(users_response, "data", None) or []:
-        owner_id = str(row.get("owner_id"))
-        if owner_id not in auth_by_id:
-            continue
-        if row.get("latitude") is None or row.get("longitude") is None:
-            continue
-        users.append({**row, "email": auth_by_id[owner_id]})
-
-    return {
-        "counts": {
-            "osm": _count_rows(
-                client.table("radar_places_osm").select("id", count=CountMethod.exact)
-            ),
-            "open": _count_rows(
-                client.table("radar_places_open").select("id", count=CountMethod.exact)
-            ),
-            "cache": _count_rows(
-                client.table("radar_places_cache").select("id", count=CountMethod.exact)
-            ),
-        },
-        "sources": getattr(sources_response, "data", None) or [],
-        "coverage": getattr(coverage_response, "data", None) or [],
-        "users": users,
     }
 
 
@@ -312,9 +249,10 @@ def admin_billing_overview() -> dict[str, object]:
 
 @router.get("/billing/users/{owner_id}")
 def admin_billing_user(owner_id: str) -> dict[str, object]:
-    _require_admin()
+    admin = _require_admin()
     if len(owner_id) > 100:
         raise HTTPException(status_code=404, detail="Not found")
+    record_admin_access(admin.id, "billing_detail", [owner_id])
     container = get_container()
     subscription = container.subscription_repository.get(owner_id)
     entitlements = container.store_entitlement_repository.list_for_owner(owner_id)

@@ -25,6 +25,9 @@ from packages.core.domain.reminders.models import Reminder
 from packages.infrastructure.persistence.in_memory_account_exporter import (
     InMemoryAccountExporter,
 )
+from packages.infrastructure.persistence.in_memory_listing_reviews import (
+    InMemoryListingReviewRepository,
+)
 from packages.infrastructure.persistence.in_memory_marketplace_messaging import (
     InMemoryMarketplaceMessagingRepository,
 )
@@ -42,6 +45,7 @@ from packages.infrastructure.persistence.in_memory_repositories import (
 from packages.infrastructure.persistence.supabase.supabase_account_eraser import (
     CHAT_REPORT_REF,
     HANDLED_ELSEWHERE,
+    LEGACY_OWNER_TABLES,
     OWNER_TABLES,
     RADAR_PSEUDONYM_TABLES,
 )
@@ -107,11 +111,36 @@ def _exporter(client: FakeSupabase) -> SupabaseAccountExporter:
 def test_export_covers_every_table_the_deletion_erases() -> None:
     erased = (
         {table for table, _ in OWNER_TABLES}
+        | {table for table, _ in LEGACY_OWNER_TABLES}
         | {table for table, _ in RADAR_PSEUDONYM_TABLES}
         | {CHAT_REPORT_REF[0]}
         | set(HANDLED_ELSEWHERE)
     )
     assert EXPORTED_TABLES == erased
+
+
+def test_the_old_production_tables_are_exported_to_their_owner_only() -> None:
+    client = _SigningFake()
+    for table, column in LEGACY_OWNER_TABLES:
+        client.db[table] = [{"id": "mine", column: OWNER_A}, {"id": "theirs", column: OWNER_B}]
+    export = _exporter(client).export_data(OWNER_A)
+    for table, _ in LEGACY_OWNER_TABLES:
+        assert [row["id"] for row in export.data[table]] == ["mine"], table
+
+
+def test_where_the_old_tables_do_not_exist_the_owner_is_told_nothing() -> None:
+    from test_delete_account import _FailingQuery
+
+    class _Twin(_SigningFake):
+        def table(self, name: str) -> Any:
+            if name in dict(LEGACY_OWNER_TABLES):
+                return _FailingQuery(self.db, name, "PGRST205")
+            return super().table(name)
+
+    export = _exporter(_Twin()).export_data(OWNER_A)
+    for table, _ in LEGACY_OWNER_TABLES:
+        assert export.data[table] == []
+        assert not any(table in note for note in export.notes)
 
 
 def test_the_export_of_messages_never_names_the_other_person() -> None:
@@ -167,6 +196,8 @@ def test_export_returns_only_the_owners_rows_and_signed_links() -> None:
     kinds = {(f.kind, f.bucket) for f in export.files}
     assert ("chat_attachment", MEDIA_BUCKET) in kinds
     assert ("profile_photo", "pet-photos") in kinds
+    # A hidden ad: its photos are not behind the links of the row.
+    assert ("marketplace_photo", "marketplace-photos-held") in kinds
     assert all(f.url and f.url_expires_at for f in export.files)
     assert all(expires == SIGNED_URL_SECONDS for _, _, expires in client.signed)
     assert not any(OWNER_B in path for _, path, _ in client.signed)
@@ -193,6 +224,24 @@ def test_support_logs_are_exported_without_team_notes_and_keep_other_notes() -> 
     assert not {"admin_id", "note", "case_id"} & receipt.keys()
     assert export.data["user_login_events"]
     assert export.data["clinical_events"][0]["note"] == "owner clinical note"
+
+
+def test_listing_checks_are_exported_without_the_team_note_and_the_admin() -> None:
+    client = _SigningFake()
+    _seed(client, OWNER_A, tag="a")
+    client.db["marketplace_listing_reviews"][0].update(
+        {
+            "decided_by_admin_id": "team",
+            "note": "internal note",
+            "status": "removed",
+            "removal_reason": "food",
+        }
+    )
+
+    (review,) = _exporter(client).export_data(OWNER_A).data["marketplace_listing_reviews"]
+
+    assert review["removal_reason"] == "food"
+    assert not {"decided_by_admin_id", "note"} & review.keys()
 
 
 def test_export_refuses_a_non_uuid_owner() -> None:
@@ -237,6 +286,7 @@ def test_in_memory_export_isolates_owners() -> None:
         dog_walks=InMemoryDogWalkRepository(),
         marketplace_listings=InMemoryMarketplaceListingRepository(),
         marketplace_messaging=InMemoryMarketplaceMessagingRepository(),
+        listing_reviews=InMemoryListingReviewRepository(),
     )
 
     export = exporter.export_data("owner-a")
@@ -291,3 +341,25 @@ def test_plan_changes_made_by_the_team_are_exported_for_the_owner_only_without_t
     ]
     assert all("admin_id" not in row for row in rows)
     assert OWNER_B not in str(rows) and "team-" not in str(rows)
+
+
+def test_old_adoption_requests_are_exported_without_the_people_who_wrote() -> None:
+    client = _SigningFake()
+    _seed(client, OWNER_A, tag="a")
+    client.db["adoption_contact_requests"] = [
+        {
+            "id": "req-1",
+            "owner_id": OWNER_A,
+            "listing_id": "ad-1",
+            "status": "new",
+            "requester_name": "Someone Else",
+            "requester_email": "someone@example.com",
+            "requester_phone": "000",
+            "message": "I would like to meet the cat",
+        }
+    ]
+
+    (row,) = _exporter(client).export_data(OWNER_A).data["adoption_contact_requests"]
+
+    assert row["listing_id"] == "ad-1" and row["status"] == "new"
+    assert not {"requester_name", "requester_email", "requester_phone", "message"} & row.keys()

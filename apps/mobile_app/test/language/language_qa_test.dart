@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
@@ -32,6 +31,9 @@ import 'package:vet_app_mobile/features/language/presentation/widgets/language_s
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversation_page.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversations_page.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_info_page.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/listing_content.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/widgets/listing_content_dialog.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
@@ -80,6 +82,13 @@ final _pages = <String, Widget Function()>{
   'billing': () => const BillingPage(),
   'marketplace messages': () => const MarketplaceConversationsPage(),
   'marketplace info': () => const MarketplaceInfoPage(),
+  'marketplace my listings': () => const MyListingsPage(),
+  'marketplace content notice': () => const ListingContentDialog(
+        required: ListingConfirmationRequiredException(
+          notices: ListingContentNotice.values,
+          words: {},
+        ),
+      ),
   'marketplace conversation': () =>
       const MarketplaceConversationPage(listingId: 'ad', listingTitle: 'Ad'),
   'around the world': () => TravelGuidePage(repository: _NoTravelCards()),
@@ -209,7 +218,6 @@ void main() {
   setUpAll(_loadRealFonts);
 
   setUp(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     LanguageStore.instance.resetForTest();
     LanguageStore.availableOverride = () => availableLanguageVariants(AppLocalizations.supportedLocales);
@@ -250,11 +258,16 @@ void main() {
   // German is the longest language: the same pages at an ordinary phone size
   // with the system text enlarged (accessibility setting) must not overflow.
   // New pages and new long texts are covered by adding them to `_pages`.
-  for (final scale in [1.5, 2.0]) {
-    group('de @ 360x640, system text x$scale', () {
+  for (final (size, scale) in const [
+    (Size(360, 640), 1.5),
+    (Size(360, 640), 2.0),
+    // The smallest phone with more than the app lets through (the ceiling).
+    (_narrow, 2.4),
+  ]) {
+    group('de @ ${size.width.round()}x${size.height.round()}, system text x$scale', () {
       for (final page in _pages.entries) {
         testWidgets('${page.key}: no overflow', (tester) async {
-          tester.view.physicalSize = const Size(360, 640);
+          tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           addTearDown(tester.view.resetPhysicalSize);

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/dog_walks/data/dog_walks_repository.dart';
@@ -111,7 +110,6 @@ Future<void> _open(
 
 void main() {
   setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
     return initializeDateFormatting('it');
   });
 
@@ -145,7 +143,7 @@ void main() {
         tester.widget<Text>(find.byKey(const ValueKey('current-weight'))).data,
         '5,2 kg');
     expect(find.text('Misurato il 1 ott 2026'), findsOneWidget);
-    expect(find.text('+400 g dal 1 set'), findsOneWidget);
+    expect(find.text('+0,4 kg dal 1 set'), findsOneWidget);
     // The body condition is the last one that was recorded, with its date.
     expect(tester.widget<Text>(find.byKey(const ValueKey('current-bcs'))).data,
         '3/5 · Normale');

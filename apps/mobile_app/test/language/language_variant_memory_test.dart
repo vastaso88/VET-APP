@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/language/data/language_store.dart';
 import 'package:vet_app_mobile/features/language/domain/app_language.dart';
@@ -28,7 +27,6 @@ Future<void> _pickLanguage(WidgetTester tester, String language) async {
 
 void main() {
   setUp(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     LanguageStore.instance.resetForTest();
   });

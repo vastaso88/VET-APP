@@ -1,7 +1,7 @@
 """Claude through the official SDK (owner decision 2026-11-07): what the
 client sends and withholds, how it counts usage, what it does with a
-refusal, an error, a deadline, an exhausted budget; the Groq reserve
-behind it; the container's wiring. No network: the SDK client is a fake."""
+refusal, an error, a deadline, an exhausted budget; the container's wiring.
+No network: the SDK client is a fake."""
 
 from __future__ import annotations
 
@@ -16,17 +16,15 @@ from packages.bootstrap.container import ApplicationContainer, answer_models
 from packages.core.application.ports.llm_client import (
     LLMGenerationRequest,
     LLMRefusal,
-    LLMResponse,
 )
 from packages.core.application.services.llm_budget import LlmBudget, QuotaExhausted
 from packages.core.application.services.llm_usage_recorder import InstrumentedLLMClient
+from packages.infrastructure.llm.providers import anthropic_llm_client as client_module
 from packages.infrastructure.llm.providers.anthropic_llm_client import (
     JSON_ONLY_INSTRUCTION,
     AnthropicLLMClient,
     split_system_prompt,
 )
-from packages.infrastructure.llm.providers.groq_llm_client import GroqLLMClient
-from packages.infrastructure.llm.providers.reserve_llm_client import ReserveLLMClient
 from packages.infrastructure.persistence.in_memory_repositories import (
     InMemoryLlmUsageRepository,
 )
@@ -49,7 +47,6 @@ def _settings(**overrides: object) -> Settings:
         "llm_provider": "anthropic",
         "anthropic_api_key": "test-key",
         "anthropic_model": MODEL,
-        "llm_api_key": "",
         **overrides,
     }
     return Settings().model_copy(update=values)
@@ -146,7 +143,7 @@ def test_an_answer_call_sends_no_sampling_parameter_and_caches_the_stable_prefix
     assert "temperature" not in body and "top_p" not in body and "top_k" not in body
     assert "thinking" not in body
     assert body["output_config"] == {"effort": "low"}
-    assert body["max_tokens"] == 450 + 600
+    assert body["max_tokens"] == 450 + 1200
     assert body["messages"] == [{"role": "user", "content": SECRET}]
     assert [block["text"] for block in body["system"]] == [STABLE, VARIABLE]
     assert all(block["cache_control"] == {"type": "ephemeral"} for block in body["system"])
@@ -223,7 +220,54 @@ def test_a_deadline_set_by_the_caller_disables_the_sdk_retries() -> None:
 
     _client(fake).generate(LIGHT)
 
-    assert fake.options == [{"timeout": 6, "max_retries": 0}]
+    (options,) = fake.options
+    assert options["max_retries"] == 0
+    # the whole call, connecting included: not six seconds for each phase
+    timeout = options["timeout"]
+    assert timeout.connect + timeout.read == pytest.approx(6, abs=0.1)
+
+
+ORDINARY = ANSWER.model_copy(update={"timeout_seconds": 16, "second_attempt": True})
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        _status_error(529, anthropic.InternalServerError),
+        _status_error(503, anthropic.InternalServerError),
+        anthropic.APIConnectionError(request=_httpx.Request("POST", "https://example.com")),
+    ],
+)
+def test_a_failure_that_came_at_once_is_tried_once_more_inside_the_deadline(
+    failure: Exception, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(client_module, "_PAUSE_SECONDS", 0.0)
+    fake = FakeAnthropic(failure, _message("ok"))
+    assert _client(fake).generate(ORDINARY).content == "ok"
+    assert len(fake.calls) == 2
+    for options in fake.options:
+        assert options["max_retries"] == 0
+        assert options["timeout"].connect + options["timeout"].read <= 16.01
+
+
+def test_a_timeout_is_never_tried_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(client_module, "_PAUSE_SECONDS", 0.0)
+    request = _httpx.Request("POST", "https://example.com")
+    fake = FakeAnthropic(anthropic.APITimeoutError(request=request), _message("late"))
+    with pytest.raises(ProviderError, match="timed out"):
+        _client(fake).generate(ORDINARY)
+    assert len(fake.calls) == 1
+
+
+def test_no_second_attempt_when_the_time_is_almost_gone_or_nobody_asked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(client_module, "_PAUSE_SECONDS", 0.0)
+    for update in ({"timeout_seconds": 2}, {"second_attempt": False}):
+        fake = FakeAnthropic(_status_error(529, anthropic.InternalServerError), _message("ok"))
+        with pytest.raises(ProviderError):
+            _client(fake).generate(ORDINARY.model_copy(update=update))
+        assert len(fake.calls) == 1
 
 
 def test_split_system_prompt_keeps_the_whole_prompt_stable_without_a_split_point() -> None:
@@ -272,10 +316,78 @@ def test_a_cut_answer_is_reported_as_length() -> None:
 
 
 def test_a_budget_spent_on_reasoning_alone_is_an_error_not_an_empty_reply() -> None:
-    fake = FakeAnthropic(_message("", stop="max_tokens"))
+    fake = FakeAnthropic(_message("", stop="max_tokens"), _message("", stop="max_tokens"))
 
     with pytest.raises(ProviderError):
         _client(fake).generate(ANSWER)
+
+    assert len(fake.calls) == 2  # asked again once, never a third time
+
+
+def test_a_budget_spent_on_reasoning_is_written_again_with_no_reasoning() -> None:
+    # collaudo, 23/11/2026: 13 answers of a round had gone to the reserve for this
+    fake = FakeAnthropic(
+        _message("", stop="max_tokens", input_tokens=100, output_tokens=1050),
+        _message("Ecco la risposta.", input_tokens=100, output_tokens=200),
+    )
+
+    response = _client(fake).generate(ANSWER)
+
+    assert response.content == "Ecco la risposta."
+    first, second = fake.calls
+    assert "thinking" not in first and second["thinking"] == {"type": "disabled"}
+    assert second["max_tokens"] == ANSWER.max_tokens
+    assert response.completion_tokens == 1250 and response.prompt_tokens == 200
+
+
+def test_with_no_time_left_the_second_writing_is_not_started() -> None:
+    fake = FakeAnthropic(_message("", stop="max_tokens"))
+
+    with pytest.raises(ProviderError):
+        _client(fake).generate(ANSWER.model_copy(update={"timeout_seconds": 2}))
+
+    assert len(fake.calls) == 1
+
+
+def _measured(fake: FakeAnthropic) -> tuple[InstrumentedLLMClient, LlmBudget]:
+    repository = InMemoryLlmUsageRepository()
+    budget = LlmBudget(repository, budgets={MODEL: 4_000_000}, default_budget=200_000)
+    return InstrumentedLLMClient(_client(fake), repository=repository, budget=budget), budget
+
+
+def _spent(*, input_tokens: int, output_tokens: int) -> Any:
+    return _message("", stop="max_tokens", input_tokens=input_tokens, output_tokens=output_tokens)
+
+
+def test_what_claude_was_paid_for_is_counted_when_nothing_comes_of_it() -> None:
+    fake = FakeAnthropic(
+        _spent(input_tokens=100, output_tokens=1050), _spent(input_tokens=100, output_tokens=450)
+    )
+    client, budget = _measured(fake)
+
+    with pytest.raises(ProviderError):
+        client.generate(ANSWER)
+
+    assert budget.used_today(MODEL) == 1700  # both attempts, on the model that spent them
+
+
+def test_the_prompt_cache_of_both_writings_is_counted() -> None:
+    fake = FakeAnthropic(
+        _message("", stop="max_tokens", input_tokens=10, cache_read=500, output_tokens=1050),
+        _message("Ecco.", input_tokens=10, cache_read=500, output_tokens=20),
+    )
+
+    assert _client(fake).generate(ANSWER).cached_prompt_tokens == 1000
+
+
+def test_an_old_low_headroom_in_the_environment_does_not_bring_the_cuts_back() -> None:
+    fake = FakeAnthropic(_message())
+    _client(fake, anthropic_thinking_headroom_tokens=600).generate(ANSWER)
+    assert fake.calls[0]["max_tokens"] == 450 + 1200
+
+    higher = FakeAnthropic(_message())
+    _client(higher, anthropic_thinking_headroom_tokens=1500).generate(ANSWER)
+    assert higher.calls[0]["max_tokens"] == 450 + 1500
 
 
 # --- refusals, errors, budget ------------------------------------------------------------------
@@ -332,80 +444,10 @@ def test_past_its_daily_budget_the_model_is_left_alone() -> None:
     assert fake.calls == []
 
 
-# --- the Groq reserve -----------------------------------------------------------------------
-
-
-class _Stub:
-    def __init__(self, outcome: str | Exception) -> None:
-        self.outcome = outcome
-        self.requests: list[LLMGenerationRequest] = []
-
-    def generate(self, request: LLMGenerationRequest) -> LLMResponse:
-        self.requests.append(request)
-        if isinstance(self.outcome, Exception):
-            raise self.outcome
-        return LLMResponse(content=self.outcome, provider="stub", model="stub", token_count=1)
-
-
-def test_the_reserve_answers_when_the_primary_fails() -> None:
-    primary, reserve = _Stub(ProviderError("Anthropic request failed with status 529")), _Stub("ok")
-
-    response = ReserveLLMClient(primary, reserve).generate(ANSWER)
-
-    assert response.content == "ok"
-    assert len(reserve.requests) == 1
-
-
-def test_an_exhausted_primary_budget_hands_over_to_the_reserve() -> None:
-    primary, reserve = _Stub(QuotaExhausted(3600)), _Stub("ok")
-
-    assert ReserveLLMClient(primary, reserve).generate(ANSWER).content == "ok"
-
-
-def test_a_refusal_is_not_retried_on_the_reserve() -> None:
-    primary, reserve = _Stub(LLMRefusal("declined (bio)")), _Stub("ok")
-
-    with pytest.raises(LLMRefusal):
-        ReserveLLMClient(primary, reserve).generate(ANSWER)
-
-    assert reserve.requests == []
-
-
-def test_the_reserve_gets_what_is_left_of_the_deadline() -> None:
-    primary, reserve = _Stub(ProviderError("Anthropic request timed out")), _Stub("ok")
-
-    ReserveLLMClient(primary, reserve).generate(LIGHT.model_copy(update={"timeout_seconds": 10}))
-
-    (request,) = reserve.requests
-    assert request.timeout_seconds is not None and 7 <= request.timeout_seconds <= 10
-
-
-def test_the_reserve_is_not_asked_when_no_time_is_left() -> None:
-    primary, reserve = _Stub(ProviderError("Anthropic request timed out")), _Stub("ok")
-
-    with pytest.raises(ProviderError):
-        ReserveLLMClient(primary, reserve).generate(LIGHT.model_copy(update={"timeout_seconds": 2}))
-
-    assert reserve.requests == []
-
-
 # --- the wiring -----------------------------------------------------------------------------
 
 
-def test_the_container_puts_claude_first_and_groq_as_the_reserve() -> None:
-    settings = _settings(llm_api_key="groq-test-key", llm_model="openai/gpt-oss-120b")
-
-    container = ApplicationContainer(settings)
-
-    client = container.llm_client
-    assert isinstance(client, InstrumentedLLMClient)
-    assert isinstance(client.inner, ReserveLLMClient)
-    assert isinstance(client.inner.primary, AnthropicLLMClient)
-    assert isinstance(client.inner.reserve, GroqLLMClient)
-    assert answer_models(settings)[:2] == [MODEL, "openai/gpt-oss-120b"]
-
-
-def test_without_a_groq_key_claude_stands_alone() -> None:
+def test_claude_stands_alone_in_the_container() -> None:
     settings = _settings()
 
     container = ApplicationContainer(settings)
@@ -413,15 +455,6 @@ def test_without_a_groq_key_claude_stands_alone() -> None:
     assert isinstance(container.llm_client, InstrumentedLLMClient)
     assert isinstance(container.llm_client.inner, AnthropicLLMClient)
     assert answer_models(settings) == [MODEL]
-
-
-def test_the_groq_provider_is_wired_as_before() -> None:
-    settings = Settings().model_copy(
-        update={"llm_provider": "groq", "llm_api_key": "k", "llm_model": "openai/gpt-oss-120b"}
-    )
-
-    assert answer_models(settings)[0] == "openai/gpt-oss-120b"
-    assert isinstance(ApplicationContainer(settings).llm_client.inner, GroqLLMClient)  # type: ignore[attr-defined]
 
 
 def test_settings_refuse_an_effort_the_light_calls_cannot_use() -> None:

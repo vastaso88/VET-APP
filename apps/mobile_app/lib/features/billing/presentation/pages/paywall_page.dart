@@ -23,8 +23,10 @@ import '../../data/billing_demo_store.dart';
 import '../../data/subscription_remote_data_source.dart';
 import '../../domain/billing_models.dart';
 import '../plan_over_pet_limit.dart';
+import '../widgets/cancel_subscription_section.dart';
 import '../widgets/plan_feature_list.dart';
 import '../widgets/store_subscription_section.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// Blocking screen shown when the free trial has ended and no plan has
 /// been chosen (packages/core/domain/subscription/models.py:
@@ -119,6 +121,7 @@ class _PaywallPageState extends State<PaywallPage> {
                 const IncludedInAllPlansCard(),
                 const SizedBox(height: AppSpacing.xl),
                 const BillingAccountPanel(),
+                const CancelSubscriptionSection(),
                 StoreSubscriptionSection(
                   onAccessGranted: () => Navigator.of(context)
                       .pushNamedAndRemoveUntil(AppRouter.homeShell, (route) => false),
@@ -187,23 +190,26 @@ class _DataActionRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = AppColors.text,
+    this.color,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color color;
+
+  /// The text colour when null.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.text;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
@@ -216,7 +222,7 @@ class _DataActionRow extends StatelessWidget {
                   style: AppTextStyles.body.copyWith(color: color, fontWeight: FontWeight.w600),
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
         ),
@@ -242,7 +248,7 @@ class _EmergencyNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.local_hospital_outlined, color: AppColors.danger, size: 20),
+          Icon(Icons.local_hospital_outlined, color: AppColors.danger, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -286,16 +292,8 @@ class _PaywallPlanCard extends StatelessWidget {
         '${l10n.billingPricePerYear(formatPlanAmount(plan.priceFor(BillingCycle.yearly)))}'
         ' · ${l10n.billingPricePerMonth(formatPlanAmount(plan.priceFor(BillingCycle.monthly)))}';
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(
-          color: plan.badge != null ? AppColors.primary : AppColors.border,
-          width: plan.badge != null ? 2 : 1,
-        ),
-      ),
+    return AppCard(
+      selected: plan.badge != null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

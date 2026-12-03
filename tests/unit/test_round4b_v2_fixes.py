@@ -133,7 +133,7 @@ def test_a_new_chat_sees_the_serious_case_of_another_chat() -> None:
     _ask(llm, "che miglio le compro?", other_chats=_SERIOUS_ELSEWHERE)
 
     (request,) = llm.requests_for("answer")
-    assert "Other conversations about this animal in the last 72 hours" in request.user_prompt
+    assert "Other conversations about this animal in the last 24 hours" in request.user_prompt
     assert "feci verdi" in request.user_prompt
     assert "OTHER RECENT CONVERSATIONS" in request.system_prompt
 
@@ -168,7 +168,7 @@ def _conversation(pet: str, text: str, hours_ago: float) -> Conversation:
     )
 
 
-def test_the_service_passes_only_the_same_pets_chats_of_the_last_72_hours() -> None:
+def test_the_service_passes_only_the_same_pets_chats_of_the_last_24_hours() -> None:
     repo = InMemoryConversationRepository()
     repo.save(_conversation("pet-1", "feci verdi e occhi socchiusi", hours_ago=5))
     repo.save(_conversation("pet-1", "una settimana fa perdeva piume", hours_ago=24 * 7))
@@ -181,7 +181,7 @@ def test_the_service_passes_only_the_same_pets_chats_of_the_last_72_hours() -> N
 
     (request,) = llm.requests_for("answer")
     assert "feci verdi" in request.user_prompt
-    assert "perdeva piume" not in request.user_prompt  # older than 72 hours
+    assert "perdeva piume" not in request.user_prompt  # older than 24 hours
     assert "zoppica" not in request.user_prompt  # another animal
 
 
@@ -363,7 +363,8 @@ def test_the_v2_prompt_has_the_round4d_rules() -> None:
     system = request.system_prompt
     assert "never 'if the bleeding continues'" in system
     assert "the person comes first" in system
-    assert "SUPPLEMENTS ARE DOSED TOO" in system
+    # withdrawn by the owner on 25/11/2026: only a certain source gives a figure (product notes)
+    assert "SUPPLEMENTS THAT ARE NOT MEDICINES" in system
     assert "a video they made" in system
 
 

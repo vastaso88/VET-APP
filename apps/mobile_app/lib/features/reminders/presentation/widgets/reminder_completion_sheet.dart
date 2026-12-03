@@ -11,12 +11,15 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../medical_records/data/medical_records_repository.dart';
+import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../application/reminder_completion_service.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/reminder_category.dart';
 import '../../domain/reminder_completion.dart';
 import 'reminder_category_picker.dart';
+import 'reminder_postpone_sheet.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// What the owner answered to "Fatto?".
 sealed class ReminderAnswer {
@@ -40,7 +43,10 @@ class ReminderDone extends ReminderAnswer {
 }
 
 class ReminderPostponed extends ReminderAnswer {
-  const ReminderPostponed();
+  const ReminderPostponed(this.until);
+
+  /// The moment chosen in "Quando vuoi che te lo ricordi?".
+  final DateTime until;
 }
 
 class ReminderNotDone extends ReminderAnswer {
@@ -49,7 +55,8 @@ class ReminderNotDone extends ReminderAnswer {
 
 /// Asks "Fatto? Registralo nello storico" for [reminder] and carries out the
 /// answer (see [ReminderCompletionService]). Returns true when the reminder was
-/// dealt with (done or "non fatto"), false when postponed or dismissed.
+/// dealt with (done or "non fatto"), false when postponed (to the moment asked
+/// for by [askPostponeMoment]) or dismissed.
 ///
 /// Used by the reminders list and detail, the pet's Promemoria tab, the app's
 /// own question when a reminder falls due and the notification tap, so all of
@@ -58,6 +65,8 @@ Future<bool> askToCompleteReminder(
   BuildContext context,
   ReminderEntry reminder, {
   ReminderCompletionService? service,
+  DateTime Function() now = DateTime.now,
+  Future<bool> Function(ReminderEntry reminder)? alertsCanRing,
 }) async {
   final answer = await showModalBottomSheet<ReminderAnswer>(
     context: context,
@@ -67,7 +76,15 @@ Future<bool> askToCompleteReminder(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.large)),
     ),
-    builder: (_) => _CompletionSheet(reminder: reminder),
+    builder: (_) => _CompletionSheet(
+      reminder: reminder,
+      askPostpone: (sheetContext) => askPostponeMoment(
+        sheetContext,
+        reminder,
+        now: now,
+        alertsCanRing: alertsCanRing,
+      ),
+    ),
   );
   if (answer == null) return false;
 
@@ -92,9 +109,9 @@ Future<bool> askToCompleteReminder(
       case ReminderNotDone():
         await completion.dismiss(reminder);
         message = l10n.remindersDoneDismissed;
-      case ReminderPostponed():
-        await completion.postpone(reminder);
-        message = l10n.remindersDonePostponed;
+      case ReminderPostponed(:final until):
+        await completion.postpone(reminder, until);
+        message = l10n.remindersPostponedTo(postponeMomentLabel(until, now()));
         handled = false;
     }
   } on MedicalRecordSaveException catch (error) {
@@ -105,13 +122,19 @@ Future<bool> askToCompleteReminder(
     handled = false;
   }
   AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+  if (answer is ReminderPostponed) {
+    // An hour was just chosen. Waited for, so that the next question of
+    // ReminderCompletionPrompter does not open over this window.
+    await maybeAskExactAlarmPermission(AppRouter.navigatorKey.currentContext);
+  }
   return handled;
 }
 
 class _CompletionSheet extends StatefulWidget {
-  const _CompletionSheet({required this.reminder});
+  const _CompletionSheet({required this.reminder, required this.askPostpone});
 
   final ReminderEntry reminder;
+  final Future<DateTime?> Function(BuildContext context) askPostpone;
 
   @override
   State<_CompletionSheet> createState() => _CompletionSheetState();
@@ -183,6 +206,13 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     );
   }
 
+  /// "Rimanda": closing the choice without choosing leaves this sheet as it was.
+  Future<void> _postpone() async {
+    final until = await widget.askPostpone(context);
+    if (until == null || !mounted) return;
+    Navigator.of(context).pop(ReminderPostponed(until));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -225,29 +255,35 @@ class _CompletionSheetState extends State<_CompletionSheet> {
               ),
               if (clinical) ...[
                 const SizedBox(height: AppSpacing.md),
-                _Label(l10n.remindersDoneFieldTitle),
-                TextField(controller: _title, decoration: _decoration()),
-                const SizedBox(height: AppSpacing.md),
-                _Label(l10n.remindersDoneFieldDate),
-                TypedDateField(
-                  controller: _date,
-                  onPick: _pickDate,
-                  pickIcon: const Icon(Icons.calendar_today_outlined,
-                      size: 18, color: AppColors.primary),
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                  decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
-                  onChanged: (_) {
-                    if (_dateError != null) setState(() => _dateError = null);
-                  },
+                AppField(
+                  label: l10n.remindersDoneFieldTitle,
+                  child: TextField(controller: _title, decoration: _decoration()),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _Label(l10n.remindersDoneFieldNotes),
-                TextField(
-                  controller: _notes,
-                  minLines: 1,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _decoration(),
+                AppField(
+                  label: l10n.remindersDoneFieldDate,
+                  child: TypedDateField(
+                    controller: _date,
+                    onPick: _pickDate,
+                    pickIcon: Icon(Icons.calendar_today_outlined,
+                        size: 18, color: AppColors.primary),
+                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                    decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
+                    onChanged: (_) {
+                      if (_dateError != null) setState(() => _dateError = null);
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  label: l10n.remindersDoneFieldNotes,
+                  child: TextField(
+                    controller: _notes,
+                    minLines: 1,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _decoration(),
+                  ),
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
@@ -265,7 +301,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(const ReminderPostponed()),
+                      onPressed: _postpone,
                       child: Text(l10n.remindersDonePostpone),
                     ),
                   ),
@@ -287,29 +323,5 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   InputDecoration _decoration({String? hint, String? error}) => InputDecoration(
         hintText: hint,
         errorText: error,
-        filled: true,
-        fillColor: AppColors.background,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-      );
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Text(text, style: AppTextStyles.caption),
       );
 }

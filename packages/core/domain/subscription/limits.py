@@ -13,7 +13,16 @@ class PlanLimits(BaseModel):
 
     max_pets: int
     max_chats_per_pet: int
+    # Questions per day for the whole account (the owner's day).
     daily_questions: int
+    # Questions per day inside ONE chat (conversation); None = no cap per chat, only the
+    # account's. Pro 15, Ultra 20 (owner decision 2026-11-25); Plus has none. The
+    # count is made by the server from the conversation it stores, never from what the app sends.
+    daily_questions_per_chat: int | None = None
+    # Messages per day that continue a topic already open (replies to the chat's own questions,
+    # "this did not help me"). Kept as they were when the questions grew on 2026-11-25 (48 for Pro,
+    # 90 for Ultra): three times the questions would have tripled what an account can cost.
+    daily_follow_ups: int | None = None
     max_devices: int
     # Answers per day written by Claude Sonnet, the "older brother" that takes
     # over from Haiku when the owner is not satisfied with its answer (owner
@@ -50,7 +59,10 @@ LIMITS_BY_PLAN: dict[str, PlanLimits] = {
     SubscriptionPlan.PRO: PlanLimits(
         max_pets=8,
         max_chats_per_pet=4,
-        daily_questions=16,
+        # 15 per chat, 40 for the account (owner decision 2026-11-25; it was 16 for the account).
+        daily_questions=40,
+        daily_questions_per_chat=15,
+        daily_follow_ups=48,
         max_devices=3,
         daily_sonnet_answers=2,
         source=SubscriptionPlan.PRO,
@@ -58,8 +70,11 @@ LIMITS_BY_PLAN: dict[str, PlanLimits] = {
     SubscriptionPlan.ULTRA: PlanLimits(
         max_pets=15,
         max_chats_per_pet=6,
-        daily_questions=30,
-        max_devices=3,
+        # 20 per chat, 80 for the account, 5 devices (owner decisions 2026-11-25; it was 30 and 3).
+        daily_questions=80,
+        daily_questions_per_chat=20,
+        daily_follow_ups=90,
+        max_devices=5,
         daily_sonnet_answers=3,
         source=SubscriptionPlan.ULTRA,
     ),
@@ -74,13 +89,6 @@ TRIAL_LIMITS = LIMITS_BY_PLAN[SubscriptionPlan.PRO].model_copy(update={"source":
 NO_ACCESS_LIMITS = PlanLimits(
     max_pets=0, max_chats_per_pet=0, daily_questions=0, max_devices=1, source="none"
 )
-
-# An emergency never waits for a free chat (synthetic users 2026-11-07 and 2026-11-16):
-# at the per-pet limit it opens a chat of its own, up to this many above the limit
-# (so a cap that was reached can never stand between an owner and an answer, and a
-# loop of "emergencies" cannot pile up chats without end). Beyond that it goes on in
-# the chat used last. The same for every plan, so not in PlanLimits.
-EMERGENCY_CHATS_ABOVE_PET_LIMIT = 2
 
 # How many pets one owner may keep in Ricordi (owner decision 2026-11-16: pets in
 # Ricordi do not count towards the plan's pets, so this is what bounds what an

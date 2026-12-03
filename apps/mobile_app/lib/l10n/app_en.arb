@@ -1,5 +1,5 @@
 {
-  "petsConsentFullText": "To give you more precise advice, the assistant can read your pet's medical records. When you ask a question, it can read the three most recent entries, with title, category (visit, test, vaccine, therapy or document), event date, description and the text of attached documents, even if they are not related to your question. It can also read earlier conditions that are still ongoing, with the name and start date, up to five. It also reads the notes you wrote on your pet's profile and the active reminders, therapies included. If you ask it to explain a test, it can read the documents related to it, up to two. For a very long document it reads only the beginning. What it reads is sent to the external artificial intelligence providers that write the answer: Anthropic and, when Anthropic cannot answer, Groq. They are US companies and process the data in the United States, outside the European Union: the transfer is bound by a contract and protected by the safeguards that European law provides for these transfers. Before sending, we remove names, contact details and other data that identify you, but we cannot recognize all of them. Quokka uses it only to answer you and to prepare the summary for the vet that you can request. You can withdraw your consent at any time from your pet's profile or from Settings: this applies to subsequent requests.",
+  "petsConsentFullText": "To give you more precise advice, the assistant can read your pet's medical records. When you ask a question, it can read the three most recent entries, with title, category (visit, test, vaccine, therapy or document), event date, description and the text of attached documents, even if they are not related to your question. It can also read earlier conditions that are still ongoing, with the name and start date, up to five. It also reads the notes you wrote on your pet's profile and the active reminders, therapies included. If you ask it to explain a test, it can read the documents related to it, up to two. For a very long document it reads only the beginning. What it reads is sent to an external artificial intelligence provider that writes the answer: Anthropic. It belongs to a US company and processes the data in the United States, outside the European Union: the transfer is bound by a contract and protected by the safeguards that European law provides for these transfers. Before sending, we remove names, contact details and other data that identify you, but we cannot recognize all of them. Quokka uses it only to answer you and to prepare the summary for the vet that you can request. You can withdraw your consent at any time from your pet's profile or from Settings: this applies to subsequent requests.",
   "@@locale": "en",
   "appTitle": "Quokka",
   "commonCancel": "Cancel",
@@ -10,16 +10,18 @@
   "commonOk": "OK",
   "commonRetry": "Try again",
   "commonBack": "Back",
+  "commonOpenCalendar": "Open the calendar",
   "commonNext": "Next",
   "commonSkip": "Skip",
   "commonEdit": "Edit",
+  "commonRemove": "Remove",
+  "commonDecrease": "Decrease",
+  "commonIncrease": "Increase",
   "commonAdd": "Add",
   "commonYes": "Yes",
   "commonNo": "No",
   "commonLoading": "Loading…",
-  "commonDone": "Done",
   "commonContinue": "Continue",
-  "commonSearch": "Search",
   "commonShare": "Share",
   "languagePickerTitle": "Choose your language",
   "languagePickerSubtitle": "You can change it anytime in Settings.",
@@ -100,7 +102,7 @@
   "authSetPasswordSaveButton": "Save new password",
   "authLegalShareTooltip": "Share or download",
   "authLegalLoadError": "I can't load the text right now. Try again shortly.",
-  "authLegalPreparingNotice": "The full privacy policy is being completed and will be available here soon, with a download option. In the meantime, in short: part of your data (questions, attachments and voice messages) is sent to artificial intelligence providers that process data in the United States. You can ask for access, correction, deletion or a copy of your data from Settings → Contact us, download it from Settings → Account → Download my data, or delete your account. You can also lodge a complaint with the data protection authority of your country (in Italy, the Garante).",
+  "authLegalPreparingNotice": "The full privacy policy is being completed and will be available here soon, with a download option. In the meantime, in short: part of your data (questions and the text of attached documents) is sent to artificial intelligence providers that process data in the United States. You can ask for access, correction, deletion or a copy of your data from Settings → Contact us, download it from Settings → Account → Download my data, or delete your account. You can also lodge a complaint with the data protection authority of your country (in Italy, the Garante).",
   "authHubTitle": "Quokka: understand your pet",
   "authHubSubtitle": "Sign in to your account or create a new one in seconds.",
   "authHubCreateAccount": "New account",
@@ -291,7 +293,7 @@
     }
   },
   "billingActionNeedsPlan": "This needs a plan. Choose one in Settings → Subscription and payments.",
-  "marketplaceLimitedNotice": "You are only seeing the item, price and photos. With a plan you also see the description and details, and you can post and report listings.",
+  "marketplaceLimitedNotice": "You are only seeing the item, price and photos. With a plan you also see the description and details, and you can post listings. You can report a listing even without a plan.",
   "marketplaceLimitedSeePlans": "See plans",
   "eventsNeedsPlan": "Events are part of the plans. Choose a plan to see them.",
   "billingPaywallBrowseMarketplace": "Browse the second-hand marketplace listings",
@@ -332,7 +334,7 @@
   "firstRunTutorialPetsTitle": "A profile for every pet",
   "firstRunTutorialPetsBody": "Species, breed, weight, habits and documents: everything you need to get to know it, always at hand.",
   "firstRunTutorialAssistantTitle": "Understand your pet",
-  "firstRunTutorialAssistantBody": "Ask why it does what it does, how to manage it every day and when a veterinarian is needed: answers based on scientific sources, tailored to its species.",
+  "firstRunTutorialAssistantBody": "Ask why it does what it does, how to manage it every day and when a veterinarian is needed: answers in simple words, tailored to its species.",
   "firstRunTutorialRemindersTitle": "Never miss another deadline",
   "firstRunTutorialRemindersBody": "Vaccines, medicines and visits: set a reminder and Quokka will notify you at the right time.",
   "firstRunTutorialStart": "Start",
@@ -375,7 +377,99 @@
       }
     }
   },
-  "chatNewConversationPrompt": "Write what you're seeing or what you want to understand: I'll answer right away.",
+  "chatNewConversationPrompt": "Write what you're seeing or what you want to understand.",
+  "chatExampleBored": "How can I tell if {pet} is bored?",
+  "@chatExampleBored": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleLeash": "Why does {pet} pull on the leash?",
+  "@chatExampleLeash": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleDuties": "What are my duties towards {pet}?",
+  "@chatExampleDuties": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleScratching": "Why does {pet} scratch the sofa?",
+  "@chatExampleScratching": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExamplePlayIndoors": "How can I get {pet} to play indoors?",
+  "@chatExamplePlayIndoors": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleLitterBox": "Where is the best place for the litter box?",
+  "chatExampleThumping": "Why does {pet} thump the ground?",
+  "@chatExampleThumping": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleSpace": "How much space does {pet} need?",
+  "@chatExampleSpace": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleTrust": "How do I earn {pet}'s trust?",
+  "@chatExampleTrust": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleSounds": "What is {pet} telling me with those sounds?",
+  "@chatExampleSounds": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleHiding": "Why does {pet} often hide?",
+  "@chatExampleHiding": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleHabitat": "How can I tell if the surroundings suit {pet}?",
+  "@chatExampleHabitat": {
+    "placeholders": {
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "chatExampleTankWater": "How often should I change the aquarium water?",
+  "chatExampleTankMates": "Which fish can live together?",
+  "chatExampleTankPlants": "Which plants should I choose for the aquarium?",
   "chatTypingText": "Writing a response…",
   "chatTypingSlowText": "This is taking longer than usual. Your reply will arrive shortly...",
   "chatDefaultTitle": "Chat with {pet}",
@@ -393,11 +487,9 @@
   "chatTranscribingHint": "Transcribing the message…",
   "chatAddPhotoTooltip": "Add a photo",
   "chatStopRecordingTooltip": "Stop and transcribe",
-  "chatVoiceMessageTooltip": "Voice message",
+  "chatVoiceMessageTooltip": "Dictate a message",
   "chatMicPermissionNeeded": "Microphone permission is required.",
   "chatMicStartFailed": "I can't start the microphone. Try again.",
-  "chatRecordingFailed": "The recording failed. Try again.",
-  "chatRecordingReadFailed": "The recording could not be read. Try again.",
   "chatPhotoAnalyzing": "Uploading the photo…",
   "chatPhotoReady": "Photo ready to send",
   "chatRemovePhotoTooltip": "Remove photo",
@@ -416,6 +508,7 @@
     }
   },
   "chatCancelEditTooltip": "Cancel edit",
+  "chatSendTooltip": "Send message",
   "chatMenuTooltip": "Chat options",
   "chatMenuRename": "Rename",
   "chatMenuExport": "Export chat",
@@ -428,8 +521,6 @@
   "chatSummaryLoading": "Preparing the summary…",
   "chatSummaryTitle": "Summary for the veterinarian",
   "chatSummaryDisclaimer": "This summary is automatically generated and is not a diagnosis. Consult your veterinarian for clinical decisions.",
-  "chatAiNotice": "I answer with artificial intelligence: I do not replace your vet. In an emergency, call a clinic right away.",
-  "chatOwnHealthNotice": "Do not write details about your own health here: we only talk about your animal.",
   "chatSummaryEmpty": "No summary available.",
   "chatDeleteTitle": "Delete this chat?",
   "chatDeleteBody": "The conversation and its messages will be deleted.",
@@ -609,7 +700,7 @@
   "marketplaceRules": "The marketplace only has items for animals. Animals cannot be sold, given away or swapped here, in any country.",
   "marketplaceNoAnimalsMessage": "Only items for animals are sold on the marketplace, not animals.",
   "marketplaceNoContactsMessage": "Do not put phone numbers, emails, websites or social profiles in the listing.",
-  "marketplaceNoMedicinesMessage": "Medicines, including veterinary ones, cannot be sold on the marketplace, even without a prescription.",
+  "marketplaceNoMedicinesMessage": "Listing not published: the text names a medicine or a product with active ingredients (for example a flea and tick collar or pipette, or a medicated shampoo), which are not allowed on the marketplace.",
   "marketplaceBackendUnavailable": "The marketplace can't be reached right now. Try again in a moment.",
   "marketplaceEmptyFiltered": "No listings match these filters yet.",
   "marketplaceNeedsLocation": "The marketplace only shows listings near you. Set your location in Settings → Location to see them.",
@@ -847,7 +938,6 @@
   "medicalTimelineCompleted": "Completed",
   "medicalTimelineReadyToSend": "Ready to send",
   "medicalTimelineAvailable": "Available",
-  "medicalUploadTitle": "Upload document",
   "medicalUploadForPet": "For {petName} · PDF, JPG or PNG",
   "@medicalUploadForPet": {
     "placeholders": {
@@ -871,84 +961,8 @@
   },
   "medicalUploadFailedDefaultReason": "Check your connection and try again.",
   "medicalUploadSaveLocalOnly": "Save on phone only",
-  "medicalUploadDemoSubtitle": "Upload a PDF, JPG or PNG and complete the metadata.",
-  "medicalUploadDemoAction": "Details",
-  "medicalUploadDemoCardBody": "Uploaded successfully and ready for metadata review.",
-  "medicalListTitle": "Records",
-  "medicalListSubtitle": "Moka's reports, notes and attachments in one clear archive.",
-  "medicalListSyncTitle": "Record synchronization",
-  "medicalListSyncBody": "Retrieving documents and metadata from Supabase or the demo source.",
-  "medicalListLoadErrorTitle": "Unable to load the archive",
-  "medicalListLoadErrorBody": "Check your connection and retry, or continue with the demo fallback.",
-  "medicalListEmptyTitle": "No documents yet",
-  "medicalListEmptyBody": "Upload the first report to start your document archive.",
-  "medicalListUploadFirst": "Upload the first file",
-  "medicalListSummaryAllTitle": "{count} active documents",
-  "@medicalListSummaryAllTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "medicalListSummaryPetTitle": "{count} documents for {petName}",
-  "@medicalListSummaryPetTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
-  "medicalListSummaryAllBody": "1 report ready to share, 1 test to review and 1 archived note.",
-  "medicalListSummaryPetBody": "Filters active for {petName}'s profile. Open useful documents without clutter.",
-  "@medicalListSummaryPetBody": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
-  "medicalListNextActionTitle": "Next action",
-  "medicalListNextActionAllBody": "Open Moka's vaccination report and share it with Francesco.",
-  "medicalListNextActionPetBody": "Share {petName}'s latest document and keep the note in the profile.",
-  "@medicalListNextActionPetBody": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
-  "medicalListEmptyPetTitle": "No documents for {petName}",
-  "@medicalListEmptyPetTitle": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
-  "medicalListEmptyPetBody": "Change the filter or upload a new document for this pet.",
-  "medicalListRemoveFilter": "Remove filter",
-  "medicalFilterAll": "All ({count})",
-  "@medicalFilterAll": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "medicalMetaType": "Type",
-  "medicalMetaDate": "Date",
-  "medicalMetaSource": "Source",
-  "medicalMetaFormat": "Format",
-  "medicalStatePreviewPill": "Preview state",
-  "medicalStateLoadingPill": "Uploading",
-  "medicalChecklistFormat": "Supported file format",
-  "medicalChecklistMetadata": "Metadata extracted",
-  "medicalChecklistLinkedPet": "Linked to the active pet",
   "homeGreeting": "Good morning",
+  "homeAskQuokka": "Ask Quokka",
   "homeAgendaTitle": "Your calendar",
   "homeAgendaLoadingSubtitle": "One-off and recurring activities for all pets.",
   "homeAgendaSummary": "{count} activities in the next 10 days",
@@ -963,8 +977,6 @@
   "homeNewsSubtitle": "Pet news selected for you.",
   "homeNewsUnavailable": "Stories are unavailable right now. Try again later.",
   "homeNewsMore": "Discover more news",
-  "homeNearbyTitle": "Near me",
-  "homeSectionLoading": "Loading…",
   "shellTabHome": "Home",
   "shellTabPets": "Pets",
   "shellTabActivities": "Activities",
@@ -1086,9 +1098,6 @@
   "petsHabitatAviary": "Aviary",
   "petsHabitatGeneric": "Habitat",
   "petsCreateTitle": "Create a pet profile",
-  "petsCreateLoading": "Preparing the creation form…",
-  "petsCreateErrorTitle": "Creation form unavailable",
-  "petsCreateErrorDefault": "A new pet profile cannot be created right now.",
   "petsCreateFormTitle": "New profile",
   "petsCreateSubmit": "Save pet profile",
   "petsCreateUnsyncedSnack": "Profile saved on this phone but not on the server. Open it from the list and tap Retry.",
@@ -1100,9 +1109,6 @@
       }
     }
   },
-  "petsEditLoading": "Loading the edit form…",
-  "petsEditErrorTitle": "Editing unavailable",
-  "petsEditErrorDefault": "This pet profile cannot be opened for editing.",
   "petsEditFormTitle": "Profile draft",
   "petsEditSubmit": "Save changes",
   "petsEditUnsyncedSnack": "Changes saved on this phone but not on the server. Open the profile and tap Retry.",
@@ -1149,7 +1155,6 @@
   "petsFormOtherBreedHint": "E.g. poodle mix",
   "petsFormOtherSpeciesLabel": "Which species?",
   "petsFormOtherSpeciesHint": "E.g. common or scientific name",
-  "petsFormDogSizeLabel": "Size (optional)",
   "petsFormDogSizeHint": "Select a size",
   "petsFormBirthDateLabel": "Date of birth",
   "petsFormBirthDateHint": "dd/mm/yyyy",
@@ -1157,7 +1162,6 @@
   "petsFormBirthDateInvalid": "Invalid date (dd/mm/yyyy).",
   "petsFormBirthDateFuture": "The birth date cannot be in the future.",
   "petsFormSexLabel": "Sex",
-  "petsFormSexHint": "Select",
   "petsFormSexUnknown": "Unknown",
   "petsFormWeightLabelKg": "Weight (optional, kg)",
   "petsFormWeightLabelLb": "Weight (optional, lb)",
@@ -1188,9 +1192,6 @@
   "petsFormHabitatEquipmentHint": "Filter, lighting, heater, plants, UVB lamp, perches…",
   "petsDetailTitleFallback": "Pet details",
   "petsDetailGalleryTooltip": "Photo gallery",
-  "petsDetailLoading": "Loading pet details…",
-  "petsDetailErrorTitle": "Pet details unavailable",
-  "petsDetailErrorDefault": "This pet profile is currently unavailable.",
   "petsDetailBackToList": "Back to list",
   "petsDetailEmptyTitle": "No pet selected",
   "petsDetailEmptySubtitle": "Choose a profile from the list to view details, chats and records.",
@@ -1252,31 +1253,7 @@
   "petsDetailChatLimitOk": "Got it",
   "petsDetailRecordsSendTitle": "Send file",
   "petsDetailRecordsSendSubtitle": "Choose a document to send by email, WhatsApp or another app.",
-  "petsDetailRecordShareText": "📄 {title}\n{source} · {date}\n\nShared by Quokka",
-  "@petsDetailRecordShareText": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "petsDetailShareUnavailable": "Sharing is unavailable on this device.",
-  "petsDetailRecordsUpload": "Upload file",
   "petsDetailRecordsSend": "Send",
-  "petsDetailRecordsEmpty": "No documents yet for {petName}.",
-  "@petsDetailRecordsEmpty": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
   "petsDetailRecordsLoadError": "Records cannot be loaded. Check your connection and try again.",
   "petsDetailSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@petsDetailSelectedCount": {
@@ -1327,6 +1304,7 @@
   "petsDetailWalkUnfavoriteTitle": "Remove from favorites?",
   "petsDetailWalkUnfavoriteMessage": "If it is not also a record or one of the last 3 walks, its map may be removed during the next automatic cleanup.",
   "petsDetailWalkUnfavoriteConfirm": "Remove from favorites",
+  "petsDetailWalkFavoriteTooltip": "Add to favorites",
   "petsDetailWalkDeleteTitle": "Delete this walk?",
   "petsDetailWalkDeleteMessage": "The walk on {date} ({distance}) will be permanently deleted.",
   "@petsDetailWalkDeleteMessage": {
@@ -1349,9 +1327,6 @@
   },
   "petsDetailUnsyncedBanner": "Not synced: changes are only on this phone.",
   "petsDetailUnsyncedRetryFailed": "The server is still unavailable. Try again later.",
-  "petsScaffoldBadge": "Pet",
-  "petsLoadingDefaultLabel": "Loading pets…",
-  "petsLoadingSubtitle": "Please wait while we prepare the screen.",
   "petsDemoDeleteFailed": "I couldn't delete the profile. Try again.",
   "petsDemoNewProfileNote": "Recently created profile, ready for the next visit.",
   "petsDemoNextVisitToPlan": "To be scheduled",
@@ -1375,8 +1350,6 @@
   "petsValueDogSizeLarge": "Large",
   "petsValueDogSizeGiant": "Giant",
   "petsListTitle": "Pets",
-  "petsListLoading": "Loading pet list…",
-  "petsListErrorTitle": "Pets unavailable",
   "petsListErrorDefault": "Pet profiles cannot be loaded right now.",
   "petsListEmptyTitle": "No pets yet",
   "petsListEmptySubtitle": "Create the first profile: the more complete it is, the better my answers.",
@@ -2342,6 +2315,9 @@
   "eventsSuggestFieldType": "Event type",
   "eventsSuggestFieldDates": "Dates",
   "eventsSuggestPickDates": "Choose dates",
+  "eventsSuggestFieldCountry": "Country",
+  "eventsSuggestFieldRegion": "Region (optional)",
+  "eventsSuggestRegionNone": "Not specified",
   "eventsSuggestFieldCity": "City",
   "eventsSuggestFieldProvince": "Province (code, e.g. MO)",
   "eventsSuggestFieldVenue": "Venue, for example the fairground (optional)",
@@ -2373,7 +2349,16 @@
     }
   },
   "eventsEmptyPeriod": "No events in the selected period",
+  "eventsNoneInCountry": "We don't have any events for your country yet.",
   "eventsCountryOnlyNote": "We only show events from your country, based on the language you picked in the app.",
+  "eventsScopeNote": "We show events from your country (based on the language you picked in the app), international events, and events across the border within {distance} of the location you set in Settings.",
+  "@eventsScopeNote": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "eventsLevelLocal": "Local",
   "eventsLevelProvincial": "Provincial",
   "eventsLevelRegional": "Regional",
@@ -2426,8 +2411,8 @@
     }
   },
   "localEventsSearchingNearby": "Finding services in your area. The first search may take a few seconds.",
-  "localEventsCoverageLimited": "The data for services in this area is still being prepared: you may see few places or wait longer.",
-  "localEventsCoverageUnsupported": "The radar does not cover this country yet: you only see what OpenStreetMap knows, with no other checks.",
+  "localEventsCoverageLimited": "The data for services in this area is still being prepared: you may see few places or none.",
+  "localEventsCoverageUnsupported": "The radar does not cover this country yet.",
   "localEventsStale": "I couldn't update services in this area. You are seeing the last available data, which may be outdated.",
   "localEventsPartialRadius": "Services are currently available within {radius}. Try again shortly for the full radius.",
   "@localEventsPartialRadius": {
@@ -2537,7 +2522,7 @@
   "petNewsTitle": "News",
   "petNewsLoading": "Loading news...",
   "petNewsEmpty": "No news available for this category right now.",
-  "petNewsEmptyLocal": "There is no news in your language and country right now. We don't show news from other countries.",
+  "petNewsEmptyLocal": "We don't have any news for your country yet.",
   "petNewsCategoryAll": "All",
   "petNewsCategoryDog": "Dog",
   "petNewsCategoryCat": "Cat",
@@ -2547,33 +2532,6 @@
   "petNewsCategoryFish": "Fish",
   "petNewsCategoryOther": "Other",
   "petNewsCategoryGeneral": "General",
-  "profileLogoutDialogTitle": "Sign out",
-  "profileLogoutDialogBody": "Do you want to sign out of this account?",
-  "profileGuestName": "Guest",
-  "profileNoActiveSession": "No active session",
-  "profileSummaryBody": "Owner profile linked to {pets} and ready for the responsive web app.",
-  "profilePetCount": "{count} pets",
-  "profileContactsTitle": "Contacts",
-  "profileEmailLabel": "Email",
-  "profilePhoneLabel": "Phone",
-  "profilePhoneNotSet": "Not specified",
-  "profileCityLabel": "City",
-  "profileCityNotSet": "Not specified",
-  "profileEveningThemeTitle": "Evening theme",
-  "profileEveningThemeBody": "Preview of a softer palette for evening use.",
-  "profileAccountStatusTitle": "Account status",
-  "profileSessionLabel": "Session",
-  "profileSessionActive": "Active",
-  "profilePrivacyLabel": "Privacy",
-  "profilePrivacyUpdated": "Updated",
-  "profileSupportLabel": "Support",
-  "profileSupportAvailable": "Available",
-  "profileSettingsButton": "Settings",
-  "profileLogoutButton": "Sign out",
-  "profileTitle": "Profile",
-  "profileIntro": "Owner details, preferences and account information in one place for the responsive web app.",
-  "profileRoadmapTitle": "Next steps",
-  "profileRoadmapBody": "Here we can expand consent preferences and account linking without changing the web flow.",
   "activitiesTitle": "Activities",
   "activitiesSubtitle": "Everything around life with your pets.",
   "activitiesNewsSubtitle": "Stories and updates about pets.",
@@ -2682,30 +2640,14 @@
       }
     }
   },
-  "@profileSummaryBody": {
-    "placeholders": {
-      "pets": {
-        "type": "String"
-      }
-    }
-  },
-  "@profilePetCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "remindersTitle": "Reminders",
   "remindersSubtitle": "Vaccines, treatments and visits to keep track of.",
-  "remindersCreateButton": "Create",
+  "remindersChoosePet": "Which animal is it for?",
+  "remindersNeedPetFirst": "Add an animal first: every reminder belongs to one of them.",
   "remindersLoadingTitle": "Loading reminders",
-  "remindersLoadingBody": "Reading dates, recurrences and owner notes.",
-  "remindersSyncErrorLabel": "Sync error",
   "remindersSyncErrorTitle": "Reminder synchronization failed.",
   "remindersSyncErrorBody": "The demo source is still available. Try again when the network is back.",
   "remindersEmptyLabel": "No reminders",
-  "remindersEmptyTitle": "The reminder list is empty.",
   "remindersEmptyBody": "Create the first vaccine or treatment reminder to stay on track.",
   "remindersNoMatchForFilters": "No reminders match these filters.",
   "remindersFilterAll": "All",
@@ -2720,6 +2662,8 @@
   "remindersDosePickerHelp": "Dose time",
   "remindersDateRequired": "Enter a date.",
   "remindersDateInvalid": "Invalid date (dd/mm/yyyy).",
+  "remindersDatePast": "This date has already passed: pick today or a later day.",
+  "remindersTimePast": "This time has already passed: pick a later time.",
   "remindersFormKind": "Type",
   "remindersFormTitleLabel": "Title",
   "remindersFormTitleHint": "E.g. Vaccine booster",
@@ -2783,7 +2727,6 @@
   "remindersOneDayMore": "One day more",
   "remindersNotFoundTitle": "Reminder not found",
   "remindersNotFoundSubtitle": "This reminder is no longer available.",
-  "remindersNotFoundLabel": "Not found",
   "remindersNotFoundPanelTitle": "No reminder to show.",
   "remindersNotFoundBody": "It may have been deleted or may not be synchronized yet.",
   "remindersBackToList": "Back to list",
@@ -2794,8 +2737,6 @@
   "remindersSummaryPet": "Pet",
   "remindersSummaryStatus": "Status",
   "remindersDeleteButton": "Delete reminder",
-  "remindersLoadingLabel": "Uploading",
-  "remindersWait": "Wait",
   "remindersCreateTitle": "Create reminder",
   "remindersCreateTitleForPet": "New reminder for {petName}",
   "remindersCreateSubtitle": "Choose the type, date and details.",
@@ -2843,7 +2784,7 @@
       }
     }
   },
-  "settingsSectionPushNotifications": "Push notifications",
+  "settingsSectionPushNotifications": "Notifications",
   "settingsNotificationsToggle": "Notifications",
   "settingsSectionLayout": "Layout",
   "settingsLayoutWeeksTitle": "Weeks shown on Home",
@@ -2960,6 +2901,14 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReminderPostponedBody": "{petName} · you asked to be reminded now",
+  "@notificationsReminderPostponedBody": {
+    "placeholders": {
+      "petName": {
         "type": "String"
       }
     }
@@ -3403,7 +3352,6 @@
   "accountProfileFirstName": "First name",
   "accountProfileLastName": "Last name",
   "accountProfilePhone": "Phone (optional)",
-  "accountProfilePhoneHint": "+39 333 1234567",
   "accountProfileFirstNameRequired": "Enter your first name.",
   "accountProfileLastNameRequired": "Enter your last name.",
   "accountProfilePhoneInvalid": "Invalid phone number.",
@@ -3467,7 +3415,6 @@
   "petsFormColorLabel": "Color",
   "petsFormColorHint": "E.g. green, yellow",
   "petsFormBodyConditionLabel": "Body condition",
-  "petsFormBodyConditionHint": "Select body condition",
   "petsFormActivityLabel": "Activity",
   "petsFormActivityHint": "Select activity",
   "petsFormDogSizeLabelShort": "Size",
@@ -3516,7 +3463,6 @@
   "petsDataAddMicrochip": "Add microchip",
   "petsDataWeightLabel": "Weight",
   "petsDataSummarySterilized": "neutered",
-  "monitoringTitle": "Monitoring",
   "petsDetailTabMonitoring": "Monitoring",
   "monitoringBcsGuideTitle": "Assess body condition",
   "monitoringBcsGuideIntro": "Weight alone is not enough to tell whether an animal is thin or well-covered: you need to feel it and look at it. Follow the three steps and choose the description that looks most like {petName}.",
@@ -3720,7 +3666,6 @@
     }
   },
   "monitoringGrowthChange": "Change",
-  "monitoringGrowthPromptTitle": "Show the reference area",
   "monitoringGrowthPromptBody": "To compare {petName} with healthy puppies we need the weight they will have as an adult: choose the most likely range (breed, parents, veterinarian).",
   "@monitoringGrowthPromptBody": {
     "placeholders": {
@@ -3799,10 +3744,23 @@
   "monitoringFieldDate": "Date",
   "monitoringFieldWeightKg": "Weight (kg)",
   "monitoringFieldWeightLb": "Weight (lb)",
+  "monitoringFieldWeightG": "Weight (g)",
+  "monitoringFieldWeightOz": "Weight (oz)",
   "monitoringFieldWeightHintKg": "E.g. 10.5",
   "monitoringFieldWeightHintLb": "E.g. 22.5",
   "monitoringFieldNote": "Note (optional)",
   "monitoringErrorWeight": "Enter a valid weight, greater than zero.",
+  "monitoringWeightJump": "You entered {weight}; the last weight was {last}. Is that right?",
+  "@monitoringWeightJump": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "monitoringErrorDateFuture": "The date cannot be in the future.",
   "monitoringErrorDateBirth": "The date is earlier than {petName}'s birth.",
   "@monitoringErrorDateBirth": {
@@ -3922,15 +3880,12 @@
     }
   },
   "petsConsentProposalActivate": "Turn on",
-  "petsConsentProposalLater": "Later",
   "marketplaceRulesTitle": "Marketplace rules",
   "marketplaceRulesAccept": "I have read and accept the marketplace rules",
   "noticeMarketplace": "The second-hand marketplace is for adults only and puts two private individuals in touch: Quokka is not a party to the sale, does not verify listings or people and is not responsible for them. Conversations are private: our team reads them only if one of the two people reports them.",
   "noticeRules": "Rules",
   "noticeUnderstood": "Got it",
   "noticePolicy": "Privacy policy",
-  "noticeChatAi": "An artificial intelligence answers and can be wrong. Your questions, cleaned of the personal data we recognize, go to our AI providers (Anthropic and, when Anthropic cannot answer, Groq), with servers in the United States. Quokka does not handle emergencies: in an emergency, contact a vet, the emergency services or a helpline in your country right away. Do not wait for the app's reply.",
-  "noticeChatMedia": "Your voice goes to an external service (today Groq, in the United States) that transcribes it. The filter that removes personal data works on text, not on voice: avoid saying your name, address and microchip number.",
   "noticeRecordDocument": "The document stays in your account. The assistant reads it only if you have turned on reading of this pet's medical record.",
   "noticeFirstWalk": "The route stays in your account. We keep the GPS track only of the last 3 walks of each pet, of those you mark as favorites (at most 5) and of the longest; for the others, distance, duration and steps remain.",
   "consentChoicesTitle": "What would you like to turn on?",
@@ -4074,7 +4029,6 @@
   "medAttachAdd": "Add file",
   "medAttachChange": "Change file",
   "medEditDetailsTitle": "Edit details",
-  "medTitleRequired": "Enter a title or attach a file.",
   "medDateInvalid": "Invalid date (dd/mm/yyyy).",
   "medDatePlaceholder": "dd/mm/yyyy",
   "medSuggestHint": "Judging by the title, it looks like: {category}. Classify it that way?",
@@ -4152,7 +4106,6 @@
   "reminderCatOther": "Other",
   "remindersFormCategory": "Category",
   "remindersFormSubtype": "Type",
-  "remindersFormSubtypeNone": "None",
   "remindersDoneTitle": "Done?",
   "remindersDoneRecordHint": "Record it in {pet}'s history.",
   "@remindersDoneRecordHint": {
@@ -4180,8 +4133,31 @@
   },
   "remindersDoneMarked": "Marked as done.",
   "remindersDoneDismissed": "Marked as not done.",
-  "remindersDonePostponed": "I'll remind you again tomorrow.",
+  "remindersPostponeTitle": "When would you like to be reminded?",
+  "remindersPostponeOneHour": "In 1 hour",
+  "remindersPostponeEvening": "This evening",
+  "remindersPostponeTomorrow": "Tomorrow morning",
+  "remindersPostponePick": "Choose day and time",
+  "remindersPostponeNoAlerts": "Alerts are off here: nothing will ring, but I'll ask you again in the app.",
+  "remindersPostponedTo": "I'll remind you: {when}.",
+  "@remindersPostponedTo": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "remindersDoneTooltip": "Mark as done",
+  "remindersPreviousMonth": "Previous month",
+  "remindersNextMonth": "Next month",
+  "remindersDayActivities": "{count, plural, =1{1 reminder} other{{count} reminders}}",
+  "@remindersDayActivities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "remindersNotifOffBanner": "Notifications are turned off: reminders won't make a sound",
   "remindersNotifOffAction": "Turn on",
   "authPhoneLabel": "Phone number (optional)",
@@ -4206,11 +4182,14 @@
   "permNotificationsTitle": "Would you like reminders to alert you?",
   "permNotificationsWhy": "To alert you when a reminder is due, Quokka needs permission to send notifications.",
   "permNotificationsRefuse": "If you decline, your reminders stay saved but won't ring. You can change your mind at any time in Settings.",
+  "permExactAlarmsTitle": "Would you like alerts at the exact time?",
+  "permExactAlarmsWhy": "To make reminders ring at exactly the time you choose, Quokka needs a permission: turn it on in the phone screen that opens next.",
+  "permExactAlarmsRefuse": "If you decline, your reminders still arrive, but they can be up to an hour late. You can change your mind at any time in your phone's settings.",
   "permWalkNotificationsTitle": "See your walk in notifications",
   "permWalkNotificationsWhy": "During a walk, Quokka shows an ongoing notification with time and distance: from there you can pause or finish the walk even with your phone in your pocket.",
   "permWalkNotificationsRefuse": "If you decline, the walk is still recorded, but you won't see the notification.",
   "permMicrophoneTitle": "Use the microphone?",
-  "permMicrophoneWhy": "The microphone lets you dictate chat messages: you speak and Quokka writes them for you. The recording is sent to a transcription service to be turned into text and is not kept on your phone.",
+  "permMicrophoneWhy": "The microphone lets you dictate chat messages: you speak and your phone's speech recognition turns your words into text. Quokka receives only the text, never the audio. Speech recognition is done by your phone's system (Google or Apple), which may use its own servers under its own rules.",
   "permMicrophoneRefuse": "If you decline, you can always type your messages with the keyboard.",
   "permCameraTitle": "Take a photo or video",
   "permCameraWhy": "Your phone's camera opens so you can take the shot. Quokka needs no special permission: the photo or video is added to your pet's gallery and, if you like, copied to the Quokka album on your phone.",
@@ -4228,6 +4207,7 @@
   "marketplaceMessagesRoleSeller": "With a buyer",
   "marketplaceMessagesClosedTag": "Closed",
   "marketplaceMessagesSafetyNotice": "Quokka puts two private individuals in touch and is not a party to the sale: the agreement, payment and delivery concern only you and the other person. We do not check ads, items or people and are not responsible for them. If you exchange contact details, you do so at your own risk: do not pay in advance to someone you do not know. If the conversation is reported, the Quokka team can read it.",
+  "marketplaceMessagesCaution": "Do not send verification codes, passwords or payment details. Quokka is not a party to the agreement and does not protect payments.",
   "marketplaceMessagesHint": "Write a message",
   "marketplaceMessagesSend": "Send",
   "marketplaceMessagesSendFailed": "Message not sent. Please try again.",
@@ -4284,7 +4264,7 @@
   "placesBackendClaimVetOnly": "This can only be reported for a veterinary practice.",
   "placesBackendClaimGroups": "Choose at least one of the animal groups offered.",
   "placesBackendPlaceNotFound": "Facility not found.",
-  "marketplacePublishDisclaimer": "You are publishing an ad as a private individual. Quokka puts people in touch but is not a party to the sale: the agreement, payment and delivery concern only you and the buyer, and Quokka is not responsible for them. We do not check ads or items in advance: describe the item's condition and any defects honestly and completely. Animals cannot be sold, nor can medicines, including veterinary ones. Do not write phone numbers or email addresses in the text: people contact you through messages.",
+  "marketplacePublishDisclaimer": "You are publishing a listing as a private individual. Quokka puts people in touch but is not a party to the sale: the agreement, payment and delivery concern only you and the buyer, and Quokka is not responsible for them. The app checks the text of the listing with an automatic check, which can be wrong, and the team may look at the listing after it is published; we do not verify that the listing or the item is accurate: describe the item's condition and any defects honestly and completely. You cannot sell or give away animals, food, feed, treats, supplements, medicines (including veterinary ones) or products with active ingredients. Do not write phone numbers or email addresses in the text: people contact you through messages.",
   "marketplaceDetailPrivateSeller": "Listing from a private individual (as declared by the seller): the guarantees for purchases from businesses do not apply.",
   "marketplaceInfoTitle": "How the marketplace works",
   "marketplaceInfoWhat": "The marketplace is for private individuals only: people who sell or give away used items for animals without doing so as a commercial or professional activity. You declare this for every listing. Quokka puts those who publish in touch with those who are looking: it does not sell, does not buy and is not a party to any agreement.",
@@ -4293,7 +4273,7 @@
   "marketplaceInfoPrivateSale": "Between private individuals, the guarantees and protections for purchases from a business (such as the legal guarantee of conformity and the right of withdrawal from distance contracts, where your country provides them) do not apply: the general legal rules on sales apply.",
   "marketplaceInfoContacts": "If you choose to exchange your phone number, email or other contact details in messages, you do so at your own risk: share only what is needed and only with people who seem reliable. Do not pay in advance to someone you do not know.",
   "marketplaceInfoReports": "Ads and messages are written by users, who are responsible for them. If an ad or a conversation seems wrong to you, report it: our team assesses the report and can remove the ad, close the conversation or keep a person out of the marketplace.",
-  "marketplaceInfoForbidden": "Animals and medicines, including veterinary ones, cannot be sold. The app blocks many ads that mention them, but not all: report them.",
+  "marketplaceInfoForbidden": "Animals, food, feed, treats, supplements and medicines, including veterinary ones, are not sold here. The app checks the text of listings: it blocks medicines, asks you to confirm for food, supplements and products that may contain active ingredients, and has the team check them after they are published, but it can be wrong and miss some: if you see one, report it.",
   "marketplaceInfoPrivacy": "Conversations are private. The Quokka team reads a conversation only if one of the two people reports it, to assess the report.",
   "marketplaceInfoTerms": "Details in the Terms of service, Marketplace section.",
   "marketplaceRestrictedAppeal": "If you think this is a mistake, write to us from {place}.",
@@ -4316,6 +4296,36 @@
   "ageGuardianBody": "You are under 18: to subscribe to a plan you need the authorization of a parent or of whoever has parental responsibility. Go ahead only if you have it.",
   "ageGuardianConfirm": "I have the authorization",
   "marketplaceListingGone": "This listing is no longer available.",
+  "marketplaceContentFoodTitle": "Food or supplements?",
+  "marketplaceContentFoodBody": "Your listing seems to mention food, feed, treats or supplements, which are not allowed on the marketplace. If it is an accessory (for example a bowl or a feeder), you can confirm and the listing will be published right away. The team may check it afterwards and take it down if it breaks the rules. If you are selling food or supplements, do not publish it. A false confirmation can lead to the listing being removed and to you being kept out of the marketplace.",
+  "marketplaceContentFoodConfirm": "I confirm that this listing does not sell or give away food, feed, treats or supplements.",
+  "marketplaceContentActiveTitle": "Active ingredients?",
+  "marketplaceContentActiveBody": "Your listing mentions a product (for example “flea” or “shampoo”) that may contain active ingredients, and products with active ingredients are not allowed on the marketplace. A flea comb or a non-medicated shampoo is fine: you can confirm and the listing will be published right away. The team may check it afterwards and take it down if it breaks the rules. If the product contains active ingredients (flea and tick treatments, medicated shampoos), do not publish it. A false confirmation can lead to the listing being removed and to you being kept out of the marketplace.",
+  "marketplaceContentActiveConfirm": "I confirm that this listing does not sell or give away medicines or products with active ingredients.",
+  "marketplaceContentFoundWords": "Words found in the text: {words}",
+  "marketplaceContentPublish": "Publish",
+  "marketplaceContentEdit": "Edit listing",
+  "marketplaceRemovedNotice": "Listing taken down by the team on {date}. Reason: {reason}. A person on the team made the decision.",
+  "marketplaceRemovedDetection": "The automatic check of the text had found these words: {words}.",
+  "marketplaceRemovedAppeal": "If you think this is a mistake, write to us from {place}; you can also go to court (details in the Terms, §8).",
+  "marketplaceRemovedReasonFood": "food or feed",
+  "marketplaceRemovedReasonSupplement": "supplements",
+  "marketplaceRemovedReasonMedicine": "medicines or products with active ingredients",
+  "marketplaceRemovedReasonOther": "another breach of the marketplace rules",
+  "marketplaceContentAutomatic": "The check is automatic and can be wrong.",
+  "marketplaceStatusHiddenPending": "Hidden pending review",
+  "marketplaceHiddenAutoNotice": "Listing hidden on {date}: several people reported it and the app hides it automatically until the team checks it. We check it as soon as we can. The decision is automatic and can be wrong.",
+  "marketplaceHiddenAnimalNotice": "Listing hidden on {date}: the text seems to offer an animal, and animals cannot be sold, given away or exchanged on the marketplace, in any country. The decision is automatic and can be wrong.",
+  "marketplaceRemovedReasonSpam": "spam",
+  "marketplaceRemovedReasonScam": "suspected scam",
+  "marketplaceRemovedReasonProhibitedItem": "prohibited item",
+  "marketplaceRemovedReasonInappropriate": "inappropriate content",
+  "marketplaceRemovedReasonSellsAnimals": "selling animals",
+  "marketplaceMyListings": "My listings",
+  "marketplaceMyListingsEmpty": "You have no listings.",
+  "marketplaceStatusPublished": "Published",
+  "marketplaceStatusHidden": "Not visible to others",
+  "marketplaceStatusRemovedByTeam": "Taken down by the team",
   "marketplacePrivateSellerDeclaration": "I declare that I am selling as a private individual, not as part of a commercial or professional activity.",
   "marketplacePrivateSellerRequired": "To publish, you must confirm that you are selling as a private individual: the marketplace is not for commercial or professional activities.",
   "marketplaceInfoPrivateOnly": "If you sell as a commercial or professional activity, you cannot use the marketplace: Quokka may remove your listings and suspend your access.",
@@ -4326,7 +4336,7 @@
   "authRecoverLogin": "Sign in with the same email",
   "authRecoverReset": "Reset the password",
   "authRecoverExpired": "If the period is over, the account and its data have been deleted: you can create a new account with the same email.",
-  "accountDeletePeriodNote": "The account will be deactivated right away. For {days, plural, one{# day} other{# days}} you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After {date} we delete the account and your data, with no way to recover them. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion.",
+  "accountDeletePeriodNote": "The account will be deactivated right away. For {days, plural, one{# day} other{# days}} you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After {date} we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {
@@ -4360,41 +4370,8 @@
   "accountRestoreFailed": "I couldn't cancel the deletion. Try again.",
   "accountDeleteNowLink": "Delete now, with no way to recover",
   "accountRestoreDeleteNow": "Delete now",
-  "accountRestoreDeleteNowBody": "We delete the account and your data right now, with no way to recover them. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion. Afterwards you can sign up again with the same email.",
+  "accountRestoreDeleteNowBody": "We delete the account and your data right now, with no way to recover them. A code remains, without your name or email, that proves the deletion. Afterwards you can sign up again with the same email.",
   "authRegisterEmailInUseRecoverHint": "If you deleted it recently and the waiting period isn't over, use \"Recover account\": you can cancel the deletion or delete it right away to start over.",
-  "accountLeaveQuestion": "What do you want to do with your account?",
-  "accountPauseOptionTitle": "Pause it",
-  "accountPauseOptionBody": "The account stays inactive, with no reminders or notifications, and we keep your data until you come back, for up to {months, plural, =1{1 month} other{{months} months}} without signing in; then we delete your data. To come back, just sign in with the same email.",
-  "@accountPauseOptionBody": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "accountDeleteOptionTitle": "Delete the account",
-  "accountDeleteOptionBody": "We deactivate it right away. For a while you can change your mind by signing in with the same email; then we delete your data. Some data remains, for example invoices, which the law requires us to keep, and a code, without your name or email, that proves the deletion.",
-  "accountPauseSubmit": "Pause",
-  "accountPauseDone": "Your account is paused. If you don't sign in by {date}, we delete it together with your data. To come back, just sign in with the same email.",
-  "@accountPauseDone": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "accountPauseFailed": "We couldn't pause the account. Please try again in a moment.",
-  "accountPausedElsewhere": "Your account was paused from another device. To resume it, sign in again with the same email.",
-  "accountPauseEndedTitle": "The pause is over",
-  "accountPauseEndedBody": "Welcome back: your account is active again and your data is as you left it.",
-  "accountPauseEndedNoPlan": "You don't have a plan: we keep your data until {date}. Choose a plan to keep the account, or pause it again from Settings.",
-  "@accountPauseEndedNoPlan": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "consentGateTitle": "Before you continue",
   "consentGateBody": "To use Quokka you need to accept the Terms of service and the Privacy policy in their current version. You can read them before accepting.",
   "consentGateContinue": "Accept and continue",
@@ -4495,15 +4472,47 @@
   "storeBillingRefunded": "Subscription refunded or revoked",
   "storeBillingPaymentIssue": "Payment problem: update your payment method in the store",
   "storeBillingTrialDaysLeft": "Free trial: {days} days left",
-  "storeBillingRestoreDone": "Restore completed.",
   "storeBillingPricesFromStore": "Prices, currency and taxes are those shown by the store for your country. The subscription renews automatically until you cancel it in the store.",
+  "renewMonthly": "{price} per month (taxes as shown by the store for your country). The plan renews automatically every month, on {date}, until you cancel it.",
+  "renewYearly": "{price} per year (taxes as shown by the store for your country). The plan renews automatically every year, on {date}, until you cancel it.",
+  "renewCancelLine": "You can cancel at any time in Settings → Subscription and payments or in the store, and you keep using the plan until the end of the period you have already paid for. Payment and renewal are handled by {store}.",
+  "subscribeButton": "Subscribe and pay",
+  "planLimitsPro": "{perChat} questions per chat · {perDay} per day",
+  "planLimitsUltra": "{perChat} questions per chat · {perDay} per day · {devices} devices",
+  "cancelButton": "Cancel subscription",
+  "cancelButtonNote": "This opens the store page where you cancel. You keep using the plan until the end of the period you have already paid for.",
   "emergencyNoticeShort": "Quokka does not handle emergencies: in an emergency, contact a vet, the emergency services or a helpline in your country right away. Do not wait for the app's reply.",
-  "emergencyNoticeTitle": "Quokka does not handle emergencies",
+  "firstChatTitle": "Before your first chat",
+  "firstChatBody": "An artificial intelligence answers you and can be wrong. Your questions, cleaned of the personal data we recognize, go to Anthropic, our AI provider, with servers in the United States: the details are in the privacy policy. Quokka does not handle emergencies: in an emergency, contact a vet, the emergency services or a helpline in your country right away. Do not wait for the app's reply.",
+  "firstChatAccept": "Accept and start the chat",
+  "firstChatPrivacyLink": "Read the privacy policy",
   "emergencyNoticeCheckbox": "I understand that Quokka does not handle emergencies and I will not use it in an emergency.",
   "emergencyNoticeFullLink": "Read the full text in the Terms of service",
   "emergencyNoticeDecline": "I do not accept",
-  "emergencyNoticeDeclineTitle": "Without this confirmation you cannot use Quokka",
-  "emergencyNoticeDeclineBody": "You can download your data, delete the account or sign out. If you change your mind, you will be asked to confirm again at your next sign-in.",
-  "emergencyNoticeRequired": "To sign up, confirm that you understand that Quokka does not handle emergencies.",
-  "chatFixedLine": "Answers come from an AI, which can make mistakes. It does not handle emergencies: if in doubt, call the vet."
+  "emergencyNoticeDeclineTitle": "Without this confirmation you cannot use the chat. The rest of the app stays available.",
+  "chatFixedLine": "Answers come from an AI, which can make mistakes. It does not replace the vet and does not handle emergencies: if in doubt, call the vet. Do not write details about your own health.",
+  "authRegisterCheckEmailTitle": "Check your email",
+  "authRegisterCheckEmailMessage": "We sent a confirmation link to {email}. Open it to activate your account, then sign in. If you can't find it, check your spam folder too.",
+  "@authRegisterCheckEmailMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authResendButton": "Send the email again",
+  "authResendWait": "You can ask again in {seconds} s",
+  "@authResendWait": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "authResendSent": "Email sent again. Check your inbox, and your spam folder.",
+  "authErrorEmailUndeliverable": "We can't deliver the email to this address. Check that it is spelled correctly or use another one.",
+  "authErrorLinkOtherDevice": "This link must be opened on the same device you asked for it from. If you were confirming your address, it is already confirmed: sign in with your email and password. If you were resetting your password, request a new link from this device.",
+  "consentTextChanged": "The text changed while you were reading it. Read it once more and accept again.",
+  "consentUpdateApp": "To accept you need the latest version of the app: update it from the store.",
+  "consentGateOtherOptions": "Other options"
 }

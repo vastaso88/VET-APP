@@ -10,7 +10,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get petsConsentFullText =>
-      'Per darti un consiglio più preciso, l\'assistente può leggere la cartella clinica del tuo animale. Quando fai una domanda può leggere le tre voci più recenti, con titolo, categoria (visita, esame, vaccino, terapia o documento), data dell\'evento, descrizione e testo dei documenti allegati, anche se non c\'entrano con la domanda. Può leggere anche le malattie pregresse ancora in corso, con il nome e la data di inizio, al massimo cinque. Legge anche le note che hai scritto nella scheda dell\'animale e i promemoria attivi, terapie comprese. Se chiedi di spiegare un esame, può leggere i documenti che lo riguardano, al massimo due. Di un documento molto lungo legge solo l\'inizio. Ciò che legge viene inviato ai fornitori esterni di intelligenza artificiale che scrivono la risposta: Anthropic e, quando Anthropic non può rispondere, Groq. Sono società statunitensi e trattano i dati negli Stati Uniti, fuori dall\'Unione europea: l\'invio è vincolato da un contratto e protetto dalle garanzie che la legge europea prevede per questi trasferimenti. Prima dell\'invio togliamo nomi, recapiti e altri dati che ti identificano, ma non possiamo riconoscerli tutti. Quokka lo usa solo per risponderti e per preparare il riepilogo per il veterinario che puoi chiedere. Puoi revocare il consenso in qualsiasi momento dalla scheda dell\'animale o dalle Impostazioni: vale per le richieste successive.';
+      'Per darti un consiglio più preciso, l\'assistente può leggere la cartella clinica del tuo animale. Quando fai una domanda può leggere le tre voci più recenti, con titolo, categoria (visita, esame, vaccino, terapia o documento), data dell\'evento, descrizione e testo dei documenti allegati, anche se non c\'entrano con la domanda. Può leggere anche le malattie pregresse ancora in corso, con il nome e la data di inizio, al massimo cinque. Legge anche le note che hai scritto nella scheda dell\'animale e i promemoria attivi, terapie comprese. Se chiedi di spiegare un esame, può leggere i documenti che lo riguardano, al massimo due. Di un documento molto lungo legge solo l\'inizio. Ciò che legge viene inviato a un fornitore esterno di intelligenza artificiale che scrive la risposta: Anthropic. Fa capo a una società statunitense e tratta i dati negli Stati Uniti, fuori dall\'Unione europea: l\'invio è vincolato da un contratto e protetto dalle garanzie che la legge europea prevede per questi trasferimenti. Prima dell\'invio togliamo nomi, recapiti e altri dati che ti identificano, ma non possiamo riconoscerli tutti. Quokka lo usa solo per risponderti e per preparare il riepilogo per il veterinario che puoi chiedere. Puoi revocare il consenso in qualsiasi momento dalla scheda dell\'animale o dalle Impostazioni: vale per le richieste successive.';
 
   @override
   String get appTitle => 'Quokka';
@@ -40,6 +40,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonBack => 'Indietro';
 
   @override
+  String get commonOpenCalendar => 'Apri il calendario';
+
+  @override
   String get commonNext => 'Avanti';
 
   @override
@@ -47,6 +50,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get commonEdit => 'Modifica';
+
+  @override
+  String get commonRemove => 'Rimuovi';
+
+  @override
+  String get commonDecrease => 'Diminuisci';
+
+  @override
+  String get commonIncrease => 'Aumenta';
 
   @override
   String get commonAdd => 'Aggiungi';
@@ -61,13 +73,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonLoading => 'Caricamento…';
 
   @override
-  String get commonDone => 'Fatto';
-
-  @override
   String get commonContinue => 'Continua';
-
-  @override
-  String get commonSearch => 'Cerca';
 
   @override
   String get commonShare => 'Condividi';
@@ -188,7 +194,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authRegisterLoadingMessage =>
-      'Sto creando l account e preparando la sessione iniziale.';
+      'Sto creando l\'account e preparando la sessione iniziale.';
 
   @override
   String get authRegisterSuccessTitle => 'Account pronto';
@@ -250,13 +256,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authResetSuccessMessage =>
-      'Se l account esiste, riceverai il link per il recupero accesso.';
+      'Se l\'account esiste, riceverai il link per recuperare l\'accesso.';
 
   @override
   String get authResetFailureTitle => 'Invio non riuscito';
 
   @override
-  String get authResetTitle => 'Recupera l accesso.';
+  String get authResetTitle => 'Recupera l\'accesso.';
 
   @override
   String get authResetSubtitle =>
@@ -266,7 +272,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authResetSendButton => 'Invia link';
 
   @override
-  String get authBackToLoginLink => 'Torna all accesso';
+  String get authBackToLoginLink => 'Torna all\'accesso';
 
   @override
   String get authSetPasswordLoadingTitle => 'Aggiornamento in corso';
@@ -299,7 +305,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authLegalPreparingNotice =>
-      'Il testo completo dell\'informativa è in fase di completamento e sarà qui a breve, con la possibilità di scaricarlo. Intanto, in sintesi: una parte dei dati (domande, allegati e messaggi vocali) viene inviata a fornitori di intelligenza artificiale che trattano i dati negli Stati Uniti. Puoi chiedere accesso, correzione, cancellazione o una copia dei tuoi dati da Impostazioni → Contattaci, scaricarli da Impostazioni → Account → Scarica i miei dati o eliminare l\'account. Puoi anche proporre reclamo all\'autorità per la protezione dei dati personali del tuo paese (in Italia, il Garante).';
+      'Il testo completo dell\'informativa è in fase di completamento e sarà qui a breve, con la possibilità di scaricarlo. Intanto, in sintesi: una parte dei dati (domande e testo dei documenti allegati) viene inviata a fornitori di intelligenza artificiale che trattano i dati negli Stati Uniti. Puoi chiedere accesso, correzione, cancellazione o una copia dei tuoi dati da Impostazioni → Contattaci, scaricarli da Impostazioni → Account → Scarica i miei dati o eliminare l\'account. Puoi anche proporre reclamo all\'autorità per la protezione dei dati personali del tuo paese (in Italia, il Garante).';
 
   @override
   String get authHubTitle => 'Quokka: capire il tuo animale';
@@ -622,7 +628,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marketplaceLimitedNotice =>
-      'Stai vedendo solo oggetto, prezzo e foto. Con un piano vedi anche la descrizione e i dettagli e puoi pubblicare e segnalare annunci.';
+      'Stai vedendo solo oggetto, prezzo e foto. Con un piano vedi anche la descrizione e i dettagli e puoi pubblicare annunci. Puoi segnalare un annuncio anche senza piano.';
 
   @override
   String get marketplaceLimitedSeePlans => 'Vedi i piani';
@@ -722,7 +728,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get firstRunTutorialAssistantBody =>
-      'Chiedi perché fa quello che fa, come gestirlo ogni giorno e quando serve il veterinario: risposte basate su fonti scientifiche, pensate per la sua specie.';
+      'Chiedi perché fa quello che fa, come gestirlo ogni giorno e quando serve il veterinario: risposte in parole semplici, pensate per la sua specie.';
 
   @override
   String get firstRunTutorialRemindersTitle =>
@@ -740,7 +746,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatLoadingSubtitle =>
-      'Stiamo caricando il thread e l ultimo contesto disponibile.';
+      'Stiamo caricando il thread e l\'ultimo contesto disponibile.';
 
   @override
   String get chatEmptyTitle => 'La conversazione e vuota';
@@ -804,7 +810,75 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatNewConversationPrompt =>
-      'Scrivi cosa osservi o cosa vuoi capire: ti rispondo subito.';
+      'Scrivi cosa osservi o cosa vuoi capire.';
+
+  @override
+  String chatExampleBored(String pet) {
+    return 'Come capisco se $pet si annoia?';
+  }
+
+  @override
+  String chatExampleLeash(String pet) {
+    return 'Perché $pet tira al guinzaglio?';
+  }
+
+  @override
+  String chatExampleDuties(String pet) {
+    return 'Quali sono i miei doveri verso $pet?';
+  }
+
+  @override
+  String chatExampleScratching(String pet) {
+    return 'Perché $pet graffia il divano?';
+  }
+
+  @override
+  String chatExamplePlayIndoors(String pet) {
+    return 'Come posso far giocare $pet in casa?';
+  }
+
+  @override
+  String get chatExampleLitterBox => 'Dove conviene mettere la lettiera?';
+
+  @override
+  String chatExampleThumping(String pet) {
+    return 'Perché $pet batte le zampe a terra?';
+  }
+
+  @override
+  String chatExampleSpace(String pet) {
+    return 'Di quanto spazio ha bisogno $pet?';
+  }
+
+  @override
+  String chatExampleTrust(String pet) {
+    return 'Come conquisto la fiducia di $pet?';
+  }
+
+  @override
+  String chatExampleSounds(String pet) {
+    return 'Che cosa vuole dirmi $pet con i suoi versi?';
+  }
+
+  @override
+  String chatExampleHiding(String pet) {
+    return 'Perché $pet si nasconde spesso?';
+  }
+
+  @override
+  String chatExampleHabitat(String pet) {
+    return 'Come capisco se l\'ambiente è adatto a $pet?';
+  }
+
+  @override
+  String get chatExampleTankWater =>
+      'Ogni quanto cambio l\'acqua dell\'acquario?';
+
+  @override
+  String get chatExampleTankMates => 'Quali pesci possono vivere insieme?';
+
+  @override
+  String get chatExampleTankPlants => 'Quali piante scelgo per l\'acquario?';
 
   @override
   String get chatTypingText => 'Sta scrivendo una risposta...';
@@ -840,7 +914,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatStopRecordingTooltip => 'Ferma e trascrivi';
 
   @override
-  String get chatVoiceMessageTooltip => 'Messaggio vocale';
+  String get chatVoiceMessageTooltip => 'Detta il messaggio';
 
   @override
   String get chatMicPermissionNeeded =>
@@ -849,14 +923,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get chatMicStartFailed =>
       'Non riesco ad avviare il microfono. Riprova.';
-
-  @override
-  String get chatRecordingFailed =>
-      'La registrazione non è andata a buon fine. Riprova.';
-
-  @override
-  String get chatRecordingReadFailed =>
-      'Non sono riuscito a leggere la registrazione. Riprova.';
 
   @override
   String get chatPhotoAnalyzing => 'Carico la foto...';
@@ -874,6 +940,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatCancelEditTooltip => 'Annulla modifica';
+
+  @override
+  String get chatSendTooltip => 'Invia il messaggio';
 
   @override
   String get chatMenuTooltip => 'Opzioni chat';
@@ -911,14 +980,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get chatSummaryDisclaimer =>
       'Questo riassunto è generato automaticamente e non è una diagnosi. Per decisioni cliniche consulta il veterinario.';
-
-  @override
-  String get chatAiNotice =>
-      'Rispondo con un\'intelligenza artificiale: non sostituisco il veterinario. In emergenza chiama subito una clinica.';
-
-  @override
-  String get chatOwnHealthNotice =>
-      'Non scrivere qui dati sulla tua salute: parliamo solo del tuo animale.';
 
   @override
   String get chatSummaryEmpty => 'Nessun riassunto disponibile.';
@@ -996,12 +1057,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String chatDemoReplyWeight(String pet) {
-    return 'Sul peso di $pet possiamo fissare un controllo periodico e confrontarlo con l ultima visita per capire se il trend cambia davvero.';
+    return 'Sul peso di $pet possiamo fissare un controllo periodico e confrontarlo con l\'ultima visita per capire se il trend cambia davvero.';
   }
 
   @override
   String chatDemoReplyDefault(String pet) {
-    return 'Ho preso nota: per $pet ti preparo un riepilogo breve, cosi hai subito un piano pratico e leggibile.';
+    return 'Ho preso nota: per $pet ti preparo un riepilogo breve, così hai subito un piano pratico e leggibile.';
   }
 
   @override
@@ -1123,7 +1184,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatSeedConv1Subtitle =>
-      'Piccolo calo dell appetito, monitoraggio e piano d azione.';
+      'Piccolo calo dell\'appetito, monitoraggio e piano d\'azione.';
 
   @override
   String get chatSeedConv1Preview =>
@@ -1146,7 +1207,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatSeedConv1Msg4 =>
-      'Per sicurezza ti lascio anche un mini piano: pasti piccoli, acqua sempre disponibile e controllo della temperatura se ti sembra piu fiacco del solito.';
+      'Per sicurezza ti lascio anche un mini piano: pasti piccoli, acqua sempre disponibile e controllo della temperatura se ti sembra più fiacco del solito.';
 
   @override
   String get chatSeedConv2Title => 'Moka - promemoria vaccino';
@@ -1164,7 +1225,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatSeedConv2Msg1 =>
-      'Ho impostato il richiamo e aggiunto una nota sull antiparassitario. Se vuoi, possiamo allineare anche la prossima visita di controllo.';
+      'Ho impostato il richiamo e aggiunto una nota sull\'antiparassitario. Se vuoi, possiamo allineare anche la prossima visita di controllo.';
 
   @override
   String get chatSeedConv2Msg2 =>
@@ -1172,7 +1233,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatSeedConv2Msg3 =>
-      'Certo. Ti preparo anche una nota visiva con la scadenza piu vicina, cosi la trovi subito nella home.';
+      'Certo. Ti preparo anche una nota visiva con la scadenza più vicina, così la trovi subito nella home.';
 
   @override
   String get chatSeedConv3Title => 'Moka - referto visita';
@@ -1197,7 +1258,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatSeedConv3Msg3 =>
-      'In breve: quadro stabile, terapia leggera per pochi giorni e controllo di follow-up gia programmato.';
+      'In breve: quadro stabile, terapia leggera per pochi giorni e controllo di follow-up già programmato.';
 
   @override
   String get chatSeedAgo2Min => '2 min fa';
@@ -1316,7 +1377,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marketplaceNoMedicinesMessage =>
-      'Sul Mercatino non si possono vendere farmaci o medicinali, anche veterinari, nemmeno senza ricetta.';
+      'Annuncio non pubblicato: il testo nomina un farmaco o un prodotto con principi attivi (per esempio un collare o una pipetta antiparassitari, o uno shampoo medicato), che non sono ammessi nel Mercatino.';
 
   @override
   String get marketplaceBackendUnavailable =>
@@ -1708,9 +1769,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get medicalTimelineAvailable => 'Disponibile';
 
   @override
-  String get medicalUploadTitle => 'Carica documento';
-
-  @override
   String medicalUploadForPet(String petName) {
     return 'Per $petName · PDF, JPG o PNG';
   }
@@ -1743,124 +1801,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get medicalUploadSaveLocalOnly => 'Salva solo sul telefono';
 
   @override
-  String get medicalUploadDemoSubtitle =>
-      'Carica PDF, JPG o PNG e completa i metadati.';
-
-  @override
-  String get medicalUploadDemoAction => 'Dettaglio';
-
-  @override
-  String get medicalUploadDemoCardBody =>
-      'Caricato con successo e pronto per la revisione dei metadati.';
-
-  @override
-  String get medicalListTitle => 'Referti';
-
-  @override
-  String get medicalListSubtitle =>
-      'Referti, note e allegati di Moka in un archivio chiaro.';
-
-  @override
-  String get medicalListSyncTitle => 'Sincronizzazione referti';
-
-  @override
-  String get medicalListSyncBody =>
-      'Sto recuperando documenti e metadati da Supabase o dalla sorgente demo.';
-
-  @override
-  String get medicalListLoadErrorTitle => 'Impossibile caricare l archivio';
-
-  @override
-  String get medicalListLoadErrorBody =>
-      'Riprova dopo aver controllato la connessione o continua con il fallback demo.';
-
-  @override
-  String get medicalListEmptyTitle => 'Nessun documento ancora';
-
-  @override
-  String get medicalListEmptyBody =>
-      'Carica il primo referto per costruire l archivio documenti.';
-
-  @override
-  String get medicalListUploadFirst => 'Carica il primo file';
-
-  @override
-  String medicalListSummaryAllTitle(int count) {
-    return '$count documenti attivi';
-  }
-
-  @override
-  String medicalListSummaryPetTitle(int count, String petName) {
-    return '$count documenti di $petName';
-  }
-
-  @override
-  String get medicalListSummaryAllBody =>
-      '1 referto pronto da condividere, 1 esame da rivedere e 1 nota archiviata.';
-
-  @override
-  String medicalListSummaryPetBody(String petName) {
-    return 'Filtri attivi sul profilo di $petName. Apri i documenti piu utili senza rumore.';
-  }
-
-  @override
-  String get medicalListNextActionTitle => 'Prossima azione';
-
-  @override
-  String get medicalListNextActionAllBody =>
-      'Apri il referto vaccinale di Moka e condividilo con Francesco.';
-
-  @override
-  String medicalListNextActionPetBody(String petName) {
-    return 'Condividi il documento piu recente di $petName e conserva la nota nel profilo.';
-  }
-
-  @override
-  String medicalListEmptyPetTitle(String petName) {
-    return 'Nessun documento per $petName';
-  }
-
-  @override
-  String get medicalListEmptyPetBody =>
-      'Cambia filtro oppure carica un nuovo documento per questo pet.';
-
-  @override
-  String get medicalListRemoveFilter => 'Rimuovi filtro';
-
-  @override
-  String medicalFilterAll(int count) {
-    return 'Tutti ($count)';
-  }
-
-  @override
-  String get medicalMetaType => 'Tipo';
-
-  @override
-  String get medicalMetaDate => 'Data';
-
-  @override
-  String get medicalMetaSource => 'Fonte';
-
-  @override
-  String get medicalMetaFormat => 'Formato';
-
-  @override
-  String get medicalStatePreviewPill => 'Stato anteprima';
-
-  @override
-  String get medicalStateLoadingPill => 'Caricamento';
-
-  @override
-  String get medicalChecklistFormat => 'Formato file supportato';
-
-  @override
-  String get medicalChecklistMetadata => 'Metadati estratti';
-
-  @override
-  String get medicalChecklistLinkedPet => 'Collegato al pet attivo';
-
-  @override
   String get homeGreeting => 'Buongiorno';
+
+  @override
+  String get homeAskQuokka => 'Chiedi a Quokka';
 
   @override
   String get homeAgendaTitle => 'Il tuo calendario';
@@ -1887,12 +1831,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get homeNewsMore => 'Scopri altre notizie';
-
-  @override
-  String get homeNearbyTitle => 'Vicino a me';
-
-  @override
-  String get homeSectionLoading => 'Caricamento...';
 
   @override
   String get shellTabHome => 'Home';
@@ -2090,16 +2028,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsCreateTitle => 'Crea un profilo pet';
 
   @override
-  String get petsCreateLoading => 'Preparo il form di creazione...';
-
-  @override
-  String get petsCreateErrorTitle => 'Form di creazione non disponibile';
-
-  @override
-  String get petsCreateErrorDefault =>
-      'Al momento non riesco a creare un nuovo profilo pet.';
-
-  @override
   String get petsCreateFormTitle => 'Nuovo profilo';
 
   @override
@@ -2113,16 +2041,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String petsEditTitle(String name) {
     return 'Modifica $name';
   }
-
-  @override
-  String get petsEditLoading => 'Carico il form di modifica...';
-
-  @override
-  String get petsEditErrorTitle => 'Modifica non disponibile';
-
-  @override
-  String get petsEditErrorDefault =>
-      'Non riesco ad aprire questo profilo pet per la modifica.';
 
   @override
   String get petsEditFormTitle => 'Bozza profilo';
@@ -2250,9 +2168,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsFormOtherSpeciesHint => 'Es. nome comune o scientifico';
 
   @override
-  String get petsFormDogSizeLabel => 'Taglia (facoltativa)';
-
-  @override
   String get petsFormDogSizeHint => 'Seleziona una taglia';
 
   @override
@@ -2273,9 +2188,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get petsFormSexLabel => 'Sesso';
-
-  @override
-  String get petsFormSexHint => 'Seleziona';
 
   @override
   String get petsFormSexUnknown => 'Sconosciuto';
@@ -2371,16 +2283,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsDetailGalleryTooltip => 'Galleria foto';
 
   @override
-  String get petsDetailLoading => 'Carico il dettaglio pet...';
-
-  @override
-  String get petsDetailErrorTitle => 'Dettaglio pet non disponibile';
-
-  @override
-  String get petsDetailErrorDefault =>
-      'Questo profilo pet non e disponibile al momento.';
-
-  @override
   String get petsDetailBackToList => 'Torna alla lista';
 
   @override
@@ -2462,24 +2364,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli un documento da inviare via email, WhatsApp e altro.';
 
   @override
-  String petsDetailRecordShareText(String title, String source, String date) {
-    return '📄 $title\n$source · $date\n\nCondiviso da Quokka';
-  }
-
-  @override
-  String get petsDetailShareUnavailable =>
-      'Condivisione non disponibile su questo dispositivo.';
-
-  @override
-  String get petsDetailRecordsUpload => 'Carica file';
-
-  @override
   String get petsDetailRecordsSend => 'Invia';
-
-  @override
-  String petsDetailRecordsEmpty(String petName) {
-    return 'Nessun documento ancora per $petName.';
-  }
 
   @override
   String get petsDetailRecordsLoadError =>
@@ -2546,6 +2431,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsDetailWalkUnfavoriteConfirm => 'Togli dai preferiti';
 
   @override
+  String get petsDetailWalkFavoriteTooltip => 'Metti tra i preferiti';
+
+  @override
   String get petsDetailWalkDeleteTitle => 'Eliminare questa passeggiata?';
 
   @override
@@ -2565,16 +2453,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get petsDetailUnsyncedRetryFailed =>
       'Ancora nessun collegamento al server. Riprova più tardi.';
-
-  @override
-  String get petsScaffoldBadge => 'Pet';
-
-  @override
-  String get petsLoadingDefaultLabel => 'Caricamento pet...';
-
-  @override
-  String get petsLoadingSubtitle =>
-      'Attendi un istante mentre prepariamo la schermata.';
 
   @override
   String get petsDemoDeleteFailed =>
@@ -2646,12 +2524,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get petsListTitle => 'Animali';
-
-  @override
-  String get petsListLoading => 'Carico la lista pet...';
-
-  @override
-  String get petsListErrorTitle => 'Pet non disponibili';
 
   @override
   String get petsListErrorDefault =>
@@ -3337,7 +3209,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String placesPendingDogPark(String progress) {
-    return 'Segnalata dagli utenti, verifica che sia un’area pubblica ($progress)';
+    return 'Segnalata dagli utenti, verifica che sia un\'area pubblica ($progress)';
   }
 
   @override
@@ -3352,7 +3224,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String placesMailRemoveBody(String name, String position, String id) {
-    return 'Questa area segnalata dagli utenti non è un’area cani pubblica.\n\nNome: $name\nPosizione: $position\nIdentificativo: $id\n\nMotivo: ';
+    return 'Questa area segnalata dagli utenti non è un\'area cani pubblica.\n\nNome: $name\nPosizione: $position\nIdentificativo: $id\n\nMotivo: ';
   }
 
   @override
@@ -3398,7 +3270,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get placesSheetPendingQuestion => 'Questo luogo esiste davvero qui?';
 
   @override
-  String get placesSheetNotPublicWrite => 'Non è un’area pubblica? Scrivici';
+  String get placesSheetNotPublicWrite => 'Non è un\'area pubblica? Scrivici';
 
   @override
   String placesSheetClosedReported(String progress) {
@@ -3452,7 +3324,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get placesBannerYouReported =>
-      'L’hai segnalato tu: servono le conferme di altri utenti.';
+      'L\'hai segnalato tu: servono le conferme di altri utenti.';
 
   @override
   String get placesBannerConfirmedSaving => 'Hai confermato. Salvataggio…';
@@ -3525,7 +3397,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get placesRatingPrompt =>
-      'Com’è quest’area cani? Tocca una stella per dare il tuo voto.';
+      'Com\'è quest\'area cani? Tocca una stella per dare il tuo voto.';
 
   @override
   String get placesExpiryToday => 'Scade oggi se nessuno conferma.';
@@ -3728,13 +3600,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le segnalazioni non sono disponibili in questo momento. Riprova più tardi.';
 
   @override
-  String get placesReportWhatIs => 'Che cos’è?';
+  String get placesReportWhatIs => 'Che cos\'è?';
 
   @override
   String get placesReportNameOptional => 'Nome (facoltativo)';
 
   @override
-  String get placesReportNameLabel => 'Nome sull’insegna';
+  String get placesReportNameLabel => 'Nome sull\'insegna';
 
   @override
   String get placesReportNameHelper =>
@@ -3745,7 +3617,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get placesReportMapHint =>
-      'Sposta la mappa finché il segnaposto è sul luogo. L’indirizzo viene ricavato dalla posizione.';
+      'Sposta la mappa finché il segnaposto è sul luogo. L\'indirizzo viene ricavato dalla posizione.';
 
   @override
   String get placesReportSubmit => 'Invia segnalazione';
@@ -3772,14 +3644,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get placesRulesFallback =>
-      'Segnala solo ciò che hai verificato di persona. Per le attività scrivi solo il nome dell’insegna, senza telefoni, indirizzi privati o dati di altre persone. Le segnalazioni restano in attesa finché altri utenti non le confermano. Segnalazioni false o ripetute possono portare alla sospensione dell’account. Segnalazioni e voti sono pubblicati senza il tuo nome.';
+      'Segnala solo ciò che hai verificato di persona. Per le attività scrivi solo il nome dell\'insegna, senza telefoni, indirizzi privati o dati di altre persone. Le segnalazioni restano in attesa finché altri utenti non le confermano. Segnalazioni false o ripetute possono portare alla sospensione dell\'account. Segnalazioni e voti sono pubblicati senza il tuo nome.';
 
   @override
   String get placesErrSignedOutContribute => 'Accedi per segnalare o votare.';
 
   @override
   String get placesErrOperationFailed =>
-      'Non sono riuscito a completare l’operazione. Riprova.';
+      'Non sono riuscito a completare l\'operazione. Riprova.';
 
   @override
   String get placesErrTimeout =>
@@ -3957,6 +3829,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsSuggestPickDates => 'Scegli le date';
 
   @override
+  String get eventsSuggestFieldCountry => 'Paese';
+
+  @override
+  String get eventsSuggestFieldRegion => 'Regione (facoltativa)';
+
+  @override
+  String get eventsSuggestRegionNone => 'Non indicata';
+
+  @override
   String get eventsSuggestFieldCity => 'Città';
 
   @override
@@ -4019,8 +3900,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsEmptyPeriod => 'Nessun evento nel periodo scelto';
 
   @override
+  String get eventsNoneInCountry =>
+      'Per il tuo paese non abbiamo ancora eventi.';
+
+  @override
   String get eventsCountryOnlyNote =>
       'Mostriamo solo gli eventi del tuo paese, quello della lingua scelta nell\'app.';
+
+  @override
+  String eventsScopeNote(String distance) {
+    return 'Mostriamo gli eventi del tuo paese (quello della lingua scelta nell\'app), quelli internazionali e quelli oltre confine entro $distance dalla località che hai scelto in Impostazioni.';
+  }
 
   @override
   String get eventsLevelLocal => 'Locale';
@@ -4108,14 +3998,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get localEventsSearchingAround =>
-      'Cerco cosa c’è attorno a te. La prima volta in una zona può richiedere fino a un minuto.';
+      'Cerco cosa c\'è attorno a te. La prima volta in una zona può richiedere fino a un minuto.';
 
   @override
   String get localEventsConsentTitle => 'Usare la tua posizione?';
 
   @override
   String get localEventsConsentBody =>
-      'Per mostrarti cosa c’è vicino a te Quokka usa la posizione del telefono solo mentre usi l’app. In alternativa puoi indicare un indirizzo.';
+      'Per mostrarti cosa c\'è vicino a te Quokka usa la posizione del telefono solo mentre usi l\'app. In alternativa puoi indicare un indirizzo.';
 
   @override
   String get localEventsConsentChooseAddress => 'Scegli un indirizzo';
@@ -4151,7 +4041,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get localEventsNoLocationBody =>
-      'Per mostrarti cosa c’è attorno a te serve la tua posizione. Consenti l’accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.';
+      'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.';
 
   @override
   String get localEventsOpenSettings => 'Apri Impostazioni';
@@ -4167,11 +4057,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get localEventsCoverageLimited =>
-      'I dati dei servizi per questa zona sono ancora in preparazione: potresti vedere pochi luoghi o aspettare di più.';
+      'I dati dei servizi per questa zona sono ancora in preparazione: potresti vedere pochi luoghi o nessuno.';
 
   @override
   String get localEventsCoverageUnsupported =>
-      'Il radar non copre ancora questo paese: vedi solo ciò che OpenStreetMap conosce, senza altri controlli.';
+      'Il radar non copre ancora questo paese.';
 
   @override
   String get localEventsStale =>
@@ -4343,7 +4233,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petNewsTitle => 'Notizie';
 
   @override
-  String get petNewsLoading => 'Carico le News...';
+  String get petNewsLoading => 'Carico le notizie...';
 
   @override
   String get petNewsEmpty =>
@@ -4351,7 +4241,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get petNewsEmptyLocal =>
-      'Per ora non ci sono notizie nella tua lingua e per il tuo paese. Non mostriamo notizie di altri paesi.';
+      'Per il tuo paese non abbiamo ancora notizie.';
 
   @override
   String get petNewsCategoryAll => 'Tutti';
@@ -4379,95 +4269,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get petNewsCategoryGeneral => 'Generale';
-
-  @override
-  String get profileLogoutDialogTitle => 'Esci';
-
-  @override
-  String get profileLogoutDialogBody =>
-      'Vuoi disconnetterti da questo account?';
-
-  @override
-  String get profileGuestName => 'Ospite';
-
-  @override
-  String get profileNoActiveSession => 'Nessuna sessione attiva';
-
-  @override
-  String profileSummaryBody(String pets) {
-    return 'Profilo owner collegato a $pets e pronto per la web app responsive.';
-  }
-
-  @override
-  String profilePetCount(int count) {
-    return '$count pet';
-  }
-
-  @override
-  String get profileContactsTitle => 'Contatti';
-
-  @override
-  String get profileEmailLabel => 'Email';
-
-  @override
-  String get profilePhoneLabel => 'Telefono';
-
-  @override
-  String get profilePhoneNotSet => 'Non specificato';
-
-  @override
-  String get profileCityLabel => 'Città';
-
-  @override
-  String get profileCityNotSet => 'Non specificata';
-
-  @override
-  String get profileEveningThemeTitle => 'Tema serale';
-
-  @override
-  String get profileEveningThemeBody =>
-      'Anteprima di una palette piu soft per l uso serale.';
-
-  @override
-  String get profileAccountStatusTitle => 'Stato account';
-
-  @override
-  String get profileSessionLabel => 'Sessione';
-
-  @override
-  String get profileSessionActive => 'Attiva';
-
-  @override
-  String get profilePrivacyLabel => 'Privacy';
-
-  @override
-  String get profilePrivacyUpdated => 'Aggiornata';
-
-  @override
-  String get profileSupportLabel => 'Supporto';
-
-  @override
-  String get profileSupportAvailable => 'Disponibile';
-
-  @override
-  String get profileSettingsButton => 'Impostazioni';
-
-  @override
-  String get profileLogoutButton => 'Logout';
-
-  @override
-  String get profileTitle => 'Profilo';
-
-  @override
-  String get profileIntro =>
-      'Dati owner, preferenze e dettagli account in un unico posto per la web app responsive.';
-
-  @override
-  String get profileRoadmapTitle => 'Prossimi step';
-
-  @override
-  String get profileRoadmapBody =>
-      'Qui possiamo far evolvere consensi, preferenze e collegamento account senza cambiare il flusso web.';
 
   @override
   String get activitiesTitle => 'Attività';
@@ -4530,17 +4331,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Vaccini, trattamenti e visite da tenere sotto controllo.';
 
   @override
-  String get remindersCreateButton => 'Crea';
+  String get remindersChoosePet => 'Per quale animale?';
+
+  @override
+  String get remindersNeedPetFirst =>
+      'Aggiungi prima un animale: ogni promemoria è legato a uno di loro.';
 
   @override
   String get remindersLoadingTitle => 'Caricamento promemoria';
-
-  @override
-  String get remindersLoadingBody =>
-      'Sto leggendo date, ricorrenze e note del proprietario.';
-
-  @override
-  String get remindersSyncErrorLabel => 'Errore sync';
 
   @override
   String get remindersSyncErrorTitle => 'Sincronizzazione promemoria fallita.';
@@ -4551,9 +4349,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get remindersEmptyLabel => 'Nessun promemoria';
-
-  @override
-  String get remindersEmptyTitle => 'La lista dei promemoria e vuota.';
 
   @override
   String get remindersEmptyBody =>
@@ -4598,6 +4393,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get remindersDateInvalid => 'Data non valida (gg/mm/aaaa).';
+
+  @override
+  String get remindersDatePast =>
+      'Questa data è già passata: scegli oggi o un giorno futuro.';
+
+  @override
+  String get remindersTimePast =>
+      'Quest\'ora è già passata: scegli un orario più tardi.';
 
   @override
   String get remindersFormKind => 'Tipo';
@@ -4731,9 +4534,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo promemoria non è più disponibile.';
 
   @override
-  String get remindersNotFoundLabel => 'Non trovato';
-
-  @override
   String get remindersNotFoundPanelTitle => 'Nessun promemoria da mostrare.';
 
   @override
@@ -4763,12 +4563,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get remindersDeleteButton => 'Elimina promemoria';
-
-  @override
-  String get remindersLoadingLabel => 'Caricamento';
-
-  @override
-  String get remindersWait => 'Attendi';
 
   @override
   String get remindersCreateTitle => 'Crea promemoria';
@@ -4857,7 +4651,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get settingsSectionPushNotifications => 'Notifiche push';
+  String get settingsSectionPushNotifications => 'Notifiche';
 
   @override
   String get settingsNotificationsToggle => 'Notifiche';
@@ -4958,7 +4752,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsConsentsTapToRetry => 'Tocca per riprovare';
 
   @override
-  String get settingsConsentTerms => 'Termini di servizio';
+  String get settingsConsentTerms => 'Termini di Servizio';
 
   @override
   String get settingsConsentPrivacy => 'Informativa privacy';
@@ -5003,7 +4797,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsContactUnavailable =>
-      'Il contatto dell’assistenza non è disponibile in questo momento. Riprova più tardi.';
+      'Il contatto dell\'assistenza non è disponibile in questo momento. Riprova più tardi.';
 
   @override
   String settingsContactWriteTo(String email) {
@@ -5112,6 +4906,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String notificationsReminderTomorrowBody(String petName, String time) {
     return '$petName · alle $time';
+  }
+
+  @override
+  String notificationsReminderPostponedBody(String petName) {
+    return '$petName · mi avevi chiesto di ricordartelo ora';
   }
 
   @override
@@ -5584,7 +5383,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$count file non si sono scaricati',
       one: '1 file non si è scaricato',
     );
-    return 'Zip salvato. $_temp0: l’elenco è nella pagina leggimi.html.';
+    return 'Zip salvato. $_temp0: l\'elenco è nella pagina leggimi.html.';
   }
 
   @override
@@ -5678,7 +5477,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get accountExportFieldName => 'Nome';
 
   @override
-  String get accountExportFieldEmail => 'E-mail';
+  String get accountExportFieldEmail => 'Email';
 
   @override
   String get accountExportFieldSurname => 'Cognome';
@@ -5830,9 +5629,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get accountProfilePhone => 'Telefono (facoltativo)';
-
-  @override
-  String get accountProfilePhoneHint => '+39 333 1234567';
 
   @override
   String get accountProfileFirstNameRequired => 'Inserisci il tuo nome.';
@@ -5994,9 +5790,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsFormBodyConditionLabel => 'Corporatura';
 
   @override
-  String get petsFormBodyConditionHint => 'Seleziona corporatura';
-
-  @override
   String get petsFormActivityLabel => 'Attività';
 
   @override
@@ -6096,9 +5889,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsDataSummarySterilized => 'sterilizzato';
 
   @override
-  String get monitoringTitle => 'Monitoraggio';
-
-  @override
   String get petsDetailTabMonitoring => 'Monitoraggio';
 
   @override
@@ -6113,13 +5903,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get monitoringBcsStepTouch => 'Tocca le costole';
 
   @override
-  String get monitoringBcsStepAbove => 'Guarda dall’alto';
+  String get monitoringBcsStepAbove => 'Guarda dall\'alto';
 
   @override
   String get monitoringBcsStepSide => 'Guarda di lato';
 
   @override
-  String get monitoringBcsViewAbove => 'Dall’alto';
+  String get monitoringBcsViewAbove => 'Dall\'alto';
 
   @override
   String get monitoringBcsViewSide => 'Di lato';
@@ -6128,7 +5918,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get monitoringBcsRowTouch => 'Al tatto';
 
   @override
-  String get monitoringBcsRowAbove => 'Dall’alto';
+  String get monitoringBcsRowAbove => 'Dall\'alto';
 
   @override
   String get monitoringBcsRowSide => 'Di lato';
@@ -6148,7 +5938,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get monitoringBcsGuideDisclaimer =>
-      'È un’indicazione orientativa che non sostituisce la visita del veterinario. Le illustrazioni sono schematiche e originali di Quokka.';
+      'È un\'indicazione orientativa che non sostituisce la visita del veterinario. Le illustrazioni sono schematiche e originali di Quokka.';
 
   @override
   String monitoringBcsGuideSource(String source) {
@@ -6193,7 +5983,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get monitoringBcsSourceRabbit =>
-      'Rabbit Size-O-Meter a 5 livelli della PFMA (Pet Food Manufacturers’ Association), riassunto con parole nostre. L’affidabilità tra chi valuta è limitata (Halck e colleghi, Veterinary Record, 2025).';
+      'Rabbit Size-O-Meter a 5 livelli della PFMA (Pet Food Manufacturers\' Association), riassunto con parole nostre. L\'affidabilità tra chi valuta è limitata (Halck e colleghi, Veterinary Record, 2025).';
 
   @override
   String get monitoringBcsNotAssessed => 'Non valutata';
@@ -6452,7 +6242,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String monitoringChartGrowthHintReference(String petName) {
-    return 'Il peso di $petName in base all’età, confrontato con l’area di riferimento.';
+    return 'Il peso di $petName in base all\'età, confrontato con l\'area di riferimento.';
   }
 
   @override
@@ -6470,7 +6260,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String monitoringGrowthDisclaimer(String petName) {
-    return 'È un riferimento, non una diagnosi: ogni animale cresce con il suo ritmo. Se il peso di $petName esce spesso dall’area o cambia all’improvviso, parlane con il veterinario.';
+    return 'È un riferimento, non una diagnosi: ogni animale cresce con il suo ritmo. Se il peso di $petName esce spesso dall\'area o cambia all\'improvviso, parlane con il veterinario.';
   }
 
   @override
@@ -6480,9 +6270,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get monitoringGrowthChange => 'Cambia';
-
-  @override
-  String get monitoringGrowthPromptTitle => 'Mostra l’area di riferimento';
 
   @override
   String monitoringGrowthPromptBody(String petName) {
@@ -6566,6 +6353,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get monitoringFieldWeightLb => 'Peso (lb)';
 
   @override
+  String get monitoringFieldWeightG => 'Peso (g)';
+
+  @override
+  String get monitoringFieldWeightOz => 'Peso (oz)';
+
+  @override
   String get monitoringFieldWeightHintKg => 'Es. 10,5';
 
   @override
@@ -6577,6 +6370,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get monitoringErrorWeight =>
       'Inserisci un peso valido, maggiore di zero.';
+
+  @override
+  String monitoringWeightJump(String weight, String last) {
+    return 'Hai scritto $weight; l\'ultimo peso era $last. È giusto?';
+  }
 
   @override
   String get monitoringErrorDateFuture => 'La data non può essere nel futuro.';
@@ -6779,9 +6577,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsConsentProposalActivate => 'Attiva';
 
   @override
-  String get petsConsentProposalLater => 'Più tardi';
-
-  @override
   String get marketplaceRulesTitle => 'Regole del Mercatino';
 
   @override
@@ -6800,14 +6595,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noticePolicy => 'Informativa';
-
-  @override
-  String get noticeChatAi =>
-      'Risponde un\'intelligenza artificiale e può sbagliare. Le tue domande, ripulite dai dati personali che riconosciamo, vanno ai nostri fornitori di IA (Anthropic e, quando Anthropic non può rispondere, Groq), con server negli Stati Uniti. Quokka non gestisce le urgenze: in emergenza rivolgiti subito a un veterinario, ai servizi di emergenza o a un servizio di ascolto del tuo Paese. Non aspettare la risposta dell\'app.';
-
-  @override
-  String get noticeChatMedia =>
-      'La voce va a un servizio esterno (oggi Groq, negli Stati Uniti) che la trascrive. Il filtro che toglie i dati personali lavora sul testo, non sulla voce: evita di dire nome, indirizzo e numero di microchip.';
 
   @override
   String get noticeRecordDocument =>
@@ -6835,7 +6622,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get medHistorySendAllDocsSubtitle =>
-      'Un solo PDF con eventi, foto e documenti, adatto a e-mail e WhatsApp';
+      'Un solo PDF con eventi, foto e documenti, adatto a email e WhatsApp';
 
   @override
   String medHistoryDocsSeparate(int count) {
@@ -7033,9 +6820,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get medEditDetailsTitle => 'Modifica dettagli';
 
   @override
-  String get medTitleRequired => 'Scrivi un titolo o allega un file.';
-
-  @override
   String get medDateInvalid => 'Data non valida (gg/mm/aaaa).';
 
   @override
@@ -7149,9 +6933,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get remindersFormSubtype => 'Tipo';
 
   @override
-  String get remindersFormSubtypeNone => 'Nessuno';
-
-  @override
   String get remindersDoneTitle => 'Fatto?';
 
   @override
@@ -7195,10 +6976,48 @@ class AppLocalizationsIt extends AppLocalizations {
   String get remindersDoneDismissed => 'Segnato come non fatto.';
 
   @override
-  String get remindersDonePostponed => 'Te lo richiedo domani.';
+  String get remindersPostponeTitle => 'Quando vuoi che te lo ricordi?';
+
+  @override
+  String get remindersPostponeOneHour => 'Tra 1 ora';
+
+  @override
+  String get remindersPostponeEvening => 'Stasera';
+
+  @override
+  String get remindersPostponeTomorrow => 'Domani mattina';
+
+  @override
+  String get remindersPostponePick => 'Scegli giorno e ora';
+
+  @override
+  String get remindersPostponeNoAlerts =>
+      'Qui gli avvisi sono spenti: non suonerà nulla, ma ti rifarò la domanda nell\'app.';
+
+  @override
+  String remindersPostponedTo(String when) {
+    return 'Te lo ricordo: $when.';
+  }
 
   @override
   String get remindersDoneTooltip => 'Segna come fatto';
+
+  @override
+  String get remindersPreviousMonth => 'Mese precedente';
+
+  @override
+  String get remindersNextMonth => 'Mese successivo';
+
+  @override
+  String remindersDayActivities(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count promemoria',
+      one: '1 promemoria',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remindersNotifOffBanner =>
@@ -7251,6 +7070,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Se rifiuti, i promemoria restano salvati ma non suoneranno. Puoi cambiare idea in ogni momento da Impostazioni.';
 
   @override
+  String get permExactAlarmsTitle => 'Vuoi gli avvisi all\'ora esatta?';
+
+  @override
+  String get permExactAlarmsWhy =>
+      'Per far suonare i promemoria esattamente all\'ora che scegli, Quokka ha bisogno di un permesso: accendilo nella schermata del telefono che si apre ora.';
+
+  @override
+  String get permExactAlarmsRefuse =>
+      'Se rifiuti, i promemoria arrivano lo stesso, ma possono tardare anche di un\'ora. Puoi cambiare idea in ogni momento dalle impostazioni del telefono.';
+
+  @override
   String get permWalkNotificationsTitle =>
       'Vedi la passeggiata nelle notifiche';
 
@@ -7267,7 +7097,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get permMicrophoneWhy =>
-      'Il microfono serve per dettare i messaggi nella chat: parli e Quokka li scrive per te. La registrazione viene inviata a un servizio di trascrizione per diventare testo e non resta salvata sul telefono.';
+      'Il microfono serve per dettare i messaggi nella chat: parli e il riconoscimento vocale del tuo telefono li trasforma in testo. A Quokka arriva solo il testo, mai l\'audio. Il riconoscimento vocale lo fa il sistema del telefono (Google o Apple), che può usare i suoi server secondo le sue regole.';
 
   @override
   String get permMicrophoneRefuse =>
@@ -7336,6 +7166,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get marketplaceMessagesSafetyNotice =>
       'Quokka mette in contatto due privati e non è parte della compravendita: accordo, pagamento e consegna riguardano solo te e l\'altra persona. Non verifichiamo annunci, oggetti o persone e non ne rispondiamo. Se scambi i tuoi contatti, lo fai sotto la tua responsabilità: non pagare in anticipo a chi non conosci. Se la conversazione viene segnalata, il team di Quokka può leggerla.';
+
+  @override
+  String get marketplaceMessagesCaution =>
+      'Non mandare codici di verifica, password o dati di pagamento. Quokka non è parte dell\'accordo e non protegge i pagamenti.';
 
   @override
   String get marketplaceMessagesHint => 'Scrivi un messaggio';
@@ -7537,7 +7371,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marketplacePublishDisclaimer =>
-      'Pubblichi un annuncio come privato. Quokka mette in contatto le persone ma non è parte della compravendita: accordo, pagamento e consegna riguardano solo te e chi compra, e Quokka non ne risponde. Non controlliamo in anticipo gli annunci né gli oggetti: descrivi lo stato dell\'oggetto e i difetti in modo onesto e completo. Non si possono vendere animali né farmaci o medicinali, anche veterinari. Nel testo non scrivere telefoni o e-mail: ti si scrive con i messaggi.';
+      'Pubblichi un annuncio come privato. Quokka mette in contatto le persone ma non è parte della compravendita: accordo, pagamento e consegna riguardano solo te e chi compra, e Quokka non ne risponde. L\'app controlla il testo dell\'annuncio con un controllo automatico, che può sbagliare, e il team può guardare l\'annuncio dopo la pubblicazione; non verifichiamo che l\'annuncio e l\'oggetto siano esatti: descrivi lo stato dell\'oggetto e i difetti in modo onesto e completo. Non si possono vendere né regalare animali, cibo, mangimi, snack, integratori, farmaci o medicinali (anche veterinari) né prodotti con principi attivi. Nel testo non scrivere telefoni o email: ti si scrive con i messaggi.';
 
   @override
   String get marketplaceDetailPrivateSeller =>
@@ -7564,7 +7398,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marketplaceInfoContacts =>
-      'Se scegli di scambiare telefono, e-mail o altri contatti nei messaggi, lo fai sotto la tua responsabilità: condividi solo ciò che serve e solo con chi ti sembra affidabile. Non pagare in anticipo a chi non conosci.';
+      'Se scegli di scambiare telefono, email o altri contatti nei messaggi, lo fai sotto la tua responsabilità: condividi solo ciò che serve e solo con chi ti sembra affidabile. Non pagare in anticipo a chi non conosci.';
 
   @override
   String get marketplaceInfoReports =>
@@ -7572,7 +7406,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marketplaceInfoForbidden =>
-      'Non si vendono animali né farmaci o medicinali, anche veterinari. L\'app blocca molti annunci che li nominano, non tutti: segnalali.';
+      'Non si vendono animali, cibo, mangimi, snack, integratori né farmaci o medicinali, anche veterinari. L\'app controlla il testo degli annunci: blocca i farmaci, chiede conferma per cibo, integratori e prodotti che potrebbero avere principi attivi e li fa controllare dal team dopo la pubblicazione, ma può sbagliare e non riconoscere tutto: se ne vedi uno, segnalalo.';
 
   @override
   String get marketplaceInfoPrivacy =>
@@ -7580,7 +7414,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marketplaceInfoTerms =>
-      'Dettagli nei Termini di servizio, sezione Mercatino.';
+      'Dettagli nei Termini di Servizio, sezione Mercatino.';
 
   @override
   String marketplaceRestrictedAppeal(String place) {
@@ -7654,6 +7488,117 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marketplaceListingGone => 'Questo annuncio non è più disponibile.';
 
   @override
+  String get marketplaceContentFoodTitle => 'Cibo o integratori?';
+
+  @override
+  String get marketplaceContentFoodBody =>
+      'Il tuo annuncio sembra nominare cibo, mangimi, snack o integratori, che non sono ammessi nel Mercatino. Se si tratta di un accessorio (per esempio una ciotola o un distributore), puoi confermare e l\'annuncio sarà pubblicato subito. Il team può controllarlo dopo e toglierlo se non rispetta le regole. Se vendi cibo o integratori, non pubblicarlo. Una conferma falsa può portare alla rimozione dell\'annuncio e all\'esclusione dal Mercatino.';
+
+  @override
+  String get marketplaceContentFoodConfirm =>
+      'Confermo che questo annuncio non vende né regala cibo, mangimi, snack o integratori.';
+
+  @override
+  String get marketplaceContentActiveTitle => 'Principi attivi?';
+
+  @override
+  String get marketplaceContentActiveBody =>
+      'Il tuo annuncio nomina un prodotto (per esempio «antipulci» o «shampoo») che potrebbe contenere principi attivi, e i prodotti con principi attivi non sono ammessi nel Mercatino. Un pettine antipulci o uno shampoo non medicato vanno bene: puoi confermare e l\'annuncio sarà pubblicato subito. Il team può controllarlo dopo e toglierlo se non rispetta le regole. Se il prodotto contiene principi attivi (antiparassitari, shampoo medicati), non pubblicarlo. Una conferma falsa può portare alla rimozione dell\'annuncio e all\'esclusione dal Mercatino.';
+
+  @override
+  String get marketplaceContentActiveConfirm =>
+      'Confermo che questo annuncio non vende né regala farmaci o prodotti con principi attivi.';
+
+  @override
+  String marketplaceContentFoundWords(String words) {
+    return 'Parole trovate nel testo: $words';
+  }
+
+  @override
+  String get marketplaceContentPublish => 'Pubblica';
+
+  @override
+  String get marketplaceContentEdit => 'Modifica l\'annuncio';
+
+  @override
+  String marketplaceRemovedNotice(String date, String reason) {
+    return 'Annuncio tolto dal team il $date. Motivo: $reason. La decisione l\'ha presa una persona del team.';
+  }
+
+  @override
+  String marketplaceRemovedDetection(String words) {
+    return 'Il controllo automatico del testo aveva trovato queste parole: $words.';
+  }
+
+  @override
+  String marketplaceRemovedAppeal(String place) {
+    return 'Se pensi sia un errore, scrivici da $place; puoi anche rivolgerti al giudice (dettagli nei Termini, §8).';
+  }
+
+  @override
+  String get marketplaceRemovedReasonFood => 'cibo o mangimi';
+
+  @override
+  String get marketplaceRemovedReasonSupplement => 'integratori';
+
+  @override
+  String get marketplaceRemovedReasonMedicine =>
+      'farmaci o prodotti con principi attivi';
+
+  @override
+  String get marketplaceRemovedReasonOther =>
+      'altra violazione delle regole del Mercatino';
+
+  @override
+  String get marketplaceContentAutomatic =>
+      'Il controllo è automatico e può sbagliare.';
+
+  @override
+  String get marketplaceStatusHiddenPending =>
+      'Nascosto in attesa di controllo';
+
+  @override
+  String marketplaceHiddenAutoNotice(String date) {
+    return 'Annuncio nascosto il $date: è stato segnalato da più persone e l\'app lo nasconde in automatico, in attesa del controllo del team. Lo controlliamo appena possibile. La decisione è automatica e può sbagliare.';
+  }
+
+  @override
+  String marketplaceHiddenAnimalNotice(String date) {
+    return 'Annuncio nascosto il $date: il testo sembra offrire un animale, e nel Mercatino gli animali non si possono vendere, regalare né scambiare, in nessun paese. La decisione è automatica e può sbagliare.';
+  }
+
+  @override
+  String get marketplaceRemovedReasonSpam => 'spam';
+
+  @override
+  String get marketplaceRemovedReasonScam => 'sospetta truffa';
+
+  @override
+  String get marketplaceRemovedReasonProhibitedItem =>
+      'articolo non consentito';
+
+  @override
+  String get marketplaceRemovedReasonInappropriate => 'contenuto inappropriato';
+
+  @override
+  String get marketplaceRemovedReasonSellsAnimals => 'vendita di animali';
+
+  @override
+  String get marketplaceMyListings => 'I miei annunci';
+
+  @override
+  String get marketplaceMyListingsEmpty => 'Non hai annunci.';
+
+  @override
+  String get marketplaceStatusPublished => 'Pubblicato';
+
+  @override
+  String get marketplaceStatusHidden => 'Non visibile agli altri';
+
+  @override
+  String get marketplaceStatusRemovedByTeam => 'Tolto dal team';
+
+  @override
   String get marketplacePrivateSellerDeclaration =>
       'Dichiaro di vendere come privato, non nell\'ambito di un\'attività commerciale o professionale.';
 
@@ -7677,17 +7622,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authRecoverSteps =>
-      'Se il periodo di attesa non è ancora finito, accedi con la stessa e-mail dell\'account eliminato: se non ricordi la password, reimpostala con il link che ti mandiamo per e-mail. Dopo l\'accesso potrai annullare l\'eliminazione.';
+      'Se il periodo di attesa non è ancora finito, accedi con la stessa email dell\'account eliminato: se non ricordi la password, reimpostala con il link che ti mandiamo per email. Dopo l\'accesso potrai annullare l\'eliminazione.';
 
   @override
-  String get authRecoverLogin => 'Accedi con la stessa e-mail';
+  String get authRecoverLogin => 'Accedi con la stessa email';
 
   @override
   String get authRecoverReset => 'Reimposta la password';
 
   @override
   String get authRecoverExpired =>
-      'Se il periodo è finito, l\'account e i dati sono stati cancellati: puoi creare un nuovo account con la stessa e-mail.';
+      'Se il periodo è finito, l\'account e i dati sono stati cancellati: puoi creare un nuovo account con la stessa email.';
 
   @override
   String accountDeletePeriodNote(int days, String date) {
@@ -7697,7 +7642,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '# giorni',
       one: '# giorno',
     );
-    return 'L\'account verrà disattivato subito. Per $_temp0 puoi cambiare idea: accedi con la stessa e-mail (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il $date cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua e-mail, che prova la cancellazione.';
+    return 'L\'account verrà disattivato subito. Per $_temp0 puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il $date cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.';
   }
 
   @override
@@ -7736,63 +7681,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get accountRestoreDeleteNowBody =>
-      'Cancelliamo subito l\'account e i tuoi dati, senza possibilità di recupero. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua e-mail, che prova la cancellazione. Dopo potrai iscriverti di nuovo con la stessa e-mail.';
+      'Cancelliamo subito l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione. Dopo potrai iscriverti di nuovo con la stessa email.';
 
   @override
   String get authRegisterEmailInUseRecoverHint =>
       'Se l\'hai eliminato da poco e il periodo di attesa non è finito, usa «Recupera account»: puoi annullare l\'eliminazione oppure eliminarlo subito per ricominciare.';
-
-  @override
-  String get accountLeaveQuestion => 'Cosa vuoi fare con il tuo account?';
-
-  @override
-  String get accountPauseOptionTitle => 'Metti in pausa';
-
-  @override
-  String accountPauseOptionBody(int months) {
-    String _temp0 = intl.Intl.pluralLogic(
-      months,
-      locale: localeName,
-      other: '# mesi',
-      one: '# mese',
-    );
-    return 'L\'account resta inattivo, senza promemoria né notifiche, e conserviamo i tuoi dati finché non torni, fino a $_temp0 senza accessi: poi li cancelliamo. Per tornare basta accedere con la stessa e-mail.';
-  }
-
-  @override
-  String get accountDeleteOptionTitle => 'Elimina l\'account';
-
-  @override
-  String get accountDeleteOptionBody =>
-      'Lo disattiviamo subito. Per un periodo puoi cambiare idea accedendo con la stessa e-mail; poi cancelliamo i tuoi dati. Restano alcuni dati, per esempio le fatture, che la legge ci obbliga a conservare, e un codice, senza il tuo nome né la tua e-mail, che prova la cancellazione.';
-
-  @override
-  String get accountPauseSubmit => 'Metti in pausa';
-
-  @override
-  String accountPauseDone(String date) {
-    return 'Il tuo account è in pausa. Se non accedi entro il $date, lo cancelliamo insieme ai tuoi dati. Per tornare basta accedere con la stessa e-mail.';
-  }
-
-  @override
-  String get accountPauseFailed =>
-      'Non siamo riusciti a mettere l\'account in pausa. Riprova tra poco.';
-
-  @override
-  String get accountPausedElsewhere =>
-      'Il tuo account è stato messo in pausa da un altro dispositivo. Per riprenderlo, accedi di nuovo con la stessa e-mail.';
-
-  @override
-  String get accountPauseEndedTitle => 'La pausa è finita';
-
-  @override
-  String get accountPauseEndedBody =>
-      'Bentornato: il tuo account è di nuovo attivo e i tuoi dati sono come li hai lasciati.';
-
-  @override
-  String accountPauseEndedNoPlan(String date) {
-    return 'Non hai un piano: conserviamo i tuoi dati fino al $date. Scegli un piano per tenere l\'account, oppure rimettilo in pausa da Impostazioni.';
-  }
 
   @override
   String get consentGateTitle => 'Prima di continuare';
@@ -7992,14 +7885,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Pagamento in attesa di conferma dallo store.';
 
   @override
-  String get storeBillingVerifying => 'Verifica dell’acquisto in corso…';
+  String get storeBillingVerifying => 'Verifica dell\'acquisto in corso…';
 
   @override
   String get storeBillingVerified => 'Abbonamento attivo.';
 
   @override
   String get storeBillingFailed =>
-      'Non è stato possibile verificare l’acquisto. Riprova più tardi: non ti verrà addebitato due volte.';
+      'Non è stato possibile verificare l\'acquisto. Riprova più tardi: non ti verrà addebitato due volte.';
 
   @override
   String get storeBillingOwnedByOther =>
@@ -8030,18 +7923,60 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get storeBillingRestoreDone => 'Ripristino completato.';
+  String get storeBillingPricesFromStore =>
+      'Prezzi, valuta e imposte sono quelli indicati dallo store per il tuo paese. L\'abbonamento si rinnova automaticamente finché non lo disdici nello store.';
 
   @override
-  String get storeBillingPricesFromStore =>
-      'Prezzi, valuta e imposte sono quelli indicati dallo store per il tuo paese. L’abbonamento si rinnova automaticamente finché non lo disdici nello store.';
+  String renewMonthly(String price, String date) {
+    return '$price al mese (imposte secondo lo store del tuo paese). Il piano si rinnova da solo ogni mese, il $date, finché non lo disdici.';
+  }
+
+  @override
+  String renewYearly(String price, String date) {
+    return '$price all\'anno (imposte secondo lo store del tuo paese). Il piano si rinnova da solo ogni anno, il $date, finché non lo disdici.';
+  }
+
+  @override
+  String renewCancelLine(String store) {
+    return 'Puoi disdire quando vuoi da Impostazioni → Abbonamento e pagamenti o dallo store, e usi il piano fino alla fine del periodo già pagato. Pagamento e rinnovo sono gestiti da $store.';
+  }
+
+  @override
+  String get subscribeButton => 'Abbonati e paga';
+
+  @override
+  String planLimitsPro(int perChat, int perDay) {
+    return '$perChat domande per chat · $perDay al giorno';
+  }
+
+  @override
+  String planLimitsUltra(int perChat, int perDay, int devices) {
+    return '$perChat domande per chat · $perDay al giorno · $devices dispositivi';
+  }
+
+  @override
+  String get cancelButton => 'Disdici l\'abbonamento';
+
+  @override
+  String get cancelButtonNote =>
+      'Si apre la pagina dello store dove disdici. Usi il piano fino alla fine del periodo già pagato.';
 
   @override
   String get emergencyNoticeShort =>
       'Quokka non gestisce le urgenze: in emergenza rivolgiti subito a un veterinario, ai servizi di emergenza o a un servizio di ascolto del tuo Paese. Non aspettare la risposta dell\'app.';
 
   @override
-  String get emergencyNoticeTitle => 'Quokka non gestisce le urgenze';
+  String get firstChatTitle => 'Prima della tua prima chat';
+
+  @override
+  String get firstChatBody =>
+      'Ti risponde un\'intelligenza artificiale e può sbagliare. Le tue domande, ripulite dai dati personali che riconosciamo, vanno ad Anthropic, il nostro fornitore di IA, con server negli Stati Uniti: i dettagli sono nell\'informativa. Quokka non gestisce le urgenze: in emergenza rivolgiti subito a un veterinario, ai servizi di emergenza o a un servizio di ascolto del tuo Paese. Non aspettare la risposta dell\'app.';
+
+  @override
+  String get firstChatAccept => 'Accetto e inizio la chat';
+
+  @override
+  String get firstChatPrivacyLink => 'Leggi l\'informativa';
 
   @override
   String get emergencyNoticeCheckbox =>
@@ -8056,17 +7991,48 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get emergencyNoticeDeclineTitle =>
-      'Senza questa conferma non puoi usare Quokka';
-
-  @override
-  String get emergencyNoticeDeclineBody =>
-      'Puoi scaricare i tuoi dati, eliminare l\'account oppure uscire. Se cambi idea, la conferma ti viene chiesta di nuovo al prossimo accesso.';
-
-  @override
-  String get emergencyNoticeRequired =>
-      'Per iscriverti conferma di aver capito che Quokka non gestisce le urgenze.';
+      'Senza questa conferma non puoi usare la chat. Il resto dell\'app resta disponibile.';
 
   @override
   String get chatFixedLine =>
-      'Risponde un\'IA e può sbagliare. Non gestisce le urgenze: nel dubbio, chiama il veterinario.';
+      'Risponde un\'IA e può sbagliare. Non sostituisce il veterinario e non gestisce le urgenze: nel dubbio, chiamalo. Non scrivere dati sulla tua salute.';
+
+  @override
+  String get authRegisterCheckEmailTitle => 'Controlla la tua email';
+
+  @override
+  String authRegisterCheckEmailMessage(String email) {
+    return 'Ti abbiamo mandato un link di conferma a $email. Aprilo per attivare l\'account, poi accedi. Se non lo trovi, guarda anche in spam.';
+  }
+
+  @override
+  String get authResendButton => 'Invia di nuovo l\'email';
+
+  @override
+  String authResendWait(String seconds) {
+    return 'Puoi richiederla di nuovo tra $seconds s';
+  }
+
+  @override
+  String get authResendSent =>
+      'Email inviata di nuovo. Controlla la posta, anche lo spam.';
+
+  @override
+  String get authErrorEmailUndeliverable =>
+      'Non riusciamo a consegnare l\'email a questo indirizzo. Controlla che sia scritto bene oppure usane un altro.';
+
+  @override
+  String get authErrorLinkOtherDevice =>
+      'Questo link va aperto sullo stesso dispositivo da cui l\'hai richiesto. Se stavi confermando l\'indirizzo, è già confermato: accedi con email e password. Se stavi reimpostando la password, richiedi un nuovo link da questo dispositivo.';
+
+  @override
+  String get consentTextChanged =>
+      'Il testo è cambiato mentre lo leggevi. Rileggilo e accetta di nuovo.';
+
+  @override
+  String get consentUpdateApp =>
+      'Per accettare serve la versione più recente dell\'app: aggiornala dallo store.';
+
+  @override
+  String get consentGateOtherOptions => 'Altre possibilità';
 }

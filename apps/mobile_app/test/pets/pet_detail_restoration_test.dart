@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vet_app_mobile/app/launch/route_restoration.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_tab_bar.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 PetProfile _pet() => const PetProfile(
@@ -25,7 +25,6 @@ PetProfile _pet() => const PetProfile(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('the open card is remembered and reopened on the same card', (tester) async {
@@ -63,7 +62,7 @@ void main() {
     // After the "restart" the same page opens straight on that card.
     await tester.pumpWidget(const SizedBox());
     await openPage(1);
-    final tabBar = tester.widget<TabBar>(find.byType(TabBar));
-    expect(tabBar.controller!.index, 1);
+    final tabBar = tester.widget<PetTabBar>(find.byType(PetTabBar));
+    expect(tabBar.controller.index, 1);
   });
 }

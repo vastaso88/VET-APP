@@ -56,6 +56,7 @@ class RemoteChatMessage {
     this.healthAnswer = false,
     this.notHelpful = false,
     this.clientMessageId,
+    this.aiGenerated = false,
   });
 
   final String id;
@@ -68,6 +69,9 @@ class RemoteChatMessage {
   /// The app's own id of a message the owner sent (stored by the server), to recognise it
   /// in the history fetched while the same message was being sent.
   final String? clientMessageId;
+
+  /// Stored `ai_generated` flag (null/absent on old messages = false).
+  final bool aiGenerated;
 }
 
 /// A stored backend conversation as returned by `GET /conversations` (which
@@ -697,6 +701,8 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
             createdAt: DateTime.tryParse(raw['created_at'] as String? ?? ''),
             healthAnswer: raw['health_answer'] as bool? ?? false,
             notHelpful: raw['not_helpful'] as bool? ?? false,
+            // Messages saved before the field: written by the AI, like the others.
+            aiGenerated: raw['ai_generated'] as bool? ?? raw['role'] != 'user',
             clientMessageId: raw['client_message_id'] as String?,
           ),
       ],
@@ -948,7 +954,7 @@ String? detailOf(String body) {
 }
 
 /// The owner-facing sentence of a 429 "quota_exceeded" answer (a daily
-/// allowance of readings, dictations or summaries is used up): the backend
+/// allowance of readings or summaries is used up): the backend
 /// writes `detail` as `quota_exceeded: <sentence in the user's language>`.
 /// Null for any other body, so callers fall back to their own messages.
 String? quotaExceededMessage(String body) {

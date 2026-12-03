@@ -21,6 +21,7 @@ from packages.core.domain.radar_reports.models import contributor_pseudonym
 from packages.infrastructure.persistence.supabase.supabase_account_eraser import (
     CHAT_REPORT_REF,
     HANDLED_ELSEWHERE,
+    LEGACY_OWNER_TABLES,
     NOT_PERSONAL_TABLES,
     OWNER_TABLES,
     RADAR_PSEUDONYM_TABLES,
@@ -141,7 +142,7 @@ class FakeSupabase:
 
 def _seed(client: FakeSupabase, owner: str, *, tag: str) -> None:
     """One row per owned table, shaped the way the real schema keys it."""
-    for table, column in OWNER_TABLES:
+    for table, column in (*OWNER_TABLES, *LEGACY_OWNER_TABLES):
         client.db.setdefault(table, []).append({"id": f"{tag}-{table}", column: owner})
     client.db["pet_profiles"][-1]["id"] = f"{tag}-pet"
     client.db.setdefault("clinical_events", []).append(
@@ -173,6 +174,10 @@ def _seed(client: FakeSupabase, owner: str, *, tag: str) -> None:
         {f"{owner}/pets/{tag}-pet/a.jpg", f"{owner}/account/avatar.jpg"}
     )
     client.buckets.setdefault("marketplace-photos", set()).add(f"{owner}/listing/1.jpg")
+    client.buckets.setdefault("marketplace-photos-held", set()).add(f"{owner}/down/1.jpg")
+    # The copies of the photos are under the id of the ad.
+    for bucket in ("marketplace-photos", "marketplace-photos-held"):
+        client.buckets[bucket].add(f"published/{tag}-marketplace_listings/1.jpg")
 
 
 def _eraser(client: FakeSupabase, *, radar_key: str | None = RADAR_KEY) -> SupabaseAccountEraser:
@@ -228,6 +233,13 @@ def test_deleting_an_account_leaves_no_data_of_that_owner_and_none_of_others_tou
         not path.startswith("11111111-1111-4111-8111-111111111111/")
         for path in client.buckets["marketplace-photos"]
     )
+    assert all(
+        not path.startswith("11111111-1111-4111-8111-111111111111/")
+        for path in client.buckets["marketplace-photos-held"]
+    )
+    for bucket in ("marketplace-photos", "marketplace-photos-held"):
+        copies = {path for path in client.buckets[bucket] if path.startswith("published/")}
+        assert copies == {"published/b-marketplace_listings/1.jpg"}
     assert "a-attachment-key" not in client.buckets[MEDIA_BUCKET]
 
     # Every row and file of user B and the shared catalogues is exactly as before.
@@ -238,7 +250,9 @@ def test_deleting_an_account_leaves_no_data_of_that_owner_and_none_of_others_tou
         assert client.buckets[bucket] == {
             p
             for p in paths
-            if "11111111-1111-4111-8111-111111111111" not in p and p != "a-attachment-key"
+            if "11111111-1111-4111-8111-111111111111" not in p
+            and p != "a-attachment-key"
+            and not p.startswith("published/a-")
         }
 
     assert client.auth.admin.deleted_users == ["11111111-1111-4111-8111-111111111111"]
@@ -246,7 +260,7 @@ def test_deleting_an_account_leaves_no_data_of_that_owner_and_none_of_others_tou
     # metadata: they go with the account, and the other owner's stay.
     assert list(client.auth.admin.accounts) == ["22222222-2222-4222-8222-222222222222"]
     assert client.auth.admin.accounts["22222222-2222-4222-8222-222222222222"]["phone"]
-    assert report.files_removed == 4
+    assert report.files_removed == 7
     assert report.rows_deleted["pet_profiles"] == 1
     assert report.rows_deleted["clinical_events"] == 1
 
@@ -274,7 +288,7 @@ def test_a_gallery_bigger_than_one_storage_page_is_fully_removed() -> None:
     assert client.buckets["pet-photos"] == {
         "22222222-2222-4222-8222-222222222222/pets/b-pet/keep.jpg"
     }
-    assert report.files_removed == 1 + 2 + 250 + 1
+    assert report.files_removed == 1 + 2 + 250 + 4
 
 
 def test_deleting_twice_is_harmless() -> None:
@@ -400,6 +414,68 @@ def test_every_table_of_the_schema_is_either_erased_or_declared_not_personal() -
     assert covered - tables == set(), "Account deletion lists a table the schema does not have"
 
 
+def test_the_old_production_tables_are_erased_for_that_owner_only() -> None:
+    owner, other = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+    client = FakeSupabase()
+    for table, column in LEGACY_OWNER_TABLES:
+        client.db[table] = [{"id": "mine", column: owner}, {"id": "theirs", column: other}]
+
+    report = _eraser(client).erase_data(owner)
+
+    for table, _ in LEGACY_OWNER_TABLES:
+        assert [row["id"] for row in client.db[table]] == ["theirs"], table
+        assert report.rows_deleted[table] == 1
+    assert {"owner_profiles", "owner_billing_entitlements"} <= dict(LEGACY_OWNER_TABLES).keys()
+
+
+@pytest.mark.parametrize("code", ["42P01", "PGRST205"])
+def test_where_the_old_tables_do_not_exist_the_deletion_goes_on_without_a_note(code: str) -> None:
+    owner = "11111111-1111-4111-8111-111111111111"
+    legacy = dict(LEGACY_OWNER_TABLES)
+
+    class _Twin(FakeSupabase):
+        def table(self, name: str) -> Any:
+            if name in legacy:
+                return _FailingQuery(self.db, name, code)
+            return super().table(name)
+
+    client = _Twin()
+    client.db["reminders"] = [{"id": "r", "owner_id": owner}]
+    report = _eraser(client).erase_data(owner)
+
+    assert client.db["reminders"] == []
+    assert not any(table in note for table in legacy for note in report.notes)
+
+
+def test_the_files_of_the_old_documents_go_with_their_owner_only() -> None:
+    owner, other = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+    client = FakeSupabase()
+    client.db["clinical_documents"] = [
+        {"id": "1", "owner_id": owner, "file_path": "pets/a/one.pdf"},
+        {"id": "2", "owner_id": owner, "file_path": "/clinical-documents/pets/a/two.pdf"},
+        {"id": "3", "owner_id": owner, "file_path": None},
+        {"id": "4", "owner_id": other, "file_path": "pets/b/three.pdf"},
+    ]
+    client.buckets["clinical-documents"] = {"pets/a/one.pdf", "pets/a/two.pdf", "pets/b/three.pdf"}
+
+    report = _eraser(client).erase_data(owner)
+
+    assert client.buckets["clinical-documents"] == {"pets/b/three.pdf"}
+    assert report.files_removed == 2
+    assert [row["id"] for row in client.db["clinical_documents"]] == ["4"]
+
+
+def test_an_old_table_that_refuses_the_deletion_stops_it() -> None:
+    class _Denied(FakeSupabase):
+        def table(self, name: str) -> Any:
+            if name == "owner_profiles":
+                return _FailingQuery(self.db, name, "42501")
+            return super().table(name)
+
+    with pytest.raises(_DatabaseError):
+        _eraser(_Denied()).erase_data("11111111-1111-4111-8111-111111111111")
+
+
 @pytest.mark.parametrize("bad_id", ["", "   ", "user-a", "../etc", "11111111-1111-4111-8111"])
 def test_an_empty_or_malformed_owner_id_deletes_nothing(bad_id: str) -> None:
     client = FakeSupabase()
@@ -511,3 +587,26 @@ def test_the_plan_changes_made_by_the_team_for_the_erased_owner_go_and_others_st
 
     assert [row["id"] for row in client.db["admin_plan_changes"]] == [2]
     assert report.rows_deleted["admin_plan_changes"] == 2
+
+
+@pytest.mark.parametrize("listing_id", ["", ".", "..", "x/../b-marketplace_listings", "a/b"])
+def test_an_id_that_is_not_a_plain_name_removes_no_file(listing_id: str) -> None:
+    client = FakeSupabase()
+    _seed(client, "11111111-1111-4111-8111-111111111111", tag="a")
+    _seed(client, "22222222-2222-4222-8222-222222222222", tag="b")
+    client.db["marketplace_listings"].append(
+        {"id": listing_id, "owner_id": "11111111-1111-4111-8111-111111111111"}
+    )
+    others = {
+        bucket: {path for path in paths if "b-" in path or path.startswith("22222222")}
+        for bucket, paths in client.buckets.items()
+    }
+
+    _eraser(client).erase_data("11111111-1111-4111-8111-111111111111")
+
+    for bucket, paths in others.items():
+        assert paths <= client.buckets[bucket], bucket
+
+
+def test_the_old_profiles_are_erased_after_everything_that_references_them() -> None:
+    assert LEGACY_OWNER_TABLES[-1] == ("owner_profiles", "owner_id")

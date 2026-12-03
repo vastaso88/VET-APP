@@ -18,9 +18,14 @@ import '../../data/reminders_repository.dart';
 import '../../domain/reminder_calendar.dart';
 import '../../domain/reminder_presentation.dart';
 import '../widgets/reminder_completion_sheet.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../../shared/widgets/pill_row.dart';
 import '../widgets/reminder_page_parts.dart';
 import 'reminder_create_edit_pages.dart';
 import 'reminder_detail_page.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/pet_loader.dart';
 
 enum _ViewMode { list, calendar }
 
@@ -65,17 +70,15 @@ class _RemindersListPageState extends State<RemindersListPage> {
   }
 
   void _openCreate() {
-    unawaited(
-      Navigator.of(context)
-          .push(
-        MaterialPageRoute<void>(builder: (_) => const ReminderCreatePage()),
-      )
-          .then((_) {
-        if (mounted) {
-          _reload();
-        }
-      }),
-    );
+    unawaited(() async {
+      await PetDemoStore.instance.ensureHydrated();
+      if (!mounted) return;
+      await openReminderCreate(
+        context,
+        pets: PetDemoStore.instance.list(),
+      );
+      if (mounted) await _reload();
+    }());
   }
 
   void _openDetail(ReminderEntry reminder) {
@@ -105,8 +108,15 @@ class _RemindersListPageState extends State<RemindersListPage> {
     return ReminderPageShell(
           title: context.l10n.remindersTitle,
           subtitle: context.l10n.remindersSubtitle,
-          actionLabel: context.l10n.remindersCreateButton,
-          onAction: _openCreate,
+          actions: [
+            IconButton(
+              tooltip: context.l10n.remindersCreateTitle,
+              onPressed: _openCreate,
+              icon: const Icon(Icons.add_rounded),
+              color: AppColors.onPrimary,
+              style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+            ),
+          ],
           showNotificationsBanner: true,
           child: ValueListenableBuilder<int>(
             valueListenable: RemindersRepository.changes,
@@ -114,20 +124,24 @@ class _RemindersListPageState extends State<RemindersListPage> {
               future: _repository.loadActiveReminders(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return ReminderLoadingPanel(
-                    title: context.l10n.remindersLoadingTitle,
-                    body: context.l10n.remindersLoadingBody,
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
+                    child: Center(
+                      child: PetLoader(label: context.l10n.remindersLoadingTitle),
+                    ),
                   );
                 }
 
                 if (snapshot.hasError) {
-                  return ReminderStatePanel(
-                    label: context.l10n.remindersSyncErrorLabel,
-                    title: context.l10n.remindersSyncErrorTitle,
-                    body: context.l10n.remindersSyncErrorBody,
+                  return EmptyState.icon(
                     icon: Icons.wifi_off_outlined,
-                    actionLabel: context.l10n.commonRetry,
-                    onAction: () => unawaited(_reload()),
+                    title: context.l10n.remindersSyncErrorTitle,
+                    text: context.l10n.remindersSyncErrorBody,
+                    padding: EdgeInsets.zero,
+                    action: FilledButton(
+                      onPressed: () => unawaited(_reload()),
+                      child: Text(context.l10n.commonRetry),
+                    ),
                   );
                 }
 
@@ -136,13 +150,15 @@ class _RemindersListPageState extends State<RemindersListPage> {
                     .toList(growable: false);
 
                 if (all.isEmpty) {
-                  return ReminderStatePanel(
-                    label: context.l10n.remindersEmptyLabel,
-                    title: context.l10n.remindersEmptyTitle,
-                    body: context.l10n.remindersEmptyBody,
+                  return EmptyState.icon(
                     icon: Icons.event_note_outlined,
-                    actionLabel: context.l10n.remindersCreateTitle,
-                    onAction: _openCreate,
+                    title: context.l10n.remindersEmptyLabel,
+                    text: context.l10n.remindersEmptyBody,
+                    padding: EdgeInsets.zero,
+                    action: FilledButton(
+                      onPressed: _openCreate,
+                      child: Text(context.l10n.remindersCreateTitle),
+                    ),
                   );
                 }
 
@@ -181,13 +197,10 @@ class _RemindersListPageState extends State<RemindersListPage> {
                         onMarkDone: _markDone,
                       )
                     else if (filtered.isEmpty)
-                      Padding(
-                        padding:
-                            const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                        child: Text(
-                          context.l10n.remindersNoMatchForFilters,
-                          style: AppTextStyles.bodySmall,
-                        ),
+                      EmptyState.icon(
+                        icon: Icons.filter_alt_off_outlined,
+                        text: context.l10n.remindersNoMatchForFilters,
+                        padding: EdgeInsets.zero,
                       )
                     else
                       ...filtered.asMap().entries.expand(
@@ -222,32 +235,28 @@ class _KindFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          ReminderKindChip(
-            label: context.l10n.remindersFilterAll,
-            selected: selected == _KindFilterOption.all,
-            onTap: () => onSelect(_KindFilterOption.all),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          ReminderKindChip(
-            label: context.l10n.remindersFilterEvents,
-            icon: Icons.event_outlined,
-            selected: selected == _KindFilterOption.events,
-            onTap: () => onSelect(_KindFilterOption.events),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          ReminderKindChip(
-            label: context.l10n.remindersFilterCourses,
-            icon: Icons.medication_outlined,
-            selected: selected == _KindFilterOption.courses,
-            onTap: () => onSelect(_KindFilterOption.courses),
-          ),
-        ],
-      ),
+    return PillRow(
+      children: [
+        ReminderKindChip(
+          label: context.l10n.remindersFilterAll,
+          selected: selected == _KindFilterOption.all,
+          onTap: () => onSelect(_KindFilterOption.all),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        ReminderKindChip(
+          label: context.l10n.remindersFilterEvents,
+          icon: Icons.event_outlined,
+          selected: selected == _KindFilterOption.events,
+          onTap: () => onSelect(_KindFilterOption.events),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        ReminderKindChip(
+          label: context.l10n.remindersFilterCourses,
+          icon: Icons.medication_outlined,
+          selected: selected == _KindFilterOption.courses,
+          onTap: () => onSelect(_KindFilterOption.courses),
+        ),
+      ],
     );
   }
 }
@@ -262,24 +271,20 @@ class _PetFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          ReminderKindChip(
-              label: context.l10n.remindersFilterAll,
-              selected: selected == null,
-              onTap: () => onSelect(null)),
-          for (final pet in pets) ...[
-            const SizedBox(width: AppSpacing.sm),
-            _PetChip(
-                pet: pet,
-                selected: selected == pet.name,
-                onTap: () => onSelect(pet.name)),
-          ],
+    return PillRow(
+      children: [
+        ReminderKindChip(
+            label: context.l10n.remindersFilterAll,
+            selected: selected == null,
+            onTap: () => onSelect(null)),
+        for (final pet in pets) ...[
+          const SizedBox(width: AppSpacing.sm),
+          _PetChip(
+              pet: pet,
+              selected: selected == pet.name,
+              onTap: () => onSelect(pet.name)),
         ],
-      ),
+      ],
     );
   }
 }
@@ -294,7 +299,9 @@ class _PetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return MinTapTarget(
+      onTap: onTap,
+      child: Material(
       color: selected ? AppColors.primary : AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
@@ -306,17 +313,12 @@ class _PetChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
             border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border),
+                color: selected ? AppColors.primary : AppColors.borderStrong),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: pet.identityColor),
-              ),
+              PetInitialMark(pet: pet),
               const SizedBox(width: 6),
               Text(
                 pet.name,
@@ -329,6 +331,7 @@ class _PetChip extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -449,15 +452,14 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             .toList()
           ..sort((a, b) => a.dueAt.compareTo(b.dueAt)));
 
-    return DashboardSurfaceCard(
-      backgroundColor: AppColors.surfaceElevated,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               IconButton(
+                tooltip: context.l10n.remindersPreviousMonth,
                 onPressed: () => _changeMonth(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
                 color: AppColors.secondaryStrong,
@@ -470,6 +472,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                 ),
               ),
               IconButton(
+                tooltip: context.l10n.remindersNextMonth,
                 onPressed: () => _changeMonth(1),
                 icon: const Icon(Icons.chevron_right_rounded),
                 color: AppColors.secondaryStrong,
@@ -507,7 +510,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                           isToday: isSameDay(day, startOfToday),
                           isSelected: selectedDay != null &&
                               isSameDay(day, selectedDay),
-                          markers: markersForDay(widget.reminders, pets, day),
+                          markers: activityMarkersForDay(widget.reminders, pets, day),
                           onTap: () => _selectDay(day),
                         ),
                       );
@@ -584,56 +587,50 @@ class _MonthDayCell extends StatelessWidget {
         : (inMonth
             ? AppColors.text
             : AppColors.mutedText.withValues(alpha: 0.5));
-    final shown = markers.take(3).toList();
-    final extra = markers.length - shown.length;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(AppRadii.medium),
-            border: isToday && !isSelected
-                ? Border.all(color: AppColors.primary.withValues(alpha: 0.4))
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${day.day}',
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: markers.isEmpty
+          ? '${day.day}'
+          : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.medium),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(AppRadii.medium),
+              border: isToday && !isSelected
+                  ? Border.all(color: AppColors.primary.withValues(alpha: 0.4))
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${day.day}',
+                    maxLines: 1,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              SizedBox(
-                height: 12,
-                child: markers.isEmpty
-                    ? null
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final marker in shown)
-                            MarkerGlyph(marker: marker, size: 9),
-                          if (extra > 0)
-                            Text(
-                              '+$extra',
-                              style: TextStyle(
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w800,
-                                  color: foreground),
-                            ),
-                        ],
-                      ),
-              ),
-            ],
+                const SizedBox(height: 3),
+                SizedBox(
+                  height: DayMark.sizeOf(context),
+                  child: markers.isEmpty ? null : DayMark(markers: markers),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -660,88 +657,64 @@ class _ReminderTile extends StatelessWidget {
     final palette = DashboardPrimitivePalette.colorsFor(presentation.tone);
     final iconSize = (compact ? 40.0 : 52.0) * appScaleOf(context);
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.border),
+    return AppCard(
+      padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
+      width: double.infinity,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: iconSize,
+            height: iconSize,
+            decoration: BoxDecoration(
+              color: palette.background,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(presentation.icon,
+                color: palette.foreground, size: compact ? 18 : 24),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: iconSize,
-                height: iconSize,
-                decoration: BoxDecoration(
-                  color: palette.background,
-                  borderRadius: BorderRadius.circular(18),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  reminder.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title
+                      .copyWith(fontSize: compact ? 15 : 17),
                 ),
-                child: Icon(presentation.icon,
-                    color: palette.foreground, size: compact ? 18 : 24),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      reminder.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.title
-                          .copyWith(fontSize: compact ? 15 : 17),
-                    ),
-                    if (!compact) ...[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        reminder.petName.isEmpty
-                            ? presentation.kindLabel
-                            : '${reminder.petName} · ${presentation.kindLabel}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Flexible(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  // Scales down instead of pushing the row past the card edge
-                  // when the date label is long or the text size is large.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: DashboardBadge(
-                        label: presentation.dateLabel,
-                        tone: presentation.tone,
-                        compact: true),
+                if (!compact &&
+                    (reminder.petName.isNotEmpty || presentation.listKindLabel != null)) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    [
+                      if (reminder.petName.isNotEmpty) reminder.petName,
+                      if (presentation.listKindLabel != null) presentation.listKindLabel!,
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmall,
                   ),
-                  if (onMarkDone != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    InkWell(
-                      onTap: onMarkDone,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.check_circle_outline,
-                            size: 18, color: AppColors.success),
-                      ),
-                    ),
-                  ],
                 ],
-              )),
-            ],
+                const SizedBox(height: AppSpacing.sm),
+                // Under the title, so that neither is cut or made smaller.
+                DashboardBadge(
+                    label: presentation.dateLabel,
+                    tone: presentation.tone,
+                    compact: true),
+              ],
+            ),
           ),
-        ),
+          if (onMarkDone != null)
+            IconButton(
+              tooltip: context.l10n.remindersDoneTooltip,
+              onPressed: onMarkDone,
+              icon: const Icon(Icons.check_circle_outline, size: 22),
+              color: AppColors.successStrong,
+            ),
+        ],
       ),
     );
   }

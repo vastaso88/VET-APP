@@ -15,56 +15,23 @@ import '../memorial_restore_message.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pet_profile_form.dart';
 import '../widgets/pets_scaffold.dart';
-import '../widgets/pets_state_views.dart';
 import 'memorial_move_page.dart';
 
 class PetEditPage extends StatelessWidget {
   const PetEditPage({
     required this.pet,
     super.key,
-    this.state = PetsScreenStatus.success,
-    this.errorMessage,
   });
 
   final PetProfile pet;
-  final PetsScreenStatus state;
-  final String? errorMessage;
 
   @override
   Widget build(BuildContext context) {
     return PetsScaffold(
       title: context.l10n.petsEditTitle(pet.name),
       onBack: () => Navigator.of(context).maybePop(),
-      badge: PetAvatar(
-        label: pet.avatarEmoji,
-        backgroundColor: pet.accentColor,
-        photoBytes: pet.photoBytes,
-        photoPath: pet.photoPath,
-        identityColor: pet.identityColor,
-        size: 36,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primaryStrong,
-            textStyle: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          child: Text(context.l10n.commonClose),
-        ),
-      ],
-      body: switch (state) {
-        PetsScreenStatus.loading =>
-          PetsLoadingView(label: context.l10n.petsEditLoading),
-        PetsScreenStatus.error => PetsErrorView(
-            title: context.l10n.petsEditErrorTitle,
-            subtitle: errorMessage ?? context.l10n.petsEditErrorDefault,
-            actionLabel: context.l10n.commonClose,
-            onRetry: () => Navigator.of(context).maybePop(),
-          ),
-        PetsScreenStatus.empty => _EditForm(pet: pet),
-        PetsScreenStatus.success => _EditForm(pet: pet),
-      },
+      badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+      body: _EditForm(pet: pet),
     );
   }
 }
@@ -245,8 +212,8 @@ class _PetLifecycleActions extends StatelessWidget {
           width: double.infinity,
           child: TextButton.icon(
             onPressed: () => _delete(context),
-            icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
-            label: Text(context.l10n.petsEditDeleteAction, style: const TextStyle(color: AppColors.danger)),
+            icon: Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger),
+            label: Text(context.l10n.petsEditDeleteAction, style: TextStyle(color: AppColors.danger)),
           ),
         ),
       ],

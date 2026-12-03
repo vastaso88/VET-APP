@@ -50,7 +50,7 @@ from packages.shared.user_clock import reset_utc_offset_minutes, set_utc_offset_
 
 HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-5"
-GROQ = "openai/gpt-oss-120b"
+FREE_MODEL = "free-model"
 NOON = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
 
 
@@ -72,7 +72,7 @@ def _budget(
 ) -> LlmBudget:
     return LlmBudget(
         repository or InMemoryLlmUsageRepository(),
-        budgets={GROQ: 1000},
+        budgets={FREE_MODEL: 1000},
         default_budget=1000,
         reserve_share=reserve_share,
         user_daily_limit=user_daily_limit,
@@ -418,7 +418,7 @@ def _ask_at_the_limit(language: str, upgrade_plan: str | None) -> ChatOrchestrat
         InMemoryEvidenceRetriever(),
         NoopPiiAnonymizer(),
         usage_budget=budget,
-        answer_models=[GROQ],
+        answer_models=[FREE_MODEL],
     )
 
     def ask(text: str) -> ChatOrchestratorResult:
@@ -523,3 +523,26 @@ def test_the_chat_receives_the_sonnet_allowance_and_the_plan_above(
     sent = orchestrator.inputs[0]
     assert sent.sonnet_daily_limit == sonnet
     assert sent.upgrade_plan == upgrade
+
+
+def test_a_plans_own_ceiling_replaces_three_times_the_questions(offset: None) -> None:
+    budget = _budget()
+    inside = [
+        budget.admit(
+            owner_id="anna",
+            models=[HAIKU],
+            user_daily_limit=40,
+            counts_as_question=False,
+            follow_up_limit=2,
+        )
+        for _ in range(2)
+    ]
+    over = budget.admit(
+        owner_id="anna",
+        models=[HAIKU],
+        user_daily_limit=40,
+        counts_as_question=False,
+        follow_up_limit=2,
+    )
+    assert inside == [None, None]
+    assert over is not None

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/history_event.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/pet_condition.dart';
@@ -33,8 +32,6 @@ PetConditionEntry _condition(String id, String name, DateTime? startedOn) =>
     PetConditionEntry(id: id, petId: 'pet-moka', name: name, startedOn: startedOn);
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   group('history events', () {
     test('records sit on the day they happened, illnesses on the day they started', () {
       final events = buildHistoryEvents(

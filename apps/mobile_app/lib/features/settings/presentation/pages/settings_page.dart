@@ -16,6 +16,7 @@ import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../../shared/auth/current_user.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/coming_soon_page.dart';
 import '../../../account_consents/data/account_consents_remote_data_source.dart';
 import '../../../account_consents/domain/account_consent_models.dart';
@@ -55,6 +56,8 @@ import '../../../auth/presentation/pages/legal_text_page.dart';
 import '../widgets/collapsible_section.dart';
 import 'location_picker_page.dart';
 import '../../../../l10n/regional_defaults.dart';
+import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -321,7 +324,11 @@ class _SettingsPageState extends State<SettingsPage> {
         );
       });
     }
-    final result = await _consentsDataSource.setConsent(consentKey: key, granted: granted);
+    final result = await _consentsDataSource.setConsent(
+      consentKey: key,
+      granted: granted,
+      shownVersion: previous?.catalog[key]?.version,
+    );
     if (!mounted) return;
     result.fold(
       onSuccess: (snapshot) {
@@ -584,14 +591,19 @@ class _SettingsPageState extends State<SettingsPage> {
 
             return ListView(
               padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
+                AppSpacing.page,
+                PageHeader.top,
+                AppSpacing.page,
                 AppSpacing.xxxl,
               ),
               children: [
-                Text(context.l10n.settingsTitle, style: AppTextStyles.display.copyWith(fontSize: 28)),
-                const SizedBox(height: AppSpacing.xl),
+                PageHeader(
+                  title: context.l10n.settingsTitle,
+                  root: true,
+                  showBack: false,
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 _Row(
                   leading: ProfileAvatar(
                     letter: CurrentUser.firstName(fallback: context.l10n.settingsGuestInitial)
@@ -1008,6 +1020,24 @@ class _Row extends StatelessWidget {
   final String? trailingText;
   final VoidCallback? onTap;
 
+  Widget _titleBlock() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: AppTextStyles.body.copyWith(
+              color: titleColor ?? AppColors.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle!, style: AppTextStyles.bodySmall),
+          ],
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final effectiveLeading = leading ??
@@ -1019,7 +1049,7 @@ class _Row extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
@@ -1029,29 +1059,26 @@ class _Row extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md)
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.body.copyWith(
-                        color: titleColor ?? AppColors.text,
-                        fontWeight: FontWeight.w600,
+                // Beside the title when both fit on one line each; otherwise the
+                // trailing text goes under it. Side by side, a long trailing
+                // text ("Prova · scade il 10/12/2026") left the title so little
+                // room that it broke inside its words (build 47 start-up test).
+                child: trailingText == null
+                    ? _titleBlock()
+                    : OverflowBar(
+                        alignment: MainAxisAlignment.spaceBetween,
+                        overflowAlignment: OverflowBarAlignment.start,
+                        spacing: AppSpacing.sm,
+                        overflowSpacing: 2,
+                        children: [
+                          _titleBlock(),
+                          Text(trailingText!, style: AppTextStyles.bodySmall),
+                        ],
                       ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(subtitle!, style: AppTextStyles.bodySmall),
-                    ],
-                  ],
-                ),
               ),
-              if (trailingText != null) ...[
-                Text(trailingText!, style: AppTextStyles.bodySmall),
-                if (onTap != null) const SizedBox(width: AppSpacing.xs),
-              ],
+              if (trailingText != null && onTap != null) const SizedBox(width: AppSpacing.xs),
               if (onTap != null)
-                const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+                Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
         ),
@@ -1081,7 +1108,7 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -1176,7 +1203,7 @@ class _StepperRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -1201,6 +1228,7 @@ class _StepperRow extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: context.l10n.commonDecrease,
             onPressed: value > minValue ? () => onChanged(value - 1) : null,
             icon: const Icon(Icons.remove_circle_outline),
             color: AppColors.secondaryStrong,
@@ -1211,6 +1239,7 @@ class _StepperRow extends StatelessWidget {
             style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
           ),
           IconButton(
+            tooltip: context.l10n.commonIncrease,
             onPressed: value < maxValue ? () => onChanged(value + 1) : null,
             icon: const Icon(Icons.add_circle_outline),
             color: AppColors.secondaryStrong,
@@ -1247,7 +1276,7 @@ class _ChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Row(
@@ -1297,7 +1326,7 @@ class _OptionsRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
       child: Column(
@@ -1348,24 +1377,33 @@ class _ChoicePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.pill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+    // Spoken as one choice of a group, with whether it is the one in use (A01).
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: MinTapTarget(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
+        child: Material(
+          color: selected ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          child: InkWell(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
-          ),
-          child: Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: selected ? AppColors.onPrimary : AppColors.text,
-              fontWeight: FontWeight.w700,
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+              ),
+              child: Text(
+                label,
+                style: AppTextStyles.caption.copyWith(
+                  color: selected ? AppColors.onPrimary : AppColors.text,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ),
@@ -1455,20 +1493,24 @@ class _HomeAddressDialogState extends State<_HomeAddressDialog> {
   @override
   Widget build(BuildContext context) {
     final format = appRegionalFormat();
-    final postalCodeField = TextFormField(
-      controller: _postalCodeController,
-      keyboardType: format.postalCodeNumeric ? TextInputType.number : TextInputType.text,
-      textCapitalization: TextCapitalization.characters,
-      decoration: InputDecoration(
-        labelText: context.l10n.settingsHomeAddressPostalCode,
-        hintText: format.postalCodeExample,
+    final postalCodeField = AppField(
+      label: context.l10n.settingsHomeAddressPostalCode,
+      child: TextFormField(
+        controller: _postalCodeController,
+        keyboardType: format.postalCodeNumeric ? TextInputType.number : TextInputType.text,
+        textCapitalization: TextCapitalization.characters,
+        decoration: InputDecoration(
+          hintText: format.postalCodeExample,
+        ),
+        validator: (value) => _required(value, context.l10n.settingsHomeAddressPostalCodeRequired),
       ),
-      validator: (value) => _required(value, context.l10n.settingsHomeAddressPostalCodeRequired),
     );
-    final cityField = TextFormField(
-      controller: _cityController,
-      decoration: InputDecoration(labelText: context.l10n.settingsHomeAddressCity),
-      validator: (value) => _required(value, context.l10n.settingsHomeAddressCityRequired),
+    final cityField = AppField(
+      label: context.l10n.settingsHomeAddressCity,
+      child: TextFormField(
+        controller: _cityController,
+        validator: (value) => _required(value, context.l10n.settingsHomeAddressCityRequired),
+      ),
     );
     return AlertDialog(
       backgroundColor: AppColors.surface,
@@ -1490,11 +1532,13 @@ class _HomeAddressDialogState extends State<_HomeAddressDialog> {
               const SizedBox(height: AppSpacing.md),
               Text(context.l10n.settingsHomeAddressOrType, style: AppTextStyles.bodySmall),
               const SizedBox(height: AppSpacing.sm),
-              TextFormField(
-                controller: _streetController,
-                decoration: InputDecoration(labelText: context.l10n.settingsHomeAddressStreet),
-                validator: (value) =>
-                    _required(value, context.l10n.settingsHomeAddressStreetRequired),
+              AppField(
+                label: context.l10n.settingsHomeAddressStreet,
+                child: TextFormField(
+                  controller: _streetController,
+                  validator: (value) =>
+                      _required(value, context.l10n.settingsHomeAddressStreetRequired),
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               // Germany/France/Spain/Italy/... write "10115 Berlin"; UK, US and
@@ -1503,11 +1547,13 @@ class _HomeAddressDialogState extends State<_HomeAddressDialog> {
                   ? [postalCodeField, const SizedBox(height: AppSpacing.md), cityField]
                   : [cityField, const SizedBox(height: AppSpacing.md), postalCodeField]),
               const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _countryController,
-                decoration: InputDecoration(labelText: context.l10n.settingsHomeAddressCountry),
-                validator: (value) =>
-                    _required(value, context.l10n.settingsHomeAddressCountryRequired),
+              AppField(
+                label: context.l10n.settingsHomeAddressCountry,
+                child: TextFormField(
+                  controller: _countryController,
+                  validator: (value) =>
+                      _required(value, context.l10n.settingsHomeAddressCountryRequired),
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.md),

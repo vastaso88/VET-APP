@@ -1,10 +1,10 @@
 """Claude as the chat's model, through the official `anthropic` SDK (owner
-decision 2026-11-07: Claude Haiku 5.5 answers the owners; Groq stays as
-the automatic reserve, see reserve_llm_client.py).
+decision 2026-11-07: Claude Haiku 5.5 answers the owners; since 2026-11-25
+it is the only provider, with no reserve).
 
-What leaves for the provider is exactly what left for Groq: the system
-prompt, the user prompt the orchestrator already passed through
-`_anonymize_for_provider`. What this client adds or withholds:
+What leaves for the provider is the system prompt and the user prompt the
+orchestrator already passed through `_anonymize_for_provider`. What this
+client adds or withholds:
 
 * no `temperature`, `top_p` or `top_k`: Haiku 5.5 refuses non-default
   sampling parameters with a 400 (the port's `temperature` is ignored);
@@ -25,15 +25,18 @@ prompt, the user prompt the orchestrator already passed through
 * a `json_mode` call with a `json_schema` uses structured outputs; without
   one, or when the schema is refused, the JSON instruction goes in words;
 * `stop_reason: refusal` (the provider's safety classifiers) raises
-  LLMRefusal: a decision, not an outage, so the reserve is not asked;
+  LLMRefusal: a decision, not an outage;
 * every SDK error becomes a ProviderError that names the status only,
   never the response body or the prompt; a deadline the caller set
-  (urgency classifier, urgent answer) is honoured without SDK retries.
+  (every call the owner waits for) is honoured without SDK retries, for the
+  whole call: one more attempt only inside it, and only when asked
+  (`second_attempt`).
 """
 
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 import anthropic
@@ -44,9 +47,9 @@ from packages.core.application.ports.llm_client import (
     LLMRefusal,
     LLMResponse,
 )
-from packages.infrastructure.llm.providers.groq_chat_api import ModelAvailability
+from packages.core.application.ports.model_availability import ModelAvailability
 from packages.shared.config.settings import Settings
-from packages.shared.errors.base import ProviderError
+from packages.shared.errors.base import PaidCall, ProviderError
 
 logger = logging.getLogger("vetgpt.llm.anthropic")
 
@@ -60,8 +63,43 @@ PROVIDER_NAME = "anthropic"
 # 1.1x the standard rate.
 # The value comes from settings.anthropic_inference_geo (default "us" on this
 # branch), the same one the spending guard prices with (pricing.py).
+# The least reasoning room an answer gets, whatever the environment says: at 600 the
+# reasoning cut 19 answers of 63 in the middle of a word, and spent the whole budget of
+# others before a single word (collaudo, 23/11/2026).
+MIN_THINKING_HEADROOM_TOKENS = 1200
+# Below this many seconds left of the caller's deadline, no second attempt is started.
+MIN_SECONDS_FOR_A_SECOND_WRITING = 3
+# The pause before the second attempt after a failure that came at once.
+_PAUSE_SECONDS = 0.4
 JSON_ONLY_INSTRUCTION = "\n\nReply with one JSON object only: no other text, no code fence."
 _FINISH_REASONS = {"end_turn": "stop", "stop_sequence": "stop", "max_tokens": "length"}
+
+
+class _BudgetSpentOnReasoning(ProviderError):
+    """The whole token budget went on reasoning: not a word to show the owner."""
+
+    def __init__(self, paid: PaidCall) -> None:
+        super().__init__("Anthropic spent the whole token budget before writing")
+        self.paid_calls = (paid,)
+
+
+def _deadline(seconds: float) -> anthropic.Timeout:
+    """[seconds] for the whole call. A bare number is the time of EACH phase (connecting, then
+    reading): thirty seconds could become sixty (owner's rule, 25/11/2026: 20 s at most)."""
+    connect = min(2.0, seconds / 3)
+    return anthropic.Timeout(connect=connect, read=seconds - connect, write=connect, pool=connect)
+
+
+def _came_at_once(exc: anthropic.APIError) -> bool:
+    """A failure worth a second attempt: the provider overloaded or failing, a dropped
+    connection. Not a timeout (the time is gone), not a refused request."""
+    if isinstance(exc, anthropic.APITimeoutError):
+        return False
+    if isinstance(exc, anthropic.APIConnectionError):
+        return True
+    return isinstance(exc, anthropic.APIStatusError) and (
+        exc.status_code >= 500 or exc.status_code in (408, 409, 429)
+    )
 
 
 def split_system_prompt(system_prompt: str, cacheable_chars: int) -> tuple[str, str]:
@@ -120,18 +158,88 @@ class AnthropicLLMClient(LLMClient):
 
     def generate(self, req: LLMGenerationRequest) -> LLMResponse:
         if self._availability is not None:
-            # Past its daily budget the model is left alone (QuotaExhausted):
-            # the reserve, when there is one, takes the call.
+            # Past its daily budget the model is left alone (QuotaExhausted).
             self._availability.order([self.model_for(req)])
-        client = self._client
-        if req.timeout_seconds is not None:
-            client = client.with_options(timeout=req.timeout_seconds, max_retries=0)
+        started = time.monotonic()
+        try:
+            return self._generate(req)
+        except _BudgetSpentOnReasoning as spent:
+            # Written again at once with no reasoning: 13 answers of a round had been lost,
+            # after six seconds, for nothing more than this.
+            left = None
+            if req.timeout_seconds is not None:
+                left = int(req.timeout_seconds - (time.monotonic() - started))
+            no_time = left is not None and left < MIN_SECONDS_FOR_A_SECOND_WRITING
+            if req.without_reasoning or req.model_class == "light" or no_time:
+                raise
+            logger.warning(
+                "anthropic: the reasoning spent the token budget of a %s call; written again",
+                req.purpose,
+            )
+            try:
+                second = self._generate(
+                    req.model_copy(update={"without_reasoning": True, "timeout_seconds": left})
+                )
+            except ProviderError as failed:
+                failed.paid_calls = spent.paid_calls + failed.paid_calls
+                raise
+            # Both calls were paid: the usage counts them together.
+            first = spent.paid_calls[0]
+            return second.model_copy(
+                update={
+                    "prompt_tokens": second.prompt_tokens + first.prompt_tokens,
+                    "completion_tokens": second.completion_tokens + first.completion_tokens,
+                    "cached_prompt_tokens": second.cached_prompt_tokens
+                    + first.cached_prompt_tokens,
+                    "cache_write_tokens": second.cache_write_tokens + first.cache_write_tokens,
+                    "token_count": second.token_count
+                    + first.prompt_tokens
+                    + first.completion_tokens,
+                }
+            )
+
+    def _generate(self, req: LLMGenerationRequest) -> LLMResponse:
+        started = time.monotonic()
+        try:
+            return self._attempt(req, started)
+        except anthropic.APIError as exc:
+            left = self._left(req, started)
+            if (
+                not req.second_attempt
+                or left is None
+                or left - _PAUSE_SECONDS < MIN_SECONDS_FOR_A_SECOND_WRITING
+                or not _came_at_once(exc)
+            ):
+                raise _provider_error(exc) from exc
+            logger.warning(
+                "anthropic: %s for a %s call; tried once more", type(exc).__name__, req.purpose
+            )
+            time.sleep(_PAUSE_SECONDS)
+            try:
+                return self._attempt(req, started)
+            except anthropic.APIError as again:
+                raise _provider_error(again) from again
+
+    @staticmethod
+    def _left(req: LLMGenerationRequest, started: float) -> float | None:
+        if req.timeout_seconds is None:
+            return None
+        return req.timeout_seconds - (time.monotonic() - started)
+
+    def _within(self, req: LLMGenerationRequest, started: float) -> Any:
+        """The client with what is left of the caller's deadline."""
+        left = self._left(req, started)
+        if left is None:
+            return self._client
+        return self._client.with_options(timeout=_deadline(max(0.5, left)), max_retries=0)
+
+    def _attempt(self, req: LLMGenerationRequest, started: float) -> LLMResponse:
         body = self.payload(req, structured=True)
         try:
-            message = client.messages.create(**body)
+            message = self._within(req, started).messages.create(**body)
         except anthropic.BadRequestError as exc:
             if "format" not in body["output_config"]:
-                raise _provider_error(exc) from exc
+                raise
             # The schema was not accepted: the same call, the JSON asked
             # for in words (the callers parse the object out of the text).
             logger.warning(
@@ -139,17 +247,15 @@ class AnthropicLLMClient(LLMClient):
                 exc.status_code,
                 req.purpose,
             )
-            try:
-                message = client.messages.create(**self.payload(req, structured=False))
-            except anthropic.APIError as retry_exc:
-                raise _provider_error(retry_exc) from retry_exc
-        except anthropic.APIError as exc:
-            raise _provider_error(exc) from exc
+            message = self._within(req, started).messages.create(
+                **self.payload(req, structured=False)
+            )
         return self._response(message, req)
 
     def payload(self, req: LLMGenerationRequest, *, structured: bool) -> dict[str, Any]:
         settings = self._settings
         light = req.model_class == "light"
+        no_thinking = light or req.without_reasoning
         stable, variable = split_system_prompt(req.system_prompt, req.cacheable_system_chars)
         use_schema = bool(req.json_mode and structured and req.json_schema)
         if req.json_mode and not use_schema:
@@ -164,8 +270,9 @@ class AnthropicLLMClient(LLMClient):
             "model": self.model_for(req),
             "max_tokens": (
                 req.max_tokens
-                if light
-                else req.max_tokens + max(0, settings.anthropic_thinking_headroom_tokens)
+                if no_thinking
+                else req.max_tokens
+                + max(MIN_THINKING_HEADROOM_TOKENS, settings.anthropic_thinking_headroom_tokens)
             ),
             "messages": [{"role": "user", "content": req.user_prompt}],
             "output_config": output_config,
@@ -173,7 +280,7 @@ class AnthropicLLMClient(LLMClient):
         }
         if system:
             body["system"] = system
-        if light:
+        if no_thinking:
             # Accepted at effort high or below; never at xhigh/max
             # (settings.py keeps the light effort within that range).
             body["thinking"] = {"type": "disabled"}
@@ -198,9 +305,16 @@ class AnthropicLLMClient(LLMClient):
         completion_tokens = int(usage.output_tokens or 0)
         finish = _FINISH_REASONS.get(stop or "", stop)
         if not text and finish == "length":
-            # The whole budget went on reasoning: nothing to show the owner,
-            # and the reserve may still answer in time.
-            raise ProviderError("Anthropic spent the whole token budget before writing")
+            # Nothing to show the owner: written again with no reasoning (generate).
+            raise _BudgetSpentOnReasoning(
+                PaidCall(
+                    model=str(getattr(message, "model", "") or self.model_for(req)),
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    cached_prompt_tokens=cache_read,
+                    cache_write_tokens=cache_creation,
+                )
+            )
         return LLMResponse(
             content=text,
             provider=PROVIDER_NAME,

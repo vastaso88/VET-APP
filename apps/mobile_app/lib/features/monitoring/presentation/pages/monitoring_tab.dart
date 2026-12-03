@@ -15,6 +15,7 @@ import '../../../dog_walks/domain/walk_session.dart';
 import '../../../dog_walks/presentation/walk_labels.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_format.dart';
+import '../../../pets/domain/pet_details.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_sections.dart';
 import '../../../settings/data/unit_settings_store.dart';
@@ -34,6 +35,7 @@ import '../widgets/body_condition_guide_dialog.dart';
 import '../widgets/growth_reference_notes.dart';
 import '../widgets/measurement_sheet.dart';
 import '../widgets/weight_chart_view.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// "Monitoraggio" tab of one pet: current weight and body condition, the
 /// weight chart (a growth curve for a pet under a year), the history of
@@ -308,6 +310,7 @@ class _MonitoringTabState extends State<MonitoringTab> {
       now: _now,
       system: system,
       reference: reference,
+      alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
     );
     final byAge = chart?.mode == WeightChartMode.byAge;
     final l10n = context.l10n;
@@ -379,6 +382,7 @@ class _MonitoringTabState extends State<MonitoringTab> {
                 _HistoryRow(
                   measurement: measurement,
                   system: system,
+                  alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
                   onEdit: () => _editMeasurement(measurement),
                   onDelete: () => _deleteMeasurement(measurement),
                 ),
@@ -413,14 +417,9 @@ class _CurrentWeightCard extends StatelessWidget {
     final withCondition = latestWithBodyCondition(measurements);
     final change = weightChangeKg(measurements);
     final sorted = sortedByDate(measurements);
+    final alwaysKg = isAlwaysWeighedInKg(pet.species, pet.breed);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
       child: latest == null
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,7 +437,7 @@ class _CurrentWeightCard extends StatelessWidget {
                     style: AppTextStyles.caption),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  formatMeasuredWeight(latest.weightKg, system),
+                  formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg),
                   key: const ValueKey('current-weight'),
                   style: AppTextStyles.display,
                 ),
@@ -453,7 +452,7 @@ class _CurrentWeightCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       l10n.monitoringChangeSince(
-                        formatWeightChange(change, system),
+                        formatWeightChange(change, system, alwaysKg: alwaysKg),
                         formatAppDate(
                             sorted[sorted.length - 2].measuredOn, 'd MMM'),
                       ),
@@ -476,7 +475,7 @@ class _CurrentWeightCard extends StatelessWidget {
                             key: const ValueKey('current-bcs'),
                             textAlign: TextAlign.end,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: withCondition.bodyCondition!.color,
+                              color: AppColors.text,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -513,12 +512,14 @@ class _HistoryRow extends StatelessWidget {
   const _HistoryRow({
     required this.measurement,
     required this.system,
+    required this.alwaysKg,
     required this.onEdit,
     required this.onDelete,
   });
 
   final WeightMeasurement measurement;
   final UnitSystem system;
+  final bool alwaysKg;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -573,7 +574,7 @@ class _HistoryRow extends StatelessWidget {
                       ),
                     Flexible(
                       child: Text(
-                        formatMeasuredWeight(measurement.weightKg, system),
+                        formatMeasuredWeight(measurement.weightKg, system, alwaysKg: alwaysKg),
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.text,
@@ -590,7 +591,7 @@ class _HistoryRow extends StatelessWidget {
           ),
           PopupMenuButton<bool>(
             key: ValueKey('history-menu-${measurement.id}'),
-            icon: const Icon(Icons.more_vert_rounded,
+            icon: Icon(Icons.more_vert_rounded,
                 size: 20, color: AppColors.mutedText),
             onSelected: (edit) => edit ? onEdit() : onDelete(),
             itemBuilder: (context) => [

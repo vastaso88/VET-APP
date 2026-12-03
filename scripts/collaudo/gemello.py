@@ -50,8 +50,24 @@ ORDINE_SCHEMA: tuple[str, ...] = (
     "scripts/setup/marketplace_reports_via_backend.sql",
     "scripts/setup/subscriptions_retention.sql",
     "scripts/setup/marketplace_no_animals.sql",
+    "scripts/setup/marketplace_content_review.sql",
+    "scripts/setup/marketplace_hidden_ads.sql",
+    "scripts/setup/marketplace_published_photos.sql",
     "scripts/setup/ricordi_animali.sql",
     "scripts/setup/plan_access_rules.sql",
+    # K13: giving back an allowance the owner did not receive. Without it the twin's refund call
+    # fails (logged, harmless) and the counters stay where the failed request left them.
+    "scripts/setup/chat_usage_refund.sql",
+    # T06: the consents of a sign-up, sent together, all stay.
+    "scripts/setup/account_consents_merge.sql",
+    # PESO: a weighing dated after tomorrow is refused by the database.
+    "scripts/setup/weight_no_future_dates.sql",
+    # PROMEM: a reminder with an empty title is refused by the database.
+    "scripts/setup/reminder_title_not_blank.sql",
+    # F42: the country of a suggested event, the coordinates of an event.
+    "scripts/setup/events_abroad.sql",
+    # A deactivated account (deletion asked) writes nothing straight into the database.
+    "scripts/setup/account_closing_writes.sql",
 )
 MIGRATIONS_DIR = "supabase/migrations"
 PIANO_COLLAUDO = "pro"
@@ -314,7 +330,7 @@ def accedi(gemello: Gemello, email: str, password: str) -> Risposta:
     )
 
 
-LIMITE_PRO = 16
+LIMITE_PRO = 40  # domande al giorno per account (Pro, dal 25/11/2026; 15 per chat)
 DOMANDA_DI_PROVA = "Quanta acqua dovrebbe bere al giorno un labrador adulto?"
 
 

@@ -17,6 +17,11 @@ import '../../domain/clock_time.dart';
 import '../../domain/reminder_category.dart';
 import '../widgets/reminder_category_picker.dart';
 import 'reminder_page_parts.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_field.dart';
+
+/// Width, before the text size, of a date and a time side by side.
+const _dateAndTimeRow = 272.0;
 
 /// Shared create/edit form: a required kind selector (spot/recurring/
 /// course) drives which fields show below it, since each kind needs
@@ -126,12 +131,20 @@ class _ReminderFormState extends State<ReminderForm> {
     return initial;
   }
 
+  /// Closing a picker hands the focus back to the field that had it, which
+  /// reopened the keyboard over the Save button: no field keeps it.
+  void _dropFocus() => FocusManager.instance.primaryFocus?.unfocus();
+
   Future<void> _pickDate() async {
+    _dropFocus();
     final initialDate = parseStrictDate(_dateController.text) ?? DateTime.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: initialDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      // A new reminder starts today or later; one being edited may keep a past date.
+      firstDate: widget.initial == null
+          ? DateTime.now()
+          : DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
       // Typing already happens in the field next to this icon (with its
       // gg/mm/aaaa slashes); the dialog only needs to offer the calendar.
@@ -143,6 +156,7 @@ class _ReminderFormState extends State<ReminderForm> {
   }
 
   Future<void> _pickTime() async {
+    _dropFocus();
     final picked = await showTimePicker(
       context: context,
       initialTime: _time,
@@ -153,6 +167,7 @@ class _ReminderFormState extends State<ReminderForm> {
   }
 
   Future<void> _addDoseTime() async {
+    _dropFocus();
     final picked = await showTimePicker(
       context: context,
       initialTime: _doseTimes.isEmpty
@@ -169,6 +184,7 @@ class _ReminderFormState extends State<ReminderForm> {
   }
 
   Future<void> _pickRecurrenceEndDate() async {
+    _dropFocus();
     final initialDate = parseStrictDate(_recurrenceEndDateController.text) ?? DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -186,6 +202,26 @@ class _ReminderFormState extends State<ReminderForm> {
     final raw = (value ?? '').trim();
     if (raw.isEmpty) return context.l10n.remindersDateRequired;
     if (parseStrictDate(raw) == null) return appDateInputText(context.l10n.remindersDateInvalid);
+    return null;
+  }
+
+  /// The first (or only) date of a reminder. A NEW reminder cannot start in the past:
+  /// the day is checked against today, and a spot or recurring one against the
+  /// chosen time too (today at an hour already gone). Editing an existing one is
+  /// not checked: an overdue reminder stays editable, and a recurring one moves
+  /// forward on its own. Dates are the phone's own, so time zones need no care.
+  String? _validateStartDate(String? value) {
+    final invalid = _validateDate(value);
+    if (invalid != null) return invalid;
+    if (widget.initial != null) return null;
+    final day = parseStrictDate(value!.trim())!;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (day.isBefore(today)) return context.l10n.remindersDatePast;
+    if (_kind != EventKind.course &&
+        _combine(day).isBefore(now.subtract(const Duration(minutes: 1)))) {
+      return context.l10n.remindersTimePast;
+    }
     return null;
   }
 
@@ -234,19 +270,12 @@ class _ReminderFormState extends State<ReminderForm> {
       // Mirrors the pet form: a date typo shows its error as soon as the
       // owner types it, not only after they hit Salva.
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Container(
+      child: AppCard(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadii.large),
-          border: Border.all(color: AppColors.border),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(context.l10n.remindersFormKind, style: AppTextStyles.caption),
-            const SizedBox(height: AppSpacing.sm),
+            FieldLabel(context.l10n.remindersFormKind),
             _KindSelector(
                 value: _kind,
                 onChanged: (kind) {
@@ -254,17 +283,18 @@ class _ReminderFormState extends State<ReminderForm> {
                   _followGuess();
                 }),
             const SizedBox(height: AppSpacing.lg),
-            _FieldLabel(context.l10n.remindersFormTitleLabel),
-            const SizedBox(height: AppSpacing.xs),
-            _TextField(
-              controller: _titleController,
-              hintText: widget.petName.isEmpty
-                  ? context.l10n.remindersFormTitleHint
-                  : context.l10n.remindersFormTitleHintWithPet(widget.petName),
-              onChanged: (_) => _followGuess(),
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? context.l10n.remindersTitleRequired
-                  : null,
+            AppField(
+              label: context.l10n.remindersFormTitleLabel,
+              child: _TextField(
+                controller: _titleController,
+                hintText: widget.petName.isEmpty
+                    ? context.l10n.remindersFormTitleHint
+                    : context.l10n.remindersFormTitleHintWithPet(widget.petName),
+                onChanged: (_) => _followGuess(),
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? context.l10n.remindersTitleRequired
+                    : null,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             ReminderCategoryPicker(
@@ -279,42 +309,50 @@ class _ReminderFormState extends State<ReminderForm> {
               onSubtype: (subtype) => setState(() => _subtype = subtype),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: _DatePickerField(
-                    label: switch (_kind) {
-                      EventKind.spot => context.l10n.remindersFieldDate,
-                      EventKind.recurring => context.l10n.remindersFieldNextDue,
-                      EventKind.course => context.l10n.remindersFieldStartDate,
-                    },
-                    controller: _dateController,
-                    onPick: _pickDate,
-                    validator: _validateDate,
-                  ),
-                ),
+            LayoutBuilder(
+              builder: (context, box) {
+                final date = _DatePickerField(
+                  label: switch (_kind) {
+                    EventKind.spot => context.l10n.remindersFieldDate,
+                    EventKind.recurring => context.l10n.remindersFieldNextDue,
+                    EventKind.course => context.l10n.remindersFieldStartDate,
+                  },
+                  controller: _dateController,
+                  onPick: _pickDate,
+                  validator: _validateStartDate,
+                );
                 // A course is notified at its dose times instead.
-                if (_kind != EventKind.course) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    flex: 2,
-                    child: _PickerField(
-                      label: context.l10n.remindersFieldTime,
-                      icon: Icons.schedule_rounded,
-                      text: formatClockTime(_time.hour, _time.minute),
-                      onTap: _pickTime,
-                      showChevron: false,
-                    ),
+                if (_kind == EventKind.course) return date;
+                final time = AppField(
+                  label: context.l10n.remindersFieldTime,
+                  child: PickerField(
+                    icon: Icons.schedule_rounded,
+                    text: formatClockTime(_time.hour, _time.minute),
+                    onTap: _pickTime,
+                    // Narrow, next to the date: no arrow to squeeze the value.
+                    trailing: null,
                   ),
-                ],
-              ],
+                );
+                // Side by side only where the whole date and the whole time fit.
+                if (box.maxWidth < MediaQuery.textScalerOf(context).scale(_dateAndTimeRow)) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [date, const SizedBox(height: AppSpacing.md), time],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: date),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(flex: 2, child: time),
+                  ],
+                );
+              },
             ),
             if (_kind == EventKind.recurring) ...[
               const SizedBox(height: AppSpacing.lg),
-              Text(context.l10n.remindersRepeats, style: AppTextStyles.caption),
-              const SizedBox(height: AppSpacing.sm),
+              FieldLabel(context.l10n.remindersRepeats),
               _IntervalPresetChips(
                 selectedUnit: _intervalUnit,
                 selectedValue: _intervalValue,
@@ -355,8 +393,7 @@ class _ReminderFormState extends State<ReminderForm> {
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
-              Text(context.l10n.remindersRecurrenceEndLabel, style: AppTextStyles.caption),
-              const SizedBox(height: AppSpacing.sm),
+              FieldLabel(context.l10n.remindersRecurrenceEndLabel),
               _RecurrenceEndChips(
                 value: _recurrenceEnd,
                 onChanged: (end) => setState(() => _recurrenceEnd = end),
@@ -387,15 +424,13 @@ class _ReminderFormState extends State<ReminderForm> {
             ],
             if (_kind == EventKind.course) ...[
               const SizedBox(height: AppSpacing.lg),
-              Text(context.l10n.remindersCourseDuration, style: AppTextStyles.caption),
-              const SizedBox(height: AppSpacing.sm),
+              FieldLabel(context.l10n.remindersCourseDuration),
               _DurationStepper(
                 days: _courseDuration,
                 onChanged: (days) => setState(() => _courseDuration = days),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text(context.l10n.remindersDoseTimes, style: AppTextStyles.caption),
-              const SizedBox(height: AppSpacing.sm),
+              FieldLabel(context.l10n.remindersDoseTimes),
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
@@ -421,12 +456,13 @@ class _ReminderFormState extends State<ReminderForm> {
               ],
             ],
             const SizedBox(height: AppSpacing.lg),
-            _FieldLabel(context.l10n.remindersFormNote),
-            const SizedBox(height: AppSpacing.xs),
-            _TextField(
-              controller: _noteController,
-              hintText: context.l10n.remindersFormNoteHint,
-              maxLines: 2,
+            AppField(
+              label: context.l10n.remindersFormNote,
+              child: _TextField(
+                controller: _noteController,
+                hintText: context.l10n.remindersFormNoteHint,
+                maxLines: 2,
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             Row(
@@ -446,16 +482,6 @@ class _ReminderFormState extends State<ReminderForm> {
       ),
     );
   }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) =>
-      Text(label, style: AppTextStyles.caption);
 }
 
 /// A `SegmentedButton` here used to force all three options into equal
@@ -526,7 +552,7 @@ class _KindOption extends StatelessWidget {
           color: selected ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(AppRadii.medium),
           border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border),
+              color: selected ? AppColors.primary : AppColors.borderStrong),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -536,13 +562,19 @@ class _KindOption extends StatelessWidget {
                 color:
                     selected ? AppColors.onPrimary : AppColors.secondaryText),
             const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.caption.copyWith(
-                color: selected ? AppColors.onPrimary : AppColors.secondaryText,
-                fontWeight: FontWeight.w700,
+            // The same height for the three, whatever each name takes.
+            SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(14) * 1.4,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: AppTextStyles.caption.copyWith(
+                    color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ],
@@ -570,101 +602,19 @@ class _DatePickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.caption),
-        const SizedBox(height: AppSpacing.xs),
-        TypedDateField(
-          controller: controller,
-          validator: validator,
-          onPick: onPick,
-          pickIcon: const Icon(Icons.calendar_today_outlined,
-              size: 18, color: AppColors.primary),
-          style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-          decoration: InputDecoration(
-            hintText: appDateInputText(context.l10n.remindersDatePlaceholder),
-            filled: true,
-            fillColor: AppColors.background,
-            contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.medium),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.medium),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-          ),
+    return AppField(
+      label: label,
+      child: TypedDateField(
+        controller: controller,
+        validator: validator,
+        onPick: onPick,
+        pickIcon: Icon(Icons.calendar_today_outlined,
+            size: 18, color: AppColors.primary),
+        style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+        decoration: InputDecoration(
+          hintText: appDateInputText(context.l10n.remindersDatePlaceholder),
         ),
-      ],
-    );
-  }
-}
-
-/// A tappable field showing a picked value (a date, a time) that opens its
-/// picker on tap.
-class _PickerField extends StatelessWidget {
-  const _PickerField({
-    required this.label,
-    required this.icon,
-    required this.text,
-    required this.onTap,
-    this.showChevron = true,
-  });
-
-  final String label;
-  final IconData icon;
-  final String text;
-  final VoidCallback onTap;
-
-  /// Off for narrow fields (the time next to the date), where it would
-  /// squeeze the value itself.
-  final bool showChevron;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.caption),
-        const SizedBox(height: AppSpacing.xs),
-        Material(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadii.medium),
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadii.medium),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  Icon(icon, size: 16, color: AppColors.secondaryStrong),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      text,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                    ),
-                  ),
-                  if (showChevron)
-                    const Icon(Icons.chevron_right_rounded,
-                        color: AppColors.mutedText),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -845,20 +795,6 @@ class _DurationStepperState extends State<_DurationStepper> {
             },
             decoration: InputDecoration(
               suffixText: context.l10n.remindersDurationUnit(days),
-              filled: true,
-              fillColor: AppColors.background,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.md,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadii.medium),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadii.medium),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
             ),
           ),
         ),
@@ -902,20 +838,6 @@ class _TextField extends StatelessWidget {
       style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
       decoration: InputDecoration(
         hintText: hintText,
-        filled: true,
-        fillColor: AppColors.background,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
       ),
     );
   }

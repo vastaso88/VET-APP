@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/content_policy.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/marketplace_labels.dart';
 import 'package:vet_app_mobile/shared/config/app_runtime_config.dart';
@@ -84,7 +85,7 @@ void main() {
   tearDown(resetTerritoryForTest);
 
   group('reading goes through the backend', () {
-    test('a search asks GET /marketplace/listings with the radius and no country', () async {
+    test('a search POSTs the position in the body, never in the address', () async {
       late http.Request seen;
       final repository = _repository(MockClient((request) async {
         seen = request;
@@ -99,12 +100,33 @@ void main() {
 
       final found = await repository.loadNearbyListings(center: _me, radiusKm: 25);
 
-      expect(seen.method, 'GET');
-      expect(seen.url.path, '/marketplace/listings');
-      expect(seen.url.queryParameters['radius_km'], '25.0');
-      expect(seen.url.queryParameters.containsKey('country'), isFalse);
+      expect(seen.method, 'POST');
+      expect(seen.url.path, '/marketplace/listings/nearby');
+      expect(seen.url.query, isEmpty, reason: 'the address carries no position');
+      final body = jsonDecode(seen.body) as Map<String, dynamic>;
+      expect(body['radius_km'], 25.0);
+      expect(body['latitude'], _me.latitude);
+      expect(body.containsKey('country'), isFalse);
       expect(seen.headers['Authorization'], 'Bearer jwt');
       expect(found.map((l) => l.country), ['CH', 'IT'], reason: 'ads across the border are kept');
+    });
+
+    test('an older backend without the POST door is asked the old way', () async {
+      final seen = <String>[];
+      final repository = _repository(MockClient((request) async {
+        seen.add('${request.method} ${request.url.path}');
+        if (request.method == 'POST') return http.Response('{"detail":"Method Not Allowed"}', 405);
+        return http.Response(
+          jsonEncode({'listings': [_row('como')]}),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }));
+
+      final found = await repository.loadNearbyListings(center: _me, radiusKm: 25);
+
+      expect(seen, ['POST /marketplace/listings/nearby', 'GET /marketplace/listings']);
+      expect(found.map((l) => l.id), ['como']);
     });
 
     test('a radius outside 1-300 km is refused before any request', () async {
@@ -208,6 +230,52 @@ void main() {
           (e) => e.message,
           'message',
           'Only items for animals are sold on the marketplace, not animals.',
+        )),
+      );
+    });
+
+    test('a deletion goes through the backend, only for its author', () async {
+      final seen = <http.Request>[];
+      var status = 200;
+      final repository = _repository(MockClient((request) async {
+        seen.add(request);
+        return http.Response('{}', status);
+      }));
+
+      await repository.deleteListing(_listing(), requesterId: 'seller-1');
+      expect(seen.single.method, 'DELETE');
+      expect(seen.single.url.path, '/marketplace/listings/listing-1');
+
+      status = 404;
+      await expectLater(
+        repository.deleteListing(_listing(), requesterId: 'seller-1'),
+        throwsA(isA<ListingPermissionException>()),
+      );
+      status = 500;
+      await expectLater(
+        repository.deleteListing(_listing(), requesterId: 'seller-1'),
+        throwsA(isA<ListingBackendUnavailableException>()),
+      );
+      seen.clear();
+      await expectLater(
+        repository.deleteListing(_listing(), requesterId: 'intruder'),
+        throwsA(isA<ListingPermissionException>()),
+      );
+      expect(seen, isEmpty);
+    });
+
+    test('a refused photo is told in the language of the owner', () async {
+      final repository = _repository(MockClient((_) async => http.Response(
+            jsonEncode({'detail': 'Le foto di un annuncio', 'code': photoRefusedCode}),
+            400,
+          )));
+
+      await expectLater(
+        repository.createListing(_listing()),
+        throwsA(isA<ListingRejectedException>().having(
+          (error) => error.message,
+          'message',
+          isNot(contains('Le foto di un annuncio')),
         )),
       );
     });

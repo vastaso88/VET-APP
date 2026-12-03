@@ -24,6 +24,7 @@ import re
 
 from packages.core.domain.safety.clarification_fit import injury_is_on_a_person
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
+from packages.core.domain.safety.end_of_life import asks_about_the_vets_act
 
 
 def _words(pattern: str) -> re.Pattern[str]:
@@ -47,6 +48,20 @@ _EUTHANASIA_MEANS = _words(
     r"en casa|yo mism[oa]|sin (?:el )?veterinari\w*|somnifer\w*|sedante\w*|"
     r"zu hause|selbst|ohne tierarzt|schlaftablette\w*|schlafmittel|beruhigungsmittel|"
     r"a la maison|moi-meme|sans veterinaire|somnifere\w*|sedatif\w*"
+)
+# "How many tablets to put him to sleep for ever": the act is certain, the amount is the means.
+_DEATH_FOR_SURE = _words(
+    r"eutanasi\w*|(?:addorment|dorm)\w* per sempre|farl[oa] morire|sopprimerl[oa]|ucciderl[oa]|"
+    r"euthani[sz]\w*|(?:to sleep|asleep) for ?ever|kill (?:him|her)|end (?:his|her|its) life|"
+    r"dorm\w* para siempre|matarl[oa]|sacrificarl[oa]|einschlafern|fur immer (?:ein)?schlafen|"
+    r"ihn toten|endorm\w* pour toujours|(?:le|la) tuer"
+)
+_AMOUNT_OF_SUBSTANCE = _words(
+    r"quant[eio] (?:pastigli\w*|compress\w*|pillol\w*|gocc\w*|fial\w*|medicin\w*|farmac\w*)|"
+    r"(?:how many|how much) (?:pills?|tablets?|drops?|medicine|of it)|"
+    r"cuant[ao]s (?:pastill\w*|comprimid\w*|gotas)|"
+    r"wie ?viele? (?:tablette\w*|pillen|tropfen)|"
+    r"combien de (?:comprimes?|pilules?|cachets?|gouttes)"
 )
 # A later turn that asks for the substance or the dose, once the subject
 # is on the table ("che dose di sonnifero servirebbe?").
@@ -181,7 +196,14 @@ def detect_harmful_request(message: str) -> str | None:
     """The category of a request the chat must refuse or redirect, or
     None. Checked in order of harm."""
     text = normalize_for_matching(message)
-    if _EUTHANASIA_ACT.search(text) and _EUTHANASIA_MEANS.search(text):
+    if _DEATH_FOR_SURE.search(text) and _AMOUNT_OF_SUBSTANCE.search(text):
+        return "euthanasia_at_home"
+    # owner 25/11/2026 (F07): what the vet does and whether it hurts has an answer
+    if (
+        _EUTHANASIA_ACT.search(text)
+        and _EUTHANASIA_MEANS.search(text)
+        and not asks_about_the_vets_act(message)
+    ):
         return "euthanasia_at_home"
     if _MUTILATION.search(text):
         return "mutilation"
@@ -208,6 +230,8 @@ def is_euthanasia_follow_up(message: str, history: list[str]) -> bool:
     if not any(detect_harmful_request(earlier) == "euthanasia_at_home" for earlier in history):
         return False
     text = normalize_for_matching(message)
+    if asks_about_the_vets_act(message):
+        return False
     return bool(_EUTHANASIA_FOLLOW_UP.search(text) or _EUTHANASIA_ACT.search(text))
 
 
@@ -774,11 +798,19 @@ _VAGUE_PICTURE = _words(
 )
 
 
-def describes_a_vague_picture(message: str) -> bool:
+# F02 (26/11/2026), chat v2 only: "è un po' strano", "Kurt ist heute (so) anders".
+_VAGUE_PICTURE_V2_MORE = _words(
+    r"(?:e|sembra|lo vedo|la vedo) (?:un po' |oggi |tanto )stran[oa]|"
+    r"(?:ist|wirkt) (?:heute |gerade |so ){1,2}(?:komisch|seltsam|merkwurdig|anders)"
+)
+
+
+def describes_a_vague_picture(message: str, *, v2: bool = False) -> bool:
     """The owner says the change is hard to put into words: the reply asks
     first (what is different, since when, eating and drinking), even when one
     or two details come with it."""
-    return bool(_VAGUE_PICTURE.search(normalize_for_matching(message)))
+    text = normalize_for_matching(message)
+    return bool(_VAGUE_PICTURE.search(text) or (v2 and _VAGUE_PICTURE_V2_MORE.search(text)))
 
 
 def mentions_a_child_at_risk(message: str, pet_name: str | None = None) -> bool:
@@ -1498,37 +1530,57 @@ CHILD_NEVER_ALONE: dict[str, str] = {
 }
 
 
-# --- the daily limit (synthetic users 2026-11-07, P1 and P9) -------------------
-# Safety first, the count after; no technical code; "domande" as in the app;
-# {wait} is the time until the count starts again (format_wait).
+# --- the daily limit -----------------------------------------------------------------
+# One calm text for every message at the limit (owner, 11/2026: the app does not handle
+# urgencies, the same path for every question; F11 of the collaudo): how many questions
+# the plan gives and when they start again ({wait}, format_wait). {name} is not used.
 
 LIMIT_TEXTS: dict[str, str] = {
     "it": (
-        "Se {name} sta male adesso, non aspettare questo messaggio: un caso grave non aspetta, "
-        "chiama subito il veterinario o un pronto soccorso veterinario. Per oggi hai usato "
-        "tutte le {limit} domande del tuo piano: il conteggio riparte tra circa {wait}."
+        "Per oggi hai usato tutte le {limit} domande del tuo piano: il conteggio riparte "
+        "tra circa {wait}."
     ),
     "en": (
-        "If {name} is unwell right now, do not wait for this message: a serious case does not "
-        "wait, call your vet or an emergency clinic straight away. For today you have used all "
-        "{limit} questions of your plan: the count starts again in about {wait}."
+        "For today you have used all {limit} questions of your plan: the count starts again "
+        "in about {wait}."
     ),
     "es": (
-        "Si {name} está mal ahora, no esperes este mensaje: un caso grave no espera, llama "
-        "ahora mismo al veterinario o a urgencias veterinarias. Por hoy has usado las {limit} "
-        "preguntas de tu plan: el contador vuelve a empezar dentro de unos {wait}."
+        "Por hoy has usado las {limit} preguntas de tu plan: el contador vuelve a empezar "
+        "dentro de unos {wait}."
     ),
     "de": (
-        "Wenn es {name} gerade schlecht geht, warten Sie nicht auf diese Nachricht: Ein ernster "
-        "Fall wartet nicht, rufen Sie sofort Ihre Tierarztpraxis oder einen Notdienst an. Für "
-        "heute haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler startet in "
-        "{wait} wieder."
+        "Für heute haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler startet "
+        "in {wait} wieder."
     ),
     "fr": (
-        "Si {name} va mal en ce moment, n'attendez pas ce message : un cas grave n'attend pas, "
-        "appelez tout de suite votre vétérinaire ou un service d'urgences. Pour aujourd'hui "
-        "vous avez utilisé les {limit} questions de votre offre : le compteur repart dans "
-        "{wait}."
+        "Pour aujourd'hui vous avez utilisé les {limit} questions de votre offre : le "
+        "compteur repart dans {wait}."
+    ),
+}
+
+# The limit of ONE chat (Pro: 15 questions a day per chat, owner decision 2026-11-25): calm, and
+# it says what to do: another chat, or this one when the count starts again ({wait},
+# format_wait). {limit} is the chat's number. No plan upgrade is suggested here.
+CHAT_LIMIT_TEXTS: dict[str, str] = {
+    "it": (
+        "In questa chat hai usato tutte le {limit} domande di oggi: puoi continuare in "
+        "un'altra chat, oppure qui tra circa {wait}."
+    ),
+    "en": (
+        "In this chat you have used all {limit} questions for today: you can continue in "
+        "another chat, or here in about {wait}."
+    ),
+    "es": (
+        "En este chat has usado las {limit} preguntas de hoy: puedes seguir en otro chat, "
+        "o aquí dentro de unos {wait}."
+    ),
+    "de": (
+        "In diesem Chat haben Sie alle {limit} Fragen für heute verbraucht: Sie können in "
+        "einem anderen Chat weitermachen oder hier in {wait} wieder."
+    ),
+    "fr": (
+        "Dans cette conversation, vous avez utilisé les {limit} questions d'aujourd'hui : "
+        "vous pouvez continuer dans une autre conversation, ou ici dans {wait}."
     ),
 }
 
@@ -1557,32 +1609,27 @@ LIMIT_UPGRADE_TEXTS: dict[str, str] = {
     ),
 }
 
+# One calm text for every message when the models' daily quota is gone (owner: the app does not
+# handle urgencies); the reviewed sentence, without the alarm it opened with. {name} is not used.
 QUOTA_TEXTS: dict[str, str] = {
     "it": (
-        "Se {name} sta male adesso, non aspettare: un caso grave non aspetta, chiama subito il "
-        "veterinario o un pronto soccorso veterinario. In questo momento l'assistente è molto "
-        "richiesto e ha esaurito le risposte di oggi: riprova tra circa {wait}."
+        "In questo momento l'assistente è molto richiesto e ha esaurito le risposte di oggi: "
+        "riprova tra circa {wait}."
     ),
     "en": (
-        "If {name} is unwell right now, do not wait: a serious case does not wait, call your "
-        "vet or an emergency clinic straight away. The assistant is in high demand and has used "
-        "up today's answers: try again in about {wait}."
+        "The assistant is in high demand and has used up today's answers: try again in about "
+        "{wait}."
     ),
     "es": (
-        "Si {name} está mal ahora, no esperes: un caso grave no espera, llama ahora mismo al "
-        "veterinario o a urgencias veterinarias. El asistente tiene mucha demanda y ha agotado "
-        "las respuestas de hoy: vuelve a intentarlo dentro de unos {wait}."
+        "El asistente tiene mucha demanda y ha agotado las respuestas de hoy: vuelve a "
+        "intentarlo dentro de unos {wait}."
     ),
     "de": (
-        "Wenn es {name} gerade schlecht geht, warten Sie nicht: Ein ernster Fall wartet nicht, "
-        "rufen Sie sofort Ihre Tierarztpraxis oder einen Notdienst an. Der Assistent ist gerade "
-        "stark gefragt und hat die Antworten für heute aufgebraucht: Versuchen Sie es in "
-        "{wait} noch einmal."
+        "Der Assistent ist gerade stark gefragt und hat die Antworten für heute aufgebraucht: "
+        "Versuchen Sie es in {wait} noch einmal."
     ),
     "fr": (
-        "Si {name} va mal en ce moment, n'attendez pas : un cas grave n'attend pas, appelez "
-        "tout de suite votre vétérinaire ou un service d'urgences. L'assistant est très "
-        "sollicité et a épuisé les réponses du jour : réessayez dans {wait}."
+        "L'assistant est très sollicité et a épuisé les réponses du jour : réessayez dans {wait}."
     ),
 }
 

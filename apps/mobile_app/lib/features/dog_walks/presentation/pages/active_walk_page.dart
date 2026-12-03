@@ -20,6 +20,7 @@ import '../../../pets/data/pet_photo_repository.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/domain/pet_video_rules.dart';
 import '../../../pets/presentation/pages/pet_gallery_page.dart' show PetPhotoViewerPage;
+import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../data/active_walk_controller.dart';
 import '../../domain/gps_fix.dart';
 import '../../domain/photo_walk_match.dart';
@@ -35,6 +36,7 @@ import '../walk_labels.dart';
 import '../walk_notification_permission.dart';
 import '../widgets/walk_map_style.dart';
 import '../widgets/walk_route_markers_layer.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// Live start/stop/pause tracking for one pet's walk. The tracking itself
 /// lives in ActiveWalkController.instance, an app-lifetime singleton - not
@@ -335,11 +337,9 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
   Widget _buildPage(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(context.l10n.walksPageTitle(widget.pet.name), style: AppTextStyles.title),
+      appBar: PageHeader(
+        title: context.l10n.walksPageTitle(widget.pet.name),
+        badge: PetRingAvatar(pet: widget.pet, size: PetRingAvatar.headerSize),
       ),
       body: SafeArea(
         child: AnimatedBuilder(
@@ -393,6 +393,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                                   onPressed: _capture.busy ? null : _showCaptureSheet,
                                   backgroundColor: AppColors.surface,
                                   foregroundColor: AppColors.primary,
+                                  elevation: 3,
                                   child: const Icon(Icons.photo_camera_rounded),
                                 ),
                               ),
@@ -408,6 +409,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                                 onPressed: _currentPosition == null ? null : _centerOnMe,
                                 backgroundColor: AppColors.surface,
                                 foregroundColor: AppColors.primary,
+                                elevation: 3,
                                 child: const Icon(Icons.my_location_rounded),
                               ),
                             ),
@@ -415,7 +417,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                         ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.page),
                   child: Column(
                     children: [
                       if (walk != null)
@@ -555,14 +557,14 @@ class _HeadingIndicator extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         shape: BoxShape.circle,
         boxShadow: [BoxShadow(color: AppColors.scrimLight, blurRadius: 6)],
       ),
       child: Transform.rotate(
         angle: headingDegrees * (math.pi / 180),
-        child: const Icon(Icons.navigation_rounded, color: AppColors.secondaryStrong),
+        child: Icon(Icons.navigation_rounded, color: AppColors.secondaryStrong),
       ),
     );
   }
@@ -667,7 +669,7 @@ class _WalkMap extends StatelessWidget {
                   points: segment
                       .map((point) => latlong.LatLng(point.coordinates.latitude, point.coordinates.longitude))
                       .toList(),
-                  color: AppColors.primary,
+                  color: AppColors.map.primary,
                   strokeWidth: 4,
                 ),
           ],
@@ -697,7 +699,7 @@ class _WalkMap extends StatelessWidget {
               point: center,
               width: 28,
               height: 28,
-              child: const Icon(Icons.pets, color: AppColors.primaryStrong),
+              child: Icon(Icons.pets, color: AppColors.map.primary),
             ),
           ],
         ),

@@ -14,8 +14,12 @@ import '../../../billing/data/billing_demo_store.dart';
 import '../../data/marketplace_messages_repository.dart';
 import '../../data/marketplace_unread_store.dart';
 import '../../domain/marketplace_conversation.dart';
+import '../../domain/message_caution.dart';
 import '../widgets/messages_safety_notice.dart';
 import 'marketplace_info_page.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 
 /// Same limit as the backend (`MESSAGE_MAX_LENGTH`), which is what decides.
 const _maxMessageLength = 1000;
@@ -229,15 +233,8 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
     final conversation = _conversation;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(
-          conversation?.listingTitle ?? widget.listingTitle,
-          style: AppTextStyles.title,
-          overflow: TextOverflow.ellipsis,
-        ),
+      appBar: PageHeader(
+        title: conversation?.listingTitle ?? widget.listingTitle,
         actions: [
           const MarketplaceInfoButton(),
           if (conversation != null) _menu(context, conversation),
@@ -253,6 +250,8 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
     return PopupMenuButton<String>(
       key: const ValueKey('marketplace-messages-menu'),
       tooltip: l10n.marketplaceMessagesMoreActions,
+      style: OutlineIconButton.look,
+      iconColor: AppColors.primary,
       onSelected: (action) {
         switch (action) {
           case 'block':
@@ -279,34 +278,26 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
   Widget _body(BuildContext context) {
     if (_loading) return const Center(child: PetLoader());
     if (_failed) {
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                context.l10n.marketplaceMessagesLoadFailed,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.body,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    _failed = false;
-                    _loading = true;
-                  });
-                  unawaited(_load());
-                },
-                child: Text(context.l10n.commonRetry),
-              ),
-            ],
+      return CenteredPageState(
+        child: EmptyState.icon(
+          icon: Icons.cloud_off_outlined,
+          text: context.l10n.marketplaceMessagesLoadFailed,
+          action: OutlinedButton(
+            onPressed: () {
+              setState(() {
+                _failed = false;
+                _loading = true;
+              });
+              unawaited(_load());
+            },
+            child: Text(context.l10n.commonRetry),
           ),
         ),
       );
     }
     final reversed = _messages.reversed.toList();
+    // One reminder, under the latest message that needs it, whoever wrote it.
+    final cautionAt = reversed.indexWhere((message) => message.caution);
     return Column(
       children: [
         Expanded(
@@ -323,7 +314,19 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                   child: MessagesSafetyNotice(),
                 );
               }
-              return _MessageBubble(message: reversed[index]);
+              final bubble = _MessageBubble(message: reversed[index]);
+              if (index != cautionAt) return bubble;
+              return Column(
+                children: [
+                  bubble,
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: MessageCautionNotice(
+                      key: ValueKey('marketplace-messages-caution-sent'),
+                    ),
+                  ),
+                ],
+              );
             },
           ),
         ),
@@ -358,29 +361,45 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
         AppSpacing.sm,
         AppSpacing.sm,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: TextField(
-              key: const ValueKey('marketplace-messages-field'),
-              controller: _controller,
-              minLines: 1,
-              maxLines: 4,
-              maxLength: _maxMessageLength,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: context.l10n.marketplaceMessagesHint,
-                counterText: '',
-              ),
-            ),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => messageNeedsCaution(value.text)
+                ? const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: MessageCautionNotice(
+                      key: ValueKey('marketplace-messages-caution-writing'),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
-          IconButton(
-            key: const ValueKey('marketplace-messages-send'),
-            tooltip: context.l10n.marketplaceMessagesSend,
-            onPressed: _busy ? null : _send,
-            color: AppColors.primary,
-            icon: const Icon(Icons.send_rounded),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('marketplace-messages-field'),
+                  controller: _controller,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: _maxMessageLength,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: context.l10n.marketplaceMessagesHint,
+                    counterText: '',
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('marketplace-messages-send'),
+                tooltip: context.l10n.marketplaceMessagesSend,
+                onPressed: _busy ? null : _send,
+                color: AppColors.primary,
+                icon: const Icon(Icons.send_rounded),
+              ),
+            ],
           ),
         ],
       ),

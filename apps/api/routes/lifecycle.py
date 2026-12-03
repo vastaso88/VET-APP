@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Header
+from typing import Annotated
+
+from fastapi import APIRouter, Header, Query, Response
+from fastapi.responses import JSONResponse
 
 from apps.api.dependencies.container import get_container
 from apps.api.routes.admin_common import _require_scheduler_token
@@ -25,17 +28,17 @@ def purge_deleted_accounts(
     return report.model_dump()
 
 
-@router.post("/purge-expired-pauses")
-def purge_expired_pauses(
+@router.post("/send-exit-notices")
+def send_exit_notices(
     x_vetapp_scheduler: str | None = Header(default=None, alias="X-VetApp-Scheduler"),
 ) -> dict[str, object]:
-    """Erases the paused accounts that ran PAUSE_MAX_MONTHS without a sign-in,
-    after their warnings. Off until PAUSE_PURGE_ENABLED is true: until then it only
-    counts. Counts only; scheduler token, no user session."""
+    """Writes the service e-mails that are due: the deletion sequence (docs/compliance/18:
+    confirmation and reminders, the closing one comes with the erase) and the reminder seven
+    days before a yearly plan renews. Off until EMAIL_SENDING_ENABLED is true and the wording
+    is configured: until then it only counts and touches nothing. Counts only; scheduler
+    token, no user session."""
     _require_scheduler_token(x_vetapp_scheduler)
-    container = get_container()
-    report = container.account_pause_service().purge_expired(container.settings.pause_purge_enabled)
-    return report.model_dump()
+    return get_container().exit_notice_service().run().model_dump()
 
 
 @router.post("/prune-deletion-log")
@@ -59,6 +62,25 @@ def prune_chat_message_keys(
     _require_scheduler_token(x_vetapp_scheduler)
     keys = get_container().chat_message_key_repository
     return PruneChatMessageKeysService(keys).run().model_dump(mode="json")
+
+
+@router.post("/prune-removed-listings")
+def prune_removed_listings(
+    x_vetapp_scheduler: str | None = Header(default=None, alias="X-VetApp-Scheduler"),
+    allow_leftovers: Annotated[int, Query(ge=0, le=100_000)] = 0,
+) -> Response:
+    """Mercatino ads taken down by the team: keeps their photos out of the public bucket,
+    deletes ad and photos 6 months after the decision and the register of decisions after
+    24; deletes the photos without an ad. Counts only; scheduler token, no user session.
+    `table_available: false` until the SQL is applied. 500, with the counts, when the photos
+    without an ad are too many to be believed: none is deleted until someone has looked and
+    calls again with `allow_leftovers` (docs/features/marketplace_messages.md)."""
+    _require_scheduler_token(x_vetapp_scheduler)
+    output = get_container().prune_removed_listings_service().run(allow_leftovers=allow_leftovers)
+    return JSONResponse(
+        status_code=500 if output.leftovers_blocked else 200,
+        content=output.model_dump(mode="json"),
+    )
 
 
 @router.post("/underage-dry-run")

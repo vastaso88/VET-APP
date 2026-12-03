@@ -87,12 +87,24 @@ def is_cacheable_question(
     return True
 
 
-def cache_key(message: str, *, species: str, language: str, prompt_version: str = "") -> str:
+def cache_key(
+    message: str,
+    *,
+    species: str,
+    language: str,
+    prompt_version: str = "",
+    minor: bool = False,
+) -> str:
     """[prompt_version] is the version of the system prompt the answer was
     written under (natural_answer_prompt.PROMPT_VERSION): a new prompt means
-    new keys, so no answer written under the old rules survives its 24 h."""
+    new keys, so no answer written under the old rules survives its 24 h.
+    [minor]: the answer was written for someone under 18 (other rules apply), so it
+    is never served to an adult, nor an adult's to a minor (Normativa, 2026-11-27).
+    The adults' keys do not change."""
     material = (
         f"{prompt_version.strip()}|{language.strip().lower()}|{species.strip().lower()}|"
         f"{normalize_question(message)}"
     )
+    if minor:
+        material = "minor|" + material
     return hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]

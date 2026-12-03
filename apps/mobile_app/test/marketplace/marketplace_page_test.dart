@@ -1,3 +1,4 @@
+import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 import 'package:vet_app_mobile/shared/widgets/short_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -256,8 +257,8 @@ void main() {
     expect(find.text('Pallina vicina'), findsNothing);
     expect(find.text('Gioco lontano'), findsNothing);
     expect(find.textContaining('Imposta la tua posizione'), findsOneWidget);
-    final chip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '10 km'));
-    expect(chip.onSelected, isNull);
+    // Nothing to measure from: the distances are not there, rather than pale.
+    expect(find.widgetWithText(ChoiceChip, '10 km'), findsNothing);
 
     // The button leads straight to Impostazioni → Località.
     HomeShellNavigation.consumeLocationScroll();
@@ -308,6 +309,17 @@ void main() {
   testWidgets('the map button is available once listings are loaded', (tester) async {
     await _pumpPage(tester, reference: _me);
     expect(find.widgetWithText(TextButton, 'Mappa'), findsOneWidget);
+  });
+
+  testWidgets('the map button is in the body, not in the header that holds the title',
+      (tester) async {
+    await _pumpPage(tester, reference: _me);
+    final map = find.widgetWithText(TextButton, 'Mappa');
+    expect(map, findsOneWidget);
+    final header = find.byType(PageHeader);
+    expect(header, findsOneWidget);
+    expect(find.descendant(of: header, matching: map), findsNothing);
+    expect(find.descendant(of: header, matching: find.byIcon(Icons.map_outlined)), findsNothing);
   });
 
   group('listing detail', () {

@@ -14,6 +14,7 @@ from uuid import UUID
 
 from packages.core.application.ports.account_exporter import AccountExport, ExportedFile
 from packages.core.domain.feedback.pseudonym import reporter_ref
+from packages.core.domain.marketplace.photos import PUBLISHED, is_plain_name
 from packages.core.domain.radar_reports.models import contributor_pseudonym
 from packages.infrastructure.persistence.supabase.missing_table import (
     is_missing_table,
@@ -22,6 +23,8 @@ from packages.infrastructure.persistence.supabase.missing_table import (
 from packages.infrastructure.persistence.supabase.supabase_account_eraser import (
     CHAT_REPORT_REF,
     HANDLED_ELSEWHERE,
+    LEGACY_OWNER_TABLES,
+    MARKETPLACE_HELD_PHOTOS_BUCKET,
     MARKETPLACE_PARTICIPANT_COLUMNS,
     OWNER_TABLES,
     PET_PHOTOS_BUCKET,
@@ -45,14 +48,24 @@ _INTERNAL_COLUMNS = frozenset(
         "voter_pseudonym",
         "created_by_admin_id",
         "lifted_by_admin_id",
+        "decided_by_admin_id",
         "admin_id",
     }
 )
+
+# What other people wrote to the owner of an old adoption ad, with their name and contacts:
+# theirs, not the owner's data (GDPR art. 15(4) and 20(4)). The rows stay, without them.
+_OTHER_PEOPLE_COLUMNS: dict[str, frozenset[str]] = {
+    "adoption_contact_requests": frozenset(
+        {"requester_name", "requester_email", "requester_phone", "requester_id", "message"}
+    ),
+}
 
 # The tables the export reads, derived from the eraser's lists so a table
 # added to one side shows up missing on the other in the alignment test.
 EXPORTED_TABLES: frozenset[str] = frozenset(
     {table for table, _ in OWNER_TABLES}
+    | {table for table, _ in LEGACY_OWNER_TABLES}
     | {table for table, _ in RADAR_PSEUDONYM_TABLES}
     | {CHAT_REPORT_REF[0]}
     | HANDLED_ELSEWHERE
@@ -98,6 +111,9 @@ class SupabaseAccountExporter:
 
         for table, column in OWNER_TABLES:
             export.data[table] = self._select_where(table, column, owner_id, missing=missing)
+        # Old tables that may not exist at all: nothing to tell the owner then.
+        for table, column in LEGACY_OWNER_TABLES:
+            export.data[table] = self._select_where(table, column, owner_id, missing=[])
 
         pet_ids = [str(row["id"]) for row in export.data.get("pet_profiles", []) if "id" in row]
         export.data["clinical_events"] = (
@@ -142,7 +158,9 @@ class SupabaseAccountExporter:
                     key: value
                     for key, value in row.items()
                     if key not in _INTERNAL_COLUMNS
+                    and key not in _OTHER_PEOPLE_COLUMNS.get(table, frozenset())
                     and not (table == "admin_user_actions" and key in {"note", "case_id"})
+                    and not (table == "marketplace_listing_reviews" and key == "note")
                 }
                 for row in rows
             ]
@@ -233,6 +251,15 @@ class SupabaseAccountExporter:
         # The profile photo has no table row: it lives under <owner>/account/.
         for path in self._list_all(PET_PHOTOS_BUCKET, f"{owner_id}/account"):
             files.append(self._signed(PET_PHOTOS_BUCKET, path, "profile_photo", now))
+        # Photos of the owner's hidden ads: not behind the links of the row while they wait.
+        for row in data.get("marketplace_listings", []):
+            if not is_plain_name(row.get("id")):
+                continue  # no folder of ours has such a name
+            folder = f"{PUBLISHED}/{row['id']}"
+            for path in self._list_all(MARKETPLACE_HELD_PHOTOS_BUCKET, folder):
+                files.append(
+                    self._signed(MARKETPLACE_HELD_PHOTOS_BUCKET, path, "marketplace_photo", now)
+                )
         return files
 
     def _signed(self, bucket: str, path: str, kind: str, now: datetime) -> ExportedFile:

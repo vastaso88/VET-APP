@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
@@ -14,6 +13,8 @@ import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_g
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 import 'package:vet_app_mobile/shared/config/app_runtime_config.dart';
 import 'package:vet_app_mobile/shared/config/app_runtime_config_loader.dart';
+
+import '../support/fields.dart';
 
 TravelCard _card(
   String country,
@@ -72,8 +73,6 @@ void _tall(WidgetTester tester) {
 }
 
 void main() {
-  setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   group('countries', () {
     test('a member state is an EU origin and every other country is not', () {
       expect(originFor('DE'), TravelOrigin.eu);
@@ -300,7 +299,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.tap(find.text('Dove vai'));
+      await tester.tap(pickerNamed('Dove vai'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'germania');
       await tester.pumpAndSettle();
@@ -338,7 +337,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       Future<void> trip(String to, String pick) async {
-        await tester.tap(find.text('Dove vai'));
+        await tester.tap(pickerNamed('Dove vai'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), to);
         await tester.pumpAndSettle();
@@ -370,7 +369,7 @@ void main() {
         _app(TravelGuidePage(repository: _FakeRepository([], fail: true))),
       );
       await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(find.text('Dove vai'));
+      await tester.tap(pickerNamed('Dove vai'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'francia');
       await tester.pumpAndSettle();

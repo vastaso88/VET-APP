@@ -43,11 +43,21 @@ def test_the_apps_mandatory_keys_are_the_servers() -> None:
     assert {constants[name] for name in names} == set(AccountConsentType.MANDATORY)
 
 
-def test_the_emergency_notice_is_mandatory_and_versioned() -> None:
-    assert AccountConsentType.EMERGENCY_NOTICE in AccountConsentType.MANDATORY
+def test_the_emergency_notice_is_required_by_the_chat_only_and_versioned() -> None:
+    assert AccountConsentType.EMERGENCY_NOTICE not in AccountConsentType.MANDATORY
+    assert frozenset({AccountConsentType.EMERGENCY_NOTICE}) == AccountConsentType.CHAT_REQUIRED
+    assert AccountConsentType.EMERGENCY_NOTICE in AccountConsentType.NOT_REVOCABLE
     assert AccountConsentType.EMERGENCY_NOTICE in CURRENT_VERSIONS
     # The Terms version rose when the clause joined them.
     assert CURRENT_VERSIONS[AccountConsentType.TERMS_OF_SERVICE] != "v1"
+
+
+def test_the_app_remembers_the_version_the_server_pins() -> None:
+    source = (APP / "lib/features/account_consents/domain/account_consent_models.dart").read_text(
+        encoding="utf-8"
+    )
+    found = re.search(r"static const emergencyNoticeVersion = '(\w+)';", source)
+    assert found and found.group(1) == CURRENT_VERSIONS[AccountConsentType.EMERGENCY_NOTICE]
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -65,9 +75,13 @@ def test_the_clause_is_in_the_terms_summary_in_every_language(lang: str) -> None
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
-def test_the_chat_info_carries_the_short_version(lang: str) -> None:
+def test_the_screen_of_the_first_chat_ends_with_the_short_version(lang: str) -> None:
+    # The text the version pins is on the one screen of the first chat, word for word; and
+    # the app puts a newer one of the server in its place (emergency_notice_gate_page.dart).
     served = CONSENT_TEXTS_BY_LANGUAGE[lang][AccountConsentType.EMERGENCY_NOTICE]
-    assert _arb(lang)["noticeChatAi"].endswith(served)
+    body = _arb(lang)["firstChatBody"]
+    assert body.endswith(served) and body.count(served) == 1
+    assert "Anthropic" in body
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
@@ -76,7 +90,7 @@ def test_the_new_texts_hold_no_phone_number(lang: str) -> None:
     texts = [
         value
         for key, value in _arb(lang).items()
-        if key.startswith(("emergencyNotice", "chatFixedLine", "consentGate"))
+        if key.startswith(("emergencyNotice", "firstChat", "chatFixedLine", "consentGate"))
         and isinstance(value, str)
     ]
     texts += [

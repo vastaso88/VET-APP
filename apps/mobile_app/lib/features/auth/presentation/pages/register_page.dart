@@ -12,6 +12,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../../account_consents/data/account_consents_remote_data_source.dart';
+import '../../../account_consents/data/signup_consents.dart';
 import '../../../account_consents/domain/account_consent_models.dart';
 import '../../../account_consents/presentation/pages/consent_choices_page.dart';
 import '../../../billing/data/subscription_remote_data_source.dart';
@@ -27,6 +28,7 @@ import '../../../age/presentation/pages/underage_notice_page.dart';
 import '../../../age/presentation/widgets/birth_date_form.dart';
 import '../widgets/auth_widgets.dart';
 import '../widgets/phone_number_field.dart';
+import '../widgets/resend_confirmation_button.dart';
 import 'legal_text_page.dart';
 import 'login_page.dart';
 
@@ -56,7 +58,7 @@ class _TermsAcceptanceTextState extends State<_TermsAcceptanceText> {
 
   @override
   Widget build(BuildContext context) {
-    const base = TextStyle(
+    final base = TextStyle(
         fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text);
     final link = base.copyWith(
         color: AppColors.primary, decoration: TextDecoration.underline);
@@ -115,13 +117,13 @@ class _RegisterPageState extends State<RegisterPage> {
   /// exists, so a child's date is never sent anywhere.
   late DateTime? _birthDate = widget.initialBirthDate;
   bool _acceptTerms = false;
-  /// "Quokka does not handle emergencies": its own box, never pre-ticked.
-  bool _acceptEmergency = false;
   bool _isLoading = false;
   AuthBannerStatus? _status;
   String Function(AppLocalizations) _title = (_) => '';
   String Function(AppLocalizations) _message = (_) => '';
   bool _hasValidated = false;
+  // Set when the account exists but waits for the e-mail link: the address it went to.
+  String? _confirmationSentTo;
   String Function()? _emailServerError;
   String Function()? _passwordServerError;
 
@@ -138,21 +140,20 @@ class _RegisterPageState extends State<RegisterPage> {
   Future<void> _submit() async {
     setState(() => _hasValidated = true);
     final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid || !_acceptTerms || !_acceptEmergency) {
+    if (!isValid || !_acceptTerms) {
       setState(() {
         _status = AuthBannerStatus.error;
         _title = (l10n) => l10n.authRegisterCheckTitle;
         _message = (l10n) => !_acceptTerms
             ? l10n.authRegisterTermsRequired
-            : !_acceptEmergency
-                ? l10n.emergencyNoticeRequired
-                : l10n.authRegisterFieldsInvalid;
+            : l10n.authRegisterFieldsInvalid;
       });
       return;
     }
 
     setState(() {
       _isLoading = true;
+      _confirmationSentTo = null;
       _emailServerError = null;
       _passwordServerError = null;
       _status = AuthBannerStatus.loading;
@@ -186,6 +187,18 @@ class _RegisterPageState extends State<RegisterPage> {
         if (error.code == 'sign_up_confirmation_required' && _birthDate != null) {
           unawaited(AgeStore.instance.rememberPending(_birthDate!));
         }
+        if (error.code == 'sign_up_confirmation_required') {
+          // Not a failure: the e-mail with the link is on its way.
+          final sentTo = _emailController.text.trim();
+          setState(() {
+            _isLoading = false;
+            _confirmationSentTo = sentTo;
+            _status = AuthBannerStatus.info;
+            _title = (l10n) => l10n.authRegisterCheckEmailTitle;
+            _message = (l10n) => l10n.authRegisterCheckEmailMessage(sentTo);
+          });
+          return false;
+        }
         final presented = presentAuthError(error);
         setState(() {
           _isLoading = false;
@@ -213,21 +226,8 @@ class _RegisterPageState extends State<RegisterPage> {
       // feature entirely).
       // Awaited, so the acceptance is on record before the first calls that follow
       // (the server can refuse them with `consent_required` until it is).
-      final consentsDataSource = HttpAccountConsentsRemoteDataSource();
-      await Future.wait([
-        consentsDataSource.setConsent(
-          consentKey: AccountConsentKeys.termsOfService,
-          granted: true,
-        ),
-        consentsDataSource.setConsent(
-          consentKey: AccountConsentKeys.privacyPolicy,
-          granted: true,
-        ),
-        consentsDataSource.setConsent(
-          consentKey: AccountConsentKeys.emergencyNotice,
-          granted: true,
-        ),
-      ]);
+      // One after the other (the server kept only one of two parallel calls).
+      await SignUpConsents.send(HttpAccountConsentsRemoteDataSource());
 
       // The declared date goes to the backend now that a session exists; if
       // that fails it waits on the phone and is sent at the next start.
@@ -338,6 +338,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   status: _status!,
                   title: _title(context.l10n),
                   message: _message(context.l10n)),
+            if (_confirmationSentTo != null)
+              ResendConfirmationButton(
+                email: _confirmationSentTo!,
+                resend: _authRepository.resendConfirmation,
+                startWaiting: true,
+              ),
             PhoneNumberField(
               controller: _phone,
               label: context.l10n.authPhoneLabel,
@@ -414,35 +420,6 @@ class _RegisterPageState extends State<RegisterPage> {
                   onPrivacyTap: () => _openLegal(
                     AccountConsentKeys.privacyPolicy,
                     context.l10n.authPrivacyPolicyLabel,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            // Its own acceptance, with the short version in front of the eyes (not
-            // behind a link) and the full text one tap away.
-            Text(
-              context.l10n.emergencyNoticeShort,
-              key: const ValueKey('emergency-notice-short'),
-              style: const TextStyle(
-                fontSize: 13,
-                height: 1.35,
-                color: AppColors.secondaryText,
-              ),
-            ),
-            Material(
-              color: Colors.transparent,
-              child: SwitchListTile.adaptive(
-                key: const ValueKey('emergency-notice-switch'),
-                contentPadding: EdgeInsets.zero,
-                value: _acceptEmergency,
-                onChanged: (value) => setState(() => _acceptEmergency = value),
-                title: Text(
-                  context.l10n.emergencyNoticeCheckbox,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.text,
                   ),
                 ),
               ),

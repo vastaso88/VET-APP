@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING
 from packages.core.application.ports.account_age_repository import AccountAgeRepository
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
 from packages.core.application.ports.account_deletion_repository import AccountDeletionRepository
-from packages.core.application.ports.account_pause_repository import AccountPauseRepository
 from packages.core.application.ports.answer_cache_repository import AnswerCacheRepository
 from packages.core.application.ports.auth_provider import AuthProvider
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
@@ -30,7 +29,9 @@ from packages.core.application.ports.event_catalog_repository import EventCatalo
 from packages.core.application.ports.event_submission_repository import EventSubmissionRepository
 from packages.core.application.ports.evidence_retriever import EvidenceRetriever
 from packages.core.application.ports.image_analyzer import ImageAnalyzer
+from packages.core.application.ports.listing_photo_vault import ListingPhotoVault
 from packages.core.application.ports.listing_report_repository import ListingReportRepository
+from packages.core.application.ports.listing_review_repository import ListingReviewRepository
 from packages.core.application.ports.llm_client import LLMClient
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
 from packages.core.application.ports.local_activity_repository import LocalActivityRepository
@@ -51,7 +52,6 @@ from packages.core.application.ports.radar_places_repository import RadarPlacesR
 from packages.core.application.ports.radar_places_source import RadarPlacesSource
 from packages.core.application.ports.radar_reports_repository import RadarReportsRepository
 from packages.core.application.ports.reminder_repository import ReminderRepository
-from packages.core.application.ports.speech_to_text_provider import SpeechToTextProvider
 from packages.core.application.ports.store_billing import StoreEntitlementRepository
 from packages.core.application.ports.subscription_repository import SubscriptionRepository
 from packages.core.application.ports.user_device_repository import UserDeviceRepository
@@ -59,7 +59,6 @@ from packages.core.application.ports.user_location_repository import UserLocatio
 from packages.core.application.ports.weight_measurement_repository import (
     WeightMeasurementRepository,
 )
-from packages.core.application.services.account_pause import AccountPauseService
 from packages.core.application.services.chat_orchestrator import ChatOrchestrator
 from packages.core.application.services.deletion_log import DeletionLogService
 from packages.core.application.services.geocoding import GeocodingService
@@ -83,7 +82,6 @@ class ContainerState:
     answer_cache_repository: AnswerCacheRepository
     llm_budget: LlmBudget
     llm_client: LLMClient
-    speech_to_text_provider: SpeechToTextProvider
     evidence_retriever: EvidenceRetriever
     pii_anonymizer: PiiAnonymizer
     clinical_event_repository: ClinicalEventRepository
@@ -94,7 +92,6 @@ class ContainerState:
     account_age_repository: AccountAgeRepository
     account_deletion_repository: AccountDeletionRepository
     deletion_log_service: DeletionLogService
-    account_pause_repository: AccountPauseRepository
     email_sender: EmailSender
     owner_contact_lookup: OwnerContactLookup
     developer_emails: frozenset[str]
@@ -115,6 +112,8 @@ class ContainerState:
     marketplace_listing_repository: MarketplaceListingRepository
     listing_report_repository: ListingReportRepository
     marketplace_messaging_repository: MarketplaceMessagingRepository
+    listing_review_repository: ListingReviewRepository
+    listing_photo_vault: ListingPhotoVault
     local_activity_repository: LocalActivityRepository
     chat_response_report_repository: ChatResponseReportRepository
     chat_attachment_repository: ChatAttachmentRepository
@@ -132,4 +131,4 @@ class ContainerState:
 
         def radar_report_settings(self) -> RadarReportSettings | None: ...
 
-        def account_pause_service(self) -> AccountPauseService: ...
+        def store_billing_service(self) -> StoreBillingService | None: ...

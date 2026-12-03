@@ -1,3 +1,16 @@
+from typing import NamedTuple
+
+
+class PaidCall(NamedTuple):
+    """A model call the provider was paid for although nothing came of it."""
+
+    model: str
+    prompt_tokens: int
+    completion_tokens: int
+    cached_prompt_tokens: int = 0
+    cache_write_tokens: int = 0
+
+
 class VetAppError(Exception):
     """Base application error."""
 
@@ -10,15 +23,29 @@ class ValidationError(VetAppError):
     """Raised when a domain invariant is violated."""
 
 
+class ContentRefusedError(ValidationError):
+    """The text of an ad is refused: `detail` is the sentence the app already compares,
+    `terms` the words the automatic check found, so the seller reads them (DSA art. 17)."""
+
+    def __init__(self, message: str, *, terms: list[str], code: str = "content_refused") -> None:
+        super().__init__(message)
+        self.terms = terms
+        self.code = code
+
+
 class RequirementMissingError(ValidationError):
     """Refused because the owner has not given something yet (round 2 of the
     synthetic users, 2026-11-16: nobody could publish and the answer did not
     say why). The API answers 400 with `detail` and `code` = [code] (what the
     app already compares), [message] in the owner's language, and [fix]: the
-    field to send, for anyone calling the API directly."""
+    field to send, for anyone calling the API directly. [detail]: what an app too old
+    to know the code shows as it comes, when the bare code would not do."""
 
-    def __init__(self, code: str, *, message: str, fix: dict[str, object]) -> None:
+    def __init__(
+        self, code: str, *, message: str, fix: dict[str, object], detail: str | None = None
+    ) -> None:
         super().__init__(code)
+        self.detail = detail or code
         self.code = code
         self.message = message
         self.fix = fix
@@ -41,6 +68,19 @@ class ConversationLimitError(ValidationError):
 
 class ProviderError(VetAppError):
     """Raised when an external provider fails."""
+
+    # The calls already paid when it failed: the spending guard counts them too.
+    paid_calls: tuple[PaidCall, ...] = ()
+
+
+class ServiceUnavailableError(ProviderError):
+    """A provider could not answer, or its ceiling of today is reached: the API answers 502
+    with [message], written for the owner in their language, instead of the generic line."""
+
+    def __init__(self, message: str, *, retry_after_seconds: int | None = None) -> None:
+        super().__init__(message)
+        self.message = message
+        self.retry_after_seconds = retry_after_seconds
 
 
 class SubscriptionRequiredError(VetAppError):

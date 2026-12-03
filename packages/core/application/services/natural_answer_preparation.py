@@ -31,6 +31,9 @@ from packages.core.application.services.natural_answer_prompt import (
     stable_prefix,
 )
 from packages.core.application.services.safety_gate import SafetyGate
+from packages.core.domain.common.language import reply_in_this_language
+from packages.core.domain.common.spoken_french import says_no_longer_in_spoken_french
+from packages.core.domain.conversation.asked_length import asked_words
 from packages.core.domain.conversation.request_kind import (
     RequestKind,
     asks_to_stop_questions,
@@ -190,10 +193,10 @@ def decide_natural_answer(
         not behaviour_anamnesis
         and not second_try
         and kind in (RequestKind.DIRECT, RequestKind.SYMPTOM)
-        and describes_a_vague_picture(message)
+        and describes_a_vague_picture(message, v2=answer_v2)
         and rules._may_ask(data, kind)
         and not any(
-            m.role == "user" and describes_a_vague_picture(m.content)
+            m.role == "user" and describes_a_vague_picture(m.content, v2=answer_v2)
             for m in data.conversation_history
         )
     )
@@ -222,7 +225,7 @@ class PromptSources:
 
 
 def select_prompt_sources(
-    message: str, sources: list[EvidenceSource], *, max_sources: int
+    message: str, sources: list[EvidenceSource], *, max_sources: int, species: str
 ) -> PromptSources:
     """Two sources at most go into the prompt (build 32): the model uses
     one or two at best, and each one costs a few hundred tokens.
@@ -235,7 +238,7 @@ def select_prompt_sources(
         # duty notes stay out (wide eval 2026-11-06).
         sources = [source for source in sources if source not in DUTY_CATALOG]
     else:
-        pinned = pinned_duty_notes(message)
+        pinned = pinned_duty_notes(message, species)
         if pinned:
             sources = pinned + [source for source in sources if source not in pinned]
     return PromptSources(sources=list(sources)[:max_sources], foreign_country=foreign)
@@ -297,6 +300,7 @@ class NaturalPromptInputs:
     history_block: str
     pet_block: str
     today: date
+    product_notes: str = ""
 
 
 @dataclass(frozen=True)
@@ -376,6 +380,8 @@ def assemble_natural_prompts(
         child_at_risk=mentions_a_child_at_risk(message, data.pet_name),
         long_message=is_long_message(message),
         forced_yes_no=asks_for_a_bare_yes_or_no(message),
+        short_words=asked_words(message),
+        spoken_french=says_no_longer_in_spoken_french(message),
         future_animal=is_about_a_future_animal(message),
         visit_today=vomiting_and_not_eating_for_a_day(message),
         plant_diet=is_plant_diet_for_a_carnivore(message, normalize_species(effective_species)),
@@ -406,12 +412,16 @@ def assemble_natural_prompts(
         f"{inputs.attachment_note}"
         f"\n\nToday's date: {inputs.today.isoformat()}"
         + inputs.official
+        + inputs.product_notes
         + (
             f"\n\nReference material (optional, use only if genuinely "
             f"relevant):\n{inputs.evidence_block}"
             if inputs.evidence_block
             else ""
         )
+        # Said again at the end of the message, where it is closest to the answer (collaudo,
+        # wave 1: five answers of eleven for an English account came out in Italian).
+        + reply_in_this_language(data.language)
     )
     # A report is explained in four or five paragraphs; anything else
     # fits the prompt's own ceiling of about 1000 characters (build 32:

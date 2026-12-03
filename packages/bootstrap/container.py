@@ -13,7 +13,6 @@ from packages.bootstrap.settings_rules import (  # noqa: F401 - moved there, re-
     _parse_plan_overrides,
     _resolve_subscription_test_plan,
     answer_models,
-    groq_reserve_configured,
     resolve_memorial_pets_max,
 )
 from packages.core.application.ports.event_catalog_repository import EventCatalogRepository
@@ -91,7 +90,6 @@ from packages.core.application.services.set_medical_record_consent import (
 )
 from packages.core.application.services.situation_model_builder import SituationModelBuilder
 from packages.core.application.services.store_billing import StoreBillingService
-from packages.core.application.services.transcribe_audio import TranscribeAudioService
 from packages.core.application.services.update_pet_profile import UpdatePetProfileService
 from packages.core.application.services.upload_chat_attachment import UploadChatAttachmentService
 from packages.core.application.services.urgency_classifier import UrgencyClassifier
@@ -157,7 +155,6 @@ class ApplicationContainer(
             repository=self.llm_usage_repository,
             budget=self.llm_budget,
         )
-        self.speech_to_text_provider = self._build_speech_to_text_provider()
         self.evidence_retriever = self._build_evidence_retriever()
         self.pii_anonymizer = self._build_pii_anonymizer()
         self.clinical_event_repository = self._build_clinical_event_repository()
@@ -168,7 +165,6 @@ class ApplicationContainer(
         self.account_age_repository = self._build_account_age_repository()
         self.account_deletion_repository = self._build_account_deletion_repository()
         self.deletion_log_service = self._build_deletion_log_service()
-        self.account_pause_repository = self._build_account_pause_repository()
         self.email_sender = self._build_email_sender()
         self.owner_contact_lookup = self._build_owner_contact_lookup()
         # A blank entry (a trailing comma) must not make "" a developer: an
@@ -198,6 +194,8 @@ class ApplicationContainer(
         self.marketplace_listing_repository = self._build_marketplace_listing_repository()
         self.listing_report_repository = self._build_listing_report_repository()
         self.marketplace_messaging_repository = self._build_marketplace_messaging_repository()
+        self.listing_review_repository = self._build_listing_review_repository()
+        self.listing_photo_vault = self._build_listing_photo_vault()
         self.local_activity_repository = self._build_local_activity_repository()
         self.chat_response_report_repository = self._build_chat_response_report_repository()
         self.chat_attachment_repository = self._build_chat_attachment_repository()
@@ -215,6 +213,11 @@ class ApplicationContainer(
                 self.clinical_event_repository,
                 attachment_repository=self.chat_attachment_repository,
                 condition_repository=self.pet_condition_repository,
+                # A record file saved without consent is read when the chat consults the
+                # record with consent (2/12/2026).
+                pending_reader=lambda attachment, names: (
+                    self.upload_chat_attachment_service().read_deferred(attachment, names)
+                ),
             ),
             consent_interpreter=ConsentInterpreter(self.llm_client),
             enable_interview_loop=settings.enable_interview_loop,
@@ -409,7 +412,6 @@ class ApplicationContainer(
             ),
             test_plan=self.subscription_test_plan,
             pending_deletions=self.account_deletion_repository.pending_owner_ids,
-            paused=self.account_pause_repository.paused_owner_ids,
         )
 
     def register_device_service(self) -> RegisterDeviceService:
@@ -468,6 +470,9 @@ class ApplicationContainer(
             recent_other_chats=self.settings.chat_answer_v2,
             # QK-03b: the same message in flight on another instance is answered once.
             message_claims=MessageClaims(self.chat_message_key_repository),
+            # K13: an apology instead of an answer gives the question back.
+            quota_refund=self.llm_budget.refund_request_quota_uses,
+            quota_commit=self.llm_budget.commit_request_quota_uses,
         )
 
     def chat_usage_maintenance_service(self) -> ChatUsageMaintenanceService:
@@ -478,6 +483,8 @@ class ApplicationContainer(
                 self.conversation_repository,
                 self.chat_attachment_repository,
                 self.media_storage,
+                # Record and illness files have no conversation: never orphans (2/12/2026).
+                references=(self.clinical_event_repository, self.pet_condition_repository),
                 retention_months=self.settings.chat_conversation_retention_months,
                 orphan_days=self.settings.chat_orphan_attachment_retention_days,
             ),
@@ -534,13 +541,6 @@ class ApplicationContainer(
 
     def resolve_chat_response_report_service(self) -> ResolveChatResponseReportService:
         return ResolveChatResponseReportService(self.chat_response_report_repository)
-
-    def transcribe_audio_service(self) -> TranscribeAudioService:
-        return TranscribeAudioService(
-            self.speech_to_text_provider,
-            budget=self.llm_budget,
-            daily_limit=self.settings.chat_daily_dictation_limit_per_user,
-        )
 
     def upload_chat_attachment_service(self) -> UploadChatAttachmentService:
         return UploadChatAttachmentService(

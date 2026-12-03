@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../design_system/tokens/app_text_styles.dart';
-import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/page_header.dart';
 
+/// Frame of the pages about the animals: the header of every page and the body
+/// within the one margin.
 class PetsScaffold extends StatelessWidget {
   const PetsScaffold({
     required this.title,
@@ -22,89 +22,33 @@ class PetsScaffold extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget body;
 
-  /// Replaces the default paw+"Pet" pill — pass a [PetAvatar] on pages tied
-  /// to one real pet (detail/edit) so the header shows its actual photo or
-  /// initial instead of a generic icon.
+  /// Beside the back arrow: the [PetRingAvatar] of the pet the page is about.
   final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: AppColors.backgroundGradient,
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (onBack != null) ...[
-                      IconButton(
-                        onPressed: onBack,
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        color: AppColors.onPrimary,
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.primaryStrong,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                    ],
-                    badge ?? _defaultBadge(context),
-                    const Spacer(),
-                    if (actions != null) ...actions!,
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(title, style: AppTextStyles.heading, maxLines: 2, overflow: TextOverflow.ellipsis),
-                if (subtitle != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(subtitle!, style: AppTextStyles.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                Expanded(child: body),
-              ],
-            ),
-          ),
-        ),
+      appBar: PageHeader(
+        title: title,
+        subtitle: subtitle,
+        actions: actions ?? const [],
+        badge: badge,
+        onBack: onBack,
+        showBack: onBack != null,
+        // A page of the bar at the bottom: no arrow, no animal.
+        root: onBack == null && badge == null,
       ),
-    );
-  }
-
-  Widget _defaultBadge(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.pets, size: 14, color: AppColors.secondaryStrong),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            context.l10n.petsScaffoldBadge,
-            style: const TextStyle(
-              color: AppColors.onPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.4,
-            ),
+      body: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            AppSpacing.md,
           ),
-        ],
+          child: body,
+        ),
       ),
     );
   }
