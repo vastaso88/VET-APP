@@ -129,13 +129,12 @@ PAGES = [
 <p>Prima di eliminare puoi scaricare una copia dei tuoi dati da <strong>Impostazioni → Account → Scarica i miei dati</strong>.</p>
 
 <h2 id="ripensamento">Se cambi idea</h2>
-<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app, sotto «Accedi», e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>.</p>
+<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app, sotto «Accedi», e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>. Se annulli l'eliminazione, i consensi facoltativi (come quello alle comunicazioni commerciali e quello alla lettura della cartella clinica da parte della chat) tornano a «non dato»: li ridai da Impostazioni, se vuoi.</p>
 
 <h2 id="tempi">Quando cancelliamo i dati</h2>
 <ul>
 <li>Appena chiedi l'eliminazione dall'app l'account si disattiva: non è più visibile e non lo usiamo.</li>
 <li>Dopo 30 giorni cancelliamo l'account e i dati.</li>
-<li>Se abbiamo un indirizzo e-mail confermato a cui scriverti, ti scriviamo quando riceviamo la richiesta, 7 giorni prima, il giorno prima e a cancellazione fatta. Sono messaggi di servizio, senza offerte. Se un guasto nostro ritarda l'avviso finale, la cancellazione può slittare di qualche giorno, al massimo 7; se riusciamo a scriverti, ti indichiamo la nuova data.</li>
 </ul>
 
 <h2 id="senza-app">Se non hai più l'app</h2>
@@ -169,9 +168,9 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <li><strong>Un registro della cancellazione</strong>: un'impronta non reversibile dell'identificativo dell'account, la data e il motivo, senza nome, e-mail né contenuti. Resta 5 anni, come prova di aver rispettato la tua richiesta.</li>
 <li><strong>Una conversazione del Mercatino che è stata segnalata</strong>, se la segnalazione è aperta o è stata accolta: resta, senza i tuoi dati di account, fino a 6 mesi dopo la decisione, perché serve a difendere un diritto. Le conversazioni non segnalate, o la cui segnalazione è stata respinta, si cancellano subito.</li>
 <li><strong>I registri delle decisioni del team</strong> sul Mercatino, senza testi e senza dati del tuo account: 24 mesi.</li>
-<li><strong>Il registro degli accessi del team</strong>: quando una persona del team ha consultato il tuo account, con un'impronta non reversibile dell'identificativo e la data, senza e-mail né testi. Resta 24 mesi.</li>
+<li><strong>Il registro delle consultazioni del team</strong>: chi del team ha consultato il tuo account, che cosa ha aperto e quando, con un'impronta non reversibile del tuo identificativo, senza e-mail né testi. Resta 24 mesi.</li>
+<li>I messaggi che ci scrivi e le nostre risposte scritte a mano (assistenza, richieste sui tuoi dati): 12 mesi dopo l'ultimo messaggio; quelli che chiedono la cancellazione dell'account, 30 giorni dopo la conferma.</li>
 <li>Le segnalazioni e i voti che hai dato sui luoghi della mappa si cancellano con l'account. Le correzioni che il team ha già fatto ai luoghi in base a essi possono restare, senza alcun riferimento a te.</li>
-<li>Ciò che la legge ci obbliga a conservare, per esempio i documenti fiscali, se hai fatto acquisti.</li>
 <li>I testi che la chat ha già inviato al fornitore di intelligenza artificiale per scriverti le risposte: di norma il fornitore li cancella entro 30 giorni dall'invio; più a lungo solo in casi eccezionali, descritti nell'informativa.</li>
 <li>Eventuali copie di sicurezza si cancellano entro 30 giorni dalla cancellazione definitiva.</li>
 </ul>
@@ -206,8 +205,8 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 </div>
 
 <h2 id="dati">Che fine fanno le tue domande</h2>
-<p>Per rispondere, la chat invia a un fornitore esterno di intelligenza artificiale il testo delle tue domande e alcuni dati del profilo dell'animale (specie, razza, età, peso). Prima, il sistema toglie in automatico alcuni dati riconoscibili, come nome, e-mail, telefono e numero di microchip. Non può riconoscerli tutti: evita di scrivere dati personali tuoi o di altri. Se alleghi un documento PDF a un messaggio, anche il suo testo, ripulito allo stesso modo, viene inviato al fornitore per essere letto; i PDF scansionati senza testo e le foto non vengono letti da nessun fornitore.</p>
-<p>La chat legge la cartella clinica di un tuo animale solo se lo consenti, animale per animale: in quel caso anche quei dati, ripuliti allo stesso modo, vengono inviati al fornitore. Puoi revocare il consenso quando vuoi. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, nella sezione «Come usiamo l'intelligenza artificiale».</p>""",
+<p>Per rispondere, la chat invia a un fornitore esterno di intelligenza artificiale il testo delle tue domande e alcuni dati del profilo dell'animale (per esempio specie, razza, età e peso). Prima, il sistema toglie in automatico alcuni dati riconoscibili, come e-mail, telefono, numero di microchip e, quando lo riconosce, il tuo nome. Non può riconoscerli tutti: evita di scrivere dati personali tuoi o di altri. Se alleghi un documento PDF a un messaggio, anche il suo testo, ripulito allo stesso modo, viene inviato al fornitore per essere letto; i PDF scansionati senza testo e le foto non vengono letti da nessun fornitore.</p>
+<p>La chat legge la cartella clinica di un tuo animale, documenti compresi, solo se lo consenti, animale per animale: in quel caso anche quei dati, ripuliti allo stesso modo, vengono inviati al fornitore. Puoi revocare il consenso quando vuoi. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, nella sezione «Come usiamo l'intelligenza artificiale».</p>""",
     },
 ]
 

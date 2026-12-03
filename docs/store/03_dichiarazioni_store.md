@@ -47,9 +47,7 @@ condivisione il trasferimento a un **fornitore che tratta i dati solo per conto 
 (service provider): Supabase (database, autenticazione, file), Vercel (hosting del backend), Anthropic (modello della chat) e Firebase App Distribution (solo tester) rientrano qui, **a condizione** che esista il contratto
 di trattamento (DPA) con ciascuno (vedi inventario fornitori). Vanno comunque nominati nell'informativa.
 Sono invece **condivisione** vera e propria: **OpenStreetMap Foundation** (Nominatim riceve dal nostro server l'indirizzo scritto a mano o le coordinate da
-risolvere, non l'IP del telefono; il server delle mappe riceve dal telefono l'IP e l'area visualizzata), **Google** per i
-caratteri di testo (l'app li scarica dai suoi server e Google riceve l'IP del telefono: da sistemare includendo i font
-nell'app) e, se si attivasse, un servizio di crash reporting non coperto da DPA. Non sono condivisione: i trasferimenti richiesti dalla legge, quelli anonimizzati, quelli
+risolvere, non l'IP del telefono; il server delle mappe riceve dal telefono l'IP e l'area visualizzata) e, se si attivasse, un servizio di crash reporting non coperto da DPA. I caratteri di testo sono dentro l'app dal 3 dicembre 2026 (nessuna richiesta a Google su Android); la versione web scarica da Google solo i caratteri di riserva per emoji e simboli, ed è fuori da questa scheda. Non sono condivisione: i trasferimenti richiesti dalla legge, quelli anonimizzati, quelli
 decisi dall'utente (condividere un referto con il proprio veterinario dal telefono).
 
 ### 3.2 Risposte al modulo, tipo per tipo
@@ -101,7 +99,7 @@ Finalità (voci del modulo Play). "Funzionalità" = App functionality; "Sicurezz
 3. Informativa privacy pubblicata a un URL stabile (la scheda la richiede) che nomini tutti i fornitori, OSM/Nominatim compreso.
 4. Se si attiva il crash reporting: aggiornare la riga "Log di arresto anomalo" e l'informativa.
 5. Rileggere questa tabella a ogni funzione che tratta dati nuovi (`docs/security/05_checklist.md`, sezione B).
-6. Font: oggi l'app li scarica da Google a ogni avvio (`google_fonts`): meglio includerli nell'app prima del rilascio; se restano così, l'informativa (riga «Google, caratteri di testo») e questa scheda devono dirlo.
+6. Font: dal 3 dicembre 2026 (commit e147f4f7) Figtree e Fraunces sono dentro l'app: su Android nessuna richiesta a Google. La versione web scarica ancora da Google i caratteri di riserva per emoji e simboli (inventario fornitori, `docs/security/06`): è nell'informativa (riga «Google, caratteri di riserva, solo versione web») e fuori da questa scheda, che riguarda l'app Android.
 7. La build che si carica deve essere quella controllata: `CRASH_REPORTING` e DSN assenti, a meno che il proprietario abbia creato l'organizzazione Sentry in UE e firmato il DPA.
 
 ## 4. Dichiarazioni sull'IA

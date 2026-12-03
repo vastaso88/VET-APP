@@ -13,11 +13,11 @@ Ultimo aggiornamento: [DATA].
 
 **[quokkaapp26@gmail.com](mailto:quokkaapp26@gmail.com)**. Rispondiamo appena possibile. Scrivi nello stesso modo in cui ti trovi nell'app e dicci, se puoi, che telefono usi e la versione dell'app (la trovi in Impostazioni → Info). Non mandarci password né documenti sulla tua salute.
 
-Dall'app: Impostazioni → Contattaci.
+Dall'app: Impostazioni → Assistenza → Contattaci.
 
 ## Domande frequenti
 
-**Come elimino il mio account?** Impostazioni → Elimina account. Ti chiediamo la password per conferma. Disattiviamo subito l'account e per 30 giorni puoi ripristinarlo accedendo con la stessa e-mail; poi la cancellazione è definitiva (o subito, se scegli «Elimina subito») [in attesa del codice]: toglie i profili dei tuoi animali, le chat, i promemoria, le passeggiate, le foto e i video, i referti e i documenti caricati, le misurazioni, i consensi, la posizione salvata, gli annunci e i messaggi del Mercatino e le credenziali di accesso.
+**Come elimino il mio account?** Impostazioni → Account → Elimina account. Ti chiediamo la password per conferma. Disattiviamo subito l'account e per 30 giorni puoi ripristinarlo accedendo con la stessa e-mail; poi la cancellazione è definitiva (o subito, se scegli «Elimina subito») [in attesa del codice]: toglie i profili dei tuoi animali, le chat, i promemoria, le passeggiate, le foto e i video, i referti e i documenti caricati, le misurazioni, i consensi, la posizione salvata, gli annunci e i messaggi del Mercatino e le credenziali di accesso.
 
 **Se smetto di pagare, che cosa succede ai miei dati?** Il tuo account resta, ma puoi solo consultare i dati, scaricarli o eliminare l'account. Li conserviamo per 4 mesi dalla scadenza e prima di cancellarli ti avvisiamo più volte. Se scegli di nuovo un piano in questo periodo, ritrovi i tuoi dati e riprendi a usare l'app [in attesa del codice].
 
@@ -39,9 +39,9 @@ Dall'app: Impostazioni → Contattaci.
 
 **Cosa succede quando finisce la prova?** Non c'è un piano gratuito. Dopo la prova, o se un abbonamento scade, puoi consultare e scaricare i dati che hai inserito, eliminare l'account e leggere le indicazioni di emergenza; le altre funzioni tornano quando scegli un piano. Conserviamo i tuoi dati per 4 mesi, ti avvisiamo prima della fine e poi cancelliamo l'account. Scaricare i dati non ferma la cancellazione: per tenere l'account serve un piano. [in attesa del codice: cancellazione automatica e avvisi.] [da verificare: l'elenco di ciò che resta disponibile.]
 
-**Quanti anni bisogna avere?** Almeno 14 anni. Il Mercatino, con i messaggi, è per chi ha 18 anni o più. Quando ti iscrivi ti chiediamo la data di nascita, solo per applicare queste regole. Se hai scritto la data per sbaglio, scrivici da Impostazioni → Contattaci.
+**Quanti anni bisogna avere?** Almeno 14 anni. Il Mercatino, con i messaggi, è per chi ha 18 anni o più. Quando ti iscrivi ti chiediamo la data di nascita, solo per applicare queste regole. Se hai scritto la data per sbaglio, scrivici da Impostazioni → Assistenza → Contattaci.
 
-**La chat ha sbagliato.** Sotto le risposte sui temi di salute tocca «Non mi ha aiutato»: la segnalazione arriva a noi e ci aiuta a correggere il problema. Per altri errori scrivici. Ricorda che la chat usa un'intelligenza artificiale: dà informazioni generali, non fa diagnosi né prescrizioni e non sostituisce il veterinario.
+**La chat ha sbagliato.** Sotto le risposte sui temi di salute tocca «Non mi ha aiutato» e scrivi cosa non ti è stato utile: la risposta successiva viene preparata con più attenzione. Per segnalarci un errore scrivici da Impostazioni → Assistenza → Contattaci. Ricorda che la chat usa un'intelligenza artificiale: dà informazioni generali, non fa diagnosi né prescrizioni e non sostituisce il veterinario.
 
 **Il mio animale sta male.** Quokka non gestisce le urgenze: non aspettare la risposta dell'app. Chiama subito il tuo veterinario o la clinica veterinaria più vicina.
 
