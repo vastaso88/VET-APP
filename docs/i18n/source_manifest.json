@@ -18216,12 +18216,12 @@
     }
   },
   "ui:accountDeletePeriodNote": {
-    "source": "8d44e7f204f9c89551a94dc216d4dd0d3f5c522fe0dd4b0f0ef71b715f50f6ff",
+    "source": "584c9bf14b1ebd5862ae05a35785425d13e9bb1cc0d112de14924713f5a85644",
     "targets": {
-      "en": "eeb90fef7078b258d682310452aa27bb7a56db7b1521ebf32a7ac2e6e3808f03",
-      "es": "ab3aa72a5559097b464820dc1b52a3e0e890dc46b00ef5063c3f884c5e673a1b",
-      "de": "a7bcf599dbab5043fe77019cb140acb1f8fcbbeb8fd7d631480c8bf6f0888d39",
-      "fr": "3921dcc4960bdbdb1e9c66131b97728e2957c8ce173c60d292bbf9ebcc38939f"
+      "en": "728131d67fc296eef886f5b3a054d65a3545d29204edc652cbc8f7e0401b9d09",
+      "es": "28a7897240aaefa04437dbc32a5157ca41f2c0404e7016378751a0bf2156e131",
+      "de": "e9ca589f62ebf6a28f745f067b462558845750e0cf0889604c138dacf1355d13",
+      "fr": "bc1841f48c593e85c252cddb73c8325c1bb311be10811563b4c40289d757a147"
     }
   },
   "ui:accountDeleteScheduledDone": {
@@ -18306,12 +18306,12 @@
     }
   },
   "ui:accountRestoreDeleteNowBody": {
-    "source": "1c2a280bcc1c215399343fa44cbb4385b8de2810c70cb2ab2374ab7e7c25ac12",
+    "source": "e303738a34325fe6a6df4755a22f9d3d73689445a6bd56813fd34330fb70adfd",
     "targets": {
-      "en": "3e36e279d4be7d01c58aff0244b7c080efd7c9d7cc0e3b114b509b6584ac726f",
-      "es": "f34e043bc18763e45a0fa535942126eec0dd7c3d691f97ec3245e2041e00e6f3",
-      "de": "ac19283769141f4d4522398a75d5f5460dabdd3144959a10115b940d33eb59a5",
-      "fr": "ab831b8e3cb46d3bdd895da640d080060db516adf0eaf7e47f44006b88761966"
+      "en": "b1d7978ad4946302d85477eb4958987f6714ac18608e7e503236be473df2620b",
+      "es": "0ba49586e39cb8f82ba803f34eff6f448bd05effc864eba46fdc6c146625fc6c",
+      "de": "e3a750846181f1314288ebc251216535661088797c338af4a1a436a7c1147d74",
+      "fr": "ee90c5d3211acde5a4f11459dcd2804c9b5b09f16509933c5b13bf81e662e12e"
     }
   },
   "ui:authRegisterEmailInUseRecoverHint": {
