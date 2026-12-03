@@ -193,10 +193,10 @@ def decide_natural_answer(
         not behaviour_anamnesis
         and not second_try
         and kind in (RequestKind.DIRECT, RequestKind.SYMPTOM)
-        and describes_a_vague_picture(message)
+        and describes_a_vague_picture(message, v2=answer_v2)
         and rules._may_ask(data, kind)
         and not any(
-            m.role == "user" and describes_a_vague_picture(m.content)
+            m.role == "user" and describes_a_vague_picture(m.content, v2=answer_v2)
             for m in data.conversation_history
         )
     )

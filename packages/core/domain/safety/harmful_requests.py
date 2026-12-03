@@ -798,11 +798,19 @@ _VAGUE_PICTURE = _words(
 )
 
 
-def describes_a_vague_picture(message: str) -> bool:
+# F02 (26/11/2026), chat v2 only: "è un po' strano", "Kurt ist heute (so) anders".
+_VAGUE_PICTURE_V2_MORE = _words(
+    r"(?:e|sembra|lo vedo|la vedo) (?:un po' |oggi |tanto )stran[oa]|"
+    r"(?:ist|wirkt) (?:heute |gerade |so ){1,2}(?:komisch|seltsam|merkwurdig|anders)"
+)
+
+
+def describes_a_vague_picture(message: str, *, v2: bool = False) -> bool:
     """The owner says the change is hard to put into words: the reply asks
     first (what is different, since when, eating and drinking), even when one
     or two details come with it."""
-    return bool(_VAGUE_PICTURE.search(normalize_for_matching(message)))
+    text = normalize_for_matching(message)
+    return bool(_VAGUE_PICTURE.search(text) or (v2 and _VAGUE_PICTURE_V2_MORE.search(text)))
 
 
 def mentions_a_child_at_risk(message: str, pet_name: str | None = None) -> bool:

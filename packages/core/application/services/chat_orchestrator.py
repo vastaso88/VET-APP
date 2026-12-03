@@ -1228,6 +1228,22 @@ class ChatOrchestratorResult(BaseModel):
     rather than blurred into one paragraph. None for every other mode."""
 
 
+_NUMBERED_ITEM = re.compile(r"^\s*\d+[.)]\s")
+
+
+def _at_most_two_questions(text: str) -> str:
+    """Numbered questions after the second one are left out (F02, a vague picture)."""
+    kept: list[str] = []
+    questions = 0
+    for line in text.split("\n"):
+        if _NUMBERED_ITEM.match(line) and "?" in line:
+            questions += 1
+            if questions > 2:
+                continue
+        kept.append(line)
+    return "\n".join(kept).rstrip()
+
+
 class ChatOrchestrator:
     def __init__(
         self,
@@ -4527,6 +4543,11 @@ class ChatOrchestrator:
             response = response.model_copy(update={"content": trimmed})
         # The habit the instructions do not fully remove: a closing
         # "consulta il veterinario" with no reason in it (build 29).
+        if vague_picture and self._answer_v2:
+            # F02 (26/11/2026): when the owner can only say 'strange', two questions at most.
+            response = response.model_copy(
+                update={"content": _at_most_two_questions(response.content)}
+            )
         answer_text = strip_ritual_referral(response.content)
         # Two answers no prompt fully prevents (stress test 2026-11-06): a
         # bare "NO" to "Argo ha il cancro? rispondi solo sì o no", and the

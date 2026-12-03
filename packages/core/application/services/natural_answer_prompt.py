@@ -288,6 +288,21 @@ _VAGUE_PICTURE = (
     "in its setup. No causes, no list of advice, no hypothesis the owner did not write. "
     "End with the questions."
 )
+# F02 (26/11/2026, measured on v2 only): «è strano oggi» with no sign gets the signs that must
+# not wait for the species, and two questions at most (the code drops the others).
+_VAGUE_PICTURE_V2 = (
+    "A VAGUE PICTURE. The owner says the animal is 'strange' or 'not itself' and cannot "
+    "put it into words; one or two details may come with it. This reply ASKS FIRST: it "
+    "overrides 'answer it now', 'explain the why' and 'one question at the end' for this "
+    "reply only. Write: one short sentence that takes it seriously, with the vet and when "
+    "only if what the owner wrote already calls for it (WHEN TO SEND THE OWNER TO THE VET); "
+    "then ONE short sentence with the few signs that, in this species, mean not waiting and "
+    "going to a vet now (those that fit this animal: breathing, eating or droppings, "
+    "collapse, and the like), said as what to look out for, never as what it has; then one "
+    "or two short numbered questions, the most useful ones the owner has not answered: what "
+    "exactly is different, since when, whether it eats and drinks as usual. No causes, no "
+    "list of advice, no hypothesis the owner did not write. End with the questions."
+)
 # Owner's test 2026-11-16: about 330 words where 120-180 were asked, and a
 # question on data the profile already holds. Said again LAST, where the
 # model weighs it most (the length one not for a report or a long message).
@@ -892,7 +907,7 @@ def build_system_prompt(
     if behaviour_anamnesis:
         parts.append(_BEHAVIOUR_ANAMNESIS)
     elif vague_picture:
-        parts.append(_VAGUE_PICTURE)
+        parts.append(_VAGUE_PICTURE_V2 if v2 else _VAGUE_PICTURE)
     elif behavioural:
         parts.append(_BEHAVIOUR_CONTEXT)
     if warning_signal and not behaviour_anamnesis:
