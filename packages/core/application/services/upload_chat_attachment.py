@@ -239,6 +239,9 @@ class UploadChatAttachmentService:
         pet_profile = self._pet_profile_repository.get(attachment.pet_id)
         if pet_profile is None or pet_profile.owner_id != attachment.owner_id:
             return attachment
+        # Ricordi: nothing of a pet that passed away leaves for the provider.
+        if pet_profile.is_memorial:
+            return attachment
         if effective_decision(pet_profile.medical_record_consent) is not True:
             return attachment
         content = self._media_storage.read(attachment.storage_key)

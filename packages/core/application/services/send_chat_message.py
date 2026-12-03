@@ -339,7 +339,9 @@ class SendChatMessageService:
     def _other_pets(self, owner_id: str, pet_id: str) -> list[str]:
         """The owner's other animals, name and species only ("Orlando (Gatto,
         Europeo)"): the chat knows they exist without asking. Never their
-        notes, records or health, which follow each pet's own consent."""
+        notes, records or health, which follow each pet's own consent. Never a
+        pet in Ricordi (3/12/2026): nothing of it reaches the AI provider, the
+        same rule that refuses its vet summary."""
         try:
             pets = self._pet_profile_repository.list_by_owner(owner_id)
         except Exception:  # noqa: BLE001 - a nicety: the chat answers without it
@@ -347,7 +349,10 @@ class SendChatMessageService:
         return [
             f"{pet.name} ({', '.join(part for part in (pet.species, pet.breed) if part)})"
             for pet in pets
-            if pet.id != pet_id and pet.owner_id == owner_id and pet.name.strip()
+            if pet.id != pet_id
+            and pet.owner_id == owner_id
+            and not pet.is_memorial
+            and pet.name.strip()
         ][: self._MAX_OTHER_PETS]
 
     @staticmethod
