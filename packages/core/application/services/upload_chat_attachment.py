@@ -1,4 +1,5 @@
 import re
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -22,6 +23,7 @@ from packages.core.domain.conversation.media_type import (
     PDF,
     detect_media_type,
 )
+from packages.core.domain.medical_record.consent_text import effective_decision
 from packages.core.domain.pet_profile.memorial import ensure_not_in_memories
 from packages.shared.errors.base import ProviderError, ValidationError
 
@@ -33,6 +35,13 @@ DEFAULT_MAX_PDF_PAGES = 30
 # a real document has far more; a scan typically has none, or a stray
 # header stamp).
 MIN_PDF_TEXT_CHARS = 80
+# A file of the medical record read later (2/12/2026) is read inside a chat turn: a scan
+# longer than this would be one model call per page there, so it stays unread.
+MAX_DEFERRED_SCAN_PAGES = 4
+
+MEDICAL_RECORD = "medical_record"
+# Doc 03 (v3): the files of an illness never leave, with or without consent.
+PET_CONDITION = "pet_condition"
 
 _DOCUMENT_OR_PHOTO_CONTEXT = (
     "Se è una foto dell'animale o del suo ambiente, descrivi eventuali segni "
@@ -64,10 +73,17 @@ class UploadChatAttachmentInput(BaseModel):
     # language of the refusal.
     quota_exempt: bool = False
     language: str = "it"
+    # Where the file goes (2/12/2026). A file of the medical record is read by the AI provider
+    # only with the owner's consent to the record: without it, it is saved unread and read the
+    # first time the chat consults the record with consent. The file of an illness is never
+    # read (doc 03: they do not leave). Old app builds send nothing: chat, as before.
+    purpose: Literal["chat", "medical_record", "pet_condition"] = "chat"
 
 
 class UploadChatAttachmentOutput(BaseModel):
     attachment: ChatAttachment
+    # Saved, not read yet: a file of the medical record without the owner's consent.
+    reading_deferred: bool = False
 
 
 class UploadChatAttachmentService:
@@ -171,6 +187,20 @@ class UploadChatAttachmentService:
         self._media_storage.save(attachment.id, content)
         attachment = attachment.model_copy(update={"storage_key": attachment.id})
 
+        if data.purpose == PET_CONDITION or (
+            data.purpose == MEDICAL_RECORD
+            and effective_decision(pet_profile.medical_record_consent) is not True
+        ):
+            # Nothing reaches the provider now (privacy notice, AI notice, doc 03). A record
+            # file is saved with no reading and no failure, so it is read later with consent;
+            # the file of an illness is never read (the chat reads name and start date only).
+            saved = self._attachment_repository.save(attachment)
+            if self._budget is not None:
+                self._budget.commit_request_quota_uses()
+            return UploadChatAttachmentOutput(
+                attachment=saved, reading_deferred=data.purpose == MEDICAL_RECORD
+            )
+
         try:
             if pdf_content is not None:
                 analysis = self._analyze_pdf(pdf_content, pet_profile.species, known_names)
@@ -198,6 +228,44 @@ class UploadChatAttachmentService:
             # Saved (with or without its reading): the use is final.
             self._budget.commit_request_quota_uses()
         return UploadChatAttachmentOutput(attachment=saved)
+
+    def read_deferred(self, attachment: ChatAttachment, known_names: list[str]) -> ChatAttachment:
+        """Reads a medical-record file saved without consent, now that the chat consults the
+        record with consent. Only the owner's own file of their own pet; an outage leaves it
+        for later, a file the provider refuses is marked as failed. No new daily use: it was
+        counted at upload."""
+        if attachment.analysis is not None or attachment.analysis_failed:
+            return attachment
+        pet_profile = self._pet_profile_repository.get(attachment.pet_id)
+        if pet_profile is None or pet_profile.owner_id != attachment.owner_id:
+            return attachment
+        if effective_decision(pet_profile.medical_record_consent) is not True:
+            return attachment
+        content = self._media_storage.read(attachment.storage_key)
+        if content is None:
+            return attachment
+        try:
+            if attachment.content_type == PDF:
+                if self._pdf_reader is None or self._document_summarizer is None:
+                    return attachment
+                pdf_content = self._pdf_reader.read(content)
+                scan = len(pdf_content.text.strip()) < MIN_PDF_TEXT_CHARS
+                if scan and len(pdf_content.page_images) > MAX_DEFERRED_SCAN_PAGES:
+                    return attachment
+                analysis = self._analyze_pdf(pdf_content, pet_profile.species, known_names)
+            else:
+                analysis = self._analyze_image(
+                    content, attachment.content_type, pet_profile.species
+                )
+        except ProviderError as exc:
+            if not provider_rejected_the_file(exc):
+                return attachment
+            analysis = None
+        if analysis:
+            update: dict[str, object] = {"analysis": self._anonymize(analysis, known_names)}
+        else:
+            update = {"analysis_failed": True}
+        return self._attachment_repository.save(attachment.model_copy(update=update))
 
     def _without_metadata(self, content: bytes, media_type: str) -> bytes:
         if media_type == PDF:

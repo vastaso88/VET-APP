@@ -154,6 +154,8 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
         petId: widget.pet.id,
         imageBytes: bytes,
         fileName: picked.name,
+        // The file of an illness never goes to the AI provider (doc 03).
+        purpose: 'pet_condition',
       );
       String? failure;
       result.fold(

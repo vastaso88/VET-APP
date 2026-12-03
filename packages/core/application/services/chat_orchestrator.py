@@ -1985,7 +1985,9 @@ class ChatOrchestrator:
                 # Consent was already granted (this turn's answer, or a
                 # standing per-pet decision from a previous conversation) —
                 # use it rather than re-asking or silently ignoring it.
-                record_summary = self._retrieve_medical_record_summary(data.pet_id)
+                record_summary = self._retrieve_medical_record_summary(
+                    data.pet_id, read_pending=data.owner_names
+                )
                 if record_summary:
                     # The situation model travels to the provider (extraction
                     # and planner prompts): anonymized on the way in, like the
@@ -3595,7 +3597,9 @@ class ChatOrchestrator:
                 explained = self._documents_to_explain(data)
                 if explained is not None:
                     return explained
-            summary = self._retrieve_medical_record_summary(data.pet_id)
+            summary = self._retrieve_medical_record_summary(
+                data.pet_id, read_pending=data.owner_names
+            )
             if not summary:
                 return "", []
             return (
@@ -3624,7 +3628,7 @@ class ChatOrchestrator:
         about. None when the cartella has nothing for it."""
         retriever = self._medical_record_context_retriever
         assert retriever is not None
-        documents = retriever.documents_for_pet(data.pet_id)
+        documents = retriever.documents_for_pet(data.pet_id, read_pending=data.owner_names)
         selected = retriever.select_for_request(documents, data.user_message)
         readable = [document for document in selected if document.explainable]
         unreadable = [document for document in selected if document.unreadable]
@@ -3810,10 +3814,16 @@ class ChatOrchestrator:
             return ""
         return "\n\n" + translate("record_notice", data.language, pet_name=data.pet_name)
 
-    def _retrieve_medical_record_summary(self, pet_id: str) -> str | None:
+    def _retrieve_medical_record_summary(
+        self, pet_id: str, *, read_pending: list[str] | None = None
+    ) -> str | None:
+        """[read_pending] (the owner's names) only where the owner's consent is held: a
+        medical-record file saved without consent is read then (2/12/2026)."""
         if self._medical_record_context_retriever is None or not pet_id:
             return None
-        return self._medical_record_context_retriever.summarize_for_pet(pet_id)
+        return self._medical_record_context_retriever.summarize_for_pet(
+            pet_id, read_pending=read_pending
+        )
 
     def _resolve_medical_record_consent(
         self,
@@ -3839,7 +3849,9 @@ class ChatOrchestrator:
         # as implicit permission.
         consent = interpreted if interpreted is not None else False
         if consent:
-            record_summary = self._retrieve_medical_record_summary(data.pet_id)
+            record_summary = self._retrieve_medical_record_summary(
+                data.pet_id, read_pending=data.owner_names
+            )
             if record_summary:
                 situation = situation.merge(
                     SituationModel(

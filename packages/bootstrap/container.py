@@ -213,6 +213,11 @@ class ApplicationContainer(
                 self.clinical_event_repository,
                 attachment_repository=self.chat_attachment_repository,
                 condition_repository=self.pet_condition_repository,
+                # A record file saved without consent is read when the chat consults the
+                # record with consent (2/12/2026).
+                pending_reader=lambda attachment, names: (
+                    self.upload_chat_attachment_service().read_deferred(attachment, names)
+                ),
             ),
             consent_interpreter=ConsentInterpreter(self.llm_client),
             enable_interview_loop=settings.enable_interview_loop,
@@ -478,6 +483,8 @@ class ApplicationContainer(
                 self.conversation_repository,
                 self.chat_attachment_repository,
                 self.media_storage,
+                # Record and illness files have no conversation: never orphans (2/12/2026).
+                references=(self.clinical_event_repository, self.pet_condition_repository),
                 retention_months=self.settings.chat_conversation_retention_months,
                 orphan_days=self.settings.chat_orphan_attachment_retention_days,
             ),

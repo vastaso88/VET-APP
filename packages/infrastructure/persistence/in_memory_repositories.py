@@ -214,6 +214,10 @@ class InMemoryClinicalEventRepository(ClinicalEventRepository):
     def list_by_pet(self, pet_id: str) -> list[ClinicalEvent]:
         return [item for item in self._items if item.pet_id == pet_id]
 
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        wanted = set(attachment_ids)
+        return {item.attachment_id for item in self._items if item.attachment_id in wanted}
+
 
 class InMemoryPetConditionRepository(PetConditionRepository):
     def __init__(self, seed: list[PetCondition] | None = None) -> None:
@@ -225,6 +229,10 @@ class InMemoryPetConditionRepository(PetConditionRepository):
 
     def list_by_pet(self, pet_id: str) -> list[PetCondition]:
         return [item for item in self._items if item.pet_id == pet_id]
+
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        wanted = set(attachment_ids)
+        return {item.attachment_id for item in self._items if item.attachment_id in wanted}
 
 
 class InMemoryAccountConsentsRepository(AccountConsentsRepository):
@@ -621,11 +629,18 @@ class InMemoryChatAttachmentRepository(ChatAttachmentRepository):
     def list_by_conversation(self, conversation_id: str) -> list[ChatAttachment]:
         return [a for a in self._items.values() if a.conversation_id == conversation_id]
 
-    def list_orphans_before(self, cutoff: datetime, *, limit: int = 200) -> list[ChatAttachment]:
-        orphans = [
-            a for a in self._items.values() if a.conversation_id is None and a.created_at < cutoff
-        ]
-        return orphans[:limit]
+    def list_orphans_before(
+        self, cutoff: datetime, *, limit: int = 200, offset: int = 0
+    ) -> list[ChatAttachment]:
+        orphans = sorted(
+            (
+                a
+                for a in self._items.values()
+                if a.conversation_id is None and a.created_at < cutoff
+            ),
+            key=lambda a: (a.created_at, a.id),
+        )
+        return orphans[offset : offset + limit]
 
     def delete(self, attachment_id: str) -> None:
         self._items.pop(attachment_id, None)

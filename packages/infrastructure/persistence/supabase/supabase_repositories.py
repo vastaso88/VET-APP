@@ -293,6 +293,9 @@ class SupabaseClinicalEventRepository(ClinicalEventRepository):
         response = self._client.table(self._table).select("*").eq("pet_id", pet_id).execute()
         return _readable_rows(ClinicalEvent, response.data or [], self._table)
 
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        return _attachment_ids_in_use(self._client, self._table, attachment_ids)
+
 
 class SupabasePetConditionRepository(PetConditionRepository):
     def __init__(self, client: Client) -> None:
@@ -302,6 +305,24 @@ class SupabasePetConditionRepository(PetConditionRepository):
     def list_by_pet(self, pet_id: str) -> list[PetCondition]:
         response = self._client.table(self._table).select("*").eq("pet_id", pet_id).execute()
         return _readable_rows(PetCondition, response.data or [], self._table)
+
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        return _attachment_ids_in_use(self._client, self._table, attachment_ids)
+
+
+def _attachment_ids_in_use(client: Client, table: str, attachment_ids: list[str]) -> set[str]:
+    """The ids among [attachment_ids] that a row of [table] points at. Errors go up: the
+    caller deletes nothing when it cannot tell."""
+    if not attachment_ids:
+        return set()
+    response = (
+        client.table(table).select("attachment_id").in_("attachment_id", attachment_ids).execute()
+    )
+    in_use: set[str] = set()
+    for row in response.data or []:
+        if isinstance(row, dict) and row.get("attachment_id"):
+            in_use.add(str(row["attachment_id"]))
+    return in_use
 
 
 class SupabaseAccountConsentsRepository(AccountConsentsRepository):
@@ -1176,13 +1197,17 @@ class SupabaseChatAttachmentRepository(ChatAttachmentRepository):
         )
         return [ChatAttachment.model_validate(item) for item in response.data or []]
 
-    def list_orphans_before(self, cutoff: datetime, *, limit: int = 200) -> list[ChatAttachment]:
+    def list_orphans_before(
+        self, cutoff: datetime, *, limit: int = 200, offset: int = 0
+    ) -> list[ChatAttachment]:
         response = (
             self._client.table(self._table)
             .select("*")
             .is_("conversation_id", "null")
             .lt("created_at", cutoff.isoformat())
-            .limit(limit)
+            .order("created_at")
+            .order("id")
+            .range(offset, offset + limit - 1)
             .execute()
         )
         return [ChatAttachment.model_validate(item) for item in response.data or []]

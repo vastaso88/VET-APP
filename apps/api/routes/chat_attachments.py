@@ -1,3 +1,4 @@
+from typing import Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
@@ -17,6 +18,9 @@ async def upload_attachment(
     pet_id: str = Form(..., max_length=100),
     file: UploadFile = File(...),
     accept_language: str | None = Header(default=None),
+    # "medical_record" from the record's upload page, "pet_condition" from an illness
+    # (2/12/2026); absent = chat, as before.
+    purpose: Literal["chat", "medical_record", "pet_condition"] = Form("chat"),
 ) -> dict[str, object]:
     container = get_container()
     with require_chat_notice():
@@ -32,6 +36,7 @@ async def upload_attachment(
             owner_display_name=user.display_name,
             quota_exempt=allowlist_email(user) in container.developer_emails,
             language=resolve_language(None, accept_language),
+            purpose=purpose,
         )
     )
     body: dict[str, object] = result.model_dump()

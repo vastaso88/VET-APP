@@ -202,6 +202,8 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
           petId: petId,
           imageBytes: bytes,
           fileName: picked.name,
+          // Read by the AI provider only with the consent to the record.
+          purpose: 'medical_record',
         );
         result.fold(
           onSuccess: (uploaded) {
