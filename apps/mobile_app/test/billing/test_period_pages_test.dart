@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
 import 'package:vet_app_mobile/features/billing/data/subscription_remote_data_source.dart';
@@ -57,8 +56,6 @@ Widget _app(Widget page) => MaterialApp(
     );
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   tearDown(() => _seed(_status()));
 
   group('during the public test', () {

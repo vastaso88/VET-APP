@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 // The one import the routes and the other features use (QK-22): it must keep
@@ -25,7 +24,6 @@ Widget _app(Widget home) => MaterialApp(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('the original import still gives every public symbol the app uses', () {

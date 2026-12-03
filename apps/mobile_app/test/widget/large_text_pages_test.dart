@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
@@ -48,9 +47,12 @@ import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
+import '../design_system/real_fonts.dart';
+
 /// The pages that text_scale_overflow_test.dart and language_qa_test.dart do not
 /// open, at the ceiling of the large text (card A04): the smallest phone and an
-/// ordinary one, with the real Roboto (the test font is wider than any font).
+/// ordinary one, with the app's real Figtree and Fraunces and the real Roboto
+/// (the test font is wider than any font).
 
 PetProfile _pet(String id, String name, String species, String breed) => PetProfile(
       id: id,
@@ -113,7 +115,7 @@ class _NoTravelCards implements TravelCardsRepository {
   Future<List<TravelCard>> fetchAll() async => const [];
 }
 
-Future<void> _loadRoboto() async {
+Future<void> _loadRealFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
   // The name of the file changes case from a Flutter version to another.
   final files = [
@@ -124,19 +126,12 @@ Future<void> _loadRoboto() async {
         entity,
   ];
   if (files.isEmpty) fail('No Roboto in Flutter: the pages would be measured with the test font.');
-  // The names google_fonts gives to the app's own faces, so that the pages are
-  // measured with a phone's proportions and not with the test font's squares.
-  for (final family in [
-    'Roboto',
-    'Fraunces_600',
-    for (final weight in ['regular', '500', '600', '700', '800']) 'Figtree_$weight',
-  ]) {
-    final loader = FontLoader(family);
-    for (final file in files) {
-      loader.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
-    }
-    await loader.load();
+  final roboto = FontLoader('Roboto');
+  for (final file in files) {
+    roboto.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
   }
+  await roboto.load();
+  await loadBundledAppFonts();
 }
 
 Widget _app(Widget page) => MaterialApp(
@@ -156,9 +151,8 @@ Widget _app(Widget page) => MaterialApp(
     );
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
   setUpAll(() async {
-    await _loadRoboto();
+    await _loadRealFonts();
     await initializeDateFormatting('it_IT');
   });
   setUp(() {

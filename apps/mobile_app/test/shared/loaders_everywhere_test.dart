@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/splash/loading_animation.dart';
 import 'package:vet_app_mobile/app/splash/splash_messages.dart';
@@ -17,7 +16,6 @@ Widget _app(Widget home) => MaterialApp(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('the news page shows the spinning animal while it loads', (tester) async {

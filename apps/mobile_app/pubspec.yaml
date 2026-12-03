@@ -14,7 +14,6 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.5.4
   supabase_flutter: ^2.10.3
-  google_fonts: ^6.2.1
   http: ^1.2.0
   # Google Play Billing (Android) and StoreKit 2 (iOS) for subscriptions;
   # the backend verifies every purchase (docs/billing/01_architettura_abbonamenti.md).
@@ -66,3 +65,27 @@ flutter:
     - assets/growth/
     # The Quokka logo (approved 2026-11-04): full logo and head only.
     - assets/brand/
+    # SIL OFL 1.1 texts of the bundled fonts, shown on the licences page
+    # (registered in lib/app/font_licenses.dart).
+    - assets/fonts/figtree/OFL.txt
+    - assets/fonts/fraunces/OFL.txt
+  # The app's own fonts, inside the app: nothing is downloaded while it runs
+  # (until build 47 a package fetched them from Google). Static faces cut from
+  # the google/fonts variable files (origin in lib/app/font_licenses.dart).
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/figtree/Figtree-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/figtree/Figtree-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/figtree/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/figtree/Figtree-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/figtree/Figtree-ExtraBold.ttf
+          weight: 800
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/fraunces/Fraunces-SemiBold.ttf
+          weight: 600

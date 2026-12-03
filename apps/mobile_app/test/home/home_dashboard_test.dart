@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
@@ -211,8 +210,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 const _tall = Size(390, 2400);
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     AppLocaleHolder.current = const Locale('it');

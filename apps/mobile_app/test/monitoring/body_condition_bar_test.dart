@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/features/monitoring/domain/body_condition.dart';
 import 'package:vet_app_mobile/features/monitoring/presentation/widgets/body_condition_bar.dart';
 
@@ -33,8 +32,6 @@ BoxDecoration _segment(WidgetTester tester, int score) => tester
 
 /// The level is not told by the colour alone (test round, card A02).
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   for (final textScale in [1.0, 1.3, 2.0]) {
     testWidgets('320 px, text x$textScale: every level has its number, at 14 or more, no overflow',
         (tester) async {

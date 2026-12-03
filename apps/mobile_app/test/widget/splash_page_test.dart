@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/router/app_router.dart';
 import 'package:vet_app_mobile/app/splash/app_preloader.dart';
 import 'package:vet_app_mobile/app/splash/splash_messages.dart';
@@ -22,10 +21,6 @@ Widget _harness(SplashPage splash) {
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('teaser texts rotate every 2.5 s', (tester) async {
     final gate = Completer<void>();
     await tester.pumpWidget(

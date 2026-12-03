@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vet_app_mobile/app/router/app_router.dart';
@@ -76,7 +75,6 @@ List<MedicalRecordEntry> _recordsOf(String id) =>
     MedicalRecordsRepository.previewRecords.where((r) => r.id.startsWith('reminder-$id-')).toList();
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('"Sì, registra" writes the entry with the reminder\'s category and says so',

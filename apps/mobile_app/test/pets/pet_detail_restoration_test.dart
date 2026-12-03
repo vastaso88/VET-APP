@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vet_app_mobile/app/launch/route_restoration.dart';
@@ -26,7 +25,6 @@ PetProfile _pet() => const PetProfile(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('the open card is remembered and reopened on the same card', (tester) async {

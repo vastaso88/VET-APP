@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 
 Widget _app({bool reduceMotion = false}) => MaterialApp(
@@ -27,8 +26,6 @@ Finder _page(String text) =>
     find.ancestor(of: find.text(text), matching: find.byType(Scaffold)).first;
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   testWidgets('the new page slides over the old one, nothing fades', (tester) async {
     await tester.pumpWidget(_app());
     await tester.tap(find.text('vecchia'));

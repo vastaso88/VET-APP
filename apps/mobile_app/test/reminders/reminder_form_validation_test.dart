@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_form.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
@@ -36,8 +35,6 @@ DateTime _daysFromToday(int days) {
 }
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   late List<ReminderEntry> saved;
 
   Future<void> pumpNew(WidgetTester tester) async {

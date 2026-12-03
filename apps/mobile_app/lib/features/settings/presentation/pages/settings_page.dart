@@ -1020,6 +1020,24 @@ class _Row extends StatelessWidget {
   final String? trailingText;
   final VoidCallback? onTap;
 
+  Widget _titleBlock() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title,
+            style: AppTextStyles.body.copyWith(
+              color: titleColor ?? AppColors.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle!, style: AppTextStyles.bodySmall),
+          ],
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final effectiveLeading = leading ??
@@ -1041,27 +1059,24 @@ class _Row extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md)
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.body.copyWith(
-                        color: titleColor ?? AppColors.text,
-                        fontWeight: FontWeight.w600,
+                // Beside the title when both fit on one line each; otherwise the
+                // trailing text goes under it. Side by side, a long trailing
+                // text ("Prova · scade il 10/12/2026") left the title so little
+                // room that it broke inside its words (build 47 start-up test).
+                child: trailingText == null
+                    ? _titleBlock()
+                    : OverflowBar(
+                        alignment: MainAxisAlignment.spaceBetween,
+                        overflowAlignment: OverflowBarAlignment.start,
+                        spacing: AppSpacing.sm,
+                        overflowSpacing: 2,
+                        children: [
+                          _titleBlock(),
+                          Text(trailingText!, style: AppTextStyles.bodySmall),
+                        ],
                       ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(subtitle!, style: AppTextStyles.bodySmall),
-                    ],
-                  ],
-                ),
               ),
-              if (trailingText != null) ...[
-                Text(trailingText!, style: AppTextStyles.bodySmall),
-                if (onTap != null) const SizedBox(width: AppSpacing.xs),
-              ],
+              if (trailingText != null && onTap != null) const SizedBox(width: AppSpacing.xs),
               if (onTap != null)
                 Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],

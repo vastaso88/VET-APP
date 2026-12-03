@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_radii.dart';
@@ -27,8 +26,6 @@ Iterable<(String, String)> _sources(String root) sync* {
 
 /// One field, one card, one empty state (test round, card X11).
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   group('card', () {
     Material of(WidgetTester tester) => tester.widget<Material>(
           find.descendant(of: find.byType(AppCard), matching: find.byType(Material)).first,

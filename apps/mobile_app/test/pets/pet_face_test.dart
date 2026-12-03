@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
@@ -28,8 +27,6 @@ Widget _app(Widget home) => MaterialApp(
     );
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   group('the photo chosen as face', () {
     test('a photo chosen in the gallery becomes the face (it used to erase it)', () {
       final pet = _pet.copyWith(photoPath: 'owner/pet/old.jpg', photoBytes: Uint8List(1));

@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'config/app_bootstrap_state.dart';
+import 'font_licenses.dart';
 import 'router/app_router.dart';
 import '../features/account/data/profile_photo_repository.dart';
 import '../features/auth/data/remember_me_store.dart';
@@ -46,6 +47,7 @@ import 'launch/restorable_pages.dart';
 /// the test-network entry point passes it (docs/collaudo). It can never stop the start.
 Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   // Crash reports: nothing happens unless the build was made with
   // --dart-define=CRASH_REPORTING=true (see docs/runbooks/crash_reporting.md).
   await CrashReporting.instance.initialize();

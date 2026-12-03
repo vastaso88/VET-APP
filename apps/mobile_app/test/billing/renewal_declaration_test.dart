@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
@@ -102,7 +101,6 @@ void _screen(WidgetTester tester, Size size, [double scale = 1]) {
 }
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
   tearDown(() => AppLocaleHolder.current = const Locale('it'));
 
   group('the words are the reviewed ones', () {

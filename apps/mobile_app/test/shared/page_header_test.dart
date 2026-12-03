@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/atoms/outline_icon_button.dart';
@@ -48,8 +47,6 @@ void _phone(WidgetTester tester, Size size, {double text = 1}) {
 
 /// One header for the sister pages (test round, card X07).
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   testWidgets('arrow in an outlined circle, big title beside it, one margin', (tester) async {
     _phone(tester, const Size(390, 844));
     await tester.pumpWidget(_app(_page('Eventi')));

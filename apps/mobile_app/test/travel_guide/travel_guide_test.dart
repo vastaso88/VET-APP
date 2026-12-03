@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
@@ -74,8 +73,6 @@ void _tall(WidgetTester tester) {
 }
 
 void main() {
-  setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
-
   group('countries', () {
     test('a member state is an EU origin and every other country is not', () {
       expect(originFor('DE'), TravelOrigin.eu);

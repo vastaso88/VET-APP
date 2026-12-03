@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
@@ -60,7 +59,6 @@ const _noAlerts =
     "Qui gli avvisi sono spenti: non suonerà nulla, ma ti rifarò la domanda nell'app.";
 
 void main() {
-  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('asks when, with the four choices and the time each one means', (tester) async {

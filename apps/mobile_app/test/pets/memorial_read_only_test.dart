@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/launch/restorable_pages.dart';
 import 'package:vet_app_mobile/app/launch/route_restoration.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
@@ -52,7 +51,6 @@ Future<void> _pumpRecords(WidgetTester tester, PetProfile pet) async {
 }
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
   setUp(PetDemoStore.instance.reset);
 
   group('profile kept as it was (same rule as the database)', () {

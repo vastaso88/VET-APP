@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/app/theme/phone_palette.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
@@ -110,7 +109,6 @@ class _Probe extends StatelessWidget {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false;
   tearDown(() => AppColors.use(AppPalette.light));
 
   test('colours that do not change with the theme are written only where they belong', () {

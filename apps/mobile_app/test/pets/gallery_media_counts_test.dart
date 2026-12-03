@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_photo_repository.dart';
@@ -39,8 +38,6 @@ PetPhotoRepository _repository(_Requests requests) =>
     PetPhotoRepository(mediaCountRows: requests.source);
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   group('countsForPets', () {
     test('10 pets: one request, light columns, the right count for each', () async {
       final requests = _Requests()
