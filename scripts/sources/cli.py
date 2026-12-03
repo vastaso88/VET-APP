@@ -13,6 +13,8 @@
   python -m scripts.sources.cli scollega <id> <ARG-...>   toglie un collegamento debole
   python -m scripts.sources.cli indipendenti [--elenco f.json] [--csv f.csv]  fonti indipendenti
   python -m scripts.sources.cli nota-prodotto <schede.json>  note prodotto (non farmaci)
+  python -m scripts.sources.cli evento-pagina <url>       una pagina di calendario ammesso
+  python -m scripts.sources.cli eventi-valida <file>      controlla i campi di un file curato
   python -m scripts.sources.cli hosts                     enti con licenza e host fermati
   python -m scripts.sources.cli source <file.json>        propone fonti (prova dal registro)
 
@@ -24,12 +26,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from scripts.sources import independence, licenses, pipeline, product_notes, second_read
+from scripts.sources import (
+    events_bridge,
+    independence,
+    licenses,
+    pipeline,
+    product_notes,
+    second_read,
+)
 from scripts.sources.fetcher import Blocked, CapReached, Fetcher
 from scripts.sources.store import SourceError, Store, slug
 
@@ -202,6 +212,26 @@ def main(argv: list[str]) -> None:
                     json.dumps(hosts, ensure_ascii=False, indent=2) + "\n", "utf-8"
                 )
             print(spec.get("id", "?"), outcome, flush=True)
+    elif cmd == "evento-pagina":  # evento-pagina <url> [--max N]: una pagina di calendario ammesso
+        fetcher = Fetcher(DATA, max_requests=_max_requests())
+        try:
+            html = DATA / "raw" / "evento_ultima.html" if "--html" in rest else None
+            outcome, text = events_bridge.read_event_page(fetcher, DATA, rest[0], save_html=html)
+        except (Blocked, CapReached) as err:
+            outcome, text = f"STOP: {err}", None
+        print(outcome)
+        if text is not None:
+            name = re.sub(r"\W+", "_", rest[0].split("//", 1)[-1])[:80]
+            (DATA / "raw").mkdir(exist_ok=True)
+            (DATA / "raw" / f"evento_{name}.txt").write_text(text, "utf-8")
+            print(text[: int(_opt(rest, "--max") or 6000)])
+    elif cmd == "eventi-valida":  # eventi-valida <file curato.json>: campi ammessi e collegamento
+        events = json.loads(Path(rest[0]).read_text("utf-8"))["events"]
+        report = events_bridge.validate_events(events, events_bridge.load_hosts(DATA))
+        for slug, problems in report.items():
+            print(slug, "OK" if not problems else "; ".join(problems))
+    elif cmd == "eventi-ritirati":  # host da cui togliere gli eventi entro 24 ore
+        print(json.dumps(events_bridge.withdrawn_hosts(events_bridge.load_hosts(DATA))))
     elif cmd == "scarta":
         Store(DATA / "fonti.json").discard(rest[0], " ".join(rest[1:]) or "non pertinente")
         print("scartata", rest[0])
@@ -314,5 +344,5 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined, union-attr]
     main(sys.argv)
