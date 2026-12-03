@@ -25,9 +25,11 @@ const splashMinDisplay = Duration(seconds: 3);
 const splashHeadSize = 112.0;
 
 /// The most the opening screen waits for the calendar and the news (the
-/// preload) before showing the Home anyway: with no network the app is never
-/// stuck, and the Home shows its own loading states.
-const splashMaxWait = Duration(seconds: 10);
+/// preload) before showing the Home anyway: at most one second past the
+/// minimum time. With a slow network or a server that is just waking up, the
+/// preload goes on behind the Home, which shows its own loading states (the
+/// old 10 s cap kept the logo up for up to 10 s, 3 Dec 2026).
+const splashMaxWait = Duration(seconds: 4);
 
 class SplashPage extends StatefulWidget {
   const SplashPage({

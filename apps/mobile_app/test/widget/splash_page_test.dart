@@ -29,6 +29,8 @@ void main() {
           restoreSignedIn: () async => true,
           preload: () => gate.future,
           resolveDestination: () async => AppRouter.homeShell,
+          // Long enough to see three phrases (the real cap is shorter).
+          maxWait: const Duration(seconds: 10),
         ),
       ),
     );
@@ -137,13 +139,36 @@ void main() {
       ),
     );
 
-    await tester.pump(splashMinDisplay + const Duration(seconds: 2));
+    // Within the cap the logo waits for the preload...
+    await tester.pump(splashMinDisplay + const Duration(milliseconds: 500));
     expect(find.text('ROUTE:${AppRouter.homeShell}'), findsNothing);
 
     preload.complete();
     await tester.pump();
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('ROUTE:${AppRouter.homeShell}'), findsOneWidget);
+  });
+
+  testWidgets('slow network: the Home opens one second after the minimum time', (tester) async {
+    final never = Completer<void>();
+    await tester.pumpWidget(
+      _harness(
+        SplashPage(
+          restoreSignedIn: () async => true,
+          warmTab: () async => 0,
+          preload: () => never.future,
+          resolveDestination: () async => AppRouter.homeShell,
+        ),
+      ),
+    );
+
+    await tester.pump(splashMaxWait - const Duration(milliseconds: 200));
+    expect(find.text('ROUTE:${AppRouter.homeShell}'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('ROUTE:${AppRouter.homeShell}'), findsOneWidget);
+    expect(splashMaxWait - splashMinDisplay, const Duration(seconds: 1));
+    never.complete();
   });
 
   testWidgets('no network: after the cap the Home opens anyway', (tester) async {
