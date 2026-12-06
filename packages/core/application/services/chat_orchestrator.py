@@ -1233,6 +1233,9 @@ class ChatOrchestratorInput(BaseModel):
     # this animal in the last 24 hours, oldest first, so a new chat knows a serious case
     # opened in another one. Same consent rule as the history; used only in v2.
     recent_other_chats: list[ChatMessage] = Field(default_factory=list)
+    # Everything the owner wrote in the pet's other recent chats (every turn, refused messages
+    # left out): only for what counts as told (K25), never sent to the provider.
+    other_chats_owner_words: list[str] = Field(default_factory=list)
     situation_model: SituationModel | None = None
     interview_turns_used: int = 0
     medical_record_consent: bool | None = None
@@ -4772,6 +4775,7 @@ class ChatOrchestrator:
                     *(m.content for m in data.conversation_history if m.role == "user"),
                     reminders_context,
                     *(m.content for m in data.recent_other_chats if m.role == "user"),
+                    *data.other_chats_owner_words,
                 ]
             ),
             data=data,
@@ -5368,7 +5372,13 @@ class ChatOrchestrator:
             return ""
         shown = [*data.conversation_history, *data.recent_other_chats]
         owner = " ".join(
-            [data.user_message, data.notes or "", *(m.content for m in shown if m.role == "user")]
+            [
+                data.user_message,
+                data.notes or "",
+                *(m.content for m in shown if m.role == "user"),
+                # K25 (22:36): what the owner wrote in the pet's other recent chats is told
+                *data.other_chats_owner_words,
+            ]
         )
         chat = " ".join(m.content for m in shown if m.role == "assistant")
         untold = sorted(signs_named(chat) - signs_named(owner))
@@ -5377,7 +5387,8 @@ class ChatOrchestrator:
         return (
             f"Signs named in the chat's earlier replies ({', '.join(untold)}): what the chat "
             "explained is not what the owner observed. Say that this animal has a sign only when "
-            "the owner's own words describe it; otherwise, if it matters, ask.\n\n"
+            "the owner's own words describe it; otherwise, if it matters, ask. Never tell the "
+            "owner that they did not write or describe something.\n\n"
         )
 
     def _other_chats_block(self, data: ChatOrchestratorInput) -> str:
