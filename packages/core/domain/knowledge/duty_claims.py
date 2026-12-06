@@ -97,9 +97,19 @@ def _claims_a_passport(sentence: str) -> bool:
 # A sentence is judged clause by clause (collaudo, round 2: "In Italia è obbligatoria per i cani,
 # ma non ho una regola verificata con le date precise, quindi chiedi alla ASL"): a hedge or a
 # referral after the claim does not take the claim back.
+# Marco's retry (collaudo round 2): «cimurro, epatite, parvovirosi e rabbia, obbligatoria in
+# Italia» lost the whole list with the obligation. The smallest part goes: clauses end at a comma
+# or a semicolon too.
 _CLAUSES = re.compile(
-    r"(\s*(?:[,:;]\s*|\s))(?=(?:ma|pero|tuttavia|quindi|percio|but|so|however|though|aber|doch|"
-    r"also|deshalb|mais|donc|alors|sin embargo|asi que|por eso)\b)"
+    r"(\s*[,;]\s*|\s*(?:[:]\s*|\s)(?=(?:ma|pero|tuttavia|quindi|percio|but|so|however|though|"
+    r"aber|doch|also|deshalb|mais|donc|alors|sin embargo|asi que|por eso)\b))"
+)
+# A parenthesis that states the obligation goes alone: «rabbia (obbligatoria in Italia)».
+_PARENTHESIS = re.compile(r"\s*\(([^()]*)\)")
+# What is left is itself a duty on the same topic («e va registrato entro 60 giorni»): it goes too.
+_DUTY_LIKE = re.compile(
+    r"\b(?:va|vanno|deve|devono|bisogna|occorre|entro|must|has to|have to|needs? to|within|"
+    r"muss|mussen|innerhalb|doit|doivent|dans les|debe|deben|hay que|dentro de)\b"
 )
 _LEADING_LINK = re.compile(
     r"^(?:ma|però|pero|tuttavia|quindi|perciò|but|so|however|though|aber|doch|also|deshalb|"
@@ -134,17 +144,31 @@ def _without_claims(sentence: str, notes: str, carried: set[str], no_passport: b
     """None when nothing in the sentence claims; else what is left of it (maybe '')."""
     if no_passport and _claims_a_passport(sentence):
         return ""
-    clauses = _split_clauses(sentence)
     in_sentence = _topics(normalize_for_matching(sentence))
+    # a parenthesis that claims goes on its own
+    without_parens = _PARENTHESIS.sub(
+        lambda m: "" if _clause_claims(m.group(1), notes, in_sentence, carried) else m.group(0),
+        sentence,
+    )
+    changed = without_parens != sentence
+    clauses = _split_clauses(without_parens)
     claiming = [_clause_claims(clause, notes, in_sentence, carried) for _sep, clause in clauses]
     if not any(claiming):
-        return None
+        return without_parens if changed else None
     kept = [pair for pair, claims in zip(clauses, claiming, strict=True) if not claims]
-    # Only a hedge or a referral is worth keeping ("chiedi alla ASL"); a bare remainder goes.
-    if not kept or not _NOT_A_CLAIM.search(normalize_for_matching(" ".join(c for _s, c in kept))):
+    if not kept:
         return ""
+    rest_text = normalize_for_matching(" ".join(c for _s, c in kept))
+    referral = bool(_NOT_A_CLAIM.search(rest_text))
+    # A bare remainder goes ("e", "per i cani"), and so does a duty left on the same topic
+    # ("e va registrato entro 60 giorni"); a list or a referral stays.
     rest = kept[0][1] + "".join(sep + clause for sep, clause in kept[1:])
     rest = _LEADING_LINK.sub("", rest.strip(" ,;:"))
+    words = len(_LEADING_LINK.sub("", rest_text.strip(" ,;:")).split())  # "also" is no content
+    if not referral and (words < 4 or (_topics(rest_text) and _DUTY_LIKE.search(rest_text))):
+        return ""
+    if rest and rest[-1] not in ".!?" and sentence.rstrip()[-1:] in ".!?":
+        rest += sentence.rstrip()[-1]
     return rest[:1].upper() + rest[1:] if rest else ""
 
 

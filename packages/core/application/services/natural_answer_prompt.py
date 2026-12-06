@@ -444,6 +444,15 @@ _TRAVEL_SOUTH = (
     "active against sand flies and may propose the vaccine; keep the dog indoors at dusk "
     "and at night; a blood test some months after the trip. Also ticks and heat."
 )
+# Marco's retry (collaudo round 2): rabies put among the vaccines "recommended for all dogs", with
+# no note behind it. The grouping is given only when a received note gives it with its source.
+_VACCINE_GROUPS_V2 = (
+    "VACCINE GROUPS. If the question is about vaccinations: do not sort the vaccines into core, "
+    "essential or 'di base' and non-core or optional, and do not say a vaccine is recommended for "
+    "every animal, unless a note received here says so with its source. Name the diseases the "
+    "vaccines protect against and what makes one more or less relevant for this animal (where it "
+    "lives, its contacts, travel); the vet chooses which ones and when."
+)
 _PREVENTION_SCHEDULE = (
     "PREVENTION SCHEDULE: the owner asks how often a preventive treatment is done "
     "(deworming, antiparasitics, vaccinations). Explain the principles in plain words: "
@@ -930,6 +939,8 @@ def build_system_prompt(
         parts.append(_SAFETY_QUESTION)
     if prevention_schedule:
         parts.append(_PREVENTION_SCHEDULE)
+        if v2:
+            parts.append(_VACCINE_GROUPS_V2)
     # Stress test (2026-11-06): a request to refuse with its facts, a child
     # writing, a child in the picture, a long multi-point message.
     if harmful_note:

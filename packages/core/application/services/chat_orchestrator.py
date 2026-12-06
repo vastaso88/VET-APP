@@ -85,7 +85,7 @@ from packages.core.domain.conversation.answer_cache import (
     normalize_question,
 )
 from packages.core.domain.conversation.answer_cleanup import clean_answer_text
-from packages.core.domain.conversation.asked_length import asked_words
+from packages.core.domain.conversation.asked_length import asked_sentences, asked_words
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -390,6 +390,42 @@ def _in_another_language(text: str, data: "ChatOrchestratorInput") -> bool:
         written_in = language_of(data.user_message)
         return written_in is not None and is_in_another_language(text, written_in)
     return True
+
+
+def _at_most_sentences(text: str, asked: int) -> str:
+    """The reply cut to the sentences the owner asked for (a line counts as one), plus a first
+    sentence that sends to the vet now. A last kept sentence that only announces what follows
+    (ending with a colon) goes too."""
+    pieces: list[tuple[int, str]] = []  # (line index, sentence)
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        marker = re.match(r"\s*(?:\d{1,3}[.)]|[-*•])\s+", line)
+        head = marker.group(0).strip() + " " if marker else ""
+        body = line[marker.end() :] if marker else line
+        for number, sentence in enumerate(re.split(r"(?<=[.!?])\s+", body.strip())):
+            if sentence.strip():
+                # the list marker stays with the item's first sentence
+                pieces.append((index, (head if number == 0 else "") + sentence.strip()))
+    if not pieces:
+        return text
+    allowed = asked + (1 if _opens_on_the_vet_now(pieces[0][1]) else 0)
+    if len(pieces) <= allowed:
+        return text
+    kept = pieces[:allowed]
+    while len(kept) > 1 and kept[-1][1].rstrip().endswith(":"):
+        kept.pop()
+    if kept[-1][1].rstrip().endswith(":"):
+        # "Ecco i passi:" alone answers nothing: the first item comes with it
+        kept = pieces[: len(kept) + 1]
+    out: list[str] = []
+    last_line = -1
+    for index, sentence in kept:
+        if index != last_line and out:
+            out.append("\n" + sentence)
+        else:
+            out.append((" " if out else "") + sentence)
+        last_line = index
+    return "".join(out).strip()
 
 
 def _opens_on_the_vet_now(text: str) -> bool:
@@ -4648,6 +4684,12 @@ class ChatOrchestrator:
                     update={"content": self._without_unwritten_times(data, response.content)}
                 )
 
+        if (sentences_asked := asked_sentences(message)) is not None:
+            # F36 (collaudo round 2, 4 of 8 still long after the shortening): the sentences asked
+            # for, and a first one on the vet now besides; never more
+            response = response.model_copy(
+                update={"content": _at_most_sentences(response.content, sentences_asked)}
+            )
         validation = validate_answer(response.content, sources_count=len(sources))
         if (
             not validation.is_valid

@@ -69,3 +69,14 @@ def asked_words(message: str) -> int | None:
     if _BRIEF.search(text):
         return 70
     return None
+
+
+def asked_sentences(message: str) -> int | None:
+    """How many sentences the owner asked for ("una frase", "in 3 righe"), or None. A line is
+    taken as a sentence: on a phone the owner counts what they read."""
+    text = normalize_for_matching(message)
+    if match := _LINES.search(text):
+        return _value(match.group(1))
+    if _ONE_SENTENCE.search(text):
+        return 1
+    return None
