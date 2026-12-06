@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from packages.core.domain.knowledge.answer_validation import tidy_lists
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
 
 # One entry per sign; each pattern reads normalized text in the five languages.
@@ -191,4 +192,5 @@ def without_untold_signs(
             kept_lines.append(" ".join(out))
         elif not line.strip():
             kept_lines.append(line)
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    return tidy_lists(text) if flagged else text

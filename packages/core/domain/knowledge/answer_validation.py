@@ -90,14 +90,49 @@ def without_phone_numbers(answer: str) -> str:
 
 def without_sentences(answer: str, drop: Callable[[str], bool]) -> str:
     kept_lines: list[str] = []
+    changed = False
     for line in answer.split("\n"):
         sentences = _SENTENCES.split(line)
         kept = [s for s in sentences if not drop(s)]
         if len(kept) == len(sentences):
             kept_lines.append(line)
-        elif kept:
+            continue
+        changed = True
+        if kept:
             kept_lines.append(" ".join(kept))
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    return tidy_lists(text) if changed else text
+
+
+# A list item left with its marker only ("3." once its sentence was cut: collaudo round 2, a
+# horse's duties in French, twice in two).
+_EMPTY_ITEM = re.compile(r"^\s*(?:\d{1,3}[.)]|[-*•])\s*$")
+_NUMBERED = re.compile(r"^(\s*)(\d{1,3})([.)])(\s+\S.*)$")
+
+
+def tidy_lists(text: str) -> str:
+    """After a cut: list items left empty go, and each numbered list counts again from its first
+    number without gaps (1, 2, 4 -> 1, 2, 3). Any language: only markers and digits are read."""
+    lines = [line for line in text.split("\n") if not _EMPTY_ITEM.match(line)]
+    out: list[str] = []
+    expected: dict[int, int] = {}  # the next number, by indent (a sub-list counts on its own)
+    for line in lines:
+        match = _NUMBERED.match(line)
+        if match is None:
+            # a blank line may sit between two items, an indented line may continue one; text at
+            # the margin ends every list
+            if line.strip() and not line[:1].isspace():
+                expected.clear()
+            out.append(line)
+            continue
+        indent, number, mark, rest = match.groups()
+        depth = len(indent)
+        for deeper in [d for d in expected if d > depth]:
+            del expected[deeper]
+        current = expected.get(depth, int(number))
+        out.append(f"{indent}{current}{mark}{rest}")
+        expected[depth] = current + 1
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
 class AnswerValidationResult(BaseModel):
