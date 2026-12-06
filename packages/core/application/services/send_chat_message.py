@@ -1,4 +1,5 @@
 import logging
+import re
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -57,6 +58,11 @@ from packages.core.domain.pet_profile.weight_measurement import (
     weight_history_for_prompt,
     weight_label_with_date,
 )
+from packages.core.domain.safety.harmful_requests import (
+    CHAT_LIMIT_TEXTS,
+    LIMIT_TEXTS,
+    QUOTA_TEXTS,
+)
 from packages.core.domain.subscription.limits import PlanLimits
 from packages.shared.errors.base import ConversationLimitError, ValidationError
 from packages.shared.user_clock import current_utc_offset_minutes
@@ -105,19 +111,45 @@ def questions_today_in(conversation: Conversation, now: datetime | None = None) 
     )
 
 
+def _limit_refusal_pattern(template: str) -> re.Pattern[str]:
+    parts = re.split(r"\{[a-z_]+\}", template.strip())
+    return re.compile(".+?".join(re.escape(part) for part in parts), re.DOTALL)
+
+
+# The refusals a limit writes, in every language: a refused message saved before the mark
+# existed (collaudo round 2, Sarah: refused at 21:38, still raised in new chats at 22:21) is
+# known by the reply that refused it.
+_LIMIT_REFUSALS = [
+    _limit_refusal_pattern(text)
+    for texts in (CHAT_LIMIT_TEXTS, LIMIT_TEXTS, QUOTA_TEXTS)
+    for text in texts.values()
+]
+
+
+def is_limit_refusal(text: str) -> bool:
+    return any(pattern.match(text.strip()) for pattern in _LIMIT_REFUSALS)
+
+
 def _without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
     """The conversation without the owner's messages a limit refused and the refusal that
-    answered each (collaudo round 2, K15): what was never answered is not remembered elsewhere."""
+    answered each (collaudo round 2, K15; Orchestrator's decision: a refused message is not read
+    by the chat, in this conversation or in the others; the owner writes it again when the limit
+    starts again). Marked by the server, or, saved before the mark, known by the refusal."""
     kept: list[ChatMessage] = []
-    skip_reply = False
-    for message in messages:
+    refused = False
+    for index, message in enumerate(messages):
+        following = messages[index + 1] if index + 1 < len(messages) else None
         if message.role == "user":
-            skip_reply = bool(message.refused_by_limit)
-            if not skip_reply:
+            refused = bool(message.refused_by_limit) or (
+                following is not None
+                and following.role == "assistant"
+                and is_limit_refusal(following.content)
+            )
+            if not refused:
                 kept.append(message)
-        elif skip_reply:
-            skip_reply = False
-        else:
+        elif refused:
+            refused = False  # the refusal that answered it goes too
+        elif not is_limit_refusal(message.content):
             kept.append(message)
     return kept
 
@@ -415,7 +447,8 @@ class SendChatMessageService:
         revoked), the turns written while it was are left out (Orchestrator
         decision 2026-11-16): a revocation also stops what the chat already
         said about the record from leaving again."""
-        history = conversation.messages[:-1]
+        # a message a limit refused is not read again, in this chat either (K15)
+        history = _without_refused_turns(conversation.messages[:-1])
         if not record_allowed:
             history = history_without_record(
                 history, conversation_had_consent=conversation.medical_record_consent is True

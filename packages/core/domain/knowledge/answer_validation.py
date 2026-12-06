@@ -93,8 +93,8 @@ def without_sentences(answer: str, drop: Callable[[str], bool]) -> str:
     changed = False
     for line in answer.split("\n"):
         sentences = _SENTENCES.split(line)
-        kept = [s for s in sentences if not drop(s)]
-        if len(kept) == len(sentences):
+        kept = kept_with_the_direct_answer(sentences, drop)
+        if kept == sentences:
             kept_lines.append(line)
             continue
         changed = True
@@ -102,6 +102,43 @@ def without_sentences(answer: str, drop: Callable[[str], bool]) -> str:
             kept_lines.append(" ".join(kept))
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
     return tidy_lists(text) if changed else text
+
+
+# The sentence that answers the question: "Sì, serve: …", "Yes, he does, about 10 mg…".
+_DIRECT_ANSWER = re.compile(
+    r"^\W*(?:si|sì|no|yes|ja|nein|doch|oui|non|sí|certo|certamente|of course|claro|bien sur|"
+    r"bien sûr|natürlich|naturlich)\s*[,.:;!—–-]",  # «Non posso…» is no answer, «No,» is
+    re.IGNORECASE,
+)
+
+
+def direct_answer_lead(sentence: str, drop: Callable[[str], bool]) -> str | None:
+    """Of a sentence that is cut and opens with yes or no, the direct answer to keep (collaudo
+    round 2, Sarah: «la vitamina C serve?» lost its «sì, serve», cut with the amount that came
+    after it): the yes or no and the clause after it, or the yes or no alone."""
+    match = _DIRECT_ANSWER.match(sentence)
+    if match is None:
+        return None
+    clauses = re.split(r"\s*[,:;—–(]\s*", sentence.strip())
+    lead = ", ".join(clauses[:2]) if len(clauses) > 1 else clauses[0]
+    if drop(lead) or not lead.strip():
+        lead = clauses[0] if not drop(clauses[0]) else match.group(0).strip(" ,")
+    lead = lead.strip().rstrip(" ,:;.!?")
+    if not lead or drop(lead):
+        return None
+    return lead + "."
+
+
+def kept_with_the_direct_answer(sentences: list[str], drop: Callable[[str], bool]) -> list[str]:
+    """The sentences of a line that are not dropped; a dropped first sentence that answers yes or
+    no keeps its direct answer."""
+    kept: list[str] = []
+    for index, sentence in enumerate(sentences):
+        if not drop(sentence):
+            kept.append(sentence)
+        elif index == 0 and (lead := direct_answer_lead(sentence, drop)) is not None:
+            kept.append(lead)
+    return kept
 
 
 # A list item left with its marker only ("3." once its sentence was cut: collaudo round 2, a

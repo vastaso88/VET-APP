@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import re
 
+from packages.core.domain.knowledge.answer_validation import kept_with_the_direct_answer
 from packages.core.domain.safety.dosage_request import (
     MEDICINE_WORDS,
     PREVENTION_CLASSES,
@@ -296,8 +297,10 @@ def without_unsourced_supplements(answer: str, *, allowed_text: str = "") -> str
     kept_lines: list[str] = []
     for line in answer.split("\n"):
         sentences = _LINE_SENTENCES.split(line)
-        kept = [s for s in sentences if unsourced_supplement(s, allowed_text=allowed_text) is None]
-        if len(kept) == len(sentences):
+        kept = kept_with_the_direct_answer(
+            sentences, lambda s: unsourced_supplement(s, allowed_text=allowed_text) is not None
+        )
+        if kept == sentences:
             kept_lines.append(line)
         elif any(not re.fullmatch(r"\d+[.)]|[-*•]", part.strip()) for part in kept):
             kept_lines.append(" ".join(kept))
@@ -312,8 +315,10 @@ def without_dose_sentences(answer: str, *, allowed_text: str = "") -> str:
     kept_lines: list[str] = []
     for line in answer.split("\n"):
         sentences = _LINE_SENTENCES.split(line)
-        kept = [s for s in sentences if find_dosage(s, allowed_text=allowed_text) is None]
-        if len(kept) == len(sentences):
+        kept = kept_with_the_direct_answer(
+            sentences, lambda s: find_dosage(s, allowed_text=allowed_text) is not None
+        )
+        if kept == sentences:
             kept_lines.append(line)
         elif kept:
             kept_lines.append(" ".join(kept))
