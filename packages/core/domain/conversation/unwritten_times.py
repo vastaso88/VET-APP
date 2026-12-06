@@ -18,7 +18,11 @@ _TIMES = (
     r"avant-hier|hier soir|hier|ce matin|cette nuit|"
     r"anteayer|anoche|ayer|esta manana"
 )
-_PREPOSITION = r"(?:(?:fin |sin )?da |dalla |since |seit |depuis |desde )?"
+# "la barretta di ieri" lost "ieri" and kept "di," (collaudo round 2, 23:28): "di" goes with it
+_PREPOSITION = (
+    r"(?:(?:fin |sin )?da |dalla |di |del |since |from |of |seit |von |vom |depuis |de |d'|"
+    r"desde )?"
+)
 _TIME_IN_TEXT = re.compile(rf"\b(?:{_TIMES})\b")
 _WORD = re.compile(r"[a-z]{5,}")
 # Words of the case that say nothing of it.

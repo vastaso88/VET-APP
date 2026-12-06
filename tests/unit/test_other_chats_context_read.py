@@ -210,9 +210,11 @@ def _legacy_lines(chats: list[Conversation], current: Conversation, allowed: boo
             messages = history_without_record(
                 messages, conversation_had_consent=other.medical_record_consent is True
             )
-        first = next((m for m in messages if m.role == "user"), None)
+        # collaudo round 2: the owner's own lines only (no reply of the assistant travels)
+        owner_lines = [m for m in messages if m.role == "user"]
+        first = owner_lines[0] if owner_lines else None
         chosen = [first] if first is not None else []
-        chosen += [m for m in messages[-old._OTHER_CHATS_LINES :] if m is not first]
+        chosen += [m for m in owner_lines[-old._OTHER_CHATS_LINES :] if m is not first]
         lines += [m for m in chosen if NOW - m.created_at <= window]
     return [m.content for m in lines]
 

@@ -135,9 +135,10 @@ def test_at_most_two_conversations_first_line_and_last_two() -> None:
     prompt = _ask(repo, "owner-a", "pet-a1")
 
     assert "CONV1" not in prompt  # the third conversation back is left out
-    assert "CONV2-a" in prompt and "CONV2-b" in prompt
-    assert "CONV3-a" in prompt and "CONV3-b" in prompt
-    # round 4c: the owner's first line (where the case was described) and the last two
+    # round 4c: the owner's first line (where the case was described) and the last two; since
+    # collaudo round 2 the owner's own lines only, never a reply of the assistant
+    assert "CONV2-a" in prompt and "CONV2-b" not in prompt
+    assert "CONV3-a" in prompt and "CONV3-b" not in prompt
     assert "CONV3-old1" in prompt
     assert "CONV3-old2" not in prompt
 

@@ -396,9 +396,13 @@ class SendChatMessageService:
                 )
             # The owner's first message is where the case was described (round 4c: the lily
             # was in it, the last two lines only spoke of a medicine); then the last lines.
-            first = next((m for m in messages if m.role == "user"), None)
+            # Only the owner's own words (collaudo round 2, Toby and Biscuit after giro 2c): a
+            # reply written before the refused-message fix had repeated a refused message, and it
+            # carried it into every new chat. A case comes from what the owner wrote.
+            owner_lines = [m for m in messages if m.role == "user"]
+            first = owner_lines[0] if owner_lines else None
             chosen = [first] if first is not None else []
-            chosen += [m for m in messages[-self._OTHER_CHATS_LINES :] if m is not first]
+            chosen += [m for m in owner_lines[-self._OTHER_CHATS_LINES :] if m is not first]
             lines += [m for m in chosen if now - m.created_at <= self._OTHER_CHATS_WINDOW]
         return lines
 
