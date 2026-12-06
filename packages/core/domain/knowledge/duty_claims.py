@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from packages.core.domain.knowledge.answer_validation import tidy_lists
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
 
 # What a note may speak of (the notes are in English) and how the answer says it.
@@ -168,7 +169,8 @@ def _rewritten(answer: str, notes: str, no_passport: bool) -> tuple[str, list[st
             kept_lines.append(line)
         elif kept:
             kept_lines.append(" ".join(kept))
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip(), cut
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    return (tidy_lists(text) if cut else text), cut
 
 
 def without_unsourced_duties(
