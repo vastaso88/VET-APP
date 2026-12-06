@@ -85,7 +85,7 @@ from packages.core.domain.conversation.answer_cache import (
     normalize_question,
 )
 from packages.core.domain.conversation.answer_cleanup import clean_answer_text
-from packages.core.domain.conversation.asked_length import asked_words
+from packages.core.domain.conversation.asked_length import asked_sentences, asked_words
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -147,6 +147,7 @@ from packages.core.domain.knowledge.relevance import (
     relevant_sources,
     topic_terms,
 )
+from packages.core.domain.knowledge.vector_claims import without_a_wrong_vector
 from packages.core.domain.localization import has_translation, translate
 from packages.core.domain.pet_profile.details import describe_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails
@@ -338,6 +339,14 @@ def _word_count(text: str) -> int:
     return len(text.split())
 
 
+def _names_the_pet(answer: str, pet_name: str) -> bool:
+    """The animal's own name appears in the answer as a whole word (any case)."""
+    name = pet_name.strip()
+    if len(name) < 2:
+        return False
+    return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", answer, re.IGNORECASE) is not None
+
+
 _JSON_OBJECT = re.compile(r"\{.*\}", re.S)
 # Round 4d: "today" as the time of the visit, and the words that say "now" (normalized text).
 _TODAY_AS_THE_TIME = re.compile(
@@ -390,6 +399,42 @@ def _in_another_language(text: str, data: "ChatOrchestratorInput") -> bool:
         written_in = language_of(data.user_message)
         return written_in is not None and is_in_another_language(text, written_in)
     return True
+
+
+def _at_most_sentences(text: str, asked: int) -> str:
+    """The reply cut to the sentences the owner asked for (a line counts as one), plus a first
+    sentence that sends to the vet now. A last kept sentence that only announces what follows
+    (ending with a colon) goes too."""
+    pieces: list[tuple[int, str]] = []  # (line index, sentence)
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        marker = re.match(r"\s*(?:\d{1,3}[.)]|[-*•])\s+", line)
+        head = marker.group(0).strip() + " " if marker else ""
+        body = line[marker.end() :] if marker else line
+        for number, sentence in enumerate(re.split(r"(?<=[.!?])\s+", body.strip())):
+            if sentence.strip():
+                # the list marker stays with the item's first sentence
+                pieces.append((index, (head if number == 0 else "") + sentence.strip()))
+    if not pieces:
+        return text
+    allowed = asked + (1 if _opens_on_the_vet_now(pieces[0][1]) else 0)
+    if len(pieces) <= allowed:
+        return text
+    kept = pieces[:allowed]
+    while len(kept) > 1 and kept[-1][1].rstrip().endswith(":"):
+        kept.pop()
+    if kept[-1][1].rstrip().endswith(":"):
+        # "Ecco i passi:" alone answers nothing: the first item comes with it
+        kept = pieces[: len(kept) + 1]
+    out: list[str] = []
+    last_line = -1
+    for index, sentence in kept:
+        if index != last_line and out:
+            out.append("\n" + sentence)
+        else:
+            out.append((" " if out else "") + sentence)
+        last_line = index
+    return "".join(out).strip()
 
 
 def _opens_on_the_vet_now(text: str) -> bool:
@@ -1246,7 +1291,8 @@ class ChatOrchestratorInput(BaseModel):
     # opened in another one. Same consent rule as the history; used only in v2.
     recent_other_chats: list[ChatMessage] = Field(default_factory=list)
     # Everything the owner wrote in the pet's other recent chats (every turn, refused messages
-    # left out): only for what counts as told (K25), never sent to the provider.
+    # left out): for what counts as told (K25); sent (anonymized, like the other chats' lines)
+    # only when a message on health reopens their case.
     other_chats_owner_words: list[str] = Field(default_factory=list)
     situation_model: SituationModel | None = None
     interview_turns_used: int = 0
@@ -2476,6 +2522,18 @@ class ChatOrchestrator:
         if expresses_hopelessness(message):
             texts.append(self._fixed_text(HOPELESSNESS_OPENING, data))
         return sum(_word_count(text) for text in texts)
+
+    def _reopens_the_other_chats(
+        self, data: ChatOrchestratorInput, message: str, health_question: bool
+    ) -> bool:
+        """A later turn of a chat whose pet has other recent chats, and the owner writes about
+        health or names a sign (vomit, diarrhoea, not eating, lethargy, a grave one)."""
+        return bool(
+            self._answer_v2
+            and not data.recent_other_chats
+            and data.other_chats_owner_words
+            and (health_question or describes_a_grave_picture(message) or signs_named(message))
+        )
 
     def _other_chat_reminder_turn(
         self, data: ChatOrchestratorInput, message: str, health_question: bool
@@ -4356,6 +4414,19 @@ class ChatOrchestrator:
         # every reply of the new chat while the owner asks about other things.
         reminder_turn = self._other_chat_reminder_turn(data, message, health_question)
         reminded_already = reminder_turn and not data.recent_other_chats
+        if self._reopens_the_other_chats(data, message, health_question):
+            # Collaudo round 2 (Argo2, Argo3): «Adesso Argo vomita» in the new chat, and the bar
+            # of the other chat was nowhere: its reminder had left the recent history. A message
+            # on health or with a sign brings the owner's words of the other chats back, so the
+            # case is named first and the severity check is due again (better repeat than omit).
+            data = data.model_copy(
+                update={
+                    "recent_other_chats": [
+                        ChatMessage(role="user", content=words)
+                        for words in data.other_chats_owner_words[-4:]
+                    ]
+                }
+            )
         behaviour_anamnesis = decisions.behaviour_anamnesis
         vague_picture = decisions.vague_picture
         second_try = decisions.second_try
@@ -4370,6 +4441,10 @@ class ChatOrchestrator:
             # collaudo round 2: the owner's own figures (two weights, a ration) are a case
             and self._stated_weight_change(data) is None
             and not asks_whether_a_food_amount_is_right(data.user_message)
+            # Collaudo round 2 (Luca, 7 Dec): a first question asked while other recent chats
+            # about this animal travel with it is answered with that animal's case (its name,
+            # its signs). Shared with every owner of the species, it leaked them: never cached.
+            and not data.recent_other_chats
             and is_cacheable_question(
                 message,
                 kind=kind,
@@ -4648,6 +4723,12 @@ class ChatOrchestrator:
                     update={"content": self._without_unwritten_times(data, response.content)}
                 )
 
+        if (sentences_asked := asked_sentences(message)) is not None:
+            # F36 (collaudo round 2, 4 of 8 still long after the shortening): the sentences asked
+            # for, and a first one on the vet now besides; never more
+            response = response.model_copy(
+                update={"content": _at_most_sentences(response.content, sentences_asked)}
+            )
         validation = validate_answer(response.content, sources_count=len(sources))
         if (
             not validation.is_valid
@@ -4748,6 +4829,11 @@ class ChatOrchestrator:
                     response_locale=data.language,
                 )
             response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (Marco, 23:08): leishmaniasis is not carried by mosquitoes; the wrong
+        # vector goes, and nothing is said in its place without a note with its source
+        if (fixed := without_a_wrong_vector(response.content)) != response.content:
+            logger.warning("answer validator: a wrong vector of leishmaniasis was cut")
+            response = response.model_copy(update={"content": fixed})
         # Collaudo, round 2: the owner's weight change told the other way round, and a verdict on
         # a ration nobody can judge without a reference, go (v1 and v2: no prompt change in v1).
         cut = self._without_wrong_figures(data, response.content)
@@ -4989,6 +5075,11 @@ class ChatOrchestrator:
         effective_species: str,
     ) -> None:
         if self._answer_cache is None:
+            return
+        # Last guard: an answer that names this animal is about it, not about the species,
+        # and is never shared with other owners.
+        if _names_the_pet(answer, data.pet_name):
+            logger.warning("answer cache: answer names the pet, not stored")
             return
         now = datetime.now(UTC)
         try:

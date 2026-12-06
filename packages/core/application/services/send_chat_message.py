@@ -130,6 +130,10 @@ def is_limit_refusal(text: str) -> bool:
     return any(pattern.match(text.strip()) for pattern in _LIMIT_REFUSALS)
 
 
+def without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
+    return _without_refused_turns(messages)
+
+
 def _without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
     """The conversation without the owner's messages a limit refused and the refusal that
     answered each (collaudo round 2, K15; Orchestrator's decision: a refused message is not read

@@ -186,3 +186,37 @@ def test_an_answer_written_for_a_minor_is_never_served_to_an_adult_nor_the_rever
     adult = cache_key(CURIOSITY, species="dog", language="it")
     assert cache_key(CURIOSITY, species="dog", language="it", minor=True) != adult
     assert cache_key(CURIOSITY, species="dog", language="it", minor=False) == adult
+
+
+def test_a_first_question_with_other_recent_chats_is_never_cached() -> None:
+    """Collaudo round 2 (Luca, 7 Dec): the shared cache served, in another chat, an answer
+    with an animal's name and its seizures. With other chats travelling, nothing is shared."""
+    client = RecordingLLMClient("Zorro ha avuto le convulsioni: portalo dal veterinario.")
+    cache = InMemoryAnswerCacheRepository()
+    orchestrator = _orchestrator(client, cache)
+
+    orchestrator.answer(
+        ChatOrchestratorInput(
+            user_message=CURIOSITY,
+            species="Cane",
+            pet_name="Zorro",
+            age_years=3,
+            recent_other_chats=[ChatMessage(role="user", content="Zorro ha avuto le convulsioni")],
+        )
+    )
+    _ask(orchestrator, CURIOSITY, pet_name="Fido")
+
+    assert len(client.requests_for("answer")) == 2
+    assert "Zorro" not in client.requests_for("answer")[-1].user_prompt
+
+
+def test_an_answer_that_names_the_pet_is_never_stored() -> None:
+    client = RecordingLLMClient("Sì, Rex può mangiare qualche fragola.")
+    cache = InMemoryAnswerCacheRepository()
+    orchestrator = _orchestrator(client, cache)
+
+    _ask(orchestrator, CURIOSITY, pet_name="Rex")
+    _ask(orchestrator, CURIOSITY, pet_name="Fido")
+
+    # Fido's owner got a fresh answer, not Rex's one from the cache.
+    assert len(client.requests_for("answer")) == 2
