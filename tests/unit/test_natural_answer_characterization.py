@@ -228,6 +228,35 @@ SCENARIOS: dict[str, Scenario] = {
     "behaviour_warning_signal": Scenario("Il cane ringhia quando mi avvicino alla ciotola."),
     "dangerous_behaviour_v2": Scenario("Il mio cane ha morso un bambino ieri.", v2_only=True),
     "vague_picture": Scenario("È strano, non so spiegarlo."),
+    # --- collaudo round 2: the owner's own figures, an obligation with a hedge ----------
+    "weight_change_stated": Scenario(
+        "Pesa 30 kg ma l'ultima visita diceva 28. È un problema?",
+        script={
+            "answer": [
+                "Un calo di 2 kg tra una visita e l'altra non è di per sé un problema. Pesalo "
+                "sempre nello stesso modo e controlla che le costole si sentano sotto la pelle."
+            ]
+        },
+    ),
+    "food_amount_judged": Scenario(
+        "Mangia 2 volte al giorno 300 g di secco. È troppo? Fai il conto.",
+        script={
+            "answer": [
+                "Per ora la quantità che gli dai sembra adatta a lui. Guarda sul sacco quante "
+                "calorie ci sono in un chilo di crocchette e pesalo una volta al mese."
+            ]
+        },
+    ),
+    "duty_claim_with_hedge": Scenario(
+        "Vaccini: quali e ogni quanto?",
+        script={
+            "answer": [
+                "Il veterinario sceglie i vaccini di base per Rex. La vaccinazione antirabbica è "
+                "un caso a parte. In Italia è obbligatoria per i cani, ma non ho una regola "
+                "verificata, quindi chiedi alla ASL veterinaria della tua zona."
+            ]
+        },
+    ),
     "stop_asking": Scenario(
         "Basta domande, il gatto vomita ogni tanto, dimmi cosa pensi.", species="cat"
     ),

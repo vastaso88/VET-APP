@@ -234,6 +234,34 @@ void main() {
       );
     });
 
+    test('any other refusal is shown in the sentence the backend wrote in the app language',
+        () async {
+      await useLanguageVariant('de');
+      String? language;
+      final repository = _repository(MockClient((request) async {
+        language = request.headers['Accept-Language'];
+        return http.Response.bytes(
+          utf8.encode(jsonEncode({
+            'detail': 'Questo annuncio non si può più modificare.',
+            'code': 'marketplace_listing_not_editable',
+            'message': 'Diese Anzeige kann nicht mehr bearbeitet werden.',
+          })),
+          400,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }));
+
+      await expectLater(
+        repository.updateListing(_listing(), requesterId: 'seller-1'),
+        throwsA(isA<ListingRejectedException>().having(
+          (e) => e.message,
+          'message',
+          'Diese Anzeige kann nicht mehr bearbeitet werden.',
+        )),
+      );
+      expect(language, 'de');
+    });
+
     test('a deletion goes through the backend, only for its author', () async {
       final seen = <http.Request>[];
       var status = 200;

@@ -91,7 +91,9 @@ def weight_history_for_prompt(measurements: list[WeightMeasurement], today: date
     percent = 100 * change / first.weight_kg
     days = (last.measured_at - first.measured_at).days
     sign = "+" if change > 0 else "-" if change < 0 else ""
+    # The direction in a word too (collaudo round 2: a sign alone was read the other way round).
+    word = "an increase" if change > 0 else "a decrease" if change < 0 else "no change"
     return (
         f"{listed}. From the first to the last: {sign}{format_weight_kg(abs(change))} "
-        f"({sign}{abs(percent):.0f}%) in {days} days"
+        f"({sign}{abs(percent):.0f}%) in {days} days, {word}"
     )

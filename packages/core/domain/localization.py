@@ -579,6 +579,73 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
         "de": "Sie haben heute schon {max} Meldungen gesendet: Versuchen Sie es morgen wieder.",
         "fr": "Vous avez déjà envoyé {max} signalements aujourd'hui : réessayez demain.",
     },
+    # Refusals of the Mercatino and of the events (collaudo giro 2, Thomas): `detail` stays what
+    # the installed apps compare; these are the `message`. The first three are the reviewed
+    # sentences the app shows (app_*.arb: marketplaceNoAnimalsMessage, ...NoContacts...,
+    # ...NoMedicines...).
+    "marketplace_animals_refused": {
+        "it": "Sul Mercatino si vendono solo oggetti per animali, non animali.",
+        "en": "Only items for animals are sold on the marketplace, not animals.",
+        "es": "En el mercadillo solo se venden objetos para animales, no animales.",
+        "de": "Auf dem Gebrauchtmarkt werden nur Artikel für Tiere verkauft, keine Tiere.",
+        "fr": "Sur le marché de l'occasion, on ne vend que des objets pour animaux, pas d'animaux.",
+    },
+    "marketplace_contacts_refused": {
+        "it": "Nell'annuncio non inserire telefoni, email, siti web o profili social.",
+        "en": "Do not put phone numbers, emails, websites or social profiles in the listing.",
+        "es": "No incluyas teléfonos, correos, sitios web ni perfiles sociales en el anuncio.",
+        "de": "Geben Sie in der Anzeige keine Telefonnummern, E-Mail-Adressen, Websites oder Social-Media-Profile an.",
+        "fr": "N'indiquez pas de numéros de téléphone, d'e-mails, de sites web ou de profils sociaux dans l'annonce.",
+    },
+    "marketplace_medicines_refused": {
+        "it": "Annuncio non pubblicato: il testo nomina un farmaco o un prodotto con principi attivi (per esempio un collare o una pipetta antiparassitari, o uno shampoo medicato), che non sono ammessi nel Mercatino.",
+        "en": "Listing not published: the text names a medicine or a product with active ingredients (for example a flea and tick collar or pipette, or a medicated shampoo), which are not allowed on the marketplace.",
+        "es": "Anuncio no publicado: el texto nombra un medicamento o un producto con principios activos (por ejemplo, un collar o una pipeta antiparasitarios, o un champú medicado), que no se admiten en el mercadillo.",
+        "de": "Anzeige nicht veröffentlicht: Der Text nennt ein Arzneimittel oder ein Produkt mit Wirkstoffen (zum Beispiel ein Halsband oder eine Pipette gegen Parasiten oder ein medizinisches Shampoo), die auf dem Gebrauchtmarkt nicht erlaubt sind.",
+        "fr": "Annonce non publiée : le texte mentionne un médicament ou un produit contenant des principes actifs (par exemple un collier ou une pipette antiparasitaires, ou un shampooing médicamenteux), qui ne sont pas admis sur le marché de l'occasion.",
+    },
+    "marketplace_photo_refused": {
+        "it": "Le foto di un annuncio si possono caricare solo dall'app.",
+        "en": "Listing photos can only be uploaded from the app.",
+        "es": "Las fotos de un anuncio solo se pueden subir desde la aplicación.",
+        "de": "Fotos einer Anzeige können nur über die App hochgeladen werden.",
+        "fr": "Les photos d'une annonce ne peuvent être ajoutées que depuis l'application.",
+    },
+    "marketplace_listing_not_editable": {
+        "it": "Questo annuncio non si può più modificare.",
+        "en": "This listing can no longer be edited.",
+        "es": "Este anuncio ya no se puede modificar.",
+        "de": "Diese Anzeige kann nicht mehr bearbeitet werden.",
+        "fr": "Cette annonce ne peut plus être modifiée.",
+    },
+    "marketplace_country_unsupported": {
+        "it": "Paese non supportato per il Mercatino.",
+        "en": "This country is not supported on the marketplace.",
+        "es": "Este país no está disponible en el mercadillo.",
+        "de": "Dieses Land wird auf dem Gebrauchtmarkt nicht unterstützt.",
+        "fr": "Ce pays n'est pas pris en charge sur le marché de l'occasion.",
+    },
+    "marketplace_radius_invalid": {
+        "it": "Il raggio di ricerca deve essere tra {min} e {max} km.",
+        "en": "The search radius must be between {min} and {max} km.",
+        "es": "El radio de búsqueda debe estar entre {min} y {max} km.",
+        "de": "Der Suchradius muss zwischen {min} und {max} km liegen.",
+        "fr": "Le rayon de recherche doit être compris entre {min} et {max} km.",
+    },
+    "events_window_reversed": {
+        "it": "La fine del periodo è prima dell'inizio.",
+        "en": "The end of the period is before its start.",
+        "es": "El final del periodo es anterior a su inicio.",
+        "de": "Das Ende des Zeitraums liegt vor seinem Beginn.",
+        "fr": "La fin de la période est antérieure à son début.",
+    },
+    "events_window_too_wide": {
+        "it": "Il periodo è troppo lungo: al massimo {days} giorni.",
+        "en": "The period is too long: {days} days at most.",
+        "es": "El periodo es demasiado largo: {days} días como máximo.",
+        "de": "Der Zeitraum ist zu lang: höchstens {days} Tage.",
+        "fr": "La période est trop longue : {days} jours au maximum.",
+    },
     # The Mercatino (collaudo F24): an ad that is not there (or not the caller's), and the two
     # refusals of a message. `detail` of the last two stays the code the installed apps read.
     "listing_not_found": {

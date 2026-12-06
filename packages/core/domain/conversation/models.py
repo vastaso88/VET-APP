@@ -60,6 +60,11 @@ class ChatMessage(BaseModel):
     # chat) is made from these, so it never depends on anything the app sends. A message from
     # before the mark existed has None and is not counted.
     counted_as_question: bool | None = None
+    # On the owner's messages, set by the server only: the message was refused by a limit (the
+    # plan's daily questions, the chat's, the provider's quota) and got no answer. It never
+    # enters the memory of the pet's other chats (collaudo round 2, K15: a new chat raised a
+    # symptom written only in a refused message).
+    refused_by_limit: bool | None = None
 
 
 # Fields of Conversation that never leave the backend (see public_dump).
@@ -81,7 +86,7 @@ INTERNAL_CONVERSATION_FIELDS: frozenset[str] = frozenset(
 
 # Fields of a message that never leave the backend (the app does not read them).
 _SERVER_ONLY_MESSAGE_FIELDS: frozenset[str] = frozenset(
-    {"state_after", "record_shared", "counted_as_question"}
+    {"state_after", "record_shared", "counted_as_question", "refused_by_limit"}
 )
 
 

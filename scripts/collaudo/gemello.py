@@ -380,6 +380,19 @@ def controllo(gemello: Gemello, *, domanda: bool = False) -> list[str]:
             "il server NON è collegato al gemello"
         )
         return problems
+    # With CONSENT_ENFORCEMENT_ENABLED on the twin (round 2) every route answers 403
+    # consent_required until Terms, Privacy and the emergency notice are accepted in their
+    # current version: the control account accepts them as the app's sign-up does.
+    for key in ("terms_of_service", "privacy_policy", "emergency_notice"):
+        accepted = chiama(
+            "POST",
+            f"{gemello.api_url}/account/consents",
+            headers={"Authorization": f"Bearer {token}"},
+            body={"consent_key": key, "granted": True},
+            bypass=gemello.bypass,
+        )
+        if not accepted.ok:
+            problems.append(f"consenso {key} non registrato (HTTP {accepted.status})")
     status = chiama(
         "GET",
         f"{gemello.api_url}/subscription/status",

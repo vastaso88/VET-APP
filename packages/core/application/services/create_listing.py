@@ -14,6 +14,7 @@ from packages.core.application.services.listing_photos import (
 )
 from packages.core.application.services.listing_review import confirmed_terms, new_review
 from packages.core.domain.geo.models import Coordinates, approximate_coordinates
+from packages.core.domain.localized_errors import LocalizedValidationError
 from packages.core.domain.marketplace.animal_policy import (
     ANIMAL_POLICY_MESSAGE,
     offers_animals,
@@ -32,7 +33,7 @@ from packages.core.domain.marketplace.models import (
     MarketplaceListing,
 )
 from packages.core.domain.territory.rules import is_known_country, normalize_country
-from packages.shared.errors.base import ContentRefusedError, ValidationError
+from packages.shared.errors.base import ContentRefusedError
 
 
 class CreateListingInput(BaseModel):
@@ -75,22 +76,31 @@ class CreateListingService:
 
     def execute(self, data: CreateListingInput) -> CreateListingOutput:
         if not is_known_country(data.country):
-            raise ValidationError("Paese non supportato per il Mercatino.")
+            raise LocalizedValidationError(
+                "marketplace_country_unsupported",
+                detail="Paese non supportato per il Mercatino.",
+            )
         country = normalize_country(data.country)
         # The Mercatino sells things for animals, never animals, in every
         # country: this is the check that decides, whatever the app did.
         if offers_animals(data.title, data.description):
-            raise ValidationError(ANIMAL_POLICY_MESSAGE)
+            raise LocalizedValidationError(
+                "marketplace_animals_refused", detail=ANIMAL_POLICY_MESSAGE
+            )
         # The text is public to every owner nearby: no phone numbers, e-mails,
         # web sites or handles in it; and no veterinary medicines (retail only
         # by authorised sellers, Reg. (EU) 2019/6).
         if contains_contact_details(data.title, data.description):
-            raise ValidationError(CONTACT_POLICY_MESSAGE)
+            raise LocalizedValidationError(
+                "marketplace_contacts_refused", detail=CONTACT_POLICY_MESSAGE
+            )
         refused = refused_terms(data.title, data.description)
         if refused:
             # One refusal for medicines and active substances, in the words the installed
             # apps already know. Nothing of the text is kept.
-            raise ContentRefusedError(MEDICINE_POLICY_MESSAGE, terms=refused)
+            raise ContentRefusedError(
+                MEDICINE_POLICY_MESSAGE, terms=refused, key="marketplace_medicines_refused"
+            )
         plan = plan_photos(data.photo_urls, data.owner_id, self._vault)
         terms = confirmed_terms(
             data.title,

@@ -11,7 +11,7 @@ from packages.core.application.services.get_user_location import (
 )
 from packages.core.domain.events.abroad import is_near_border, is_shown_abroad
 from packages.core.domain.geo.models import Coordinates
-from packages.shared.errors.base import ValidationError
+from packages.core.domain.localized_errors import LocalizedValidationError
 
 logger = logging.getLogger(__name__)
 
@@ -49,11 +49,19 @@ class ListEventsService:
     def execute(self, data: ListEventsInput) -> ListEventsOutput:
         country = data.country.strip().upper()
         if len(country) != 2 or not country.isalpha():
-            raise ValidationError("country must be a two-letter code")
+            raise LocalizedValidationError(
+                "event_country_invalid", detail="country must be a two-letter code"
+            )
         if data.to_day < data.from_day:
-            raise ValidationError("the end of the window is before its start")
+            raise LocalizedValidationError(
+                "events_window_reversed", detail="the end of the window is before its start"
+            )
         if data.to_day - data.from_day > MAX_WINDOW:
-            raise ValidationError("the window is too wide")
+            raise LocalizedValidationError(
+                "events_window_too_wide",
+                detail="the window is too wide",
+                days=MAX_WINDOW.days,
+            )
         own = self._repository.list_public(
             country=country, from_day=data.from_day, to_day=data.to_day
         )

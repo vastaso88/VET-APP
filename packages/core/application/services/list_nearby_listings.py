@@ -7,12 +7,12 @@ from packages.core.application.ports.marketplace_listing_repository import (
 )
 from packages.core.domain.geo.bounding_box import bounding_box
 from packages.core.domain.geo.models import Coordinates, haversine_distance_km
+from packages.core.domain.localized_errors import LocalizedValidationError
 from packages.core.domain.marketplace.models import ListingCategory, MarketplaceListing
 from packages.core.domain.territory.rules import (
     MARKETPLACE_MAX_RADIUS_KM,
     MARKETPLACE_MIN_RADIUS_KM,
 )
-from packages.shared.errors.base import ValidationError
 
 
 class ListNearbyListingsInput(BaseModel):
@@ -52,9 +52,10 @@ class ListNearbyListingsService:
     def execute(self, data: ListNearbyListingsInput) -> ListNearbyListingsOutput:
         radius = data.max_distance_km
         if not MARKETPLACE_MIN_RADIUS_KM <= radius <= MARKETPLACE_MAX_RADIUS_KM:
-            raise ValidationError(
-                "Il raggio di ricerca deve essere tra "
-                f"{MARKETPLACE_MIN_RADIUS_KM:g} e {MARKETPLACE_MAX_RADIUS_KM:g} km."
+            raise LocalizedValidationError(
+                "marketplace_radius_invalid",
+                min=f"{MARKETPLACE_MIN_RADIUS_KM:g}",
+                max=f"{MARKETPLACE_MAX_RADIUS_KM:g}",
             )
 
         # Distance is the filter: a buyer near a border also sees the ads just

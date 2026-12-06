@@ -25,12 +25,22 @@ class ValidationError(VetAppError):
 
 class ContentRefusedError(ValidationError):
     """The text of an ad is refused: `detail` is the sentence the app already compares,
-    `terms` the words the automatic check found, so the seller reads them (DSA art. 17)."""
+    `terms` the words the automatic check found, so the seller reads them (DSA art. 17).
+    [key] is the sentence in the catalogue of localization.py: the API adds it as `message`,
+    in the language of whoever asked."""
 
-    def __init__(self, message: str, *, terms: list[str], code: str = "content_refused") -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        terms: list[str],
+        code: str = "content_refused",
+        key: str | None = None,
+    ) -> None:
         super().__init__(message)
         self.terms = terms
         self.code = code
+        self.key = key
 
 
 class RequirementMissingError(ValidationError):

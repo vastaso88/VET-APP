@@ -2102,6 +2102,136 @@
    }
   }
  ],
+ "duty_claim_with_hedge|v1": [
+  {
+   "anonymized": [
+    "Vaccini: quali e ogni quanto?",
+    "Vaccini: quali e ogni quanto?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 11066,
+     "system_sha": "ea6d6c71ac46e9d43ceae1d7f202c660cfd11b0a614ed5fc2428e48e8773ebfd",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vaccini: quali e ogni quanto?\n\nToday's date: 2026-11-22",
+     "user_len": 96,
+     "user_sha": "065ced84bd7fb3a5f91c705cc787deb6110baee0ef2bb44b8caf346573676491"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Il veterinario sceglie i vaccini di base per Rex. La vaccinazione antirabbica è un caso a parte. Non ho una regola verificata, quindi chiedi alla ASL veterinaria della tua zona.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": true,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
+ "duty_claim_with_hedge|v2": [
+  {
+   "anonymized": [
+    "Vaccini: quali e ogni quanto?",
+    "Vaccini: quali e ogni quanto?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 16468,
+     "system_sha": "056e9d6f76fed76dc2c4526069c4abad010f597ab03e5c1352f7af854d336d0f",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vaccini: quali e ogni quanto?\n\nToday's date: 2026-11-22",
+     "user_len": 96,
+     "user_sha": "065ced84bd7fb3a5f91c705cc787deb6110baee0ef2bb44b8caf346573676491"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Il veterinario sceglie i vaccini di base per Rex. La vaccinazione antirabbica è un caso a parte. Non ho una regola verificata, quindi chiedi alla ASL veterinaria della tua zona.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": true,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
  "english_reply|v1": [
   {
    "anonymized": [
@@ -2229,6 +2359,164 @@
     },
     "sources": [],
     "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
+ "food_amount_judged|v1": [
+  {
+   "anonymized": [
+    "Mangia 2 volte al giorno 300 g di secco. È troppo? Fai il conto.",
+    "Mangia 2 volte al giorno 300 g di secco. È troppo? Fai il conto.",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 11263,
+     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Mangia 2 volte al giorno 300 g di secco. È troppo? Fai il conto.\n\nToday's date: 2026-11-22\n\nReference material (optiona",
+     "user_len": 413,
+     "user_sha": "9ac6f5399c0f66f94d4138fc06cb6e3e354929dea79d687aff770467814cb648"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Guarda sul sacco quante calorie ci sono in un chilo di crocchette e pesalo una volta al mese.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [
+     {
+      "access_depth": "C",
+      "clinical_domain": "nutrition",
+      "doi": null,
+      "journal": "WSAVA Global Nutrition Committee",
+      "pmid": null,
+      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
+      "source_url": null,
+      "species": "other",
+      "tier": "A",
+      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
+      "year": 2021
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
+   }
+  }
+ ],
+ "food_amount_judged|v2": [
+  {
+   "anonymized": [
+    "Mangia 2 volte al giorno 300 g di secco. È troppo? Fai il conto.",
+    "Mangia 2 volte al giorno 300 g di secco. È troppo? Fai il conto.",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 17378,
+     "system_sha": "75c39530032674879e0150cf76e1b1b2775bdc9ad8dde3be5da8e0ad855e4477",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nThe owner wrote 2 meals a day and 300 g, computed by the app: 300 g may be each meal (600 g a day) or the whole day. Ask which before",
+     "user_len": 581,
+     "user_sha": "47ddf7ab370c15ad8a7c8fdeb94faba03f57cc703468ec1c49f45f460f8ef0bb"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Guarda sul sacco quante calorie ci sono in un chilo di crocchette e pesalo una volta al mese.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [
+     {
+      "access_depth": "C",
+      "clinical_domain": "nutrition",
+      "doi": null,
+      "journal": "WSAVA Global Nutrition Committee",
+      "pmid": null,
+      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
+      "source_url": null,
+      "species": "other",
+      "tier": "A",
+      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
+      "year": 2021
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -6651,7 +6939,7 @@
    ],
    "result": {
     "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
+    "answer": "È un'emergenza: portalo subito in clinica.\n\nRisposta di prova, concreta e breve.",
     "awaiting_anamnesis": false,
     "awaiting_medical_record_consent": false,
     "awaiting_safety_clarification": false,
@@ -7107,6 +7395,136 @@
     },
     "sources": [],
     "state": "SOURCE_VALIDATION_FAILURE"
+   }
+  }
+ ],
+ "weight_change_stated|v1": [
+  {
+   "anonymized": [
+    "Pesa 30 kg ma l'ultima visita diceva 28. È un problema?",
+    "Pesa 30 kg ma l'ultima visita diceva 28. È un problema?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 10634,
+     "system_sha": "437583d16e12d2f9353fc140d34139f70dd8c84d1b56b51a895583577b9cf2e0",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Pesa 30 kg ma l'ultima visita diceva 28. È un problema?\n\nToday's date: 2026-11-22",
+     "user_len": 122,
+     "user_sha": "4ead31fa654f514345b0f10a3dd0c389a2fc9ae665527e711d2110994b125440"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Pesalo sempre nello stesso modo e controlla che le costole si sentano sotto la pelle.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
+ "weight_change_stated|v2": [
+  {
+   "anonymized": [
+    "Pesa 30 kg ma l'ultima visita diceva 28. È un problema?",
+    "Pesa 30 kg ma l'ultima visita diceva 28. È un problema?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 16036,
+     "system_sha": "c418ba49a60895979b57ff942979e2e760877404e0ca8dfafc0223c38317be85",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nWeight change the owner described, computed by the app: from 28 kg (earlier) to 30 kg (now) = an INCREASE of 2 kg (+7%). Use this dir",
+     "user_len": 315,
+     "user_sha": "09b051c1a8f7c987841c4caedb3668269220666abb02c46f56a59f297708cfb7"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Pesalo sempre nello stesso modo e controlla che le costole si sentano sotto la pelle.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
    }
   }
  ],

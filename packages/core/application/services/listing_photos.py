@@ -37,7 +37,9 @@ _OWNER_LISTINGS = 1000
 
 
 def photo_refused() -> ContentRefusedError:
-    return ContentRefusedError(PHOTO_POLICY_MESSAGE, terms=[], code="photo_refused")
+    return ContentRefusedError(
+        PHOTO_POLICY_MESSAGE, terms=[], code="photo_refused", key="marketplace_photo_refused"
+    )
 
 
 class PhotoPlan(BaseModel):

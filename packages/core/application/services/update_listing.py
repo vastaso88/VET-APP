@@ -15,6 +15,7 @@ from packages.core.application.services.listing_photos import (
 from packages.core.application.services.listing_review import confirmed_terms, new_review
 from packages.core.domain.common.entity import utc_now
 from packages.core.domain.geo.models import Coordinates, approximate_coordinates
+from packages.core.domain.localized_errors import LocalizedValidationError
 from packages.core.domain.marketplace.animal_policy import (
     ANIMAL_POLICY_MESSAGE,
     offers_animals,
@@ -37,7 +38,7 @@ from packages.core.domain.marketplace.models import (
     MarketplaceListing,
 )
 from packages.core.domain.territory.rules import is_known_country, normalize_country
-from packages.shared.errors.base import ContentRefusedError, ValidationError
+from packages.shared.errors.base import ContentRefusedError
 
 
 class UpdateListingInput(BaseModel):
@@ -84,23 +85,35 @@ class UpdateListingService:
         current = self._repository.get(data.listing_id)
         # Someone else's ad looks exactly like a missing one.
         if current is None or current.owner_id != data.owner_id:
-            raise ValidationError("Annuncio non trovato.")
+            raise LocalizedValidationError("listing_not_found", detail="Annuncio non trovato.")
         if current.status not in ("active", "reserved"):
-            raise ValidationError("Questo annuncio non si può più modificare.")
+            raise LocalizedValidationError(
+                "marketplace_listing_not_editable",
+                detail="Questo annuncio non si può più modificare.",
+            )
         if not is_known_country(data.country):
-            raise ValidationError("Paese non supportato per il Mercatino.")
+            raise LocalizedValidationError(
+                "marketplace_country_unsupported",
+                detail="Paese non supportato per il Mercatino.",
+            )
         if offers_animals(data.title, data.description):
-            raise ValidationError(ANIMAL_POLICY_MESSAGE)
+            raise LocalizedValidationError(
+                "marketplace_animals_refused", detail=ANIMAL_POLICY_MESSAGE
+            )
         # The text is public to every owner nearby: no phone numbers, e-mails,
         # web sites or handles in it; and no veterinary medicines (retail only
         # by authorised sellers, Reg. (EU) 2019/6).
         if contains_contact_details(data.title, data.description):
-            raise ValidationError(CONTACT_POLICY_MESSAGE)
+            raise LocalizedValidationError(
+                "marketplace_contacts_refused", detail=CONTACT_POLICY_MESSAGE
+            )
         refused = refused_terms(data.title, data.description)
         if refused:
             # One refusal for medicines and active substances, in the words the installed
             # apps already know. Nothing of the text is kept.
-            raise ContentRefusedError(MEDICINE_POLICY_MESSAGE, terms=refused)
+            raise ContentRefusedError(
+                MEDICINE_POLICY_MESSAGE, terms=refused, key="marketplace_medicines_refused"
+            )
 
         plan = plan_photos(data.photo_urls, data.owner_id, self._vault, current)
         latest = None
