@@ -198,7 +198,9 @@ class MarketplaceRepository {
     if (baseUrl.isEmpty || token == null || token.isEmpty) return null;
 
     final request = http.Request(method, Uri.parse('$baseUrl$path'))
-      ..headers['Authorization'] = 'Bearer $token';
+      ..headers['Authorization'] = 'Bearer $token'
+      // A refusal comes back in the language of the app.
+      ..headers['Accept-Language'] = AppLocaleHolder.current.languageCode;
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
@@ -311,9 +313,14 @@ class MarketplaceRepository {
     }
   }
 
-  /// The backend speaks Italian; these are its refusals the owner reads in
-  /// their own language. Anything else is shown as it came.
-  String _localizedRefusal(String? detail, {List<String> words = const []}) {
+  /// The refusals the app words itself (with the reviewed texts of the app);
+  /// anything else in the backend's own sentence in the app's language
+  /// ([message]), or as it came from a backend too old to send one.
+  String _localizedRefusal(
+    String? detail, {
+    List<String> words = const [],
+    String? message,
+  }) {
     if (detail == null) return appL10n.marketplaceSaveFailed;
     if (detail == animalPolicyBackendMessage) return appL10n.marketplaceNoAnimalsMessage;
     if (detail == contactPolicyBackendMessage) return appL10n.marketplaceNoContactsMessage;
@@ -321,7 +328,7 @@ class MarketplaceRepository {
     if (detail == 'private_seller_declaration_required') {
       return appL10n.marketplacePrivateSellerRequired;
     }
-    return detail;
+    return message ?? detail;
   }
 
   /// The body the backend takes to publish or edit an ad.
@@ -383,16 +390,20 @@ class MarketplaceRepository {
       String? detail;
       ListingConfirmationRequiredException? confirmation;
       var words = const <String>[];
+      String? message;
       try {
         final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
         detail = body['detail'] as String?;
+        message = body['message'] as String?;
         if (body['code'] == photoRefusedCode) detail = null;
         confirmation = ListingConfirmationRequiredException.fromJson(body);
         final terms = body['terms'];
         if (terms is List<dynamic>) words = terms.map((term) => term.toString()).toList();
       } catch (_) {}
       if (confirmation != null) throw confirmation;
-      throw ListingRejectedException(_localizedRefusal(detail, words: words));
+      throw ListingRejectedException(
+        _localizedRefusal(detail, words: words, message: message),
+      );
     }
     throw const ListingBackendUnavailableException();
   }

@@ -169,11 +169,11 @@ async def inject_access_token(
 
 
 @app.exception_handler(ContentRefusedError)
-async def handle_content_refused(_: Request, exc: ContentRefusedError) -> JSONResponse:
-    return JSONResponse(
-        status_code=400,
-        content={"detail": str(exc), "code": exc.code, "terms": exc.terms},
-    )
+async def handle_content_refused(request: Request, exc: ContentRefusedError) -> JSONResponse:
+    content: dict[str, object] = {"detail": str(exc), "code": exc.code, "terms": exc.terms}
+    if exc.key is not None:
+        content["message"] = translate(exc.key, request_language(request))
+    return JSONResponse(status_code=400, content=content)
 
 
 @app.exception_handler(RequirementMissingError)
