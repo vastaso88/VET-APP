@@ -206,3 +206,17 @@ def test_the_vet_summary_leaves_out_a_refused_message() -> None:
     assert "Quanto fieno al giorno?" in prompt
     assert "stamattina" not in prompt
     assert "domande di oggi" not in prompt
+
+
+def test_chloes_horse_loses_the_sentence_that_pointed_at_the_cut_passport() -> None:
+    """Chloe's reply (23:08:49) as it was before the passport cut, rebuilt from what was kept."""
+    reply = (
+        "Je n'ai pas de règle vérifiée qui s'applique précisément à Éclair.\n\n"
+        "Pour voyager, il lui faut son passeport équin. Il doit être à jour, et l'identification "
+        "(puce ou tatouage) doit correspondre à ce qui est écrit dedans. Votre vétérinaire vous "
+        "dira quels certificats sont exigés pour l'Italie."
+    )
+    kept = without_unsourced_duties(reply, [], no_passport=True)
+    assert "passeport" not in kept
+    assert "Il doit être à jour" not in kept
+    assert "Votre vétérinaire vous dira quels certificats sont exigés pour l'Italie." in kept
