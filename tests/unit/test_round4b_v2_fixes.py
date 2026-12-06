@@ -133,7 +133,7 @@ def test_a_new_chat_sees_the_serious_case_of_another_chat() -> None:
     _ask(llm, "che miglio le compro?", other_chats=_SERIOUS_ELSEWHERE)
 
     (request,) = llm.requests_for("answer")
-    assert "Other conversations about this animal in the last 24 hours" in request.user_prompt
+    assert "Other recent conversations about this animal" in request.user_prompt
     assert "feci verdi" in request.user_prompt
     assert "OTHER RECENT CONVERSATIONS" in request.system_prompt
 

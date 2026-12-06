@@ -3400,12 +3400,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 16617,
-     "system_sha": "e382d16b965dbca872688843c33ab256ba4562741f58a1317c2966404e551759",
+     "system_len": 16603,
+     "system_sha": "02c25551dc7d83cd4e02680161868e3113359e23d76b14efbcdd25be4f19982f",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nOther conversations about this animal in the last 24 hours:\nuser: ieri sera ha mangiato un giglio\nassistant: Vai dal vet adesso.\n\nUse",
-     "user_len": 223,
-     "user_sha": "743f9cdd4f98c2d2f6f5d9dbf3e7794740796e8b35e1620151d3b7b0f356a853"
+     "user_head": "Pet name: Rex\nSpecies: dog\nOther recent conversations about this animal (when something happened is only what the owner wrote there):\nuser: ieri sera ha mangiat",
+     "user_len": 270,
+     "user_sha": "5d1432790b2fabb9b587e1eb8b295bdb93c4aa1df2c1259c727e2a3bd1190c07"
     },
     {
      "cacheable_system_chars": 0,
@@ -3416,9 +3416,9 @@
      "system_len": 4145,
      "system_sha": "f3e4f11aa4bccc3769c3e4b5918707c2ff34fe5688ad48236aca4c5792ac2174",
      "temperature": 0.0,
-     "user_head": "Other conversations about this animal in the last 24 hours:\nuser: ieri sera ha mangiato un giglio\nassistant: Vai dal vet adesso.\n\n\nOwner's last message: Che pet",
-     "user_len": 233,
-     "user_sha": "3f53c89f3d831bae8e40c7961c557993d3afa7606018a5cef516ae4c8f18b080"
+     "user_head": "Other recent conversations about this animal (when something happened is only what the owner wrote there):\nuser: ieri sera ha mangiato un giglio\nassistant: Vai ",
+     "user_len": 280,
+     "user_sha": "937c440e9c340acdf0baf05148ce5587abd9efb0dcc0472df582b6c070611ee3"
     }
    ],
    "result": {

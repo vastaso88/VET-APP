@@ -770,7 +770,7 @@ GUARD_FOLLOW_UP_PROMPT = (
 # another chat on the same animal hours before.
 _OTHER_CHATS_V2 = (
     "OTHER RECENT CONVERSATIONS. Before the user message come lines from other "
-    "conversations about this same animal in the last 72 hours. If they describe a serious "
+    "recent conversations about this same animal. If they describe a serious "
     "case, nothing says a vet has seen it and the owner has not said it is resolved or "
     "handled, the case is still open: never call the animal "
     "well or a sign good because the owner now writes about something else, and if it still "
