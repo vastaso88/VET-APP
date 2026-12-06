@@ -147,6 +147,7 @@ from packages.core.domain.knowledge.relevance import (
     relevant_sources,
     topic_terms,
 )
+from packages.core.domain.knowledge.vector_claims import without_a_wrong_vector
 from packages.core.domain.localization import has_translation, translate
 from packages.core.domain.pet_profile.details import describe_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails
@@ -1290,7 +1291,8 @@ class ChatOrchestratorInput(BaseModel):
     # opened in another one. Same consent rule as the history; used only in v2.
     recent_other_chats: list[ChatMessage] = Field(default_factory=list)
     # Everything the owner wrote in the pet's other recent chats (every turn, refused messages
-    # left out): only for what counts as told (K25), never sent to the provider.
+    # left out): for what counts as told (K25); sent (anonymized, like the other chats' lines)
+    # only when a message on health reopens their case.
     other_chats_owner_words: list[str] = Field(default_factory=list)
     situation_model: SituationModel | None = None
     interview_turns_used: int = 0
@@ -2520,6 +2522,18 @@ class ChatOrchestrator:
         if expresses_hopelessness(message):
             texts.append(self._fixed_text(HOPELESSNESS_OPENING, data))
         return sum(_word_count(text) for text in texts)
+
+    def _reopens_the_other_chats(
+        self, data: ChatOrchestratorInput, message: str, health_question: bool
+    ) -> bool:
+        """A later turn of a chat whose pet has other recent chats, and the owner writes about
+        health or names a sign (vomit, diarrhoea, not eating, lethargy, a grave one)."""
+        return bool(
+            self._answer_v2
+            and not data.recent_other_chats
+            and data.other_chats_owner_words
+            and (health_question or describes_a_grave_picture(message) or signs_named(message))
+        )
 
     def _other_chat_reminder_turn(
         self, data: ChatOrchestratorInput, message: str, health_question: bool
@@ -4400,6 +4414,19 @@ class ChatOrchestrator:
         # every reply of the new chat while the owner asks about other things.
         reminder_turn = self._other_chat_reminder_turn(data, message, health_question)
         reminded_already = reminder_turn and not data.recent_other_chats
+        if self._reopens_the_other_chats(data, message, health_question):
+            # Collaudo round 2 (Argo2, Argo3): «Adesso Argo vomita» in the new chat, and the bar
+            # of the other chat was nowhere: its reminder had left the recent history. A message
+            # on health or with a sign brings the owner's words of the other chats back, so the
+            # case is named first and the severity check is due again (better repeat than omit).
+            data = data.model_copy(
+                update={
+                    "recent_other_chats": [
+                        ChatMessage(role="user", content=words)
+                        for words in data.other_chats_owner_words[-4:]
+                    ]
+                }
+            )
         behaviour_anamnesis = decisions.behaviour_anamnesis
         vague_picture = decisions.vague_picture
         second_try = decisions.second_try
@@ -4802,6 +4829,11 @@ class ChatOrchestrator:
                     response_locale=data.language,
                 )
             response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (Marco, 23:08): leishmaniasis is not carried by mosquitoes; the wrong
+        # vector goes, and nothing is said in its place without a note with its source
+        if (fixed := without_a_wrong_vector(response.content)) != response.content:
+            logger.warning("answer validator: a wrong vector of leishmaniasis was cut")
+            response = response.model_copy(update={"content": fixed})
         # Collaudo, round 2: the owner's weight change told the other way round, and a verdict on
         # a ration nobody can judge without a reference, go (v1 and v2: no prompt change in v1).
         cut = self._without_wrong_figures(data, response.content)

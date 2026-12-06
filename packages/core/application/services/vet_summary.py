@@ -29,7 +29,10 @@ from packages.core.application.services.llm_budget import (
     require_feature_allowance,
 )
 from packages.core.application.services.medical_record_context_retriever import italian_date
-from packages.core.application.services.send_chat_message import owner_names_for_anonymization
+from packages.core.application.services.send_chat_message import (
+    owner_names_for_anonymization,
+    without_refused_turns,
+)
 from packages.core.domain.common.language import normalize_language
 from packages.core.domain.conversation.models import (
     ChatMessage,
@@ -241,11 +244,14 @@ class VetSummaryService:
         # Without the record consent (never given, or revoked) the turns written
         # while it was granted stay out, the documents they cited too
         # (Orchestrator decision 2026-11-16).
+        # A message a limit refused had no answer and the owner writes it again: it is not in
+        # the summary either (Orchestrator's decision, collaudo round 2), nor its refusal.
+        answered = without_refused_turns(conversation.messages)
         messages = (
-            conversation.messages
+            answered
             if notes_allowed
             else history_without_record(
-                conversation.messages,
+                answered,
                 conversation_had_consent=conversation.medical_record_consent is True,
             )
         )

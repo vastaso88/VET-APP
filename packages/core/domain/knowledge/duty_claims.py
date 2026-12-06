@@ -165,7 +165,8 @@ def _without_claims(sentence: str, notes: str, carried: set[str], no_passport: b
     rest = kept[0][1] + "".join(sep + clause for sep, clause in kept[1:])
     rest = _LEADING_LINK.sub("", rest.strip(" ,;:"))
     words = len(_LEADING_LINK.sub("", rest_text.strip(" ,;:")).split())  # "also" is no content
-    if not referral and (words < 4 or (_topics(rest_text) and _DUTY_LIKE.search(rest_text))):
+    # "Il doit être à jour" (Chloe, the horse in French): a duty left with no subject goes too.
+    if not referral and (words < 4 or _DUTY_LIKE.search(rest_text)):
         return ""
     if rest and rest[-1] not in ".!?" and sentence.rstrip()[-1:] in ".!?":
         rest += sentence.rstrip()[-1]
@@ -193,8 +194,34 @@ def _rewritten(answer: str, notes: str, no_passport: bool) -> tuple[str, list[st
             kept_lines.append(line)
         elif kept:
             kept_lines.append(" ".join(kept))
+    if cut:
+        kept_lines = _without_orphans(kept_lines)
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
     return (tidy_lists(text) if cut else text), cut
+
+
+# After a cut, a sentence that points at what was cut has nothing to point at (Marco's retry:
+# «Chiedi a loro o al veterinario quali sono quelle attuali.»; Chloe: «Il doit être à jour.»).
+_ORPHAN = re.compile(
+    r"^\W*(?:(?:\w+\s+){0,2}(?:a loro|loro|them|ihnen|leur|leurs|ellos|ellas)\b|"
+    r"(?:questo|questa|questi|queste|cio|this|these|those|dies|diese|dieser|cela|ceci|esto|esta|"
+    r"estos|estas)\b|"
+    r"(?:il|elle|ils|elles|it|they|er|sie|es|ella|el|lui|lei|esso|essa)\s+(?:doit|doivent|deve|"
+    r"devono|must|has to|have to|muss|mussen|debe|deben)\b)"
+)
+
+
+def _without_orphans(lines: list[str]) -> list[str]:
+    out: list[str] = []
+    for line in lines:
+        sentences = [
+            s for s in _SENTENCE_SPLIT.split(line) if not _ORPHAN.search(normalize_for_matching(s))
+        ]
+        if sentences:
+            out.append(" ".join(sentences))
+        elif not line.strip():
+            out.append(line)
+    return out
 
 
 def without_unsourced_duties(
