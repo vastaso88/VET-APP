@@ -31,8 +31,20 @@ _LINES = re.compile(
 _WORDS = re.compile(
     rf"\b{_BEFORE}\s+{_NUMBER}\s+(?:parole|parola|words?|worte?n?|worter|mots?|palabras?)\b"
 )
+_SENTENCE_WORD = r"(?:frase|sentence|satz|phrase)"
+_ONE = (
+    r"(?:una sola|un'unica|un unica|una|one single|a single|one|a|einem einzigen|einem|"
+    r"einen|ein|une seule|une|1)"
+)
 _ONE_SENTENCE = re.compile(
-    r"\b(?:in una frase|con una frase|in one sentence|in einem satz|en une phrase|en una frase)\b"
+    # "in una frase", "answer with one sentence", "in a single sentence"
+    rf"\b(?:in|con|en|mit|with|using)\s+{_ONE}\s+{_SENTENCE_WORD}\b"
+    # collaudo round 2: "Can a rabbit live on a balcony? One sentence." (11 times out of 11 the
+    # length was missed), "Una frase sola.", "Nur ein Satz." — a request of its own, at the start
+    # or at the end of the message
+    rf"|(?:^|[.?!:;]\s*)(?:just |only |solo |nur |seulement )?{_ONE}\s+{_SENTENCE_WORD}"
+    r"(?:\s+sola|\s+only|\s+please|\s+per favore|\s+bitte|\s+s'il te plait|\s+por favor)?"
+    r"\s*(?:[.!:]|$)"
 )
 _BRIEF = re.compile(
     r"\b(?:in breve|brevemente|in poche parole|rispost[ae] (?:breve|corta)|piu cort[ao]|"

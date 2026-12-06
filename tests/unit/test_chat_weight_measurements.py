@@ -454,7 +454,7 @@ def test_the_history_counts_days_and_keeps_the_later_of_two_weighings_of_a_day()
     )
     assert text == (
         "4 kg (1 ottobre); 4,4 kg (20 ottobre). "
-        "From the first to the last: +400 g (+10%) in 19 days"
+        "From the first to the last: +400 g (+10%) in 19 days, an increase"
     )
 
 

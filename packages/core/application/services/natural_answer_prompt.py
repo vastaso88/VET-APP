@@ -303,6 +303,19 @@ _VAGUE_PICTURE_V2 = (
     "exactly is different, since when, whether it eats and drinks as usual. No causes, no "
     "list of advice, no hypothesis the owner did not write. End with the questions."
 )
+# Collaudo round 2 (6/12/2026, v2): «2 volte al giorno 300 g di secco. È troppo?» got «sembra
+# adatta» with no reference and no question. Anamnesis before the answer.
+_FOOD_AMOUNT_V2 = (
+    "THE OWNER ASKS WHETHER AN AMOUNT OF FOOD OR WATER IS RIGHT. Without a reference given "
+    "here (the feeding table or the kcal on the label of that food, the weight trend over "
+    "weeks with the body condition, age and activity) you cannot tell: never say the amount is "
+    "right, suitable, fine, enough, too much or too little, and never work out a ration of "
+    "your own. If the app computed that the amount may be each meal or the whole day, ask "
+    "that first. Say in one sentence what would tell, then ask at most two short questions "
+    "among: the total a day, the food and its kcal or the table on the bag for this weight, "
+    "age and activity. Then what helps now: feeling the ribs and the waist, weighing monthly "
+    "on the same scale."
+)
 # Owner's test 2026-11-16: about 330 words where 120-180 were asked, and a
 # question on data the profile already holds. Said again LAST, where the
 # model weighs it most (the length one not for a report or a long message).
@@ -894,6 +907,7 @@ def build_system_prompt(
     dose_only: bool = False,
     owner_health: bool = False,
     other_chats: bool = False,
+    food_amount: bool = False,
 ) -> str:
     """The system prompt for one reply. Stable parts first (the prefix the
     provider can cache), then the parts that depend on the request: the
@@ -972,6 +986,8 @@ def build_system_prompt(
             parts.append(_OWNER_HEALTH_V2)
         if other_chats:
             parts.append(_OTHER_CHATS_V2)
+        if food_amount:
+            parts.append(_FOOD_AMOUNT_V2)
         parts.append(_OFF_TOPIC_RULE)
         if urgency_doubt:
             parts.append(_URGENCY_DOUBT.replace("{category}", urgency_doubt))

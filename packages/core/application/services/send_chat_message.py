@@ -105,6 +105,23 @@ def questions_today_in(conversation: Conversation, now: datetime | None = None) 
     )
 
 
+def _without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
+    """The conversation without the owner's messages a limit refused and the refusal that
+    answered each (collaudo round 2, K15): what was never answered is not remembered elsewhere."""
+    kept: list[ChatMessage] = []
+    skip_reply = False
+    for message in messages:
+        if message.role == "user":
+            skip_reply = bool(message.refused_by_limit)
+            if not skip_reply:
+                kept.append(message)
+        elif skip_reply:
+            skip_reply = False
+        else:
+            kept.append(message)
+    return kept
+
+
 def _aware(moment: datetime) -> datetime:
     return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
 
@@ -323,7 +340,7 @@ class SendChatMessageService:
         others.sort(key=_last_activity)
         lines: list[ChatMessage] = []
         for other in others[-self._OTHER_CHATS_MAX :]:
-            messages = other.messages
+            messages = _without_refused_turns(other.messages)
             if not record_allowed:
                 messages = history_without_record(
                     messages, conversation_had_consent=other.medical_record_consent is True
@@ -665,6 +682,9 @@ class SendChatMessageService:
             if self._quota_refund is not None:
                 # Provider down, models out of quota: not counted against the owner.
                 self._quota_refund()
+            if orchestrator_result.mode in _UNANSWERED_MODES:
+                # K15: refused by a limit, never remembered by the pet's other chats
+                user_message.refused_by_limit = True
         elif orchestrator_result.question_counted:
             user_message.counted_as_question = True
         reply = ChatMessage(

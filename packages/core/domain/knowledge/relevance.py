@@ -87,6 +87,64 @@ def names_only_other_animals(source: EvidenceSource, species: str) -> bool:
     return bool(named) and species not in named
 
 
+# Within the reptiles and amphibians the family is too wide (collaudo round 2, K02: notes on the
+# leopard gecko under a tortoise's answer). The animals a title names, by group; a gecko is also
+# a lizard, so a note on lizards serves it.
+_REPTILE_GROUPS: dict[str, re.Pattern[str]] = {
+    "chelonian": re.compile(
+        r"\b(?:tortoises?|turtles?|terrapins?|chelonians?|tartarug\w*|testuggin\w*|testudo|"
+        r"schildkrot\w*|tortugas?|tortues?)\b"
+    ),
+    "gecko": re.compile(r"\b(?:geckos?|gec[hk]i|geco|eublepharis|leopardgeckos?)\b"),
+    "chameleon": re.compile(r"\b(?:chameleons?|camaleont\w*|camaleon\w*|chamaleon\w*)\b"),
+    "iguana": re.compile(r"\b(?:iguan\w*|leguan\w*)\b"),
+    "dragon": re.compile(r"\b(?:bearded dragons?|pogona|bartagam\w*|agam\w*)\b"),
+    "lizard": re.compile(r"\b(?:lizards?|lucertol\w*|skinks?|varan\w*|lezards?|eidechse\w*)\b"),
+    "snake": re.compile(
+        r"\b(?:snakes?|pythons?|boas?|serpent\w*|pitone|serpi|colubr\w*|schlang\w*)\b"
+    ),
+    "amphibian": re.compile(
+        r"\b(?:amphibians?|frogs?|toads?|axolotls?|salamand\w*|newts?|anfibi\w*|rane|rana|"
+        r"rospo|tritoni?|frosch\w*|ranas?|grenouilles?)\b"
+    ),
+    # birds too (K02: a note on budgerigars and canaries under the laying hens' answer)
+    "poultry": re.compile(
+        r"\b(?:gallin\w*|poules?|pondeuses?|hens?|chickens?|poultry|huhn|huhner|legehenne\w*|"
+        r"gallinas?|ponedoras?|quail\w*|quaglie?|anatr\w*|ducks?|oche|geese)\b"
+    ),
+    "cage_bird": re.compile(
+        r"\b(?:budgerigars?|budgies?|cockatiels?|parrots?|canar(?:y|ies|ini|ino|i)|pappagall\w*|"
+        r"cocorit\w*|calopsit\w*|perruches?|wellensittich\w*|nymphensittich\w*|kanarien\w*|"
+        r"periquitos?|loros?|canarios?|psittac\w*|finch\w*|diamantin\w*)\b"
+    ),
+}
+
+
+def _reptile_groups(text: str) -> set[str]:
+    return {group for group, words in _REPTILE_GROUPS.items() if words.search(_normalize(text))}
+
+
+def names_another_animal_of_the_family(source: EvidenceSource, specific: str) -> bool:
+    """The title names reptiles, amphibians or birds of a group other than this animal's (a
+    gecko's note for a tortoise, cage birds for laying hens). False when the animal or the
+    source names no group."""
+    pet = _reptile_groups(specific)
+    if pet & {"gecko", "chameleon", "iguana", "dragon"}:
+        pet.add("lizard")  # a note on lizards in general serves every lizard
+    if not pet:
+        return False
+    # "understanding reptiles and amphibians" is about the whole family, not about one group
+    title = _WHOLE_FAMILY.sub(" ", _normalize(f"{source.title} {source.journal or ''}"))
+    named = _reptile_groups(title)
+    return bool(named) and not named & pet
+
+
+_WHOLE_FAMILY = re.compile(
+    r"\b(?:reptiles? (?:and|&) amphibians?|amphibians? (?:and|&) reptiles?|rettili e anfibi|"
+    r"reptilien und amphibien|reptiles et amphibiens|reptiles y anfibios)\b"
+)
+
+
 # A species word is not a topic.
 _SPECIES_WORDS = frozenset(
     """

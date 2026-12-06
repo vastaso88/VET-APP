@@ -9,7 +9,6 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from packages.core.domain.knowledge.answer_validation import without_sentences
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
 
 # What a note may speak of (the notes are in English) and how the answer says it.
@@ -94,34 +93,96 @@ def _claims_a_passport(sentence: str) -> bool:
     return bool(_PASSPORT.search(text)) and not _NOT_A_CLAIM.search(text)
 
 
-def _claims(sentence: str, notes: str) -> bool:
-    text = normalize_for_matching(sentence)
+# A sentence is judged clause by clause (collaudo, round 2: "In Italia è obbligatoria per i cani,
+# ma non ho una regola verificata con le date precise, quindi chiedi alla ASL"): a hedge or a
+# referral after the claim does not take the claim back.
+_CLAUSES = re.compile(
+    r"(\s*(?:[,:;]\s*|\s))(?=(?:ma|pero|tuttavia|quindi|percio|but|so|however|though|aber|doch|"
+    r"also|deshalb|mais|donc|alors|sin embargo|asi que|por eso)\b)"
+)
+_LEADING_LINK = re.compile(
+    r"^(?:ma|però|pero|tuttavia|quindi|perciò|but|so|however|though|aber|doch|also|deshalb|"
+    r"mais|donc|alors|sin embargo|así que|asi que|por eso)\b[,\s]*",
+    re.IGNORECASE,
+)
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?;])\s+")
+
+
+def _topics(text: str) -> set[str]:
+    return {name for name, (_note, in_answer) in _TOPICS.items() if in_answer.search(text)}
+
+
+def _clause_claims(clause: str, notes: str, in_sentence: set[str], carried: set[str]) -> bool:
+    text = normalize_for_matching(clause)
     if not _OBLIGATION.search(text) or _NOT_A_CLAIM.search(text):
         return False
-    return any(
-        in_answer.search(text) and not in_note.search(notes)
-        for in_note, in_answer in _TOPICS.values()
-    )
+    # The topic may sit in another clause of the sentence ("Ein Mikrochip ist vorgeschrieben,
+    # also registrieren Sie ihn") or, with none in the sentence, in the one before ("La
+    # vaccinazione antirabbica è un caso a parte. In Italia è obbligatoria per i cani").
+    topics = _topics(text) or in_sentence or carried
+    return any(not _TOPICS[name][0].search(notes) for name in topics)
+
+
+def _split_clauses(sentence: str) -> list[tuple[str, str]]:
+    """(separator before it, clause): the separators are kept to put the rest back together."""
+    pieces = _CLAUSES.split(sentence)
+    return [("" if i == 0 else pieces[i - 1], pieces[i]) for i in range(0, len(pieces), 2)]
+
+
+def _without_claims(sentence: str, notes: str, carried: set[str], no_passport: bool) -> str | None:
+    """None when nothing in the sentence claims; else what is left of it (maybe '')."""
+    if no_passport and _claims_a_passport(sentence):
+        return ""
+    clauses = _split_clauses(sentence)
+    in_sentence = _topics(normalize_for_matching(sentence))
+    claiming = [_clause_claims(clause, notes, in_sentence, carried) for _sep, clause in clauses]
+    if not any(claiming):
+        return None
+    kept = [pair for pair, claims in zip(clauses, claiming, strict=True) if not claims]
+    # Only a hedge or a referral is worth keeping ("chiedi alla ASL"); a bare remainder goes.
+    if not kept or not _NOT_A_CLAIM.search(normalize_for_matching(" ".join(c for _s, c in kept))):
+        return ""
+    rest = kept[0][1] + "".join(sep + clause for sep, clause in kept[1:])
+    rest = _LEADING_LINK.sub("", rest.strip(" ,;:"))
+    return rest[:1].upper() + rest[1:] if rest else ""
+
+
+def _rewritten(answer: str, notes: str, no_passport: bool) -> tuple[str, list[str]]:
+    kept_lines: list[str] = []
+    cut: list[str] = []
+    for line in answer.split("\n"):
+        carried: set[str] = set()
+        kept: list[str] = []
+        changed = False
+        for sentence in _SENTENCE_SPLIT.split(line):
+            rest = _without_claims(sentence, notes, carried, no_passport)
+            carried = _topics(normalize_for_matching(sentence))
+            if rest is None:
+                kept.append(sentence)
+                continue
+            changed = True
+            cut.append(sentence)
+            if rest:
+                kept.append(rest)
+        if not changed:
+            kept_lines.append(line)
+        elif kept:
+            kept_lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip(), cut
 
 
 def without_unsourced_duties(
     answer: str, note_texts: Iterable[str], *, no_passport: bool = False
 ) -> str:
-    """The answer without the sentences that state an obligation no received note names (and,
-    for an animal with no pet passport, without those that speak of one)."""
+    """The answer without the obligations no received note names (and, for an animal with no
+    pet passport, without the sentences that speak of one). A hedge or a referral in the same
+    sentence stays."""
     notes = normalize_for_matching(" ".join(note_texts))
-    return without_sentences(
-        answer,
-        lambda s: _claims(s, notes) or (no_passport and _claims_a_passport(s)),
-    )
+    return _rewritten(answer, notes, no_passport)[0]
 
 
 def unsourced_duties(
     answer: str, note_texts: Iterable[str], *, no_passport: bool = False
 ) -> list[str]:
     notes = normalize_for_matching(" ".join(note_texts))
-    return [
-        sentence
-        for sentence in re.split(r"(?<=[.!?;])\s+|\n+", answer)
-        if _claims(sentence, notes) or (no_passport and _claims_a_passport(sentence))
-    ]
+    return _rewritten(answer, notes, no_passport)[1]

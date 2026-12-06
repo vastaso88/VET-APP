@@ -40,6 +40,9 @@ from packages.core.domain.conversation.request_kind import (
     is_behavioural_or_duty,
 )
 from packages.core.domain.knowledge.duty_notes import DUTY_CATALOG, pinned_duty_notes
+from packages.core.domain.knowledge.food_amount_question import (
+    asks_whether_a_food_amount_is_right,
+)
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.pet_profile.species import normalize_species
 from packages.core.domain.pet_profile.species_facts import species_facts
@@ -391,6 +394,7 @@ def assemble_natural_prompts(
         dose_only=dose_only,
         owner_health=owner_health,
         other_chats=bool(answer_v2 and data.recent_other_chats),
+        food_amount=answer_v2 and asks_whether_a_food_amount_is_right(data.user_message),
         foreign_country=inputs.foreign_country,
         medical_first=medical_cause_first(message, data.age_years),
         travel_south=travel_to_sand_fly_area(message, normalize_species(effective_species)),
