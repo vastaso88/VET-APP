@@ -338,6 +338,14 @@ def _word_count(text: str) -> int:
     return len(text.split())
 
 
+def _names_the_pet(answer: str, pet_name: str) -> bool:
+    """The animal's own name appears in the answer as a whole word (any case)."""
+    name = pet_name.strip()
+    if len(name) < 2:
+        return False
+    return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", answer, re.IGNORECASE) is not None
+
+
 _JSON_OBJECT = re.compile(r"\{.*\}", re.S)
 # Round 4d: "today" as the time of the visit, and the words that say "now" (normalized text).
 _TODAY_AS_THE_TIME = re.compile(
@@ -4406,6 +4414,10 @@ class ChatOrchestrator:
             # collaudo round 2: the owner's own figures (two weights, a ration) are a case
             and self._stated_weight_change(data) is None
             and not asks_whether_a_food_amount_is_right(data.user_message)
+            # Collaudo round 2 (Luca, 7 Dec): a first question asked while other recent chats
+            # about this animal travel with it is answered with that animal's case (its name,
+            # its signs). Shared with every owner of the species, it leaked them: never cached.
+            and not data.recent_other_chats
             and is_cacheable_question(
                 message,
                 kind=kind,
@@ -5031,6 +5043,11 @@ class ChatOrchestrator:
         effective_species: str,
     ) -> None:
         if self._answer_cache is None:
+            return
+        # Last guard: an answer that names this animal is about it, not about the species,
+        # and is never shared with other owners.
+        if _names_the_pet(answer, data.pet_name):
+            logger.warning("answer cache: answer names the pet, not stored")
             return
         now = datetime.now(UTC)
         try:
