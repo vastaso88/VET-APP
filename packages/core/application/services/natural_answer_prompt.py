@@ -38,7 +38,9 @@ from packages.core.domain.conversation.request_kind import RequestKind
 # Part of the key of the shared answers: raised on 23/11/2026, so that no stored answer
 # comes back cut in the middle, with a source of another species, with the old titles of
 # the notes or with a cage size no source gives (collaudo, wave 0).
-PROMPT_VERSION = "2026-11-24-controllo"
+# Raised again on 7/12/2026: answers stored with another chat's case in the prompt (an
+# animal's name or signs) must never be served again (collaudo round 2, shared cache).
+PROMPT_VERSION = "2026-12-07-cache"
 
 _VOICE = (
     "You are the assistant inside an app that helps people who live with an animal "
