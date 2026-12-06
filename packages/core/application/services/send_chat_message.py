@@ -305,17 +305,11 @@ class SendChatMessageService:
     _OTHER_CHATS_MAX = 2  # conversations
     _OTHER_CHATS_LINES = 2  # last messages of each, after the owner's first one
 
-    def _recent_other_chat_lines(
-        self, conversation: Conversation, record_allowed: bool, now: datetime
-    ) -> list[ChatMessage]:
-        """The owner's first line and the last two lines of the pet's OTHER conversations of
-        the last 24 hours, oldest first, for the FIRST reply of a new conversation only: a
-        serious case opened there is raised once. Same owner, same pet, the same consent
-        rule as the history; nothing beyond what the app already stores."""
+    def _recent_others(self, conversation: Conversation, now: datetime) -> list[Conversation]:
+        """The pet's OTHER conversations of the window, oldest first: one bounded read per turn.
+        Empty with the switch off or when the read fails (the answer never fails on it)."""
         if not self._recent_other_chats:
             return []
-        if any(m.role == "assistant" for m in conversation.messages):
-            return []  # this conversation has already had its first reply
         try:
             # QK-11: a bounded read (this owner, this pet, not this chat, active in the window)
             # instead of every conversation of the pet; two spare rows in case the stored
@@ -338,6 +332,25 @@ class SendChatMessageService:
         except Exception:  # noqa: BLE001 - the answer never fails on this context
             return []
         others.sort(key=_last_activity)
+        return others
+
+    def _recent_other_chat_lines(
+        self,
+        conversation: Conversation,
+        record_allowed: bool,
+        now: datetime,
+        others: list[Conversation] | None = None,
+    ) -> list[ChatMessage]:
+        """The owner's first line and the last two lines of the pet's OTHER conversations of
+        the last 24 hours, oldest first, for the FIRST reply of a new conversation only: a
+        serious case opened there is raised once. Same owner, same pet, the same consent
+        rule as the history; nothing beyond what the app already stores."""
+        if not self._recent_other_chats:
+            return []
+        if any(m.role == "assistant" for m in conversation.messages):
+            return []  # this conversation has already had its first reply
+        if others is None:
+            others = self._recent_others(conversation, now)
         lines: list[ChatMessage] = []
         for other in others[-self._OTHER_CHATS_MAX :]:
             messages = _without_refused_turns(other.messages)
@@ -352,6 +365,27 @@ class SendChatMessageService:
             chosen += [m for m in messages[-self._OTHER_CHATS_LINES :] if m is not first]
             lines += [m for m in chosen if now - m.created_at <= self._OTHER_CHATS_WINDOW]
         return lines
+
+    def _other_chats_owner_words(
+        self, others: list[Conversation], record_allowed: bool, now: datetime
+    ) -> list[str]:
+        """Everything the owner wrote about this pet in its other recent chats (not only for the
+        first reply, and never a message a limit refused), for what the chat counts as told:
+        K25 (collaudo round 2, 22:36) made a new chat say «non hai descritto convulsioni» to an
+        owner who had written them an hour before in another chat. Read here only, never sent."""
+        words: list[str] = []
+        for other in others:
+            messages = _without_refused_turns(other.messages)
+            if not record_allowed:
+                messages = history_without_record(
+                    messages, conversation_had_consent=other.medical_record_consent is True
+                )
+            words += [
+                m.content
+                for m in messages
+                if m.role == "user" and now - m.created_at <= self._OTHER_CHATS_WINDOW
+            ]
+        return words
 
     def _other_pets(self, owner_id: str, pet_id: str) -> list[str]:
         """The owner's other animals, name and species only ("Orlando (Gatto,
@@ -603,6 +637,9 @@ class SendChatMessageService:
             else None
         )
         reminders_withheld = not record_allowed and self._reminder_context_retriever is not None
+        # one bounded read of the pet's other recent chats for this turn (K25: what is told)
+        now = datetime.now(UTC)
+        others = self._recent_others(conversation, now)
 
         orchestrator_result = self._orchestrator.answer(
             ChatOrchestratorInput(
@@ -666,8 +703,9 @@ class SendChatMessageService:
                 # structured summary of everything older forward.
                 conversation_history=self._history_for_provider(conversation, record_allowed),
                 recent_other_chats=self._recent_other_chat_lines(
-                    conversation, record_allowed, datetime.now(UTC)
+                    conversation, record_allowed, now, others=others
                 ),
+                other_chats_owner_words=self._other_chats_owner_words(others, record_allowed, now),
                 situation_model=conversation.situation_model,
                 interview_turns_used=conversation.interview_turns_used,
                 medical_record_consent=medical_record_consent,
