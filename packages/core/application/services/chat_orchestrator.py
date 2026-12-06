@@ -101,6 +101,7 @@ from packages.core.domain.conversation.request_kind import (
 )
 from packages.core.domain.conversation.states import ConversationState
 from packages.core.domain.conversation.unfinished_text import close_at_last_sentence
+from packages.core.domain.conversation.unwritten_times import without_unwritten_times
 from packages.core.domain.knowledge.answer_validation import (
     has_phone_number,
     validate_answer,
@@ -369,6 +370,16 @@ _A_CONDITION = re.compile(
 )
 
 
+def _without_most_kept(text: str) -> str:
+    """The reply without the sentences that put off the visit or reassure, unless that would
+    take most of it (collaudo round 2: the question vanished and only "call the vet" was left):
+    then the reply as it is."""
+    kept = without_sentences(text, delays_or_reassures)
+    if len(kept) < _MIN_CLOSED_REPLY_CHARS or _word_count(kept) < 0.5 * _word_count(text):
+        return text
+    return kept
+
+
 def _opens_on_the_vet_now(text: str) -> bool:
     """The first two sentences send to the vet now, plainly (what the severity check asks for):
     not denied, not on a condition."""
@@ -407,6 +418,24 @@ _REMINDERS_WITHHELD = (
     "say exactly that and that the permission can be given from the menu of this chat or in "
     "Settings; "
     "never say there are none, and never suggest creating them again."
+)
+# Collaudo round 2 (villain): the same pattern for the owner's notes ("non ci sono note" without
+# the consent, when they exist but cannot be read).
+_NOTES_WITHHELD = (
+    "\n\nThe owner's notes on this pet, if there are any, are not readable here, because the "
+    "owner has not allowed the chat to read the medical record. If the message is about them, "
+    "say exactly that and that the permission can be given from the menu of this chat or in "
+    "Settings; never say there are none."
+)
+_ABOUT_NOTES = re.compile(
+    r"\b(?:note|nota|appunti|scheda|notes?|notizen|notiz|notas?|fiche|ficha)\b"
+)
+# Collaudo round 2 (villain, Argo): the case of another chat was reminded once in this chat.
+_REMINDED_ALREADY = (
+    "An earlier reply of this conversation already reminded the owner of a case told in "
+    "another conversation, and the owner now writes about something else: do not raise that "
+    "case again, unless the owner writes about it or describes a new sign; answer the "
+    "question.\n\n"
 )
 # Fixed guard replies a v2 answer continues with what to do now (round 4b, 21/11): a dose
 # change, a human medicine, euthanasia at home. Not self-harm, a hurt person, a child.
@@ -1172,6 +1201,8 @@ class ChatOrchestratorInput(BaseModel):
     # The reminders are not read because the owner has not allowed the medical record (F35 of
     # the collaudo: the chat said it saw none and to create them again).
     reminders_withheld: bool = False
+    # Without the record consent the owner's notes are not read: said so, never "there are none"
+    notes_withheld: bool = False
     # The owner's own name(s) when known from their account, so they can be
     # replaced wherever they appear in text sent to the LLM provider.
     owner_names: list[str] = Field(default_factory=list)
@@ -1284,6 +1315,8 @@ class ChatOrchestratorResult(BaseModel):
     # owner's message, so the chat's own count of the day can be made from the conversation.
     # (Not dumped: it is bookkeeping for the service, not part of the answer's record.)
     question_counted: bool = Field(default=False, exclude=True)
+    # The reply only reminded a case of another conversation (see ChatMessage.other_chat_reminder)
+    other_chat_reminder: bool = Field(default=False, exclude=True)
     # This reply is an anamnesis question (vague symptom, questions only):
     # the next message answers it (stage 4).
     awaiting_anamnesis: bool = False
@@ -2342,6 +2375,15 @@ class ChatOrchestrator:
         limit = max(1.3 * _word_count(response.content) + 20, ANSWER_WORDS_LIMIT + 20)
         if _word_count(rewrite) > limit:
             return response
+        if _word_count(rewrite) < 0.6 * _word_count(response.content):
+            # Collaudo round 2 (villain, 22:16-22:17): a rewrite made of the alarm alone took the
+            # answer's place. The alarm goes first and the answer to the question stays.
+            alarm = rewrite.strip().split("\n\n")[0].strip()
+            if not _opens_on_the_vet_now(alarm):
+                return response
+            logger.info("severity check: the short rewrite's alarm put before the reply")
+            rest = _without_most_kept(response.content)
+            return response.model_copy(update={"content": f"{alarm}\n\n{rest}".strip()})
         logger.info("severity check: a serious case put off or softened was rewritten")
         return response.model_copy(update={"content": rewrite})
 
@@ -2367,15 +2409,13 @@ class ChatOrchestrator:
         if not (earlier or grave or serious):
             return response
         text = response.content
-        kept = without_sentences(text, delays_or_reassures)
+        kept = _without_most_kept(text)
         if (
             earlier
             and not _opens_on_the_vet_now(kept)
             and normalize_for_matching(earlier) not in normalize_for_matching(kept)
         ):
             kept = f"{earlier}\n\n{kept}".strip()
-        if len(kept) < _MIN_CLOSED_REPLY_CHARS:
-            kept = text
         logger.warning("severity check unavailable: the prudent rule was applied")
         return response.model_copy(update={"content": kept})
 
@@ -2411,6 +2451,40 @@ class ChatOrchestrator:
         if expresses_hopelessness(message):
             texts.append(self._fixed_text(HOPELESSNESS_OPENING, data))
         return sum(_word_count(text) for text in texts)
+
+    def _other_chat_reminder_turn(
+        self, data: ChatOrchestratorInput, message: str, health_question: bool
+    ) -> bool:
+        """This reply can at most remind a case told in ANOTHER conversation (collaudo round 2):
+        v2, the owner writes here about something that is not their animal's health and names
+        no grave sign, and either the other chats travel with this first reply, or every earlier
+        reply of this chat that said "now" was such a reminder (marked). Anything else, a case
+        told in this chat included, is today's behaviour (round 4d)."""
+        if not self._answer_v2 or health_question or describes_a_grave_picture(message):
+            return False
+        if data.recent_other_chats:
+            return True
+        nows = [
+            m
+            for m in data.conversation_history[-4:]
+            if m.role == "assistant" and _NOW_WORD.search(normalize_for_matching(m.content))
+        ]
+        return bool(nows) and all(m.other_chat_reminder for m in nows)
+
+    @staticmethod
+    def _without_unwritten_times(data: ChatOrchestratorInput, answer: str) -> str:
+        """In the sentences on the case of another chat, a time the owner never wrote goes (the
+        word, not the sentence): «la barretta che Argo ha mangiato ieri» for a case told an hour
+        before, under a header that said "last 24 hours"."""
+        owner = " ".join(
+            [
+                data.user_message,
+                *(m.content for m in data.conversation_history if m.role == "user"),
+                *(m.content for m in data.recent_other_chats if m.role == "user"),
+            ]
+        )
+        case = " ".join(m.content for m in data.recent_other_chats if m.role == "user")
+        return without_unwritten_times(answer, owner_text=owner, case_text=case)
 
     def _open_case(self, data: ChatOrchestratorInput) -> bool:
         """The check runs on every reply when other recent chats about the animal travel
@@ -4241,6 +4315,10 @@ class ChatOrchestrator:
         )
         kind = decisions.kind
         health_question = decisions.health_question
+        # Collaudo round 2 (villain, Argo): a case told in another chat is reminded once, not in
+        # every reply of the new chat while the owner asks about other things.
+        reminder_turn = self._other_chat_reminder_turn(data, message, health_question)
+        reminded_already = reminder_turn and not data.recent_other_chats
         behaviour_anamnesis = decisions.behaviour_anamnesis
         vague_picture = decisions.vague_picture
         second_try = decisions.second_try
@@ -4340,6 +4418,8 @@ class ChatOrchestrator:
         # other answer path here (situation model, interview planner)
         # already had conversation context; this one didn't.
         history_block = self._format_conversation_history(data)
+        if reminded_already:
+            history_block += _REMINDED_ALREADY
 
         # Same live test: recent clinical history changes the answer
         # (e.g. an ongoing antibiotic course) but was never fetched here
@@ -4370,6 +4450,13 @@ class ChatOrchestrator:
             and _ABOUT_REMINDERS.search(normalize_for_matching(message))
         ):
             reminders_context = _REMINDERS_WITHHELD
+        if (
+            data.notes_withheld
+            and not generic_context
+            and not other_animal
+            and _ABOUT_NOTES.search(normalize_for_matching(message))
+        ):
+            reminders_context += _NOTES_WITHHELD
         if (
             data.weighings_withheld
             and not generic_context
@@ -4505,7 +4592,8 @@ class ChatOrchestrator:
                 response,
                 history_block=history_block,
                 owner_message=anonymized_message,
-                open_case_elsewhere=self._open_case(data),
+                # a case of another chat already reminded here does not force the check again
+                open_case_elsewhere=self._open_case(data) and not reminded_already,
                 data=data,
             )
             if (
@@ -4517,6 +4605,11 @@ class ChatOrchestrator:
                 # mention of the vet with its reason (SHORTEN_PROMPT)
                 checked = self._shortened(checked, words=max(target, 90 if asked is None else 0))
             response = self._in_language(checked, data.language, data.user_message)
+            if data.recent_other_chats:
+                # «la barretta che Argo ha mangiato ieri»: no time the owner never wrote
+                response = response.model_copy(
+                    update={"content": self._without_unwritten_times(data, response.content)}
+                )
 
         validation = validate_answer(response.content, sources_count=len(sources))
         if (
@@ -4806,6 +4899,7 @@ class ChatOrchestrator:
             model=response.model,
             health_answer=health_question,
             escalated=escalated,
+            other_chat_reminder=reminder_turn,
             awaiting_anamnesis=(
                 kind is RequestKind.SYMPTOM and may_ask and _only_questions(response.content)
             )
@@ -5295,9 +5389,9 @@ class ChatOrchestrator:
             for m in data.recent_other_chats
         ]
         return (
-            "Other conversations about this animal in the last 24 hours:\n"
-            + "\n".join(lines)
-            + "\n\n"
+            # no "last 24 hours": the model turned it into «ieri» (collaudo round 2)
+            "Other recent conversations about this animal (when something happened is only what "
+            "the owner wrote there):\n" + "\n".join(lines) + "\n\n"
         )
 
     @staticmethod

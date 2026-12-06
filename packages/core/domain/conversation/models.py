@@ -65,6 +65,12 @@ class ChatMessage(BaseModel):
     # enters the memory of the pet's other chats (collaudo round 2, K15: a new chat raised a
     # symptom written only in a refused message).
     refused_by_limit: bool | None = None
+    # On assistant messages, set by the server only: the reply reminded a serious case told in
+    # ANOTHER conversation of the pet, while the owner wrote here about something else (collaudo
+    # round 2: five neutral questions in a new chat all opened on that case). The reminder is
+    # said once: later replies of this chat do not raise it again unless the owner writes about
+    # health. A case told in this conversation is never marked (round 4d keeps it named).
+    other_chat_reminder: bool | None = None
 
 
 # Fields of Conversation that never leave the backend (see public_dump).
@@ -86,7 +92,13 @@ INTERNAL_CONVERSATION_FIELDS: frozenset[str] = frozenset(
 
 # Fields of a message that never leave the backend (the app does not read them).
 _SERVER_ONLY_MESSAGE_FIELDS: frozenset[str] = frozenset(
-    {"state_after", "record_shared", "counted_as_question", "refused_by_limit"}
+    {
+        "state_after",
+        "record_shared",
+        "counted_as_question",
+        "refused_by_limit",
+        "other_chat_reminder",
+    }
 )
 
 

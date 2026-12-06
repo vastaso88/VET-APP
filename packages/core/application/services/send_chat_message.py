@@ -629,6 +629,7 @@ class SendChatMessageService:
                 activity_level=pet_profile.activity_level,
                 reminders_context=reminders_context,
                 reminders_withheld=reminders_withheld,
+                notes_withheld=not record_allowed,
                 weighings_withheld=(
                     not record_allowed and self._weight_measurement_repository is not None
                 ),
@@ -695,6 +696,7 @@ class SendChatMessageService:
             # Written with the record readable (granted before, or in this very
             # turn): never resent after a revocation.
             record_shared=record_allowed or orchestrator_result.medical_record_consent is True,
+            other_chat_reminder=orchestrator_result.other_chat_reminder or None,
         )
         conversation.messages.append(reply)
         conversation.awaiting_anamnesis = orchestrator_result.awaiting_anamnesis
