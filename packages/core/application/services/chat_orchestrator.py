@@ -380,6 +380,18 @@ def _without_most_kept(text: str) -> str:
     return kept
 
 
+def _in_another_language(text: str, data: "ChatOrchestratorInput") -> bool:
+    """The text is not in the language the reply must have (the same rule as `_in_language`):
+    the account's, or for an Italian account the language the owner wrote in."""
+    expected = normalize_language(data.language)
+    if not is_in_another_language(text, expected):
+        return False
+    if expected == DEFAULT_LANGUAGE:
+        written_in = language_of(data.user_message)
+        return written_in is not None and is_in_another_language(text, written_in)
+    return True
+
+
 def _opens_on_the_vet_now(text: str) -> bool:
     """The first two sentences send to the vet now, plainly (what the severity check asks for):
     not denied, not on a condition."""
@@ -2032,7 +2044,7 @@ class ChatOrchestrator:
         if request_kind is RequestKind.REPORT:
             unavailable = self._report_unavailable_result(data)
             if unavailable is not None:
-                return unavailable
+                return self._with_the_open_case_first(unavailable, data)
             result = self._generate_natural_answer(
                 data,
                 message,
@@ -2375,6 +2387,13 @@ class ChatOrchestrator:
             serious, delays, rewrite = verdict
         if not (serious and delays and rewrite):
             return response
+        if data is not None and _in_another_language(rewrite, data):
+            # Collaudo round 2 (Sarah): the rewrite came back in Italian for an English account,
+            # with no time left to translate it: the prudent rule instead, in the reply's language
+            logger.warning("severity check: the rewrite was in another language")
+            return self._prudent_without_check(
+                response, data, open_case=open_case_elsewhere, serious=True
+            )
         limit = max(1.3 * _word_count(response.content) + 20, ANSWER_WORDS_LIMIT + 20)
         if _word_count(rewrite) > limit:
             return response
@@ -2423,16 +2442,19 @@ class ChatOrchestrator:
         return response.model_copy(update={"content": kept})
 
     @staticmethod
-    def _earlier_vet_now_sentence(data: ChatOrchestratorInput) -> str | None:
+    def _earlier_vet_now_sentence(
+        data: ChatOrchestratorInput, *, skip_reminders: bool = False
+    ) -> str | None:
         """The latest sentence of the chat's own replies (this conversation first, then the
         other recent ones about the animal) that sends to the vet now."""
         # this chat's last turns (as `_open_case`), then the other chats of the last 24 hours
         for messages in (data.conversation_history[-4:], data.recent_other_chats):
             for message in reversed(messages):
-                if message.role != "assistant":
+                if message.role != "assistant" or (skip_reminders and message.other_chat_reminder):
                     continue
                 for sentence in re.split(r"(?<=[.!?])\s+", message.content.strip()):
-                    if _opens_on_the_vet_now(sentence):
+                    # never a sentence in another language than this reply's (Sarah)
+                    if _opens_on_the_vet_now(sentence) and not _in_another_language(sentence, data):
                         return sentence.strip()
         return None
 
@@ -3935,6 +3957,18 @@ class ChatOrchestrator:
             model="record-status",
             state=ConversationState.NEED_MORE_INFORMATION,
         )
+
+    def _with_the_open_case_first(
+        self, result: ChatOrchestratorResult, data: ChatOrchestratorInput
+    ) -> ChatOrchestratorResult:
+        """E040-2 (collaudo round 2): the fixed reply on the record («non trovo documenti…») said
+        nothing of the serious case still open. With one, the sentence on the vet now that the
+        chat already wrote for it comes first: no new text. A case of another chat already
+        reminded in this one is not repeated (see `_other_chat_reminder_turn`)."""
+        earlier = self._earlier_vet_now_sentence(data, skip_reminders=True)
+        if earlier is None:
+            return result
+        return result.model_copy(update={"answer": f"{earlier}\n\n{result.answer}"})
 
     def _report_unavailable_result(
         self, data: ChatOrchestratorInput
