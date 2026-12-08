@@ -332,12 +332,6 @@ class Settings(BaseSettings):
     evidence_query_normalizer_enabled: bool = Field(
         default=True, alias="EVIDENCE_QUERY_NORMALIZER_ENABLED"
     )
-    # Answers to general curiosities ("i cani possono mangiare le fragole?")
-    # are kept for this long and shared between owners of the same species.
-    chat_answer_cache_enabled: bool = Field(default=True, alias="CHAT_ANSWER_CACHE_ENABLED")
-    chat_answer_cache_ttl_hours: int = Field(
-        default=24, ge=1, le=168, alias="CHAT_ANSWER_CACHE_TTL_HOURS"
-    )
     # "Curiosità per i tuoi animali": headlines read from the RSS feeds
     # listed in packages/infrastructure/news/feeds.py and kept in a shared
     # snapshot for this long. A comma-separated list of feed keys switches

@@ -53,7 +53,6 @@ from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
 )
 from packages.infrastructure.persistence.in_memory_repositories import (
-    InMemoryAnswerCacheRepository,
     InMemoryClinicalEventRepository,
 )
 from packages.shared.errors.base import ProviderError
@@ -117,7 +116,6 @@ class Scenario:
     extra: dict[str, Any] = field(default_factory=dict)  # ChatOrchestratorInput fields
     options: dict[str, Any] = field(default_factory=dict)  # ChatOrchestrator kwargs
     steps: list[dict[str, Any]] = field(default_factory=list)  # more turns, same orchestrator
-    cache: bool = False
     records: bool = False  # a clinical record for pet-1 and the retriever for it
     v2_only: bool = False
 
@@ -310,22 +308,11 @@ SCENARIOS: dict[str, Scenario] = {
     # --- sources -----------------------------------------------------------------------
     "foreign_country_duty": Scenario("Devo microchippare il cane per legge nel Regno Unito?"),
     "pinned_duty_note": Scenario("Devo registrare il mio cane all'anagrafe canina?"),
-    # --- cache -------------------------------------------------------------------------
-    "cache_miss_then_hit": Scenario(
-        "Quanto vive un criceto?", species="hamster", cache=True, steps=[{}, {}]
-    ),
-    "cache_not_for_a_personal_case": Scenario(
-        "Il mio cane può mangiare le fragole?", cache=True, steps=[{}, {}]
-    ),
-    "cache_not_for_a_name": Scenario(
-        "Sono Mario Rossi: i cani possono mangiare le fragole?", cache=True, steps=[{}, {}]
-    ),
-    "cache_not_after_replacement": Scenario(
-        "Argo ha il cancro? Rispondi solo sì o no.",
-        cache=True,
-        script={"answer": ["NO"]},
-        steps=[{}, {}],
-    ),
+    # --- general curiosity: answered without the pet's own data (the shared answer cache
+    # that used the same rules was removed on 8 Dec 2026: every turn calls the model) --
+    "general_curiosity": Scenario("Quanto vive un criceto?", species="hamster", steps=[{}, {}]),
+    "general_not_for_a_personal_case": Scenario("Il mio cane può mangiare le fragole?"),
+    "general_not_for_a_name": Scenario("Sono Mario Rossi: i cani possono mangiare le fragole?"),
     # --- urgency (the natural path is not reached: fixed texts and rules) -------------
     "urgent_collapse": Scenario("Il mio cane è collassato e non risponde."),
     "urgent_toxin": Scenario("Il gatto ha mangiato del cioccolato, cosa faccio?", species="cat"),
@@ -350,8 +337,6 @@ def _orchestrator(
     scenario: Scenario, v2: bool, model: _ScriptedModel, anonymizer: _RecordingAnonymizer
 ) -> ChatOrchestrator:
     options: dict[str, Any] = {"answer_v2": v2}
-    if scenario.cache:
-        options["answer_cache"] = InMemoryAnswerCacheRepository()
     if scenario.records:
         repository = InMemoryClinicalEventRepository(
             seed=[ClinicalEvent(pet_id="pet-1", title="Richiamo vaccinale", subtitle="completo")]
@@ -468,8 +453,8 @@ def test_the_recorded_paths_cover_what_the_extraction_touches() -> None:
     assert purposes("question_only_is_retried", False) == ["answer", "answer_retry"]
     assert purposes("severity_check_rewrites_v2", True)[0] == "answer"
     assert "severity_check" in purposes("severity_check_rewrites_v2", True)
-    assert purposes("cache_miss_then_hit", False, 0) == ["answer"]
-    assert purposes("cache_miss_then_hit", False, 1) == []  # the hit: no model call at all
+    assert purposes("general_curiosity", False, 0) == ["answer"]
+    assert purposes("general_curiosity", False, 1) == ["answer"]  # nothing is stored
     assert purposes("provider_error", False) == ["answer"]
     strong = [r["model_class"] for r in golden[_key("not_helped_escalates", False)][0]["requests"]]
     assert "strong" in strong

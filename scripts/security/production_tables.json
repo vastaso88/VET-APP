@@ -19,7 +19,6 @@
     "billing_plans": ["plan_code", "plan_name", "amount_cents", "monthly_label_cents", "currency_code", "duration_unit", "duration_value", "pet_limit", "family_user_limit", "founder_slot_limit", "stripe_price_id", "is_active", "created_at", "updated_at"],
     "billing_subscriptions": ["id", "owner_id", "plan_code", "provider", "provider_subscription_id", "status", "current_period_start", "current_period_end", "cancel_at_period_end", "canceled_at", "metadata", "created_at", "updated_at"],
     "billing_webhook_events": ["provider", "event_id", "event_type", "status", "payload", "error_message", "claimed_at", "processed_at", "failed_at", "created_at", "updated_at"],
-    "chat_answer_cache": null,
     "chat_attachments": null,
     "chat_response_report_counters": null,
     "chat_response_reports": null,

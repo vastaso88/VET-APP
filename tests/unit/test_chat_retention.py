@@ -15,7 +15,6 @@ from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import ChatMessage, Conversation
 from packages.core.domain.medical_record.models import ClinicalEvent, PetCondition
 from packages.infrastructure.persistence.in_memory_repositories import (
-    InMemoryAnswerCacheRepository,
     InMemoryChatAttachmentRepository,
     InMemoryClinicalEventRepository,
     InMemoryConversationRepository,
@@ -139,15 +138,12 @@ def test_the_maintenance_job_reports_the_retention_counts_too() -> None:
         retention_months=24,
     )
 
-    output = ChatUsageMaintenanceService(
-        InMemoryLlmUsageRepository(), InMemoryAnswerCacheRepository(), retention=retention
-    ).run(NOW)
+    output = ChatUsageMaintenanceService(InMemoryLlmUsageRepository(), retention=retention).run(NOW)
 
     assert output.deleted["conversations"] == 1
     assert set(output.deleted) >= {
         "llm_usage",
         "chat_user_daily_usage",
-        "chat_answer_cache",
         "conversations",
         "chat_attachments",
     }

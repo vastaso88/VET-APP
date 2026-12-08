@@ -47,5 +47,5 @@ def test_every_callable_security_definer_function_is_service_role_only() -> None
         assert grant in normalized, f"{signature}: missing `{grant}`"
         checked.append(name)
     # The functions this test exists for are among those checked.
-    for expected in ("llm_usage_add", "chat_user_daily_usage_add", "chat_answer_cache_hit"):
+    for expected in ("llm_usage_add", "chat_user_daily_usage_add"):
         assert expected in checked, expected

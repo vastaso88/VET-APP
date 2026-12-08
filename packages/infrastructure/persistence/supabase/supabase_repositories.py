@@ -8,10 +8,6 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
-from packages.core.application.ports.answer_cache_repository import (
-    AnswerCacheRepository,
-    CachedAnswer,
-)
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
 from packages.core.application.ports.chat_response_report_repository import (
     ChatResponseReportRepository,
@@ -1329,36 +1325,8 @@ class SupabaseLlmUsageRepository(LlmUsageRepository):
         return int(data) if isinstance(data, (int, float, str)) else 0
 
     def cleanup(self, today: date, *, usage_days: int, user_days: int) -> dict[str, int]:
-        # The SQL function applies the same retention (90/30 days and the
-        # expired cache rows) and is also what pg_cron runs at night.
+        # The SQL function applies the same retention (90/30 days) and is also
+        # what pg_cron runs at night.
         response = self._client.rpc("chat_usage_cleanup", {}).execute()
         data = response.data if isinstance(response.data, dict) else {}
         return {str(key): int(value) for key, value in data.items()}
-
-
-class SupabaseAnswerCacheRepository(AnswerCacheRepository):
-    def __init__(self, client: Client) -> None:
-        self._client = client
-        self._table = "chat_answer_cache"
-
-    def get(self, key: str) -> CachedAnswer | None:
-        response = self._client.table(self._table).select("*").eq("key", key).limit(1).execute()
-        if not response.data:
-            return None
-        return CachedAnswer.model_validate(response.data[0])
-
-    def put(self, answer: CachedAnswer) -> None:
-        payload = _serialize_payload(answer.model_dump(mode="json"))
-        self._client.table(self._table).upsert(payload).execute()
-
-    def count_hit(self, key: str) -> None:
-        try:
-            self._client.rpc("chat_answer_cache_hit", {"p_key": key}).execute()
-        except Exception:  # noqa: BLE001 - a missing counter is not worth an error
-            _logger.debug("chat_answer_cache_hit unavailable", exc_info=True)
-
-    def purge_expired(self, now: datetime) -> int:
-        response = (
-            self._client.table(self._table).delete().lt("expires_at", now.isoformat()).execute()
-        )
-        return len(response.data or [])

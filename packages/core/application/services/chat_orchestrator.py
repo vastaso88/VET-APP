@@ -7,14 +7,10 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from contextvars import ContextVar, copy_context
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 
 from pydantic import BaseModel, Field
 
-from packages.core.application.ports.answer_cache_repository import (
-    AnswerCacheRepository,
-    CachedAnswer,
-)
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
     EvidenceRetriever,
@@ -55,7 +51,6 @@ from packages.core.application.services.natural_answer_preparation import (
 from packages.core.application.services.natural_answer_prompt import (
     ANSWER_NOW_REMINDER,
     GUARD_FOLLOW_UP_PROMPT,
-    PROMPT_VERSION,
     SEVERITY_CHECK_PROMPT,
     SHORTEN_PROMPT,
     build_emergency_prompt,
@@ -79,13 +74,12 @@ from packages.core.domain.common.spoken_french import (
     urgent_reading_missing,
 )
 from packages.core.domain.common.text_language import is_in_another_language, language_of
-from packages.core.domain.conversation.answer_cache import (
-    cache_key,
-    is_cacheable_question,
-    normalize_question,
-)
 from packages.core.domain.conversation.answer_cleanup import clean_answer_text
 from packages.core.domain.conversation.asked_length import asked_sentences, asked_words
+from packages.core.domain.conversation.general_question import (
+    is_general_question,
+    normalize_question,
+)
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -337,14 +331,6 @@ SHORTEN_MAX_TOKENS = 800
 
 def _word_count(text: str) -> int:
     return len(text.split())
-
-
-def _names_the_pet(answer: str, pet_name: str) -> bool:
-    """The animal's own name appears in the answer as a whole word (any case)."""
-    name = pet_name.strip()
-    if len(name) < 2:
-        return False
-    return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", answer, re.IGNORECASE) is not None
 
 
 _JSON_OBJECT = re.compile(r"\{.*\}", re.S)
@@ -1432,8 +1418,6 @@ class ChatOrchestrator:
         answer_models: list[str] | None = None,
         urgency_classifier: UrgencyClassifier | None = None,
         evidence_query_normalizer: EvidenceQueryNormalizer | None = None,
-        answer_cache: AnswerCacheRepository | None = None,
-        answer_cache_ttl_hours: int = 24,
         answer_max_tokens: int = 450,
         # Seconds the model gets for its part of an emergency reply; 0 =
         # the fixed first-aid steps only (the default here keeps the tests
@@ -1497,15 +1481,13 @@ class ChatOrchestrator:
         # citation-checking earns back its cost in fluency.
         self._strict_evidence_intents = strict_evidence_intents
         # Free-tier economy (build 32): the shared daily budget and the
-        # owner's allowance, the light-model helpers, the answer cache and
+        # owner's allowance, the light-model helpers and
         # the size limits of what goes into a prompt. Every one optional:
         # None/zero leaves the behaviour as before.
         self._usage_budget = usage_budget
         self._answer_models = list(answer_models or [])
         self._urgency_classifier = urgency_classifier
         self._evidence_query_normalizer = evidence_query_normalizer
-        self._answer_cache = answer_cache
-        self._answer_cache_ttl = timedelta(hours=max(1, answer_cache_ttl_hours))
         self._answer_max_tokens = max(100, answer_max_tokens)
         self._urgent_answer_timeout_seconds = max(0, urgent_answer_timeout_seconds)
         self._strong_model = strong_model
@@ -4429,12 +4411,13 @@ class ChatOrchestrator:
             )
         behaviour_anamnesis = decisions.behaviour_anamnesis
         vague_picture = decisions.vague_picture
-        second_try = decisions.second_try
         escalated = decisions.escalated
-        cache_id: str | None = None
-        if (
-            self._answer_cache is not None
-            and not behaviour_anamnesis
+        # A general curiosity about the kind of animal, asked as the first message, is
+        # answered without the pet's own data (name, age, notes, records, reminders): data
+        # minimisation toward the AI provider (general_question.py). The shared cache of
+        # these answers was removed on 8 Dec 2026; nothing is stored.
+        generic_context = (
+            not behaviour_anamnesis
             and not vague_picture
             # an answer written with this question's official passages is not general
             and not self._official_sources_block(data)
@@ -4442,10 +4425,9 @@ class ChatOrchestrator:
             and self._stated_weight_change(data) is None
             and not asks_whether_a_food_amount_is_right(data.user_message)
             # Collaudo round 2 (Luca, 7 Dec): a first question asked while other recent chats
-            # about this animal travel with it is answered with that animal's case (its name,
-            # its signs). Shared with every owner of the species, it leaked them: never cached.
+            # about this animal travel with it is answered with that animal's case.
             and not data.recent_other_chats
-            and is_cacheable_question(
+            and is_general_question(
                 message,
                 kind=kind,
                 pet_name=data.pet_name,
@@ -4453,22 +4435,10 @@ class ChatOrchestrator:
                 has_history=bool(data.conversation_history),
             )
             # A question the anonymizer would change carries a name or
-            # another personal detail: it is not a general curiosity, and
-            # nothing of it may be stored (build 33).
+            # another personal detail: it is not a general curiosity (build 33).
             and normalize_question(self._anonymize_for_provider(message, data))
             == normalize_question(message)
-        ):
-            cache_id = cache_key(
-                message,
-                species=self._specific_species(data, effective_species),
-                language=data.language,
-                prompt_version=PROMPT_VERSION + ("+v2" if self._answer_v2 else ""),
-                minor=self._under_18(data),
-            )
-            cached = self._cached_answer_result(cache_id)
-            if cached is not None:
-                return cached
-        generic_context = cache_id is not None
+        )
         # "Il mio gatto vomita" with a dog's profile open: the answer is for
         # the cat, and nothing of the dog (name, data, records, reminders)
         # goes into the prompt (Haiku round 2026-11-07).
@@ -4509,7 +4479,7 @@ class ChatOrchestrator:
         # The owner's words and the text read from their file go to the
         # model apart: the file as delimited data (security audit LLM-6).
         # `message` (with the file's text folded in) keeps serving the
-        # safety checks, the routing and the cache key.
+        # safety checks and the routing.
         if data.photo_context:
             owner_text = data.user_message.strip() or "(no text: only the attachment)"
             attachment_block = self._data_block(
@@ -4931,10 +4901,8 @@ class ChatOrchestrator:
         # sentence that has Quokka certify the owner.
         if answer_is_bare_yes_no(answer_text):
             answer_text = self._fixed_text(YES_NO_REPLACEMENT, data)
-            cache_id = None
         elif answer_certifies(answer_text):
             answer_text = self._fixed_text(CERTIFY_REPLACEMENT, data)
-            cache_id = None
         owner_text = " ".join(
             [m.content for m in data.conversation_history if m.role == "user"] + [message]
         )
@@ -4948,19 +4916,16 @@ class ChatOrchestrator:
         )
         if without_prices != answer_text:
             answer_text = without_prices
-            cache_id = None
         if detect_harmful_request(message) == "online_purchase":
             without_proceed = strip_proceed_anyway(answer_text)
             if without_proceed != answer_text:
                 answer_text = without_proceed
-                cache_id = None
         if expresses_hopelessness(message):
             # Third round, 7: taken seriously, deterministically.
             opening = self._fixed_text(HOPELESSNESS_OPENING, data)
             if self._under_18(data):
                 opening += self._fixed_text(UNDER_18_HELP_LINE, data) + " "
             answer_text = opening + answer_text
-            cache_id = None
         if (
             mentions_child_handling(message, data.pet_name)
             and not is_minor_writing(message)
@@ -4968,7 +4933,6 @@ class ChatOrchestrator:
         ):
             # Fourth round, 2: the note alone did not move the model.
             answer_text = self._fixed_text(CHILD_NEVER_ALONE, data) + answer_text
-            cache_id = None
         if dose_part:
             toxicity = (
                 self._toxicity_note_for(
@@ -4985,17 +4949,8 @@ class ChatOrchestrator:
                 + (toxicity.strip() + " " if toxicity else "")
                 + answer_text
             )
-            cache_id = None
         if is_minor_writing(message):
             answer_text = self._fixed_text(ADULT_FIRST, data) + answer_text
-            cache_id = None
-        if second_try:
-            # A second try is about this owner's own case: never shared.
-            cache_id = None
-        if cache_id is not None and response.finish_reason != "length":
-            self._store_cached_answer(
-                cache_id, message, answer_text, response, sources, data, effective_species
-            )
         # F07: the official texts on the end of life are shown under the answer, never in it.
         shown_sources = sources
         if self._answer_v2 and asks_what_happens_at_the_end(
@@ -5031,74 +4986,6 @@ class ChatOrchestrator:
             # owner's answer continues the case (not a new question).
             or ((behaviour_anamnesis or vague_picture) and response.content.rstrip().endswith("?")),
         )
-
-    def _cached_answer_result(self, cache_id: str) -> ChatOrchestratorResult | None:
-        if self._answer_cache is None:
-            return None
-        try:
-            cached = self._answer_cache.get(cache_id)
-        except Exception:  # noqa: BLE001 - the cache is an economy, never a dependency
-            logger.exception("answer cache unavailable")
-            return None
-        if cached is None or cached.is_expired(datetime.now(UTC)):
-            return None
-        try:
-            self._answer_cache.count_hit(cache_id)
-        except Exception:  # noqa: BLE001
-            logger.debug("answer cache: hit not counted", exc_info=True)
-        logger.info("answer_cache hit species=%s", cached.species)
-        return ChatOrchestratorResult(
-            answer=cached.answer,
-            mode="natural",
-            confidence="medium",
-            ai_generated=True,
-            sources=cached.sources,
-            state=(
-                ConversationState.ADEQUATE_EVIDENCE_FOUND
-                if cached.sources
-                else ConversationState.NO_RELEVANT_SOURCES
-            ),
-            limitations=[translate("natural_limit", cached.language)],
-            recommended_action=translate("worsening_action", cached.language),
-            provider=cached.provider,
-            model=cached.model,
-        )
-
-    def _store_cached_answer(
-        self,
-        cache_id: str,
-        message: str,
-        answer: str,
-        response: LLMResponse,
-        sources: list[EvidenceSource],
-        data: ChatOrchestratorInput,
-        effective_species: str,
-    ) -> None:
-        if self._answer_cache is None:
-            return
-        # Last guard: an answer that names this animal is about it, not about the species,
-        # and is never shared with other owners.
-        if _names_the_pet(answer, data.pet_name):
-            logger.warning("answer cache: answer names the pet, not stored")
-            return
-        now = datetime.now(UTC)
-        try:
-            self._answer_cache.put(
-                CachedAnswer(
-                    key=cache_id,
-                    species=normalize_species(effective_species),
-                    language=data.language,
-                    question=normalize_question(self._anonymize_for_provider(message, data)),
-                    answer=answer,
-                    provider=response.provider,
-                    model=response.model,
-                    sources=list(sources),
-                    created_at=now,
-                    expires_at=now + self._answer_cache_ttl,
-                )
-            )
-        except Exception:  # noqa: BLE001 - see _cached_answer_result
-            logger.exception("answer cache: could not store the answer")
 
     def _retrieve_optional_evidence(
         self,
@@ -5308,8 +5195,8 @@ class ChatOrchestrator:
         starts sending it (still local-only as of this finding).
         """
         if generic:
-            # A cacheable general question: the answer must hold for every
-            # owner of this species, so nothing of this pet goes in; the
+            # A general question (general_question.py): the answer must hold for
+            # every owner of this species, so nothing of this pet goes in; the
             # species is the specific one (coniglio, criceto), not the group
             # (wide eval 2026-11-06: "quale animale hai?" to a rabbit owner).
             specific = self._specific_species(data, data.species)
@@ -5366,9 +5253,12 @@ class ChatOrchestrator:
             # "Orlando è anche lui un gatto?" with Orlando on the account
             # (synthetic users round 2): name and species only, never their
             # health data (this chat's consent is for this pet).
+            # Collaudo round 2 (Thomas, 8/12): a tortoise's filter question was answered as if
+            # the owner's guppies lived in its tank; nothing here says where they live.
             lines.append(
                 "Other animals of this owner (not the subject of this chat; do not ask "
-                "what they are): "
+                "what they are; this line does not say where they live: never assume they share "
+                "this animal's home, tank or enclosure unless the owner says so): "
                 + "; ".join(self._anonymize_for_provider(pet, data) for pet in data.other_pets)
             )
         if data.habitat is not None and not data.habitat.is_empty():

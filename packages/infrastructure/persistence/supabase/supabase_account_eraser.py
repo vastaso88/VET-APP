@@ -164,7 +164,6 @@ NOT_PERSONAL_TABLES: dict[str, str] = {
     "admin_ingestion_schedules": "team-only ingestion schedule",
     "llm_usage": "aggregate model usage, no owner column",
     "llm_usage_daily": "aggregate model usage, no owner column",
-    "chat_answer_cache": "anonymised answer cache, no owner column",
     "chat_response_report_counters": "aggregate counters, no owner column",
     "marketplace_moderation_access_log": (
         "team-only trail of who read or decided a reported conversation: team ids and "

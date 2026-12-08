@@ -33,7 +33,6 @@ IN_MEMORY = {
     "account_age_repository": "InMemoryAccountAgeRepository",
     "account_consents_repository": "InMemoryAccountConsentsRepository",
     "account_deletion_repository": "InMemoryAccountDeletionRepository",
-    "answer_cache_repository": "InMemoryAnswerCacheRepository",
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "InMemoryChatAttachmentRepository",
     "chat_message_key_repository": "InMemoryMessageKeyRepository",
@@ -77,7 +76,6 @@ SUPABASE = {
     "account_age_repository": "SupabaseAccountAgeRepository",
     "account_consents_repository": "SupabaseAccountConsentsRepository",
     "account_deletion_repository": "SupabaseAccountDeletionRepository",
-    "answer_cache_repository": "SupabaseAnswerCacheRepository",
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "SupabaseChatAttachmentRepository",
     "chat_message_key_repository": "SupabaseMessageKeyRepository",
@@ -209,7 +207,6 @@ BUILD_HOOKS = [
     "_build_account_deletion_repository",
     "_build_account_eraser",
     "_build_account_exporter",
-    "_build_answer_cache_repository",
     "_build_auth_provider",
     "_build_chat_attachment_repository",
     "_build_chat_message_key_repository",
@@ -521,7 +518,7 @@ def test_supabase_configuration_wires_supabase_collaborators_with_fake_clients(
     assert type(inner).__name__ == "SupabaseAuthProvider"
     # Construction asks for the service-role client once per collaborator and for the
     # anon client once (the auth provider); `client.py` turns the former into one per process.
-    assert (fake_supabase.service, fake_supabase.public) == (32, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (31, 1)
 
 
 def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_client(
@@ -533,7 +530,7 @@ def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_
 
     # Every factory builds its lazy collaborators too (the notices build the deletion service;
     # the session revoker has its own admin client).
-    assert (fake_supabase.service, fake_supabase.public) == (42, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (41, 1)
     assert type(container._event_catalog_repository).__name__ == "SupabaseEventCatalogRepository"
     submissions = type(container._event_submission_repository).__name__
     assert submissions == "SupabaseEventSubmissionRepository"

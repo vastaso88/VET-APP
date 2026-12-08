@@ -1848,13 +1848,12 @@ for delete using (
 -- Model usage ledger and daily budget (build 32, 2026-10-14).
 -- The backend records every model call (counts only: never
 -- the owner's words), keeps the day's totals per model so every serverless
--- instance sees the same figures, counts each owner's messages per day, and
--- caches answers to general curiosities. Retention: llm_usage rows have no
+-- instance sees the same figures and counts each owner's messages per day.
+-- Retention: llm_usage rows have no
 -- personal data (keep 90 days for analysis); chat_user_daily_usage links an
 -- owner id to a count only (keep 30 days). Cleanup, to run periodically:
 --   delete from public.llm_usage where day < current_date - 90;
 --   delete from public.chat_user_daily_usage where day < current_date - 30;
---   delete from public.chat_answer_cache where expires_at < now();
 create table if not exists public.llm_usage (
     id text primary key,
     occurred_at timestamptz not null default now(),
@@ -1960,33 +1959,9 @@ as $$
     returning messages;
 $$;
 
--- Answers to general questions about a kind of animal, shared for a day.
--- `question` is the normalized question (no names, no personal case: the
--- backend only caches questions that pass answer_cache.py's rules).
-create table if not exists public.chat_answer_cache (
-    key text primary key,
-    species text not null,
-    language text not null default 'it',
-    question text not null,
-    answer text not null,
-    provider text not null,
-    model text not null,
-    sources jsonb not null default '[]'::jsonb,
-    created_at timestamptz not null default now(),
-    expires_at timestamptz not null,
-    hits integer not null default 0
-);
-create index if not exists idx_chat_answer_cache_expires_at on public.chat_answer_cache(expires_at);
-alter table public.chat_answer_cache enable row level security;
-
-create or replace function public.chat_answer_cache_hit(p_key text)
-returns void
-language sql
-security definer
-set search_path = public
-as $$
-    update public.chat_answer_cache set hits = hits + 1 where key = p_key;
-$$;
+-- The shared answer cache was removed on 8 Dec 2026 (owner's decision: no stored questions).
+drop function if exists public.chat_answer_cache_hit(text);
+drop table if exists public.chat_answer_cache;
 
 -- These three functions run as their owner (security definer) and are the
 -- only way the backend moves the shared counters. They must not be callable
@@ -2008,15 +1983,9 @@ revoke all on function public.chat_user_daily_usage_add(text, date)
 grant execute on function public.chat_user_daily_usage_add(text, date)
     to service_role;
 
-revoke all on function public.chat_answer_cache_hit(text)
-    from public, anon, authenticated;
-grant execute on function public.chat_answer_cache_hit(text)
-    to service_role;
-
--- Retention for the usage ledger and the answer cache (build 33). One
--- function deletes what has aged out: llm_usage rows after 90 days,
--- chat_user_daily_usage after 30 days, expired chat_answer_cache rows; the
--- per-day totals in llm_usage_daily stay (a few rows a day, no personal
+-- Retention for the usage ledger (build 33). One function deletes what has
+-- aged out: llm_usage rows after 90 days, chat_user_daily_usage after 30
+-- days; the per-day totals in llm_usage_daily stay (a few rows a day, no personal
 -- data). Two ways to run it, either is enough:
 --   * pg_cron (enable the extension once in the Supabase dashboard,
 --     Database > Extensions > pg_cron): the block below then schedules it
@@ -2032,18 +2001,14 @@ as $$
 declare
     usage_rows integer;
     user_rows integer;
-    cache_rows integer;
 begin
     delete from public.llm_usage where day < current_date - 90;
     get diagnostics usage_rows = row_count;
     delete from public.chat_user_daily_usage where day < current_date - 30;
     get diagnostics user_rows = row_count;
-    delete from public.chat_answer_cache where expires_at < now();
-    get diagnostics cache_rows = row_count;
     return jsonb_build_object(
         'llm_usage', usage_rows,
-        'chat_user_daily_usage', user_rows,
-        'chat_answer_cache', cache_rows
+        'chat_user_daily_usage', user_rows
     );
 end;
 $$;

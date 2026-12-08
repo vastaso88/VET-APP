@@ -14,7 +14,7 @@ richiede codice.
 | Dettatura vocale | **Non conservata**: l'audio è trascritto e scartato; resta solo il testo che il proprietario sceglie di inviare | — | — |
 | Registro delle chiamate al modello (`llm_usage`: conteggi, nessun testo) | 90 giorni | Analisi dei consumi | funzione SQL `chat_usage_cleanup` |
 | Contatori giornalieri per utente | 30 giorni | Solo per il limite giornaliero | idem |
-| Risposte in cache (domande generali, senza dati personali) | 24 ore | — | `CHAT_ANSWER_CACHE_TTL_HOURS` |
+| Risposte in cache (domande generali) | **Non più conservate**: la cache condivisa è stata tolta l'8 dicembre 2026 | Decisione del proprietario: nessuna domanda conservata | — |
 
 La cartella clinica (documenti caricati nella scheda dell'animale) **non** rientra qui:
 resta finché il proprietario la tiene.

@@ -25,7 +25,6 @@ from types import ModuleType
 import pytest
 from pydantic import BaseModel
 
-from packages.core.application.ports.answer_cache_repository import CachedAnswer
 from packages.core.domain.consent.models import AccountConsents
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import Conversation
@@ -172,11 +171,6 @@ SAVED_MODELS: dict[tuple[str, str], tuple[type[BaseModel], str, frozenset[str]]]
     ("supabase_repositories.py", "SupabaseChatAttachmentRepository.save"): (
         ChatAttachment,
         "chat_attachments",
-        frozenset(),
-    ),
-    ("supabase_repositories.py", "SupabaseAnswerCacheRepository.put"): (
-        CachedAnswer,
-        "chat_answer_cache",
         frozenset(),
     ),
     ("supabase_event_submissions.py", "SupabaseEventSubmissionRepository.add"): (

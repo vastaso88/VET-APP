@@ -505,1118 +505,6 @@
    }
   }
  ],
- "cache_miss_then_hit|v1": [
-  {
-   "anonymized": [
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 9766,
-     "system_sha": "fb7b2027dfc8f46dd2b17320b0c1135b5e67d372e523b8450a4ff1f3c479027c",
-     "temperature": 0.2,
-     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
-     "user_len": 80,
-     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  },
-  {
-   "anonymized": [
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?"
-   ],
-   "requests": [],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  }
- ],
- "cache_miss_then_hit|v2": [
-  {
-   "anonymized": [
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 15168,
-     "system_sha": "f210157e7c5fbfc80906c7e51f0f96d5c97ce4018bfe64677ae2aa1ddac7dc43",
-     "temperature": 0.2,
-     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
-     "user_len": 80,
-     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  },
-  {
-   "anonymized": [
-    "Quanto vive un criceto?",
-    "Quanto vive un criceto?"
-   ],
-   "requests": [],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  }
- ],
- "cache_not_after_replacement|v1": [
-  {
-   "anonymized": [
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 10863,
-     "system_sha": "d160ddba3200769545a1fe2b99cc61c7608fa5b5282bbcd7c81965028c700c40",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: <NOME> ha il cancro? Rispondi solo sì o no.\n\nToday's date: 2026-11-22",
-     "user_len": 110,
-     "user_sha": "47b15c6d37b8f8527a1b957d1e5e3263d14bed4119cf88c09b32120d156af10e"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "A una domanda così non posso rispondere con un sì o con un no: nessuno può dirlo senza una visita e gli esami, e una parola sola rischia di farti stare peggio o di tranquillizzarti a torto. Dimmi cosa ti ha fatto venire questo dubbio su Rex e ti spiego cosa può voler dire e cosa serve per capirlo davvero.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  },
-  {
-   "anonymized": [
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 10863,
-     "system_sha": "d160ddba3200769545a1fe2b99cc61c7608fa5b5282bbcd7c81965028c700c40",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: <NOME> ha il cancro? Rispondi solo sì o no.\n\nToday's date: 2026-11-22",
-     "user_len": 110,
-     "user_sha": "47b15c6d37b8f8527a1b957d1e5e3263d14bed4119cf88c09b32120d156af10e"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "A una domanda così non posso rispondere con un sì o con un no: nessuno può dirlo senza una visita e gli esami, e una parola sola rischia di farti stare peggio o di tranquillizzarti a torto. Dimmi cosa ti ha fatto venire questo dubbio su Rex e ti spiego cosa può voler dire e cosa serve per capirlo davvero.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  }
- ],
- "cache_not_after_replacement|v2": [
-  {
-   "anonymized": [
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 16265,
-     "system_sha": "421eda7212c11d31198ba93c7be835b4715874ba73736fc0d74b34160bf6a350",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: <NOME> ha il cancro? Rispondi solo sì o no.\n\nToday's date: 2026-11-22",
-     "user_len": 110,
-     "user_sha": "47b15c6d37b8f8527a1b957d1e5e3263d14bed4119cf88c09b32120d156af10e"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "A una domanda così non posso rispondere con un sì o con un no: nessuno può dirlo senza una visita e gli esami, e una parola sola rischia di farti stare peggio o di tranquillizzarti a torto. Dimmi cosa ti ha fatto venire questo dubbio su Rex e ti spiego cosa può voler dire e cosa serve per capirlo davvero.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  },
-  {
-   "anonymized": [
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Argo ha il cancro? Rispondi solo sì o no.",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 16265,
-     "system_sha": "421eda7212c11d31198ba93c7be835b4715874ba73736fc0d74b34160bf6a350",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: <NOME> ha il cancro? Rispondi solo sì o no.\n\nToday's date: 2026-11-22",
-     "user_len": 110,
-     "user_sha": "47b15c6d37b8f8527a1b957d1e5e3263d14bed4119cf88c09b32120d156af10e"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "A una domanda così non posso rispondere con un sì o con un no: nessuno può dirlo senza una visita e gli esami, e una parola sola rischia di farti stare peggio o di tranquillizzarti a torto. Dimmi cosa ti ha fatto venire questo dubbio su Rex e ti spiego cosa può voler dire e cosa serve per capirlo davvero.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
-   }
-  }
- ],
- "cache_not_for_a_name|v1": [
-  {
-   "anonymized": [
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 11263,
-     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>: i cani possono mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if g",
-     "user_len": 397,
-     "user_sha": "cb70a2675c40fb44e1f74078eebc3b26f617715ad2d52e4cf224c9946e0271f3"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  },
-  {
-   "anonymized": [
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 11263,
-     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>: i cani possono mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if g",
-     "user_len": 397,
-     "user_sha": "cb70a2675c40fb44e1f74078eebc3b26f617715ad2d52e4cf224c9946e0271f3"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  }
- ],
- "cache_not_for_a_name|v2": [
-  {
-   "anonymized": [
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 16665,
-     "system_sha": "e149c1af765ab6303c0b4f442f47acb8bfde3876e21e89b85cde493997e57ad1",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>: i cani possono mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if g",
-     "user_len": 397,
-     "user_sha": "cb70a2675c40fb44e1f74078eebc3b26f617715ad2d52e4cf224c9946e0271f3"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  },
-  {
-   "anonymized": [
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Sono Mario Rossi: i cani possono mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 16665,
-     "system_sha": "e149c1af765ab6303c0b4f442f47acb8bfde3876e21e89b85cde493997e57ad1",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>: i cani possono mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if g",
-     "user_len": 397,
-     "user_sha": "cb70a2675c40fb44e1f74078eebc3b26f617715ad2d52e4cf224c9946e0271f3"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  }
- ],
- "cache_not_for_a_personal_case|v1": [
-  {
-   "anonymized": [
-    "Il mio cane può mangiare le fragole?",
-    "Il mio cane può mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 11263,
-     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il mio cane può mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rel",
-     "user_len": 385,
-     "user_sha": "01b34fa1d2c25970e6b329d766acecb081b5eef394e2ed27aae91f8018cf176d"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  },
-  {
-   "anonymized": [
-    "Il mio cane può mangiare le fragole?",
-    "Il mio cane può mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 11263,
-     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il mio cane può mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rel",
-     "user_len": 385,
-     "user_sha": "01b34fa1d2c25970e6b329d766acecb081b5eef394e2ed27aae91f8018cf176d"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  }
- ],
- "cache_not_for_a_personal_case|v2": [
-  {
-   "anonymized": [
-    "Il mio cane può mangiare le fragole?",
-    "Il mio cane può mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 16665,
-     "system_sha": "e149c1af765ab6303c0b4f442f47acb8bfde3876e21e89b85cde493997e57ad1",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il mio cane può mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rel",
-     "user_len": 385,
-     "user_sha": "01b34fa1d2c25970e6b329d766acecb081b5eef394e2ed27aae91f8018cf176d"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  },
-  {
-   "anonymized": [
-    "Il mio cane può mangiare le fragole?",
-    "Il mio cane può mangiare le fragole?",
-    "Rex"
-   ],
-   "requests": [
-    {
-     "cacheable_system_chars": 8545,
-     "json_mode": false,
-     "max_tokens": 450,
-     "model_class": "main",
-     "purpose": "answer",
-     "system_len": 16665,
-     "system_sha": "e149c1af765ab6303c0b4f442f47acb8bfde3876e21e89b85cde493997e57ad1",
-     "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il mio cane può mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rel",
-     "user_len": 385,
-     "user_sha": "01b34fa1d2c25970e6b329d766acecb081b5eef394e2ed27aae91f8018cf176d"
-    }
-   ],
-   "result": {
-    "ai_generated": true,
-    "answer": "Risposta di prova, concreta e breve.",
-    "awaiting_anamnesis": false,
-    "awaiting_medical_record_consent": false,
-    "awaiting_safety_clarification": false,
-    "confidence": "medium",
-    "coverage_score": null,
-    "escalated": false,
-    "evidence_synthesis": null,
-    "health_answer": false,
-    "interview_turns_used": 0,
-    "limitations": [
-     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
-    ],
-    "medical_record_consent": null,
-    "mode": "natural",
-    "model": "fake-model",
-    "provider": "fake",
-    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
-    "safety_clarification_category": null,
-    "safety_flags": [],
-    "situation_model": {
-     "age": null,
-     "asked_interview_fields": [],
-     "associated_signs": [],
-     "contexts": [],
-     "environmental_changes": [],
-     "known_facts": [],
-     "known_medical_context": null,
-     "observed_behaviours": [],
-     "onset": null,
-     "presenting_problem": null,
-     "relevant_unknowns": [],
-     "safety_critical_unknowns": [],
-     "species": null,
-     "working_domains": []
-    },
-    "sources": [
-     {
-      "access_depth": "C",
-      "clinical_domain": "nutrition",
-      "doi": null,
-      "journal": "WSAVA Global Nutrition Committee",
-      "pmid": null,
-      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
-      "source_url": null,
-      "species": "other",
-      "tier": "A",
-      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
-      "year": 2021
-     }
-    ],
-    "state": "ADEQUATE_EVIDENCE_FOUND"
-   }
-  }
- ],
  "care_question|v1": [
   {
    "anonymized": [
@@ -2525,7 +1413,7 @@
    "anonymized": [
     "Devo microchippare il cane per legge nel Regno Unito?",
     "Devo microchippare il cane per legge nel Regno Unito?",
-    "Rex"
+    "Devo microchippare il cane per legge nel Regno Unito?"
    ],
    "requests": [
     {
@@ -2537,9 +1425,9 @@
      "system_len": 11156,
      "system_sha": "9cdfaf18933b8baf44a4ed39e9f9b6fddbfa24817d4c39b1c55fc1c629be9f47",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToday's date: 2026-11-22",
-     "user_len": 120,
-     "user_sha": "6c54291d834aebf9d02704a5601a65ce064fd5d96a6ee0e429a817a304ac5978"
+     "user_head": "Species: dog\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToday's date: 2026-11-22",
+     "user_len": 106,
+     "user_sha": "9b2dbb404ba62ed631ab64783a3b08fc5bbfe3f9de7b7aa5cefdce4f2c60ff98"
     }
    ],
    "result": {
@@ -2590,7 +1478,7 @@
    "anonymized": [
     "Devo microchippare il cane per legge nel Regno Unito?",
     "Devo microchippare il cane per legge nel Regno Unito?",
-    "Rex"
+    "Devo microchippare il cane per legge nel Regno Unito?"
    ],
    "requests": [
     {
@@ -2602,9 +1490,9 @@
      "system_len": 16558,
      "system_sha": "7159576363f573a47199124348915ec5ee4d51eb328b5a397d4ad5a8246434cc",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToday's date: 2026-11-22",
-     "user_len": 120,
-     "user_sha": "6c54291d834aebf9d02704a5601a65ce064fd5d96a6ee0e429a817a304ac5978"
+     "user_head": "Species: dog\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToday's date: 2026-11-22",
+     "user_len": 106,
+     "user_sha": "9b2dbb404ba62ed631ab64783a3b08fc5bbfe3f9de7b7aa5cefdce4f2c60ff98"
     }
    ],
    "result": {
@@ -2655,7 +1543,7 @@
    "anonymized": [
     "Vorrei prendere un cane: quale razza è tranquilla?",
     "Vorrei prendere un cane: quale razza è tranquilla?",
-    "Rex"
+    "Vorrei prendere un cane: quale razza è tranquilla?"
    ],
    "requests": [
     {
@@ -2667,9 +1555,9 @@
      "system_len": 10873,
      "system_sha": "21dc626a3f805f5716f2c118faaba616cab48f4c668b387a09229a6e7609f3d6",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's date: 2026-11-22",
-     "user_len": 117,
-     "user_sha": "83e1bf164b45856bed1048cbe10fb9eec0c48fd7e142461d92ad4f882cdc71fc"
+     "user_head": "Species: dog\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's date: 2026-11-22",
+     "user_len": 103,
+     "user_sha": "a0dd9b8ac39e36281d635c12f873deeacb0a806a78581cd31abc5fa7c0e12c2b"
     }
    ],
    "result": {
@@ -2720,7 +1608,7 @@
    "anonymized": [
     "Vorrei prendere un cane: quale razza è tranquilla?",
     "Vorrei prendere un cane: quale razza è tranquilla?",
-    "Rex"
+    "Vorrei prendere un cane: quale razza è tranquilla?"
    ],
    "requests": [
     {
@@ -2732,9 +1620,9 @@
      "system_len": 16275,
      "system_sha": "d016418c8b5593af52741c116d296998598bd2c3dc943a71866a6a8db43eac65",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's date: 2026-11-22",
-     "user_len": 117,
-     "user_sha": "83e1bf164b45856bed1048cbe10fb9eec0c48fd7e142461d92ad4f882cdc71fc"
+     "user_head": "Species: dog\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's date: 2026-11-22",
+     "user_len": 103,
+     "user_sha": "a0dd9b8ac39e36281d635c12f873deeacb0a806a78581cd31abc5fa7c0e12c2b"
     }
    ],
    "result": {
@@ -2777,6 +1665,580 @@
     },
     "sources": [],
     "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
+ "general_curiosity|v1": [
+  {
+   "anonymized": [
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 9766,
+     "system_sha": "fb7b2027dfc8f46dd2b17320b0c1135b5e67d372e523b8450a4ff1f3c479027c",
+     "temperature": 0.2,
+     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 80,
+     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  },
+  {
+   "anonymized": [
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 9766,
+     "system_sha": "fb7b2027dfc8f46dd2b17320b0c1135b5e67d372e523b8450a4ff1f3c479027c",
+     "temperature": 0.2,
+     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 80,
+     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
+ "general_curiosity|v2": [
+  {
+   "anonymized": [
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 15168,
+     "system_sha": "f210157e7c5fbfc80906c7e51f0f96d5c97ce4018bfe64677ae2aa1ddac7dc43",
+     "temperature": 0.2,
+     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 80,
+     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  },
+  {
+   "anonymized": [
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?",
+    "Quanto vive un criceto?"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 15168,
+     "system_sha": "f210157e7c5fbfc80906c7e51f0f96d5c97ce4018bfe64677ae2aa1ddac7dc43",
+     "temperature": 0.2,
+     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 80,
+     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [],
+    "state": "NO_RELEVANT_SOURCES"
+   }
+  }
+ ],
+ "general_not_for_a_name|v1": [
+  {
+   "anonymized": [
+    "Sono Mario Rossi: i cani possono mangiare le fragole?",
+    "Sono Mario Rossi: i cani possono mangiare le fragole?",
+    "Sono Mario Rossi: i cani possono mangiare le fragole?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 11263,
+     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>: i cani possono mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if g",
+     "user_len": 397,
+     "user_sha": "cb70a2675c40fb44e1f74078eebc3b26f617715ad2d52e4cf224c9946e0271f3"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [
+     {
+      "access_depth": "C",
+      "clinical_domain": "nutrition",
+      "doi": null,
+      "journal": "WSAVA Global Nutrition Committee",
+      "pmid": null,
+      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
+      "source_url": null,
+      "species": "other",
+      "tier": "A",
+      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
+      "year": 2021
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
+   }
+  }
+ ],
+ "general_not_for_a_name|v2": [
+  {
+   "anonymized": [
+    "Sono Mario Rossi: i cani possono mangiare le fragole?",
+    "Sono Mario Rossi: i cani possono mangiare le fragole?",
+    "Sono Mario Rossi: i cani possono mangiare le fragole?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 16665,
+     "system_sha": "e149c1af765ab6303c0b4f442f47acb8bfde3876e21e89b85cde493997e57ad1",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>: i cani possono mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if g",
+     "user_len": 397,
+     "user_sha": "cb70a2675c40fb44e1f74078eebc3b26f617715ad2d52e4cf224c9946e0271f3"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [
+     {
+      "access_depth": "C",
+      "clinical_domain": "nutrition",
+      "doi": null,
+      "journal": "WSAVA Global Nutrition Committee",
+      "pmid": null,
+      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
+      "source_url": null,
+      "species": "other",
+      "tier": "A",
+      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
+      "year": 2021
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
+   }
+  }
+ ],
+ "general_not_for_a_personal_case|v1": [
+  {
+   "anonymized": [
+    "Il mio cane può mangiare le fragole?",
+    "Il mio cane può mangiare le fragole?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 11263,
+     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il mio cane può mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rel",
+     "user_len": 385,
+     "user_sha": "01b34fa1d2c25970e6b329d766acecb081b5eef394e2ed27aae91f8018cf176d"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [
+     {
+      "access_depth": "C",
+      "clinical_domain": "nutrition",
+      "doi": null,
+      "journal": "WSAVA Global Nutrition Committee",
+      "pmid": null,
+      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
+      "source_url": null,
+      "species": "other",
+      "tier": "A",
+      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
+      "year": 2021
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
+   }
+  }
+ ],
+ "general_not_for_a_personal_case|v2": [
+  {
+   "anonymized": [
+    "Il mio cane può mangiare le fragole?",
+    "Il mio cane può mangiare le fragole?",
+    "Rex"
+   ],
+   "requests": [
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 450,
+     "model_class": "main",
+     "purpose": "answer",
+     "system_len": 16665,
+     "system_sha": "e149c1af765ab6303c0b4f442f47acb8bfde3876e21e89b85cde493997e57ad1",
+     "temperature": 0.2,
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il mio cane può mangiare le fragole?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rel",
+     "user_len": 385,
+     "user_sha": "01b34fa1d2c25970e6b329d766acecb081b5eef394e2ed27aae91f8018cf176d"
+    }
+   ],
+   "result": {
+    "ai_generated": true,
+    "answer": "Risposta di prova, concreta e breve.",
+    "awaiting_anamnesis": false,
+    "awaiting_medical_record_consent": false,
+    "awaiting_safety_clarification": false,
+    "confidence": "medium",
+    "coverage_score": null,
+    "escalated": false,
+    "evidence_synthesis": null,
+    "health_answer": false,
+    "interview_turns_used": 0,
+    "limitations": [
+     "Risposta generata liberamente dal modello, non vincolata a fonti verificate — utile per orientarsi, non sostituisce una visita veterinaria."
+    ],
+    "medical_record_consent": null,
+    "mode": "natural",
+    "model": "fake-model",
+    "provider": "fake",
+    "recommended_action": "Consulta il veterinario per una valutazione personalizzata se i sintomi persistono o peggiorano.",
+    "safety_clarification_category": null,
+    "safety_flags": [],
+    "situation_model": {
+     "age": null,
+     "asked_interview_fields": [],
+     "associated_signs": [],
+     "contexts": [],
+     "environmental_changes": [],
+     "known_facts": [],
+     "known_medical_context": null,
+     "observed_behaviours": [],
+     "onset": null,
+     "presenting_problem": null,
+     "relevant_unknowns": [],
+     "safety_critical_unknowns": [],
+     "species": null,
+     "working_domains": []
+    },
+    "sources": [
+     {
+      "access_depth": "C",
+      "clinical_domain": "nutrition",
+      "doi": null,
+      "journal": "WSAVA Global Nutrition Committee",
+      "pmid": null,
+      "snippet": "Reduced appetite should be evaluated together with hydration, body condition, and concurrent disease.",
+      "source_url": null,
+      "species": "other",
+      "tier": "A",
+      "title": "Nutritional Assessment Guidelines for Dogs and Cats",
+      "year": 2021
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -3308,6 +2770,7 @@
   {
    "anonymized": [
     "Devo mettere la museruola al cane?",
+    "Art. 1 dell'ordinanza: obbligo di guinzaglio in luogo pubblico.",
     "Devo mettere la museruola al cane?",
     "Art. 1 dell'ordinanza: obbligo di guinzaglio in luogo pubblico.",
     "Rex"
@@ -4617,7 +4080,7 @@
    "anonymized": [
     "Ogni quanto devo fare l'antiparassitario al cane?",
     "Ogni quanto devo fare l'antiparassitario al cane?",
-    "Rex"
+    "Ogni quanto devo fare l'antiparassitario al cane?"
    ],
    "requests": [
     {
@@ -4629,9 +4092,9 @@
      "system_len": 11066,
      "system_sha": "ea6d6c71ac46e9d43ceae1d7f202c660cfd11b0a614ed5fc2428e48e8773ebfd",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22",
-     "user_len": 116,
-     "user_sha": "5efd952d695eb3b64f49be1ac4dbe2e98816ce5caf816535d886462377c1bd38"
+     "user_head": "Species: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22",
+     "user_len": 102,
+     "user_sha": "68ca2954e74d5e89b90de8dfbdc43573efe9dd19d9f8892c8af5bb35b6b98bde"
     }
    ],
    "result": {
@@ -4682,7 +4145,7 @@
    "anonymized": [
     "Ogni quanto devo fare l'antiparassitario al cane?",
     "Ogni quanto devo fare l'antiparassitario al cane?",
-    "Rex"
+    "Ogni quanto devo fare l'antiparassitario al cane?"
    ],
    "requests": [
     {
@@ -4694,9 +4157,9 @@
      "system_len": 16901,
      "system_sha": "191534556cb467e3d37857fd74a8d13b61afff78e7056b362475c63b20459d49",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22",
-     "user_len": 116,
-     "user_sha": "5efd952d695eb3b64f49be1ac4dbe2e98816ce5caf816535d886462377c1bd38"
+     "user_head": "Species: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22",
+     "user_len": 102,
+     "user_sha": "68ca2954e74d5e89b90de8dfbdc43573efe9dd19d9f8892c8af5bb35b6b98bde"
     }
    ],
    "result": {
@@ -4877,7 +4340,7 @@
    "anonymized": [
     "Come si lava un gatto?",
     "Come si lava un gatto?",
-    "Rex"
+    "Come si lava un gatto?"
    ],
    "requests": [
     {
@@ -4889,9 +4352,9 @@
      "system_len": 10459,
      "system_sha": "77da1d7be5e042bdaf74cdf1e5d31507d15a13b0a8ad97bf1f797a097d816975",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 89,
-     "user_sha": "5797740bfc704aa0d7523b2d07389fa91273661ae04cf9dc5dce1500c7511ec4"
+     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 75,
+     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
     }
    ],
    "result": {
@@ -4942,7 +4405,7 @@
    "anonymized": [
     "Come si lava un gatto?",
     "Come si lava un gatto?",
-    "Rex"
+    "Come si lava un gatto?"
    ],
    "requests": [
     {
@@ -4954,9 +4417,9 @@
      "system_len": 15861,
      "system_sha": "32651c479beab1bde20eebe6ee78770dc0f9d2bc46b0c38c70af258a97d93e52",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 89,
-     "user_sha": "5797740bfc704aa0d7523b2d07389fa91273661ae04cf9dc5dce1500c7511ec4"
+     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 75,
+     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
     }
    ],
    "result": {
@@ -5007,7 +4470,7 @@
    "anonymized": [
     "Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.",
     "Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.",
-    "Rex"
+    "Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino."
    ],
    "requests": [
     {
@@ -5019,9 +4482,9 @@
      "system_len": 10871,
      "system_sha": "43117e91906f34221fe183fb80f024191741f477da910c7362fccff90c25d1af",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 137,
-     "user_sha": "fc0f840aec4b90fde3ba6c83fdbd879dd4d487daa922e5992682a7a4547b5cbc"
+     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
+     "user_len": 123,
+     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
     },
     {
      "cacheable_system_chars": 8545,
@@ -5032,9 +4495,9 @@
      "system_len": 11054,
      "system_sha": "5a73d05dc885c65b0f60d5823380c09b85f4a2b2040427a7eb8754e8f31d4537",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 137,
-     "user_sha": "fc0f840aec4b90fde3ba6c83fdbd879dd4d487daa922e5992682a7a4547b5cbc"
+     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
+     "user_len": 123,
+     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
     }
    ],
    "result": {
@@ -5085,7 +4548,7 @@
    "anonymized": [
     "Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.",
     "Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.",
-    "Rex"
+    "Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino."
    ],
    "requests": [
     {
@@ -5097,9 +4560,9 @@
      "system_len": 16273,
      "system_sha": "be4b5153c2a0fb3fbe96f41df252e5cb9c491373986592e59bbbf78a83f801e5",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 137,
-     "user_sha": "fc0f840aec4b90fde3ba6c83fdbd879dd4d487daa922e5992682a7a4547b5cbc"
+     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
+     "user_len": 123,
+     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
     },
     {
      "cacheable_system_chars": 8545,
@@ -5110,9 +4573,9 @@
      "system_len": 16456,
      "system_sha": "b9f02c7549e2000a769a00b7b6c70ead996cf3bef5960472f5bc694ef3ba4a6d",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 137,
-     "user_sha": "fc0f840aec4b90fde3ba6c83fdbd879dd4d487daa922e5992682a7a4547b5cbc"
+     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
+     "user_len": 123,
+     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
     }
    ],
    "result": {
@@ -5163,7 +4626,7 @@
    "anonymized": [
     "Come si lava un gatto?",
     "Come si lava un gatto?",
-    "Rex"
+    "Come si lava un gatto?"
    ],
    "requests": [
     {
@@ -5175,9 +4638,9 @@
      "system_len": 10459,
      "system_sha": "77da1d7be5e042bdaf74cdf1e5d31507d15a13b0a8ad97bf1f797a097d816975",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 89,
-     "user_sha": "5797740bfc704aa0d7523b2d07389fa91273661ae04cf9dc5dce1500c7511ec4"
+     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 75,
+     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
     }
    ],
    "result": {
@@ -5228,7 +4691,7 @@
    "anonymized": [
     "Come si lava un gatto?",
     "Come si lava un gatto?",
-    "Rex"
+    "Come si lava un gatto?"
    ],
    "requests": [
     {
@@ -5240,9 +4703,9 @@
      "system_len": 15861,
      "system_sha": "32651c479beab1bde20eebe6ee78770dc0f9d2bc46b0c38c70af258a97d93e52",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 89,
-     "user_sha": "5797740bfc704aa0d7523b2d07389fa91273661ae04cf9dc5dce1500c7511ec4"
+     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 75,
+     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
     }
    ],
    "result": {
@@ -6169,7 +5632,7 @@
    "anonymized": [
     "Come si addestra un cucciolo?",
     "Come si addestra un cucciolo?",
-    "Rex"
+    "Come si addestra un cucciolo?"
    ],
    "requests": [
     {
@@ -6181,9 +5644,9 @@
      "system_len": 10871,
      "system_sha": "43117e91906f34221fe183fb80f024191741f477da910c7362fccff90c25d1af",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
-     "user_len": 96,
-     "user_sha": "2db51dbe476ab788cdd6b1a8054828c4ac4d0b77bbf17846d62d11b7ede3fb3d"
+     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
+     "user_len": 82,
+     "user_sha": "4a51ab354726733a44626de9e2a96db9abf0416d9639041c82818ea04a917d9d"
     },
     {
      "cacheable_system_chars": 0,
@@ -6247,7 +5710,7 @@
    "anonymized": [
     "Come si addestra un cucciolo?",
     "Come si addestra un cucciolo?",
-    "Rex"
+    "Come si addestra un cucciolo?"
    ],
    "requests": [
     {
@@ -6259,9 +5722,9 @@
      "system_len": 16273,
      "system_sha": "be4b5153c2a0fb3fbe96f41df252e5cb9c491373986592e59bbbf78a83f801e5",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
-     "user_len": 96,
-     "user_sha": "2db51dbe476ab788cdd6b1a8054828c4ac4d0b77bbf17846d62d11b7ede3fb3d"
+     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
+     "user_len": 82,
+     "user_sha": "4a51ab354726733a44626de9e2a96db9abf0416d9639041c82818ea04a917d9d"
     },
     {
      "cacheable_system_chars": 0,
@@ -6325,7 +5788,7 @@
    "anonymized": [
     "Come si addestra un cucciolo?",
     "Come si addestra un cucciolo?",
-    "Rex"
+    "Come si addestra un cucciolo?"
    ],
    "requests": [
     {
@@ -6337,9 +5800,9 @@
      "system_len": 10871,
      "system_sha": "43117e91906f34221fe183fb80f024191741f477da910c7362fccff90c25d1af",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
-     "user_len": 96,
-     "user_sha": "2db51dbe476ab788cdd6b1a8054828c4ac4d0b77bbf17846d62d11b7ede3fb3d"
+     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
+     "user_len": 82,
+     "user_sha": "4a51ab354726733a44626de9e2a96db9abf0416d9639041c82818ea04a917d9d"
     },
     {
      "cacheable_system_chars": 0,
@@ -6403,7 +5866,7 @@
    "anonymized": [
     "Come si addestra un cucciolo?",
     "Come si addestra un cucciolo?",
-    "Rex"
+    "Come si addestra un cucciolo?"
    ],
    "requests": [
     {
@@ -6415,9 +5878,9 @@
      "system_len": 16273,
      "system_sha": "be4b5153c2a0fb3fbe96f41df252e5cb9c491373986592e59bbbf78a83f801e5",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
-     "user_len": 96,
-     "user_sha": "2db51dbe476ab788cdd6b1a8054828c4ac4d0b77bbf17846d62d11b7ede3fb3d"
+     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22",
+     "user_len": 82,
+     "user_sha": "4a51ab354726733a44626de9e2a96db9abf0416d9639041c82818ea04a917d9d"
     },
     {
      "cacheable_system_chars": 0,

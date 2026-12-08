@@ -1,18 +1,18 @@
-"""Which questions may share one answer, and under which key.
+"""Which first questions are a general curiosity about a kind of animal.
 
-Only a general curiosity about the kind of animal ("i cani possono mangiare
-le fragole?", "quanto vive un criceto?") qualifies: a question that is
-answered the same for every owner of that species. Anything about THIS
-animal — a symptom, something it did, its age or weight, its documents, a
-follow-up — is answered fresh every time, with the pet's own context.
+Only a question answered the same for every owner of that species qualifies
+("i cani possono mangiare le fragole?", "quanto vive un criceto?"): it is
+answered without the pet's own data (name, age, notes, records), so nothing
+of this animal reaches the AI provider (data minimisation). Anything about
+THIS animal (a symptom, something it did, its age or weight, its documents,
+a follow-up) is answered with the pet's own context.
 
-The key is the normalized question plus species and language: accents,
-punctuation, fillers ("ciao", "una domanda") and spacing do not matter.
+Nothing is stored: the shared answer cache that used these rules was
+removed on 8 Dec 2026.
 """
 
 from __future__ import annotations
 
-import hashlib
 import re
 import unicodedata
 
@@ -40,7 +40,7 @@ _PERSONAL = re.compile(
 _DIGIT = re.compile(r"\d")
 # A general question names its subject ("i cani", "un coniglio", "dogs"):
 # "può stare da solo in gabbietta?" is about THIS animal (wide eval
-# 2026-11-06), so it is never cached and gets the pet's own context.
+# 2026-11-06), so it gets the pet's own context.
 _SPECIES_NOUN = re.compile(
     r"\b(?:can[ei]|cagn[ae]|cuccio[li]\w*|gatt[oaie]|gattin[oi]|conigli[oi]|cricet[oi]|cavi[ae]|"
     r"cincill[aà]|porcellin[oi] d'india|furett[oi]|cocorit[ae]|pappagall\w*|canarin[oi]|"
@@ -55,6 +55,7 @@ _SPECIES_NOUN = re.compile(
 
 
 def normalize_question(text: str) -> str:
+    """Lower case, no accents, punctuation, extra spaces or opening fillers."""
     lowered = unicodedata.normalize("NFKD", text.strip().lower())
     without_accents = "".join(ch for ch in lowered if not unicodedata.combining(ch))
     without_punctuation = re.sub(r"[^\w\s]", " ", without_accents)
@@ -62,7 +63,7 @@ def normalize_question(text: str) -> str:
     return _FILLERS.sub("", collapsed).strip()
 
 
-def is_cacheable_question(
+def is_general_question(
     message: str,
     *,
     kind: RequestKind,
@@ -85,26 +86,3 @@ def is_cacheable_question(
     if name and re.search(rf"\b{re.escape(name)}\b", normalized):
         return False
     return True
-
-
-def cache_key(
-    message: str,
-    *,
-    species: str,
-    language: str,
-    prompt_version: str = "",
-    minor: bool = False,
-) -> str:
-    """[prompt_version] is the version of the system prompt the answer was
-    written under (natural_answer_prompt.PROMPT_VERSION): a new prompt means
-    new keys, so no answer written under the old rules survives its 24 h.
-    [minor]: the answer was written for someone under 18 (other rules apply), so it
-    is never served to an adult, nor an adult's to a minor (Normativa, 2026-11-27).
-    The adults' keys do not change."""
-    material = (
-        f"{prompt_version.strip()}|{language.strip().lower()}|{species.strip().lower()}|"
-        f"{normalize_question(message)}"
-    )
-    if minor:
-        material = "minor|" + material
-    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]

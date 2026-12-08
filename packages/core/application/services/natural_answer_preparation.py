@@ -13,7 +13,7 @@ and an explicit result:
 4. :func:`assemble_natural_prompts` - the system prompt, the user prompt and the token ceiling.
 
 This module does no I/O: no repository, no model, no anonymizer, no clock. Everything that
-reads or writes something (the answer cache, the retrieval of sources, the medical record, the
+reads or writes something (the retrieval of sources, the medical record, the
 anonymization of every text that leaves for a provider, the call to the model) stays in
 ``ChatOrchestrator``, which keeps the coordination and the order of those calls. The texts
 this module receives are already anonymized.
