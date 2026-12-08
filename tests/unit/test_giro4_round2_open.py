@@ -504,6 +504,7 @@ def test_the_reply_keeps_the_owners_degree_in_the_same_chat() -> None:
 def test_a_vaccine_question_gets_the_core_vaccine_note_of_its_species() -> None:
     from packages.core.domain.knowledge.fact_notes import (
         CAT_CORE_VACCINES,
+        CAT_VACCINE_SCHEDULE,
         DOG_CORE_VACCINES,
         DOG_LEPTOSPIROSIS_VACCINE,
         pinned_fact_notes,
@@ -513,9 +514,15 @@ def test_a_vaccine_question_gets_the_core_vaccine_note_of_its_species() -> None:
         DOG_CORE_VACCINES,
         DOG_LEPTOSPIROSIS_VACCINE,
     ]
-    assert pinned_fact_notes("Quali vaccini deve fare?", "gatto") == [CAT_CORE_VACCINES]
+    assert pinned_fact_notes("Quali vaccini deve fare?", "gatto") == [
+        CAT_CORE_VACCINES,
+        CAT_VACCINE_SCHEDULE,
+    ]
     assert pinned_fact_notes("Quali vaccini deve fare?", "coniglio") == []
     _result, llm = _ask("Rex: vaccini, quali e ogni quanto?", species="Cane", name="Rex")
     prompt = _prompt(llm)
     assert "core vaccines of the dog" in prompt
     assert "CC BY, riassunto da Quokka" in prompt
+    # rabies as the area and the law say, leptospirosis "non-core" only for the US guidelines
+    assert "Rabies: according to the area and the legal duties" in prompt
+    assert "Only for the guidelines of the United States" in prompt

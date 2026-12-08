@@ -1014,8 +1014,8 @@
      "system_sha": "a5031e8879fd916a3b785d3c3d5106de7e21b146635649a554ce7cf3ef02f583",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vaccini: quali e ogni quanto?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely relevant):",
-     "user_len": 961,
-     "user_sha": "f8fbebe71c9bf7e36e9a063d08efce61a91affaf7e88d826c5ebe79a4cd2eb9c"
+     "user_len": 1027,
+     "user_sha": "e6138f3d980c5df5266d791109eec8020bcf2a5fedc6058cce737b131158ed38"
     }
    ],
    "result": {
@@ -1063,7 +1063,7 @@
       "doi": "10.3390/v14081602",
       "journal": "European Advisory Board on Cat Diseases (ABCD), Viruses (2022). CC BY, riassunto da Quokka",
       "pmid": null,
-      "snippet": "According to this review, the core vaccines of the dog are against canine distemper, canine adenovirus 1 (infectious hepatitis), canine parvovirus 2 and rabies; for rabies country and travel count too. Which vaccines and when is the vet's choice.",
+      "snippet": "According to this review, the core vaccines of the dog are against canine distemper, canine adenovirus 1 (infectious hepatitis) and canine parvovirus 2. Rabies: according to the area and the legal duties (travel). Which vaccines and when is the vet's choice.",
       "source_url": "https://doi.org/10.3390/v14081602",
       "species": "dog",
       "species_scope": null,
@@ -1077,7 +1077,7 @@
       "doi": "10.3390/tropicalmed7110377",
       "journal": "Tropical Medicine and Infectious Disease (2022). CC BY, riassunto da Quokka",
       "pmid": null,
-      "snippet": "The guidelines of the United States consider the leptospirosis vaccine non-core: not for every dog, depending on how it lives. In Europe it may be otherwise.",
+      "snippet": "Only for the guidelines of the United States, the leptospirosis vaccine is non-core (depending on how the dog lives). This is not a general rule: elsewhere, Europe included, it may be otherwise; the vet decides.",
       "source_url": "https://doi.org/10.3390/tropicalmed7110377",
       "species": "dog",
       "species_scope": null,
@@ -1108,8 +1108,8 @@
      "system_sha": "85799a815f64200aa6b260b5567dacc3d42a1c0df255899e1fb4048af4e6f926",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\n\n\nWhen you name diseases that insects carry, one vector per disease, each in its own sentence: never put mosquitoes in a sentence tha",
-     "user_len": 1178,
-     "user_sha": "81775cc2577c362274143b9df12f1427db1ac51bf770ed2ad9d503bdaf38eee3"
+     "user_len": 1244,
+     "user_sha": "f3af4313c8fe4e544e67603c2640aabbb27cc38232f91582c35ec90bc3ec09d1"
     }
    ],
    "result": {
@@ -1157,7 +1157,7 @@
       "doi": "10.3390/v14081602",
       "journal": "European Advisory Board on Cat Diseases (ABCD), Viruses (2022). CC BY, riassunto da Quokka",
       "pmid": null,
-      "snippet": "According to this review, the core vaccines of the dog are against canine distemper, canine adenovirus 1 (infectious hepatitis), canine parvovirus 2 and rabies; for rabies country and travel count too. Which vaccines and when is the vet's choice.",
+      "snippet": "According to this review, the core vaccines of the dog are against canine distemper, canine adenovirus 1 (infectious hepatitis) and canine parvovirus 2. Rabies: according to the area and the legal duties (travel). Which vaccines and when is the vet's choice.",
       "source_url": "https://doi.org/10.3390/v14081602",
       "species": "dog",
       "species_scope": null,
@@ -1171,7 +1171,7 @@
       "doi": "10.3390/tropicalmed7110377",
       "journal": "Tropical Medicine and Infectious Disease (2022). CC BY, riassunto da Quokka",
       "pmid": null,
-      "snippet": "The guidelines of the United States consider the leptospirosis vaccine non-core: not for every dog, depending on how it lives. In Europe it may be otherwise.",
+      "snippet": "Only for the guidelines of the United States, the leptospirosis vaccine is non-core (depending on how the dog lives). This is not a general rule: elsewhere, Europe included, it may be otherwise; the vet decides.",
       "source_url": "https://doi.org/10.3390/tropicalmed7110377",
       "species": "dog",
       "species_scope": null,

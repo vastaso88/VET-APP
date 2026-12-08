@@ -160,6 +160,23 @@ CAT_CORE_VACCINES = EvidenceSource(
     ),
     source_url="https://doi.org/10.3390/v14081602",
 )
+CAT_VACCINE_SCHEDULE = EvidenceSource(
+    title="Vaccination and Antibody Testing in Cats: kitten and adult cat",
+    journal=_ABCD_REVIEW,
+    year=2022,
+    doi="10.3390/v14081602",
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="cat",
+    snippet=(
+        "According to this review: kittens, first core vaccination usually at 8-9 weeks, then "
+        "every 2-4 weeks up to 12-16 weeks or beyond; adult cats, herpesvirus and calicivirus "
+        "every 1-3 years depending on the risk of infection, panleukopenia every 3 years. The "
+        "vet decides."
+    ),
+    source_url="https://doi.org/10.3390/v14081602",
+)
 DOG_CORE_VACCINES = EvidenceSource(
     title="Vaccination and Antibody Testing in Cats: the core vaccines of the dog, in passing",
     journal=_ABCD_REVIEW,
@@ -169,10 +186,12 @@ DOG_CORE_VACCINES = EvidenceSource(
     access_depth="A",
     clinical_domain="preventive",
     species="dog",
+    # Orchestrator, 9/12: rabies is only a passing mention there; in Italy and Europe it depends
+    # on the area and on the law (travel), as the duty note on rabies says.
     snippet=(
         "According to this review, the core vaccines of the dog are against canine distemper, "
-        "canine adenovirus 1 (infectious hepatitis), canine parvovirus 2 and rabies; for rabies "
-        "country and travel count too. Which vaccines and when is the vet's choice."
+        "canine adenovirus 1 (infectious hepatitis) and canine parvovirus 2. Rabies: according "
+        "to the area and the legal duties (travel). Which vaccines and when is the vet's choice."
     ),
     source_url="https://doi.org/10.3390/v14081602",
 )
@@ -185,9 +204,11 @@ DOG_LEPTOSPIROSIS_VACCINE = EvidenceSource(
     access_depth="A",
     clinical_domain="preventive",
     species="dog",
+    # US guidelines only (Orchestrator, 9/12): never a general rule.
     snippet=(
-        "The guidelines of the United States consider the leptospirosis vaccine non-core: not "
-        "for every dog, depending on how it lives. In Europe it may be otherwise."
+        "Only for the guidelines of the United States, the leptospirosis vaccine is non-core "
+        "(depending on how the dog lives). This is not a general rule: elsewhere, Europe "
+        "included, it may be otherwise; the vet decides."
     ),
     source_url="https://doi.org/10.3390/tropicalmed7110377",
 )
@@ -200,6 +221,7 @@ FACT_CATALOG: list[EvidenceSource] = [
     CLOWNFISH_AT,
     HORNED_FROG_AT,
     CAT_CORE_VACCINES,
+    CAT_VACCINE_SCHEDULE,
     DOG_CORE_VACCINES,
     DOG_LEPTOSPIROSIS_VACCINE,
 ]
@@ -266,5 +288,5 @@ def pinned_fact_notes(message: str, animal: str) -> list[EvidenceSource]:
         if _DOG.search(about):
             notes += [DOG_CORE_VACCINES, DOG_LEPTOSPIROSIS_VACCINE]
         elif _CAT.search(about):
-            notes.append(CAT_CORE_VACCINES)
+            notes += [CAT_CORE_VACCINES, CAT_VACCINE_SCHEDULE]
     return notes
