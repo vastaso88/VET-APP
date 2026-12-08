@@ -5253,9 +5253,12 @@ class ChatOrchestrator:
             # "Orlando è anche lui un gatto?" with Orlando on the account
             # (synthetic users round 2): name and species only, never their
             # health data (this chat's consent is for this pet).
+            # Collaudo round 2 (Thomas, 8/12): a tortoise's filter question was answered as if
+            # the owner's guppies lived in its tank; nothing here says where they live.
             lines.append(
                 "Other animals of this owner (not the subject of this chat; do not ask "
-                "what they are): "
+                "what they are; this line does not say where they live: never assume they share "
+                "this animal's home, tank or enclosure unless the owner says so): "
                 + "; ".join(self._anonymize_for_provider(pet, data) for pet in data.other_pets)
             )
         if data.habitat is not None and not data.habitat.is_empty():
