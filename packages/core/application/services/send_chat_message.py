@@ -54,7 +54,9 @@ from packages.core.domain.pet_profile.body_condition import (
 from packages.core.domain.pet_profile.memorial import ensure_not_in_memories
 from packages.core.domain.pet_profile.models import PetProfile
 from packages.core.domain.pet_profile.weight_measurement import (
+    WeightDiarySpan,
     format_date_it,
+    weight_diary_span,
     weight_history_for_prompt,
     weight_label_with_date,
 )
@@ -490,20 +492,21 @@ class SendChatMessageService:
                 return weight_label_with_date(latest, today)
         return pet_profile.weight_label
 
-    def _weight_history(self, owner_id: str, pet_profile: PetProfile, today: date) -> str | None:
-        """The last weighings, oldest first, with the change between them (F06). The caller asks
-        for it only with the record consent: the chat knows the latest weight without it."""
+    def _weight_history(
+        self, owner_id: str, pet_profile: PetProfile, today: date
+    ) -> tuple[str | None, WeightDiarySpan | None]:
+        """The last weighings, oldest first, with the change between them (F06), and the period
+        that change belongs to. The caller asks for it only with the record consent: the chat
+        knows the latest weight without it."""
         if self._weight_measurement_repository is None:
-            return None
+            return None, None
         try:
-            return weight_history_for_prompt(
-                self._weight_measurement_repository.recent_for_pet(
-                    owner_id, pet_profile.id, _WEIGHINGS_FOR_THE_CHAT
-                ),
-                today,
+            measurements = self._weight_measurement_repository.recent_for_pet(
+                owner_id, pet_profile.id, _WEIGHINGS_FOR_THE_CHAT
             )
+            return weight_history_for_prompt(measurements, today), weight_diary_span(measurements)
         except Exception:
-            return None
+            return None, None
 
     def _body_condition_context(
         self, owner_id: str, pet_profile: PetProfile, today: date
@@ -681,6 +684,11 @@ class SendChatMessageService:
         # one bounded read of the pet's other recent chats for this turn (K25: what is told)
         now = datetime.now(UTC)
         others = self._recent_others(conversation, now)
+        weight_history, weight_span = (
+            self._weight_history(data.owner_id, pet_profile, today)
+            if record_allowed
+            else (None, None)
+        )
 
         orchestrator_result = self._orchestrator.answer(
             ChatOrchestratorInput(
@@ -695,11 +703,8 @@ class SendChatMessageService:
                 birth_date_label=pet_profile.birth_date_label,
                 sex=pet_profile.sex,
                 weight_label=self._weight_label(data.owner_id, pet_profile, today),
-                weight_history=(
-                    self._weight_history(data.owner_id, pet_profile, today)
-                    if record_allowed
-                    else None
-                ),
+                weight_history=weight_history,
+                weight_span=weight_span,
                 dog_size_category=pet_profile.dog_size_category,
                 is_sterilized=pet_profile.is_sterilized,
                 body_condition=body_condition,

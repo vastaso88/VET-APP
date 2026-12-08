@@ -33,8 +33,8 @@ def names_a_wrong_vector(sentence: str) -> bool:
 
 
 # Marco's retry (8/12 20:53): «Leishmaniosi: trasmessa da zanzare e pappataci». With the sand fly
-# named too, only "mosquitoes and" goes; a sentence that also speaks of heartworm (carried by
-# mosquitoes) is right as it is.
+# named too, only "mosquitoes and" goes. A sentence that also speaks of heartworm (carried by
+# mosquitoes) is handled below: its heartworm part stays, its leishmaniasis part goes.
 _HEARTWORM = re.compile(r"\b(?:filari\w*|dirofilari\w*|heartworm\w*|herzwurm\w*|dirofilaire\w*)\b")
 _MOSQUITO_WORD = r"(?:zanzar\w*|mosquito\w*|m[uü]cken?|stechm[uü]ck\w*|moustiques?|culicid\w*)"
 _AND = r"(?:e|ed|and|und|et|y|o|or|oder|ou)"
@@ -59,6 +59,43 @@ def _without_the_mosquitoes_of_the_pair(sentence: str) -> str:
     return _AND_MOSQUITO.sub("", _MOSQUITO_AND.sub("", sentence))
 
 
+# Marco's retry on 05f0c2cb (21:53): «Zanzare e pappataci possono trasmettere la filaria, … e la
+# leishmaniosi, che colpisce sangue e pelle»: read as "mosquitoes carry leishmaniasis too". With
+# heartworm in the sentence, the heartworm part stays and the leishmaniasis part goes: the sand
+# fly leaves the pair, then the leishmaniasis from its "and" to the end. When leishmaniasis comes
+# first, the sentence cannot be split this way and goes whole.
+_SAND_FLY_WORD = r"(?:pappatac\w*|flebotom\w*|phlebotom\w*|sand ?fl(?:y|ies)|sandm[uü]ck\w*)"
+_SAND_FLY_AND = re.compile(rf"\b{_SAND_FLY_WORD}\s+{_AND}\s+", re.IGNORECASE)
+_AND_SAND_FLY = re.compile(
+    rf"\s+{_AND}\s+(?:(?:i|dai|dei|the|den|die|les|des|los|las)\s+)?{_SAND_FLY_WORD}\b",
+    re.IGNORECASE,
+)
+_LEISHMANIA_WORD = re.compile(r"\bleishmani\w*", re.IGNORECASE)
+_HEARTWORM_WORD = re.compile(
+    r"\b(?:filari\w*|dirofilari\w*|heartworm\w*|herzwurm\w*|dirofilaire\w*)\b", re.IGNORECASE
+)
+# The "and" (or comma) that brings the leishmaniasis in, with up to two words before its name
+# ("e la", "and", "und die", ", e la").
+_LEISHMANIA_TAIL_START = re.compile(
+    rf"(?:\s*,\s*{_AND}|\s+{_AND}|\s*,)\s+(?:[\w']+\s+){{0,2}}$", re.IGNORECASE
+)
+
+
+def _heartworm_kept_leishmania_gone(sentence: str) -> str | None:
+    """The sentence with only its heartworm part, or None when it cannot be split."""
+    fixed = _AND_SAND_FLY.sub("", _SAND_FLY_AND.sub("", sentence))
+    leish = _LEISHMANIA_WORD.search(fixed)
+    heart = _HEARTWORM_WORD.search(fixed)
+    if leish is None or heart is None or heart.start() > leish.start():
+        return None
+    start = _LEISHMANIA_TAIL_START.search(fixed[: leish.start()])
+    if start is None:
+        return None
+    head = fixed[: start.start()].rstrip(" ,;:")
+    end = sentence.rstrip()[-1:]
+    return head + (end if end in ".!?" else "")
+
+
 def without_a_wrong_vector(answer: str) -> str:
     """The answer with, in each sentence on leishmaniasis that names mosquitoes (and no sand fly),
     the part naming them taken out; a sentence left with almost nothing goes."""
@@ -67,6 +104,13 @@ def without_a_wrong_vector(answer: str) -> str:
     for line in answer.split("\n"):
         kept: list[str] = []
         for sentence in _SENTENCES.split(line):
+            text = normalize_for_matching(sentence)
+            if _LEISHMANIA.search(text) and _MOSQUITO.search(text) and _HEARTWORM.search(text):
+                changed = True
+                rewritten = _heartworm_kept_leishmania_gone(sentence)
+                if rewritten and not names_a_wrong_vector(rewritten):
+                    kept.append(rewritten)
+                continue
             if pairs_mosquitoes_with_the_sand_fly(sentence):
                 fixed = _without_the_mosquitoes_of_the_pair(sentence)
                 changed = changed or fixed != sentence

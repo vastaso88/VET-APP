@@ -80,12 +80,15 @@ def test_mosquitoes_named_beside_the_sand_fly_go() -> None:
     )
 
 
-def test_a_sentence_that_also_names_heartworm_stays() -> None:
-    right = (
+def test_a_sentence_that_also_names_heartworm_keeps_only_the_heartworm() -> None:
+    # Marco's retry on 05f0c2cb: mosquitoes and leishmaniasis never in one sentence (giro 4, A)
+    mixed = (
         "Usa un antiparassitario contro zanzare e pappataci, che trasmettono filariosi e "
         "leishmaniosi."
     )
-    assert without_a_wrong_vector(right) == right
+    assert without_a_wrong_vector(mixed) == (
+        "Usa un antiparassitario contro zanzare, che trasmettono filariosi."
+    )
 
 
 # --- B. what a duty cut leaves -----------------------------------------------------------------

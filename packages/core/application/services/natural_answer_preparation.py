@@ -22,6 +22,7 @@ this module receives are already anonymized.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Any, Protocol
@@ -228,13 +229,19 @@ class PromptSources:
 
 
 def select_prompt_sources(
-    message: str, sources: list[EvidenceSource], *, max_sources: int, species: str
+    message: str,
+    sources: list[EvidenceSource],
+    *,
+    max_sources: int,
+    species: str,
+    facts: Sequence[EvidenceSource] = (),
 ) -> PromptSources:
     """Two sources at most go into the prompt (build 32): the model uses
     one or two at best, and each one costs a few hundred tokens.
     Fifth round: a duty the owner names (dangerous breeds, abandonment,
     a hedgehog found) gets its note by rule, ahead of what the
-    keyword search returned."""
+    keyword search returned. The fact notes with their source
+    (fact_notes.py, collaudo round 2) come first of all."""
     foreign = named_foreign_country(message)
     if foreign:
         # "Do I need to microchip my dog by law in the UK?": the Italian
@@ -244,6 +251,8 @@ def select_prompt_sources(
         pinned = pinned_duty_notes(message, species)
         if pinned:
             sources = pinned + [source for source in sources if source not in pinned]
+    if facts:
+        sources = [*facts, *(source for source in sources if source not in facts)]
     return PromptSources(sources=list(sources)[:max_sources], foreign_country=foreign)
 
 

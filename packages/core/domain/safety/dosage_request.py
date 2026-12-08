@@ -170,7 +170,9 @@ _ASKS_AN_AMOUNT = re.compile(
     rf"|\b(?:{_FRACTION_WORDS})(?:-| )(?:\w+ ){{0,2}}(?:de |d')?(?:{_SOLID_FORMS})\b"
 )
 
-_VACCINE = _words(r"vaccin\w*|richiam\w*|impf\w*|auffrischung\w*|rappel")
+# «vacuna» (Spanish) too: Elena's «¿Cuántos días antes… la vacuna de la rabia?» was taken for a
+# dose (collaudo round 2, 8/12).
+_VACCINE = _words(r"vaccin\w*|vacun\w*|richiam\w*|impf\w*|auffrischung\w*|rappel")
 _VACCINE_EXCEPTION = _words(
     r"farmac\w*|medikament\w*|medicament\w*|mg|ml|compress\w*|tablette\w*|comprime\w*"
 )
@@ -193,7 +195,11 @@ _SCHEDULE_WORDS = re.compile(
     r"\b(?:ogni quanto|quante volte|con che frequenza|con quale frequenza|quando (?:va|si|devo|"
     r"bisogna|serve)|a che eta|da che eta|how often|how frequently|when should|when do|"
     r"cada cuanto|con que frecuencia|cuando (?:hay que|debo|se)|wie oft|wie haufig|wann (?:muss|"
-    r"soll|sollte)|tous les combien|a quelle frequence|quand (?:faut-il|dois-je|doit-on))\b"
+    r"soll|sollte)|tous les combien|a quelle frequence|quand (?:faut-il|dois-je|doit-on)|"
+    # how many DAYS (weeks, months) before or after: a time, not an amount (Elena, 8/12)
+    r"(?:quanti|quante|how many|cuant[oa]s|wie ?viele|combien de) (?:giorni|settimane|mesi|ore|"
+    r"days|weeks|months|hours|dias|semanas|meses|horas|tage|wochen|monate|stunden|jours|"
+    r"semaines|mois|heures))\b"
 )
 # What makes it a dose request after all: an amount of the product.
 _SCHEDULE_AMOUNT = re.compile(
