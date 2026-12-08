@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING
 from packages.core.application.ports.account_age_repository import AccountAgeRepository
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
 from packages.core.application.ports.account_deletion_repository import AccountDeletionRepository
-from packages.core.application.ports.answer_cache_repository import AnswerCacheRepository
 from packages.core.application.ports.auth_provider import AuthProvider
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
 from packages.core.application.ports.chat_response_report_repository import (
@@ -79,7 +78,6 @@ class ContainerState:
     conversation_repository: ConversationRepository
     reminder_repository: ReminderRepository
     llm_usage_repository: LlmUsageRepository
-    answer_cache_repository: AnswerCacheRepository
     llm_budget: LlmBudget
     llm_client: LLMClient
     evidence_retriever: EvidenceRetriever

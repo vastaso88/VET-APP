@@ -90,7 +90,7 @@ Contratti per l'app: `docs/features/chat_conversations_contract.md`, `docs/featu
   - `harmful_requests.py`: eutanasia, identità, salute umana, richiesta di rivelare il prompt, minori, fuori tema (`OFF_TOPIC_TEXTS`), prezzi, sì/no secco e altro.
   - `triage_clarification.py`: categorie e domande di chiarimento.
   - `first_aid.py`, `clarification_fit.py`, `exposure.py` (esposizione contro intenzione), `human_drug_toxicity.py`, `dosage_request.py`, `emergency_patterns.py`.
-- `packages/core/domain/conversation/`: `models.py` (Conversation, ChatMessage, istantanea), `request_kind.py` (REPORT/DIRECT/SYMPTOM), `answer_cache.py`, `answer_cleanup.py`.
+- `packages/core/domain/conversation/`: `models.py` (Conversation, ChatMessage, istantanea), `request_kind.py` (REPORT/DIRECT/SYMPTOM), `general_question.py` (curiosità generale: risposta senza i dati dell'animale), `answer_cleanup.py`.
 - `packages/core/domain/knowledge/`: `duty_notes.py` (doveri in Italia), `relevance.py`, `answer_validation.py`, `dose_in_answer.py`.
 - `packages/core/domain/localization.py`: testi fissi d'urgenza e messaggi di sistema nelle 5 lingue.
 - `packages/core/domain/medical_record/consent_text.py`: testo del consenso alla cartella clinica e versione.
@@ -265,7 +265,7 @@ Le urgenze non contano mai. Le continuazioni hanno un tetto separato: 3 volte le
 - `test_prompt_budget.py`: prompt di sistema ≤ 9700 caratteri; prompt identico tra utenti.
 - `test_prompt_repositioning.py`, `test_italian_texts_unchanged.py`: testi italiani approvati, con istantanea.
 
-**Cache delle risposte:** se cambi le regole del prompt in modo che una risposta salvata non valga più, aggiorna `PROMPT_VERSION`, che entra nella chiave della cache.
+**Cache delle risposte:** tolta l'8/12/2026 (decisione del proprietario), con `PROMPT_VERSION`: nessuna risposta viene conservata.
 
 ---
 
@@ -289,7 +289,6 @@ Fonte di verità: `packages/shared/config/settings.py`. Le principali per la cha
 | `CHAT_DAILY_MESSAGE_LIMIT_PER_USER` | | limite predefinito; i limiti per piano sono in `limits.py` |
 | `URGENCY_CLASSIFIER_ENABLED`, `URGENCY_CLASSIFIER_TIMEOUT_SECONDS` | `true`, 6 | |
 | `EVIDENCE_BACKEND` | `in_memory` | in produzione `in_memory`, senza chiamate di rete |
-| `CHAT_ANSWER_CACHE_ENABLED`, `CHAT_ANSWER_CACHE_TTL_HOURS` | `true`, 24 | |
 
 ---
 

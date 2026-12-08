@@ -139,7 +139,6 @@ class ApplicationContainer(
         # the client reports every call to them and asks the budget which
         # model may answer (build 32, free-tier economy).
         self.llm_usage_repository = self._build_llm_usage_repository()
-        self.answer_cache_repository = self._build_answer_cache_repository()
         self.llm_budget = LlmBudget(
             self.llm_usage_repository,
             budgets=parse_budgets(settings.llm_daily_token_budgets),
@@ -242,10 +241,6 @@ class ApplicationContainer(
                 if settings.evidence_query_normalizer_enabled
                 else None
             ),
-            answer_cache=(
-                self.answer_cache_repository if settings.chat_answer_cache_enabled else None
-            ),
-            answer_cache_ttl_hours=settings.chat_answer_cache_ttl_hours,
             # Plan "fratello maggiore": OFF until the owner approves the numbers.
             strong_model=(
                 settings.anthropic_model_strong
@@ -478,7 +473,6 @@ class ApplicationContainer(
     def chat_usage_maintenance_service(self) -> ChatUsageMaintenanceService:
         return ChatUsageMaintenanceService(
             self.llm_usage_repository,
-            self.answer_cache_repository,
             retention=ChatRetentionService(
                 self.conversation_repository,
                 self.chat_attachment_repository,

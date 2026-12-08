@@ -1,5 +1,5 @@
-"""Build 33: small talk costs nothing, a cached question never carries a
-name, and the usage ledger has a retention job."""
+"""Build 33: small talk costs nothing, a question that carries a name is
+never a general curiosity, and the usage ledger has a retention job."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from llm_fakes import RecordingLLMClient
 
 from apps.api.main import app
 from packages.bootstrap.container import get_container, reset_container
-from packages.core.application.ports.answer_cache_repository import CachedAnswer
 from packages.core.application.services.chat_orchestrator import (
     ChatOrchestrator,
     ChatOrchestratorInput,
@@ -23,7 +22,6 @@ from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
 )
 from packages.infrastructure.persistence.in_memory_repositories import (
-    InMemoryAnswerCacheRepository,
     InMemoryLlmUsageRepository,
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
@@ -90,34 +88,24 @@ def test_small_talk_is_not_counted_against_the_owners_allowance() -> None:
     assert repository.add_user_message("anna", NOON.date()) == 2
 
 
-# --- cached questions carry no personal data -----------------------------------------
+# --- a question that carries a name is not a general curiosity ------------------------
 
 
-def test_a_question_with_the_owners_name_is_neither_cached_nor_stored() -> None:
+def test_a_question_with_the_owners_name_is_not_a_general_curiosity() -> None:
     client = RecordingLLMClient()
-    cache = InMemoryAnswerCacheRepository()
-    orchestrator = ChatOrchestrator(
-        client, InMemoryEvidenceRetriever(), RuleBasedPiiAnonymizer(), answer_cache=cache
-    )
+    orchestrator = ChatOrchestrator(client, InMemoryEvidenceRetriever(), RuleBasedPiiAnonymizer())
 
     _ask(
         orchestrator,
         "Sono Mario Rossi, i cani possono mangiare le fragole?",
         owner_names=["Mario Rossi"],
     )
-    _ask(
-        orchestrator,
-        "Sono Mario Rossi, i cani possono mangiare le fragole?",
-        owner_names=["Mario Rossi"],
-    )
-
-    assert len(client.requests_for("answer")) == 2
-    assert cache._items == {}  # noqa: SLF001 - the in-memory double's own store
-    # The plain curiosity still is cached, and what is stored has no name.
+    # The plain curiosity is: answered without the pet's own data.
     _ask(orchestrator, "i cani possono mangiare le fragole?", owner_names=["Mario Rossi"])
-    [stored] = cache._items.values()  # noqa: SLF001
-    assert stored.question == "i cani possono mangiare le fragole"
-    assert "Mario" not in stored.question and "Mario" not in stored.answer
+
+    named, plain = (request.user_prompt for request in client.requests_for("answer"))
+    assert "Rex" in named and "Mario" not in named
+    assert "Rex" not in plain and "Mario" not in plain
 
 
 # --- retention ------------------------------------------------------------------------
@@ -125,7 +113,6 @@ def test_a_question_with_the_owners_name_is_neither_cached_nor_stored() -> None:
 
 def test_the_maintenance_job_deletes_what_has_aged_out() -> None:
     usage = InMemoryLlmUsageRepository()
-    cache = InMemoryAnswerCacheRepository()
     today = NOON.date()
     for days_ago in (0, 89, 90, 200):
         usage.record(
@@ -138,34 +125,16 @@ def test_the_maintenance_job_deletes_what_has_aged_out() -> None:
         )
     usage.add_user_message("anna", today)
     usage.add_user_message("bruno", today - timedelta(days=31))
-    for key, offset in (("fresh", +1), ("stale", -1)):
-        cache.put(
-            CachedAnswer(
-                key=key,
-                species="dog",
-                question="q",
-                answer="a",
-                provider="p",
-                model="m",
-                expires_at=NOON + timedelta(hours=offset),
-            )
-        )
 
-    output = ChatUsageMaintenanceService(usage, cache).run(NOON)
+    output = ChatUsageMaintenanceService(usage).run(NOON)
 
-    assert output.deleted == {
-        "llm_usage": 2,
-        "chat_user_daily_usage": 1,
-        "chat_answer_cache": 1,
-    }
+    assert output.deleted == {"llm_usage": 2, "chat_user_daily_usage": 1}
     assert {e.day for e in usage.events} == {today, today - timedelta(days=89)}
     assert usage.add_user_message("anna", today) == 2  # kept
-    assert cache.get("fresh") is not None and cache.get("stale") is None
     # Idempotent.
-    assert ChatUsageMaintenanceService(usage, cache).run(NOON).deleted == {
+    assert ChatUsageMaintenanceService(usage).run(NOON).deleted == {
         "llm_usage": 0,
         "chat_user_daily_usage": 0,
-        "chat_answer_cache": 0,
     }
 
 
@@ -181,11 +150,7 @@ def test_the_maintenance_route_is_for_developers_only(monkeypatch: pytest.Monkey
         response = client.post("/chat/maintenance")
 
         assert response.status_code == 200
-        assert set(response.json()["deleted"]) >= {
-            "llm_usage",
-            "chat_user_daily_usage",
-            "chat_answer_cache",
-        }
+        assert set(response.json()["deleted"]) >= {"llm_usage", "chat_user_daily_usage"}
     finally:
         reset_container()
 

@@ -29,7 +29,7 @@ In sintesi: l'idea di fondo è giusta e metà dell'impianto esiste già. Il pezz
 | `<fonti_approvate>` nel prompt | Le fonti entrano come "materiale di riferimento opzionale". Gli allegati e i promemoria stanno tra i segni «BEGIN DATA» ed «END DATA» e il prompt li tratta come dati, non come istruzioni. | Rendere le fonti **vincolanti** sulle domande di salute, con citazione: vedi (e). | `natural_answer_prompt.py` (`_REFERENCE_MATERIAL`), `chat_orchestrator.py` (`_data_block`) |
 | "Libro chiuso", senza web | Già così in produzione. I collegamenti a Europe PMC, PubMed, Crossref e OpenAlex esistono ma sono spenti. | — | `container.py` |
 | Rispondere solo dalle fonti | **Esiste ed è spenta di proposito.** È la via "evidenze rigorose" (`_generate_evidence_answer`, `strict_evidence_intents`): niente fonte, niente risposta. Il 2026-09-21, a confronto diretto, ha dato risposte peggiori sulle domande comuni: non sa ordinare le cause per probabilità e non ragiona sui numeri del proprietario. Da allora è vuota per tutte le intenzioni. | Riaccenderla **solo** su un perimetro stretto (salute, con un corpus vero) e misurarla. | `chat_orchestrator.py` (righe 869-925, `_generate_evidence_answer`) |
-| Cache delle risposte | Le curiosità generali si condividono per 24 ore tra proprietari della stessa specie. La cache del prompt di sistema è già attiva sul client Anthropic. | — | `answer_cache.py`, `anthropic_llm_client.py` |
+| Cache delle risposte | La cache condivisa delle curiosità generali è stata tolta l'8/12/2026 (nessuna domanda conservata; il risparmio verrà dalla biblioteca di fonti curate). La cache del prompt di sistema è già attiva sul client Anthropic. | — | `anthropic_llm_client.py` |
 
 ## (b) Il corpus
 

@@ -32,16 +32,6 @@ the reply is always Italian.
 from packages.core.domain.common.language import response_language_instruction
 from packages.core.domain.conversation.request_kind import RequestKind
 
-# Changes whenever the rules below change in a way that makes a stored
-# answer stale: part of the answer cache key (answer_cache.py), so a reply
-# written under the old prompt is never served under the new one.
-# Part of the key of the shared answers: raised on 23/11/2026, so that no stored answer
-# comes back cut in the middle, with a source of another species, with the old titles of
-# the notes or with a cage size no source gives (collaudo, wave 0).
-# Raised again on 7/12/2026: answers stored with another chat's case in the prompt (an
-# animal's name or signs) must never be served again (collaudo round 2, shared cache).
-PROMPT_VERSION = "2026-12-07-cache"
-
 _VOICE = (
     "You are the assistant inside an app that helps people who live with an animal "
     "understand it and look after it well: how the species perceives, communicates and "

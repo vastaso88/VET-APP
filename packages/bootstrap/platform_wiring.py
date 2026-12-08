@@ -3,7 +3,6 @@
 import logging
 
 from packages.bootstrap.container_state import ContainerState
-from packages.core.application.ports.answer_cache_repository import AnswerCacheRepository
 from packages.core.application.ports.auth_provider import AuthProvider
 from packages.core.application.ports.email_sender import EmailSender
 from packages.core.application.ports.evidence_retriever import EvidenceRetriever
@@ -47,7 +46,6 @@ from packages.infrastructure.llm.retrieval.openalex_evidence_retriever import (
 )
 from packages.infrastructure.llm.retrieval.pubmed_evidence_retriever import PubMedEvidenceRetriever
 from packages.infrastructure.persistence.in_memory_repositories import (
-    InMemoryAnswerCacheRepository,
     InMemoryLlmUsageRepository,
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
@@ -156,23 +154,6 @@ class PlatformWiring(ContainerState):
                     return InMemoryLlmUsageRepository()
                 raise
         return InMemoryLlmUsageRepository()
-
-    def _build_answer_cache_repository(self) -> AnswerCacheRepository:
-        if self.settings.persistence_backend == "supabase":
-            try:
-                from packages.infrastructure.persistence.supabase.client import (
-                    build_supabase_client,
-                )
-                from packages.infrastructure.persistence.supabase.supabase_repositories import (
-                    SupabaseAnswerCacheRepository,
-                )
-
-                return SupabaseAnswerCacheRepository(build_supabase_client(self.settings))
-            except ModuleNotFoundError:
-                if self.settings.environment != "production":
-                    return InMemoryAnswerCacheRepository()
-                raise
-        return InMemoryAnswerCacheRepository()
 
     @property
     def photo_reading_enabled(self) -> bool:

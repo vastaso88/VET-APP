@@ -135,6 +135,11 @@ Non vengono mai messi nel prompt: id utente, email (`send_chat_message.py:83-85`
 
 ## 5. Cache delle risposte
 
+> **Nota 8/12/2026**: la cache condivisa delle risposte è stata tolta (codice, tabella
+> `chat_answer_cache`, impostazioni). Le regole d'ingresso restano solo per decidere che una
+> curiosità generale si scrive senza i dati dell'animale (`general_question.py`); nulla viene
+> conservato, quindi F11 non si applica più. Il testo sotto è l'audit dell'epoca.
+
 - **Chiave**: `sha256(lingua|specie normalizzata|domanda normalizzata)[:32]` (`answer_cache.py:72-74`), sulla domanda **grezza** (non anonimizzata); la condizione d'ingresso richiede però che anonimizzata e grezza coincidano (`chat_orchestrator.py:2052-2054`), quindi la chiave non contiene mai un valore che il filtro avrebbe cambiato.
 - **Cosa entra**: solo `RequestKind.DIRECT`, primo messaggio (nessuno storico), nessun allegato, 8-200 caratteri, nessuna cifra, nessuna parola "personale" (it/en), non contiene il nome **di questo** pet (`answer_cache.py:49-69`). In modalità cache il prompt contiene **solo la specie** (`:2420-2422`), niente cartella, promemoria o storico (`:2097-2110`), quindi la risposta è generica per costruzione; il suggerimento sul peso è aggiunto dopo la lettura dalla cache (`:771`).
 - **Può l'utente A ricevere dati di B?** Nel caso italiano/inglese praticamente no. Rischio residuo: la lista di parole personali è solo it/en (`:32-37`); in de/fr/es ("mein Hund Bello hat…", senza cifre) la domanda può entrare in cache con un nome di animale **diverso da quello del profilo**, il modello può ripeterlo nella risposta e un altro proprietario della stessa specie/lingua lo vedrà (F11, Bassa).

@@ -2,10 +2,6 @@ import threading
 from datetime import date, datetime
 
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
-from packages.core.application.ports.answer_cache_repository import (
-    AnswerCacheRepository,
-    CachedAnswer,
-)
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
 from packages.core.application.ports.chat_response_report_repository import (
     ChatResponseReportRepository,
@@ -715,28 +711,6 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
             del self._user_messages[key]
             self._user_usage.pop(key, None)
         return {"llm_usage": removed_events, "chat_user_daily_usage": len(old_users)}
-
-
-class InMemoryAnswerCacheRepository(AnswerCacheRepository):
-    def __init__(self) -> None:
-        self._items: dict[str, CachedAnswer] = {}
-
-    def get(self, key: str) -> CachedAnswer | None:
-        return self._items.get(key)
-
-    def put(self, answer: CachedAnswer) -> None:
-        self._items[answer.key] = answer
-
-    def count_hit(self, key: str) -> None:
-        cached = self._items.get(key)
-        if cached is not None:
-            cached.hits += 1
-
-    def purge_expired(self, now: datetime) -> int:
-        expired = [key for key, cached in self._items.items() if cached.is_expired(now)]
-        for key in expired:
-            del self._items[key]
-        return len(expired)
 
 
 class InMemoryMessageKeyRepository(MessageKeyRepository):

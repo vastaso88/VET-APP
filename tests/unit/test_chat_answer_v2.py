@@ -289,7 +289,9 @@ def test_aggression_detectors(message: str, people: bool, animals: bool) -> None
 
 
 def test_another_species_keeps_the_profile() -> None:
-    result, llm = _ask("Può convivere con due gatti FIV positivi?")
+    # Named, so it is about this dog: a subject-less "Può convivere con due gatti...?" is a
+    # general curiosity, answered without the profile (general_question.py).
+    result, llm = _ask("Rex può convivere con due gatti FIV positivi?")
     request = llm.requests_for("answer")[-1]
     assert "ANOTHER ANIMAL NAMED" in request.system_prompt
     assert "none of its data applies" not in request.user_prompt

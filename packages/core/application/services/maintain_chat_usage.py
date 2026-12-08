@@ -1,8 +1,8 @@
-"""Retention for the usage ledger and the answer cache (build 33).
+"""Retention for the usage ledger (build 33).
 
 Call rows carry no personal data but are only useful for analysis for a
 while; the per-owner message counters link an account id to a number and
-go sooner; cached answers go when they expire. Idempotent: meant to run on
+go sooner. Idempotent: meant to run on
 a schedule (pg_cron in the database, or POST /chat/maintenance from an
 external scheduler — see scripts/setup/supabase_schema.sql).
 """
@@ -15,7 +15,6 @@ from datetime import UTC, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
-from packages.core.application.ports.answer_cache_repository import AnswerCacheRepository
 from packages.core.application.ports.chat_attachment_repository import (
     AttachmentReferences,
     ChatAttachmentRepository,
@@ -40,7 +39,6 @@ class ChatUsageMaintenanceService:
     def __init__(
         self,
         usage_repository: LlmUsageRepository,
-        answer_cache: AnswerCacheRepository,
         *,
         usage_days: int = USAGE_RETENTION_DAYS,
         user_days: int = USER_COUNTER_RETENTION_DAYS,
@@ -48,7 +46,6 @@ class ChatUsageMaintenanceService:
     ) -> None:
         self._retention = retention
         self._usage_repository = usage_repository
-        self._answer_cache = answer_cache
         self._usage_days = usage_days
         self._user_days = user_days
 
@@ -60,9 +57,6 @@ class ChatUsageMaintenanceService:
                 usage_days=self._usage_days,
                 user_days=self._user_days,
             )
-        )
-        deleted["chat_answer_cache"] = max(
-            deleted.get("chat_answer_cache", 0), self._answer_cache.purge_expired(moment)
         )
         if self._retention is not None:
             deleted.update(self._retention.run(moment))
