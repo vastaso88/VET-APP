@@ -39,14 +39,14 @@ def test_reserved_domains_are_always_refused(address: str) -> None:
     assert check_recipient(address) == "reserved_recipient"
 
 
+# Look-alikes of the reserved names: by nature not reserved, so registrable by somebody. They
+# are only ever given to the pure check, never to a sender (allowed in test_test_email_domains).
 @pytest.mark.parametrize(
     "address",
     [
         "a@notexample.com",  # a label that merely ends the same way
         "a@example.com.evil.org",  # example.com only as a prefix
         "a@myexample.org",
-        "a@quokka-owner.it",
-        "b@quokka-owner.it",
     ],
 )
 def test_ordinary_domains_pass_the_reserved_check(address: str) -> None:
@@ -54,17 +54,25 @@ def test_ordinary_domains_pass_the_reserved_check(address: str) -> None:
     assert check_recipient(address) is None
 
 
+def test_example_org_is_reserved_unless_a_test_opens_it(deliverable_test_domain: str) -> None:
+    # The fixture the sender tests use touches that one test only, and example.com stays shut.
+    assert check_recipient(f"a@{deliverable_test_domain}") is None
+    assert check_recipient("a@example.com") == "reserved_recipient"
+
+
+@pytest.mark.usefixtures("deliverable_test_domain")
 def test_the_allow_list_narrows_it_to_exactly_those_addresses() -> None:
-    allowed = ("Owner@Quokka-Owner.it ", "second@quokka-owner.it")
-    assert check_recipient("owner@quokka-owner.it", allowed) is None
-    assert check_recipient("SECOND@quokka-owner.it", allowed) is None
-    assert check_recipient("third@quokka-owner.it", allowed) == "recipient_not_allowed"
-    assert check_recipient("owner@quokka-owner.it.evil.org", allowed) == "recipient_not_allowed"
+    allowed = ("Owner@Prove.Example.org ", "second@prove.example.org")
+    assert check_recipient("owner@prove.example.org", allowed) is None
+    assert check_recipient("SECOND@prove.example.org", allowed) is None
+    assert check_recipient("third@prove.example.org", allowed) == "recipient_not_allowed"
+    assert check_recipient("owner@prove.example.org.evil.org", allowed) == "recipient_not_allowed"
 
 
+@pytest.mark.usefixtures("deliverable_test_domain")
 def test_no_allow_list_means_no_extra_limit_and_an_empty_one_allows_nobody() -> None:
-    assert check_recipient("anyone@quokka-owner.it", None) is None
-    assert check_recipient("anyone@quokka-owner.it", ()) == "recipient_not_allowed"
+    assert check_recipient("anyone@prove.example.org", None) is None
+    assert check_recipient("anyone@prove.example.org", ()) == "recipient_not_allowed"
 
 
 def test_reserved_domains_win_over_the_allow_list() -> None:
@@ -79,13 +87,14 @@ def test_the_real_sender_refuses_before_opening_any_connection(
 
     monkeypatch.setattr(smtplib, "SMTP", forbidden)
     monkeypatch.setattr(smtplib, "SMTP_SSL", forbidden)
-    sender = SmtpEmailSender("smtp.sandbox-mail.org", 587, "u", "p", "Quokka <q@sandbox-mail.org>")
+    sender = SmtpEmailSender("smtp.example.org", 587, "u", "p", "Quokka <q@example.org>")
 
     for address in ("a@example.com", "a@x.example.org", "a@z.test"):
         result = sender.send(_message(address))
         assert (result.sent, result.reason) == (False, "reserved_recipient")
 
 
+@pytest.mark.usefixtures("deliverable_test_domain")
 def test_the_real_sender_with_an_allow_list_refuses_the_others_before_connecting(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -94,15 +103,15 @@ def test_the_real_sender_with_an_allow_list_refuses_the_others_before_connecting
 
     monkeypatch.setattr(smtplib, "SMTP", forbidden)
     sender = SmtpEmailSender(
-        "smtp.sandbox-mail.org",
+        "smtp.example.org",
         587,
         "u",
         "p",
-        "Quokka <q@sandbox-mail.org>",
-        allowed_recipients=("owner@quokka-owner.it",),
+        "Quokka <q@example.org>",
+        allowed_recipients=("owner@prove.example.org",),
     )
 
-    result = sender.send(_message("someone@quokka-owner.it"))
+    result = sender.send(_message("someone@prove.example.org"))
 
     assert (result.sent, result.reason) == (False, "recipient_not_allowed")
 

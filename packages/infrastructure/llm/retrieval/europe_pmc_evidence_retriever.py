@@ -1,7 +1,6 @@
 import json
 import urllib.parse
-from collections.abc import Callable
-from urllib import error, request
+from urllib import error
 
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
@@ -10,7 +9,7 @@ from packages.core.application.ports.evidence_retriever import (
 from packages.core.application.services.evidence_query_planner import EvidenceQueryPlanner
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.infrastructure.llm.retrieval.intent_domain import domain_from_intent
-from packages.shared.http_identity import USER_AGENT
+from packages.infrastructure.llm.retrieval.json_fetch import FetchFn, fetch_json_bytes
 
 BASE_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 
@@ -24,8 +23,6 @@ SPECIES_TERMS: dict[str, str] = {
     "reptile_amphibian": "(reptile OR amphibian OR lizard OR frog OR salamander OR axolotl)",
     "fish": "(fish OR pisces)",
 }
-
-FetchFn = Callable[[str], bytes]
 
 
 def _tier_from_pub_types(pub_types: list[str]) -> str:
@@ -53,15 +50,6 @@ def _access_depth_from_item(item: dict, tier: str) -> str:
     return "C"  # metadata/abstract only — the common case for paywalled work
 
 
-def _default_fetcher(url: str, *, timeout_seconds: int) -> bytes:
-    http_request = request.Request(
-        url, headers={"Accept": "application/json", "User-Agent": USER_AGENT}
-    )
-    with request.urlopen(http_request, timeout=timeout_seconds) as response:
-        body: bytes = response.read()
-        return body
-
-
 class EuropePmcEvidenceRetriever(EvidenceRetriever):
     """Real scientific evidence retrieval via the Europe PMC REST API
     (spec v3 §20) — no API key required.
@@ -81,7 +69,7 @@ class EuropePmcEvidenceRetriever(EvidenceRetriever):
     ) -> None:
         self._timeout_seconds = timeout_seconds
         self._fetcher = fetcher or (
-            lambda url: _default_fetcher(url, timeout_seconds=timeout_seconds)
+            lambda url: fetch_json_bytes(url, timeout_seconds=timeout_seconds)
         )
         self._query_planner = query_planner or EvidenceQueryPlanner()
 

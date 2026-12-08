@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
 from apps.api.routes.admin_common import _require_admin
-from packages.infrastructure.auth.age_guarded_auth_provider import AgeGuardedAuthProvider
+from packages.infrastructure.auth.age_guarded_auth_provider import forget_gate_cache
 
 router = APIRouter(prefix="/admin/age", tags=["admin"])
 
@@ -58,9 +58,7 @@ def correct_closed_account(ref: str, request: CorrectDateRequest) -> dict[str, o
     corrected = container.age_review_admin_service().correct_birth_date(ref, request.birth_date)
     if corrected is None:
         raise _not_found()
-    provider = container.auth_provider
-    if isinstance(provider, AgeGuardedAuthProvider):
-        provider.forget(corrected.owner_id)
+    forget_gate_cache(container.auth_provider, corrected.owner_id)
     return {"corrected": True, "band": corrected.band}
 
 

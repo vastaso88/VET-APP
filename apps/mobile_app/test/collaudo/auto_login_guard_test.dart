@@ -38,7 +38,7 @@ void main() {
   });
 
   test('real accounts, production builds and open sessions are refused', () {
-    expect(_refusal(email: 'someone@gmail.com'), isNotNull);
+    expect(_refusal(email: 'someone@example.org'), isNotNull);
     expect(_refusal(password: ''), isNotNull);
     expect(_refusal(environment: 'production'), isNotNull);
     expect(_refusal(signedIn: true), isNotNull);

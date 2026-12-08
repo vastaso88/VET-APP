@@ -1,7 +1,6 @@
 import json
 import urllib.parse
-from collections.abc import Callable
-from urllib import error, request
+from urllib import error
 
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
@@ -10,7 +9,7 @@ from packages.core.application.ports.evidence_retriever import (
 from packages.core.application.services.evidence_query_planner import EvidenceQueryPlanner
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.infrastructure.llm.retrieval.intent_domain import domain_from_intent
-from packages.shared.http_identity import USER_AGENT
+from packages.infrastructure.llm.retrieval.json_fetch import FetchFn, fetch_json_bytes
 
 BASE_URL = "https://api.openalex.org/works"
 
@@ -28,8 +27,6 @@ SPECIES_TERMS: dict[str, str] = {
 # full-text lookup, so this stays a title-keyword heuristic.
 HIGH_TIER_TITLE_MARKERS = ("systematic review", "meta-analysis", "clinical guideline", "consensus")
 MID_TIER_TITLE_MARKERS = ("randomized controlled trial", "randomised controlled trial")
-
-FetchFn = Callable[[str], bytes]
 
 
 def _tier_from_title_and_type(title: str, work_type: str) -> str:
@@ -60,15 +57,6 @@ def _reconstruct_abstract(inverted_index: dict[str, list[int]] | None) -> str | 
     return text[:400] or None
 
 
-def _default_fetcher(url: str, *, timeout_seconds: int) -> bytes:
-    http_request = request.Request(
-        url, headers={"Accept": "application/json", "User-Agent": USER_AGENT}
-    )
-    with request.urlopen(http_request, timeout=timeout_seconds) as response:
-        body: bytes = response.read()
-        return body
-
-
 class OpenAlexEvidenceRetriever(EvidenceRetriever):
     """Real scientific evidence retrieval via the OpenAlex REST API
     (spec v3 §20) — no API key required.
@@ -88,7 +76,7 @@ class OpenAlexEvidenceRetriever(EvidenceRetriever):
     ) -> None:
         self._timeout_seconds = timeout_seconds
         self._fetcher = fetcher or (
-            lambda url: _default_fetcher(url, timeout_seconds=timeout_seconds)
+            lambda url: fetch_json_bytes(url, timeout_seconds=timeout_seconds)
         )
         self._query_planner = query_planner or EvidenceQueryPlanner()
 

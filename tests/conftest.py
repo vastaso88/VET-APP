@@ -37,6 +37,19 @@ class _EveryoneIsAdult(InMemoryAccountAgeRepository):
 
 
 @pytest.fixture
+def deliverable_test_domain(monkeypatch: pytest.MonkeyPatch) -> str:
+    """Opt-in, for the e-mail tests that must get past the recipient guard to a FAKE connection:
+    `example.org` stops counting as reserved for that test only, and the fixture returns the
+    domain to use (`prove.example.org`). The repository is public: test addresses stay on the
+    reserved example domains, never on one somebody could register (passive security review
+    8/12/2026). The guard itself is tested with the real list in test_email_recipient_rules.py."""
+    from packages.infrastructure.email import rules
+
+    monkeypatch.setattr(rules, "_RESERVED_DOMAINS", rules._RESERVED_DOMAINS - {"example.org"})
+    return "prove.example.org"
+
+
+@pytest.fixture
 def adult_everyone() -> None:
     """Opt-in: `pytestmark = pytest.mark.usefixtures("adult_everyone")`. The age
     gate itself is tested in tests/unit/test_age_gate.py and

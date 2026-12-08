@@ -488,7 +488,13 @@ class ApplicationContainer(
         return ListConversationsService(self.conversation_repository)
 
     def delete_conversation_service(self) -> DeleteConversationService:
-        return DeleteConversationService(self.conversation_repository)
+        return DeleteConversationService(
+            self.conversation_repository,
+            attachments=self.chat_attachment_repository,
+            media_storage=self.media_storage,
+            # Record and illness files stay with the record (as in the retention).
+            references=(self.clinical_event_repository, self.pet_condition_repository),
+        )
 
     def edit_chat_message_service(self) -> EditChatMessageService:
         return EditChatMessageService(

@@ -6,7 +6,10 @@ from fastapi.responses import Response
 
 from apps.api.dependencies.container import get_container
 from apps.api.dependencies.subscription import allowlist_email, require_active_subscription
-from packages.core.application.services.upload_chat_attachment import UploadChatAttachmentInput
+from packages.core.application.services.upload_chat_attachment import (
+    DEFAULT_MAX_ATTACHMENT_BYTES,
+    UploadChatAttachmentInput,
+)
 from packages.core.domain.common.language import resolve_language
 from packages.infrastructure.auth.age_guarded_auth_provider import require_chat_notice
 
@@ -25,7 +28,10 @@ async def upload_attachment(
     container = get_container()
     with require_chat_notice():
         user = container.auth_provider.get_current_user()
-    file_bytes = await file.read()
+    # At most one byte past the limit (passive security review 8/12/2026): enough for the
+    # service to refuse an oversized file with its usual `attachment_too_large`, without loading
+    # the whole upload into memory first.
+    file_bytes = await file.read(DEFAULT_MAX_ATTACHMENT_BYTES + 1)
     result = container.upload_chat_attachment_service().execute(
         UploadChatAttachmentInput(
             owner_id=user.id,

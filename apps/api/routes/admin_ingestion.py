@@ -1,6 +1,7 @@
 """Admin ingestion: geographic and scientific runs, jobs, schedules, scheduler tick."""
 
 import hashlib
+import logging
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -19,6 +20,20 @@ from apps.api.routes.admin_common import (
 )
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+logger = logging.getLogger(__name__)
+
+
+def _failure_text(code: str, exc: BaseException, reference: str | None = None) -> str:
+    """What a failed run tells the client and the job tables (which the portal shows): a fixed
+    code, the exception's type and a reference to the log line. Never `str(exc)`: a database or
+    provider message can carry internal details (passive security review 8/12/2026). An
+    HTTPException of ours already says only what we wrote."""
+    if isinstance(exc, HTTPException):
+        return str(exc.detail)
+    reference = reference or uuid4().hex[:12]
+    kind = type(exc).__name__
+    logger.warning("admin ingestion failed: %s (%s), ref %s", code, kind, reference)
+    return f"{code} ({kind}), ref {reference}"
 
 
 class GeographicIngestionRequest(BaseModel):
@@ -248,10 +263,11 @@ def admin_geographic_preview(
     try:
         places = container.radar_places_source.fetch_places(ingestion)
     except Exception as exc:
+        failure = _failure_text("geographic_preview_failed", exc)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Geographic preview failed: {str(exc)[:500]}",
-        ) from exc
+            detail=f"Geographic preview failed: {failure}",
+        ) from None
 
     return _geographic_result_payload(
         ingestion=ingestion,
@@ -306,19 +322,20 @@ def _execute_geographic_ingestion(
             container.radar_places_source,
         ).execute(ingestion)
     except Exception as exc:
+        failure = _failure_text("geographic_ingestion_failed", exc, job_id)
         finished = datetime.now(UTC).isoformat()
         client.table("scrape_runs").update(
             {
                 "status": "failed",
-                "error_message": str(exc)[:2000],
+                "error_message": failure,
                 "finished_at": finished,
                 "updated_at": finished,
             }
         ).eq("id", job_id).execute()
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Geographic ingestion failed: {str(exc)[:500]}",
-        ) from exc
+            detail=f"Geographic ingestion failed: {failure}",
+        ) from None
 
     finished = datetime.now(UTC).isoformat()
     client.table("scrape_runs").update(
@@ -475,15 +492,20 @@ def admin_schedule_action(
         else:
             raise ValueError(f"Unsupported engine: {engine}")
     except Exception as exc:
+        failure = _failure_text("schedule_run_failed", exc)
         client.table("admin_ingestion_schedules").update(
             {
                 "last_run_at": now.isoformat(),
                 "last_status": "failed",
-                "last_error": str(exc)[:2000],
+                "last_error": failure,
                 "locked_at": None,
             }
         ).eq("id", schedule_id).execute()
-        raise
+        if isinstance(exc, HTTPException):
+            raise
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=f"Schedule run failed: {failure}"
+        ) from None
 
     response = (
         client.table("admin_ingestion_schedules")
@@ -553,16 +575,17 @@ def admin_scheduler_tick(
             ).eq("id", schedule_id).execute()
             outcomes.append({"id": schedule_id, "status": "completed", "job_id": job_id})
         except Exception as exc:
+            failure = _failure_text("schedule_run_failed", exc)
             client.table("admin_ingestion_schedules").update(
                 {
                     "last_run_at": now.isoformat(),
                     "last_status": "failed",
-                    "last_error": str(exc)[:2000],
+                    "last_error": failure,
                     "next_run_at": next_run.isoformat(),
                     "locked_at": None,
                 }
             ).eq("id", schedule_id).execute()
-            outcomes.append({"id": schedule_id, "status": "failed", "error": str(exc)[:500]})
+            outcomes.append({"id": schedule_id, "status": "failed", "error": failure})
 
     return {"claimed": len(schedules), "outcomes": outcomes}
 
@@ -664,19 +687,20 @@ def _execute_scientific_ingestion(
                 "documents": 0,
             }
     except Exception as exc:
+        failure = _failure_text("scientific_ingestion_failed", exc, job_id)
         finished = datetime.now(UTC).isoformat()
         client.table("scrape_runs").update(
             {
                 "status": "failed",
-                "error_message": str(exc)[:2000],
+                "error_message": failure,
                 "finished_at": finished,
                 "updated_at": finished,
             }
         ).eq("id", job_id).execute()
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Scientific ingestion failed: {str(exc)[:500]}",
-        ) from exc
+            detail=f"Scientific ingestion failed: {failure}",
+        ) from None
 
     finished = datetime.now(UTC).isoformat()
     client.table("scrape_runs").update(

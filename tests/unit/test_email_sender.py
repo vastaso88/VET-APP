@@ -77,11 +77,10 @@ def test_every_message_of_the_server_says_so_for_the_cleanup_of_the_sent_copies(
 
 
 def test_a_failure_returns_a_code_and_logs_neither_the_address_nor_the_text(
-    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, deliverable_test_domain: str
 ) -> None:
-    address = (
-        "person@sandbox-mail.org"  # not reserved: the guard lets it reach the (fake) connection
-    )
+    # Let through by the guard for this test only, so it reaches the (fake) connection.
+    address = f"person@{deliverable_test_domain}"
 
     class Boom:
         def __init__(self, *args: Any, **kwargs: Any) -> None:

@@ -122,6 +122,8 @@ end;
 $$;
 
 revoke all on function public.ricordi_pet_is_memorial(text) from public, anon, authenticated;
+-- Solo il backend, come ogni funzione security definer (test_schema_function_grants.py).
+grant execute on function public.ricordi_pet_is_memorial(text) to service_role;
 revoke all on function public.ricordi_profile_read_only() from public, anon, authenticated;
 revoke all on function public.ricordi_child_read_only() from public, anon, authenticated;
 

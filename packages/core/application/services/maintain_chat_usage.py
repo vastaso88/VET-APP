@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from packages.core.application.ports.chat_attachment_repository import (
     AttachmentReferences,
     ChatAttachmentRepository,
+    attachment_ids_in_use_by,
 )
 from packages.core.application.ports.conversation_repository import ConversationRepository
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
@@ -130,15 +131,9 @@ class ChatRetentionService:
 
     def _in_use(self, attachment_ids: list[str]) -> set[str] | None:
         """The ids another table points at; None when a table cannot be read."""
-        in_use: set[str] = set()
-        if not attachment_ids:
-            return in_use
-        try:
-            for table in self._references:
-                in_use |= table.attachment_ids_in_use(attachment_ids)
-        except Exception:  # noqa: BLE001 - deleting nothing is the safe answer
+        in_use = attachment_ids_in_use_by(self._references, attachment_ids)
+        if in_use is None:
             logger.warning("chat retention: file references unreadable, nothing deleted")
-            return None
         return in_use
 
     def _orphans(self, cutoff: datetime) -> list[ChatAttachment]:

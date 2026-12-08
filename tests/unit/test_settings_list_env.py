@@ -30,31 +30,31 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_a_single_plain_address_is_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADMIN_EMAILS", "a@b.it")
-    monkeypatch.setenv("DEVELOPER_EMAILS", "a@b.it")
+    monkeypatch.setenv("ADMIN_EMAILS", "a@example.com")
+    monkeypatch.setenv("DEVELOPER_EMAILS", "a@example.com")
     settings = _settings()
-    assert settings.admin_emails == ["a@b.it"]
-    assert settings.developer_emails == ["a@b.it"]
+    assert settings.admin_emails == ["a@example.com"]
+    assert settings.developer_emails == ["a@example.com"]
 
 
 def test_comma_separated_text_is_trimmed_and_empty_items_dropped(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("ADMIN_EMAILS", " a@b.it ,c@d.it,, ,e@f.it,")
-    assert _settings().admin_emails == ["a@b.it", "c@d.it", "e@f.it"]
+    monkeypatch.setenv("ADMIN_EMAILS", " a@example.com ,c@example.org,, ,e@example.net,")
+    assert _settings().admin_emails == ["a@example.com", "c@example.org", "e@example.net"]
 
 
 def test_a_json_array_still_works(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADMIN_EMAILS", '["a@b.it", " c@d.it ", ""]')
+    monkeypatch.setenv("ADMIN_EMAILS", '["a@example.com", " c@example.org ", ""]')
     monkeypatch.setenv("RETRIEVAL_LANGUAGES", '["en"]')
     settings = _settings()
-    assert settings.admin_emails == ["a@b.it", "c@d.it"]
+    assert settings.admin_emails == ["a@example.com", "c@example.org"]
     assert settings.retrieval_languages == ["en"]
 
 
 def test_malformed_json_does_not_crash_the_application(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ADMIN_EMAILS", "['a@b.it', 'c@d.it']")
-    assert _settings().admin_emails == ["a@b.it", "c@d.it"]
+    monkeypatch.setenv("ADMIN_EMAILS", "['a@example.com', 'c@example.org']")
+    assert _settings().admin_emails == ["a@example.com", "c@example.org"]
 
 
 def test_an_empty_value_is_an_empty_list(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -99,5 +99,5 @@ def test_defaults_are_unchanged() -> None:
 
 
 def test_values_passed_as_python_lists_are_untouched() -> None:
-    settings = Settings(_env_file=None, ADMIN_EMAILS=["x@y.it"])  # type: ignore[call-arg]
-    assert settings.admin_emails == ["x@y.it"]
+    settings = Settings(_env_file=None, ADMIN_EMAILS=["x@example.com"])  # type: ignore[call-arg]
+    assert settings.admin_emails == ["x@example.com"]

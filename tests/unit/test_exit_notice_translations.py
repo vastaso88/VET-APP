@@ -31,10 +31,6 @@ def _fields(text: str) -> list[str]:
     return sorted(name for _, name, _, _ in string.Formatter().parse(text) if name)
 
 
-def _sentences(text: str) -> int:
-    return len(re.findall(r"[.!?](?:\s|$)", text))
-
-
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_every_notice_exists_with_the_same_fields_as_the_italian(language: str) -> None:
     assert set(translations.TEXTS[language]) == set(texts.TEXTS)

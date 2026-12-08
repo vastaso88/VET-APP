@@ -28,10 +28,12 @@ from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
 )
 from packages.infrastructure.persistence.in_memory_repositories import (
+    InMemoryChatAttachmentRepository,
     InMemoryConversationRepository,
     InMemoryPetProfileRepository,
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
+from packages.infrastructure.storage.in_memory_media_storage import InMemoryMediaStorage
 
 NOW = datetime.now(UTC)
 
@@ -159,9 +161,12 @@ def test_only_the_last_24_hours(hours_ago: float, kept: bool) -> None:
 def test_a_deleted_conversation_is_not_selectable() -> None:
     repo = InMemoryConversationRepository()
     stored = repo.save(_chat("owner-a", "pet-a1", "CANCELLATA feci verdi", "Vai adesso."))
-    DeleteConversationService(repo).execute(
-        DeleteConversationInput(owner_id="owner-a", conversation_id=stored.id)
-    )
+    DeleteConversationService(
+        repo,
+        attachments=InMemoryChatAttachmentRepository(),
+        media_storage=InMemoryMediaStorage(),
+        references=(),
+    ).execute(DeleteConversationInput(owner_id="owner-a", conversation_id=stored.id))
 
     prompt = _ask(repo, "owner-a", "pet-a1")
 

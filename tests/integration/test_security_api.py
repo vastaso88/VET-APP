@@ -98,7 +98,7 @@ def test_request_schemas_bound_text_lengths() -> None:
     too_long = client.post("/pets", json={"name": "x" * 81, "species": "dog"})
     assert too_long.status_code == 422
 
-    weak = client.post("/auth/login", json={"email": "a@b.c", "password": "p" * 73})
+    weak = client.post("/auth/login", json={"email": "a@example.com", "password": "p" * 73})
     assert weak.status_code == 422
 
 
