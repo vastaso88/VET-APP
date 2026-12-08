@@ -188,12 +188,19 @@ def test_a_deleted_chat_is_gone_for_good() -> None:
         DeleteConversationInput,
         DeleteConversationService,
     )
+    from packages.infrastructure.persistence.in_memory_repositories import (
+        InMemoryChatAttachmentRepository,
+    )
+    from packages.infrastructure.storage.in_memory_media_storage import InMemoryMediaStorage
 
     service = _chat_service(limit_per_pet=1)
     chat_id = _send(service, ROUTINE).conversation.id
-    DeleteConversationService(service._repository).execute(  # noqa: SLF001
-        DeleteConversationInput(owner_id="owner-a", conversation_id=chat_id)
-    )
+    DeleteConversationService(
+        service._repository,  # noqa: SLF001
+        attachments=InMemoryChatAttachmentRepository(),
+        media_storage=InMemoryMediaStorage(),
+        references=(),
+    ).execute(DeleteConversationInput(owner_id="owner-a", conversation_id=chat_id))
 
     with pytest.raises(ValidationError, match="conversation not found"):
         service.execute(

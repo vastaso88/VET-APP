@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -26,3 +27,19 @@ class AttachmentReferences(Protocol):
     those files have no conversation and must never be taken for unsent uploads."""
 
     def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]: ...
+
+
+def attachment_ids_in_use_by(
+    references: Sequence[AttachmentReferences], attachment_ids: list[str]
+) -> set[str] | None:
+    """The ids one of [references] points at; None when a table cannot be read (the caller
+    then deletes no file: deleting nothing is the safe answer)."""
+    in_use: set[str] = set()
+    if not attachment_ids:
+        return in_use
+    try:
+        for table in references:
+            in_use |= table.attachment_ids_in_use(attachment_ids)
+    except Exception:  # noqa: BLE001 - any failure means "cannot tell"
+        return None
+    return in_use
