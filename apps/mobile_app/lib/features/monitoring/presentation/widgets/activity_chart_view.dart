@@ -58,7 +58,7 @@ class ActivityChartView extends StatelessWidget {
         padding: const EdgeInsets.only(right: 8, top: 8),
         // The axes cannot grow with the text; a bar that is touched says its value.
         child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.3,
+          maxScaleFactor: WeightChartView.axisMaxTextScale,
           child: BarChart(
             BarChartData(
               maxY: maxY,
@@ -79,12 +79,20 @@ class ActivityChartView extends StatelessWidget {
                   axisNameWidget: Text(unit, style: labelStyle),
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 36,
+                    reservedSize: WeightChartView.axisLabelsWidth(
+                      context,
+                      minY: 0,
+                      maxY: maxY,
+                      interval: interval,
+                      digits: digits,
+                      style: labelStyle,
+                      minimum: 36,
+                    ),
                     interval: interval,
                     getTitlesWidget: (value, meta) => SideTitleWidget(
                       meta: meta,
                       child: Text(formatDecimal(value, digits: digits),
-                          style: labelStyle),
+                          maxLines: 1, softWrap: false, style: labelStyle),
                     ),
                   ),
                 ),

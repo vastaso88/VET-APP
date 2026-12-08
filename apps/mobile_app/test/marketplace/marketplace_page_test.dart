@@ -267,6 +267,43 @@ void main() {
     expect(HomeShellNavigation.consumeLocationScroll(), isTrue);
   });
 
+  for (final size in const [Size(390, 844), Size(320, 568)]) {
+    testWidgets('without a position no floating button covers the set-location one '
+        '(${size.width.toInt()} px)', (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MarketplacePage(
+            repository: MarketplaceRepository.inMemory(_listings()),
+            referenceLoader: () async => null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Round 2: the floating "Nuovo annuncio" sat on half of "Imposta la posizione".
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final setLocation = find.byKey(const ValueKey('marketplace-set-location'));
+      final newListing = find.byKey(const ValueKey('marketplace-new-listing-inline'));
+      await tester.scrollUntilVisible(
+        newListing,
+        100,
+        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget(newListing), isA<OutlinedButton>(), reason: 'not a second filled one');
+      expect(tester.getRect(setLocation).overlaps(tester.getRect(newListing)), isFalse);
+      expect(tester.getRect(newListing).top, greaterThan(tester.getRect(setLocation).bottom));
+    });
+  }
+
+  testWidgets('with a position the new ad floats and is not repeated in the page', (tester) async {
+    await _pumpPage(tester, reference: _me);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byKey(const ValueKey('marketplace-new-listing-inline')), findsNothing);
+  });
+
   testWidgets('with a position there is no set-location button', (tester) async {
     await _pumpPage(tester, reference: _me);
     expect(find.byKey(const ValueKey('marketplace-set-location')), findsNothing);

@@ -152,6 +152,16 @@ void main() {
     expect(find.textContaining('Dati animale · Maschio · 23 kg · sterilizzato'), findsOneWidget);
   });
 
+  testWidgets('an unknown sex is left out of the summary row (it read as "data unknown")',
+      (tester) async {
+    final pet = _pet(sex: 'Sconosciuto');
+
+    await tester.pumpWidget(_app(Scaffold(body: PetDataSummaryRow(pet: pet))));
+
+    expect(find.text('Dati animale · 23 kg'), findsOneWidget);
+    expect(find.textContaining('Sconosciuto'), findsNothing);
+  });
+
   testWidgets('editing a pet saved with "Femmina sterilizzata" shows Femmina and the switch on',
       (tester) async {
     _tallView(tester);
