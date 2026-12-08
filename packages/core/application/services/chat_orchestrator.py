@@ -474,6 +474,25 @@ _NOTES_WITHHELD = (
 _ABOUT_NOTES = re.compile(
     r"\b(?:note|nota|appunti|scheda|notes?|notizen|notiz|notas?|fiche|ficha)\b"
 )
+# A later sign that brings another chat's case back (Argo2): not eating is one, though it is no
+# sign of the K25 list (invented_symptoms.py), which stays as it is.
+_NOT_EATING = re.compile(
+    r"\b(?:non mangia\w*|non beve|rifiuta il cibo|smesso di mangiare|not eating|won't eat|"
+    r"isn't eating|stopped eating|frisst nicht|ne mange (?:pas|plus)|no come|dejado de comer)\b"
+)
+
+
+def _names_a_new_sign(message: str) -> bool:
+    """A sign, a grave picture, not eating, or something eaten: what may belong to a case told in
+    another chat (Argo2), unlike a question on something else («Ha una zampa calda»)."""
+    return bool(
+        describes_a_grave_picture(message)
+        or signs_named(message)
+        or _NOT_EATING.search(normalize_for_matching(message))
+        or is_exposure(message)
+    )
+
+
 # Collaudo round 2 (villain, Argo): the case of another chat was reminded once in this chat.
 _REMINDED_ALREADY = (
     "An earlier reply of this conversation already reminded the owner of a case told in "
@@ -2476,7 +2495,8 @@ class ChatOrchestrator:
         if data is None:
             return response
         # An open case: the chat itself already sent the owner to the vet now for it.
-        earlier = self._earlier_vet_now_sentence(data) if open_case else None
+        # A reply that only recalled another chat's case is not this chat's case (Giulia, Argo3).
+        earlier = self._earlier_vet_now_sentence(data, skip_reminders=True) if open_case else None
         grave = describes_a_grave_picture(data.user_message)
         if not (earlier or grave or serious):
             return response
@@ -2530,13 +2550,15 @@ class ChatOrchestrator:
     def _reopens_the_other_chats(
         self, data: ChatOrchestratorInput, message: str, health_question: bool
     ) -> bool:
-        """A later turn of a chat whose pet has other recent chats, and the owner writes about
-        health or names a sign (vomit, diarrhoea, not eating, lethargy, a grave one)."""
+        """A later turn of a chat whose pet has other recent chats, and the owner names a sign
+        (vomit, diarrhoea, not eating, lethargy, a grave one). Not any health question (Giulia on
+        05f0c2cb: «Ha una zampa calda» brought the chocolate of another chat back): a new sign
+        may belong to that case, a question on something else does not."""
         return bool(
             self._answer_v2
             and not data.recent_other_chats
             and data.other_chats_owner_words
-            and (health_question or describes_a_grave_picture(message) or signs_named(message))
+            and _names_a_new_sign(message)
         )
 
     def _other_chat_reminder_turn(
@@ -2559,10 +2581,17 @@ class ChatOrchestrator:
         return bool(nows) and all(m.other_chat_reminder for m in nows)
 
     @staticmethod
-    def _other_chats_tell_a_health_problem(data: ChatOrchestratorInput) -> bool:
+    def _other_chats_tell_a_health_problem(data: ChatOrchestratorInput, message: str) -> bool:
         """The owner's words of the other chats travelling with this reply tell a health problem
-        of the animal (a sign, a grave one, something eaten or swallowed), not a curiosity."""
-        words = " ".join(m.content for m in data.recent_other_chats if m.role == "user")
+        of the animal (a sign, a grave one, something eaten or swallowed), not a curiosity. A line
+        that is this very message is not another chat's case (Giulia, Ombra: «Mi avevi scritto…»
+        repeated the question just written)."""
+        current = normalize_for_matching(message).strip()
+        words = " ".join(
+            m.content
+            for m in data.recent_other_chats
+            if m.role == "user" and normalize_for_matching(m.content).strip() != current
+        )
         return bool(
             words and (signs_named(words) or describes_a_grave_picture(words) or is_exposure(words))
         )
@@ -2605,8 +2634,13 @@ class ChatOrchestrator:
         go now (round 4d #3: after a change of topic the urgency vanished)."""
         if data.recent_other_chats:
             return True
+        # A reply that only recalled another chat's case opened nothing here (Giulia, Argo3),
+        # unless the owner now names a new sign, which may belong to that case (round 2b).
+        new_sign = _names_a_new_sign(data.user_message)
         return any(
-            m.role == "assistant" and _NOW_WORD.search(normalize_for_matching(m.content))
+            m.role == "assistant"
+            and (new_sign or not m.other_chat_reminder)
+            and _NOW_WORD.search(normalize_for_matching(m.content))
             for m in data.conversation_history[-4:]
         )
 
@@ -4558,12 +4592,23 @@ class ChatOrchestrator:
         # other answer path here (situation model, interview planner)
         # already had conversation context; this one didn't.
         history_block = self._format_conversation_history(data)
+        # The reply that carries the one-line recall of another chat is marked as such, like the
+        # reminder of round 2b: its "vet now" sentence is not a case opened in THIS chat, so the
+        # next replies do not name it again (Giulia on 05f0c2cb: 5 replies of 5).
+        recalls_another_chat = False
         if reminded_already:
             history_block += _REMINDED_ALREADY
-        elif self._answer_v2 and self._other_chats_tell_a_health_problem(data):
+        elif (
+            self._answer_v2
+            and not any(m.role == "assistant" for m in data.conversation_history)
+            and self._other_chats_tell_a_health_problem(data, message)
+        ):
             # Collaudo round 2 (Argo3, 8/12): since only the owner's words travel, the first reply
             # of a new chat reminded the bar 0 times in 3. Once, in one line, with a question.
+            # Only the FIRST reply (Giulia on 05f0c2cb: a later health message brings the other
+            # chats back for the case to be weighed, and the reminder came in 5 replies of 5).
             history_block += _OTHER_CHAT_HEALTH_ONCE
+            recalls_another_chat = True
 
         # Same live test: recent clinical history changes the answer
         # (e.g. an ongoing antibiotic course) but was never fetched here
@@ -5044,7 +5089,7 @@ class ChatOrchestrator:
             model=response.model,
             health_answer=health_question,
             escalated=escalated,
-            other_chat_reminder=reminder_turn,
+            other_chat_reminder=reminder_turn or recalls_another_chat,
             awaiting_anamnesis=(
                 kind is RequestKind.SYMPTOM and may_ask and _only_questions(response.content)
             )
