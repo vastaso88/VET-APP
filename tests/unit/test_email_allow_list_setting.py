@@ -17,7 +17,11 @@ from packages.infrastructure.email.rules import check_recipient, parse_allowed_r
 from packages.infrastructure.email.smtp_email_sender import SmtpEmailSender
 from packages.shared.config.settings import Settings
 
-GOOD = "owner@quokka-owner.it"
+# Addresses on a reserved example domain that the guard lets through for these tests only
+# (fixture `deliverable_test_domain`): every connection here is a fake.
+pytestmark = pytest.mark.usefixtures("deliverable_test_domain")
+
+GOOD = "owner@prove.example.org"
 
 
 def _message(to: str) -> EmailMessage:
@@ -42,13 +46,13 @@ def test_present_but_empty_allows_nobody(raw: str) -> None:
         "not-an-address",
         f"{GOOD}, not-an-address",  # one bad entry closes the whole list
         "owner@",
-        "@quokka-owner.it",
+        "@prove.example.org",
         "owner@localhost",
-        "a@b@quokka-owner.it",
-        "Owner <owner@quokka-owner.it>",
-        f"{GOOD};second@quokka-owner.it",
-        f"{GOOD} second@quokka-owner.it",
-        "'owner@quokka-owner.it'",
+        "a@b@prove.example.org",
+        "Owner <owner@prove.example.org>",
+        f"{GOOD};second@prove.example.org",
+        f"{GOOD} second@prove.example.org",
+        "'owner@prove.example.org'",
     ],
 )
 def test_an_unreadable_value_allows_nobody(raw: str) -> None:
@@ -56,9 +60,9 @@ def test_an_unreadable_value_allows_nobody(raw: str) -> None:
 
 
 def test_a_clean_list_is_read_without_case_or_spaces() -> None:
-    assert parse_allowed_recipients(" Owner@Quokka-Owner.it ,second@quokka-owner.it,") == (
+    assert parse_allowed_recipients(" Owner@Prove.Example.org ,second@prove.example.org,") == (
         GOOD,
-        "second@quokka-owner.it",
+        "second@prove.example.org",
     )
 
 
@@ -90,8 +94,8 @@ def _production_sender(allowed: str | None) -> SmtpEmailSender:
         update={
             "email_sending_enabled": True,
             "persistence_backend": "supabase",
-            "smtp_host": "smtp.sandbox-mail.org",
-            "email_from": "q@sandbox-mail.org",
+            "smtp_host": "smtp.example.org",
+            "email_from": "q@example.org",
             "email_allowed_recipients": allowed,
         }
     )
@@ -118,9 +122,9 @@ def test_with_no_variable_only_the_switch_decides(no_connection: list[str]) -> N
     sender = _production_sender(None)
 
     # Any ordinary address is let through to the connection (which here refuses to open) ...
-    result = sender.send(_message("anyone@quokka-owner.it"))
+    result = sender.send(_message("anyone@prove.example.org"))
     assert (result.sent, result.reason) == (False, "not_sent")
-    assert no_connection == ["smtp.sandbox-mail.org"]
+    assert no_connection == ["smtp.example.org"]
     # ... but a reserved domain never is.
     assert sender.send(_message("a@example.com")).reason == "reserved_recipient"
 
@@ -131,7 +135,7 @@ def test_with_the_variable_empty_or_unreadable_nothing_goes_out(
 ) -> None:
     sender = _production_sender(allowed)
 
-    for address in (GOOD, "anyone@quokka-owner.it"):
+    for address in (GOOD, "anyone@prove.example.org"):
         result = sender.send(_message(address))
         assert (result.sent, result.reason) == (False, "recipient_not_allowed")
     assert no_connection == []  # not even a connection
@@ -141,8 +145,8 @@ def test_with_a_list_only_those_addresses_reach_the_connection(no_connection: li
     sender = _production_sender(GOOD)
 
     assert sender.send(_message(GOOD)).reason == "not_sent"  # reached the (refusing) connection
-    assert sender.send(_message("other@quokka-owner.it")).reason == "recipient_not_allowed"
-    assert no_connection == ["smtp.sandbox-mail.org"]
+    assert sender.send(_message("other@prove.example.org")).reason == "recipient_not_allowed"
+    assert no_connection == ["smtp.example.org"]
 
 
 # ------------------------------------------------------------------------- the documentation

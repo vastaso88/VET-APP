@@ -23,7 +23,7 @@ requirements of the Normativa).
 from datetime import date
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
@@ -39,6 +39,9 @@ from packages.infrastructure.auth.age_guarded_auth_provider import forget_gate_c
 router = APIRouter(prefix="/admin/support-erasures", tags=["admin"])
 
 _REF_SALT = "support-erasure"
+# The directory function pages by at most 100; 100 pages = 10,000 look-alike addresses.
+_SEARCH_PAGE_SIZE = 100
+_SEARCH_MAX_PAGES = 100
 
 
 class SupportErasureRequest(BaseModel):
@@ -90,26 +93,51 @@ def _step_up(client: Any, admin_id: str, code: str) -> None:
         raise HTTPException(status_code=409, detail="TOTP code already used")
 
 
-@router.get("/search")
-def search_account(
-    email: str = Query(min_length=3, max_length=320),
-) -> dict[str, object]:
+def _exact_matches(client: Any, email: str) -> list[dict[str, Any]]:
+    """Every account whose address is exactly [email], letter case aside. The directory
+    function matches a part of the address, newest first, and pages by at most 100: every page
+    is read (passive security review 8/12/2026: the first 20 only could leave the real account
+    out behind look-alikes, and a GDPR request closed as «no account»). The function answers
+    the last page again for a page past the end, so the loop stops on `total`. Too many
+    look-alikes, or a page that is not one, is an error: never a «no account»."""
+    wanted = email.strip().casefold()
+    found: list[dict[str, Any]] = []
+    page_number = 1
+    while True:
+        page = users_directory(
+            client, q=email.strip(), country="", page=page_number, page_size=_SEARCH_PAGE_SIZE
+        )
+        rows = page["rows"]
+        found += [row for row in rows if str(row.get("email") or "").strip().casefold() == wanted]
+        size = int(page.get("page_size") or _SEARCH_PAGE_SIZE)
+        if not rows or page_number * size >= int(page.get("total") or 0):
+            return found
+        page_number += 1
+        if page_number > _SEARCH_MAX_PAGES:
+            raise RuntimeError("Too many partial matches to search them all")
+
+
+class SupportErasureSearch(BaseModel):
+    # In the body, never in the address: an address in the URL stays in the hosting's request
+    # logs and in the browser history (passive security review 8/12/2026).
+    email: str = Field(min_length=3, max_length=320)
+
+
+@router.post("/search")
+def search_account(request: SupportErasureSearch) -> dict[str, object]:
     """The accounts with exactly this e-mail address (letter case aside): id, e-mail, the day
     it was made and the reference to type again. Team accounts are never listed."""
     admin = _require_admin()
-    wanted = email.strip().casefold()
     client = _admin_client()
     try:
-        page = users_directory(client, q=wanted, country="", page=1, page_size=20)
+        matches = _exact_matches(client, request.email)
     except Exception:
         # Provider exceptions can contain personal data or connection details.
         raise HTTPException(status_code=503, detail="User data is not available") from None
     found = [
         row
-        for row in page["rows"]
-        if str(row.get("email") or "").strip().casefold() == wanted
-        and not _protected_email(row.get("email"))
-        and str(row["id"]) != admin.id
+        for row in matches
+        if not _protected_email(row.get("email")) and str(row["id"]) != admin.id
     ]
     record_admin_access(
         admin.id, "support_erase_search", [str(row["id"]) for row in found], client=client

@@ -326,7 +326,7 @@ def test_place_names_are_checked_in_every_language() -> None:
         "vets.co.uk",
         "praxis-beispiel.de",
         "Call 020 7946 0000",
-        "ventes@exemple.fr",
+        "ventes@example.org",
     ):
         with pytest.raises(ValidationError):
             clean_place_name(bad, place_type="grooming")

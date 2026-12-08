@@ -256,8 +256,10 @@ export type SupportErasureOutcome = {
 
 export async function searchAccountsForErasure(email: string): Promise<SupportErasureAccount[]> {
   await requireAdminSession();
+  // The address goes in the body, never in the URL (request logs, browser history).
   const payload = await authenticatedAdminRequest<{ accounts: SupportErasureAccount[] }>(
-    `/admin/support-erasures/search?email=${encodeURIComponent(email.trim())}`,
+    "/admin/support-erasures/search",
+    { method: "POST", body: JSON.stringify({ email: email.trim() }) },
   );
   return payload.accounts;
 }

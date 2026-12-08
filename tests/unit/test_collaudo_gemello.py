@@ -186,7 +186,7 @@ def test_accounts_are_synthetic_get_pro_and_passwords_are_never_printed(
 def test_only_example_com_accounts_can_be_created() -> None:
     twin = config.Gemello(TWIN, "anon", "service", TWIN_API, "")
     with pytest.raises(GemelloNonSicuro):
-        gemello.assicura_account(twin, "someone@gmail.com", "x")
+        gemello.assicura_account(twin, "someone@example.org", "x")
 
 
 def test_the_check_before_a_round_stops_when_the_server_is_not_the_twin(

@@ -26,7 +26,7 @@ from packages.shared.errors.base import ValidationError
         "Chiamami al 3331234567 o scrivi a davide@example.com",
         "Tel. 333 123 4567",
         "+39 02 1234567 dopo le 18",
-        "scrivimi: mario.rossi@gmail.com",
+        "scrivimi: mario.rossi@example.org",
         "instagram @milo_il_beagle",
         "vedi www.esempio.it",
         "https://esempio.com/annuncio",

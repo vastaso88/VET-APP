@@ -16,7 +16,11 @@ import pytest
 from packages.core.application.ports.email_sender import EmailMessage
 from packages.infrastructure.email.smtp_email_sender import SmtpEmailSender
 
-ADDRESS = "person@sandbox-mail.org"  # not reserved: the guard lets it reach the (fake) connection
+# A reserved example domain the guard lets through for these tests only (fixture
+# `deliverable_test_domain`), so the message reaches the (fake) connection.
+pytestmark = pytest.mark.usefixtures("deliverable_test_domain")
+
+ADDRESS = "person@prove.example.org"
 MESSAGE = EmailMessage(to=ADDRESS, subject="Oggetto di prova", text="Testo di prova")
 
 
@@ -82,7 +86,7 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> type[FakeSMTP]:
 
 def _sender(**kwargs: Any) -> SmtpEmailSender:
     return SmtpEmailSender(
-        "smtp.sandbox-mail.org", 587, "user", "secret", "Quokka <q@sandbox-mail.org>", **kwargs
+        "smtp.example.org", 587, "user", "secret", "Quokka <q@example.org>", **kwargs
     )
 
 
@@ -91,7 +95,7 @@ def test_the_conversation_is_connect_starttls_login_send_quit(fake: type[FakeSMT
 
     assert (result.sent, result.reason) == (True, None)
     assert fake.log == [
-        "connect smtp.sandbox-mail.org:587 timeout=15.0",
+        "connect smtp.example.org:587 timeout=15.0",
         "starttls",
         "login user",
         "send_message",
@@ -116,7 +120,7 @@ def test_with_ssl_there_is_no_starttls(fake: type[FakeSMTP]) -> None:
 
 
 def test_without_a_username_it_does_not_log_in(fake: type[FakeSMTP]) -> None:
-    sender = SmtpEmailSender("smtp.sandbox-mail.org", 25, "", "", "Quokka <q@sandbox-mail.org>")
+    sender = SmtpEmailSender("smtp.example.org", 25, "", "", "Quokka <q@example.org>")
     sender.send(MESSAGE)
     assert not any(line.startswith("login") for line in fake.log)
 
@@ -125,7 +129,7 @@ def test_the_message_has_the_headers_of_a_plain_service_mail(fake: type[FakeSMTP
     _sender().send(MESSAGE)
 
     (mime,) = fake.sent
-    assert mime["From"] == "Quokka <q@sandbox-mail.org>"
+    assert mime["From"] == "Quokka <q@example.org>"
     assert mime["To"] == ADDRESS
     assert mime["Subject"] == "Oggetto di prova"
     assert mime["Date"] and mime["Message-ID"]
@@ -159,7 +163,7 @@ def test_a_failure_before_the_message_is_handed_over_is_certainly_not_sent(
 
 def _recipients_refused(*codes: int) -> smtplib.SMTPRecipientsRefused:
     return smtplib.SMTPRecipientsRefused(
-        {f"person{index}@sandbox-mail.org": (code, b"no") for index, code in enumerate(codes)}
+        {f"person{index}@prove.example.org": (code, b"no") for index, code in enumerate(codes)}
     )
 
 
@@ -186,8 +190,8 @@ def test_a_temporary_refusal_of_the_recipient_is_not_registered_and_goes_again(
 @pytest.mark.parametrize(
     "error",
     [
-        smtplib.SMTPSenderRefused(553, b"sender not allowed", "q@sandbox-mail.org"),
-        smtplib.SMTPSenderRefused(452, b"daily limit", "q@sandbox-mail.org"),
+        smtplib.SMTPSenderRefused(553, b"sender not allowed", "q@example.org"),
+        smtplib.SMTPSenderRefused(452, b"daily limit", "q@example.org"),
         smtplib.SMTPDataError(554, b"content refused"),
         smtplib.SMTPDataError(452, b"too many messages"),
         smtplib.SMTPNotSupportedError("no such feature"),
@@ -248,13 +252,13 @@ def test_a_failure_logs_no_address_no_subject_no_text(
         result = _sender().send(MESSAGE)
 
     logged = " ".join(record.getMessage() for record in caplog.records)
-    for secret in (ADDRESS, "sandbox-mail", "Oggetto", "Testo", "secret"):
+    for secret in (ADDRESS, "prove.example", "Oggetto", "Testo", "secret"):
         assert secret not in logged
         assert secret not in repr(result)
 
 
 def test_a_message_that_cannot_be_formed_never_opens_a_connection(fake: type[FakeSMTP]) -> None:
-    bad = MESSAGE.model_copy(update={"subject": "Ciao\r\nBcc: someone@sandbox-mail.org"})
+    bad = MESSAGE.model_copy(update={"subject": "Ciao\r\nBcc: someone@prove.example.org"})
     result = _sender().send(bad)
     assert (result.sent, result.reason) == (False, "invalid")
     assert fake.log == []

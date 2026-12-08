@@ -9,9 +9,11 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from apps.api.main import app
+from apps.api.routes.admin_support_erasure import router as support_erasure_router
 from packages.bootstrap.container import get_container
 from packages.core.application.ports.account_eraser import ErasureReport
 from packages.core.application.ports.auth_provider import AuthenticatedUser
@@ -54,18 +56,31 @@ def _client(register_error: Exception | None = None) -> Mock:
         )
 
     client.auth.admin.get_user_by_id.side_effect = user_by_id
-    # The directory function: the search asks it, then keeps the exact address only.
-    directory = {
-        "total": 3,
-        "page": 1,
-        "page_size": 20,
-        "countries": {},
-        "rows": [
-            {"id": OWNER, "email": "owner@example.com", "created_at": "2026-10-01T00:00:00Z"},
-            {"id": "other", "email": "owner@example.com.it", "created_at": "2026-10-02"},
-            {"id": TEAM, "email": "admin@example.com", "created_at": "2026-01-01"},
-        ],
-    }
+    # The directory function: the search asks it, then keeps the exact address only. Like the
+    # real one (20261122100000_admin_directories.sql): a part of the address matches, newest
+    # first, at most 100 a page, and a page past the end answers the last page again.
+    client.directory_rows = [
+        {"id": "other", "email": "owner@example.com.example", "created_at": "2026-10-02"},
+        {"id": OWNER, "email": "owner@example.com", "created_at": "2026-10-01T00:00:00Z"},
+        {"id": TEAM, "email": "admin@example.com", "created_at": "2026-01-01"},
+    ]
+    client.directory_calls = 0
+
+    def directory(params: dict[str, Any]) -> dict[str, Any]:
+        client.directory_calls += 1
+        needle = params["p_q"].strip().lower()
+        matching = [r for r in client.directory_rows if needle in str(r["email"]).lower()]
+        size = min(max(params["p_page_size"], 1), 100)
+        last = max(1, -(-len(matching) // size))
+        page = min(max(params["p_page"], 1), last)
+        return {
+            "total": len(matching),
+            "page": page,
+            "page_size": size,
+            "countries": {},
+            "rows": matching[(page - 1) * size : page * size],
+        }
+
     # The TOTP step-up: the attempt limit says yes, the code is used up the first time only.
     used: set[str] = set()
 
@@ -75,7 +90,7 @@ def _client(register_error: Exception | None = None) -> Mock:
         return fresh
 
     replies = {
-        "admin_users_directory": lambda _: directory,
+        "admin_users_directory": directory,
         "admin_plan_totp_register_attempt": lambda _: client.attempts_allowed,
         "admin_totp_claim": claim,
     }
@@ -162,7 +177,7 @@ def test_someone_who_is_not_an_admin_can_neither_search_nor_erase(portal: dict[s
     portal["current"]["user"] = AuthenticatedUser(id="b", email="b@example.com")
     browser = TestClient(app)
 
-    search = browser.get("/admin/support-erasures/search", params={"email": "owner@example.com"})
+    search = browser.post("/admin/support-erasures/search", json={"email": "owner@example.com"})
     assert search.status_code == 403
     assert browser.post("/admin/support-erasures", json=_erase_body()).status_code == 403
     assert portal["eraser"].erased == []
@@ -172,7 +187,7 @@ def test_someone_who_is_not_an_admin_can_neither_search_nor_erase(portal: dict[s
 def test_a_team_account_is_never_found_nor_erased(portal: dict[str, Any]) -> None:
     browser = TestClient(app)
 
-    found = browser.get("/admin/support-erasures/search", params={"email": "admin@example.com"})
+    found = browser.post("/admin/support-erasures/search", json={"email": "admin@example.com"})
     body = _erase_body(owner_id=TEAM, confirm_ref=_ref(TEAM))
 
     assert found.json()["accounts"] == []
@@ -184,8 +199,8 @@ def test_a_team_account_is_never_found_nor_erased(portal: dict[str, Any]) -> Non
 
 
 def test_the_search_shows_id_email_day_and_reference_only(portal: dict[str, Any]) -> None:
-    answer = TestClient(app).get(
-        "/admin/support-erasures/search", params={"email": " Owner@Example.com "}
+    answer = TestClient(app).post(
+        "/admin/support-erasures/search", json={"email": " Owner@Example.com "}
     )
 
     assert answer.status_code == 200
@@ -205,6 +220,70 @@ def test_the_search_shows_id_email_day_and_reference_only(portal: dict[str, Any]
             "request_received_on": None,
         }
     ]
+
+
+def test_the_address_travels_in_the_body_never_in_the_url(portal: dict[str, Any]) -> None:
+    # Passive security review 8/12/2026: an address in the query string stays in the request
+    # logs of the hosting and in the browser history.
+    browser = TestClient(app)
+
+    old = browser.get("/admin/support-erasures/search", params={"email": "owner@example.com"})
+
+    assert old.status_code == 405
+    assert portal["client"].rows == []
+    routes = [route for route in support_erasure_router.routes if isinstance(route, APIRoute)]
+    assert routes
+    for route in routes:
+        assert "email" not in [param.name for param in route.dependant.query_params], route.path
+
+
+def test_the_search_is_not_limited_to_one_page_of_look_alikes(portal: dict[str, Any]) -> None:
+    # 150 newer accounts contain the address; the real one, made first, is on the second page.
+    client = portal["client"]
+    look_alikes = [
+        {"id": f"look-{n}", "email": f"x{n}.owner@example.com", "created_at": "2026-11-01"}
+        for n in range(150)
+    ]
+    client.directory_rows = [*look_alikes, *client.directory_rows]
+
+    answer = TestClient(app).post(
+        "/admin/support-erasures/search", json={"email": "owner@example.com"}
+    )
+
+    assert answer.status_code == 200
+    assert [account["id"] for account in answer.json()["accounts"]] == [OWNER]
+    assert client.directory_calls == 2
+
+
+def test_too_many_look_alikes_is_an_error_never_no_account(
+    portal: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("apps.api.routes.admin_support_erasure._SEARCH_MAX_PAGES", 1)
+    client = portal["client"]
+    client.directory_rows = [
+        *(
+            {"id": f"look-{n}", "email": f"x{n}.owner@example.com", "created_at": "2026-11-01"}
+            for n in range(150)
+        ),
+        *client.directory_rows,
+    ]
+
+    answer = TestClient(app).post(
+        "/admin/support-erasures/search", json={"email": "owner@example.com"}
+    )
+
+    assert answer.status_code == 503
+    assert "owner@example.com" not in answer.text
+    assert portal["client"].rows == []
+
+
+def test_an_overlong_address_is_refused(portal: dict[str, Any]) -> None:
+    long_address = "a" * 320 + "@example.com"
+
+    answer = TestClient(app).post("/admin/support-erasures/search", json={"email": long_address})
+
+    assert answer.status_code == 422
+    assert portal["client"].directory_calls == 0
 
 
 # --- the erasure --------------------------------------------------------------------------
