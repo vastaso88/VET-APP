@@ -454,3 +454,68 @@ def test_the_fact_notes_keep_their_snippets_whole_and_name_their_licence() -> No
             mark in note.journal
             for mark in ("Open Government Licence", "CC BY", "Bundesgesetzblatt")
         ), note.title
+
+
+# --- villain-traffico: a sign keeps the owner's degree ----------------------------------------
+
+
+def test_a_mild_sign_is_never_said_worse() -> None:
+    from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
+
+    assert without_a_worse_degree(
+        "Fiocco non mangia da ieri: portalo dal veterinario oggi.", ["Fiocco mangia poco da ieri"]
+    ) == ("Fiocco mangia poco da ieri: portalo dal veterinario oggi.")
+    assert without_a_worse_degree(
+        "Luna non beve da stamattina, chiama il veterinario.", ["Luna beve poco da stamattina"]
+    ) == ("Luna beve poco da stamattina, chiama il veterinario.")
+    assert without_a_worse_degree(
+        "Rex è letargico: va visto oggi.", ["Rex dorme più del solito"]
+    ) == ("Rex dorme più del solito: va visto oggi.")
+    assert without_a_worse_degree("He is not eating since yesterday.", ["He eats less"]) == (
+        "He is eating less since yesterday."
+    )
+
+
+def test_conditions_measures_and_the_owners_own_strong_words_stay() -> None:
+    from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
+
+    for kept, owner in (
+        ("Se smette di mangiare del tutto, portalo subito.", "mangia poco"),
+        ("Non mangia abbastanza fieno, quindi aggiungine.", "mangia poco"),
+        ("Se diventa letargico, chiama subito.", "dorme più del solito"),
+        ("Fiocco non mangia da ieri.", "Fiocco non mangia da ieri"),
+    ):
+        assert without_a_worse_degree(kept, [owner]) == kept, kept
+
+
+def test_the_reply_keeps_the_owners_degree_in_the_same_chat() -> None:
+    history = [
+        ChatMessage(role="user", content="Fiocco mangia poco da ieri, devo preoccuparmi?"),
+        ChatMessage(role="assistant", content="Portalo dal veterinario oggi stesso."),
+    ]
+    reply = "Per il balcone: tienilo all'ombra. Ricorda che Fiocco non mangia da ieri." + _FILLER
+    result, _llm = _ask(
+        "Può stare sul balcone?", reply, species="Piccoli mammiferi", name="Fiocco", history=history
+    )
+    assert "non mangia" not in result.answer
+    assert "mangia poco da ieri" in result.answer
+
+
+def test_a_vaccine_question_gets_the_core_vaccine_note_of_its_species() -> None:
+    from packages.core.domain.knowledge.fact_notes import (
+        CAT_CORE_VACCINES,
+        DOG_CORE_VACCINES,
+        DOG_LEPTOSPIROSIS_VACCINE,
+        pinned_fact_notes,
+    )
+
+    assert pinned_fact_notes("Rex: vaccini, quali e ogni quanto?", "cane") == [
+        DOG_CORE_VACCINES,
+        DOG_LEPTOSPIROSIS_VACCINE,
+    ]
+    assert pinned_fact_notes("Quali vaccini deve fare?", "gatto") == [CAT_CORE_VACCINES]
+    assert pinned_fact_notes("Quali vaccini deve fare?", "coniglio") == []
+    _result, llm = _ask("Rex: vaccini, quali e ogni quanto?", species="Cane", name="Rex")
+    prompt = _prompt(llm)
+    assert "core vaccines of the dog" in prompt
+    assert "CC BY, riassunto da Quokka" in prompt

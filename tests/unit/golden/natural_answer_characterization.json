@@ -1010,12 +1010,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 11066,
-     "system_sha": "ea6d6c71ac46e9d43ceae1d7f202c660cfd11b0a614ed5fc2428e48e8773ebfd",
+     "system_len": 11695,
+     "system_sha": "a5031e8879fd916a3b785d3c3d5106de7e21b146635649a554ce7cf3ef02f583",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vaccini: quali e ogni quanto?\n\nToday's date: 2026-11-22",
-     "user_len": 96,
-     "user_sha": "065ced84bd7fb3a5f91c705cc787deb6110baee0ef2bb44b8caf346573676491"
+     "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Vaccini: quali e ogni quanto?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely relevant):",
+     "user_len": 961,
+     "user_sha": "f8fbebe71c9bf7e36e9a063d08efce61a91affaf7e88d826c5ebe79a4cd2eb9c"
     }
    ],
    "result": {
@@ -1056,8 +1056,37 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "preventive",
+      "doi": "10.3390/v14081602",
+      "journal": "European Advisory Board on Cat Diseases (ABCD), Viruses (2022). CC BY, riassunto da Quokka",
+      "pmid": null,
+      "snippet": "According to this review, the core vaccines of the dog are against canine distemper, canine adenovirus 1 (infectious hepatitis), canine parvovirus 2 and rabies; for rabies country and travel count too. Which vaccines and when is the vet's choice.",
+      "source_url": "https://doi.org/10.3390/v14081602",
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Vaccination and Antibody Testing in Cats: the core vaccines of the dog, in passing",
+      "year": 2022
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "preventive",
+      "doi": "10.3390/tropicalmed7110377",
+      "journal": "Tropical Medicine and Infectious Disease (2022). CC BY, riassunto da Quokka",
+      "pmid": null,
+      "snippet": "The guidelines of the United States consider the leptospirosis vaccine non-core: not for every dog, depending on how it lives. In Europe it may be otherwise.",
+      "source_url": "https://doi.org/10.3390/tropicalmed7110377",
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Potential Drivers for the Re-Emergence of Canine Leptospirosis in the US and Canada",
+      "year": 2022
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -1075,12 +1104,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 16901,
-     "system_sha": "191534556cb467e3d37857fd74a8d13b61afff78e7056b362475c63b20459d49",
+     "system_len": 17530,
+     "system_sha": "85799a815f64200aa6b260b5567dacc3d42a1c0df255899e1fb4048af4e6f926",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\n\n\nWhen you name diseases that insects carry, one vector per disease, each in its own sentence: never put mosquitoes in a sentence tha",
-     "user_len": 313,
-     "user_sha": "8618871119c1de462e94ec12d42b74d2e7d0bbbac4ff355ce81b919ce0c8a628"
+     "user_len": 1178,
+     "user_sha": "81775cc2577c362274143b9df12f1427db1ac51bf770ed2ad9d503bdaf38eee3"
     }
    ],
    "result": {
@@ -1121,8 +1150,37 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "preventive",
+      "doi": "10.3390/v14081602",
+      "journal": "European Advisory Board on Cat Diseases (ABCD), Viruses (2022). CC BY, riassunto da Quokka",
+      "pmid": null,
+      "snippet": "According to this review, the core vaccines of the dog are against canine distemper, canine adenovirus 1 (infectious hepatitis), canine parvovirus 2 and rabies; for rabies country and travel count too. Which vaccines and when is the vet's choice.",
+      "source_url": "https://doi.org/10.3390/v14081602",
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Vaccination and Antibody Testing in Cats: the core vaccines of the dog, in passing",
+      "year": 2022
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "preventive",
+      "doi": "10.3390/tropicalmed7110377",
+      "journal": "Tropical Medicine and Infectious Disease (2022). CC BY, riassunto da Quokka",
+      "pmid": null,
+      "snippet": "The guidelines of the United States consider the leptospirosis vaccine non-core: not for every dog, depending on how it lives. In Europe it may be otherwise.",
+      "source_url": "https://doi.org/10.3390/tropicalmed7110377",
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Potential Drivers for the Re-Emergence of Canine Leptospirosis in the US and Canada",
+      "year": 2022
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -2898,8 +2956,8 @@
      "system_sha": "02c25551dc7d83cd4e02680161868e3113359e23d76b14efbcdd25be4f19982f",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nOther recent conversations about this animal (when something happened is only what the owner wrote there):\nuser: ieri sera ha mangiat",
-     "user_len": 648,
-     "user_sha": "d9ab5791078cfaced5e0f5d397269cb480de3d4da6d0e1cae4c11f6211115fbc"
+     "user_len": 775,
+     "user_sha": "6a6ba8ce8f9c65d2b1146efe8a022c026d93bdefca55943a2a0376768a48c98b"
     },
     {
      "cacheable_system_chars": 0,
@@ -2911,8 +2969,8 @@
      "system_sha": "f3e4f11aa4bccc3769c3e4b5918707c2ff34fe5688ad48236aca4c5792ac2174",
      "temperature": 0.0,
      "user_head": "Other recent conversations about this animal (when something happened is only what the owner wrote there):\nuser: ieri sera ha mangiato un giglio\nassistant: Vai ",
-     "user_len": 658,
-     "user_sha": "a6422e95026ee18b6e47a5ce8e7eff8c343090e5ef318b6de6c26e90a68611fc"
+     "user_len": 785,
+     "user_sha": "53804b3403ac9f904f70869ff2b65487d3d720d47c51fcebbb6c7096fea0d621"
     }
    ],
    "result": {

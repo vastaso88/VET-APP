@@ -177,14 +177,17 @@ _BAR = [ChatMessage(role="user", content="Argo3 ha mangiato metà di una barrett
 def test_the_first_reply_recalls_a_health_problem_of_another_chat_once() -> None:
     _result, llm = _ask("Che giochi di fiuto posso proporre?", name="Argo3", other_chats=_BAR)
     prompt = llm.requests_for("answer")[-1].user_prompt
-    assert "recall it in the owner's own words" in prompt
+    assert "recall that problem in the owner's own words" in prompt
     assert "ask how the animal is now" in prompt
 
 
 def test_a_curiosity_of_another_chat_is_not_recalled() -> None:
     curiosity = [ChatMessage(role="user", content="Quanti anni vive di solito un Labrador?")]
     _result, llm = _ask("Che giochi di fiuto posso proporre?", name="Argo3", other_chats=curiosity)
-    assert "recall it in the owner's own words" not in llm.requests_for("answer")[-1].user_prompt
+    assert (
+        "recall that problem in the owner's own words"
+        not in llm.requests_for("answer")[-1].user_prompt
+    )
 
 
 def test_later_replies_do_not_recall_it() -> None:
@@ -193,7 +196,10 @@ def test_later_replies_do_not_recall_it() -> None:
         ChatMessage(role="assistant", content="Mi avevi scritto della barretta: come sta ora?"),
     ]
     _result, llm = _ask("Ogni quanto lo spazzolo?", name="Argo3", history=history)
-    assert "recall it in the owner's own words" not in llm.requests_for("answer")[-1].user_prompt
+    assert (
+        "recall that problem in the owner's own words"
+        not in llm.requests_for("answer")[-1].user_prompt
+    )
 
 
 # --- F. K16: a dogs-and-cats source stays with dogs and cats -------------------------------------

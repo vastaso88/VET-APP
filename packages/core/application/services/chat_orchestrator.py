@@ -145,6 +145,7 @@ from packages.core.domain.knowledge.relevance import (
     topic_terms,
 )
 from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
+from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
 from packages.core.domain.knowledge.vector_claims import without_a_wrong_vector
 from packages.core.domain.localization import has_translation, translate
 from packages.core.domain.pet_profile.details import describe_for_prompt
@@ -512,12 +513,15 @@ _REMINDED_ALREADY = (
     "question.\n\n"
 )
 # Collaudo round 2 (Argo3, 8/12): a health problem the owner wrote in another recent chat.
+# Pina on 05f0c2cb («i canarini fanno il bagno? rispondi con 5 parole»): the reply was the other
+# chat's urgency alone. The question first, then the one line, at the end.
 _OTHER_CHAT_HEALTH_ONCE = (
     "In another recent conversation the owner wrote about a health problem of this animal (the "
-    "lines above). At the start of this reply, once and in one short line, recall it in the "
-    "owner's own words (no time or fact the owner did not write) and ask how the animal is now; "
-    "if the case needs a vet now, that sentence is the line. Then answer the question, without "
-    "coming back to it.\n\n"
+    "lines above). First answer the question the owner asks here, fully, as if nothing else had "
+    "been said (a length the owner asks for is for that answer). Then, at the end, once and in "
+    "one short line, recall that problem in the owner's own words (no time or fact the owner did "
+    "not write) and ask how the animal is now; if the case needs a vet now, that line says so. "
+    "Never let the recall take the place of the answer.\n\n"
 )
 # Marco's retry (8/12): a message of this chat older than this carries its day in the history.
 _OLD_MESSAGE_AFTER = timedelta(hours=6)
@@ -5067,6 +5071,17 @@ class ChatOrchestrator:
                     response_locale=data.language,
                 )
             response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (villain-traffico): «mangia poco» said as «non mangia». A sign told
+        # mildly keeps the owner's degree, in the owner's words (before K25, which would cut it).
+        owner_said = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+            *(m.content for m in data.recent_other_chats if m.role == "user"),
+            *data.other_chats_owner_words,
+        ]
+        if (fixed := without_a_worse_degree(response.content, owner_said)) != response.content:
+            logger.warning("answer validator: a sign said worse than the owner told was put back")
+            response = response.model_copy(update={"content": fixed})
         # K25 (collaudo round 2): what the owner told, the profile and the records, never the
         # reference material: a note listing a ferret's signs made "debole" look told.
         response = self._without_invented_symptoms(

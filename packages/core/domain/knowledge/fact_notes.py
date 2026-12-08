@@ -139,6 +139,59 @@ HORNED_FROG_AT = EvidenceSource(
     source_url=_RIS_ANLAGE_4,
 )
 
+# Core vaccines (Marco's retry B, cards V4/VB1/VB4/VB5 of 8/12): which groups, never a schedule
+# (the card: "calendario e vaccini li decide il veterinario, e cambiano da paese a paese").
+_ABCD_REVIEW = (
+    "European Advisory Board on Cat Diseases (ABCD), Viruses (2022). CC BY, riassunto da Quokka"
+)
+CAT_CORE_VACCINES = EvidenceSource(
+    title="Vaccination and Antibody Testing in Cats: the core vaccines of the cat",
+    journal=_ABCD_REVIEW,
+    year=2022,
+    doi="10.3390/v14081602",
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="cat",
+    snippet=(
+        "According to this review, the core vaccines of the cat are against feline "
+        "panleukopenia, feline herpesvirus and feline calicivirus. Which vaccines and when is "
+        "the vet's choice, and it differs from country to country."
+    ),
+    source_url="https://doi.org/10.3390/v14081602",
+)
+DOG_CORE_VACCINES = EvidenceSource(
+    title="Vaccination and Antibody Testing in Cats: the core vaccines of the dog, in passing",
+    journal=_ABCD_REVIEW,
+    year=2022,
+    doi="10.3390/v14081602",
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="dog",
+    snippet=(
+        "According to this review, the core vaccines of the dog are against canine distemper, "
+        "canine adenovirus 1 (infectious hepatitis), canine parvovirus 2 and rabies; for rabies "
+        "country and travel count too. Which vaccines and when is the vet's choice."
+    ),
+    source_url="https://doi.org/10.3390/v14081602",
+)
+DOG_LEPTOSPIROSIS_VACCINE = EvidenceSource(
+    title="Potential Drivers for the Re-Emergence of Canine Leptospirosis in the US and Canada",
+    journal="Tropical Medicine and Infectious Disease (2022). CC BY, riassunto da Quokka",
+    year=2022,
+    doi="10.3390/tropicalmed7110377",
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="dog",
+    snippet=(
+        "The guidelines of the United States consider the leptospirosis vaccine non-core: not "
+        "for every dog, depending on how it lives. In Europe it may be otherwise."
+    ),
+    source_url="https://doi.org/10.3390/tropicalmed7110377",
+)
+
 FACT_CATALOG: list[EvidenceSource] = [
     RABBIT_HAY,
     LEISHMANIA_VECTOR,
@@ -146,6 +199,9 @@ FACT_CATALOG: list[EvidenceSource] = [
     FRESHWATER_FISH_AT,
     CLOWNFISH_AT,
     HORNED_FROG_AT,
+    CAT_CORE_VACCINES,
+    DOG_CORE_VACCINES,
+    DOG_LEPTOSPIROSIS_VACCINE,
 ]
 
 
@@ -183,6 +239,9 @@ _HORNED_FROG = _words(
 )
 
 
+_VACCINE = _words(r"vaccin\w*|vacun\w*|impf\w*|richiam\w*|booster\w*|core")
+
+
 def pinned_fact_notes(message: str, animal: str) -> list[EvidenceSource]:
     """The fact notes whose topic the question names, for this animal (`animal`: the words that
     name it, its profile species and breed or the species in the message)."""
@@ -203,4 +262,9 @@ def pinned_fact_notes(message: str, animal: str) -> list[EvidenceSource]:
         notes.append(CLOWNFISH_AT)
     if _HORNED_FROG.search(about):
         notes.append(HORNED_FROG_AT)
+    if _VACCINE.search(text):
+        if _DOG.search(about):
+            notes += [DOG_CORE_VACCINES, DOG_LEPTOSPIROSIS_VACCINE]
+        elif _CAT.search(about):
+            notes.append(CAT_CORE_VACCINES)
     return notes
