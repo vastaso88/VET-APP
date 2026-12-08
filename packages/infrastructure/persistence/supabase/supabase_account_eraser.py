@@ -192,6 +192,16 @@ LEGACY_NOT_PERSONAL_TABLES: dict[str, str] = {
 ERASED_WITH_THE_IDENTITY: frozenset[str] = frozenset({"plan_access_unlimited"})
 
 
+def _require_user_id(owner_id: str) -> None:
+    """An empty id would list the whole bucket as "the owner's folder" and
+    delete every user's files; anything that is not a UUID is not a user.
+    The exporter checks the same way (supabase_account_exporter.py)."""
+    try:
+        UUID(owner_id)
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise ValueError("owner_id must be a valid user UUID") from exc
+
+
 class SupabaseAccountEraser:
     def __init__(
         self,
@@ -206,17 +216,8 @@ class SupabaseAccountEraser:
         self._chat_reporter_secret = chat_reporter_secret
         self._radar_pseudonym_key = radar_pseudonym_key
 
-    @staticmethod
-    def _require_user_id(owner_id: str) -> None:
-        """An empty id would list the whole bucket as "the owner's folder" and
-        delete every user's files; anything that is not a UUID is not a user."""
-        try:
-            UUID(owner_id)
-        except (ValueError, AttributeError, TypeError) as exc:
-            raise ValueError("owner_id must be a valid user UUID") from exc
-
     def erase_data(self, owner_id: str) -> ErasureReport:
-        self._require_user_id(owner_id)
+        _require_user_id(owner_id)
         report = ErasureReport()
         self._remove_files(owner_id, report)
 
@@ -318,7 +319,7 @@ class SupabaseAccountEraser:
             self._delete_where(report, "marketplace_user_blocks", column, owner_id)
 
     def delete_identity(self, owner_id: str) -> None:
-        self._require_user_id(owner_id)
+        _require_user_id(owner_id)
         self._client.auth.admin.delete_user(owner_id)
 
     # -- files -----------------------------------------------------------

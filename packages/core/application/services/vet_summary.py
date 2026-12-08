@@ -52,15 +52,6 @@ SUMMARY_SECONDS = 19
 
 VET_SUMMARY_MARKER = "a vet from a chat the owner had with the app's assistant"
 
-SECTIONS = (
-    "Animale",
-    "Motivo del contatto",
-    "Sintomi riferiti dal proprietario e quando",
-    "Cosa è stato osservato",
-    "Documenti citati",
-    "Domande aperte per il veterinario",
-)
-
 # The fixed line the chat writes when it reads a record: lists the
 # documents the conversation actually used.
 _READ_LINE = re.compile(r"(?:Ho letto|I have read|He leído) (.+?)\.(?:\n|$)")

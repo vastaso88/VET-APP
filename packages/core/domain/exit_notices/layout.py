@@ -30,16 +30,6 @@ LOGO_CID = "quokka-logo"
 LANGUAGE: SupportedLocale = "it"
 SIGNATURE = SIGNATURES[LANGUAGE]
 
-# What the single button says, by notice. None: nothing to do any more, no button.
-BUTTON_LABELS: dict[str, str | None] = {
-    "D1": "Apri Quokka e annulla l'eliminazione",
-    "D2": "Apri Quokka e annulla l'eliminazione",
-    "D3": "Apri Quokka e annulla l'eliminazione",
-    "D_LATE": "Apri Quokka e annulla l'eliminazione",
-    "D4": None,
-    "R1": "Apri Quokka",
-    "D4_PAUSE": None,
-}
 # Where the link sat in the sentence («accedi con questa e-mail <link>»), the e-mail now says
 # «accedi dal pulsante qui sotto»: the button does the work, the sentence stays the Normativa's.
 LINK_WORDS = "dal pulsante qui sotto"

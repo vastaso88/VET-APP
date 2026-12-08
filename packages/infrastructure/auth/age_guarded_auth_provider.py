@@ -73,7 +73,9 @@ def require_chat_notice() -> Iterator[None]:
 
 
 def forget_gate_cache(provider: object, owner_id: str) -> None:
-    """Drops what the guard remembers about an owner (after a consent changed)."""
+    """Drops what the guard remembers about an owner (a consent changed, an age was
+    declared or corrected, a deletion was asked for, cancelled or done by support), so the
+    next request is checked afresh. Does nothing when the provider is not the guard."""
     if isinstance(provider, AgeGuardedAuthProvider):
         provider.forget(owner_id)
 

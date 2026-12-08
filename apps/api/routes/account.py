@@ -10,9 +10,9 @@ from packages.core.application.services.export_account_data import ExportAccount
 from packages.core.domain.account_deletion.log import DeletionReason
 from packages.core.domain.age.models import AgeBand
 from packages.infrastructure.auth.age_guarded_auth_provider import (
-    AgeGuardedAuthProvider,
     allow_closed_account,
     allow_missing_consent,
+    forget_gate_cache,
 )
 from packages.shared.auth_context import get_access_token
 
@@ -85,7 +85,7 @@ def delete_account(
     # Everyone else: deactivated now, erased when the period ends (the owner can
     # cancel until then).
     status = container.account_deletion_service().request(user.id, signed_in_at)
-    _forget_cached_answer(user.id)
+    forget_gate_cache(container.auth_provider, user.id)
     _end_every_session()
     # Deactivated now, erased on [purge_after]: not "deleted" yet, so `deleted` is
     # false (it was true, which read as a contradiction next to `pending`).
@@ -160,7 +160,7 @@ def cancel_deletion(background: BackgroundTasks) -> dict[str, object]:
     status = container.account_deletion_service().cancel(
         user.id, container.auth_provider.last_sign_in_at()
     )
-    _forget_cached_answer(user.id)
+    forget_gate_cache(container.auth_provider, user.id)
     # The security message (R1) goes after the answer: never delays or breaks the request.
     background.add_task(container.account_deletion_service().send_restore_notice, user.id)
     return status.model_dump(mode="json")
@@ -179,9 +179,3 @@ def _end_every_session() -> None:
         get_container().session_revoker().revoke_all(token)
     except Exception as exc:  # noqa: BLE001 - only the kind of error, never the token
         logger.warning("sessions not ended after a deletion request (%s)", type(exc).__name__)
-
-
-def _forget_cached_answer(owner_id: str) -> None:
-    provider = get_container().auth_provider
-    if isinstance(provider, AgeGuardedAuthProvider):
-        provider.forget(owner_id)

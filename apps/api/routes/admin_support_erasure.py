@@ -34,7 +34,7 @@ from apps.api.routes.admin_users import _verify_plan_totp, auth_user
 from packages.core.domain.common.entity import utc_now
 from packages.core.domain.feedback.pseudonym import reporter_ref
 from packages.infrastructure.admin.user_reports import users_directory
-from packages.infrastructure.auth.age_guarded_auth_provider import AgeGuardedAuthProvider
+from packages.infrastructure.auth.age_guarded_auth_provider import forget_gate_cache
 
 router = APIRouter(prefix="/admin/support-erasures", tags=["admin"])
 
@@ -153,9 +153,7 @@ def erase_on_request(request: SupportErasureRequest) -> dict[str, object]:
     report, confirmation = container.delete_account_service().erase_on_request(request.owner_id)
     # A deletion the owner had already asked for in the app is done now.
     container.account_deletion_repository.delete(request.owner_id)
-    provider = container.auth_provider
-    if isinstance(provider, AgeGuardedAuthProvider):
-        provider.forget(request.owner_id)
+    forget_gate_cache(container.auth_provider, request.owner_id)
     return {
         "erased": True,
         "rows_deleted": sum(report.rows_deleted.values()),

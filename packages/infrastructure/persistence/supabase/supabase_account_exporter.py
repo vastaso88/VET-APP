@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
-from uuid import UUID
 
 from packages.core.application.ports.account_exporter import AccountExport, ExportedFile
 from packages.core.domain.feedback.pseudonym import reporter_ref
@@ -29,6 +28,7 @@ from packages.infrastructure.persistence.supabase.supabase_account_eraser import
     OWNER_TABLES,
     PET_PHOTOS_BUCKET,
     RADAR_PSEUDONYM_TABLES,
+    _require_user_id,
 )
 
 if TYPE_CHECKING:
@@ -93,15 +93,8 @@ class SupabaseAccountExporter:
         self._chat_reporter_secret = chat_reporter_secret
         self._radar_pseudonym_key = radar_pseudonym_key
 
-    @staticmethod
-    def _require_user_id(owner_id: str) -> None:
-        try:
-            UUID(owner_id)
-        except (ValueError, AttributeError, TypeError) as exc:
-            raise ValueError("owner_id must be a valid user UUID") from exc
-
     def export_data(self, owner_id: str) -> AccountExport:
-        self._require_user_id(owner_id)
+        _require_user_id(owner_id)
         now = datetime.now(UTC)
         export = AccountExport(generated_at=now, owner_id=owner_id)
         export.account = self._account(owner_id)

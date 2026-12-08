@@ -35,9 +35,6 @@ _BLOCCO_COSA_RESTA = (
     "anni; (2) le fatture, se ne hai, che per legge restano 10 anni nei registri contabili di "
     "chi le emette. Eventuali copie di sicurezza si cancellano entro 30 giorni."
 )
-_BLOCKS = {
-    "blocco_cosa_resta": _BLOCCO_COSA_RESTA,
-}
 
 # "Ciao {nome}," becomes {saluto}: with no name the greeting is "Ciao," (never "Ciao ,").
 
@@ -88,7 +85,6 @@ _ITALIAN_MONTHS = (
     "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
     "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
 )  # fmt: skip
-_YEARS_AGO = {1: "Un anno dopo", 2: "Due anni dopo", 3: "Tre anni dopo"}
 
 
 _MONTHS: dict[str, tuple[str, ...]] = {
@@ -125,10 +121,6 @@ def format_date(moment: datetime, language: str = LANGUAGE) -> str:
         return f"{moment.day}. {month} {moment.year}"
     day = "1er" if language == "fr" and moment.day == 1 else str(moment.day)
     return f"{day} {month} {moment.year}"
-
-
-def years_after(years: int) -> str:
-    return _YEARS_AGO.get(years, f"{years} anni dopo")
 
 
 _YEARS_IN_WORDS = {1: "un anno", 2: "due anni", 3: "tre anni"}

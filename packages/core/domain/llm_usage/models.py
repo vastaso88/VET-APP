@@ -12,12 +12,10 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
+from packages.core.domain.common.entity import utc_now
+
 # The local stand-in (LLM_PROVIDER=echo) under its own name in the ledger.
 DEMO_MODEL = "demo-model"
-
-
-def utc_now() -> datetime:
-    return datetime.now(UTC)
 
 
 def usage_day(moment: datetime) -> date:
