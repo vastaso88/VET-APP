@@ -331,6 +331,8 @@ def is_relevant(
     needs one. A source about another species never enters."""
     if species and source.species not in (species, "other", None, ""):
         return False
+    if species and source.species_scope is not None and species not in source.species_scope:
+        return False
     if species and names_only_other_animals(source, species):
         return False
     # A curated note is filed under its family by hand, and the small mammals' one names the
@@ -379,3 +381,31 @@ def relevant_sources(
 ) -> list[EvidenceSource]:
     terms = topic_terms(query)
     return [source for source in sources if is_relevant(source, terms, species=species)]
+
+
+# Fish: freshwater and marine notes are not interchangeable (collaudo round 2, Sarah: «nitrogen
+# cycle in a new freshwater aquarium» under a question on a 150-litre marine tank). Read from the
+# profile and the question; a note that names the other water does not come.
+_WATERS: dict[str, re.Pattern[str]] = {
+    "freshwater": re.compile(
+        r"\b(?:freshwater|fresh water|acqua dolce|susswasser\w*|eau douce|agua dulce)\b"
+    ),
+    "marine": re.compile(
+        r"\b(?:marine|marin[oaie]|reef|saltwater|salt water|acqua salata|acqua di mare|"
+        r"meerwasser\w*|eau de mer|recifal\w*|agua salada|arrecife\w*|barriera corallina)\b"
+    ),
+}
+
+
+def _waters(text: str) -> set[str]:
+    return {water for water, words in _WATERS.items() if words.search(_normalize(text))}
+
+
+def names_the_other_water(source: EvidenceSource, words: str) -> bool:
+    """The source's title names freshwater (or marine) and the animal or the question speaks of
+    the other water only. False when either names neither."""
+    pet = _waters(words)
+    if len(pet) != 1:
+        return False
+    named = _waters(f"{source.title} {source.journal or ''}")
+    return bool(named) and not named & pet

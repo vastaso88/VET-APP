@@ -153,7 +153,11 @@ def test_the_sand_fly_and_other_mosquito_advice_stay() -> None:
     both = "Usa un antiparassitario contro zanzare e pappataci, che trasmettono leishmaniosi."
     other = "Le zanzare trasmettono la filariosi: proteggilo da aprile a novembre."
     assert without_a_wrong_vector(right) == right
-    assert without_a_wrong_vector(both) == both
+    # Giro 3 (Marco, 8/12): "zanzare e pappataci, che trasmettono leishmaniosi" still says the
+    # mosquito carries it; only "zanzare e" goes, the sand fly stays.
+    assert without_a_wrong_vector(both) == (
+        "Usa un antiparassitario contro pappataci, che trasmettono leishmaniosi."
+    )
     assert without_a_wrong_vector(other) == other
 
 
