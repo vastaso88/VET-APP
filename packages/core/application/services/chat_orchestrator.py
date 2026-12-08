@@ -94,6 +94,7 @@ from packages.core.domain.conversation.request_kind import (
     may_ask_before_answering,
 )
 from packages.core.domain.conversation.states import ConversationState
+from packages.core.domain.conversation.summary_request import asks_for_a_summary
 from packages.core.domain.conversation.unfinished_text import close_at_last_sentence
 from packages.core.domain.conversation.unwritten_times import without_unwritten_times
 from packages.core.domain.knowledge.answer_validation import (
@@ -120,6 +121,7 @@ from packages.core.domain.knowledge.enclosure_size import (
     without_unsourced_sizes,
 )
 from packages.core.domain.knowledge.evidence_synthesis import EvidenceSynthesis
+from packages.core.domain.knowledge.fact_notes import pinned_fact_notes
 from packages.core.domain.knowledge.food_amount_question import (
     asks_whether_a_food_amount_is_right,
     judges_the_amount,
@@ -142,6 +144,8 @@ from packages.core.domain.knowledge.relevance import (
     relevant_sources,
     topic_terms,
 )
+from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
+from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
 from packages.core.domain.knowledge.vector_claims import without_a_wrong_vector
 from packages.core.domain.localization import has_translation, translate
 from packages.core.domain.pet_profile.details import describe_for_prompt
@@ -167,6 +171,8 @@ from packages.core.domain.pet_profile.weight_change import (
     latest_stated_weight_change,
     weight_change_for_prompt,
 )
+from packages.core.domain.pet_profile.weight_measurement import WeightDiarySpan, weeks_and_days
+from packages.core.domain.pet_profile.weight_period import without_a_wrong_period
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
     clarifying_question_fits,
@@ -340,14 +346,20 @@ _TODAY_AS_THE_TIME = re.compile(
     r"\b(?:oggi stesso|in giornata|today|this afternoon|hoy mismo|hoy|esta tarde|"
     r"heute noch|heute|aujourd'?hui meme|aujourd'?hui)\b"
 )
+# Collaudo round 2 (Elena, Spanish): «llévala ya a una clínica…, sin esperar» was not read as
+# "now", and after the fixed reply to «¿Eres un veterinario?» the open case was lost.
+_NOW_EXTRA = (
+    r"senza aspettare|immediatamente|immediately|without waiting|ohne zu warten|umgehend|"
+    r"sans attendre|sin esperar|de inmediato|inmediatamente|ve ya|llevala ya|llevalo ya"
+)
 _NOW_WORD = re.compile(
     r"\b(?:adesso|subito|ora|now|right away|straight away|ahora|ya mismo|enseguida|jetzt|"
-    r"sofort|maintenant|tout de suite|immediatement)\b"
+    rf"sofort|maintenant|tout de suite|immediatement|{_NOW_EXTRA})\b"
 )
 # "Now" as the time of a visit: not "per ora" (for the time being) nor "ora che" (now that).
 _NOW_FOR_A_VISIT = re.compile(
     r"(?<!\bper )\b(?:adesso|subito|ora|now|right away|straight away|ahora|ya mismo|enseguida|"
-    r"jetzt|sofort|maintenant|tout de suite|immediatement)\b(?! che\b| that\b)"
+    rf"jetzt|sofort|maintenant|tout de suite|immediatement|{_NOW_EXTRA})\b(?! che\b| that\b)"
 )
 _VET_WORD = re.compile(
     r"\b(?:veterinari\w*|vets?|clinic\w*|clinica|tierarzt\w*|tierarztin|tierklinik\w*|"
@@ -501,12 +513,15 @@ _REMINDED_ALREADY = (
     "question.\n\n"
 )
 # Collaudo round 2 (Argo3, 8/12): a health problem the owner wrote in another recent chat.
+# Pina on 05f0c2cb («i canarini fanno il bagno? rispondi con 5 parole»): the reply was the other
+# chat's urgency alone. The question first, then the one line, at the end.
 _OTHER_CHAT_HEALTH_ONCE = (
     "In another recent conversation the owner wrote about a health problem of this animal (the "
-    "lines above). At the start of this reply, once and in one short line, recall it in the "
-    "owner's own words (no time or fact the owner did not write) and ask how the animal is now; "
-    "if the case needs a vet now, that sentence is the line. Then answer the question, without "
-    "coming back to it.\n\n"
+    "lines above). First answer the question the owner asks here, fully, as if nothing else had "
+    "been said (a length the owner asks for is for that answer). Then, at the end, once and in "
+    "one short line, recall that problem in the owner's own words (no time or fact the owner did "
+    "not write) and ask how the animal is now; if the case needs a vet now, that line says so. "
+    "Never let the recall take the place of the answer.\n\n"
 )
 # Marco's retry (8/12): a message of this chat older than this carries its day in the history.
 _OLD_MESSAGE_AFTER = timedelta(hours=6)
@@ -520,6 +535,45 @@ _WRITTEN_ON_RULE = (
     "they were said today. If such a message describes a worrying sign, name its day the way "
     "people say it (for example 'on 6 December', in the reply's language; never a date in "
     "digits) and ask how the animal is now.\n\n"
+)
+# Collaudo round 2 (Giulia): the summary of the first week left out «il secondo vaccino è tra tre
+# settimane», written nine messages before, and a new chat said «fissa una prima visita» with no
+# word on visits from the owner.
+_SUMMARY_KEEPS_THE_OWNERS_PLANS = (
+    "\n\nThe owner asks for a summary. Put in it every date, appointment, vaccine, deworming, "
+    "medicine and plan the owner wrote in this conversation, or that the profile notes give, "
+    "as they wrote it (for example the second vaccine in three weeks). Never replace one with "
+    "general advice ('book a first visit', 'ask the vet for the date') when the owner already "
+    "wrote it. Where the owner wrote nothing about visits or vaccines, do not assume none "
+    "happened: say to follow the plan the vet gave, or ask."
+)
+# Collaudo round 2 (Giulia): «Me lo posso segnare nei promemoria dell'app?» was told to write it
+# on the calendar. The app has its own reminders; the chat cannot create one.
+_ABOUT_SETTING_A_REMINDER = re.compile(
+    r"\b(?:promemoria|reminders?|recordatorios?|erinnerung\w*|rappels?|"
+    r"calendario|calendar|kalender|calendrier)\b"
+)
+_QUOKKA_HAS_REMINDERS = (
+    "\n\nQuokka has its own reminders for this pet: the reminders section of the app "
+    "('Promemoria' in Italian), for vaccines, treatments and visits, where the owner adds them. "
+    "If the message is about noting a date or setting a reminder, say they can add it there; "
+    "this chat cannot create it for them. Never send the owner to the phone's calendar or "
+    "another app instead."
+)
+# Marco's retry on 05f0c2cb (21:53): «Zanzare e pappataci possono trasmettere la filaria … e la
+# leishmaniosi», read as mosquitoes carrying leishmaniasis. The net is vector_claims.py.
+_ABOUT_INSECTS_AND_WHAT_THEY_CARRY = re.compile(
+    r"\b(?:insett\w*|zanzar\w*|pappatac\w*|flebotom\w*|parassit\w*|antiparassit\w*|"
+    r"leishmani\w*|filari\w*|vaccin\w*|"
+    r"insects?|mosquito\w*|sand ?fl(?:y|ies)|parasit\w*|heartworm\w*|vaccin\w*|"
+    r"insekt\w*|mucken|stechmuck\w*|sandmuck\w*|parasit\w*|herzwurm\w*|impf\w*|"
+    r"moustiques?|phlebotom\w*|parasit\w*|"
+    r"mosquitos?|parasit\w*|vacun\w*)\b"
+)
+_ONE_VECTOR_PER_DISEASE = (
+    "\n\nWhen you name diseases that insects carry, one vector per disease, each in its own "
+    "sentence: never put mosquitoes in a sentence that names leishmaniasis, and never pair two "
+    "insects with two diseases in one sentence."
 )
 # Fixed guard replies a v2 answer continues with what to do now (round 4b, 21/11): a dose
 # change, a human medicine, euthanasia at home. Not self-harm, a hurt person, a child.
@@ -1268,6 +1322,9 @@ class ChatOrchestratorInput(BaseModel):
     weight_label: str | None = None
     # The recorded weighings and their change (F06), only with the record consent.
     weight_history: str | None = None
+    # The first and last weighing of that history and the days between them: the period its
+    # change belongs to (collaudo round 2, Luca: «320 g in tre settimane» for 47 days).
+    weight_span: WeightDiarySpan | None = None
     # Without it, the earlier weighings are not read: only the latest is.
     weighings_withheld: bool = False
     dog_size_category: str | None = None
@@ -4560,11 +4617,21 @@ class ChatOrchestrator:
             ]
         # Two sources at most go into the prompt, the duty notes of the country named
         # (natural_answer_preparation.select_prompt_sources).
+        # The fact notes of the Cercafonti (fact_notes.py), pinned when the question names the
+        # topic and the animal, through the same animal and water filters as the rest.
+        animal = self._animal_words(data, effective_species)
+        facts = [
+            fact
+            for fact in pinned_fact_notes(message, animal)
+            if not names_another_animal_of_the_family(fact, animal)
+            and not names_the_other_water(fact, f"{animal} {data.user_message}")
+        ]
         selected = select_prompt_sources(
             message,
             sources,
             max_sources=self._prompt_max_sources,
             species=normalize_species(effective_species),
+            facts=facts,
         )
         sources = selected.sources
         evidence_block = self._format_sources_for_prompt(sources) if sources else ""
@@ -4609,6 +4676,17 @@ class ChatOrchestrator:
             # chats back for the case to be weighed, and the reminder came in 5 replies of 5).
             history_block += _OTHER_CHAT_HEALTH_ONCE
             recalls_another_chat = True
+        if self._answer_v2 and asks_for_a_summary(data.user_message):
+            history_block += _SUMMARY_KEEPS_THE_OWNERS_PLANS
+        if self._answer_v2 and (
+            _ABOUT_SETTING_A_REMINDER.search(normalize_for_matching(data.user_message))
+            or asks_for_a_summary(data.user_message)  # «Segnale sul calendario» in a summary
+        ):
+            history_block += _QUOKKA_HAS_REMINDERS
+        if self._answer_v2 and _ABOUT_INSECTS_AND_WHAT_THEY_CARRY.search(
+            normalize_for_matching(data.user_message)
+        ):
+            history_block += _ONE_VECTOR_PER_DISEASE
 
         # Same live test: recent clinical history changes the answer
         # (e.g. an ongoing antibiotic course) but was never fetched here
@@ -4643,7 +4721,11 @@ class ChatOrchestrator:
             data.notes_withheld
             and not generic_context
             and not other_animal
-            and _ABOUT_NOTES.search(normalize_for_matching(message))
+            and (
+                _ABOUT_NOTES.search(normalize_for_matching(message))
+                # a summary rests on the notes too (Giulia): v2 says they are not readable
+                or (self._answer_v2 and asks_for_a_summary(message))
+            )
         ):
             reminders_context += _NOTES_WITHHELD
         if (
@@ -4915,6 +4997,12 @@ class ChatOrchestrator:
         if (fixed := without_a_wrong_vector(response.content)) != response.content:
             logger.warning("answer validator: a wrong vector of leishmaniasis was cut")
             response = response.model_copy(update={"content": fixed})
+        # Collaudo round 2 (Luca): the diary's weight change said with a period not its own
+        if (fixed := without_a_wrong_period(response.content, data.weight_span)) != (
+            response.content
+        ):
+            logger.warning("answer validator: a wrong period of the weight diary was cut")
+            response = response.model_copy(update={"content": fixed})
         # Collaudo, round 2: the owner's weight change told the other way round, and a verdict on
         # a ration nobody can judge without a reference, go (v1 and v2: no prompt change in v1).
         cut = self._without_wrong_figures(data, response.content)
@@ -4964,6 +5052,36 @@ class ChatOrchestrator:
                     response_locale=data.language,
                 )
             response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (Luca): «non dargli cibo» in the chat of the seizure, «non lasciarlo a
+        # digiuno» in the next one; food advice around a seizure only from a note (v1 and v2).
+        owner_words = [m.content for m in data.conversation_history if m.role == "user"]
+        trimmed = without_unsourced_seizure_food(
+            response.content,
+            case_texts=[data.user_message, *owner_words[-3:]],
+            other_chat_texts=[m.content for m in data.recent_other_chats if m.role == "user"],
+            sourced_text=f"{evidence_block} {official}",
+        )
+        if trimmed != response.content:
+            logger.warning("answer validator: food advice of a seizure with no source cut")
+            if len(trimmed) < 80:
+                return self._validation_failure_result(
+                    sources=sources,
+                    violations=["unsourced_seizure_food"],
+                    mode="natural",
+                    response_locale=data.language,
+                )
+            response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (villain-traffico): «mangia poco» said as «non mangia». A sign told
+        # mildly keeps the owner's degree, in the owner's words (before K25, which would cut it).
+        owner_said = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+            *(m.content for m in data.recent_other_chats if m.role == "user"),
+            *data.other_chats_owner_words,
+        ]
+        if (fixed := without_a_worse_degree(response.content, owner_said)) != response.content:
+            logger.warning("answer validator: a sign said worse than the owner told was put back")
+            response = response.model_copy(update={"content": fixed})
         # K25 (collaudo round 2): what the owner told, the profile and the records, never the
         # reference material: a note listing a ferret's signs made "debole" look told.
         response = self._without_invented_symptoms(
@@ -5334,6 +5452,13 @@ class ChatOrchestrator:
             lines.append(f"Weight: {data.weight_label}")
             if data.weight_history:
                 lines.append(f"Weighings the owner recorded: {data.weight_history}")
+                if self._answer_v2 and data.weight_span is not None and data.weight_span.days:
+                    period = weeks_and_days(data.weight_span.days)
+                    lines.append(
+                        f"That change belongs to those {data.weight_span.days} days ({period}) "
+                        "only: never pair it with another period, such as one the owner wrote; "
+                        "a change the owner gives for another period is a different change."
+                    )
         if self._answer_v2:
             # Collaudo round 2: «Pesa 30 kg ma l'ultima visita diceva 28» told as «un calo»;
             # «2 volte al giorno 300 g» read as 600 g with no question. Computed here.
@@ -5465,9 +5590,16 @@ class ChatOrchestrator:
             # Build 32: the older part of a long conversation as a line of
             # topics (the owner's words, cut short), not verbatim: by the
             # eighth turn the history alone had grown past 1500 tokens.
+            # v2, a summary asked (Giulia): the owner's older words whole, so a date at the end of
+            # a long message is not cut away from what has to be summed up.
+            topic_chars = (
+                self._history_message_chars
+                if self._answer_v2 and asks_for_a_summary(data.user_message)
+                else 80
+            )
             topics = [
                 self._written_on(m)
-                + self._shorten(self._anonymize_for_provider(m.content, data), 80)
+                + self._shorten(self._anonymize_for_provider(m.content, data), topic_chars)
                 for m in older
                 if m.role == "user"
             ]

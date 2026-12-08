@@ -117,6 +117,20 @@ _REPTILE_GROUPS: dict[str, re.Pattern[str]] = {
         r"cocorit\w*|calopsit\w*|perruches?|wellensittich\w*|nymphensittich\w*|kanarien\w*|"
         r"periquitos?|loros?|canarios?|psittac\w*|finch\w*|diamantin\w*)\b"
     ),
+    # Small mammals one by one (collaudo round 2, Elena: the note on rabbits, guinea pigs,
+    # hamsters and rats came under a ferret, «el hurón es un animal presa»; a ferret is a
+    # predator). A note naming several of them serves each one it names.
+    "ferret": re.compile(r"\b(?:ferrets?|furett\w*|hurone?s?|frettchen|furets?)\b"),
+    "rabbit": re.compile(r"\b(?:rabbits?|conigli\w*|conejos?|kaninchen|lapins?)\b"),
+    "guinea_pig": re.compile(
+        r"\b(?:guinea pigs?|cavie|cavia|cobayas?|meerschweinchen|cochons? d'inde)\b"
+    ),
+    "hamster": re.compile(r"\b(?:hamsters?|criceti?|hamster)\b"),
+    "rat": re.compile(r"\b(?:rats?|ratti|ratto|ratas?|ratten?)\b"),
+    "mouse": re.compile(r"\b(?:mice|mouse|topolin\w*|topi|ratones?|mause|maus|souris)\b"),
+    "chinchilla": re.compile(r"\b(?:chinchillas?|cincill\w*)\b"),
+    "degu": re.compile(r"\b(?:degus?)\b"),
+    "gerbil": re.compile(r"\b(?:gerbils?|gerbill\w*|jerbos?|rennmaus\w*|gerbilles?)\b"),
 }
 
 

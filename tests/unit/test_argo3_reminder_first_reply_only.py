@@ -28,7 +28,7 @@ from packages.infrastructure.persistence.in_memory_repositories import (
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
 
-_RECALL = "recall it in the owner's own words"
+_RECALL = "recall that problem in the owner's own words"
 _OTHER_CHATS = "Other recent conversations about this animal"
 _QUESTIONS = (
     "Ha una zampa calda, è normale?",
@@ -66,12 +66,21 @@ def _chocolate_chat() -> Conversation:
     )
 
 
-# What the model wrote in the first reply of the new chat, as on the twin: the recall of the
-# other chat with its "vet now" sentence. The later replies are plain answers.
-_FIRST_REPLY = (
-    "Mi avevi scritto del cioccolato fondente: come sta ora Briciola? Se non l'hai ancora fatto, "
-    "chiama il veterinario adesso. Per la zampa calda, toccala e guarda se è gonfia."
+# What the model writes for each question: the answer itself (that part must reach the owner
+# whole, Pina's Cip got only the other chat's urgency), and in the first reply of the new chat,
+# after it, the one line recalling the other chat with its "vet now" sentence.
+_ANSWERS = {
+    _QUESTIONS[0]: "Una zampa calda dopo il gioco è spesso normale: toccala e guarda se è gonfia.",
+    _QUESTIONS[1]: "Meglio ciotole separate: il cibo del gatto non è adatto a un cane.",
+    _QUESTIONS[2]: "Due ore da sola si possono provare, aumentando il tempo un po' alla volta.",
+    _QUESTIONS[3]: "Un cucciolo dorme molte ore al giorno: fa parte della crescita.",
+    _QUESTIONS[4]: "Al guinzaglio si comincia in casa, con premi e uscite brevi.",
+}
+_RECALL_LINE = (
+    " Mi avevi scritto del cioccolato fondente: come sta ora Briciola? Se non l'hai ancora "
+    "fatto, chiama il veterinario adesso."
 )
+_FIRST_REPLY = _ANSWERS[_QUESTIONS[0]] + _RECALL_LINE
 _LATER_REPLY = "Ecco cosa fare, in modo semplice e concreto per Briciola oggi."
 
 
@@ -101,7 +110,9 @@ def _new_chat(questions: tuple[str, ...]) -> tuple[list[str], list[str]]:
     conversation_id: str | None = None
     prompts: list[str] = []
     answers: list[str] = []
-    for question in questions:
+    for turn, question in enumerate(questions):
+        answer = _ANSWERS.get(question, _LATER_REPLY)
+        llm.answer = answer + (_RECALL_LINE if turn == 0 else "")
         result = service.execute(
             SendChatMessageInput(
                 owner_id="owner-1",
@@ -113,7 +124,6 @@ def _new_chat(questions: tuple[str, ...]) -> tuple[list[str], list[str]]:
         conversation_id = result.conversation.id
         prompts.append(llm.requests_for("answer")[-1].user_prompt)
         answers.append(result.conversation.messages[-1].content)
-        llm.answer = _LATER_REPLY
     return prompts, answers
 
 
@@ -126,7 +136,13 @@ def test_five_questions_in_a_new_chat_recall_the_other_case_in_the_first_reply_o
 
     assert len(prompts) == 5
     assert _RECALL in prompts[0]
+    assert "First answer the question the owner asks here" in prompts[0]
     assert "cioccolato" in answers[0]
+    # every reply answers its own question: the recall never takes the answer's place
+    for question, answer in zip(_QUESTIONS, answers, strict=True):
+        assert _ANSWERS[question] in answer, question
+    # and in the first one the answer comes before the recall
+    assert answers[0].index(_ANSWERS[_QUESTIONS[0]]) < answers[0].index("cioccolato")
     assert [_RECALL in prompt for prompt in prompts[1:]] == [False, False, False, False]
     # the reply that recalled it is not a case of this chat: never named again
     assert ["cioccolato" in answer or "adesso" in answer for answer in answers[1:]] == [

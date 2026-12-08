@@ -117,6 +117,15 @@ _LEADING_LINK = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?;])\s+")
+# What is left cannot stand alone (Marco's retry on 05f0c2cb, 21:54: «Perché dipendono dal
+# prodotto e dalla situazione di ciascun cane.» after the duty clause before it was cut): a clause
+# that hangs on the one cut ("because ...", "which ...") or an ellipsis of it ("altri no").
+_FRAGMENT = re.compile(
+    r"^\W*(?:perche|poiche|siccome|dato che|visto che|giacche|because|since|which|whereas|weil|"
+    r"denn|zumal|parce que|parce qu|car|puisque|porque|ya que|puesto que|"
+    r"(?:altri|altre|gli altri|le altre|others|the others|andere|die anderen|d'autres|"
+    r"les autres|otros|otras|los otros|las otras)\s+(?:no|non|not|nicht|pas|non)\b)",
+)
 
 
 def _topics(text: str) -> set[str]:
@@ -168,9 +177,18 @@ def _without_claims(sentence: str, notes: str, carried: set[str], no_passport: b
     # "Il doit être à jour" (Chloe, the horse in French): a duty left with no subject goes too.
     if not referral and (words < 4 or _DUTY_LIKE.search(rest_text)):
         return ""
+    if _FRAGMENT.search(normalize_for_matching(rest)):
+        return ""
     if rest and rest[-1] not in ".!?" and sentence.rstrip()[-1:] in ".!?":
         rest += sentence.rstrip()[-1]
     return rest[:1].upper() + rest[1:] if rest else ""
+
+
+def _without_a_leading_link(sentence: str) -> str:
+    stripped = _LEADING_LINK.sub("", sentence.lstrip())
+    if stripped == sentence.lstrip() or len(stripped.split()) < 3:
+        return sentence
+    return stripped[:1].upper() + stripped[1:]
 
 
 def _rewritten(answer: str, notes: str, no_passport: bool) -> tuple[str, list[str]]:
@@ -180,14 +198,21 @@ def _rewritten(answer: str, notes: str, no_passport: bool) -> tuple[str, list[st
         carried: set[str] = set()
         kept: list[str] = []
         changed = False
+        after_a_cut = False
         for sentence in _SENTENCE_SPLIT.split(line):
             rest = _without_claims(sentence, notes, carried, no_passport)
             carried = _topics(normalize_for_matching(sentence))
             if rest is None:
+                if after_a_cut:
+                    # Elena (Spanish rabbit): «Pero no tengo una norma verificada…» opened the
+                    # reply once the sentence before it was cut: the "but" leans on nothing.
+                    sentence = _without_a_leading_link(sentence)
                 kept.append(sentence)
+                after_a_cut = False
                 continue
             changed = True
             cut.append(sentence)
+            after_a_cut = not rest
             if rest:
                 kept.append(rest)
         if not changed:
