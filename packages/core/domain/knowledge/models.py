@@ -18,5 +18,9 @@ class EvidenceSource(BaseModel):
     A-D letters' meaning as `tier`."""
     clinical_domain: str = "general"
     species: str = "other"
+    # The species families the content really covers, declared on the catalogue entry (collaudo
+    # round 2, K16: a dog-and-cat behaviour review filed as "other" came under rabbits and fish).
+    # None: no declaration, `species` alone decides.
+    species_scope: tuple[str, ...] | None = None
     snippet: str | None = None
     source_url: str | None = None

@@ -72,9 +72,33 @@ def _figures(text: str) -> set[str]:
     return set(re.findall(_NUMBER, text.replace(",", ".")))
 
 
+# A share of the diet, in figures or in words (collaudo round 2, Sarah: hay «circa metà» of a
+# rabbit's diet, with no note behind it): the same rule as every other quantity.
+_DIET = re.compile(
+    r"\b(?:dieta|diete|diet|diets|alimentazion\w*|ernahrung|alimentation|alimentacion|"
+    r"menu|razione giornaliera|daily ration)\b"
+)
+_FRACTION = re.compile(
+    r"\b(?:meta|un terzo|due terzi|un quarto|tre quarti|half|a third|one third|two thirds|"
+    r"a quarter|one quarter|three quarters|halfte|drittel|viertel|moitie|un tiers|deux tiers|"
+    r"un quart|trois quarts|mitad|un tercio|dos tercios|un cuarto|tres cuartos)\b"
+)
+
+
+def _an_unsourced_share_of_the_diet(sentence: str, known_text: str, known: set[str]) -> bool:
+    if not _DIET.search(sentence):
+        return False
+    percents = [m.group(0) for m in _PERCENT.finditer(sentence)]
+    if any(not _figures(p.replace(",", ".")) <= known for p in percents):
+        return True
+    return any(m.group(0) not in known_text for m in _FRACTION.finditer(sentence))
+
+
 def _unsourced(sentence: str, known_text: str, known: set[str]) -> bool:
     if not _FOOD_OR_WATER.search(sentence):
         return False
+    if _an_unsourced_share_of_the_diet(sentence, known_text, known):
+        return True
     amounts = [m.group(0) for m in _AMOUNT.finditer(sentence)]
     if _OF_WEIGHT.search(sentence):
         amounts += [m.group(0) for m in _PERCENT.finditer(sentence)]

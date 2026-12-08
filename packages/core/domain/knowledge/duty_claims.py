@@ -193,11 +193,55 @@ def _rewritten(answer: str, notes: str, no_passport: bool) -> tuple[str, list[st
         if not changed:
             kept_lines.append(line)
         elif kept:
-            kept_lines.append(" ".join(kept))
+            kept_lines.append(_with_its_label(line, " ".join(kept)))
     if cut:
         kept_lines = _without_orphans(kept_lines)
+        kept_lines = _without_rules_of_a_cut_topic(kept_lines, cut)
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
     return (tidy_lists(text) if cut else text), cut
+
+
+# A labelled list item ("- Rabbia: in Italia è obbligatoria, per le regole chiedi all'ASL") keeps
+# its marker and its label when the cut takes its start (Marco's retry, 8/12: «per le regole in
+# Italia chiedi…» was left with no bullet and no subject).
+_LABEL = re.compile(r"^(\s*(?:[-*•]|\d{1,3}[.)])?\s*[^\s:.!?]{2,30}(?:\s[^\s:.!?]{1,20}){0,2}:\s+)")
+
+
+def _with_its_label(line: str, kept: str) -> str:
+    label = _LABEL.match(line)
+    if label is None or kept.startswith(label.group(1).strip()):
+        return kept
+    return label.group(1) + kept[:1].lower() + kept[1:]
+
+
+# After a cut, a sentence on "the rules" with no subject of its own, when the subject that was cut
+# is named nowhere else any more (Marco's retry: «Le regole precise le decidono il Ministero…»
+# under a list that no longer names rabies).
+_RULES = re.compile(
+    r"^\W*(?:per\s+)?(?:le regole|le norme|gli obblighi|the rules|rules|die regeln|regeln|"
+    r"les regles|les obligations|las normas|las reglas)\b"
+)
+
+
+def _without_rules_of_a_cut_topic(lines: list[str], cut: list[str]) -> list[str]:
+    cut_topics = set().union(*(_topics(normalize_for_matching(s)) for s in cut))
+    kept_topics = _topics(normalize_for_matching(" ".join(lines)))
+    if not cut_topics or cut_topics & kept_topics:
+        return lines
+    out: list[str] = []
+    for line in lines:
+        sentences = [
+            s
+            for s in _SENTENCE_SPLIT.split(line)
+            if not (
+                _RULES.search(normalize_for_matching(s)) and not _topics(normalize_for_matching(s))
+            )
+        ]
+        if sentences:
+            out.append(" ".join(sentences))
+        elif not line.strip():
+            out.append(line)
+    return out
 
 
 # After a cut, a sentence that points at what was cut has nothing to point at (Marco's retry:

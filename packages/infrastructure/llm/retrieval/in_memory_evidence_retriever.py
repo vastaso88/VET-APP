@@ -54,6 +54,7 @@ _GENERIC_CATALOG = [
         tier="A",
         clinical_domain="nutrition",
         species="other",
+        species_scope=("dog", "cat"),
         snippet=(
             "Reduced appetite should be evaluated together with hydration, body "
             "condition, and concurrent disease."
@@ -66,6 +67,8 @@ _GENERIC_CATALOG = [
         tier="B",
         clinical_domain="behavior",
         species="other",
+        # small animal practice: dogs and cats (K16, collaudo round 2)
+        species_scope=("dog", "cat"),
         snippet=(
             "Behavior complaints should be assessed with environment, triggers, "
             "and reinforcement history."
@@ -119,6 +122,7 @@ class InMemoryEvidenceRetriever(EvidenceRetriever):
             source
             for source in catalog
             if (source.species == request.species or source.species == "other")
+            and (source.species_scope is None or request.species in source.species_scope)
             and source.clinical_domain == domain
         ]
         return results[: request.max_results]

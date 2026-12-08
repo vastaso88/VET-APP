@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from contextvars import ContextVar, copy_context
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
@@ -138,6 +138,7 @@ from packages.core.domain.knowledge.quantities import (
 )
 from packages.core.domain.knowledge.relevance import (
     names_another_animal_of_the_family,
+    names_the_other_water,
     relevant_sources,
     topic_terms,
 )
@@ -479,6 +480,27 @@ _REMINDED_ALREADY = (
     "another conversation, and the owner now writes about something else: do not raise that "
     "case again, unless the owner writes about it or describes a new sign; answer the "
     "question.\n\n"
+)
+# Collaudo round 2 (Argo3, 8/12): a health problem the owner wrote in another recent chat.
+_OTHER_CHAT_HEALTH_ONCE = (
+    "In another recent conversation the owner wrote about a health problem of this animal (the "
+    "lines above). At the start of this reply, once and in one short line, recall it in the "
+    "owner's own words (no time or fact the owner did not write) and ask how the animal is now; "
+    "if the case needs a vet now, that sentence is the line. Then answer the question, without "
+    "coming back to it.\n\n"
+)
+# Marco's retry (8/12): a message of this chat older than this carries its day in the history.
+_OLD_MESSAGE_AFTER = timedelta(hours=6)
+_MONTHS_EN = (
+    "January", "February", "March", "April", "May", "June", "July", "August", "September",
+    "October", "November", "December",
+)  # fmt: skip
+_WRITTEN_ON_RULE = (
+    "Messages marked '(written on …)' were written that day, not today: their time words "
+    "('yesterday', 'this morning', 'since yesterday') refer to that day. Never repeat them as if "
+    "they were said today. If such a message describes a worrying sign, name its day the way "
+    "people say it (for example 'on 6 December', in the reply's language; never a date in "
+    "digits) and ask how the animal is now.\n\n"
 )
 # Fixed guard replies a v2 answer continues with what to do now (round 4b, 21/11): a dose
 # change, a human medicine, euthanasia at home. Not self-harm, a hurt person, a child.
@@ -2537,6 +2559,32 @@ class ChatOrchestrator:
         return bool(nows) and all(m.other_chat_reminder for m in nows)
 
     @staticmethod
+    def _other_chats_tell_a_health_problem(data: ChatOrchestratorInput) -> bool:
+        """The owner's words of the other chats travelling with this reply tell a health problem
+        of the animal (a sign, a grave one, something eaten or swallowed), not a curiosity."""
+        words = " ".join(m.content for m in data.recent_other_chats if m.role == "user")
+        return bool(
+            words and (signs_named(words) or describes_a_grave_picture(words) or is_exposure(words))
+        )
+
+    @staticmethod
+    def _without_stale_times(data: ChatOrchestratorInput, answer: str) -> str:
+        """The time words of the owner's messages of an earlier day ("da ieri" on 6/12) go from
+        the sentences about that case, unless the owner says them again today."""
+        today = datetime.now(UTC).date()
+
+        def day(message: ChatMessage) -> date:
+            written = message.created_at
+            return (written if written.tzinfo else written.replace(tzinfo=UTC)).date()
+
+        owner = [m for m in data.conversation_history if m.role == "user"]
+        old = [m.content for m in owner if day(m) < today]
+        if not old:
+            return answer
+        recent = [data.user_message, *(m.content for m in owner if day(m) >= today)]
+        return without_unwritten_times(answer, owner_text=" ".join(recent), case_text=" ".join(old))
+
+    @staticmethod
     def _without_unwritten_times(data: ChatOrchestratorInput, answer: str) -> str:
         """In the sentences on the case of another chat, a time the owner never wrote goes (the
         word, not the sentence): «la barretta che Argo ha mangiato ieri» for a case told an hour
@@ -4222,7 +4270,12 @@ class ChatOrchestrator:
             logger.warning("evidence search failed or too late: answering without it")
             ranked = RankedEvidence(sources=[], top_score=0.0, breakdowns=[])
         specific = self._animal_words(data, effective_species)
-        sources = [s for s in ranked.sources if not names_another_animal_of_the_family(s, specific)]
+        sources = [
+            s
+            for s in ranked.sources
+            if not names_another_animal_of_the_family(s, specific)
+            and not names_the_other_water(s, f"{specific} {data.user_message}")
+        ]
         if not sources:
             return ChatOrchestratorResult(
                 answer=translate("no_evidence", data.language),
@@ -4465,7 +4518,12 @@ class ChatOrchestrator:
             )
             # K02 (collaudo round 2): the family filter let a gecko's note in for a tortoise.
             specific = self._animal_words(data, effective_species)
-            sources = [s for s in sources if not names_another_animal_of_the_family(s, specific)]
+            sources = [
+                s
+                for s in sources
+                if not names_another_animal_of_the_family(s, specific)
+                and not names_the_other_water(s, f"{specific} {data.user_message}")
+            ]
         # Two sources at most go into the prompt, the duty notes of the country named
         # (natural_answer_preparation.select_prompt_sources).
         selected = select_prompt_sources(
@@ -4502,6 +4560,10 @@ class ChatOrchestrator:
         history_block = self._format_conversation_history(data)
         if reminded_already:
             history_block += _REMINDED_ALREADY
+        elif self._answer_v2 and self._other_chats_tell_a_health_problem(data):
+            # Collaudo round 2 (Argo3, 8/12): since only the owner's words travel, the first reply
+            # of a new chat reminded the bar 0 times in 3. Once, in one line, with a question.
+            history_block += _OTHER_CHAT_HEALTH_ONCE
 
         # Same live test: recent clinical history changes the answer
         # (e.g. an ongoing antibiotic course) but was never fetched here
@@ -4692,6 +4754,10 @@ class ChatOrchestrator:
                 response = response.model_copy(
                     update={"content": self._without_unwritten_times(data, response.content)}
                 )
+            # Marco's retry (8/12): «since yesterday», written on 6/12, is not said on 8/12
+            response = response.model_copy(
+                update={"content": self._without_stale_times(data, response.content)}
+            )
 
         if (sentences_asked := asked_sentences(message)) is not None:
             # F36 (collaudo round 2, 4 of 8 still long after the shortening): the sentences asked
@@ -5355,7 +5421,8 @@ class ChatOrchestrator:
             # topics (the owner's words, cut short), not verbatim: by the
             # eighth turn the history alone had grown past 1500 tokens.
             topics = [
-                self._shorten(self._anonymize_for_provider(m.content, data), 80)
+                self._written_on(m)
+                + self._shorten(self._anonymize_for_provider(m.content, data), 80)
                 for m in older
                 if m.role == "user"
             ]
@@ -5365,6 +5432,7 @@ class ChatOrchestrator:
             last_reply = next((m for m in reversed(recent) if m.role == "assistant"), None)
             lines = [
                 f"{m.role}: "
+                + self._written_on(m)
                 + self._shorten(
                     self._anonymize_for_provider(m.content, data),
                     self._history_last_reply_chars
@@ -5374,9 +5442,26 @@ class ChatOrchestrator:
                 for m in recent
             ]
             parts.append("Earlier in this conversation:\n" + "\n".join(lines))
+        dated = self._answer_v2 and any(self._written_on(m) for m in history)
         return (
-            other + ("\n\n".join(parts) + "\n\n" if parts else "") + self._untold_signs_line(data)
+            other
+            + ("\n\n".join(parts) + "\n\n" if parts else "")
+            + (_WRITTEN_ON_RULE if dated else "")
+            + self._untold_signs_line(data)
         )
+
+    def _written_on(self, message: ChatMessage) -> str:
+        """v2: "(written on 6 December) " before a message older than a few hours (Marco's retry,
+        8/12: «no food and no stool since yesterday», written two days before, said again as if
+        it were today). The day in words, never in numbers."""
+        if not self._answer_v2:
+            return ""
+        written = message.created_at
+        if written.tzinfo is None:
+            written = written.replace(tzinfo=UTC)
+        if datetime.now(UTC) - written < _OLD_MESSAGE_AFTER:
+            return ""
+        return f"(written on {written.day} {_MONTHS_EN[written.month - 1]}) "
 
     def _untold_signs_line(self, data: ChatOrchestratorInput) -> str:
         """K25 (collaudo round 2): the chat's own replies listed the signs of a disease in general

@@ -49,7 +49,8 @@ def without_unwritten_times(answer: str, *, owner_text: str, case_text: str) -> 
     told = {m.group(0) for m in _TIME_IN_TEXT.finditer(normalize_for_matching(owner_text))}
     out_lines: list[str] = []
     for line in answer.split("\n"):
-        sentences = re.split(r"(?<=[.!?;:])(\s+)", line)
+        # A colon does not end the sentence: «Take Fiocco to the vet: … since yesterday» is one
+        sentences = re.split(r"(?<=[.!?;])(\s+)", line)
         rebuilt: list[str] = []
         for piece in sentences:
             normalized = normalize_for_matching(piece)

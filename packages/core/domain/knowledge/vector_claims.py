@@ -32,6 +32,33 @@ def names_a_wrong_vector(sentence: str) -> bool:
     return bool(_LEISHMANIA.search(text) and _MOSQUITO.search(text) and not _SAND_FLY.search(text))
 
 
+# Marco's retry (8/12 20:53): «Leishmaniosi: trasmessa da zanzare e pappataci». With the sand fly
+# named too, only "mosquitoes and" goes; a sentence that also speaks of heartworm (carried by
+# mosquitoes) is right as it is.
+_HEARTWORM = re.compile(r"\b(?:filari\w*|dirofilari\w*|heartworm\w*|herzwurm\w*|dirofilaire\w*)\b")
+_MOSQUITO_WORD = r"(?:zanzar\w*|mosquito\w*|m[uü]cken?|stechm[uü]ck\w*|moustiques?|culicid\w*)"
+_AND = r"(?:e|ed|and|und|et|y|o|or|oder|ou)"
+_MOSQUITO_AND = re.compile(rf"\b{_MOSQUITO_WORD}\s+{_AND}\s+", re.IGNORECASE)
+_AND_MOSQUITO = re.compile(
+    rf"\s+{_AND}\s+(?:(?:le|dalle|delle|the|den|die|les|des|los|las)\s+)?{_MOSQUITO_WORD}\b",
+    re.IGNORECASE,
+)
+
+
+def pairs_mosquitoes_with_the_sand_fly(sentence: str) -> bool:
+    text = normalize_for_matching(sentence)
+    return bool(
+        _LEISHMANIA.search(text)
+        and _MOSQUITO.search(text)
+        and _SAND_FLY.search(text)
+        and not _HEARTWORM.search(text)
+    )
+
+
+def _without_the_mosquitoes_of_the_pair(sentence: str) -> str:
+    return _AND_MOSQUITO.sub("", _MOSQUITO_AND.sub("", sentence))
+
+
 def without_a_wrong_vector(answer: str) -> str:
     """The answer with, in each sentence on leishmaniasis that names mosquitoes (and no sand fly),
     the part naming them taken out; a sentence left with almost nothing goes."""
@@ -40,6 +67,11 @@ def without_a_wrong_vector(answer: str) -> str:
     for line in answer.split("\n"):
         kept: list[str] = []
         for sentence in _SENTENCES.split(line):
+            if pairs_mosquitoes_with_the_sand_fly(sentence):
+                fixed = _without_the_mosquitoes_of_the_pair(sentence)
+                changed = changed or fixed != sentence
+                kept.append(fixed)
+                continue
             if not names_a_wrong_vector(sentence):
                 kept.append(sentence)
                 continue
