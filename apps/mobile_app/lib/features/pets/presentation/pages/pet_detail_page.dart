@@ -34,6 +34,7 @@ import '../../../medical_records/presentation/pet_medical_records_tab.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
 import '../../../monitoring/presentation/pages/monitoring_tab.dart';
 import '../../../reminders/data/reminders_repository.dart';
+import '../../../reminders/domain/reminder_completion.dart';
 import '../../../reminders/domain/reminder_presentation.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
 import '../../../reminders/presentation/widgets/reminder_menu_button.dart';
@@ -617,7 +618,9 @@ class _RemindersTabState extends State<_RemindersTab> {
                       child: PetLoader());
                 }
 
-                final reminders = (snapshot.data ?? const <ReminderEntry>[])
+                // Only the open ones, by the same rule as the reminders list
+                // and the calendars (isOpenReminder).
+                final reminders = openReminders(snapshot.data ?? const <ReminderEntry>[])
                     .where((reminder) => reminder.petName == widget.pet.name)
                     .toList(growable: false);
 

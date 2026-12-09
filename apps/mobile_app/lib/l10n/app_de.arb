@@ -4133,6 +4133,7 @@
   },
   "remindersDoneMarked": "Als erledigt markiert.",
   "remindersDoneDismissed": "Als nicht erledigt markiert.",
+  "remindersDoneCourseContinues": "Die Kur geht weiter: Die restlichen Tage bleiben geplant.",
   "remindersPostponeTitle": "Wann möchten Sie erinnert werden?",
   "remindersPostponeOneHour": "In 1 Stunde",
   "remindersPostponeEvening": "Heute Abend",

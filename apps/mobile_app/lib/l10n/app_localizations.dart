@@ -11540,6 +11540,12 @@ abstract class AppLocalizations {
   /// **'Segnato come non fatto.'**
   String get remindersDoneDismissed;
 
+  /// No description provided for @remindersDoneCourseContinues.
+  ///
+  /// In it, this message translates to:
+  /// **'Il ciclo continua: i giorni che restano sono ancora in programma.'**
+  String get remindersDoneCourseContinues;
+
   /// No description provided for @remindersPostponeTitle.
   ///
   /// In it, this message translates to:

@@ -135,6 +135,37 @@ void main() {
     expect(find.text('Segnato come non fatto.'), findsOneWidget);
   });
 
+  // Collaudo giro 2: "Non fatto" on a course starting the next day took the
+  // whole course away.
+  testWidgets('"Non fatto" on a course not ended yet keeps the course and says it goes on',
+      (tester) async {
+    final course = ReminderEntry(
+      id: 'sheet-no-course',
+      petName: 'Dante',
+      title: 'Compressa antiparassitaria',
+      kind: EventKind.course,
+      dueAt: DateTime(2026, 10, 22, 8),
+      courseDurationDays: 6,
+      category: ReminderCategory.therapy,
+    );
+    final repository = RemindersRepository();
+    await repository.saveReminder(course);
+    await _open(tester, course);
+
+    // The therapy types make the sheet taller: bring the button into view.
+    await tester.ensureVisible(find.text('Non fatto'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Non fatto'));
+    await tester.pumpAndSettle();
+
+    expect(_recordsOf('sheet-no-course'), isEmpty);
+    expect(find.text('Il ciclo continua: i giorni che restano sono ancora in programma.'),
+        findsOneWidget);
+    final stored = (await repository.loadReminders()).firstWhere((r) => r.id == 'sheet-no-course');
+    expect(stored.isDone, isFalse);
+    expect(stored.dueAt, DateTime(2026, 10, 22, 8));
+  });
+
   testWidgets('"Rimanda" asks when, says when, creates no entry and leaves the reminder open',
       (tester) async {
     final reminder = _reminder('sheet-later', category: ReminderCategory.vaccine);

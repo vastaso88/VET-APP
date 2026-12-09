@@ -185,6 +185,59 @@ void main() {
       expect(stored.dueAt, DateTime(2026, 11, 20, 9));
     });
 
+    // Collaudo giro 2: "Non fatto" on a 6-day course starting the next day
+    // emptied all its days from the list and the calendar.
+    test('"Non fatto" on a course not started yet keeps every day of it', () async {
+      final course = _reminder('skip-course-ahead',
+          title: 'Compressa antiparassitaria',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 22, 8),
+          courseDays: 6);
+      await reminders.saveReminder(course);
+
+      final closed = await service.dismiss(course);
+
+      expect(closed, isFalse);
+      expect(_recordsOf('skip-course-ahead'), isEmpty);
+      final stored = await _stored(reminders, 'skip-course-ahead');
+      expect(stored.isDone, isFalse);
+      expect(stored.dueAt, DateTime(2026, 10, 22, 8));
+      expect(stored.courseDurationDays, 6);
+      expect(isOpenReminder(stored), isTrue);
+    });
+
+    test('"Non fatto" on a course under way keeps it; later answers are still possible', () async {
+      final course = _reminder('skip-course-running',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 19, 8),
+          courseDays: 6);
+      await reminders.saveReminder(course);
+
+      expect(await service.dismiss(course), isFalse);
+      expect(await service.dismiss(course), isFalse);
+      expect((await _stored(reminders, 'skip-course-running')).isDone, isFalse);
+
+      // "Sì, registra" still works on it afterwards.
+      final current = await _stored(reminders, 'skip-course-running');
+      await service.confirmDone(current,
+          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 21));
+      expect(_recordsOf('skip-course-running'), hasLength(1));
+    });
+
+    test('"Non fatto" on a course whose last day has ended closes it', () async {
+      final course = _reminder('skip-course-ended',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 14, 8),
+          courseDays: 7);
+      await reminders.saveReminder(course);
+
+      expect(await service.dismiss(course), isTrue);
+      expect((await _stored(reminders, 'skip-course-ended')).isDone, isTrue);
+    });
+
     test('"Rimanda" changes nothing now and asks again at the chosen moment', () async {
       final reminder = _reminder('snooze');
       await reminders.saveReminder(reminder);

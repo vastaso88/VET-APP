@@ -4133,6 +4133,7 @@
   },
   "remindersDoneMarked": "Marked as done.",
   "remindersDoneDismissed": "Marked as not done.",
+  "remindersDoneCourseContinues": "The course goes on: the days left are still planned.",
   "remindersPostponeTitle": "When would you like to be reminded?",
   "remindersPostponeOneHour": "In 1 hour",
   "remindersPostponeEvening": "This evening",

@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/l10n/l10n.dart';
+
+/// Collaudo giro 2: after "Fatto?" the reminders list dropped a recorded vaccine
+/// and a course answered "Non fatto", while Dante's Promemoria tab kept showing
+/// both as open, even after a reload. The list, its calendar and the pet's tab
+/// must say the same thing after every answer.
+
+const _pet = PetProfile(
+  id: 'agree-dante',
+  name: 'Dante',
+  species: 'Cane',
+  breed: 'Barboncino',
+  birthDateLabel: '',
+  sex: 'Maschio',
+  weightLabel: '',
+  medicalNote: '',
+  healthBadge: '',
+  nextVisitLabel: '',
+  avatarEmoji: 'D',
+  accentColor: Colors.white,
+  identityColor: Colors.brown,
+);
+
+const _vaccine = 'Richiamo vaccino annuale';
+const _yearly = 'Vaccino ogni anno';
+const _courseAhead = 'Compressa antiparassitaria';
+const _courseEnded = 'Sciroppo finito';
+
+Widget _app(Widget home) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('it'),
+      home: home,
+    );
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
+Future<Set<String>> _shownIn(WidgetTester tester, Widget page, Iterable<String> titles) async {
+  await tester.pumpWidget(_app(page));
+  await _settle(tester);
+  final shown = {for (final title in titles) if (find.text(title).evaluate().isNotEmpty) title};
+  await tester.pumpWidget(const SizedBox());
+  return shown;
+}
+
+void main() {
+  setUpAll(() => initializeDateFormatting('it'));
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('the reminders list, the calendar and the pet tab agree after each answer',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 1600);
+    addTearDown(tester.view.reset);
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1, 8);
+    final repository = RemindersRepository();
+    final service = ReminderCompletionService(now: () => now);
+
+    ReminderEntry entry(String id, String title, EventKind kind, DateTime due,
+            {int? days, IntervalUnit? unit, int? every, ReminderCategory? category}) =>
+        ReminderEntry(
+          id: id,
+          petName: _pet.name,
+          petId: _pet.id,
+          title: title,
+          kind: kind,
+          dueAt: due,
+          courseDurationDays: days,
+          intervalUnit: unit,
+          intervalValue: every,
+          category: category ?? ReminderCategory.vaccine,
+        );
+
+    final reminders = [
+      entry('agree-vaccine', _vaccine, EventKind.spot, DateTime(now.year, now.month, now.day, 18)),
+      entry('agree-yearly', _yearly, EventKind.recurring, DateTime(now.year, now.month, now.day, 9),
+          unit: IntervalUnit.months, every: 12),
+      entry('agree-course-ahead', _courseAhead, EventKind.course, tomorrow,
+          days: 6, category: ReminderCategory.therapy),
+      entry('agree-course-ended', _courseEnded, EventKind.course,
+          DateTime(now.year, now.month, now.day - 10, 8),
+          days: 3, category: ReminderCategory.therapy),
+    ];
+    for (final reminder in reminders) {
+      await tester.runAsync(() => repository.saveReminder(reminder));
+    }
+    final titles = [for (final r in reminders) r.title];
+
+    Future<ReminderEntry> stored(String id) async =>
+        (await tester.runAsync(repository.loadReminders))!.firstWhere((r) => r.id == id);
+
+    /// Shown in the general list, in Dante's tab, and marked on a calendar day.
+    Future<void> expectAgree(Set<String> open, String step) async {
+      final inList = await _shownIn(tester, const RemindersListPage(), titles);
+      final inPetTab = await _shownIn(tester, const PetDetailPage(pet: _pet), titles);
+      final all = (await tester.runAsync(repository.loadReminders))!;
+      final onCalendar = {
+        for (final r in openReminders(all))
+          if (titles.contains(r.title) &&
+              Iterable.generate(800, (i) => DateTime(today.year, today.month, today.day - 30 + i))
+                  .any((day) => reminderActiveOnDay(r, day)))
+            r.title,
+      };
+      expect(inList, open, reason: 'list after $step');
+      expect(inPetTab, open, reason: 'pet tab after $step');
+      expect(onCalendar, open, reason: 'calendar after $step');
+    }
+
+    await expectAgree({_vaccine, _yearly, _courseAhead, _courseEnded}, 'creation');
+
+    // "Sì, registra" on the one-off vaccine: it goes to the Storico, everywhere.
+    await tester.runAsync(() => service.confirmDone(reminders[0],
+        category: ReminderCategory.vaccine, eventDate: today));
+    await expectAgree({_yearly, _courseAhead, _courseEnded}, 'recorded vaccine');
+
+    // "Sì, registra" on the yearly one: it moves to next year, everywhere.
+    await tester.runAsync(() => service.confirmDone(reminders[1],
+        category: ReminderCategory.vaccine, eventDate: today));
+    expect((await stored('agree-yearly')).dueAt.year, now.year + 1);
+    await expectAgree({_yearly, _courseAhead, _courseEnded}, 'recorded yearly vaccine');
+
+    // Days marked on Home's calendar ("Il tuo calendario").
+    Future<int> homeMarks() async {
+      await tester.pumpWidget(_app(Scaffold(
+        body: SingleChildScrollView(
+          child: HomeCalendarSection(repository: repository, clock: () => now, onOpenReminders: () {}),
+        ),
+      )));
+      await _settle(tester);
+      final marks = find.byType(DayMark).evaluate().length;
+      await tester.pumpWidget(const SizedBox());
+      return marks;
+    }
+
+    final marksBefore = await homeMarks();
+    expect(marksBefore, greaterThan(0));
+
+    // "Non fatto" on the course starting tomorrow: it keeps all its days, in the
+    // list, in the pet's tab and on Home's calendar (collaudo: «Gocce riprova»
+    // left the list and Home but stayed in the tab).
+    await tester.runAsync(() => service.dismiss(reminders[2]));
+    await expectAgree({_yearly, _courseAhead, _courseEnded}, '"Non fatto" on a course ahead');
+    expect(await homeMarks(), marksBefore, reason: 'Home calendar after "Non fatto" on a course');
+    for (var day = 0; day < 6; day++) {
+      expect(
+        reminderActiveOnDay(await stored('agree-course-ahead'),
+            DateTime(tomorrow.year, tomorrow.month, tomorrow.day + day)),
+        isTrue,
+      );
+    }
+
+    // "Non fatto" on a course whose last day has passed: it closes, everywhere.
+    await tester.runAsync(() => service.dismiss(reminders[3]));
+    await expectAgree({_yearly, _courseAhead}, '"Non fatto" on an ended course');
+  });
+}

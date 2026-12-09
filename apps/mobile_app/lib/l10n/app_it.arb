@@ -4133,6 +4133,7 @@
   },
   "remindersDoneMarked": "Segnato come fatto.",
   "remindersDoneDismissed": "Segnato come non fatto.",
+  "remindersDoneCourseContinues": "Il ciclo continua: i giorni che restano sono ancora in programma.",
   "remindersPostponeTitle": "Quando vuoi che te lo ricordi?",
   "remindersPostponeOneHour": "Tra 1 ora",
   "remindersPostponeEvening": "Stasera",

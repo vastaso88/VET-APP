@@ -56,7 +56,8 @@ class ReminderNotDone extends ReminderAnswer {
 /// Asks "Fatto? Registralo nello storico" for [reminder] and carries out the
 /// answer (see [ReminderCompletionService]). Returns true when the reminder was
 /// dealt with (done or "non fatto"), false when postponed (to the moment asked
-/// for by [askPostponeMoment]) or dismissed.
+/// for by [askPostponeMoment]), dismissed, or a course still under way was
+/// answered "non fatto" (it keeps its days).
 ///
 /// Used by the reminders list and detail, the pet's Promemoria tab, the app's
 /// own question when a reminder falls due and the notification tap, so all of
@@ -107,8 +108,10 @@ Future<bool> askToCompleteReminder(
             ? l10n.remindersDoneMarked
             : l10n.remindersDoneRecorded(reminder.petName);
       case ReminderNotDone():
-        await completion.dismiss(reminder);
-        message = l10n.remindersDoneDismissed;
+        final closed = await completion.dismiss(reminder);
+        // A course still under way keeps its days: nothing was closed.
+        message = closed ? l10n.remindersDoneDismissed : l10n.remindersDoneCourseContinues;
+        handled = closed;
       case ReminderPostponed(:final until):
         await completion.postpone(reminder, until);
         message = l10n.remindersPostponedTo(postponeMomentLabel(until, now()));

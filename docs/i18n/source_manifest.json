@@ -21382,5 +21382,14 @@
       "de": "67a88c848d2a0d6848d2db3617a902722c8bb4a1cc84740537b90b095507bca6",
       "fr": "c33a86e9988a6f4aee50de106f3d9b3ee64a2c67fed541e3763986c2be038615"
     }
+  },
+  "ui:remindersDoneCourseContinues": {
+    "source": "bea6e2b14c6e956a2053afb96db285148e025d3c267d595caa77470a94c752fb",
+    "targets": {
+      "en": "f1a5f39a1df0a33bfbba3fbd93e1024e6e028e36fddae7fb6543298a7f2b8537",
+      "es": "ccd72f118cfa9c9c8cb28fe8212433e4acefa0818db97fe8bb57a31456996d65",
+      "de": "a666c18fa2bc2fd0bca8ca3e671ac20dd2a84e3b5b1eae7fc4f70b3e1f3ea38b",
+      "fr": "9e708ef75897d9f2f00d48cb2bed6b0e678b3d13dcb4efd81440d111b26f8c16"
+    }
   }
 }

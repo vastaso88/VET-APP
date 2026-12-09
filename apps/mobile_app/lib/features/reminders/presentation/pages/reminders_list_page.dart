@@ -16,6 +16,7 @@ import '../../../pets/domain/pet_models.dart';
 import '../../../settings/data/layout_settings_store.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/reminder_calendar.dart';
+import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
 import '../widgets/reminder_completion_sheet.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
@@ -145,9 +146,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                   );
                 }
 
-                final all = (snapshot.data ?? const <ReminderEntry>[])
-                    .where((reminder) => !reminder.isDone)
-                    .toList(growable: false);
+                final all = openReminders(snapshot.data ?? const <ReminderEntry>[]);
 
                 if (all.isEmpty) {
                   return EmptyState.icon(

@@ -4133,6 +4133,7 @@
   },
   "remindersDoneMarked": "Marqué comme fait.",
   "remindersDoneDismissed": "Marqué comme non fait.",
+  "remindersDoneCourseContinues": "La cure continue : les jours restants sont toujours prévus.",
   "remindersPostponeTitle": "Quand souhaitez-vous que je vous le rappelle ?",
   "remindersPostponeOneHour": "Dans 1 heure",
   "remindersPostponeEvening": "Ce soir",

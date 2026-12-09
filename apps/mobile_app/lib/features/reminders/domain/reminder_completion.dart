@@ -32,6 +32,23 @@ DateTime completionDueAt(ReminderEntry reminder) {
   return reminderTime(reminder.dueAt);
 }
 
+/// Whether [reminder] is still open: not completed, not closed by "Non fatto".
+/// The one rule the reminders list, its calendar, Home's calendar and the pet's
+/// Promemoria tab all use, so they never disagree about a reminder's state
+/// (collaudo giro 2: the pet tab kept showing closed ones).
+bool isOpenReminder(ReminderEntry reminder) => !reminder.isDone;
+
+/// [reminders] that are still open (see [isOpenReminder]).
+List<ReminderEntry> openReminders(Iterable<ReminderEntry> reminders) =>
+    [for (final reminder in reminders) if (isOpenReminder(reminder)) reminder];
+
+/// Whether "Non fatto" leaves [reminder] as it is: a course whose last day has
+/// not ended yet. A course is one reminder with no record of single doses, so
+/// closing it would take away every day still to come (collaudo giro 2: one
+/// "Non fatto" on a course starting the next day emptied all six days).
+bool keepsRunningWhenNotDone(ReminderEntry reminder, DateTime now) =>
+    reminder.kind == EventKind.course && completionDueAt(reminder).isAfter(now);
+
 /// A reminder that reached its time and was neither completed nor dismissed.
 bool isAwaitingConfirmation(ReminderEntry reminder, DateTime now) =>
     !reminder.isDone && !completionDueAt(reminder).isAfter(now);

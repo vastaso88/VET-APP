@@ -13,7 +13,8 @@ import '../domain/reminder_postponement.dart';
 /// * [confirmDone] - a clinical reminder writes a record (category, type, the
 ///   real date, the owner's notes); then the reminder moves on (next due date
 ///   of a repeating one, finished otherwise). A non-clinical one is only ticked.
-/// * [dismiss] - "Non fatto": same moving on, no record.
+/// * [dismiss] - "Non fatto": same moving on, no record; a course that has not
+///   ended yet stays as it is, every day of it.
 /// * [postpone] - "Rimanda": the reminder does not change; a notification rings at
 ///   the moment the owner chose and the question comes back from then on.
 ///
@@ -85,10 +86,18 @@ class ReminderCompletionService {
     return record;
   }
 
-  /// "Non fatto": the occurrence is closed without a record.
-  Future<void> dismiss(ReminderEntry reminder) async {
-    await _reminders.saveReminder(advanceReminder(reminder, _now()));
+  /// "Non fatto": the occurrence is closed without a record. Returns false when
+  /// the reminder stays as it was: a course that has not ended yet keeps all
+  /// its days (see [keepsRunningWhenNotDone]); after its last day it closes.
+  Future<bool> dismiss(ReminderEntry reminder) async {
+    final now = _now();
+    if (keepsRunningWhenNotDone(reminder, now)) {
+      await _forgetPostponement(reminder);
+      return false;
+    }
+    await _reminders.saveReminder(advanceReminder(reminder, now));
     await _forgetPostponement(reminder);
+    return true;
   }
 
   /// "Rimanda": the owner is reminded at [until]. Neither the reminder's date nor

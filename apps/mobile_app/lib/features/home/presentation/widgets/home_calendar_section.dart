@@ -15,6 +15,7 @@ import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/clock_time.dart';
 import '../../../reminders/domain/memorial_reminders.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
+import '../../../reminders/domain/reminder_completion.dart';
 import '../../../settings/data/layout_settings_store.dart';
 import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
@@ -152,10 +153,10 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
     final pets = PetDemoStore.instance.list();
     // An animal moved to Ricordi while this page was open: its activities go
     // at once, without waiting for the reminders to be read again.
-    final reminders = remindersOfActivePets(
+    final reminders = openReminders(remindersOfActivePets(
       loaded,
       PetDemoStore.instance.list(includeMemorial: true),
-    ).where((reminder) => !reminder.isDone).toList(growable: false)
+    ))
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
     return _section(

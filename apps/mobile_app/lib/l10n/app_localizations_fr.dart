@@ -7004,6 +7004,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remindersDoneDismissed => 'Marqué comme non fait.';
 
   @override
+  String get remindersDoneCourseContinues =>
+      'La cure continue : les jours restants sont toujours prévus.';
+
+  @override
   String get remindersPostponeTitle =>
       'Quand souhaitez-vous que je vous le rappelle ?';
 
