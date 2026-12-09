@@ -319,7 +319,8 @@ PlannedNotification _postponedNotification(ReminderEntry reminder, DateTime at, 
 }
 
 /// One notification per dose time on every day of the course, or one a day
-/// at the course's time when no dose time was set.
+/// at the course's time when no dose time was set. Each carries the course's
+/// id, so a tap asks "Fatto?" about it.
 Iterable<PlannedNotification> _courseNotifications(
   ReminderEntry course,
   DateTime now,
@@ -344,6 +345,8 @@ Iterable<PlannedNotification> _courseNotifications(
             : l10n.notificationsMedicineDoseBody(
                 course.title, formatClockTime(time.hour, time.minute)),
         category: NotificationCategory.medicines,
+        // Tapping a dose asks "Fatto?" for the course, as a reminder's does.
+        payload: '$kReminderPayloadPrefix${course.id}',
         petId: petId,
       );
     }
