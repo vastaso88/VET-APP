@@ -2076,6 +2076,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsFormIdentityColor => 'Colore identificativo';
 
   @override
+  String get petsIdentityColorGreen => 'Verde';
+
+  @override
+  String get petsIdentityColorAmber => 'Ambra';
+
+  @override
+  String get petsIdentityColorBlue => 'Blu';
+
+  @override
+  String get petsIdentityColorTerracotta => 'Terracotta';
+
+  @override
+  String get petsIdentityColorTeal => 'Verde acqua';
+
+  @override
+  String get petsIdentityColorViolet => 'Viola';
+
+  @override
+  String get petsIdentityColorCoral => 'Corallo';
+
+  @override
+  String get petsIdentityColorOlive => 'Verde oliva';
+
+  @override
   String get petsFormNameLabel => 'Nome';
 
   @override

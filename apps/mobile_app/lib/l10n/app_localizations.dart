@@ -3494,6 +3494,54 @@ abstract class AppLocalizations {
   /// **'Colore identificativo'**
   String get petsFormIdentityColor;
 
+  /// No description provided for @petsIdentityColorGreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde'**
+  String get petsIdentityColorGreen;
+
+  /// No description provided for @petsIdentityColorAmber.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambra'**
+  String get petsIdentityColorAmber;
+
+  /// No description provided for @petsIdentityColorBlue.
+  ///
+  /// In it, this message translates to:
+  /// **'Blu'**
+  String get petsIdentityColorBlue;
+
+  /// No description provided for @petsIdentityColorTerracotta.
+  ///
+  /// In it, this message translates to:
+  /// **'Terracotta'**
+  String get petsIdentityColorTerracotta;
+
+  /// No description provided for @petsIdentityColorTeal.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde acqua'**
+  String get petsIdentityColorTeal;
+
+  /// No description provided for @petsIdentityColorViolet.
+  ///
+  /// In it, this message translates to:
+  /// **'Viola'**
+  String get petsIdentityColorViolet;
+
+  /// No description provided for @petsIdentityColorCoral.
+  ///
+  /// In it, this message translates to:
+  /// **'Corallo'**
+  String get petsIdentityColorCoral;
+
+  /// No description provided for @petsIdentityColorOlive.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde oliva'**
+  String get petsIdentityColorOlive;
+
   /// No description provided for @petsFormNameLabel.
   ///
   /// In it, this message translates to:
