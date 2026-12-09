@@ -85,6 +85,11 @@ class PlannedNotification {
 /// Start of the payload of a notification that belongs to a reminder.
 const kReminderPayloadPrefix = 'reminder:';
 
+/// Start of the payload of a medicine dose: `course:<reminderId>`. A tap opens
+/// the course's page, never "Fatto?": «Fatto» on a course closes all of it, so
+/// one tap on the first dose must not be able to end the remaining days.
+const kCoursePayloadPrefix = 'course:';
+
 /// The id each notification of [plan] is given on the phone: the same for the
 /// same notification at every re-plan, different between notifications. Android
 /// keys what a tap opens by this id and rewrites it when another notification
@@ -319,7 +324,8 @@ PlannedNotification _postponedNotification(ReminderEntry reminder, DateTime at, 
 }
 
 /// One notification per dose time on every day of the course, or one a day
-/// at the course's time when no dose time was set.
+/// at the course's time when no dose time was set. A tap opens the course's
+/// page (see [kCoursePayloadPrefix]).
 Iterable<PlannedNotification> _courseNotifications(
   ReminderEntry course,
   DateTime now,
@@ -344,6 +350,7 @@ Iterable<PlannedNotification> _courseNotifications(
             : l10n.notificationsMedicineDoseBody(
                 course.title, formatClockTime(time.hour, time.minute)),
         category: NotificationCategory.medicines,
+        payload: '$kCoursePayloadPrefix${course.id}',
         petId: petId,
       );
     }

@@ -19,12 +19,21 @@ class NotificationTaps {
   /// shell to open that pet's memorial page.
   final ValueNotifier<MemoryTap?> pendingMemory = ValueNotifier<MemoryTap?>(null);
 
+  /// The medicine course whose dose notification the owner tapped, waiting for
+  /// the shell to open the course's page.
+  final ValueNotifier<String?> pendingCourseId = ValueNotifier<String?>(null);
+
   /// Called with a notification's payload; anything that does not belong to a
-  /// reminder or a memory is ignored.
+  /// reminder, a medicine course or a memory is ignored.
   void add(String? payload) {
     final memory = MemoryTap.parse(payload);
     if (memory != null) {
       pendingMemory.value = memory;
+      return;
+    }
+    if (payload != null && payload.startsWith(kCoursePayloadPrefix)) {
+      final id = payload.substring(kCoursePayloadPrefix.length);
+      if (id.isNotEmpty) pendingCourseId.value = id;
       return;
     }
     if (payload == null || !payload.startsWith(kReminderPayloadPrefix)) return;
@@ -51,6 +60,13 @@ class NotificationTaps {
     final memory = pendingMemory.value;
     pendingMemory.value = null;
     return memory;
+  }
+
+  /// Takes the pending course tap (so it is handled once).
+  String? takeCourse() {
+    final id = pendingCourseId.value;
+    pendingCourseId.value = null;
+    return id;
   }
 
   /// Takes the pending tap (so it is handled once).

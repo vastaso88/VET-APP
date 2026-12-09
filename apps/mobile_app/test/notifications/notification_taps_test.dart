@@ -7,9 +7,13 @@ import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart
 void main() {
   final taps = NotificationTaps.instance;
 
-  setUp(taps.take);
+  setUp(() {
+    taps.take();
+    taps.takeCourse();
+  });
 
-  test('only the notification that arrives when a reminder is due carries its id', () {
+  test('only the notification that arrives when a reminder is due asks «Fatto?»; '
+      'a dose opens its course', () {
     final plan = planNotifications(
       reminders: [
         ReminderEntry(
@@ -33,12 +37,27 @@ void main() {
       now: DateTime(2026, 10, 21, 10),
     );
 
-    final withPayload = plan.where((n) => n.payload != null).toList();
-    expect(withPayload, hasLength(1));
-    expect(withPayload.single.payload, 'reminder:abc');
-    expect(withPayload.single.at, DateTime(2026, 10, 30, 9));
-    // The evening-before heads-up and the medicine doses open the app only.
+    bool asks(PlannedNotification n) => n.payload?.startsWith(kReminderPayloadPrefix) ?? false;
+    final asking = plan.where(asks).toList();
+    expect(asking, hasLength(1));
+    expect(asking.single.payload, 'reminder:abc');
+    expect(asking.single.at, DateTime(2026, 10, 30, 9));
+    // «Fatto» on a course closes all of it: a dose never asks, it opens the course.
+    final doses = plan.where((n) => n.category == NotificationCategory.medicines).toList();
+    expect(doses, hasLength(2));
+    expect(doses.map((n) => n.payload), everyElement('course:cure'));
+    // The evening-before heads-up opens the app only.
     expect(plan.where((n) => n.payload == null), isNotEmpty);
+  });
+
+  test('a tap on a dose is kept for the shell as its course, apart from reminders', () {
+    taps.add('course:cure');
+
+    expect(taps.pendingReminderId.value, isNull);
+    expect(taps.takeCourse(), 'cure');
+    expect(taps.takeCourse(), isNull);
+    taps.add('course:');
+    expect(taps.pendingCourseId.value, isNull);
   });
 
   test('a tap on a reminder notification is kept until the shell takes it, once', () {

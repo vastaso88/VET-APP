@@ -27,6 +27,7 @@ import '../../features/notifications/presentation/reminder_notification_permissi
 import '../../features/reminders/data/reminders_repository.dart';
 import '../../features/reminders/domain/reminder_completion.dart';
 import '../../features/reminders/presentation/reminder_completion_prompter.dart';
+import '../../features/reminders/presentation/pages/reminder_detail_page.dart';
 import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
@@ -67,6 +68,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingMemory.addListener(_openTappedMemory);
+    NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
     _lifecycle = AppLifecycleListener(onResume: () {
       if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
@@ -90,6 +92,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
           if (!mounted) return;
           _askAboutTappedReminder();
           _openTappedMemory();
+          _openTappedCourse();
           unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
         }));
       });
@@ -131,11 +134,28 @@ class _HomeShellPageState extends State<HomeShellPage> {
     }());
   }
 
+  /// The owner tapped a medicine dose's notification: the course's page, where
+  /// the doses and «Fatto» for the whole course are (no question per dose).
+  void _openTappedCourse() {
+    if (!_ready || !mounted) return;
+    final id = NotificationTaps.instance.takeCourse();
+    if (id == null) return;
+    unawaited(() async {
+      final reminders = await RemindersRepository().loadActiveReminders();
+      final matches = reminders.where((r) => r.id == id);
+      if (matches.isEmpty || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: matches.first)),
+      );
+    }());
+  }
+
   @override
   void dispose() {
     HomeShellNavigation._requests.removeListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.removeListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
+    NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
