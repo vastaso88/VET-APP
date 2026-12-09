@@ -26,6 +26,57 @@ _FR = (
 )
 _BY_LANGUAGE = {"it": _IT, "fr": _FR}
 
+# English words of time in capitals, copied from the rules of the prompt («vet NOW») into a reply
+# in another language (est-chat on 1eae58f8: «NOW» in an Italian reply). Only all-capital words:
+# they are the rules' own spelling, never a word of the reply's language.
+_ENGLISH_CAPITALS = re.compile(r"\b(RIGHT NOW|NOW|TODAY|IMMEDIATELY|AT ONCE)\b")
+_IN_LANGUAGE = {
+    "it": {
+        "RIGHT NOW": "subito",
+        "NOW": "adesso",
+        "TODAY": "oggi",
+        "IMMEDIATELY": "subito",
+        "AT ONCE": "subito",
+    },
+    "es": {
+        "RIGHT NOW": "ahora mismo",
+        "NOW": "ahora",
+        "TODAY": "hoy",
+        "IMMEDIATELY": "inmediatamente",
+        "AT ONCE": "enseguida",
+    },
+    "de": {
+        "RIGHT NOW": "sofort",
+        "NOW": "jetzt",
+        "TODAY": "heute",
+        "IMMEDIATELY": "sofort",
+        "AT ONCE": "sofort",
+    },
+    "fr": {
+        "RIGHT NOW": "tout de suite",
+        "NOW": "maintenant",
+        "TODAY": "aujourd'hui",
+        "IMMEDIATELY": "immédiatement",
+        "AT ONCE": "tout de suite",
+    },
+}
+
+
+def without_english_capitals(answer: str, language: str | None) -> str:
+    """In a reply not in English, the English words of time in capitals said in its language
+    (capitalised at the start of a sentence)."""
+    words = _IN_LANGUAGE.get(language or "")
+    if words is None:
+        return answer
+
+    def translated(match: re.Match[str]) -> str:
+        word = words[match.group(1)]
+        before = answer[: match.start()].rstrip()
+        starts_a_sentence = not before or before[-1] in ".!?:\n"
+        return word[:1].upper() + word[1:] if starts_a_sentence else word
+
+    return _ENGLISH_CAPITALS.sub(translated, answer)
+
 
 def without_known_slips(answer: str, language: str | None) -> str:
     for pattern, right in _BY_LANGUAGE.get(language or "", ()):
@@ -34,4 +85,4 @@ def without_known_slips(answer: str, language: str | None) -> str:
             return right[:1].upper() + right[1:] if match.group(0)[:1].isupper() else right
 
         answer = pattern.sub(keep_case, answer)
-    return answer
+    return without_english_capitals(answer, language)

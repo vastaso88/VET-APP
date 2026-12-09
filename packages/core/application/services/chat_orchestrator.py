@@ -2563,6 +2563,8 @@ class ChatOrchestrator:
             data=data,
         )
         follow_up = clean_answer_text(response.content).strip()
+        # «NOW» copied from the rules into a reply in another language (est-chat, 1eae58f8)
+        follow_up = without_known_slips(follow_up, language_of(follow_up))
         if len(follow_up) < 40:
             return result
         return result.model_copy(update={"answer": f"{result.answer.rstrip()}\n\n{follow_up}"})
