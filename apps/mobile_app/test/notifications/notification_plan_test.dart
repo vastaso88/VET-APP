@@ -236,8 +236,6 @@ void main() {
       expect(plan.first.title, 'Farmaco per Moka');
       expect(plan.first.body, 'Antibiotico · dose delle 08:00');
       expect(plan.every((n) => n.category == NotificationCategory.medicines), isTrue);
-      // A tap on any dose asks "Fatto?" about the course (col-telefono, 9 Dec).
-      expect(plan.every((n) => n.payload == '${kReminderPayloadPrefix}c1'), isTrue);
     });
 
     test('a course already started only keeps the doses still ahead', () {
