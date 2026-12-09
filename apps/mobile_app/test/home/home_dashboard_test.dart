@@ -573,6 +573,7 @@ void main() {
       expect(find.text('Nessun pet ancora'), findsOneWidget);
       expect(find.text('Aggiungi un animale'), findsOneWidget);
       expect(find.byType(HomeAskQuokkaBand), findsNothing);
+      expect(find.byType(HomeCalendarSection), findsNothing, reason: 'no animal, no reminders');
 
       await _tap(tester, find.byKey(const ValueKey('home-add-pet')));
       expect(find.byType(PetCreatePage), findsOneWidget);
@@ -588,6 +589,7 @@ void main() {
       expect(find.text('Nessun pet ancora'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
       expect(find.byType(HomeAskQuokkaBand), findsNothing);
+      expect(find.byType(HomeCalendarSection), findsNothing);
     });
 
     testWidgets('while the animals are read: the spinning animal, not "nessun pet"', (tester) async {
