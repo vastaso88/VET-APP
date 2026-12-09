@@ -193,6 +193,49 @@ def test_challenge_page_stops_the_host(tmp_path: Path) -> None:
     assert fetcher.is_stopped("a.example.org")
 
 
+def test_firewall_page_in_place_of_robots_stops_the_host(tmp_path: Path) -> None:
+    # www.iss.it, 9 Dec 2026: 200 with «Request Rejected» instead of robots.txt.
+    block = (
+        "<html><head><title>Request Rejected</title></head>"
+        "<body>The requested URL was rejected.</body></html>"
+    )
+    table = {"https://a.example.org/robots.txt": (200, block, "text/html")}
+    fetcher, opener, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="blocco"):
+        fetcher.get("https://a.example.org/p")
+    assert [u for u, _ in opener.seen] == ["https://a.example.org/robots.txt"]
+    assert fetcher.is_stopped("a.example.org")
+
+
+def test_plain_text_block_page_in_place_of_robots_stops_the_host(tmp_path: Path) -> None:
+    table = {"https://a.example.org/robots.txt": (200, "Request Rejected", "text/plain")}
+    fetcher, _, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked):
+        fetcher.get("https://a.example.org/p")
+    assert fetcher.is_stopped("a.example.org")
+
+
+def test_real_robots_naming_a_captcha_folder_is_not_a_block(tmp_path: Path) -> None:
+    robots = "User-agent: *\nDisallow: /captcha\n"
+    table = {
+        "https://a.example.org/robots.txt": (200, robots, "text/plain"),
+        "https://a.example.org/p": (200, "<p>ok</p>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    fetcher.get("https://a.example.org/p")
+    assert not fetcher.is_stopped("a.example.org")
+
+
+def test_firewall_page_as_content_stops_the_host(tmp_path: Path) -> None:
+    table = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/p": (200, "<html><title>Request Rejected</title></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="verifica"):
+        fetcher.get("https://a.example.org/p")
+
+
 def test_pause_of_ten_seconds_between_requests_to_the_same_host(tmp_path: Path) -> None:
     table = {
         "https://a.example.org/robots.txt": (404, ""),
