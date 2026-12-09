@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
@@ -11,6 +13,28 @@ Widget _harness(Widget child, {bool disableAnimations = false}) {
       child: Scaffold(body: Center(child: child)),
     ),
   );
+}
+
+/// Pumps [time] in frame-sized steps.
+Future<void> _pumpFor(WidgetTester tester, Duration time) async {
+  for (var elapsed = 0; elapsed < time.inMilliseconds; elapsed += 16) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
+/// How much of the animal shows (it fades at the end of each swing).
+double _shown(WidgetTester tester) => tester
+    .widget<Opacity>(find.ancestor(of: find.byType(AnimalFigureIcon), matching: find.byType(Opacity)))
+    .opacity;
+
+/// The disc's present angle, in degrees.
+double _angleDegrees(WidgetTester tester) {
+  final transform = tester.widget<Transform>(find.descendant(
+    of: find.byType(PetLoader),
+    matching: find.byType(Transform),
+  ));
+  final m = transform.transform.storage;
+  return math.atan2(m[1], m[0]) * 180 / math.pi;
 }
 
 AnimalFigure _currentAnimal(WidgetTester tester) =>
@@ -32,22 +56,32 @@ void main() {
     expect({for (final order in orders) order.join()}.length, greaterThan(1));
   });
 
-  testWidgets('the animal changes after one full turn', (tester) async {
+  testWidgets('the animal changes at the end of the first swing, after fading', (tester) async {
     await tester.pumpWidget(_harness(const PetLoader()));
     final first = _currentAnimal(tester);
     expect(first, PetLoader.animals.first);
+    expect(_shown(tester), 1, reason: 'upright and fully shown at the start');
 
-    // One full turn in frame-sized steps — the turn is counted when the
-    // value wraps, which needs a frame sampled on each side of the wrap.
-    // The swap happens at the edge-on quarter, so one turn is enough.
-    for (var elapsed = 0;
-        elapsed < PetLoader.turnDuration.inMilliseconds + 50;
-        elapsed += 16) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
+    // From the middle to one side: half a swing. Frame-sized steps, so the
+    // turn of direction is sampled.
+    await _pumpFor(tester, PetLoader.swingDuration ~/ 2 - const Duration(milliseconds: 40));
+    expect(_shown(tester), lessThan(1), reason: 'fading as the swing ends');
+    expect(_currentAnimal(tester), first);
 
-    expect(_currentAnimal(tester), isNot(first));
+    await _pumpFor(tester, const Duration(milliseconds: 400));
     expect(_currentAnimal(tester), PetLoader.animals[1]);
+    expect(_shown(tester), 1);
+  });
+
+  testWidgets('it rocks from side to side, never more than the swing angle', (tester) async {
+    await tester.pumpWidget(_harness(const PetLoader()));
+    var widest = 0.0;
+    for (var i = 0; i < 120; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      widest = math.max(widest, _angleDegrees(tester).abs());
+    }
+    expect(widest, greaterThan(PetLoader.swingDegrees - 0.5));
+    expect(widest, lessThanOrEqualTo(PetLoader.swingDegrees + 0.01));
   });
 
   testWidgets('the label is shown under the animal when given', (tester) async {
@@ -62,13 +96,17 @@ void main() {
     expect(find.byType(Text), findsNothing);
   });
 
-  testWidgets('reduced motion shows the static first animal and runs no animation', (tester) async {
+  testWidgets('reduced motion: a smaller, slower swing, still showing the wait', (tester) async {
     await tester.pumpWidget(_harness(const PetLoader(), disableAnimations: true));
 
     expect(_currentAnimal(tester), PetLoader.animals.first);
-    await tester.pump(PetLoader.turnDuration * 2);
-    expect(_currentAnimal(tester), PetLoader.animals.first);
-    expect(tester.hasRunningAnimations, isFalse);
+    var widest = 0.0;
+    for (var i = 0; i < 160; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      widest = math.max(widest, _angleDegrees(tester).abs());
+    }
+    expect(widest, greaterThan(PetLoader.calmSwingDegrees - 0.5));
+    expect(widest, lessThanOrEqualTo(PetLoader.calmSwingDegrees + 0.01));
   });
 
   testWidgets('disposing stops the animation so nothing keeps ticking', (tester) async {
@@ -120,27 +158,19 @@ void main() {
     );
   });
 
-  testWidgets('the ring changes colour with the animal, after one full turn', (tester) async {
+  testWidgets('the ring blends into the next colour with the animal', (tester) async {
     await tester.pumpWidget(_harness(const PetLoader()));
     Color ringColour() => (_ring(tester).border! as Border).top.color;
     expect(ringColour(), AppIdentityColors.palette.first);
 
-    for (var elapsed = 0;
-        elapsed < PetLoader.turnDuration.inMilliseconds + 50;
-        elapsed += 16) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
+    await _pumpFor(tester, PetLoader.swingDuration ~/ 2 + const Duration(milliseconds: 100));
+    // Half way through the blend: neither colour yet.
+    expect(ringColour(), isNot(AppIdentityColors.palette.first));
+    expect(ringColour(), isNot(AppIdentityColors.palette[1]));
 
+    await _pumpFor(tester, PetLoader.ringBlend);
     expect(ringColour(), AppIdentityColors.palette[1]);
     expect(_currentAnimal(tester), PetLoader.animals[1]);
-  });
-
-  testWidgets('reduced motion: the first ring colour, still', (tester) async {
-    await tester.pumpWidget(_harness(const PetLoader(), disableAnimations: true));
-
-    expect((_ring(tester).border! as Border).top.color, AppIdentityColors.palette.first);
-    await tester.pump(PetLoader.turnDuration * 2);
-    expect((_ring(tester).border! as Border).top.color, AppIdentityColors.palette.first);
   });
 
   test('in the dark theme the ring takes the colours as drawn there', () {

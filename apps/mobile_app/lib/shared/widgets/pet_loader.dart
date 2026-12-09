@@ -9,15 +9,17 @@ import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/tokens/app_text_styles.dart';
 import '../../l10n/l10n.dart';
 
-/// The app's loading indicator: an animal spinning on its vertical axis.
+/// The app's loading indicator: an animal on a disc that rocks gently from
+/// side to side, like a nod (chosen by the owner on 9 Dec over the coin that
+/// turned: a small soft movement reads as «wait», a full turn as a game).
 ///
-/// The animal changes once per full turn, at the edge-on moment (a quarter
-/// turn away from facing the viewer), so the swap happens while the figure is
-/// too thin to read and never mid-face. The animals come in a random order, a
-/// new one for each loader. The animal sits on a solid disc; around it a still
-/// ring takes, animal after animal, the next of the pets' own colours. With
-/// reduced motion the static first animal and the first ring colour are shown
-/// instead. [PetLoader.small], inside buttons, is only the turning animal.
+/// The animal changes at the end of each swing, while the disc stands still:
+/// it fades out and the next one fades in, so the swap is never seen. The
+/// animals come in a random order, a new one for each loader. Around the disc
+/// a still ring takes, animal after animal, the next of the pets' own colours,
+/// blending into it. With reduced motion the disc rocks barely and more
+/// slowly, so the wait is still shown. [PetLoader.small], inside buttons, is
+/// only the rocking animal.
 class PetLoader extends StatefulWidget {
   const PetLoader({
     this.size = 48,
@@ -61,8 +63,22 @@ class PetLoader extends StatefulWidget {
   static List<AnimalFigure> _shuffled(List<AnimalFigure> animals) =>
       List<AnimalFigure>.of(animals)..shuffle(math.Random());
 
-  /// Length of one full turn.
-  static const turnDuration = Duration(milliseconds: 1800);
+  /// Length of one swing, from one side to the other.
+  static const swingDuration = Duration(milliseconds: 1600);
+
+  /// The widest angle of a swing, on each side, in degrees.
+  static const swingDegrees = 12.0;
+
+  /// With reduced motion: a smaller, slower swing.
+  static const calmSwingDuration = Duration(milliseconds: 2400);
+  static const calmSwingDegrees = 4.0;
+
+  /// The share of a swing, at each end, in which the animal fades out and the
+  /// next fades in.
+  static const fadeShare = 0.1;
+
+  /// How long the ring takes to blend into its next colour.
+  static const ringBlend = Duration(milliseconds: 300);
 
   /// Width of the ring, as a share of the loader's side.
   static const ringFraction = 0.07;
@@ -95,21 +111,28 @@ class PetLoader extends StatefulWidget {
 class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: PetLoader.turnDuration,
+    duration: PetLoader.swingDuration,
+    // Upright at the start: the first swing goes from the middle to one side.
+    value: 0.5,
   );
-
   late final List<AnimalFigure> _order = PetLoader.orderOf(PetLoader.animals);
 
   bool? _reduceMotion;
-  int _turns = 0;
-  double _lastValue = 0;
+
+  /// Swings ended so far: one more animal, one more ring colour, each time.
+  int _swings = 0;
+  double _lastValue = 0.5;
+  int _direction = 0;
 
   @override
   void initState() {
     super.initState();
     _controller.addListener(() {
       final value = _controller.value;
-      if (value < _lastValue) _turns++;
+      if (value == _lastValue) return;
+      final direction = value > _lastValue ? 1 : -1;
+      if (_direction != 0 && direction != _direction) _swings++;
+      _direction = direction;
       _lastValue = value;
     });
   }
@@ -120,14 +143,8 @@ class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMix
     final reduce = MediaQuery.disableAnimationsOf(context);
     if (reduce == _reduceMotion) return;
     _reduceMotion = reduce;
-    if (reduce) {
-      _controller.stop();
-      _controller.value = 0;
-      _turns = 0;
-      _lastValue = 0;
-    } else {
-      _controller.repeat();
-    }
+    _controller.duration = reduce ? PetLoader.calmSwingDuration : PetLoader.swingDuration;
+    _controller.repeat(reverse: true);
   }
 
   @override
@@ -141,41 +158,60 @@ class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMix
     final scale = widget._compactButton ? 1.0 : appScaleOf(context);
     final size = widget.size * scale;
     final (:disc, :animal) = PetLoader.coloursOf(widget.color);
+    final degrees =
+        _reduceMotion ?? false ? PetLoader.calmSwingDegrees : PetLoader.swingDegrees;
 
     final spinner = AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final t = _controller.value;
-        // Advances when the phase crosses 270° (edge-on), once per turn: the
-        // animal and the colour of the ring change together.
-        final step = (_turns + t + 0.25).floor();
-        final figure = _order[step % _order.length];
-        final turning = Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001)
-            ..rotateY(t * 2 * math.pi),
+        final v = _controller.value;
+        final figure = _order[_swings % _order.length];
+        final angle = (Curves.easeInOut.transform(v) * 2 - 1) * degrees * math.pi / 180;
+        // Fully shown in the middle of the swing; gone at each end, where the
+        // disc stands still and the next animal takes its place.
+        final shown = (math.min(v, 1 - v) / PetLoader.fadeShare).clamp(0.0, 1.0);
+        final rocking = Transform.rotate(
+          angle: angle,
           child: widget._compactButton
               // Inside a button: only the animal, in the button's ink.
-              ? AnimalFigureIcon(figure, size: size, color: widget.color ?? AppColors.primary)
-              : _Disc(size: size * PetLoader.discFraction, colour: disc, animal: animal, figure: figure),
+              ? Opacity(
+                  opacity: shown,
+                  child: AnimalFigureIcon(
+                    figure,
+                    size: size,
+                    color: widget.color ?? AppColors.primary,
+                  ),
+                )
+              : _Disc(
+                  size: size * PetLoader.discFraction,
+                  colour: disc,
+                  animal: animal,
+                  figure: figure,
+                  shown: shown,
+                ),
         );
-        if (widget._compactButton) return SizedBox.square(dimension: size, child: turning);
+        if (widget._compactButton) return SizedBox.square(dimension: size, child: rocking);
 
-        // The ring stays still around the coin that turns; only its colour moves on.
-        return SizedBox.square(
-          dimension: size,
-          child: DecoratedBox(
-            key: const ValueKey('pet-loader-ring'),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: PetLoader.ringColourAt(step),
-                width: size * PetLoader.ringFraction,
+        // The ring stays still around the rocking disc; its colour blends
+        // into the next one as the animal changes.
+        return TweenAnimationBuilder<Color?>(
+          tween: ColorTween(end: PetLoader.ringColourAt(_swings)),
+          duration: PetLoader.ringBlend,
+          builder: (context, ring, child) => SizedBox.square(
+            dimension: size,
+            child: DecoratedBox(
+              key: const ValueKey('pet-loader-ring'),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: ring ?? PetLoader.ringColourAt(_swings),
+                  width: size * PetLoader.ringFraction,
+                ),
               ),
+              child: child,
             ),
-            child: Center(child: turning),
           ),
+          child: Center(child: rocking),
         );
       },
     );
@@ -207,19 +243,23 @@ class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMix
   }
 }
 
-/// The coin that turns: a solid disc with the animal in a contrasting colour.
+/// The rocking disc: solid, with the animal in a contrasting colour.
 class _Disc extends StatelessWidget {
   const _Disc({
     required this.size,
     required this.colour,
     required this.animal,
     required this.figure,
+    required this.shown,
   });
 
   final double size;
   final Color colour;
   final Color animal;
   final AnimalFigure figure;
+
+  /// How much of the animal shows: it fades at the end of each swing.
+  final double shown;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +269,10 @@ class _Disc extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(shape: BoxShape.circle, color: colour),
       alignment: Alignment.center,
-      child: AnimalFigureIcon(figure, size: size * 0.68, color: animal),
+      child: Opacity(
+        opacity: shown,
+        child: AnimalFigureIcon(figure, size: size * 0.68, color: animal),
+      ),
     );
   }
 }
