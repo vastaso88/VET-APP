@@ -148,7 +148,10 @@ from packages.core.domain.knowledge.relevance import (
 )
 from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
 from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
-from packages.core.domain.knowledge.vector_claims import without_a_wrong_vector
+from packages.core.domain.knowledge.vector_claims import (
+    without_a_wrong_vector,
+    without_an_unsourced_heartworm_site,
+)
 from packages.core.domain.localization import has_translation, translate
 from packages.core.domain.pet_profile.details import describe_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails
@@ -5144,6 +5147,14 @@ class ChatOrchestrator:
         # vector goes, and nothing is said in its place without a note with its source
         if (fixed := without_a_wrong_vector(response.content)) != response.content:
             logger.warning("answer validator: a wrong vector of leishmaniasis was cut")
+            response = response.model_copy(update={"content": fixed})
+        # Orchestrator, 9/12: the filaria "in the heart" (D. immitis) has no note yet: it goes
+        if (
+            fixed := without_an_unsourced_heartworm_site(
+                response.content, f"{evidence_block} {official}"
+            )
+        ) != response.content:
+            logger.warning("answer validator: the heart as the filaria's site, with no note, cut")
             response = response.model_copy(update={"content": fixed})
         # Collaudo round 2 (Luca): the diary's weight change said with a period not its own
         if (fixed := without_a_wrong_period(response.content, data.weight_span)) != (
