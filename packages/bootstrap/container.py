@@ -1,4 +1,5 @@
 import logging
+import threading
 from datetime import datetime, timedelta
 from functools import lru_cache
 from typing import TYPE_CHECKING
@@ -556,10 +557,27 @@ class ApplicationContainer(
         )
 
 
+# Two requests that reach a cold instance together must not build the container, or import
+# the Supabase SDK, at the same time: concurrent first imports of a package can fail half way
+# (twin, 9 Dec 2026: two 500s at the first Mercatino opening after a pause).
+_CONTAINER_LOCK = threading.RLock()
+
+
 @lru_cache(maxsize=1)
+def _build_container() -> ApplicationContainer:
+    settings = get_settings()
+    if "supabase" in (settings.persistence_backend, settings.auth_backend):
+        # Loaded here once, under the lock, instead of by whichever repository or auth
+        # call comes first in each request thread.
+        import supabase  # noqa: F401
+    return ApplicationContainer(settings)
+
+
 def get_container() -> ApplicationContainer:
-    return ApplicationContainer(get_settings())
+    with _CONTAINER_LOCK:
+        return _build_container()
 
 
 def reset_container() -> None:
-    get_container.cache_clear()
+    with _CONTAINER_LOCK:
+        _build_container.cache_clear()
