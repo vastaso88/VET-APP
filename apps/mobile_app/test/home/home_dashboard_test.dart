@@ -25,6 +25,7 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
@@ -808,35 +809,41 @@ void main() {
     Finder chip(int day) => find.byWidgetPredicate(
           (widget) => widget is HomeDayChip && widget.day == DateTime(2026, 11, day),
         );
-    /// The colours of the dots under a day, in order.
-    List<Color?> dots(WidgetTester tester, int day) => [
-          for (final box in tester.widgetList<Container>(find.descendant(
-            of: chip(day),
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is Container &&
-                  widget.key is ValueKey<String> &&
-                  (widget.key! as ValueKey<String>).value.startsWith('home-day-dot-'),
-            ),
-          )))
-            (box.decoration! as BoxDecoration).color,
-        ];
+    /// What the mark under a day reads: the animal's initial (one animal) or
+    /// how many activities (more); null when the day has none.
+    String? mark(WidgetTester tester, int day) {
+      final marks = find.descendant(of: chip(day), matching: find.byType(DayMark));
+      if (marks.evaluate().isEmpty) return null;
+      return tester.widget<Text>(find.descendant(of: marks, matching: find.byType(Text))).data;
+    }
 
-    testWidgets('a dot in the colour of each animal that has something that day', (tester) async {
+    /// The ring colour of the mark under a day.
+    Color? ring(WidgetTester tester, int day) {
+      final box = tester.widget<Container>(find.descendant(
+        of: find.descendant(of: chip(day), matching: find.byType(DayMark)),
+        matching: find.byType(Container),
+      ).first);
+      return ((box.decoration! as BoxDecoration).border! as Border).top.color;
+    }
+
+    testWidgets('the animal is told by its initial in a ring of its colour, never by colour '
+        'alone (col-est-accessibile, 9 Dec)', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
       await tester.pumpWidget(_home());
       await _load(tester);
 
-      expect(dots(tester, 25), [AppIdentityColors.amber, AppIdentityColors.violet]);
-      expect(dots(tester, 26), [AppIdentityColors.amber]);
-      expect(dots(tester, 28), [AppIdentityColors.violet]);
-      expect(dots(tester, 30), [AppIdentityColors.amber]);
-      expect(dots(tester, 27), isEmpty);
+      expect(mark(tester, 26), 'L');
+      expect(ring(tester, 26), AppIdentityColors.amber);
+      expect(mark(tester, 28), 'C');
+      expect(ring(tester, 28), AppIdentityColors.violet);
+      // Two activities: how many, as in the reminders calendar.
+      expect(mark(tester, 25), '2');
+      expect(mark(tester, 27), isNull);
       expect(find.text('5 attività nei prossimi 10 giorni'), findsOneWidget);
     });
 
-    testWidgets('never more than three dots; the day still says how many', (tester) async {
+    testWidgets('a busy day shows how many; the day says them all aloud', (tester) async {
       _size(tester, _tall);
       final pets = [
         for (final (i, colour) in AppIdentityColors.palette.take(5).indexed)
@@ -848,7 +855,7 @@ void main() {
           ])));
       await _load(tester);
 
-      expect(dots(tester, 27), hasLength(3));
+      expect(mark(tester, 27), '5');
       // What the day says aloud counts them all (test/shared/accessibility_round2_test.dart).
       expect(tester.widget<HomeDayChip>(chip(27)).markers, hasLength(5));
     });
@@ -928,7 +935,7 @@ void main() {
       await _load(tester);
 
       expect(find.text('Visita di controllo · Ciuffo'), findsNothing);
-      expect(dots(tester, 25), [AppIdentityColors.amber]);
+      expect(mark(tester, 25), 'L');
     });
 
     testWidgets('a tap opens the reminders', (tester) async {

@@ -237,28 +237,9 @@ class HomeDayChip extends StatelessWidget {
   final bool isPast;
   final List<DayMarker> markers;
 
-  /// The most dots a day shows; the spoken label still says how many.
-  static const maxDots = 3;
-
-  /// Side of a dot.
-  static const dotSize = 7.0;
-
-  /// One colour per animal of the day (by colour and initial: two animals of
-  /// the same colour still get a dot each), in the order of their activities.
-  static List<Color> dotColoursOf(List<DayMarker> markers) {
-    final seen = <String>{};
-    final colours = <Color>[];
-    for (final marker in markers) {
-      if (!seen.add('${marker.color.toARGB32()}-${marker.initial}')) continue;
-      colours.add(AppIdentityColors.shown(marker.color));
-      if (colours.length == maxDots) break;
-    }
-    return colours;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final dots = dotColoursOf(markers);
+    final markSize = DayMark.sizeOf(context);
     final ink = isToday
         ? AppColors.surface
         : isPast
@@ -266,7 +247,7 @@ class HomeDayChip extends StatelessWidget {
             : AppColors.text;
 
     // Spoken as "19, 2 promemoria", not as the letter, the number and the
-    // dots one by one.
+    // mark one by one.
     return Semantics(
       label: markers.isEmpty
           ? '${day.day}'
@@ -304,28 +285,12 @@ class HomeDayChip extends StatelessWidget {
                 height: 1.35,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
+            // The animal's initial in a ring of its colour (or how many, on a
+            // busy day): told apart by the letter too, never by colour alone.
             SizedBox(
-              height: dotSize + 2,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < dots.length; i++)
-                    Container(
-                      key: ValueKey('home-day-dot-$i'),
-                      width: dotSize,
-                      height: dotSize,
-                      margin: const EdgeInsets.symmetric(horizontal: 1),
-                      decoration: BoxDecoration(
-                        color: dots[i],
-                        shape: BoxShape.circle,
-                        // On today's accent block a paper edge keeps a teal
-                        // animal's dot apart from the ground.
-                        border: isToday ? Border.all(color: AppColors.surface, width: 1) : null,
-                      ),
-                    ),
-                ],
-              ),
+              height: markSize,
+              child: markers.isEmpty ? null : DayMark(markers: markers),
             ),
           ],
         ),

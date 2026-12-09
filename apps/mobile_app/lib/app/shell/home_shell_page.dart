@@ -17,6 +17,7 @@ import '../../features/dog_walks/domain/walk_session.dart';
 import '../../features/dog_walks/presentation/walk_labels.dart';
 import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
+import '../../features/home/presentation/widgets/home_header_band.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
@@ -576,7 +577,7 @@ class _StatusBarStrip extends StatelessWidget {
             ),
       child: ColoredBox(
         key: const ValueKey('shell-status-bar'),
-        color: onPetrol ? AppColors.brandDeep : AppColors.background,
+        color: onPetrol ? HomeHeaderBand.ground : AppColors.background,
         child: SizedBox(height: height, width: double.infinity),
       ),
     );
