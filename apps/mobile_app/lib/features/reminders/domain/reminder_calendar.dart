@@ -51,6 +51,15 @@ PetProfile? petOfReminder(List<PetProfile> pets, ReminderEntry reminder) {
   return petByName(pets, reminder.petName);
 }
 
+/// Whether [reminder] is about [pet]: by id (two pets may share a name), by
+/// name only for a reminder that has no id yet. What the pet's Promemoria tab
+/// and the reminders list's pet filter show.
+bool reminderIsOfPet(ReminderEntry reminder, PetProfile pet) {
+  final id = reminder.petId;
+  if (id != null) return id == pet.id;
+  return reminder.petName == pet.name;
+}
+
 /// One marker per activity of [day], with the animal's initial: what Home and
 /// the reminders calendar count. An activity whose animal is not known here
 /// still counts.

@@ -23,6 +23,7 @@ class ReminderPageShell extends StatelessWidget {
     required this.child,
     this.actions = const [],
     this.petName,
+    this.petId,
     this.showNotificationsBanner = false,
   });
 
@@ -36,11 +37,14 @@ class ReminderPageShell extends StatelessWidget {
   /// avatar.
   final String? petName;
 
+  /// The pet's id, preferred over [petName] (two pets may share a name).
+  final String? petId;
+
   @override
   Widget build(BuildContext context) {
-    final pet = petName == null || petName!.isEmpty
-        ? null
-        : PetDemoStore.instance.byName(petName!);
+    final byId = petId == null ? null : PetDemoStore.instance.byId(petId!);
+    final pet = byId ??
+        (petName == null || petName!.isEmpty ? null : PetDemoStore.instance.byName(petName!));
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(

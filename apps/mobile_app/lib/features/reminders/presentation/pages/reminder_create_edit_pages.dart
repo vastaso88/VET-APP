@@ -27,15 +27,20 @@ Future<void> openReminderCreate(
   if (pet == null || !context.mounted) return;
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
-      builder: (_) => ReminderCreatePage(petName: pet.name, repository: repository),
+      builder: (_) =>
+          ReminderCreatePage(petName: pet.name, petId: pet.id, repository: repository),
     ),
   );
 }
 
 class ReminderCreatePage extends StatefulWidget {
-  const ReminderCreatePage({super.key, this.petName = '', this.repository});
+  const ReminderCreatePage({super.key, this.petName = '', this.petId, this.repository});
 
   final String petName;
+
+  /// The pet's id: two pets may share a name, so the reminder is saved on
+  /// this one, not on the first pet with [petName].
+  final String? petId;
 
   /// Only for tests; the page uses its own repository otherwise.
   final RemindersRepository? repository;
@@ -73,8 +78,10 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
           : context.l10n.remindersCreateTitleForPet(widget.petName),
       subtitle: context.l10n.remindersCreateSubtitle,
       petName: widget.petName,
+      petId: widget.petId,
       child: ReminderForm(
         petName: widget.petName,
+        petId: widget.petId,
         initial: null,
         onSave: _save,
         onCancel: () => Navigator.of(context).pop(),
@@ -117,6 +124,7 @@ class _ReminderEditPageState extends State<ReminderEditPage> {
       title: context.l10n.remindersEditTitle,
       subtitle: context.l10n.remindersEditSubtitle,
       petName: widget.reminder?.petName,
+      petId: widget.reminder?.petId,
       child: ReminderForm(
         petName: widget.reminder?.petName ?? '',
         initial: widget.reminder,

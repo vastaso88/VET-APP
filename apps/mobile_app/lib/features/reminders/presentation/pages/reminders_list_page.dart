@@ -57,6 +57,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
   final RemindersRepository _repository = RemindersRepository();
 
   _KindFilterOption _kindFilter = _KindFilterOption.all;
+  /// The id of the pet the list is filtered on (two pets may share a name).
   String? _petFilter;
   _ViewMode _viewMode = _ViewMode.list;
 
@@ -162,10 +163,14 @@ class _RemindersListPageState extends State<RemindersListPage> {
                 }
 
                 final pets = PetDemoStore.instance.list();
+                PetProfile? filterPet;
+                for (final pet in pets) {
+                  if (pet.id == _petFilter) filterPet = pet;
+                }
                 final filtered = all
                     .where((r) =>
                         _kindFilter.matches(r.kind) &&
-                        (_petFilter == null || r.petName == _petFilter))
+                        (filterPet == null || reminderIsOfPet(r, filterPet)))
                     .toList()
                   ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
@@ -184,9 +189,9 @@ class _RemindersListPageState extends State<RemindersListPage> {
                     const SizedBox(height: AppSpacing.sm),
                     _PetFilterBar(
                       pets: pets,
-                      selected: _petFilter,
-                      onSelect: (petName) =>
-                          setState(() => _petFilter = petName),
+                      selected: filterPet?.id,
+                      onSelect: (petId) =>
+                          setState(() => _petFilter = petId),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     if (_viewMode == _ViewMode.calendar)
@@ -280,8 +285,8 @@ class _PetFilterBar extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           _PetChip(
               pet: pet,
-              selected: selected == pet.name,
-              onTap: () => onSelect(pet.name)),
+              selected: selected == pet.id,
+              onTap: () => onSelect(pet.id)),
         ],
       ],
     );

@@ -34,6 +34,7 @@ import '../../../medical_records/presentation/pet_medical_records_tab.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
 import '../../../monitoring/presentation/pages/monitoring_tab.dart';
 import '../../../reminders/data/reminders_repository.dart';
+import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/domain/reminder_completion.dart';
 import '../../../reminders/domain/reminder_presentation.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
@@ -577,7 +578,8 @@ class _RemindersTabState extends State<_RemindersTab> {
   Future<void> _openCreate() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-          builder: (_) => ReminderCreatePage(petName: widget.pet.name)),
+          builder: (_) =>
+              ReminderCreatePage(petName: widget.pet.name, petId: widget.pet.id)),
     );
     if (!mounted) return;
     await _reload();
@@ -621,7 +623,7 @@ class _RemindersTabState extends State<_RemindersTab> {
                 // Only the open ones, by the same rule as the reminders list
                 // and the calendars (isOpenReminder).
                 final reminders = openReminders(snapshot.data ?? const <ReminderEntry>[])
-                    .where((reminder) => reminder.petName == widget.pet.name)
+                    .where((reminder) => reminderIsOfPet(reminder, widget.pet))
                     .toList(growable: false);
 
                 if (reminders.isEmpty) {

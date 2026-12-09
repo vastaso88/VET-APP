@@ -157,7 +157,9 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   @override
   void initState() {
     super.initState();
-    final pet = PetDemoStore.instance.byName(widget.reminder.petName);
+    final petId = widget.reminder.petId;
+    final pet = (petId == null ? null : PetDemoStore.instance.byId(petId)) ??
+        PetDemoStore.instance.byName(widget.reminder.petName);
     _offered = ReminderCategory.offeredFor(pet?.species, breed: pet?.breed);
     final current = widget.reminder.effectiveCategory;
     // A category that makes no sense for this animal (a vaccine for a fish)

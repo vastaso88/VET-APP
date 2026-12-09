@@ -30,12 +30,16 @@ const _dateAndTimeRow = 272.0;
 class ReminderForm extends StatefulWidget {
   const ReminderForm({super.key, 
     required this.petName,
+    this.petId,
     required this.initial,
     required this.onSave,
     required this.onCancel,
   });
 
   final String petName;
+
+  /// The pet's id for a new reminder; an edited one keeps its own.
+  final String? petId;
   final ReminderEntry? initial;
   final ValueChanged<ReminderEntry> onSave;
   final VoidCallback onCancel;
@@ -56,7 +60,10 @@ class _ReminderFormState extends State<ReminderForm> {
   // The category follows the title and kind (a guess) until the owner picks
   // one; a saved reminder keeps its own. Only what suits the animal is offered.
   late final List<ReminderCategory> _offeredCategories = () {
-    final pet = PetDemoStore.instance.byName(widget.initial?.petName ?? widget.petName);
+    final store = PetDemoStore.instance;
+    final id = widget.initial?.petId ?? widget.petId;
+    final pet = (id == null ? null : store.byId(id)) ??
+        store.byName(widget.initial?.petName ?? widget.petName);
     return ReminderCategory.offeredFor(pet?.species, breed: pet?.breed);
   }();
   late ReminderCategory _category = _initialCategory();
@@ -238,6 +245,7 @@ class _ReminderFormState extends State<ReminderForm> {
       id: widget.initial?.id ??
           'promemoria-${DateTime.now().microsecondsSinceEpoch}',
       petName: widget.initial?.petName ?? widget.petName,
+      petId: widget.initial?.petId ?? widget.petId,
       title: _titleController.text.trim(),
       kind: _kind,
       dueAt: _combine(parseStrictDate(_dateController.text.trim())!),
