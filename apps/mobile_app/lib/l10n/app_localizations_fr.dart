@@ -7679,8 +7679,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '# jours',
-      one: '# jour',
+      other: '$days jours',
+      one: '$days jour',
     );
     return 'Le compte sera désactivé immédiatement. Pendant $_temp0, vous pouvez changer d\'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le $date, nous supprimerons le compte et vos données, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression.';
   }

@@ -7593,8 +7593,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '# days',
-      one: '# day',
+      other: '$days days',
+      one: '$days day',
     );
     return 'The account will be deactivated right away. For $_temp0 you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After $date we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.';
   }

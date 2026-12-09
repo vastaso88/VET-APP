@@ -4337,7 +4337,7 @@
   "authRecoverLogin": "Iniciar sesión con el mismo correo",
   "authRecoverReset": "Restablecer la contraseña",
   "authRecoverExpired": "Si el periodo ha terminado, la cuenta y sus datos se han borrado: puedes crear una cuenta nueva con el mismo correo.",
-  "accountDeletePeriodNote": "La cuenta se desactivará de inmediato. Durante {days, plural, one{# día} other{# días}} puedes cambiar de opinión: inicia sesión con el mismo correo (restablece la contraseña si hace falta) y cancela la eliminación. Después del {date} borraremos la cuenta y tus datos, sin posibilidad de recuperarlos. Queda un código, sin tu nombre ni tu correo, que prueba la eliminación.",
+  "accountDeletePeriodNote": "La cuenta se desactivará de inmediato. Durante {days, plural, one{{days} día} other{{days} días}} puedes cambiar de opinión: inicia sesión con el mismo correo (restablece la contraseña si hace falta) y cancela la eliminación. Después del {date} borraremos la cuenta y tus datos, sin posibilidad de recuperarlos. Queda un código, sin tu nombre ni tu correo, que prueba la eliminación.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {
