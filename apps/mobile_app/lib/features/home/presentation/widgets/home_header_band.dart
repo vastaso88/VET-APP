@@ -22,11 +22,9 @@ class HomeHeaderBand extends StatelessWidget {
     this.compact = false,
   });
 
-  /// The band's petrol. On the dark theme's near-black ground the brand's own
-  /// petrol stands out only 1.38 to 1, so there it is lifted to #1B5566 (2.0 to
-  /// 1 against the ground; paper text on it 7.6 to 1; col-est-accessibile,
-  /// 9 Dec). The shell paints the status bar above it in the same colour.
-  static Color get ground => AppColors.isDark ? const Color(0xFF1B5566) : AppColors.brandDeep;
+  /// The band's petrol (AppColors.brandBand); the shell paints the status bar
+  /// above it in the same colour.
+  static Color get ground => AppColors.brandBand;
 
   final String date;
   final String greeting;
