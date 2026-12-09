@@ -374,7 +374,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadii.xl),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: AppColors.borderStrong),
             boxShadow: [
               BoxShadow(color: AppColors.shadowStrong, blurRadius: 24, offset: const Offset(0, 10)),
             ],
