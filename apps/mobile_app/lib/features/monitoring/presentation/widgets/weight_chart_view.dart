@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +25,44 @@ class WeightChartView extends StatelessWidget {
     final hundredths = (interval * 100).round();
     if (hundredths % 100 == 0) return 0;
     return hundredths % 10 == 0 ? 1 : 2;
+  }
+
+  /// The largest text size the axes follow (the history under the chart has the rest).
+  static const axisMaxTextScale = 1.3;
+
+  /// Room for the labels of the vertical axis, from [minY] to [maxY] every
+  /// [interval]: the widest one on a single line, plus the gap the chart keeps
+  /// from them (8, SideTitleWidget.space), never less than [minimum]. A fixed 40
+  /// broke "1000" into "100" over "0" (test round 2).
+  static double axisLabelsWidth(
+    BuildContext context, {
+    required double minY,
+    required double maxY,
+    required double interval,
+    required int digits,
+    required TextStyle style,
+    double minimum = 40,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: axisMaxTextScale);
+    final effective = DefaultTextStyle.of(context).style.merge(style);
+    var widest = 0.0;
+    final values = <double>[minY, maxY];
+    if (interval > 0) {
+      for (var v = minY; v <= maxY && values.length < 100; v += interval) {
+        values.add(v);
+      }
+    }
+    for (final value in values) {
+      final painter = TextPainter(
+        text: TextSpan(text: formatDecimal(value, digits: digits), style: effective),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return math.max(minimum, widest.ceilToDouble() + 8 + 2);
   }
 
   /// Whether the label at [value] of the horizontal axis has room: the chart
@@ -98,7 +138,7 @@ class WeightChartView extends StatelessWidget {
         // The axes cannot grow with the text; the same values are written in full
         // in the history under the chart.
         child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.3,
+          maxScaleFactor: axisMaxTextScale,
           child: LineChart(
             LineChartData(
               minX: data.minX,
@@ -124,12 +164,19 @@ class WeightChartView extends StatelessWidget {
                   ),
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: 40,
+                    reservedSize: axisLabelsWidth(
+                      context,
+                      minY: data.minY,
+                      maxY: data.maxY,
+                      interval: data.yInterval,
+                      digits: digits,
+                      style: labelStyle,
+                    ),
                     interval: data.yInterval,
                     getTitlesWidget: (value, meta) => SideTitleWidget(
                       meta: meta,
                       child: Text(formatDecimal(value, digits: digits),
-                          style: labelStyle),
+                          maxLines: 1, softWrap: false, style: labelStyle),
                     ),
                   ),
                 ),

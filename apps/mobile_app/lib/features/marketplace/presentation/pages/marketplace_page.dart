@@ -77,6 +77,11 @@ class _MarketplacePageState extends State<MarketplacePage> {
   // says so and offers no new ad. Asked once; a failure leaves the page as it is.
   MarketplaceRestriction? _restriction;
 
+  // Whether the last load found a position: null until it is read. Without
+  // one the floating "Nuovo annuncio" would sit on "Imposta la posizione" (test
+  // round 2), so the page offers it under that card instead.
+  bool? _hasReference;
+
   Future<void> _loadRestriction() async {
     try {
       final restriction =
@@ -119,6 +124,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     await ListingRadiusStore.instance.ensureLoaded();
     _filter = _filter.withMaxDistance(ListingRadiusStore.instance.radiusKm);
     final reference = await (widget.referenceLoader ?? loadMarketplaceReferenceLocation)();
+    if (mounted) setState(() => _hasReference = reference != null);
     // Without a position nothing is asked of the backend or the table.
     final listings = reference == null
         ? const <MarketplaceListing>[]
@@ -205,6 +211,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     // act (the backend refuses anyway): no map, no new ad, no filters that
     // need the details it withholds.
     final limited = !BillingDemoStore.instance.hasAccess;
+    final canCreate = !limited && _restriction == null;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
@@ -214,7 +221,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
           MarketplaceMessagesButton(repository: widget.messagesRepository),
         ],
       ),
-      floatingActionButton: limited || _restriction != null
+      floatingActionButton: !canCreate || _hasReference == false
           ? null
           : FloatingActionButton.extended(
               onPressed: _openCreateListing,
@@ -317,7 +324,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       onOther: _askOtherRadius,
                     ),
                   const SizedBox(height: AppSpacing.lg),
-                  if (data.referenceLocation == null)
+                  if (data.referenceLocation == null) ...[
                     EmptyState(
                       padding: EdgeInsets.zero,
                       text: context.l10n.marketplaceNeedsLocation,
@@ -327,8 +334,20 @@ class _MarketplacePageState extends State<MarketplacePage> {
                         icon: const Icon(Icons.place_outlined),
                         label: Text(context.l10n.marketplaceSetLocationAction),
                       ),
-                    )
-                  else if (matches.isEmpty)
+                    ),
+                    // In the page, not floating: nothing covers the card's button.
+                    if (canCreate) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Center(
+                        child: OutlinedButton.icon(
+                          key: const ValueKey('marketplace-new-listing-inline'),
+                          onPressed: _openCreateListing,
+                          icon: const Icon(Icons.add),
+                          label: Text(context.l10n.marketplaceNewListing),
+                        ),
+                      ),
+                    ],
+                  ] else if (matches.isEmpty)
                     EmptyState(
                       padding: EdgeInsets.zero,
                       text: context.l10n.marketplaceEmptyFiltered,

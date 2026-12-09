@@ -32,7 +32,9 @@ class PetDataSummaryRow extends StatelessWidget {
     final t = context.l10n;
     final weight = pet.weightLabel.trim();
     final parts = <String>[
-      if (pet.species != 'Pesce' && pet.sex.trim().isNotEmpty)
+      // "Sconosciuto" here read as if the pet's data were unknown (test round 2):
+      // the line names a sex only when there is one; Dati animale still says it.
+      if (pet.species != 'Pesce' && pet.sex.trim().isNotEmpty && pet.sex.trim() != sexUnknown)
         localizedSexLabel(pet.sex),
       if (weight.isNotEmpty && speciesHasWeight(pet.species))
         weightLabelIn(

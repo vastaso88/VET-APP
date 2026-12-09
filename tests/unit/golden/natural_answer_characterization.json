@@ -2956,8 +2956,8 @@
      "system_sha": "02c25551dc7d83cd4e02680161868e3113359e23d76b14efbcdd25be4f19982f",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nOther recent conversations about this animal (when something happened is only what the owner wrote there):\nuser: ieri sera ha mangiat",
-     "user_len": 775,
-     "user_sha": "6a6ba8ce8f9c65d2b1146efe8a022c026d93bdefca55943a2a0376768a48c98b"
+     "user_len": 915,
+     "user_sha": "c462507aa8d60368230167855be9512869d558a1bfdbecef8b2560b9bd98e6eb"
     },
     {
      "cacheable_system_chars": 0,
@@ -2969,8 +2969,8 @@
      "system_sha": "f3e4f11aa4bccc3769c3e4b5918707c2ff34fe5688ad48236aca4c5792ac2174",
      "temperature": 0.0,
      "user_head": "Other recent conversations about this animal (when something happened is only what the owner wrote there):\nuser: ieri sera ha mangiato un giglio\nassistant: Vai ",
-     "user_len": 785,
-     "user_sha": "53804b3403ac9f904f70869ff2b65487d3d720d47c51fcebbb6c7096fea0d621"
+     "user_len": 925,
+     "user_sha": "248c6146e9676cb6f34e61dfa18e296f5e1cc4c6ce01ffc60630b3182f187d6e"
     }
    ],
    "result": {

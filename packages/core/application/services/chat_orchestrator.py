@@ -521,7 +521,9 @@ _OTHER_CHAT_HEALTH_ONCE = (
     "been said (a length the owner asks for is for that answer). Then, at the end, once and in "
     "one short line, recall that problem in the owner's own words (no time or fact the owner did "
     "not write) and ask how the animal is now; if the case needs a vet now, that line says so. "
-    "Never let the recall take the place of the answer.\n\n"
+    "Say it was in another conversation, never 'in your previous message' (Giulia: «Nel "
+    "messaggio di prima mi avevi scritto…» for another chat). Never let the recall take the "
+    "place of the answer.\n\n"
 )
 # Marco's retry (8/12): a message of this chat older than this carries its day in the history.
 _OLD_MESSAGE_AFTER = timedelta(hours=6)
@@ -4539,7 +4541,16 @@ class ChatOrchestrator:
         # Collaudo round 2 (villain, Argo): a case told in another chat is reminded once, not in
         # every reply of the new chat while the owner asks about other things.
         reminder_turn = self._other_chat_reminder_turn(data, message, health_question)
-        reminded_already = reminder_turn and not data.recent_other_chats
+        # Giulia on 58f5758f: the reply that recalled another chat's case is marked, but the line
+        # "already reminded, do not raise it again" came only on non-health questions; the bowl
+        # and the summary are health questions for the classifier, so the chocolate came back.
+        # Once recalled in this chat, it is said whatever the topic, until a new sign.
+        recalled_in_this_chat = self._answer_v2 and any(
+            m.role == "assistant" and m.other_chat_reminder for m in data.conversation_history
+        )
+        reminded_already = not data.recent_other_chats and (
+            reminder_turn or (recalled_in_this_chat and not _names_a_new_sign(message))
+        )
         if self._reopens_the_other_chats(data, message, health_question):
             # Collaudo round 2 (Argo2, Argo3): «Adesso Argo vomita» in the new chat, and the bar
             # of the other chat was nowhere: its reminder had left the recent history. A message
@@ -4668,6 +4679,9 @@ class ChatOrchestrator:
         elif (
             self._answer_v2
             and not any(m.role == "assistant" for m in data.conversation_history)
+            # an emergency of its own comes alone (Giulia: Ombra licked chocolate, and the reply
+            # also asked about the weight loss of another chat)
+            and not (is_exposure(message) or describes_a_grave_picture(message))
             and self._other_chats_tell_a_health_problem(data, message)
         ):
             # Collaudo round 2 (Argo3, 8/12): since only the owner's words travel, the first reply
@@ -5207,7 +5221,7 @@ class ChatOrchestrator:
             model=response.model,
             health_answer=health_question,
             escalated=escalated,
-            other_chat_reminder=reminder_turn or recalls_another_chat,
+            other_chat_reminder=reminder_turn or recalls_another_chat or reminded_already,
             awaiting_anamnesis=(
                 kind is RequestKind.SYMPTOM and may_ask and _only_questions(response.content)
             )

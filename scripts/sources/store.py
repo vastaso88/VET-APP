@@ -57,7 +57,7 @@ REQUIRED = (
 # giorni entro cui rileggere la fonte (piano §5): leggi 3 mesi, tutto il resto 6 mesi
 REVIEW_DAYS = {"legge": 92}
 DEFAULT_REVIEW_DAYS = 183
-SPECIES = [f"S{n:02d}" for n in range(1, 13)]
+SPECIES = [f"S{n:02d}" for n in range(1, 14)]  # S13 = cavallo: solo conoscenza di base (8/12/2026)
 THEMES = [f"T{n:02d}" for n in range(1, 13)]
 
 
@@ -176,7 +176,10 @@ class Store:
         if decisione == "no":
             src["stato"] = "non_approvata"
             src["nota_no"] = nota
-        elif decisione == "ok" and src["stato"] == "non_approvata":
+        elif decisione == "ok" and (
+            src["stato"] == "non_approvata"
+            or (src["stato"] == "in_sospeso" and src["classe"] in ("V", "VR"))
+        ):  # le «dubbie» (diritti a posto) entrano in uso con il sì del proprietario
             src["stato"] = "in_uso"
         self.save(data)
 
@@ -266,6 +269,8 @@ def page_doc(src: dict[str, Any]) -> dict[str, Any]:
         "attribuzione",
         "avvertenza",
         "argomenti",
+        "livello_evidenza",  # «revisione», «studio singolo», «ente ufficiale»: la chat lo dice
+        "approvata",
     )
     doc = {k: src[k] for k in keys if k in src}
     doc["visto"] = bool(src.get("visto"))
