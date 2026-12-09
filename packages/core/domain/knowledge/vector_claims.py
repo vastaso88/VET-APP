@@ -96,6 +96,62 @@ def _heartworm_kept_leishmania_gone(sentence: str) -> str | None:
     return head + (end if end in ".!?" else "")
 
 
+# Orchestrator, 9/12: «un verme che si annida nel cuore e nei vasi del polmone» is Dirofilaria
+# immitis, and no note has a source on it (the note on filaria is on D. repens, which lives under
+# the skin). Until one does, the part that puts the filaria in the heart or the lungs goes; the
+# filaria itself, carried by mosquitoes, stays (it has its note).
+_HEART_OR_LUNG = re.compile(
+    r"\b(?:cuor[ei]|cardi\w*|polmon\w*|heart|hearts|cardiac\w*|lungs?|pulmonar\w*|herz|"
+    r"herzen|lunge\w*|corazon\w*|pulmon\w*|coeur|poumon\w*)\b"
+)
+_CLAUSES = re.compile(r"(\s*,\s*|\s*\(\s*|\s*\)\s*|\s+(?=(?:che|which|that|der|die|qui|que)\b))")
+
+
+def without_an_unsourced_heartworm_site(answer: str, sourced_text: str = "") -> str:
+    """The answer without the claim that the filaria lives in the heart or lungs, unless a note
+    given here (`sourced_text`) speaks of Dirofilaria immitis."""
+    if "immitis" in normalize_for_matching(sourced_text):
+        return answer
+    changed = False
+    out_lines: list[str] = []
+    for line in answer.split("\n"):
+        kept: list[str] = []
+        for sentence in _SENTENCES.split(line):
+            text = normalize_for_matching(sentence)
+            if not (_HEARTWORM.search(text) and _HEART_OR_LUNG.search(text)):
+                kept.append(sentence)
+                continue
+            changed = True
+            pieces = _CLAUSES.split(sentence)
+            parts = [(pieces[i - 1] if i else "", pieces[i]) for i in range(0, len(pieces), 2)]
+            drop = [bool(_HEART_OR_LUNG.search(normalize_for_matching(p))) for _s, p in parts]
+            for i in range(1, len(parts)):
+                # «, un verme che si annida nel cuore»: the short apposition goes with its clause
+                previous_sep, previous = parts[i - 1]
+                if (
+                    drop[i]
+                    and not parts[i][0].strip()
+                    and "," in previous_sep
+                    and len(previous.split()) <= 3
+                    and not _HEARTWORM.search(normalize_for_matching(previous))
+                ):
+                    drop[i - 1] = True
+            left = [pair for pair, gone in zip(parts, drop, strict=True) if not gone]
+            rest = (left[0][1] + "".join(sep + part for sep, part in left[1:])) if left else ""
+            rest = rest.strip(" ,;:(")
+            if len(rest.split()) < 3 or not _HEARTWORM.search(normalize_for_matching(rest)):
+                continue  # the sentence is the claim itself: it goes whole
+            if rest[-1] not in ".!?" and sentence.rstrip()[-1:] in ".!?":
+                rest += sentence.rstrip()[-1]
+            kept.append(rest)
+        if kept:
+            out_lines.append(" ".join(kept))
+        elif not line.strip():
+            out_lines.append(line)
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+    return tidy_lists(text) if changed else answer
+
+
 def without_a_wrong_vector(answer: str) -> str:
     """The answer with, in each sentence on leishmaniasis that names mosquitoes (and no sand fly),
     the part naming them taken out; a sentence left with almost nothing goes."""

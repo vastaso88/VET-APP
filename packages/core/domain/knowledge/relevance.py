@@ -131,7 +131,7 @@ _REPTILE_GROUPS: dict[str, re.Pattern[str]] = {
     "guinea_pig": re.compile(
         r"\b(?:guinea pigs?|cavie|cavia|cobayas?|meerschweinchen|cochons? d'inde)\b"
     ),
-    "hamster": re.compile(r"\b(?:hamsters?|criceti?|hamster)\b"),
+    "hamster": re.compile(r"\b(?:hamsters?|cricet[oi]|hamster)\b"),
     "rat": re.compile(r"\b(?:rats?|ratti|ratto|ratas?|ratten?)\b"),
     "mouse": re.compile(r"\b(?:mice|mouse|topolin\w*|topi|ratones?|mause|maus|souris)\b"),
     "chinchilla": re.compile(r"\b(?:chinchillas?|cincill\w*)\b"),

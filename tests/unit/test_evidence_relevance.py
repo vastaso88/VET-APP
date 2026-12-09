@@ -149,4 +149,8 @@ def test_the_curated_catalog_still_serves_questions_it_does_cover() -> None:
         )
     )
 
-    assert any("Cough" in source.title for source in result.sources)
+    # a source on the cough: since the notes of campaign 3, the sourced signs of illness (SG10,
+    # SG11, both naming the cough) come before the generic review with no link
+    assert any(
+        "cough" in f"{source.title} {source.snippet or ''}".lower() for source in result.sources
+    )

@@ -12,7 +12,6 @@ from functools import lru_cache
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException
-from postgrest.types import CountMethod
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
@@ -72,6 +71,8 @@ def _cached_admin_overview(_bucket: int) -> dict[str, object]:
     def count_table(
         table: str, *, field: str | None = None, values: list[str] | None = None
     ) -> int:
+        from postgrest.types import CountMethod  # only the admin dashboard needs it
+
         query = _admin_client().table(table).select("id", count=CountMethod.exact)
         if field and values:
             query = query.eq(field, values[0]) if len(values) == 1 else query.in_(field, values)

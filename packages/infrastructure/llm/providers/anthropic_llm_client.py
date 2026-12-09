@@ -36,10 +36,9 @@ client adds or withholds:
 from __future__ import annotations
 
 import logging
+import threading
 import time
-from typing import Any
-
-import anthropic
+from typing import TYPE_CHECKING, Any
 
 from packages.core.application.ports.llm_client import (
     LLMClient,
@@ -50,6 +49,11 @@ from packages.core.application.ports.llm_client import (
 from packages.core.application.ports.model_availability import ModelAvailability
 from packages.shared.config.settings import Settings
 from packages.shared.errors.base import PaidCall, ProviderError
+
+if TYPE_CHECKING:
+    # The SDK is imported where it is used, not here: it costs about two seconds, and every cold
+    # start of the serverless function imports this module even for a request with no chat in it.
+    import anthropic
 
 logger = logging.getLogger("vetgpt.llm.anthropic")
 
@@ -86,6 +90,8 @@ class _BudgetSpentOnReasoning(ProviderError):
 def _deadline(seconds: float) -> anthropic.Timeout:
     """[seconds] for the whole call. A bare number is the time of EACH phase (connecting, then
     reading): thirty seconds could become sixty (owner's rule, 25/11/2026: 20 s at most)."""
+    import anthropic
+
     connect = min(2.0, seconds / 3)
     return anthropic.Timeout(connect=connect, read=seconds - connect, write=connect, pool=connect)
 
@@ -93,6 +99,8 @@ def _deadline(seconds: float) -> anthropic.Timeout:
 def _came_at_once(exc: anthropic.APIError) -> bool:
     """A failure worth a second attempt: the provider overloaded or failing, a dropped
     connection. Not a timeout (the time is gone), not a refused request."""
+    import anthropic
+
     if isinstance(exc, anthropic.APITimeoutError):
         return False
     if isinstance(exc, anthropic.APIConnectionError):
@@ -117,6 +125,8 @@ def _cached_block(text: str) -> dict[str, Any]:
 
 def _provider_error(exc: anthropic.APIError) -> ProviderError:
     # Status and kind only: the body may echo the prompt.
+    import anthropic
+
     if isinstance(exc, anthropic.APITimeoutError):
         return ProviderError("Anthropic request timed out")
     if isinstance(exc, anthropic.APIConnectionError):
@@ -136,13 +146,25 @@ class AnthropicLLMClient(LLMClient):
     ) -> None:
         self._settings = settings
         self._availability = availability
-        # One retry on the SDK's side for ordinary calls (a transient 5xx or
-        # a dropped connection); none when the caller set a deadline.
-        self._client = client or anthropic.Anthropic(
-            api_key=settings.anthropic_api_key,
-            timeout=settings.anthropic_timeout_seconds,
-            max_retries=1,
-        )
+        # The SDK client is built at the first call (`_sdk`), not here: the container is built
+        # at the first request of a cold start, and most requests never reach the model.
+        self._client: Any = client or None
+        self._client_lock = threading.Lock()
+
+    def _sdk(self) -> Any:
+        if self._client is None:
+            with self._client_lock:
+                if self._client is None:
+                    import anthropic
+
+                    # One retry on the SDK's side for ordinary calls (a transient 5xx or
+                    # a dropped connection); none when the caller set a deadline.
+                    self._client = anthropic.Anthropic(
+                        api_key=self._settings.anthropic_api_key,
+                        timeout=self._settings.anthropic_timeout_seconds,
+                        max_retries=1,
+                    )
+        return self._client
 
     @property
     def model(self) -> str:
@@ -199,6 +221,8 @@ class AnthropicLLMClient(LLMClient):
             )
 
     def _generate(self, req: LLMGenerationRequest) -> LLMResponse:
+        import anthropic
+
         started = time.monotonic()
         try:
             return self._attempt(req, started)
@@ -230,10 +254,12 @@ class AnthropicLLMClient(LLMClient):
         """The client with what is left of the caller's deadline."""
         left = self._left(req, started)
         if left is None:
-            return self._client
-        return self._client.with_options(timeout=_deadline(max(0.5, left)), max_retries=0)
+            return self._sdk()
+        return self._sdk().with_options(timeout=_deadline(max(0.5, left)), max_retries=0)
 
     def _attempt(self, req: LLMGenerationRequest, started: float) -> LLMResponse:
+        import anthropic
+
         body = self.payload(req, structured=True)
         try:
             message = self._within(req, started).messages.create(**body)

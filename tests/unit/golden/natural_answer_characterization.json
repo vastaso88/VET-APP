@@ -3274,8 +3274,8 @@
      "system_sha": "6654c79484b3ede7fcc838244b1cdee34cb94c741ee5f13e6d68e20cb220d162",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>, il cane tossisce di notte.\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely ",
-     "user_len": 414,
-     "user_sha": "2c9e2809e84d712d2798481fa5472b22d6ecfc247c92aabeeec537cb133082ce"
+     "user_len": 1128,
+     "user_sha": "d72a54da544d61642098f64f96449f49301c079c8a79f36892249b9e2f3d92d2"
     }
    ],
    "result": {
@@ -3318,18 +3318,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -3354,8 +3368,8 @@
      "system_sha": "b030bdbb569f8963b8d8de6dfe74cb69dda0b808a7bdefa0b5ad3ed43923b749",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Sono <NOME>, il cane tossisce di notte.\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely ",
-     "user_len": 414,
-     "user_sha": "2c9e2809e84d712d2798481fa5472b22d6ecfc247c92aabeeec537cb133082ce"
+     "user_len": 1128,
+     "user_sha": "d72a54da544d61642098f64f96449f49301c079c8a79f36892249b9e2f3d92d2"
     }
    ],
    "result": {
@@ -3398,18 +3412,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -3574,12 +3602,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 10634,
-     "system_sha": "437583d16e12d2f9353fc140d34139f70dd8c84d1b56b51a895583577b9cf2e0",
+     "system_len": 11263,
+     "system_sha": "c6b8b84d22e7bca7917ada99ec086ab1a01f79f4ec51fa91726e60bc5616b0f6",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Cosa ne pensi?\n\n«BEGIN DATA: text extracted from the file the owner attached to this message»\nFoto di una zampa gonfia ",
-     "user_len": 226,
-     "user_sha": "cb1cc2aed951df4e9d72b76b99f130fa534453081c05204d9fbc3a08a6d5ef1f"
+     "user_len": 769,
+     "user_sha": "0bcfdb83d3c40aa7306ea08d6c39b096d01f289d37dae3523086bd57c323d838"
     }
    ],
    "result": {
@@ -3620,8 +3648,23 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -3640,12 +3683,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 16568,
-     "system_sha": "5c1650edaed3958a52930c04182d6350685585d144db7116bebed368a60487ac",
+     "system_len": 17197,
+     "system_sha": "b12f0c4f9915107cd3507b262919337a606f885eabf68779d60b499338d3ef4b",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Cosa ne pensi?\n\n«BEGIN DATA: text extracted from the file the owner attached to this message»\nFoto di una zampa gonfia ",
-     "user_len": 226,
-     "user_sha": "cb1cc2aed951df4e9d72b76b99f130fa534453081c05204d9fbc3a08a6d5ef1f"
+     "user_len": 769,
+     "user_sha": "0bcfdb83d3c40aa7306ea08d6c39b096d01f289d37dae3523086bd57c323d838"
     }
    ],
    "result": {
@@ -3686,8 +3729,23 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -4225,12 +4283,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 11066,
-     "system_sha": "ea6d6c71ac46e9d43ceae1d7f202c660cfd11b0a614ed5fc2428e48e8773ebfd",
+     "system_len": 11695,
+     "system_sha": "a5031e8879fd916a3b785d3c3d5106de7e21b146635649a554ce7cf3ef02f583",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22",
-     "user_len": 102,
-     "user_sha": "68ca2954e74d5e89b90de8dfbdc43573efe9dd19d9f8892c8af5bb35b6b98bde"
+     "user_head": "Species: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rele",
+     "user_len": 870,
+     "user_sha": "597742b41f84241415c1232570bba8205fb9ee0fb8e2d6e11f51ed91c43a715b"
     }
    ],
    "result": {
@@ -4271,8 +4329,23 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "preventive",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: gov.uk (Inghilterra) e Welsh Government (Galles), codici per il benessere dei cani. id gov-uk-code-of-practice-for-the-welfare-of-dogs-england, gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "English and Welsh dog codes: routine preventive care includes vaccination and treatments against parasites (fleas, worms); the vet is the right person to advise which and when. Welsh code: all dogs need regular worming and flea/tick treatment, against tapeworm too in the countryside. No schedule.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Codes of practice for the welfare of dogs (England, Wales): vaccines, worms, fleas",
+      "year": null
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -4290,12 +4363,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 17433,
-     "system_sha": "095307c222ee5399e1315481214a1c21c08bb4ace9f9a7c2c4ef785d7aed6b95",
+     "system_len": 18062,
+     "system_sha": "fa8b218846eb908375f9d18e4b4366a17eca251d1ad1cf52995a1cba516377d8",
      "temperature": 0.2,
      "user_head": "Species: dog\n\n\nWhen you name diseases that insects carry, one vector per disease, each in its own sentence: never put mosquitoes in a sentence that names leishm",
-     "user_len": 319,
-     "user_sha": "49528831589d6b398f3cda991f78441625eaff0888282e01b8f8ffb751219719"
+     "user_len": 1087,
+     "user_sha": "b55bc36faad3844619d9b03c371d8564be9138eedc046b7c60f3d979ab1f7536"
     }
    ],
    "result": {
@@ -4336,8 +4409,23 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "preventive",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: gov.uk (Inghilterra) e Welsh Government (Galles), codici per il benessere dei cani. id gov-uk-code-of-practice-for-the-welfare-of-dogs-england, gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "English and Welsh dog codes: routine preventive care includes vaccination and treatments against parasites (fleas, worms); the vet is the right person to advise which and when. Welsh code: all dogs need regular worming and flea/tick treatment, against tapeworm too in the countryside. No schedule.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Codes of practice for the welfare of dogs (England, Wales): vaccines, worms, fleas",
+      "year": null
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
@@ -4906,8 +4994,8 @@
      "system_sha": "6654c79484b3ede7fcc838244b1cdee34cb94c741ee5f13e6d68e20cb220d162",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il cane tossisce, cosa può essere?\n\nMedical records the owner allowed you to consult (most recent first; an old exam ma",
-     "user_len": 618,
-     "user_sha": "132430f0140c6e0263c464b31c5f4836c44f528c01ff45b8bb8c8afb32082d07"
+     "user_len": 1332,
+     "user_sha": "37a298a6434e695dad3dda731933f9c5856daba18c190300c4b21e43b3891a5a"
     }
    ],
    "result": {
@@ -4950,18 +5038,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -4987,8 +5089,8 @@
      "system_sha": "b030bdbb569f8963b8d8de6dfe74cb69dda0b808a7bdefa0b5ad3ed43923b749",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il cane tossisce, cosa può essere?\n\nMedical records the owner allowed you to consult (most recent first; an old exam ma",
-     "user_len": 618,
-     "user_sha": "132430f0140c6e0263c464b31c5f4836c44f528c01ff45b8bb8c8afb32082d07"
+     "user_len": 1332,
+     "user_sha": "37a298a6434e695dad3dda731933f9c5856daba18c190300c4b21e43b3891a5a"
     }
    ],
    "result": {
@@ -5031,18 +5133,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -5067,8 +5183,8 @@
      "system_sha": "6654c79484b3ede7fcc838244b1cdee34cb94c741ee5f13e6d68e20cb220d162",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il cane tossisce, cosa può essere?\n\nMedical records: this pet has 1 document(s) in its cartella clinica, but the owner ",
-     "user_len": 785,
-     "user_sha": "78069096667059fc5228bc5d08b35c2a726882b0eb13440ce7ffe9a588b764c7"
+     "user_len": 1499,
+     "user_sha": "e3fbe3373e50674da9281533d700f3fed0f7f951de32c82d6704e5d1b7437456"
     }
    ],
    "result": {
@@ -5111,18 +5227,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -5147,8 +5277,8 @@
      "system_sha": "b030bdbb569f8963b8d8de6dfe74cb69dda0b808a7bdefa0b5ad3ed43923b749",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il cane tossisce, cosa può essere?\n\nMedical records: this pet has 1 document(s) in its cartella clinica, but the owner ",
-     "user_len": 785,
-     "user_sha": "78069096667059fc5228bc5d08b35c2a726882b0eb13440ce7ffe9a588b764c7"
+     "user_len": 1499,
+     "user_sha": "e3fbe3373e50674da9281533d700f3fed0f7f951de32c82d6704e5d1b7437456"
     }
    ],
    "result": {
@@ -5191,18 +5321,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -5227,8 +5371,8 @@
      "system_sha": "6654c79484b3ede7fcc838244b1cdee34cb94c741ee5f13e6d68e20cb220d162",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il cane tossisce, cosa può essere?\n\nMedical records: this pet has 1 document(s) in its cartella clinica, but the owner ",
-     "user_len": 785,
-     "user_sha": "78069096667059fc5228bc5d08b35c2a726882b0eb13440ce7ffe9a588b764c7"
+     "user_len": 1499,
+     "user_sha": "e3fbe3373e50674da9281533d700f3fed0f7f951de32c82d6704e5d1b7437456"
     }
    ],
    "result": {
@@ -5271,18 +5415,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -5307,8 +5465,8 @@
      "system_sha": "b030bdbb569f8963b8d8de6dfe74cb69dda0b808a7bdefa0b5ad3ed43923b749",
      "temperature": 0.2,
      "user_head": "Pet name: Rex\nSpecies: dog\nUser message: Il cane tossisce, cosa può essere?\n\nMedical records: this pet has 1 document(s) in its cartella clinica, but the owner ",
-     "user_len": 785,
-     "user_sha": "78069096667059fc5228bc5d08b35c2a726882b0eb13440ce7ffe9a588b764c7"
+     "user_len": 1499,
+     "user_sha": "e3fbe3373e50674da9281533d700f3fed0f7f951de32c82d6704e5d1b7437456"
     }
    ],
    "result": {
@@ -5351,18 +5509,32 @@
     },
     "sources": [
      {
-      "access_depth": "C",
+      "access_depth": "A",
       "clinical_domain": "clinical",
       "doi": null,
-      "journal": "Veterinary Clinics of North America: Small Animal Practice",
+      "journal": "Fonte: Mattilsynet (Norvegia), Veiledning om hold av hund, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-cane-guida",
       "pmid": null,
-      "snippet": "Persistent coughing requires assessment of duration, respiratory effort, and associated systemic signs.",
+      "snippet": "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less appetite, low mood).",
       "source_url": null,
       "species": "dog",
       "species_scope": null,
       "tier": "B",
-      "title": "Small Animal Coughing: Diagnostic Approach Review",
-      "year": 2022
+      "title": "Dogs: signs to take to the vet (Mattilsynet)",
+      "year": null
+     },
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Contains public sector information licensed under the Open Government Licence v3.0. Fonte: Welsh Government, codice per il benessere dei cani. id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+      "pmid": null,
+      "snippet": "The Welsh dog code says to consult a vet promptly for: drinking much more or less than usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty.",
+      "source_url": null,
+      "species": "dog",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+      "year": null
      }
     ],
     "state": "ADEQUATE_EVIDENCE_FOUND"
@@ -6317,12 +6489,12 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
-     "system_len": 14379,
-     "system_sha": "c5fac5048be2f4c2dc5e48478fe35bcbb3e97147d5aa58c68c3b99cec38ec358",
+     "system_len": 15008,
+     "system_sha": "b030bdbb569f8963b8d8de6dfe74cb69dda0b808a7bdefa0b5ad3ed43923b749",
      "temperature": 0.2,
-     "user_head": "Pet name: Rex\nSpecies: cat\nUser message: Il mio gatto respira male da stamattina.\n\nToday's date: 2026-11-22",
-     "user_len": 107,
-     "user_sha": "a5edd2ba02f29cd15db919b568e676dd4c1b48a1ee3eb30c3a8fea03ff82c041"
+     "user_head": "Pet name: Rex\nSpecies: cat\nUser message: Il mio gatto respira male da stamattina.\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely",
+     "user_len": 517,
+     "user_sha": "6081787fce3069334481eb057e9912a6b0bb89b163f8ba9ab181588465d41e13"
     }
    ],
    "result": {
@@ -6363,8 +6535,23 @@
      "species": null,
      "working_domains": []
     },
-    "sources": [],
-    "state": "NO_RELEVANT_SOURCES"
+    "sources": [
+     {
+      "access_depth": "A",
+      "clinical_domain": "clinical",
+      "doi": null,
+      "journal": "Fonte: Mattilsynet (Norvegia), guida sul gatto, guida e non un obbligo, letta il 9/12/2026. id mattilsynet-gatto-guida",
+      "pmid": null,
+      "snippet": "Mattilsynet recommends the vet at once, instead of waiting to see, for abnormal or laboured breathing, an unsteady gait, lumps under the skin.",
+      "source_url": null,
+      "species": "cat",
+      "species_scope": null,
+      "tier": "B",
+      "title": "Cats: signs to take to the vet at once (Mattilsynet)",
+      "year": null
+     }
+    ],
+    "state": "ADEQUATE_EVIDENCE_FOUND"
    }
   }
  ],
