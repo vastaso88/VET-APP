@@ -7,10 +7,10 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
-import '../../../pets/presentation/widgets/species_figure.dart';
 import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
 
@@ -233,12 +233,15 @@ class _NoPets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return HomeCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    // Straight on the animals card, without a card of its own inside it, and
+    // with the quokka who will answer rather than a generic paw
+    // (col-est-artdirector, 9 Dec).
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       child: Column(
         children: [
           if (!onlyMemories) ...[
-            SpeciesFigure(species: 'Altro', size: petRingAvatarExtent(context, _faceSize)),
+            QuokkaHeadRound(size: petRingAvatarExtent(context, _faceSize)),
             const SizedBox(height: AppSpacing.md),
           ],
           Text(
