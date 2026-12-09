@@ -8,7 +8,6 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, Literal
 
-import httpx
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
@@ -261,6 +260,8 @@ def _verify_plan_totp(admin_id: str, code: str) -> str:
     inspected only after it comes from Supabase over TLS. It is never persisted.
     Return a keyed HMAC, not the TOTP code, for replay protection in Postgres.
     """
+    import httpx  # here, not at the top: only this admin step needs it at run time
+
     token = get_access_token()
     settings = get_container().settings
     if not token:

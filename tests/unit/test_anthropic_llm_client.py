@@ -465,3 +465,24 @@ def test_settings_refuse_an_effort_the_light_calls_cannot_use() -> None:
 def test_settings_require_the_key_for_the_anthropic_provider() -> None:
     with pytest.raises(ValueError, match="ANTHROPIC_API_KEY"):
         Settings(LLM_PROVIDER="anthropic", ANTHROPIC_API_KEY="")  # type: ignore[call-arg]
+
+
+def test_the_sdk_client_is_built_at_the_first_call_with_the_same_options(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Built lazily (cold start), once, with the key, the timeout and one SDK retry."""
+    built: list[dict[str, Any]] = []
+    fake = FakeAnthropic(_message("uno"), _message("due"))
+
+    def build(**options: Any) -> FakeAnthropic:
+        built.append(options)
+        return fake
+
+    monkeypatch.setattr(anthropic, "Anthropic", build)
+    client = AnthropicLLMClient(_settings(anthropic_timeout_seconds=17.0))
+    assert built == []
+
+    assert client.generate(ANSWER).content == "uno"
+    assert client.generate(ANSWER).content == "due"
+    assert built == [{"api_key": "test-key", "timeout": 17.0, "max_retries": 1}]
+    assert len(fake.calls) == 2
