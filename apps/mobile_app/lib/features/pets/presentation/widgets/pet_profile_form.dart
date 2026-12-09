@@ -1954,17 +1954,7 @@ class _IdentityColorPicker extends StatelessWidget {
   final ValueChanged<Color> onChanged;
 
   /// The spoken name of an identity colour.
-  static String nameOf(Color color, AppLocalizations t) => switch (color) {
-        AppIdentityColors.green => t.petsIdentityColorGreen,
-        AppIdentityColors.amber => t.petsIdentityColorAmber,
-        AppIdentityColors.blue => t.petsIdentityColorBlue,
-        AppIdentityColors.terracotta => t.petsIdentityColorTerracotta,
-        AppIdentityColors.teal => t.petsIdentityColorTeal,
-        AppIdentityColors.violet => t.petsIdentityColorViolet,
-        AppIdentityColors.coral => t.petsIdentityColorCoral,
-        AppIdentityColors.olive => t.petsIdentityColorOlive,
-        _ => t.petsFormIdentityColor,
-      };
+  static String nameOf(Color color, AppLocalizations t) => petIdentityColorName(color, t);
 
   @override
   Widget build(BuildContext context) {
