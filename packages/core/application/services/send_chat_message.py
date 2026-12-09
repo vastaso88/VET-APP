@@ -489,7 +489,18 @@ class SendChatMessageService:
             except Exception:
                 latest = None
             if latest is not None:
-                return weight_label_with_date(latest, today)
+                # how long ago, computed here (Luca: a weighing of two days before was «di ieri»)
+                days = (today - latest.measured_at).days
+                ago = (
+                    " (today)"
+                    if days == 0
+                    else " (yesterday)"
+                    if days == 1
+                    else f" ({days} days before today)"
+                    if days > 1
+                    else ""
+                )
+                return weight_label_with_date(latest, today) + ago
         return pet_profile.weight_label
 
     def _weight_history(

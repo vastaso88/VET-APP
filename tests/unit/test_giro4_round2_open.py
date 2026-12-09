@@ -452,7 +452,8 @@ def test_the_fact_notes_keep_their_snippets_whole_and_name_their_licence() -> No
         assert note.source_url and note.journal, note.title
         assert any(
             mark in note.journal
-            for mark in ("Open Government Licence", "CC BY", "Bundesgesetzblatt")
+            # Mattilsynet: a guide (VR), said as «Mattilsynet recommends» (cards of 9/12)
+            for mark in ("Open Government Licence", "CC BY", "Bundesgesetzblatt", "Mattilsynet")
         ), note.title
 
 

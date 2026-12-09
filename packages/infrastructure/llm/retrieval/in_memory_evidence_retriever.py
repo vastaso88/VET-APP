@@ -1,8 +1,11 @@
+import re
+
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
     EvidenceRetriever,
 )
 from packages.core.domain.knowledge.models import EvidenceSource
+from packages.core.domain.safety.emergency_patterns import normalize_for_matching
 from packages.infrastructure.llm.retrieval.curated_awareness_evidence_retriever import (
     AWARENESS_CATALOG,
     awareness_sources_for,
@@ -114,16 +117,34 @@ QUERY_HINTS: dict[str, tuple[str, ...]] = {
 }
 
 
+# A review on one disease only when the question is about it (collaudo round 2, Giulia: «Small
+# Animal Coughing» under a question on a puppy's sleep; it came for every clinical question).
+_ONLY_ON_ITS_TOPIC = {
+    "Small Animal Coughing: Diagnostic Approach Review": re.compile(
+        r"\b(?:toss\w*|cough\w*|husten\w*|tou\w*|tos)\b"
+    ),
+    "2024 Feline Chronic Kidney Disease Review": re.compile(
+        r"\b(?:ren[ei]|renal\w*|kidney\w*|niere\w*|rein\w*|rinon\w*|insufficienza renale|"
+        r"creatinin\w*|urea|sdma|beve (?:tanto|molto|di piu)|drinks? (?:a lot|more))\b"
+    ),
+}
+
+
 class InMemoryEvidenceRetriever(EvidenceRetriever):
     def retrieve(self, request: EvidenceRetrievalRequest) -> list[EvidenceSource]:
         domain = self._domain_from_request(request)
         catalog = _GENERIC_CATALOG + HUSBANDRY_CATALOG + awareness_sources_for(request.query)
+        query = normalize_for_matching(request.query)
         results = [
             source
             for source in catalog
             if (source.species == request.species or source.species == "other")
             and (source.species_scope is None or request.species in source.species_scope)
             and source.clinical_domain == domain
+            and (
+                source.title not in _ONLY_ON_ITS_TOPIC
+                or bool(_ONLY_ON_ITS_TOPIC[source.title].search(query))
+            )
         ]
         return results[: request.max_results]
 

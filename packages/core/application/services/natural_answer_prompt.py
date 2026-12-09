@@ -396,11 +396,26 @@ _SHORT_ANSWER = (
     "no extra advice. If a vet is needed now, that comes first, with its reason: the limit "
     "never cuts it."
 )
+# Collaudo round 2 (Luca «Resta calma», Pina «decidere da sola»): the app does not know the
+# owner's gender.
+_OWNERS_GENDER_UNKNOWN = (
+    "THE OWNER'S GENDER IS UNKNOWN. Never give the owner a gendered form (Italian 'calma/calmo', "
+    "'sola/solo', 'preoccupata/preoccupato'; the same in Spanish and French): use a form that "
+    "assumes none ('Mantieni la calma', 'decidere senza un parere', 'è normale preoccuparsi')."
+)
+# Collaudo round 2 (Chloe, F38): «tu» inside replies with «vous» and «Sie».
+_ONE_FORM_OF_ADDRESS = (
+    "ONE FORM OF ADDRESS. Keep one form of address through the whole reply: the one the owner "
+    "uses; when it is unclear, French 'vous', German 'Sie', Spanish 'tú' (as the app's fixed "
+    "texts). Never mix 'tu' and 'vous', 'du' and 'Sie', 'tú' and 'usted' in one reply."
+)
 # Reproduced 24/11/2026: "mange plus depuis 10 jours" was read as "eats more".
 _SPOKEN_FRENCH = (
-    "SPOKEN FRENCH. The message says a verb followed by 'plus' (or 'pu') without 'ne' ('mange "
-    "plus depuis 10 jours', 'bouge plus'): in spoken French the 'ne' is dropped, so it means it "
-    "NO LONGER does it (it has stopped eating, moving...), not that it does it more. Treat it so. "
+    "SPOKEN FRENCH. The message, or an earlier message of the owner in this conversation, says "
+    "a verb followed by 'plus' (or 'pu') without 'ne' ('mange plus depuis 10 jours', 'bouge "
+    "plus'): in spoken French the 'ne' is dropped, so it means it NO LONGER does it (it has "
+    "stopped eating, moving...), not that it does it more nor that it does it less. Treat it so, "
+    "in whatever language you answer. "
     "Drinking and urinating are the exception ('boit plus', 'urine plus'): both senses are "
     "common. Name both, the worse first: if it no longer drinks or urinates, the vet now; if "
     "it does it more, a visit soon; and ask which one. If any other sense is still open, say "
@@ -983,6 +998,8 @@ def build_system_prompt(
         parts.append(_FIRST_AID_AS_GIVEN)
         parts.append(_SIZES_NEED_A_SOURCE)
         parts.append(_CHECK_BEFORE_ALARM)
+        parts.append(_OWNERS_GENDER_UNKNOWN)
+        parts.append(_ONE_FORM_OF_ADDRESS)
         if dose_only:
             parts.append(_DOSE_ONLY_V2)
         if owner_health:

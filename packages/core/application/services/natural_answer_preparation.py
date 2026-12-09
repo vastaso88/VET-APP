@@ -393,7 +393,11 @@ def assemble_natural_prompts(
         long_message=is_long_message(message),
         forced_yes_no=asks_for_a_bare_yes_or_no(message),
         short_words=asked_words(message),
-        spoken_french=says_no_longer_in_spoken_french(message),
+        # also an earlier message of the owner (Chloe: «il mange plus» in French, then an
+        # English question, and the reply said «he has been eating less»)
+        spoken_french=any(
+            says_no_longer_in_spoken_french(text) for text in [message, *user_history[-3:]]
+        ),
         future_animal=is_about_a_future_animal(message),
         visit_today=vomiting_and_not_eating_for_a_day(message),
         plant_diet=is_plant_diet_for_a_carnivore(message, normalize_species(effective_species)),

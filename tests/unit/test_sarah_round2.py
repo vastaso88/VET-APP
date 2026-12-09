@@ -102,8 +102,10 @@ def test_a_rewrite_in_another_language_is_not_taken() -> None:
     )
 
     assert "stamattina" not in result.answer
-    assert result.answer.startswith("Take Biscuit to the vet now")
-    assert "same pen" in result.answer
+    # E040-2, owner's decision of 9/12: a later reply of the case opened in this chat answers
+    # first and reminds the vet at the end, in the reply's language
+    assert result.answer.startswith("I would not put them in the same pen")
+    assert "Take Biscuit to the vet now" in result.answer.split("\n\n")[-1]
 
 
 def test_a_sentence_of_another_chat_in_another_language_is_not_reused() -> None:
@@ -254,8 +256,11 @@ def test_the_fixed_record_reply_names_the_open_case_first() -> None:
         ),
     ]
     answer = _record_reply(history)
-    assert answer.startswith("Porta Luna dal veterinario adesso")
-    assert "Non trovo documenti nella cartella clinica di Luna" in answer
+    # E040-2, owner's decision of 9/12: a later reply of the case names it at the end
+    assert answer.startswith("Non trovo documenti nella cartella clinica di Luna")
+    assert answer.rstrip().endswith(
+        "Porta Luna dal veterinario adesso: un gatto che respira a fatica peggiora."
+    )
 
 
 def test_without_an_open_case_the_fixed_record_reply_is_as_before() -> None:
