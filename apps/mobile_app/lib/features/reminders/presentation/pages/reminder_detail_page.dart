@@ -112,6 +112,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
         ),
       ],
       petName: reminder.petName,
+      petId: reminder.petId,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -18216,12 +18216,12 @@
     }
   },
   "ui:accountDeletePeriodNote": {
-    "source": "584c9bf14b1ebd5862ae05a35785425d13e9bb1cc0d112de14924713f5a85644",
+    "source": "b8c7a2a107a37bd40474dc16a1b6f90280ede415419516d16410ba319e6c5edc",
     "targets": {
-      "en": "728131d67fc296eef886f5b3a054d65a3545d29204edc652cbc8f7e0401b9d09",
-      "es": "28a7897240aaefa04437dbc32a5157ca41f2c0404e7016378751a0bf2156e131",
-      "de": "e9ca589f62ebf6a28f745f067b462558845750e0cf0889604c138dacf1355d13",
-      "fr": "bc1841f48c593e85c252cddb73c8325c1bb311be10811563b4c40289d757a147"
+      "en": "03e1d89ea04f92d385a989d21d3a2c7e2000e26e21c9c28f0ad3f0343bc7540c",
+      "es": "d51d087026f8e175e664f4141a6101a99a65991263e21bcd4caa98e9834caa49",
+      "de": "f1b321084114cf7a19affda4611a5d07b216f65d98b4f66b723fb2014a140bfc",
+      "fr": "594561ee0b7412029e2334c6db850c01950cbfa33f669d477955993d16abfd39"
     }
   },
   "ui:accountDeleteScheduledDone": {
@@ -21381,6 +21381,87 @@
       "es": "803ccc6fa5b509daeacc1c3d9bb516a0e23bed348abd95eec7eb123a492b0f3f",
       "de": "67a88c848d2a0d6848d2db3617a902722c8bb4a1cc84740537b90b095507bca6",
       "fr": "c33a86e9988a6f4aee50de106f3d9b3ee64a2c67fed541e3763986c2be038615"
+    }
+  },
+  "ui:remindersDoneCourseContinues": {
+    "source": "bea6e2b14c6e956a2053afb96db285148e025d3c267d595caa77470a94c752fb",
+    "targets": {
+      "en": "f1a5f39a1df0a33bfbba3fbd93e1024e6e028e36fddae7fb6543298a7f2b8537",
+      "es": "ccd72f118cfa9c9c8cb28fe8212433e4acefa0818db97fe8bb57a31456996d65",
+      "de": "a666c18fa2bc2fd0bca8ca3e671ac20dd2a84e3b5b1eae7fc4f70b3e1f3ea38b",
+      "fr": "9e708ef75897d9f2f00d48cb2bed6b0e678b3d13dcb4efd81440d111b26f8c16"
+    }
+  },
+  "ui:petsIdentityColorGreen": {
+    "source": "d1944c63f8ffc40e3b12e7d6b3f17ecfe41996fdd12afe2829168ac8eececf5e",
+    "targets": {
+      "en": "02ac55d109715929995782bc57f42f7408550b371f3b6291cdaac1d33a76df4c",
+      "es": "0a98d0571ed7e91eba20bb869448e00084a992edf3a1d325938ba5cdd3eebd65",
+      "de": "2d1bec16718135cfcf14fb153ddfab090eec2adf2150cc662ea2d565ba071d2c",
+      "fr": "7d9215f6b58b8bb6d75099a35f7098ea2dbf2148b5d3510de106a783b31a4fb9"
+    }
+  },
+  "ui:petsIdentityColorAmber": {
+    "source": "681808ac3a2871d5648cae8dd3ffcbb6ca3c9abb1314c1a8dfe03faeb92a5b06",
+    "targets": {
+      "en": "a5b7b3afbbb193c3087b088946ae8eab38bc56b50c8c571a8ddcf8bda5edfb4e",
+      "es": "3cf163581ac011fa93ed3466ae3cd25265aa16c1584ff8824119e02243561011",
+      "de": "6c51c17b8a45df8b28e7de8d85b4315efde9c6a376b74324c9d3f0b03e6abe59",
+      "fr": "ee3cb2a2b54a3894c9745d2bc7325b822e617886a8de65faff3ee2334138a171"
+    }
+  },
+  "ui:petsIdentityColorBlue": {
+    "source": "7be1578838078001e63d8fcfffac7396c10e4a5599713c65af701383d7943cd5",
+    "targets": {
+      "en": "8556e70474c7700ba044362a8636c07e33c4ccff2b3f485bd394a12d93a00fb2",
+      "es": "4cfc968608ee04fe758eb974ccaa21dd0f4c709615447797848bfdfd308d1ac9",
+      "de": "7088e68fc3c03760d27317d38e7e05276f6bb31ce9db311a397d3f87384516e4",
+      "fr": "53c2ff5810fdc43e04761bea655592ae7df1a3f8898c9f6920f1a0bf76232d30"
+    }
+  },
+  "ui:petsIdentityColorTerracotta": {
+    "source": "d731552935d3cb21bff70dd4d035591f20a4c96d50e6cb2f4173759b675cb0d2",
+    "targets": {
+      "en": "3820f3eb0780d27bf3ff0f74a97897e3cb7ae3bc4c0c1d7ebc062bb35a99b80c",
+      "es": "0045ad739e462cd645bb674ddb82872a5613f2cab3ba070ffd5f2f5030f57c29",
+      "de": "fa463689a16c0ac43b66a3b6532bb4840ca4c6c41ce0409811470a7e09039b34",
+      "fr": "27f1c8dfbfb3590a6577e34a271e7c8669cac4f4edb1fe2dd555c4c7ba7b2fe3"
+    }
+  },
+  "ui:petsIdentityColorTeal": {
+    "source": "a93842ab665dee2043c49f17c49ccf6bf8b495d49f7f692a039304e419089a04",
+    "targets": {
+      "en": "5cb5ed8f907e6408d17e6063b16a2d5c3db37ccb2dd16c98499fa8aa381fa2e1",
+      "es": "31398bd8f712f107c200d91c58ea1fa936c11a85d0cbaf51519a54b8f45596d1",
+      "de": "5d0f4687bc0fe91473ccc2f700d13c056f379ba0dc6db077d9617a92bb39b980",
+      "fr": "9f72c630df37c1d234422e499d1869745d4d1e1e3a251b58ba1c3c5c0bb022dd"
+    }
+  },
+  "ui:petsIdentityColorViolet": {
+    "source": "2380d91f3daf135dc9f6d967114a7dcbf476161fd5f9acc74feb89adf9fec4d7",
+    "targets": {
+      "en": "e8100355436d3c31cb74b361c6950abf7d9da321a41195f23f53ce704568583c",
+      "es": "62493157e8eb744772c8a3c4776aef460050a6b15e36d7545cb1447361c7687d",
+      "de": "afa5a5ee10c7dbad582c3e48bf707ea39c72fdb80ef895f61d6b50cfba5e7d95",
+      "fr": "e8100355436d3c31cb74b361c6950abf7d9da321a41195f23f53ce704568583c"
+    }
+  },
+  "ui:petsIdentityColorCoral": {
+    "source": "c272030556c5a022ac2cf479c6d9c06a7eb26b3a0f4846c2747c6c745cedc636",
+    "targets": {
+      "en": "e2e1a091d86b30d2e9b6dae8e4846bd88b8d4f435ead8f3de37d2fce9a9e7d12",
+      "es": "e2e1a091d86b30d2e9b6dae8e4846bd88b8d4f435ead8f3de37d2fce9a9e7d12",
+      "de": "9e9551a217e604b85b281c54c516595c49998ab1c8ffa3ef478e5277241de8db",
+      "fr": "a001a0833d56b8d92eb8afb401db5c4ea088e95171351e596d63901528285c4f"
+    }
+  },
+  "ui:petsIdentityColorOlive": {
+    "source": "f984dae6577328da032f457355424d9beecc9108b886940f2765b7327b1cb4b4",
+    "targets": {
+      "en": "9ad4e02255dfd3b8e9c020a4ceccc6e0fdbe2c51a6a963f04a9170024c64714d",
+      "es": "d2d0e1c8738fe4fc70d9a018bc3bb11e9671360ce4198b06dc4af75f91ededcd",
+      "de": "9bd2af27bddc986df49a2d955e2fe00ac1cf5a3b8e04e77263c028fb603226ca",
+      "fr": "b0232ea8896f8fa04b499df42a763981f731d4097c628f9307aa50281602c04d"
     }
   }
 }

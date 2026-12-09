@@ -8,12 +8,14 @@ import '../../../../shared/auth/current_user.dart';
 import '../../../../shared/config/app_runtime_config_loader.dart';
 import '../../../shared/date/calendar_days.dart';
 import '../../pets/data/pet_demo_store.dart';
+import '../../pets/domain/pet_models.dart';
 import '../domain/record_category.dart';
 
 class MedicalRecordEntry {
   const MedicalRecordEntry({
     required this.id,
     required this.petName,
+    this.petId,
     required this.title,
     required this.subtitle,
     required this.meta,
@@ -31,6 +33,12 @@ class MedicalRecordEntry {
 
   final String id;
   final String petName;
+
+  /// The pet's id (`clinical_events.pet_id`, NOT NULL on the table): read with
+  /// every record from the server and set by every save path. Two pets may
+  /// share a name, so lists and saves go by this id; null only on a record
+  /// built without it (preview/demo entries), where [petName] stands in.
+  final String? petId;
   final String title;
   final String subtitle;
   final String meta;
@@ -66,6 +74,7 @@ class MedicalRecordEntry {
   DateTime get sortDate => eventDate ?? createdOn ?? DateTime.fromMillisecondsSinceEpoch(0);
 
   MedicalRecordEntry copyWith({
+    String? petId,
     String? title,
     RecordCategory? category,
     String? subtype,
@@ -76,6 +85,7 @@ class MedicalRecordEntry {
     return MedicalRecordEntry(
       id: id,
       petName: petName,
+      petId: petId ?? this.petId,
       title: title ?? this.title,
       subtitle: subtitle,
       meta: meta,
@@ -147,10 +157,11 @@ class MedicalRecordsRepository {
       throw MedicalRecordSaveException(appL10n.medicalSaveNoSession);
     }
     await PetDemoStore.instance.ensureHydrated();
-    final petId = PetDemoStore.instance.byName(record.petName)?.id;
+    final petId = resolveRecordPetId(record, PetDemoStore.instance);
     if (petId == null) {
       throw MedicalRecordSaveException(appL10n.medicalSavePetNotSynced(record.petName));
     }
+    final saved = record.petId == petId ? record : record.copyWith(petId: petId);
 
     final now = DateTime.now().toUtc();
     final legacyRow = <String, Object?>{
@@ -191,8 +202,8 @@ class MedicalRecordsRepository {
       final refusal = handlePlanRefusal(error);
       throw MedicalRecordSaveException(refusal?.message ?? appL10n.medicalSaveFailed);
     }
-    _savedThisSession.removeWhere((item) => item.id == record.id);
-    _savedThisSession.add(record);
+    _savedThisSession.removeWhere((item) => item.id == saved.id);
+    _savedThisSession.add(saved);
     changes.value++;
   }
 
@@ -414,6 +425,21 @@ class MedicalRecordsRepository {
   }
 }
 
+/// Whether [record] is about [pet]: by id (two pets may share a name), by name
+/// only for a record that has no id. What the pet's records tab and each
+/// category page show.
+bool recordIsOfPet(MedicalRecordEntry record, PetProfile pet) {
+  final id = record.petId;
+  if (id != null) return id == pet.id;
+  return record.petName == pet.name;
+}
+
+/// The `pet_id` a new record is saved with: its own id when it has one (every
+/// save path sets it), the pet with that name only for a record built without
+/// it. Null when no such pet is known here.
+String? resolveRecordPetId(MedicalRecordEntry record, PetDemoStore pets) =>
+    record.petId ?? pets.byName(record.petName)?.id;
+
 /// A write to the server that did not happen. The message is shown to the owner.
 class MedicalRecordSaveException implements Exception {
   const MedicalRecordSaveException(this.message);
@@ -451,6 +477,7 @@ MedicalRecordEntry medicalRecordFromRow(Map<String, dynamic> row) {
   return MedicalRecordEntry(
     id: (row['id'] ?? '').toString(),
     petName: (row['pet_name'] ?? '').toString(),
+    petId: row['pet_id']?.toString(),
     title: (row['title'] ?? appL10n.medicalDefaultRecordTitle).toString(),
     subtitle: (row['subtitle'] ?? '').toString(),
     meta: (row['meta'] ?? '').toString(),

@@ -111,3 +111,33 @@ def test_the_chats_own_advice_is_not_something_the_owner_did() -> None:
     assert without_what_the_owner_never_did(told, ["Ho messo un termometro sotto la lampada."]) == (
         told
     )
+
+
+def test_english_capitals_of_the_rules_never_reach_a_reply_in_another_language() -> None:
+    # est-chat on 1eae58f8: «NOW» in an Italian reply, copied from a rule of the prompt
+    from packages.core.domain.conversation.known_slips import without_known_slips
+
+    assert without_known_slips("Porta Draco dal veterinario NOW, senza aspettare.", "it") == (
+        "Porta Draco dal veterinario adesso, senza aspettare."
+    )
+    assert without_known_slips("NOW: chiama il veterinario.", "it") == (
+        "Adesso: chiama il veterinario."
+    )
+    assert without_known_slips("Llévala al veterinario RIGHT NOW.", "es") == (
+        "Llévala al veterinario ahora mismo."
+    )
+    assert without_known_slips("Fahren Sie TODAY zum Tierarzt.", "de") == (
+        "Fahren Sie heute zum Tierarzt."
+    )
+    english = "Take him to the vet NOW."
+    assert without_known_slips(english, "en") == english
+
+
+def test_the_prompts_never_write_now_in_capitals() -> None:
+    import re
+
+    from packages.core.application.services import natural_answer_prompt
+
+    source = open(natural_answer_prompt.__file__, encoding="utf-8").read()
+    texts = re.findall(r'"([^"\n]*)"', source)
+    assert not [t for t in texts if re.search(r"\bNOW\b", t)]

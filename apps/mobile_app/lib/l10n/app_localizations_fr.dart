@@ -2087,6 +2087,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormIdentityColor => 'Couleur d\'identification';
 
   @override
+  String get petsIdentityColorGreen => 'Vert';
+
+  @override
+  String get petsIdentityColorAmber => 'Ambre';
+
+  @override
+  String get petsIdentityColorBlue => 'Bleu';
+
+  @override
+  String get petsIdentityColorTerracotta => 'Terre cuite';
+
+  @override
+  String get petsIdentityColorTeal => 'Bleu canard';
+
+  @override
+  String get petsIdentityColorViolet => 'Violet';
+
+  @override
+  String get petsIdentityColorCoral => 'Corail';
+
+  @override
+  String get petsIdentityColorOlive => 'Vert olive';
+
+  @override
   String get petsFormNameLabel => 'Nom';
 
   @override
@@ -7004,6 +7028,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remindersDoneDismissed => 'Marqué comme non fait.';
 
   @override
+  String get remindersDoneCourseContinues =>
+      'La cure continue : les jours restants sont toujours prévus.';
+
+  @override
   String get remindersPostponeTitle =>
       'Quand souhaitez-vous que je vous le rappelle ?';
 
@@ -7675,8 +7703,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '# jours',
-      one: '# jour',
+      other: '$days jours',
+      one: '$days jour',
     );
     return 'Le compte sera désactivé immédiatement. Pendant $_temp0, vous pouvez changer d\'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le $date, nous supprimerons le compte et vos données, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression.';
   }

@@ -2089,6 +2089,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsFormIdentityColor => 'Kennfarbe';
 
   @override
+  String get petsIdentityColorGreen => 'Grün';
+
+  @override
+  String get petsIdentityColorAmber => 'Bernstein';
+
+  @override
+  String get petsIdentityColorBlue => 'Blau';
+
+  @override
+  String get petsIdentityColorTerracotta => 'Terrakotta';
+
+  @override
+  String get petsIdentityColorTeal => 'Petrol';
+
+  @override
+  String get petsIdentityColorViolet => 'Violett';
+
+  @override
+  String get petsIdentityColorCoral => 'Koralle';
+
+  @override
+  String get petsIdentityColorOlive => 'Olivgrün';
+
+  @override
   String get petsFormNameLabel => 'Name';
 
   @override
@@ -6994,6 +7018,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersDoneDismissed => 'Als nicht erledigt markiert.';
 
   @override
+  String get remindersDoneCourseContinues =>
+      'Die Kur geht weiter: Die restlichen Tage bleiben geplant.';
+
+  @override
   String get remindersPostponeTitle => 'Wann möchten Sie erinnert werden?';
 
   @override
@@ -7665,8 +7693,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '# Tage',
-      one: '# Tag',
+      other: '$days Tage',
+      one: '$days Tag',
     );
     return 'Das Konto wird sofort deaktiviert. $_temp0 lang können Sie es sich anders überlegen: Melden Sie sich mit derselben E-Mail-Adresse an (setzen Sie bei Bedarf das Passwort zurück) und brechen Sie die Löschung ab. Nach dem $date löschen wir das Konto und Ihre Daten endgültig, ohne Wiederherstellungsmöglichkeit. Es bleibt ein Code ohne Ihren Namen und Ihre E-Mail-Adresse, der die Löschung belegt.';
   }

@@ -1126,6 +1126,14 @@
   "petsEditMemorialAction": "Move to memories",
   "petsFormAddSpecies": "Add species",
   "petsFormIdentityColor": "Identification color",
+  "petsIdentityColorGreen": "Green",
+  "petsIdentityColorAmber": "Amber",
+  "petsIdentityColorBlue": "Blue",
+  "petsIdentityColorTerracotta": "Terracotta",
+  "petsIdentityColorTeal": "Teal",
+  "petsIdentityColorViolet": "Violet",
+  "petsIdentityColorCoral": "Coral",
+  "petsIdentityColorOlive": "Olive",
   "petsFormNameLabel": "Name",
   "petsFormNameHint": "Moka",
   "petsFormNameError": "Enter the pet's name.",
@@ -4133,6 +4141,7 @@
   },
   "remindersDoneMarked": "Marked as done.",
   "remindersDoneDismissed": "Marked as not done.",
+  "remindersDoneCourseContinues": "The course goes on: the days left are still planned.",
   "remindersPostponeTitle": "When would you like to be reminded?",
   "remindersPostponeOneHour": "In 1 hour",
   "remindersPostponeEvening": "This evening",
@@ -4336,7 +4345,7 @@
   "authRecoverLogin": "Sign in with the same email",
   "authRecoverReset": "Reset the password",
   "authRecoverExpired": "If the period is over, the account and its data have been deleted: you can create a new account with the same email.",
-  "accountDeletePeriodNote": "The account will be deactivated right away. For {days, plural, one{# day} other{# days}} you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After {date} we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.",
+  "accountDeletePeriodNote": "The account will be deactivated right away. For {days, plural, one{{days} day} other{{days} days}} you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After {date} we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {

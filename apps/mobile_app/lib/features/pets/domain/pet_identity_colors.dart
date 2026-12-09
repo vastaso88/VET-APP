@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../design_system/tokens/app_colors.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Curated, mutually distinguishable colors a pet owner can pick as their
 /// pet's identity color — used for the small avatar badge, the Home
@@ -24,3 +25,16 @@ Color defaultIdentityColorForIndex(int index) =>
 Color defaultIdentityColorForId(String id) => defaultIdentityColorForIndex(
       id.codeUnits.fold(0, (sum, unit) => (sum * 31 + unit) & 0x3fffffff),
     );
+
+/// The spoken name of an identity colour (screen readers), or the generic label for any other.
+String petIdentityColorName(Color color, AppLocalizations t) => switch (color) {
+      AppIdentityColors.green => t.petsIdentityColorGreen,
+      AppIdentityColors.amber => t.petsIdentityColorAmber,
+      AppIdentityColors.blue => t.petsIdentityColorBlue,
+      AppIdentityColors.terracotta => t.petsIdentityColorTerracotta,
+      AppIdentityColors.teal => t.petsIdentityColorTeal,
+      AppIdentityColors.violet => t.petsIdentityColorViolet,
+      AppIdentityColors.coral => t.petsIdentityColorCoral,
+      AppIdentityColors.olive => t.petsIdentityColorOlive,
+      _ => t.petsFormIdentityColor,
+    };

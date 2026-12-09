@@ -22,6 +22,8 @@ class TypedDateField extends StatefulWidget {
     this.validator,
     this.style,
     this.onChanged,
+    this.fieldKey,
+    this.autovalidateMode,
     super.key,
   });
 
@@ -30,6 +32,12 @@ class TypedDateField extends StatefulWidget {
   final TextStyle? style;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
+
+  /// Key of the inner form field, to validate this field alone.
+  final GlobalKey<FormFieldState<String>>? fieldKey;
+
+  /// The field's own validation mode (the form's one when null).
+  final AutovalidateMode? autovalidateMode;
 
   /// Opens the calendar and writes the picked date into [controller].
   final FutureOr<void> Function() onPick;
@@ -70,8 +78,10 @@ class _TypedDateFieldState extends State<TypedDateField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      key: widget.fieldKey,
       controller: widget.controller,
       focusNode: _focus,
+      autovalidateMode: widget.autovalidateMode,
       keyboardType: TextInputType.number,
       inputFormatters: const [DateInputFormatter()],
       validator: widget.validator,

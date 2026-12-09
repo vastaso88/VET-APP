@@ -85,6 +85,46 @@ class PlannedNotification {
 /// Start of the payload of a notification that belongs to a reminder.
 const kReminderPayloadPrefix = 'reminder:';
 
+/// The id each notification of [plan] is given on the phone: the same for the
+/// same notification at every re-plan, different between notifications. Android
+/// keys what a tap opens by this id and rewrites it when another notification
+/// arrives with the same one: ids by position in the plan let a notification
+/// already in the shade open another reminder after a re-plan.
+List<int> notificationIds(List<PlannedNotification> plan) {
+  final used = <int>{};
+  return [
+    for (final notification in plan) _freeId(_stableHash(_identity(notification)), used),
+  ];
+}
+
+String _identity(PlannedNotification n) => [
+      n.category.name,
+      n.petId ?? '',
+      n.payload ?? '',
+      n.at.toIso8601String(),
+      n.title,
+    ].join('|');
+
+/// FNV-1a over the UTF-16 code units, 31 bits (Android ids are positive ints).
+int _stableHash(String text) {
+  var hash = 0x811c9dc5;
+  for (final unit in text.codeUnits) {
+    hash ^= unit;
+    // × 16777619, in shifts: no product beyond 2^53 where ints are doubles (web).
+    hash = (hash + (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24)) &
+        0xffffffff;
+  }
+  return hash & 0x7fffffff;
+}
+
+int _freeId(int id, Set<int> used) {
+  var candidate = id;
+  while (!used.add(candidate)) {
+    candidate = (candidate + 1) & 0x7fffffff;
+  }
+  return candidate;
+}
+
 /// Start of the payload of a memory notification (Ricordi):
 /// `memory:<petId>:birthday`, `memory:<petId>:walk:<walkId>`,
 /// `memory:<petId>:photos`.

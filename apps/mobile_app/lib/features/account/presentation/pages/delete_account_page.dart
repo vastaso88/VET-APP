@@ -26,7 +26,10 @@ import '../../../../shared/widgets/app_card.dart';
 /// The owner must type their password and tick that they understand; the
 /// backend then erases their data and the sign-in account.
 class DeleteAccountPage extends StatefulWidget {
-  const DeleteAccountPage({super.key});
+  const DeleteAccountPage({super.key, this.deletionSource});
+
+  /// Where the period to change one's mind is read (tests pass a fake).
+  final AccountDeletionRemoteDataSource? deletionSource;
 
   @override
   State<DeleteAccountPage> createState() => _DeleteAccountPageState();
@@ -42,9 +45,16 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   String? _failure;
 
   /// The backend's period to change one's mind (a setting, read from there).
-  /// Null until known, and for an account closed for age, which is erased at
-  /// once with no period.
-  DeletionStatus? _period;
+  /// Until it answers, or if it cannot be reached, the default period is
+  /// shown, so the note is there from the first frame and the form does not
+  /// move when the answer arrives.
+  int _graceDays = DeletionStatus.defaultGraceDays;
+
+  /// True once the backend has answered with its period.
+  bool _periodFromServer = false;
+
+  /// An account closed for age is erased at once, with no period.
+  bool get _hasPeriod => AgeStore.instance.status.band != AgeBand.underMinimum;
 
   @override
   void initState() {
@@ -53,20 +63,23 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   }
 
   Future<void> _loadPeriod() async {
-    if (AgeStore.instance.status.band == AgeBand.underMinimum) return;
-    final result = await HttpAccountDeletionRemoteDataSource().fetch();
+    if (!_hasPeriod) return;
+    final source = widget.deletionSource ?? HttpAccountDeletionRemoteDataSource();
+    final result = await source.fetch();
     if (!mounted) return;
     result.fold(
-      onSuccess: (status) => setState(() => _period = status),
+      onSuccess: (status) => setState(() {
+        _graceDays = status.graceDays;
+        _periodFromServer = true;
+      }),
+      // The default note stays.
       onFailure: (_) {},
     );
   }
 
   /// The day the account would be erased if the owner confirmed now.
-  DateTime? _erasureDay() {
-    final period = _period;
-    return period == null ? null : DateTime.now().add(Duration(days: period.graceDays));
-  }
+  DateTime? _erasureDay() =>
+      _hasPeriod ? DateTime.now().add(Duration(days: _graceDays)) : null;
 
   @override
   void dispose() {
@@ -161,11 +174,11 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                 ],
               ),
             ),
-            if (_period != null) ...[
+            if (_hasPeriod) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.accountDeletePeriodNote(
-                  _period!.graceDays,
+                  _graceDays,
                   formatAppDate(_erasureDay()!, appNumericDatePattern()),
                 ),
                 style: AppTextStyles.body.copyWith(color: AppColors.text),
@@ -203,7 +216,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               onPressed: _understood && !_deleting ? () => unawaited(_delete()) : null,
               child: _deleting ? const PetLoader.small() : Text(l10n.accountDeleteSubmit),
             ),
-            if (_period != null)
+            if (_periodFromServer)
               TextButton(
                 onPressed: _understood && !_deleting ? () => unawaited(_delete(immediate: true)) : null,
                 style: TextButton.styleFrom(foregroundColor: AppColors.danger),

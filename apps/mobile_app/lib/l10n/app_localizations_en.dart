@@ -2058,6 +2058,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petsFormIdentityColor => 'Identification color';
 
   @override
+  String get petsIdentityColorGreen => 'Green';
+
+  @override
+  String get petsIdentityColorAmber => 'Amber';
+
+  @override
+  String get petsIdentityColorBlue => 'Blue';
+
+  @override
+  String get petsIdentityColorTerracotta => 'Terracotta';
+
+  @override
+  String get petsIdentityColorTeal => 'Teal';
+
+  @override
+  String get petsIdentityColorViolet => 'Violet';
+
+  @override
+  String get petsIdentityColorCoral => 'Coral';
+
+  @override
+  String get petsIdentityColorOlive => 'Olive';
+
+  @override
   String get petsFormNameLabel => 'Name';
 
   @override
@@ -6926,6 +6950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersDoneDismissed => 'Marked as not done.';
 
   @override
+  String get remindersDoneCourseContinues =>
+      'The course goes on: the days left are still planned.';
+
+  @override
   String get remindersPostponeTitle => 'When would you like to be reminded?';
 
   @override
@@ -7589,8 +7617,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '# days',
-      one: '# day',
+      other: '$days days',
+      one: '$days day',
     );
     return 'The account will be deactivated right away. For $_temp0 you can change your mind: sign in with the same email (reset the password if needed) and cancel the deletion. After $date we delete the account and your data, with no way to recover them. A code remains, without your name or email, that proves the deletion.';
   }

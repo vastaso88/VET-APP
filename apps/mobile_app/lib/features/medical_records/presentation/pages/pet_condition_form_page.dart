@@ -238,6 +238,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
       MedicalRecordEntry(
         id: widget.existing?.id ?? id,
         petName: widget.pet.name,
+        petId: widget.pet.id,
         title: name,
         subtitle: '',
         meta: '',

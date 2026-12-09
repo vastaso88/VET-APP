@@ -148,7 +148,11 @@ Future<void> _editDetails(
   await Navigator.of(context).push<MedicalRecordEntry>(
     MaterialPageRoute(
       builder: (_) =>
-          MedicalRecordUploadPage(petName: record.petName, existing: record),
+          MedicalRecordUploadPage(
+            petName: record.petName,
+            petId: record.petId,
+            existing: record,
+          ),
     ),
   );
   onChanged();

@@ -2076,6 +2076,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsFormIdentityColor => 'Colore identificativo';
 
   @override
+  String get petsIdentityColorGreen => 'Verde';
+
+  @override
+  String get petsIdentityColorAmber => 'Ambra';
+
+  @override
+  String get petsIdentityColorBlue => 'Blu';
+
+  @override
+  String get petsIdentityColorTerracotta => 'Terracotta';
+
+  @override
+  String get petsIdentityColorTeal => 'Verde acqua';
+
+  @override
+  String get petsIdentityColorViolet => 'Viola';
+
+  @override
+  String get petsIdentityColorCoral => 'Corallo';
+
+  @override
+  String get petsIdentityColorOlive => 'Verde oliva';
+
+  @override
   String get petsFormNameLabel => 'Nome';
 
   @override
@@ -6976,6 +7000,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get remindersDoneDismissed => 'Segnato come non fatto.';
 
   @override
+  String get remindersDoneCourseContinues =>
+      'Il ciclo continua: i giorni che restano sono ancora in programma.';
+
+  @override
   String get remindersPostponeTitle => 'Quando vuoi che te lo ricordi?';
 
   @override
@@ -7639,8 +7667,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '# giorni',
-      one: '# giorno',
+      other: '$days giorni',
+      one: '$days giorno',
     );
     return 'L\'account verrà disattivato subito. Per $_temp0 puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il $date cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.';
   }

@@ -1126,6 +1126,14 @@
   "petsEditMemorialAction": "Sposta nei ricordi",
   "petsFormAddSpecies": "Aggiungi specie",
   "petsFormIdentityColor": "Colore identificativo",
+  "petsIdentityColorGreen": "Verde",
+  "petsIdentityColorAmber": "Ambra",
+  "petsIdentityColorBlue": "Blu",
+  "petsIdentityColorTerracotta": "Terracotta",
+  "petsIdentityColorTeal": "Verde acqua",
+  "petsIdentityColorViolet": "Viola",
+  "petsIdentityColorCoral": "Corallo",
+  "petsIdentityColorOlive": "Verde oliva",
   "petsFormNameLabel": "Nome",
   "petsFormNameHint": "Moka",
   "petsFormNameError": "Inserisci il nome del pet.",
@@ -4133,6 +4141,7 @@
   },
   "remindersDoneMarked": "Segnato come fatto.",
   "remindersDoneDismissed": "Segnato come non fatto.",
+  "remindersDoneCourseContinues": "Il ciclo continua: i giorni che restano sono ancora in programma.",
   "remindersPostponeTitle": "Quando vuoi che te lo ricordi?",
   "remindersPostponeOneHour": "Tra 1 ora",
   "remindersPostponeEvening": "Stasera",
@@ -4447,7 +4456,7 @@
   "authRecoverLogin": "Accedi con la stessa email",
   "authRecoverReset": "Reimposta la password",
   "authRecoverExpired": "Se il periodo è finito, l'account e i dati sono stati cancellati: puoi creare un nuovo account con la stessa email.",
-  "accountDeletePeriodNote": "L'account verrà disattivato subito. Per {days, plural, one{# giorno} other{# giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l'eliminazione. Dopo il {date} cancelliamo l'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.",
+  "accountDeletePeriodNote": "L'account verrà disattivato subito. Per {days, plural, one{{days} giorno} other{{days} giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l'eliminazione. Dopo il {date} cancelliamo l'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {

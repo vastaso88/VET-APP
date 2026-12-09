@@ -230,10 +230,11 @@ class NotificationScheduler {
     );
     await _gateway.cancelPending();
     lastScheduleFailures = 0;
+    final ids = notificationIds(plan);
     for (var index = 0; index < plan.length; index++) {
       // One notification the system refuses must not drop the ones after it.
       try {
-        await _gateway.schedule(index, plan[index]);
+        await _gateway.schedule(ids[index], plan[index]);
       } catch (error) {
         lastScheduleFailures++;
         lastScheduleError = error;

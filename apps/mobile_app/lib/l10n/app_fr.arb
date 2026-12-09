@@ -1126,6 +1126,14 @@
   "petsEditMemorialAction": "Déplacer vers les souvenirs",
   "petsFormAddSpecies": "Ajouter une espèce",
   "petsFormIdentityColor": "Couleur d'identification",
+  "petsIdentityColorGreen": "Vert",
+  "petsIdentityColorAmber": "Ambre",
+  "petsIdentityColorBlue": "Bleu",
+  "petsIdentityColorTerracotta": "Terre cuite",
+  "petsIdentityColorTeal": "Bleu canard",
+  "petsIdentityColorViolet": "Violet",
+  "petsIdentityColorCoral": "Corail",
+  "petsIdentityColorOlive": "Vert olive",
   "petsFormNameLabel": "Nom",
   "petsFormNameHint": "Moka",
   "petsFormNameError": "Saisissez le nom de l'animal.",
@@ -4133,6 +4141,7 @@
   },
   "remindersDoneMarked": "Marqué comme fait.",
   "remindersDoneDismissed": "Marqué comme non fait.",
+  "remindersDoneCourseContinues": "La cure continue : les jours restants sont toujours prévus.",
   "remindersPostponeTitle": "Quand souhaitez-vous que je vous le rappelle ?",
   "remindersPostponeOneHour": "Dans 1 heure",
   "remindersPostponeEvening": "Ce soir",
@@ -4336,7 +4345,7 @@
   "authRecoverLogin": "Se connecter avec la même adresse e-mail",
   "authRecoverReset": "Réinitialiser le mot de passe",
   "authRecoverExpired": "Si le délai est écoulé, le compte et ses données ont été supprimés : vous pouvez créer un nouveau compte avec la même adresse e-mail.",
-  "accountDeletePeriodNote": "Le compte sera désactivé immédiatement. Pendant {days, plural, one{# jour} other{# jours}}, vous pouvez changer d'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le {date}, nous supprimerons le compte et vos données, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression.",
+  "accountDeletePeriodNote": "Le compte sera désactivé immédiatement. Pendant {days, plural, one{{days} jour} other{{days} jours}}, vous pouvez changer d'avis : connectez-vous avec la même adresse e-mail (réinitialisez le mot de passe si besoin) et annulez la suppression. Après le {date}, nous supprimerons le compte et vos données, sans possibilité de récupération. Il reste un code, sans votre nom ni votre e-mail, qui prouve la suppression.",
   "@accountDeletePeriodNote": {
     "placeholders": {
       "days": {

@@ -25,6 +25,7 @@ import '../../l10n/l10n.dart';
 import '../../features/notifications/application/notification_taps.dart';
 import '../../features/notifications/presentation/reminder_notification_permission.dart';
 import '../../features/reminders/data/reminders_repository.dart';
+import '../../features/reminders/domain/reminder_completion.dart';
 import '../../features/reminders/presentation/reminder_completion_prompter.dart';
 import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
@@ -83,10 +84,14 @@ class _HomeShellPageState extends State<HomeShellPage> {
         unawaited(_checkAccountAfterSignIn());
         _ready = true;
         // A notification tap that launched the app, then the reminders that
-        // fell due while it was closed.
-        _askAboutTappedReminder();
-        _openTappedMemory();
-        unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        // fell due while it was closed. The tap is read by the notifications
+        // plugin on its own time: waited for, so it is asked first.
+        unawaited(NotificationTaps.instance.launchRead.then((_) {
+          if (!mounted) return;
+          _askAboutTappedReminder();
+          _openTappedMemory();
+          unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        }));
       });
     });
   }
@@ -99,7 +104,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Future<void> _askNotificationPermission() async {
     if (!mounted) return;
     final reminders = await RemindersRepository().loadActiveReminders();
-    if (!mounted || reminders.every((reminder) => reminder.isDone)) return;
+    if (!mounted || !reminders.any(isOpenReminder)) return;
     await maybeAskReminderNotificationPermission(context);
   }
 

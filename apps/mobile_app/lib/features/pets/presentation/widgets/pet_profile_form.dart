@@ -26,6 +26,7 @@ import '../../../../l10n/regional_defaults.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import 'pet_avatar.dart';
 import 'pet_form_fields.dart';
 import 'pet_sections.dart';
@@ -159,6 +160,14 @@ class _PetProfileFormState extends State<PetProfileForm> {
   /// that, changing a dimension no longer overwrites their value.
   bool _volumeManuallyEdited = false;
   bool _isAutoUpdatingVolume = false;
+
+  /// True after a "Prosegui"/save that found errors: from then on the form
+  /// re-checks itself as the owner edits, until every error is gone. Before
+  /// that each field speaks only for itself (choosing the size must not make
+  /// the birth date complain).
+  bool _showErrors = false;
+  final _birthDateFieldKey = GlobalKey<FormFieldState<String>>();
+  bool _pickingBirthDate = false;
 
   // Step-by-step creation only.
   int _step = 0;
@@ -454,6 +463,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
           hintText: context.l10n.petsFormNameHint,
           helperText: widget.stepped ? ' ' : null,
         ),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         // "Prosegui" becomes the full button once there is a name.
         onChanged: (_) => setState(() {}),
         validator: (value) {
@@ -618,6 +628,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
           : context.l10n.petsFormOtherSpeciesLabel,
       child: TextFormField(
         controller: _otherBreedController,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
           hintText: _usesBreedWord
@@ -693,26 +704,41 @@ class _PetProfileFormState extends State<PetProfileForm> {
     if (_isAquariumProfile) return null;
     return AppField(
       label: context.l10n.petsFormBirthDateLabel,
-      child: TypedDateField(
-        controller: _birthDateController,
-        onPick: _pickBirthDate,
-        pickIcon: Icon(Icons.calendar_month_rounded, color: AppColors.secondaryStrong),
-        decoration: InputDecoration(hintText: appDateInputText(context.l10n.petsFormBirthDateHint)),
-        validator: (value) {
-          final raw = (value ?? '').trim();
-          if (raw.isEmpty) {
-            return context.l10n.petsFormBirthDateRequired;
-          }
-          final parsed = parseStrictDate(raw);
-          if (parsed == null) {
-            return appDateInputText(context.l10n.petsFormBirthDateInvalid);
-          }
-          if (parsed.isAfter(DateTime.now())) {
-            return context.l10n.petsFormBirthDateFuture;
-          }
-          return null;
+      // Checked when the owner leaves it (not while the calendar is open),
+      // then again as they correct it; never because another field changed.
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (hasFocus) {
+          if (!hasFocus && !_pickingBirthDate) _birthDateFieldKey.currentState?.validate();
         },
+        child: _birthDateInput(),
       ),
+    );
+  }
+
+  Widget _birthDateInput() {
+    return TypedDateField(
+      fieldKey: _birthDateFieldKey,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+      controller: _birthDateController,
+      onPick: _pickBirthDate,
+      pickIcon: Icon(Icons.calendar_month_rounded, color: AppColors.secondaryStrong),
+      decoration: InputDecoration(hintText: appDateInputText(context.l10n.petsFormBirthDateHint)),
+      validator: (value) {
+        final raw = (value ?? '').trim();
+        if (raw.isEmpty) {
+          return context.l10n.petsFormBirthDateRequired;
+        }
+        final parsed = parseStrictDate(raw);
+        if (parsed == null) {
+          return appDateInputText(context.l10n.petsFormBirthDateInvalid);
+        }
+        if (parsed.isAfter(DateTime.now())) {
+          return context.l10n.petsFormBirthDateFuture;
+        }
+        return null;
+      },
     );
   }
 
@@ -747,6 +773,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
                 : context.l10n.petsFormWeightLabelKg,
       child: TextFormField(
         controller: _weightController,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         textInputAction: TextInputAction.next,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [
@@ -822,6 +849,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
       label: context.l10n.petsFormMicrochipLabel,
       child: TextFormField(
         controller: _microchipController,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         textInputAction: TextInputAction.next,
         keyboardType: TextInputType.number,
         inputFormatters: [
@@ -855,9 +883,9 @@ class _PetProfileFormState extends State<PetProfileForm> {
     return SingleChildScrollView(
       child: Form(
         key: _formKey,
-        // Re-validate each field as the owner edits it, so a message clears as
-        // soon as its value becomes valid instead of lingering until next submit.
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+        // After a save with errors, re-validate as the owner edits, so a message
+        // clears as soon as its value becomes valid.
+        autovalidateMode: _formAutovalidateMode,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -934,7 +962,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
         controller: _scrollController,
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode: _formAutovalidateMode,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1084,7 +1112,10 @@ class _PetProfileFormState extends State<PetProfileForm> {
   void _goToStep(int step) {
     if (step < 0 || step >= _kWizardSteps) return;
     FocusScope.of(context).unfocus();
-    setState(() => _step = step);
+    setState(() {
+      _step = step;
+      _showErrors = false;
+    });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
@@ -1100,7 +1131,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
 
   /// Validates the visible step, then moves on (or saves, on the last step).
   void _next() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_validateAndReveal()) return;
     if (_step == 0 && _isAquariumProfile && _aquariumStock.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.petsFormAquariumNeedsSpecies)),
@@ -1112,6 +1143,74 @@ class _PetProfileFormState extends State<PetProfileForm> {
       return;
     }
     _submit();
+  }
+
+  AutovalidateMode get _formAutovalidateMode =>
+      _showErrors ? AutovalidateMode.onUserInteractionIfError : AutovalidateMode.disabled;
+
+  /// Validates what is on screen. With errors, the first one (the highest on
+  /// the page) is scrolled into view and gets the focus, so "Prosegui" never
+  /// seems to do nothing; the form itself reads that message to screen readers.
+  bool _validateAndReveal() {
+    final form = _formKey.currentState;
+    if (form == null) return false;
+    _showErrors = true;
+    final invalid = form.validateGranularly();
+    if (invalid.isEmpty) return true;
+    final first = invalid.reduce((a, b) => _topOf(a) <= _topOf(b) ? a : b);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealField(first));
+    return false;
+  }
+
+  double _topOf(FormFieldState<Object?> field) {
+    final box = field.context.findRenderObject();
+    return box is RenderBox && box.attached ? box.localToGlobal(Offset.zero).dy : double.infinity;
+  }
+
+  Future<void> _revealField(FormFieldState<Object?> field) async {
+    if (!mounted || !field.mounted) return;
+    final fieldContext = field.context;
+    if (!_fullyVisible(fieldContext)) {
+      await Scrollable.ensureVisible(
+        fieldContext,
+        // Room above for the field's title.
+        alignment: 0.15,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+    if (!mounted || !field.mounted) return;
+    _focusTarget(field.context)?.requestFocus();
+  }
+
+  /// Whether the field (with its message) is entirely inside the scrolling page.
+  bool _fullyVisible(BuildContext fieldContext) {
+    final scrollable = Scrollable.maybeOf(fieldContext);
+    final box = fieldContext.findRenderObject();
+    final viewport = scrollable?.context.findRenderObject();
+    if (box is! RenderBox || viewport is! RenderBox) return true;
+    final fieldTop = box.localToGlobal(Offset.zero).dy;
+    final viewportTop = viewport.localToGlobal(Offset.zero).dy;
+    return fieldTop >= viewportTop &&
+        fieldTop + box.size.height <= viewportTop + viewport.size.height;
+  }
+
+  /// The text input inside a field, if it has one (choices such as the
+  /// species chips are only brought into view: their message is read out).
+  FocusNode? _focusTarget(BuildContext fieldContext) {
+    FocusNode? text;
+    void visit(Element element) {
+      if (text != null) return;
+      final widget = element.widget;
+      if (widget is EditableText) {
+        text = widget.focusNode;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    fieldContext.visitChildElements(visit);
+    return text;
   }
 
   /// Back to an empty step 1 for another animal.
@@ -1152,6 +1251,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
       _createdName = '';
       _done = false;
       _step = 0;
+      _showErrors = false;
     });
   }
 
@@ -1186,25 +1286,29 @@ class _PetProfileFormState extends State<PetProfileForm> {
 
   Future<void> _pickBirthDate() async {
     final initialDate = parseStrictDate(_birthDateController.text) ?? DateTime(2021, 1, 1);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-      // The dialog's own "write" mode has no gg/mm/aaaa slashes; typing
-      // already happens in the field next to this icon, so the dialog only
-      // needs to offer the calendar.
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-    );
-    if (picked == null) return;
-    setState(() => _birthDateController.text = formatDateForInput(picked));
+    _pickingBirthDate = true;
+    final DateTime? picked;
+    try {
+      picked = await showDatePicker(
+        context: context,
+        initialDate: initialDate,
+        firstDate: DateTime(2000),
+        lastDate: DateTime.now(),
+        // The dialog's own "write" mode has no gg/mm/aaaa slashes; typing
+        // already happens in the field next to this icon, so the dialog only
+        // needs to offer the calendar.
+        initialEntryMode: DatePickerEntryMode.calendarOnly,
+      );
+    } finally {
+      _pickingBirthDate = false;
+    }
+    final date = picked;
+    if (date == null || !mounted) return;
+    setState(() => _birthDateController.text = formatDateForInput(date));
   }
 
   void _submit() async {
-    final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid) {
-      return;
-    }
+    if (!_validateAndReveal()) return;
 
     if (_isAquariumProfile && _aquariumStock.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1849,31 +1953,44 @@ class _IdentityColorPicker extends StatelessWidget {
   final Color value;
   final ValueChanged<Color> onChanged;
 
+  /// The spoken name of an identity colour.
+  static String nameOf(Color color, AppLocalizations t) => petIdentityColorName(color, t);
+
   @override
   Widget build(BuildContext context) {
+    // Each dot is drawn at 30 px but answers on 48 x 48, and says its name
+    // and whether it is the chosen one.
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
       children: [
         for (final color in petIdentityColors)
-          InkWell(
+          MinTapTarget(
             onTap: () => onChanged(color),
-            customBorder: const CircleBorder(),
-            child: Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppIdentityColors.shown(color),
-                border: Border.all(
-                  color: color == value ? AppColors.text : Colors.transparent,
-                  width: 2,
+            child: Semantics(
+              button: true,
+              selected: color == value,
+              label: nameOf(color, context.l10n),
+              onTap: () => onChanged(color),
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: () => onChanged(color),
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppIdentityColors.shown(color),
+                    border: Border.all(
+                      color: color == value ? AppColors.text : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: color == value
+                      ? const Icon(Icons.check_rounded, color: AppColors.onMedia, size: 16)
+                      : null,
                 ),
               ),
-              child: color == value
-                  ? const Icon(Icons.check_rounded, color: AppColors.onMedia, size: 16)
-                  : null,
             ),
           ),
       ],

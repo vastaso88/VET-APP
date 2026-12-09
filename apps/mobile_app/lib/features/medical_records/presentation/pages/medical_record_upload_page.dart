@@ -16,6 +16,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../chat/data/chat_attachment_remote_data_source.dart';
 import '../../../pets/data/pet_demo_store.dart';
+import '../../../pets/domain/pet_models.dart';
 import '../../data/medical_record_file_cache.dart';
 import '../../data/medical_records_repository.dart';
 import '../../domain/record_category.dart';
@@ -42,11 +43,16 @@ class MedicalRecordUploadPage extends StatefulWidget {
   const MedicalRecordUploadPage({
     super.key,
     required this.petName,
+    this.petId,
     this.initialCategory = RecordCategory.document,
     this.existing,
   });
 
   final String petName;
+
+  /// The pet's id for a new entry; an edited one keeps its own. Preferred over
+  /// [petName] everywhere (two pets may share a name).
+  final String? petId;
   final RecordCategory initialCategory;
   final MedicalRecordEntry? existing;
 
@@ -72,7 +78,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   /// The categories that make sense for this animal (no vaccines for a fish),
   /// plus the one already chosen, so editing an old entry never drops its category.
   List<RecordCategory> get _offeredCategories {
-    final pet = PetDemoStore.instance.byName(widget.petName);
+    final pet = _pet;
     return [
       for (final category in RecordCategory.values)
         if (category == _category || category.isOfferedFor(pet?.species, breed: pet?.breed))
@@ -86,6 +92,16 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   bool _suggestionDismissed = false;
 
   bool get _editing => widget.existing != null;
+
+  String? get _petId => widget.existing?.petId ?? widget.petId;
+
+  /// The animal this entry is for: by id, by name only when no id was given.
+  PetProfile? get _pet {
+    final store = PetDemoStore.instance;
+    final id = _petId;
+    // A known id never falls back to the name: that could be the other pet.
+    return id == null ? store.byName(widget.petName) : store.byId(id);
+  }
 
   static const _imageExtensions = {'jpg', 'jpeg', 'png', 'webp'};
 
@@ -194,7 +210,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
     String? rejectionMessage;
     if (picked != null && bytes != null && _isUploadableFile(picked)) {
       await PetDemoStore.instance.ensureHydrated();
-      final petId = PetDemoStore.instance.byName(widget.petName)?.id;
+      final petId = _petId ?? _pet?.id;
       if (petId == null) {
         uploadFailed = true;
       } else {
@@ -296,6 +312,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
     final record = MedicalRecordEntry(
       id: id,
       petName: widget.petName,
+      petId: _petId ?? _pet?.id,
       title: _titleOrFileName,
       subtitle: picked == null
           ? ''
@@ -421,7 +438,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final picked = _picked;
-    final consentPet = _editing ? null : PetDemoStore.instance.byName(widget.petName);
+    final consentPet = _editing ? null : _pet;
     final suggestion =
         _category == RecordCategory.document && !_suggestionDismissed
         ? suggestCategoryFromTitle(_titleController.text)
