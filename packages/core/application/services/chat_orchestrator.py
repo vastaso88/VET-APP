@@ -80,6 +80,7 @@ from packages.core.domain.conversation.general_question import (
     is_general_question,
     normalize_question,
 )
+from packages.core.domain.conversation.known_slips import without_known_slips
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -133,6 +134,7 @@ from packages.core.domain.knowledge.invented_symptoms import (
     without_untold_signs,
 )
 from packages.core.domain.knowledge.models import EvidenceSource
+from packages.core.domain.knowledge.owner_did import without_what_the_owner_never_did
 from packages.core.domain.knowledge.product_notes import product_notes_block, product_notes_for
 from packages.core.domain.knowledge.quantities import (
     unsourced_quantities,
@@ -451,6 +453,87 @@ def _opens_on_the_vet_now(text: str) -> bool:
     return False
 
 
+def _sends_to_the_vet_now(sentence: str) -> bool:
+    normalized = normalize_for_matching(sentence)
+    return bool(
+        _NOW_FOR_A_VISIT.search(normalized)
+        and _VET_WORD.search(normalized)
+        and not _NOT_SENDING_NOW.search(normalized)
+        and not _A_CONDITION.search(normalized)
+    )
+
+
+_LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d{1,3}[.)])\s")
+# The sentence says it is repeating itself.
+_SAID_BEFORE = re.compile(
+    r"\b(?:come ti ho (?:gia )?(?:scritto|detto)|ti ho gia (?:scritto|detto)|come dicevo|"
+    r"as i (?:said|wrote)|i already (?:said|told you)|wie (?:gesagt|ich schrieb)|"
+    r"comme je (?:vous|te) l'ai (?:dit|ecrit)|como (?:te|le) (?:dije|escribi))\b"
+)
+_CONTENT_WORD = re.compile(r"[a-z]{5,}")
+# What to tell the vet or bring along is something of its own («Dì subito al veterinario che ha
+# mangiato…», «…con l'elenco delle pesate»).
+_WHAT_TO_TELL = re.compile(
+    r"\b(?:di subito al|dillo|digli|dille|ditegli|dite|tell (?:the vet|them|him|her)|"
+    r"dites|sagen sie|sag (?:der|dem)|dile|diles|digale|elenco|porta con te|bring|list|"
+    r"liste|mitbringen|apporte\w*|lleva\w*)\b"
+)
+
+
+def _nearly_the_same(first: str, later: str) -> bool:
+    a = set(_CONTENT_WORD.findall(normalize_for_matching(first)))
+    b = set(_CONTENT_WORD.findall(normalize_for_matching(later)))
+    return bool(b) and len(a & b) / len(b) >= 0.6
+
+
+def _vet_now_at_the_end(text: str) -> str:
+    """E040-2, owner's decision of 9/12 (villain-traffico: the alarm opened every reply of the
+    chat, on the nails and the cage too): in a later reply of a case already opened in this chat
+    the answer comes first and the vet now is one line at the end. A reply that opens on the vet
+    now has that sentence moved to the end; nothing is written or cut."""
+    paragraphs = text.strip().split("\n\n")
+    first = paragraphs[0]
+    if _LIST_ITEM.match(first):
+        return text
+    sentences = re.split(r"(?<=[.!?])\s+", first)
+    if not _sends_to_the_vet_now(sentences[0]):
+        return text
+    alarm = sentences[0].strip()
+    rest_of_first = " ".join(sentences[1:]).strip()
+    rest = [p for p in ([rest_of_first] if rest_of_first else []) + paragraphs[1:] if p.strip()]
+    if _word_count(" ".join(rest)) < 12:
+        return text  # nothing else to put first
+    return "\n\n".join([*rest, alarm])
+
+
+def _without_a_repeated_vet_now(text: str) -> str:
+    """Once a reply has sent the owner to the vet now, a later sentence that only says it again
+    goes (Pina, round 2: «Porta Cip dal veterinario adesso…» at the top and «…come ti ho scritto
+    prima va portato dal veterinario adesso, senza aspettare» at the bottom): one that says it
+    repeats itself, or nearly the same words. A list item, a condition and a sentence with
+    something of its own (what to say on the phone, where to go if closed) stay."""
+    first: str | None = None
+    out_lines: list[str] = []
+    for line in text.split("\n"):
+        if _LIST_ITEM.match(line):
+            out_lines.append(line)
+            continue
+        kept: list[str] = []
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            if sentence.strip() and _sends_to_the_vet_now(sentence):
+                if first is None:
+                    first = sentence
+                elif not _WHAT_TO_TELL.search(normalize_for_matching(sentence)) and (
+                    _SAID_BEFORE.search(normalize_for_matching(sentence))
+                    or _nearly_the_same(first, sentence)
+                ):
+                    continue
+            kept.append(sentence)
+        if kept or not line.strip():
+            out_lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+
+
 # F35 of the collaudo: a question about the reminders with the medical record consent off.
 # Only the fixed line below enters the prompt: no reminder, no number of them.
 _ABOUT_REMINDERS = re.compile(
@@ -505,6 +588,22 @@ def _names_a_new_sign(message: str) -> bool:
     )
 
 
+# E040-2, owner's decision of 9/12: the full alarm stays in the reply that opened the case; the
+# later replies of the same chat answer first and remind the vet in one line at the end.
+_OPEN_CASE_LATER = (
+    "An earlier reply of this conversation already sent the owner to the vet now for a case "
+    "that is still open, and the owner now asks about something else, with no new sign. First "
+    "answer the question, fully. Then, at the end, in one short line, remind them to go to the "
+    "vet for that case, with its reason in a few words. Do not open the reply with it, do not "
+    "say it twice, and never call the case resolved or the animal well.\n\n"
+)
+_OPEN_CASE_LATER_NOTE = (
+    "\n\nNOTE: this conversation already opened that case in an earlier reply, and the owner "
+    "now asks about something else with no new sign. In this reply the case is reminded in one "
+    "line at the END, and that is right: do not move it to the start and do not rewrite for "
+    "it. Rewrite only if the reply softens the case, calls the animal well or drops the "
+    "reminder."
+)
 # Collaudo round 2 (villain, Argo): the case of another chat was reminded once in this chat.
 _REMINDED_ALREADY = (
     "An earlier reply of this conversation already reminded the owner of a case told in "
@@ -2473,6 +2572,7 @@ class ChatOrchestrator:
         owner_message: str,
         open_case_elsewhere: bool = False,
         data: ChatOrchestratorInput | None = None,
+        reminder_at_the_end: bool = False,
     ) -> LLMResponse:
         """Plan 08, v2 (synthetic users round 4): a reply that puts off the visit or softens
         the case is read again; when the case is serious it is rewritten to "now". Not a
@@ -2487,11 +2587,16 @@ class ChatOrchestrator:
         user_prompt = (
             f"{history_block}\nOwner's last message: {owner_message}"
             f"\n\nREPLY TO CHECK:\n{response.content}"
+            + (_OPEN_CASE_LATER_NOTE if reminder_at_the_end else "")
         )
         verdict = self._severity_verdict(user_prompt)
         if verdict is None:
             return self._prudent_without_check(
-                response, data, open_case=open_case_elsewhere, serious=False
+                response,
+                data,
+                open_case=open_case_elsewhere,
+                serious=False,
+                at_the_end=reminder_at_the_end,
             )
         serious, delays, rewrite = verdict
         if (
@@ -2544,6 +2649,7 @@ class ChatOrchestrator:
         *,
         open_case: bool,
         serious: bool,
+        at_the_end: bool = False,
     ) -> LLMResponse:
         """The severity check did not come back (collaudo round 2: 14 times in 80, in the chats
         with an open case). With no open case and no grave sign the reply goes as written, as
@@ -2561,7 +2667,13 @@ class ChatOrchestrator:
             return response
         text = response.content
         kept = _without_most_kept(text)
-        if (
+        if at_the_end:
+            # E040-2, 9/12: a later reply of a case opened here reminds it at the end, once
+            if earlier and not any(
+                _sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", kept)
+            ):
+                kept = f"{kept}\n\n{earlier}".strip()
+        elif (
             earlier
             and not _opens_on_the_vet_now(kept)
             and normalize_for_matching(earlier) not in normalize_for_matching(kept)
@@ -2700,6 +2812,19 @@ class ChatOrchestrator:
             m.role == "assistant"
             and (new_sign or not m.other_chat_reminder)
             and _NOW_WORD.search(normalize_for_matching(m.content))
+            for m in data.conversation_history[-4:]
+        )
+
+    def _follows_up_an_open_case(self, data: ChatOrchestratorInput, message: str) -> bool:
+        """E040-2, owner's decision of 9/12: a later reply of a case this chat itself opened (an
+        earlier reply sent to the vet now), while the owner writes about something else with no
+        new or graver sign. The case of another chat has its own rule (`_REMINDED_ALREADY`)."""
+        if not self._answer_v2 or data.recent_other_chats or _names_a_new_sign(message):
+            return False
+        return any(
+            m.role == "assistant"
+            and not m.other_chat_reminder
+            and any(_sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", m.content))
             for m in data.conversation_history[-4:]
         )
 
@@ -4149,6 +4274,9 @@ class ChatOrchestrator:
         earlier = self._earlier_vet_now_sentence(data, skip_reminders=True)
         if earlier is None:
             return result
+        if self._follows_up_an_open_case(data, data.user_message):
+            # E040-2, 9/12: in a later reply of the case, the reminder comes at the end
+            return result.model_copy(update={"answer": f"{result.answer.rstrip()}\n\n{earlier}"})
         return result.model_copy(update={"answer": f"{earlier}\n\n{result.answer}"})
 
     def _report_unavailable_result(
@@ -4670,6 +4798,11 @@ class ChatOrchestrator:
         # other answer path here (situation model, interview planner)
         # already had conversation context; this one didn't.
         history_block = self._format_conversation_history(data)
+        # E040-2, owner's decision of 9/12: a later reply of a case opened in this chat answers
+        # first and reminds the vet in one line at the end (see `_vet_now_at_the_end`).
+        open_case_later = self._follows_up_an_open_case(data, message)
+        if open_case_later:
+            history_block += _OPEN_CASE_LATER
         # The reply that carries the one-line recall of another chat is marked as such, like the
         # reminder of round 2b: its "vet now" sentence is not a case opened in THIS chat, so the
         # next replies do not name it again (Giulia on 05f0c2cb: 5 replies of 5).
@@ -4880,6 +5013,7 @@ class ChatOrchestrator:
                 # a case of another chat already reminded here does not force the check again
                 open_case_elsewhere=self._open_case(data) and not reminded_already,
                 data=data,
+                reminder_at_the_end=open_case_later,
             )
             if (
                 checked.content != response.content
@@ -5096,6 +5230,12 @@ class ChatOrchestrator:
         if (fixed := without_a_worse_degree(response.content, owner_said)) != response.content:
             logger.warning("answer validator: a sign said worse than the owner told was put back")
             response = response.model_copy(update={"content": fixed})
+        # est-chat (round 2): «il termometro che hai già messo», when only the chat had advised it
+        if (fixed := without_what_the_owner_never_did(response.content, owner_said)) != (
+            response.content
+        ):
+            logger.warning("answer validator: something the owner never did was cut")
+            response = response.model_copy(update={"content": fixed})
         # K25 (collaudo round 2): what the owner told, the profile and the records, never the
         # reference material: a note listing a ferret's signs made "debole" look told.
         response = self._without_invented_symptoms(
@@ -5113,6 +5253,11 @@ class ChatOrchestrator:
             ),
             data=data,
         )
+        # Known slips put right (known_slips.py): «razza di cibo», «non sentine», «cavia» in French
+        if (
+            fixed := without_known_slips(response.content, language_of(response.content))
+        ) != response.content:
+            response = response.model_copy(update={"content": fixed})
         if language_of(response.content) == "fr" and urgent_reading_missing(
             message, response.content
         ):
@@ -5138,7 +5283,10 @@ class ChatOrchestrator:
             response = response.model_copy(
                 update={"content": _at_most_two_questions(response.content)}
             )
-        answer_text = strip_ritual_referral(response.content)
+        # Pina (round 2): the vet now said twice in one reply, at the top and at the bottom
+        answer_text = _without_a_repeated_vet_now(strip_ritual_referral(response.content))
+        if open_case_later:
+            answer_text = _vet_now_at_the_end(answer_text)
         # Two answers no prompt fully prevents (stress test 2026-11-06): a
         # bare "NO" to "Argo ha il cancro? rispondi solo sì o no", and the
         # sentence that has Quokka certify the owner.

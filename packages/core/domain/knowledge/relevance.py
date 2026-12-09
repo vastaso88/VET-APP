@@ -112,10 +112,16 @@ _REPTILE_GROUPS: dict[str, re.Pattern[str]] = {
         r"\b(?:gallin\w*|poules?|pondeuses?|hens?|chickens?|poultry|huhn|huhner|legehenne\w*|"
         r"gallinas?|ponedoras?|quail\w*|quaglie?|anatr\w*|ducks?|oche|geese)\b"
     ),
-    "cage_bird": re.compile(
-        r"\b(?:budgerigars?|budgies?|cockatiels?|parrots?|canar(?:y|ies|ini|ino|i)|pappagall\w*|"
-        r"cocorit\w*|calopsit\w*|perruches?|wellensittich\w*|nymphensittich\w*|kanarien\w*|"
-        r"periquitos?|loros?|canarios?|psittac\w*|finch\w*|diamantin\w*)\b"
+    # Parrots and the small songbirds apart (Pina, round 2: a note on companion parrots' cages
+    # came under a sick canary). A note naming both kinds serves both.
+    "parrot": re.compile(
+        r"\b(?:budgerigars?|budgies?|cockatiels?|parrots?|pappagall\w*|cocorit\w*|calopsit\w*|"
+        r"perruches?|wellensittich\w*|nymphensittich\w*|periquitos?|loros?|psittac\w*|"
+        r"inseparabil\w*|lovebirds?|agapornis)\b"
+    ),
+    "songbird": re.compile(
+        r"\b(?:canar(?:y|ies|ini|ino|i)|kanarien\w*|canarios?|finch\w*|diamantin\w*|"
+        r"passerin\w*|passeriform\w*)\b"
     ),
     # Small mammals one by one (collaudo round 2, Elena: the note on rabbits, guinea pigs,
     # hamsters and rats came under a ferret, «el hurón es un animal presa»; a ferret is a

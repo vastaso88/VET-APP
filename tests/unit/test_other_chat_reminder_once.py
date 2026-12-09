@@ -159,7 +159,10 @@ def test_a_rewrite_made_of_the_alarm_alone_keeps_the_answer() -> None:
         check=_check(True, True, alarm),
     )
 
-    assert result.answer.startswith(alarm)
+    # E040-2, owner's decision of 9/12: in a later reply of the case opened in this chat the
+    # answer comes first and the alarm is one line at the end; it is never lost
+    assert result.answer.rstrip().endswith(alarm)
+    assert result.answer.startswith("No, non posso confermarlo")
     assert "non c'è una prova che i vaccini" in result.answer
 
 

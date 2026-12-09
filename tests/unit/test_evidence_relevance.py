@@ -111,10 +111,13 @@ def test_the_chat_does_not_cite_unrelated_sources_for_a_behaviour_question() -> 
     )
 
     assert retriever.requests, "retrieval still runs; relevance decides afterwards"
-    assert result.sources == []
-    assert result.state == ConversationState.NO_RELEVANT_SOURCES
-    assert "Reference material" not in client.requests[-1].user_prompt
+    # none of the unrelated clinical sources; chewing when the owner goes out pins the sourced
+    # note on dogs left alone (fact_notes.py, blocks 3-7), which is about the question
+    titles = [source.title for source in result.sources]
+    assert titles in ([], [t for t in titles if "Dogs left alone" in t])
     assert "Osteoarthritis" not in client.requests[-1].user_prompt
+    for unrelated in (ARTHRITIS, EEG, CBC):
+        assert unrelated.title not in titles
 
 
 def test_a_source_about_the_question_is_still_offered_and_the_state_says_so() -> None:
