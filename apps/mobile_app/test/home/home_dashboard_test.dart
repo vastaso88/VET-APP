@@ -431,6 +431,38 @@ void main() {
       expect(find.text('Adesso'), findsNothing);
     });
 
+    testWidgets('today only a running course: no card, not the activity of tomorrow '
+        '(col-telefono, 9 Dec)', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_home(
+        reminders: _Reminders(() async => [
+          ReminderEntry(
+            id: 'cure',
+            petName: 'Lilla',
+            petId: 'lilla',
+            title: 'Farmaco',
+            kind: EventKind.course,
+            dueAt: DateTime(2026, 11, 24),
+            courseDurationDays: 3,
+            doseTimes: const ['21:45'],
+          ),
+          _reminder('t', 'Antiparassitario', _lilla, DateTime(2026, 11, 26, 9)),
+        ]),
+      ));
+      await _load(tester);
+
+      expect(find.byKey(const ValueKey('home-now')), findsNothing);
+      expect(find.text('Antiparassitario'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('home-today')),
+          matching: find.text('Farmaco · Lilla'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('"Fatto" asks "Fatto?" as the reminders list does', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);

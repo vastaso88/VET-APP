@@ -69,8 +69,10 @@ class HomeToday {
 }
 
 /// The first open reminder of today, also when its time has already passed
-/// (it is still to be done); with nothing today, the first one coming within
-/// 24 hours.
+/// (it is still to be done); with nothing left today, the first one coming
+/// within 24 hours. When today still has only a running course, no card:
+/// tomorrow's activity would sit beside the header's «Oggi: 1 cosa da fare»
+/// and today's ring (col-telefono, 9 Dec).
 ///
 /// A course still under way is left out: it is one reminder for all its days,
 /// and «Fatto» would close every day still to come. It stays in the «Oggi»
@@ -91,6 +93,7 @@ ReminderEntry? _nextFor(
     if (best == null || _nowOrder(reminder) < _nowOrder(best)) best = reminder;
   }
   if (best != null) return best;
+  if (todayOpen.isNotEmpty) return null;
 
   final limit = now.add(const Duration(hours: 24));
   for (final reminder in open) {
