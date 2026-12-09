@@ -523,6 +523,84 @@ void main() {
       expect(asked, hasLength(ReminderCompletionPrompter.maxAutoPrompts));
     });
   });
+
+  group('the notification the owner tapped', () {
+    final fallenDue = [
+      for (var i = 2; i <= 5; i++) _reminder('allarme-$i', due: DateTime(2026, 10, 21, 8)),
+    ];
+
+    /// [onFirstQuestion] runs while the first question is on screen.
+    Future<List<String>> run(
+      Future<void> Function(ReminderCompletionPrompter prompter) start, {
+      Future<void> Function(ReminderCompletionPrompter prompter)? onFirstQuestion,
+    }) async {
+      final asked = <String>[];
+      late final ReminderCompletionPrompter prompter;
+      prompter = ReminderCompletionPrompter(
+        repository: _FixedReminders(fallenDue),
+        service: service,
+        now: () => _now,
+        ask: (reminder) async {
+          asked.add(reminder.id);
+          if (asked.length == 1) await onFirstQuestion?.call(prompter);
+          return true;
+        },
+      );
+      await start(prompter);
+      return asked;
+    }
+
+    test('a tap that started the app is asked, not the others that fell due', () async {
+      final asked = await run((prompter) async {
+        final tap = prompter.promptFor('allarme-5');
+        await Future.wait([tap, prompter.checkDue()]);
+      });
+      expect(asked, ['allarme-5']);
+    });
+
+    test('a tap while a question on another reminder is on screen is not dropped', () async {
+      // The automatic questions started before the tap arrived (a slow start): the tapped one
+      // comes right after the question on screen, and the rest of the queue is left.
+      final asked = await run(
+        (prompter) => prompter.checkDue(),
+        onFirstQuestion: (prompter) => prompter.promptFor('allarme-5'),
+      );
+      expect(asked, ['allarme-2', 'allarme-5']);
+    });
+
+    test('two taps while a question is on screen: only the last one is asked', () async {
+      final asked = await run(
+        (prompter) => prompter.checkDue(),
+        onFirstQuestion: (prompter) async {
+          await prompter.promptFor('allarme-4');
+          await prompter.promptFor('allarme-5');
+        },
+      );
+      expect(asked, ['allarme-2', 'allarme-5']);
+    });
+
+    test('no screen to ask on: nothing is asked and the next pass still runs', () async {
+      final repository = _CountingReminders(fallenDue);
+      final prompter = ReminderCompletionPrompter(
+        repository: repository,
+        service: service,
+        now: () => _now,
+        contextProvider: () => null,
+      );
+      await prompter.checkDue();
+      await prompter.checkDue();
+      await prompter.promptFor('allarme-5');
+      expect(repository.loads, 3);
+    });
+
+    test('a tap while the tapped question is on screen asks the new one next', () async {
+      final asked = await run(
+        (prompter) => prompter.promptFor('allarme-3'),
+        onFirstQuestion: (prompter) => prompter.promptFor('allarme-5'),
+      );
+      expect(asked, ['allarme-3', 'allarme-5']);
+    });
+  });
 }
 
 class _FixedReminders extends RemindersRepository {
@@ -532,4 +610,16 @@ class _FixedReminders extends RemindersRepository {
 
   @override
   Future<List<ReminderEntry>> loadReminders() async => _reminders;
+}
+
+class _CountingReminders extends _FixedReminders {
+  _CountingReminders(super.reminders);
+
+  int loads = 0;
+
+  @override
+  Future<List<ReminderEntry>> loadReminders() {
+    loads++;
+    return super.loadReminders();
+  }
 }

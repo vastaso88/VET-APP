@@ -5,7 +5,8 @@ import '../domain/notification_plan.dart';
 
 /// The notification the owner last tapped, as the id of its reminder, waiting
 /// to be handled once the app is up (the shell asks "Fatto?" for it). A tap
-/// that started the app is kept until then.
+/// that started the app is kept until then. One slot: a newer tap replaces an
+/// older one that was not handled yet, nothing is queued or replayed.
 class NotificationTaps {
   NotificationTaps._();
 
@@ -30,6 +31,19 @@ class NotificationTaps {
     final id = payload.substring(kReminderPayloadPrefix.length);
     if (id.isEmpty) return;
     pendingReminderId.value = id;
+  }
+
+  Future<void> _launchRead = Future<void>.value();
+
+  /// Done when the tap that started the app, if any, has been read (at once
+  /// where there is nothing to read). The shell waits for it before asking about
+  /// the reminders that fell due, so the tapped one comes first.
+  Future<void> get launchRead => _launchRead;
+
+  /// The notifications plugin is reading the tap that started the app. Its
+  /// failure is not this one's: the shell goes on all the same.
+  void readingLaunch(Future<void> reading) {
+    _launchRead = reading.then<void>((_) {}, onError: (Object _) {});
   }
 
   /// Takes the pending memory tap (so it is handled once).

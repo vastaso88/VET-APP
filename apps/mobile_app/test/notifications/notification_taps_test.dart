@@ -49,6 +49,41 @@ void main() {
     expect(taps.take(), isNull);
   });
 
+  test('a newer tap replaces one not handled yet: nothing is queued or replayed', () {
+    taps.add('reminder:allarme-2');
+    taps.add('reminder:allarme-5');
+
+    expect(taps.take(), 'allarme-5');
+    expect(taps.take(), isNull);
+  });
+
+  test('the reading of the launch tap never fails the shell', () async {
+    taps.readingLaunch(Future<void>.error(StateError('plugin')));
+    await expectLater(taps.launchRead, completes);
+  });
+
+  test('every notification keeps its id at a re-plan, and no two share one', () {
+    PlannedNotification at(int minute, String id) => PlannedNotification(
+          at: DateTime(2026, 12, 9, 10, 20 + minute),
+          title: 'Promemoria',
+          body: 'allarme $id',
+          category: NotificationCategory.reminders,
+          payload: 'reminder:$id',
+          petId: 'pet-tigre',
+        );
+    final first = [for (var i = 1; i <= 5; i++) at(i, 'allarme-$i')];
+    final before = notificationIds(first);
+    // Two of them rang and the plan is made again: the others keep their ids, so a
+    // notification already in the shade never takes another reminder's tap.
+    final after = notificationIds(first.sublist(2));
+
+    expect(before.toSet(), hasLength(5));
+    expect(after, before.sublist(2));
+    expect(before.every((id) => id >= 0 && id <= 0x7fffffff), isTrue);
+    // The same notification twice in one plan still gets two ids.
+    expect(notificationIds([first[0], first[0]]).toSet(), hasLength(2));
+  });
+
   test('other payloads are ignored', () {
     taps.add(null);
     taps.add('birthday:moka');

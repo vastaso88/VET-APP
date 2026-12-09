@@ -58,8 +58,14 @@ LocalNotificationsGateway createPlatformNotificationsGateway() {
     return const NoopNotificationsGateway();
   }
   // Initialised at once, not at the first schedule: a tap on a notification
-  // that launched the app must be seen even if nothing gets scheduled.
-  return FlutterLocalNotificationsGateway()..ensureInitialized();
+  // that launched the app must be seen even if nothing gets scheduled. The
+  // shell waits for that reading (at most a few seconds) before it asks about
+  // the reminders that fell due, so the tapped one is asked first.
+  final gateway = FlutterLocalNotificationsGateway();
+  NotificationTaps.instance.readingLaunch(
+    gateway.ensureInitialized().timeout(const Duration(seconds: 5)),
+  );
+  return gateway;
 }
 
 /// Android, through flutter_local_notifications. What the owner gave an hour to

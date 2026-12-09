@@ -15,7 +15,9 @@ import 'widgets/reminder_completion_sheet.dart';
 /// that have just fallen due (when the app opens or comes back) and for the
 /// reminder whose notification the owner tapped. One question at a time; each
 /// reminder at most once per run, and once more from the moment the owner
-/// postponed it to ("Rimanda").
+/// postponed it to ("Rimanda"). A tapped notification is never dropped: it is
+/// asked as soon as the question on screen is answered, and the automatic
+/// questions still waiting are left for another time.
 class ReminderCompletionPrompter {
   ReminderCompletionPrompter({
     RemindersRepository? repository,
@@ -67,6 +69,10 @@ class ReminderCompletionPrompter {
   bool _busy = false;
   final Set<String> _askedThisRun = {};
 
+  /// The reminder of the last notification tapped and not asked about yet. Only
+  /// the last tap counts: two taps while a question is on screen ask one.
+  String? _tapped;
+
   /// One question: this occurrence, postponed this far. Postponing it (again) is a
   /// new question, so it comes back even in the same run.
   static String _questionKey(ReminderEntry reminder, DateTime? postponedUntil) =>
@@ -80,19 +86,27 @@ class ReminderCompletionPrompter {
       final reminders = await _remindersToAsk();
       var asked = 0;
       for (final reminder in reminders) {
+        // The owner tapped a notification meanwhile: that one, and no more
+        // questions of the owner's choosing.
+        if (_tapped != null) break;
         if (asked >= maxAutoPrompts) break;
         final now = _now();
         final postponedUntil = await _service.postponedUntil(reminder);
         final key = _questionKey(reminder, postponedUntil);
         if (_askedThisRun.contains(key)) continue;
         if (!shouldAutoPrompt(reminder, now, snoozedUntil: postponedUntil)) continue;
-        if (!_canAsk) return;
+        if (!_canAsk) break;
         _askedThisRun.add(key);
         asked++;
         await _askAbout(reminder);
       }
     } catch (_) {
       // Best-effort: the list still offers "Fatto?" on every reminder.
+    }
+    try {
+      await _askTapped();
+    } catch (_) {
+      // The reminder is still in the list.
     } finally {
       _busy = false;
     }
@@ -100,22 +114,41 @@ class ReminderCompletionPrompter {
 
   /// The owner tapped the notification of [reminderId]: asks about it, even if
   /// it is not due yet or was postponed (they are looking at it right now).
+  /// A question already on screen is answered first, then this one: the tap is
+  /// kept, not dropped (a tap that started the app can arrive while the
+  /// reminders that fell due are being asked about).
   Future<void> promptFor(String reminderId) async {
+    _tapped = reminderId;
     if (_busy) return;
     _busy = true;
     try {
-      final reminders = await _remindersToAsk();
-      final matches = reminders.where((r) => r.id == reminderId && !r.isDone);
-      if (matches.isEmpty) return;
-      final reminder = matches.first;
-      final key = _questionKey(reminder, await _service.postponedUntil(reminder));
-      if (!_canAsk) return;
-      _askedThisRun.add(key);
-      await _askAbout(reminder);
+      await _askTapped();
     } catch (_) {
       // The reminder is still in the list.
     } finally {
       _busy = false;
+    }
+  }
+
+  /// Asks about the tapped reminder, and about the one tapped while that
+  /// question was on screen, if any.
+  Future<void> _askTapped() async {
+    while (_tapped != null) {
+      final reminderId = _tapped!;
+      _tapped = null;
+      // Read again: the answer to the previous question may have changed them.
+      final reminders = await _remindersToAsk();
+      final matches = reminders.where((r) => r.id == reminderId && !r.isDone);
+      if (matches.isEmpty) continue;
+      final reminder = matches.first;
+      final key = _questionKey(reminder, await _service.postponedUntil(reminder));
+      if (!_canAsk) {
+        // No screen to ask on yet: kept for the next pass (a newer tap wins).
+        _tapped ??= reminderId;
+        return;
+      }
+      _askedThisRun.add(key);
+      await _askAbout(reminder);
     }
   }
 }

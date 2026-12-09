@@ -16,8 +16,11 @@ import '../presentation/pages/emergency_notice_gate_page.dart';
 /// * the acknowledgement that Quokka does not handle emergencies, with its own box, recorded on
 ///   the server with the version of the text that was shown;
 /// * who answers: an AI, and the provider the questions go to. A notice without a version, kept
-///   on this phone only ([_providerKey]): everybody sees the screen once, also who had already
-///   acknowledged the emergencies (on this phone or on another one).
+///   on this phone ([_providerKey]): everybody sees the screen once, also who had already
+///   acknowledged the emergencies before the provider was on it (docs/compliance/22 §9). An
+///   acknowledgement the server received once the screen named the provider
+///   ([providerOnTheScreenSince]) means the screen was seen: a reinstalled app or another phone
+///   does not show it again (CL6).
 ///
 /// It is a condition of the CHAT only. The rest of the app never waits for it, and a server that
 /// does not know the acknowledgement (or its version) yet, or that cannot be reached, never keeps
@@ -41,6 +44,12 @@ class ChatNotice {
 
   static DateTime? _lastRecheck;
 
+  /// From this day (UTC) the only screen that records the acknowledgement also names the AI
+  /// provider (d9a8c8e5, 25 November 2026 16:30 CET; main never recorded this consent). The
+  /// server's own date of an acknowledgement (`decided_at`) from then on says the provider was
+  /// seen too. A build older than that, still in use after it, is the one exception left.
+  static final providerOnTheScreenSince = DateTime.utc(2026, 11, 26);
+
   /// The longest the chat waits for the server before going on.
   static const serverWait = Duration(seconds: 6);
 
@@ -48,6 +57,8 @@ class ChatNotice {
   /// no server (the demo) there is nothing to ask.
   ///
   /// Emergencies acknowledged here and provider seen: nothing is shown, nothing is waited for.
+  /// Acknowledged on the server on the screen that names the provider: nothing is shown either,
+  /// and both are kept on this phone.
   /// Otherwise the screen is shown; what its "Accetto" does depends on the emergencies:
   ///
   /// * already acknowledged, here or on the server, for the text on the screen: nothing is sent
@@ -76,7 +87,14 @@ class ChatNotice {
         ? snapshot.decisions[AccountConsentKeys.emergencyNotice]?.version
         : null;
     if (onServer != null && onServer != here) await _remember(onServer, pending: false);
-    if (onServer != null && providerSeen) return true;
+    // Acknowledged on the screen that names the provider: nothing to show again (a new
+    // install, another phone). Kept on this phone, so the next chat does not wait.
+    final providerShown =
+        providerSeen || (snapshot != null && _providerSeenOnServer(snapshot));
+    if (onServer != null && providerShown) {
+      if (!providerSeen) await _rememberProvider();
+      return true;
+    }
     if (!context.mounted) return false;
     // With a server that could not be read, what was acknowledged here still counts.
     final acknowledged =
@@ -132,6 +150,12 @@ class ChatNotice {
     }
     // Whatever happened, the chat opens: what could not be recorded is sent again later.
     return true;
+  }
+
+  /// The acknowledgement on the server came from the screen that also names the provider.
+  static bool _providerSeenOnServer(AccountConsentsSnapshot snapshot) {
+    final decision = snapshot.decisions[AccountConsentKeys.emergencyNotice];
+    return decision != null && !decision.decidedAt.isBefore(providerOnTheScreenSince);
   }
 
   static bool acceptedOnServer(AccountConsentsSnapshot snapshot) {

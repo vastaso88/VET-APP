@@ -20,7 +20,12 @@ class _Backend implements AccountConsentsRemoteDataSource {
     this.offline = false,
     this.version = 'v1',
     this.text = 'urgenze',
-  });
+    DateTime? decidedAt,
+  }) : decidedAt = decidedAt ?? DateTime(2026, 11, 24);
+
+  /// When the server received the acknowledgement: before 26 November 2026 the screen did not
+  /// name the AI provider yet.
+  final DateTime decidedAt;
 
   /// What the server's catalogue holds now for the text.
   String version;
@@ -42,7 +47,7 @@ class _Backend implements AccountConsentsRemoteDataSource {
             _notice: ConsentDecision(
               granted: true,
               version: accepted!,
-              decidedAt: DateTime(2026, 11, 24),
+              decidedAt: decidedAt,
             ),
         },
         catalog: {if (knows) _notice: ConsentCatalogEntry(version: version, text: text)},
@@ -168,7 +173,7 @@ void main() {
       expect(backend.declared, ['v1']);
     });
 
-    testWidgets('who had accepted on another phone sees it once, nothing is recorded again',
+    testWidgets('who had accepted on another phone before the provider was named sees it once',
         (tester) async {
       final backend = _Backend(accepted: 'v1');
       final open = _pump(tester, backend);
@@ -196,6 +201,32 @@ void main() {
       expect(preferences.getString('vet_app.chat_notice_accepted'), 'v1');
       // Asked again at the next chat.
       await open();
+      expect(find.byType(EmergencyNoticeGatePage), findsOneWidget);
+    });
+
+    testWidgets('accepted on the server on the screen with the provider: nothing to ask (CL6)',
+        (tester) async {
+      // A new install (or another phone) of an account that accepted on 9 December.
+      final backend = _Backend(accepted: 'v1', decidedAt: DateTime.utc(2026, 12, 9, 9, 44));
+      final open = _pump(tester, backend);
+      expect(await open(), isTrue);
+      expect(find.byType(EmergencyNoticeGatePage), findsNothing);
+      expect(backend.set, isEmpty);
+      // Kept on this phone: the next chat does not ask (a check may run behind it).
+      expect(await _providerSeen(), isTrue);
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getString('vet_app.chat_notice_accepted'), 'v1');
+      expect(preferences.getString('vet_app.chat_notice_pending_version'), isNull);
+      backend.offline = true;
+      expect(await open(), isTrue);
+      expect(find.byType(EmergencyNoticeGatePage), findsNothing);
+    });
+
+    testWidgets('an older version accepted on the server is asked again all the same',
+        (tester) async {
+      final backend =
+          _Backend(accepted: 'v1', version: 'v2', decidedAt: DateTime.utc(2026, 12, 9));
+      await _pump(tester, backend)();
       expect(find.byType(EmergencyNoticeGatePage), findsOneWidget);
     });
 

@@ -84,10 +84,14 @@ class _HomeShellPageState extends State<HomeShellPage> {
         unawaited(_checkAccountAfterSignIn());
         _ready = true;
         // A notification tap that launched the app, then the reminders that
-        // fell due while it was closed.
-        _askAboutTappedReminder();
-        _openTappedMemory();
-        unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        // fell due while it was closed. The tap is read by the notifications
+        // plugin on its own time: waited for, so it is asked first.
+        unawaited(NotificationTaps.instance.launchRead.then((_) {
+          if (!mounted) return;
+          _askAboutTappedReminder();
+          _openTappedMemory();
+          unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        }));
       });
     });
   }
