@@ -64,6 +64,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
       MaterialPageRoute<MedicalRecordEntry>(
         builder: (_) => MedicalRecordUploadPage(
           petName: widget.pet.name,
+          petId: widget.pet.id,
           initialCategory: widget.category,
         ),
       ),
@@ -140,7 +141,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                 (_controller.records ?? const <MedicalRecordEntry>[])
                     .where(
                       (record) =>
-                          record.petName == widget.pet.name &&
+                          recordIsOfPet(record, widget.pet) &&
                           record.category == category,
                     )
                     .toList()

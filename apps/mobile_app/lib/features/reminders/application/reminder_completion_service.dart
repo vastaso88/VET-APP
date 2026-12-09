@@ -59,6 +59,8 @@ class ReminderCompletionService {
       record = MedicalRecordEntry(
         id: completedRecordId(reminder),
         petName: reminder.petName,
+        // The reminder's pet by id: two pets may share a name.
+        petId: reminder.petId,
         title: (title ?? reminder.title).trim().isEmpty ? reminder.title : (title ?? reminder.title).trim(),
         subtitle: '',
         meta: '',

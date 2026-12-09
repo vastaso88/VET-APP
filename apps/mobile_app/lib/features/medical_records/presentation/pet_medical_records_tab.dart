@@ -86,6 +86,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
       MaterialPageRoute<MedicalRecordEntry>(
         builder: (_) => MedicalRecordUploadPage(
           petName: widget.pet.name,
+          petId: widget.pet.id,
           initialCategory: category,
         ),
       ),
@@ -110,7 +111,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
 
   List<MedicalRecordEntry> get _petRecords =>
       (_controller.records ?? const <MedicalRecordEntry>[])
-          .where((record) => record.petName == widget.pet.name)
+          .where((record) => recordIsOfPet(record, widget.pet))
           .toList(growable: false);
 
   Future<void> _exportHistory({bool includeDocuments = false}) => exportPetHistory(
