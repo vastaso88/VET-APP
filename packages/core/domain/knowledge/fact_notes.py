@@ -1106,7 +1106,7 @@ def _cards_of_9_12(text: str, about: str) -> list[EvidenceSource]:
             notes.append(DOG_HOME_DANGERS)
         if _FIRST_LESSONS.search(text):
             notes.append(DOG_FIRST_LESSONS)
-    return notes
+    return notes + _campaigns_2_to_4(text, about)
 
 
 def _more_fact_notes(text: str, about: str) -> list[EvidenceSource]:
@@ -1208,3 +1208,1223 @@ def pinned_fact_notes(message: str, animal: str) -> list[EvidenceSource]:
         elif _CAT.search(about):
             notes += [CAT_CORE_VACCINES, CAT_VACCINE_SCHEDULE]
     return notes + _more_fact_notes(text, about)
+
+
+# --- Campaigns 2-4 of 9/12/2026: cat and budgerigar food and holidays, dog coat, nails and clothes
+# (Mattilsynet, a guide, not a duty: «Mattilsynet recommends»); figures on feeding and water checks
+# (NU1-NU6); prevention, young animals, duties (PV1-PV8); signs of illness (SG1-SG15, FP1, UR1):
+# only the sign and when to go to the vet, never a diagnosis, a remedy or first aid; vaccines,
+# worms and fleas (PA1-PA4): they exist and the vet decides, never a schedule; Dirofilaria repens
+# (FL1). The cards on spaying and mammary tumours (ST1, ST2) are marked «NON USARE»: left out.
+def _mattilsynet(guide: str, ids: str) -> str:
+    return (
+        f"Fonte: Mattilsynet (Norvegia), {guide}, guida e non un obbligo, letta il 9/12/2026. "
+        f"id {ids}"
+    )
+
+
+CAT_MEALS_AND_DRY_FOOD = EvidenceSource(  # GC1
+    title="Cats: meals and dry food (Mattilsynet)",
+    journal=_mattilsynet("guida sul cibo del gatto", "mattilsynet-gatto-cibo"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="cat",
+    snippet=(
+        "Mattilsynet recommends: a cat is made to eat many small meals through the day, so dry "
+        "food should always be available. A kitten gets a dry food made for young cats; a cat "
+        "that is too fat, a dry food with less energy, in limited amounts if needed. No amounts "
+        "in grams here."
+    ),
+    source_url=None,
+)
+CAT_NEW_FOOD_MILK_BONES = EvidenceSource(  # GC2 (cooked food only) + GC3
+    title="Cats: new food, milk and cooked bones (Mattilsynet)",
+    journal=_mattilsynet("guida sul cibo del gatto", "mattilsynet-gatto-cibo"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="cat",
+    # the guide's raw meat with bones is not reported as safe (the cards: other guides warn)
+    snippet=(
+        "Mattilsynet recommends: bring in new food gradually, to avoid diarrhoea; no milk, many "
+        "cats get diarrhoea. Cooked meat can now and then replace dry food, cooked white fish "
+        "is much liked; avoid cooked bones of fish and birds. Raw meat is not given here as "
+        "safe."
+    ),
+    source_url=None,
+)
+CAT_BOWLS_AND_WATER = EvidenceSource(  # GC4
+    title="Cats: bowls and fresh water (Mattilsynet)",
+    journal=_mattilsynet("guida sul cibo del gatto", "mattilsynet-gatto-cibo"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="cat",
+    snippet=(
+        "Mattilsynet recommends: one bowl for dry food and one for other food, plus the water "
+        "bowl, in a quiet place; bowls washed every day; fresh water always available; with "
+        "several cats, one bowl each."
+    ),
+    source_url=None,
+)
+CAT_HOLIDAYS = EvidenceSource(  # GV1 + GV2
+    title="Cats: holidays and travel (Mattilsynet)",
+    journal=_mattilsynet("guida sul gatto in vacanza", "mattilsynet-gatto-ferie"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="cat",
+    snippet=(
+        "Mattilsynet recommends: on holiday a cat needs care every day, a full bowl "
+        "outside is not enough; often best at home with a cat-sitter a few hours a day. If "
+        "moved: indoors, outside only on a lead (many seek the way home). Car: get it used to "
+        "the carrier first. Abroad: strict rules, ask in time."
+    ),
+    source_url=None,
+)
+BUDGIE_FOOD = EvidenceSource(  # UC1 + UC3
+    title="Budgerigars: food (Mattilsynet)",
+    journal=_mattilsynet("guida sul cibo delle cocorite", "mattilsynet-undulat-cibo"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends for budgerigars: a good seed mix made for them as the main "
+        "food, plus supplement feed, minerals, vitamins, cuttlebone with iodine, grit with "
+        "shells; treats: bread, boiled egg, fruit, raw vegetables (grated carrot). Young birds: "
+        "food and water easy to find, millet sprays."
+    ),
+    source_url=None,
+)
+BUDGIE_HARMFUL_FOODS = EvidenceSource(  # UC2
+    title="Budgerigars: harmful foods (Mattilsynet)",
+    journal=_mattilsynet("guida sul cibo delle cocorite", "mattilsynet-undulat-cibo"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends: avocado is poisonous to birds; cabbage can upset the stomach; "
+        "very salty or sweet food (cola, crisps) is harmful; 'bird treats' in moderation, above "
+        "all the fatty ones."
+    ),
+    source_url=None,
+)
+BUDGIE_HOLIDAYS = EvidenceSource(  # UV1
+    title="Budgerigars: holidays and travel (Mattilsynet)",
+    journal=_mattilsynet("guida sulle cocorite in vacanza", "mattilsynet-undulat-ferie"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends: tell whoever looks after the budgerigars about food, cleaning, "
+        "hours out of the cage and which vet. Never leave them in a hot car; no draughts. "
+        "Travelling: a small carrier, then a large enclosure away from children, dogs, cats "
+        "and birds of prey."
+    ),
+    source_url=None,
+)
+_MATTILSYNET_DOG_GUIDE = _mattilsynet("Veiledning om hold av hund", "mattilsynet-cane-guida")
+DOG_NAILS = EvidenceSource(  # DC1
+    title="Dogs: nails (Mattilsynet)",
+    journal=_MATTILSYNET_DOG_GUIDE,
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="dog",
+    snippet=(
+        "Mattilsynet recommends keeping a dog's nails short: long ones split and break more "
+        "easily and the injuries hurt a lot. They are cut with dog nail clippers ('klotang'); "
+        "rewarding the dog for keeping still helps; the first time, have the vet show you. No "
+        "interval is given."
+    ),
+    source_url=None,
+)
+DOG_COAT_CARE = EvidenceSource(  # DC2
+    title="Dogs: brushing and knots in the coat (Mattilsynet)",
+    journal=_MATTILSYNET_DOG_GUIDE,
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="dog",
+    snippet=(
+        "Mattilsynet recommends: every dog with a coat needs regular brushing or combing, more "
+        "during the moult; long-haired dogs risk knots (behind the ears, between belly and "
+        "legs, under the collar or harness)."
+    ),
+    source_url=None,
+)
+DOG_CLOTHES = EvidenceSource(  # DC3
+    title="Dogs: clothes (Mattilsynet)",
+    journal=_MATTILSYNET_DOG_GUIDE,
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="dog",
+    snippet=(
+        "Mattilsynet recommends: dogs are best without clothes, but a dog with a thin coat may "
+        "need a coat against cold, rain and wind."
+    ),
+    source_url=None,
+)
+RABBIT_PELLETS = EvidenceSource(  # NU1
+    title="Pet rabbit welfare guidance, section 4: hay and pellets (Scottish Government)",
+    journal=_GOV_SCOT,
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="small_mammal",
+    snippet=(
+        "The Scottish guidance says: hay and/or grass at least 80% of a rabbit's daily ration; "
+        "pellets no more than 5-10% of the daily food intake, a recommended maximum of 25 g of "
+        "pellets per kg of rabbit per day."
+    ),
+    source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/5/",
+)
+GUINEA_PIG_PELLETS = EvidenceSource(  # NU2
+    title="Guinea pigs: pellets with vitamin C (Mattilsynet)",
+    journal=_mattilsynet("guida sulla cavia", "mattilsynet-marsvin-guida"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet recommends: besides hay, pellets made for guinea pigs, with vitamin C; 1-2 "
+        "spoons (tablespoons) of pellets a day are enough for a guinea pig in good shape: it "
+        "eats willingly and fattens quickly."
+    ),
+    source_url=None,
+)
+CAGE_BIRD_SEEDS_AT = EvidenceSource(  # NU3
+    title="2. Tierhaltungsverordnung, Anlage 2 (Austria): cage birds, not only dry seeds",
+    journal=(
+        "Fonte: RIS (Rechtsinformationssystem des Bundes), 2. Tierhaltungsverordnung Anlage 2, "
+        "Abs. 6; fa fede il Bundesgesetzblatt"
+    ),
+    tier="A",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="bird",
+    snippet=(
+        "Austrian legal minimums: feeding cage birds only on dry seeds is not enough; depending "
+        "on the species they also need sprouts, fruit, vegetables, greens. Never an Italian "
+        "rule."
+    ),
+    source_url=_RIS_ANLAGE_2,
+)
+_MATTILSYNET_PARROT = _mattilsynet("guida sul pappagallo", "mattilsynet-pappagallo-guida")
+PARROT_VITAMINS_WATER = EvidenceSource(  # NU4
+    title="Parrots: vitamins and drinking water (Mattilsynet)",
+    journal=_MATTILSYNET_PARROT,
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends: vitamins in the drinking water make bacteria grow, so better "
+        "give them in the food; change the water at least once a day."
+    ),
+    source_url=None,
+)
+_RIS_ANLAGE_5_ABS = (
+    "Fonte: RIS (Rechtsinformationssystem des Bundes), 2. Tierhaltungsverordnung Anlage 5, "
+    "Abs. {abs}; fa fede il Bundesgesetzblatt"
+)
+FISH_FEEDING_AT = EvidenceSource(  # NU5
+    title="2. Tierhaltungsverordnung, Anlage 5 (Austria): feeding aquarium fish",
+    journal=_RIS_ANLAGE_5_ABS.format(abs=17),
+    tier="A",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="fish",
+    snippet=(
+        "Austrian legal minimums: young fish are fed every day, only as much as they eat at "
+        "once; adult fish can go 1-2 days without food, and regular fasting days for adults "
+        "are recommended. Never an Italian rule."
+    ),
+    source_url=_RIS_ANLAGE_5,
+)
+AQUARIUM_CHECKS_AT = EvidenceSource(  # NU6
+    title="2. Tierhaltungsverordnung, Anlage 5 (Austria): aquarium water checks",
+    journal=_RIS_ANLAGE_5_ABS.format(abs=15),
+    tier="A",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="fish",
+    snippet=(
+        "Austrian legal minimums: temperature and equipment checked daily; the other values "
+        "(pH, hardness, nitrate) every 14 days; a new tank: nitrite daily for 6 weeks; nitrate "
+        "at most 50 mg/l (marine and freshwater, see the text). Never an Italian rule."
+    ),
+    source_url=_RIS_ANLAGE_5,
+)
+RABBIT_THUMPING = EvidenceSource(  # PV1
+    title="Rabbits: thumping a hind foot (Mattilsynet)",
+    journal=_mattilsynet("guida sul coniglio", "mattilsynet-kanin"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="behavior",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet's guide (a guide, not a duty): a rabbit thumping hard on the ground is an "
+        "alarm signal about "
+        "predators, and the other rabbits hear it too."
+    ),
+    source_url=None,
+)
+CAT_PERMETHRIN = EvidenceSource(  # PV2
+    title="Permethrin spot-on products for dogs, never on cats (VMD, gov.uk)",
+    journal=(
+        f"{_OGL}Fonte: Veterinary Medicines Directorate (gov.uk). "
+        "id gov-uk-permethrin-don-t-put-your-cat-at-risk-vmd"
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="cat",
+    snippet=(
+        "The UK Veterinary Medicines Directorate: spot-on products for dogs that contain "
+        "permethrin must never be used on a cat."
+    ),
+    source_url=None,
+)
+PARROT_HARMFUL_FOODS = EvidenceSource(  # PV3
+    title="Parrots: harmful foods and drinks (Mattilsynet)",
+    journal=_MATTILSYNET_PARROT,
+    tier="B",
+    access_depth="A",
+    clinical_domain="nutrition",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends: avocado is poisonous to parrots; chocolate, beer and coffee "
+        "are harmful."
+    ),
+    source_url=None,
+)
+PARROT_NOT_LEFT_ALONE = EvidenceSource(  # PV4
+    title="Parrots: a single bird never left alone at home (Mattilsynet)",
+    journal=_MATTILSYNET_PARROT,
+    tier="B",
+    access_depth="A",
+    clinical_domain="behavior",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends: a single bird should not be left alone at home; leave it with "
+        "someone who keeps it company most of the day."
+    ),
+    source_url=None,
+)
+ANIMAL_NOISE_IT_659 = EvidenceSource(  # PV5
+    title="Italian penal code, art. 659: noise that disturbs people's rest",
+    journal="Codice penale (Italia), art. 659, atto ufficiale. id it-cp-659",
+    tier="A",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="other",
+    species_scope=("dog", "cat", "small_mammal", "bird", "reptile_amphibian", "fish", "other"),
+    snippet=(
+        "Italian penal code, art. 659 (noise that disturbs people's rest): it names the "
+        "noise of animals one raises or does not prevent ('strepiti di animali'), so it may "
+        "apply to animals' noise too. Not a judgement on any case."
+    ),
+    source_url=None,
+)
+_WELSH_CAT_CODE = (
+    f"{_OGL}Fonte: Welsh Government, codice per il benessere dei gatti. "
+    "id gov-wales-cat-welfare-code-of-practice-wales"
+)
+CAT_LITTER_PREGNANCY = EvidenceSource(  # PV6
+    title="Cat welfare code of practice (Wales): used litter, pregnancy, weak defences",
+    journal=_WELSH_CAT_CODE,
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="cat",
+    snippet=(
+        "The Welsh cat code says: women who are pregnant or trying for a baby, and people with "
+        "weak immune defences, should avoid handling used cat litter (a risk for the unborn "
+        "baby). A code, not an Italian duty."
+    ),
+    source_url=None,
+)
+CAT_NEUTERING_AGE = EvidenceSource(  # PV7
+    title="Cat welfare code of practice (Wales): when to neuter a female cat",
+    journal=f"{_WELSH_CAT_CODE}, 5.6",
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="cat",
+    snippet=(
+        "The Welsh cat code says it is best to neuter a female cat before puberty and her first "
+        "season (at about 4-6 months), and that the vet advises the best age. A code, not a "
+        "duty: the vet chooses the age."
+    ),
+    source_url=None,
+)
+TORTOISE_HIBERNATION = EvidenceSource(  # PV8
+    title="Tortoises: hibernation (Mattilsynet)",
+    journal=_mattilsynet("guida sulla tartaruga", "mattilsynet-skilpadde"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="husbandry",
+    species="reptile_amphibian",
+    snippet=(
+        "Mattilsynet recommends: hibernation is for European tortoises; have the tortoise "
+        "checked by the vet first. Tortoises that are sick, thin or have many parasites should "
+        "not hibernate."
+    ),
+    source_url=None,
+)
+CAGE_BIRD_SIGNS = EvidenceSource(  # SG1
+    title="Signs of illness in cage birds: parrots, budgerigars, finches (Mattilsynet)",
+    journal=_mattilsynet(
+        "guide sulla salute di pappagalli, fringillidi e cocorite",
+        "mattilsynet-papegoye-salute, mattilsynet-finkefugler-salute, mattilsynet-undulat-salute",
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends the vet at once, not waiting to see (birds hide illness), for: "
+        "a bird by the food not eating, feathers fluffed while awake, half-closed eyes, more "
+        "sleep, quick weight loss (breastbone felt), loose droppings, mucus at the beak, heavy "
+        "breathing with tail bobbing, fits."
+    ),
+    source_url=None,
+)
+_PARROT_HEALTH = _mattilsynet("guida sulla salute del pappagallo", "mattilsynet-papegoye-salute")
+PARROT_SIGNS_AND_PEOPLE = EvidenceSource(  # SG2
+    title="Parrots: runny nose and eyes, an illness that can pass to people (Mattilsynet)",
+    journal=_PARROT_HEALTH,
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends the vet if you suspect it: runny nose and eyes, heavy breathing "
+        "with fluffed feathers, diarrhoea, chronic weight loss in parrots. It can pass to "
+        "people: no too-close contact with a cold or an ill bird; with a severe pneumonia at "
+        "home, say there is a bird."
+    ),
+    source_url=None,
+)
+PARROT_FEATHER_LOSS = EvidenceSource(  # SG3
+    title="Parrots: feather loss and plucking (Mattilsynet)",
+    journal=_PARROT_HEALTH,
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="bird",
+    snippet=(
+        "Mattilsynet recommends asking the vet for advice: heavy feather loss or plucked "
+        "feathers have many causes (boredom, too cramped surroundings, illness); just stopping "
+        "the bird from plucking is not enough."
+    ),
+    source_url=None,
+)
+FINCH_BUDGIE_INJURIES = EvidenceSource(  # SG4
+    title="Finches and budgerigars: fractures and wounds (Mattilsynet)",
+    journal=_mattilsynet(
+        "guide sulla salute di fringillidi e cocorite",
+        "mattilsynet-finkefugler-salute, mattilsynet-undulat-salute",
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="bird",
+    snippet=(
+        # only the sign and when to go to the vet (Orchestrator, 9/12): the card's prognosis on
+        # a sprained leg is left out
+        "Mattilsynet recommends a vet for fractures and large wounds (they are easy to see)."
+    ),
+    source_url=None,
+)
+BUDGIE_EGG = EvidenceSource(  # SG5
+    title="Budgerigars: a female whose egg does not come out (Mattilsynet)",
+    journal=_mattilsynet("guida sulla salute della cocorita", "mattilsynet-undulat-salute"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="bird",
+    # the guide's home remedies are left out on purpose (the card)
+    snippet=(
+        "Mattilsynet recommends: a female budgerigar with loose droppings, a full belly, sudden "
+        "malaise and trouble flying may have an egg that does not come out; if it does not and "
+        "she gets worse, help quickly from a vet for birds."
+    ),
+    source_url=None,
+)
+GUINEA_PIG_SIGNS = EvidenceSource(  # SG6
+    title="Guinea pigs: signs of illness (Mattilsynet)",
+    journal=_mattilsynet("guida sulla salute della cavia", "mattilsynet-marsvin-salute"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet recommends (guinea pigs hide illness): one that stops eating or lies with "
+        "dull, apathetic eyes is probably seriously ill, the vet at once. Cough, sneezing, "
+        "runny nose, keeping still a lot, bristling coat: ask the vet. Diarrhoea: urgent, it "
+        "weakens fast."
+    ),
+    source_url=None,
+)
+RABBIT_SIGNS = EvidenceSource(  # SG7
+    title="Rabbits: signs of illness and teeth problems (Mattilsynet)",
+    journal=_mattilsynet("guida sul benessere del coniglio", "mattilsynet-kanin-velferd"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet recommends judging a rabbit's welfare by these signs of illness or teeth "
+        "problems: drooling, runny eyes, trouble eating, constipation, diarrhoea, nasal "
+        "discharge, swellings, abscesses; also hunched and not lying down, very fat or very "
+        "thin, stiff."
+    ),
+    source_url=None,
+)
+MOUSE_SIGNS = EvidenceSource(  # SG8
+    title="Mice: signs of illness (Mattilsynet)",
+    journal=_mattilsynet("guida sulla salute del topo", "mattilsynet-topo-salute"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet recommends watching a mouse for too much sleep in its active hours, poor "
+        "appetite, diarrhoea, runny eyes, wetness around nose and mouth (signs of illness). "
+        "Lumps in the body: to the vet; teeth that seem too long: to the vet."
+    ),
+    source_url=None,
+)
+TORTOISE_SIGNS = EvidenceSource(  # SG9
+    title="Tortoises: signs of illness (Mattilsynet)",
+    journal=_mattilsynet("guida sulla salute della tartaruga", "mattilsynet-skilpadde-salute"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="reptile_amphibian",
+    snippet=(
+        "Mattilsynet recommends the vet at once for a tortoise that stops eating, turns "
+        "inactive, loses weight, has bubbles at eyes or nose, noisy breathing or a soft shell: "
+        "waiting can make simple illnesses serious. Droppings checked by the vet each autumn, "
+        "on arrival, and if loose or smelly."
+    ),
+    source_url=None,
+)
+DOG_SIGNS_MATTILSYNET = EvidenceSource(  # SG10
+    title="Dogs: signs to take to the vet (Mattilsynet)",
+    journal=_MATTILSYNET_DOG_GUIDE,
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="dog",
+    snippet=(
+        "Mattilsynet recommends, if you suspect your dog is in pain or ill, the vet at once for "
+        "advice. Signs: suddenly very bad breath, lumps in or under the skin, cough, unusual "
+        "thirst, repeated vomiting, sudden weight loss, behaviour changes (irritable, less "
+        "appetite, low mood)."
+    ),
+    source_url=None,
+)
+_WELSH_DOG_CODE = (
+    f"{_OGL}Fonte: Welsh Government, codice per il benessere dei cani. "
+    "id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales"
+)
+DOG_SIGNS_WALES = EvidenceSource(  # SG11
+    title="Code of practice for the welfare of dogs (Wales): signs to consult a vet",
+    journal=_WELSH_DOG_CODE,
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="dog",
+    snippet=(
+        "The Welsh dog code says to consult a vet promptly for: drinking much more or less than "
+        "usual, unusual swellings, hair loss, coughing, panting. A code, not an Italian duty."
+    ),
+    source_url=None,
+)
+RABBIT_NOT_EATING = EvidenceSource(  # SG12
+    title=(
+        "Pet rabbit welfare guidance, section 7: a rabbit not eating or not passing droppings "
+        "(Scottish Government)"
+    ),
+    journal=_GOV_SCOT,
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="small_mammal",
+    snippet=(
+        "The Scottish guidance: a rabbit that is not eating or not passing droppings should be "
+        "treated as an emergency requiring immediate veterinary attention."
+    ),
+    source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/8/",
+)
+RAT_SIGNS = EvidenceSource(  # SG13
+    title="Rats: signs of illness (Mattilsynet)",
+    journal=_mattilsynet("guida sull'ambiente del ratto", "mattilsynet-rotte-miljo"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet recommends the vet for quick treatment: poor appetite, weight loss and a "
+        "hunched back are signs of serious illness in a rat. Red secretion from nose and eyes "
+        "is a sign of stress or illness."
+    ),
+    source_url=None,
+)
+FERRET_SIGNS = EvidenceSource(  # SG14
+    title="Ferrets: loose stools and more sleep (Mattilsynet)",
+    journal=_mattilsynet("guida sul furetto", "mattilsynet-furetto-attivazione"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="small_mammal",
+    snippet=(
+        "Mattilsynet recommends, for a ferret with loose stools or sleeping more than usual, "
+        "the vet if it does not get better within a day; a young kit: at once."
+    ),
+    source_url=None,
+)
+CAT_SIGNS = EvidenceSource(  # SG15
+    title="Cats: signs to take to the vet at once (Mattilsynet)",
+    journal=_mattilsynet("guida sul gatto", "mattilsynet-gatto-guida"),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="cat",
+    snippet=(
+        "Mattilsynet recommends the vet at once, instead of waiting to see, for abnormal or "
+        "laboured breathing, an unsteady gait, lumps under the skin."
+    ),
+    source_url=None,
+)
+DOG_PREVENTIVE_CARE = EvidenceSource(  # PA1 + PA2
+    title="Codes of practice for the welfare of dogs (England, Wales): vaccines, worms, fleas",
+    journal=(
+        f"{_OGL}Fonte: gov.uk (Inghilterra) e Welsh Government (Galles), codici per il "
+        "benessere dei cani. id gov-uk-code-of-practice-for-the-welfare-of-dogs-england, "
+        "gov-wales-code-of-practice-for-the-welfare-of-dogs-wales"
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="dog",
+    snippet=(
+        "English and Welsh dog codes: routine preventive care includes vaccination and "
+        "treatments against parasites (fleas, worms); the vet is the right person to advise "
+        "which and when. Welsh code: all dogs need regular worming and flea/tick treatment, "
+        "against tapeworm too in the countryside. No schedule."
+    ),
+    source_url=None,
+)
+PUPPY_FIRST_VACCINATION = EvidenceSource(  # PA3
+    title="Codes of practice for dogs (Wales, Scotland): a puppy after its first vaccination",
+    journal=(
+        f"{_OGL}Fonte: Welsh Government (3.11) e Scottish Government (3.13), codici per il "
+        "benessere dei cani. id scot-cani-codice-comportamento"
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="dog",
+    snippet=(
+        "The Welsh and Scottish dog codes: puppies are not fully protected when first "
+        "vaccinated. Ask the vet when the puppy will be; until then, take it out only into a "
+        "private or fenced garden."
+    ),
+    source_url=None,
+)
+CAT_PREVENTIVE_CARE = EvidenceSource(  # PA4
+    title="Codes of practice for the welfare of cats (Wales, England): ask the vet",
+    journal=(
+        f"{_OGL}Fonte: Welsh Government e gov.uk (Inghilterra), codici per il benessere dei "
+        "gatti. id gov-wales-cat-welfare-code-of-practice-wales, "
+        "gov-uk-code-of-practice-for-the-welfare-of-cats-england"
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="cat",
+    snippet=(
+        "The Welsh and English cat codes: on vaccinations, neutering and control of internal "
+        "and external parasites, your cat's vet is the best person to advise you. No schedule "
+        "here."
+    ),
+    source_url=None,
+)
+AQUARIUM_FISH_SIGNS = EvidenceSource(  # FP1
+    title="Aquarium fish: signs of disease (Australian Department of Agriculture)",
+    journal=(
+        "Australian Government, Department of Agriculture (DAFF). CC BY, riassunto da Quokka. "
+        "id daff-protect-aquatic-animal-health"
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="fish",
+    snippet=(
+        "An Australian agency's signs of disease in aquarium fish: odd swimming, swollen belly, "
+        "bulging eyes, loss of appetite or colour, loss of buoyancy control, skin ulcers, "
+        "ragged fins. A serious disease suspected: your vet or a local lab. Never release "
+        "aquarium fish into open waters."
+    ),
+    source_url=None,
+)
+DOG_ADDER_BITE = EvidenceSource(  # UR1
+    title="Dogs and adder bites in England (Natural England)",
+    journal=(
+        f"{_OGL}Fonte: Natural England (blog, gov.uk), Happy holidays for you and your dog. "
+        "id ne-blog-cane-vacanza"
+    ),
+    tier="B",
+    access_depth="A",
+    clinical_domain="clinical",
+    species="dog",
+    snippet=(
+        "Natural England, for England (the adder is the only venomous snake there): a bite can "
+        "go unnoticed, the only early sign may be a yelp, or none; lameness, swelling, bleeding "
+        "and serious complications can follow. If you think your dog was bitten: a local vet "
+        "immediately."
+    ),
+    source_url="https://naturalengland.blog.gov.uk/2025/08/01/happy-holidays-for-you-and-your-dog/",
+)
+DIROFILARIA_REPENS = EvidenceSource(  # FL1
+    title="Dirofilaria repens in dogs and humans in Europe (review)",
+    journal=(
+        "«Recent advances on Dirofilaria repens in dogs and humans in Europe» (2018), Parasites "
+        "& Vectors. CC BY, riassunto da Quokka. "
+        "id epmc-recent-advances-on-dirofilaria-repens-in-dogs-and-humans-in-europe"
+    ),
+    year=2018,
+    doi="10.1186/s13071-018-3205-x",
+    tier="B",
+    access_depth="A",
+    clinical_domain="preventive",
+    species="dog",
+    snippet=(
+        "According to this review, Dirofilaria repens (a filaria of the skin and the tissue "
+        "under it) affects dogs and other canids, is transmitted by several species of "
+        "mosquitoes and can pass to people. It is spreading in Europe (warmer climate, travel "
+        "with pets). Which prevention: the vet decides."
+    ),
+    source_url="https://doi.org/10.1186/s13071-018-3205-x",
+)
+
+FACT_CATALOG += [
+    RABBIT_PELLETS,
+    CAGE_BIRD_SEEDS_AT,
+    FISH_FEEDING_AT,
+    AQUARIUM_CHECKS_AT,
+    RABBIT_NOT_EATING,
+    DOG_ADDER_BITE,
+    DIROFILARIA_REPENS,
+]
+FACT_NOTES_BY_ARCHIVE_ID += [
+    CAT_MEALS_AND_DRY_FOOD,
+    CAT_NEW_FOOD_MILK_BONES,
+    CAT_BOWLS_AND_WATER,
+    CAT_HOLIDAYS,
+    BUDGIE_FOOD,
+    BUDGIE_HARMFUL_FOODS,
+    BUDGIE_HOLIDAYS,
+    DOG_NAILS,
+    DOG_COAT_CARE,
+    DOG_CLOTHES,
+    GUINEA_PIG_PELLETS,
+    PARROT_VITAMINS_WATER,
+    RABBIT_THUMPING,
+    CAT_PERMETHRIN,
+    PARROT_HARMFUL_FOODS,
+    PARROT_NOT_LEFT_ALONE,
+    ANIMAL_NOISE_IT_659,
+    CAT_LITTER_PREGNANCY,
+    CAT_NEUTERING_AGE,
+    TORTOISE_HIBERNATION,
+    CAGE_BIRD_SIGNS,
+    PARROT_SIGNS_AND_PEOPLE,
+    PARROT_FEATHER_LOSS,
+    FINCH_BUDGIE_INJURIES,
+    BUDGIE_EGG,
+    GUINEA_PIG_SIGNS,
+    RABBIT_SIGNS,
+    MOUSE_SIGNS,
+    TORTOISE_SIGNS,
+    DOG_SIGNS_MATTILSYNET,
+    DOG_SIGNS_WALES,
+    RAT_SIGNS,
+    FERRET_SIGNS,
+    CAT_SIGNS,
+    DOG_PREVENTIVE_CARE,
+    PUPPY_FIRST_VACCINATION,
+    CAT_PREVENTIVE_CARE,
+    AQUARIUM_FISH_SIGNS,
+]
+
+# --- campaigns 2-4: the topic in the question AND the animal ------------------------------------
+_HOLIDAY_TRAVEL = (
+    r"vacanz\w*|ferie|holidays?|vacations?|urlaub\w*|vacaciones|vacances|viagg\w*|"
+    r"trasportin\w*|in auto|in macchina|by car|in the car|travel\w*|trips?|reise\w*|"
+    r"autofahrt\w*|transportbox\w*|viaj\w*|en coche|transportin|voyage\w*|en voiture|"
+    r"caisse de transport|estero|abroad|ausland|extranjero|etranger|cat ?sitter|pet ?sitter|"
+    r"bird ?sitter|pensione per (?:gatti|animali|uccelli)|cattery|katzenpension|"
+    r"via per (?:qualche|una|due|tre) (?:giorn\w*|settiman\w*)"
+)
+_NOT_EATING = (
+    r"non mangia|non mangiare|smesso di mangiare|smette di mangiare|rifiuta il cibo|"
+    r"not eating|stopped eating|won'?t eat|isn'?t eating|frisst nicht|"
+    r"no come (?:nada|desde|bien|hace)|ya no come|no quiere comer|ha dejado de comer|"
+    r"ne mange (?:plus|pas)"
+)
+# breathing, never "bad breath"
+_BREATHING = r"breathing|breathes|breathless|out of breath|short of breath|laboured breath"
+_ILL = (
+    r"sta male|sembra malat\w*|is sick|seems (?:sick|ill|unwell)|ist krank|esta enfermo|"
+    r"est malade"
+)
+_CAT_MEALS = _words(
+    r"cibo secco|alimento secco|il secco|del secco|crocchett\w*|dry food|kibble|"
+    r"trockenfutter|pienso\w*|croquettes?|quante volte (?:al giorno )?(?:mangia|deve mangiare|"
+    r"dar\w* da mangiare)|quanti pasti|pasti|meals?|how often (?:should|do) i feed|"
+    r"mahlzeit\w*|wie oft (?:futtern|fressen|futtere)|cuantas (?:veces|comidas)|"
+    r"combien de (?:repas|fois)|repas|sovrappeso|troppo grass\w*|ingrassat\w*|overweight|"
+    r"too fat|ubergewicht\w*|sobrepeso|surpoids|kitten food"
+)
+_CAT_MILK_BONES_NEW = _words(
+    r"latte|milk|milch|leche|lait|oss[oi]|lisch\w*|bones?|knochen|huesos?|espinas?|aretes?|"
+    r"carne|meat|fleisch|viande|pesce|fish|fisch|pescado|poisson|cibo nuovo|nuovo cibo|"
+    r"cambi\w* (?:di |il |l')?(?:cibo|alimentazione|crocchett\w*|marca)|new food|"
+    r"chang\w* (?:its |his |her |the )?food|switch\w* (?:its |his |her |the )?food|"
+    r"futterwechsel|futter wechseln|cambiar (?:la |de )?comida|nueva comida|"
+    r"changer (?:de |sa |la )?nourriture|nouvelle nourriture"
+)
+_CAT_BOWLS = _words(
+    r"ciotol\w*|bowls?|napf|napfe|cuencos?|comederos?|bebederos?|gamelles?|abbeverato\w*|"
+    r"fontanell\w*|acqua fresca|fresh water|frisches wasser|agua fresca|eau fraiche|"
+    r"water fountain|trinkbrunnen|fontaine"
+)
+_UNWEANED = _words(
+    r"gattin\w*|kittens?|neonat\w*|svezz\w*|orfan\w*|settiman\w*|weeks? old|katzchen|"
+    r"katzenbab\w*|gatitos?|chatons?|semaines"
+)
+_HOLIDAY_TRAVEL_WORDS = _words(_HOLIDAY_TRAVEL)
+_BUDGIE = _words(
+    r"cocorit\w*|budgies?|budgerigars?|wellensittich\w*|periquitos?|perruches? ondulees?|"
+    r"pappagallin\w* ondulat\w*"
+)
+_PARROT = _words(
+    r"pappagall\w*|parrots?|papagei\w*|papagayos?|perroquets?|calopsit\w*|cockatiels?|"
+    r"nymphensittich\w*|cacatu\w*|cockatoos?|kakadu\w*|cacatoes|ara|aras|african grey|"
+    r"graupapagei\w*|lovebirds?|agapornis|conur\w*|parrocchett\w*"
+)
+_SMALL_CAGE_BIRD = _words(
+    r"canarin\w*|canar(?:y|ies)|kanarien\w*|canarios?|canaris?|finch\w*|fringuell\w*|"
+    r"diamantin\w*|cardellin\w*|lucherin\w*|verdon\w*|fink\w*|pinzon\w*|pinsons?|cocorit\w*|"
+    r"budgies?|budgerigars?|wellensittich\w*|periquitos?|perruches? ondulees?|"
+    r"pappagallin\w* ondulat\w*"
+)
+_BIRD_FOOD = _words(
+    r"semi|semini|miscela|mangim\w*|cibo|alimentazion\w*|dieta|frutta|verdur\w*|"
+    r"cosa (?:mangia|mangiano|posso dargli|dargli da mangiare)|seeds?|seed mix|food|diet|"
+    r"feed\w*|fruit|vegetables?|pellets?|futter\w*|korner\w*|samen|obst|gemuse|comida|"
+    r"semillas|alpiste|fruta|verduras?|graines|nourriture|alimentation|legumes|"
+    r"osso di seppia|cuttlebone|sepia|seiche|miglio|millet|hirse|mijo|grit|sabbia"
+)
+_BIRD_SEEDS = _words(
+    r"semi|semini|semenz\w*|miscela|seeds?|seed mix|korner\w*|samen|samereien|semillas|"
+    r"alpiste|graines|germogli\w*|sprouts?|sprouted|keimfutter|germinad\w*|germes"
+)
+_BUDGIE_HARMFUL = _words(
+    r"avocado|aguacate|avocat|cavol\w*|cabbage|kohl|repollo|chou|salat[oi]|salty|salzig\w*|"
+    r"salad[oa]s?|dolc[ei]|dolcett\w*|sweets?|sugar\w*|zucchero|zucker|dulces?|azucar|sucre|"
+    r"sucreries|coca ?cola|cola drinks?|bibit[ae]|bevand\w* gassat\w*|soft drinks?|soda|"
+    r"patatin\w*|crisps|chips|velenos\w*|tossic\w*|poison\w*|toxic|giftig|"
+    r"venenos\w*|toxique|dannos\w*|harmful|schadlich|perjudicial|nocif|"
+    r"cosa non (?:puo|deve|posso)|leccornie|snack\w*|treats?|leckerli\w*|golosin\w*|"
+    r"friandises?"
+)
+_PARROT_HARMFUL = _words(
+    r"avocado|aguacate|avocat|cioccolat\w*|chocolate|schokolade|chocolat|birra|beer|bier|"
+    r"cerveza|biere|caffe|coffee|kaffee|cafe|velenos\w*|tossic\w*|poison\w*|toxic|giftig|"
+    r"venenos\w*|toxique|dannos\w*|harmful|schadlich|cosa non (?:puo|deve|posso)"
+)
+_PARROT_ALONE = _words(rf"{_ALONE}|{_HOLIDAY_TRAVEL}")
+_VITAMINS_WATER = _words(
+    r"vitamin\w*|integrator\w*|integrazion\w*|supplement\w*|abbeverato\w*|"
+    r"cambi\w* (?:l'|dell'|di )?acqua|acqua (?:da bere|fresca|pulita)|drinking water|"
+    r"water bowl|change (?:the )?water|trinkwasser|bebedero|agua de bebida|abreuvoir|"
+    r"eau de boisson|nahrungserganzung\w*|suplement\w*|complement\w*"
+)
+_BIRD_SIGNS = _words(
+    rf"{_NOT_EATING}|{_ILL}|piume (?:gonfie|arruffate|sollevate)|gonfi\w* (?:le )?piume|"
+    r"arruffat\w*|fluffed|puffed|aufgeplustert|plustert|ahuecad\w*|ebouriff\w*|mangia poco|"
+    r"occhi (?:chiusi|semichiusi|socchiusi)|eyes? (?:half[- ]closed|closed)|"
+    r"dorme (?:molto|tanto|di piu|sempre)|sleep\w* (?:a lot|more)|dimagr\w*|perde peso|"
+    r"weight loss|losing weight|sterno|breastbone|keel|feci molli|diarrea|diarrh\w*|"
+    r"durchfall|diarrhee|muco|mucus|vomit\w*|rigurgit\w*|regurgit\w*|erbrech\w*|vomi|"
+    rf"respir\w*|{_BREATHING}|atmung|atmet|coda che (?:oscilla|si muove|dondola)|tail bob\w*|"
+    r"convulsion\w*|seizures?|krampf\w*|sintomi|symptoms?|segni di malattia|signs of illness"
+)
+_PARROT_SIGNS = _words(
+    r"naso che cola|scolo nasale|secrezion\w*|starnut\w*|occhi (?:che colano|lacrimosi|umidi)|"
+    r"lacrim\w*|runny (?:nose|eyes)|sneez\w*|discharge|niest\w*|nasenausfluss|estornud\w*|"
+    rf"mocos?|eternu\w*|ecoulement\w*|respir\w*|{_BREATHING}|atmung|atmet|diarrea|diarrh\w*|"
+    r"durchfall|diarrhee|dimagr\w*|perde peso|weight loss|losing weight|abnehm\w*|"
+    r"adelgaz\w*|maigri\w*|polmonit\w*|pneumoni\w*|lungenentzundung|neumonia"
+)
+_FEATHER_LOSS = _words(
+    r"(?:strapp\w*|perd\w*|toglie|tira|cad\w*|becc\w*) (?:\w+ ){0,2}(?:piume|penne)|"
+    r"(?:piume|penne) (?:\w+ ){0,2}(?:strappat\w*|cad\w*|mancant\w*)|spiumat\w*|plucking|"
+    r"plucks?|feather[- ]?(?:loss|plucking|pecking)|(?:pull\w*|los\w*|pick\w*) (?:\w+ ){0,2}"
+    r"feathers|rupf\w*|federverlust|federn (?:\w+ ){0,2}(?:aus|verliert)|"
+    r"(?:arranc\w*|perd\w*) (?:\w+ ){0,2}plumas|picaje|(?:arrach\w*|perd\w*) (?:\w+ ){0,2}"
+    r"plumes|picage"
+)
+_BIRD_INJURY = _words(
+    r"frattur\w*|zamp\w* (?:rott\w*|slogat\w*|gonfi\w*|dolorant\w*)|ala rotta|osso rotto|"
+    r"ferit\w*|sanguin\w*|zoppic\w*|slogat\w*|fractur\w*|broken (?:leg|wing|bone)|wounds?|"
+    r"injur\w*|bleed\w*|limp|limps|limping|limped|sprain\w*|bruch|gebrochen\w*|verletz\w*|wunde\w*|blutet|"
+    r"blutung|humpel\w*|herid\w*|sangr\w*|cojea\w*|blessure\w*|blesse\w*|saign\w*"
+)
+# laying an egg, never an egg as food (boiled egg is a treat in UC1)
+_EGG = _words(
+    r"depor\w*|depon\w*|deposizion\w*|cova\w*|ritenzione|uov[oa] (?:bloccat\w*|incastrat\w*|"
+    r"che non esce|non esce)|(?:fare|deporre) l'uovo|egg[- ]bound|lay\w* (?:an |her )?eggs?|"
+    r"egg (?:is )?stuck|eiablage|legenot|eier legen|legt (?:kein )?eier|"
+    r"poner (?:el |un )?huevos?|huevo atascado|pondre|oeuf coince"
+)
+_RABBIT_PELLETS = _words(
+    r"pellet\w*|granul\w*|pienso|mangim\w*|crocchett\w*|nuggets?|trockenfutter|croquettes?"
+)
+_RABBIT_THUMP = _words(
+    r"batt\w* (?:\w+ ){0,2}(?:zamp\w*|piedi|piede)|(?:zamp\w*|piede) (?:\w+ ){0,2}"
+    r"(?:batt\w*|picchi\w*|pest\w*)|tamburell\w*|thump\w*|stamp\w* (?:\w+ ){0,2}"
+    r"(?:foot|feet)|klopf\w*|trommel\w*|golpe\w* (?:\w+ ){0,2}(?:pata|patas|suelo)|"
+    r"patalea\w*|tape\w* (?:\w+ ){0,2}(?:pied|pieds|patte|pattes)|"
+    r"frapp\w* (?:\w+ ){0,2}(?:pied|pieds|patte|pattes|sol)"
+)
+_RABBIT_SIGNS = _words(
+    r"bava|sbav\w*|occhi (?:che colano|lacrimosi|umidi|sporchi)|lacrim\w*|"
+    r"(?:difficolta|fatica) a mangiare|stitic\w*|diarrea|feci molli|naso che cola|"
+    r"secrezion\w*|gonfior\w*|gonfi[oa]|ascess\w*|denti|rannicchiat\w*|ingobbit\w*|rigid\w*|"
+    r"drool\w*|runny (?:eyes|nose)|watery eyes|(?:trouble|difficulty) eating|constipat\w*|"
+    r"diarrh\w*|discharge|swelling\w*|swollen|abscess\w*|teeth|dental|hunched|stiff|"
+    r"sabber\w*|tranende augen|verstopf\w*|durchfall|ausfluss|schwellung\w*|abszess\w*|"
+    r"zahn\w*|babe\w*|lagrim\w*|estren\w*|secrecion\w*|hinchaz\w*|absceso\w*|dientes|"
+    r"encorvad\w*|bave|larmoi\w*|constip\w*|diarrhee|gonfle\w*|abces|dents|voute"
+)
+_RABBIT_NOT_EATING = _words(
+    rf"{_NOT_EATING}|non fa (?:piu )?(?:la )?(?:cacca|cacche|feci|palline|caccole)|"
+    r"niente (?:cacca|feci|palline)|off (?:its|his|her) food|"
+    r"not (?:pooping|passing droppings)|no (?:poops?|droppings)|kein(?:en)? kot|"
+    r"no hace caca|ne fait (?:plus|pas) de crottes"
+)
+_GUINEA_PIG_PELLETS = _words(
+    r"pellet\w*|granul\w*|mangim\w*|crocchett\w*|vitamina c|vitamin ?c|pienso|trockenfutter|"
+    r"croquettes?"
+)
+_GUINEA_PIG_SIGNS = _words(
+    rf"{_NOT_EATING}|{_ILL}|apatic\w*|occhi spenti|abbattut\w*|tosse|tossisc\w*|starnut\w*|"
+    r"naso che cola|sta (?:sempre |molto )?ferm\w*|pelo (?:irto|arruffato|ritto)|diarrea|"
+    r"feci molli|apathetic|lethargic|dull eyes|cough\w*|sneez\w*|runny nose|"
+    r"ruffled (?:fur|coat)|diarrh\w*|apathisch|husten|niest\w*|durchfall|struppig\w*|"
+    r"estornud\w*|apathique|tousse|toux|eternu\w*|diarrhee"
+)
+_MOUSE = _words(r"topo|topi|topolin\w*|mouse|mice|maus|mause|raton|ratones|souris")
+_MOUSE_SIGNS = _words(
+    rf"{_NOT_EATING}|{_ILL}|dorme (?:molto|tanto|di piu|sempre)|sonnolent\w*|appetit\w*|"
+    r"mangia poco|diarrea|feci molli|occhi (?:che colano|umidi|lacrimosi)|naso|bocca|grum\w*|"
+    r"nodul\w*|bozz\w*|denti|sleep\w* (?:a lot|more)|appetite|diarrh\w*|runny eyes|nose|"
+    r"mouth|lumps?|bumps?|teeth|durchfall|nase|maul|knoten|beule\w*|zahne|apetito|nariz|boca|"
+    r"bultos?|dientes|diarrhee|nez|bouche|grosseur\w*|dents|malat[oa]"
+)
+_RAT = _words(r"ratt[oi]|rats?|ratas?|ratten?|ratte")
+_RAT_SIGNS = _words(
+    rf"{_NOT_EATING}|{_ILL}|appetit\w*|mangia poco|dimagr\w*|perde peso|"
+    r"schiena (?:curva|ingobbita|arcuata)|ingobbit\w*|gobb\w*|secrezion\w* ross\w*|"
+    r"lacrime rosse|porfirin\w*|appetite|weight loss|losing weight|hunched|"
+    r"red (?:discharge|tears|crust\w*)|porphyrin\w*|abnehm\w*|gewichtsverlust|buckel\w*|"
+    r"apetito|adelgaz\w*|encorvad\w*|secrecion roja|maigri\w*|voute|secretions? rouges?|"
+    r"malat[oa]"
+)
+_FERRET = _words(r"furett\w*|ferrets?|frettchen|huron\w*|furets?")
+_FERRET_SIGNS = _words(
+    r"feci molli|diarrea|cacca molle|dorme (?:molto|tanto|di piu|sempre)|"
+    r"loose (?:stools?|poo\w*)|diarrh\w*|sleep\w* (?:a lot|more)|durchfall|weicher kot|"
+    r"schlaf\w* viel|heces blandas|duerme mucho|selles molles|diarrhee|dort beaucoup"
+)
+_TORTOISE = _words(
+    r"tartarug\w*|testuggin\w*|tortoises?|turtles?|terrapins?|testudo|schildkrot\w*|"
+    r"tortugas?|tortues?"
+)
+_HIBERNATION = _words(
+    r"letarg\w*|ibern\w*|hibernat\w*|brumat\w*|brumazion\w*|winterschlaf\w*|winterstarre|"
+    r"winterruhe|hibernacion|dvale"
+)
+_TORTOISE_SIGNS = _words(
+    rf"{_NOT_EATING}|{_ILL}|inattiv\w*|immobil\w*|non si muove|apatic\w*|dimagr\w*|"
+    r"perde peso|bolle|bollicine|naso che cola|muco|respir\w*|fischi\w*|rantol\w*|"
+    r"(?:guscio|carapace) (?:molle|morbido|mou)|feci (?:molli|maleodoranti|puzzolenti)|"
+    rf"inactive|lethargic|weight loss|losing weight|bubbles|runny nose|{_BREATHING}|wheez\w*|"
+    r"soft shell|inaktiv|abnehm\w*|blasen|atmung|atmet|weicher panzer|inactiv\w*|"
+    r"burbujas|caparazon blando|inacti\w*|bulles|malat[oa]"
+)
+_DOG_SIGNS_N = _words(
+    r"alito|bad breath|mundgeruch|aliento|haleine|grum\w*|nodul\w*|bozz\w*|lumps?|knoten|"
+    r"beule\w*|bultos?|grosseur\w*|tosse|tossisc\w*|cough\w*|husten|tose|toux|tousse|sete|"
+    r"beve (?:molto|tanto|di piu)|thirst\w*|drink\w* (?:a lot|more)|durst\w*|bebe mucho|"
+    r"soif|boit beaucoup|vomit\w*|erbrech\w*|vomissement\w*|vomir|vomi|perde peso|"
+    r"dimagr\w*|weight loss|losing weight|abnehm\w*|gewichtsverlust|perdida de peso|"
+    r"adelgaz\w*|perte de poids|maigri\w*|irritabil\w*|giu di morale|abbattut\w*|"
+    r"cambi\w* (?:di )?comportament\w*|behaviou?r changes?|"
+    r"changes? in (?:his |her |its )?behaviou?r|verhaltensander\w*|"
+    r"cambio de comportamiento|changement de comportement"
+)
+_DOG_SIGNS_W = _words(
+    r"sete|beve (?:molto|tanto|poco|di piu|di meno)|non beve|thirst\w*|"
+    r"drink\w* (?:a lot|more|less)|durst\w*|bebe (?:mucho|poco)|soif|boit (?:beaucoup|peu)|"
+    r"gonfior\w*|gonfi[oa]|rigonfiament\w*|swelling\w*|swollen|schwellung\w*|geschwollen|"
+    r"hinchaz\w*|hinchad\w*|gonfle\w*|perdita di pelo|perde (?:il |tanto |molto )?pelo|"
+    r"chiazze senza pelo|hair loss|losing (?:hair|fur)|bald patch\w*|haarausfall|"
+    r"perdida de pelo|perte de poils|tosse|tossisc\w*|cough\w*|husten|tose|toux|tousse|"
+    r"affann\w*|ansim\w*|panting|hechel\w*|jadea\w*|halete\w*"
+)
+_CAT_SIGNS = _words(
+    rf"respir\w*|fiato corto|affann\w*|ansim\w*|{_BREATHING}|panting|atmung|atmet|hechel\w*|"
+    r"jadea\w*|halete\w*|barcoll\w*|cammina (?:male|storto|strano)|andatura|instabil\w*|"
+    r"non sta in piedi|wobbl\w*|unsteady|stagger\w*|gait|schwank\w*|tambale\w*|"
+    r"inestable|titube\w*|chancel\w*|grum\w*|nodul\w*|bozz\w*|lumps?|bumps?|knoten|beule\w*|"
+    r"bultos?|grosseur\w*"
+)
+_DOG_COAT = _words(
+    r"nod[io]|infeltrit\w*|pelo (?:lungo|annodato|infeltrito)|muta|knots?|tangl\w*|matted|"
+    r"mats|moult\w*|molting|molts?|molted|shedding|long[- ]haired|langhaar\w*|verfilz\w*|"
+    r"fellwechsel|haarwechsel|nudos|enredos?|apelmaz\w*|muda|pelo largo|noeuds?|emmele\w*|"
+    r"mue|poils? longs?|sottopelo|undercoat|unterwolle|subpelo|sous-poil"
+)
+_DOG_CLOTHES = _words(
+    r"vestit\w*|vestir\w*|cappottin\w*|cappotto|maglion\w*|maglioncin\w*|impermeabil\w*|"
+    r"giacch\w*|giubbott\w*|clothes|clothing|jackets?|sweaters?|jumpers?|raincoats?|"
+    r"winter coat|kleidung|mantel|mantelchen|pullover|regenmantel|ropa|abrigos?|"
+    r"chaquet\w*|jersey|impermeable|vetements?|manteau\w*|ha freddo|sente (?:il )?freddo|"
+    r"feel\w* (?:the )?cold|is cold|friert|tiene frio|a froid"
+)
+_PARASITE_CARE = _words(
+    r"vermifug\w*|svermin\w*|antiparassitar\w*|antipulci|parassit\w*|vermi|pulci|pulce|"
+    r"zecch\w*|tenia|worm\w*|deworm\w*|flea\w*|ticks?|tapeworms?|parasit\w*|entwurm\w*|"
+    r"wurmkur\w*|wurmer|floh\w*|zecken?|bandwurm\w*|desparasit\w*|pulgas?|garrapat\w*|"
+    r"puces|anti-?puces?|tiques?|tenias?"
+)
+_PUPPY = _words(r"cucciol\w*|puppy|puppies|welpe\w*|cachorro\w*|chiots?")
+_OUTING = _words(
+    r"uscir\w*|fuori|passegg\w*|giardino|parco|protett\w*|walk\w*|outside|go out|garden|"
+    r"park|protected|rausgehen|gassi|spazier\w*|garten|geschutzt|pasear|paseo|salir|calle|"
+    r"jardin|protegid\w*|sortir|promen\w*|dehors|protege\w*"
+)
+_PERMETHRIN = _words(
+    r"permetrin\w*|permethrin\w*|spot[- ]?on|pipett\w*|pipetas?|"
+    r"(?:antiparassitari\w*|prodott\w*) (?:del|per (?:il |i )?)can\w*|"
+    r"dog flea (?:treatments?|products?)|flea (?:treatments?|products?) for dogs|"
+    r"hundeflohmittel|flohmittel (?:fur|vom) hund"
+)
+_NOISE = _words(
+    r"rumor\w*|strepit\w*|abbai\w*|ulul\w*|guaisc\w*|schiamazz\w*|disturb\w*|fastidio|"
+    r"lamentel\w*|noise\w*|noisy|bark\w*|howl\w*|loud|complain\w*|larm\w*|bellen|bellt|"
+    r"heul\w*|laut|beschwer\w*|ruido\w*|ladr\w*|aull\w*|molest\w*|quej\w*|bruit\w*|aboi\w*|"
+    r"hurl\w*|plainte\w*|cant\w* (?:all'alba|di notte|forte|sempre)"
+)
+_NEIGHBOURS = _words(
+    r"vicin[oi] di casa|i vicini|ai vicini|dai vicini|dei vicini|del vicino|il vicino|"
+    r"al vicino|vicinato|condomin\w*|inquilin\w*|neighbou?rs?|neighbou?rhood|nachbar\w*|"
+    r"vecin\w*|voisin\w*|copropriet\w*|art\.? ?659|codice penale|denunc\w*"
+)
+# PV6 is about people (a pregnant cat is another question): a person's pregnancy, weak defences,
+# or a pregnancy word together with the litter
+_PERSON_PREGNANT = _words(
+    r"sono incinta|aspett\w* un (?:bambino|figlio)|(?:mia moglie|la mia compagna) (?:e )?incinta|"
+    r"cerc\w* (?:un|di avere un) (?:figlio|bambino)|i'?m pregnant|i am pregnant|"
+    r"my (?:wife|partner) is pregnant|expecting a baby|trying (?:for a baby|to conceive)|"
+    r"ich bin schwanger|meine (?:frau|partnerin) ist schwanger|kinderwunsch|"
+    r"estoy embarazada|mi (?:esposa|pareja) esta embarazada|je suis enceinte|"
+    r"ma (?:femme|compagne) est enceinte|immunodepress\w*|immunocompromis\w*|"
+    r"difese (?:basse|immunitarie)|weak immune|immune system|immunsupprim\w*|"
+    r"inmunodeprimid\w*|immunodeprim\w*|toxoplasm\w*"
+)
+_PREGNANCY = _words(
+    r"incinta|gravidanz\w*|gestant\w*|pregnan\w*|schwanger\w*|embarazad\w*|enceinte|grossesse"
+)
+_LITTER = _words(
+    r"lettier\w*|cassett\w*|litter|katzenklo|katzenstreu|streu|arena|arenero|litiere\w*"
+)
+_NEUTER = _words(
+    r"steriliz\w*|castr\w*|spay\w*|neuter\w*|kastrat\w*|kastrier\w*|esteriliz\w*|"
+    r"sterilis\w*|ovariectom\w*|primo calore|in calore|va in calore|in heat|in season|"
+    r"first season|rollig\w*|celo|en chaleur|ses chaleurs|premieres chaleurs"
+)
+_MALE_CAT = _words(r"maschio|maschi|tomcat|male cat|kater|gato macho|chat male")
+_FILARIA = _words(r"filari\w*|dirofilari\w*|filaire\w*|repens|filarien?|filariose")
+_HEART_OR_LUNGS = _words(
+    r"cardi\w*|cuore|heart\w*|herz\w*|corazon|coeur|polmon\w*|lungs?|lunge|lungen\w*|"
+    r"pulmon\w*|poumon\w*|immitis"
+)
+_ADDER = _words(
+    r"vipera|vipere|viper\w*|adders?|kreuzotter\w*|vibora\w*|serpent\w*|serpe|serpi|snakes?|"
+    r"schlang\w*|snake ?bites?|schlangenbiss\w*"
+)
+_FISH_SIGNS = _words(
+    r"nuot\w* (?:\w+ ){0,2}(?:strano|strani|male|storto|di lato|a scatti|in superficie|"
+    r"sul fondo|capovolt\w*|a testa in giu)|pancia gonfia|gonfi\w*|occhi (?:sporgenti|gonfi|"
+    r"fuori)|perde (?:il )?colore|scolorit\w*|sbiadit\w*|galleggi\w*|a pancia in su|ulcer\w*|"
+    r"piaghe|pinne (?:rosicchiat\w*|sfilacciat\w*|rovinat\w*|mangiat\w*|chiuse)|"
+    r"macchi\w* bianc\w*|malat\w*|swim\w* (?:\w+ ){0,2}(?:oddly|strangely|abnormally|"
+    r"sideways|upside down|erratically)|swollen|bloat\w*|bulging eyes|pop[- ]?eye|"
+    r"losing (?:its )?colou?r|faded|buoyancy|float\w*|sores?|fin rot|ragged fins|torn fins|"
+    r"white spots|sick|ill|diseases?|aufgeblah\w*|glotzaug\w*|verblass\w*|krank\w*|"
+    r"geschwur\w*|flossenfaul\w*|hinchad\w*|ojos saltones|pierde (?:el )?color|flota|"
+    r"ulceras?|aletas (?:rotas|deshilachadas)|enferm\w*|gonfle\w*|yeux exorbites|decolor\w*|"
+    r"flotte|ulceres?|nageoires (?:abimees|rongees)|malade\w*|"
+    rf"{_NOT_EATING}"
+)
+_FISH_FEEDING = _words(
+    r"digiun\w*|fasting|fasten\w*|ayun\w*|jeun\w*|quanto (?:mangim\w*|cibo|dargli)|"
+    r"quante volte (?:al giorno )?(?:mangiano|mangia|dargli|dar\w* da mangiare|nutrir\w*)|"
+    r"nutrir\w*|mangim\w*|feed\w*|food|futter\w*|comida|alimentar\w*|nourri\w*|cibo|"
+    r"avannott\w*|fry|jungfische?|alevines?|alevins?"
+)
+_AQUARIUM_CHECKS = _words(
+    r"nitrat\w*|nitrit\w*|valori|parametri|parameters?|wasserwerte|valores|parametres|test|"
+    r"tests|testare|(?:misur\w*|measur\w*) (?:i |il |l'|la |the )?(?:valori|acqua|ph|"
+    r"durezza|values|water|nitrat\w*|nitrit\w*)|controll\w* (?:l'acqua|i valori|l'acquario)|"
+    r"check\w* (?:the )?water|ph|durezza|hardness|harte|dureza|durete|kh|gh|mg/l"
+)
+_ANY_PET = (_DOG, _CAT, _BIRD, _RABBIT, _RODENT, _FERRET, _FISH, _REPTILE, _AMPHIBIAN, _HORSE)
+
+
+def _birds_and_small_mammals(text: str, about: str) -> list[EvidenceSource]:
+    notes: list[EvidenceSource] = []
+    budgie = bool(_BUDGIE.search(about))
+    parrot = bool(_PARROT.search(about))
+    bird = bool(_BIRD.search(about))
+    bird_sign = bird and bool(_BIRD_SIGNS.search(text))
+    if budgie and _EGG.search(text):
+        notes.append(BUDGIE_EGG)
+    if _SMALL_CAGE_BIRD.search(about) and _BIRD_INJURY.search(text):
+        notes.append(FINCH_BUDGIE_INJURIES)
+    if parrot and _FEATHER_LOSS.search(text):
+        notes.append(PARROT_FEATHER_LOSS)
+    if parrot and (
+        _PARROT_SIGNS.search(text)
+        or _ZOONOSIS.search(text)
+        or (_TRANSMIT.search(text) and _PEOPLE.search(text))
+        or (_DISEASE.search(text) and _PEOPLE_NOUNS.search(text))
+    ):
+        notes.append(PARROT_SIGNS_AND_PEOPLE)
+    if bird_sign:
+        notes.append(CAGE_BIRD_SIGNS)
+    if budgie:
+        if _BUDGIE_HARMFUL.search(text):
+            notes.append(BUDGIE_HARMFUL_FOODS)
+        if _BIRD_FOOD.search(text) and not bird_sign:
+            notes.append(BUDGIE_FOOD)
+        if _HOLIDAY_TRAVEL_WORDS.search(text):
+            notes.append(BUDGIE_HOLIDAYS)
+    if parrot:
+        if _PARROT_HARMFUL.search(text):
+            notes.append(PARROT_HARMFUL_FOODS)
+        if _VITAMINS_WATER.search(text):
+            notes.append(PARROT_VITAMINS_WATER)
+        if _PARROT_ALONE.search(text):
+            notes.append(PARROT_NOT_LEFT_ALONE)
+    if bird and not bird_sign and (_BIRD_SEEDS.search(text) or _BIRD_FOOD.search(text)):
+        notes.append(CAGE_BIRD_SEEDS_AT)
+    rabbit = bool(_RABBIT.search(about))
+    if rabbit and _RABBIT_NOT_EATING.search(text):
+        notes.append(RABBIT_NOT_EATING)
+    if rabbit and _RABBIT_SIGNS.search(text):
+        notes.append(RABBIT_SIGNS)
+    if rabbit and _RABBIT_PELLETS.search(text):
+        notes.append(RABBIT_PELLETS)
+    if rabbit and _RABBIT_THUMP.search(text):
+        notes.append(RABBIT_THUMPING)
+    guinea_pig = bool(_GUINEA_PIG.search(about))
+    if guinea_pig and _GUINEA_PIG_SIGNS.search(text):
+        notes.append(GUINEA_PIG_SIGNS)
+    if guinea_pig and _GUINEA_PIG_PELLETS.search(text):
+        notes.append(GUINEA_PIG_PELLETS)
+    if _MOUSE.search(about) and _MOUSE_SIGNS.search(text):
+        notes.append(MOUSE_SIGNS)
+    if _RAT.search(about) and _RAT_SIGNS.search(text):
+        notes.append(RAT_SIGNS)
+    if _FERRET.search(about) and _FERRET_SIGNS.search(text):
+        notes.append(FERRET_SIGNS)
+    return notes
+
+
+def _campaigns_2_to_4(text: str, about: str) -> list[EvidenceSource]:
+    """The notes of campaigns 2-4 (9/12): `text` the question, `about` the animal words and the
+    question, both normalized. The sign notes come before the care notes of the same animal."""
+    notes: list[EvidenceSource] = []
+    cat = bool(_CAT.search(about))
+    if cat:
+        if _CAT_SIGNS.search(text):
+            notes.append(CAT_SIGNS)
+        if _PERMETHRIN.search(text):
+            notes.append(CAT_PERMETHRIN)
+        if _PARASITE_CARE.search(text):
+            notes.append(CAT_PREVENTIVE_CARE)
+        if _PERSON_PREGNANT.search(text) or (_PREGNANCY.search(text) and _LITTER.search(text)):
+            notes.append(CAT_LITTER_PREGNANCY)
+        if _NEUTER.search(text) and not _MALE_CAT.search(text):
+            notes.append(CAT_NEUTERING_AGE)
+        # dog food against cat food is the taurine note's question
+        if not _DOG.search(text):
+            if _CAT_MEALS.search(text):
+                notes.append(CAT_MEALS_AND_DRY_FOOD)
+            # «no milk» is never said for a kitten still on milk
+            if _CAT_MILK_BONES_NEW.search(text) and not _UNWEANED.search(text):
+                notes.append(CAT_NEW_FOOD_MILK_BONES)
+            if _CAT_BOWLS.search(text):
+                notes.append(CAT_BOWLS_AND_WATER)
+        if _HOLIDAY_TRAVEL_WORDS.search(text):
+            notes.append(CAT_HOLIDAYS)
+    if _DOG.search(about):
+        if _ADDER.search(text):
+            notes.append(DOG_ADDER_BITE)
+        if _DOG_SIGNS_N.search(text):
+            notes.append(DOG_SIGNS_MATTILSYNET)
+        if _DOG_SIGNS_W.search(text):
+            notes.append(DOG_SIGNS_WALES)
+        if _FILARIA.search(text) and not _HEART_OR_LUNGS.search(text):
+            notes.append(DIROFILARIA_REPENS)
+        if _PUPPY.search(about) and _VACCINE.search(text) and _OUTING.search(text):
+            notes.append(PUPPY_FIRST_VACCINATION)
+        if _PARASITE_CARE.search(text):
+            notes.append(DOG_PREVENTIVE_CARE)
+        if _NAILS.search(text):
+            notes.append(DOG_NAILS)
+        if _DOG_COAT.search(text):
+            notes.append(DOG_COAT_CARE)
+        if _DOG_CLOTHES.search(text):
+            notes.append(DOG_CLOTHES)
+    notes += _birds_and_small_mammals(text, about)
+    if _TORTOISE.search(about):
+        if _TORTOISE_SIGNS.search(text):
+            notes.append(TORTOISE_SIGNS)
+        if _HIBERNATION.search(text):
+            notes.append(TORTOISE_HIBERNATION)
+    if _FISH.search(about):
+        if _FISH_SIGNS.search(text):
+            notes.append(AQUARIUM_FISH_SIGNS)
+        if _FISH_FEEDING.search(text):
+            notes.append(FISH_FEEDING_AT)
+        if _AQUARIUM_CHECKS.search(text):
+            notes.append(AQUARIUM_CHECKS_AT)
+    if _NOISE.search(text) and _NEIGHBOURS.search(text) and any(p.search(about) for p in _ANY_PET):
+        notes.append(ANIMAL_NOISE_IT_659)
+    return notes
