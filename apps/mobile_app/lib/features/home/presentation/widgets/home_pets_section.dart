@@ -106,6 +106,7 @@ class _PetCards extends StatelessWidget {
                   child: _PetCard(
                     key: ValueKey('home-pet-${pet.id}'),
                     pet: pet,
+                    width: width,
                     onTap: () => onOpenPet(pet),
                   ),
                 ),
@@ -132,9 +133,13 @@ class _PetCards extends StatelessWidget {
 const _faceSize = 48.0;
 
 class _PetCard extends StatelessWidget {
-  const _PetCard({super.key, required this.pet, required this.onTap});
+  const _PetCard({super.key, required this.pet, required this.width, required this.onTap});
+
+  /// The card's padding on each side.
+  static const _inset = 6.0;
 
   final PetProfile pet;
+  final double width;
   final VoidCallback onTap;
 
   @override
@@ -147,7 +152,7 @@ class _PetCard extends StatelessWidget {
       onTap: onTap,
       child: HomeCard(
         onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(horizontal: _inset, vertical: AppSpacing.md),
         child: Column(
           children: [
             PetRingAvatar(pet: pet, size: _faceSize),
@@ -159,13 +164,8 @@ class _PetCard extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppTextStyles.title.copyWith(fontSize: 14),
             ),
-            Text(
-              line,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.3),
-            ),
+            // The card's edge is 1 px a side.
+            _WholeWordsLine(line, maxWidth: width - 2 * _inset - 2),
           ],
         ),
       ),
@@ -270,6 +270,44 @@ class _NoPets extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// The species or breed under the name, on up to two lines. A word wider than
+/// the card («Pappagallino») would be split letter by letter; the text is made
+/// a little smaller instead, down to three quarters, so every word stays whole.
+class _WholeWordsLine extends StatelessWidget {
+  const _WholeWordsLine(this.text, {required this.maxWidth});
+
+  final String text;
+
+  /// The width the text has (the card is laid out in an IntrinsicHeight row,
+  /// where a LayoutBuilder cannot ask it).
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.3);
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final word in text.split(RegExp(r'\s+'))) {
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    final scale = widest > maxWidth ? (maxWidth / widest).clamp(0.75, 1.0) : 1.0;
+    return Text(
+      text,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: style.copyWith(fontSize: 13 * scale),
     );
   }
 }

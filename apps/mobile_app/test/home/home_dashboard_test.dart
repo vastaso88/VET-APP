@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
@@ -444,6 +445,25 @@ void main() {
   });
 
   group('I tuoi animali', () {
+    testWidgets('a breed longer than the card is made smaller, never split inside a word '
+        '(col-est-home, 9 Dec)', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_pet('kiwi', 'Kiwi', species: 'Uccelli', breed: 'Canarino')]);
+      await tester.pumpWidget(_home());
+      await _load(tester);
+
+      final word = find.descendant(
+        of: find.byKey(const ValueKey('home-pet-kiwi')),
+        matching: find.text('Canarino'),
+      );
+      expect(tester.widget<Text>(word).style!.fontSize, lessThan(13));
+      // One line: the word was not split onto a second one (test letters are
+      // squares, so a short breed already overflows the card here).
+      final paragraph = tester.renderObject<RenderParagraph>(word);
+      expect(paragraph.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(paragraph.size.width + 0.5));
+    });
+
     testWidgets('a card per animal and "Aggiungi"; those in Ricordi are not here', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo, _pet('nuvola', 'Nuvola', isMemorial: true)]);
