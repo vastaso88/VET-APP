@@ -194,7 +194,7 @@ def test_challenge_page_stops_the_host(tmp_path: Path) -> None:
 
 
 def test_firewall_page_in_place_of_robots_stops_the_host(tmp_path: Path) -> None:
-    # www.iss.it, 9 Dec 2026: 200 with «Request Rejected» instead of robots.txt.
+    # A government site, 9 Dec 2026: 200 with «Request Rejected» instead of robots.txt.
     block = (
         "<html><head><title>Request Rejected</title></head>"
         "<body>The requested URL was rejected.</body></html>"

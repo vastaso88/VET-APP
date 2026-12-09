@@ -46,7 +46,7 @@ CHALLENGE = re.compile(
     r"just a moment|captcha|are you human|verify you are|access denied|request unsuccessful"
     r"|enable javascript and cookies|incapsula|attention required|cf-chl|checking your browser"
     r"|pardon our interruption|bot detection"
-    # Firewall pages that answer 200 (F5 and similar; www.iss.it, 9 Dec 2026).
+    # Firewall pages that answer 200 (F5 and similar; a government site, 9 Dec 2026).
     r"|request rejected|the requested url was rejected",
     re.IGNORECASE,
 )
@@ -426,7 +426,7 @@ class Fetcher:
             self._robots_store(host, status, text)
         is_file = status == 200 and not re.search(r"<html|<!doctype", text[:300], re.IGNORECASE)
         # A block page served in place of robots.txt is a block, never «no robots.txt»
-        # (www.iss.it, 9 Dec 2026). A real file names its robots, so a line such as
+        # (a government site, 9 Dec 2026). A real file names its robots, so a line such as
         # «Disallow: /captcha» does not trip it.
         names_robots = re.search(r"(?im)^\s*user-agent\s*:", text)
         if status == 200 and not names_robots and CHALLENGE.search(text[:3000]):
