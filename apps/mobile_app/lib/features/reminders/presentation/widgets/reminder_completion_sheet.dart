@@ -53,6 +53,15 @@ class ReminderNotDone extends ReminderAnswer {
   const ReminderNotDone();
 }
 
+/// The animal's name for [reminder]: the one in the pet list by id first (a
+/// reminder read back from the server or a notification may carry no name),
+/// then the name saved on the reminder. Empty when neither is known.
+String reminderPetName(ReminderEntry reminder) {
+  final petId = reminder.petId;
+  final pet = petId == null ? null : PetDemoStore.instance.byId(petId);
+  return (pet?.name ?? reminder.petName).trim();
+}
+
 /// Asks "Fatto? Registralo nello storico" for [reminder] and carries out the
 /// answer (see [ReminderCompletionService]). Returns true when the reminder was
 /// dealt with (done or "non fatto"), false when postponed (to the moment asked
@@ -104,9 +113,10 @@ Future<bool> askToCompleteReminder(
           subtype: answer.subtype,
           notes: answer.notes,
         );
-        message = record == null
+        final petName = reminderPetName(reminder);
+        message = record == null || petName.isEmpty
             ? l10n.remindersDoneMarked
-            : l10n.remindersDoneRecorded(reminder.petName);
+            : l10n.remindersDoneRecorded(petName);
       case ReminderNotDone():
         final closed = await completion.dismiss(reminder);
         // A course still under way keeps its days: nothing was closed.
@@ -223,6 +233,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     final l10n = context.l10n;
     final reminder = widget.reminder;
     final clinical = _category.isClinical;
+    final petName = reminderPetName(reminder);
 
     return SafeArea(
       child: Padding(
@@ -236,13 +247,13 @@ class _CompletionSheetState extends State<_CompletionSheet> {
               Text(l10n.remindersDoneTitle, style: AppTextStyles.heading),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                reminder.petName.isEmpty ? reminder.title : '${reminder.title} · ${reminder.petName}',
+                petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
                 style: AppTextStyles.body,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                clinical
-                    ? l10n.remindersDoneRecordHint(reminder.petName)
+                clinical && petName.isNotEmpty
+                    ? l10n.remindersDoneRecordHint(petName)
                     : l10n.remindersDonePlainHint,
                 style: AppTextStyles.bodySmall,
               ),
