@@ -11,7 +11,8 @@ import '../../../shared/types/result.dart';
 
 /// Where an account stands in "delete with a period to change your mind":
 /// [pending] = deactivated and waiting to be erased on [purgeAfter].
-/// [graceDays] is the backend's setting (not a number kept in the app).
+/// [graceDays] is the backend's setting; the app keeps only its default
+/// ([defaultGraceDays], `ACCOUNT_DELETION_GRACE_DAYS`) to show before it answers.
 class DeletionStatus {
   const DeletionStatus({
     required this.pending,
@@ -19,13 +20,16 @@ class DeletionStatus {
     this.purgeAfter,
   });
 
+  /// The backend's default period (`ACCOUNT_DELETION_GRACE_DAYS=30`).
+  static const defaultGraceDays = 30;
+
   final bool pending;
   final int graceDays;
   final DateTime? purgeAfter;
 
   factory DeletionStatus.fromJson(Map<String, dynamic> json) => DeletionStatus(
         pending: json['pending'] == true,
-        graceDays: (json['grace_days'] as num?)?.toInt() ?? 30,
+        graceDays: (json['grace_days'] as num?)?.toInt() ?? defaultGraceDays,
         purgeAfter: DateTime.tryParse(json['purge_after'] as String? ?? '')?.toLocal(),
       );
 }
