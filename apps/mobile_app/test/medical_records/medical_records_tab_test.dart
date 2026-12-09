@@ -34,14 +34,15 @@ void main() {
     expect(find.text('0 registrati'), findsNWidgets(3));
   });
 
-  testWidgets('a category without entries says so and offers to add the first one', (tester) async {
+  testWidgets('a category without entries says so, with one "Aggiungi" (the floating one)', (tester) async {
     await pumpTab(tester);
 
     await tester.tap(find.text('Terapie'));
     await tester.pumpAndSettle();
 
     expect(find.text('Nessuna terapia registrata'), findsOneWidget);
-    expect(find.text('Aggiungi la prima terapia'), findsOneWidget);
+    expect(find.text('Aggiungi la prima terapia'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 
   testWidgets('a category lists its own entries and no others', (tester) async {

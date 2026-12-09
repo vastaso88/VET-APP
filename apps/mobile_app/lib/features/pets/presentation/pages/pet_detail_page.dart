@@ -691,6 +691,7 @@ class _ChatTab extends StatefulWidget {
 
 class _ChatTabState extends State<_ChatTab> {
   final ChatDemoStore _store = ChatDemoStore.instance;
+  bool _starting = false;
 
   @override
   void initState() {
@@ -714,8 +715,11 @@ class _ChatTabState extends State<_ChatTab> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => _startConversation(context),
-                icon: const Icon(Icons.add_comment_outlined, size: 18),
+                // Busy from the tap until the chat is open: no second tap, and a sign.
+                onPressed: _starting ? null : () => unawaited(_startConversation(context)),
+                icon: _starting
+                    ? PetLoader.small(color: AppColors.onPrimary)
+                    : const Icon(Icons.add_comment_outlined, size: 18),
                 label: Text(context.l10n.petsDetailChatNew),
               ),
             ),
@@ -791,8 +795,14 @@ class _ChatTabState extends State<_ChatTab> {
     );
   }
 
-  Future<void> _startConversation(BuildContext context) =>
-      startChatWithPet(context, petId: widget.pet.id, petName: widget.pet.name);
+  Future<void> _startConversation(BuildContext context) async {
+    setState(() => _starting = true);
+    try {
+      await startChatWithPet(context, petId: widget.pet.id, petName: widget.pet.name);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
 }
 
 class _ChatRow extends StatelessWidget {

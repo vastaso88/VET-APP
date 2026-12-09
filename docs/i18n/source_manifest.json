@@ -21463,5 +21463,68 @@
       "de": "9bd2af27bddc986df49a2d955e2fe00ac1cf5a3b8e04e77263c028fb603226ca",
       "fr": "b0232ea8896f8fa04b499df42a763981f731d4097c628f9307aa50281602c04d"
     }
+  },
+  "ui:homeTodayLine": {
+    "source": "ba417df8f1763aa4abda276f71604ebd5bcb3179c5ad6ccacb2e83b22bcf03cf",
+    "targets": {
+      "en": "d447475e0e29e451bec19d0bc0da1299cd8239609808108f91da4a9ef53f1786",
+      "es": "d600fb1f9d822ec3f38ea4ac3a1d099d35f6fcce5ccfce2138b16526eba88252",
+      "de": "a754d9bfb290da768db06f4abbf6a983ea50c9dde5783d34e3016c669c586aa5",
+      "fr": "e57a3452c6d3b229f85dc07640e3e0bb2b4ebf1c215a3e6cda95b2144ef74c65"
+    }
+  },
+  "ui:homeTodayAllDone": {
+    "source": "b6ef867725597d87c0a0d257a631682709df975cdaa3ef07862a5e298d544122",
+    "targets": {
+      "en": "0039826427bf201d0df750f50093628726dd671bcccf82d4e12376f746cad5cb",
+      "es": "f8ea155a55d490f76fccc6ec6a42855321ebf6eb4fc4e41bb4ccc987137a1bb6",
+      "de": "3ad46f796b639ac2550f8e718490c0524b95116079574e7b38c69e2246112c2c",
+      "fr": "e143ca47fc0ca1020ae526bfeec2e1cf3d42eeb5d485602e2fbe87e2fe50b17b"
+    }
+  },
+  "ui:homeNowTitle": {
+    "source": "b52ad56489ec564eed4445fe14f8f0454115dca09da1f5c9792331716dbb5ae7",
+    "targets": {
+      "en": "05d1527c0f61201e17edc8b2a9a2328dc49637cccdfc4462850c8cb4cf06383b",
+      "es": "5cd3b5efaef10de876c97dd8db3f4facf741147dc5cddc687f23de063498fd6c",
+      "de": "48e0bf593537d9a6bd4b55117a9f8d701765231b8ae79d26fb8a2ee9016cc7ac",
+      "fr": "de9212eb0c34267c7a0dbaadd2abaa9258423849b14a0c9efc686494cb8a6e3f"
+    }
+  },
+  "ui:homeNowDone": {
+    "source": "a76ae9b857ce333760728106c8d7562145fdb9302773143bb8b83b0c9e04e1a6",
+    "targets": {
+      "en": "16552c2580bbe8b82d3582de9eb3e20ef0e0015937c0b4f5e2bc329368476226",
+      "es": "929f7e12332b4101c43036a7fcc93f27a3d3d8b8871cab7ee8f93d0328fb97ee",
+      "de": "09e6eb87690c2905710868fb74d733dedc3349a166e83d073d6a578ec6712e37",
+      "fr": "89423e04efd57d20587e7c5830883b6984dd7da11851174aaeb3fc60ad1df4e6"
+    }
+  },
+  "ui:homeNowTomorrow": {
+    "source": "23c81869d5f366d042b12422bd9e6b4bf5cb52bd12ba5b965777a01f732a5414",
+    "targets": {
+      "en": "d9bee25e68eb107757227a8b0b525999bc0e4518db7569ef3397a5119b136478",
+      "es": "1f9771d4e64608617d5852f2a0384e39c98216b4d13efb8cdf51246b02e474b9",
+      "de": "7c32d44e2a6e85761dd24a5b95fbcdcc55a465ffe711f5c0fa909fc75120ae0e",
+      "fr": "dca67dca03ca0835cff7eed9a3fbda3c7d203c8752113f4d5a60ca41e3693912"
+    }
+  },
+  "ui:homeNowAllDay": {
+    "source": "18c71b62b7182478ca26ee8ccbdc3247f1cb6c16b7353a5b821ee18e15d86858",
+    "targets": {
+      "en": "9cd36f42ce8c2da45f4892b8f4d0a16a1c35f74d750335a77317cd93a268610a",
+      "es": "699c3966da9d45337d2ac4f62f0e9b755cb3001ff6ee5f76a3d92508c1399f65",
+      "de": "c0bbe68875a1e0c706eda78394b511fa6fceccc08e9bf1cca3dfb176fba0fb27",
+      "fr": "9493e10a29527cd0395ba9bab2f4c466a24685e76f68bc3a513f5f4cdbea3d12"
+    }
+  },
+  "ui:homeNowProgress": {
+    "source": "b6c6713c9fc6e33c47413424ebd6f3d1541a846575d16a2cea3fd27387cd3251",
+    "targets": {
+      "en": "31a89a002ebb187e95276d2eaba864de4a15467b1b1e2ec7211c000add8e1849",
+      "es": "abb9391a452c351115e0a67748394b409fcb056ea0a8ce29a93c92b64098eaa1",
+      "de": "341bd79ed593a39d311f437dc6ad990d1488273a7e2fcddbe7b2c71c231b6bdb",
+      "fr": "421de47021468c32ed3ea79602f5c7e7cdd44c2e9b973b8ff336b18407c73989"
+    }
   }
 }

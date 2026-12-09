@@ -155,10 +155,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                     title: context.l10n.remindersEmptyLabel,
                     text: context.l10n.remindersEmptyBody,
                     padding: EdgeInsets.zero,
-                    action: FilledButton(
-                      onPressed: _openCreate,
-                      child: Text(context.l10n.remindersCreateTitle),
-                    ),
+                    // No button here: the "+" in the header is the one way to add.
                   );
                 }
 

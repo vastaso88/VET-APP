@@ -1833,6 +1833,46 @@ class AppLocalizationsIt extends AppLocalizations {
   String get homeNewsMore => 'Scopri altre notizie';
 
   @override
+  String homeTodayLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Oggi: $count cose da fare',
+      one: 'Oggi: 1 cosa da fare',
+      zero: 'Oggi niente in calendario',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTodayAllDone => 'Oggi: tutto fatto';
+
+  @override
+  String get homeNowTitle => 'Adesso';
+
+  @override
+  String get homeNowDone => 'Fatto';
+
+  @override
+  String homeNowTomorrow(String time) {
+    return 'Domani, $time';
+  }
+
+  @override
+  String get homeNowAllDay => 'In giornata';
+
+  @override
+  String homeNowProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done attività fatte su $total oggi',
+      one: '1 attività fatta su $total oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shellTabHome => 'Home';
 
   @override

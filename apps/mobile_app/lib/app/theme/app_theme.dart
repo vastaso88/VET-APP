@@ -90,6 +90,12 @@ class AppTheme {
       scaffoldBackgroundColor: p.background,
       canvasColor: p.background,
       dividerColor: p.border,
+      // Flutter shrinks the touch area of chips and icon buttons on desktop platforms,
+      // and the web app on a computer counts as one: always 48 px to touch, whatever
+      // the platform, with the drawn size unchanged.
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      // Nor the compact density a computer gets by default: it takes 8 px off the touch area.
+      visualDensity: VisualDensity.standard,
     );
 
     // The one look of the main action, whichever button widget a page uses.

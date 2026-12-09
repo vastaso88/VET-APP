@@ -3140,6 +3140,48 @@ abstract class AppLocalizations {
   /// **'Scopri altre notizie'**
   String get homeNewsMore;
 
+  /// No description provided for @homeTodayLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Oggi niente in calendario} =1{Oggi: 1 cosa da fare} other{Oggi: {count} cose da fare}}'**
+  String homeTodayLine(int count);
+
+  /// No description provided for @homeTodayAllDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi: tutto fatto'**
+  String get homeTodayAllDone;
+
+  /// No description provided for @homeNowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso'**
+  String get homeNowTitle;
+
+  /// No description provided for @homeNowDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get homeNowDone;
+
+  /// No description provided for @homeNowTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'Domani, {time}'**
+  String homeNowTomorrow(String time);
+
+  /// No description provided for @homeNowAllDay.
+  ///
+  /// In it, this message translates to:
+  /// **'In giornata'**
+  String get homeNowAllDay;
+
+  /// No description provided for @homeNowProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done, plural, =1{1 attività fatta su {total} oggi} other{{done} attività fatte su {total} oggi}}'**
+  String homeNowProgress(int done, int total);
+
   /// No description provided for @shellTabHome.
   ///
   /// In it, this message translates to:

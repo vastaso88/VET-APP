@@ -51,9 +51,17 @@ class _HomeShellPageState extends State<HomeShellPage> {
     (_) => GlobalKey<NavigatorState>(),
   );
 
+  /// How many pages are open in the Home tab: on its first page alone the
+  /// status bar takes the petrol of Home's header (see [_StatusBarStrip]).
+  final _homePages = _PageDepthObserver();
+
   late final List<_ShellTabNavigator> _pages = [
     _ShellTabNavigator(
-        tab: 0, navigatorKey: _navigatorKeys[0], rootPage: const HomeDashboardPage()),
+      tab: 0,
+      navigatorKey: _navigatorKeys[0],
+      rootPage: const HomeDashboardPage(),
+      observers: [_homePages],
+    ),
     _ShellTabNavigator(
         tab: 1, navigatorKey: _navigatorKeys[1], rootPage: const PetsListPage()),
     _ShellTabNavigator(
@@ -157,6 +165,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
+    _homePages.dispose();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
@@ -322,13 +331,32 @@ class _HomeShellPageState extends State<HomeShellPage> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              const _ActiveWalkBanner(),
-              Expanded(child: _buildTabsArea(context)),
-            ],
-          ),
+        body: Column(
+          children: [
+            // The room of the phone's status bar, painted by the shell: the
+            // pages below get the same space as with a SafeArea, and Home's
+            // first page can carry its petrol header up to the top edge.
+            ValueListenableBuilder<int>(
+              valueListenable: _homePages.depth,
+              builder: (context, depth, _) => _StatusBarStrip(
+                petrol: _currentIndex == 0 && depth <= 1,
+              ),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      const _ActiveWalkBanner(),
+                      Expanded(child: _buildTabsArea(context)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         bottomNavigationBar: LayoutBuilder(
           builder: (context, constraints) {
@@ -519,16 +547,90 @@ class _HomeShellPageState extends State<HomeShellPage> {
       ];
 }
 
+/// The strip behind the phone's status bar: the page's own ground, or the
+/// petrol of Home's header on Home's first page on a phone (on a wide screen
+/// Home sits in a framed card, away from the top edge). Its icons are set to
+/// stand out from it.
+class _StatusBarStrip extends StatelessWidget {
+  const _StatusBarStrip({required this.petrol});
+
+  final bool petrol;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.paddingOf(context).top;
+    if (height <= 0) return const SizedBox.shrink();
+    final onPetrol = petrol && MediaQuery.sizeOf(context).width < 900;
+    final lightIcons = onPetrol || AppColors.isDark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: lightIcons
+          ? const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: Brightness.dark,
+              statusBarIconBrightness: Brightness.light,
+            )
+          : const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: Brightness.light,
+              statusBarIconBrightness: Brightness.dark,
+            ),
+      child: ColoredBox(
+        key: const ValueKey('shell-status-bar'),
+        color: onPetrol ? AppColors.brandDeep : AppColors.background,
+        child: SizedBox(height: height, width: double.infinity),
+      ),
+    );
+  }
+}
+
+/// Counts the pages (not dialogs or sheets) open in one tab's navigator. The
+/// count changes after the frame in which the navigator moved, never while it
+/// is being built.
+class _PageDepthObserver extends NavigatorObserver {
+  final ValueNotifier<int> depth = ValueNotifier<int>(0);
+  int _pages = 0;
+  bool _scheduled = false;
+  bool _disposed = false;
+
+  void _change(Route<dynamic> route, int by) {
+    if (route is! PageRoute) return;
+    _pages += by;
+    if (_scheduled) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!_disposed) depth.value = _pages;
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void dispose() {
+    _disposed = true;
+    depth.dispose();
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, 1);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
+}
+
 class _ShellTabNavigator extends StatelessWidget {
   const _ShellTabNavigator({
     required this.tab,
     required this.navigatorKey,
     required this.rootPage,
+    this.observers = const [],
   });
 
   final int tab;
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget rootPage;
+  final List<NavigatorObserver> observers;
 
   @override
   Widget build(BuildContext context) {
@@ -538,6 +640,7 @@ class _ShellTabNavigator extends StatelessWidget {
       index: tab,
       child: Navigator(
         key: navigatorKey,
+        observers: observers,
         onGenerateRoute: (_) {
           return MaterialPageRoute<void>(
             builder: (_) => rootPage,

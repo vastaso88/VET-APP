@@ -173,6 +173,9 @@ class _PetLifecycleActions extends StatelessWidget {
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 8),
+        // With an action a SnackBar stays until touched (Flutter's default):
+        // «Annulla» is offered for these 8 seconds, then the note goes.
+        persist: false,
         content: Text(l10n.memorialMoveDone(moved.name)),
         action: SnackBarAction(
           label: l10n.memorialUndo,

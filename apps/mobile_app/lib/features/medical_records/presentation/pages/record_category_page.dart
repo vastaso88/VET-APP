@@ -153,13 +153,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                   icon: category.icon,
                   title: category.emptyTitle(l10n),
                   text: category.emptyBody(l10n, widget.pet.name),
-                  action: _readOnly
-                      ? null
-                      : FilledButton.icon(
-                          onPressed: _add,
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: Text(category.emptyAction(l10n)),
-                        ),
+                  // No button here: the "Aggiungi" button floating over the page is the one.
                 ),
               );
             }

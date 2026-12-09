@@ -1232,7 +1232,6 @@ class _StepperRow extends StatelessWidget {
             onPressed: value > minValue ? () => onChanged(value - 1) : null,
             icon: const Icon(Icons.remove_circle_outline),
             color: AppColors.secondaryStrong,
-            visualDensity: VisualDensity.compact,
           ),
           Text(
             '$value',
@@ -1243,7 +1242,6 @@ class _StepperRow extends StatelessWidget {
             onPressed: value < maxValue ? () => onChanged(value + 1) : null,
             icon: const Icon(Icons.add_circle_outline),
             color: AppColors.secondaryStrong,
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),

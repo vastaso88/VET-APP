@@ -796,7 +796,6 @@ class _RatingRow extends StatelessWidget {
             for (var star = 1; star <= 5; star++)
               IconButton(
                 tooltip: context.l10n.placesRateStarTooltip(star),
-                visualDensity: VisualDensity.compact,
                 onPressed: onRate == null ? null : () => onRate!(star),
                 icon: Icon(
                   star <= viewerStars ? Icons.star_rounded : Icons.star_outline_rounded,

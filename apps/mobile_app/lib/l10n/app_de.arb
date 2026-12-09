@@ -977,6 +977,37 @@
   "homeNewsSubtitle": "Für Sie ausgewählte Neuigkeiten aus der Tierwelt.",
   "homeNewsUnavailable": "Wissenswertes ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
   "homeNewsMore": "Weitere Neuigkeiten entdecken",
+  "homeTodayLine": "{count, plural, =0{Heute steht nichts im Kalender} =1{Heute: 1 Sache zu erledigen} other{Heute: {count} Sachen zu erledigen}}",
+  "@homeTodayLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayAllDone": "Heute: alles erledigt",
+  "homeNowTitle": "Jetzt",
+  "homeNowDone": "Erledigt",
+  "homeNowTomorrow": "Morgen, {time}",
+  "@homeNowTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNowAllDay": "Im Laufe des Tages",
+  "homeNowProgress": "{done, plural, =1{1 von {total} Aktivitäten heute erledigt} other{{done} von {total} Aktivitäten heute erledigt}}",
+  "@homeNowProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "shellTabHome": "Home",
   "shellTabPets": "Tiere",
   "shellTabActivities": "Aktivitäten",

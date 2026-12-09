@@ -49,6 +49,7 @@ const _fixedColours = <String, Map<String, String>>{
   r'AppIdentityColors\.(green|amber|blue|terracotta|teal|violet|coral|olive|palette)\b': {
     'lib/features/pets/domain/pet_identity_colors.dart': 'the choice offered to the owner',
     'lib/features/pets/domain/pet_models.dart': 'colour stored with the demo pets',
+    'lib/shared/widgets/pet_loader.dart': 'ring colours in turn, drawn through shown',
   },
   // The radar categories as stored: drawn through AppCategoryColors.shown.
   r'AppCategoryColors\.(?!shown\b)\w+': {
@@ -59,6 +60,9 @@ const _fixedColours = <String, Map<String, String>>{
   r'AppColors\.brand(Deep|Paper)\b': {
     'lib/app/splash/splash_page.dart': 'opening screen, same as the native splash',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',
+    'lib/features/home/presentation/widgets/home_header_band.dart': "Home's petrol header band",
+    'lib/app/shell/home_shell_page.dart': "status bar strip over Home's header band",
+    'lib/shared/widgets/pet_loader.dart': 'petrol animal on a light disc over a dark ground',
   },
   // What is drawn on the map tiles, which stay light in both themes.
   r'AppColors\.map\b': {

@@ -49,3 +49,13 @@ List<String> appLongWeekdaysMondayFirst() {
 
 /// The decimal separator of the app language ("," or ".").
 String appDecimalSeparator() => NumberFormat.decimalPattern(appIntlLocale).symbols.DECIMAL_SEP;
+
+/// "Mercoledì 9 dicembre", "Wednesday 9 December", "Mittwoch, 9. Dezember":
+/// weekday, day and month in the order and form of the app language (intl's
+/// own skeleton, not a pattern written by hand), first letter capitalised.
+String formatAppWeekdayDayMonth(DateTime date) {
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  final text = DateFormat.MMMMEEEEd(appIntlLocale).format(date);
+  if (text.isEmpty) return text;
+  return text[0].toUpperCase() + text.substring(1);
+}

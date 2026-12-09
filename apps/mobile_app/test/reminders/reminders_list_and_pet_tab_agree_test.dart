@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:vet_app_mobile/features/home/application/home_today.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
@@ -142,13 +143,24 @@ void main() {
 
     // Days marked on Home's calendar ("Il tuo calendario").
     Future<int> homeMarks() async {
+      // Home reads the reminders once and hands them to the calendar.
+      final loaded = (await tester.runAsync(repository.loadActiveReminders))!;
       await tester.pumpWidget(_app(Scaffold(
         body: SingleChildScrollView(
-          child: HomeCalendarSection(repository: repository, clock: () => now, onOpenReminders: () {}),
+          child: HomeCalendarSection(
+            today: HomeToday.from(loaded, const [_pet], now),
+            failed: false,
+            now: now,
+            onRetry: () {},
+            onOpenReminders: () {},
+          ),
         ),
       )));
       await _settle(tester);
-      final marks = find.byType(DayMark).evaluate().length;
+      final marks = find
+          .byWidgetPredicate((widget) => widget is HomeDayChip && widget.markers.isNotEmpty)
+          .evaluate()
+          .length;
       await tester.pumpWidget(const SizedBox());
       return marks;
     }

@@ -977,6 +977,37 @@
   "homeNewsSubtitle": "Notizie dal mondo dei pet selezionate per te.",
   "homeNewsUnavailable": "Curiosità non disponibili al momento. Riprova più tardi.",
   "homeNewsMore": "Scopri altre notizie",
+  "homeTodayLine": "{count, plural, =0{Oggi niente in calendario} =1{Oggi: 1 cosa da fare} other{Oggi: {count} cose da fare}}",
+  "@homeTodayLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayAllDone": "Oggi: tutto fatto",
+  "homeNowTitle": "Adesso",
+  "homeNowDone": "Fatto",
+  "homeNowTomorrow": "Domani, {time}",
+  "@homeNowTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNowAllDay": "In giornata",
+  "homeNowProgress": "{done, plural, =1{1 attività fatta su {total} oggi} other{{done} attività fatte su {total} oggi}}",
+  "@homeNowProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "shellTabHome": "Home",
   "shellTabPets": "Animali",
   "shellTabActivities": "Attività",
