@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/ai_disclosure_badge.dart';
@@ -137,7 +139,7 @@ class ChatMessageBubble extends StatelessWidget {
 }
 
 /// Under a health answer: a quiet «Non mi ha aiutato». After the tap the
-/// button gives way to a short note that invites the owner to say what was
+/// button gives way, for 5 seconds with «Annulla» beside it, to a short note that invites the owner to say what was
 /// missing; the owner then writes it as a normal message (this does not add a
 /// message and does not use up a question). If the signal cannot be sent the
 /// button stays and a short error appears.
@@ -152,17 +154,38 @@ class NotHelpfulFeedback extends StatefulWidget {
 }
 
 class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
+  /// How long «Annulla» stays before the signal leaves.
+  static const undoWindow = Duration(seconds: 5);
+
   bool _sending = false;
   bool _failed = false;
   bool _sent = false;
+  Timer? _pending;
+
+  /// A tap waits [undoWindow] with «Annulla» on screen; the signal leaves only after it.
+  void _tap() {
+    if (widget.onNotHelpful == null || _sending || _pending != null) return;
+    setState(() {
+      _failed = false;
+      _pending = Timer(undoWindow, _send);
+    });
+  }
+
+  void _undo() {
+    _pending?.cancel();
+    setState(() => _pending = null);
+  }
 
   Future<void> _send() async {
+    _pending = null;
     final send = widget.onNotHelpful;
     if (send == null || _sending) return;
-    setState(() {
-      _sending = true;
-      _failed = false;
-    });
+    if (mounted) {
+      setState(() {
+        _sending = true;
+        _failed = false;
+      });
+    }
     final ok = await send();
     if (!mounted) return;
     setState(() {
@@ -173,19 +196,44 @@ class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
   }
 
   @override
+  void dispose() {
+    // Leaving the chat inside the window is not an «Annulla»: the signal still leaves.
+    final send = widget.onNotHelpful;
+    if (_pending != null && send != null) {
+      _pending!.cancel();
+      unawaited(send());
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (widget.message.notHelpful || _sent) {
+    final pending = _pending != null || _sending;
+    if (widget.message.notHelpful || _sent || pending) {
+      final note = Semantics(
+        liveRegion: true,
+        child: Text(
+          l10n.chatNotHelpfulRetry,
+          key: ValueKey('chat-not-helpful-note-${widget.message.id}'),
+          style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
+        ),
+      );
       return Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.sm, 0),
-        child: Semantics(
-          liveRegion: true,
-          child: Text(
-            l10n.chatNotHelpfulRetry,
-            key: ValueKey('chat-not-helpful-note-${widget.message.id}'),
-            style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
-          ),
-        ),
+        child: _pending == null
+            ? note
+            : Row(
+                children: [
+                  Expanded(child: note),
+                  TextButton(
+                    key: ValueKey('chat-not-helpful-undo-${widget.message.id}'),
+                    onPressed: _undo,
+                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                    child: Text(l10n.commonCancel),
+                  ),
+                ],
+              ),
       );
     }
 
@@ -203,7 +251,7 @@ class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
               excludeSemantics: true,
               child: TextButton.icon(
                 key: ValueKey('chat-not-helpful-${widget.message.id}'),
-                onPressed: _sending ? null : _send,
+                onPressed: _tap,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   foregroundColor: AppColors.secondaryText,
