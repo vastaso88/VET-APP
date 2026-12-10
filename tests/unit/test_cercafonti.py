@@ -89,6 +89,7 @@ def make(
         sleep=clock.sleep,
         opener=opener,  # type: ignore[arg-type]
         jitter=lambda: 0.0,
+        check_tdmrep=False,
     )
     return fetcher, opener, clock
 
@@ -236,6 +237,62 @@ def test_firewall_page_as_content_stops_the_host(tmp_path: Path) -> None:
     fetcher, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked, match="verifica"):
         fetcher.get("https://a.example.org/p")
+
+
+def test_tdmrep_json_reservation_blocks_the_page(tmp_path: Path) -> None:
+    tdm = '[{"location": "/riservato/*", "tdm-reservation": 1}]'
+    table = {
+        "https://a.example.org/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        "https://a.example.org/.well-known/tdmrep.json": (200, tdm, "application/json"),
+        "https://a.example.org/aperto": (200, "<p>ok</p>"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    fetcher.check_tdmrep = True
+    with pytest.raises(F.Blocked, match="tdmrep"):
+        fetcher.get("https://a.example.org/riservato/x")
+    assert "https://a.example.org/riservato/x" not in [u for u, _ in opener.seen]
+    assert fetcher.get("https://a.example.org/aperto").text.strip() == "ok"
+    seen = [u for u, _ in opener.seen]
+    assert seen.count("https://a.example.org/.well-known/tdmrep.json") == 1  # letto una volta
+
+
+def test_tdm_reservation_header_or_noai_meta_is_an_express_ban(tmp_path: Path) -> None:
+    table = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/p": (
+            200,
+            '<html><head><meta name="robots" content="index, noai"></head><p>x</p></html>',
+        ),
+    }
+    fetcher, _, clock = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="noai"):
+        fetcher.get("https://a.example.org/p")
+    clock.t = time.time() + 400 * 86400
+    reason = fetcher.is_stopped("a.example.org")
+    assert reason and F.FINAL_MARK in reason  # divieto espresso: nessuna riprova
+
+
+def test_block_page_saying_programs_are_not_allowed_is_final(tmp_path: Path) -> None:
+    table = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/p": (403, "Automated access is not permitted on this site."),
+    }
+    fetcher, _, clock = make(tmp_path, table)
+    with pytest.raises(F.Blocked):
+        fetcher.get("https://a.example.org/p")
+    clock.t = time.time() + 400 * 86400
+    reason = fetcher.is_stopped("a.example.org")
+    assert reason and F.FINAL_MARK in reason
+
+
+def test_six_word_check_finds_copied_runs_and_passes_rewritten_facts() -> None:
+    from scripts.sources import overlap as O  # noqa: PLC0415
+
+    page = "Lo xilitolo, un dolcificante presente in gomme e dolci, è molto tossico per il cane."
+    copied = "Attenzione: è molto tossico per il cane, anche in piccole quantità."
+    rewritten = "Il cane non deve mangiare gomme senza zucchero: lo xilitolo lo avvelena."
+    assert O.shared_runs(copied, page) == ["e molto tossico per il cane"]
+    assert O.shared_runs(rewritten, page) == []
 
 
 def test_pause_of_thirty_seconds_between_requests_to_the_same_host(tmp_path: Path) -> None:

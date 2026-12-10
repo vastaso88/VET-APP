@@ -80,6 +80,10 @@ Riferimento: `docs/compliance/20` §22.
 - **Ordine**: prima `robots.txt` (per nome e per `*`; contano anche `ai-train=no` e
   `Content-Signal`), poi i termini d'uso, poi il contenuto. Se c'è un divieto, non si
   legge da programma (salvo il ponte per i calendari di eventi, nelle Eccezioni).
+  «Divieto» = divieto **espresso** di lettura automatica, di uso per IA o di estrazione di
+  testi e dati (anche `tdm-reservation`, `/.well-known/tdmrep.json`, `noai`), oppure
+  `robots.txt` che vieta; un semplice «tutti i diritti riservati» non lo è: vale la
+  strada B (`docs/compliance/20` §23.13), solo i fatti, con parole nostre e il collegamento.
 - **Stop** a sfida, CAPTCHA, pagina di verifica, 403, 429 o blocco: nessun altro
   strumento o nome «per passare», nessuna riprova nello stesso giro. Resta fuori **solo
   quell'host**, non tutto il dominio; dopo 30 giorni **una sola riprova** con lo stesso
@@ -112,4 +116,14 @@ Riferimento: `docs/compliance/20` §22.
   espressamente gli strumenti automatici, blocchi e sfide (403, 429, CAPTCHA, verifica) e
   ogni sito che chieda di smettere (si smette e, entro 24 ore, si tolgono i suoi eventi).
   Il ponte finisce con il permesso, con un «no», con una richiesta di smettere e comunque
-  il 31 marzo 2027.
+  il 31 marzo 2027. (3) **Strada B2** (decisione del proprietario, 10 dicembre 2026;
+  `docs/compliance/20` §23.13): il programma del progetto (nome «Quokka…», registro per
+  richiesta; mai `WebFetch` né il browser) può leggere **solo i fatti**, da riscrivere con
+  parole nostre, da un sito i cui termini vietano o subordinano a permesso la riproduzione
+  o l'uso commerciale dei contenuti **senza dire nulla** di lettura automatica, IA o
+  estrazione di testi e dati, **dopo il via di Normativa per quel tipo di clausola**.
+  Restano sempre fuori un `robots.txt` che vieta, i termini che vietano espressamente gli
+  strumenti automatici, l'IA o l'estrazione di dati, i segnali leggibili da macchina, i
+  blocchi e ogni sito che chieda di smettere (si smette e, entro 24 ore, si tolgono i suoi
+  fatti). B2 finisce con il permesso, con un «no», con una richiesta di smettere e
+  comunque il 31 marzo 2027.

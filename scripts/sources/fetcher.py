@@ -46,6 +46,24 @@ _GLOBAL_KEY = "*"
 # A blocked site gets one more try after this many days; a second block is final.
 RETRY_AFTER_DAYS = 30
 FINAL_MARK = "definitivo"
+# Machine-readable reservation of text and data mining (TDMRep, W3C CG) and «noai»: an
+# express ban, never retried (doc 20 §23.13, 10 Dec 2026).
+TDMREP_PATH = "/.well-known/tdmrep.json"
+_META_TDM = re.compile(r"<meta[^>]+name=.tdm-reservation.[^>]+content=.1", re.IGNORECASE)
+_META_NOAI = re.compile(r"<meta[^>]+name=.(?:robots|[a-z-]*bot).[^>]+content=.[^>]*\bnoai\b", re.I)
+# A block page that says programs are not allowed is an express ban: no retry.
+EXPRESS_BAN = re.compile(
+    r"programmi non (?:sono )?ammessi|accesso automatico (?:non (?:è )?consentito|vietato)"
+    r"|automated (?:access|requests?|queries) (?:is |are )?(?:not (?:permitted|allowed)|prohibited)"
+    r"|bots? (?:are |is )?not (?:permitted|allowed)|scraping is (?:not permitted|prohibited)",
+    re.IGNORECASE,
+)
+
+
+def _ban_note(text: str) -> str:
+    return f"; {FINAL_MARK} (divieto espresso nella pagina)" if EXPRESS_BAN.search(text) else ""
+
+
 MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
 ROBOTS_CACHE_SECONDS = 24 * 3600
@@ -226,6 +244,7 @@ class Fetcher:
     clock: Callable[[], float] = time.time
     sleep: Callable[[float], None] = time.sleep
     jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS)  # noqa: E731
+    check_tdmrep: bool = True  # /.well-known/tdmrep.json, once a day per host
     opener: urllib.request.OpenerDirector | None = None
     requests_made: int = 0
     last_headers: dict[str, str] = field(default_factory=dict)  # intestazioni dell'ultima risposta
@@ -423,6 +442,34 @@ class Fetcher:
         cache[host] = {"quando": time.time(), "status": status, "text": text[:60_000]}
         self.robots_path.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
 
+    def _tdmrep_reserved(self, host: str, scheme: str, path: str) -> bool:
+        """True if the host's tdmrep.json reserves text and data mining for this path."""
+        key = f"{host}#tdmrep"
+        cached = self._robots_cached(key)
+        if cached:
+            status, text = cached
+        else:
+            url = f"{scheme}://{host}{TDMREP_PATH}"
+            status, _, body, _ = self._raw_get(url, host, 0.0, "application/json")
+            text = body.decode("utf-8", "replace")
+            if status in (401, 403, 429):
+                self._stop_host(host, f"tdmrep.json {status}" + _ban_note(text))
+                raise Blocked(host, f"tdmrep.json risponde {status}")
+            self._robots_store(key, status, text)
+        if status != 200:
+            return False
+        try:
+            rules = json.loads(text)
+        except ValueError:
+            return False
+        for rule in rules if isinstance(rules, list) else [rules]:
+            if not isinstance(rule, dict) or str(rule.get("tdm-reservation", "0")).strip() != "1":
+                continue
+            location = str(rule.get("location", "/*")) or "/*"
+            if re.match("^" + re.escape(location).replace(r"\*", ".*"), path):
+                return True
+        return False
+
     def robots(self, host: str, scheme: str = "https") -> RobotsInfo:
         if reason := self.is_stopped(host):
             raise Blocked(host, f"host fermato: {reason}")
@@ -445,7 +492,7 @@ class Fetcher:
         # «Disallow: /captcha» does not trip it.
         names_robots = re.search(r"(?im)^\s*user-agent\s*:", text)
         if status == 200 and not names_robots and CHALLENGE.search(text[:3000]):
-            self._stop_host(host, "robots.txt: pagina di blocco o di verifica")
+            self._stop_host(host, "robots.txt: pagina di blocco o di verifica" + _ban_note(text))
             raise Blocked(host, "robots.txt risponde con una pagina di blocco: l'host resta fuori")
         parser = Robots9309(text if is_file else "")
         info = RobotsInfo(parser)
@@ -479,17 +526,25 @@ class Fetcher:
                 raise Blocked(host, "robots.txt non permette questa pagina ai programmi")
             if info.ai_input_no:
                 raise Blocked(host, f"Content-Signal ai-input=no ({info.signal_line})")
+            if self.check_tdmrep and self._tdmrep_reserved(host, parts.scheme, parts.path or "/"):
+                raise Blocked(host, "tdmrep.json riserva l'estrazione di testi e dati")
             status, ctype, body, location = self._raw_get(current, host, info.crawl_delay, accept)
             head = body[:6000].decode("utf-8", "ignore")
             if status in (301, 302, 303, 307, 308) and location:
                 current = urllib.parse.urljoin(current, location)
                 continue
             if status in (401, 403, 429) or (status >= 500 and CHALLENGE.search(head)):
-                self._stop_host(host, f"risposta {status}")
+                self._stop_host(host, f"risposta {status}" + _ban_note(head))
                 raise Blocked(host, f"risposta {status}: l'host resta fuori")
             if status == 200 and "html" in ctype.lower() and CHALLENGE.search(head[:3000]):
-                self._stop_host(host, "pagina di verifica")
+                self._stop_host(host, "pagina di verifica" + _ban_note(head))
                 raise Blocked(host, "pagina di verifica o sfida: l'host resta fuori")
+            if status == 200 and (
+                self.last_headers.get("tdm-reservation", "").strip() == "1"
+                or ("html" in ctype.lower() and (_META_TDM.search(head) or _META_NOAI.search(head)))
+            ):
+                self._stop_host(host, f"riserva TDM o noai nella pagina; {FINAL_MARK}")
+                raise Blocked(host, "riserva espressa dell'estrazione di testi e dati o noai")
             page = Page(current, status, ctype, body)
             if status == 200:
                 if "html" in ctype.lower() or "xml" in ctype.lower():
