@@ -272,6 +272,27 @@ def test_tdm_reservation_header_or_noai_meta_is_an_express_ban(tmp_path: Path) -
     assert reason and F.FINAL_MARK in reason  # divieto espresso: nessuna riprova
 
 
+def test_mining_reservation_is_read_in_any_attribute_order_and_header() -> None:
+    late = "<p>" + "x" * 9000 + "</p>" + '<meta content="1" name="tdm-reservation">'
+    assert F.page_reserves_mining({}, late)
+    assert F.page_reserves_mining({}, "<meta content='noindex, noai' name='robots'>")
+    assert F.page_reserves_mining({"x-robots-tag": "noai, noimageai"}, "")
+    assert not F.page_reserves_mining({}, '<meta name="robots" content="noindex">')
+    assert not F.page_reserves_mining({}, '<meta name="tdm-reservation" content="0">')
+
+
+def test_403_on_a_missing_tdmrep_file_does_not_stop_the_host(tmp_path: Path) -> None:
+    table = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/.well-known/tdmrep.json": (403, "AccessDenied"),
+        "https://a.example.org/p": (200, "<p>ok</p>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    fetcher.check_tdmrep = True
+    assert fetcher.get("https://a.example.org/p").text.strip() == "ok"
+    assert fetcher.is_stopped("a.example.org") is None
+
+
 def test_block_page_saying_programs_are_not_allowed_is_final(tmp_path: Path) -> None:
     table = {
         "https://a.example.org/robots.txt": (404, ""),

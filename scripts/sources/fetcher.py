@@ -49,8 +49,31 @@ FINAL_MARK = "definitivo"
 # Machine-readable reservation of text and data mining (TDMRep, W3C CG) and «noai»: an
 # express ban, never retried (doc 20 §23.13, 10 Dec 2026).
 TDMREP_PATH = "/.well-known/tdmrep.json"
-_META_TDM = re.compile(r"<meta[^>]+name=.tdm-reservation.[^>]+content=.1", re.IGNORECASE)
-_META_NOAI = re.compile(r"<meta[^>]+name=.(?:robots|[a-z-]*bot).[^>]+content=.[^>]*\bnoai\b", re.I)
+_META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+_META_ATTR = re.compile(r"""([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
+_NOAI = re.compile(r"\bnoai\b", re.IGNORECASE)
+
+
+def page_reserves_mining(headers: dict[str, str], html: str) -> bool:
+    """Express reservation in a page: `tdm-reservation: 1` or «noai» (header or meta).
+
+    Meta attributes are read in any order, anywhere in the page's first 200 kB.
+    """
+    if headers.get("tdm-reservation", "").strip() == "1":
+        return True
+    if _NOAI.search(headers.get("x-robots-tag", "")):
+        return True
+    for tag in _META_TAG.findall(html):
+        attrs = {m[0].lower(): (m[1] or m[2] or m[3]) for m in _META_ATTR.findall(tag)}
+        name = attrs.get("name", "").strip().lower()
+        content = attrs.get("content", "")
+        if name == "tdm-reservation" and content.strip() == "1":
+            return True
+        if (name == "robots" or name.endswith("bot")) and _NOAI.search(content):
+            return True
+    return False
+
+
 # A block page that says programs are not allowed is an express ban: no retry.
 EXPRESS_BAN = re.compile(
     r"programmi non (?:sono )?ammessi|accesso automatico (?:non (?:è )?consentito|vietato)"
@@ -452,7 +475,9 @@ class Fetcher:
             url = f"{scheme}://{host}{TDMREP_PATH}"
             status, _, body, _ = self._raw_get(url, host, 0.0, "application/json")
             text = body.decode("utf-8", "replace")
-            if status in (401, 403, 429):
+            # 401/403 on a missing file are common (static hosting answers 403 for any
+            # unknown path): the file counts as absent. Only «too many requests» stops.
+            if status == 429:
                 self._stop_host(host, f"tdmrep.json {status}" + _ban_note(text))
                 raise Blocked(host, f"tdmrep.json risponde {status}")
             self._robots_store(key, status, text)
@@ -539,9 +564,9 @@ class Fetcher:
             if status == 200 and "html" in ctype.lower() and CHALLENGE.search(head[:3000]):
                 self._stop_host(host, "pagina di verifica" + _ban_note(head))
                 raise Blocked(host, "pagina di verifica o sfida: l'host resta fuori")
-            if status == 200 and (
-                self.last_headers.get("tdm-reservation", "").strip() == "1"
-                or ("html" in ctype.lower() and (_META_TDM.search(head) or _META_NOAI.search(head)))
+            if status == 200 and page_reserves_mining(
+                self.last_headers,
+                body[:200_000].decode("utf-8", "ignore") if "html" in ctype.lower() else "",
             ):
                 self._stop_host(host, f"riserva TDM o noai nella pagina; {FINAL_MARK}")
                 raise Blocked(host, "riserva espressa dell'estrazione di testi e dati o noai")
