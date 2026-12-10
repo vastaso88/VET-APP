@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import subprocess
 import tempfile
@@ -36,7 +37,15 @@ USER_AGENT = (
     "QuokkaCercafonti/0.1 (lettura rispettosa di fonti pubbliche; una richiesta alla volta)"
 )
 ROBOT_NAME = "QuokkaCercafonti"
-MIN_PAUSE_SECONDS = 10.0
+# A human pace (owner, 10 Dec 2026): at least 30 s between two requests to the same site,
+# plus a random wait of up to 15 s, and at least 5 s between any two requests at all.
+MIN_PAUSE_SECONDS = 30.0
+JITTER_SECONDS = 15.0
+GLOBAL_PAUSE_SECONDS = 5.0
+_GLOBAL_KEY = "*"
+# A blocked site gets one more try after this many days; a second block is final.
+RETRY_AFTER_DAYS = 30
+FINAL_MARK = "definitivo"
 MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
 ROBOTS_CACHE_SECONDS = 24 * 3600
@@ -216,6 +225,7 @@ class Fetcher:
     max_requests: int = DEFAULT_MAX_REQUESTS
     clock: Callable[[], float] = time.time
     sleep: Callable[[float], None] = time.sleep
+    jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS)  # noqa: E731
     opener: urllib.request.OpenerDirector | None = None
     requests_made: int = 0
     last_headers: dict[str, str] = field(default_factory=dict)  # intestazioni dell'ultima risposta
@@ -273,40 +283,42 @@ class Fetcher:
             self._merge_file(self.last_path, {key: max(current, self._last[key])})
 
     def _stop_host(self, host: str, reason: str) -> None:
+        """Stops this host only (owner, 10 Dec 2026: no longer the whole domain).
+
+        A host that blocks again on its one retry, 30 days later, stays out for good.
+        """
+        if host in self._stopped:
+            reason = f"{reason}; {FINAL_MARK} (bloccato anche alla riprova)"
         self._stopped[host] = f"{now_iso()} {reason}"
         self._merge_file(self.stop_path, {host: self._stopped[host]})
-        umbrella = umbrella_of(host)
-        if umbrella:
-            today = now_iso()[:10]
-            others = {
-                registrable_domain(other)
-                for other, when in self._stopped.items()
-                if not other.startswith("*.")
-                and other.endswith("." + umbrella)
-                and when.startswith(today)
-            }
-            if len(others) >= 2:
-                key = f"*.{umbrella}"
-                self._stopped[key] = f"{now_iso()} secondo ente fermato oggi sotto {umbrella}"
-                self._merge_file(self.stop_path, {key: self._stopped[key]})
 
     def is_stopped(self, host: str) -> str | None:
-        """Interruttore condiviso: letto dal file prima di OGNI richiesta, per host e dominio."""
+        """Shared switch, read from the file before EVERY request, for this host only.
+
+        «www.x» and «x» are the same server. A stop older than RETRY_AFTER_DAYS that is not
+        final lets one more try through (owner, 10 Dec 2026).
+        """
         if self.stop_path.exists():
             try:
                 self._stopped.update(json.loads(self.stop_path.read_text("utf-8")))
             except json.JSONDecodeError:
                 pass
-        if host in self._stopped:
-            return self._stopped[host]
-        for key, reason in self._stopped.items():
-            if key.startswith("*.") and host.endswith(key[1:]):
-                return f"{reason} (suffisso {key[2:]} fermato)"
-        domain = registrable_domain(host)
-        for stopped_host, reason in self._stopped.items():
-            if registrable_domain(stopped_host) == domain:
-                return f"{reason} (stesso dominio di {stopped_host})"
+        bare = host.removeprefix("www.")
+        for key in (host, bare, "www." + bare):
+            reason = self._stopped.get(key)
+            if reason is None:
+                continue
+            if FINAL_MARK in reason or not self._old_enough_to_retry(reason):
+                return reason
         return None
+
+    def _old_enough_to_retry(self, reason: str) -> bool:
+        try:
+            when = datetime.fromisoformat(reason.split(" ", 1)[0])
+        except ValueError:
+            return False
+        age_days = (self.clock() - when.timestamp()) / 86400
+        return age_days >= RETRY_AFTER_DAYS
 
     # -- una richiesta ---------------------------------------------------------------------
     @contextmanager
@@ -346,14 +358,17 @@ class Fetcher:
         Senza prenotazione due comandi che partono insieme leggerebbero lo stesso «ultimo
         turno» e colpirebbero l'host nello stesso istante: il turno si scrive PRIMA di aspettare.
         """
-        gap = max(MIN_PAUSE_SECONDS, delay)
+        gap = max(MIN_PAUSE_SECONDS, delay) + max(0.0, self.jitter())
         host = host.removeprefix("www.")  # «www.x» e «x» sono lo stesso server
         with self._slot_lock(host):
-            last = max(self._last.get(host, -1e9), float(self._disk_last().get(host, -1e9)))
+            disk = self._disk_last()
+            last = max(self._last.get(host, -1e9), float(disk.get(host, -1e9)))
+            last_any = max(self._last.get(_GLOBAL_KEY, -1e9), float(disk.get(_GLOBAL_KEY, -1e9)))
             now = self.clock()
-            slot = max(now, last + gap)
+            slot = max(now, last + gap, last_any + GLOBAL_PAUSE_SECONDS)
             self._last[host] = slot
-            self._merge_file(self.last_path, {host: slot})
+            self._last[_GLOBAL_KEY] = slot
+            self._merge_file(self.last_path, {host: slot, _GLOBAL_KEY: slot})
         if slot > now:
             self.sleep(slot - now)
 

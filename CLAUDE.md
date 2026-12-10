@@ -81,11 +81,18 @@ Riferimento: `docs/compliance/20` §22.
   `Content-Signal`), poi i termini d'uso, poi il contenuto. Se c'è un divieto, non si
   legge da programma (salvo il ponte per i calendari di eventi, nelle Eccezioni).
 - **Stop** a sfida, CAPTCHA, pagina di verifica, 403, 429 o blocco: nessun altro
-  strumento o nome «per passare», nessuna riprova. L'host resta fuori.
-- **Comandi a mano e sotto-agenti**: stesse regole; 10 secondi tra richieste allo stesso
-  host; ogni richiesta registrata (data, nome, URL, esito) in un file che non si cancella
-  prima di averlo riportato nel registro. Il brief di ogni sotto-agente include questa
-  regola.
+  strumento o nome «per passare», nessuna riprova nello stesso giro. Resta fuori **solo
+  quell'host**, non tutto il dominio; dopo 30 giorni **una sola riprova** con lo stesso
+  nome e lo stesso ritmo; se blocca ancora, fuori per sempre. Un divieto espresso (robots,
+  termini, riserva del text and data mining) non si riprova mai (decisione del
+  proprietario, 10 dicembre 2026).
+- **Ritmo umano**: una richiesta alla volta, aspettando la risposta; almeno 30 secondi
+  (più un'attesa casuale fino a 15) tra due richieste allo stesso host e almeno 5 secondi
+  tra due richieste qualsiasi; mai più comandi in parallelo verso i siti. Il tempo c'è
+  (ore notturne): meglio lenti che bloccati.
+- **Comandi a mano e sotto-agenti**: stesse regole; ogni richiesta registrata (data, nome,
+  URL, esito) in un file che non si cancella prima di averlo riportato nel registro. Il
+  brief di ogni sotto-agente include questa regola.
 - **`WebFetch` e browser del programma**: solo pagine singole di termini e note legali,
   `robots.txt` e fonti ufficiali o con licenza aperta; mai il contenuto di siti che
   chiedono un permesso o hanno barriere. Il browser non completa CAPTCHA né controlli

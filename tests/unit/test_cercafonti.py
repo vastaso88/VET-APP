@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import time
 import urllib.error
 from datetime import date
 from email.message import Message
@@ -87,6 +88,7 @@ def make(
         clock=clock.now,
         sleep=clock.sleep,
         opener=opener,  # type: ignore[arg-type]
+        jitter=lambda: 0.0,
     )
     return fetcher, opener, clock
 
@@ -236,7 +238,7 @@ def test_firewall_page_as_content_stops_the_host(tmp_path: Path) -> None:
         fetcher.get("https://a.example.org/p")
 
 
-def test_pause_of_ten_seconds_between_requests_to_the_same_host(tmp_path: Path) -> None:
+def test_pause_of_thirty_seconds_between_requests_to_the_same_host(tmp_path: Path) -> None:
     table = {
         "https://a.example.org/robots.txt": (404, ""),
         "https://a.example.org/1": (200, "<p>uno</p>"),
@@ -245,7 +247,7 @@ def test_pause_of_ten_seconds_between_requests_to_the_same_host(tmp_path: Path) 
     fetcher, _, clock = make(tmp_path, table)
     fetcher.get("https://a.example.org/1")
     fetcher.get("https://a.example.org/2")
-    assert clock.slept and all(s >= 9.99 for s in clock.slept)
+    assert clock.slept and all(s >= 29.99 for s in clock.slept)
     assert len(clock.slept) == 2  # robots->1 e 1->2
 
 
@@ -547,14 +549,15 @@ def test_two_commands_starting_together_do_not_hit_the_host_at_once(tmp_path: Pa
     a._pause("h.example.org", 0.0)
     b._pause("h.example.org", 0.0)
     assert not clock_a.slept  # il primo passa subito
-    assert clock_b.slept and clock_b.slept[0] >= 9.99  # il secondo aspetta il suo turno
+    assert clock_b.slept and clock_b.slept[0] >= 29.99  # il secondo aspetta il suo turno
     c, _, clock_c = make(tmp_path, {})
     clock_c.t = clock_a.t
     c._pause("h.example.org", 0.0)
-    assert clock_c.slept[0] >= 19.99  # il terzo è dopo il secondo
+    assert clock_c.slept[0] >= 59.99  # il terzo è dopo il secondo
 
 
-def test_one_403_stops_every_host_of_the_same_domain_for_everyone(tmp_path: Path) -> None:
+def test_one_403_stops_that_host_for_everyone_but_not_its_domain(tmp_path: Path) -> None:
+    # Owner, 10 Dec 2026: only the site that blocked stays out, not the whole domain.
     table = {
         "https://www.a.example.org/robots.txt": (404, ""),
         "https://www.a.example.org/p": (403, "no"),
@@ -564,12 +567,33 @@ def test_one_403_stops_every_host_of_the_same_domain_for_everyone(tmp_path: Path
         first.get("https://www.a.example.org/p")
     other, opener, _ = make(tmp_path, {})  # un altro comando, avviato dopo
     with pytest.raises(F.Blocked, match="host fermato"):
-        other.get("https://sub.a.example.org/x")  # stesso dominio registrabile
+        other.get("https://www.a.example.org/x")
     with pytest.raises(F.Blocked, match="host fermato"):
-        other.robots("sub.a.example.org")
+        other.get("https://a.example.org/x")  # «www.x» e «x» sono lo stesso server
     assert opener.seen == []
-    assert F.registrable_domain("www.aphis.usda.gov") == "usda.gov"
-    assert F.registrable_domain("assets.publishing.service.gov.uk") == "service.gov.uk"
+    assert other.is_stopped("sub.a.example.org") is None
+
+
+def test_a_blocked_host_gets_one_retry_after_thirty_days_then_stays_out(tmp_path: Path) -> None:
+    table = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/p": (403, "no"),
+    }
+    first, _, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked):
+        first.get("https://a.example.org/p")
+    later, opener, clock = make(tmp_path, table)
+    clock.t = time.time() + 29 * 86400
+    assert later.is_stopped("a.example.org")  # 29 giorni: ancora fuori
+    clock.t = time.time() + 31 * 86400
+    assert later.is_stopped("a.example.org") is None  # 31 giorni: una riprova
+    with pytest.raises(F.Blocked):
+        later.get("https://a.example.org/p")
+    assert opener.seen  # la riprova è partita
+    reason = later.is_stopped("a.example.org")
+    assert reason and F.FINAL_MARK in reason
+    clock.t = time.time() + 400 * 86400
+    assert later.is_stopped("a.example.org")  # bloccato due volte: fuori per sempre
 
 
 def test_stop_file_is_read_before_every_request_not_only_at_start(tmp_path: Path) -> None:
@@ -686,23 +710,14 @@ def _blocked_fetcher(tmp_path: Path, host: str) -> F.Fetcher:
     return fetcher
 
 
-def test_one_block_under_an_umbrella_stops_only_that_agency(tmp_path: Path) -> None:
+def test_a_block_under_an_umbrella_stops_only_that_host(tmp_path: Path) -> None:
     _blocked_fetcher(tmp_path, "www.ecdc.europa.eu")
-    other, opener, _ = make(tmp_path, {"https://www.efsa.europa.eu/robots.txt": (404, "")})
-    assert other.is_stopped("www.efsa.europa.eu") is None  # un altro ente: resta aperto
-    assert other.is_stopped("sub.ecdc.europa.eu")  # stesso ente: fermo
+    _blocked_fetcher(tmp_path, "www.efsa.europa.eu")
+    other, _, _ = make(tmp_path, {})
     assert other.is_stopped("www.ecdc.europa.eu")
-
-
-def test_second_agency_blocked_the_same_day_stops_the_whole_umbrella(tmp_path: Path) -> None:
-    _blocked_fetcher(tmp_path, "www.ecdc.europa.eu")
-    second = _blocked_fetcher(tmp_path, "www.efsa.europa.eu")
-    assert second.is_stopped("www.anything.europa.eu")  # protezione condivisa
-    third, opener, _ = make(tmp_path, {})
-    with pytest.raises(F.Blocked, match="suffisso europa.eu"):
-        third.get("https://www.eea.europa.eu/x")
-    assert opener.seen == []
-    assert third.is_stopped("www.nidirect.gov.uk") is None  # altri suffissi non toccati
+    assert other.is_stopped("www.efsa.europa.eu")
+    assert other.is_stopped("sub.ecdc.europa.eu") is None
+    assert other.is_stopped("www.eea.europa.eu") is None  # niente fermo per suffisso
 
 
 def test_topics_are_optional_validated_and_counted(tmp_path: Path) -> None:

@@ -136,6 +136,5 @@ def test_gouv_fr_is_an_umbrella_suffix_and_data_gouv_fr_is_its_own_host(tmp_path
     second, _, _ = make(tmp_path, table2)
     with pytest.raises(F.Blocked):
         second.get("https://www.data.gouv.fr/p")
-    assert second.is_stopped(
-        "www.cnil.gouv.fr"
-    )  # secondo ente bloccato lo stesso giorno: tutto il suffisso
+    # Owner, 10 Dec 2026: a second agency blocked the same day no longer stops the suffix.
+    assert second.is_stopped("www.cnil.gouv.fr") is None
