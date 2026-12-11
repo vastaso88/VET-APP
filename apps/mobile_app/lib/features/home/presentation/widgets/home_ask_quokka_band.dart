@@ -28,9 +28,15 @@ class HomeAskQuokkaBand extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
+        // A light card with a strong edge: «Adesso» is Home's one solid block
+        // and the petrol stays a small share of the first screen (the owner
+        // on the aesthetics round, 9 Dec). The quokka's petrol disc is the accent.
         child: Material(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(AppRadii.large),
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.large),
+            side: BorderSide(color: AppColors.borderStrong),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const ValueKey('home-ask-quokka'),
@@ -56,7 +62,7 @@ class HomeAskQuokkaBand extends StatelessWidget {
                             style: AppTextStyles.title.copyWith(
                               fontSize: 18,
                               height: 1.25,
-                              color: AppColors.onPrimary,
+                              color: AppColors.text,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -66,7 +72,7 @@ class HomeAskQuokkaBand extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
                               fontSize: 13,
-                              color: AppColors.onPrimary,
+                              color: AppColors.secondaryText,
                             ),
                           ),
                         ],
@@ -74,9 +80,9 @@ class HomeAskQuokkaBand extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     if (opening)
-                      PetLoader.small(color: AppColors.onPrimary)
+                      PetLoader.small(color: AppColors.primary)
                     else
-                      Icon(Icons.chevron_right_rounded, color: AppColors.onPrimary),
+                      Icon(Icons.chevron_right_rounded, color: AppColors.primary),
                   ],
                 ),
               ),

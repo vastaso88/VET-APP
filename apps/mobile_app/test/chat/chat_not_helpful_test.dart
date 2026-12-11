@@ -70,6 +70,13 @@ Future<void> _pump(
 
 Finder get _button => find.byKey(const ValueKey('chat-not-helpful-m1'));
 Finder get _note => find.byKey(const ValueKey('chat-not-helpful-note-m1'));
+Finder get _undo => find.byKey(const ValueKey('chat-not-helpful-undo-m1'));
+
+/// «Annulla» stays 5 seconds; then the signal leaves.
+Future<void> _passUndoWindow(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 5));
+  await tester.pumpAndSettle();
+}
 
 class _RecordingRemote implements ChatRemoteDataSource {
   _RecordingRemote({this.failing = false});
@@ -182,14 +189,34 @@ void main() {
       });
 
       await tester.tap(_button);
-      await tester.pumpAndSettle();
+      await _passUndoWindow(tester);
 
       expect(calls, 1);
       expect(_button, findsNothing);
       expect(find.text('Ci riprovo con più attenzione: dimmi cosa non ti è stato utile.'), findsOneWidget);
     });
 
-    testWidgets('while the signal travels the button is disabled: no double tap', (tester) async {
+    testWidgets('for 5 seconds nothing leaves and «Annulla» takes it back', (tester) async {
+      var calls = 0;
+      await _pump(tester, _answer(), onNotHelpful: () async {
+        calls++;
+        return true;
+      });
+
+      await tester.tap(_button);
+      await tester.pump(const Duration(seconds: 4));
+      expect(calls, 0);
+      expect(_note, findsOneWidget);
+      expect(tester.getSize(_undo).height, greaterThanOrEqualTo(48));
+
+      await tester.tap(_undo);
+      await tester.pump(const Duration(seconds: 10));
+      expect(calls, 0);
+      expect(_button, findsOneWidget);
+      expect(_note, findsNothing);
+    });
+
+    testWidgets('without «Annulla» it leaves once; a second tap is not possible', (tester) async {
       final gate = Completer<bool>();
       var calls = 0;
       await _pump(tester, _answer(), onNotHelpful: () {
@@ -198,15 +225,29 @@ void main() {
       });
 
       await tester.tap(_button);
-      await tester.pump();
-      expect(tester.widget<TextButton>(_button).onPressed, isNull);
-      await tester.tap(_button, warnIfMissed: false);
-      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
       expect(calls, 1);
+      expect(_button, findsNothing);
+      expect(_undo, findsNothing);
 
       gate.complete(true);
       await tester.pumpAndSettle();
+      expect(calls, 1);
       expect(_note, findsOneWidget);
+    });
+
+    testWidgets('leaving the chat inside the 5 seconds still sends it', (tester) async {
+      var calls = 0;
+      await _pump(tester, _answer(), onNotHelpful: () async {
+        calls++;
+        return true;
+      });
+
+      await tester.tap(_button);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+      expect(calls, 1);
     });
 
     testWidgets('if it cannot be sent the button stays, with a short error, and can be tried again',
@@ -219,14 +260,14 @@ void main() {
       });
 
       await tester.tap(_button);
-      await tester.pumpAndSettle();
+      await _passUndoWindow(tester);
       expect(find.text('Non sono riuscito a inviare la segnalazione. Riprova.'), findsOneWidget);
       expect(_button, findsOneWidget);
       expect(_note, findsNothing);
 
       ok = true;
       await tester.tap(_button);
-      await tester.pumpAndSettle();
+      await _passUndoWindow(tester);
       expect(calls, 2);
       expect(_note, findsOneWidget);
       expect(find.text('Non sono riuscito a inviare la segnalazione. Riprova.'), findsNothing);
@@ -251,7 +292,7 @@ void main() {
       expect(data.flagsCollection.isButton, isTrue);
 
       await tester.tap(_button);
-      await tester.pumpAndSettle();
+      await _passUndoWindow(tester);
       expect(tester.getSemantics(_note).flagsCollection.isLiveRegion, isTrue);
       semantics.dispose();
     });

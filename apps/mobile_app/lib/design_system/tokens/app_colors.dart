@@ -41,6 +41,11 @@ class AppColors {
   static const brandDeep = Color(0xFF0E3B47);
   static const brandPaper = Color(0xFFF7F5F0);
 
+  /// Home's petrol header band: the brand petrol on the light theme; on the
+  /// dark theme's near-black ground that petrol stands out only 1.38 to 1, so
+  /// there it is lifted to #1B5566 (2.0 to 1; paper text on it 7.6 to 1).
+  static Color get brandBand => isDark ? const Color(0xFF1B5566) : brandDeep;
+
   // --- 60% neutral ---------------------------------------------------------
   static Color get background => _palette.background;
   static Color get backgroundDeep => _palette.backgroundDeep;

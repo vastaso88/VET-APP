@@ -16,6 +16,16 @@ _IT = (
     (re.compile(r"\brazza di cibo\b"), "razione di cibo"),
     (re.compile(r"\bRazza di cibo\b"), "Razione di cibo"),
     (re.compile(r"\bnon sentine\b"), "non ne senti"),
+    # collaudo round 3 (10/12): «tiralinee» for the tick remover, «Metilo» for «Mettilo»,
+    # «tienila al calmo», and a gendered «se non ti senti sicura» to an owner of unknown sex
+    (re.compile(r"\btiralinee\b", re.IGNORECASE), "tirazecche"),
+    (
+        re.compile(r"\bmetilo (?=in |nella |nel |sul |sulla |su |dentro |vicino )", re.IGNORECASE),
+        "mettilo ",
+    ),
+    (re.compile(r"\btienila al calmo\b", re.IGNORECASE), "tienila calma"),
+    (re.compile(r"\btienilo al calmo\b", re.IGNORECASE), "tienilo calmo"),
+    (re.compile(r"\bnon ti senti sicur[ao]\b", re.IGNORECASE), "non te la senti"),
 )
 _FR = (
     (re.compile(r"\bles cavias\b", re.IGNORECASE), "les cochons d'Inde"),
@@ -85,4 +95,35 @@ def without_known_slips(answer: str, language: str | None) -> str:
             return right[:1].upper() + right[1:] if match.group(0)[:1].isupper() else right
 
         answer = pattern.sub(keep_case, answer)
-    return without_english_capitals(answer, language)
+    return _a_fledgling_is_no_nestling(without_english_capitals(answer, language))
+
+
+# «Se ha già le piume e salta, è probabilmente un nidiaceo» (round 3): with feathers and hopping
+# it is a fledgling, «involato»; the sentence says so itself.
+_FEATHERS_AND_HOPS = re.compile(r"\bpium\w*\b.*\bsalt\w*|\bsalt\w*.*\bpium\w*", re.IGNORECASE)
+_NESTLING = re.compile(r"\bnidiace([oaie])\b", re.IGNORECASE)
+
+
+def _a_fledgling_is_no_nestling(answer: str) -> str:
+    sentences = re.split(r"(?<=[.!?])(\s+)", answer)
+    return "".join(
+        _NESTLING.sub(lambda m: "involat" + m.group(1), s) if _FEATHERS_AND_HOPS.search(s) else s
+        for s in sentences
+    )
+
+
+# «The infrared lamp» when the owner wrote «heat lamp» (round 3): the owner's own name for it.
+_OWNERS_NAMES = (("heat lamp", re.compile(r"\binfra-?red (?:heat )?lamp\b", re.IGNORECASE)),)
+
+
+def with_the_owners_names(answer: str, owner_texts: list[str]) -> str:
+    owner = " ".join(owner_texts).lower()
+    for name, other in _OWNERS_NAMES:
+        if name not in owner:
+            continue
+
+        def owners(match: re.Match[str], name: str = name) -> str:
+            return name[:1].upper() + name[1:] if match.group(0)[:1].isupper() else name
+
+        answer = other.sub(owners, answer)
+    return answer

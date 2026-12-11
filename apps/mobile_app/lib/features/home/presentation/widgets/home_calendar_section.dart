@@ -12,11 +12,9 @@ import '../../../../shared/date/calendar_days.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../reminders/data/reminders_repository.dart';
-import '../../../reminders/domain/clock_time.dart';
-import '../../../reminders/domain/memorial_reminders.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
-import '../../../reminders/domain/reminder_completion.dart';
 import '../../../settings/data/layout_settings_store.dart';
+import '../../application/home_today.dart';
 import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
 
@@ -40,99 +38,59 @@ DateTime _startOfWeek(DateTime day, WeekStartDay weekStartDay) {
 
 /// "Il tuo calendario": the coming days, whose day each activity is, and what
 /// there is today. The whole card opens the reminders.
-class HomeCalendarSection extends StatefulWidget {
+///
+/// The reminders are read once by Home ([HomeToday]) and shared with the header
+/// and «Adesso»: this section never reads them on its own.
+class HomeCalendarSection extends StatelessWidget {
   const HomeCalendarSection({
     super.key,
-    required this.repository,
-    required this.clock,
+    required this.today,
+    required this.failed,
+    required this.now,
+    required this.onRetry,
     required this.onOpenReminders,
   });
 
-  final RemindersRepository repository;
-  final DateTime Function() clock;
+  /// What there is, once read; null while nothing has been read yet (the
+  /// loader) or the read failed ([failed]).
+  final HomeToday? today;
+
+  /// The read failed, with nothing to show.
+  final bool failed;
+
+  final DateTime now;
+  final VoidCallback onRetry;
   final VoidCallback onOpenReminders;
 
   @override
-  State<HomeCalendarSection> createState() => _HomeCalendarSectionState();
-}
-
-class _HomeCalendarSectionState extends State<HomeCalendarSection> {
-  int? _tick;
-  Future<List<ReminderEntry>>? _future;
-
-  /// One read per change of the reminders: a rebuild for any other reason
-  /// (layout, pets) keeps the same Future, so the calendar never goes back to
-  /// the loader on its own.
-  Future<List<ReminderEntry>> _futureFor(int tick) {
-    if (_future == null || _tick != tick) {
-      _tick = tick;
-      _future = widget.repository.loadActiveReminders();
-    }
-    return _future!;
-  }
-
-  void _retry() => setState(() {
-        _future = null;
-      });
-
-  @override
   Widget build(BuildContext context) {
+    final today = this.today;
+    if (today == null && failed) {
+      return _section(
+        context,
+        child: HomeSectionNotice(
+          text: Text(context.l10n.remindersSyncErrorTitle, style: AppTextStyles.bodySmall),
+          action: TextButton.icon(
+            key: const ValueKey('home-calendar-retry'),
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: Text(context.l10n.commonRetry),
+          ),
+        ),
+      );
+    }
+    if (today == null) {
+      // The loader only while there is nothing to show yet: a reload keeps the
+      // previous calendar on screen.
+      return _section(
+        context,
+        subtitle: context.l10n.homeAgendaLoadingSubtitle,
+        child: const HomeSectionLoader(),
+      );
+    }
     return ListenableBuilder(
       listenable: LayoutSettingsStore.instance,
-      builder: (context, _) {
-        final layout = LayoutSettingsStore.instance.settings;
-
-        // Home stays alive under the bottom-nav IndexedStack (never
-        // disposed/rebuilt on tab switch), so a one-shot Future loaded in
-        // initState never saw a reminder created elsewhere. Listening to
-        // RemindersRepository.changes and re-fetching on every tick keeps
-        // the calendar in sync no matter where the reminder was added.
-        return ValueListenableBuilder<int>(
-          valueListenable: RemindersRepository.changes,
-          builder: (context, tick, __) {
-            return FutureBuilder<List<ReminderEntry>>(
-              future: _futureFor(tick),
-              builder: (context, snapshot) {
-                // The loader only while there is nothing to show yet: a reload
-                // keeps the previous calendar on screen.
-                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                  return _section(
-                    context,
-                    subtitle: context.l10n.homeAgendaLoadingSubtitle,
-                    child: const HomeSectionLoader(),
-                  );
-                }
-                if (snapshot.hasError && !snapshot.hasData) {
-                  return _section(
-                    context,
-                    child: HomeSectionNotice(
-                      text: Text(
-                        context.l10n.remindersSyncErrorTitle,
-                        style: AppTextStyles.bodySmall,
-                      ),
-                      action: TextButton.icon(
-                        key: const ValueKey('home-calendar-retry'),
-                        onPressed: _retry,
-                        icon: const Icon(Icons.refresh_rounded, size: 18),
-                        label: Text(context.l10n.commonRetry),
-                      ),
-                    ),
-                  );
-                }
-
-                return ValueListenableBuilder<int>(
-                  valueListenable: PetDemoStore.changes,
-                  builder: (context, _, __) => _calendar(
-                    context,
-                    layout,
-                    snapshot.data ?? const <ReminderEntry>[],
-                  ),
-                );
-              },
-            );
-          },
-        );
-      },
+      builder: (context, _) => _calendar(context, LayoutSettingsStore.instance.settings, today),
     );
   }
 
@@ -147,17 +105,10 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
     );
   }
 
-  Widget _calendar(BuildContext context, LayoutSettings layout, List<ReminderEntry> loaded) {
-    final now = widget.clock();
+  Widget _calendar(BuildContext context, LayoutSettings layout, HomeToday data) {
     final today = DateTime(now.year, now.month, now.day);
     final pets = PetDemoStore.instance.list();
-    // An animal moved to Ricordi while this page was open: its activities go
-    // at once, without waiting for the reminders to be read again.
-    final reminders = openReminders(remindersOfActivePets(
-      loaded,
-      PetDemoStore.instance.list(includeMemorial: true),
-    ))
-      ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+    final reminders = data.open;
 
     return _section(
       context,
@@ -167,7 +118,7 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
         padding: const EdgeInsets.all(AppSpacing.md),
         // The whole calendar is the entry point into the full reminders view:
         // no separate "Vedi tutti" link.
-        onTap: widget.onOpenReminders,
+        onTap: onOpenReminders,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -179,12 +130,7 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
               today: today,
             ),
             const SizedBox(height: AppSpacing.sm),
-            _TodayPanel(
-              reminders: [
-                for (final reminder in reminders)
-                  if (reminderActiveOnDay(reminder, today)) reminder,
-              ],
-            ),
+            _TodayPanel(reminders: data.todayOpen),
           ],
         ),
       ),
@@ -271,8 +217,9 @@ class _WeekStrip extends StatelessWidget {
 
 /// One day of the home calendar strip. Public only so a test can pump it.
 ///
-/// [markers] has one entry per activity: a single one shows the animal's
-/// initial in a ring of its colour, more than one show how many they are.
+/// [markers] has one entry per activity; under the number, one dot in the
+/// colour of each animal that has something that day (three at most). Today
+/// is a solid accent block with paper text, in both themes.
 @visibleForTesting
 class HomeDayChip extends StatelessWidget {
   const HomeDayChip({
@@ -293,6 +240,11 @@ class HomeDayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final markSize = DayMark.sizeOf(context);
+    final ink = isToday
+        ? AppColors.surface
+        : isPast
+            ? AppColors.mutedText
+            : AppColors.text;
 
     // Spoken as "19, 2 promemoria", not as the letter, the number and the
     // mark one by one.
@@ -303,9 +255,10 @@ class HomeDayChip extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 1),
         decoration: isToday
             ? BoxDecoration(
-                color: AppColors.primarySoft,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(AppRadii.medium),
               )
             : null,
@@ -316,19 +269,25 @@ class HomeDayChip extends StatelessWidget {
               Text(
                 label,
                 maxLines: 1,
-                style: AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.3),
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontSize: 13,
+                  height: 1.3,
+                  color: isToday ? AppColors.surface : null,
+                ),
               ),
             Text(
               '${day.day}',
               maxLines: 1,
               style: AppTextStyles.bodySmall.copyWith(
-                color: isPast ? AppColors.mutedText : AppColors.text,
+                color: ink,
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
                 height: 1.35,
               ),
             ),
             const SizedBox(height: 3),
+            // The animal's initial in a ring of its colour (or how many, on a
+            // busy day): told apart by the letter too, never by colour alone.
             SizedBox(
               height: markSize,
               child: markers.isEmpty ? null : DayMark(markers: markers),
@@ -352,7 +311,7 @@ class _TodayPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ordered = List<ReminderEntry>.of(reminders)
-      ..sort((a, b) => _minuteOfDay(a).compareTo(_minuteOfDay(b)));
+      ..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
     final extra = math.max(0, ordered.length - _shown);
 
     return Container(
@@ -408,7 +367,7 @@ class _TodayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final time = _timeLabel(reminder);
+    final time = homeTimeLabel(reminder);
     final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, color: AppColors.text);
     return LayoutBuilder(
       builder: (context, constraints) => Row(
@@ -440,19 +399,3 @@ class _TodayRow extends StatelessWidget {
   }
 }
 
-/// "11:00", the dose times of a course, or nothing for an all-day activity.
-String _timeLabel(ReminderEntry reminder) {
-  if (reminder.doseTimes.isNotEmpty) return reminder.doseTimes.join(', ');
-  final due = reminder.dueAt;
-  if (due.hour == 0 && due.minute == 0) return '';
-  return formatClockTime(due.hour, due.minute);
-}
-
-/// Where the activity falls in the day; those without a time come first.
-int _minuteOfDay(ReminderEntry reminder) {
-  if (reminder.doseTimes.isNotEmpty) {
-    final first = parseClockTime(reminder.doseTimes.first);
-    if (first != null) return first.hour * 60 + first.minute;
-  }
-  return reminder.dueAt.hour * 60 + reminder.dueAt.minute;
-}

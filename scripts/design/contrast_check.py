@@ -133,6 +133,13 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("secondaryStrong", "surface", 3.0, "figure in a pill that is not chosen"),
     ("onWarning", "warning", 3.0, "mark of a place not yet confirmed"),
     ("onInverse", "primary", 4.5, "text of a chart tooltip"),
+    # The loader: a solid disc with the animal on it (pet_loader.dart).
+    ("brandDeep", "brandPaper", 3.0, "animal of the loader on the opening screen"),
+    ("brandDeep", "onMedia", 3.0, "animal of the loader over photos and video"),
+    # Home: the header band; the accent today in the calendar (also the paper
+    # animal of the loader on its accent disc).
+    ("brandPaper", "brandDeep", 4.5, "text of Home's header band"),
+    ("surface", "primary", 4.5, "today in Home's calendar, the loader's animal on its disc"),
 ]
 
 

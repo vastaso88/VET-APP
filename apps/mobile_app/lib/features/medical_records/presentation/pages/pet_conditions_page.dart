@@ -104,13 +104,7 @@ class _PetConditionsPageState extends State<PetConditionsPage> {
                   icon: conditionIcon,
                   title: l10n.medEmptyConditionTitle,
                   text: l10n.medEmptyConditionBody(widget.pet.name),
-                  action: widget.pet.isMemorial
-                      ? null
-                      : FilledButton.icon(
-                          onPressed: _openForm,
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: Text(l10n.medEmptyConditionAction),
-                        ),
+                  // No button here: the "Aggiungi" button floating over the page is the one.
                 ),
               );
             }

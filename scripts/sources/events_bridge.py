@@ -28,7 +28,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from scripts.sources import product_notes
-from scripts.sources.fetcher import Fetcher
+from scripts.sources.fetcher import Blocked, Fetcher
 
 BRIDGE_FILE = "host_ponte.json"
 VF_FILE = "host_eventi_vf.json"
@@ -165,7 +165,14 @@ def read_event_page(
     limit = int(entry.get("max_pagine_notte", DEFAULT_MAX_PAGES))
     if pages_tonight(data_dir, host, today) >= limit:
         return f"STOP: al massimo {limit} pagine a notte per questo host", None
-    page = fetcher.get(url)  # robots.txt, Content-Signal ai-input, 10 s, registro, stop
+    try:
+        page = fetcher.get(url)  # robots.txt, Content-Signal, tdmrep, ritmo, registro, stop
+    except Blocked as err:
+        if "riserva" not in err.reason and "tdmrep" not in err.reason:
+            raise
+        # The Fetcher already stops the host for an express TDM reservation or «noai».
+        exclude(data_dir, host, f"tdm-reservation: {err.reason}", today)
+        return f"STOP: tdm-reservation ({err.reason}) (l'host esce)", None
     with (data_dir / LOG_FILE).open("a", encoding="utf-8") as log:
         log.write(json.dumps({"data": today.isoformat(), "host": bare(host), "url": url}) + "\n")
     raw = page.body.decode("utf-8", "replace")

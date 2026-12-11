@@ -1682,6 +1682,18 @@ abstract class AppLocalizations {
   /// **'Assistente'**
   String get chatSenderAssistant;
 
+  /// No description provided for @chatLimitNoticeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso'**
+  String get chatLimitNoticeLabel;
+
+  /// No description provided for @chatLimitComposerClosed.
+  ///
+  /// In it, this message translates to:
+  /// **'Per oggi in questa chat non puoi inviare altre domande.'**
+  String get chatLimitComposerClosed;
+
   /// No description provided for @chatRenameTitle.
   ///
   /// In it, this message translates to:
@@ -3139,6 +3151,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scopri altre notizie'**
   String get homeNewsMore;
+
+  /// No description provided for @homeTodayLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Oggi niente in calendario} =1{Oggi: 1 cosa da fare} other{Oggi: {count} cose da fare}}'**
+  String homeTodayLine(int count);
+
+  /// No description provided for @homeTodayAllDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi: tutto fatto'**
+  String get homeTodayAllDone;
+
+  /// No description provided for @homeNowTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Adesso'**
+  String get homeNowTitle;
+
+  /// No description provided for @homeNowDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get homeNowDone;
+
+  /// No description provided for @homeNowTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'Domani, {time}'**
+  String homeNowTomorrow(String time);
+
+  /// No description provided for @homeNowAllDay.
+  ///
+  /// In it, this message translates to:
+  /// **'In giornata'**
+  String get homeNowAllDay;
+
+  /// No description provided for @homeNowProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done, plural, =1{1 attività fatta su {total} oggi} other{{done} attività fatte su {total} oggi}}'**
+  String homeNowProgress(int done, int total);
 
   /// No description provided for @shellTabHome.
   ///
@@ -6685,6 +6739,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun servizio trovato con questi filtri.'**
   String get localEventsNoServices;
+
+  /// No description provided for @localEventsNoServicesNearby.
+  ///
+  /// In it, this message translates to:
+  /// **'Per ora non ci sono servizi per animali nei dintorni.'**
+  String get localEventsNoServicesNearby;
 
   /// No description provided for @localEventsAll.
   ///
@@ -12671,7 +12731,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeletePeriodNote.
   ///
   /// In it, this message translates to:
-  /// **'L\'account verrà disattivato subito. Per {days, plural, one{# giorno} other{# giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il {date} cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.'**
+  /// **'L\'account verrà disattivato subito. Per {days, plural, one{{days} giorno} other{{days} giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il {date} cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.'**
   String accountDeletePeriodNote(int days, String date);
 
   /// No description provided for @accountDeleteScheduledDone.

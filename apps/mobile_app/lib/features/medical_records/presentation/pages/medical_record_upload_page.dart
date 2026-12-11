@@ -672,7 +672,6 @@ class _SuggestionBanner extends StatelessWidget {
             onPressed: onDismiss,
             icon: const Icon(Icons.close_rounded, size: 18),
             color: AppColors.mutedText,
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),

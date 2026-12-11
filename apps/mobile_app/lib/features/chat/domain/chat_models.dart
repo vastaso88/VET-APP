@@ -52,6 +52,7 @@ class ChatMessage {
     this.serverId,
     this.healthAnswer = false,
     this.notHelpful = false,
+    this.limitNoticeAt,
   });
 
   final String id;
@@ -81,6 +82,14 @@ class ChatMessage {
   /// The owner said this answer did not help (kept by the server too).
   final bool notHelpful;
 
+  /// Set on the server's daily-limit message (`mode: user_limit_reached` of
+  /// `POST /chat`): when it arrived. The thread shows it as a notice, not as an
+  /// answer, and the chat cannot send again that day (see [isLimitNotice]).
+  final DateTime? limitNoticeAt;
+
+  /// This message is the daily-limit notice, not an answer.
+  bool get isLimitNotice => limitNoticeAt != null;
+
   /// Whether the "Non mi ha aiutato" button is offered under this message.
   bool get canReportNotHelpful =>
       author == ChatMessageAuthor.assistant && healthAnswer && serverId != null && serverId!.isNotEmpty;
@@ -96,6 +105,7 @@ class ChatMessage {
         serverId: serverId,
         healthAnswer: healthAnswer,
         notHelpful: notHelpful ?? this.notHelpful,
+        limitNoticeAt: limitNoticeAt,
       );
 }
 
@@ -141,6 +151,17 @@ class ChatConversationDetail {
   final String previewText;
   final bool previewFromAssistant;
   final DateTime? lastActivityAt;
+
+  /// The chat's last message is a daily-limit notice received today ([now]'s
+  /// local day): nothing more can be sent here until tomorrow. The other chats
+  /// stay usable.
+  bool sendingClosedByLimit(DateTime now) {
+    if (messages.isEmpty) return false;
+    final at = messages.last.limitNoticeAt?.toLocal();
+    if (at == null) return false;
+    final today = now.toLocal();
+    return at.year == today.year && at.month == today.month && at.day == today.day;
+  }
 
   ChatConversationDetail copyWith({
     String? id,

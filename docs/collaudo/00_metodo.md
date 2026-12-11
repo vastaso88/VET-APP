@@ -40,7 +40,7 @@ documento descrive come si prova; le regole operative per i tester sono nelle sk
   l'iscrizione nell'app), tranne chi prova proprio consensi ed età.
 - Siti esterni (deciso dall'Orchestratore il 22/11): il gemello (il nostro Vercel, ramo
   `collaudo`, e il nostro Supabase di prova) è nostro, quindi le chiamate dei tester sono esenti
-  da robots, termini e pausa di 10 secondi. Restano il nome «Quokka…» in ogni richiesta e un
+  da robots, termini e pausa di 30 secondi. Restano il nome «Quokka…» in ogni richiesta e un
   registro per giro (`tempi.jsonl`). Gli host esterni veri (Overpass, Nominatim, fonti RSS),
   chiamati dal server del gemello, seguono la regola normale.
 - Tetto di spesa del modello sul gemello: **1,5 € al giorno** (decisione del proprietario: 3 € al giorno in tutto, 1,5 alla produzione e 1,5 al gemello). Se un giro lo raggiunge, le ondate

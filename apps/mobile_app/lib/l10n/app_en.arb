@@ -516,6 +516,8 @@
   "chatExportOpenFirst": "Open the chat to export it.",
   "chatSenderYou": "You",
   "chatSenderAssistant": "Assistant",
+  "chatLimitNoticeLabel": "Notice",
+  "chatLimitComposerClosed": "For today you cannot send more questions in this chat.",
   "chatRenameTitle": "Rename chat",
   "chatRenameFieldLabel": "Title",
   "chatSummaryLoading": "Preparing the summary…",
@@ -977,6 +979,37 @@
   "homeNewsSubtitle": "Pet news selected for you.",
   "homeNewsUnavailable": "Stories are unavailable right now. Try again later.",
   "homeNewsMore": "Discover more news",
+  "homeTodayLine": "{count, plural, =0{Nothing on the calendar today} =1{Today: 1 thing to do} other{Today: {count} things to do}}",
+  "@homeTodayLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayAllDone": "Today: all done",
+  "homeNowTitle": "Now",
+  "homeNowDone": "Done",
+  "homeNowTomorrow": "Tomorrow, {time}",
+  "@homeNowTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNowAllDay": "During the day",
+  "homeNowProgress": "{done, plural, =1{1 of {total} activities done today} other{{done} of {total} activities done today}}",
+  "@homeNowProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "shellTabHome": "Home",
   "shellTabPets": "Pets",
   "shellTabActivities": "Activities",
@@ -2405,6 +2438,7 @@
   "localEventsClinicsHeader": "Clinics and practices",
   "localEventsNoClinics": "No clinics found with these filters.",
   "localEventsNoServices": "No services found with these filters.",
+  "localEventsNoServicesNearby": "There are no pet services nearby yet.",
   "localEventsAll": "All",
   "localEventsMapFullscreen": "Open the map full screen",
   "localEventsNoLocationTitle": "Set a location",

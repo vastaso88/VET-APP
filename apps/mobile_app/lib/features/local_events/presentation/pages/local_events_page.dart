@@ -497,6 +497,21 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
 
     final clinics = entries.where((entry) => entry.category == RadarCategory.veterinary).toList();
     final services = entries.where((entry) => entry.category != RadarCategory.veterinary).toList();
+    // What the list says when it has nothing: the filter wording only when a
+    // filter other than «Tutti» is on; nothing when the clinics below have
+    // places, or when the radar did not answer (its status says why).
+    final filtered = _categories.isNotEmpty || _exoticOnly;
+    final radiusLabel = formatKilometersIn(_radiusKm, UnitSettingsStore.instance.system);
+    final String? noServicesLabel = clinics.isNotEmpty
+        ? null
+        : !filtered
+            ? (radar == null ? null : context.l10n.localEventsNoServicesNearby)
+            : _categories.contains(RadarCategory.veterinary) && !_exoticOnly
+                ? context.l10n.localEventsCategoryNone(
+                    context.l10n.localEventsClinicsHeader,
+                    radiusLabel,
+                  )
+                : context.l10n.localEventsNoServices;
 
     final mapItems = <RadarMapItem>[
       ...entries.map(
@@ -568,6 +583,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           const SizedBox(height: AppSpacing.md),
           _ServicesByCategory(
             entries: services,
+            emptyLabel: noServicesLabel,
             selected: _categories.difference({RadarCategory.veterinary}),
             radiusKm: _radiusKm,
             openSection: _openSection,
@@ -581,7 +597,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
             ),
             onOpen: _openEntry,
           ),
-          if (_showsCategory(RadarCategory.veterinary))
+          // A section with nothing in it is not shown: «(0)» with an arrow
+          // only invited the owner to open an empty list.
+          if (_showsCategory(RadarCategory.veterinary) && clinics.isNotEmpty)
             _CollapsibleSection(
               category: RadarCategory.veterinary,
               title: context.l10n.localEventsCategoryCount(
@@ -1010,6 +1028,7 @@ class _EntryList extends StatelessWidget {
 class _ServicesByCategory extends StatelessWidget {
   const _ServicesByCategory({
     required this.entries,
+    required this.emptyLabel,
     required this.selected,
     required this.radiusKm,
     required this.openSection,
@@ -1022,6 +1041,10 @@ class _ServicesByCategory extends StatelessWidget {
 
   /// Sorted by distance.
   final List<_RadarEntry> entries;
+
+  /// Said when there is nothing to list and no category was picked; null says
+  /// nothing (see LocalEventsPage._buildContent).
+  final String? emptyLabel;
 
   /// Categories the user picked (clinics excluded: they have their own
   /// section). A picked category with nothing nearby still gets a line, so
@@ -1038,7 +1061,13 @@ class _ServicesByCategory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty && selected.isEmpty) {
-      return Text(context.l10n.localEventsNoServices, style: AppTextStyles.bodySmall);
+      final label = emptyLabel;
+      if (label == null) return const SizedBox.shrink();
+      return Text(
+        label,
+        key: const ValueKey('radar-services-empty'),
+        style: AppTextStyles.bodySmall,
+      );
     }
     final groups = <Widget>[];
     for (final category in RadarCategory.values) {

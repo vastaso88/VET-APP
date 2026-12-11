@@ -515,6 +515,10 @@ class _SuccessConversationView extends StatelessWidget {
         // written (the backend refuses it too: pet_in_memories).
         final pet = _petOfConversation(conversation);
         final inMemories = pet?.isMemorial ?? false;
+        // The server said the daily questions are used up (its notice is the
+        // last message, from today): this chat cannot send again today. The
+        // other chats are not touched.
+        final closedByLimit = !inMemories && conversation.sendingClosedByLimit(DateTime.now());
         final state = context
             .findAncestorStateOfType<_ChatConversationDetailPageState>();
         state?._scheduleScrollIfNeeded(totalItems);
@@ -577,7 +581,8 @@ class _SuccessConversationView extends StatelessWidget {
                           }
                           final editable = message.author == ChatMessageAuthor.user &&
                               !isSending &&
-                              !inMemories;
+                              !inMemories &&
+                              !closedByLimit;
                           return ChatMessageBubble(
                             message: message,
                             onLongPress: editable ? () => onRequestEdit(message) : null,
@@ -607,6 +612,20 @@ class _SuccessConversationView extends StatelessWidget {
                       key: const ValueKey('chat-memorial-read-only'),
                       textAlign: TextAlign.center,
                       style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
+                    )
+                  : closedByLimit
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.l10n.chatLimitComposerClosed,
+                          key: const ValueKey('chat-limit-closed'),
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
+                        ),
+                        // The chat's fixed line stays where the field was (docs/compliance/22 §2).
+                        const ChatFixedLine(),
+                      ],
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,

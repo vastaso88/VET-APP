@@ -80,12 +80,23 @@ Riferimento: `docs/compliance/20` §22.
 - **Ordine**: prima `robots.txt` (per nome e per `*`; contano anche `ai-train=no` e
   `Content-Signal`), poi i termini d'uso, poi il contenuto. Se c'è un divieto, non si
   legge da programma (salvo il ponte per i calendari di eventi, nelle Eccezioni).
+  «Divieto» = divieto **espresso** di lettura automatica, di uso per IA o di estrazione di
+  testi e dati (anche `tdm-reservation`, `/.well-known/tdmrep.json`, `noai`), oppure
+  `robots.txt` che vieta; un semplice «tutti i diritti riservati» non lo è: vale la
+  strada B (`docs/compliance/20` §23.13), solo i fatti, con parole nostre e il collegamento.
 - **Stop** a sfida, CAPTCHA, pagina di verifica, 403, 429 o blocco: nessun altro
-  strumento o nome «per passare», nessuna riprova. L'host resta fuori.
-- **Comandi a mano e sotto-agenti**: stesse regole; 10 secondi tra richieste allo stesso
-  host; ogni richiesta registrata (data, nome, URL, esito) in un file che non si cancella
-  prima di averlo riportato nel registro. Il brief di ogni sotto-agente include questa
-  regola.
+  strumento o nome «per passare», nessuna riprova nello stesso giro. Resta fuori **solo
+  quell'host**, non tutto il dominio; dopo 30 giorni **una sola riprova** con lo stesso
+  nome e lo stesso ritmo; se blocca ancora, fuori per sempre. Un divieto espresso (robots,
+  termini, riserva del text and data mining) non si riprova mai (decisione del
+  proprietario, 10 dicembre 2026).
+- **Ritmo umano**: una richiesta alla volta, aspettando la risposta; almeno 30 secondi
+  (più un'attesa casuale fino a 15) tra due richieste allo stesso host e almeno 5 secondi
+  tra due richieste qualsiasi; mai più comandi in parallelo verso i siti. Il tempo c'è
+  (ore notturne): meglio lenti che bloccati.
+- **Comandi a mano e sotto-agenti**: stesse regole; ogni richiesta registrata (data, nome,
+  URL, esito) in un file che non si cancella prima di averlo riportato nel registro. Il
+  brief di ogni sotto-agente include questa regola.
 - **`WebFetch` e browser del programma**: solo pagine singole di termini e note legali,
   `robots.txt` e fonti ufficiali o con licenza aperta; mai il contenuto di siti che
   chiedono un permesso o hanno barriere. Il browser non completa CAPTCHA né controlli
@@ -105,4 +116,14 @@ Riferimento: `docs/compliance/20` §22.
   espressamente gli strumenti automatici, blocchi e sfide (403, 429, CAPTCHA, verifica) e
   ogni sito che chieda di smettere (si smette e, entro 24 ore, si tolgono i suoi eventi).
   Il ponte finisce con il permesso, con un «no», con una richiesta di smettere e comunque
-  il 31 marzo 2027.
+  il 31 marzo 2027. (3) **Strada B2** (decisione del proprietario, 10 dicembre 2026;
+  `docs/compliance/20` §23.13): il programma del progetto (nome «Quokka…», registro per
+  richiesta; mai `WebFetch` né il browser) può leggere **solo i fatti**, da riscrivere con
+  parole nostre, da un sito i cui termini vietano o subordinano a permesso la riproduzione
+  o l'uso commerciale dei contenuti **senza dire nulla** di lettura automatica, IA o
+  estrazione di testi e dati, **dopo il via di Normativa per quel tipo di clausola**.
+  Restano sempre fuori un `robots.txt` che vieta, i termini che vietano espressamente gli
+  strumenti automatici, l'IA o l'estrazione di dati, i segnali leggibili da macchina, i
+  blocchi e ogni sito che chieda di smettere (si smette e, entro 24 ore, si tolgono i suoi
+  fatti). B2 finisce con il permesso, con un «no», con una richiesta di smettere e
+  comunque il 31 marzo 2027.

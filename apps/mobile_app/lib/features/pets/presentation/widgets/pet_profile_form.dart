@@ -1810,7 +1810,6 @@ class _CompactIconButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon, size: 20),
       color: color,
-      visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
     );

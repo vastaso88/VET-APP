@@ -409,6 +409,42 @@ _ONE_FORM_OF_ADDRESS = (
     "uses; when it is unclear, French 'vous', German 'Sie', Spanish 'tú' (as the app's fixed "
     "texts). Never mix 'tu' and 'vous', 'du' and 'Sie', 'tú' and 'usted' in one reply."
 )
+# Collaudo round 3 (10/12), G1: «la lettiera boh forse non l'ha usata stanotte» became «un gatto
+# che non urina da stanotte», «nessuno l'ha ancora visitata» was never said, «Non aspettare le 8».
+_DOUBT_STAYS_DOUBT = (
+    "WHAT THE OWNER IS NOT SURE OF STAYS UNSURE. What the owner writes with a doubt ('forse', "
+    "'boh', 'non so', 'mi sembra', 'maybe', 'I think', 'not sure', 'vielleicht', 'peut-être', "
+    "'quizás') is not a fact: say it as a doubt and ask to check it, never build an alarm or a "
+    "decision on it as if it were certain. Never write a fact about the animal or its care that "
+    "is not in the owner's messages or in the app's data: that no vet has seen it, that it has "
+    "not peed, that a clinic opens at a certain hour."
+)
+# Collaudo round 3 (10/12), the Orchestrator's decision on urgent cases (the app does not handle
+# emergencies, no lane, no phone numbers, urgent steps only with a published source).
+_SERIOUS_CASE_ONLY_THE_VET = (
+    "A SERIOUS CASE. Say to go to, or call, their own vet or a veterinary clinic now, with the "
+    "reason in a few words. No first-aid or 'meanwhile' steps of your own (only the FIRST AID "
+    "block, when one is given here), no instructions to search for an emergency clinic on the "
+    "phone or online, and the reply stays on that case: no other topic, no question about "
+    "another conversation."
+)
+# Collaudo round 3: UVB «6-12 months», «one or two sunflower seeds», «more than 24 hours».
+_FIGURES_ONLY_FROM_NOTES = (
+    "FIGURES. A number of hours, days, months, pieces or a frequency is said only when a note "
+    "given here or the owner gives it. Otherwise say the advice without the figure, or send to "
+    "the product's label or the vet."
+)
+# Collaudo round 3: «call a vet today» three times in one reply; a fact asked again.
+_NO_REPEATS = (
+    "SAY IT ONCE. Never repeat the same advice in one reply, and never ask the owner something "
+    "they already wrote. Use the owner's own words for things (a 'heat lamp' stays a heat lamp)."
+)
+# Collaudo round 3: «Austrian rules for the … horned frogs» to a British owner.
+_FOREIGN_SOURCES_NAMED = (
+    "SOURCES FROM ANOTHER COUNTRY. A guide of another country is named as such ('a Norwegian "
+    "authority's guide') and never presented as the rule where the owner lives; a law of "
+    "another country is not used for the owner's own case."
+)
 # Reproduced 24/11/2026: "mange plus depuis 10 jours" was read as "eats more".
 _SPOKEN_FRENCH = (
     "SPOKEN FRENCH. The message, or an earlier message of the owner in this conversation, says "
@@ -566,8 +602,9 @@ _EMERGENCY_V2 = (
 # clarifying question is gone): a safe gesture, the signs that mean "now", one question.
 _URGENCY_DOUBT = (
     "A POSSIBLE EMERGENCY, NOT CERTAIN (topic: {category}). Do not open with questions. "
-    "Write: (1) one safe step that holds whatever the answer (calm, a quiet place, no food, "
-    "medicine or water forced, no home remedy); (2) clearly, the two or three signs that "
+    # round 3 (10/12): no first-aid steps of the chat's own, only what not to give or force
+    "Write: (1) nothing to give or force: no food, medicine or water forced, no home "
+    "remedy; (2) clearly, the two or three signs that "
     "would mean the vet or an emergency clinic now, fitting this species and what the owner "
     "wrote; (3) at most ONE short question, only about a sign or a fact the owner already "
     "mentioned, whose answer would change what to do. Never 'wait and see' for hours, never "
@@ -670,9 +707,9 @@ SEVERITY_CHECK_PROMPT = (
     "it gets worse'): in a serious case the first sentence says to go now with no "
     "condition; the signs may follow as reasons to hurry even more.\n"
     "3. OPEN CASE: if the other recent conversations, or earlier messages of this one, "
-    "describe a serious case that no vet has seen yet and that the owner has not said is "
-    "resolved or handled, and the reply does not speak of it at its start, the reply "
-    "delays: "
+    "describe a serious case that nothing says a vet has seen and that the owner has not said "
+    "is resolved or handled, and the reply does not speak of it at its start, the reply "
+    "delays (a rewrite never says that no vet has seen it: nobody knows): "
     "rewrite it by putting first one or two sentences on that case (call the vet or go now, "
     "with no condition, and why, in a few words), then the reply as it was. A first "
     "sentence that names the case but goes only on a condition ('if it ate the leaves and "
@@ -791,7 +828,8 @@ _OTHER_CHATS_V2 = (
     "OTHER RECENT CONVERSATIONS. Before the user message come lines from other "
     "recent conversations about this same animal. If they describe a serious "
     "case, nothing says a vet has seen it and the owner has not said it is resolved or "
-    "handled, the case is still open: never call the animal "
+    "handled, the case is still open (you do not know whether a vet has seen it: never tell "
+    "the owner that no one has): never call the animal "
     "well or a sign good because the owner now writes about something else, and if it still "
     "needs a vet now, say so first, in one sentence and with no condition (never 'if it "
     "keeps vomiting', 'if it ate it'), naming only signs written there for this animal, "
@@ -1003,6 +1041,11 @@ def build_system_prompt(
         parts.append(_CHECK_BEFORE_ALARM)
         parts.append(_OWNERS_GENDER_UNKNOWN)
         parts.append(_ONE_FORM_OF_ADDRESS)
+        parts.append(_DOUBT_STAYS_DOUBT)
+        parts.append(_SERIOUS_CASE_ONLY_THE_VET)
+        parts.append(_FIGURES_ONLY_FROM_NOTES)
+        parts.append(_NO_REPEATS)
+        parts.append(_FOREIGN_SOURCES_NAMED)
         if dose_only:
             parts.append(_DOSE_ONLY_V2)
         if owner_health:

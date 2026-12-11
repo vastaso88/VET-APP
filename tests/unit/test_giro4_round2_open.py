@@ -150,7 +150,10 @@ def test_no_food_advice_in_the_chat_of_the_seizure() -> None:
     result, _llm = _ask("Zorro adesso ha le convulsioni, cosa faccio?", _SEIZURE_REPLY)
     assert "cibo" not in result.answer
     assert "Non mettergli le dita" in result.answer
-    assert "3. Quando la crisi finisce" in result.answer
+    # collaudo round 3: the chat's own "meanwhile" care with no source goes (the blanket, «resta
+    # calmo»); the «don'ts» stay, they are the urgency rule itself
+    assert "Non trattenerlo" in result.answer
+    assert "panno caldo" not in result.answer and "Resta calmo" not in result.answer
 
 
 def test_no_fasting_advice_for_the_episode_in_the_next_chat() -> None:

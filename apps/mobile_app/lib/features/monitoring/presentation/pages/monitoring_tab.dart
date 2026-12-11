@@ -36,6 +36,8 @@ import '../widgets/growth_reference_notes.dart';
 import '../widgets/measurement_sheet.dart';
 import '../widgets/weight_chart_view.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../pets/presentation/widgets/pet_avatar.dart';
 
 /// "Monitoraggio" tab of one pet: current weight and body condition, the
 /// weight chart (a growth curve for a pet under a year), the history of
@@ -419,18 +421,18 @@ class _CurrentWeightCard extends StatelessWidget {
     final sorted = sortedByDate(measurements);
     final alwaysKg = isAlwaysWeighedInKg(pet.species, pet.breed);
 
+    // Nothing weighed yet: the app's one empty state, with the animal's face.
+    if (latest == null) {
+      return EmptyState.figure(
+        figure: PetRingAvatar(pet: pet, size: 64),
+        title: l10n.monitoringEmptyTitle,
+        text: l10n.monitoringEmptyBody(pet.name),
+        padding: EdgeInsets.zero,
+      );
+    }
+
     return AppCard(
-      child: latest == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.monitoringEmptyTitle, style: AppTextStyles.title),
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.monitoringEmptyBody(pet.name),
-                    style: AppTextStyles.bodySmall),
-              ],
-            )
-          : Column(
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.monitoringCurrentWeight,

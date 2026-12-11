@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import subprocess
 import tempfile
@@ -36,7 +37,56 @@ USER_AGENT = (
     "QuokkaCercafonti/0.1 (lettura rispettosa di fonti pubbliche; una richiesta alla volta)"
 )
 ROBOT_NAME = "QuokkaCercafonti"
-MIN_PAUSE_SECONDS = 10.0
+# A human pace (owner, 10 Dec 2026): at least 30 s between two requests to the same site,
+# plus a random wait of up to 15 s, and at least 5 s between any two requests at all.
+MIN_PAUSE_SECONDS = 30.0
+JITTER_SECONDS = 15.0
+GLOBAL_PAUSE_SECONDS = 5.0
+_GLOBAL_KEY = "*"
+# A blocked site gets one more try after this many days; a second block is final.
+RETRY_AFTER_DAYS = 30
+FINAL_MARK = "definitivo"
+# Machine-readable reservation of text and data mining (TDMRep, W3C CG) and «noai»: an
+# express ban, never retried (doc 20 §23.13, 10 Dec 2026).
+TDMREP_PATH = "/.well-known/tdmrep.json"
+_META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
+_META_ATTR = re.compile(r"""([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
+_NOAI = re.compile(r"\bnoai\b", re.IGNORECASE)
+
+
+def page_reserves_mining(headers: dict[str, str], html: str) -> bool:
+    """Express reservation in a page: `tdm-reservation: 1` or «noai» (header or meta).
+
+    Meta attributes are read in any order, anywhere in the page's first 200 kB.
+    """
+    if headers.get("tdm-reservation", "").strip() == "1":
+        return True
+    if _NOAI.search(headers.get("x-robots-tag", "")):
+        return True
+    for tag in _META_TAG.findall(html):
+        attrs = {m[0].lower(): (m[1] or m[2] or m[3]) for m in _META_ATTR.findall(tag)}
+        name = attrs.get("name", "").strip().lower()
+        content = attrs.get("content", "")
+        if name == "tdm-reservation" and content.strip() == "1":
+            return True
+        if (name == "robots" or name.endswith("bot")) and _NOAI.search(content):
+            return True
+    return False
+
+
+# A block page that says programs are not allowed is an express ban: no retry.
+EXPRESS_BAN = re.compile(
+    r"programmi non (?:sono )?ammessi|accesso automatico (?:non (?:è )?consentito|vietato)"
+    r"|automated (?:access|requests?|queries) (?:is |are )?(?:not (?:permitted|allowed)|prohibited)"
+    r"|bots? (?:are |is )?not (?:permitted|allowed)|scraping is (?:not permitted|prohibited)",
+    re.IGNORECASE,
+)
+
+
+def _ban_note(text: str) -> str:
+    return f"; {FINAL_MARK} (divieto espresso nella pagina)" if EXPRESS_BAN.search(text) else ""
+
+
 MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
 ROBOTS_CACHE_SECONDS = 24 * 3600
@@ -45,7 +95,9 @@ DEFAULT_MAX_REQUESTS = 150
 CHALLENGE = re.compile(
     r"just a moment|captcha|are you human|verify you are|access denied|request unsuccessful"
     r"|enable javascript and cookies|incapsula|attention required|cf-chl|checking your browser"
-    r"|pardon our interruption|bot detection",
+    r"|pardon our interruption|bot detection"
+    # Firewall pages that answer 200 (F5 and similar; a government site, 9 Dec 2026).
+    r"|request rejected|the requested url was rejected",
     re.IGNORECASE,
 )
 
@@ -214,6 +266,8 @@ class Fetcher:
     max_requests: int = DEFAULT_MAX_REQUESTS
     clock: Callable[[], float] = time.time
     sleep: Callable[[float], None] = time.sleep
+    jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS)  # noqa: E731
+    check_tdmrep: bool = True  # /.well-known/tdmrep.json, once a day per host
     opener: urllib.request.OpenerDirector | None = None
     requests_made: int = 0
     last_headers: dict[str, str] = field(default_factory=dict)  # intestazioni dell'ultima risposta
@@ -271,40 +325,42 @@ class Fetcher:
             self._merge_file(self.last_path, {key: max(current, self._last[key])})
 
     def _stop_host(self, host: str, reason: str) -> None:
+        """Stops this host only (owner, 10 Dec 2026: no longer the whole domain).
+
+        A host that blocks again on its one retry, 30 days later, stays out for good.
+        """
+        if host in self._stopped:
+            reason = f"{reason}; {FINAL_MARK} (bloccato anche alla riprova)"
         self._stopped[host] = f"{now_iso()} {reason}"
         self._merge_file(self.stop_path, {host: self._stopped[host]})
-        umbrella = umbrella_of(host)
-        if umbrella:
-            today = now_iso()[:10]
-            others = {
-                registrable_domain(other)
-                for other, when in self._stopped.items()
-                if not other.startswith("*.")
-                and other.endswith("." + umbrella)
-                and when.startswith(today)
-            }
-            if len(others) >= 2:
-                key = f"*.{umbrella}"
-                self._stopped[key] = f"{now_iso()} secondo ente fermato oggi sotto {umbrella}"
-                self._merge_file(self.stop_path, {key: self._stopped[key]})
 
     def is_stopped(self, host: str) -> str | None:
-        """Interruttore condiviso: letto dal file prima di OGNI richiesta, per host e dominio."""
+        """Shared switch, read from the file before EVERY request, for this host only.
+
+        «www.x» and «x» are the same server. A stop older than RETRY_AFTER_DAYS that is not
+        final lets one more try through (owner, 10 Dec 2026).
+        """
         if self.stop_path.exists():
             try:
                 self._stopped.update(json.loads(self.stop_path.read_text("utf-8")))
             except json.JSONDecodeError:
                 pass
-        if host in self._stopped:
-            return self._stopped[host]
-        for key, reason in self._stopped.items():
-            if key.startswith("*.") and host.endswith(key[1:]):
-                return f"{reason} (suffisso {key[2:]} fermato)"
-        domain = registrable_domain(host)
-        for stopped_host, reason in self._stopped.items():
-            if registrable_domain(stopped_host) == domain:
-                return f"{reason} (stesso dominio di {stopped_host})"
+        bare = host.removeprefix("www.")
+        for key in (host, bare, "www." + bare):
+            reason = self._stopped.get(key)
+            if reason is None:
+                continue
+            if FINAL_MARK in reason or not self._old_enough_to_retry(reason):
+                return reason
         return None
+
+    def _old_enough_to_retry(self, reason: str) -> bool:
+        try:
+            when = datetime.fromisoformat(reason.split(" ", 1)[0])
+        except ValueError:
+            return False
+        age_days = (self.clock() - when.timestamp()) / 86400
+        return age_days >= RETRY_AFTER_DAYS
 
     # -- una richiesta ---------------------------------------------------------------------
     @contextmanager
@@ -344,14 +400,17 @@ class Fetcher:
         Senza prenotazione due comandi che partono insieme leggerebbero lo stesso «ultimo
         turno» e colpirebbero l'host nello stesso istante: il turno si scrive PRIMA di aspettare.
         """
-        gap = max(MIN_PAUSE_SECONDS, delay)
+        gap = max(MIN_PAUSE_SECONDS, delay) + max(0.0, self.jitter())
         host = host.removeprefix("www.")  # «www.x» e «x» sono lo stesso server
         with self._slot_lock(host):
-            last = max(self._last.get(host, -1e9), float(self._disk_last().get(host, -1e9)))
+            disk = self._disk_last()
+            last = max(self._last.get(host, -1e9), float(disk.get(host, -1e9)))
+            last_any = max(self._last.get(_GLOBAL_KEY, -1e9), float(disk.get(_GLOBAL_KEY, -1e9)))
             now = self.clock()
-            slot = max(now, last + gap)
+            slot = max(now, last + gap, last_any + GLOBAL_PAUSE_SECONDS)
             self._last[host] = slot
-            self._merge_file(self.last_path, {host: slot})
+            self._last[_GLOBAL_KEY] = slot
+            self._merge_file(self.last_path, {host: slot, _GLOBAL_KEY: slot})
         if slot > now:
             self.sleep(slot - now)
 
@@ -406,6 +465,36 @@ class Fetcher:
         cache[host] = {"quando": time.time(), "status": status, "text": text[:60_000]}
         self.robots_path.write_text(json.dumps(cache, ensure_ascii=False), "utf-8")
 
+    def _tdmrep_reserved(self, host: str, scheme: str, path: str) -> bool:
+        """True if the host's tdmrep.json reserves text and data mining for this path."""
+        key = f"{host}#tdmrep"
+        cached = self._robots_cached(key)
+        if cached:
+            status, text = cached
+        else:
+            url = f"{scheme}://{host}{TDMREP_PATH}"
+            status, _, body, _ = self._raw_get(url, host, 0.0, "application/json")
+            text = body.decode("utf-8", "replace")
+            # 401/403 on a missing file are common (static hosting answers 403 for any
+            # unknown path): the file counts as absent. Only «too many requests» stops.
+            if status == 429:
+                self._stop_host(host, f"tdmrep.json {status}" + _ban_note(text))
+                raise Blocked(host, f"tdmrep.json risponde {status}")
+            self._robots_store(key, status, text)
+        if status != 200:
+            return False
+        try:
+            rules = json.loads(text)
+        except ValueError:
+            return False
+        for rule in rules if isinstance(rules, list) else [rules]:
+            if not isinstance(rule, dict) or str(rule.get("tdm-reservation", "0")).strip() != "1":
+                continue
+            location = str(rule.get("location", "/*")) or "/*"
+            if re.match("^" + re.escape(location).replace(r"\*", ".*"), path):
+                return True
+        return False
+
     def robots(self, host: str, scheme: str = "https") -> RobotsInfo:
         if reason := self.is_stopped(host):
             raise Blocked(host, f"host fermato: {reason}")
@@ -423,6 +512,13 @@ class Fetcher:
                 raise Blocked(host, f"robots.txt risponde {status}")
             self._robots_store(host, status, text)
         is_file = status == 200 and not re.search(r"<html|<!doctype", text[:300], re.IGNORECASE)
+        # A block page served in place of robots.txt is a block, never «no robots.txt»
+        # (a government site, 9 Dec 2026). A real file names its robots, so a line such as
+        # «Disallow: /captcha» does not trip it.
+        names_robots = re.search(r"(?im)^\s*user-agent\s*:", text)
+        if status == 200 and not names_robots and CHALLENGE.search(text[:3000]):
+            self._stop_host(host, "robots.txt: pagina di blocco o di verifica" + _ban_note(text))
+            raise Blocked(host, "robots.txt risponde con una pagina di blocco: l'host resta fuori")
         parser = Robots9309(text if is_file else "")
         info = RobotsInfo(parser)
         if is_file:
@@ -455,17 +551,25 @@ class Fetcher:
                 raise Blocked(host, "robots.txt non permette questa pagina ai programmi")
             if info.ai_input_no:
                 raise Blocked(host, f"Content-Signal ai-input=no ({info.signal_line})")
+            if self.check_tdmrep and self._tdmrep_reserved(host, parts.scheme, parts.path or "/"):
+                raise Blocked(host, "tdmrep.json riserva l'estrazione di testi e dati")
             status, ctype, body, location = self._raw_get(current, host, info.crawl_delay, accept)
             head = body[:6000].decode("utf-8", "ignore")
             if status in (301, 302, 303, 307, 308) and location:
                 current = urllib.parse.urljoin(current, location)
                 continue
             if status in (401, 403, 429) or (status >= 500 and CHALLENGE.search(head)):
-                self._stop_host(host, f"risposta {status}")
+                self._stop_host(host, f"risposta {status}" + _ban_note(head))
                 raise Blocked(host, f"risposta {status}: l'host resta fuori")
             if status == 200 and "html" in ctype.lower() and CHALLENGE.search(head[:3000]):
-                self._stop_host(host, "pagina di verifica")
+                self._stop_host(host, "pagina di verifica" + _ban_note(head))
                 raise Blocked(host, "pagina di verifica o sfida: l'host resta fuori")
+            if status == 200 and page_reserves_mining(
+                self.last_headers,
+                body[:200_000].decode("utf-8", "ignore") if "html" in ctype.lower() else "",
+            ):
+                self._stop_host(host, f"riserva TDM o noai nella pagina; {FINAL_MARK}")
+                raise Blocked(host, "riserva espressa dell'estrazione di testi e dati o noai")
             page = Page(current, status, ctype, body)
             if status == 200:
                 if "html" in ctype.lower() or "xml" in ctype.lower():

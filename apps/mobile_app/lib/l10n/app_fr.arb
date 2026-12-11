@@ -516,6 +516,8 @@
   "chatExportOpenFirst": "Ouvrez le chat pour l'exporter.",
   "chatSenderYou": "Vous",
   "chatSenderAssistant": "Assistant",
+  "chatLimitNoticeLabel": "Avis",
+  "chatLimitComposerClosed": "Pour aujourd'hui, vous ne pouvez plus envoyer de questions dans ce chat.",
   "chatRenameTitle": "Renommer le chat",
   "chatRenameFieldLabel": "Titre",
   "chatSummaryLoading": "Je prépare le résumé…",
@@ -977,6 +979,37 @@
   "homeNewsSubtitle": "Des actualités du monde des animaux, choisies pour vous.",
   "homeNewsUnavailable": "Actualités indisponibles pour le moment. Réessayez plus tard.",
   "homeNewsMore": "Découvrir d'autres actualités",
+  "homeTodayLine": "{count, plural, =0{Rien au calendrier aujourd'hui} =1{Aujourd'hui : 1 chose à faire} other{Aujourd'hui : {count} choses à faire}}",
+  "@homeTodayLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTodayAllDone": "Aujourd'hui : tout est fait",
+  "homeNowTitle": "Maintenant",
+  "homeNowDone": "Fait",
+  "homeNowTomorrow": "Demain, {time}",
+  "@homeNowTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNowAllDay": "Dans la journée",
+  "homeNowProgress": "{done, plural, =0{Aucune activité faite sur {total} aujourd'hui} =1{1 activité faite sur {total} aujourd'hui} other{{done} activités faites sur {total} aujourd'hui}}",
+  "@homeNowProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "shellTabHome": "Accueil",
   "shellTabPets": "Animaux",
   "shellTabActivities": "Activités",
@@ -2405,6 +2438,7 @@
   "localEventsClinicsHeader": "Cliniques et cabinets",
   "localEventsNoClinics": "Aucune clinique trouvée avec ces filtres.",
   "localEventsNoServices": "Aucun service trouvé avec ces filtres.",
+  "localEventsNoServicesNearby": "Pour l'instant, il n'y a aucun service pour animaux à proximité.",
   "localEventsAll": "Tous",
   "localEventsMapFullscreen": "Ouvrir la carte en plein écran",
   "localEventsNoLocationTitle": "Définissez un lieu",

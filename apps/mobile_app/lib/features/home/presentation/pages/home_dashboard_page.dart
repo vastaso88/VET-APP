@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
 import '../../../account_consents/application/chat_notice.dart';
@@ -21,14 +22,20 @@ import '../../../pets/presentation/pages/pet_create_page.dart';
 import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
 import '../../../reminders/data/reminders_repository.dart';
+import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
+import '../../../reminders/presentation/widgets/reminder_completion_sheet.dart';
 import '../../../settings/data/layout_settings_store.dart';
+import '../../application/home_today.dart';
 import '../widgets/home_ask_quokka_band.dart';
 import '../widgets/home_calendar_section.dart';
+import '../widgets/home_header_band.dart';
 import '../widgets/home_news_section.dart';
+import '../widgets/home_now_card.dart';
 import '../widgets/home_pets_section.dart';
 
-export '../widgets/home_calendar_section.dart' show HomeDayChip, homeCalendarDays;
+export '../widgets/home_calendar_section.dart'
+    show HomeCalendarSection, HomeDayChip, homeCalendarDays;
 
 /// Home: the owner's animals, the way into the chat, the calendar, the stories.
 class HomeDashboardPage extends StatefulWidget {
@@ -132,18 +139,23 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     // The pet list only orders the cards by species: it never holds the news up
     // for more than a few seconds (or fails them).
     try {
-      await PetDemoStore.instance.ensureHydrated().timeout(const Duration(seconds: 4));
+      await PetDemoStore.instance
+          .ensureHydrated()
+          .timeout(const Duration(seconds: 4));
     } catch (_) {}
-    final owned = PetDemoStore.instance.list().map((pet) => pet.species).toSet().toList();
+    final owned =
+        PetDemoStore.instance.list().map((pet) => pet.species).toSet().toList();
 
     final nonGenericCategories = <String>[
       for (var i = 0; i < 3; i++) i < owned.length ? owned[i] : 'Generale',
     ];
 
-    final categoriesToFetch = {...nonGenericCategories, 'Generale'}.toList(growable: false);
+    final categoriesToFetch =
+        {...nonGenericCategories, 'Generale'}.toList(growable: false);
     final results = await fetchManyWithLimit(
       categoriesToFetch
-          .map((c) => () => _petNewsRepository.fetchForSpecies(c, limit: petNewsPoolLimitPerCategory))
+          .map((c) => () => _petNewsRepository.fetchForSpecies(c,
+              limit: petNewsPoolLimitPerCategory))
           .toList(),
     );
     final poolByCategory = <String, List<PetNewsItem>>{
@@ -173,7 +185,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
 
   /// The phone's home-screen widget lists the animals too (as the Animali page
   /// does after the same two pages).
-  void _syncHomeWidget() => unawaited(syncPetsToHomeWidget(PetDemoStore.instance.list()));
+  void _syncHomeWidget() =>
+      unawaited(syncPetsToHomeWidget(PetDemoStore.instance.list()));
 
   /// One animal: a new chat about it. More: which one, first.
   Future<void> _askQuokka() async {
@@ -182,7 +195,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     try {
       final pets = PetDemoStore.instance.list();
       if (pets.isEmpty) return;
-      final pet = pets.length == 1 ? pets.single : await showPetPicker(context, pets);
+      final pet =
+          pets.length == 1 ? pets.single : await showPetPicker(context, pets);
       if (pet == null || !mounted) return;
       setState(() => _openingChat = true);
       try {
@@ -212,57 +226,156 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     launchUrl(Uri.parse(item.sourceUrl), webOnlyWindowName: '_blank');
   }
 
+  /// One read of the reminders per change of them, shared by the header line,
+  /// «Adesso» and the calendar. A rebuild for any other reason (layout, pets)
+  /// keeps the same Future, so nothing goes back to the loader on its own.
+  /// Home stays alive under the bottom-nav IndexedStack: re-reading on every
+  /// tick of [RemindersRepository.changes] keeps it in step with a reminder
+  /// added or completed anywhere else.
+  Future<List<ReminderEntry>> _remindersFor(int tick) {
+    final current = _remindersFuture;
+    if (current != null && _remindersTick == tick) return current;
+    _remindersTick = tick;
+    return _remindersFuture = _remindersRepository.loadActiveReminders();
+  }
+
+  int? _remindersTick;
+  Future<List<ReminderEntry>>? _remindersFuture;
+
+  void _retryReminders() {
+    setState(() {
+      _remindersFuture = null;
+    });
+  }
+
+  /// "Fatto?" for the reminder of «Adesso»: the same question, and the same
+  /// path, as the reminders list. Its answer saves the reminder, which ticks
+  /// [RemindersRepository.changes] and reads them again.
+  Future<void> _markDone(ReminderEntry reminder) async {
+    await askToCompleteReminder(context, reminder);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ownerName = CurrentUser.firstName(fallback: context.l10n.sharedGuestName);
+    return ValueListenableBuilder<int>(
+      valueListenable: RemindersRepository.changes,
+      builder: (context, tick, _) => FutureBuilder<List<ReminderEntry>>(
+        future: _remindersFor(tick),
+        builder: (context, snapshot) => ValueListenableBuilder<int>(
+          valueListenable: PetDemoStore.changes,
+          builder: (context, _, __) => _page(context, snapshot),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(
+      BuildContext context, AsyncSnapshot<List<ReminderEntry>> reminders) {
+    final l10n = context.l10n;
+    final ownerName = CurrentUser.firstName(fallback: l10n.sharedGuestName);
     // A short phone gets a little less air, so the calendar is reached sooner.
     final compact = MediaQuery.sizeOf(context).width <= 375;
-    final sectionGap = SizedBox(height: compact ? AppSpacing.lg + AppSpacing.xs : AppSpacing.xl);
+    final sectionGap = SizedBox(
+        height: compact ? AppSpacing.lg + AppSpacing.xs : AppSpacing.xl);
+
+    final now = widget.clock();
+    final loaded = reminders.data;
+    // An animal moved to Ricordi while this page was open: its activities go
+    // at once, without waiting for the reminders to be read again.
+    final today = loaded == null
+        ? null
+        : HomeToday.from(
+            loaded, PetDemoStore.instance.list(includeMemorial: true), now);
+    final failed = loaded == null && reminders.hasError;
+    final next = today?.next;
+    final nextPet =
+        next == null ? null : petOfReminder(PetDemoStore.instance.list(), next);
+
+    final String? todayLine;
+    if (today == null) {
+      todayLine = null;
+    } else if (today.todayOpen.isEmpty && today.doneToday > 0) {
+      todayLine = l10n.homeTodayAllDone;
+    } else {
+      todayLine = l10n.homeTodayLine(today.todayOpen.length);
+    }
 
     return SizedBox.expand(
       child: ColoredBox(
         color: AppColors.background,
         child: SafeArea(
+          top: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              compact ? AppSpacing.lg : AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xxxl,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(context.l10n.homeGreeting, style: AppTextStyles.bodySmall),
-                    Text(ownerName, style: AppTextStyles.display.copyWith(fontSize: 32)),
-                    const SizedBox(height: AppSpacing.lg),
-                    ValueListenableBuilder<int>(
-                      valueListenable: PetDemoStore.changes,
-                      builder: (context, _, __) => _petsAndChat(context),
-                    ),
-                    sectionGap,
-                    HomeCalendarSection(
-                      repository: _remindersRepository,
-                      clock: widget.clock,
-                      onOpenReminders: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const RemindersListPage()),
-                      ),
-                    ),
-                    sectionGap,
-                    HomeNewsSection(
-                      news: _petNewsFuture,
-                      onRetry: _retryPetNews,
-                      onOpen: _openNews,
-                      onMore: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const NewsFeedPage()),
-                      ),
-                    ),
-                  ],
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HomeHeaderBand(
+                  date: formatAppWeekdayDayMonth(now),
+                  greeting: l10n.homeGreeting,
+                  name: ownerName,
+                  todayLine: todayLine,
+                  compact: compact,
                 ),
-              ),
+                // The cards rise over the band's rounded bottom.
+                Transform.translate(
+                  offset: const Offset(0, -HomeHeaderBand.overlap),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _petsAndChat(context),
+                            if (next != null && nextPet != null) ...[
+                              sectionGap,
+                              HomeNowCard(
+                                reminder: next,
+                                pet: nextPet,
+                                now: now,
+                                doneToday: today!.doneToday,
+                                totalToday: today.totalToday,
+                                onDone: () => unawaited(_markDone(next)),
+                              ),
+                            ],
+                            // Reminders are about an animal: with none yet, a
+                            // calendar of empty weeks is only a frame (col-est-artdirector).
+                            if (!_petsChecked ||
+                                PetDemoStore.instance.list().isNotEmpty) ...[
+                              sectionGap,
+                              HomeCalendarSection(
+                                today: today,
+                                failed: failed,
+                                now: now,
+                                onRetry: _retryReminders,
+                                onOpenReminders: () =>
+                                    Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          const RemindersListPage()),
+                                ),
+                              ),
+                            ],
+                            sectionGap,
+                            HomeNewsSection(
+                              news: _petNewsFuture,
+                              onRetry: _retryPetNews,
+                              onOpen: _openNews,
+                              onMore: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                    builder: (_) => const NewsFeedPage()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -276,14 +389,30 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HomePetsSection(
-          pets: pets,
-          loading: !_petsChecked,
-          failed: store.lastHydrationFailed,
-          onlyMemories: store.memorialPets().isNotEmpty,
-          onOpenPet: (pet) => unawaited(_openPet(pet)),
-          onAdd: () => unawaited(_addPet()),
-          onRetry: _retryPets,
+        // A raised card over the header band: the one shadow on Home.
+        Container(
+          key: const ValueKey('home-pets-card'),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadii.xl),
+            border: Border.all(color: AppColors.borderStrong),
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.shadowStrong,
+                  blurRadius: 24,
+                  offset: const Offset(0, 10)),
+            ],
+          ),
+          child: HomePetsSection(
+            pets: pets,
+            loading: !_petsChecked,
+            failed: store.lastHydrationFailed,
+            onlyMemories: store.memorialPets().isNotEmpty,
+            onOpenPet: (pet) => unawaited(_openPet(pet)),
+            onAdd: () => unawaited(_addPet()),
+            onRetry: _retryPets,
+          ),
         ),
         // A chat is always about an animal: without one there is nothing to open.
         if (pets.isNotEmpty) ...[
@@ -334,12 +463,15 @@ List<PetNewsItem> selectHomeNewsSlots({
     for (final entry in poolByCategory.entries)
       entry.key: List<PetNewsItem>.of(entry.value)..sort(_compareNewsByRecency),
   };
-  final allItemsNewestFirst = poolByCategory.values.expand((items) => items).toList(growable: false)
+  final allItemsNewestFirst = poolByCategory.values
+      .expand((items) => items)
+      .toList(growable: false)
     ..sort(_compareNewsByRecency);
 
   final usedTitles = <String>{};
   PetNewsItem? takeFromCategory(String category) {
-    for (final item in sortedPoolByCategory[category] ?? const <PetNewsItem>[]) {
+    for (final item
+        in sortedPoolByCategory[category] ?? const <PetNewsItem>[]) {
       if (usedTitles.add(item.title)) return item;
     }
     return null;

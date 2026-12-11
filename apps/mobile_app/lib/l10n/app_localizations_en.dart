@@ -960,6 +960,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSenderAssistant => 'Assistant';
 
   @override
+  String get chatLimitNoticeLabel => 'Notice';
+
+  @override
+  String get chatLimitComposerClosed =>
+      'For today you cannot send more questions in this chat.';
+
+  @override
   String get chatRenameTitle => 'Rename chat';
 
   @override
@@ -1814,6 +1821,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeNewsMore => 'Discover more news';
+
+  @override
+  String homeTodayLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Today: $count things to do',
+      one: 'Today: 1 thing to do',
+      zero: 'Nothing on the calendar today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeTodayAllDone => 'Today: all done';
+
+  @override
+  String get homeNowTitle => 'Now';
+
+  @override
+  String get homeNowDone => 'Done';
+
+  @override
+  String homeNowTomorrow(String time) {
+    return 'Tomorrow, $time';
+  }
+
+  @override
+  String get homeNowAllDay => 'During the day';
+
+  @override
+  String homeNowProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done of $total activities done today',
+      one: '1 of $total activities done today',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellTabHome => 'Home';
@@ -4020,6 +4067,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localEventsNoServices => 'No services found with these filters.';
+
+  @override
+  String get localEventsNoServicesNearby =>
+      'There are no pet services nearby yet.';
 
   @override
   String get localEventsAll => 'All';
