@@ -22,7 +22,7 @@ from packages.core.domain.pet_news.models import (
     is_http_url,
     merge_entries,
 )
-from packages.core.domain.pet_news.relevance import categories_for
+from packages.core.domain.pet_news.relevance import categories_for, is_professional
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +145,17 @@ class GetPetNewsService:
 
     def _load(self, key: str) -> PetNewsSnapshot | None:
         try:
-            return self._cache.get(key)
+            snapshot = self._cache.get(key)
         except Exception:  # noqa: BLE001 - treat an unreadable cache as an empty one
             logger.exception("pet_news snapshot could not be read")
             return None
+        return _without_professional_news(snapshot) if snapshot is not None else None
+
+
+def _without_professional_news(snapshot: PetNewsSnapshot) -> PetNewsSnapshot:
+    """A copy saved before a headline counted as professional (or before its feed was dropped)
+    must not keep serving it, nor carry it into the next merge, for the 21 days it would last."""
+    items = [item for item in snapshot.items if not is_professional(f"{item.title} {item.source}")]
+    if len(items) == len(snapshot.items):
+        return snapshot
+    return snapshot.model_copy(update={"items": items})

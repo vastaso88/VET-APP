@@ -43,9 +43,10 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 | amoreaquattrozampe | Amoreaquattrozampe | `amoreaquattrozampe.it/feed/` | magazine animali | idem |
 | veterinari-it | Veterinari.it | `veterinari.it/feed` | community veterinaria | idem |
 | dogalize | Dogalize | `dogalize.com/feed/` | magazine cani | idem |
-| fnovi | FNOVI | `fnovi.it/rss.xml` | federazione ordini veterinari (ente) | idem |
 | izsve | IZS delle Venezie | `izsvenezie.it/feed/` | istituto pubblico sanità animale | idem |
 | oipa | OIPA Italia | `oipa.org/italia/feed/` | associazione protezione animali | idem |
+
+Tolto il 2026-12-10: **FNOVI** (`fnovi.it/rss.xml`, federazione degli ordini dei veterinari). Il suo feed parla ai veterinari come professionisti (elenchi di esperti, ECM, elezioni), non ai proprietari. Per lo stesso motivo il servizio scarta, anche dalla copia già salvata, i titoli professionali delle altre fonti (`is_professional` in `packages/core/domain/pet_news/relevance.py`).
 
 Termini: nessuno dei siti dichiara nel feed una licenza restrittiva; i feed sono pubblicati
 per la ripresa dei titoli. Usiamo il minimo (titolo + link + nome fonte, riconoscibile) con

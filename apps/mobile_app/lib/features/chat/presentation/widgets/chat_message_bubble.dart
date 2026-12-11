@@ -30,6 +30,7 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (message.isLimitNotice) return ChatLimitNotice(message: message);
     return ListenableBuilder(
       listenable: LayoutSettingsStore.instance,
       builder: (context, _) => _build(context, LayoutSettingsStore.instance.settings.chatTextSize),
@@ -134,6 +135,58 @@ class ChatMessageBubble extends StatelessWidget {
         bubble,
         NotHelpfulFeedback(message: message, onNotHelpful: onNotHelpful),
       ],
+    );
+  }
+}
+
+/// The server's daily-limit message (`user_limit_reached`): a calm notice
+/// across the thread, not an answer bubble. No sender «Assistente», no AI mark:
+/// nobody answered. The text is the server's own (it says when and where the
+/// owner can go on).
+class ChatLimitNotice extends StatelessWidget {
+  const ChatLimitNotice({super.key, required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: LayoutSettingsStore.instance,
+      builder: (context, _) {
+        final scale = LayoutSettingsStore.instance.settings.chatTextSize.scale;
+        return Semantics(
+          key: ValueKey('chat-limit-notice-${message.id}'),
+          label: context.l10n.chatLimitNoticeLabel,
+          container: true,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.infoSoft,
+              borderRadius: BorderRadius.circular(AppRadii.medium),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.schedule_rounded, size: 20, color: AppColors.infoStrong),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    message.text,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.text,
+                      fontSize: (AppTextStyles.bodySmall.fontSize ?? 14) * scale,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

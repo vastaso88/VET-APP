@@ -21526,5 +21526,32 @@
       "de": "341bd79ed593a39d311f437dc6ad990d1488273a7e2fcddbe7b2c71c231b6bdb",
       "fr": "421de47021468c32ed3ea79602f5c7e7cdd44c2e9b973b8ff336b18407c73989"
     }
+  },
+  "ui:chatLimitNoticeLabel": {
+    "source": "97cb611e1b620e0527a81f43b4bc1498377da27affe5fa4a917907e41c8b7b39",
+    "targets": {
+      "en": "b0d0dc2aa7384789394f28532bfaf825e742d14305eb3cbc1ca7b8963f30e108",
+      "es": "7b4b3551008969d316cd4b2c8d3a64bd7ceefed046e188b0e10b65633dd7e0f7",
+      "de": "7cdc680182ba42dd6a8e9ead211fcc52daa8843ccc7e569677138e1860cf3cb2",
+      "fr": "fb510c618213f5f5fb28eba17b0060a98c79d0ef26cd2dbeed9cc1f0cc3725e4"
+    }
+  },
+  "ui:chatLimitComposerClosed": {
+    "source": "fec876283302662c20f68f20f2fdfc74c514c5bf8d0491c6e6c7bb77250fc13e",
+    "targets": {
+      "en": "2c7c5f0b2e40cdd34df173e32d5f00be6fd73ee9b7a23f522763a9959ccdf342",
+      "es": "fde779f35deeee52c5833fd202fd1b6f4c63415e9375bd3c3e1abf5f68037640",
+      "de": "f95f06f001f196e6051ff4292a42aa8c866733fd818064fc0a30a884b06d9a44",
+      "fr": "0df323fbe3bd1748da856aa66f08d50c2dc3930c3d718a10f3174defd3657153"
+    }
+  },
+  "ui:localEventsNoServicesNearby": {
+    "source": "d9cfd0dc602c45181a1568fe91a1c26910f1a220389b44c2f70592668e6ce04e",
+    "targets": {
+      "en": "cfc60fb374952931da59bf5a2c6e32f35f321f780129d37785aea8075b16de23",
+      "es": "ed13b22bec0bd625a537a42028d06aa3fe14e4e8e4f34122a5ef8703276a2fed",
+      "de": "3fb28b91fbc8a5293a51f13d363ae417be120abee21aed936f3d60c50dd3380f",
+      "fr": "4c6b7803e1eb4cd601677b9e325c3522e1fa4f04442192e8a0bcbfb2620f87c8"
+    }
   }
 }

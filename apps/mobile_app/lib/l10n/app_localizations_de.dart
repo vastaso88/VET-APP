@@ -970,6 +970,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatSenderAssistant => 'Assistent';
 
   @override
+  String get chatLimitNoticeLabel => 'Hinweis';
+
+  @override
+  String get chatLimitComposerClosed =>
+      'Für heute können Sie in diesem Chat keine weiteren Fragen senden.';
+
+  @override
   String get chatRenameTitle => 'Chat umbenennen';
 
   @override
@@ -4108,6 +4115,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get localEventsNoServices =>
       'Kein Service mit diesen Filtern gefunden.';
+
+  @override
+  String get localEventsNoServicesNearby =>
+      'Derzeit gibt es in der Nähe noch keine Services für Tiere.';
 
   @override
   String get localEventsAll => 'Alle';

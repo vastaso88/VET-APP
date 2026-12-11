@@ -1682,6 +1682,18 @@ abstract class AppLocalizations {
   /// **'Assistente'**
   String get chatSenderAssistant;
 
+  /// No description provided for @chatLimitNoticeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Avviso'**
+  String get chatLimitNoticeLabel;
+
+  /// No description provided for @chatLimitComposerClosed.
+  ///
+  /// In it, this message translates to:
+  /// **'Per oggi in questa chat non puoi inviare altre domande.'**
+  String get chatLimitComposerClosed;
+
   /// No description provided for @chatRenameTitle.
   ///
   /// In it, this message translates to:
@@ -6727,6 +6739,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun servizio trovato con questi filtri.'**
   String get localEventsNoServices;
+
+  /// No description provided for @localEventsNoServicesNearby.
+  ///
+  /// In it, this message translates to:
+  /// **'Per ora non ci sono servizi per animali nei dintorni.'**
+  String get localEventsNoServicesNearby;
 
   /// No description provided for @localEventsAll.
   ///
@@ -12713,7 +12731,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeletePeriodNote.
   ///
   /// In it, this message translates to:
-  /// **'L\'account verrà disattivato subito. Per {days, plural, one{# giorno} other{# giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il {date} cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.'**
+  /// **'L\'account verrà disattivato subito. Per {days, plural, one{{days} giorno} other{{days} giorni}} puoi cambiare idea: accedi con la stessa email (se serve, reimposta la password) e annulla l\'eliminazione. Dopo il {date} cancelliamo l\'account e i tuoi dati, senza possibilità di recupero. Resta un codice, senza il tuo nome né la tua email, che prova la cancellazione.'**
   String accountDeletePeriodNote(int days, String date);
 
   /// No description provided for @accountDeleteScheduledDone.

@@ -719,6 +719,7 @@ class ChatDemoStore extends ChangeNotifier {
           aiGenerated: reply.aiGenerated,
           serverId: reply.messageId,
           healthAnswer: reply.healthAnswer,
+          limitNoticeAt: reply.limitReached ? DateTime.now() : null,
         );
         _freshAssistantIds.add(assistantMessage.id);
         final serverTitle = reply.title?.trim();
@@ -872,13 +873,18 @@ class ChatDemoStore extends ChangeNotifier {
               aiGenerated: reply.aiGenerated,
               serverId: reply.messageId,
               healthAnswer: reply.healthAnswer,
+              limitNoticeAt: reply.limitReached ? DateTime.now() : null,
             );
             _freshAssistantIds.add(assistantMessage.id);
 
             final resultThread = updatedThread.copyWith(
               statusLabel: appL10n.chatStatusReplyReady,
               messages: _withReply(updatedThread.messages, assistantMessage),
-              backendConversationId: reply.backendConversationId,
+              // A new chat stopped by the limit is not stored by the server:
+              // its id names nothing, so the thread does not take it.
+              backendConversationId: reply.limitReached && updatedThread.backendConversationId == null
+                  ? null
+                  : reply.backendConversationId,
             );
             _replaceThread(conversationId, resultThread);
             _openedConversationIds.add(conversationId);

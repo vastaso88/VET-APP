@@ -210,9 +210,43 @@ _GENERAL = _words(
 )
 
 
+# News written for veterinarians as professionals, not for owners: lists of experts, continuing
+# education (ECM), professional orders and their elections, tenders and public competitions, and
+# the federation of the orders itself. Whole words only: «bando» must not match «abbandono»,
+# «elezioni» must not match «selezioni», «corso» is not here because of «soccorso».
+_PROFESSIONAL = _words(
+    r"fnovi",
+    r"anmvi",
+    r"enpav",
+    r"ecm",
+    r"crediti formativi",
+    r"formazione continua",
+    r"elenc\w* d\w* (?:medici )?veterinari",
+    r"elenc\w* d\w* esperti",
+    r"albo",
+    r"albi",
+    r"ordin[ei] d\w* (?:medici )?veterinari",
+    r"ordin[ei] (?:provincial|professional)\w*",
+    r"elezion[ei]",
+    r"consiglio direttivo",
+    r"bando",
+    r"bandi",
+    r"gara d'appalto",
+    r"appalt[oi]",
+    r"concors[oi] pubblic[oi]",
+    r"esame di stato",
+    r"deontolog\w*",
+)
+
+
+def is_professional(text: str) -> bool:
+    """Aimed at veterinarians as professionals: kept out of the owners' Home."""
+    return _PROFESSIONAL.search(text.casefold()) is not None
+
+
 def is_blocked(text: str) -> bool:
     lowered = text.casefold()
-    return any(keyword in lowered for keyword in BLOCKED_KEYWORDS)
+    return any(keyword in lowered for keyword in BLOCKED_KEYWORDS) or is_professional(lowered)
 
 
 def categories_for(title: str, summary: str = "") -> list[str]:

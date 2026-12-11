@@ -74,6 +74,85 @@ def test_classify_drops_off_topic_and_bad_links() -> None:
     assert [(i.category, i.url) for i in items] == [("Gatto", "https://ex.test/1")]
 
 
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Revisione dell'elenco dei medici veterinari con competenze in apicoltura",
+        "Corso ECM sulla gestione del dolore nel cane",
+        "Elezioni per il rinnovo dell'Ordine dei medici veterinari di Milano",
+        "Bando per il servizio veterinario di canile",
+        "FNOVI: nuove regole per gli animali da compagnia",
+        "Iscrizione all'albo: le novità per i veterinari",
+    ],
+)
+def test_news_for_veterinarians_as_professionals_stays_out(title: str) -> None:
+    assert categories_for(title) == []
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        # Whole words only: these contain «bando», «elezioni», «soccorso», «ordine».
+        ("Abbandono del cane in estate: cosa dice la legge", ["Cane"]),
+        ("Selezioni di razza: il gatto persiano", ["Gatto"]),
+        ("Pronto soccorso veterinario per il cane", ["Cane"]),
+        ("Il cane mette in ordine i giochi", ["Cane"]),
+    ],
+)
+def test_owner_news_with_similar_words_is_kept(title: str, expected: list[str]) -> None:
+    assert categories_for(title) == expected
+
+
+def test_every_feed_is_meant_for_owners_fnovi_is_not_read() -> None:
+    assert "fnovi" not in {feed.key for feed in FEEDS}
+
+
+def test_a_saved_professional_headline_is_not_served_again() -> None:
+    # A copy saved before the filter (or before FNOVI's feed was dropped) keeps no
+    # professional headline: not in the answer, not in the next merge.
+    clock, reader = _Clock(), _Reader([_raw("Il cane corre")])
+    service, cache = _service(reader, clock)
+    cache.put(
+        PetNewsSnapshot(
+            key="it",
+            fetched_at=NOW,
+            items=[
+                PetNewsEntry(
+                    category="Generale",
+                    title="Revisione elenco medici veterinari esperti in apicoltura",
+                    source="FNOVI",
+                    url="https://ex.test/fnovi",
+                    published_at=NOW,
+                ),
+                PetNewsEntry(
+                    category="Generale",
+                    title="Animali domestici e caldo",
+                    source="FNOVI",
+                    url="https://ex.test/fnovi-2",
+                    published_at=NOW,
+                ),
+                PetNewsEntry(
+                    category="Generale",
+                    title="Animali domestici in vacanza",
+                    source="Petsblog",
+                    url="https://ex.test/ok",
+                    published_at=NOW,
+                ),
+            ],
+        )
+    )
+
+    served = service.get(categories=["Generale"])
+    assert [i.title for i in served.categories["Generale"]] == ["Animali domestici in vacanza"]
+
+    clock.now = NOW + timedelta(hours=3)
+    service.get()
+    saved = cache.get("it")
+    assert saved is not None
+    assert all(item.source != "FNOVI" for item in saved.items)
+
+
 class _Reader:
     def __init__(self, entries: list[RawNewsEntry] | None = None, fail: bool = False) -> None:
         self.entries = entries or []

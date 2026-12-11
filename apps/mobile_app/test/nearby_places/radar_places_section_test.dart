@@ -447,6 +447,55 @@ void main() {
     expect(find.text('Rifugi e adozioni: nessuno entro 10 km'), findsOneWidget);
   });
 
+  testWidgets('with «Tutti» and nothing nearby: a plain message, no filter wording, no (0)',
+      (tester) async {
+    // Far from the demo activities seeded around Milan.
+    await _useHome(_turin);
+    await _pumpPage(tester, _repositoryWith(const []));
+
+    expect(find.text('Per ora non ci sono servizi per animali nei dintorni.'), findsOneWidget);
+    expect(find.text('Nessun servizio trovato con questi filtri.'), findsNothing);
+    expect(find.textContaining('(0)'), findsNothing);
+    expect(find.byKey(const ValueKey('radar-section-veterinary')), findsNothing);
+  });
+
+  testWidgets('a filter with nothing nearby keeps the filter wording, still no (0)',
+      (tester) async {
+    await _useHome(_turin);
+    await _pumpPage(tester, _repositoryWith(const []));
+
+    await tester.ensureVisible(find.widgetWithText(RadarChip, 'Veterinari'));
+    await tester.tap(find.widgetWithText(RadarChip, 'Veterinari'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cliniche e ambulatori: nessuno entro 10 km'), findsOneWidget);
+    expect(find.text('Per ora non ci sono servizi per animali nei dintorni.'), findsNothing);
+    expect(find.textContaining('(0)'), findsNothing);
+
+    await tester.ensureVisible(find.widgetWithText(RadarChip, 'Aree cani'));
+    await tester.tap(find.widgetWithText(RadarChip, 'Aree cani'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aree cani: nessuno entro 10 km'), findsOneWidget);
+    expect(find.text('Per ora non ci sono servizi per animali nei dintorni.'), findsNothing);
+  });
+
+  testWidgets('services without clinics: no empty clinics section and no empty message',
+      (tester) async {
+    await _useHome(_turin);
+    const shop = RadarPlace(
+      id: 'shop-turin',
+      type: RadarPlaceType.shop,
+      name: 'Negozio Torino',
+      location: Coordinates(latitude: 45.071, longitude: 7.687),
+      distanceMeters: 300,
+    );
+    await _pumpPage(tester, _repositoryWith(const [shop]));
+
+    expect(find.text('Negozi (1)'), findsOneWidget);
+    expect(find.textContaining('Cliniche e ambulatori ('), findsNothing);
+    expect(find.byKey(const ValueKey('radar-services-empty')), findsNothing);
+  });
+
   testWidgets('list sections start closed, open one at a time and show their count',
       (tester) async {
     final semantics = tester.ensureSemantics();

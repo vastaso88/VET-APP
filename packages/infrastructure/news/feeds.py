@@ -7,6 +7,9 @@ pictures. Each source is documented in docs/features/news_and_events_sources.md
 (terms, check date, frequency). Google News is deliberately absent: its
 robots.txt disallows `/rss` and its Terms of Service forbid automated access
 that goes against it (checked 2026-10-21).
+
+FNOVI (the federation of the veterinarians' orders) was removed on 2026-12-10: its feed is
+written for veterinarians as professionals (lists of experts, ECM, elections), not for owners.
 """
 
 from __future__ import annotations
@@ -40,9 +43,6 @@ FEEDS: tuple[NewsFeed, ...] = (
         "veterinari-it", "Veterinari.it", "https://www.veterinari.it/feed", "veterinaria", "IT"
     ),
     NewsFeed("dogalize", "Dogalize", "https://www.dogalize.com/feed/", "cani", "IT"),
-    NewsFeed(
-        "fnovi", "FNOVI", "https://www.fnovi.it/rss.xml", "federazione ordini veterinari", "IT"
-    ),
     NewsFeed(
         "izsve", "IZS delle Venezie", "https://www.izsvenezie.it/feed/", "sanità animale", "IT"
     ),

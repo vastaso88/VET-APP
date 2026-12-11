@@ -27,11 +27,16 @@ class ChatSendResult {
     this.title,
     this.messageId,
     this.healthAnswer = false,
+    this.limitReached = false,
   });
 
   final String content;
   final bool aiGenerated;
   final String backendConversationId;
+
+  /// `mode: user_limit_reached`: no answer, [content] is the server's sentence
+  /// about the daily questions (of the chat or of the plan) being used up.
+  final bool limitReached;
 
   /// `reply.id`: the server's id of the answer, needed to say it did not help.
   final String? messageId;
@@ -349,8 +354,12 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
       healthAnswer: json['health_answer'] as bool? ??
           reply['health_answer'] as bool? ??
           false,
+      limitReached: json['mode'] == userLimitReachedMode,
     );
   }
+
+  /// The `mode` of a `POST /chat` answer refused by a daily limit.
+  static const userLimitReachedMode = 'user_limit_reached';
 
   @override
   Future<Result<void>> markNotHelpful({
