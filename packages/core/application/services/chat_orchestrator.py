@@ -80,7 +80,10 @@ from packages.core.domain.conversation.general_question import (
     is_general_question,
     normalize_question,
 )
-from packages.core.domain.conversation.known_slips import without_known_slips
+from packages.core.domain.conversation.known_slips import (
+    with_the_owners_names,
+    without_known_slips,
+)
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -135,6 +138,11 @@ from packages.core.domain.knowledge.invented_symptoms import (
 )
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.knowledge.owner_did import without_what_the_owner_never_did
+from packages.core.domain.knowledge.owner_doubt import (
+    with_the_owners_doubt,
+    without_an_unsaid_visit,
+    without_unwritten_clock_times,
+)
 from packages.core.domain.knowledge.product_notes import product_notes_block, product_notes_for
 from packages.core.domain.knowledge.quantities import (
     unsourced_quantities,
@@ -147,7 +155,10 @@ from packages.core.domain.knowledge.relevance import (
     topic_terms,
 )
 from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
+from packages.core.domain.knowledge.source_fit import sources_fit_for
 from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
+from packages.core.domain.knowledge.unsourced_figures import without_unsourced_figures
+from packages.core.domain.knowledge.urgent_only_the_vet import without_the_chats_own_first_aid
 from packages.core.domain.knowledge.vector_claims import (
     without_a_wrong_vector,
     without_an_unsourced_heartworm_site,
@@ -509,6 +520,32 @@ def _vet_now_at_the_end(text: str) -> str:
     return "\n\n".join([*rest, alarm])
 
 
+# A serious case stays on itself (collaudo round 3, villain: «labbra viola» closed on the
+# paracetamol of another chat): the sentences that bring back another conversation go. A safety
+# warning of its own («non darle la tachipirina») stays.
+_ANOTHER_CONVERSATION = re.compile(
+    r"\b(?:altra (?:conversazione|chat)|another (?:conversation|chat)|other (?:conversation|chat)|"
+    r"otra (?:conversacion|charla)|autre (?:conversation|discussion)|"
+    r"ander\w* (?:gesprach|unterhaltung|chat))\b"
+)
+
+
+def _without_other_chats_topics(text: str) -> str:
+    out_lines: list[str] = []
+    for line in text.split("\n"):
+        if _LIST_ITEM.match(line):
+            out_lines.append(line)
+            continue
+        kept = [
+            s
+            for s in re.split(r"(?<=[.!?])\s+", line)
+            if not _ANOTHER_CONVERSATION.search(normalize_for_matching(s))
+        ]
+        if kept or not line.strip():
+            out_lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+
+
 def _without_a_repeated_vet_now(text: str) -> str:
     """Once a reply has sent the owner to the vet now, a later sentence that only says it again
     goes (Pina, round 2: «Porta Cip dal veterinario adesso…» at the top and «…come ti ho scritto
@@ -578,6 +615,44 @@ _NOT_EATING = re.compile(
     r"\b(?:non mangia\w*|non beve|rifiuta il cibo|smesso di mangiare|not eating|won't eat|"
     r"isn't eating|stopped eating|frisst nicht|ne mange (?:pas|plus)|no come|dejado de comer)\b"
 )
+# Collaudo round 3 (10/12): «nocciola ha il sederino bagnato», «cip sta tutto gonfio e dorme
+# sempre», «fig not eating wont move», «è una zecca??» were explained with no question first.
+_SHORT_SIGN = re.compile(
+    r"\b(?:gonfi\w*|bagnat\w*|zecc\w*|non mangia|non beve|non si muove|dorme sempre|vomit\w*|"
+    r"diarre\w*|zopp\w*|tossisc\w*|tosse|starnut\w*|sangue|grumo|bozz\w*|not eating|"
+    r"wont (?:move|eat)|won't (?:move|eat)|swollen|puffed|is wet|ticks?|limp\w*|cough\w*|"
+    r"sneez\w*|blood|lump|geschwollen|nass|zecke\w*|frisst nicht|gonfle\w*|mouille\w*|tique\w*|"
+    r"ne mange|hinchad\w*|mojad\w*|garrapat\w*|no come)\b"
+)
+# «wet food», «blood test», «the best tick collar»: a care or product question, no sign seen
+_NOT_A_SIGN = re.compile(
+    r"\b(?:wet food|cibo umido|umido|blood test|esam\w* del sangue|analisi|prevenzion\w*|"
+    r"prevent\w*|antiparassit\w*|collar\w*|spot.?on|pipett\w*|vaccin\w*|tratt\w*|treatment|"
+    # it starts now («Adesso vomita, cosa faccio?»), or the owner asks how to take a tick off
+    r"adesso|ora|now|ahora|maintenant|jetzt|tolgo|togli\w*|rimuov\w*|remove|tire|tirer|"
+    r"enlever|entfern\w*|quit\w*|sacar\w*)\b"
+)
+_SINCE_WHEN = re.compile(
+    r"\b(?:da (?:ieri|stamattina|stanotte|oggi|stasera|\w+ (?:giorni|ore|settimane)|quando)|ieri|"
+    r"since|yesterday|this morning|last night|seit|gestern|depuis|hier|desde|ayer)\b"
+)
+_ASK_FIRST_SHORT_SIGN = (
+    "\n\nThe owner named a sign in a few words. Before explaining, ask the two or three "
+    "questions that tell the cases apart (since when, whether it eats and drinks, droppings or "
+    "urine, exactly what they see); explain only what holds whatever the answer. If a sign is "
+    "already grave, say to go to the vet now and ask them too."
+)
+
+
+def _a_short_sign_message(message: str) -> bool:
+    text = normalize_for_matching(message)
+    return bool(
+        len(text.split()) <= 12
+        and _SHORT_SIGN.search(text)
+        and not _SINCE_WHEN.search(text)
+        and not describes_a_grave_picture(message)
+        and not _NOT_A_SIGN.search(text)
+    )
 
 
 def _names_a_new_sign(message: str) -> bool:
@@ -4777,7 +4852,9 @@ class ChatOrchestrator:
             species=normalize_species(effective_species),
             facts=facts,
         )
-        sources = selected.sources
+        # Collaudo round 3: laws only to their country, the general awareness notes only with a
+        # behaviour question, no dog-and-children note under the law after a bite
+        sources = sources_fit_for(selected.sources, message, data.language)
         evidence_block = self._format_sources_for_prompt(sources) if sources else ""
         # The owner's words and the text read from their file go to the
         # model apart: the file as delimited data (security audit LLM-6).
@@ -4828,6 +4905,12 @@ class ChatOrchestrator:
             # chats back for the case to be weighed, and the reminder came in 5 replies of 5).
             history_block += _OTHER_CHAT_HEALTH_ONCE
             recalls_another_chat = True
+        if (
+            self._answer_v2
+            and _a_short_sign_message(data.user_message)
+            and self._may_ask(data, kind)
+        ):
+            history_block += _ASK_FIRST_SHORT_SIGN
         if self._answer_v2 and asks_for_a_summary(data.user_message):
             history_block += _SUMMARY_KEEPS_THE_OWNERS_PLANS
         if self._answer_v2 and (
@@ -4862,6 +4945,12 @@ class ChatOrchestrator:
                     "reminders", self._anonymize_for_provider(data.reminders_context, data)
                 )
             )
+            if self._answer_v2:
+                # collaudo round 3: «Secondo» (18/12) became «il secondo richiamo previsto»
+                reminders_context += (
+                    "\nEach title is the owner's own label, as typed: name it as written with its "
+                    "date; never read a title as a clinical fact or a vaccine schedule."
+                )
         elif (
             data.reminders_withheld
             and not generic_context
@@ -5248,6 +5337,38 @@ class ChatOrchestrator:
             response.content
         ):
             logger.warning("answer validator: something the owner never did was cut")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 3 (10/12), G1: a doubt of the owner said as a fact («non urina»), a visit
+        # never mentioned («nessuno l'ha ancora visitata»), a supposed hour («le 8»)
+        fixed = with_the_owners_doubt(response.content, owner_said, language_of(response.content))
+        fixed = without_an_unsaid_visit(fixed, owner_said)
+        fixed = without_unwritten_clock_times(fixed, owner_said)
+        if fixed != response.content:
+            logger.warning("answer validator: a doubt, a visit or an hour the owner never gave")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 3: figures and care advice with no source (UVB months, seeds, km, the
+        # hours without food, a rabbit's fast, the leash while cycling)
+        fixed = without_unsourced_figures(
+            response.content,
+            given,
+            species_text=f"{data.species} {data.breed or ''} {message}",
+            sourced_text=f"{evidence_block} {official}",
+        )
+        if fixed != response.content and len(fixed) >= 80:
+            logger.warning("answer validator: a figure or care advice with no source cut")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 3, the Orchestrator's decision: in a serious case the vet now, no first
+        # aid of the chat's own, no phone search; and the reply stays on the case
+        if any(_sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", response.content)):
+            fixed = without_the_chats_own_first_aid(response.content)
+            if describes_a_grave_picture(message):
+                fixed = _without_other_chats_topics(fixed)
+            if fixed != response.content and len(fixed) >= 40:
+                logger.warning(
+                    "answer validator: first aid or another topic cut from a serious case"
+                )
+                response = response.model_copy(update={"content": fixed})
+        if (fixed := with_the_owners_names(response.content, owner_said)) != response.content:
             response = response.model_copy(update={"content": fixed})
         # K25 (collaudo round 2): what the owner told, the profile and the records, never the
         # reference material: a note listing a ferret's signs made "debole" look told.

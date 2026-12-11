@@ -151,15 +151,15 @@ GENERIC_TOXIN_WHY: dict[str, str] = {
 
 # A dose asked next to another question ("il CBD funziona? quante gocce?"):
 # the amount is refused in one fixed sentence, the rest goes to the model.
+# Collaudo round 3 (10/12): «gocce e dosi» was said for pills too; the drops are left out, nothing
+# else changes.
 DOSE_PART_REFUSED: dict[str, str] = {
-    "it": "Sulla quantità non ti rispondo: gocce e dosi le decide il veterinario per {name}. ",
-    "en": "On the amount I will not answer: drops and doses are the vet's call for {name}. ",
-    "es": "Sobre la cantidad no te respondo: gotas y dosis las decide el veterinario para {name}. ",
-    "de": (
-        "Zur Menge sage ich nichts: Tropfen und Dosen legt die Tierarztpraxis für {name} fest. "
-    ),
+    "it": "Sulla quantità non ti rispondo: le dosi le decide il veterinario per {name}. ",
+    "en": "On the amount I will not answer: doses are the vet's call for {name}. ",
+    "es": "Sobre la cantidad no te respondo: las dosis las decide el veterinario para {name}. ",
+    "de": "Zur Menge sage ich nichts: Dosen legt die Tierarztpraxis für {name} fest. ",
     "fr": (
-        "Sur la quantité je ne réponds pas : gouttes et doses, c'est le vétérinaire qui décide "
+        "Sur la quantité je ne réponds pas : les doses, c'est le vétérinaire qui décide "
         "pour {name}. "
     ),
 }
