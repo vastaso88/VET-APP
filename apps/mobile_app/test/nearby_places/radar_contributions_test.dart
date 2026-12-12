@@ -22,6 +22,7 @@ import 'package:vet_app_mobile/features/nearby_places/presentation/radar_categor
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_contributions.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar_chip.dart';
 import 'package:vet_app_mobile/shared/errors/app_network_error.dart';
+import 'package:vet_app_mobile/shared/maps/map_attribution.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
 
 const _milan = Coordinates(latitude: 45.4642, longitude: 9.1900);
@@ -710,7 +711,8 @@ void main() {
     );
     await _settle(tester);
 
-    expect(find.byType(RichAttributionWidget), findsOneWidget);
+    expect(find.byType(QuokkaMapAttribution), findsOneWidget);
+    expect(find.text(kOsmAttribution), findsOneWidget);
     expect(find.byIcon(Icons.location_on), findsOneWidget);
 
     await tester.tap(find.widgetWithText(RadarChip, 'Toelettatura'));

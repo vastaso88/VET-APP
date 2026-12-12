@@ -97,18 +97,9 @@ class WalkMiniMap extends StatelessWidget {
             computeWalkRouteMarkers(_route, isFinished: true),
             compact: true,
           ),
-          // The basemap's credit, kept to a tiny non-interactive line: the
-          // stock attribution widgets are sized for full-screen maps.
-          Align(
-            alignment: Alignment.bottomRight,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: AppColors.onMediaMuted),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                child: Text('© OpenStreetMap', style: TextStyle(fontSize: 12, color: AppColors.map.text)),
-              ),
-            ),
-          ),
+          // The basemap's credit, the exact words OSM asks for, as one small
+          // line that is not tappable: a tap on the thumbnail opens the walk.
+          buildWalkMapAttribution(compact: true),
         ],
       ),
     );

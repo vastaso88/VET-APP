@@ -13369,6 +13369,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Altre possibilità'**
   String get consentGateOtherOptions;
+
+  /// No description provided for @mapReportError.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnala un errore della mappa'**
+  String get mapReportError;
 }
 
 class _AppLocalizationsDelegate

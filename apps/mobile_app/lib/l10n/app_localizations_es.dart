@@ -8111,4 +8111,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Otras opciones';
+
+  @override
+  String get mapReportError => 'Informar de un error en el mapa';
 }

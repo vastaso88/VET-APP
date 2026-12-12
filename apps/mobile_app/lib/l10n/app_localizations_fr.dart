@@ -8153,4 +8153,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Autres possibilités';
+
+  @override
+  String get mapReportError => 'Signaler une erreur sur la carte';
 }

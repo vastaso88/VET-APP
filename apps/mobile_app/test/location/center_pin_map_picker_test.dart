@@ -60,11 +60,9 @@ void main() {
     expect(map.options.initialCenter.latitude, _milan.latitude);
     expect(map.options.initialCenter.longitude, _milan.longitude);
     expect(find.byIcon(Icons.location_on), findsOneWidget);
-    final credit = tester.widget<RichAttributionWidget>(find.byType(RichAttributionWidget));
-    expect(
-      credit.attributions.whereType<TextSourceAttribution>().map((a) => a.text),
-      contains('OpenStreetMap contributors'),
-    );
+    // OSM's tile policy: the credit is on screen without any tap.
+    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+    expect(find.text('Segnala un errore della mappa'), findsOneWidget);
   });
 
   testWidgets('panning the map reports the new centre; the pin stays where it is', (tester) async {
@@ -158,7 +156,7 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.byType(RichAttributionWidget), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
       expect(find.byIcon(Icons.location_on), findsOneWidget);
     });
   });

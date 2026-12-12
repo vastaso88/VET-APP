@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/maps/map_attribution.dart';
 import '../../shared/maps/map_tiles.dart';
 import '../../shared/widgets/pet_loader.dart';
 
@@ -74,11 +75,7 @@ class _MapsDemoPageState extends State<MapsDemoPage> {
                       ..._activityMarkers(data.activities),
                       ..._listingMarkers(data.listings),
                     ]),
-                    const RichAttributionWidget(
-                      attributions: [
-                        TextSourceAttribution('OpenStreetMap contributors'),
-                      ],
-                    ),
+                    const QuokkaMapAttribution(),
                   ],
                 ),
               ),

@@ -1,6 +1,8 @@
 # Mattonelle delle mappe dal nostro server (Protomaps / PMTiles): piano
 
-Stato: **piano**. È una proposta di «Mappe interattive», che aspetta le decisioni del §8.
+Stato: **fermo**. Decisione del proprietario del 12/12/2026: si resta su `tile.openstreetmap.org` e si passa alle mappe nostre «quando avremo abbastanza fondi». Il ritaglio (`scripts/maps/extract_pmtiles.py`) non si lancia contro la rete fino ad allora. Situazione attuale e riserve in `docs/maps/04_mattonelle_oggi_e_riserve.md`.
+
+Prima del 12/12 era una proposta di «Mappe interattive», in attesa delle decisioni del §8.
 - Decisione del proprietario del 10/12/2026, riferita dall'Orchestratore: niente fornitore
   a pagamento, ma un server di mattonelle nostro.
 - Scopo: togliere le mappe dell’app da `tile.openstreetmap.org`.

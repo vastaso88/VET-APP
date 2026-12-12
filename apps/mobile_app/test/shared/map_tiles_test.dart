@@ -3,14 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/shared/maps/map_tiles.dart';
 
 void main() {
-  test('the map tiles are asked for with our own name, not the library one', () {
+  testWidgets('the map tiles are asked for with our own name, not the library one', (tester) async {
     final layer = quokkaTileLayer(urlTemplate: 'https://tile.example.com/{z}/{x}/{y}.png');
 
     expect(layer.tileProvider.headers['User-Agent'], kMapUserAgent);
     expect(kMapUserAgent, startsWith('Quokka'));
   });
 
-  test('a tile that fails is reported, never silently', () {
+  testWidgets('a tile that fails is reported, never silently', (tester) async {
     final layer = quokkaTileLayer(urlTemplate: 'https://tile.example.com/{z}/{x}/{y}.png');
 
     expect(layer.errorTileCallback, isNotNull);

@@ -13,8 +13,15 @@ const kMapUserAgent = 'Quokka/1.0 (+https://quokkapet.net)';
 
 /// Diagnostic switch for a test build only (`--dart-define=MAP_TILE_CACHE=off`): tiles are then
 /// fetched without flutter_map's on-disk cache, which every tile otherwise waits for before
-/// any request is sent. Default: cache on.
+/// any request is sent. Default: cache on. Never in tester or store builds: OpenStreetMap's
+/// tile policy asks apps to cache.
 const _tileCacheOff = String.fromEnvironment('MAP_TILE_CACHE') == 'off';
+
+/// OpenStreetMap's tile usage policy (operations.osmfoundation.org/policies/tiles, read by the
+/// Orchestrator on 12/12/2026): tiles are kept for at least 7 days and never re-asked with
+/// no-cache. On the phone flutter_map keeps them on disk for this long whatever the server's
+/// headers say; on the web the browser's own cache follows the server's headers.
+const kMinimumTileFreshAge = Duration(days: 7);
 
 /// A tile that neither loads nor fails within this time is reported as an error instead of
 /// leaving the map grey with no sign of why.
@@ -79,6 +86,8 @@ String describeTileError(Object error) {
 }
 
 /// Every map of the app takes its tiles from here, so that the name is always the same.
+/// `panBuffer: 0`: only the tiles on screen are asked for, never a ring around them in advance
+/// (the OSM policy forbids prefetching).
 TileLayer quokkaTileLayer({
   required String urlTemplate,
   List<String> subdomains = const ['a', 'b', 'c'],
@@ -88,10 +97,13 @@ TileLayer quokkaTileLayer({
     subdomains: subdomains,
     userAgentPackageName: 'net.quokkapet.app',
     errorTileCallback: _onTileError,
+    panBuffer: 0,
     tileProvider: NetworkTileProvider(
       headers: kIsWeb ? null : <String, String>{'User-Agent': kMapUserAgent},
       httpClient: _tileHttpClient,
-      cachingProvider: _tileCacheOff ? const DisabledMapCachingProvider() : null,
+      cachingProvider: _tileCacheOff
+          ? const DisabledMapCachingProvider()
+          : BuiltInMapCachingProvider.getOrCreateInstance(overrideFreshAge: kMinimumTileFreshAge),
     ),
   );
 }

@@ -8141,4 +8141,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Weitere Möglichkeiten';
+
+  @override
+  String get mapReportError => 'Kartenfehler melden';
 }

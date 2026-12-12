@@ -9,6 +9,7 @@ import '../../../../shared/maps/map_tiles.dart';
 import '../../../location/domain/coordinates.dart';
 import '../radar_category.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/maps/map_attribution.dart';
 
 /// One marker on the radar map, whatever it stands for (an OpenStreetMap
 /// place, an event, a user-submitted service).
@@ -98,9 +99,7 @@ class RadarMap extends StatelessWidget {
             ),
           ],
         ),
-        const RichAttributionWidget(
-          attributions: [TextSourceAttribution('OpenStreetMap contributors')],
-        ),
+        const QuokkaMapAttribution(),
       ],
     );
   }

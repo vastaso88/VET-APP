@@ -8064,4 +8064,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Other options';
+
+  @override
+  String get mapReportError => 'Report a map error';
 }
