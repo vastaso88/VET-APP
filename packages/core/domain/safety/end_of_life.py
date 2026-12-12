@@ -26,6 +26,7 @@ from packages.core.domain.safety.emergency_patterns import normalize_for_matchin
 # a sedative. Titles in the language of the act. Article 11 of the European Convention (law
 # 201/2010) could not be read: it is not here.
 _REGULATION_2026_1818 = EvidenceSource(
+    work_ids=("eu-reg-2026-1818-benessere-cani-gatti",),
     title="Reglamento (UE) 2026/1818, art. 3 w) (bienestar de perros y gatos)",
     journal="BOE, texto original del DOUE n. 1818 del 10.8.2026 (copia informativa)",
     year=2026,
@@ -39,6 +40,7 @@ _REGULATION_2026_1818 = EvidenceSource(
     source_url="https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81291",
 )
 _LEY_7_2023 = EvidenceSource(
+    work_ids=("es-ley-7-2023",),
     title="Ley 7/2023, art. 3 z) (bienestar de los animales, España)",
     journal="BOE, texto consolidado, carácter informativo",
     year=2023,
@@ -53,6 +55,7 @@ _LEY_7_2023 = EvidenceSource(
     source_url="https://www.boe.es/buscar/act.php?id=BOE-A-2023-7936",
 )
 _TIERSCHG_4 = EvidenceSource(
+    work_ids=("de-tierschg-4",),
     title="Tierschutzgesetz § 4 (Deutschland)",
     journal="gesetze-im-internet.de, nicht amtliche Fassung",
     tier="A",

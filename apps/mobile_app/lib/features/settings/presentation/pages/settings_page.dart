@@ -53,6 +53,7 @@ import '../../data/layout_settings_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
+import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
 import 'location_picker_page.dart';
 import '../../../../l10n/regional_defaults.dart';
@@ -60,7 +61,11 @@ import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.showSourcesAndLicences = sourcesPageOnline});
+
+  /// The «Fonti e licenze» entry: hidden until the site page is online
+  /// (`--dart-define=SOURCES_PAGE_ONLINE=true`).
+  final bool showSourcesAndLicences;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -391,6 +396,13 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _openDataSources() {
     Navigator.of(context).push(restorableRoute<void>('data_sources'));
+  }
+
+  Future<void> _openSourcesAndLicences() async {
+    final title = context.l10n.settingsSourcesLicencesTitle;
+    if (!await openSourcesAndLicences() && mounted) {
+      _showInfoDialog(title, sourcesAndLicencesPage.toString());
+    }
   }
 
   void _openHelpCenter() {
@@ -862,6 +874,14 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: context.l10n.settingsDataSourcesSubtitle,
                       onTap: _openDataSources,
                     ),
+                    if (widget.showSourcesAndLicences)
+                      _Row(
+                        icon: Icons.menu_book_outlined,
+                        iconColor: AppColors.info,
+                        title: context.l10n.settingsSourcesLicencesTitle,
+                        subtitle: context.l10n.settingsSourcesLicencesSubtitle,
+                        onTap: _openSourcesAndLicences,
+                      ),
                     _Row(
                       icon: Icons.info_outline_rounded,
                       iconColor: AppColors.mutedText,

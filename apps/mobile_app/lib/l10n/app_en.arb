@@ -2441,6 +2441,7 @@
   "localEventsNoServicesNearby": "There are no pet services nearby yet.",
   "localEventsAll": "All",
   "localEventsMapFullscreen": "Open the map full screen",
+  "mapReportError": "Report a map error",
   "localEventsNoLocationTitle": "Set a location",
   "localEventsNoLocationBody": "Your location is needed to show what is nearby. Allow location access or enter your home address in Settings → Location.",
   "localEventsOpenSettings": "Open Settings",
@@ -2892,6 +2893,8 @@
   "settingsRateApp": "Rate the app",
   "settingsRateAppThanks": "Thank you for your support! ⭐",
   "settingsSectionInfo": "Info",
+  "settingsSourcesLicencesTitle": "Sources and licenses",
+  "settingsSourcesLicencesSubtitle": "Authors and licenses of the documents Quokka uses",
   "settingsDataSourcesTitle": "Data sources",
   "settingsDataSourcesSubtitle": "Where Radar place information comes from",
   "settingsAppVersion": "App version",
@@ -4557,6 +4560,5 @@
   "authErrorLinkOtherDevice": "This link must be opened on the same device you asked for it from. If you were confirming your address, it is already confirmed: sign in with your email and password. If you were resetting your password, request a new link from this device.",
   "consentTextChanged": "The text changed while you were reading it. Read it once more and accept again.",
   "consentUpdateApp": "To accept you need the latest version of the app: update it from the store.",
-  "consentGateOtherOptions": "Other options",
-  "mapReportError": "Report a map error"
+  "consentGateOtherOptions": "Other options"
 }

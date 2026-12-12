@@ -4112,6 +4112,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get localEventsMapFullscreen => 'Apri la mappa a tutto schermo';
 
   @override
+  String get mapReportError => 'Segnala un errore della mappa';
+
+  @override
   String get localEventsNoLocationTitle => 'Imposta una località';
 
   @override
@@ -4887,6 +4890,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSectionInfo => 'Info';
+
+  @override
+  String get settingsSourcesLicencesTitle => 'Fonti e licenze';
+
+  @override
+  String get settingsSourcesLicencesSubtitle =>
+      'Autori e licenze dei documenti usati da Quokka';
 
   @override
   String get settingsDataSourcesTitle => 'Fonti dati';
@@ -8114,7 +8124,4 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Altre possibilità';
-
-  @override
-  String get mapReportError => 'Segnala un errore della mappa';
 }

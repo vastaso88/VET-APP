@@ -21,7 +21,7 @@ Me li scrivi in chat e li metto nel file `.local/site/owner.env` di questo compu
 Dal computer, con l'account Firebase già collegato:
 
 ```bash
-python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist
+uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist
 cd apps/site
 npx firebase-tools deploy --only hosting --project vetapp-test2
 ```

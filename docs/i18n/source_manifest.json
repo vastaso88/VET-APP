@@ -21562,5 +21562,23 @@
       "de": "4b6fe965b092cc338bc7f636ed929f68511e955950e0a8c2e1d83345e3fe836f",
       "fr": "2aa1848fdfdf05e1c1018094017c335ab2b0d1ce7457d2fcbd7938eb275f59ad"
     }
+  },
+  "ui:settingsSourcesLicencesTitle": {
+    "source": "a39c80c6004b4e2238b1ecaf4408aff4eb6d0c212e1f630027acd06c0c9b500f",
+    "targets": {
+      "en": "35b6386cf4ec13e3e8199e91c0a5ff287007a34be77716b259904826fb4d78ac",
+      "es": "c1d404b11fc2eb1e07782e4a1ec2cdbc01a7c73208b7bfe17ccc3c492d36ae90",
+      "de": "6ab27524f2caeecc8fd4bf99019be325c664fd534ce049abdf02828e77dbb794",
+      "fr": "ec42b45e149e6e2d6049dd6a25759f47b942744769730ba12bb84205483d5e4e"
+    }
+  },
+  "ui:settingsSourcesLicencesSubtitle": {
+    "source": "707684052830aa0e6e649bce8bdf1cfd13f8baf9995f956e4e97434fbd22a132",
+    "targets": {
+      "en": "d439bfc9f296a850aa807284334f1beb458f926fc4ccc57c8861fed6ff770307",
+      "es": "0fbf4a33ba8e2714f3cd9f927c68178bceda5d2e54bbd5b2c830aa06792c1b52",
+      "de": "f44608907c24bccb9d8eb38291f24f9af4cf7f66da473a8e13141dbdd0a52b77",
+      "fr": "7948519cc826b1337f660678844391b1f02b52967deddfb40d1c5fa62d492d1b"
+    }
   }
 }

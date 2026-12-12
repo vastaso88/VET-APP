@@ -8,7 +8,9 @@
         # FILE holds the QUOKKA_SITE_* values and lives outside the repository
 
 The legal pages are laid out from the texts the legal workstream keeps in
-docs/compliance/<lang>/, so they are never retyped here.
+docs/compliance/<lang>/, so they are never retyped here. The page «Fonti e licenze» is generated
+from the chat's notes (sources_page.py): it needs the project's Python, so run the build with
+`uv run python apps/site/tools/build.py ...`.
 
 Owner data (company name, registered office, VAT number, ...) never lives in the
 repository, which is public: the texts keep placeholders such as [TITOLARE]. A
@@ -32,6 +34,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mdlite  # type: ignore[import-not-found]  # noqa: E402
+import sources_page  # type: ignore[import-not-found]  # noqa: E402
 
 SITE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = SITE_DIR.parents[1]
@@ -182,6 +185,19 @@ def _legal_source(page: dict[str, Any]) -> tuple[str, int]:
     return _fill(text, escape=False), first_line
 
 
+def _generated_body(lang_mod: ModuleType, page: dict[str, Any]) -> str:
+    """The body of a page written from data (today only «Fonti e licenze»), before filling."""
+    if page["generated"] != "sources":
+        raise ValueError(f"unknown generated page: {page['generated']}")
+    return str(
+        sources_page.page_body(
+            sources_page.load_works(REPO_DIR),
+            title=page["title"],
+            contact_email=lang_mod.CONTACT_EMAIL,
+        )
+    )
+
+
 def _open_markers(label: str, text: str, first_line: int = 1) -> list[str]:
     """One message per placeholder or review flag still in the text, with its line."""
     found = []
@@ -206,6 +222,10 @@ def page_problems(lang_mod: ModuleType, page: dict[str, Any]) -> list[str]:
     label = f"pages_{lang_mod.LANG}.py [{page['slug'] or 'home'}]"
     for key in ("title", "description", "intro", "body", "card"):
         problems += _open_markers(f"{label} {key}", _fill(page.get(key, ""), escape=True))
+    if page.get("generated"):
+        problems += _open_markers(
+            f"{label} generated", _fill(_generated_body(lang_mod, page), escape=True)
+        )
     return problems
 
 
@@ -313,6 +333,32 @@ def _play_block(lang_mod: ModuleType) -> str:
     return str(lang_mod.UI.get("play_soon", ""))
 
 
+def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str]) -> str:
+    """The whole HTML of one page, as build_lang writes it."""
+    if "md" in page:
+        body = _legal_body(lang_mod, page)
+    elif page.get("generated"):
+        body = _fill(_generated_body(lang_mod, page), escape=True)
+        if DRAFT:
+            body = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", body)
+    else:
+        body = _fill(page["body"], escape=True)
+    body = body.replace("<!--CARDS-->", _cards(lang_mod, published))
+    body = body.replace("<!--PLAY-->", _play_block(lang_mod))
+    if DRAFT and page.get("draft") and "md" not in page:
+        body = body.replace(
+            "</h1>", f'</h1>\n<p class="draft" role="note">{lang_mod.UI["draft_banner"]}</p>', 1
+        )
+    return _page_shell(
+        lang_mod,
+        title=f"{page['title']} · Quokka" if page["slug"] else "Quokka",
+        description=page["description"],
+        body=body,
+        path=page["slug"],
+        published=published,
+    )
+
+
 def build_lang(lang: str, published: set[str] | None = None) -> None:
     """Write the pages of one language; with `published`, only those slugs exist."""
     lang_mod = _load_lang(lang)
@@ -321,28 +367,10 @@ def build_lang(lang: str, published: set[str] | None = None) -> None:
     for page in lang_mod.PAGES:
         if page["slug"] not in published:
             continue
-        if "md" in page:
-            body = _legal_body(lang_mod, page)
-        else:
-            body = _fill(page["body"], escape=True)
-        body = body.replace("<!--CARDS-->", _cards(lang_mod, published))
-        body = body.replace("<!--PLAY-->", _play_block(lang_mod))
-        if DRAFT and page.get("draft") and "md" not in page:
-            body = body.replace(
-                "</h1>", f'</h1>\n<p class="draft" role="note">{lang_mod.UI["draft_banner"]}</p>', 1
-            )
         out_dir = _out() / lang / page["slug"]
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "index.html").write_text(
-            _page_shell(
-                lang_mod,
-                title=f"{page['title']} · Quokka" if page["slug"] else "Quokka",
-                description=page["description"],
-                body=body,
-                path=page["slug"],
-                published=published,
-            ),
-            encoding="utf-8",
+            render_page(lang_mod, page, published), encoding="utf-8"
         )
     not_found = lang_mod.NOT_FOUND
     (_out() / "404.html").write_text(

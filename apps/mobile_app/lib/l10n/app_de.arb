@@ -2441,6 +2441,7 @@
   "localEventsNoServicesNearby": "Derzeit gibt es in der Nähe noch keine Services für Tiere.",
   "localEventsAll": "Alle",
   "localEventsMapFullscreen": "Karte im Vollbild öffnen",
+  "mapReportError": "Kartenfehler melden",
   "localEventsNoLocationTitle": "Standort festlegen",
   "localEventsNoLocationBody": "Um Ihnen zu zeigen, was in der Nähe ist, brauchen wir Ihren Standort. Erlauben Sie den Standortzugriff oder geben Sie Ihre Wohnadresse unter Einstellungen → Standort an.",
   "localEventsOpenSettings": "Einstellungen öffnen",
@@ -2892,6 +2893,8 @@
   "settingsRateApp": "App bewerten",
   "settingsRateAppThanks": "Danke für Ihre Unterstützung! ⭐",
   "settingsSectionInfo": "Info",
+  "settingsSourcesLicencesTitle": "Quellen und Lizenzen",
+  "settingsSourcesLicencesSubtitle": "Autorinnen, Autoren und Lizenzen der Dokumente, die Quokka verwendet",
   "settingsDataSourcesTitle": "Datenquellen",
   "settingsDataSourcesSubtitle": "Woher die Orte im Radar stammen",
   "settingsAppVersion": "App-Version",
@@ -4557,6 +4560,5 @@
   "authErrorLinkOtherDevice": "Dieser Link muss auf dem Gerät geöffnet werden, von dem Sie ihn angefordert haben. Wenn Sie Ihre Adresse bestätigen wollten, ist sie bereits bestätigt: Melden Sie sich mit E-Mail und Passwort an. Wenn Sie das Passwort zurücksetzen wollten, fordern Sie auf diesem Gerät einen neuen Link an.",
   "consentTextChanged": "Der Text hat sich geändert, während Sie ihn gelesen haben. Lesen Sie ihn noch einmal und stimmen Sie erneut zu.",
   "consentUpdateApp": "Zum Akzeptieren benötigen Sie die neueste Version der App: Aktualisieren Sie sie im Store.",
-  "consentGateOtherOptions": "Weitere Möglichkeiten",
-  "mapReportError": "Kartenfehler melden"
+  "consentGateOtherOptions": "Weitere Möglichkeiten"
 }

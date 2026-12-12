@@ -27,6 +27,7 @@ _RIS_ANLAGE_4 = (
 )
 
 RABBIT_HAY = EvidenceSource(
+    work_ids=("scot-conigli-dieta",),
     title="Pet rabbit welfare guidance, section 4: a suitable diet (Scottish Government)",
     journal=(
         "Contains public sector information licensed under the Open Government Licence v3.0. "
@@ -43,6 +44,7 @@ RABBIT_HAY = EvidenceSource(
     source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/5/",
 )
 LEISHMANIA_VECTOR = EvidenceSource(
+    work_ids=("epmc-sand-flies-basic-information-on-the-vectors-of-leishmaniasis",),
     title=(
         "Sand flies: basic information on the vectors of leishmaniasis and their interactions "
         "with Leishmania parasites"
@@ -62,6 +64,7 @@ LEISHMANIA_VECTOR = EvidenceSource(
     source_url="https://doi.org/10.1038/s42003-022-03240-z",
 )
 CAT_TAURINE = EvidenceSource(
+    work_ids=("epmc-amino-acid-nutrition-and-metabolism-in-domestic-cats-and-dog",),
     title="Amino acid nutrition and metabolism in domestic cats and dogs",
     journal=(
         "Li P, Wu G (2023), Journal of Animal Science and Biotechnology. CC BY, riassunto da Quokka"
@@ -81,6 +84,7 @@ CAT_TAURINE = EvidenceSource(
     source_url="https://doi.org/10.1186/s40104-022-00827-8",
 )
 FRESHWATER_FISH_AT = EvidenceSource(
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title=(
         "2. Tierhaltungsverordnung, Anlage 5 (Austria): freshwater fish, neon, guppy, "
         "Corydoras aeneus"
@@ -102,6 +106,7 @@ FRESHWATER_FISH_AT = EvidenceSource(
     source_url=_RIS_ANLAGE_5,
 )
 CLOWNFISH_AT = EvidenceSource(
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title=(
         "2. Tierhaltungsverordnung, Anlage 5 (Austria): marine fish, clownfish (Amphiprion, "
         "Premnas)"
@@ -119,6 +124,7 @@ CLOWNFISH_AT = EvidenceSource(
     source_url=_RIS_ANLAGE_5,
 )
 HORNED_FROG_AT = EvidenceSource(
+    work_ids=("at-ris-thv2-anlage4-anfibi",),
     title=(
         "2. Tierhaltungsverordnung, Anlage 4 (Austria): horned frogs, Ceratophrys ornata and "
         "Ceratophrys calcarata"
@@ -145,6 +151,7 @@ _ABCD_REVIEW = (
     "European Advisory Board on Cat Diseases (ABCD), Viruses (2022). CC BY, riassunto da Quokka"
 )
 CAT_CORE_VACCINES = EvidenceSource(
+    work_ids=("epmc-vaccination-and-antibody-testing-in-cats",),
     title="Vaccination and Antibody Testing in Cats: the core vaccines of the cat",
     journal=_ABCD_REVIEW,
     year=2022,
@@ -161,6 +168,7 @@ CAT_CORE_VACCINES = EvidenceSource(
     source_url="https://doi.org/10.3390/v14081602",
 )
 CAT_VACCINE_SCHEDULE = EvidenceSource(
+    work_ids=("epmc-vaccination-and-antibody-testing-in-cats",),
     title="Vaccination and Antibody Testing in Cats: kitten and adult cat",
     journal=_ABCD_REVIEW,
     year=2022,
@@ -178,6 +186,7 @@ CAT_VACCINE_SCHEDULE = EvidenceSource(
     source_url="https://doi.org/10.3390/v14081602",
 )
 DOG_CORE_VACCINES = EvidenceSource(
+    work_ids=("epmc-vaccination-and-antibody-testing-in-cats",),
     title="Vaccination and Antibody Testing in Cats: the core vaccines of the dog, in passing",
     journal=_ABCD_REVIEW,
     year=2022,
@@ -196,6 +205,7 @@ DOG_CORE_VACCINES = EvidenceSource(
     source_url="https://doi.org/10.3390/v14081602",
 )
 DOG_LEPTOSPIROSIS_VACCINE = EvidenceSource(
+    work_ids=("epmc-potential-drivers-for-the-re-emergence-of-canine-leptospiros",),
     title="Potential Drivers for the Re-Emergence of Canine Leptospirosis in the US and Canada",
     journal="Tropical Medicine and Infectious Disease (2022). CC BY, riassunto da Quokka",
     year=2022,
@@ -231,6 +241,7 @@ _RIS_ANLAGE_2 = (
 _AUSTRIAN = "Austrian legal minimums: never 'the right size', never an Italian rule."
 
 RABBIT_COMPANION = EvidenceSource(  # C1 + C2
+    work_ids=("scot-conigli-convivenza",),
     title="Pet rabbit welfare guidance, section 6: a rabbit's companion (Scottish Government)",
     journal=_GOV_SCOT,
     tier="B",
@@ -244,6 +255,7 @@ RABBIT_COMPANION = EvidenceSource(  # C1 + C2
     source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/7/",
 )
 RABBIT_GUINEA_PIG_APART = EvidenceSource(  # C3
+    work_ids=("scot-conigli-convivenza",),
     title=(
         "Pet rabbit welfare guidance, section 6: rabbits and guinea pigs not kept together "
         "(Scottish Government)"
@@ -257,6 +269,7 @@ RABBIT_GUINEA_PIG_APART = EvidenceSource(  # C3
     source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/7/",
 )
 RABBIT_NO_TRANCE = EvidenceSource(  # C4
+    work_ids=("scot-conigli-comportamento",),
     title="Pet rabbit welfare guidance, section 5: no 'trance' on the back (Scottish Government)",
     journal=_GOV_SCOT,
     tier="B",
@@ -270,6 +283,7 @@ RABBIT_NO_TRANCE = EvidenceSource(  # C4
     source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/6/",
 )
 PET_HYGIENE_ZOONOSES = EvidenceSource(  # R1 + R2
+    work_ids=("rel-nidirect-igiene-animali-casa",),
     title="Pet hygiene: infections passed from pets to people (nidirect)",
     journal=f"{_OGL}Fonte: nidirect (nidirect.gov.uk)",
     tier="B",
@@ -285,6 +299,7 @@ PET_HYGIENE_ZOONOSES = EvidenceSource(  # R1 + R2
     source_url="https://www.nidirect.gov.uk/articles/pet-hygiene",
 )
 PET_SALMONELLA = EvidenceSource(  # R3
+    work_ids=("epmc-zoonotic-potential-and-prevalence-of-salmonella-serovars-iso",),
     title=("Salmonella shed by pets: dogs, cats, reptiles and amphibians, birds, rodents (review)"),
     journal=(
         "Dróżdż M et al. (2021), Infection Ecology & Epidemiology. CC BY, riassunto da Quokka"
@@ -304,6 +319,7 @@ PET_SALMONELLA = EvidenceSource(  # R3
     source_url="https://doi.org/10.1080/20008686.2021.1975530",
 )
 PET_BIRD_ZOONOSES = EvidenceSource(  # R4
+    work_ids=("epmc-zoonoses-in-pet-birds-review-and-perspectives",),
     title="Zoonoses in pet birds (review)",
     journal="Boseret G et al. (2013), Veterinary Research. CC BY, riassunto da Quokka",
     year=2013,
@@ -319,6 +335,7 @@ PET_BIRD_ZOONOSES = EvidenceSource(  # R4
     source_url="https://doi.org/10.1186/1297-9716-44-36",
 )
 HORSE_SOCIAL_NEED = EvidenceSource(  # H1
+    work_ids=("epmc-equine-social-behaviour-love-war-and-tolerance",),
     title="Social life of horses: an ethological need (review)",
     journal="Torres Borda L et al. (2023), Animals. CC BY, riassunto da Quokka",
     year=2023,
@@ -334,6 +351,7 @@ HORSE_SOCIAL_NEED = EvidenceSource(  # H1
     source_url="https://doi.org/10.3390/ani13091473",
 )
 KITTEN_EARLY_WEANING = EvidenceSource(  # G1
+    work_ids=("epmc-early-weaning-increases-aggression-and-stereotypic-behaviour",),
     title="Kittens weaned early and later aggression in cats (one study)",
     journal=(
         "Ahola MK, Vapalahti K, Lohi H (2017), Scientific Reports. CC BY, riassunto da Quokka"
@@ -351,6 +369,7 @@ KITTEN_EARLY_WEANING = EvidenceSource(  # G1
     source_url="https://doi.org/10.1038/s41598-017-11173-5",
 )
 DOG_STAYING_ALONE = EvidenceSource(  # S1
+    work_ids=("epmc-using-owner-return-as-a-reinforcer-to-operantly-treat-separa",),
     title="Dogs left alone: the owner's return made to depend on calm behaviour (one small study)",
     journal="Feuerbacher EN, Muir KL (2020), Animals. CC BY, riassunto da Quokka",
     year=2020,
@@ -367,6 +386,7 @@ DOG_STAYING_ALONE = EvidenceSource(  # S1
     source_url="https://doi.org/10.3390/ani10071110",
 )
 PET_ALLERGENS_CHILDHOOD = EvidenceSource(  # A1
+    work_ids=("epmc-allergy-to-pets-and-new-allergies-to-uncommon-pets",),
     title="Allergens from cats and dogs: sensitisation in childhood (review)",
     journal="Curin M, Hilger C (2017), Allergologie Select. CC BY, riassunto da Quokka",
     year=2017,
@@ -388,6 +408,7 @@ _RIS_MARINE = (
     "parte 2.1, norma vigente; fa fede il Bundesgesetzblatt"
 )
 MARINE_TEMPERATURE_SALINITY_AT = EvidenceSource(  # M1 + M2
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title="2. Tierhaltungsverordnung, Anlage 5 (Austria): marine aquarium, temperature, salinity",
     journal=_RIS_MARINE,
     tier="A",
@@ -402,6 +423,7 @@ MARINE_TEMPERATURE_SALINITY_AT = EvidenceSource(  # M1 + M2
     source_url=_RIS_ANLAGE_5,
 )
 MARINE_WATER_CARE_AT = EvidenceSource(  # M3 + M4 + M5
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title="2. Tierhaltungsverordnung, Anlage 5 (Austria): marine aquarium, water care",
     journal=_RIS_MARINE,
     tier="A",
@@ -417,6 +439,7 @@ MARINE_WATER_CARE_AT = EvidenceSource(  # M3 + M4 + M5
     source_url=_RIS_ANLAGE_5,
 )
 MARINE_TANK_SIZE_AT = EvidenceSource(  # M6
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title="2. Tierhaltungsverordnung, Anlage 5 (Austria): marine aquarium, minimum volume",
     journal=_RIS_MARINE,
     tier="A",
@@ -430,6 +453,7 @@ MARINE_TANK_SIZE_AT = EvidenceSource(  # M6
     source_url=_RIS_ANLAGE_5,
 )
 REPTILE_LIGHT_REST_AT = EvidenceSource(  # L1
+    work_ids=("at-ris-thv2-anlage3-rettili",),
     title="2. Tierhaltungsverordnung, Anlage 3 (Austria): reptiles, day-night rhythm and rest",
     journal=(
         "Fonte: RIS (Rechtsinformationssystem des Bundes), 2. Tierhaltungsverordnung Anlage 3; "
@@ -447,6 +471,7 @@ REPTILE_LIGHT_REST_AT = EvidenceSource(  # L1
     source_url=_RIS_ANLAGE_3,
 )
 CAGE_BIRD_NIGHT_AT = EvidenceSource(  # L2
+    work_ids=("at-ris-thv2-anlage2-uccelli",),
     title="2. Tierhaltungsverordnung, Anlage 2 (Austria): cage birds, the cage and the night",
     journal=(
         "Fonte: RIS (Rechtsinformationssystem des Bundes), 2. Tierhaltungsverordnung Anlage 2; "
@@ -495,6 +520,7 @@ FACT_CATALOG: list[EvidenceSource] = [
 # The cards that give an archive id and no link: no URL is made up, the id closes the source line
 # (they stay out of FACT_CATALOG, whose notes all carry a link).
 BETTA_HOME = EvidenceSource(  # BT1
+    work_ids=("epmc-life-beyond-a-jar-effects-of-tank-size-and-furnishings-on-th",),
     title="Siamese fighting fish (Betta splendens): jars and small bare tanks (one study)",
     journal="«Life beyond a jar» (2024), Animal Welfare. CC BY, riassunto da Quokka",
     year=2024,
@@ -510,6 +536,7 @@ BETTA_HOME = EvidenceSource(  # BT1
     source_url=None,
 )
 BETTA_SPACE_AND_MALES = EvidenceSource(  # BT2
+    work_ids=("epmc-life-in-a-fishbowl-space-and-environmental-enrichment-affect",),
     title="Siamese fighting fish (Betta splendens): room to swim and two males (one study)",
     journal="«Life in a fishbowl» (2024), Animal Welfare. CC BY, riassunto da Quokka",
     year=2024,
@@ -525,6 +552,7 @@ BETTA_SPACE_AND_MALES = EvidenceSource(  # BT2
     source_url=None,
 )
 DOG_COPROPHAGIA = EvidenceSource(  # FE1
+    work_ids=("epmc-the-paradox-of-canine-conspecific-coprophagy",),
     title="Dogs eating faeces (coprophagy): an owners' survey (one study)",
     journal=(
         "Hart et al. (2018), Veterinary Medicine and Science. CC BY, riassunto da Quokka. "
@@ -543,6 +571,7 @@ DOG_COPROPHAGIA = EvidenceSource(  # FE1
     source_url=None,
 )
 DOG_JUMPING_UP = EvidenceSource(  # J1
+    work_ids=("epmc-using-principles-from-applied-behaviour-analysis-to-address",),
     title="Dogs jumping up on people (one very small study)",
     journal=(
         "Animals (2019). CC BY, riassunto da Quokka. "
@@ -561,6 +590,7 @@ DOG_JUMPING_UP = EvidenceSource(  # J1
     source_url=None,
 )
 DOG_STRESS_SIGNS = EvidenceSource(  # MB1
+    work_ids=("daera-ni-gov-uk-daera-safe-interactions-with-dogs-bambini-e-cani",),
     title="Dogs and children: signs that a dog needs space (DAERA, Northern Ireland)",
     journal=(
         f"{_OGL}Fonte: DAERA (Irlanda del Nord), Safe interactions with dogs. "
@@ -582,6 +612,7 @@ _GOV_UK_BANNED_BREEDS = (
     "id gbeng-bambini-cani-vietati-casa"
 )
 DOG_CHILD_SUPERVISION = EvidenceSource(  # MB2 + MB3
+    work_ids=("gbeng-bambini-cani-vietati-casa",),
     title="Dogs and children: supervision in person (gov.uk)",
     journal=_GOV_UK_BANNED_BREEDS,
     tier="B",
@@ -596,6 +627,7 @@ DOG_CHILD_SUPERVISION = EvidenceSource(  # MB2 + MB3
     source_url=None,
 )
 DOG_CHILD_SPACE = EvidenceSource(  # MB4
+    work_ids=("gbeng-bambini-cani-vietati-casa",),
     title="Dogs and children: when the dog needs space (gov.uk)",
     journal=_GOV_UK_BANNED_BREEDS,
     tier="B",
@@ -613,6 +645,7 @@ DOG_CHILD_SPACE = EvidenceSource(  # MB4
 # dogs (CD1-CD3) from Mattilsynet (a guide, not a duty: «Mattilsynet recommends»), older dogs and
 # slippery floors (AR1-AR3), a safe home and first lessons (CP1, CP2, E2).
 RABBIT_NAILS = EvidenceSource(  # UN1-UN5
+    work_ids=("scot-conigli-salute",),
     title="Pet rabbit welfare guidance, section 7: a rabbit's nails (Scottish Government)",
     journal=_GOV_SCOT,
     tier="B",
@@ -635,6 +668,7 @@ _MATTILSYNET_AQUARIUM_URL = (
     "https://www.mattilsynet.no/dyr/kjaeledyr/veiledning-om-hold-av-akvarium"
 )
 FRESHWATER_WATER_CHANGE = EvidenceSource(  # AQ1-AQ3
+    work_ids=("mattilsynet-akvarium-guida",),
     title="Freshwater aquarium: changing the water and rinsing the filter (Mattilsynet)",
     journal=_MATTILSYNET_AQUARIUM,
     tier="B",
@@ -650,6 +684,7 @@ FRESHWATER_WATER_CHANGE = EvidenceSource(  # AQ1-AQ3
     source_url=_MATTILSYNET_AQUARIUM_URL,
 )
 FRESHWATER_FEEDING_AND_HOLIDAYS = EvidenceSource(  # AQ4-AQ6
+    work_ids=("mattilsynet-akvarium-guida",),
     title="Freshwater aquarium: feeding, plants and holidays (Mattilsynet)",
     journal=_MATTILSYNET_AQUARIUM,
     tier="B",
@@ -665,6 +700,7 @@ FRESHWATER_FEEDING_AND_HOLIDAYS = EvidenceSource(  # AQ4-AQ6
     source_url=_MATTILSYNET_AQUARIUM_URL,
 )
 FRESHWATER_TEMPERATURE_AND_TESTS = EvidenceSource(  # AQ7
+    work_ids=("mattilsynet-akvarium-guida",),
     title="Freshwater aquarium: temperature, water tests, a new tank (Mattilsynet)",
     journal=_MATTILSYNET_AQUARIUM,
     tier="B",
@@ -685,6 +721,7 @@ _MATTILSYNET_DOG_URL = (
     "https://www.mattilsynet.no/dyr/kjaeledyr/hund/veiledning-om-hold-av-hund/hva-skal-hunden-spise"
 )
 DOG_HARMFUL_FOODS = EvidenceSource(  # CD1 + CD2
+    work_ids=("mattilsynet-cane-cibo",),
     title="What a dog should and should not eat (Mattilsynet)",
     journal=_MATTILSYNET_DOG,
     tier="B",
@@ -699,6 +736,7 @@ DOG_HARMFUL_FOODS = EvidenceSource(  # CD1 + CD2
     source_url=_MATTILSYNET_DOG_URL,
 )
 DOG_MEALS = EvidenceSource(  # CD3
+    work_ids=("mattilsynet-cane-cibo",),
     title="How often a dog eats (Mattilsynet)",
     journal=_MATTILSYNET_DOG,
     tier="B",
@@ -713,6 +751,10 @@ DOG_MEALS = EvidenceSource(  # CD3
     source_url=_MATTILSYNET_DOG_URL,
 )
 OLDER_DOG_FLOORS = EvidenceSource(  # AR1-AR3
+    work_ids=(
+        "epmc-coast-development-group-s-international-consensus-guidelines",
+        "epmc-physiotherapeutic-strategies-and-their-current-evidence-for",
+    ),
     title="A dog with osteoarthritis at home: floors, ramps, stairs",
     journal=(
         "COAST international consensus (2023), Frontiers in Veterinary Science; review on "
@@ -733,6 +775,7 @@ OLDER_DOG_FLOORS = EvidenceSource(  # AR1-AR3
     source_url=None,
 )
 DOG_HOME_DANGERS = EvidenceSource(  # CP1
+    work_ids=("gov-uk-code-of-practice-for-the-welfare-of-dogs-england",),
     title="Code of practice for the welfare of dogs (England): dangers at home",
     journal=f"{_OGL}id gov-uk-code-of-practice-for-the-welfare-of-dogs-england",
     tier="B",
@@ -747,6 +790,7 @@ DOG_HOME_DANGERS = EvidenceSource(  # CP1
     source_url=None,
 )
 DOG_FIRST_LESSONS = EvidenceSource(  # CP2 + E2
+    work_ids=("scot-cani-codice-comportamento",),
     title="Code of practice for the welfare of dogs (Scotland, 2010): first lessons",
     journal=f"{_OGL}Fonte: Scottish Government. id scot-cani-codice-comportamento, 3.7-3.9",
     year=2010,
@@ -1224,6 +1268,7 @@ def _mattilsynet(guide: str, ids: str) -> str:
 
 
 CAT_MEALS_AND_DRY_FOOD = EvidenceSource(  # GC1
+    work_ids=("mattilsynet-gatto-cibo",),
     title="Cats: meals and dry food (Mattilsynet)",
     journal=_mattilsynet("guida sul cibo del gatto", "mattilsynet-gatto-cibo"),
     tier="B",
@@ -1239,6 +1284,7 @@ CAT_MEALS_AND_DRY_FOOD = EvidenceSource(  # GC1
     source_url=None,
 )
 CAT_NEW_FOOD_MILK_BONES = EvidenceSource(  # GC2 (cooked food only) + GC3
+    work_ids=("mattilsynet-gatto-cibo",),
     title="Cats: new food, milk and cooked bones (Mattilsynet)",
     journal=_mattilsynet("guida sul cibo del gatto", "mattilsynet-gatto-cibo"),
     tier="B",
@@ -1255,6 +1301,7 @@ CAT_NEW_FOOD_MILK_BONES = EvidenceSource(  # GC2 (cooked food only) + GC3
     source_url=None,
 )
 CAT_BOWLS_AND_WATER = EvidenceSource(  # GC4
+    work_ids=("mattilsynet-gatto-cibo",),
     title="Cats: bowls and fresh water (Mattilsynet)",
     journal=_mattilsynet("guida sul cibo del gatto", "mattilsynet-gatto-cibo"),
     tier="B",
@@ -1269,6 +1316,7 @@ CAT_BOWLS_AND_WATER = EvidenceSource(  # GC4
     source_url=None,
 )
 CAT_HOLIDAYS = EvidenceSource(  # GV1 + GV2
+    work_ids=("mattilsynet-gatto-ferie",),
     title="Cats: holidays and travel (Mattilsynet)",
     journal=_mattilsynet("guida sul gatto in vacanza", "mattilsynet-gatto-ferie"),
     tier="B",
@@ -1284,6 +1332,7 @@ CAT_HOLIDAYS = EvidenceSource(  # GV1 + GV2
     source_url=None,
 )
 BUDGIE_FOOD = EvidenceSource(  # UC1 + UC3
+    work_ids=("mattilsynet-undulat-cibo",),
     title="Budgerigars: food (Mattilsynet)",
     journal=_mattilsynet("guida sul cibo delle cocorite", "mattilsynet-undulat-cibo"),
     tier="B",
@@ -1299,6 +1348,7 @@ BUDGIE_FOOD = EvidenceSource(  # UC1 + UC3
     source_url=None,
 )
 BUDGIE_HARMFUL_FOODS = EvidenceSource(  # UC2
+    work_ids=("mattilsynet-undulat-cibo",),
     title="Budgerigars: harmful foods (Mattilsynet)",
     journal=_mattilsynet("guida sul cibo delle cocorite", "mattilsynet-undulat-cibo"),
     tier="B",
@@ -1313,6 +1363,7 @@ BUDGIE_HARMFUL_FOODS = EvidenceSource(  # UC2
     source_url=None,
 )
 BUDGIE_HOLIDAYS = EvidenceSource(  # UV1
+    work_ids=("mattilsynet-undulat-ferie",),
     title="Budgerigars: holidays and travel (Mattilsynet)",
     journal=_mattilsynet("guida sulle cocorite in vacanza", "mattilsynet-undulat-ferie"),
     tier="B",
@@ -1329,6 +1380,7 @@ BUDGIE_HOLIDAYS = EvidenceSource(  # UV1
 )
 _MATTILSYNET_DOG_GUIDE = _mattilsynet("Veiledning om hold av hund", "mattilsynet-cane-guida")
 DOG_NAILS = EvidenceSource(  # DC1
+    work_ids=("mattilsynet-cane-guida",),
     title="Dogs: nails (Mattilsynet)",
     journal=_MATTILSYNET_DOG_GUIDE,
     tier="B",
@@ -1344,6 +1396,7 @@ DOG_NAILS = EvidenceSource(  # DC1
     source_url=None,
 )
 DOG_COAT_CARE = EvidenceSource(  # DC2
+    work_ids=("mattilsynet-cane-guida",),
     title="Dogs: brushing and knots in the coat (Mattilsynet)",
     journal=_MATTILSYNET_DOG_GUIDE,
     tier="B",
@@ -1358,6 +1411,7 @@ DOG_COAT_CARE = EvidenceSource(  # DC2
     source_url=None,
 )
 DOG_CLOTHES = EvidenceSource(  # DC3
+    work_ids=("mattilsynet-cane-guida",),
     title="Dogs: clothes (Mattilsynet)",
     journal=_MATTILSYNET_DOG_GUIDE,
     tier="B",
@@ -1371,6 +1425,7 @@ DOG_CLOTHES = EvidenceSource(  # DC3
     source_url=None,
 )
 RABBIT_PELLETS = EvidenceSource(  # NU1
+    work_ids=("scot-conigli-dieta",),
     title="Pet rabbit welfare guidance, section 4: hay and pellets (Scottish Government)",
     journal=_GOV_SCOT,
     tier="B",
@@ -1385,6 +1440,7 @@ RABBIT_PELLETS = EvidenceSource(  # NU1
     source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/5/",
 )
 GUINEA_PIG_PELLETS = EvidenceSource(  # NU2
+    work_ids=("mattilsynet-marsvin-guida",),
     title="Guinea pigs: pellets with vitamin C (Mattilsynet)",
     journal=_mattilsynet("guida sulla cavia", "mattilsynet-marsvin-guida"),
     tier="B",
@@ -1399,6 +1455,7 @@ GUINEA_PIG_PELLETS = EvidenceSource(  # NU2
     source_url=None,
 )
 CAGE_BIRD_SEEDS_AT = EvidenceSource(  # NU3
+    work_ids=("at-ris-thv2-anlage2-uccelli",),
     title="2. Tierhaltungsverordnung, Anlage 2 (Austria): cage birds, not only dry seeds",
     journal=(
         "Fonte: RIS (Rechtsinformationssystem des Bundes), 2. Tierhaltungsverordnung Anlage 2, "
@@ -1417,6 +1474,7 @@ CAGE_BIRD_SEEDS_AT = EvidenceSource(  # NU3
 )
 _MATTILSYNET_PARROT = _mattilsynet("guida sul pappagallo", "mattilsynet-pappagallo-guida")
 PARROT_VITAMINS_WATER = EvidenceSource(  # NU4
+    work_ids=("mattilsynet-pappagallo-guida",),
     title="Parrots: vitamins and drinking water (Mattilsynet)",
     journal=_MATTILSYNET_PARROT,
     tier="B",
@@ -1434,6 +1492,7 @@ _RIS_ANLAGE_5_ABS = (
     "Abs. {abs}; fa fede il Bundesgesetzblatt"
 )
 FISH_FEEDING_AT = EvidenceSource(  # NU5
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title="2. Tierhaltungsverordnung, Anlage 5 (Austria): feeding aquarium fish",
     journal=_RIS_ANLAGE_5_ABS.format(abs=17),
     tier="A",
@@ -1448,6 +1507,7 @@ FISH_FEEDING_AT = EvidenceSource(  # NU5
     source_url=_RIS_ANLAGE_5,
 )
 AQUARIUM_CHECKS_AT = EvidenceSource(  # NU6
+    work_ids=("at-ris-thv2-anlage5-pesci",),
     title="2. Tierhaltungsverordnung, Anlage 5 (Austria): aquarium water checks",
     journal=_RIS_ANLAGE_5_ABS.format(abs=15),
     tier="A",
@@ -1462,6 +1522,7 @@ AQUARIUM_CHECKS_AT = EvidenceSource(  # NU6
     source_url=_RIS_ANLAGE_5,
 )
 RABBIT_THUMPING = EvidenceSource(  # PV1
+    work_ids=("mattilsynet-kanin",),
     title="Rabbits: thumping a hind foot (Mattilsynet)",
     journal=_mattilsynet("guida sul coniglio", "mattilsynet-kanin"),
     tier="B",
@@ -1476,6 +1537,7 @@ RABBIT_THUMPING = EvidenceSource(  # PV1
     source_url=None,
 )
 CAT_PERMETHRIN = EvidenceSource(  # PV2
+    work_ids=("gov-uk-permethrin-don-t-put-your-cat-at-risk-vmd",),
     title="Permethrin spot-on products for dogs, never on cats (VMD, gov.uk)",
     journal=(
         f"{_OGL}Fonte: Veterinary Medicines Directorate (gov.uk). "
@@ -1492,6 +1554,7 @@ CAT_PERMETHRIN = EvidenceSource(  # PV2
     source_url=None,
 )
 PARROT_HARMFUL_FOODS = EvidenceSource(  # PV3
+    work_ids=("mattilsynet-pappagallo-guida",),
     title="Parrots: harmful foods and drinks (Mattilsynet)",
     journal=_MATTILSYNET_PARROT,
     tier="B",
@@ -1505,6 +1568,7 @@ PARROT_HARMFUL_FOODS = EvidenceSource(  # PV3
     source_url=None,
 )
 PARROT_NOT_LEFT_ALONE = EvidenceSource(  # PV4
+    work_ids=("mattilsynet-pappagallo-guida",),
     title="Parrots: a single bird never left alone at home (Mattilsynet)",
     journal=_MATTILSYNET_PARROT,
     tier="B",
@@ -1518,6 +1582,7 @@ PARROT_NOT_LEFT_ALONE = EvidenceSource(  # PV4
     source_url=None,
 )
 ANIMAL_NOISE_IT_659 = EvidenceSource(  # PV5
+    work_ids=("it-cp-659",),
     title="Italian penal code, art. 659: noise that disturbs people's rest",
     journal="Codice penale (Italia), art. 659, atto ufficiale. id it-cp-659",
     tier="A",
@@ -1537,6 +1602,7 @@ _WELSH_CAT_CODE = (
     "id gov-wales-cat-welfare-code-of-practice-wales"
 )
 CAT_LITTER_PREGNANCY = EvidenceSource(  # PV6
+    work_ids=("gov-wales-cat-welfare-code-of-practice-wales",),
     title="Cat welfare code of practice (Wales): used litter, pregnancy, weak defences",
     journal=_WELSH_CAT_CODE,
     tier="B",
@@ -1551,6 +1617,7 @@ CAT_LITTER_PREGNANCY = EvidenceSource(  # PV6
     source_url=None,
 )
 CAT_NEUTERING_AGE = EvidenceSource(  # PV7
+    work_ids=("gov-wales-cat-welfare-code-of-practice-wales",),
     title="Cat welfare code of practice (Wales): when to neuter a female cat",
     journal=f"{_WELSH_CAT_CODE}, 5.6",
     tier="B",
@@ -1565,6 +1632,7 @@ CAT_NEUTERING_AGE = EvidenceSource(  # PV7
     source_url=None,
 )
 TORTOISE_HIBERNATION = EvidenceSource(  # PV8
+    work_ids=("mattilsynet-skilpadde",),
     title="Tortoises: hibernation (Mattilsynet)",
     journal=_mattilsynet("guida sulla tartaruga", "mattilsynet-skilpadde"),
     tier="B",
@@ -1579,6 +1647,11 @@ TORTOISE_HIBERNATION = EvidenceSource(  # PV8
     source_url=None,
 )
 CAGE_BIRD_SIGNS = EvidenceSource(  # SG1
+    work_ids=(
+        "mattilsynet-papegoye-salute",
+        "mattilsynet-finkefugler-salute",
+        "mattilsynet-undulat-salute",
+    ),
     title="Signs of illness in cage birds: parrots, budgerigars, finches (Mattilsynet)",
     journal=_mattilsynet(
         "guide sulla salute di pappagalli, fringillidi e cocorite",
@@ -1598,6 +1671,7 @@ CAGE_BIRD_SIGNS = EvidenceSource(  # SG1
 )
 _PARROT_HEALTH = _mattilsynet("guida sulla salute del pappagallo", "mattilsynet-papegoye-salute")
 PARROT_SIGNS_AND_PEOPLE = EvidenceSource(  # SG2
+    work_ids=("mattilsynet-papegoye-salute",),
     title="Parrots: runny nose and eyes, an illness that can pass to people (Mattilsynet)",
     journal=_PARROT_HEALTH,
     tier="B",
@@ -1613,6 +1687,7 @@ PARROT_SIGNS_AND_PEOPLE = EvidenceSource(  # SG2
     source_url=None,
 )
 PARROT_FEATHER_LOSS = EvidenceSource(  # SG3
+    work_ids=("mattilsynet-papegoye-salute",),
     title="Parrots: feather loss and plucking (Mattilsynet)",
     journal=_PARROT_HEALTH,
     tier="B",
@@ -1627,6 +1702,10 @@ PARROT_FEATHER_LOSS = EvidenceSource(  # SG3
     source_url=None,
 )
 FINCH_BUDGIE_INJURIES = EvidenceSource(  # SG4
+    work_ids=(
+        "mattilsynet-finkefugler-salute",
+        "mattilsynet-undulat-salute",
+    ),
     title="Finches and budgerigars: fractures and wounds (Mattilsynet)",
     journal=_mattilsynet(
         "guide sulla salute di fringillidi e cocorite",
@@ -1644,6 +1723,7 @@ FINCH_BUDGIE_INJURIES = EvidenceSource(  # SG4
     source_url=None,
 )
 BUDGIE_EGG = EvidenceSource(  # SG5
+    work_ids=("mattilsynet-undulat-salute",),
     title="Budgerigars: a female whose egg does not come out (Mattilsynet)",
     journal=_mattilsynet("guida sulla salute della cocorita", "mattilsynet-undulat-salute"),
     tier="B",
@@ -1659,6 +1739,7 @@ BUDGIE_EGG = EvidenceSource(  # SG5
     source_url=None,
 )
 GUINEA_PIG_SIGNS = EvidenceSource(  # SG6
+    work_ids=("mattilsynet-marsvin-salute",),
     title="Guinea pigs: signs of illness (Mattilsynet)",
     journal=_mattilsynet("guida sulla salute della cavia", "mattilsynet-marsvin-salute"),
     tier="B",
@@ -1674,6 +1755,7 @@ GUINEA_PIG_SIGNS = EvidenceSource(  # SG6
     source_url=None,
 )
 RABBIT_SIGNS = EvidenceSource(  # SG7
+    work_ids=("mattilsynet-kanin-velferd",),
     title="Rabbits: signs of illness and teeth problems (Mattilsynet)",
     journal=_mattilsynet("guida sul benessere del coniglio", "mattilsynet-kanin-velferd"),
     tier="B",
@@ -1689,6 +1771,7 @@ RABBIT_SIGNS = EvidenceSource(  # SG7
     source_url=None,
 )
 MOUSE_SIGNS = EvidenceSource(  # SG8
+    work_ids=("mattilsynet-topo-salute",),
     title="Mice: signs of illness (Mattilsynet)",
     journal=_mattilsynet("guida sulla salute del topo", "mattilsynet-topo-salute"),
     tier="B",
@@ -1703,6 +1786,7 @@ MOUSE_SIGNS = EvidenceSource(  # SG8
     source_url=None,
 )
 TORTOISE_SIGNS = EvidenceSource(  # SG9
+    work_ids=("mattilsynet-skilpadde-salute",),
     title="Tortoises: signs of illness (Mattilsynet)",
     journal=_mattilsynet("guida sulla salute della tartaruga", "mattilsynet-skilpadde-salute"),
     tier="B",
@@ -1718,6 +1802,7 @@ TORTOISE_SIGNS = EvidenceSource(  # SG9
     source_url=None,
 )
 DOG_SIGNS_MATTILSYNET = EvidenceSource(  # SG10
+    work_ids=("mattilsynet-cane-guida",),
     title="Dogs: signs to take to the vet (Mattilsynet)",
     journal=_MATTILSYNET_DOG_GUIDE,
     tier="B",
@@ -1737,6 +1822,7 @@ _WELSH_DOG_CODE = (
     "id gov-wales-code-of-practice-for-the-welfare-of-dogs-wales"
 )
 DOG_SIGNS_WALES = EvidenceSource(  # SG11
+    work_ids=("gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",),
     title="Code of practice for the welfare of dogs (Wales): signs to consult a vet",
     journal=_WELSH_DOG_CODE,
     tier="B",
@@ -1750,6 +1836,7 @@ DOG_SIGNS_WALES = EvidenceSource(  # SG11
     source_url=None,
 )
 RABBIT_NOT_EATING = EvidenceSource(  # SG12
+    work_ids=("scot-conigli-salute",),
     title=(
         "Pet rabbit welfare guidance, section 7: a rabbit not eating or not passing droppings "
         "(Scottish Government)"
@@ -1766,6 +1853,7 @@ RABBIT_NOT_EATING = EvidenceSource(  # SG12
     source_url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/8/",
 )
 RAT_SIGNS = EvidenceSource(  # SG13
+    work_ids=("mattilsynet-rotte-miljo",),
     title="Rats: signs of illness (Mattilsynet)",
     journal=_mattilsynet("guida sull'ambiente del ratto", "mattilsynet-rotte-miljo"),
     tier="B",
@@ -1780,6 +1868,7 @@ RAT_SIGNS = EvidenceSource(  # SG13
     source_url=None,
 )
 FERRET_SIGNS = EvidenceSource(  # SG14
+    work_ids=("mattilsynet-furetto-attivazione",),
     title="Ferrets: loose stools and more sleep (Mattilsynet)",
     journal=_mattilsynet("guida sul furetto", "mattilsynet-furetto-attivazione"),
     tier="B",
@@ -1793,6 +1882,7 @@ FERRET_SIGNS = EvidenceSource(  # SG14
     source_url=None,
 )
 CAT_SIGNS = EvidenceSource(  # SG15
+    work_ids=("mattilsynet-gatto-guida",),
     title="Cats: signs to take to the vet at once (Mattilsynet)",
     journal=_mattilsynet("guida sul gatto", "mattilsynet-gatto-guida"),
     tier="B",
@@ -1806,6 +1896,10 @@ CAT_SIGNS = EvidenceSource(  # SG15
     source_url=None,
 )
 DOG_PREVENTIVE_CARE = EvidenceSource(  # PA1 + PA2
+    work_ids=(
+        "gov-uk-code-of-practice-for-the-welfare-of-dogs-england",
+        "gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+    ),
     title="Codes of practice for the welfare of dogs (England, Wales): vaccines, worms, fleas",
     journal=(
         f"{_OGL}Fonte: gov.uk (Inghilterra) e Welsh Government (Galles), codici per il "
@@ -1825,6 +1919,10 @@ DOG_PREVENTIVE_CARE = EvidenceSource(  # PA1 + PA2
     source_url=None,
 )
 PUPPY_FIRST_VACCINATION = EvidenceSource(  # PA3
+    work_ids=(
+        "scot-cani-codice-comportamento",
+        "gov-wales-code-of-practice-for-the-welfare-of-dogs-wales",
+    ),
     title="Codes of practice for dogs (Wales, Scotland): a puppy after its first vaccination",
     journal=(
         f"{_OGL}Fonte: Welsh Government (3.11) e Scottish Government (3.13), codici per il "
@@ -1842,6 +1940,10 @@ PUPPY_FIRST_VACCINATION = EvidenceSource(  # PA3
     source_url=None,
 )
 CAT_PREVENTIVE_CARE = EvidenceSource(  # PA4
+    work_ids=(
+        "gov-wales-cat-welfare-code-of-practice-wales",
+        "gov-uk-code-of-practice-for-the-welfare-of-cats-england",
+    ),
     title="Codes of practice for the welfare of cats (Wales, England): ask the vet",
     journal=(
         f"{_OGL}Fonte: Welsh Government e gov.uk (Inghilterra), codici per il benessere dei "
@@ -1860,6 +1962,7 @@ CAT_PREVENTIVE_CARE = EvidenceSource(  # PA4
     source_url=None,
 )
 AQUARIUM_FISH_SIGNS = EvidenceSource(  # FP1
+    work_ids=("daff-protect-aquatic-animal-health",),
     title="Aquarium fish: signs of disease (Australian Department of Agriculture)",
     journal=(
         "Australian Government, Department of Agriculture (DAFF). CC BY, riassunto da Quokka. "
@@ -1878,6 +1981,7 @@ AQUARIUM_FISH_SIGNS = EvidenceSource(  # FP1
     source_url=None,
 )
 DOG_ADDER_BITE = EvidenceSource(  # UR1
+    work_ids=("ne-blog-cane-vacanza",),
     title="Dogs and adder bites in England (Natural England)",
     journal=(
         f"{_OGL}Fonte: Natural England (blog, gov.uk), Happy holidays for you and your dog. "
@@ -1896,6 +2000,7 @@ DOG_ADDER_BITE = EvidenceSource(  # UR1
     source_url="https://naturalengland.blog.gov.uk/2025/08/01/happy-holidays-for-you-and-your-dog/",
 )
 DIROFILARIA_REPENS = EvidenceSource(  # FL1
+    work_ids=("epmc-recent-advances-on-dirofilaria-repens-in-dogs-and-humans-in",),
     title="Dirofilaria repens in dogs and humans in Europe (review)",
     journal=(
         "«Recent advances on Dirofilaria repens in dogs and humans in Europe» (2018), Parasites "
