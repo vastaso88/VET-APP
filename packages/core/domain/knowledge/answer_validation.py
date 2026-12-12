@@ -147,12 +147,16 @@ _EMPTY_ITEM = re.compile(r"^\s*(?:\d{1,3}[.)]|[-*•])\s*$")
 _NUMBERED = re.compile(r"^(\s*)(\d{1,3})([.)])(\s+\S.*)$")
 
 
-def tidy_lists(text: str) -> str:
-    """After a cut: list items left empty go, and each numbered list counts again from its first
-    number without gaps (1, 2, 4 -> 1, 2, 3). Any language: only markers and digits are read."""
+def tidy_lists(text: str, *, from_one: bool = False) -> str:
+    """After a cut: list items left empty go, and each numbered list counts again without gaps
+    (1, 2, 4 -> 1, 2, 3). Any language: only markers and digits are read. The first list of the
+    text starts from 1 whatever its first number, since a cut may take the first items (retry of
+    11/12, Nocciola: 4, 5 -> 1, 2); a later list keeps its first number, since it may continue
+    the count under a second heading (1. ... text ... 2., 3.). [from_one]: every list from 1."""
     lines = [line for line in text.split("\n") if not _EMPTY_ITEM.match(line)]
     out: list[str] = []
     expected: dict[int, int] = {}  # the next number, by indent (a sub-list counts on its own)
+    a_list_before = False  # set at the first numbered item
     for line in lines:
         match = _NUMBERED.match(line)
         if match is None:
@@ -166,9 +170,10 @@ def tidy_lists(text: str) -> str:
         depth = len(indent)
         for deeper in [d for d in expected if d > depth]:
             del expected[deeper]
-        current = expected.get(depth, int(number))
+        current = expected.get(depth, int(number) if a_list_before and not from_one else 1)
         out.append(f"{indent}{current}{mark}{rest}")
         expected[depth] = current + 1
+        a_list_before = True
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 

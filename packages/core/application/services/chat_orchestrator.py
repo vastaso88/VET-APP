@@ -139,7 +139,10 @@ from packages.core.domain.knowledge.invented_symptoms import (
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.knowledge.owner_did import without_what_the_owner_never_did
 from packages.core.domain.knowledge.owner_doubt import (
+    with_the_owners_appetite,
     with_the_owners_doubt,
+    without_a_name_on_the_owners_words,
+    without_an_unsaid_medicine,
     without_an_unsaid_visit,
     without_unwritten_clock_times,
 )
@@ -154,11 +157,16 @@ from packages.core.domain.knowledge.relevance import (
     relevant_sources,
     topic_terms,
 )
+from packages.core.domain.knowledge.reminder_reading import without_reminders_read_as_vaccines
 from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
-from packages.core.domain.knowledge.source_fit import sources_fit_for
+from packages.core.domain.knowledge.source_fit import italian_laws_fit, sources_fit_for
 from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
 from packages.core.domain.knowledge.unsourced_figures import without_unsourced_figures
-from packages.core.domain.knowledge.urgent_only_the_vet import without_the_chats_own_first_aid
+from packages.core.domain.knowledge.urgent_only_the_vet import (
+    without_emergency_clinic_searches,
+    without_single_step_headings,
+    without_the_chats_own_first_aid,
+)
 from packages.core.domain.knowledge.vector_claims import (
     without_a_wrong_vector,
     without_an_unsourced_heartworm_site,
@@ -530,7 +538,28 @@ _ANOTHER_CONVERSATION = re.compile(
 )
 
 
+# A sentence ends at . ! ? and a space, never inside a quotation («posso darle la tachipirina?
+# quanta?»): the quote goes with the sentence that carries it (retry of 11/12, Zoe).
+_QUOTED = re.compile(r"«[^»\n]*»|“[^”\n]*”|\"[^\"\n]*\"")
+
+
+def _sentences_keeping_quotes(line: str) -> list[str]:
+    quotes: list[str] = []
+
+    def hide(match: re.Match[str]) -> str:
+        quotes.append(match.group(0))
+        return f"\x00{len(quotes) - 1}\x00"
+
+    hidden = _QUOTED.sub(hide, line)
+    return [
+        re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], part)
+        for part in re.split(r"(?<=[.!?])\s+", hidden)
+    ]
+
+
 def _without_other_chats_topics(text: str) -> str:
+    """A serious reply without the sentences that bring back another conversation; one that
+    itself sends to the vet now (the open case of another chat, said once) stays."""
     out_lines: list[str] = []
     for line in text.split("\n"):
         if _LIST_ITEM.match(line):
@@ -538,8 +567,9 @@ def _without_other_chats_topics(text: str) -> str:
             continue
         kept = [
             s
-            for s in re.split(r"(?<=[.!?])\s+", line)
+            for s in _sentences_keeping_quotes(line)
             if not _ANOTHER_CONVERSATION.search(normalize_for_matching(s))
+            or _sends_to_the_vet_now(s)
         ]
         if kept or not line.strip():
             out_lines.append(" ".join(kept))
@@ -632,15 +662,16 @@ _NOT_A_SIGN = re.compile(
     r"adesso|ora|now|ahora|maintenant|jetzt|tolgo|togli\w*|rimuov\w*|remove|tire|tirer|"
     r"enlever|entfern\w*|quit\w*|sacar\w*)\b"
 )
-_SINCE_WHEN = re.compile(
-    r"\b(?:da (?:ieri|stamattina|stanotte|oggi|stasera|\w+ (?:giorni|ore|settimane)|quando)|ieri|"
-    r"since|yesterday|this morning|last night|seit|gestern|depuis|hier|desde|ayer)\b"
-)
+# Retry of 11/12: «nocciola ha il sederino bagnato da stamattina» got no question (the «since
+# when» was given) and «un criceto con diarrea» as a fact: the other questions still tell the
+# cases apart, and the sign keeps the owner's words.
 _ASK_FIRST_SHORT_SIGN = (
     "\n\nThe owner named a sign in a few words. Before explaining, ask the two or three "
-    "questions that tell the cases apart (since when, whether it eats and drinks, droppings or "
-    "urine, exactly what they see); explain only what holds whatever the answer. If a sign is "
-    "already grave, say to go to the vet now and ask them too."
+    "questions that tell the cases apart (since when, unless they said it; whether it eats and "
+    "drinks, droppings or urine, exactly what they see); explain only what holds whatever the "
+    "answer. Call the sign with the owner's own words, never a diagnosis they did not write "
+    "('a wet bottom' is not 'diarrhoea'). If a sign is already grave, say to go to the vet now "
+    "and ask them too: the questions are part of the reply."
 )
 
 
@@ -649,7 +680,6 @@ def _a_short_sign_message(message: str) -> bool:
     return bool(
         len(text.split()) <= 12
         and _SHORT_SIGN.search(text)
-        and not _SINCE_WHEN.search(text)
         and not describes_a_grave_picture(message)
         and not _NOT_A_SIGN.search(text)
     )
@@ -1565,6 +1595,9 @@ class ChatOrchestratorInput(BaseModel):
     safety_clarification_category: str | None = None
     # Language of the reply: "it" leaves every prompt as it always was.
     language: str = "it"
+    # The owner's country (two upper-case letters) or None: only which laws go to the model
+    # (source_fit); None = guessed from the language. Never written in a prompt.
+    country: str | None = None
     # Who is asking, for the per-owner daily allowance (llm_budget.py);
     # developer accounts are exempt.
     owner_id: str = ""
@@ -4847,14 +4880,16 @@ class ChatOrchestrator:
         ]
         selected = select_prompt_sources(
             message,
-            sources,
+            # a law of another country never takes the place of a source that fits (11/12/2026)
+            sources_fit_for(sources, message, data.language, country=data.country),
             max_sources=self._prompt_max_sources,
             species=normalize_species(effective_species),
             facts=facts,
+            italian_laws=italian_laws_fit(message, data.language, data.country),
         )
         # Collaudo round 3: laws only to their country, the general awareness notes only with a
         # behaviour question, no dog-and-children note under the law after a bite
-        sources = sources_fit_for(selected.sources, message, data.language)
+        sources = sources_fit_for(selected.sources, message, data.language, country=data.country)
         evidence_block = self._format_sources_for_prompt(sources) if sources else ""
         # The owner's words and the text read from their file go to the
         # model apart: the file as delimited data (security audit LLM-6).
@@ -5343,7 +5378,18 @@ class ChatOrchestrator:
         fixed = with_the_owners_doubt(response.content, owner_said, language_of(response.content))
         fixed = without_an_unsaid_visit(fixed, owner_said)
         fixed = without_unwritten_clock_times(fixed, owner_said)
-        if fixed != response.content:
+        # Retry of 11/12: the owner's own degree and words (Ombra «non viene ai croccantini» is no
+        # «non mangia»; «sederino bagnato» is no «diarrea»), no medicine supposed from another
+        # chat (Argo4's meloxicam), no reminder title read as a booster («Secondo», «Terzo»)
+        this_chat = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        fixed = with_the_owners_appetite(fixed, this_chat)
+        fixed = without_a_name_on_the_owners_words(fixed, this_chat)
+        fixed = without_an_unsaid_medicine(fixed, this_chat)
+        fixed = without_reminders_read_as_vaccines(fixed, data.reminders_context)
+        if fixed != response.content and len(fixed) >= 40:
             logger.warning("answer validator: a doubt, a visit or an hour the owner never gave")
             response = response.model_copy(update={"content": fixed})
         # Collaudo round 3: figures and care advice with no source (UVB months, seeds, km, the
@@ -5360,14 +5406,26 @@ class ChatOrchestrator:
         # Collaudo round 3, the Orchestrator's decision: in a serious case the vet now, no first
         # aid of the chat's own, no phone search; and the reply stays on the case
         if any(_sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", response.content)):
-            fixed = without_the_chats_own_first_aid(response.content)
-            if describes_a_grave_picture(message):
+            fixed = without_the_chats_own_first_aid(response.content, data.pet_name)
+            # retry of 11/12: «non respira bene, labbra viola» is no grave picture of the word list,
+            # and its reply still closed on the paracetamol of another chat. When this message is
+            # serious by itself (also any red flag of the safety gate) the reply stays on it; when
+            # the other chat is the reason to go (Biscotte has not eaten, Ombra's chocolate), the
+            # recall of the other chat is the reason and stays.
+            if describes_a_grave_picture(message) or self._safety_gate.evaluate(
+                message, species=data.species
+            ):
                 fixed = _without_other_chats_topics(fixed)
             if fixed != response.content and len(fixed) >= 40:
                 logger.warning(
                     "answer validator: first aid or another topic cut from a serious case"
                 )
                 response = response.model_copy(update={"content": fixed})
+        # Retry of 11/12 (Argo4): «si trova cercando "veterinario h24" nella tua zona», in any reply
+        fixed = without_emergency_clinic_searches(response.content)
+        if fixed != response.content and len(fixed) >= 40:
+            logger.warning("answer validator: a search for an emergency clinic cut")
+            response = response.model_copy(update={"content": fixed})
         if (fixed := with_the_owners_names(response.content, owner_said)) != response.content:
             response = response.model_copy(update={"content": fixed})
         # K25 (collaudo round 2): what the owner told, the profile and the records, never the
@@ -5474,6 +5532,9 @@ class ChatOrchestrator:
                 + (toxicity.strip() + " " if toxicity else "")
                 + answer_text
             )
+        # Retry of 11/12 (Ombra): whatever net cut a list, «Intanto puoi fare così:» never stands
+        # over a single step or over nothing
+        answer_text = without_single_step_headings(answer_text)
         if is_minor_writing(message):
             answer_text = self._fixed_text(ADULT_FIRST, data) + answer_text
         # F07: the official texts on the end of life are shown under the answer, never in it.

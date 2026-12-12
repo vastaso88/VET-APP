@@ -235,15 +235,18 @@ def select_prompt_sources(
     max_sources: int,
     species: str,
     facts: Sequence[EvidenceSource] = (),
+    italian_laws: bool = True,
 ) -> PromptSources:
     """Two sources at most go into the prompt (build 32): the model uses
     one or two at best, and each one costs a few hundred tokens.
     Fifth round: a duty the owner names (dangerous breeds, abandonment,
     a hedgehog found) gets its note by rule, ahead of what the
     keyword search returned. The fact notes with their source
-    (fact_notes.py, collaudo round 2) come first of all."""
+    (fact_notes.py, collaudo round 2) come first of all.
+    [italian_laws] False: the owner lives elsewhere (source_fit.italian_laws_fit), so
+    no Italian duty note is pinned or kept, and none takes a source's place."""
     foreign = named_foreign_country(message)
-    if foreign:
+    if foreign or not italian_laws:
         # "Do I need to microchip my dog by law in the UK?": the Italian
         # duty notes stay out (wide eval 2026-11-06).
         sources = [source for source in sources if source not in DUTY_CATALOG]

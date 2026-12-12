@@ -22,3 +22,8 @@ class SendChatMessageRequest(BaseModel):
     # "en"). Missing: the Accept-Language header, then "it".
     language: str | None = Field(default=None, max_length=20)
     response_locale: Literal["it", "en", "es", "de", "fr"] | None = None
+    # The owner's country (ISO 3166-1 alpha-2, the app's language variant: IT, GB, DE, AT…), only
+    # to choose which laws fit (packages.core.domain.knowledge.source_fit). Never a position. A
+    # value that is not two letters is read as missing (territory.rules.country_or_none), not
+    # refused: the message is answered anyway, with the country guessed from the language.
+    country: str | None = Field(default=None, max_length=8)

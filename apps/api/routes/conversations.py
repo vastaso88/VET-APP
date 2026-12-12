@@ -17,6 +17,7 @@ from packages.core.application.services.rename_conversation import RenameConvers
 from packages.core.application.services.vet_summary import VetSummaryInput
 from packages.core.domain.common.language import resolve_language
 from packages.core.domain.conversation.models import public_message
+from packages.core.domain.territory.rules import country_or_none
 from packages.infrastructure.auth.age_guarded_auth_provider import require_chat_notice
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
@@ -102,6 +103,7 @@ def edit_message(
             client_message_id=request.client_message_id,
             owner_display_name=user.display_name,
             language=resolve_language(request.language, accept_language),
+            country=country_or_none(request.country),
         )
     )
     body = result.model_dump(exclude={"conversation", "reply"})

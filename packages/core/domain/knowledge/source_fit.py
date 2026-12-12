@@ -2,10 +2,11 @@
 10/12/2026: Austrian law under a British owner's horned frog, the dog's ethology note under ticks
 and cycling, a Northern Irish note under the duties after a bite in Italy).
 
-- A law goes only to its country: the Austrian minimums (RIS, «fa fede il Bundesgesetzblatt») when
-  the message names Austria; the Italian duties and the penal code to an owner who writes Italian
-  or names Italy. A guide of another country (Mattilsynet, the UK codes) stays, named as such by
-  the prompt.
+- A law goes only to its country: the Austrian minimums (RIS, «fa fede il Bundesgesetzblatt»), the
+  Italian duties and the penal code go to an owner of that country (the app sends the country of
+  its language variant, 11/12/2026) or to a message that names it. From an app that sends no
+  country, the language decides: Italian for Italy, Austria only when named. A guide of another
+  country (Mattilsynet, the UK codes) stays, named as such by the prompt.
 - The general awareness notes ("understanding the dog/cat/…: ethology, needs, stress signs") go
   with a question on behaviour or the relationship, not with ticks, a bike or a vaccine.
 - The notes on dogs and children (signs a dog needs space, supervision) do not go with a question
@@ -66,18 +67,44 @@ def _country_of_a_law(source: EvidenceSource) -> str | None:
     return None
 
 
+def _laws_of(country: str | None, language: str | None, text: str) -> set[str]:
+    """The countries whose laws fit: the owner's (or, with no country, the one its language
+    implies: Italian = Italy) and any the message names."""
+    if country:
+        fit = {country}
+    elif (language or "").startswith("it"):
+        fit = {"IT"}
+    else:
+        fit = set()
+    if _ITALY.search(text):
+        fit.add("IT")
+    if _AUSTRIA.search(text):
+        fit.add("AT")
+    return fit
+
+
+def italian_laws_fit(message: str, language: str | None, country: str | None) -> bool:
+    """Whether the Italian duties may go to this owner (see sources_fit_for): asked before the
+    duty notes are pinned, so that a note the filter would drop never takes a source's place."""
+    return "IT" in _laws_of(country, language, normalize_for_matching(message))
+
+
 def sources_fit_for(
-    sources: Sequence[EvidenceSource], message: str, language: str | None
+    sources: Sequence[EvidenceSource],
+    message: str,
+    language: str | None,
+    *,
+    country: str | None = None,
 ) -> list[EvidenceSource]:
-    """The sources that fit this owner's country and this question."""
+    """The sources that fit this owner's country and this question. [country] is the owner's
+    (two upper-case letters, territory.rules.country_or_none) or None when the app did not
+    send one."""
     text = normalize_for_matching(message)
-    italian_owner = (language or "").startswith("it") or bool(_ITALY.search(text))
+    laws = _laws_of(country, language, text)
     kept: list[EvidenceSource] = []
     for source in sources:
-        country = _country_of_a_law(source)
-        if country == "AT" and not _AUSTRIA.search(text):
-            continue
-        if country == "IT" and not italian_owner:
+        law_country = _country_of_a_law(source)
+        if law_country is not None and law_country not in laws:
             continue
         if source.title.startswith(_AWARENESS) and not _BEHAVIOUR.search(text):
             continue

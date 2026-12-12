@@ -13,3 +13,5 @@ class EditChatMessageRequest(BaseModel):
     client_message_id: str | None = Field(default=None, max_length=100)
     # Same meaning as SendChatMessageRequest.language.
     language: str | None = Field(default=None, max_length=20)
+    # Same meaning as SendChatMessageRequest.country.
+    country: str | None = Field(default=None, max_length=8)

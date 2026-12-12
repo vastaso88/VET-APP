@@ -421,12 +421,19 @@ _DOUBT_STAYS_DOUBT = (
 )
 # Collaudo round 3 (10/12), the Orchestrator's decision on urgent cases (the app does not handle
 # emergencies, no lane, no phone numbers, urgent steps only with a published source).
+# Retry of 11/12: written as a condition. Unconditional, it made a bite question serious (the tick
+# of another chat «stays on that case»): «cosa devo fare per legge?» lost the duties and the ASL.
 _SERIOUS_CASE_ONLY_THE_VET = (
-    "A SERIOUS CASE. Say to go to, or call, their own vet or a veterinary clinic now, with the "
-    "reason in a few words. No first-aid or 'meanwhile' steps of your own (only the FIRST AID "
-    "block, when one is given here), no instructions to search for an emergency clinic on the "
-    "phone or online, and the reply stays on that case: no other topic, no question about "
-    "another conversation."
+    "ONLY IF THE OWNER'S MESSAGE HERE DESCRIBES A SERIOUS CASE (this animal needs a vet now for "
+    "what is written in this conversation): say to go to, or call, their own vet or a "
+    "veterinary clinic now, with the reason in a few words. No first-aid or 'meanwhile' steps "
+    "of your own (only the FIRST AID block, when one is given here), no instructions to search "
+    "for an emergency clinic on the phone or online, and the reply stays on that case: no "
+    "quote from or question about another conversation. A case told in another conversation "
+    "never makes this one serious (say it in one sentence as the block on the other "
+    "conversations says, then answer what is asked here in full), and a question on the law, "
+    "or on a person who was bitten or scratched, is answered: the duties and, for the person, "
+    "a doctor."
 )
 # Collaudo round 3: UVB «6-12 months», «one or two sunflower seeds», «more than 24 hours».
 _FIGURES_ONLY_FROM_NOTES = (

@@ -139,9 +139,10 @@ def test_mosquitoes_named_as_the_vector_of_leishmaniasis_go() -> None:
         "4. Leishmaniosi: si propone nelle zone dove la malattia è presente, perché è trasmessa "
         "dalle zanzare.\n5. Rabbia: dipende dalla zona."
     )
+    # retry of 11/12: the first list of a reply counts from 1 (a cut may take its first items)
     assert without_a_wrong_vector(reply) == (
-        "4. Leishmaniosi: si propone nelle zone dove la malattia è presente.\n"
-        "5. Rabbia: dipende dalla zona."
+        "1. Leishmaniosi: si propone nelle zone dove la malattia è presente.\n"
+        "2. Rabbia: dipende dalla zona."
     )
     assert without_a_wrong_vector("La leishmaniosi è trasmessa dalle zanzare. Chiedi al vet.") == (
         "Chiedi al vet."
