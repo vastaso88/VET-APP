@@ -21,14 +21,16 @@ Riferimenti tecnici: [docs/features/radar_places_overpass.md](../features/radar_
 - Overpass riceve solo il **centro della cella** (griglia 0,05°), mai la posizione esatta; cache condivisa per zona; TTL 168 ore; in caso di errore servono dati scaduti (`coverage.status = "stale"`).
 - L'ordinamento è **solo per distanza** (`list_nearby_radar_places.py`). Nel dominio radar non esiste alcun concetto di sponsor, promozione o posizionamento a pagamento.
 - I tile sono richiesti direttamente a `tile.openstreetmap.org` sia nella mappa del radar (`local_events_page.dart`) sia nelle mappe delle passeggiate (`walk_map_style.dart`), che contiene anche un ramo CARTO.
-- L'attribuzione "© OpenStreetMap contributors" è presente sulla mappa e nella scheda del luogo, con il disclaimer "Orari e contatti possono non essere aggiornati".
+- L'attribuzione "© OpenStreetMap contributors" è presente sulla mappa (per la sua visibilità vedi §1) e nella scheda del luogo, con il disclaimer "Orari e contatti possono non essere aggiornati".
 - `OVERPASS_USER_AGENT` di default è `VET-APP/1.0`, senza un contatto.
 - L'import conserva `opening_hours` come **testo libero**. Non esistono nel codice concetti di "urgenza", "24 ore su 24" o "aperto ora".
 
 ## 1. Licenza ODbL dei dati OpenStreetMap
 
+Lette il 12 dicembre 2026: [linee guida OSMF sull'attribuzione](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) e [pagina copyright di OpenStreetMap](https://www.openstreetmap.org/copyright).
+
 **Cosa obbliga:**
-- **Attribuzione** (obbligatoria): "© OpenStreetMap contributors" con link al copyright, visibile su ogni schermata che mostra dati OSM. L'implementazione attuale la rispetta; va mantenuta anche in eventuali viste future, export o PDF.
+- **Attribuzione** (obbligatoria): credito a «OpenStreetMap» con collegamento a openstreetmap.org/copyright (che indica la licenza ODbL), leggibile, in un angolo di ogni mappa con dati OSM e visibile senza toccare nulla (può richiudersi dopo cinque secondi o al primo movimento della mappa, se resta raggiungibile). Le linee guida OSMF (lette il 12 dicembre 2026) accettano «© OpenStreetMap contributors» e «© OpenStreetMap»; le miniature piccole non lo richiedono. Il proprietario ha approvato il 12 dicembre (riferito dall'Orchestratore) il credito «in trasparenza, in basso a destra»; il testo nel codice è «© OpenStreetMap contributors». **Un `RichAttributionWidget` con i valori predefiniti di flutter_map (8.3.2: popup chiuso all'apertura) non basta**, perché il credito si vede solo toccando il pulsante «i»: nel commit 3c3dccd0 è così sulla mappa dei luoghi, delle passeggiate e della scelta del punto (la miniatura mostra invece il testo in chiaro). La correzione è `lib/shared/maps/map_attribution.dart`. Va mantenuta anche in eventuali viste future, export o PDF (con l'indirizzo scritto per intero dove non si può collegare).
 - **Share-alike** (condivisione alle stesse condizioni): si attiva solo se si **distribuisce** un database derivato da OSM. Mostrare singoli luoghi in un'app è un uso di tipo *produced work*: serve l'attribuzione, non la licenza ODbL sul database.
 
 **Il rischio concreto da evitare:** esporre `radar_places_cache` come dataset. Un endpoint bulk, un export, un download o un'API pubblica che restituisce il database equivale a distribuzione del database derivato, con obbligo di rilasciarlo in ODbL. Oggi la tabella ha RLS senza policy e viene letta solo dal backend, e l'API restituisce luoghi filtrati per distanza: è la configurazione corretta. Va mantenuta.
