@@ -2,8 +2,9 @@
 
 Project rule (CLAUDE.md, "Richieste a siti esterni"; docs/compliance/20 §22):
 every request to an external host is written down (UTC time, the name we
-send, address, outcome), at least 10 seconds pass between two requests to
-the same host, and a host that answers 403 or 429 (or shows a challenge)
+send, address, outcome), at least 30 seconds plus a random wait of up to
+15 pass between two requests to the same host (human pace, owner 10 Dec
+2026), and a host that answers 403 or 429 (or shows a challenge)
 is left alone from then on: no retry, no other server name or tool.
 
 The log is metadata only: no query text, no answer, no personal data (the
@@ -14,6 +15,7 @@ is never deleted by the scripts.
 from __future__ import annotations
 
 import json
+import random
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -25,7 +27,8 @@ from packages.shared.config.external_hosts import forbidden_reason
 LOG_NAME = "requests.log"
 TURNS_NAME = "ultima_richiesta.json"
 STOPPED_NAME = "host_fermati.json"
-MIN_GAP_SECONDS = 10.0
+MIN_GAP_SECONDS = 30.0
+JITTER_SECONDS = 15.0
 # Answers that mean "stop": the host stays out until a person decides.
 STOP_STATUSES = frozenset({403, 429})
 
@@ -86,11 +89,13 @@ class HostTurns:
         local_dir: Path,
         gap_seconds: float = MIN_GAP_SECONDS,
         clock: Callable[[], float] = time.time,
+        jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS),
     ) -> None:
         self._turns_path = local_dir / TURNS_NAME
         self._stopped_path = local_dir / STOPPED_NAME
         self._gap = max(MIN_GAP_SECONDS, gap_seconds)
         self._clock = clock
+        self._jitter = jitter
 
     def _read(self, path: Path) -> dict[str, object]:
         if not path.exists():
@@ -125,7 +130,8 @@ class HostTurns:
         return max(0.0, float(last) + self._gap - self._clock())
 
     def record(self, host: str) -> None:
-        """Called when a request to `host` ends (the gap counts from there)."""
+        """Called when a request to `host` ends (the gap counts from there,
+        plus this turn's random wait)."""
         turns = self._read(self._turns_path)
-        turns[host] = self._clock()
+        turns[host] = self._clock() + max(0.0, self._jitter())
         self._write(self._turns_path, turns)

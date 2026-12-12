@@ -5,8 +5,9 @@ allow programs (checked 2026-11-26); public Overpass servers are not used.
 
 - `download` fetches the country's `-latest.osm.pbf` once: one request,
   User-Agent `QuokkaImport/1.0`, written to `.local/radar/requests.log`, at
-  least 10 s after the last request to the host, and a 403/429 stops the
-  host for good, like the other importers (request_log.py).
+  least 30 s (plus a random wait of up to 15) after the last request to the
+  host, and a 403/429 stops the host for good, like the other importers
+  (request_log.py).
 - `read_elements` reads the file with pyosmium (the `radar-import` optional
   dependencies in pyproject.toml, never installed with the API): the pet
   places among the objects carrying one of the tag keys the old Overpass
