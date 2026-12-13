@@ -311,7 +311,12 @@ def test_mattilsynet_entries_use_its_own_citation_form(build: ModuleType) -> Non
     mattilsynet = [w for w in WORKS.values() if w.body and w.body.startswith("Mattilsynet")]
     assert mattilsynet and all(work.kilde == "Mattilsynet" for work in mattilsynet)
     for work in mattilsynet:
-        assert f"(Kilde: Mattilsynet, {work.url}, 09/12/2026)." in build.sources_page.entry(work)
+        assert work.read_on
+        year, month, day = work.read_on.split("-")
+        kilde = f"(Kilde: Mattilsynet, {work.url}, {day}/{month}/{year})."
+        assert kilde in build.sources_page.entry(work)
+    # The date is the day each page was read (Cercafonti request log), not one date for all.
+    assert len({work.read_on for work in mattilsynet}) > 1
     no_address = mattilsynet[0].model_copy(update={"url": None})
     assert "(Kilde: Mattilsynet, [da verificare: indirizzo della pagina], " in (
         build.sources_page.entry(no_address)
