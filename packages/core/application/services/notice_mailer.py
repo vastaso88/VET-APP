@@ -128,6 +128,9 @@ class NoticeCounts(BaseModel):
     blocked: str | None = None
     # Not sent this run because the cap of the run was reached (next run).
     postponed: int = 0
+    # Renewal notices sent with less than the 30 days the law asks (a missed run, or a month
+    # shorter than 30 days): a number only.
+    late: int = 0
 
     def add(self, outcome: NoticeOutcome) -> None:
         if outcome.kind == SENT:
