@@ -33,7 +33,7 @@ _REGULATION_2026_1818 = EvidenceSource(
         "Regolamento (UE) 2026/1818, art. 4 w) e art. 16, par. 1, lett. c) (benessere di cani e "
         "gatti)"
     ),
-    journal="GU L 2026/1818 del 10.8.2026, EUR-Lex",
+    journal="GU L 2026/1818 del 10.8.2026, Ufficio delle pubblicazioni dell'Unione europea",
     year=2026,
     tier="A",
     access_depth="A",
@@ -42,8 +42,9 @@ _REGULATION_2026_1818 = EvidenceSource(
         "For operators such as breeders, shops and shelters, from 31 August 2029: when a dog or "
         "cat cannot recover and is in severe pain or suffering, a vet must be consulted without "
         "undue delay to decide on euthanasia and, if so, to perform it under anaesthesia and "
-        "analgesia. Euthanasia means a method causing rapid, irreversible loss of consciousness "
-        "with minimal pain and distress. The chapter for owners does not deal with it."
+        "analgesia, unless national derogations for emergencies. Euthanasia means a method "
+        "causing rapid, irreversible loss of consciousness with minimal pain and distress. The "
+        "chapter for owners does not deal with it."
     ),
     source_url="https://data.europa.eu/eli/reg/2026/1818/oj",
 )

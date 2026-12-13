@@ -504,13 +504,15 @@ WORKS: dict[str, SourceWork] = {
         body="Unione europea",
         title=(
             "Regolamento (UE) 2026/1818 del Parlamento europeo e del Consiglio, del 17 giugno "
-            "2026, relativo al benessere di cani e gatti e alla loro tracciabilità (GU L, "
-            "2026/1818, 10.8.2026)"
+            "2026, relativo al benessere di cani e gatti e alla loro tracciabilità"
         ),
         # No attribution sentence: EUR-Lex's notice asks none for acts; no «modificato» (an act
         # read in Italian is only summarised); no update line (Normativa, 13/12/2026).
-        via="EUR-Lex, archivio Cellar dell'Ufficio delle pubblicazioni dell'Unione europea",
-        source_note="copia non ufficiale; fa fede solo la Gazzetta ufficiale dell'Unione europea",
+        via="Ufficio delle pubblicazioni dell'Unione europea",
+        source_note=(
+            "GU L 2026/1818 del 10.8.2026, testo italiano; copia non ufficiale: fa fede solo la "
+            "Gazzetta ufficiale dell'Unione europea"
+        ),
         read_on="2026-12-13",
         url="https://data.europa.eu/eli/reg/2026/1818/oj",
     ),
