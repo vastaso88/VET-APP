@@ -194,7 +194,7 @@ def test_boe_entries_carry_the_sentence_the_link_and_modified(build: ModuleType)
     from packages.core.domain.knowledge.source_works import WORKS
 
     boe = [work for work in WORKS.values() if work.via and work.via.startswith("BOE")]
-    assert len(boe) == 2
+    assert len(boe) == 1  # Ley 7/2023; the EU regulation comes from EUR-Lex (13/12/2026)
     for work in boe:
         text = build.sources_page.entry(work)
         assert (

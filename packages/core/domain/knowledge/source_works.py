@@ -496,24 +496,20 @@ WORKS: dict[str, SourceWork] = {
             "1398:1~art659!vig="
         ),
     ),
+    # Re-read in full from the Publications Office (Cellar, CELEX 32026R1818, Italian text,
+    # 13/12/2026), no longer from the BOE copy (owner's choice, 13/12/2026). ELI written in the act:
+    # http://data.europa.eu/eli/reg/2026/1818/oj. Reuse: Decision 2011/833/EU.
     "eu-reg-2026-1818-benessere-cani-gatti": SourceWork(
         kind="official",
         body="Unione europea",
-        title="Reglamento (UE) 2026/1818 - Bienestar de los perros y los gatos y su trazabilidad",
-        via="BOE, Boletín Oficial del Estado",
-        source_note=(
-            "texto original del DOUE n. 1818 del 10.8.2026, copia informativa; fa fede la "
-            "Gazzetta ufficiale dell'Unione europea"
+        title=(
+            "Regolamento (UE) 2026/1818 del Parlamento europeo e del Consiglio, del 17 giugno "
+            "2026, relativo al benessere di cani e gatti e alla loro tracciabilità"
         ),
-        read_on="2026-11-22",
-        attribution_statement=_BOE_STATEMENT,
-        attribution_url=_BOE_URL,
-        attribution_linked=_BOE_AGENCY,
-        adapted=True,
-        # the saved copy of the page (22/11/2026) shows no update date (doc 20 §4.5, 13/12)
-        text_kind="original",
-        update_date_absent=True,
-        url="https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81291",
+        via="EUR-Lex, Ufficio delle pubblicazioni dell'Unione europea",
+        source_note="GU L 2026/1818 del 10.8.2026, testo italiano",
+        read_on="2026-12-13",
+        url="https://eur-lex.europa.eu/eli/reg/2026/1818/oj",
     ),
     "es-ley-7-2023": SourceWork(
         kind="official",

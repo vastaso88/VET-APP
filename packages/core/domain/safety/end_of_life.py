@@ -20,24 +20,32 @@ from packages.core.domain.safety.emergency_patterns import normalize_for_matchin
 
 # Shown UNDER the answer, never in it: the measures of 25/11/2026 say that a law named in the
 # text makes it cold (today's answer preferred 13 to 0). Official acts read by Cercafonti on
-# 21-22/11/2026, with Normativa's limits (25/11/2026): the Regulation binds breeders, shops and
-# shelters, from 31 August 2029, dogs and cats only, and the BOE copy is informative; the Spanish
+# 21-22/11/2026, with Normativa's limits (25/11/2026); the Regulation re-read in full from the
+# Publications Office (Cellar, Italian text, 13/12/2026): euthanasia sits in chapter II (operators:
+# breeders, shops, shelters), art. 16(1)(c), applying from 31 August 2029 (the rest of the act
+# from 31 August 2028); chapter III, for owners, does not cover it; dogs and cats only. The Spanish
 # law is a definition for Spain, the German one is on killing vertebrates. None of them speaks of
 # a sedative. Titles in the language of the act. Article 11 of the European Convention (law
 # 201/2010) could not be read: it is not here.
 _REGULATION_2026_1818 = EvidenceSource(
     work_ids=("eu-reg-2026-1818-benessere-cani-gatti",),
-    title="Reglamento (UE) 2026/1818, art. 3 w) (bienestar de perros y gatos)",
-    journal="BOE, texto original del DOUE n. 1818 del 10.8.2026 (copia informativa)",
+    title=(
+        "Regolamento (UE) 2026/1818, art. 4 w) e art. 16, par. 1, lett. c) (benessere di cani e "
+        "gatti)"
+    ),
+    journal="GU L 2026/1818 del 10.8.2026, EUR-Lex",
     year=2026,
     tier="A",
     access_depth="A",
     species="other",
     snippet=(
-        "Defines euthanasia: a method that brings a rapid and irreversible loss of consciousness "
-        "with the least pain and distress. It binds operators, not owners."
+        "For operators such as breeders, shops and shelters, from 31 August 2029: when a dog or "
+        "cat cannot recover and is in severe pain or suffering, a vet must be consulted without "
+        "undue delay to decide on euthanasia and, if so, to perform it under anaesthesia and "
+        "analgesia. Euthanasia means a method causing rapid, irreversible loss of consciousness "
+        "with minimal pain and distress. The chapter for owners does not deal with it."
     ),
-    source_url="https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81291",
+    source_url="https://eur-lex.europa.eu/eli/reg/2026/1818/oj",
 )
 _LEY_7_2023 = EvidenceSource(
     work_ids=("es-ley-7-2023",),
