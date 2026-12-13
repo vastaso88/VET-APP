@@ -236,7 +236,66 @@ _PROFESSIONAL = _words(
     r"concors[oi] pubblic[oi]",
     r"esame di stato",
     r"deontolog\w*",
+    # Collaudo giro 13 (phone, Home with no animals): «Convegno Veterinaria in azione, 24 gennaio a
+    # Padova [SAVE THE DATE]». Meetings and courses are for the trade, not for owners.
+    r"convegn[oi]",
+    r"congress[oi]",
+    r"save the date",
+    r"webinar",
+    r"seminari[oi]?",
+    r"simposi[oi]",
+    r"tavola rotonda",
+    r"giornata di studio",
+    r"addetti ai lavori",
+    r"operatori del settore",
 )
+
+
+# Food and farming, not companion animals (collaudo giro 13: a video on the «senza antibiotici»
+# label of meat, eggs and milk reached «Generale» through «veterinari…»). Only a story that names
+# no companion animal goes: «latte per gattini» names one and stays.
+_FOOD_AND_FARMING = _words(
+    r"carne",
+    r"carni",
+    r"uova",
+    r"latte",
+    r"formagg\w*",
+    r"salum\w*",
+    r"etichett\w*",
+    r"alimenti di origine animale",
+    r"sicurezza alimentare",
+    r"filiera\w*",
+    r"zootecn\w*",
+    r"allevament\w* (?:intensiv\w*|di bovini|di suini|avicol\w*)",
+    r"bovin\w*",
+    r"suin\w*",
+    r"avicol\w*",
+    r"pollame",
+    r"ovin\w*",
+    r"caprin\w*",
+    r"peste suina",
+    r"aviaria",
+    r"acquacoltura",
+    r"molluschi",
+    r"api(?:coltura|coltori)",
+)
+
+
+# Food for pets is the owners' business: a recall of a pet food stays.
+_PET_FOOD = _words(
+    r"pet ?food",
+    r"crocchett\w*",
+    r"cibo per (?:cani|gatti|animali)",
+    r"mangim\w* per",
+    r"alimenti per (?:cani|gatti|animali)",
+    r"umido per",
+)
+
+
+def is_food_or_farming(text: str) -> bool:
+    """About food or farm animals, not about food for pets (a «Generale» story with this goes)."""
+    lowered = text.casefold()
+    return _FOOD_AND_FARMING.search(lowered) is not None and not _PET_FOOD.search(lowered)
 
 
 def is_professional(text: str) -> bool:
@@ -266,6 +325,6 @@ def categories_for(title: str, summary: str = "") -> list[str]:
     ]
     if matched:
         return matched
-    if _GENERAL.search(text):
+    if _GENERAL.search(text) and not is_food_or_farming(text):
         return ["Generale"]
     return []

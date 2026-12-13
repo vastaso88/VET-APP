@@ -45,11 +45,21 @@ _BEHAVIOUR = re.compile(
     r"jou(?:e|er|ent|ets?)|comportamiento\w*|miedo\w*|ansiedad|agresi\w*|muerd\w*|grun\w*|"
     r"arana\w*|ladr\w*|escond\w*|jueg\w*)\b"
 )
+# A question on the law: duties, fines, laws, reports, the ASL and the like, in the five
+# languages. Not a word that only sounds legal (Normativa, 13/12): «¿Es seguro darle uvas?» is
+# «is it safe», and «può essere responsabile del suo comportamento» is a cause, not a liability.
+# «responsabil…» counts only as a liability («responsabilità», «chi è responsabile», «sono
+# responsabile se / dei danni»), «seguro» only as an insurance («un seguro», «seguro de…»).
 _LAW_QUESTION = re.compile(
-    r"\b(?:legge|leggi|obblig\w*|denunc\w*|assicuraz\w*|asl|multa|sanzion\w*|responsabil\w*|"
-    r"law|laws|legal\w*|duty|duties|insurance|fined|liab\w*|gesetz\w*|pflicht\w*|"
-    r"versicherung|anzeige|loi|lois|obligation\w*|assurance|declar\w*|ley|leyes|obligaci\w*|"
-    r"seguro|denuncia\w*)\b"
+    r"\b(?:legge|leggi|obblig\w*|denunc\w*|assicuraz\w*|asl|multa|multe|sanzion\w*|"
+    r"normativ\w*|regolamento|ordinanz\w*|responsabilita|"
+    r"chi (?:e|sarebbe|ne risponde) responsabile|"
+    r"(?:sono|sei|siamo|e|sarei|saro) (?:io )?responsabil[ei] (?:se|per|dei|del|di cio)|"
+    r"law|laws|legal\w*|duty|duties|insurance|fined|fines|liab\w*|regulations?|"
+    r"\w*gesetz\w*|\w*pflicht(?!bewusst)\w*|\w*versicherung|anzeige|\w*bussgeld\w*|verordnung\w*|haftung|"
+    r"loi|lois|obligation\w*|assurance|declar\w*|amende\w*|reglement\w*|responsabilite|"
+    r"ley|leyes|obligaci\w*|multas?|sancion\w*|reglamento\w*|responsabilidad|"
+    r"(?:un|el|del|al|su|mi|tu) seguro|seguro (?:de|obligatorio)|denuncia\w*)\b"
 )
 _DOG_AND_CHILDREN = (
     "Dogs and children",
@@ -100,10 +110,15 @@ _COUNTRY_NAMES = {
 }
 
 
+def asks_about_the_law(message: str) -> bool:
+    """Duties, fines, laws, reports, the ASL and the like (see _LAW_QUESTION)."""
+    return bool(_LAW_QUESTION.search(normalize_for_matching(message)))
+
+
 def owners_country_for_the_law(message: str, country: str | None) -> str | None:
     """The name of the owner's country when the message asks what the law says (None for any
     other question, or when the app sent no country we know)."""
-    if not country or not _LAW_QUESTION.search(normalize_for_matching(message)):
+    if not country or not asks_about_the_law(message):
         return None
     return _COUNTRY_NAMES.get(country)
 
