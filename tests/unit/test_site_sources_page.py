@@ -272,6 +272,24 @@ def test_a_cc_by_year_is_s_d_only_where_the_data_say_there_is_none(build: Module
     )
 
 
+def test_a_cc_by_2_or_3_entry_needs_its_copyright_notice(build: ModuleType) -> None:
+    base = _complete()[0].model_copy(update={"copyright_notice": None})
+    marker = "[da verificare: avviso di copyright]"
+
+    for version in ("2.0", "3.0"):
+        work = base.model_copy(update={"licence_version": version})
+        assert marker in build.sources_page.entry(work)
+        assert marker not in build.sources_page.entry(
+            work.model_copy(update={"copyright_notice_absent": True})
+        )
+        assert marker not in build.sources_page.entry(
+            work.model_copy(update={"copyright_notice": "© 2013 The Authors"})
+        )
+    assert marker not in build.sources_page.entry(
+        base.model_copy(update={"licence_version": "4.0"})
+    )
+
+
 def test_mattilsynet_entries_use_its_own_citation_form(build: ModuleType) -> None:
     from packages.core.domain.knowledge.source_works import WORKS
 

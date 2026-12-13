@@ -106,6 +106,9 @@ def _date(iso: str | None, what: str = "data di lettura") -> str:
     return f"{day}/{month}/{year}"
 
 
+_NOTICE_REQUIRED = frozenset({"2.0", "3.0"})
+
+
 def _cc_by(work: Any) -> str:
     if work.year:
         year = str(work.year)
@@ -120,6 +123,9 @@ def _cc_by(work: Any) -> str:
         parts.append(missing("rivista o ente"))
     if work.copyright_notice:
         parts.append(_e(_sentence(work.copyright_notice)))
+    elif work.licence_version in _NOTICE_REQUIRED and not work.copyright_notice_absent:
+        # CC BY 2.0/3.0 §4(b): the notice must be kept in the entry, a link is not enough
+        parts.append(missing("avviso di copyright"))
     version = _e(work.licence_version) if work.licence_version else missing("versione")
     parts += [f"Licenza CC BY {version}.", MODIFIED]
     parts.append(_link(work.url, OPEN, "collegamento al documento originale"))

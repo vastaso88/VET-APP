@@ -67,6 +67,9 @@ class SourceWork(BaseModel):
     url: str | None = None
     licence_version: str | None = None
     copyright_notice: str | None = None
+    # cc_by 2.0/3.0: the article's XML carries no copyright notice (recorded after reading it);
+    # without this flag a 2.0/3.0 entry with no notice keeps the page back (doc 20, 13/12/2026)
+    copyright_notice_absent: bool = False
     attribution_statement: str | None = None
     attribution_url: str | None = None
     attribution_linked: str | None = None
