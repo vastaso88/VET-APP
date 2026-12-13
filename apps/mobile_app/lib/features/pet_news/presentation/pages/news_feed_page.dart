@@ -328,14 +328,19 @@ List<PetNewsItem> pickNewsCards({
   Set<String> avoidLinks = const {},
   bool requireGeneric = true,
 }) {
-  final shuffled = List<PetNewsItem>.of(candidates)..shuffle(random);
+  // One card per link: the pool holds a story once per category it belongs to (a story on dogs
+  // and cats came twice in «Tutti», collaudo giro 13).
+  final links = <String>{};
+  final shuffled = (List<PetNewsItem>.of(candidates)..shuffle(random))
+      .where((item) => links.add(item.sourceUrl))
+      .toList();
   final fresh = shuffled.where((item) => !avoidLinks.contains(item.sourceUrl)).toList();
   final source = fresh.length >= min(count, shuffled.length) ? fresh : shuffled;
   final picked = source.take(count).toList();
 
   if (requireGeneric && picked.isNotEmpty && !picked.any((item) => item.species == 'Generale')) {
     for (final item in shuffled) {
-      if (item.species == 'Generale') {
+      if (item.species == 'Generale' && !picked.any((p) => p.sourceUrl == item.sourceUrl)) {
         picked[picked.length - 1] = item;
         break;
       }

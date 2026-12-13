@@ -90,9 +90,27 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
   /// The owner's message being edited (its text is in the composer).
   ChatMessage? _editingMessage;
 
+  /// True while the list shows its last message: when the keyboard opens and the list gets
+  /// shorter, it goes on showing it (owner's phone, 13/12: the reply was there, out of view).
+  bool _atEnd = true;
+  double? _listHeight;
+
+  void _onListScroll() {
+    final position = _scrollController.position;
+    _atEnd = position.pixels >= position.maxScrollExtent - 24;
+  }
+
+  /// Called while the list lays out, with the height it has.
+  void _listHeightIs(double height) {
+    final before = _listHeight;
+    _listHeight = height;
+    if (before != null && height < before && _atEnd) _scrollToBottom();
+  }
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onListScroll);
     // Deferred to after this frame: marking the conversation as opened
     // notifies ChatDemoStore listeners, which must not happen while this
     // page itself is still being built during a route transition.
@@ -550,7 +568,9 @@ class _SuccessConversationView extends StatelessWidget {
                       // In Ricordi there is no field to write in.
                       field: inMemories ? null : composerController,
                     )
-                  : ListView.separated(
+                  : LayoutBuilder(builder: (context, box) {
+                      state?._listHeightIs(box.maxHeight);
+                      return ListView.separated(
                       controller: scrollController,
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,
@@ -595,7 +615,8 @@ class _SuccessConversationView extends StatelessWidget {
                       },
                       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                       itemCount: totalItems,
-                    ),
+                    );
+                    }),
             ),
             Padding(
               // The line under the field closes the block: a small bottom margin keeps

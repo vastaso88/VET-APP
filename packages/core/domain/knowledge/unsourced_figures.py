@@ -145,3 +145,69 @@ def without_unsourced_figures(
                 line = "".join(pieces)
         lines.append(line)
     return without_sentences("\n".join(lines), unsourced)
+
+
+# Giro 14 retry (13/12/2026): «In Italia ogni morso di cane va segnalato al servizio veterinario
+# della ASL del tuo comune, di solito entro poche ore o al massimo entro la giornata». A time
+# limit for a report to an office is said only when a note gives it: otherwise the duty stays,
+# without it. All three in one sentence: the report, the office and the time limit.
+_A_REPORT = re.compile(
+    r"\b(?:segnalat\w*|segnalar\w*|segnala|segnalo|segnalazion\w*|denunc\w*|notific\w*|"
+    r"reported|report it|to report|reporting|notif(?:y|ied)|melden|gemeldet|anzeigen|"
+    r"angezeigt|declare\w*|declarar\w*|declarad\w*|declaree?s?|signale\w*|signaler)\b"
+)
+_AN_AUTHORITY = re.compile(
+    r"\b(?:asl|ats|usl|servizio veterinario|(?:al|il|del|dal) comune|polizia|carabinieri|vigili|"
+    r"authorit\w*|council|police|public health|behorde\w*|amtstierarzt\w*|veterinaramt|"
+    r"gemeinde|polizei|mairie|prefecture|gendarmerie|services? veterinaires?|ayuntamiento|"
+    r"autoridad\w*|policia)\b"
+)
+_TIME_UNIT = (
+    r"(?:or[ae]|giorn\w*|giornata|settiman\w*|hours?|days?|weeks?|stunden?|tage?n?|wochen?|"
+    r"heures?|jours?|semaines?|horas?|dias?|semanas?)"
+)
+_A_DEADLINE = re.compile(
+    r"(?:,\s*|\s+)(?:(?:di solito|in genere|normalmente|generalmente|solitamente|usually|"
+    r"typically|normally|generally|meist(?:ens)?|normalerweise|en general|generalement|"
+    r"habituellement|por lo general)\s+)?"
+    r"(?:entro|within|innerhalb(?: von)?|binnen|dans les|dans un delai de|sous|dentro de|"
+    r"en un plazo de|en las)\s+"
+    rf"(?:[^,.;:!?\n]{{0,30}}?\b{_TIME_UNIT}\b)"
+    rf"(?:\s+(?:o|or|oder|ou|o al massimo|or at most)\s+[^,.;:!?\n]{{0,30}}?\b{_TIME_UNIT}\b)?",
+)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+
+
+def without_unsourced_deadlines(answer: str, sourced_text: str) -> str:
+    """The reply without the time limit of a report to an office that no note given here
+    states. Only a sentence that names the report, the office and the time limit is touched."""
+    sourced = normalize_for_matching(sourced_text)
+    sourced_figures = _figures(sourced)
+
+    def fixed(sentence: str) -> str:
+        folded = normalize_for_matching(sentence)
+        if len(folded) != len(sentence) or not (
+            _A_REPORT.search(folded) and _AN_AUTHORITY.search(folded)
+        ):
+            return sentence
+        pieces, last = [], 0
+        for match in _A_DEADLINE.finditer(folded):
+            phrase = match.group(0).strip(" ,")
+            numbers = _figures(phrase)
+            # the notes are in English: «entro 15 giorni» is sourced by «within 15 days»
+            if phrase in sourced or (numbers and numbers <= sourced_figures):
+                continue
+            pieces.append(sentence[last : match.start()])
+            last = match.end()
+        pieces.append(sentence[last:])
+        return "".join(pieces)
+
+    lines = []
+    for line in answer.split("\n"):
+        parts = _SENTENCE.split(line)
+        spaces = _SENTENCE.findall(line)
+        out = fixed(parts[0])
+        for space, part in zip(spaces, parts[1:], strict=True):
+            out += space + fixed(part)
+        lines.append(out)
+    return "\n".join(lines)

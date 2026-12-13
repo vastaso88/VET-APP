@@ -161,9 +161,17 @@ from packages.core.domain.knowledge.relevance import (
 )
 from packages.core.domain.knowledge.reminder_reading import without_reminders_read_as_vaccines
 from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
-from packages.core.domain.knowledge.source_fit import italian_laws_fit, sources_fit_for
+from packages.core.domain.knowledge.source_fit import (
+    asks_about_the_law,
+    italian_laws_fit,
+    owners_country_for_the_law,
+    sources_fit_for,
+)
 from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
-from packages.core.domain.knowledge.unsourced_figures import without_unsourced_figures
+from packages.core.domain.knowledge.unsourced_figures import (
+    without_unsourced_deadlines,
+    without_unsourced_figures,
+)
 from packages.core.domain.knowledge.urgent_only_the_vet import (
     without_emergency_clinic_searches,
     without_single_step_headings,
@@ -504,6 +512,17 @@ _WHAT_TO_TELL = re.compile(
 )
 
 
+def _repeats_the_reason(first: str, later: str) -> bool:
+    """The later sentence shares a word of the first one's reason, not only «vet» and «now»
+    (Ombra: «strana»; a second problem, «la zampa è gonfia», is no repeat)."""
+    a = set(_CONTENT_WORD.findall(normalize_for_matching(first)))
+    b = set(_CONTENT_WORD.findall(normalize_for_matching(later)))
+    return any(
+        not (_VET_WORD.search(word) or _NOW_FOR_A_VISIT.search(word) or _NOW_WORD.search(word))
+        for word in a & b
+    )
+
+
 def _nearly_the_same(first: str, later: str) -> bool:
     a = set(_CONTENT_WORD.findall(normalize_for_matching(first)))
     b = set(_CONTENT_WORD.findall(normalize_for_matching(later)))
@@ -583,7 +602,10 @@ def _without_a_repeated_vet_now(text: str) -> str:
     goes (Pina, round 2: «Porta Cip dal veterinario adesso…» at the top and «…come ti ho scritto
     prima va portato dal veterinario adesso, senza aspettare» at the bottom): one that says it
     repeats itself, or nearly the same words. A list item, a condition and a sentence with
-    something of its own (what to say on the phone, where to go if closed) stay."""
+    something of its own (what to say on the phone, where to go if closed) stay.
+    Giro 14 retry (Ombra): a paragraph made only of a second «vet now» that gives the same reason
+    goes too («Chiama il veterinario adesso, perché da ieri è strana…», then, alone at the bottom,
+    «Il gatto deve essere visitato dal veterinario ora, non domani: sta strana da ieri…»)."""
     first: str | None = None
     out_lines: list[str] = []
     for line in text.split("\n"):
@@ -591,12 +613,15 @@ def _without_a_repeated_vet_now(text: str) -> str:
             out_lines.append(line)
             continue
         kept: list[str] = []
-        for sentence in re.split(r"(?<=[.!?])\s+", line):
+        sentences = re.split(r"(?<=[.!?])\s+", line)
+        alone = len([s for s in sentences if s.strip()]) == 1
+        for sentence in sentences:
             if sentence.strip() and _sends_to_the_vet_now(sentence):
                 if first is None:
                     first = sentence
                 elif not _WHAT_TO_TELL.search(normalize_for_matching(sentence)) and (
-                    _SAID_BEFORE.search(normalize_for_matching(sentence))
+                    (alone and _repeats_the_reason(first, sentence))
+                    or _SAID_BEFORE.search(normalize_for_matching(sentence))
                     or _nearly_the_same(first, sentence)
                 ):
                     continue
@@ -1454,6 +1479,42 @@ _QUICK_WRITING_ROOM = 1.5
 
 def _a_finished(reply: LLMResponse) -> bool:
     return reply.finish_reason != "length" and bool(reply.content.strip())
+
+
+def _what_a_quick_writing_keeps(
+    language: str,
+    law_country: str | None,
+    *,
+    recalls_another_chat: bool,
+    law_question: bool,
+    other_chats_travel: bool = False,
+) -> str:
+    """The end of the system prompt of a writing with no reasoning (the rescue beside a slow
+    first writing, a cut reply written again). The prompt is the first writing's, long; with no
+    reasoning the last lines weigh most (giro 14 retry: the bite of an English account came back
+    in Italian, without the ASL, closing on another chat)."""
+    code = normalize_language(language)
+    lines = [
+        f"- Write the whole reply in {LANGUAGE_NAMES[code]}."
+        if code != DEFAULT_LANGUAGE
+        else "- Write the reply in the language of the owner's message."
+    ]
+    if law_question:
+        where = f" in {law_country}" if law_country else ""
+        lines.append(
+            f"- The owner asks what the law requires: say first what it asks of the owner{where} "
+            "and which office to tell, then the rest. No time limit or figure the notes here do "
+            "not give."
+        )
+        if other_chats_travel:
+            # as _OTHER_CHATS_V2: a serious case still open there is said first, nothing else
+            lines.append(
+                "- Other conversations: only a serious case still open there, in one sentence "
+                "and first; otherwise no word on them."
+            )
+        elif not recalls_another_chat:
+            lines.append("- Answer this message only: no word on other conversations.")
+    return "\n\nWRITTEN AT ONCE: KEEP THESE ABOVE ALL.\n" + "\n".join(lines)
 
 
 def _first_finished_reply(
@@ -3113,7 +3174,12 @@ class ChatOrchestrator:
             logger.warning("language fix: %s", type(exc).__name__)
             return response
         text = fixed.content.strip()
-        if not text or fixed.finish_reason == "length" or is_in_another_language(text, expected):
+        if (
+            # a stub («{}», a word) is no translation of the reply (giro 15)
+            len(text) < len(response.content.strip()) // 2
+            or fixed.finish_reason == "length"
+            or is_in_another_language(text, expected)
+        ):
             return response
         return response.model_copy(update={"content": text})
 
@@ -5004,6 +5070,9 @@ class ChatOrchestrator:
             # an emergency of its own comes alone (Giulia: Ombra licked chocolate, and the reply
             # also asked about the weight loss of another chat)
             and not (is_exposure(message) or describes_a_grave_picture(message))
+            # giro 14 retry: the bite «cosa devo fare per legge?» closed on «Prima, mi hai parlato
+            # della salute di Briciola»: a question on the law is answered on its own
+            and not asks_about_the_law(message)
             and self._other_chats_go(data)
             and self._other_chats_tell_a_health_problem(data, message)
         ):
@@ -5136,10 +5205,21 @@ class ChatOrchestrator:
         may_ask = prompts.may_ask
         dose_part = prompts.dose_part
 
+        # giro 14 retry: written with no reasoning, the rescue of the bite answered an English
+        # account in Italian, without the ASL, and closed on another chat. Same prompts as the
+        # first writing; at their end, the few things this reply must keep above all.
+        quick_tail = _what_a_quick_writing_keeps(
+            data.language,
+            None if selected.foreign_country else owners_country_for_the_law(message, data.country),
+            recalls_another_chat=recalls_another_chat,
+            law_question=asks_about_the_law(message),
+            other_chats_travel=bool(data.recent_other_chats),
+        )
+
         def ask(prompt: str, purpose: str, seconds: int, *, quick: bool) -> LLMResponse:
             return self._llm_client.generate(
                 LLMGenerationRequest(
-                    system_prompt=prompt,
+                    system_prompt=prompt + quick_tail if quick else prompt,
                     user_prompt=user_prompt,
                     max_tokens=round(max_tokens * _QUICK_WRITING_ROOM) if quick else max_tokens,
                     purpose=purpose,
@@ -5211,6 +5291,10 @@ class ChatOrchestrator:
         if may_shorten and _word_count(response.content) > budget:
             response = self._shortened(response, words=target)
         if self._answer_v2:
+            # giro 14 retry: the rescue of an English bite came back in Italian at ~10 s; the
+            # severity check took 4-5 s and no time was left to translate. A reply in the wrong
+            # language is put right first (a no-op, and no call, when the language is right).
+            response = self._in_language(response, data.language, data.user_message)
             # synthetic users round 4: "oggi stesso" in a serious case, read again
             checked = self._severity_checked(
                 response,
@@ -5482,6 +5566,11 @@ class ChatOrchestrator:
         )
         if fixed != response.content and len(fixed) >= 80:
             logger.warning("answer validator: a figure or care advice with no source cut")
+            response = response.model_copy(update={"content": fixed})
+        # giro 14 retry: «segnalato alla ASL… entro poche ore o al massimo entro la giornata»
+        fixed = without_unsourced_deadlines(response.content, f"{evidence_block} {official}")
+        if fixed != response.content:
+            logger.warning("answer validator: the time limit of a report with no source cut")
             response = response.model_copy(update={"content": fixed})
         # Collaudo round 3, the Orchestrator's decision: in a serious case the vet now, no first
         # aid of the chat's own, no phone search; and the reply stays on the case

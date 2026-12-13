@@ -403,6 +403,18 @@ _OWNERS_GENDER_UNKNOWN = (
     "'sola/solo', 'preoccupata/preoccupato'; the same in Spanish and French): use a form that "
     "assumes none ('Mantieni la calma', 'decidere senza un parere', 'è normale preoccuparsi')."
 )
+# Giro 14 retry (13/12): «quante pastiglie darle» for Brio, a male; «Dille esattamente…» for the
+# vet; Argo4's «portalo subito o chiama» with no place; «Porta con te la lettiera o un suo
+# ricordo».
+_THE_ANIMAL_THE_VET_AND_WHERE = (
+    "THE ANIMAL, THE VET AND WHERE TO GO. Pronouns and agreement for the animal follow the "
+    "'Sex' line of the profile (Italian 'dargli', 'portalo' for a male, 'darle', 'portala' for "
+    "a female); with no Sex line, use its name rather than a gendered pronoun where you can. "
+    "The vet's gender is unknown: never 'dille' or 'chiamala' for the vet, name the vet "
+    "('spiega al veterinario'). A sentence that sends the owner somewhere says where (their "
+    "own vet or a veterinary clinic), never 'portalo subito o chiama' alone. What the owner "
+    "noticed is told to the vet in words: never ask them to bring the litter tray."
+)
 # Collaudo round 2 (Chloe, F38): «tu» inside replies with «vous» and «Sie».
 _ONE_FORM_OF_ADDRESS = (
     "ONE FORM OF ADDRESS. Keep one form of address through the whole reply: the one the owner "
@@ -1047,6 +1059,7 @@ def build_system_prompt(
         parts.append(_SIZES_NEED_A_SOURCE)
         parts.append(_CHECK_BEFORE_ALARM)
         parts.append(_OWNERS_GENDER_UNKNOWN)
+        parts.append(_THE_ANIMAL_THE_VET_AND_WHERE)
         parts.append(_ONE_FORM_OF_ADDRESS)
         parts.append(_DOUBT_STAYS_DOUBT)
         parts.append(_SERIOUS_CASE_ONLY_THE_VET)
