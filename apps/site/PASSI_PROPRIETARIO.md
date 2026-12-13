@@ -10,13 +10,13 @@ Il sito sta su **Firebase Hosting** (Google), piano gratuito (Spark: dominio per
 
 Il generatore pubblica solo le pagine pronte: nessun segno aperto e nessun collegamento verso una pagina non pubblicata.
 
-| Pagina | Oggi | Il giorno del via, con la data |
+| Pagina | Oggi | Il giorno del via, con le date |
 |---|---|---|
 | Home (`/it/`) | esce | esce |
-| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data | esce |
+| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`) | esce |
 | Cancellazione dell'account (`/it/cancellazione-account/`) | ferma: rimanda all'informativa | esce |
 | Avviso sull'intelligenza artificiale (`/it/avviso-ia/`) | ferma: rimanda all'informativa | esce |
-| Fonti e licenze (`/it/fonti-e-licenze/`) | ferma: manca solo la data | esce |
+| Fonti e licenze (`/it/fonti-e-licenze/`) | ferma: manca solo la sua data (`DATA_FONTI`) | esce |
 | Assistenza (`/it/supporto/`) | ferma: punti in attesa del codice (cancellazione automatica, ciò che resta disponibile) | resta ferma finché la Normativa non li chiude |
 | Termini (`/it/termini/`) | ferma: 37 punti aperti (prezzi, preavviso, recesso, punti ⚖ della Normativa) | resta ferma |
 
@@ -30,7 +30,9 @@ I dati della società sono nel file `.local/site/owner.env` di questo computer, 
 
 Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è ancora valido (`npx firebase-tools login:list`). Se non lo è, il nuovo accesso lo fai tu (`npx firebase-tools login`), io non inserisco password.
 
-1. **Data.** Aggiungi in `.local/site/owner.env` la riga `QUOKKA_SITE_DATA=GG/MM/AAAA` (per esempio `QUOKKA_SITE_DATA=20/12/2026`), lo stesso formato delle date di lettura nella pagina delle fonti. La stessa data va su informativa, fonti e licenze e (quando uscirà) assistenza.
+1. **Date.** Aggiungi in `.local/site/owner.env` due righe, nel formato GG/MM/AAAA delle date di lettura nella pagina delle fonti (per esempio con il 20/12/2026):
+   - `QUOKKA_SITE_DATA=20/12/2026`: data dei testi legali (informativa e, quando uscirà, assistenza). Cambia solo quando cambia il loro testo.
+   - `QUOKKA_SITE_DATA_FONTI=20/12/2026`: data dell'elenco «Fonti e licenze». Cambia ogni volta che l'elenco cambia (una fonte nuova o tolta), senza toccare la data dell'informativa.
 2. **Build di rilascio**, dalla cartella del progetto, sullo stesso commit che porta le note della chat in produzione (la pagina delle fonti si genera dalle note, deve combaciare):
 
    ```bash
@@ -52,7 +54,7 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
    - le intestazioni di sicurezza ci sono (mai verificate finora: in locale Firebase non le mostra) e i collegamenti del menu portano solo a pagine pubblicate.
 5. **Dominio** (parte C, la fai tu su Firebase e Aruba): servono da 15 minuti a qualche ora, il lucchetto HTTPS a volte arriva entro 24 ore. Poi controlla di nuovo le pagine del punto 4 su `https://quokkapet.net`.
 6. **Solo dopo il punto 5**, la build dell'app con `--dart-define=SOURCES_PAGE_ONLINE=true`. La voce «Fonti e licenze» delle Impostazioni apre `https://quokkapet.net/it/fonti-e-licenze/` (il dominio, non `quokkapet.web.app`): se il dominio non risponde ancora, l'utente trova una pagina vuota. Quindi il giorno del via è «pochi minuti» per il sito, ma la build dell'app aspetta il dominio.
-7. **Regola di rilascio:** le note della chat con fonti CC BY o OGL vanno su `main` solo dopo che la pagina «Fonti e licenze» è online sul dominio. Ogni volta che le note cambiano, la pagina si ricostruisce e si ripubblica (punti 2-4) prima o insieme alle note.
+7. **Regola di rilascio:** le note della chat con fonti CC BY o OGL vanno su `main` solo dopo che la pagina «Fonti e licenze» è online sul dominio. Ogni volta che le note cambiano, si aggiorna `QUOKKA_SITE_DATA_FONTI` e la pagina si ricostruisce e si ripubblica (punti 2-4) prima o insieme alle note.
 
 ## C. Collegare quokkapet.net (Firebase + Aruba)
 
