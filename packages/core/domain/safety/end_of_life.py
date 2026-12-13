@@ -42,17 +42,17 @@ _REGULATION_2026_1818 = EvidenceSource(
 _LEY_7_2023 = EvidenceSource(
     work_ids=("es-ley-7-2023",),
     title="Ley 7/2023, art. 3 z) (bienestar de los animales, España)",
-    journal="BOE, texto consolidado, carácter informativo",
+    journal="BOE, texto original publicado",
     year=2023,
     tier="A",
     access_depth="A",
     species="other",
     snippet=(
         "Euthanasia: assessed and done by a vet, with clinical methods that are painless and not "
-        "cruel, to spare a useless suffering from a severe, lasting illness with no cure, "
+        "cruel, to spare a useless suffering from a severe, lasting condition with no cure, "
         "certified by vets."
     ),
-    source_url="https://www.boe.es/buscar/act.php?id=BOE-A-2023-7936",
+    source_url="https://www.boe.es/buscar/doc.php?id=BOE-A-2023-7936",
 )
 _TIERSCHG_4 = EvidenceSource(
     work_ids=("de-tierschg-4",),

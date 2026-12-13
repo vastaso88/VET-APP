@@ -107,7 +107,11 @@ def _date(iso: str | None, what: str = "data di lettura") -> str:
 
 
 def _cc_by(work: Any) -> str:
-    year = str(work.year) if work.year else missing("anno")
+    if work.year:
+        year = str(work.year)
+    else:
+        # «s.d.» only where the data record that there is no year to cite (§4.5)
+        year = "s.d." if work.no_year else missing("anno")
     title = f"<em>{_e(_sentence(work.title))}</em>" if work.title else missing("titolo")
     parts = [f"{authors_text(work)} ({year}).", title]
     if work.journal:
@@ -138,6 +142,16 @@ def _ogl(work: Any) -> str:
     )
 
 
+def _last_update(work: Any) -> str:
+    """« Ultimo aggiornamento: <date>.», or nothing for an original text whose page shows no
+    update date (§4.5, 13/12/2026). A consolidated text, or one whose page is not recorded as
+    lacking the date, gets the marker without one."""
+    if not work.updated_on and work.text_kind == "original" and work.update_date_absent:
+        return ""
+    updated = _date(work.updated_on, "data dell'ultimo aggiornamento")
+    return f" Ultimo aggiornamento: {updated}."
+
+
 def _official(work: Any) -> str:
     body = _e(work.body) if work.body else missing("ente")
     title = _e(work.title) if work.title else missing("atto o titolo")
@@ -156,8 +170,7 @@ def _official(work: Any) -> str:
             )
         else:
             statement += " " + missing("collegamento chiesto dai termini del sito")
-        updated = _date(work.updated_on, "data dell'ultimo aggiornamento")
-        parts.append(f'<span lang="es">{statement}</span>. Ultimo aggiornamento: {updated}.')
+        parts.append(f'<span lang="es">{statement}</span>.{_last_update(work)}')
     if work.kilde:
         # the body's own citation form: «(Kilde: Mattilsynet, address in full, date read)»
         address = _e(work.url) if work.url else missing("indirizzo della pagina")

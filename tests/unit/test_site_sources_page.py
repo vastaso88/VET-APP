@@ -178,7 +178,7 @@ def test_opening_text_is_normativa_s_with_the_contact_and_the_date(build: Module
     assert body.rstrip().endswith("Ultimo aggiornamento: [DATA].</p>\n</div>")
 
 
-def test_boe_entries_carry_the_sentence_the_link_and_the_last_update(build: ModuleType) -> None:
+def test_boe_entries_carry_the_sentence_the_link_and_modified(build: ModuleType) -> None:
     from packages.core.domain.knowledge.source_works import WORKS
 
     boe = [work for work in WORKS.values() if work.via and work.via.startswith("BOE")]
@@ -187,18 +187,76 @@ def test_boe_entries_carry_the_sentence_the_link_and_the_last_update(build: Modu
         text = build.sources_page.entry(work)
         assert (
             '<span lang="es">Basado en datos de la <a href="https://www.boe.es" rel="noopener">'
-            "Agencia Estatal Boletín Oficial del Estado</a></span>. Ultimo aggiornamento: "
+            "Agencia Estatal Boletín Oficial del Estado</a></span>."
         ) in text
         assert "Riassunto e tradotto da Quokka (modificato)." in text
         assert "Riassunto da Quokka." not in text
-    undated = boe[0].model_copy(update={"updated_on": None})
-    text = build.sources_page.entry(undated)
-    assert "Ultimo aggiornamento: [da verificare: data dell'ultimo aggiornamento]." in text
-    dated = boe[0].model_copy(update={"updated_on": "2026-11-21"})
-    assert "Ultimo aggiornamento: 21/11/2026." in build.sources_page.entry(dated)
+        # both are original texts whose pages show no update date (doc 20 §4.5, 13/12/2026)
+        assert work.text_kind == "original" and work.update_date_absent
+        assert "Ultimo aggiornamento" not in text and "[da verificare" not in text
     unlinked = boe[0].model_copy(update={"attribution_url": None})
     assert "[da verificare: collegamento chiesto dai termini del sito]" in (
         build.sources_page.entry(unlinked)
+    )
+
+
+@pytest.mark.parametrize(
+    ("text_kind", "absent", "updated_on", "expected"),
+    [
+        # a consolidated text owes its update date: missing, it blocks, even if marked absent
+        ("consolidated", True, None, "[da verificare: data dell'ultimo aggiornamento]"),
+        ("consolidated", False, "2023-03-29", "29/03/2023"),
+        # an original text may omit it only when its page is recorded as showing none
+        ("original", False, None, "[da verificare: data dell'ultimo aggiornamento]"),
+        ("original", True, None, None),
+        ("original", False, "2026-11-21", "21/11/2026"),
+        (None, True, None, "[da verificare: data dell'ultimo aggiornamento]"),
+    ],
+)
+def test_the_last_update_date_follows_the_kind_of_text(
+    build: ModuleType,
+    text_kind: str | None,
+    absent: bool,
+    updated_on: str | None,
+    expected: str | None,
+) -> None:
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    work = WORKS["es-ley-7-2023"].model_copy(
+        update={"text_kind": text_kind, "update_date_absent": absent, "updated_on": updated_on}
+    )
+    text = build.sources_page.entry(work)
+
+    if expected is None:
+        assert "Ultimo aggiornamento" not in text and "[da verificare" not in text
+    else:
+        assert f"</span>. Ultimo aggiornamento: {expected}. " in text
+
+
+@pytest.mark.parametrize(("text_kind", "ready"), [("consolidated", False), ("original", True)])
+def test_an_undated_boe_text_blocks_the_release_unless_it_is_an_original(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch, text_kind: str, ready: bool
+) -> None:
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    boe = WORKS["es-ley-7-2023"].model_copy(
+        update={"text_kind": text_kind, "update_date_absent": True, "updated_on": None}
+    )
+    lang = _lang_with([*_complete(), boe], build, monkeypatch)
+    build._VALUES.update({"DATA": "12 dicembre 2026"})
+
+    ready_slugs, held = build.ready_slugs(lang)
+
+    assert (_SLUG in ready_slugs) is ready and (_SLUG in held) is not ready
+
+
+def test_a_cc_by_year_is_s_d_only_where_the_data_say_there_is_none(build: ModuleType) -> None:
+    cc_by = _complete()[0].model_copy(update={"year": None})
+
+    assert "(s.d.)." in build.sources_page.entry(cc_by.model_copy(update={"no_year": True}))
+    assert "([da verificare: anno])." in build.sources_page.entry(cc_by)
+    assert "(2025)." in build.sources_page.entry(
+        _complete()[0].model_copy(update={"no_year": True})
     )
 
 

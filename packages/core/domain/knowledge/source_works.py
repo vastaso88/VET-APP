@@ -5,8 +5,10 @@ One entry per document, keyed by the Cercafonti registry id; a note names its do
 `EvidenceSource.work_ids`. The values were copied from the notes' source lines and from the
 Cercafonti registry (bibliographic data only); nothing is guessed. A field nobody has recorded
 stays None and the page shows «[da verificare: …]», which keeps the page from being published
-(apps/site/tools/build.py --release). In particular no CC BY version is recorded except where the
-registry states it: the version is read in each document before the page goes online (§4.5).
+(apps/site/tools/build.py --release). CC BY versions (Normativa, 13/12/2026, §4.5): read in the
+document's licence sentence or XML where that was read; otherwise the version the publisher
+declares in Crossref for the version of record, to be checked at the first reading of the XML
+(Cercafonti delivery `dati_fonti_2026_12_12.jsonl`). Without either, no version is recorded.
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ from typing import Literal
 from pydantic import BaseModel
 
 WorkKind = Literal["cc_by", "ogl", "official"]
+# An official text as published, or a consolidated version with later changes merged in.
+TextKind = Literal["original", "consolidated"]
 
 CC_BY_LICENCE_URLS = {
     "2.0": "https://creativecommons.org/licenses/by/2.0/",
@@ -42,6 +46,10 @@ class SourceWork(BaseModel):
     update (`attribution_statement`, its words `attribution_linked` linked to `attribution_url`,
     `updated_on`; `adapted`: the entry says «modificato»: BOE), or its own citation form
     «(Kilde: <kilde>, <address>, <date read>)» (`kilde`: Mattilsynet). Forms: §4.3.
+
+    Date of the last update (BOE, §4.5, 13/12/2026): due for a consolidated text; an original
+    text may go without it only when the page read shows none (`text_kind="original"` and
+    `update_date_absent`). In every other case a missing `updated_on` keeps the page back.
     """
 
     kind: WorkKind
@@ -53,6 +61,9 @@ class SourceWork(BaseModel):
     body: str | None = None
     journal: str | None = None
     year: int | None = None
+    # cc_by: no year to cite, so the page writes «s.d.» (§4.5: the licence does not ask for it);
+    # without this flag a missing year keeps the page back
+    no_year: bool = False
     url: str | None = None
     licence_version: str | None = None
     copyright_notice: str | None = None
@@ -61,6 +72,8 @@ class SourceWork(BaseModel):
     attribution_linked: str | None = None
     adapted: bool = False
     updated_on: str | None = None  # ISO date of the text's last update, where the terms ask
+    text_kind: TextKind | None = None
+    update_date_absent: bool = False  # the page read shows no update date (original texts)
     kilde: str | None = None
     via: str | None = None
     source_note: str | None = None
@@ -90,6 +103,7 @@ _BOE_STATEMENT = "Basado en datos de la Agencia Estatal Boletín Oficial del Est
 _BOE_URL = "https://www.boe.es"
 _BOE_AGENCY = "Agencia Estatal Boletín Oficial del Estado"
 _GOV_SCOT = "Scottish Government"
+_SCOT_RABBITS_YEAR = 2018  # «Published 6 April 2018» on the publication page (read 13/12/2026)
 _UK = "GOV.UK (Inghilterra)"  # the notes' source line: «Fonte: gov.uk (Inghilterra)»
 
 
@@ -126,6 +140,8 @@ def _cc_by(
     doi: str,
     *,
     more_authors: bool = False,
+    version: str | None = None,
+    copyright_notice: str | None = None,
 ) -> SourceWork:
     return SourceWork(
         kind="cc_by",
@@ -135,6 +151,8 @@ def _cc_by(
         journal=journal,
         year=year,
         url=f"https://doi.org/{doi}",
+        licence_version=version,
+        copyright_notice=copyright_notice,
     )
 
 
@@ -142,7 +160,12 @@ _ANIMALS = "Animals"
 _ANIMAL_WELFARE = "Animal Welfare"
 
 WORKS: dict[str, SourceWork] = {
-    # --- CC BY (Europe PMC open-access articles; the licence field says «cc by», no version)
+    # --- CC BY (Europe PMC open-access articles). Version and copyright notice from the XML for
+    # sand flies and Boseret; for the others the version is the one declared in Crossref for the
+    # version of record (content-version «vor», to check at the first XML reading), no
+    # copyright notice recorded. No version where Crossref declares none for the version of
+    # record: Curin 2017 (no licence), Salmonella 2021 and the two Betta articles 2024
+    # («unspecified»), Dirofilaria 2018 (only a «tdm» licence).
     "epmc-sand-flies-basic-information-on-the-vectors-of-leishmaniasis": _cc_by(
         "Sand flies: Basic information on the vectors of leishmaniasis and their interactions "
         "with Leishmania parasites",
@@ -150,6 +173,11 @@ WORKS: dict[str, SourceWork] = {
         "Communications Biology",
         2022,
         "10.1038/s42003-022-03240-z",
+        version="4.0",
+        copyright_notice=(
+            "© This is a U.S. government work and not under copyright protection in the "
+            "U.S.; foreign copyright protection may apply 2022"
+        ),
     ),
     "epmc-amino-acid-nutrition-and-metabolism-in-domestic-cats-and-dog": _cc_by(
         "Amino acid nutrition and metabolism in domestic cats and dogs",
@@ -157,6 +185,7 @@ WORKS: dict[str, SourceWork] = {
         "Journal of Animal Science and Biotechnology",
         2023,
         "10.1186/s40104-022-00827-8",
+        version="4.0",
     ),
     "epmc-vaccination-and-antibody-testing-in-cats": _cc_by(
         "Vaccination and Antibody Testing in Cats",
@@ -180,6 +209,7 @@ WORKS: dict[str, SourceWork] = {
         "Viruses",
         2022,
         "10.3390/v14081602",
+        version="4.0",
     ),
     "epmc-potential-drivers-for-the-re-emergence-of-canine-leptospiros": _cc_by(
         "Potential Drivers for the Re-Emergence of Canine Leptospirosis in the United States and "
@@ -188,6 +218,7 @@ WORKS: dict[str, SourceWork] = {
         "Tropical Medicine and Infectious Disease",
         2022,
         "10.3390/tropicalmed7110377",
+        version="4.0",
     ),
     "epmc-zoonotic-potential-and-prevalence-of-salmonella-serovars-iso": _cc_by(
         "Zoonotic potential and prevalence of Salmonella serovars isolated from pets",
@@ -196,13 +227,16 @@ WORKS: dict[str, SourceWork] = {
         2021,
         "10.1080/20008686.2021.1975530",
     ),
-    # Possibly CC BY 2.0 (doc 20 §4.5): to read in the document, or to replace with a 4.0 source.
+    # CC BY 2.0 (Europe PMC XML, read 12/12/2026; doc 20 §4.5): to replace with a 4.0 or OGL
+    # source or to drop, the Orchestrator's call.
     "epmc-zoonoses-in-pet-birds-review-and-perspectives": _cc_by(
         "Zoonoses in pet birds: review and perspectives",
         ("Boseret G", "Losson B", "Mainil JG", "Thiry E", "Saegerman C"),
         "Veterinary Research",
         2013,
         "10.1186/1297-9716-44-36",
+        version="2.0",
+        copyright_notice="Copyright © 2013 Boseret et al.; licensee BioMed Central Ltd.",
     ),
     "epmc-equine-social-behaviour-love-war-and-tolerance": _cc_by(
         "Equine Social Behaviour: Love, War and Tolerance",
@@ -210,6 +244,7 @@ WORKS: dict[str, SourceWork] = {
         _ANIMALS,
         2023,
         "10.3390/ani13091473",
+        version="4.0",
     ),
     "epmc-early-weaning-increases-aggression-and-stereotypic-behaviour": _cc_by(
         "Early weaning increases aggression and stereotypic behaviour in cats",
@@ -217,6 +252,7 @@ WORKS: dict[str, SourceWork] = {
         "Scientific Reports",
         2017,
         "10.1038/s41598-017-11173-5",
+        version="4.0",
     ),
     "epmc-using-owner-return-as-a-reinforcer-to-operantly-treat-separa": _cc_by(
         "Using Owner Return as a Reinforcer to Operantly Treat Separation-Related Problem "
@@ -225,6 +261,7 @@ WORKS: dict[str, SourceWork] = {
         _ANIMALS,
         2020,
         "10.3390/ani10071110",
+        version="4.0",
     ),
     "epmc-allergy-to-pets-and-new-allergies-to-uncommon-pets": _cc_by(
         "Allergy to pets and new allergies to uncommon pets",
@@ -265,6 +302,7 @@ WORKS: dict[str, SourceWork] = {
         "Veterinary Medicine and Science",
         2018,
         "10.1002/vms3.92",
+        version="4.0",
     ),
     "epmc-using-principles-from-applied-behaviour-analysis-to-address": _cc_by(
         "Using Principles from Applied Behaviour Analysis to Address an Undesired Behaviour: "
@@ -273,6 +311,7 @@ WORKS: dict[str, SourceWork] = {
         _ANIMALS,
         2019,
         "10.3390/ani9121091",
+        version="4.0",
     ),
     "epmc-coast-development-group-s-international-consensus-guidelines": _cc_by(
         "COAST Development Group's international consensus guidelines for the treatment of "
@@ -291,6 +330,7 @@ WORKS: dict[str, SourceWork] = {
         "Frontiers in Veterinary Science",
         2023,
         "10.3389/fvets.2023.1137888",
+        version="4.0",
     ),
     "epmc-physiotherapeutic-strategies-and-their-current-evidence-for": _cc_by(
         "Physiotherapeutic Strategies and Their Current Evidence for Canine Osteoarthritis",
@@ -298,8 +338,10 @@ WORKS: dict[str, SourceWork] = {
         "Veterinary Sciences",
         2022,
         "10.3390/vetsci10010002",
+        version="4.0",
     ),
-    # A government page: the registry records «CC BY 4.0» and who to credit; no year recorded.
+    # A government page: «CC BY 4.0» on the site's copyright page (read 13/12/2026). No year of
+    # the document is recorded (the © year there is the site's): «s.d.» (Normativa, 13/12).
     "daff-protect-aquatic-animal-health": SourceWork(
         kind="cc_by",
         title="How you can protect Australia's aquatic animal health",
@@ -309,23 +351,35 @@ WORKS: dict[str, SourceWork] = {
             "how-you-can-protect-aquatic-animal-health"
         ),
         licence_version="4.0",
+        no_year=True,
     ),
     # --- Open Government Licence v3.0. No body-specific statement recorded: the standard one.
     "scot-conigli-dieta": SourceWork(
         kind="ogl",
         title="Pet rabbit welfare guidance - Section 4: the need for a suitable diet",
         body=_GOV_SCOT,
+        year=_SCOT_RABBITS_YEAR,
         url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/5/",
     ),
-    # Sections 5 and 6: the registry holds only an Italian rendering of the page title.
+    # Sections 5 and 6: titles as on the pages (Cercafonti, 13/12/2026).
     "scot-conigli-comportamento": SourceWork(
         kind="ogl",
+        title=(
+            "Pet rabbit welfare guidance - Section 5: The need to be able to exhibit normal "
+            "behaviour patterns"
+        ),
         body=_GOV_SCOT,
+        year=_SCOT_RABBITS_YEAR,
         url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/6/",
     ),
     "scot-conigli-convivenza": SourceWork(
         kind="ogl",
+        title=(
+            "Pet rabbit welfare guidance - Section 6: The need to be housed with, or apart from, "
+            "other animals"
+        ),
         body=_GOV_SCOT,
+        year=_SCOT_RABBITS_YEAR,
         url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/7/",
     ),
     "scot-conigli-salute": SourceWork(
@@ -334,6 +388,7 @@ WORKS: dict[str, SourceWork] = {
             "Pet rabbit welfare guidance - Section 7: protected from suffering, injury and disease"
         ),
         body=_GOV_SCOT,
+        year=_SCOT_RABBITS_YEAR,
         url="https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/8/",
     ),
     "rel-nidirect-igiene-animali-casa": SourceWork(
@@ -394,6 +449,7 @@ WORKS: dict[str, SourceWork] = {
         kind="ogl",
         title="Welfare of dogs: code of practice - Section 3: normal behaviour patterns",
         body=_GOV_SCOT,
+        year=2010,  # «Published 4 March 2010» on the publication page (read 13/12/2026)
         url="https://www.gov.scot/publications/code-practice-welfare-dogs/pages/6/",
     ),
     "gov-wales-code-of-practice-for-the-welfare-of-dogs-wales": SourceWork(
@@ -445,7 +501,9 @@ WORKS: dict[str, SourceWork] = {
         attribution_url=_BOE_URL,
         attribution_linked=_BOE_AGENCY,
         adapted=True,
-        # the date of the last update of this original text is not recorded
+        # the saved copy of the page (22/11/2026) shows no update date (doc 20 §4.5, 13/12)
+        text_kind="original",
+        update_date_absent=True,
         url="https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81291",
     ),
     "es-ley-7-2023": SourceWork(
@@ -453,15 +511,17 @@ WORKS: dict[str, SourceWork] = {
         body="Spagna",
         title="Ley 7/2023 de protección de los derechos y el bienestar de los animales",
         via="BOE, Boletín Oficial del Estado",
-        source_note="texto consolidado, de carácter meramente informativo, sin valor jurídico",
-        read_on="2026-11-21",
+        source_note="texto original publicado en el BOE",
+        read_on="2026-12-13",
         attribution_statement=_BOE_STATEMENT,
         attribution_url=_BOE_URL,
         attribution_linked=_BOE_AGENCY,
         adapted=True,
-        # the registry says «actualizado a 2026-11-21», the same day it was read: whether that is
-        # BOE's own update date is to be checked on the page
-        url="https://www.boe.es/buscar/act.php?id=BOE-A-2023-7936",
+        # The original text, not the consolidated one: art. 3 z) is identical in both and has no
+        # amendment note (Normativa, 13/12/2026, doc 20 §4.5); the page read shows no update date.
+        text_kind="original",
+        update_date_absent=True,
+        url="https://www.boe.es/buscar/doc.php?id=BOE-A-2023-7936",
     ),
     "de-tierschg-4": SourceWork(
         kind="official",
