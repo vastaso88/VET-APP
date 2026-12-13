@@ -53,6 +53,7 @@ class ChatMessage {
     this.healthAnswer = false,
     this.notHelpful = false,
     this.limitNoticeAt,
+    this.limitResetsAt,
   });
 
   final String id;
@@ -87,12 +88,19 @@ class ChatMessage {
   /// answer, and the chat cannot send again that day (see [isLimitNotice]).
   final DateTime? limitNoticeAt;
 
+  /// With a weekly or monthly limit notice: when the count starts over; the chat stays closed
+  /// until then. Null on a daily (legacy) notice (closed for that day only).
+  final DateTime? limitResetsAt;
+
   /// This message is the daily-limit notice, not an answer.
   bool get isLimitNotice => limitNoticeAt != null;
 
   /// Whether the "Non mi ha aiutato" button is offered under this message.
   bool get canReportNotHelpful =>
-      author == ChatMessageAuthor.assistant && healthAnswer && serverId != null && serverId!.isNotEmpty;
+      author == ChatMessageAuthor.assistant &&
+      healthAnswer &&
+      serverId != null &&
+      serverId!.isNotEmpty;
 
   ChatMessage copyWith({bool? notHelpful}) => ChatMessage(
         id: id,
@@ -106,6 +114,7 @@ class ChatMessage {
         healthAnswer: healthAnswer,
         notHelpful: notHelpful ?? this.notHelpful,
         limitNoticeAt: limitNoticeAt,
+        limitResetsAt: limitResetsAt,
       );
 }
 
@@ -155,12 +164,24 @@ class ChatConversationDetail {
   /// The chat's last message is a daily-limit notice received today ([now]'s
   /// local day): nothing more can be sent here until tomorrow. The other chats
   /// stay usable.
+  /// A weekly or monthly limit notice is the last message: when the count starts over (the field
+  /// stays closed until then, not just until tomorrow); null otherwise, also for a daily notice.
+  DateTime? get limitClosedUntil {
+    if (messages.isEmpty) return null;
+    final last = messages.last;
+    return last.limitNoticeAt == null ? null : last.limitResetsAt;
+  }
+
   bool sendingClosedByLimit(DateTime now) {
     if (messages.isEmpty) return false;
+    final until = limitClosedUntil;
+    if (until != null) return now.isBefore(until);
     final at = messages.last.limitNoticeAt?.toLocal();
     if (at == null) return false;
     final today = now.toLocal();
-    return at.year == today.year && at.month == today.month && at.day == today.day;
+    return at.year == today.year &&
+        at.month == today.month &&
+        at.day == today.day;
   }
 
   ChatConversationDetail copyWith({
@@ -180,7 +201,8 @@ class ChatConversationDetail {
       petId: petId ?? this.petId,
       statusLabel: statusLabel ?? this.statusLabel,
       messages: messages ?? this.messages,
-      backendConversationId: backendConversationId ?? this.backendConversationId,
+      backendConversationId:
+          backendConversationId ?? this.backendConversationId,
       messagesLoaded: messagesLoaded ?? this.messagesLoaded,
       previewText: previewText,
       previewFromAssistant: previewFromAssistant,

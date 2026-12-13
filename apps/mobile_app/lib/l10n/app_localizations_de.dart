@@ -435,14 +435,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String billingLimitQuestionsPerDay(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Bis zu $count Fragen pro Tag',
-      one: '1 Frage pro Tag',
-    );
-    return '$_temp0';
+  String billingLimitQuestions(int perWeek, int perMonth) {
+    return '$perWeek Fragen pro Woche · $perMonth pro Monat';
   }
 
   @override
@@ -451,7 +445,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Bis zu $count Geräte',
-      one: '1 Gerät',
+      one: 'Handy oder Computer, jeweils nur eines',
     );
     return '$_temp0';
   }
@@ -973,8 +967,52 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatLimitNoticeLabel => 'Hinweis';
 
   @override
+  String get billingQuestionsCountNote =>
+      'Auch Ihre Antworten auf die Rückfragen des Chats zählen als Fragen.';
+
+  @override
+  String renewalNoticesGoTo(String email) {
+    return 'Die Verlängerungshinweise gehen an $email.';
+  }
+
+  @override
+  String get usageMeterTitle => 'Ihr Verbrauch';
+
+  @override
+  String get usageQuestionsWeek => 'Fragen diese Woche';
+
+  @override
+  String get usageQuestionsMonth => 'Fragen diesen Monat';
+
+  @override
+  String get usageDeepAnswersMonth => 'Ausführliche Antworten diesen Monat';
+
+  @override
+  String usageOfTotal(int used, int limit) {
+    return '$used von $limit';
+  }
+
+  @override
+  String get usageResetsFriday => 'Wird am Freitag um 6:00 Uhr zurückgesetzt';
+
+  @override
+  String usageResetsFirstOfMonth(String month) {
+    return 'Wird am 1. $month um 6:00 Uhr zurückgesetzt';
+  }
+
+  @override
+  String usageNudgeLine(String label, int used, int limit, String resets) {
+    return '$label: $used von $limit. $resets.';
+  }
+
+  @override
   String get chatLimitComposerClosed =>
-      'Für heute können Sie in diesem Chat keine weiteren Fragen senden.';
+      'Sie haben das Limit Ihres Tarifs erreicht: Hier können Sie keine weiteren Fragen senden, bis der Zähler wieder startet.';
+
+  @override
+  String chatLimitComposerClosedUntil(String day, String time) {
+    return 'Sie haben das Limit Ihres Tarifs erreicht: Hier können Sie ab $day um $time Uhr wieder schreiben.';
+  }
 
   @override
   String get chatRenameTitle => 'Chat umbenennen';
@@ -8059,16 +8097,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get subscribeButton => 'Kostenpflichtig abonnieren';
-
-  @override
-  String planLimitsPro(int perChat, int perDay) {
-    return '$perChat Fragen pro Chat · $perDay pro Tag';
-  }
-
-  @override
-  String planLimitsUltra(int perChat, int perDay, int devices) {
-    return '$perChat Fragen pro Chat · $perDay pro Tag · $devices Geräte';
-  }
 
   @override
   String get cancelButton => 'Abo kündigen';

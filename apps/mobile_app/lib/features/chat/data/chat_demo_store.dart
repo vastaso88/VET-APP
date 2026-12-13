@@ -276,6 +276,7 @@ class ChatDemoStore extends ChangeNotifier {
             limitNoticeAt: message.limitNotice
                 ? (message.createdAt ?? DateTime.now())
                 : null,
+            limitResetsAt: message.limitNotice ? message.limitResetsAt : null,
           ),
       ];
 
@@ -724,6 +725,7 @@ class ChatDemoStore extends ChangeNotifier {
           serverId: reply.messageId,
           healthAnswer: reply.healthAnswer,
           limitNoticeAt: reply.limitReached ? DateTime.now() : null,
+          limitResetsAt: reply.limitReached ? reply.limitResetsAt : null,
         );
         _freshAssistantIds.add(assistantMessage.id);
         final serverTitle = reply.title?.trim();
@@ -759,7 +761,9 @@ class ChatDemoStore extends ChangeNotifier {
     final result = await _remote.markNotHelpful(
         conversationId: backendId, messageId: serverId);
     if (result.isFailure) return false;
-    if (generation != _generation) return true; // signed out meanwhile: nothing to update
+    if (generation != _generation) {
+      return true; // signed out meanwhile: nothing to update
+    }
     final current = conversationById(conversationId) ?? thread;
     _replaceThread(
       conversationId,
@@ -878,6 +882,7 @@ class ChatDemoStore extends ChangeNotifier {
               serverId: reply.messageId,
               healthAnswer: reply.healthAnswer,
               limitNoticeAt: reply.limitReached ? DateTime.now() : null,
+              limitResetsAt: reply.limitReached ? reply.limitResetsAt : null,
             );
             _freshAssistantIds.add(assistantMessage.id);
 
@@ -886,7 +891,8 @@ class ChatDemoStore extends ChangeNotifier {
               messages: _withReply(updatedThread.messages, assistantMessage),
               // A new chat stopped by the limit is not stored by the server:
               // its id names nothing, so the thread does not take it.
-              backendConversationId: reply.limitReached && updatedThread.backendConversationId == null
+              backendConversationId: reply.limitReached &&
+                      updatedThread.backendConversationId == null
                   ? null
                   : reply.backendConversationId,
             );

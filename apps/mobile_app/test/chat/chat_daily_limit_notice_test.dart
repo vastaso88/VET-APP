@@ -23,9 +23,11 @@ import 'package:vet_app_mobile/shared/types/result.dart';
 /// per day on Pro): a calm notice instead of an answer bubble, and that chat
 /// cannot send again today. The other chats stay usable.
 
-const _limitText = 'In questa chat hai usato tutte le 15 domande di oggi: puoi continuare in '
+const _limitText =
+    'In questa chat hai usato tutte le 15 domande di oggi: puoi continuare in '
     "un'altra chat, oppure qui tra circa 9 ore.";
-const _closedText = 'Per oggi in questa chat non puoi inviare altre domande.';
+const _closedText =
+    'Hai raggiunto il limite del tuo piano: qui non puoi inviare altre domande finché il conteggio non riparte.';
 
 class _Config extends AppRuntimeConfigLoader {
   const _Config();
@@ -82,16 +84,18 @@ ChatMessage _user(String id) => ChatMessage(
       timeLabel: '10:00',
     );
 
-ChatMessage _notice({required DateTime at}) => ChatMessage(
+ChatMessage _notice({required DateTime at, DateTime? resetsAt}) => ChatMessage(
       id: 'notice',
       author: ChatMessageAuthor.assistant,
       text: _limitText,
       timeLabel: '10:01',
       serverId: 'srv-notice',
       limitNoticeAt: at,
+      limitResetsAt: resetsAt,
     );
 
-ChatConversationDetail _chat(String id, List<ChatMessage> messages) => ChatConversationDetail(
+ChatConversationDetail _chat(String id, List<ChatMessage> messages) =>
+    ChatConversationDetail(
       id: id,
       title: 'Rex - carote',
       petName: 'Rex',
@@ -99,7 +103,8 @@ ChatConversationDetail _chat(String id, List<ChatMessage> messages) => ChatConve
       messages: messages,
     );
 
-Future<void> _pumpPage(WidgetTester tester, ChatConversationDetail conversation) async {
+Future<void> _pumpPage(
+    WidgetTester tester, ChatConversationDetail conversation) async {
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -134,12 +139,45 @@ void main() {
           headers: {'content-type': 'application/json; charset=utf-8'},
         ),
       );
-      final result = await HttpChatRemoteDataSource(client: client, configLoader: const _Config())
+      final result = await HttpChatRemoteDataSource(
+              client: client, configLoader: const _Config())
           .sendMessage(petId: 'p1', userMessage: 'ciao');
-      return result.fold(onSuccess: (value) => value, onFailure: (error) => fail(error.message));
+      return result.fold(
+          onSuccess: (value) => value,
+          onFailure: (error) => fail(error.message));
     }
 
-    test('mode user_limit_reached is read as the limit, any other mode is an answer', () async {
+    test('a weekly or monthly refusal carries the moment the count starts over',
+        () async {
+      final client = MockClient(
+        (request) async => http.Response(
+          jsonEncode({
+            'mode': 'user_limit_reached',
+            'ai_generated': false,
+            'reply': {
+              'id': 'r1',
+              'content': _limitText,
+              'kind': 'limit_notice',
+              'resets_at': '2026-12-18T05:00:00+00:00',
+            },
+            'conversation': {'id': 'c1', 'title': 'Rex'},
+          }),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        ),
+      );
+      final result = await HttpChatRemoteDataSource(
+              client: client, configLoader: const _Config())
+          .sendMessage(petId: 'p1', userMessage: 'ciao');
+      final sent = result.fold(
+          onSuccess: (value) => value, onFailure: (e) => fail(e.message));
+
+      expect(sent.limitResetsAt, DateTime.utc(2026, 12, 18, 5));
+    });
+
+    test(
+        'mode user_limit_reached is read as the limit, any other mode is an answer',
+        () async {
       expect((await send('user_limit_reached')).limitReached, isTrue);
       expect((await send('answer')).limitReached, isFalse);
       expect((await send('quota_exhausted')).limitReached, isFalse);
@@ -161,7 +199,8 @@ void main() {
       );
     });
 
-    test('the limit reply is a notice and closes only its own chat, for today', () async {
+    test('the limit reply is a notice and closes only its own chat, for today',
+        () async {
       remote.limitedPets.add('pet-a');
       final limited = store.startConversation(petId: 'pet-a', petName: 'Rex');
       final other = store.startConversation(petId: 'pet-b', petName: 'Luna');
@@ -175,7 +214,8 @@ void main() {
       expect(limitedNow.messages.last.text, _limitText);
       expect(limitedNow.sendingClosedByLimit(DateTime.now()), isTrue);
       expect(
-        limitedNow.sendingClosedByLimit(DateTime.now().add(const Duration(days: 1))),
+        limitedNow
+            .sendingClosedByLimit(DateTime.now().add(const Duration(days: 1))),
         isFalse,
         reason: 'the next day the chat is open again',
       );
@@ -189,7 +229,48 @@ void main() {
   });
 
   group('the conversation page', () {
-    testWidgets('shows the notice, not an answer bubble, and no field to write in',
+    testWidgets(
+        'a weekly notice keeps the field closed until the reset, and names it',
+        (tester) async {
+      final reset = DateTime.now().add(const Duration(days: 4));
+      final chat = _chat('chat-limit-week', [
+        _user('u1'),
+        // received three days ago: a daily notice would already be over
+        _notice(
+            at: DateTime.now().subtract(const Duration(days: 3)),
+            resetsAt: reset),
+      ]);
+      expect(chat.sendingClosedByLimit(DateTime.now()), isTrue);
+      expect(chat.sendingClosedByLimit(reset.add(const Duration(minutes: 1))),
+          isFalse);
+
+      await _pumpPage(tester, chat);
+
+      expect(find.byType(ChatComposer), findsNothing);
+      expect(
+          find.textContaining('potrai scrivere di nuovo da'), findsOneWidget);
+      expect(
+          find.textContaining('alle ${reset.toLocal().hour}:'), findsOneWidget);
+    });
+
+    testWidgets('a weekly notice whose reset has passed leaves the chat open',
+        (tester) async {
+      await _pumpPage(
+        tester,
+        _chat('chat-limit-week-over', [
+          _user('u1'),
+          _notice(
+            at: DateTime.now().subtract(const Duration(days: 6)),
+            resetsAt: DateTime.now().subtract(const Duration(hours: 1)),
+          ),
+        ]),
+      );
+
+      expect(find.byType(ChatComposer), findsOneWidget);
+    });
+
+    testWidgets(
+        'shows the notice, not an answer bubble, and no field to write in',
         (tester) async {
       await _pumpPage(
         tester,
@@ -206,14 +287,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the notice is read as a notice, not as the assistant', (tester) async {
+    testWidgets('the notice is read as a notice, not as the assistant',
+        (tester) async {
       final semantics = tester.ensureSemantics();
       await _pumpPage(
         tester,
-        _chat('chat-limit-semantics', [_user('u1'), _notice(at: DateTime.now())]),
+        _chat(
+            'chat-limit-semantics', [_user('u1'), _notice(at: DateTime.now())]),
       );
 
-      final data = tester.getSemantics(find.byKey(const ValueKey('chat-limit-notice-notice')));
+      final data = tester
+          .getSemantics(find.byKey(const ValueKey('chat-limit-notice-notice')));
       expect(data.label, contains('Avviso'));
       expect(data.label, isNot(contains('Assistente')));
       semantics.dispose();

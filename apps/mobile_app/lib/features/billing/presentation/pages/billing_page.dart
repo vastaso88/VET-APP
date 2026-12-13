@@ -19,6 +19,7 @@ import '../../domain/billing_models.dart';
 import '../plan_over_pet_limit.dart';
 import '../widgets/cancel_subscription_section.dart';
 import '../widgets/plan_feature_list.dart';
+import '../widgets/usage_meter_card.dart';
 import '../widgets/store_subscription_section.dart';
 import '../../../../l10n/regional_defaults.dart';
 import '../../../../shared/widgets/page_header.dart';
@@ -127,6 +128,10 @@ class _BillingPageState extends State<BillingPage> {
           ),
           children: [
             _CurrentPlanCard(store: _store),
+            if (_store.currentUsage case final usage?) ...[
+              const SizedBox(height: AppSpacing.md),
+              UsageMeterCard(meter: usage),
+            ],
             const CancelSubscriptionSection(),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -166,6 +171,10 @@ class _BillingPageState extends State<BillingPage> {
                   const SizedBox(height: AppSpacing.md),
                 ],
                 _CurrentPlanCard(store: _store),
+                if (_store.currentUsage case final usage?) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  UsageMeterCard(meter: usage),
+                ],
                 const CancelSubscriptionSection(),
                 const SizedBox(height: AppSpacing.xl),
                 if (_store.isTestPeriod) ...[

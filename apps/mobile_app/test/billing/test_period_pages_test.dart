@@ -35,11 +35,11 @@ SubscriptionStatus _status(
     testPeriod: testPeriod,
     planLimits: const {
       PlanTier.plus: PlanLimits(
-          maxPets: 4, maxChatsPerPet: 2, dailyQuestions: 9, maxDevices: 2),
+          maxPets: 4, maxChatsPerPet: 2, monthlyQuestions: 9, weeklyQuestions: 3, maxDevices: 2),
       PlanTier.pro: PlanLimits(
-          maxPets: 8, maxChatsPerPet: 4, dailyQuestions: 16, maxDevices: 3),
+          maxPets: 8, maxChatsPerPet: 4, monthlyQuestions: 16, weeklyQuestions: 6, maxDevices: 3),
       PlanTier.ultra: PlanLimits(
-          maxPets: 15, maxChatsPerPet: 6, dailyQuestions: 30, maxDevices: 3),
+          maxPets: 15, maxChatsPerPet: 6, monthlyQuestions: 30, weeklyQuestions: 12, maxDevices: 3),
     },
   );
 }

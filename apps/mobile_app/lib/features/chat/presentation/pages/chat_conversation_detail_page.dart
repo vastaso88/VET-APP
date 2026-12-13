@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -21,6 +22,7 @@ import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../data/chat_demo_store.dart';
+import '../../../billing/presentation/widgets/usage_meter_card.dart';
 import '../../data/chat_seed_data.dart';
 import '../../domain/chat_models.dart';
 import '../example_questions.dart';
@@ -58,6 +60,16 @@ class ChatConversationDetailPage extends StatefulWidget {
   @override
   State<ChatConversationDetailPage> createState() =>
       _ChatConversationDetailPageState();
+}
+
+/// The closed field's line: with a weekly or monthly notice it names when the count starts over.
+String _closedText(BuildContext context, DateTime? until) {
+  if (until == null) return context.l10n.chatLimitComposerClosed;
+  final local = until.toLocal();
+  return context.l10n.chatLimitComposerClosedUntil(
+    appDateFormat('EEEE d MMMM').format(local),
+    appDateFormat('H:mm').format(local),
+  );
 }
 
 class _ChatConversationDetailPageState extends State<ChatConversationDetailPage> {
@@ -639,7 +651,7 @@ class _SuccessConversationView extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          context.l10n.chatLimitComposerClosed,
+                          _closedText(context, conversation.limitClosedUntil),
                           key: const ValueKey('chat-limit-closed'),
                           textAlign: TextAlign.center,
                           style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
@@ -651,6 +663,7 @@ class _SuccessConversationView extends StatelessWidget {
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        UsageNudge(refreshKey: conversation.messages.length),
                         ChatComposer(
                           hintText: context.l10n.chatComposerHint(conversation.petName),
                           petName: conversation.petName,

@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 
 from llm_fakes import RecordingLLMClient
-from test_chat_daily_limit import GROQ, _limits
+from test_plan_period_limits import GROQ, _limits
 
 from packages.core.application.services.chat_orchestrator import (
     ChatOrchestrator,
@@ -200,7 +200,7 @@ def test_a_message_the_chat_limit_refused_never_reaches_a_new_chat() -> None:
             answer_v2=True,
         ),
         pets,
-        owner_limits=lambda _o, _e: _limits(per_chat=1),
+        owner_limits=lambda _o, _e: _limits(weekly=1),
         recent_other_chats=True,
     )
     first = service.execute(

@@ -1530,7 +1530,7 @@ CHILD_NEVER_ALONE: dict[str, str] = {
 }
 
 
-# --- the daily limit -----------------------------------------------------------------
+# --- the limits of the plan (the daily text first, the monthly ones after it) ---
 # One calm text for every message at the limit (owner, 11/2026: the app does not handle
 # urgencies, the same path for every question; F11 of the collaudo): how many questions
 # the plan gives and when they start again ({wait}, format_wait). {name} is not used.
@@ -1558,7 +1558,59 @@ LIMIT_TEXTS: dict[str, str] = {
     ),
 }
 
-# The limit of ONE chat (Pro: 15 questions a day per chat, owner decision 2026-11-25): calm, and
+# The plan's questions are counted per calendar week (Friday 06:00 to Friday 06:00) and per
+# calendar month (the 1st, from 06:00) on the owner's clock (owner decisions 2026-12-13): the
+# same calm text, naming the cap that was reached and the date and hour the count starts again
+# ({date}, written by format_reset_date in the owner's language). {name} is not used.
+WEEKLY_LIMIT_TEXTS: dict[str, str] = {
+    "it": (
+        "Per questa settimana hai usato tutte le {limit} domande del tuo piano: il conteggio "
+        "riparte venerdì {date} alle 6:00."
+    ),
+    "en": (
+        "For this week you have used all {limit} questions of your plan: the count starts "
+        "again on Friday {date} at 6:00 am."
+    ),
+    "es": (
+        "Esta semana has usado las {limit} preguntas de tu plan: el contador vuelve a empezar "
+        "el viernes {date} a las 6:00."
+    ),
+    "de": (
+        "Für diese Woche haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler "
+        "startet am Freitag, {date}, um 6:00 Uhr wieder."
+    ),
+    "fr": (
+        "Pour cette semaine vous avez utilisé les {limit} questions de votre offre : le "
+        "compteur repart le vendredi {date} à 6 h."
+    ),
+}
+
+MONTHLY_LIMIT_TEXTS: dict[str, str] = {
+    "it": (
+        "Per questo mese hai usato tutte le {limit} domande del tuo piano: il conteggio "
+        "riparte il {date} alle 6:00."
+    ),
+    "en": (
+        "For this month you have used all {limit} questions of your plan: the count starts "
+        "again on {date} at 6:00 am."
+    ),
+    "es": (
+        "Este mes has usado las {limit} preguntas de tu plan: el contador vuelve a empezar "
+        "el {date} a las 6:00."
+    ),
+    "de": (
+        "Für diesen Monat haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler "
+        "startet am {date} um 6:00 Uhr wieder."
+    ),
+    "fr": (
+        "Pour ce mois vous avez utilisé les {limit} questions de votre offre : le compteur "
+        "repart le {date} à 6 h."
+    ),
+}
+
+# Legacy: the limit of ONE chat (a daily cap, removed 2026-12-13). Kept only so that refusals
+# stored in old conversations are still recognised (send_chat_message.is_limit_refusal).
+# (it was: Pro 15 questions a day per chat, owner decision 2026-11-25): calm, and
 # it says what to do: another chat, or this one when the count starts again ({wait},
 # format_wait). {limit} is the chat's number. No plan upgrade is suggested here.
 CHAT_LIMIT_TEXTS: dict[str, str] = {

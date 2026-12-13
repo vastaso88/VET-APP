@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
 
 from packages.core.domain.subscription.models import Subscription, SubscriptionPlan
 
@@ -13,26 +13,34 @@ class PlanLimits(BaseModel):
 
     max_pets: int
     max_chats_per_pet: int
-    # Questions per day for the whole account (the owner's day).
-    daily_questions: int
-    # Questions per day inside ONE chat (conversation); None = no cap per chat, only the
-    # account's. Pro 15, Ultra 20 (owner decision 2026-11-25); Plus has none. The
-    # count is made by the server from the conversation it stores, never from what the app sends.
-    daily_questions_per_chat: int | None = None
-    # Messages per day that continue a topic already open (replies to the chat's own questions,
-    # "this did not help me"). Kept as they were when the questions grew on 2026-11-25 (48 for Pro,
-    # 90 for Ultra): three times the questions would have tripled what an account can cost.
-    daily_follow_ups: int | None = None
+    # Questions per CALENDAR MONTH for the whole account (the owner's own month, from the
+    # phone's offset; the server counts them from its daily counters). The cost sheet is the
+    # source of this number (owner decision 2026-12-13). There is no daily cap on questions.
+    monthly_questions: int
+    # Questions per calendar WEEK for the whole account: Friday 06:00 to the next Friday 06:00
+    # on the owner's clock (WEEKLY_QUESTIONS below). So nobody spends a whole month in a week.
+    weekly_questions: int
     max_devices: int
-    # Answers per day written by Claude Sonnet, the "older brother" that takes
+    # Answers per calendar MONTH written by Claude Sonnet, the "older brother" that takes
     # over from Haiku when the owner is not satisfied with its answer (owner
-    # decision 2026-11-10, plan "fratello maggiore"). Beyond it Haiku answers.
-    # 0 = none. Counted on the owner's own day, like the questions.
-    daily_sonnet_answers: int = 0
+    # decision 2026-11-10, plan "fratello maggiore"; monthly since 2026-12-13). Beyond it
+    # Haiku answers. 0 = none. Counted on the owner's own month, like the questions.
+    monthly_sonnet_answers: int = 0
     # Where these limits come from: "plus", "pro", "ultra", "trial" (the free
     # trial, with Pro's allowances) or "none" (no access). Lets the chat tell
     # an owner at the limit which plan goes beyond it.
     source: str = "none"
+
+    # solo per le app installate prima del 13/12/2026; togliere quando la versione minima le
+    # supera. Quelle app leggono `daily_questions` come numero intero obbligatorio (se manca,
+    # il caricamento dello stato fallisce e il proprietario resta fuori dal paywall). Il valore
+    # è il tetto SETTIMANALE: una vecchia app non mostra mai un numero più piccolo di quanto
+    # consentono le regole nuove. Le altre chiavi vecchie (`daily_questions_per_chat`) le
+    # leggevano con tolleranza e non servono.
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def daily_questions(self) -> int:
+        return self.weekly_questions
 
     @property
     def upgrade_to(self) -> str | None:
@@ -47,35 +55,40 @@ UPGRADE_PATH: dict[str, str] = {
     SubscriptionPlan.PRO: SubscriptionPlan.ULTRA,
 }
 
+# Questions per week (Friday 06:00 to Friday 06:00), about 40% of the monthly cap: approvati dal
+# proprietario il 13/12/2026. ONE place to change them.
+WEEKLY_QUESTIONS: dict[str, int] = {
+    SubscriptionPlan.PLUS: 60,
+    SubscriptionPlan.PRO: 125,
+    SubscriptionPlan.ULTRA: 300,
+}
+
 LIMITS_BY_PLAN: dict[str, PlanLimits] = {
     SubscriptionPlan.PLUS: PlanLimits(
-        max_pets=4,
-        max_chats_per_pet=2,
-        daily_questions=9,
-        max_devices=2,
-        daily_sonnet_answers=1,
+        max_pets=2,
+        max_chats_per_pet=3,
+        monthly_questions=150,
+        weekly_questions=WEEKLY_QUESTIONS[SubscriptionPlan.PLUS],
+        max_devices=1,
+        monthly_sonnet_answers=20,
         source=SubscriptionPlan.PLUS,
     ),
     SubscriptionPlan.PRO: PlanLimits(
-        max_pets=8,
+        max_pets=5,
         max_chats_per_pet=4,
-        # 15 per chat, 40 for the account (owner decision 2026-11-25; it was 16 for the account).
-        daily_questions=40,
-        daily_questions_per_chat=15,
-        daily_follow_ups=48,
-        max_devices=3,
-        daily_sonnet_answers=2,
+        monthly_questions=310,
+        weekly_questions=WEEKLY_QUESTIONS[SubscriptionPlan.PRO],
+        max_devices=2,
+        monthly_sonnet_answers=45,
         source=SubscriptionPlan.PRO,
     ),
     SubscriptionPlan.ULTRA: PlanLimits(
-        max_pets=15,
+        max_pets=12,
         max_chats_per_pet=6,
-        # 20 per chat, 80 for the account, 5 devices (owner decisions 2026-11-25; it was 30 and 3).
-        daily_questions=80,
-        daily_questions_per_chat=20,
-        daily_follow_ups=90,
+        monthly_questions=750,
+        weekly_questions=WEEKLY_QUESTIONS[SubscriptionPlan.ULTRA],
         max_devices=5,
-        daily_sonnet_answers=3,
+        monthly_sonnet_answers=100,
         source=SubscriptionPlan.ULTRA,
     ),
 }
@@ -87,7 +100,12 @@ TRIAL_LIMITS = LIMITS_BY_PLAN[SubscriptionPlan.PRO].model_copy(update={"source":
 # Trial over and no plan: nothing can be created or asked, even by a route
 # that forgot the access check.
 NO_ACCESS_LIMITS = PlanLimits(
-    max_pets=0, max_chats_per_pet=0, daily_questions=0, max_devices=1, source="none"
+    max_pets=0,
+    max_chats_per_pet=0,
+    monthly_questions=0,
+    weekly_questions=0,
+    max_devices=1,
+    source="none",
 )
 
 # How many pets one owner may keep in Ricordi (owner decision 2026-11-16: pets in

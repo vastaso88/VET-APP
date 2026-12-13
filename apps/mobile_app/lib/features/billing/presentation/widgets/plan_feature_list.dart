@@ -32,6 +32,13 @@ class PlanFeatureList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(feature.label, style: AppTextStyles.bodySmall),
+                      // The owner's answers to the chat's clarifying questions are questions too.
+                      if (feature.id == PlanFeatureId.limitQuestions)
+                        Text(
+                          context.l10n.billingQuestionsCountNote,
+                          key: const ValueKey('questions-count-note'),
+                          style: AppTextStyles.caption,
+                        ),
                       // Owner decision 2026-11-16: pets in Ricordi do not count.
                       if (feature.id == PlanFeatureId.limitPets)
                         Text(

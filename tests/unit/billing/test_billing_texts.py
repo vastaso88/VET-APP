@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from packages.core.domain.subscription.limits import LIMITS_BY_PLAN
-from packages.core.domain.subscription.models import SubscriptionPlan
 
 ROOT = Path(__file__).parents[3]
 REVIEWED: dict[str, dict[str, str]] = json.loads(
@@ -41,29 +40,23 @@ def test_the_app_s_strings_are_the_reviewed_ones(key: str, language: str) -> Non
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-@pytest.mark.parametrize(
-    ("key", "plan"),
-    [("planLimitsPro", SubscriptionPlan.PRO), ("planLimitsUltra", SubscriptionPlan.ULTRA)],
-)
-def test_the_limits_line_is_the_reviewed_one_with_the_server_s_numbers(
-    key: str, plan: str, language: str
+@pytest.mark.parametrize("plan", sorted(LIMITS_BY_PLAN))
+def test_the_limits_line_has_no_number_of_its_own_and_takes_the_servers(
+    plan: str, language: str
 ) -> None:
-    """The numbers are never written in the app: the reviewed words, filled with the numbers the
-    server enforces today, are the reviewed line. If a limit changes, this says which texts and
-    documents still show the old number."""
+    """The numbers are never written in the app: the words are a template, filled with the
+    numbers the server enforces (weekly and monthly questions). No word about a day."""
     limits = LIMITS_BY_PLAN[plan]
-    template = _arb(language)[key]
+    template = _arb(language)["billingLimitQuestions"]
     assert not any(character.isdigit() for character in template)
-    line = template.format(
-        perChat=limits.daily_questions_per_chat,
-        perDay=limits.daily_questions,
-        devices=limits.max_devices,
+    line = template.format(perWeek=limits.weekly_questions, perMonth=limits.monthly_questions)
+    assert str(limits.weekly_questions) in line and str(limits.monthly_questions) in line
+
+
+def test_the_italian_line_says_week_and_month() -> None:
+    assert (
+        _arb("it")["billingLimitQuestions"] == "{perWeek} domande a settimana · {perMonth} al mese"
     )
-    assert line == REVIEWED[key][language]
-
-
-def test_plus_has_no_limit_per_chat() -> None:
-    assert LIMITS_BY_PLAN[SubscriptionPlan.PLUS].daily_questions_per_chat is None
 
 
 @pytest.mark.parametrize(

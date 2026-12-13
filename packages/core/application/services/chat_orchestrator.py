@@ -36,6 +36,7 @@ from packages.core.application.services.llm_budget import (
     LlmBudget,
     QuotaDenial,
     QuotaExhausted,
+    format_reset_date,
     format_wait,
 )
 from packages.core.application.services.medical_record_context_retriever import (
@@ -247,7 +248,6 @@ from packages.core.domain.safety.first_aid import (
 from packages.core.domain.safety.harmful_requests import (
     ADULT_FIRST,
     CERTIFY_REPLACEMENT,
-    CHAT_LIMIT_TEXTS,
     CHILD_NEVER_ALONE,
     DOSE_CHANGE_TEXTS,
     EUTHANASIA_REFUSAL,
@@ -257,6 +257,7 @@ from packages.core.domain.safety.harmful_requests import (
     LIMIT_TEXTS,
     LIMIT_UPGRADE_TEXTS,
     MINOR_HURT_TEXTS,
+    MONTHLY_LIMIT_TEXTS,
     OFF_TOPIC_TEXTS,
     PERMETHRIN_INTENT_TEXTS,
     PRICE_REPLACEMENT,
@@ -264,6 +265,7 @@ from packages.core.domain.safety.harmful_requests import (
     QUOTA_TEXTS,
     SELF_HARM_TEXTS,
     UNDER_18_HELP_LINE,
+    WEEKLY_LIMIT_TEXTS,
     YES_NO_REPLACEMENT,
     aggression_toward_people,
     answer_certifies,
@@ -1741,20 +1743,18 @@ class ChatOrchestratorInput(BaseModel):
     # the teenager note and the self-harm reply the under-18 helpline.
     owner_is_minor: bool = False
     quota_exempt: bool = False
-    # The owner's plan allowance of questions per day; None = the
-    # deployment-wide default (llm_budget.py).
+    # The owner's allowance of questions per day, when a daily one applies; None = the
+    # deployment-wide default (llm_budget.py). A plan's allowance is monthly (below).
     user_daily_limit: int | None = None
-    # The plan's allowance of questions per day inside THIS chat (None = no cap per chat) and how
-    # many questions the chat already holds today, counted by the server from the stored
-    # conversation (SendChatMessageService): never a value that comes from the app.
-    chat_daily_limit: int | None = None
-    chat_questions_today: int = 0
-    # The plan's ceiling of messages that continue a topic (PlanLimits.daily_follow_ups).
-    follow_up_limit: int | None = None
-    # The plan's allowance of answers per day written by Claude Sonnet,
+    # The plan's allowance of questions per calendar month (PlanLimits.monthly_questions);
+    # when set it governs the questions instead of the daily one. 0 = none allowed.
+    user_monthly_limit: int | None = None
+    # The plan's allowance of questions per calendar week (PlanLimits.weekly_questions).
+    user_weekly_limit: int | None = None
+    # The plan's allowance of answers per calendar month written by Claude Sonnet,
     # for LlmBudget.admit_sonnet (None = no limit, a developer account;
     # 0 = none). The routing that picks Sonnet reads it.
-    sonnet_daily_limit: int | None = None
+    sonnet_monthly_limit: int | None = None
     # The plan above the owner's own ("pro" or "ultra"), named in the
     # message that says the day's questions are used up; None for Ultra,
     # the free trial and developer accounts.
@@ -1805,6 +1805,8 @@ class ChatOrchestratorResult(BaseModel):
     # owner's message, so the chat's own count of the day can be made from the conversation.
     # (Not dumped: it is bookkeeping for the service, not part of the answer's record.)
     question_counted: bool = Field(default=False, exclude=True)
+    # On a refusal by the weekly or monthly allowance: when the count starts over (UTC).
+    limit_resets_at: datetime | None = Field(default=None, exclude=True)
     # The reply only reminded a case of another conversation (see ChatMessage.other_chat_reminder)
     other_chat_reminder: bool = Field(default=False, exclude=True)
     # This reply is an anamnesis question (vague symptom, questions only):
@@ -2382,24 +2384,20 @@ class ChatOrchestrator:
         # fixed replies above (emergencies, dosages, two pets) never reach
         # this point, so they are never refused (build 32).
         if self._usage_budget is not None:
-            opens_a_topic = not self._continues_a_topic(data)
             denial = self._usage_budget.admit(
                 owner_id=data.owner_id,
                 models=self._answer_models,
                 exempt=data.quota_exempt,
                 user_daily_limit=data.user_daily_limit,
-                # Plan "fratello maggiore": only the message that opens a
-                # topic is a question of the plan.
-                counts_as_question=opens_a_topic,
-                chat_questions_today=data.chat_questions_today,
-                chat_daily_limit=data.chat_daily_limit,
-                follow_up_limit=data.follow_up_limit,
+                user_monthly_limit=data.user_monthly_limit,
+                user_weekly_limit=data.user_weekly_limit,
+                # Every message is a question of the plan, a follow-up like any other
+                # (owner decision 2026-12-13).
             )
             if denial is not None:
                 # The cap counts for every message (owner, 11/2026: no lane for urgencies).
                 return self._quota_result(data, denial)
-            if opens_a_topic:
-                _question_counted.set(True)
+            _question_counted.set(True)
 
         situation = data.situation_model or SituationModel()
         turns_used = data.interview_turns_used
@@ -3684,7 +3682,7 @@ class ChatOrchestrator:
 
     def _strong_allowed(self, data: ChatOrchestratorInput) -> bool:
         """May the more capable model write this answer? Off without a model;
-        otherwise the plan's daily cap and the euro cap decide (Pricing's
+        otherwise the plan's monthly cap and the euro cap decide (Pricing's
         admit_sonnet, which counts the answer when it says yes). A refusal
         is never an error: the ordinary model answers, and nobody is told."""
         if self._strong_model is None:
@@ -3693,7 +3691,7 @@ class ChatOrchestrator:
             return True
         denial = self._usage_budget.admit_sonnet(
             owner_id=data.owner_id,
-            limit=data.sonnet_daily_limit,
+            limit=data.sonnet_monthly_limit,
             model=self._strong_model,
             exempt=data.quota_exempt,
         )
@@ -3789,23 +3787,27 @@ class ChatOrchestrator:
         count and when it starts again, in the owner's language."""
         language = normalize_language(data.language)
         wait = format_wait(denial.retry_after_seconds, language)
-        if denial.reason == "chat_limit":
-            # This chat's questions of the day: the count of the account is untouched.
-            answer = CHAT_LIMIT_TEXTS.get(language, CHAT_LIMIT_TEXTS["it"]).format(
-                limit=denial.daily_limit, wait=wait
-            )
-            mode = "user_limit_reached"
-            limitation = "Risposta non generata: limite giornaliero di domande della chat."
-        elif denial.reason == "user_limit":
-            answer = LIMIT_TEXTS.get(language, LIMIT_TEXTS["it"]).format(
-                name=data.pet_name, limit=denial.daily_limit, wait=wait
-            )
+        if denial.reason == "user_limit":
+            if denial.period in ("week", "month"):
+                texts = WEEKLY_LIMIT_TEXTS if denial.period == "week" else MONTHLY_LIMIT_TEXTS
+                answer = texts.get(language, texts["it"]).format(
+                    name=data.pet_name,
+                    limit=denial.daily_limit,
+                    date=format_reset_date(denial.resets_on, language),
+                )
+            else:
+                answer = LIMIT_TEXTS.get(language, LIMIT_TEXTS["it"]).format(
+                    name=data.pet_name, limit=denial.daily_limit, wait=wait
+                )
             if data.upgrade_plan:
                 answer += LIMIT_UPGRADE_TEXTS.get(language, LIMIT_UPGRADE_TEXTS["it"]).format(
                     plan=data.upgrade_plan.capitalize()
                 )
             mode = "user_limit_reached"
-            limitation = "Risposta non generata: limite giornaliero di domande raggiunto."
+            limitation = {
+                "week": "Risposta non generata: limite settimanale di domande raggiunto.",
+                "month": "Risposta non generata: limite mensile di domande raggiunto.",
+            }.get(denial.period, "Risposta non generata: limite giornaliero di domande raggiunto.")
         else:
             answer = QUOTA_TEXTS.get(language, QUOTA_TEXTS["it"]).format(
                 name=data.pet_name, wait=wait
@@ -3821,6 +3823,7 @@ class ChatOrchestrator:
             provider="rule-based",
             model="usage-budget",
             state=ConversationState.RETRIEVAL_FAILURE,
+            limit_resets_at=denial.resets_at if denial.reason == "user_limit" else None,
         )
 
     @classmethod
@@ -4009,10 +4012,11 @@ class ChatOrchestrator:
                 models=self._answer_models,
                 exempt=data.quota_exempt,
                 user_daily_limit=data.user_daily_limit,
+                user_monthly_limit=data.user_monthly_limit,
+                user_weekly_limit=data.user_weekly_limit,
                 # An emergency is never a question of the plan (as before the
-                # model wrote part of it); the follow-up ceiling still applies.
+                # model wrote part of it).
                 counts_as_question=False,
-                follow_up_limit=data.follow_up_limit,
             )
             if denial is not None:
                 # The owner's cap or every model's daily budget is gone: the fixed steps, and

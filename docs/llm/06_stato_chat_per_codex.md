@@ -128,7 +128,7 @@ L'ordine conta: i controlli deterministici vengono **prima** di qualsiasi modell
    - caso dubbio → domanda di chiarimento fissa della categoria, che segue specie e sesso dell'animale.
 5. **Dosi** → testo fisso, mai una dose. Una domanda mista («funziona? quante gocce?») riceve la frase fissa sulla dose e la risposta sul resto.
 6. **Due animali, domanda d'identità, salute umana, richiesta di rivelare il prompt, saluti** → testi fissi.
-7. **Ammissione al budget** (`LlmBudget.admit`): limite giornaliero del piano e quota dei modelli. Il messaggio conta come domanda solo se apre un argomento nuovo (§11). Il tetto vale per ogni messaggio (24/11/2026): al limite nessun modello viene chiamato e la chat risponde con un testo unico. I testi fissi senza modello (triage, dosaggi) non passano dal tetto, come prima.
+7. **Ammissione al budget** (`LlmBudget.admit`): limiti settimanale e mensile del piano (dal 13/12/2026, nessun tetto giornaliero) e quota dei modelli. Ogni messaggio conta come domanda, anche una risposta a un chiarimento. Il tetto vale per ogni messaggio (24/11/2026): al limite nessun modello viene chiamato e la chat risponde con un testo unico. I testi fissi senza modello (triage, dosaggi) non passano dal tetto, come prima.
 8. **Avvio in parallelo:** classificatore d'urgenza e ricerca delle fonti.
 9. **Secondo parere** del classificatore: urgenza → `_urgent_answer`; caso dubbio → domanda di chiarimento, se esiste per quella specie.
 10. **Fuori tema:** il classificatore dice `off_topic` **e** il messaggio non nomina animali, specie o il nome dell'animale → `OFF_TOPIC_TEXTS`, senza modello.
@@ -212,7 +212,7 @@ non decide di toglierla.
   - oppure la stessa domanda riformulata, misurata come sovrapposizione delle parole con il messaggio precedente.
   Quella risposta riceve la nota «SECOND TRY».
 
-**Tetto:** `admit_sonnet` applica il tetto per piano (Plus 1, Pro 2, Ultra 3 al giorno; `PlanLimits.daily_sonnet_answers`) e il tetto in euro. Con un rifiuto risponde Haiku, **senza dirlo all'utente**. Se il registro non risponde, risponde Haiku.
+**Tetto:** `admit_sonnet` applica il tetto per piano (Plus 20, Pro 45, Ultra 100 al mese; `PlanLimits.monthly_sonnet_answers`) e il tetto in euro. Con un rifiuto risponde Haiku, **senza dirlo all'utente**. Se il registro non risponde, risponde Haiku.
 
 ---
 
@@ -240,7 +240,7 @@ non decide di toglierla.
   - una domanda nuova senza parole in comune con il caso conta lo stesso;
 - **(e)** la seconda prova dopo «Non mi ha aiutato» o una riformulazione.
 
-Le urgenze non contano mai. Le continuazioni hanno un tetto separato: 3 volte le domande del piano.
+Le urgenze non contano mai. Le continuazioni non hanno più un tetto separato: contano come domande (13/12/2026).
 
 **Proprietà del codice:** `llm_budget.py`, `limits.py`, `pricing.py` sono della sessione Pricing. Le chiamate ad `admit` dentro l'orchestratore sono della chat. Nomi da non cambiare: `admit_sonnet`, `counts_as_question`, `sonnet_daily_limit`, `upgrade_plan`.
 
@@ -343,5 +343,5 @@ Prima di cambiare il comportamento, leggi il test che lo fissa:
 - **File grande:** `chat_orchestrator.py` è lungo; molti metodi sono `@staticmethod` usati anche dai test e dagli strumenti di misura. Cerca i chiamanti prima di cambiare una firma.
 - **Dose nel testo del modello:** se il proprietario **non** ha chiesto una quantità, `without_dose_sentences` toglie solo le frasi con la dose e il resto resta; il rifiuto fisso va solo a una richiesta vera (giro 3: il peso «85 g» di una calopsite sostituiva quattro risposte diverse). Il secondo rifiuto di fila usa `dosage_answer_again`.
 - **Limite di chat per animale:** con un piano vale `plan.max_chats_per_pet` (Plus 2, Pro 4, Ultra 6); `MAX_ACTIVE_CONVERSATIONS_PER_PET` solo senza piano (sviluppatori). Vale per ogni messaggio: le due chat in più per le urgenze sono state tolte il 24/11/2026.
-- **Domande al giorno (dal 25/11/2026):** per account (`daily_questions`: Plus 9, Pro 40, Ultra 80) e **per chat** in Pro e nella prova (`daily_questions_per_chat` = 15) e in Ultra (20); Plus nessun tetto per chat (`None`). Una «domanda» è solo il messaggio che apre un argomento (le risposte a una domanda della chat e «non mi ha aiutato» non contano). Il conto per chat lo fa il server dalla conversazione salvata: il servizio segna `counted_as_question` sul messaggio dell'utente (campo interno, mai mandato all'app) e `questions_today_in(conversation)` conta i segni del giorno dell'utente; `LlmBudget.admit(chat_questions_today, chat_daily_limit)` rifiuta con motivo `chat_limit` **prima** di toccare il contatore dell'account (niente da restituire); un'apologia al posto della risposta restituisce la domanda e non lascia il segno. Nessuna tabella nuova.
+- **Domande per settimana e per mese (dal 13/12/2026, sostituiscono i tetti giornalieri del 25/11/2026):** per account `weekly_questions` (Plus 60, Pro 125, Ultra 300; venerdì 6:00 - venerdì 6:00) e `monthly_questions` (150 / 310 / 750; dal 1° alle 6:00), nessun tetto per chat e nessun tetto separato per le continuazioni (ogni messaggio conta). Il conto lo fa il server dai contatori giornalieri (`LlmBudget.admit(user_weekly_limit, user_monthly_limit)`); un'apologia al posto della risposta restituisce la domanda. Limiti: animali 2/5/12, dispositivi 1/2/5, chat per animale 3/4/6. Fonte dei numeri: il foglio dei costi.
 - **Prove con il modello:** usa `--evidence in_memory`. Il `.env` locale può avere `EVIDENCE_BACKEND=scientific_multi`, che interroga banche dati esterne e non rappresenta la produzione.
