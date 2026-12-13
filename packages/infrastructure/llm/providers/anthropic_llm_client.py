@@ -89,10 +89,14 @@ class _BudgetSpentOnReasoning(ProviderError):
 
 def _deadline(seconds: float) -> anthropic.Timeout:
     """[seconds] for the whole call. A bare number is the time of EACH phase (connecting, then
-    reading): thirty seconds could become sixty (owner's rule, 25/11/2026: 20 s at most)."""
+    reading): thirty seconds could become sixty (owner's rule, 25/11/2026: 20 s at most).
+    The reading gets almost all of it: a reply that is not streamed sends nothing until it is
+    done, so the connect share is time the answer never uses once the connection is open
+    (collaudo giro 13: with 2 s kept for connecting, a 12 s answer was cut at 10.0 s, 7 times
+    in 61; a TLS connection takes a few hundred milliseconds, even at a cold start)."""
     import anthropic
 
-    connect = min(2.0, seconds / 3)
+    connect = min(1.0, seconds / 4)
     return anthropic.Timeout(connect=connect, read=seconds - connect, write=connect, pool=connect)
 
 

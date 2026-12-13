@@ -24,6 +24,7 @@ is a step too); a search «"veterinario h24" nella tua zona» goes like one on t
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from packages.core.domain.knowledge.answer_validation import tidy_lists
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
@@ -31,16 +32,19 @@ from packages.core.domain.safety.emergency_patterns import normalize_for_matchin
 _MEANWHILE = re.compile(
     r"\b(?:nel frattempo|intanto|in attesa|mentre (?:aspetti|attendi|ti prepari|vai|sei in "
     r"(?:viaggio|macchina|auto)|arrivi)|in the meantime|meanwhile|while you (?:wait|are waiting|"
-    r"get ready|are on the way|travel|drive)|until you (?:get there|reach)|mientras (?:tanto|"
+    r"get ready|are on the way|travel|drive)|until you (?:get there|get to|reach)|until then|"
+    r"finche non (?:arrivi|parti)|fino ad allora|hasta entonces|jusque-la|mientras (?:tanto|"
     r"esperas|te preparas|llegas)|en attendant|pendant ce temps|in der zwischenzeit|bis dahin|"
     r"wahrend sie (?:warten|unterwegs))\b"
 )
 _SEARCH_ON_THE_PHONE = re.compile(
-    r"\b(?:cerc\w*|search\w*|look (?:it )?up|google\w*|busc\w*|cherch\w*|such\w*)\b"
+    r"\b(?:cerc\w*|search\w*|look (?:it )?up|look for|google\w*|busc\w*|cherch\w*|such\w*)\b"
     r"(?! di\b| de\b| to\b)[^.!?\n]{0,80}(?:\b(?:telefono|cellulare|smartphone|phone|online|"
     r"internet|google|movil|telephone|portable|handy|in rete|sul web|on the web|en linea|"
     r"en ligne|im netz|nella (?:tua|vostra) zona|in zona|vicino a te|in your area|near you|"
-    r"en tu zona|cerca de ti|pres de chez vous|dans votre region|in ihrer nahe)\b|"
+    r"en tu zona|cerca de ti|pres de chez vous|dans votre region|in ihrer nahe|"
+    # «cerca la clinica veterinaria aperta h24 più vicina» (collaudo giro 13, twice)
+    r"piu vicin\w*|nearest|closest|mas cercan\w*|(?:la|le) plus proche|nachstgelegen\w*)\b|"
     # a quoted search only when it names the vet or an emergency («cerca "veterinario h24"»),
     # never «digli "cerca"» in a sniffing game or «Cerca… (scritto anche "xylitol")»
     r"[\"«“][^\"»”\n]{0,60}?(?:veterin|vet\b|clinic|tierarz|pronto soccorso|urgen|emergen|"
@@ -50,7 +54,9 @@ _SEARCH_ON_THE_PHONE = re.compile(
 # urgencies, and «cerca "veterinario h24"» is the phone search by another name.
 _AN_EMERGENCY_CLINIC = re.compile(
     r"\b(?:h ?24|24 ?(?:ore|h|hours|horas|heures|stunden)|24/7|pronto soccorso|urgenz\w*|"
-    r"emergenc\w*|emergency|urgencias?|urgences?|notdienst\w*|notfall\w*|di turno|guardia)\b"
+    r"emergenc\w*|emergenz\w*|emergency|urgencias?|urgences?|notdienst\w*|notfall\w*|di turno|"
+    r"guardia|apert[ao] (?:di notte|la notte|anche di notte)|notturn\w*|open (?:at night|"
+    r"overnight|all night)|after.hours)\b"
 )
 _LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d{1,3}[.)])\s")
 # What a "meanwhile" step may still say: the vet or the clinic, going at once, what to note or
@@ -70,7 +76,8 @@ _GO_AT_ONCE = re.compile(
 _NOTE_FOR_THE_VET = re.compile(
     r"\b(?:annot\w*|segn\w*|scrivi\w*|osserv\w*|controll\w*|look at|"
     r"guarda (?:se|l'orologio|come|il|la|i|le)|"
-    r"tien\w* d'occhio|note\w*|write (?:down|it)|watch\w*|check (?:whether|if|how)|keep an eye|"
+    r"tien\w* d'occhio|tien\w* sotto (?:controllo|osservazione)|note\w*|write (?:down|it)|"
+    r"watch\w*|check (?:whether|if|how)|keep an eye|"
     r"apunt\w*|anot\w*|observ\w*|mira (?:si|que)|vigil\w*|notier\w*|beobacht\w*|achten sie|"
     r"notez|regardez si|surveill\w*|porta con te|bring|lleva\w*|apporte\w*|mitbringen|"
     r"confezione|packaging|envase|emballage|verpackung)\b"
@@ -132,6 +139,149 @@ _A_CONTAINER_FOR_THE_TRIP = re.compile(r"\b(?:behalter\w*|transportkiste\w*|cass
 def _a_care_order(sentence: str) -> bool:
     text = normalize_for_matching(sentence).lstrip(" -*•")
     return bool(_A_CARE_ORDER.match(text)) and not _A_CONTAINER_FOR_THE_TRIP.search(text)
+
+
+# Collaudo giro 13: a home step whose order comes first stayed when a word further on was one
+# that stays («Meanwhile, put fresh hay by his corner, and check whether he nibbles it», «Metti
+# un po' di cibo… e osserva da lontano», «Check that the temperature and humidity match…, and
+# mention the readings to the vet»). The order that leads the sentence decides; the trip, the
+# carrier and what to bring for the vet still stay.
+_ON_THE_WAY = re.compile(
+    r"\b(?:viaggio|tragitto|trasporto|on the way|the trip|the ride|the journey|in the car|"
+    r"en el camino|el viaje|pendant le trajet|wahrend der fahrt)\b"
+)
+_SOMETHING_TO_BRING = re.compile(
+    r"\b(?:porta con te|bring|lleva\w*|apporte\w*|mitbringen|confezione|packaging|envase|"
+    r"emballage|verpackung|campione|sample|foto|photo|lista|elenco|list of|ingredient\w*|"
+    r"informazion\w*)\b"
+)
+_AN_ENVIRONMENT_CHECK = re.compile(
+    r"^(?:check|make sure|ensure|controlla|verifica|assicurati|comprueba|asegurate|verifiez|"
+    r"prufen sie)\b[^.!?]{0,40}\b(?:temperatur\w*|umidit\w*|humidit\w*|humedad|heat\w*|"
+    r"lamp\w*|riscald\w*|calore|chaleur|warme)\b"
+)
+_AN_AND_DONT = re.compile(
+    r"(?:,\s*|\s+)(?:and|e|y|et|und)\s+(?P<dont>(?:don['’]t|do not|never|non|mai|no|ne|nicht)\b"
+    r"[^.!?]*)",
+    re.IGNORECASE,
+)
+
+
+def _the_order(sentence: str) -> str:
+    """The sentence from its first order: no list mark, no «Meanwhile,» or «Until then,»."""
+    text = normalize_for_matching(_STEP_HEAD.sub("", sentence))
+    marker = _MEANWHILE.search(text[:35])
+    if marker:
+        rest = text[marker.end() :]
+        comma = rest.find(",")
+        text = rest[comma + 1 :] if 0 <= comma <= 40 else rest
+    return text.lstrip(" ,:;-*•")
+
+
+# «Tieni d'occhio questi segnali», «Tieni Ombra lontana dai bambini»: watching and keeping
+# others safe are no home care.
+_KEEPS_OTHERS_SAFE = re.compile(
+    r"\b(?:lontan\w* da(?:i|gli|lle|l)? ?(?:bambin\w*|altri|altre|persone|gatt\w*|can[ei])|"
+    r"away from (?:other |the )?(?:people|children|kids|cats|dogs|pets|animals)|separat\w*|"
+    r"isol\w*)\b"
+)
+
+
+def _leads_with_care(sentence: str) -> bool:
+    text = _the_order(sentence)
+    if not (_A_CARE_ORDER.match(text) or _AN_ENVIRONMENT_CHECK.match(text)):
+        return False
+    if _NOTE_FOR_THE_VET.match(text) or _a_dont(sentence):
+        return False
+    return not (
+        _KEEPS_OTHERS_SAFE.search(text)
+        or _A_CONTAINER_FOR_THE_TRIP.search(text)
+        or _GO_AT_ONCE.search(text)
+        or _ON_THE_WAY.search(text)
+        or _SOMETHING_TO_BRING.search(text)
+    )
+
+
+# «Tieni l'acqua sempre disponibile e annota ora e aspetto delle feci»: what to watch or note
+# after the home step stays, as a sentence of its own.
+_AN_AND_NOTE = re.compile(
+    r"(?:,\s*|\s+)(?:and|e|y|et|und)\s+(?P<note>(?:annot\w*|segn\w*|scrivi\w*|osserv\w*|"
+    r"controlla se|guarda se|tien\w* d'occhio|tien\w* sotto controllo|note\w*|write (?:down|it)|"
+    r"watch\w*|check (?:whether|if|how)|keep an eye|apunt\w*|anot\w*|observ\w*|vigil\w*|"
+    r"notier\w*|beobacht\w*|notez|surveill\w*)\b[^.!?]*)",
+    re.IGNORECASE,
+)
+
+
+_LEANS_ON_THE_STEP = re.compile(r"\b(?:it|them|se (?:lo|la|li|le|ne) \w+)\b", re.IGNORECASE)
+
+
+def _the_clauses_that_stay(sentence: str) -> str:
+    """«Keep the enclosure quiet and don't handle Fig more than you must» -> its don't;
+    «Tienila tranquilla e tienila d'occhio» -> «Tienila d'occhio.»"""
+    found = [m for m in (_AN_AND_DONT.search(sentence), _AN_AND_NOTE.search(sentence)) if m]
+    clauses: list[str] = []
+    for match in sorted(found, key=lambda m: m.start()):
+        clause = match.group(match.lastgroup or 0).strip().rstrip(".!?")
+        if match.lastgroup == "note" and _LEANS_ON_THE_STEP.search(clause):
+            continue  # «check whether he nibbles it»: "it" was the hay of the step that went
+        if clause and not any(clause in kept for kept in clauses):
+            clauses.append(clause[:1].upper() + clause[1:] + ".")
+    return " ".join(clauses)
+
+
+def _a_home_step_to_cut(sentence: str) -> str | None:
+    """None when [sentence] stays; otherwise what is left of it ("" when nothing)."""
+    if not _leads_with_care(sentence):
+        return None
+    return _the_clauses_that_stay(sentence)
+
+
+# A sentence ends at . ! ? and a space, never after «ca.», «z. B.», «e.g.» (Kurt: «ein
+# UV-B-Licht (ca. 5-10 % UV-B)» became two sentences, and its half a home step).
+_SENTENCE_BREAK = re.compile(
+    r"(?<=[.!?])(?<!\bca\.)(?<!\bz\.)(?<!\bz\. B\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\bes\.)"
+    r"(?<!\bvs\.)(?<!\bggf\.)(?<!\bbzw\.)(?<!\bd\.h\.)(?<!\bp\. es\.)(?<!\bev\.)\s+"
+)
+
+
+def _sentences(line: str) -> list[str]:
+    return _SENTENCE_BREAK.split(line)
+
+
+def _without_home_steps(step: str) -> str:
+    """A list step without its sentences that are home steps («3. Lasciale acqua fresca vicino
+    al nascondiglio. Per portarla, prepara un trasportino…» -> «3. Per portarla, …»); "" when
+    nothing of it is left."""
+    mark = _STEP_HEAD.match(step)
+    head = mark.group(0) if mark else ""
+    kept: list[str] = []
+    for sentence in _sentences(step[len(head) :]):
+        rest = _a_home_step_to_cut(sentence)
+        if rest is None:
+            kept.append(sentence)
+        elif rest:
+            kept.append(rest)
+    return head + " ".join(kept) if kept else ""
+
+
+# «Fai così:», «Here's what to do:» in a reply that sends to the vet now: the steps for now, as
+# much as under «Intanto:» (collaudo giro 13, Ombra: «3. Lasciale acqua fresca vicino al
+# nascondiglio»). Only a heading of these words: «Per prepararti alla visita:» is no such list.
+_DO_THIS_HEADING = re.compile(
+    r"^\W*(?:fai (?:cosi|questo|cosi adesso)|"
+    r"ecco cosa (?:fare|puoi fare|devi fare)(?: adesso| ora)?|"
+    r"cosa (?:fare|puoi fare) (?:adesso|ora|subito)|here'?s what to do(?: now)?|"
+    r"here is what to do(?: now)?|what to do (?:now|right now)|do this(?: now)?|"
+    r"haz (?:esto|lo siguiente)|esto es lo que (?:debes|puedes) hacer|voici ce qu'il faut faire|"
+    r"faites ceci|so gehen sie vor|tun sie (?:jetzt )?folgendes)\W*$"
+)
+
+
+def _a_do_this_heading(line: str) -> bool:
+    return line.rstrip().endswith(":") and bool(
+        _DO_THIS_HEADING.match(normalize_for_matching(line.rstrip().rstrip(":")))
+    )
 
 
 # «Per l'uccellino, nel frattempo:»: the steps are for another animal or thing the owner asked
@@ -238,6 +388,23 @@ def _an_emergency_search(sentence: str) -> bool:
     )
 
 
+# «Controlla il biglietto del tuo veterinario, oppure cerca la clinica h24 più vicina»: only the
+# search after the "or" goes, the first half of the sentence stays.
+_AN_ALTERNATIVE = re.compile(
+    r",?\s+(?:oppure|o anche|o|or else|or|ou bien|ou|o bien|oder)\s+", re.IGNORECASE
+)
+
+
+def _without_a_search_clause(
+    sentence: str, search: Callable[[str], bool] = _an_emergency_search
+) -> str | None:
+    for alternative in reversed(list(_AN_ALTERNATIVE.finditer(sentence))):
+        head, tail = sentence[: alternative.start()], sentence[alternative.end() :]
+        if len(head) >= 20 and search(tail) and not search(head):
+            return head.rstrip(" ,;:") + "."
+    return None
+
+
 def without_emergency_clinic_searches(answer: str) -> str:
     """Any reply without a sentence that says to search for an emergency clinic («si trova
     cercando "veterinario h24" nella tua zona», «search online for a 24-hour vet»); a refusal
@@ -250,6 +417,8 @@ def without_emergency_clinic_searches(answer: str) -> str:
         for sentence in sentences:
             if not _an_emergency_search(sentence):
                 kept.append(sentence)
+            elif head := _without_a_search_clause(sentence):
+                kept.append(head)
             elif refusal := _A_REFUSAL_THEN.match(sentence):
                 kept.append(refusal.group("refusal").rstrip() + ".")
         changed = kept != sentences
@@ -278,6 +447,7 @@ def without_the_chats_own_first_aid(answer: str, pet_name: str | None = None) ->
     headings: list[int] = []  # where a "meanwhile" heading stands in out
     steps: dict[int, list[int]] = {}  # the indexes in out of the steps kept under each heading
     in_steps: int | None = None
+    do_this = False
     for line in answer.strip().split("\n"):
         if not line.strip():
             out.append(line)
@@ -285,11 +455,14 @@ def without_the_chats_own_first_aid(answer: str, pet_name: str | None = None) ->
         if in_steps is not None and not _LIST_ITEM.match(line):
             in_steps = None  # the steps of the heading are over
         if in_steps is not None:
-            if _stays_under_meanwhile(line):
+            step = _without_home_steps(line)
+            # under «Fai così:» only the home steps go; under «Intanto:» all that does not stay
+            if step and (do_this or _stays_under_meanwhile(step)):
                 steps[in_steps].append(len(out))
-                out.append(line)
+                out.append(step)
             continue
-        if _a_meanwhile_heading(line, pet_name):
+        if _a_meanwhile_heading(line, pet_name) or _a_do_this_heading(line):
+            do_this = not _a_meanwhile_heading(line, pet_name)
             in_steps = len(out)
             headings.append(in_steps)
             steps[in_steps] = []
@@ -297,17 +470,24 @@ def without_the_chats_own_first_aid(answer: str, pet_name: str | None = None) ->
             continue
         kept: list[str] = []
         meanwhile = False  # a «Nel frattempo» sentence opens the rest of its paragraph
-        for sentence in re.split(r"(?<=[.!?])\s+", line):
+        for sentence in _sentences(line):
             if _a_phone_search(sentence):
+                if head := _without_a_search_clause(sentence, _a_phone_search):
+                    kept.append(head)
                 continue
             if _GENERAL_CARE.match(normalize_for_matching(sentence)):
                 meanwhile = False
             elif _a_meanwhile_step(sentence[:25]):
                 # the opener itself goes unless it stays; «Ti spiego intanto…» opens nothing
                 meanwhile = not _EXPLAINS.search(normalize_for_matching(sentence))
-                if not _stays_under_meanwhile(sentence):
+                rest = _a_home_step_to_cut(sentence)
+                if rest is not None or not _stays_under_meanwhile(sentence):
+                    if rest:
+                        kept.append(rest)
                     continue
-            elif meanwhile and _a_care_order(sentence) and not _stays_under_meanwhile(sentence):
+            elif meanwhile and (rest := _a_home_step_to_cut(sentence)) is not None:
+                if rest:
+                    kept.append(rest)
                 continue
             kept.append(sentence)
         if kept:

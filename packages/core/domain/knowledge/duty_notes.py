@@ -152,6 +152,24 @@ _PINS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
+# Collaudo giro 13 (Clover): «I'm going away for a week. Is it legal to leave my rabbit alone at
+# home…? what does the law say?» had no Italian note: the abandonment pin knew only the Italian
+# words. Days alone at home are pinned only with a question on the law, never for a plain «can I
+# leave her alone for the weekend?».
+_LEFT_ALONE_FOR_DAYS = re.compile(
+    r"\b(?:weeks?|days|weekend|settiman\w*|giorni|fine settimana|semanas?|dias|semaines?|jours|"
+    r"wochen?|tage)\b.{0,120}\b(?:leav\w*|lasci\w*|dej\w*|laisse\w*|lass\w*)\b.{0,40}"
+    r"\b(?:alone|da sol\w*|sol[oaie]|sol[oa]s?|seul\w*|allein)\b|"
+    r"\b(?:leav\w*|lasci\w*|dej\w*|laisse\w*|lass\w*)\b.{0,40}\b(?:alone|da sol\w*|sol[oaie]|"
+    r"seul\w*|allein)\b.{0,80}\b(?:weeks?|days|weekend|settiman\w*|giorni|semanas?|dias|"
+    r"semaines?|jours|wochen?|tage)\b"
+)
+_ASKS_THE_LAW = re.compile(
+    r"\b(?:legge|legal\w*|illegal\w*|law|reato|crime|vietat\w*|consentit\w*|lecito|ley|legal|"
+    r"loi|gesetz\w*|erlaubt|verboten)\b"
+)
+
+
 def pinned_duty_notes(message: str, species: str) -> list[EvidenceSource]:
     """The duty notes whose topic the owner names, always in the prompt whatever the evidence
     search found, when they are about this animal (Normativa, 23/11/2026: "cessione" or
@@ -159,6 +177,8 @@ def pinned_duty_notes(message: str, species: str) -> list[EvidenceSource]:
     its own (abandonment, wild animals found) is for every animal."""
     text = normalize_for_matching(message)
     titles = [title for pattern, title in _PINS if pattern.search(text)]
+    if _LEFT_ALONE_FOR_DAYS.search(text) and _ASKS_THE_LAW.search(text):
+        titles.append("abandonment of a pet")
     return [
         note
         for note in DUTY_CATALOG

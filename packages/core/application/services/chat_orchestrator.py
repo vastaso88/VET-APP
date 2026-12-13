@@ -4,7 +4,7 @@ import re
 import time
 import zlib
 from collections.abc import Callable, Iterable
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from concurrent.futures import TimeoutError as FutureTimeout
 from contextvars import ContextVar, copy_context
 from datetime import UTC, date, datetime, timedelta
@@ -18,6 +18,7 @@ from packages.core.application.ports.evidence_retriever import (
 from packages.core.application.ports.llm_client import (
     LLMClient,
     LLMGenerationRequest,
+    LLMRefusal,
     LLMResponse,
 )
 from packages.core.application.ports.pii_anonymizer import PiiAnonymizationRequest, PiiAnonymizer
@@ -136,6 +137,7 @@ from packages.core.domain.knowledge.invented_symptoms import (
     signs_named,
     without_untold_signs,
 )
+from packages.core.domain.knowledge.memory_claims import without_a_denied_memory
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.knowledge.owner_did import without_what_the_owner_never_did
 from packages.core.domain.knowledge.owner_doubt import (
@@ -1435,6 +1437,76 @@ def _bounded[T](job: Callable[[], T]) -> T:
         return pool.submit(copy_context().run, job).result(timeout=_wait_for_a_helper())
     except FutureTimeout as exc:
         raise ProviderError("a helper of the answer took too long") from exc
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
+# Collaudo giro 13 (13/12/2026), a slow evening at the provider: 7 answers of 61 waited for
+# their reasoning until the time ran out and the owner got the fixed "service unavailable"
+# text; 4 more reasoned through their whole token budget (a bite to a child: 27 words left).
+# When the first writing has not answered while a second one still fits in the owner's wait,
+# a second writing with no reasoning starts beside it: the first finished reply goes out.
+_SECONDS_FOR_A_RESCUE = 5.0
+# A writing with no reasoning gets more room for the reply itself: at the same budget as the
+# reasoned one it was cut twice in two (the duties after a bite, collaudo giro 13).
+_QUICK_WRITING_ROOM = 1.5
+
+
+def _a_finished(reply: LLMResponse) -> bool:
+    return reply.finish_reason != "length" and bool(reply.content.strip())
+
+
+def _first_finished_reply(
+    first: Callable[[int], LLMResponse], rescue: Callable[[int], LLMResponse]
+) -> LLMResponse:
+    """[first] with all the time of the answer; [rescue] beside it once the first has not
+    answered with [_SECONDS_FOR_A_RESCUE] still left, or has failed at once. A reply cut by
+    the token budget is kept as the last resort ([_finished] closes it). The provider's
+    refusal and a spent daily quota are decisions: nobody else is asked."""
+    allowed = _answer_deadline()
+    head_start = allowed - _SECONDS_FOR_A_RESCUE
+    if head_start < _MIN_SECONDS_FOR_A_CALL:
+        return first(allowed)
+    pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="chat-answer")
+    try:
+        started = pool.submit(copy_context().run, first, allowed)
+        wait([started], timeout=head_start)
+        if started.done():
+            failed = started.exception()
+            if failed is None or isinstance(failed, (LLMRefusal, QuotaExhausted)):
+                # a reply, even one cut by the budget: [_finished] writes it again
+                return started.result()
+            if not isinstance(failed, ProviderError):
+                raise failed  # a fault of ours, not the provider's: no second call hides it
+        seconds = _seconds_for_the_answer()
+        if seconds < _MIN_SECONDS_FOR_A_CALL:
+            return started.result(timeout=max(0.1, _seconds_left()))
+        logger.warning("answer: a second writing started beside the first")
+        spare = pool.submit(copy_context().run, rescue, seconds)
+        pending: set[Future[LLMResponse]] = {spare} if started.done() else {started, spare}
+        cut: LLMResponse | None = None
+        error: BaseException | None = started.exception() if started.done() else None
+        while pending:
+            done, pending = wait(pending, timeout=seconds + 1.0, return_when=FIRST_COMPLETED)
+            if not done:
+                break
+            for job in done:
+                failed = job.exception()
+                if failed is not None:
+                    if isinstance(failed, (LLMRefusal, QuotaExhausted)) or not isinstance(
+                        failed, ProviderError
+                    ):
+                        raise failed
+                    error = error or failed
+                    continue
+                reply = job.result()
+                if _a_finished(reply):
+                    return reply
+                if cut is None or len(reply.content) > len(cut.content):
+                    cut = reply
+        if cut is not None:
+            return cut
+        raise error if error is not None else ProviderError("no writing of the answer came back")
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
@@ -4932,6 +5004,7 @@ class ChatOrchestrator:
             # an emergency of its own comes alone (Giulia: Ombra licked chocolate, and the reply
             # also asked about the weight loss of another chat)
             and not (is_exposure(message) or describes_a_grave_picture(message))
+            and self._other_chats_go(data)
             and self._other_chats_tell_a_health_problem(data, message)
         ):
             # Collaudo round 2 (Argo3, 8/12): since only the owner's words travel, the first reply
@@ -5063,16 +5136,16 @@ class ChatOrchestrator:
         may_ask = prompts.may_ask
         dose_part = prompts.dose_part
 
-        def ask(prompt: str, purpose: str, seconds: int | None = None) -> LLMResponse:
+        def ask(prompt: str, purpose: str, seconds: int, *, quick: bool) -> LLMResponse:
             return self._llm_client.generate(
                 LLMGenerationRequest(
                     system_prompt=prompt,
                     user_prompt=user_prompt,
-                    max_tokens=max_tokens,
+                    max_tokens=round(max_tokens * _QUICK_WRITING_ROOM) if quick else max_tokens,
                     purpose=purpose,
                     model_class="strong" if escalated else "main",
                     cacheable_system_chars=prompts.cacheable_system_chars,
-                    without_reasoning=seconds is not None,
+                    without_reasoning=quick,
                     timeout_seconds=_answer_deadline(seconds),
                     second_attempt=True,
                 )
@@ -5080,7 +5153,11 @@ class ChatOrchestrator:
 
         def generate(prompt: str, purpose: str = "answer") -> LLMResponse:
             written = self._finished(
-                ask(prompt, purpose), lambda seconds: ask(prompt, "answer_unfinished", seconds)
+                _first_finished_reply(
+                    lambda seconds: ask(prompt, purpose, seconds, quick=False),
+                    lambda seconds: ask(prompt, "answer_rescue", seconds, quick=True),
+                ),
+                lambda seconds: ask(prompt, "answer_unfinished", seconds, quick=True),
             )
             if written.finish_reason == "length" and not written.content.strip():
                 raise ProviderError("the reply was cut before its first finished sentence")
@@ -5389,6 +5466,9 @@ class ChatOrchestrator:
         fixed = without_a_name_on_the_owners_words(fixed, this_chat)
         fixed = without_an_unsaid_medicine(fixed, this_chat)
         fixed = without_reminders_read_as_vaccines(fixed, data.reminders_context)
+        if self._other_chats_go(data):
+            # giro 13: «I don't have any record of that earlier conversation» with it in the prompt
+            fixed = without_a_denied_memory(fixed)
         if fixed != response.content and len(fixed) >= 40:
             logger.warning("answer validator: a doubt, a visit or an hour the owner never gave")
             response = response.model_copy(update={"content": fixed})
@@ -6025,9 +6105,29 @@ class ChatOrchestrator:
             "owner that they did not write or describe something.\n\n"
         )
 
+    def _other_chats_go(self, data: ChatOrchestratorInput) -> bool:
+        """Whether the other recent chats go into this prompt (and every line about them with
+        them). An emergency of its own comes alone: given the other chats, «non respira bene, ha
+        le labbra viola» still closed on them in other words («nemmeno la tachipirina. Questa
+        situazione è più urgente di quella», collaudo giro 13, Zoe). Unless another chat told
+        what the animal already ate or was given (the bar, then the seizures): then it is the
+        cause to weigh."""
+        if not (self._answer_v2 and data.recent_other_chats):
+            return False
+        message = data.user_message
+        if not (
+            describes_a_grave_picture(message)
+            or self._safety_gate.evaluate(message, species=data.species)
+        ):
+            return True
+        return any(
+            m.role == "user" and is_exposure(m.content) and not intends_to_give(m.content)
+            for m in data.recent_other_chats
+        )
+
     def _other_chats_block(self, data: ChatOrchestratorInput) -> str:
         """v2: other recent conversations about this animal, anonymized and cut short."""
-        if not (self._answer_v2 and data.recent_other_chats):
+        if not self._other_chats_go(data):
             return ""
         lines = [
             f"{m.role}: " + self._shorten(self._anonymize_for_provider(m.content, data), 300)
