@@ -23,7 +23,6 @@ NEW_NOTES: list[EvidenceSource] = [
     fn.HORSE_SOCIAL_NEED,
     fn.KITTEN_EARLY_WEANING,
     fn.DOG_STAYING_ALONE,
-    fn.PET_ALLERGENS_CHILDHOOD,
     fn.MARINE_TEMPERATURE_SALINITY_AT,
     fn.MARINE_WATER_CARE_AT,
     fn.MARINE_TANK_SIZE_AT,
@@ -94,12 +93,6 @@ CASES: list[tuple[EvidenceSource, str, str, str]] = [
         "cane",
         "Abbaia sempre quando lo lascio da solo in casa, come faccio?",
         "Ogni quanto lo spazzolo?",
-    ),
-    (
-        fn.PET_ALLERGENS_CHILDHOOD,
-        "gatto",
-        "Mio figlio è allergico al gatto: rischia l'asma?",
-        "Il mio gatto ha un'allergia al pollo?",
     ),
     (
         fn.MARINE_TEMPERATURE_SALINITY_AT,

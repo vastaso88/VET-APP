@@ -160,8 +160,20 @@ def test_a_body_specific_ogl_statement_replaces_the_standard_one(build: ModuleTy
     assert OGL_STATEMENT not in build.sources_page.entry(work)
 
 
-def test_the_real_page_is_held_back_while_data_are_missing(build: ModuleType) -> None:
+def test_the_real_page_is_held_back_while_data_are_missing(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
     lang = build._load_lang("it")
+    works = build.sources_page.load_works(build.REPO_DIR)
+    # the real notes' documents carry every required field: only the date is still open
+    assert [p for p in build.page_problems(lang, _page(lang)) if "da verificare" in p] == []
+    monkeypatch.setitem(build._VALUES, "DATA", "13 dicembre 2026")
+    assert build.page_problems(lang, _page(lang)) == []
+
+    # one real CC BY document losing its version holds the real page back again
+    index = next(i for i, work in enumerate(works) if work.kind == "cc_by")
+    works[index] = works[index].model_copy(update={"licence_version": None})
+    monkeypatch.setattr(build.sources_page, "load_works", lambda _repo: works)
 
     problems = build.page_problems(lang, _page(lang))
 

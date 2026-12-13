@@ -160,12 +160,13 @@ _ANIMALS = "Animals"
 _ANIMAL_WELFARE = "Animal Welfare"
 
 WORKS: dict[str, SourceWork] = {
-    # --- CC BY (Europe PMC open-access articles). Version and copyright notice from the XML for
-    # sand flies and Boseret; for the others the version is the one declared in Crossref for the
-    # version of record (content-version «vor», to check at the first XML reading), no
-    # copyright notice recorded. No version where Crossref declares none for the version of
-    # record: Curin 2017 (no licence), Salmonella 2021 and the two Betta articles 2024
-    # («unspecified»), Dirofilaria 2018 (only a «tdm» licence).
+    # --- CC BY (Europe PMC open-access articles). Version and copyright notice from the Europe
+    # PMC XML for sand flies (12/12/2026), Salmonella 2021, Dirofilaria 2018 and the two Betta
+    # articles 2024 (13/12/2026); for the others the version is the one declared in Crossref for
+    # the version of record (content-version «vor», to check at the first XML reading), no
+    # copyright notice recorded. Every entry now has its version. Out on 13/12/2026: Curin 2017
+    # (XML «CC BY» without version, no licence in Crossref) and Boseret 2013 (CC BY 2.0, replaced
+    # by the UKHSA psittacosis page, OGL).
     "epmc-sand-flies-basic-information-on-the-vectors-of-leishmaniasis": _cc_by(
         "Sand flies: Basic information on the vectors of leishmaniasis and their interactions "
         "with Leishmania parasites",
@@ -226,17 +227,11 @@ WORKS: dict[str, SourceWork] = {
         "Infection Ecology & Epidemiology",
         2021,
         "10.1080/20008686.2021.1975530",
-    ),
-    # CC BY 2.0 (Europe PMC XML, read 12/12/2026; doc 20 §4.5): to replace with a 4.0 or OGL
-    # source or to drop, the Orchestrator's call.
-    "epmc-zoonoses-in-pet-birds-review-and-perspectives": _cc_by(
-        "Zoonoses in pet birds: review and perspectives",
-        ("Boseret G", "Losson B", "Mainil JG", "Thiry E", "Saegerman C"),
-        "Veterinary Research",
-        2013,
-        "10.1186/1297-9716-44-36",
-        version="2.0",
-        copyright_notice="Copyright © 2013 Boseret et al.; licensee BioMed Central Ltd.",
+        version="4.0",  # Europe PMC XML PMC8439213, read 13/12/2026
+        copyright_notice=(
+            "© 2021 The Author(s). Published by Informa UK Limited, trading as Taylor & Francis "
+            "Group."
+        ),
     ),
     "epmc-equine-social-behaviour-love-war-and-tolerance": _cc_by(
         "Equine Social Behaviour: Love, War and Tolerance",
@@ -263,15 +258,9 @@ WORKS: dict[str, SourceWork] = {
         "10.3390/ani10071110",
         version="4.0",
     ),
-    "epmc-allergy-to-pets-and-new-allergies-to-uncommon-pets": _cc_by(
-        "Allergy to pets and new allergies to uncommon pets",
-        ("Curin M", "Hilger C"),
-        "Allergologie Select",
-        2017,
-        "10.5414/alx01842e",
-    ),
     # The registry's author list is cut after the eighteenth name: the page shows the first one
-    # and «e altri», with the link to the full list.
+    # and «e altri», with the link to the full list. Version and notice from the Europe PMC XML
+    # PMC6299983 (13/12/2026); its CC0 waiver covers the data only and is not on the page.
     "epmc-recent-advances-on-dirofilaria-repens-in-dogs-and-humans-in": _cc_by(
         "Recent advances on Dirofilaria repens in dogs and humans in Europe",
         ("Capelli G",),
@@ -279,6 +268,8 @@ WORKS: dict[str, SourceWork] = {
         2018,
         "10.1186/s13071-018-3205-x",
         more_authors=True,
+        version="4.0",
+        copyright_notice="© The Author(s). 2018",
     ),
     "epmc-life-beyond-a-jar-effects-of-tank-size-and-furnishings-on-th": _cc_by(
         "Life beyond a jar: Effects of tank size and furnishings on the behaviour and welfare of "
@@ -287,6 +278,8 @@ WORKS: dict[str, SourceWork] = {
         _ANIMAL_WELFARE,
         2024,
         "10.1017/awf.2024.67",
+        version="4.0",  # Europe PMC XML PMC11704571, read 13/12/2026
+        copyright_notice="© The Author(s) 2024",
     ),
     "epmc-life-in-a-fishbowl-space-and-environmental-enrichment-affect": _cc_by(
         "Life in a fishbowl: Space and environmental enrichment affect behaviour of Betta "
@@ -295,6 +288,8 @@ WORKS: dict[str, SourceWork] = {
         _ANIMAL_WELFARE,
         2024,
         "10.1017/awf.2024.1",
+        version="4.0",  # Europe PMC XML PMC10936361, read 13/12/2026
+        copyright_notice="© The Author(s) 2024",
     ),
     "epmc-the-paradox-of-canine-conspecific-coprophagy": _cc_by(
         "The paradox of canine conspecific coprophagy",
@@ -330,6 +325,7 @@ WORKS: dict[str, SourceWork] = {
         "Frontiers in Veterinary Science",
         2023,
         "10.3389/fvets.2023.1137888",
+        # the XML says «CC BY» without a version: 4.0 is the Crossref licence for the vor
         version="4.0",
     ),
     "epmc-physiotherapeutic-strategies-and-their-current-evidence-for": _cc_by(
@@ -444,6 +440,16 @@ WORKS: dict[str, SourceWork] = {
             "https://assets.publishing.service.gov.uk/media/5a806a3640f0b62305b8b03d/"
             "Permethrin_spot-ons.pdf"
         ),
+    ),
+    # Read 13/12/2026 (WebFetch): «Published 1 April 2013», «Last updated 28 November 2024», «All
+    # content is available under the Open Government Licence v3.0». The OGL entry shows no date.
+    "gov-uk-ukhsa-psittacosis": SourceWork(
+        kind="ogl",
+        title="Psittacosis",
+        body="UK Health Security Agency (GOV.UK)",
+        url="https://www.gov.uk/guidance/psittacosis",
+        read_on="2026-12-13",
+        updated_on="2024-11-28",
     ),
     "scot-cani-codice-comportamento": SourceWork(
         kind="ogl",

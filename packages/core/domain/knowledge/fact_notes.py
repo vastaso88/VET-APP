@@ -223,7 +223,7 @@ DOG_LEPTOSPIROSIS_VACCINE = EvidenceSource(
     source_url="https://doi.org/10.3390/tropicalmed7110377",
 )
 
-# --- Cards of blocks 3-7 (8/12): rabbits, people's health, horse, kitten, separation, allergies,
+# --- Cards of blocks 3-7 (8/12): rabbits, people's health, horse, kitten, separation,
 # marine aquarium, betta, coprophagia, jumping up, light and rest, dogs and children. The vaccine
 # cards (V1-V4, VB1-VB5) are the notes above. Single studies are said as "one study observed",
 # never as a rule; the Austrian texts as Austrian law.
@@ -318,21 +318,22 @@ PET_SALMONELLA = EvidenceSource(  # R3
     ),
     source_url="https://doi.org/10.1080/20008686.2021.1975530",
 )
+# R4: psittacosis only, from the UKHSA page (written for health professionals: only its facts on
+# exposure are used, nothing on diagnosis or treatment).
 PET_BIRD_ZOONOSES = EvidenceSource(  # R4
-    work_ids=("epmc-zoonoses-in-pet-birds-review-and-perspectives",),
-    title="Zoonoses in pet birds (review)",
-    journal="Boseret G et al. (2013), Veterinary Research. CC BY, riassunto da Quokka",
-    year=2013,
-    doi="10.1186/1297-9716-44-36",
+    work_ids=("gov-uk-ukhsa-psittacosis",),
+    title="Psittacosis: an infection pet birds can pass to people (UKHSA, gov.uk)",
+    journal=f"{_OGL}Fonte: UK Health Security Agency (gov.uk)",
     tier="B",
     access_depth="A",
     clinical_domain="preventive",
     species="bird",
     snippet=(
-        "According to this review, pet birds too are potential carriers and/or transmitters of "
-        "zoonotic diseases (diseases that pass from animals to people)."
+        "From a UK Health Security Agency page: psittacosis is an infection that birds can pass "
+        "to people, and owners of pet birds are among those most at risk. People catch it mainly "
+        "by breathing in dust from infected birds' dried droppings, feathers or secretions."
     ),
-    source_url="https://doi.org/10.1186/1297-9716-44-36",
+    source_url="https://www.gov.uk/guidance/psittacosis",
 )
 HORSE_SOCIAL_NEED = EvidenceSource(  # H1
     work_ids=("epmc-equine-social-behaviour-love-war-and-tolerance",),
@@ -384,24 +385,6 @@ DOG_STAYING_ALONE = EvidenceSource(  # S1
         "single small study, not a cure."
     ),
     source_url="https://doi.org/10.3390/ani10071110",
-)
-PET_ALLERGENS_CHILDHOOD = EvidenceSource(  # A1
-    work_ids=("epmc-allergy-to-pets-and-new-allergies-to-uncommon-pets",),
-    title="Allergens from cats and dogs: sensitisation in childhood (review)",
-    journal="Curin M, Hilger C (2017), Allergologie Select. CC BY, riassunto da Quokka",
-    year=2017,
-    doi="10.5414/alx01842e",
-    tier="B",
-    access_depth="A",
-    clinical_domain="clinical",
-    species="dog",
-    species_scope=("dog", "cat"),
-    snippet=(
-        "According to this review, sensitisation to cat and/or dog allergens in childhood is a "
-        "risk factor for asthma and rhinitis later in life. Never a diagnosis: for a person's "
-        "symptoms, the doctor."
-    ),
-    source_url="https://doi.org/10.5414/alx01842e",
 )
 _RIS_MARINE = (
     "Fonte: RIS (Rechtsinformationssystem des Bundes), 2. Tierhaltungsverordnung Anlage 5, "
@@ -509,7 +492,6 @@ FACT_CATALOG: list[EvidenceSource] = [
     HORSE_SOCIAL_NEED,
     KITTEN_EARLY_WEANING,
     DOG_STAYING_ALONE,
-    PET_ALLERGENS_CHILDHOOD,
     MARINE_TEMPERATURE_SALINITY_AT,
     MARINE_WATER_CARE_AT,
     MARINE_TANK_SIZE_AT,
@@ -955,16 +937,6 @@ _SEPARATION = _words(
     rf"{_ALONE}|separazion\w*|quando (?:esco|usciamo|vado via|siamo fuori)|separation\w*|"
     r"when i (?:leave|go out)|trennung\w*|separacion\w*|cuando salgo|quand je pars"
 )
-_ALLERGY = _words(r"allerg\w*|alerg\w*|asma|asthm\w*|rinit\w*|rhinit\w*|sensibilizz\w*|sensitiz\w*")
-_HUMAN_ALLERGY = _words(
-    r"sono allergic\w*|ho (?:l')?asma|allergic\w* (?:al|ai|alle|agli|a) (?:pelo|peli|gatt\w*|"
-    r"can[ei]|animal\w*)|allergi\w* (?:al|ai|agli) (?:pelo|peli|gatt\w*|can[ei]|animal\w*)|"
-    r"(?:i'm|i am) allergic|allergic to (?:cats?|dogs?|my|pets?|animals?)|i have asthma|"
-    r"allergy to (?:cats?|dogs?|pets?)|ich bin allergisch|"
-    r"allergisch gegen (?:katzen|hunde|tierhaare)|soy alergic\w*|tengo asma|"
-    r"alergi\w* a los (?:gatos|perros|animales)|alergi\w* al (?:gato|perro|pelo)|"
-    r"je suis allergique|allergique aux? (?:chats?|chiens?|poils?)|j'ai de l'asthme"
-)
 _CHILD = _words(
     r"bambin\w*|figli\w*|neonat\w*|nipot\w*|child\w*|kids?|bab(?:y|ies)|toddlers?|kinder\w*|"
     r"kleinkind\w*|nin[oa]s?|bebes?|bebe|hij[oa]s?|enfants?|nourrisson\w*"
@@ -1190,10 +1162,6 @@ def _more_fact_notes(text: str, about: str) -> list[EvidenceSource]:
     dog = bool(_DOG.search(about))
     if dog and _SEPARATION.search(text):
         notes.append(DOG_STAYING_ALONE)
-    if _DOG_OR_CAT.search(about) and (
-        _HUMAN_ALLERGY.search(text) or (_ALLERGY.search(text) and _CHILD.search(text))
-    ):
-        notes.append(PET_ALLERGENS_CHILDHOOD)
     if _MARINE.search(about):
         if _MARINE_TEMPERATURE.search(text):
             notes.append(MARINE_TEMPERATURE_SALINITY_AT)
