@@ -52,19 +52,28 @@ def test_log_lines_hold_only_time_name_address_and_outcome(tmp_path: Path) -> No
     assert second["nome"].startswith("Quokka")
 
 
-def test_host_turns_keep_ten_seconds_even_across_runs(tmp_path: Path) -> None:
+def test_host_turns_keep_thirty_seconds_plus_the_random_wait_even_across_runs(
+    tmp_path: Path,
+) -> None:
     log = _load("request_log")
     now = [1000.0]
-    turns = log.HostTurns(tmp_path, gap_seconds=3, clock=lambda: now[0])
+    turns = log.HostTurns(tmp_path, gap_seconds=3, clock=lambda: now[0], jitter=lambda: 7.0)
     assert turns.seconds_to_wait("mirror.example.org") == 0
     turns.record("mirror.example.org")
     now[0] += 4
-    # A shorter pause is never accepted: 10 s is the floor.
-    assert turns.seconds_to_wait("mirror.example.org") == pytest.approx(6)
+    # A shorter pause is never accepted: 30 s is the floor, plus this turn's random wait.
+    assert turns.seconds_to_wait("mirror.example.org") == pytest.approx(33)
     assert turns.seconds_to_wait("other.example.com") == 0
     # A new run (new object) reads the last turn from disk.
     again = log.HostTurns(tmp_path, clock=lambda: now[0])
-    assert again.seconds_to_wait("mirror.example.org") == pytest.approx(6)
+    assert again.seconds_to_wait("mirror.example.org") == pytest.approx(33)
+
+
+def test_the_random_wait_stays_within_fifteen_seconds(tmp_path: Path) -> None:
+    log = _load("request_log")
+    turns = log.HostTurns(tmp_path, clock=lambda: 0.0)
+    turns.record("mirror.example.org")
+    assert 30 <= turns.seconds_to_wait("mirror.example.org") <= 45
 
 
 def test_a_stopped_host_stays_stopped(tmp_path: Path) -> None:

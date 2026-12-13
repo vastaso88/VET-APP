@@ -4079,6 +4079,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localEventsMapFullscreen => 'Open the map full screen';
 
   @override
+  String get mapReportError => 'Report a map error';
+
+  @override
   String get localEventsNoLocationTitle => 'Set a location';
 
   @override
@@ -4849,6 +4852,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionInfo => 'Info';
+
+  @override
+  String get settingsSourcesLicencesTitle => 'Sources and licenses';
+
+  @override
+  String get settingsSourcesLicencesSubtitle =>
+      'Authors and licenses of the documents Quokka uses';
 
   @override
   String get settingsDataSourcesTitle => 'Data sources';

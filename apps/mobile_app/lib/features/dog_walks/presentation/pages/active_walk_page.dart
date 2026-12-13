@@ -37,6 +37,7 @@ import '../walk_notification_permission.dart';
 import '../widgets/walk_map_style.dart';
 import '../widgets/walk_route_markers_layer.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/maps/map_attribution.dart';
 
 /// Live start/stop/pause tracking for one pet's walk. The tracking itself
 /// lives in ActiveWalkController.instance, an app-lifetime singleton - not
@@ -385,7 +386,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                               ),
                             if (_controller.isActive && !_stopping)
                               Positioned(
-                                bottom: AppSpacing.md + 48,
+                                bottom: AppSpacing.md + kMapAttributionHeight + 48,
                                 right: AppSpacing.md,
                                 child: FloatingActionButton.small(
                                   heroTag: 'walk-camera',
@@ -401,8 +402,9 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                               Positioned.fill(
                                 child: _CaptureOverlay(capture: _capture),
                               ),
+                            // Above the map credit, which stays visible (OSM policy).
                             Positioned(
-                              bottom: AppSpacing.md,
+                              bottom: AppSpacing.md + kMapAttributionHeight,
                               right: AppSpacing.md,
                               child: FloatingActionButton.small(
                                 heroTag: 'center-on-me',

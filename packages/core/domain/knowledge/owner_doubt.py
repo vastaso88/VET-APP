@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from packages.core.domain.knowledge.answer_validation import without_sentences
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
 
 _DOUBT = re.compile(
@@ -222,3 +223,123 @@ def without_unwritten_clock_times(answer: str, owner_texts: Sequence[str]) -> st
         if out or not line.strip():
             kept.append(" ".join(out))
     return "\n".join(kept)
+
+
+# --- retry of 11/12/2026 ---
+# A medicine the owner never named in this conversation, put in a supposition («Se Argo ha assunto
+# meloxicam o un altro farmaco…», Argo4: the meloxicam was only asked about in another chat).
+_A_MEDICINE = re.compile(
+    r"\b(?:metacam|meloxicam|rimadyl|carprofen\w*|previcox|firocoxib|onsior|robenacoxib|"
+    r"novalgin\w*|metamizol\w*|nolotil|tachipirina|paracetamol\w*|acetaminophen|tylenol|"
+    r"doliprane|efferalgan|dafalgan|ben-u-ron|aspirin\w*|oki|ketoprofen\w*|brufen|nurofen|"
+    r"advil|ibuprofen\w*|diclofenac\w*|amoxicillin\w*|synulox|baytril|enrofloxacin\w*|"
+    r"metronidazol\w*|prednisolon\w*|prednison\w*|deltacortene|gabapentin\w*|tramadol\w*|"
+    r"cerenia|maropitant|apoquel)\b"
+)
+_A_SUPPOSITION = re.compile(
+    r"^\W*(?:se|if|si|wenn|falls)\b[^.!?\n]{0,40}\b(?:ha|abbia|avesse|has|had|did|a|avait|"
+    r"haya|hubiera|ha|hat|hatte)?\s*(?:assunto|preso|mangiato|ingerito|inghiottito|bevuto|"
+    r"ricevuto|taken|eaten|swallowed|got|had|been given|pris|mange|avale|recu|tomado|comido|"
+    r"tragado|ingerido|recibido|genommen|gefressen|geschluckt|bekommen)\b"
+)
+
+
+def without_an_unsaid_medicine(answer: str, this_chat_owner_texts: Sequence[str]) -> str:
+    """The reply without a supposition on a medicine the owner never named in THIS
+    conversation (another chat's words are not what happened here)."""
+    said = normalize_for_matching(" ".join(this_chat_owner_texts))
+    named = {m.group(0) for m in _A_MEDICINE.finditer(said)}
+
+    def unsaid(sentence: str) -> bool:
+        text = normalize_for_matching(sentence)
+        if not _A_SUPPOSITION.search(text):
+            return False
+        return any(m.group(0) not in named for m in _A_MEDICINE.finditer(text))
+
+    return without_sentences(answer, unsaid)
+
+
+# «non mangia» where the owner only wrote that it eats little or does not come to the bowl
+# (Ombra: «non viene a prendere i croccantini», «li ha toccati poco» -> «una gatta che non mangia
+# da ieri»): the owner's degree comes back, «mangia poco».
+_OWNER_NOT_EATING = re.compile(
+    r"\b(?:non (?:mangia|ha mangiato|tocca (?:cibo|niente|nulla))(?! (?:bene|molto|tanto|come))|"
+    r"non mangia (?:niente|nulla)|non ha (?:mai )?mangiato|digiun\w*|niente da (?:ieri|stamattina)|"
+    r"isn't eating|is not eating|hasn't eaten|has not eaten|won't eat|not eating at all|"
+    r"stopped eating|refuses (?:food|to eat))\b"
+)
+_OWNER_EATS_LITTLE = re.compile(
+    r"\b(?:poco|pochissimo|appena|meno del solito|non viene a (?:prendere|mangiare)|"
+    r"non va (?:a mangiare|alla ciotola)|toccat\w* poco|assaggiat\w*|"
+    r"eating less|eats? little|picking at|barely|not much|"
+    r"not coming to (?:the|her|his) (?:bowl|food))\b"
+)
+_REPLY_NOT_EATING = (
+    (re.compile(r"\bnon ha (?:piu )?mangiato\b"), "ha mangiato poco"),
+    (
+        re.compile(r"\bnon mangia\b(?! (?:bene|molto|tanto|come|abbastanza|niente|nulla))"),
+        "mangia poco",
+    ),
+    (re.compile(r"\b(?:hasn't|has not) eaten\b"), "has eaten little"),
+    (re.compile(r"\b(?:isn't|is not) eating\b"), "is eating little"),
+)
+
+
+_A_CONDITION = re.compile(
+    # no «si»: in Italian it is mostly «si nasconde», not «if»
+    r"\b(?:se|if|wenn|falls|oppure|or|ou|o|oder|quando|when|whenever|finche|until|"
+    r"cuando|quand|sobald)\b"
+)
+
+
+def _sentence_before(text: str, position: int) -> str:
+    """The words of the sentence (or list item) that come before [position]."""
+    start = max(text.rfind(mark, 0, position) for mark in (". ", "! ", "? ", "\n", ": "))
+    return text[start + 1 : position]
+
+
+def with_the_owners_appetite(answer: str, owner_texts: Sequence[str]) -> str:
+    """«non mangia» as «mangia poco» when the owner never wrote that the animal does not eat but
+    only that it eats little; an owner who wrote «non mangia» keeps it, and so does a condition
+    («Se non mangia da più di un giorno, portalo oggi»)."""
+    owner = normalize_for_matching(" ".join(owner_texts))
+    if _OWNER_NOT_EATING.search(owner) or not _OWNER_EATS_LITTLE.search(owner):
+        return answer
+    folded = _fold(answer)
+    for pattern, replacement in _REPLY_NOT_EATING:
+        pieces: list[str] = []
+        last = 0
+        for match in pattern.finditer(folded):
+            if _A_CONDITION.search(_sentence_before(folded, match.start())):
+                continue
+            pieces.append(answer[last : match.start()])
+            original = answer[match.start() : match.end()]
+            pieces.append(replacement.capitalize() if original[:1].isupper() else replacement)
+            last = match.end()
+        if pieces:
+            pieces.append(answer[last:])
+            answer = "".join(pieces)
+            folded = _fold(answer)
+    return answer
+
+
+# A name put on the owner's own words: «un criceto con diarrea (sederino bagnato)». The owner's
+# words stay, the name goes, when the owner never wrote it.
+_A_NAME_ON_THE_OWNERS_WORDS = re.compile(
+    r"\b(?P<prep>con|with|mit|avec|con un[ao]?|with an?)\s+"
+    r"(?P<name>[^\s(),.;:]+(?:\s+[^\s(),.;:]+)?)"
+    r"\s*\((?P<words>[^()\n]{3,60})\)"
+)
+
+
+def without_a_name_on_the_owners_words(answer: str, owner_texts: Sequence[str]) -> str:
+    owner = normalize_for_matching(" ".join(owner_texts))
+
+    def plain(match: re.Match[str]) -> str:
+        words = match.group("words").strip()
+        name = normalize_for_matching(match.group("name"))
+        if normalize_for_matching(words) not in owner or name in owner:
+            return match.group(0)
+        return f"{match.group('prep').split()[0]} {words}"
+
+    return _A_NAME_ON_THE_OWNERS_WORDS.sub(plain, answer)

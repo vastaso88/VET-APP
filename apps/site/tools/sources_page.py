@@ -1,0 +1,205 @@
+"""The page «Fonti e licenze», generated from the chat's notes (docs/compliance/20 §4.3, §4.5).
+
+The list comes from `chat_sources()` in packages/core, the single source of truth: the page
+cannot fall behind the notes, and tests/unit/test_site_sources_page.py fails when the committed
+HTML differs from what this module writes. Importing it needs the project's Python (pydantic):
+run the site build with `uv run python apps/site/tools/build.py`.
+
+Every required field that nobody has recorded is written as «[da verificare: …]»: the release
+build refuses the page while one is left (build.py, page_problems).
+"""
+
+from __future__ import annotations
+
+import html
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+# Normativa's opening text (§4.3), verbatim; {contact} is the site's contact link, [DATA] the
+# owner's date of the last update (QUOKKA_SITE_DATA in a release build).
+INTRO = (
+    "Nell'app Quokka le risposte le dà un'intelligenza artificiale, che può sbagliare. Alcune "
+    "risposte usano anche informazioni tratte dai documenti elencati qui sotto (leggi e atti "
+    "ufficiali, guide di enti pubblici, articoli scientifici ad accesso aperto): una risposta può "
+    "usarne uno, più d'uno o nessuno, e la chat non dice quale. Li usiamo nei limiti delle loro "
+    "licenze e li riassumiamo o traduciamo con parole nostre: per questo ogni voce dice "
+    "«riassunto» o «modificato», e un riassunto può contenere errori. Gli autori e gli enti "
+    "citati non hanno approvato Quokka né le sue risposte. Per capire meglio apri il documento "
+    "originale dal collegamento; per la salute del tuo animale rivolgiti a un veterinario. Per i "
+    "testi di legge fa fede la pubblicazione ufficiale, non il nostro riassunto. I nomi degli "
+    "autori vengono dai documenti pubblici e si usano solo per citarli. Se sei titolare dei "
+    "diritti su un documento e vuoi che lo togliamo o che cambiamo la citazione, scrivi a "
+    "{contact}. Ultimo aggiornamento: [DATA]."
+)
+
+SECTIONS = (
+    ("cc_by", "Documenti con licenza Creative Commons Attribuzione (CC BY)"),
+    ("ogl", "Documenti con Open Government Licence v3.0"),
+    ("official", "Leggi, atti ufficiali e guide di enti pubblici"),
+)
+OGL_STANDARD_STATEMENT = (
+    "Contains public sector information licensed under the Open Government Licence v3.0."
+)
+MODIFIED = "Riassunto e tradotto da Quokka (modificato)."
+SUMMARY = "Riassunto da Quokka."
+OPEN = "Apri il documento originale"
+LICENCE_TEXT = "Testo della licenza"
+MAX_AUTHORS = 6  # beyond six names: the first and «e altri», the link leads to the full list
+
+
+def missing(what: str) -> str:
+    return f"[da verificare: {what}]"
+
+
+def load_works(repo_dir: Path) -> list[Any]:
+    """`chat_sources()` from packages/core; stops with a clear message without the project's
+    Python, never with a page silently left out."""
+    if str(repo_dir) not in sys.path:
+        sys.path.insert(0, str(repo_dir))
+    try:
+        from packages.core.application.services.chat_sources import chat_sources
+    except ImportError as error:
+        raise SystemExit(
+            "The page «Fonti e licenze» is generated from packages/core and needs the project's "
+            "Python: run `uv run python apps/site/tools/build.py ...` "
+            f"(import failed: {error})"
+        ) from error
+    return list(chat_sources())
+
+
+def _e(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def _link(url: str | None, label: str, what: str) -> str:
+    if not url:
+        return missing(what)
+    return f'<a href="{_e(url)}" rel="noopener">{_e(label)}</a>'
+
+
+def _sentence(text: str) -> str:
+    """The text with a closing full stop, unless it already ends a sentence."""
+    return text if text.endswith((".", "?", "!")) else f"{text}."
+
+
+def _author(name: str) -> str:
+    """«Rossi M» -> «Rossi M.» (§4.3): a full stop after the initials."""
+    last = name.rsplit(" ", 1)[-1]
+    return f"{name}." if last.isupper() and last.isalpha() and len(last) <= 4 else name
+
+
+def authors_text(work: Any) -> str:
+    names: Sequence[str] = work.authors
+    if not names:
+        return _e(work.body) if work.body else missing("autori o ente da citare")
+    if len(names) > MAX_AUTHORS or work.more_authors:
+        return f"{_e(_author(names[0]))} e altri"
+    return _e(", ".join(_author(name) for name in names))
+
+
+def _date(iso: str | None, what: str = "data di lettura") -> str:
+    if not iso:
+        return missing(what)
+    year, month, day = iso.split("-")
+    return f"{day}/{month}/{year}"
+
+
+_NOTICE_REQUIRED = frozenset({"2.0", "3.0"})
+
+
+def _cc_by(work: Any) -> str:
+    if work.year:
+        year = str(work.year)
+    else:
+        # «s.d.» only where the data record that there is no year to cite (§4.5)
+        year = "s.d." if work.no_year else missing("anno")
+    title = f"<em>{_e(_sentence(work.title))}</em>" if work.title else missing("titolo")
+    parts = [f"{authors_text(work)} ({year}).", title]
+    if work.journal:
+        parts.append(_e(_sentence(work.journal)))
+    elif not work.body:
+        parts.append(missing("rivista o ente"))
+    if work.copyright_notice:
+        parts.append(_e(_sentence(work.copyright_notice)))
+    elif work.licence_version in _NOTICE_REQUIRED and not work.copyright_notice_absent:
+        # CC BY 2.0/3.0 §4(b): the notice must be kept in the entry, a link is not enough
+        parts.append(missing("avviso di copyright"))
+    version = _e(work.licence_version) if work.licence_version else missing("versione")
+    parts += [f"Licenza CC BY {version}.", MODIFIED]
+    parts.append(_link(work.url, OPEN, "collegamento al documento originale"))
+    parts.append(_link(work.licence_url, LICENCE_TEXT, "collegamento al testo della licenza"))
+    return " ".join(parts)
+
+
+def _ogl(work: Any) -> str:
+    title = f"<em>{_e(work.title)}</em>" if work.title else missing("titolo")
+    body = _e(work.body) if work.body else missing("ente che lo ha pubblicato")
+    statement = work.attribution_statement or OGL_STANDARD_STATEMENT
+    return " ".join(
+        [
+            f"{title}, {body}.",
+            f'<span lang="en">{_e(statement)}</span>',
+            MODIFIED,
+            _link(work.url, OPEN, "collegamento al documento originale"),
+            _link(work.licence_url, LICENCE_TEXT, "collegamento al testo della licenza"),
+        ]
+    )
+
+
+def _last_update(work: Any) -> str:
+    """« Ultimo aggiornamento: <date>.», or nothing for an original text whose page shows no
+    update date (§4.5, 13/12/2026). A consolidated text, or one whose page is not recorded as
+    lacking the date, gets the marker without one."""
+    if not work.updated_on and work.text_kind == "original" and work.update_date_absent:
+        return ""
+    updated = _date(work.updated_on, "data dell'ultimo aggiornamento")
+    return f" Ultimo aggiornamento: {updated}."
+
+
+def _official(work: Any) -> str:
+    body = _e(work.body) if work.body else missing("ente")
+    title = _e(work.title) if work.title else missing("atto o titolo")
+    via = _e(work.via) if work.via else missing("sito da cui è stato letto")
+    note = f" ({_e(work.source_note)})" if work.source_note else ""
+    parts = [f"{body}, {_sentence(title)}", f"Fonte: {via}{note}."]
+    parts.append(f"Letto il {_date(work.read_on)}.")
+    if work.attribution_statement:
+        # the sentence the site's terms ask for, verbatim, its words linked to the site, and the
+        # date of the last update (BOE, §4.3 and §4.5)
+        statement = _e(work.attribution_statement)
+        linked = _e(work.attribution_linked or work.attribution_statement)
+        if work.attribution_url:
+            statement = statement.replace(
+                linked, f'<a href="{_e(work.attribution_url)}" rel="noopener">{linked}</a>', 1
+            )
+        else:
+            statement += " " + missing("collegamento chiesto dai termini del sito")
+        parts.append(f'<span lang="es">{statement}</span>.{_last_update(work)}')
+    if work.kilde:
+        # the body's own citation form: «(Kilde: Mattilsynet, address in full, date read)»
+        address = _e(work.url) if work.url else missing("indirizzo della pagina")
+        parts.append(f"(Kilde: {_e(work.kilde)}, {address}, {_date(work.read_on)}).")
+    parts.append(MODIFIED if work.adapted else SUMMARY)
+    parts.append(_link(work.url, OPEN, "collegamento al documento originale"))
+    return " ".join(parts)
+
+
+_ENTRY = {"cc_by": _cc_by, "ogl": _ogl, "official": _official}
+
+
+def entry(work: Any) -> str:
+    return _ENTRY[work.kind](work)
+
+
+def page_body(works: Sequence[Any], *, title: str, contact_email: str) -> str:
+    """The page's HTML body: title, opening text, then one list per kind of document."""
+    contact = f'<a href="mailto:{_e(contact_email)}">{_e(contact_email)}</a>'
+    out = [f"<h1>{_e(title)}</h1>", f"<p>{INTRO.replace('{contact}', contact)}</p>"]
+    for kind, heading in SECTIONS:
+        items = [work for work in works if work.kind == kind]
+        if items:
+            out.append(f"<h2>{_e(heading)}</h2>")
+            out.append("<ol>\n" + "\n".join(f"<li>{entry(w)}</li>" for w in items) + "\n</ol>")
+    return '<div class="prose">\n' + "\n".join(out) + "\n</div>"

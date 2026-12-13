@@ -54,6 +54,16 @@ def normalize_country(country: str | None) -> str:
     return (country or "").strip().upper()
 
 
+def country_or_none(value: str | None) -> str | None:
+    """The owner's country as the app sends it ("it", " AT ") -> "IT"; None when missing or not
+    two letters. Unlike [rules_for] it never falls back to Italy: for the laws the chat names, an
+    unknown country stays unknown (the language decides then, see source_fit)."""
+    country = normalize_country(value)
+    if len(country) == 2 and country.isascii() and country.isalpha():
+        return country
+    return None
+
+
 def is_known_country(country: str | None) -> bool:
     return normalize_country(country) in _RULES
 

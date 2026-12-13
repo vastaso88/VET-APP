@@ -208,6 +208,17 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <p>Per rispondere, la chat invia a un fornitore esterno di intelligenza artificiale il testo delle tue domande e alcuni dati del profilo dell'animale (per esempio specie, razza, età e peso). Prima, il sistema toglie in automatico alcuni dati riconoscibili, come e-mail, telefono, numero di microchip e, quando lo riconosce, il tuo nome. Non può riconoscerli tutti: evita di scrivere dati personali tuoi o di altri. Se alleghi un documento PDF a un messaggio, anche il suo testo, ripulito allo stesso modo, viene inviato al fornitore per essere letto; i PDF scansionati senza testo e le foto non vengono letti da nessun fornitore.</p>
 <p>La chat legge la cartella clinica di un tuo animale, documenti compresi, solo se lo consenti, animale per animale: in quel caso anche quei dati, ripuliti allo stesso modo, vengono inviati al fornitore. Puoi revocare il consenso quando vuoi. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, nella sezione «Come usiamo l'intelligenza artificiale».</p>""",
     },
+    {
+        # Generated from the chat's notes (sources_page.py, docs/compliance/20 §4.5); the app's
+        # Settings → Info → «Fonti e licenze» opens this address. No menu entry: a card on the
+        # home, which disappears while the page is held back.
+        "slug": "fonti-e-licenze",
+        "card": "Autori e licenze dei documenti usati da Quokka.",
+        "title": "Fonti e licenze",
+        "description": "Autori e licenze dei documenti usati da Quokka.",
+        "draft": True,
+        "generated": "sources",
+    },
 ]
 
 NOT_FOUND = {

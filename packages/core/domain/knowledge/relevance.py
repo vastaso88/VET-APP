@@ -113,10 +113,11 @@ _REPTILE_GROUPS: dict[str, re.Pattern[str]] = {
         r"gallinas?|ponedoras?|quail\w*|quaglie?|anatr\w*|ducks?|oche|geese)\b"
     ),
     # Parrots and the small songbirds apart (Pina, round 2: a note on companion parrots' cages
-    # came under a sick canary). A note naming both kinds serves both.
+    # came under a sick canary). A note naming both kinds serves both. Psittacosis is not a
+    # parrot word: any bird can carry it (UKHSA note R4).
     "parrot": re.compile(
         r"\b(?:budgerigars?|budgies?|cockatiels?|parrots?|pappagall\w*|cocorit\w*|calopsit\w*|"
-        r"perruches?|wellensittich\w*|nymphensittich\w*|periquitos?|loros?|psittac\w*|"
+        r"perruches?|wellensittich\w*|nymphensittich\w*|periquitos?|loros?|psittac(?!osi)\w*|"
         r"inseparabil\w*|lovebirds?|agapornis)\b"
     ),
     "songbird": re.compile(

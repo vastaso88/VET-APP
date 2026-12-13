@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart' as latlong;
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../shared/maps/map_tiles.dart';
 import '../domain/coordinates.dart';
+import '../../../shared/maps/map_attribution.dart';
 
 /// A point picked by panning an OpenStreetMap map under a fixed pin at its
 /// centre, with the map credit visible. Shared by "Segnala un luogo mancante"
@@ -27,7 +28,7 @@ class CenterPinMapPicker extends StatefulWidget {
   final double initialZoom;
 
   /// The credit OpenStreetMap's licence asks to show.
-  static const attribution = 'OpenStreetMap contributors';
+  static const attribution = kOsmAttribution;
 
   @override
   State<CenterPinMapPicker> createState() => _CenterPinMapPickerState();
@@ -64,9 +65,7 @@ class _CenterPinMapPickerState extends State<CenterPinMapPicker> {
           ),
           children: [
             quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
-            const RichAttributionWidget(
-              attributions: [TextSourceAttribution(CenterPinMapPicker.attribution)],
-            ),
+            const QuokkaMapAttribution(),
           ],
         ),
         // Fixed pin at the center: the map moves under it. The padding lifts

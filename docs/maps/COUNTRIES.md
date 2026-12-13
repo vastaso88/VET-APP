@@ -46,11 +46,11 @@ Garanzie degli script:
 - `--country` obbligatorio per i paesi nuovi (default IT).
 - **Si sostituiscono solo le righe del paese importato** (`country`): importare la Germania non cancella l'Italia.
 - **Paese completo solo con l'estratto letto per intero**: gli elementi si salvano in `.local/radar/osm_pbf/<CC>.json` con `"complete": true` solo a lettura finita, e solo un file così si importa; allora si cancellano le righe che l'import non ha visto e il paese viene dichiarato coperto. I luoghi fuori dai rettangoli del paese (oltremare francese, sconfinamenti) si scartano. Overture tiene il paese in `.local/radar/overture/` (24 h).
-- **Richieste**: una alla volta, almeno 10 s tra due richieste allo stesso host, anche tra un lancio e il successivo, un `User-Agent` che nomina l'app (`QuokkaImport/1.0`, anche per DuckDB). Solo file pubblici: l'estratto Geofabrik e il file Overture su S3.
+- **Richieste**: una alla volta, almeno 30 s più un'attesa casuale fino a 15 s tra due richieste allo stesso host (regola del 10/12/2026), anche tra un lancio e il successivo, un `User-Agent` che nomina l'app (`QuokkaImport/1.0`, anche per DuckDB). Solo file pubblici: l'estratto Geofabrik e il file Overture su S3.
 - **Registro delle richieste**: ogni richiesta a un host esterno finisce in `.local/radar/requests.log` (ora UTC, nome, indirizzo senza query, esito; per DuckDB una riga per file, metodo ed esito con il numero di richieste). Un 403 o 429 ferma l'host per sempre (`.local/radar/host_fermati.json`, codice di uscita 4): nessuna riprova, nessun altro server "per passare". `--cache-dir` sposta cache e registro (per lanciare da un worktree e tenere tutto nel checkout principale).
 - overpass-api.de non si usa: il suo robots.txt lo vieta ai programmi (elenco permanente in `packages/shared/config/external_hosts.py`, valido per backend e script). Gli import non usano più nessun server Overpass.
 - **Produzione**: gli script del radar si rifiutano di parlare con il progetto Supabase di produzione senza `--allow-production` (il `.env` locale punta alla produzione). Per il gemello di collaudo si impostano `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` con i suoi valori.
-- DuckDB legge il file Overture con molte richieste parziali in parallelo: la pausa di 10 s non si applica dentro una query (il registro le conta).
+- DuckDB legge il file Overture con molte richieste parziali in parallelo: la pausa non si applica dentro una query (il registro le conta). Dal 10/12/2026 CLAUDE.md chiede una richiesta alla volta e mai comandi in parallelo verso i siti: l'import Overture non si lancia finché non è adattato (segnalato all'Orchestratore l'11/12).
 
 ## 3. Misure (26/11/2026)
 

@@ -62,6 +62,7 @@ class RemoteChatMessage {
     this.notHelpful = false,
     this.clientMessageId,
     this.aiGenerated = false,
+    this.limitNotice = false,
   });
 
   final String id;
@@ -77,6 +78,10 @@ class RemoteChatMessage {
 
   /// Stored `ai_generated` flag (null/absent on old messages = false).
   final bool aiGenerated;
+
+  /// The server marked this reply as the daily-limit notice (`kind: limit_notice`): the thread
+  /// shows it as a notice and, when it is today's, keeps the field closed after a restart too.
+  final bool limitNotice;
 }
 
 /// A stored backend conversation as returned by `GET /conversations` (which
@@ -284,6 +289,7 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
               if (clientMessageId != null) 'client_message_id': clientMessageId,
               'language': AppLocaleHolder.current.languageCode,
               'response_locale': AppLocaleHolder.current.languageCode,
+              ..._countryField(),
             }),
           )
           .timeout(_chatTimeout);
@@ -341,6 +347,15 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
     }
   }
 
+  /// The owner's country for the server (`country` of `POST /chat` and of an edit): the one of
+  /// the language variant chosen in Impostazioni → Lingua (🇮🇹 IT, 🇬🇧 GB, 🇦🇹 AT…), only so
+  /// the chat names the laws of that country. Never a position. A variant with no country sends
+  /// nothing, and the server goes by the language.
+  static Map<String, String> _countryField() {
+    final country = AppLocaleHolder.current.countryCode;
+    return country == null || country.isEmpty ? const {} : {'country': country};
+  }
+
   static ChatSendResult _sendResultFrom(String body) {
     final json = jsonDecode(body) as Map<String, dynamic>;
     final reply = json['reply'] as Map<String, dynamic>;
@@ -354,12 +369,17 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
       healthAnswer: json['health_answer'] as bool? ??
           reply['health_answer'] as bool? ??
           false,
-      limitReached: json['mode'] == userLimitReachedMode,
+      // A retry comes back `mode: replayed`: the reply's own mark says it is the notice.
+      limitReached: json['mode'] == userLimitReachedMode ||
+          reply['kind'] == limitNoticeKind,
     );
   }
 
   /// The `mode` of a `POST /chat` answer refused by a daily limit.
   static const userLimitReachedMode = 'user_limit_reached';
+
+  /// The `kind` of a saved reply that is the daily-limit notice (`POST /chat` and the history).
+  static const limitNoticeKind = 'limit_notice';
 
   @override
   Future<Result<void>> markNotHelpful({
@@ -421,6 +441,7 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
               'user_message': userMessage,
               if (clientMessageId != null) 'client_message_id': clientMessageId,
               'language': AppLocaleHolder.current.languageCode,
+              ..._countryField(),
             }),
           )
           .timeout(_chatTimeout);
@@ -713,6 +734,7 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
             // Messages saved before the field: written by the AI, like the others.
             aiGenerated: raw['ai_generated'] as bool? ?? raw['role'] != 'user',
             clientMessageId: raw['client_message_id'] as String?,
+            limitNotice: raw['kind'] == limitNoticeKind,
           ),
       ],
     );

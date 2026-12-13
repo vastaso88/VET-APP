@@ -71,6 +71,15 @@ class ChatMessage(BaseModel):
     # said once: later replies of this chat do not raise it again unless the owner writes about
     # health. A case told in this conversation is never marked (round 4d keeps it named).
     other_chat_reminder: bool | None = None
+    # On assistant messages, set by the server only, and sent to the app: what the message is when
+    # it is not an answer. LIMIT_NOTICE_KIND = the notice of a daily limit (the plan's questions or
+    # this chat's): the app shows it as a notice and closes the field for the day, also after a
+    # restart, when it reads the history (collaudo phone round, 10/12/2026). None = an answer.
+    kind: str | None = None
+
+
+# The kind of the daily-limit notice (ChatMessage.kind; mode "user_limit_reached" of POST /chat).
+LIMIT_NOTICE_KIND = "limit_notice"
 
 
 # Fields of Conversation that never leave the backend (see public_dump).

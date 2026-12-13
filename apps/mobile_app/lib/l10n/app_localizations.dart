@@ -6758,6 +6758,12 @@ abstract class AppLocalizations {
   /// **'Apri la mappa a tutto schermo'**
   String get localEventsMapFullscreen;
 
+  /// No description provided for @mapReportError.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnala un errore della mappa'**
+  String get mapReportError;
+
   /// No description provided for @localEventsNoLocationTitle.
   ///
   /// In it, this message translates to:
@@ -8059,6 +8065,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Info'**
   String get settingsSectionInfo;
+
+  /// No description provided for @settingsSourcesLicencesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonti e licenze'**
+  String get settingsSourcesLicencesTitle;
+
+  /// No description provided for @settingsSourcesLicencesSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Autori e licenze dei documenti usati da Quokka'**
+  String get settingsSourcesLicencesSubtitle;
 
   /// No description provided for @settingsDataSourcesTitle.
   ///

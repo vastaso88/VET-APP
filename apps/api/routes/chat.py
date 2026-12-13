@@ -6,6 +6,7 @@ from apps.api.schemas.chat import SendChatMessageRequest
 from packages.core.application.services.send_chat_message import SendChatMessageInput
 from packages.core.domain.common.language import resolve_language
 from packages.core.domain.conversation.models import public_message
+from packages.core.domain.territory.rules import country_or_none
 from packages.infrastructure.auth.age_guarded_auth_provider import require_chat_notice
 from packages.shared.errors.base import AuthenticationError
 
@@ -20,13 +21,14 @@ def send_chat_message(
     container = get_container()
     with require_chat_notice():
         user = container.auth_provider.get_current_user()
-    fields = request.model_dump(exclude={"language", "response_locale"})
+    fields = request.model_dump(exclude={"language", "response_locale", "country"})
     result = container.send_chat_message_service().execute(
         SendChatMessageInput(
             owner_id=user.id,
             owner_email=allowlist_email(user),
             owner_display_name=user.display_name,
             language=resolve_language(request.response_locale or request.language, accept_language),
+            country=country_or_none(request.country),
             **fields,
         )
     )

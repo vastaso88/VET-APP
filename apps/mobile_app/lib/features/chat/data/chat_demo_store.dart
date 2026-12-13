@@ -272,6 +272,10 @@ class ChatDemoStore extends ChangeNotifier {
             healthAnswer: message.healthAnswer,
             notHelpful: message.notHelpful,
             aiGenerated: message.aiGenerated,
+            // When the notice was written: today's closes the field until tomorrow.
+            limitNoticeAt: message.limitNotice
+                ? (message.createdAt ?? DateTime.now())
+                : null,
           ),
       ];
 

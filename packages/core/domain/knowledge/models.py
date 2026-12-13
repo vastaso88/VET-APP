@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class EvidenceSource(BaseModel):
@@ -24,3 +24,6 @@ class EvidenceSource(BaseModel):
     species_scope: tuple[str, ...] | None = None
     snippet: str | None = None
     source_url: str | None = None
+    # The documents a fixed note comes from: keys of `source_works.WORKS`, whose structured data
+    # feed the site page «Fonti e licenze» (docs/compliance/20 §4.5). Never sent anywhere.
+    work_ids: tuple[str, ...] = Field(default=(), exclude=True)

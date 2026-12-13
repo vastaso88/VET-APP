@@ -30,6 +30,7 @@ from packages.core.domain.age.models import AgeBand, band_for
 from packages.core.domain.common.language import normalize_language
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import (
+    LIMIT_NOTICE_KIND,
     ChatMessage,
     Conversation,
     history_without_record,
@@ -85,7 +86,9 @@ _ANSWERED_STATES = frozenset({ConversationState.INSUFFICIENT_EVIDENCE})
 # The weighings the chat reads (oldest first): about a year of monthly ones.
 _WEIGHINGS_FOR_THE_CHAT = 12
 
-_UNANSWERED_MODES = frozenset({"quota_exhausted", "user_limit_reached"})
+# A daily limit refused the turn (the plan's questions, or this chat's): the reply is a notice.
+LIMIT_REACHED_MODE = "user_limit_reached"
+_UNANSWERED_MODES = frozenset({"quota_exhausted", LIMIT_REACHED_MODE})
 
 
 def not_answered(result: ChatOrchestratorResult) -> bool:
@@ -206,6 +209,9 @@ class SendChatMessageInput(BaseModel):
     client_message_id: str | None = None
     # Language of the reply (see packages.core.domain.common.language).
     language: str = "it"
+    # The owner's country (two upper-case letters, from the app's language variant), or None
+    # from an older app: only which laws fit (source_fit). Never stored, logged or in a prompt.
+    country: str | None = None
 
 
 class SendChatMessageOutput(BaseModel):
@@ -728,6 +734,7 @@ class SendChatMessageService:
                     not record_allowed and self._weight_measurement_repository is not None
                 ),
                 language=normalize_language(data.language),
+                country=data.country,
                 owner_id=data.owner_id,
                 owner_is_minor=self._owner_is_minor(data.owner_id, today),
                 other_pets=self._other_pets(data.owner_id, pet_profile.id),
@@ -792,6 +799,8 @@ class SendChatMessageService:
             # turn): never resent after a revocation.
             record_shared=record_allowed or orchestrator_result.medical_record_consent is True,
             other_chat_reminder=orchestrator_result.other_chat_reminder or None,
+            # The app's notice of a daily limit, also when it reads the history after a restart.
+            kind=LIMIT_NOTICE_KIND if orchestrator_result.mode == LIMIT_REACHED_MODE else None,
         )
         conversation.messages.append(reply)
         conversation.awaiting_anamnesis = orchestrator_result.awaiting_anamnesis

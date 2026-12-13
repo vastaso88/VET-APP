@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import '../../../../shared/config/app_runtime_config_loader.dart';
+import '../../../../shared/maps/map_attribution.dart';
 import '../../../../shared/maps/map_tiles.dart';
 
 /// Which basemap to render for a walk's map (the live tracker in
@@ -40,12 +41,10 @@ TileLayer buildWalkTileLayer() {
   return quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
 }
 
-Widget buildWalkMapAttribution() {
+Widget buildWalkMapAttribution({bool compact = false}) {
   const loader = AppRuntimeConfigLoader();
-  return RichAttributionWidget(
-    attributions: [
-      const TextSourceAttribution('OpenStreetMap contributors'),
-      if (_resolveStyle(loader) == WalkMapStyle.carto) const TextSourceAttribution('CARTO'),
-    ],
+  return QuokkaMapAttribution(
+    compact: compact,
+    otherSources: [if (_resolveStyle(loader) == WalkMapStyle.carto) 'CARTO'],
   );
 }

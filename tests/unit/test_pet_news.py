@@ -74,7 +74,6 @@ def test_classify_drops_off_topic_and_bad_links() -> None:
     assert [(i.category, i.url) for i in items] == [("Gatto", "https://ex.test/1")]
 
 
-
 @pytest.mark.parametrize(
     "title",
     [

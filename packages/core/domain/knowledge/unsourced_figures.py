@@ -6,8 +6,8 @@ al digiuno» before surgery; the leash «corto ma non teso» while cycling).
 Deterministic, in the five languages of the chat. What a note given here, the owner or the app
 gives stays (`known_text`):
 - a threshold of hours or days («per più di 24 ore») loses its figure, the advice stays;
-- a sentence with an interval in months or years, or with a count of pieces, seeds or
-  kilometres, goes;
+- a sentence with an interval in months or years, with a count of pieces, seeds or
+  kilometres, or with a frequency («una o dos veces por semana», retry of 11/12), goes;
 - a sentence on fasting a rabbit or a guinea pig, or on how to hold the leash while cycling,
   goes, unless a note gives it.
 """
@@ -21,7 +21,7 @@ from packages.core.domain.safety.emergency_patterns import normalize_for_matchin
 
 _WORD_NUMBER = (
     r"un[ao]?|uno|due|tre|quattro|cinque|sei|one|two|three|four|five|six|ein\w*|zwei|drei|"
-    r"vier|funf|une?|deux|trois|quatre|cinq|dos|cuatro"
+    r"vier|funf|sechs|une?|deux|trois|quatre|cinq|six|dos|tres|cuatro|cinco|seis"
 )
 _NUMBER = rf"(?:\d+(?:[.,]\d+)?|{_WORD_NUMBER})"
 _RANGE = rf"{_NUMBER}(?:\s*(?:-|–|o|or|oder|ou|a|to|bis|à)\s*{_NUMBER})?"
@@ -38,8 +38,29 @@ _INTERVAL = re.compile(
 )
 _COUNT = re.compile(
     rf"\b(?P<n>{_RANGE})\s+(?:sem[ie]|seeds?|pezzett\w*|pieces?|chicchi|grains?|foglie|leaves|"
-    rf"fettin\w*|slices?|bocconi|bites?|samen|graines?|semillas?|trozos?|morceaux|"
-    rf"chilometri|km|kilometers?|kilometres?|miles?|kilometer|kilometros?)\b"
+    rf"fettin\w*|slices?|bocconi|bites?|samen|graines?|semillas?|pipas?|trozos?|morceaux|"
+    rf"\w*kerne?n?|nuts?|noci|nueces|noix|cucchiai\w*|teaspoons?|tablespoons?|cucharad\w*|"
+    rf"cuilleres?|teeloffel|essloffel|treats?|premi(?:ni|etti)?|snacks?|leckerl\w*|"
+    rf"friandises?|golosinas?|chilometri|km|kilometers?|kilometres?|miles?|kilometer|kilometros?)\b"
+)
+# «una o dos veces por semana», «two or three times a week», «zwei- bis dreimal pro Woche».
+_PERIOD = (
+    r"(?:settiman\w*|giorn\w*|mes[ei]|weeks?|days?|months?|seman\w*|dias?|meses|semaines?|"
+    r"jours?|mois|woche\w*|tag\w*|monat\w*)"
+)
+_FREQUENCY = re.compile(
+    rf"\b(?:(?P<n>{_RANGE})\s+(?:volte|times|veces|vez|fois)|"
+    rf"(?P<m>{_NUMBER}(?:-?\s*bis\s+\w+)?)mal|(?P<w>twice|thrice))\s+"
+    rf"(?:(?:a|al|alla|all'|per|por|par|pro|in|each|every|la|le|an|im)\s+)?"
+    rf"(?:(?:la|il|the)\s+)?{_PERIOD}\b"
+)
+# Only for a treat or an extra food: «dos o tres pipas… una o dos veces por semana». How often to
+# brush or to clean is the answer the owner asked for, and stays (the owner: not too restrictive).
+_A_TREAT = re.compile(
+    r"\b(?:premi\w*|snack\w*|treats?|golosin\w*|leckerl\w*|leckerli\w*|friandis\w*|"
+    r"recompens\w*|frutt\w*|fruits?|fruta\w*|obst|verdur\w*|semi|seeds?|pipas?|semillas?|"
+    r"graines?|\w*kerne?n?|pezzett\w*|pieces?|trozos?|morceaux|bocconi|avanzi|leftovers|restes|"
+    r"sobras|reste)\b"
 )
 _FASTING = re.compile(r"\b(?:digiun\w*|fasting|fast before|nuchtern|fasten|ayun\w*|jeun\w*)\b")
 _RABBIT_OR_CAVY = re.compile(
@@ -80,6 +101,14 @@ def without_unsourced_figures(
             # would break the sentence: it goes whole
             if not match.group("prep") and match.group("n") not in known_figures:
                 return True
+        for match in _FREQUENCY.finditer(text) if _A_TREAT.search(text) else ():
+            figure = match.group("n") or match.group("m") or match.group("w")
+            if figure.strip() in _AN_ARTICLE:
+                continue  # «una volta al giorno»: one, the plain habit
+            numbers = _figures(figure)
+            if (numbers and numbers <= known_figures) or _words_known(match.group(0), known):
+                continue
+            return True
         for pattern in (_INTERVAL, _COUNT):
             for match in pattern.finditer(text):
                 figure = match.group("n")
