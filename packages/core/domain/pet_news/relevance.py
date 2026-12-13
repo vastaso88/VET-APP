@@ -308,6 +308,138 @@ def is_blocked(text: str) -> bool:
     return any(keyword in lowered for keyword in BLOCKED_KEYWORDS) or is_professional(lowered)
 
 
+# The tone of a headline (owner's decision, 13/12/2026: «concentriamoci sulle notizie positive
+# oltre a quelle istituzionali»). Keywords on title and summary, Italian as the feeds are.
+POSITIVE = "positive"
+INSTITUTIONAL = "institutional"
+NEUTRAL = "neutral"
+CRUDE = "crude"  # never shown
+TONE_ORDER: tuple[str, ...] = (POSITIVE, INSTITUTIONAL, NEUTRAL)
+
+# Raw accounts of cruelty and killings (collaudo giro 13, phone tester: very crude headlines with
+# no warning, in an app for people who live with an animal).
+_CRUDE = _words(
+    r"maltrattat\w*",
+    r"maltrattament\w*",
+    r"uccis\w*",
+    r"ammazzat\w*",
+    r"avvelenat\w*",
+    r"avvelenament\w*",
+    r"sevizi\w*",
+    r"tortur\w*",
+    r"massacr\w*",
+    r"strage",
+    r"sgozzat\w*",
+    r"bastonat\w*",
+    r"impiccat\w*",
+    r"decapitat\w*",
+    r"mutilat\w*",
+    r"scuoiat\w*",
+    r"crudelta",
+    r"crudeltà",
+    r"violenz\w*",
+    r"sadic\w*",
+    r"brutal\w*",
+    r"agghiacciant\w*",
+    r"orrore",
+    r"carcass\w*",
+    r"cadaver\w*",
+    r"sparat\w*",
+    r"fucilat\w*",
+    r"bruciat\w* viv\w*",
+    r"sepolt\w* viv\w*",
+    r"animali morti",
+)
+# A law on cruelty is news on rights, not a raw account.
+_ABOUT_A_LAW = _words(
+    r"legge",
+    r"leggi",
+    r"decreto",
+    r"disegno di legge",
+    r"ddl",
+    r"normativa",
+    r"parlamento",
+    r"senato",
+    r"camera approva",
+    r"codice penale",
+)
+# A public body writes it: its alerts (poisoned baits in an area) stay.
+_INSTITUTIONAL_SOURCE = re.compile(
+    r"\b(?:izs|istituto zooprofilattico|zooprofilattic\w*|ministero|regione|asl|ats|comune di)\b"
+)
+_INSTITUTIONAL = _words(
+    r"ministero",
+    r"regione",
+    r"regionale",
+    r"asl",
+    r"ats",
+    r"istituto zooprofilattico",
+    r"izs\w*",
+    r"campagna",
+    r"vaccinazion\w*",
+    r"anagrafe",
+    r"microchip",
+    r"legge",
+    r"decreto",
+    r"ordinanz\w*",
+    r"comune di",
+    r"linee guida",
+    r"piano nazionale",
+    r"sorveglianza",
+    r"prevenzione",
+)
+_POSITIVE = _words(
+    r"adottat\w*",
+    r"adozion\w*",
+    r"salvat[oaie]",
+    r"salvataggio",
+    r"salvataggi",
+    r"ritrovat\w*",
+    r"tornat\w* a casa",
+    r"lieto fine",
+    r"guarit\w*",
+    r"nuova casa",
+    r"nuova famiglia",
+    r"nuova vita",
+    r"eroe",
+    r"eroi",
+    r"eroin\w*",
+    r"premiat\w*",
+    r"record",
+    r"festa",
+    r"festeggi\w*",
+    r"compleanno",
+    r"volontar\w*",
+    r"pet therapy",
+    r"terapia assistita",
+    r"interventi assistiti",
+    r"commovent\w*",
+    r"amicizia",
+    r"bella notizia",
+    r"buone notizie",
+    r"finalmente",
+    r"rinat\w*",
+    r"salva la vita",
+    r"salvato la vita",
+)
+
+
+def tone_for(title: str, summary: str = "", source: str = "") -> str:
+    """POSITIVE, INSTITUTIONAL, NEUTRAL, or CRUDE (a raw account of cruelty: not shown, unless
+    a public body writes it, as an alert, or it is about a law)."""
+    text = f"{title} {summary}".casefold()
+    institutional_source = _INSTITUTIONAL_SOURCE.search(source.casefold()) is not None
+    if _CRUDE.search(text):
+        if institutional_source or _ABOUT_A_LAW.search(text):
+            return INSTITUTIONAL
+        return CRUDE
+    if _POSITIVE.search(text):
+        return POSITIVE
+    if institutional_source or _INSTITUTIONAL.search(text):
+        return INSTITUTIONAL
+    return NEUTRAL
+
+
 def categories_for(title: str, summary: str = "") -> list[str]:
     """The categories this entry belongs to, empty when it is off topic.
 

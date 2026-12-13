@@ -60,6 +60,9 @@ class PetNewsEntry(BaseModel):
     source: str
     url: str
     published_at: datetime | None = None
+    # "positive", "institutional" or "neutral" (relevance.tone_for); a copy saved before the
+    # tones has none, and counts as neutral
+    tone: str = "neutral"
 
     @property
     def dedup_key(self) -> str:

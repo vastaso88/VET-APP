@@ -23,9 +23,12 @@ from packages.core.domain.pet_news.models import (
     merge_entries,
 )
 from packages.core.domain.pet_news.relevance import (
+    CRUDE,
+    TONE_ORDER,
     categories_for,
     is_food_or_farming,
     is_professional,
+    tone_for,
 )
 
 logger = logging.getLogger(__name__)
@@ -58,6 +61,10 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
         title = clean_title(raw.title)
         if not title or not is_http_url(raw.url):
             continue
+        tone = tone_for(title, raw.summary, raw.source)
+        if tone == CRUDE:
+            # owner, 13/12/2026: no raw accounts of cruelty on the Home
+            continue
         for category in categories_for(title, raw.summary):
             classified.append(
                 PetNewsEntry(
@@ -66,9 +73,26 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
                     source=clean_source(raw.source),
                     url=raw.url,
                     published_at=raw.published_at,
+                    tone=tone,
                 )
             )
     return classified
+
+
+def tone_counts(raw_entries: list[RawNewsEntry], known_urls: set[str]) -> dict[str, int]:
+    """How many headlines not seen before have each tone (CRUDE: left out), one per link."""
+    counts = dict.fromkeys((*TONE_ORDER, CRUDE), 0)
+    seen = set(known_urls)
+    for raw in raw_entries:
+        title = clean_title(raw.title)
+        if not title or raw.url in seen or not is_http_url(raw.url):
+            continue
+        tone = tone_for(title, raw.summary, raw.source)
+        if tone != CRUDE and not categories_for(title, raw.summary):
+            continue  # off topic: never a headline, whatever its tone
+        seen.add(raw.url)
+        counts[tone] += 1
+    return counts
 
 
 class GetPetNewsService:
@@ -83,11 +107,13 @@ class GetPetNewsService:
         *,
         ttl: timedelta,
         clock: Callable[[], datetime] = utc_now,
+        count_tones: bool = False,
     ) -> None:
         self._cache = cache
         self._reader = reader
         self._ttl = ttl
         self._clock = clock
+        self._count_tones = count_tones
         self._lock = threading.Lock()
         self._last_failure: dict[str, datetime] = {}
 
@@ -128,7 +154,17 @@ class GetPetNewsService:
             if snapshot is not None and now - snapshot.fetched_at < self._ttl:
                 return snapshot, False
             try:
-                fresh = classify_entries(self._reader.read_all(country))
+                raw_entries = self._reader.read_all(country)
+                if self._count_tones:
+                    known = {item.url for item in snapshot.items} if snapshot else set()
+                    counts = tone_counts(raw_entries, known)
+                    # numbers only: no headline, no link
+                    logger.info(
+                        "pet_news new headlines by tone (%s): %s",
+                        key,
+                        " ".join(f"{tone}={n}" for tone, n in counts.items()),
+                    )
+                fresh = classify_entries(raw_entries)
                 if not fresh:
                     raise PetNewsUnavailableError("i feed non hanno restituito notizie utili")
             except PetNewsUnavailableError as exc:
@@ -165,6 +201,8 @@ def _without_professional_news(snapshot: PetNewsSnapshot) -> PetNewsSnapshot:
         for item in snapshot.items
         if not is_professional(f"{item.title} {item.source}")
         and not (item.category == "Generale" and is_food_or_farming(item.title))
+        # a raw account of cruelty saved before the tones (owner, 13/12/2026)
+        and tone_for(item.title, "", item.source) != CRUDE
     ]
     if len(items) == len(snapshot.items):
         return snapshot

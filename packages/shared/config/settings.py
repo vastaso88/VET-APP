@@ -336,6 +336,9 @@ class Settings(BaseSettings):
     # snapshot for this long. A comma-separated list of feed keys switches
     # single feeds off without a deploy (a publisher asking us to stop).
     news_cache_ttl_minutes: int = Field(default=120, ge=10, le=720, alias="NEWS_CACHE_TTL_MINUTES")
+    # One log line per refresh with the number of new headlines of each tone (numbers only): on
+    # the twin, for a week, to see how many positive ones arrive (Orchestrator, 13/12/2026).
+    news_tone_counts: bool = Field(default=False, alias="NEWS_TONE_COUNTS")
     # Publishing and writing in the Mercatino need the accepted rules (docs/compliance/24).
     # Off until the owner approves the text and the app with the checkbox is out.
     marketplace_rules_required: bool = Field(default=False, alias="MARKETPLACE_RULES_REQUIRED")

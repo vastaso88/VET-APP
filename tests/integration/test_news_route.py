@@ -38,6 +38,7 @@ def test_news_is_public_and_shaped_for_the_app() -> None:
             "source": "Fonte",
             "url": "https://ex.test/1",
             "published_at": None,
+            "tone": "neutral",  # owner, 13/12/2026: the app shows the positive ones first
         }
     ]
     assert "Generale" in body["available_categories"]

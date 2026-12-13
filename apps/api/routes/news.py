@@ -15,6 +15,8 @@ def _item_payload(item: PetNewsEntry) -> dict[str, object]:
         "source": item.source,
         "url": item.url,
         "published_at": item.published_at.isoformat() if item.published_at else None,
+        # positive, institutional or neutral: the app shows the positive ones first
+        "tone": item.tone,
     }
 
 

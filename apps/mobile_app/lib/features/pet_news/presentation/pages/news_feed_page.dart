@@ -331,9 +331,13 @@ List<PetNewsItem> pickNewsCards({
   // One card per link: the pool holds a story once per category it belongs to (a story on dogs
   // and cats came twice in «Tutti», collaudo giro 13).
   final links = <String>{};
-  final shuffled = (List<PetNewsItem>.of(candidates)..shuffle(random))
-      .where((item) => links.add(item.sourceUrl))
-      .toList();
+  // At random, the positive stories first (owner, 13/12/2026).
+  final shuffled = positiveFirst(
+    // a list first: positiveFirst reads it three times, and links.add must run once per story
+    (List<PetNewsItem>.of(candidates)..shuffle(random))
+        .where((item) => links.add(item.sourceUrl))
+        .toList(),
+  );
   final fresh = shuffled.where((item) => !avoidLinks.contains(item.sourceUrl)).toList();
   final source = fresh.length >= min(count, shuffled.length) ? fresh : shuffled;
   final picked = source.take(count).toList();
