@@ -24,3 +24,28 @@ BODIES: dict[SupportedLocale, str] = {
     "de": "Hallo {nome}, am {data_rinnovo} verlängert sich Ihr Quokka-Jahresabo automatisch, und {store} bucht {prezzo} ab. Wenn Sie weitermachen möchten, müssen Sie nichts tun. Wenn Sie nicht verlängern möchten, können Sie jederzeit vor diesem Datum unter Einstellungen → Abo und Zahlungen oder im Store kündigen: Sie nutzen das Abo bis zum Ende des bereits bezahlten Zeitraums. Dies ist eine Servicemitteilung zu Ihrem Abo. {titolare}, {contatto}.",
     "fr": "Bonjour {nome}, le {data_rinnovo}, votre abonnement annuel Quokka se renouvelle automatiquement et {store} prélève {prezzo}. Si vous souhaitez continuer, vous n'avez rien à faire. Si vous ne souhaitez pas renouveler, vous pouvez résilier à tout moment, avant cette date, dans Paramètres → Abonnement et paiements ou dans la boutique\u00a0: vous utilisez l'abonnement jusqu'à la fin de la période déjà payée. Ceci est un message de service concernant votre abonnement. {titolare}, {contatto}.",
 }
+
+# The clause that names the amount, in each reviewed body above. When the store does not state
+# the amount (always the case for Apple) the notice goes without it: the reviewed body with
+# exactly this piece taken out, nothing else changed. A test checks each is in its body.
+AMOUNT_CLAUSES: dict[SupportedLocale, str] = {
+    "it": " e {store} addebita {prezzo}",
+    "en": " and {store} charges {prezzo}",
+    "es": " y {store} cobra {prezzo}",
+    "de": ", und {store} bucht {prezzo} ab",
+    "fr": " et {store} prélève {prezzo}",
+}
+
+# TESTO DA APPROVARE (Normativa/proprietario): the notice 30 days before (art. 65-bis Codice del
+# consumo), for the yearly plan, and at every renewal for the monthly plan. Italian only, as
+# proposed by Normativa on 13 December 2026 (docs/billing/01): the other languages use it too
+# until their translations are reviewed. Not to be used in production before the approval.
+SUBJECT_30: dict[SupportedLocale, str] = {
+    "it": "Il tuo piano Quokka si rinnova il {data_rinnovo}",
+}
+# {periodo}: «mensile» / «annuale»; {giorno_prima}: the day before the renewal; {addebito}: the
+# amount clause, or nothing.
+BODY_30: dict[SupportedLocale, str] = {
+    "it": "Ciao {nome}, il {data_rinnovo} il tuo piano {periodo} Quokka si rinnova da solo{addebito}. Se non vuoi rinnovarlo, puoi disdire fino al {giorno_prima} da Impostazioni → Abbonamento e pagamenti o dallo store: usi il piano fino alla fine del periodo già pagato. Se vuoi continuare, non devi fare nulla. Questa è una comunicazione di servizio sul tuo abbonamento. {titolare}, {contatto}.",
+}
+PERIOD_WORDS_30: dict[str, str] = {"monthly": "mensile", "yearly": "annuale"}

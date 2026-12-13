@@ -214,7 +214,10 @@ SCENARIOS: dict[str, Scenario] = {
     ),
     # --- errors and fallbacks ----------------------------------------------------------
     "provider_error": Scenario(
-        "Come si lava un gatto?", species="cat", script={"answer": [ProviderError("boom")]}
+        "Come si lava un gatto?",
+        species="cat",
+        # the second writing beside the first fails too: the fixed text stays recorded
+        script={"answer": [ProviderError("boom")], "answer_rescue": [ProviderError("boom")]},
     ),
     "quota_exhausted": Scenario(
         "Come si lava un gatto?",
@@ -455,7 +458,8 @@ def test_the_recorded_paths_cover_what_the_extraction_touches() -> None:
     assert "severity_check" in purposes("severity_check_rewrites_v2", True)
     assert purposes("general_curiosity", False, 0) == ["answer"]
     assert purposes("general_curiosity", False, 1) == ["answer"]  # nothing is stored
-    assert purposes("provider_error", False) == ["answer"]
+    # giro 13 retry: a first writing that failed at once is written again beside it
+    assert purposes("provider_error", False) == ["answer", "answer_rescue"]
     strong = [r["model_class"] for r in golden[_key("not_helped_escalates", False)][0]["requests"]]
     assert "strong" in strong
     assert re.fullmatch(

@@ -322,7 +322,7 @@ def test_a_date_the_store_moves_by_a_day_is_still_the_same_renewal() -> None:
     assert len(world.sender.sent) == 1
 
 
-@pytest.mark.parametrize("days", [1, 6, 8, 30])
+@pytest.mark.parametrize("days", [1, 6, 8, 21, 32])
 def test_only_on_the_day_that_is_seven_days_before(days: int) -> None:
     """The subject says «in 7 days»: on any other day it would not be true."""
     world = World()
@@ -415,12 +415,15 @@ def test_what_the_store_says_now_has_the_last_word(answer: dict[str, object]) ->
     assert world.sender.sent == [] and world.entitlements.events == {}
 
 
-def test_without_the_store_s_amount_nothing_is_sent_and_nothing_is_booked() -> None:
+def test_without_the_store_s_amount_the_notice_goes_without_it() -> None:
     world = World()
     world.subscribe(price=None)
     counts = world.service.send_notices(NOW)
-    assert counts.skipped_by_reason == {"amount_unknown": 1}
-    assert world.sender.sent == [] and world.entitlements.events == {}
+    assert (counts.sent, counts.skipped) == (1, 0)
+    text = world.sender.sent[0].text
+    assert "Il 8 dicembre 2026 il tuo piano annuale Quokka si rinnova da solo." in text
+    assert "addebita" not in text and "{" not in text
+    assert len(world.entitlements.events) == 1
 
 
 def test_a_sandbox_purchase_is_never_written_about() -> None:
@@ -474,8 +477,10 @@ def test_b_gets_nothing_when_only_a_has_a_plan_and_cannot_release_a_s_booking() 
     world.service.send_notices(NOW)
     assert [message.to for message in world.sender.sent] == ["a@example.com"]
     event_id = renewal_notice.event_id(entitlement)
-    world.log.release(Store.GOOGLE, event_id, OWNER_B)
-    assert world.log.booked_since(Store.GOOGLE, "sub-a", NOW - timedelta(days=1))
+    world.log.release(Store.GOOGLE, event_id, OWNER_B, renewal_notice.EVENT_TYPE)
+    assert world.log.booked_since(
+        Store.GOOGLE, "sub-a", NOW - timedelta(days=1), renewal_notice.EVENT_TYPE
+    )
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -604,7 +609,7 @@ def test_two_runs_at_the_same_moment_send_it_once() -> None:
     """Both read «not booked yet», only one books: the other finds the row."""
     world = World()
     entitlement = world.subscribe()
-    world.log.booked_since = lambda *a: False  # type: ignore[assignment,method-assign]
+    world.log.booked_among = lambda *a: set()  # type: ignore[assignment,method-assign]
     world.entitlements.record_event(
         event_id=renewal_notice.event_id(entitlement),
         store=Store.GOOGLE,
@@ -701,18 +706,18 @@ def test_a_renewal_read_that_fails_never_stops_the_exit_notices_and_raises_the_a
     def broken(*args: object) -> list[StoreEntitlement]:
         raise RuntimeError("no such table")
 
-    world.log.yearly_renewing_between = broken  # type: ignore[assignment,method-assign]
+    world.log.renewing_page = broken  # type: ignore[assignment,method-assign]
     report = runner.run(NOW)
     assert report.deletion.sent == 1
     assert report.renewal.blocked == "read_failed" and report.alarm == 1
 
 
-def test_an_unknown_amount_is_counted_but_does_not_turn_the_job_red() -> None:
+def test_an_unknown_amount_does_not_stop_the_notice_or_turn_the_job_red() -> None:
     world = World()
     world.subscribe(price=None)
     runner, _ = _runner(world)
     report = runner.run(NOW)
-    assert report.renewal.skipped_by_reason == {"amount_unknown": 1} and report.alarm == 0
+    assert (report.renewal.sent, report.renewal.skipped) == (1, 0) and report.alarm == 0
 
 
 def test_without_store_billing_the_run_has_no_renewals() -> None:
@@ -753,7 +758,7 @@ def _database(rows: list[dict[str, Any]]) -> tuple[Any, list[tuple[str, tuple[An
     return client, calls
 
 
-def test_the_database_is_asked_only_for_yearly_active_rows_of_that_day() -> None:
+def test_the_database_is_asked_only_for_active_renewing_rows_of_the_window_in_pages() -> None:
     row = StoreEntitlement(
         owner_id=OWNER_A,
         store=Store.GOOGLE,
@@ -767,27 +772,30 @@ def test_the_database_is_asked_only_for_yearly_active_rows_of_that_day() -> None
     ).model_dump(mode="json")
     client, calls = _database([row])
     start, end = renewal_notice.renewal_day(NOW)
-    found = SupabaseRenewalNoticeLog(client).yearly_renewing_between(start, end)
+    found = SupabaseRenewalNoticeLog(client).renewing_page(
+        BillingPeriod.YEARLY, start, end, 2000, 1000
+    )
     assert [e.owner_id for e in found] == [OWNER_A] and renewal_notice.is_due(found[0], NOW)
     assert ("table", ("store_subscriptions",)) in calls
     assert ("eq", ("period", "yearly")) in calls and ("eq", ("state", "active")) in calls
     assert ("gte", ("expires_at", "2026-12-08T00:00:00+00:00")) in calls
     assert ("lt", ("expires_at", "2026-12-09T00:00:00+00:00")) in calls
+    assert ("eq", ("auto_renew", True)) in calls and ("range", (2000, 2999)) in calls
 
 
 def test_the_database_booking_is_looked_up_and_given_back_for_its_owner_only() -> None:
     client, calls = _database([{"event_id": "x"}])
     log = SupabaseRenewalNoticeLog(client)
-    assert log.booked_since(Store.GOOGLE, "sub-a", NOW) is True
+    assert log.booked_since(Store.GOOGLE, "sub-a", NOW, "QUOKKA_RENEWAL_NOTICE") is True
     assert ("eq", ("notification_type", "QUOKKA_RENEWAL_NOTICE")) in calls
     assert ("eq", ("store_subscription_id", "sub-a")) in calls
     calls.clear()
-    log.release(Store.GOOGLE, "renewal-notice:abc", OWNER_A)
+    log.release(Store.GOOGLE, "renewal-notice:abc", OWNER_A, "QUOKKA_RENEWAL_NOTICE")
     assert ("table", ("store_events",)) in calls and ("delete", ()) in calls
     assert ("eq", ("owner_id", OWNER_A)) in calls
     assert ("eq", ("event_id", "renewal-notice:abc")) in calls
     empty, _ = _database([])
-    assert SupabaseRenewalNoticeLog(empty).booked_since(Store.GOOGLE, "sub-a", NOW) is False
+    assert SupabaseRenewalNoticeLog(empty).booked_since(Store.GOOGLE, "sub-a", NOW, "X") is False
 
 
 def test_the_booking_does_not_write_the_store_s_identifier_twice() -> None:
@@ -795,3 +803,191 @@ def test_the_booking_does_not_write_the_store_s_identifier_twice() -> None:
     entitlement = world.subscribe(store_id="a-purchase-token")
     assert "a-purchase-token" not in renewal_notice.event_id(entitlement)
     assert OWNER_A not in renewal_notice.event_id(entitlement)
+
+
+# --------------------------------------------------------------------- art. 65-bis: 30 days
+
+DAY = timedelta(days=1)
+# 30 days after NOW's day: the notice at 30 days goes on 1 December, the one at 7 on 24 December.
+RENEWS_30 = datetime(2026, 12, 31, 21, 30, tzinfo=UTC)
+
+
+def test_the_amount_clause_is_in_every_reviewed_body() -> None:
+    from packages.core.domain.subscription.renewal_texts import AMOUNT_CLAUSES
+
+    for language in LANGUAGES:
+        assert AMOUNT_CLAUSES[language] in BODIES[language]
+        _, paragraphs = renewal_notice.compose(
+            language, first_name="Anna", renews_on=RENEWS, price=None, store=Store.APPLE
+        )
+        text = " ".join(paragraphs)
+        assert "{" not in text and "  " not in text and ".." not in text
+        assert "Apple" not in text and "85" not in text
+
+
+def test_the_thirty_day_text_names_the_date_the_last_day_and_the_period() -> None:
+    subject, paragraphs = renewal_notice.compose(
+        "en",
+        first_name="Anna",
+        renews_on=RENEWS_30,
+        price=PRICE,
+        store=Store.GOOGLE,
+        kind=renewal_notice.MONTHLY,
+    )
+    text = " ".join(paragraphs)
+    assert subject == "Il tuo piano Quokka si rinnova il 31 dicembre 2026"
+    assert "il tuo piano mensile Quokka si rinnova da solo e Google addebita 85,99\u00a0€." in text
+    assert "puoi disdire fino al 30 dicembre 2026" in text
+
+
+def test_the_notice_at_30_days_and_the_one_at_7_days_both_go() -> None:
+    world = World()
+    world.subscribe(expires_at=RENEWS_30)
+    first = world.service.send_notices(NOW)
+    assert (first.due, first.sent, first.late) == (1, 1, 0)
+    # Nothing in between, hour after hour and day after day.
+    for hours in range(1, 24 * 22):
+        assert world.service.send_notices(NOW + timedelta(hours=hours)).sent == 0
+    seven = world.service.send_notices(NOW + 23 * DAY)
+    assert (seven.due, seven.sent) == (1, 1)
+    subjects = [message.subject for message in world.sender.sent]
+    assert subjects == [
+        "Il tuo piano Quokka si rinnova il 31 dicembre 2026",
+        "Il tuo piano annuale Quokka si rinnova tra 7 giorni",
+    ]
+    assert {e["type"] for e in world.entitlements.events.values()} == {
+        renewal_notice.EVENT_TYPE,
+        renewal_notice.EVENT_TYPE_30,
+    }
+    assert world.service.send_notices(NOW + 24 * DAY).sent == 0
+
+
+def test_the_7_day_notice_is_not_blocked_by_the_30_day_one() -> None:
+    world = World()
+    entitlement = world.subscribe(expires_at=RENEWS_30)
+    world.service.send_notices(NOW)
+    assert world.log.booked_since(Store.GOOGLE, "sub-a", NOW - DAY, renewal_notice.EVENT_TYPE_30)
+    assert not world.log.booked_since(Store.GOOGLE, "sub-a", NOW - DAY, renewal_notice.EVENT_TYPE)
+    assert renewal_notice.event_id(entitlement) != renewal_notice.event_id(
+        entitlement, renewal_notice.YEARLY_30
+    )
+
+
+def test_a_monthly_plan_is_told_at_every_renewal() -> None:
+    world = World()
+    # Bought on 14 December: it renews on 13 January at 21:30 (31 days: told the first run).
+    world.subscribe(
+        period=BillingPeriod.MONTHLY, expires_at=datetime(2027, 1, 13, 21, 30, tzinfo=UTC)
+    )
+    december = datetime(2026, 12, 14, 10, 0, tzinfo=UTC)
+    first = world.service.send_notices(december)
+    assert (first.sent, first.late) == (1, 0)
+    assert world.service.send_notices(december + timedelta(hours=5)).sent == 0
+    assert world.service.send_notices(december + 10 * DAY).sent == 0
+    # The store renewed it: the next renewal is 13 February. One month later, told again.
+    world.subscribe(
+        period=BillingPeriod.MONTHLY, expires_at=datetime(2027, 2, 13, 21, 30, tzinfo=UTC)
+    )
+    january = datetime(2027, 1, 14, 10, 0, tzinfo=UTC)
+    second = world.service.send_notices(january)
+    assert (second.sent, second.late) == (1, 0)
+    # February is short: renewed on 13 February, the next date is 13 March, 28 days away.
+    world.subscribe(
+        period=BillingPeriod.MONTHLY, expires_at=datetime(2027, 3, 13, 21, 30, tzinfo=UTC)
+    )
+    third = world.service.send_notices(datetime(2027, 2, 13, 22, 0, tzinfo=UTC))
+    assert (third.sent, third.late) == (1, 1)
+    assert [m.to for m in world.sender.sent] == ["a@example.com"] * 3
+    assert all(m.subject.startswith("Il tuo piano Quokka si rinnova il") for m in world.sender.sent)
+    assert "piano mensile" in world.sender.sent[0].text
+
+
+def test_a_missed_run_is_recovered_and_counted() -> None:
+    world = World()
+    world.subscribe(expires_at=RENEWS_30)
+    # The runs of 1 to 4 December did not happen: on the 5th it is 26 days away.
+    late = world.service.send_notices(NOW + 4 * DAY)
+    assert (late.sent, late.late) == (1, 1)
+    # More than 8 days late is out of the window: nothing goes, nothing is counted.
+    other = World()
+    other.subscribe(expires_at=RENEWS_30)
+    gone = other.service.send_notices(NOW + 10 * DAY)
+    assert (gone.due, gone.sent, gone.late) == (0, 0, 0)
+
+
+def test_the_late_number_is_logged_without_personal_data(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    world = World()
+    world.subscribe(expires_at=RENEWS_30)
+    world.service.send_notices(NOW + 4 * DAY)
+    assert "less than 30 days to go: 1" in caplog.text
+    for secret in ("a@example.com", "Anna", OWNER_A, "sub-a"):
+        assert secret not in caplog.text
+
+
+@pytest.mark.parametrize("kind_days", [30, 7])
+def test_apple_has_no_amount_and_the_notice_goes_anyway(kind_days: int) -> None:
+    world = World()
+    world.subscribe(
+        store=Store.APPLE, expires_at=NOW + timedelta(days=kind_days, hours=11), price=None
+    )
+    counts = world.service.send_notices(NOW)
+    assert (counts.sent, counts.skipped) == (1, 0)
+    text = world.sender.sent[0].text
+    assert "addebita" not in text and "Apple" not in text and "{" not in text
+
+
+def test_a_free_trial_or_an_unrenewed_monthly_gets_no_30_day_notice() -> None:
+    world = World()
+    world.subscribe(period=BillingPeriod.MONTHLY, expires_at=RENEWS_30, auto_renew=False)
+    world.subscribe(OWNER_B, "sub-b", state=StoreState.CANCELED, expires_at=RENEWS_30)
+    assert world.service.send_notices(NOW).due == 0
+
+
+def test_more_than_a_thousand_subscribers_are_read_in_pages_and_checked_in_bulk() -> None:
+    world = World(enabled=False)
+    total = 1_050
+    for i in range(total):
+        world.subscribe(store_id=f"sub-{i:04d}", expires_at=RENEWS_30)
+    pages: list[int] = []
+    original = world.log.renewing_page
+
+    def counting(*args: Any) -> list[StoreEntitlement]:
+        page = original(*args)
+        pages.append(len(page))
+        return page
+
+    def never_per_row(*args: Any) -> bool:
+        raise AssertionError("one question per subscription")
+
+    world.log.renewing_page = counting  # type: ignore[assignment,method-assign]
+    world.log.booked_since = never_per_row  # type: ignore[assignment,method-assign]
+    counts = world.service.send_notices(NOW)
+    assert counts.due == total and counts.blocked == "sending_off"
+    assert pages[:2] == [1000, 50]
+    # 1,000 of them are already told: only the other 50 are due.
+    for i in range(1000):
+        world.entitlements.record_event(
+            event_id=f"x{i}",
+            store=Store.GOOGLE,
+            notification_type=renewal_notice.EVENT_TYPE_30,
+            owner_id=OWNER_A,
+            store_subscription_id=f"sub-{i:04d}",
+            signed_at=NOW - DAY,
+            outcome="notice_booked",
+        )
+    assert world.service.send_notices(NOW).due == 50
+
+
+def test_the_database_asks_for_the_booked_ones_in_chunks_of_a_kind() -> None:
+    client, calls = _database([{"store_subscription_id": "sub-1"}])
+    found = SupabaseRenewalNoticeLog(client).booked_among(
+        "QUOKKA_RENEWAL_NOTICE_30",
+        [("google", f"sub-{i}") for i in range(250)],
+        NOW,
+    )
+    assert found == {("google", "sub-1")}
+    assert [c for c in calls if c[0] == "in_"].__len__() == 3
+    assert ("eq", ("notification_type", "QUOKKA_RENEWAL_NOTICE_30")) in calls

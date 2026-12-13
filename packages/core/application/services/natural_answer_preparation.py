@@ -45,6 +45,7 @@ from packages.core.domain.knowledge.food_amount_question import (
     asks_whether_a_food_amount_is_right,
 )
 from packages.core.domain.knowledge.models import EvidenceSource
+from packages.core.domain.knowledge.source_fit import owners_country_for_the_law
 from packages.core.domain.pet_profile.species import normalize_species
 from packages.core.domain.pet_profile.species_facts import species_facts
 from packages.core.domain.safety.dosage_request import is_prevention_schedule_question
@@ -94,6 +95,8 @@ class NaturalAnswerRules(Protocol):
     def _request_kind(self, data: ChatOrchestratorInput) -> RequestKind: ...
 
     def _owner_not_helped(self, data: ChatOrchestratorInput) -> bool: ...
+
+    def _other_chats_go(self, data: ChatOrchestratorInput) -> bool: ...
 
     def _is_health_question(
         self, kind: RequestKind, intent: str, prefetch: Any, message: str = ""
@@ -331,6 +334,18 @@ class NaturalPrompts:
     dose_part: bool
 
 
+def _the_owners_country(data: ChatOrchestratorInput, foreign_country: bool) -> str:
+    """One line with the account's country, for a question on the law that names no other
+    country: the country (never a place inside it) goes to the provider only there."""
+    name = None if foreign_country else owners_country_for_the_law(data.user_message, data.country)
+    if name is None:
+        return ""
+    return (
+        f"\n\nThe owner's account is set in {name}: what the law asks is the law of {name} "
+        "(say so), unless the owner names another country."
+    )
+
+
 def assemble_natural_prompts(
     rules: NaturalAnswerRules,
     inputs: NaturalPromptInputs,
@@ -409,7 +424,7 @@ def assemble_natural_prompts(
         dose_part=dose_part,
         dose_only=dose_only,
         owner_health=owner_health,
-        other_chats=bool(answer_v2 and data.recent_other_chats),
+        other_chats=bool(answer_v2 and rules._other_chats_go(data)),
         food_amount=answer_v2 and asks_whether_a_food_amount_is_right(data.user_message),
         foreign_country=inputs.foreign_country,
         medical_first=medical_cause_first(message, data.age_years),
@@ -431,6 +446,7 @@ def assemble_natural_prompts(
         f"{inputs.reminders_context}"
         f"{inputs.attachment_note}"
         f"\n\nToday's date: {inputs.today.isoformat()}"
+        + _the_owners_country(data, inputs.foreign_country)
         + inputs.official
         + inputs.product_notes
         + (

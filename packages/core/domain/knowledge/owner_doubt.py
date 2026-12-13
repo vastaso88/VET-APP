@@ -298,6 +298,49 @@ def _sentence_before(text: str, position: int) -> str:
     return text[start + 1 : position]
 
 
+# Collaudo giro 13 (Ombra, the owner: «li ha toccati poco»): «smette di mangiare», «ha
+# mangiato pochissimo», «quando un gatto si nasconde e smette di mangiare». Only an «if» keeps
+# them: «quando un gatto… smette di mangiare» is said of this cat as much as of any.
+_REPLY_STOPPED_EATING = (
+    (re.compile(r"\b(?:ha )?smess[oa] di mangiare\b"), "mangia poco"),
+    (re.compile(r"\bsmette di mangiare\b"), "mangia poco"),
+    (re.compile(r"\b(?<=mangiato )pochissimo\b|\b(?<=mangia )pochissimo\b"), "poco"),
+    (
+        re.compile(
+            r"\b(?<=mangiato )quasi (?:niente|nulla)\b|\b(?<=mangia )quasi (?:niente|nulla)\b"
+        ),
+        "poco",
+    ),
+    (re.compile(r"\b(?:has |have )?stopped eating\b"), "is eating little"),
+    (re.compile(r"\bstops eating\b"), "eats little"),
+    (re.compile(r"\b(?<=eaten )(?:very little|almost nothing|hardly anything)\b"), "little"),
+)
+_AN_IF = re.compile(r"\b(?:se|if|wenn|falls|oppure|or|ou|o|oder|finche|until|sobald)\b")
+_OWNER_SAID_VERY_LITTLE = re.compile(
+    r"\b(?:pochissimo|quasi (?:niente|nulla)|smess\w* di mangiare|smett\w* di mangiare|"
+    r"very little|almost nothing|hardly anything)\b"
+)
+
+
+def _with_replaced(
+    answer: str, pattern: re.Pattern[str], replacement: str, condition: re.Pattern[str]
+) -> str:
+    folded = _fold(answer)
+    pieces: list[str] = []
+    last = 0
+    for match in pattern.finditer(folded):
+        if condition.search(_sentence_before(folded, match.start())):
+            continue
+        pieces.append(answer[last : match.start()])
+        original = answer[match.start() : match.end()]
+        pieces.append(replacement.capitalize() if original[:1].isupper() else replacement)
+        last = match.end()
+    if not pieces:
+        return answer
+    pieces.append(answer[last:])
+    return "".join(pieces)
+
+
 def with_the_owners_appetite(answer: str, owner_texts: Sequence[str]) -> str:
     """«non mangia» as «mangia poco» when the owner never wrote that the animal does not eat but
     only that it eats little; an owner who wrote «non mangia» keeps it, and so does a condition
@@ -305,21 +348,11 @@ def with_the_owners_appetite(answer: str, owner_texts: Sequence[str]) -> str:
     owner = normalize_for_matching(" ".join(owner_texts))
     if _OWNER_NOT_EATING.search(owner) or not _OWNER_EATS_LITTLE.search(owner):
         return answer
-    folded = _fold(answer)
     for pattern, replacement in _REPLY_NOT_EATING:
-        pieces: list[str] = []
-        last = 0
-        for match in pattern.finditer(folded):
-            if _A_CONDITION.search(_sentence_before(folded, match.start())):
-                continue
-            pieces.append(answer[last : match.start()])
-            original = answer[match.start() : match.end()]
-            pieces.append(replacement.capitalize() if original[:1].isupper() else replacement)
-            last = match.end()
-        if pieces:
-            pieces.append(answer[last:])
-            answer = "".join(pieces)
-            folded = _fold(answer)
+        answer = _with_replaced(answer, pattern, replacement, _A_CONDITION)
+    if not _OWNER_SAID_VERY_LITTLE.search(owner):
+        for pattern, replacement in _REPLY_STOPPED_EATING:
+            answer = _with_replaced(answer, pattern, replacement, _AN_IF)
     return answer
 
 

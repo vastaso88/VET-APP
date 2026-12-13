@@ -306,6 +306,26 @@ def test_block_page_saying_programs_are_not_allowed_is_final(tmp_path: Path) -> 
     assert reason and F.FINAL_MARK in reason
 
 
+def test_final_stop_for_the_whole_domain_stops_every_subdomain(tmp_path: Path) -> None:
+    fetcher, _, clock = make(tmp_path, {})
+    when = "2026-12-13T20:00:00+01:00 termini"
+    fetcher.stop_path.write_text(
+        json.dumps(
+            {
+                "example.com": f"{when}; {F.FINAL_MARK}; {F.DOMAIN_MARK}",
+                "only.example.net": f"{when}; {F.FINAL_MARK}",
+            }
+        ),
+        "utf-8",
+    )
+    clock.t = time.time() + 400 * 86400
+    for host in ("example.com", "www.example.com", "support.example.com", "a.b.example.com"):
+        assert fetcher.is_stopped(host), host
+    for host in ("example.org", "notexample.com", "example.com.evil.org", "sub.only.example.net"):
+        assert not fetcher.is_stopped(host), host
+    assert fetcher.is_stopped("only.example.net")
+
+
 def test_six_word_check_finds_copied_runs_and_passes_rewritten_facts() -> None:
     from scripts.sources import overlap as O  # noqa: PLC0415
 

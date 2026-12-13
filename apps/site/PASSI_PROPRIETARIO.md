@@ -2,31 +2,59 @@
 
 Il sito sta su **Firebase Hosting** (Google), piano gratuito (Spark: dominio personalizzato e certificato inclusi, 10 GB di spazio, 360 MB al giorno di traffico). A differenza del piano gratuito di Vercel (Hobby), che i documenti di Vercel riservano all'uso personale non commerciale, nelle condizioni di Firebase non risulta un divieto analogo: da ricontrollare nei termini di Firebase prima del lancio. Vercel resta per il server dell'app. Il dominio resta su **Aruba**, posta compresa.
 
-Cosa si pubblica oggi: solo le pagine pronte, cioè la **home** di Quokka con «presto su Google Play», i contatti e, in fondo, la riga con i dati della società. Informativa privacy, termini, assistenza e cancellazione dell'account si aggiungono da sole quando la Normativa chiude i loro punti aperti (il generatore le pubblica appena sono pronte, mai prima).
+**Stato (13 dicembre 2026): pubblicazione rimandata per decisione del proprietario.** Nessun `firebase deploy` e nessuna modifica DNS fino a un suo nuovo ordine. Tutto è pronto perché il giorno del via bastino pochi passi (parte B).
 
 > I nomi dei menu cambiano ogni tanto: se una voce ha un nome un po' diverso, cerca quella che gli somiglia. Non scrivere mai password in chat.
 
-## A. Dati della società (restano fuori dal repository)
+## A. Cosa uscirebbe e cosa manca
 
-Servono per la riga in fondo al sito (art. 2250 c.c.; la partita IVA va in home per l'art. 35 DPR 633/1972). Li trovi nella visura camerale:
+Il generatore pubblica solo le pagine pronte: nessun segno aperto e nessun collegamento verso una pagina non pubblicata.
 
-- codice fiscale / partita IVA;
-- ufficio del registro delle imprese e numero REA (per esempio «RE-123456»);
-- indirizzo completo della sede legale, con CAP.
+| Pagina | Oggi | Il giorno del via, con le date |
+|---|---|---|
+| Home (`/it/`) | esce | esce |
+| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`) | esce |
+| Cancellazione dell'account (`/it/cancellazione-account/`) | ferma: rimanda all'informativa | esce |
+| Avviso sull'intelligenza artificiale (`/it/avviso-ia/`) | ferma: rimanda all'informativa | esce |
+| Fonti e licenze (`/it/fonti-e-licenze/`) | ferma: manca solo la sua data (`DATA_FONTI`) | esce |
+| Assistenza (`/it/supporto/`) | ferma: punti in attesa del codice (cancellazione automatica, ciò che resta disponibile) | resta ferma finché la Normativa non li chiude |
+| Termini (`/it/termini/`) | ferma: 37 punti aperti (prezzi, preavviso, recesso, punti ⚖ della Normativa) | resta ferma |
 
-Me li scrivi in chat e li metto nel file `.local/site/owner.env` di questo computer, che non va mai su GitHub. La ragione sociale e il capitale sociale versato li ho già dall'atto costitutivo.
+I dati della società sono nel file `.local/site/owner.env` di questo computer, che non va mai su GitHub. Da confermare dal proprietario prima del via:
 
-## B. Pubblicazione (la faccio io)
+- **indirizzo per le segnalazioni di sicurezza** (`QUOKKA_SITE_EMAIL_SICUREZZA`, nell'informativa): oggi c'è, provvisorio, l'indirizzo generale dei contatti;
+- **capitale sociale versato**: deve essere quello di oggi, come risulta dalla visura;
+- il **sì sulla pagina costruita con i dati veri** (lo si può dare già ora, su una prova con una data finta).
 
-Dal computer, con l'account Firebase già collegato:
+## B. Il giorno del via (in quest'ordine)
 
-```bash
-uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist
-cd apps/site
-npx firebase-tools deploy --only hosting --project vetapp-test2
-```
+Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è ancora valido (`npx firebase-tools login:list`). Se non lo è, il nuovo accesso lo fai tu (`npx firebase-tools login`), io non inserisco password.
 
-Il sito compare subito su `https://quokkapet.web.app`. Poi si collega il dominio (parte C).
+1. **Date.** Aggiungi in `.local/site/owner.env` due righe, nel formato GG/MM/AAAA delle date di lettura nella pagina delle fonti (per esempio con il 20/12/2026):
+   - `QUOKKA_SITE_DATA=20/12/2026`: data dei testi legali (informativa e, quando uscirà, assistenza). Cambia solo quando cambia il loro testo.
+   - `QUOKKA_SITE_DATA_FONTI=20/12/2026`: data dell'elenco «Fonti e licenze». Cambia ogni volta che l'elenco cambia (una fonte nuova o tolta), senza toccare la data dell'informativa.
+2. **Build di rilascio**, dalla cartella del progetto, sullo stesso commit che porta le note della chat in produzione (la pagina delle fonti si genera dalle note, deve combaciare):
+
+   ```bash
+   SUPABASE_URL= uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist
+   ```
+
+   (Su questo computer, se `uv run` si ferma per il certificato dell'antivirus, lo stesso comando con `.venv/Scripts/python` al posto di `uv run python`.)
+
+   Controllo: la cartella `apps/site/dist` deve contenere esattamente `index.html`, `404.html`, `it/index.html` e le quattro pagine della tabella (privacy, cancellazione-account, avviso-ia, fonti-e-licenze), più `assets/` e `robots.txt`. Se manca una di queste o ce n'è una in più, ci si ferma.
+3. **Deploy:**
+
+   ```bash
+   cd apps/site
+   npx firebase-tools deploy --only hosting --project vetapp-test2
+   ```
+
+4. **Controllo delle pagine online** su `https://quokkapet.web.app`:
+   - `/` porta a `/it/`; le pagine si aprono, il logo c'è, la riga della società è in fondo;
+   - le intestazioni di sicurezza ci sono (mai verificate finora: in locale Firebase non le mostra) e i collegamenti del menu portano solo a pagine pubblicate.
+5. **Dominio** (parte C, la fai tu su Firebase e Aruba): servono da 15 minuti a qualche ora, il lucchetto HTTPS a volte arriva entro 24 ore. Poi controlla di nuovo le pagine del punto 4 su `https://quokkapet.net`.
+6. **Solo dopo il punto 5**, la build dell'app con `--dart-define=SOURCES_PAGE_ONLINE=true`. La voce «Fonti e licenze» delle Impostazioni apre `https://quokkapet.net/it/fonti-e-licenze/` (il dominio, non `quokkapet.web.app`): se il dominio non risponde ancora, l'utente trova una pagina vuota. Quindi il giorno del via è «pochi minuti» per il sito, ma la build dell'app aspetta il dominio.
+7. **Regola di rilascio:** le note della chat con fonti CC BY o OGL vanno su `main` solo dopo che la pagina «Fonti e licenze» è online sul dominio. Ogni volta che le note cambiano, si aggiorna `QUOKKA_SITE_DATA_FONTI` e la pagina si ricostruisce e si ripubblica (punti 2-4) prima o insieme alle note.
 
 ## C. Collegare quokkapet.net (Firebase + Aruba)
 
@@ -52,6 +80,7 @@ Google Play chiede che il sito dell'organizzazione sia **verificato in Search Co
 
 ## Dopo
 
-- **Pulsante «Scarica»**: quando Google approva l'app, metti il link della scheda Play in `PLAY_STORE_URL` dentro `apps/site/tools/pages_it.py` e ripubblica (parte B): la home mostra il pulsante al posto di «presto su Google Play».
-- **Pagine legali**: quando la Normativa chiude i punti aperti di informativa, termini, assistenza e cancellazione account, la stessa pubblicazione le aggiunge. Gli indirizzi per Play Console saranno `https://quokkapet.net/it/privacy/` e `https://quokkapet.net/it/cancellazione-account/`.
+- **Pulsante «Scarica»**: quando Google approva l'app, il link della scheda Play va in `PLAY_STORE_URL` dentro `apps/site/tools/pages_it.py` (è una modifica al repository, la pubblica l'Orchestratore), poi si ripubblica (punti 2-4): la home mostra il pulsante al posto di «presto su Google Play».
+- **Assistenza e termini**: quando la Normativa chiude i loro punti aperti, la stessa pubblicazione le aggiunge.
+- Indirizzi per Play Console: `https://quokkapet.net/it/privacy/` (informativa) e `https://quokkapet.net/it/cancellazione-account/` (cancellazione dell'account).
 - Se qualcosa non va, mandami una schermata della tabella DNS di Aruba e di quella di Firebase (senza password).

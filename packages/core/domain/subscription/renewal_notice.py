@@ -1,24 +1,37 @@
-"""The reminder before a yearly plan renews: when it is due and what it says.
+"""The reminders before a plan renews: when each is due and what it says.
 
-Owner decision of 25 November 2026: one service e-mail, seven days before the store charges a
-yearly subscription that renews by itself. Never for the trial, a monthly plan, a subscription
-that was cancelled or whose payment is failing. Nothing is sold in it.
+Two decisions. 25 November 2026: a service e-mail seven days before a yearly plan renews by
+itself. 13 December 2026 (art. 65-bis of the Consumer Code): a second one thirty days before, the
+yearly plan too, and the monthly plan at every renewal (one notice per month, for the next one).
+Never for the trial, a team grant, a subscription that was cancelled or whose payment is failing.
+Nothing is sold in them. An amount the store does not state is simply left out of the text: the
+notice about the date goes anyway.
 
-The subject says «in 7 days», and there is no other text for a late message: it goes only on
-the day that is exactly seven calendar days before the renewal (UTC, like the other e-mails of
-the server, see `exit_notices/timing.py`). Missed that day, it is not sent.
+Days are counted in UTC, like the other e-mails of the server (`exit_notices/timing.py`). The
+seven-day notice goes only on the day that is exactly seven days before: its subject says so.
+The thirty-day ones target the day exactly thirty days before, but go at the first run that finds
+them: a window of a few days exists only to recover a run that was missed, and what goes late is
+counted (`NoticeKind.late_before_day`).
 """
 
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from packages.core.domain.exit_notices import layout
 from packages.core.domain.exit_notices.texts import first_word, format_date
 from packages.core.domain.localization import SupportedLocale
-from packages.core.domain.subscription.renewal_texts import BODIES, SUBJECTS
+from packages.core.domain.subscription.renewal_texts import (
+    AMOUNT_CLAUSES,
+    BODIES,
+    BODY_30,
+    PERIOD_WORDS_30,
+    SUBJECT_30,
+    SUBJECTS,
+)
 from packages.core.domain.subscription.store import (
     BillingPeriod,
     Store,
@@ -29,43 +42,118 @@ from packages.core.domain.subscription.store import (
 
 DAYS_BEFORE = 7
 
-# How a booked reminder is written in the register of the store events (`store_events`).
+# How a booked reminder is written in the register of the store events (`store_events`). Each
+# kind has its own, so that one never blocks the other.
 EVENT_TYPE = "QUOKKA_RENEWAL_NOTICE"
-# A yearly period lasts a year: a reminder booked in the last two months is about this renewal,
-# even if the store has moved its date by a few days since.
-SAME_PERIOD = timedelta(days=60)
+EVENT_TYPE_30 = "QUOKKA_RENEWAL_NOTICE_30"
 
 # The stores an owner really pays. The team's test grants have nothing to renew.
 STORE_NAMES: dict[Store, str] = {Store.APPLE: "Apple", Store.GOOGLE: "Google"}
 
 
+@dataclass(frozen=True)
+class NoticeKind:
+    name: str
+    period: BillingPeriod
+    event_type: str
+    event_prefix: str
+    # A booking of the same kind younger than this is about the same renewal, even if the store
+    # moved its date by a few days. Monthly: a month is at least 28 days, so 27 and not 60.
+    same_period: timedelta
+    # The renewal is told when it expires in [first_day, last_day) days from today's UTC midnight.
+    first_day: int
+    last_day: int
+    # A notice that goes when the renewal is less than this many days away is late (counted).
+    # None: the kind has no promise of its own to be late for.
+    late_before_day: int | None
+    thirty_day_text: bool
+
+
+YEARLY_7 = NoticeKind(
+    "yearly_7",
+    BillingPeriod.YEARLY,
+    EVENT_TYPE,
+    "renewal-notice",
+    timedelta(days=60),
+    DAYS_BEFORE,
+    DAYS_BEFORE + 1,
+    None,
+    False,
+)
+# Yearly, 30 days: the day itself, or up to 8 days late (a missed run).
+YEARLY_30 = NoticeKind(
+    "yearly_30",
+    BillingPeriod.YEARLY,
+    EVENT_TYPE_30,
+    "renewal-notice-30",
+    timedelta(days=60),
+    22,
+    31,
+    30,
+    True,
+)
+# Monthly: one notice at every renewal, for the next. Its period is 28 to 31 days, so it goes on
+# the first run after the store has renewed (from 27 days: the shortest month, plus slack).
+MONTHLY = NoticeKind(
+    "monthly",
+    BillingPeriod.MONTHLY,
+    EVENT_TYPE_30,
+    "renewal-notice-30",
+    timedelta(days=27),
+    27,
+    31,
+    30,
+    True,
+)
+KINDS: tuple[NoticeKind, ...] = (YEARLY_30, YEARLY_7, MONTHLY)
+
+# Kept for the seven-day notice (and the tests written for it).
+SAME_PERIOD = YEARLY_7.same_period
+
+
+def _midnight(now: datetime) -> datetime:
+    return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def renewal_window(now: datetime, kind: NoticeKind) -> tuple[datetime, datetime]:
+    """[start, end) of the expiry times that [kind] tells today."""
+    midnight = _midnight(now)
+    return midnight + timedelta(days=kind.first_day), midnight + timedelta(days=kind.last_day)
+
+
+def is_late(expires_at: datetime, now: datetime, kind: NoticeKind) -> bool:
+    """Whether a notice sent now gives less than the 30 days the law asks."""
+    if kind.late_before_day is None:
+        return False
+    return expires_at < _midnight(now) + timedelta(days=kind.late_before_day)
+
+
 def renewal_day(now: datetime) -> tuple[datetime, datetime]:
-    """The day (UTC, from midnight to midnight) whose renewals are told today."""
-    start = now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
-    start += timedelta(days=DAYS_BEFORE)
-    return start, start + timedelta(days=1)
+    """The day (UTC, from midnight to midnight) whose renewals are told seven days before."""
+    return renewal_window(now, YEARLY_7)
 
 
-def is_due(entitlement: StoreEntitlement, now: datetime) -> bool:
-    """A yearly subscription of a real store, active, renewing by itself, in exactly 7 days."""
+def is_due(entitlement: StoreEntitlement, now: datetime, kind: NoticeKind = YEARLY_7) -> bool:
+    """A subscription of a real store of the kind's period, active, renewing by itself, that
+    expires in the kind's window."""
     if entitlement.expires_at is None:
         return False
-    start, end = renewal_day(now)
+    start, end = renewal_window(now, kind)
     return (
         entitlement.store in STORE_NAMES
-        and entitlement.period == BillingPeriod.YEARLY
+        and entitlement.period == kind.period
         and entitlement.state == StoreState.ACTIVE
         and entitlement.auto_renew
         and start <= entitlement.expires_at < end
     )
 
 
-def event_id(entitlement: StoreEntitlement) -> str:
+def event_id(entitlement: StoreEntitlement, kind: NoticeKind = YEARLY_7) -> str:
     """The same for every run of the same renewal, so it can be booked only once. A digest: the
     store's identifier is not written twice."""
     day = entitlement.expires_at.date().isoformat() if entitlement.expires_at else ""
     key = f"{entitlement.store}:{entitlement.store_subscription_id}:{day}"
-    return "renewal-notice:" + hashlib.sha256(key.encode()).hexdigest()[:40]
+    return f"{kind.event_prefix}:" + hashlib.sha256(key.encode()).hexdigest()[:40]
 
 
 # --------------------------------------------------------------------------- the words
@@ -109,21 +197,36 @@ def compose(
     *,
     first_name: str | None,
     renews_on: datetime,
-    price: StorePrice,
+    price: StorePrice | None,
     store: Store,
+    kind: NoticeKind = YEARLY_7,
 ) -> tuple[str, list[str]]:
     """(subject, paragraphs). The closing «{titolare}, {contatto}.» is not in the body, as in the
     exit e-mails: the team signs, and the small line says the company and the contact once they
     are configured. With no name the greeting is «Ciao,». The text is cut into paragraphs before
-    it is filled in, because a German date holds a full stop."""
-    body = BODIES[language].removesuffix(_CLOSING)
-    name = first_word(first_name)
-    if not name:
-        body = body.replace(" {nome},", ",")
+    it is filled in, because a German date holds a full stop. With no amount ([price] None) the
+    sentence about the charge is left out and the rest stays."""
+    if kind.thirty_day_text and language not in BODY_30:
+        language = "it"  # TESTO DA APPROVARE: until the translations are reviewed
     values = {
-        "nome": name,
+        "nome": first_word(first_name),
         "data_rinnovo": format_date(renews_on, language),
-        "prezzo": format_price(price, language),
         "store": STORE_NAMES[store],
+        "prezzo": format_price(price, language) if price is not None else "",
     }
-    return SUBJECTS[language], [p.format(**values) for p in layout.split_paragraphs(body)]
+    if kind.thirty_day_text:
+        clause = AMOUNT_CLAUSES[language] if price is not None else ""
+        values["addebito"] = clause.format(**values)
+        values["periodo"] = PERIOD_WORDS_30[kind.period.value]
+        values["giorno_prima"] = format_date(renews_on - timedelta(days=1), language)
+        subject = SUBJECT_30[language].format(**values)
+        body = BODY_30[language]
+    else:
+        subject = SUBJECTS[language]
+        body = BODIES[language]
+        if price is None:
+            body = body.replace(AMOUNT_CLAUSES[language], "")
+    body = body.removesuffix(_CLOSING)
+    if not values["nome"]:
+        body = body.replace(" {nome},", ",")
+    return subject, [p.format(**values) for p in layout.split_paragraphs(body)]

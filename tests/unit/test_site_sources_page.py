@@ -87,7 +87,7 @@ def test_a_complete_list_has_no_open_point(
     build: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     lang = _lang_with(_complete(), build, monkeypatch)
-    build._VALUES.update({"DATA": "12 dicembre 2026"})
+    build._VALUES.update({"DATA_FONTI": "12 dicembre 2026"})
 
     assert build.page_problems(lang, lang.PAGES[0]) == []
 
@@ -113,7 +113,7 @@ def test_a_missing_required_field_is_marked_and_blocks_the_release(
     empty: object = () if field == "authors" else None
     works[index] = works[index].model_copy(update={field: empty})
     lang = _lang_with(works, build, monkeypatch)
-    build._VALUES.update({"DATA": "12 dicembre 2026"})
+    build._VALUES.update({"DATA_FONTI": "12 dicembre 2026"})
 
     problems = build.page_problems(lang, lang.PAGES[0])
 
@@ -167,7 +167,7 @@ def test_the_real_page_is_held_back_while_data_are_missing(
     works = build.sources_page.load_works(build.REPO_DIR)
     # the real notes' documents carry every required field: only the date is still open
     assert [p for p in build.page_problems(lang, _page(lang)) if "da verificare" in p] == []
-    monkeypatch.setitem(build._VALUES, "DATA", "13 dicembre 2026")
+    monkeypatch.setitem(build._VALUES, "DATA_FONTI", "13 dicembre 2026")
     assert build.page_problems(lang, _page(lang)) == []
 
     # one real CC BY document losing its version holds the real page back again
@@ -182,12 +182,27 @@ def test_the_real_page_is_held_back_while_data_are_missing(
     assert _SLUG in held and _SLUG not in ready
 
 
+def test_the_sources_date_is_separate_from_the_legal_texts_date(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a new source re-dates this list only, never the privacy notice (and the other way round)
+    lang = build._load_lang("it")
+    monkeypatch.setitem(build._VALUES, "DATA", "13/12/2026")
+    assert any("[DATA_FONTI]" in p for p in build.page_problems(lang, _page(lang)))
+
+    monkeypatch.delitem(build._VALUES, "DATA")
+    monkeypatch.setitem(build._VALUES, "DATA_FONTI", "20/12/2026")
+    assert build.page_problems(lang, _page(lang)) == []
+    privacy = next(page for page in lang.PAGES if page["slug"] == "privacy")
+    assert any(p.endswith("[DATA]") for p in build.page_problems(lang, privacy))
+
+
 def test_opening_text_is_normativa_s_with_the_contact_and_the_date(build: ModuleType) -> None:
     body = build.sources_page.page_body([], title="Fonti e licenze", contact_email="a@example.com")
 
     assert "una risposta può usarne uno, più d'uno o nessuno, e la chat non dice quale." in body
     assert 'scrivi a <a href="mailto:a@example.com">a@example.com</a>.' in body
-    assert body.rstrip().endswith("Ultimo aggiornamento: [DATA].</p>\n</div>")
+    assert body.rstrip().endswith("Ultimo aggiornamento: [DATA_FONTI].</p>\n</div>")
 
 
 def test_boe_entries_carry_the_sentence_the_link_and_modified(build: ModuleType) -> None:
@@ -255,7 +270,7 @@ def test_an_undated_boe_text_blocks_the_release_unless_it_is_an_original(
         update={"text_kind": text_kind, "update_date_absent": True, "updated_on": None}
     )
     lang = _lang_with([*_complete(), boe], build, monkeypatch)
-    build._VALUES.update({"DATA": "12 dicembre 2026"})
+    build._VALUES.update({"DATA_FONTI": "12 dicembre 2026"})
 
     ready_slugs, held = build.ready_slugs(lang)
 
@@ -296,7 +311,12 @@ def test_mattilsynet_entries_use_its_own_citation_form(build: ModuleType) -> Non
     mattilsynet = [w for w in WORKS.values() if w.body and w.body.startswith("Mattilsynet")]
     assert mattilsynet and all(work.kilde == "Mattilsynet" for work in mattilsynet)
     for work in mattilsynet:
-        assert f"(Kilde: Mattilsynet, {work.url}, 09/12/2026)." in build.sources_page.entry(work)
+        assert work.read_on
+        year, month, day = work.read_on.split("-")
+        kilde = f"(Kilde: Mattilsynet, {work.url}, {day}/{month}/{year})."
+        assert kilde in build.sources_page.entry(work)
+    # The date is the day each page was read (Cercafonti request log), not one date for all.
+    assert len({work.read_on for work in mattilsynet}) > 1
     no_address = mattilsynet[0].model_copy(update={"url": None})
     assert "(Kilde: Mattilsynet, [da verificare: indirizzo della pagina], " in (
         build.sources_page.entry(no_address)

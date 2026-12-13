@@ -4579,6 +4579,19 @@
      "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
      "user_len": 75,
      "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+    },
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 675,
+     "model_class": "main",
+     "purpose": "answer_rescue",
+     "system_len": 10459,
+     "system_sha": "77da1d7be5e042bdaf74cdf1e5d31507d15a13b0a8ad97bf1f797a097d816975",
+     "temperature": 0.2,
+     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 75,
+     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
     }
    ],
    "result": {
@@ -4638,6 +4651,19 @@
      "max_tokens": 450,
      "model_class": "main",
      "purpose": "answer",
+     "system_len": 18304,
+     "system_sha": "20195857dc8700ae9829ef022a7aa0347076240548122c0dbac86c0cfdaa94bf",
+     "temperature": 0.2,
+     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 75,
+     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+    },
+    {
+     "cacheable_system_chars": 8545,
+     "json_mode": false,
+     "max_tokens": 675,
+     "model_class": "main",
+     "purpose": "answer_rescue",
      "system_len": 18304,
      "system_sha": "20195857dc8700ae9829ef022a7aa0347076240548122c0dbac86c0cfdaa94bf",
      "temperature": 0.2,

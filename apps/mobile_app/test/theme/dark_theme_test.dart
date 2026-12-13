@@ -38,6 +38,7 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/features/nearby_places/presentation/widgets/radar_map.dart': 'markers on the tiles',
     'lib/features/pets/presentation/pages/pet_gallery_page.dart': 'photo and video viewer',
     'lib/features/pets/presentation/widgets/pet_profile_form.dart': 'tick on an identity colour',
+    'lib/shared/maps/map_attribution.dart': 'credit box over the map tiles',
     'lib/features/pets/presentation/widgets/photo_timeline_view.dart': 'caption over a photo',
   },
   // A pet's pale card tint, a value stored with the pet (never drawn as a ground).
@@ -74,6 +75,7 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/features/dog_walks/presentation/pages/walk_detail_page.dart': 'route and photo dots on the tiles',
     'lib/features/location/presentation/center_pin_map_picker.dart': 'pin on the tiles',
     'lib/app/preview/maps_demo_page.dart': 'markers on the tiles',
+    'lib/shared/maps/map_attribution.dart': 'credit text over the map tiles',
   },
 };
 

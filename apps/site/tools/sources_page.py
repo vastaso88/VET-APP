@@ -17,8 +17,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-# Normativa's opening text (§4.3), verbatim; {contact} is the site's contact link, [DATA] the
-# owner's date of the last update (QUOKKA_SITE_DATA in a release build).
+# Normativa's opening text (§4.3), verbatim; {contact} is the site's contact link, [DATA_FONTI]
+# the date this list was last updated (QUOKKA_SITE_DATA_FONTI in a release build). It is not
+# [DATA], the date of the legal texts: a new source must not re-date the privacy notice.
 INTRO = (
     "Nell'app Quokka le risposte le dà un'intelligenza artificiale, che può sbagliare. Alcune "
     "risposte usano anche informazioni tratte dai documenti elencati qui sotto (leggi e atti "
@@ -31,7 +32,7 @@ INTRO = (
     "testi di legge fa fede la pubblicazione ufficiale, non il nostro riassunto. I nomi degli "
     "autori vengono dai documenti pubblici e si usano solo per citarli. Se sei titolare dei "
     "diritti su un documento e vuoi che lo togliamo o che cambiamo la citazione, scrivi a "
-    "{contact}. Ultimo aggiornamento: [DATA]."
+    "{contact}. Ultimo aggiornamento: [DATA_FONTI]."
 )
 
 SECTIONS = (

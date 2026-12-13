@@ -122,7 +122,9 @@ def _ris(anlage: int, title: str) -> SourceWork:
     )
 
 
-def _mattilsynet(title: str, path: str) -> SourceWork:
+def _mattilsynet(title: str, path: str, read_on: str = "2026-12-09") -> SourceWork:
+    # read_on = the day in the Cercafonti request log (checked 13/12/2026): most pages on 9 Dec,
+    # some main guides on 8 Dec or 2 Dec.
     return SourceWork(
         kind="official",
         body=_MATTILSYNET,
@@ -130,7 +132,7 @@ def _mattilsynet(title: str, path: str) -> SourceWork:
         via="mattilsynet.no",
         source_note=_MATTILSYNET_NOTE,
         kilde="Mattilsynet",
-        read_on="2026-12-09",
+        read_on=read_on,
         url=_MATTILSYNET_URL + path,
     )
 
@@ -546,14 +548,14 @@ WORKS: dict[str, SourceWork] = {
         "Veiledning om hold av akvarium", "veiledning-om-hold-av-akvarium"
     ),
     "mattilsynet-cane-guida": _mattilsynet(
-        "Veiledning om hold av hund", "hund/veiledning-om-hold-av-hund"
+        "Veiledning om hold av hund", "hund/veiledning-om-hold-av-hund", read_on="2026-12-08"
     ),
     "mattilsynet-cane-cibo": _mattilsynet(
         "Hva skal hunden spise og ikke spise?",
         "hund/veiledning-om-hold-av-hund/hva-skal-hunden-spise",
     ),
     "mattilsynet-gatto-guida": _mattilsynet(
-        "Veiledning om hold av katt", "katt/veiledning-om-hold-av-katt"
+        "Veiledning om hold av katt", "katt/veiledning-om-hold-av-katt", read_on="2026-12-08"
     ),
     "mattilsynet-gatto-cibo": _mattilsynet(
         "Hva skal en katt spise?", "katt/veiledning-om-hold-av-katt/hva-skal-en-katt-spise"
@@ -572,7 +574,9 @@ WORKS: dict[str, SourceWork] = {
         "burfugl/veiledning-om-hold-av-undulat/helse-og-sykdom-hos-undulaten",
     ),
     "mattilsynet-pappagallo-guida": _mattilsynet(
-        "Veiledning om hold av papegøye", "burfugl/veiledning-om-hold-av-papegoye"
+        "Veiledning om hold av papegøye",
+        "burfugl/veiledning-om-hold-av-papegoye",
+        read_on="2026-12-08",
     ),
     "mattilsynet-papegoye-salute": _mattilsynet(
         "Helse og sykdom hos papegøyer",
@@ -583,7 +587,9 @@ WORKS: dict[str, SourceWork] = {
         "burfugl/veiledning-om-hold-av-finkefugler/helse-og-sykdom-hos-finkefugler",
     ),
     "mattilsynet-marsvin-guida": _mattilsynet(
-        "Veiledning om hold av marsvin", "gnagere/veiledning-om-hold-av-marsvin"
+        "Veiledning om hold av marsvin",
+        "gnagere/veiledning-om-hold-av-marsvin",
+        read_on="2026-12-08",
     ),
     "mattilsynet-marsvin-salute": _mattilsynet(
         "Helse og sykdom hos marsvin",
@@ -595,9 +601,10 @@ WORKS: dict[str, SourceWork] = {
     "mattilsynet-rotte-miljo": _mattilsynet(
         "Veiledning om hold av rotte: krav til miljø og nødvendig utstyr",
         "gnagere/veiledning-om-hold-av-rotte?kapittel=5-krav-til-milj-og-ndvendig-utstyr",
+        read_on="2026-12-02",
     ),
     "mattilsynet-kanin": _mattilsynet(
-        "Veiledning om hold av kanin", "kanin/veiledning-om-hold-av-kanin"
+        "Veiledning om hold av kanin", "kanin/veiledning-om-hold-av-kanin", read_on="2026-12-02"
     ),
     "mattilsynet-kanin-velferd": _mattilsynet(
         "Slik vurderer du om kaninen har god velferd",
@@ -606,6 +613,7 @@ WORKS: dict[str, SourceWork] = {
     "mattilsynet-skilpadde": _mattilsynet(
         "Veiledning om hold av skilpadde",
         "reptiler-og-eksotiske-dyr/veiledning-om-hold-av-skilpadde",
+        read_on="2026-12-02",
     ),
     "mattilsynet-skilpadde-salute": _mattilsynet(
         "Helse og sykdom hos skilpadder",
@@ -614,5 +622,6 @@ WORKS: dict[str, SourceWork] = {
     "mattilsynet-furetto-attivazione": _mattilsynet(
         "Veiledning om hold av ilder - Aktivisering av ilder",
         "ilder/veiledning-om-hold-av-ilder?kapittel=7-aktivisering-av-ilder",
+        read_on="2026-12-08",
     ),
 }

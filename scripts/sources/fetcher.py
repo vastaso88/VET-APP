@@ -46,6 +46,10 @@ _GLOBAL_KEY = "*"
 # A blocked site gets one more try after this many days; a second block is final.
 RETRY_AFTER_DAYS = 30
 FINAL_MARK = "definitivo"
+# Option of a final stop: the whole domain, i.e. the host and every «*.host» (Orchestratore,
+# 13 Dec 2026: terms whose express ban covers the linked sites, e.g. apple.com). Blocks and
+# challenges still stop one host only (owner, 10 Dec 2026).
+DOMAIN_MARK = "tutto il dominio: sì"
 # Machine-readable reservation of text and data mining (TDMRep, W3C CG) and «noai»: an
 # express ban, never retried (doc 20 §23.13, 10 Dec 2026).
 TDMREP_PATH = "/.well-known/tdmrep.json"
@@ -338,7 +342,8 @@ class Fetcher:
         """Shared switch, read from the file before EVERY request, for this host only.
 
         «www.x» and «x» are the same server. A stop older than RETRY_AFTER_DAYS that is not
-        final lets one more try through (owner, 10 Dec 2026).
+        final lets one more try through (owner, 10 Dec 2026). A final stop marked DOMAIN_MARK
+        also stops every subdomain of its host.
         """
         if self.stop_path.exists():
             try:
@@ -351,6 +356,12 @@ class Fetcher:
             if reason is None:
                 continue
             if FINAL_MARK in reason or not self._old_enough_to_retry(reason):
+                return reason
+        for key, reason in self._stopped.items():
+            if FINAL_MARK not in reason or DOMAIN_MARK not in reason:
+                continue
+            domain = key.removeprefix("www.")
+            if bare == domain or bare.endswith("." + domain):
                 return reason
         return None
 

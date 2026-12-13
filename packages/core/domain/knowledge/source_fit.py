@@ -83,6 +83,31 @@ def _laws_of(country: str | None, language: str | None, text: str) -> set[str]:
     return fit
 
 
+# Collaudo giro 13: an English question with the account in Italy («what do I have to do by law?»
+# after a bite) was answered «the rules depend on your country»: the country filtered the sources
+# but never reached the model. Its name goes with a question on the law only.
+_COUNTRY_NAMES = {
+    "IT": "Italy",
+    "GB": "the United Kingdom",
+    "US": "the United States",
+    "AU": "Australia",
+    "DE": "Germany",
+    "FR": "France",
+    "ES": "Spain",
+    "AT": "Austria",
+    "CH": "Switzerland",
+    "BE": "Belgium",
+}
+
+
+def owners_country_for_the_law(message: str, country: str | None) -> str | None:
+    """The name of the owner's country when the message asks what the law says (None for any
+    other question, or when the app sent no country we know)."""
+    if not country or not _LAW_QUESTION.search(normalize_for_matching(message)):
+        return None
+    return _COUNTRY_NAMES.get(country)
+
+
 def italian_laws_fit(message: str, language: str | None, country: str | None) -> bool:
     """Whether the Italian duties may go to this owner (see sources_fit_for): asked before the
     duty notes are pinned, so that a note the filter would drop never takes a source's place."""
