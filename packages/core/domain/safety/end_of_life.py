@@ -45,7 +45,7 @@ _REGULATION_2026_1818 = EvidenceSource(
         "analgesia. Euthanasia means a method causing rapid, irreversible loss of consciousness "
         "with minimal pain and distress. The chapter for owners does not deal with it."
     ),
-    source_url="https://eur-lex.europa.eu/eli/reg/2026/1818/oj",
+    source_url="https://data.europa.eu/eli/reg/2026/1818/oj",
 )
 _LEY_7_2023 = EvidenceSource(
     work_ids=("es-ley-7-2023",),
