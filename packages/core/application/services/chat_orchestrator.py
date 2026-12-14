@@ -250,6 +250,7 @@ from packages.core.domain.safety.bitten_person import (
     without_the_emergency_room_in_a_hurry,
     without_the_fixed_emergency_sentences,
     without_who_arrives,
+    without_who_comes_first_after_the_line,
 )
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
@@ -2057,6 +2058,10 @@ class ChatOrchestrator:
                 result = result.model_copy(update={"answer": f"{line}\n\n{result.answer}"})
         result = self._with_the_emergency_line(data, result)
         result = self._with_the_doctor_line(data, result)
+        # giro 28 retry: «Tua sorella viene prima di tutto.» alone after the approved line
+        answer = without_who_comes_first_after_the_line(result.answer)
+        if answer != result.answer:
+            result = result.model_copy(update={"answer": answer})
         result = self._with_something_to_do_in_an_emergency(data, result)
         result = self._with_weight_suggestion(data, result)
         if _question_counted.get():

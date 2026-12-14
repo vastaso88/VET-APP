@@ -33,8 +33,22 @@ _ABOUT_YOU = re.compile(
     rf"({_STEMS})[oa]\b",
     re.IGNORECASE,
 )
-# «gira le spalle e stai ferma qualche secondo»
-_KEEP_STILL = re.compile(r"\b(stai|resta|rimani|stare|restare|rimanere) ferm[oa]\b", re.IGNORECASE)
+# Said to «tu»: «stai», «rimani»; «resta» only as an order (at the start, after a mark or «e»,
+# «poi»), never «premialo quando resta seduto», which is the dog; the infinitive only after
+# «devi», «puoi», «prova a», «cerca di» («fallo stare fermo» is the dog too).
+_TO_YOU = (
+    r"(?:\b(?:stai|rimani)|"
+    r"(?:(?<=^)|(?<=[.!?:;,(]\s)|(?<=\d\.\s)|(?<=\d\)\s)|(?<=\be\s)|(?<=\bpoi\s)|"
+    r"(?<=\bintanto\s)|(?<=\badesso\s))resta|"
+    r"\b(?:devi|puoi|prova a|cerca di)\s+(?:stare|restare|rimanere))"
+)
+# «gira le spalle e stai ferma qualche secondo»; giro 28 retry: «Resta seduto e fermo»
+_KEEP_STILL = re.compile(
+    rf"({_TO_YOU}) (?:sedut[oa] e ferm[oa]|ferm[oa] e sedut[oa]|ferm[oa])\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+# «stai seduta»: sitting, not still, so «a sedere», which has no gender
+_SITTING = re.compile(rf"({_TO_YOU}) sedut[oa]\b", re.IGNORECASE | re.MULTILINE)
 _STILL = {"stai": "resta", "rimani": "resta", "stare": "restare", "rimanere": "restare"}
 # «quel morso di quando eri piccola»
 _WHEN_LITTLE = re.compile(r"\b(?:(di|a|da) )?quando eri (?:piccol|bambin)[oa]\b", re.IGNORECASE)
@@ -92,12 +106,15 @@ def without_a_guessed_gender(text: str, owner_texts: list[str] | None = None) ->
         return match.group(1) + _NEUTRAL[match.group(2).lower()]
 
     def still(match: re.Match[str]) -> str:
-        verb = match.group(1)
+        said = match.group(1)
+        head, _, verb = said.rpartition(" ")
         new = _STILL.get(verb.lower(), verb.lower())
-        return (new[:1].upper() + new[1:] if verb[:1].isupper() else new) + " immobile"
+        new = new[:1].upper() + new[1:] if verb[:1].isupper() else new
+        return f"{head} {new}".lstrip() + " immobile"
 
     text = _ABOUT_YOU.sub(neutral, text)
     text = _KEEP_STILL.sub(still, text)
+    text = _SITTING.sub(lambda m: still(m).replace(" immobile", " a sedere"), text)
 
     def childhood(match: re.Match[str]) -> str:
         new = _YOUR_CHILDHOOD[(match.group(1) or "").lower()]
