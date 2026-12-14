@@ -1120,11 +1120,27 @@ _WHO_ARRIVES = re.compile(
 )
 
 
+# Giro 29 retry (the twelve-year-old): «Resta con l'adulto finché arrivano i soccorsi» in a
+# reply that calls nobody
+_UNTIL_HELP_ARRIVES = re.compile(
+    r"\s*,?\s*\b(?:finch[eé] (?:non )?(?:arrivano|arrivino|arriveranno) (?:i soccorsi|"
+    r"l'ambulanza|i soccorritori)|finch[eé] (?:non )?arriva l'ambulanza|"
+    r"until (?:help|the ambulance|the paramedics|the emergency services) (?:arrives?|comes?)|"
+    r"hasta que (?:llegue|lleguen) (?:la ayuda|la ambulancia|los servicios de emergencia)|"
+    r"bis (?:der rettungsdienst|der notarzt|hilfe|der krankenwagen) (?:kommt|eintrifft)|"
+    r"jusqu'(?:a|à) l'arriv(?:e|é)e des secours|"
+    r"jusqu'(?:a|à) ce que les secours arrivent)\b",
+    re.IGNORECASE,
+)
+
+
 def without_who_arrives(answer: str) -> str:
-    """«Dillo a chi arriva e racconta che è stato un cane» → «Racconta che è stato un cane», when
-    the reply calls no emergency services (nobody arrives)."""
-    if says_the_emergency_call(answer):
+    """«Dillo a chi arriva e racconta che è stato un cane» → «Racconta che è stato un cane», and
+    «Resta con l'adulto finché arrivano i soccorsi» → «Resta con l'adulto», when the reply calls
+    no emergency services (nobody arrives)."""
+    if says_the_emergency_call(_UNTIL_HELP_ARRIVES.sub("", answer)):
         return answer
+    answer = _UNTIL_HELP_ARRIVES.sub("", answer)
 
     def cut(match: re.Match[str]) -> str:
         before = answer[: match.start()].rstrip()

@@ -6327,9 +6327,12 @@ class ChatOrchestrator:
             # species is the specific one (coniglio, criceto), not the group
             # (wide eval 2026-11-06: "quale animale hai?" to a rabbit owner).
             specific = self._specific_species(data, data.species)
+            # collaudo giro 29: «Di che cane si tratta, e quanti anni ha?» in the chat of a dog
+            # the app knows; the data stay out, the question too
+            general = "General question: answer for any of this species; never ask which animal."
             if specific != normalize_species(data.species):
-                return f"Species: {data.species} ({specific})"
-            return f"Species: {data.species}"
+                return f"Species: {data.species} ({specific})\n{general}"
+            return f"Species: {data.species}\n{general}"
         lines = [
             f"Pet name: {self._anonymize_for_provider(data.pet_name, data)}",
             f"Species: {data.species}",

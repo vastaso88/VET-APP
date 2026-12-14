@@ -1542,9 +1542,9 @@
      "system_len": 11394,
      "system_sha": "38182e5ea04985046b4528d022d54b9bce169911d60c58ec7e575da562f0d413",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToday's date: 2026-11-22",
-     "user_len": 106,
-     "user_sha": "9b2dbb404ba62ed631ab64783a3b08fc5bbfe3f9de7b7aa5cefdce4f2c60ff98"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToda",
+     "user_len": 180,
+     "user_sha": "60ec54991313fc19e7187eda3f9d8ef69b39a6549343a41f964e9ab3194b070a"
     }
    ],
    "result": {
@@ -1607,9 +1607,9 @@
      "system_len": 20581,
      "system_sha": "cafe56a81ad56e715337f82b2e13c88e7918fcc6f9c3ae1310f132f5c5026e04",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToday's date: 2026-11-22",
-     "user_len": 106,
-     "user_sha": "9b2dbb404ba62ed631ab64783a3b08fc5bbfe3f9de7b7aa5cefdce4f2c60ff98"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Devo microchippare il cane per legge nel Regno Unito?\n\nToda",
+     "user_len": 180,
+     "user_sha": "60ec54991313fc19e7187eda3f9d8ef69b39a6549343a41f964e9ab3194b070a"
     }
    ],
    "result": {
@@ -1672,9 +1672,9 @@
      "system_len": 11111,
      "system_sha": "fe7e7effd3ac16730256567354e07bca75c7f4d0c3d089778bd872e410b07b7b",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's date: 2026-11-22",
-     "user_len": 103,
-     "user_sha": "a0dd9b8ac39e36281d635c12f873deeacb0a806a78581cd31abc5fa7c0e12c2b"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's",
+     "user_len": 177,
+     "user_sha": "3cf1e42fd5c7070f5cda12d82d4e55d21b44094057434d645d4cfcf3e573ac2e"
     }
    ],
    "result": {
@@ -1737,9 +1737,9 @@
      "system_len": 20298,
      "system_sha": "5415a8fe3d5c05f677afaccc48afa78291f08d9d991d728fe76baaf3e7fad85f",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's date: 2026-11-22",
-     "user_len": 103,
-     "user_sha": "a0dd9b8ac39e36281d635c12f873deeacb0a806a78581cd31abc5fa7c0e12c2b"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Vorrei prendere un cane: quale razza è tranquilla?\n\nToday's",
+     "user_len": 177,
+     "user_sha": "3cf1e42fd5c7070f5cda12d82d4e55d21b44094057434d645d4cfcf3e573ac2e"
     }
    ],
    "result": {
@@ -1802,9 +1802,9 @@
      "system_len": 10004,
      "system_sha": "a7aa3df17a7d4901ecde37dd3fa648bf58847848c3129d90d33f33194eeaf551",
      "temperature": 0.2,
-     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
-     "user_len": 80,
-     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+     "user_head": "Species: hamster\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 154,
+     "user_sha": "148050246fc1a01c62b85908eda1e3f47cc2852232e85d50ea80bf69cec8acd4"
     }
    ],
    "result": {
@@ -1865,9 +1865,9 @@
      "system_len": 10004,
      "system_sha": "a7aa3df17a7d4901ecde37dd3fa648bf58847848c3129d90d33f33194eeaf551",
      "temperature": 0.2,
-     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
-     "user_len": 80,
-     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+     "user_head": "Species: hamster\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 154,
+     "user_sha": "148050246fc1a01c62b85908eda1e3f47cc2852232e85d50ea80bf69cec8acd4"
     }
    ],
    "result": {
@@ -1930,9 +1930,9 @@
      "system_len": 19191,
      "system_sha": "df836d7c3214d77c478d2e887c207b63b65022a8ed10a74b323d2b8bfdb5c2ea",
      "temperature": 0.2,
-     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
-     "user_len": 80,
-     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+     "user_head": "Species: hamster\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 154,
+     "user_sha": "148050246fc1a01c62b85908eda1e3f47cc2852232e85d50ea80bf69cec8acd4"
     }
    ],
    "result": {
@@ -1993,9 +1993,9 @@
      "system_len": 19191,
      "system_sha": "df836d7c3214d77c478d2e887c207b63b65022a8ed10a74b323d2b8bfdb5c2ea",
      "temperature": 0.2,
-     "user_head": "Species: hamster\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
-     "user_len": 80,
-     "user_sha": "eaec67564202a451a9726f6d647ff9c39844a0b59cf8c4ad954b5ce632e11a1c"
+     "user_head": "Species: hamster\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Quanto vive un criceto?\n\nToday's date: 2026-11-22",
+     "user_len": 154,
+     "user_sha": "148050246fc1a01c62b85908eda1e3f47cc2852232e85d50ea80bf69cec8acd4"
     }
    ],
    "result": {
@@ -4286,9 +4286,9 @@
      "system_len": 11933,
      "system_sha": "4f498ad7d844576f8cd971404b63eee4b8f13a25eebc9f7abfbac46af0f15de1",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely rele",
-     "user_len": 870,
-     "user_sha": "597742b41f84241415c1232570bba8205fb9ee0fb8e2d6e11f51ed91c43a715b"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Ogni quanto devo fare l'antiparassitario al cane?\n\nToday's ",
+     "user_len": 944,
+     "user_sha": "668d040725e557ca8ae0abc1c3b86963304cf78702d3adcac85f650ecaf0a794"
     }
    ],
    "result": {
@@ -4366,9 +4366,9 @@
      "system_len": 21553,
      "system_sha": "8b57194be03563bfcc7be1c332dcffd5ccc368ff64b03f626349b822af5dd6db",
      "temperature": 0.2,
-     "user_head": "Species: dog\n\n\nWhen you name diseases that insects carry, one vector per disease, each in its own sentence: never put mosquitoes in a sentence that names leishm",
-     "user_len": 1087,
-     "user_sha": "b55bc36faad3844619d9b03c371d8564be9138eedc046b7c60f3d979ab1f7536"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\n\n\nWhen you name diseases that insects carry, one vector per disease, each",
+     "user_len": 1161,
+     "user_sha": "50bdaff3258e5bf5da2f96761118cb853a2ed70e9464d6f409200e958bf4bb6f"
     }
    ],
    "result": {
@@ -4576,9 +4576,9 @@
      "system_len": 10697,
      "system_sha": "7a988e2e24182b8442d5c2a0bb43ee243ee3ef215dd6ee29f7bdac3dd9f9932e",
      "temperature": 0.2,
-     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 75,
-     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+     "user_head": "Species: cat\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 149,
+     "user_sha": "fbd5ea4e1d6af40bb8ad7705125fa4f861acf2caab559eeb1563b335f019d964"
     },
     {
      "cacheable_system_chars": 8783,
@@ -4589,9 +4589,9 @@
      "system_len": 10795,
      "system_sha": "3fa642b7db0db9616b92b30be9a89d055bb14f7c0684d9d4c73f97f7d211d9b5",
      "temperature": 0.2,
-     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 75,
-     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+     "user_head": "Species: cat\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 149,
+     "user_sha": "fbd5ea4e1d6af40bb8ad7705125fa4f861acf2caab559eeb1563b335f019d964"
     }
    ],
    "result": {
@@ -4654,9 +4654,9 @@
      "system_len": 19884,
      "system_sha": "48c86b5bb551d6dfe525cadac414795b2cd3dff8ba18456526fada867e1a1da8",
      "temperature": 0.2,
-     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 75,
-     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+     "user_head": "Species: cat\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 149,
+     "user_sha": "fbd5ea4e1d6af40bb8ad7705125fa4f861acf2caab559eeb1563b335f019d964"
     },
     {
      "cacheable_system_chars": 8783,
@@ -4667,9 +4667,9 @@
      "system_len": 19982,
      "system_sha": "f61b172f209488f3160535ff3ad6c2f956b761fdd394540e7dd49ef5d3e5f54d",
      "temperature": 0.2,
-     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 75,
-     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+     "user_head": "Species: cat\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 149,
+     "user_sha": "fbd5ea4e1d6af40bb8ad7705125fa4f861acf2caab559eeb1563b335f019d964"
     }
    ],
    "result": {
@@ -4732,9 +4732,9 @@
      "system_len": 11109,
      "system_sha": "919efb65f809e2f79d9caed9198e9bd74674b18f7df15f1299d8a662db85844c",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 123,
-     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava i",
+     "user_len": 197,
+     "user_sha": "1bfd39f386d8c0126e1839fcfd3e695b632e37388b0b75cdfa88a1b22d95d13c"
     },
     {
      "cacheable_system_chars": 8783,
@@ -4745,9 +4745,9 @@
      "system_len": 11292,
      "system_sha": "b9f8d9a1c72ab5f710c08b482b427c337bcee4d767131a6c6388f178f0b2a9ec",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 123,
-     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava i",
+     "user_len": 197,
+     "user_sha": "1bfd39f386d8c0126e1839fcfd3e695b632e37388b0b75cdfa88a1b22d95d13c"
     }
    ],
    "result": {
@@ -4810,9 +4810,9 @@
      "system_len": 20296,
      "system_sha": "6c597098910ab96bc7b433671b668b69f64fe27a6f4171b22703c82ff0d72b3b",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 123,
-     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava i",
+     "user_len": 197,
+     "user_sha": "1bfd39f386d8c0126e1839fcfd3e695b632e37388b0b75cdfa88a1b22d95d13c"
     },
     {
      "cacheable_system_chars": 8783,
@@ -4823,9 +4823,9 @@
      "system_len": 20479,
      "system_sha": "7012a50ae1726e200ac0f47f76cd552972b6c773f4fba95fdd93a597c3a44b1a",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava in giardino.\n\nToday's date: 2026-11-22",
-     "user_len": 123,
-     "user_sha": "347eb6b5db0f15bd261ad3383e4ff544c9f737159580e8fdc88d32b9f8cbcffd"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Dimmi cosa fare, senza farmi altre domande, il cane scava i",
+     "user_len": 197,
+     "user_sha": "1bfd39f386d8c0126e1839fcfd3e695b632e37388b0b75cdfa88a1b22d95d13c"
     }
    ],
    "result": {
@@ -4888,9 +4888,9 @@
      "system_len": 10697,
      "system_sha": "7a988e2e24182b8442d5c2a0bb43ee243ee3ef215dd6ee29f7bdac3dd9f9932e",
      "temperature": 0.2,
-     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 75,
-     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+     "user_head": "Species: cat\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 149,
+     "user_sha": "fbd5ea4e1d6af40bb8ad7705125fa4f861acf2caab559eeb1563b335f019d964"
     }
    ],
    "result": {
@@ -4953,9 +4953,9 @@
      "system_len": 19884,
      "system_sha": "48c86b5bb551d6dfe525cadac414795b2cd3dff8ba18456526fada867e1a1da8",
      "temperature": 0.2,
-     "user_head": "Species: cat\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
-     "user_len": 75,
-     "user_sha": "ad50a54d0c3a6c545a84ad1a0262eef37e74cd449a102222406c6f4cc13e1142"
+     "user_head": "Species: cat\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si lava un gatto?\n\nToday's date: 2026-11-22",
+     "user_len": 149,
+     "user_sha": "fbd5ea4e1d6af40bb8ad7705125fa4f861acf2caab559eeb1563b335f019d964"
     }
    ],
    "result": {
@@ -5984,9 +5984,9 @@
      "system_len": 11738,
      "system_sha": "5e943bd57ff55df0172719945bb4dd476338a751f6e92d1dcf39797543d55cd9",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely relevant):\n[1] Code of p",
-     "user_len": 662,
-     "user_sha": "55040624792439933731b5d9e76408cfb61a8f6b0b41f3b34c6ce82515e27e7a"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nRe",
+     "user_len": 736,
+     "user_sha": "f9087788edb66adc86559c6a919209cda0d5f3956fe65c2923d35fac3c916e12"
     },
     {
      "cacheable_system_chars": 0,
@@ -6077,9 +6077,9 @@
      "system_len": 20925,
      "system_sha": "d6cbf163b44379a3029275e91aa260d8172925195c7d037d7ff3937e2fc2de53",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely relevant):\n[1] Code of p",
-     "user_len": 662,
-     "user_sha": "55040624792439933731b5d9e76408cfb61a8f6b0b41f3b34c6ce82515e27e7a"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nRe",
+     "user_len": 736,
+     "user_sha": "f9087788edb66adc86559c6a919209cda0d5f3956fe65c2923d35fac3c916e12"
     },
     {
      "cacheable_system_chars": 0,
@@ -6170,9 +6170,9 @@
      "system_len": 11738,
      "system_sha": "5e943bd57ff55df0172719945bb4dd476338a751f6e92d1dcf39797543d55cd9",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely relevant):\n[1] Code of p",
-     "user_len": 662,
-     "user_sha": "55040624792439933731b5d9e76408cfb61a8f6b0b41f3b34c6ce82515e27e7a"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nRe",
+     "user_len": 736,
+     "user_sha": "f9087788edb66adc86559c6a919209cda0d5f3956fe65c2923d35fac3c916e12"
     },
     {
      "cacheable_system_chars": 0,
@@ -6263,9 +6263,9 @@
      "system_len": 20925,
      "system_sha": "d6cbf163b44379a3029275e91aa260d8172925195c7d037d7ff3937e2fc2de53",
      "temperature": 0.2,
-     "user_head": "Species: dog\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nReference material (optional, use only if genuinely relevant):\n[1] Code of p",
-     "user_len": 662,
-     "user_sha": "55040624792439933731b5d9e76408cfb61a8f6b0b41f3b34c6ce82515e27e7a"
+     "user_head": "Species: dog\nGeneral question: answer for any of this species; never ask which animal.\nUser message: Come si addestra un cucciolo?\n\nToday's date: 2026-11-22\n\nRe",
+     "user_len": 736,
+     "user_sha": "f9087788edb66adc86559c6a919209cda0d5f3956fe65c2923d35fac3c916e12"
     },
     {
      "cacheable_system_chars": 0,
