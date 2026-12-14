@@ -90,7 +90,13 @@ _WOUND_CARE = re.compile(
     r"lavar\w*|jabon|desinfect\w*|gasa|vendaje\w*|tetanos|limpi\w*|presiona\w*|"
     # giro 18 retry: «va comunque medicato: portatelo dal pediatra»
     r"medicat\w*|medicar\w*|medicazion\w*|dress the wound|dress it|curar la herida|"
-    r"soigner la plaie|wunde versorgen|reinig\w*|druck\w*)\b"
+    r"soigner la plaie|wunde versorgen|reinig\w*|druck\w*|"
+    # giro 27 retry (the twelve-year-old): «1. Se si bagna, mettine un altro sopra» stood alone
+    # once the cloth went
+    r"mettine un altro|mettici un altro|aggiungine un altro|un secondo panno|"
+    r"se si (?:bagna|inzuppa)|"
+    r"put another|another one on top|if it soaks through|pon otro|otro encima|si se empapa|"
+    r"noch ein tuch|ein weiteres tuch|mettez-en un autre|un autre linge|s'il est imbibe)\b"
 )
 _A_DOCTOR = re.compile(
     r"\b(?:medico|medici|pediatra|pronto soccorso|"
@@ -845,7 +851,9 @@ _HURRY = re.compile(
     r"right away|right now|immediately|at once|now|without (?:waiting|delay)|"
     r"as soon as possible|not later|sofort|unverzuglich|umgehend|ohne zu warten|"
     r"tout de suite|immediatement|sans attendre|des maintenant|maintenant|enseguida|"
-    r"inmediatamente|ahora mismo|sin esperar|cuanto antes)\b"
+    r"inmediatamente|ahora mismo|sin esperar|cuanto antes|"
+    # giro 27 retry (sorella): «Chiama il veterinario o vai ora da quello di Argo»
+    r"(?<!per )(?<!un')(?<!l')ora(?! che)|ahora|jetzt)\b"
 )
 _NOT_THE_VET = re.compile(
     r"\b(?:medic\w*|pediatr\w*|doctor|arzt|arztin|kinderarzt|medecin|soccorsi|emergenc\w*|"
@@ -1119,11 +1127,20 @@ _THE_ER_OR = re.compile(rf"\b{_ER_WORDS}\s+(?:o|oppure|or|oder|ou)\s+(?=\w)")
 _LEADING_AND = re.compile(r"^(?:e|ed|ma|and|but|y|pero|und|aber|et|mais)\s+", re.IGNORECASE)
 
 
+def _fold_in_place(text: str) -> str:
+    """[text] folded one character for one, so a match's positions are the text's: «œ», «ß»
+    keep their first letter (giro 27 retry: «Votre sœur doit voir un médecin maintenant» kept
+    its hurry, since the folded «soeur» was one letter longer)."""
+    out = []
+    for ch in text:
+        folded = " " if ch.isspace() else normalize_for_matching(ch)
+        out.append(folded[:1] if folded else ch.lower())
+    return "".join(out)
+
+
 def _calm(clause: str, today: str) -> str:
     """[clause] without its words of hurry; the first one becomes [today] when given."""
-    folded = normalize_for_matching(clause)
-    if len(folded) != len(clause):
-        return clause
+    folded = _fold_in_place(clause)
     kept, last = [], 0
     for match in _PERSON_HURRY.finditer(folded):
         kept.append(clause[last : match.start()])
@@ -1150,9 +1167,13 @@ def _a_doctor_besides_the_er(folded: str) -> bool:
 
 def _calm_sentence(sentence: str, today: str) -> str:
     folded = normalize_for_matching(sentence)
+    # giro 27 retry (French): «Ne tardez pas, même si le saignement semble léger.» is only hurry
+    if _ONLY_DO_NOT_DELAY.match(folded) and not (
+        _A_DOCTOR.search(folded) or _THE_VET.search(folded)
+    ):
+        return ""
     if (
-        len(folded) != len(sentence)
-        or _THE_VET.search(folded)
+        _THE_VET.search(folded)
         or not _PERSON_HURRY.search(folded)
         or not (
             _ER.search(folded)
@@ -1163,8 +1184,8 @@ def _calm_sentence(sentence: str, today: str) -> str:
         return sentence
     if _a_doctor_besides_the_er(_ER.sub(" ", folded)):
         for pattern in (_OR_THE_ER, _THE_ER_OR):
-            cut = pattern.search(normalize_for_matching(sentence))
-            if cut and len(normalize_for_matching(sentence)) == len(sentence):
+            cut = pattern.search(_fold_in_place(sentence))
+            if cut:
                 sentence = sentence[: cut.start()] + sentence[cut.end() :]
     said_today = bool(_A_TODAY.search(normalize_for_matching(sentence)))
     parts = _CLAUSE.split(sentence)
@@ -1195,6 +1216,14 @@ def _calm_sentence(sentence: str, today: str) -> str:
     if out[-1] not in ".!?":
         out += "."
     return out[:1].upper() + out[1:]
+
+
+_ONLY_DO_NOT_DELAY = re.compile(
+    r"^\W*(?:non (?:aspettare|tardare|perdere tempo|rimandare)|don't (?:wait|delay)|"
+    r"do not (?:wait|delay)|no (?:esperes|tardes|lo dejes)|warte(?:n sie)? nicht|"
+    r"zogern sie nicht|zogere nicht|ne tardez pas|n'attendez pas|ne perdez pas de temps|"
+    r"ne tarde pas|n'attends pas)\b"
+)
 
 
 def without_the_emergency_room_in_a_hurry(answer: str, language: str) -> str:
