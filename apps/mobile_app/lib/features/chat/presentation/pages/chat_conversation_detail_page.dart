@@ -659,21 +659,12 @@ class _SuccessConversationView extends StatelessWidget {
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // At the cap the limit line takes the nudge's place; the field stays
-                        // open: the server refuses while the cap holds and accepts after an
-                        // upgrade or the reset.
-                        if (closedByLimit)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                            child: Text(
-                              limitClosedText(context, conversation.limitClosedUntil),
-                              key: const ValueKey('chat-limit-closed'),
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
-                            ),
-                          )
-                        else
-                          UsageNudge(refreshKey: conversation.messages.length),
+                        // At the cap the limit notice already sits in the conversation (the last
+                        // message, with the date the count starts again and the plan above): a
+                        // second line here would say the same twice, in another date format. The
+                        // field stays open: the server refuses while the cap holds and accepts
+                        // after an upgrade or the reset.
+                        if (!closedByLimit) UsageNudge(refreshKey: conversation.messages.length),
                         ChatComposer(
                           hintText: context.l10n.chatComposerHint(conversation.petName),
                           petName: conversation.petName,

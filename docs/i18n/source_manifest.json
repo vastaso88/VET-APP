@@ -21706,5 +21706,113 @@
       "de": "d09b0d1fc0ea03eb08762c47db1603e33061f7aac9f1f64c564ccc26ea2891d2",
       "fr": "5510790ddf0453ba3ead269ac75d90a9ed07377b61e4357cae7f4a29149345f5"
     }
+  },
+  "ui:petsBreedMixedDog": {
+    "source": "e8241692c201953dd5e00d8920e7ddab1cd7aafe52d5010e8ce0ffeb65734053",
+    "targets": {
+      "en": "8a41a8f9078cb7e18f30469c21a792c999a59f7df85fbcde9622dde1d590e06e",
+      "es": "e07f1c6a3e5eb2b0e4e59dd071a5584d44511f0c095937e545b2d1f1267905fb",
+      "de": "cd7f554fb8206640976079eac02124fcc11e4e0697775ce8392d9e31c2c71226",
+      "fr": "6c51d6a36c900588fd8697a9f3ca3b578061bf758932cea37798a86119eb6033"
+    }
+  },
+  "ui:petsBreedMixedCat": {
+    "source": "89c33e7ac6ebc9a033fe85658c1ad8a2faadfe16cf4021aba9df610744eb2a07",
+    "targets": {
+      "en": "9e3e85f764b8f01145348c48bcebe6e1ed0156f3579a3703ab51d6fe3b73ffc0",
+      "es": "aa59e4c7a9fd8c3535fd8ee1d842a074e908ed7321161ef9149166d715c371a9",
+      "de": "02d78a00385bc3c42da4caa49341e6771b6c38fe7a6ab8e499bad7ec8e22af4b",
+      "fr": "b25aaf8013c4c9de9bf9012f55abacd081039b5e883fae4a89cf855d6526d27d"
+    }
+  },
+  "ui:petsBreedOtherDogCat": {
+    "source": "e65400ebfbecb515803d055b9eb6db81f81f758090fed4695e61d12fc8bfbc14",
+    "targets": {
+      "en": "f2b08e09fa7eebdf2b61d6ec22f12969cdb64b7d748e340e9dd7f838b35ec3cb",
+      "es": "848325fca9560b3d406b3861691c37c94a1279e91922884f4cd758b716c6565c",
+      "de": "73e8d6a38f5bd51bbc833daebd1c28541afabc6fc7b778a720f4b80420503426",
+      "fr": "d5270cb393034c74ed54d578e71aeef3fd0b30bbcb5bb897f0afc0452e80cd72"
+    }
+  },
+  "ui:petsBreedOtherSpecies": {
+    "source": "667779cb5f7dda1ad3e342c7b2f0871305979172147e1b1c33249286fbeceb7d",
+    "targets": {
+      "en": "957fba9442c902e614200147fef72546d7aee4452a1ab692a5b35d4e79f3a86d",
+      "es": "677f9ae5ccfd10f2e84cc7029ad13d61656268aee41caaf38ebafacb17fad61b",
+      "de": "26c30e31e3162b693de7b9d55ec1dc75c38a1dbc7df9a4ae8dfa477ccca0c5fd",
+      "fr": "85a8b111dbf0b9a3e642fd68932765e07e70e81d1509c355d6a0778b98fbe977"
+    }
+  },
+  "ui:petsBreedGenericRabbit": {
+    "source": "97ad57b9d41d01e695908a7651e6c1f66d32dab129bdbb1c0c6cd7464ed5e27e",
+    "targets": {
+      "en": "42e83617b371ecc5c55c0cf2f544a20f5bb2abed2140e1c13e159824632d05ed",
+      "es": "4e7f4ba107aec14b5b6f4592b8b63ab609d3861810e3a52fee16d67cbcdeff66",
+      "de": "a08370127038667fec421facc879e9da09ee0f4622fdc666edd50ca03e5b6d7a",
+      "fr": "de1b1ea4287840830516c1b848f72b726e7f1be52d7308cf4603e4be454c566b"
+    }
+  },
+  "ui:petsBreedGenericRodent": {
+    "source": "93afc741baac09e1d811ec8bdc1b03ab289f0c32a30e583ac7b4fd4d0d55f006",
+    "targets": {
+      "en": "8ca78b055ad672ce1fa2b02391e6d991c382cdbae9b32baa8ead47e06513dd7d",
+      "es": "61167d0d958deb684c60ebddcf640ad4eb4148e3de68ea7709924a09e688cfdf",
+      "de": "91a5335dd1257124223e65d4d109066d1dc31611c937264813b818e34fe3c534",
+      "fr": "554289560f1b3b240c2cfacdde496d045e3326980154f3215c9e3f9f980fe465"
+    }
+  },
+  "ui:petsBreedGenericSmallMammal": {
+    "source": "2fc362c9644e0c279fe37ab0f30d20cb7ad40fd6a54c65fd4379e15f516c9e26",
+    "targets": {
+      "en": "7cc949a3aa826ff0b93a4e509c0a071994ef7eff66fcbb0d4486ff001689f511",
+      "es": "9f2774db152fe0c676f14a341f60eed5f0ebc767deb37c62795ff901aafddcd5",
+      "de": "5d37c66d0d0c4abc10d813e708565672d406134b4f721b8a2a253f0f29f27514",
+      "fr": "f3ab1da173b3ca00b33656ce6a2c3fafd605701e33b17a31408c62a908fc888d"
+    }
+  },
+  "ui:petsBreedGenericBird": {
+    "source": "c2ec7aa32a0c65073148cbe1091728593528e829ae2fe3d9b37b946ffbf02849",
+    "targets": {
+      "en": "270a78bb57a83b11d528940c434dd343c08e73f57d9e11525cb010590050865c",
+      "es": "3b30bdd0804f94022a6a731ef5bad630a03f2ea7a3d8a85d5cd4f2860dd442aa",
+      "de": "f8412f4e9959c6a5331258a7993abd41f78c0b71f61b0880e46c6861a821504a",
+      "fr": "f17661c06bd3583ffb8b0e0032590f03b0d5d7a1f45da51f827140fa1ddeee34"
+    }
+  },
+  "ui:petsBreedGenericReptile": {
+    "source": "94e99479fbf520d65431853acec5eeca5c9a383e35b1b90c8be47278a5cd63ec",
+    "targets": {
+      "en": "6bc34d68b1b03eb636840417f3220adb7d1e104c53b785e84eed71771cfa9731",
+      "es": "602513ddd94b8c288ff401654e79243263a90d0b9e635dced64b0d742912137c",
+      "de": "28612e793bf9bad6ec08eaca7f2ca0ebc3511a6fb6d08059e3583b0ee4c79315",
+      "fr": "391a48f1983febf8d38df5aa122af54e2dd9a577c8580c29faa5359c1a36ff7c"
+    }
+  },
+  "ui:petsBreedGenericAmphibian": {
+    "source": "f767cf1d71f28e57d15ad98dacebef6472aec0fe2f5f1019b4c6a618aaa2cd88",
+    "targets": {
+      "en": "397ef6096fc4e0a37cb3095e624e36f690520b150e8a38b6e14e0412aba92920",
+      "es": "f0305f4b0cfed4e143bba58b33b969a70c21b20808394a8ec9554394523f14b5",
+      "de": "56debc739f0ce5bbb59b5368fd4a620fc582d33954ff5c5051f12d8b71b42050",
+      "fr": "4a637836a38c630f3be0f29cce610e34c4162367e4da174a0c449f72416df6d3"
+    }
+  },
+  "ui:petsBreedGenericFish": {
+    "source": "53218db01253ceae4b9c86a38d0e94ccec58df6707be7886db0c6ae957cb0269",
+    "targets": {
+      "en": "838ef37f73b2ef7a433dd220466647bce5641cae942b50fde367edd95025b6c4",
+      "es": "016fc95140fa46ac2f92bdded1abab82d31bfb36eccc8e76820ddb6f5d4e799f",
+      "de": "b35b0ac22867915682bd644dcf838ec1a8b48df8867dd4cd43499b3034f70720",
+      "fr": "f4eac07fb6e19804560411c11a15b8545d93f74548f3c29402502d3e740c882c"
+    }
+  },
+  "ui:petsBreedGenericAnimal": {
+    "source": "b27dc9e002e4c5201d01fa31a1a6d9be66534e98c837f5d12016a81adf115385",
+    "targets": {
+      "en": "8bd5f212280eb17f9b441369a89824aac1472a4907b34547b9ed10535d05b577",
+      "es": "025ae1472e769dec5a8886b884c375356188880c77b018db2a9e574f70ff51a4",
+      "de": "d36273be77b519192770b34df150c891d763bf94b69323e484d74edf692a9eb8",
+      "fr": "2a3abf0dbf4c85fe471e5d7dabc02db85d2d8c2924d608c9a6c7320f2facec08"
+    }
   }
 }

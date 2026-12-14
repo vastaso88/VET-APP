@@ -1181,6 +1181,18 @@
     }
   },
   "petsBreedUnspecified": "Race non précisée",
+  "petsBreedMixedDog": "Croisé / bâtard",
+  "petsBreedMixedCat": "Croisé / européen commun",
+  "petsBreedOtherDogCat": "Autre race (à écrire)",
+  "petsBreedOtherSpecies": "Autre espèce (à écrire)",
+  "petsBreedGenericRabbit": "Lapin commun / croisé",
+  "petsBreedGenericRodent": "Autre rongeur",
+  "petsBreedGenericSmallMammal": "Autre petit mammifère",
+  "petsBreedGenericBird": "Autre oiseau",
+  "petsBreedGenericReptile": "Autre reptile",
+  "petsBreedGenericAmphibian": "Autre amphibien",
+  "petsBreedGenericFish": "Poisson générique (espèce inconnue)",
+  "petsBreedGenericAnimal": "Autre animal",
   "petsSpeciesUnspecified": "Espèce non précisée",
   "petsBreedOtherWithSize": "Autre · Taille {size}",
   "@petsBreedOtherWithSize": {

@@ -5,7 +5,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../pets/presentation/pages/pet_create_page.dart';
+import '../../../pets/presentation/pet_create_refused_message.dart';
 
 /// Last step of the first-run flow: an optional, skippable nudge to add the
 /// first pet right away instead of landing on an empty home. Pops as soon
@@ -14,9 +14,7 @@ class AddFirstPetPromptPage extends StatelessWidget {
   const AddFirstPetPromptPage({super.key});
 
   Future<void> _addPet(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PetCreatePage()),
-    );
+    await openPetCreateChecked(context);
     if (!context.mounted) return;
     Navigator.of(context).pop();
   }
