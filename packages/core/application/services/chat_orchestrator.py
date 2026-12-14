@@ -237,7 +237,12 @@ from packages.core.domain.safety.bitten_person import (
     with_the_owners_kin,
     without_a_hurry_for_the_vet,
     without_a_person_called_a_puppy,
+    without_a_step_before,
+    without_a_wrong_che,
     without_an_article_before_kin,
+    without_the_bite_hurting_the_pet,
+    without_the_doctor_twice,
+    without_the_emergency_room_in_a_hurry,
     without_the_fixed_emergency_sentences,
     without_who_arrives,
 )
@@ -5851,9 +5856,16 @@ class ChatOrchestrator:
         # giro 16: for a person bitten or scratched, no pharmacist and no wound care; the
         # emergency services only for a serious bite (deep, bleeding a lot, face or neck, unwell)
         if bitten_in_this_chat:
+            serious = a_serious_bite(this_chat)
             fixed = only_a_doctor_for_the_person(
-                response.content, data.pet_name or "", serious=a_serious_bite(this_chat)
+                response.content, data.pet_name or "", serious=serious
             )
+            if not serious:
+                # giro 22 retry: «Porta tua sorella al pronto soccorso adesso» for a bite that is
+                # not serious goes like «chiama i soccorsi»; the doctor stays, today not «subito»
+                fixed = without_the_emergency_room_in_a_hurry(
+                    fixed, normalize_language(data.language)
+                )
             # retry of giro 17 (lip): «tieni i due cuccioli separati», the pet and the child
             fixed = without_a_person_called_a_puppy(fixed, this_chat)
             if fixed != response.content and len(fixed) >= 40:
@@ -5990,6 +6002,9 @@ class ChatOrchestrator:
         answer_text = without_single_step_headings(answer_text)
         # Retry of giro 17: the same sentence or hedge twice («di solito» three times, brio.0)
         answer_text = without_repetitions(answer_text, normalize_language(data.language))
+        # giro 22 retry: «Poi metti Argo4…», «Intanto metti Argo4…» opened two replies, the step
+        # they followed cut by a net: a reply never opens on what comes after something else
+        answer_text = without_a_step_before(answer_text)
         if (
             not is_minor_writing(message)
             and not data.owner_is_minor
@@ -6003,13 +6018,20 @@ class ChatOrchestrator:
         ):
             # retry of giro 20 (sorella2): no urgency at the vet for a dog that only bit
             answer_text = without_a_hurry_for_the_vet(answer_text)
+            # giro 22 retry: «Il morso può aver ferito anche lui», of the dog that bit
+            answer_text = without_the_bite_hurting_the_pet(answer_text)
         if normalize_language(data.language) == "it":
             answer_text = with_the_owners_kin(answer_text, told)
             # giro 21 retry: «tienilo separato dalla tua sorella»
             answer_text = without_an_article_before_kin(answer_text)
+            # giro 22 retry: «…dell'ASL), che di solito è tenuto a farlo chi ha il cane»
+            answer_text = without_a_wrong_che(answer_text)
         if any(a_person_was_bitten(text) for text in told):
             # giro 21 retry (sorella3): «Dillo a chi arriva» with nobody called
             answer_text = without_who_arrives(answer_text)
+            # giro 22 retry: «…e tua sorella deve farsi vedere da un medico ora. Tua sorella deve
+            # farsi vedere da un medico subito…»
+            answer_text = without_the_doctor_twice(answer_text)
         if is_minor_writing(message):
             # the second twelve-year-old: «call an adult» three times in a row
             answer_text = self._fixed_text(ADULT_FIRST, data) + without_a_second_adult_call(

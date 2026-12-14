@@ -29,6 +29,7 @@ from packages.core.domain.safety.bitten_person import (
     with_the_doctor_line,
     with_the_emergency_line,
     without_a_conditional_call,
+    without_a_step_before,
 )
 from packages.core.domain.safety.clarification_fit import PERSON_INJURY_TEXTS
 from packages.core.domain.safety.harmful_requests import MINOR_HURT_TEXTS, MINOR_PERSON_HURT_TEXTS
@@ -76,7 +77,8 @@ def test_the_line_is_normativas_section_eight_word_for_word() -> None:
 
 
 def test_the_doctor_line_comes_first_when_nobody_is_sent_to_a_doctor() -> None:
-    assert _answer(_SISTER, _NO_DOCTOR).answer == f"{_LINE}\n\n{_NO_DOCTOR}"
+    # giro 22 retry: a reply never opens on «Intanto» (the fixed line above it is ours)
+    assert _answer(_SISTER, _NO_DOCTOR).answer == f"{_LINE}\n\n{without_a_step_before(_NO_DOCTOR)}"
 
 
 def test_no_doctor_line_when_the_reply_or_the_chat_already_sends_to_one() -> None:
