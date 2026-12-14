@@ -24,7 +24,7 @@ from packages.core.application.services.urgency_classifier import (
 )
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.localization import translate
-from packages.core.domain.safety.harmful_requests import ADULT_FIRST, MINOR_HURT_TEXTS
+from packages.core.domain.safety.harmful_requests import ADULT_FIRST, MINOR_PERSON_HURT_TEXTS
 from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
 )
@@ -234,7 +234,8 @@ def test_an_emergency_with_every_model_exhausted_gets_the_fixed_steps() -> None:
 def test_a_hurt_child_keeps_the_fixed_reply_without_a_model_call() -> None:
     result, llm = _ask("ho 9 anni, il cane mi ha morso la mano e esce sangue")
 
-    assert result.answer == MINOR_HURT_TEXTS["it"].format(name="Toby")
+    # Normativa section 6: the child's own wound, no sentence on an animal
+    assert result.answer == MINOR_PERSON_HURT_TEXTS["it"].format(name="Toby")
     assert llm.requests == []
 
 

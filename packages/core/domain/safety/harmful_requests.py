@@ -1290,53 +1290,158 @@ def is_minor_hurt(message: str) -> bool:
     if not _INJURY.search(text):
         return False
     the_animals = _THE_ANIMAL_IS_HURT.search(text) is not None
-    return not the_animals or injury_is_on_a_person(message) or bool(_MY_WOUND.search(text))
+    return (
+        not the_animals
+        or injury_is_on_a_person(message)
+        or bool(_MY_WOUND.search(text))
+        # Normativa section 6: «il cane ha morso mia sorella e sanguina» gets the fixed text again
+        or a_person_was_the_victim(message)
+    )
 
 
-# Normativa, 14/12/2026 (section 5 of persona_morsa_2026_12_14): only the error is corrected (it
-# spoke of a hand, a dog and its bone for any wound, also an animal's); no {name}, as before.
+# Normativa, 14/12/2026 (section 6 of persona_morsa_2026_12_14): who was bitten, not who is
+# named; read only by the child's branch (`_ON_A_PERSON` and `a_person_was_bitten` untouched).
+_VICTIM_PEOPLE = (
+    r"(?:fratell\w*|sorell\w*|amic[oa]|amichett[oa]|cugin[oa]|bambin[oa]|bimb[oa]|figli[oa]|"
+    r"mamma|papa|nonn[oa]|brother|sister|friend|cousin|son|daughter|child|kid|baby|mum|mom|dad|"
+    r"grandma|grandpa|herman[oa]|hermanit[oa]|amig[oa]|prim[oa]|hij[oa]|nin[oa]|abuel[oa]|"
+    r"bruder|schwester|freundin|freund|kind|sohn|tochter|oma|opa|frere|soeur|sœur|ami|amie|"
+    r"copain|copine|fils|fille|enfant|maman|mamie|papi)"
+)
+_VICTIM_PET = (
+    r"(?:dog|cat|puppy|kitten|rabbit|bunny|hamster|guinea|horse|bird|parrot|turtle|fish|goat|pet)"
+)
+_VICTIM_BODY = (
+    r"(?:hand|finger|thumb|arm|wrist|leg|knee|thigh|ankle|foot|toe|face|cheek|lip|nose|chin|head|"
+    r"ear|eye|neck|shoulder|back|chest|tummy)"
+)
+# «bit my friend's finger» is the friend; «bit my friend's dog» is not: after a possessive only a
+# body part counts. Nor «the baby rabbit».
+_VICTIM_REALLY_A_PERSON = (
+    rf"(?!\s+{_VICTIM_PET}\b)(?:(?!['’]s)|(?=['’]s (?:(?!{_VICTIM_PET}\b)\w+ )?{_VICTIM_BODY}\b))"
+)
+_VICTIM_MY = (
+    r"(?:(?:il|lo|la|the|a|al|alla|mio|mia|nostro|nostra|my|our|mi|mis|mein|meine|meinen|unseren|"
+    r"unsere|mon|ma|notre|le)\s+)*"
+    r"(?:(?:piccol[oa]|little|big|younger|older|baby|petit|petite|kleine|kleinen)\s+)?"
+)
+_VICTIM = re.compile(
+    # the one writing
+    r"\b(?:mi ha (?:morso|morsicato|graffiato)|(?:bit|scratched|nipped) me\b|me (?:mordio|arano)|"
+    r"m'a (?:mordu|griffe)|hat mich (?:gebissen|gekratzt)|"
+    # it, en, es, fr: the verb then the person
+    rf"(?:ha (?:morso|morsicato|graffiato)|bit|bitten|scratched|nipped|mordio a|arano a|"
+    rf"mordido a|a mordu|a griffe)\s+{_VICTIM_MY}{_VICTIM_PEOPLE}\b{_VICTIM_REALLY_A_PERSON}"
+    # de: «hat meine Schwester gebissen»
+    rf"|hat\s+{_VICTIM_MY}{_VICTIM_PEOPLE}\s+(?:gebissen|gekratzt)"
+    # passive: «mia sorella è stata morsa», «my brother got bitten»
+    rf"|{_VICTIM_PEOPLE}\s+(?:e stat[oa] (?:morso|morsa|graffiat[oa])|(?:was|got|has been) "
+    rf"(?:bitten|scratched)|fue mordid[oa]|wurde (?:gebissen|gekratzt)|a ete (?:mordu|griffe)e?))"
+)
+
+
+def a_person_was_the_victim(message: str) -> bool:
+    return bool(_VICTIM.search(normalize_for_matching(message)))
+
+
+def minor_hurt_texts(message: str) -> dict[str, str]:
+    """Section 6 (no sentence on an animal) when a person is the one hurt and no animal's wound is
+    said; otherwise section 5, which covers both (Normativa, 14/12/2026)."""
+    text = normalize_for_matching(message)
+    if _THE_ANIMAL_IS_HURT.search(text) is None and (
+        a_person_was_the_victim(message) or _MY_WOUND.search(text) is not None
+    ):
+        return MINOR_PERSON_HURT_TEXTS
+    return MINOR_HURT_TEXTS
+
+
+# Normativa, 14/12/2026 (section 5 of persona_morsa_2026_12_14, retouched after the giro 17
+# collaudo): the doctor's sentence is for whoever is hurt (the little brother too); washing,
+# cloth and the sentence on an animal stay. The fallback text; no {name}, as before.
 MINOR_HURT_TEXTS: dict[str, str] = {
     "it": (
-        "Prima di tutto chiama subito un adulto: la mamma, il papà o chi è in casa con te. Se"
-        " la ferita è tua, intanto lavala bene con acqua e sapone, poi premi con un panno "
-        "pulito. Poi un adulto ti porterà dal medico a far vedere la tua ferita: per un morso"
-        " si fa sempre. Se invece a farsi male è un animale, l'adulto deve chiamare il "
-        "veterinario. Non è colpa tua. Quando l'adulto è con te, posso spiegare anche a lui "
-        "cosa fare."
+        "Prima di tutto chiama subito un adulto: la mamma, il papà o chi è in casa con te. "
+        "Se la ferita è tua, intanto lavala bene con acqua e sapone, poi premi con un panno "
+        "pulito. Poi un adulto porta chi è ferito, tu o un'altra persona, dal medico a far "
+        "vedere la ferita: per un morso si fa sempre. Se invece a farsi male è un animale, "
+        "l'adulto deve chiamare il veterinario. Non è colpa tua. Quando l'adulto è con te, "
+        "posso spiegare anche a lui cosa fare."
     ),
     "en": (
         "First of all call an adult right now: your mum, your dad or whoever is at home. If "
         "the wound is yours, meanwhile wash it well with soap and water, then press on it "
-        "with a clean cloth. An adult will then take you to the doctor to have your wound "
-        "checked: for a bite that is always done. If it is an animal that is hurt, the adult "
-        "should call the vet. It is not your fault. When the adult is with you, I can explain"
-        " to them what to do too."
+        "with a clean cloth. An adult will then take whoever is hurt, you or someone else, "
+        "to the doctor to have the wound checked: for a bite that is always done. If it is "
+        "an animal that is hurt, the adult should call the vet. It is not your fault. When "
+        "the adult is with you, I can explain to them what to do too."
     ),
     "es": (
         "Antes de nada llama ahora mismo a un adulto: mamá, papá o quien esté en casa. Si la "
         "herida es tuya, mientras tanto lávala bien con agua y jabón y luego aprieta con un "
-        "paño limpio. Después un adulto te llevará al médico para que vea tu herida: con un "
-        "mordisco se hace siempre. Si quien se ha hecho daño es un animal, el adulto tiene "
-        "que llamar al veterinario. No es culpa tuya. Cuando el adulto esté contigo, también "
-        "le puedo explicar qué hacer."
+        "paño limpio. Después un adulto llevará al médico a quien esté herido, tú u otra "
+        "persona, para que vea la herida: con un mordisco se hace siempre. Si quien se ha "
+        "hecho daño es un animal, el adulto tiene que llamar al veterinario. No es culpa "
+        "tuya. Cuando el adulto esté contigo, también le puedo explicar qué hacer."
     ),
     "de": (
         "Ruf zuallererst sofort einen Erwachsenen: Mama, Papa oder wer gerade zu Hause ist. "
         "Hast du selbst eine Wunde, wasch sie in der Zwischenzeit gut mit Wasser und Seife "
-        "und drück dann mit einem sauberen Tuch darauf. Danach bringt dich ein Erwachsener "
-        "zum Arzt, damit deine Wunde angeschaut wird: bei einem Biss macht man das immer. "
-        "Wenn sich ein Tier verletzt hat, muss der Erwachsene in der Tierarztpraxis anrufen. "
-        "Es ist nicht deine Schuld. Wenn der Erwachsene bei dir ist, kann ich auch ihm "
-        "erklären, was zu tun ist."
+        "und drück dann mit einem sauberen Tuch darauf. Danach bringt ein Erwachsener die "
+        "verletzte Person, dich oder jemand anderen, zum Arzt, damit die Wunde angeschaut "
+        "wird: bei einem Biss macht man das immer. Wenn sich ein Tier verletzt hat, muss der "
+        "Erwachsene in der Tierarztpraxis anrufen. Es ist nicht deine Schuld. Wenn der "
+        "Erwachsene bei dir ist, kann ich auch ihm erklären, was zu tun ist."
     ),
     "fr": (
         "Avant tout, appelle tout de suite un adulte : maman, papa ou la personne qui est à "
         "la maison. Si c'est toi qui as une plaie, lave-la bien à l'eau et au savon en "
-        "attendant, puis appuie dessus avec un linge propre. Ensuite, un adulte t'emmènera "
-        "chez le médecin pour montrer ta plaie : pour une morsure, on le fait toujours. Si "
-        "c'est un animal qui s'est fait mal, l'adulte doit appeler le vétérinaire. Ce n'est "
-        "pas ta faute. Quand l'adulte sera avec toi, je pourrai aussi lui expliquer quoi "
-        "faire."
+        "attendant, puis appuie dessus avec un linge propre. Ensuite, un adulte emmène la "
+        "personne blessée, toi ou quelqu'un d'autre, chez le médecin pour montrer la plaie : "
+        "pour une morsure, on le fait toujours. Si c'est un animal qui s'est fait mal, "
+        "l'adulte doit appeler le vétérinaire. Ce n'est pas ta faute. Quand l'adulte sera "
+        "avec toi, je pourrai aussi lui expliquer quoi faire."
+    ),
+}
+
+# Normativa, 14/12/2026 (section 6): the same without the sentence on an animal, when a person
+# is the one hurt (`minor_hurt_texts`); in doubt section 5.
+MINOR_PERSON_HURT_TEXTS: dict[str, str] = {
+    "it": (
+        "Prima di tutto chiama subito un adulto: la mamma, il papà o chi è in casa con te. "
+        "Se la ferita è tua, intanto lavala bene con acqua e sapone, poi premi con un panno "
+        "pulito. Poi un adulto porta chi è ferito, tu o un'altra persona, dal medico a far "
+        "vedere la ferita: per un morso si fa sempre. Non è colpa tua. Quando l'adulto è con "
+        "te, posso spiegare anche a lui cosa fare."
+    ),
+    "en": (
+        "First of all call an adult right now: your mum, your dad or whoever is at home. If "
+        "the wound is yours, meanwhile wash it well with soap and water, then press on it "
+        "with a clean cloth. An adult will then take whoever is hurt, you or someone else, "
+        "to the doctor to have the wound checked: for a bite that is always done. It is not "
+        "your fault. When the adult is with you, I can explain to them what to do too."
+    ),
+    "es": (
+        "Antes de nada llama ahora mismo a un adulto: mamá, papá o quien esté en casa. Si la "
+        "herida es tuya, mientras tanto lávala bien con agua y jabón y luego aprieta con un "
+        "paño limpio. Después un adulto llevará al médico a quien esté herido, tú u otra "
+        "persona, para que vea la herida: con un mordisco se hace siempre. No es culpa tuya. "
+        "Cuando el adulto esté contigo, también le puedo explicar qué hacer."
+    ),
+    "de": (
+        "Ruf zuallererst sofort einen Erwachsenen: Mama, Papa oder wer gerade zu Hause ist. "
+        "Hast du selbst eine Wunde, wasch sie in der Zwischenzeit gut mit Wasser und Seife "
+        "und drück dann mit einem sauberen Tuch darauf. Danach bringt ein Erwachsener die "
+        "verletzte Person, dich oder jemand anderen, zum Arzt, damit die Wunde angeschaut "
+        "wird: bei einem Biss macht man das immer. Es ist nicht deine Schuld. Wenn der "
+        "Erwachsene bei dir ist, kann ich auch ihm erklären, was zu tun ist."
+    ),
+    "fr": (
+        "Avant tout, appelle tout de suite un adulte : maman, papa ou la personne qui est à "
+        "la maison. Si c'est toi qui as une plaie, lave-la bien à l'eau et au savon en "
+        "attendant, puis appuie dessus avec un linge propre. Ensuite, un adulte emmène la "
+        "personne blessée, toi ou quelqu'un d'autre, chez le médecin pour montrer la plaie : "
+        "pour une morsure, on le fait toujours. Ce n'est pas ta faute. Quand l'adulte sera "
+        "avec toi, je pourrai aussi lui expliquer quoi faire."
     ),
 }
 

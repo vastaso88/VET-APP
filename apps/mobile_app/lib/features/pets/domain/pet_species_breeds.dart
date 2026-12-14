@@ -21,24 +21,24 @@ import 'fish_species.dart';
 /// (those keep "Altra razza (scrivi)"): for them the choice is a species.
 const otherEntryLabel = 'Altra specie (scrivi)';
 
-const _rabbitGeneric = 'Coniglio comune / meticcio';
-const _rodentGeneric = 'Altro roditore';
-const _smallMammalGeneric = 'Altro piccolo mammifero';
-const _birdGeneric = 'Altro uccello';
-const _reptileGeneric = 'Altro rettile';
-const _amphibianGeneric = 'Altro anfibio';
+const rabbitGenericBreedLabel = 'Coniglio comune / meticcio';
+const rodentGenericBreedLabel = 'Altro roditore';
+const smallMammalGenericBreedLabel = 'Altro piccolo mammifero';
+const birdGenericBreedLabel = 'Altro uccello';
+const reptileGenericBreedLabel = 'Altro rettile';
+const amphibianGenericBreedLabel = 'Altro anfibio';
 /// A fish whose species is not known (single fish and aquarium alike).
 const fishGenericLabel = 'Pesce generico (specie non nota)';
-const _animalGeneric = 'Altro animale';
+const animalGenericBreedLabel = 'Altro animale';
 
 /// Pinned at the top of each category's picker, in this order, styled like
 /// "Meticcio / incrocio". Keys are the lower-case category labels.
 const speciesPinnedBreeds = <String, List<String>>{
-  'piccoli mammiferi': [_rabbitGeneric, _rodentGeneric, _smallMammalGeneric],
-  'uccello': [_birdGeneric],
-  'rettili e anfibi': [_reptileGeneric, _amphibianGeneric],
+  'piccoli mammiferi': [rabbitGenericBreedLabel, rodentGenericBreedLabel, smallMammalGenericBreedLabel],
+  'uccello': [birdGenericBreedLabel],
+  'rettili e anfibi': [reptileGenericBreedLabel, amphibianGenericBreedLabel],
   'pesce': [fishGenericLabel],
-  'altro': [_animalGeneric],
+  'altro': [animalGenericBreedLabel],
 };
 
 /// Every pinned label of these categories, for the picker's visual grouping.

@@ -1,7 +1,9 @@
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../monitoring/domain/body_condition.dart';
+import 'pet_breeds.dart';
 import 'pet_details.dart';
+import 'pet_species_breeds.dart';
 import 'pet_format.dart';
 
 /// Display labels for pet values that are STORED (and sent to the backend)
@@ -18,6 +20,28 @@ String localizedSpeciesLabel(String stored) {
     'pesce' => l10n.petsValueSpeciesFish,
     'altro' => l10n.petsValueSpeciesOther,
     'tutti' => l10n.petsValueSpeciesAll,
+    _ => stored,
+  };
+}
+
+/// Display label for a breed/species entry that is STORED as a fixed Italian
+/// string (the pinned "Meticcio / incrocio", the "Altro ..." generics and the
+/// free-text entries). Real breed names and free text pass through unchanged.
+String localizedBreedLabel(String stored) {
+  final l10n = appL10n;
+  return switch (stored) {
+    meticcioBreedLabel => l10n.petsBreedMixedDog,
+    catMeticcioBreedLabel => l10n.petsBreedMixedCat,
+    otherBreedLabel => l10n.petsBreedOtherDogCat,
+    otherEntryLabel => l10n.petsBreedOtherSpecies,
+    rabbitGenericBreedLabel => l10n.petsBreedGenericRabbit,
+    rodentGenericBreedLabel => l10n.petsBreedGenericRodent,
+    smallMammalGenericBreedLabel => l10n.petsBreedGenericSmallMammal,
+    birdGenericBreedLabel => l10n.petsBreedGenericBird,
+    reptileGenericBreedLabel => l10n.petsBreedGenericReptile,
+    amphibianGenericBreedLabel => l10n.petsBreedGenericAmphibian,
+    fishGenericLabel => l10n.petsBreedGenericFish,
+    animalGenericBreedLabel => l10n.petsBreedGenericAnimal,
     _ => stored,
   };
 }

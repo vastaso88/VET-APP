@@ -60,6 +60,9 @@ from packages.core.domain.pet_profile.weight_measurement import (
     weight_history_for_prompt,
     weight_label_with_date,
 )
+from packages.core.domain.safety.bitten_person import a_person_was_bitten
+from packages.core.domain.safety.clarification_fit import describes_a_grave_picture
+from packages.core.domain.safety.exposure import is_exposure
 from packages.core.domain.safety.harmful_requests import (
     CHAT_LIMIT_TEXTS,
     LIMIT_TEXTS,
@@ -396,7 +399,20 @@ class SendChatMessageService:
             # Only the owner's own words (collaudo round 2, Toby and Biscuit after giro 2c): a
             # reply written before the refused-message fix had repeated a refused message, and it
             # carried it into every new chat. A case comes from what the owner wrote.
-            owner_lines = [m for m in messages if m.role == "user"]
+            # Retry of giro 17: a person bitten or scratched there is not this animal's health
+            # case, and its recall closed a reply about a scratch; it stays in what the chat
+            # counts as told (`_other_chats_owner_words`), never in what is sent.
+            # ...unless the same line also tells a grave sign or something eaten by the animal
+            owner_lines = [
+                m
+                for m in messages
+                if m.role == "user"
+                and (
+                    not a_person_was_bitten(m.content)
+                    or describes_a_grave_picture(m.content)
+                    or is_exposure(m.content)
+                )
+            ]
             first = owner_lines[0] if owner_lines else None
             chosen = [first] if first is not None else []
             chosen += [m for m in owner_lines[-self._OTHER_CHATS_LINES :] if m is not first]

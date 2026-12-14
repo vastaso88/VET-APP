@@ -16,7 +16,7 @@ import '../../domain/pet_models.dart';
 import '../../domain/pet_value_labels.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pets_scaffold.dart';
-import 'pet_create_page.dart';
+import '../pet_create_refused_message.dart';
 import 'pet_detail_page.dart';
 import 'pet_memories_page.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -96,9 +96,7 @@ class _PetsListPageState extends State<PetsListPage> {
   }
 
   Future<void> _openCreate(BuildContext context) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PetCreatePage()),
-    );
+    await openPetCreateChecked(context);
     if (!mounted) return;
     _reload();
   }

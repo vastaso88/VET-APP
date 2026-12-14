@@ -58,9 +58,23 @@ class _EventsPageState extends State<EventsPage> {
   late EventFilter _filter = EventFilter.defaultWindow(widget.now());
   late Future<EventsLoadResult> _future = _load();
 
+  /// True once the owner picked their own dates: only then the window stays
+  /// where it is. Otherwise it follows the calendar, so a page kept alive from
+  /// yesterday (or a pull-to-refresh) never shows events that already ended.
+  bool _customDates = false;
+
+  /// Moves the default window to today when the day changed since it was set.
+  bool _followToday(DateTime today) {
+    if (_customDates || _filter.from == today) return false;
+    final window = EventFilter.defaultWindow(today);
+    _filter = _filter.copyWith(from: window.from, to: window.to);
+    return true;
+  }
+
   Future<EventsLoadResult> _load() => _repository.loadEvents(from: _filter.from, to: _filter.to);
 
   void _reload() {
+    _followToday(dayOnly(widget.now()));
     setState(() {
       _future = _load();
     });
@@ -75,6 +89,7 @@ class _EventsPageState extends State<EventsPage> {
   bool get _isDefaultView => _filter.isDefaultWindow(widget.now()) && !_filter.hasExtraFilters;
 
   void _resetFilters() {
+    _customDates = false;
     _filter = EventFilter.defaultWindow(widget.now());
     _reload();
   }
@@ -94,6 +109,7 @@ class _EventsPageState extends State<EventsPage> {
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null || !mounted) return;
+    _customDates = true;
     _filter = _filter.copyWith(from: dayOnly(picked.start), to: dayOnly(picked.end));
     _reload();
   }
@@ -171,6 +187,7 @@ class _EventsPageState extends State<EventsPage> {
   @override
   Widget build(BuildContext context) {
     final today = dayOnly(widget.now());
+    if (_followToday(today)) _future = _load();
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(

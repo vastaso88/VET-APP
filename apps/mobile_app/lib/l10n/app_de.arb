@@ -1181,6 +1181,18 @@
     }
   },
   "petsBreedUnspecified": "Rasse nicht angegeben",
+  "petsBreedMixedDog": "Mischling / Kreuzung",
+  "petsBreedMixedCat": "Mischling / Europäisch Kurzhaar",
+  "petsBreedOtherDogCat": "Andere Rasse (eintragen)",
+  "petsBreedOtherSpecies": "Andere Art (eintragen)",
+  "petsBreedGenericRabbit": "Gewöhnliches Kaninchen / Mischling",
+  "petsBreedGenericRodent": "Anderes Nagetier",
+  "petsBreedGenericSmallMammal": "Anderes Kleinsäugetier",
+  "petsBreedGenericBird": "Anderer Vogel",
+  "petsBreedGenericReptile": "Anderes Reptil",
+  "petsBreedGenericAmphibian": "Andere Amphibie",
+  "petsBreedGenericFish": "Allgemeiner Fisch (Art unbekannt)",
+  "petsBreedGenericAnimal": "Anderes Tier",
   "petsSpeciesUnspecified": "Tierart nicht angegeben",
   "petsBreedOtherWithSize": "Andere · Größe {size}",
   "@petsBreedOtherWithSize": {

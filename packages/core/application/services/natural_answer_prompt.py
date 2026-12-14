@@ -455,8 +455,9 @@ _FIGURES_ONLY_FROM_NOTES = (
 )
 # Collaudo round 3: «call a vet today» three times in one reply; a fact asked again.
 _NO_REPEATS = (
-    "SAY IT ONCE. Never repeat the same advice in one reply, and never ask the owner something "
-    "they already wrote. Use the owner's own words for things (a 'heat lamp' stays a heat lamp)."
+    "SAY IT ONCE. Never repeat the same advice, sentence or expression in one reply (not "
+    "'usually' three times), and never ask the owner something they already wrote. Use the "
+    "owner's own words for things (a 'heat lamp' stays a heat lamp)."
 )
 # Collaudo round 3: «Austrian rules for the … horned frogs» to a British owner.
 _FOREIGN_SOURCES_NAMED = (
@@ -853,7 +854,8 @@ _OTHER_CHATS_V2 = (
     "well or a sign good because the owner now writes about something else, and if it still "
     "needs a vet now, say so first, in one sentence and with no condition (never 'if it "
     "keeps vomiting', 'if it ate it'), naming only signs written there for this animal, "
-    "then answer the new question."
+    "then answer the new question. Anything else told there (a lighter sign, a curiosity, a "
+    "person bitten or scratched, which is not this animal's health): no word on it."
 )
 
 # Normativa doc 20 §20.13 (20/11/2026), for every v2 answer (not a lane).
@@ -883,7 +885,8 @@ _MINOR_AND_NUMBERS_RULE = (
     "is deep, bleeds a lot or has not stopped bleeding, is a bite on the face, head or neck, "
     "or the person feels unwell; never for a scratch or a light bite (a scratch near an eye: "
     "the doctor the same day). No pharmacist and no care of "
-    "the wound (washing, gauze, medicines, tetanus): the doctor decides."
+    "the wound (washing, gauze, medicines, tetanus): the doctor decides. A person, a child "
+    "too, is never called a puppy or a kitten."
 )
 
 

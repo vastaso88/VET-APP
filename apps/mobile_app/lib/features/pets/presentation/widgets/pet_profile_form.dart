@@ -1267,10 +1267,10 @@ class _PetProfileFormState extends State<PetProfileForm> {
   String _breedDisplay(AppLocalizations t) {
     if (_species == null) return t.petsFormBreedSelectSpeciesFirst;
     if (_otherBreed) {
-      return _usesBreedWord ? otherBreedLabel : otherEntryLabel;
+      return localizedBreedLabel(_usesBreedWord ? otherBreedLabel : otherEntryLabel);
     }
     final breed = _breed;
-    if (breed != null && breed.isNotEmpty) return breed;
+    if (breed != null && breed.isNotEmpty) return localizedBreedLabel(breed);
     return _usesBreedWord ? t.petsFormBreedPlaceholder : t.petsFormBreedSpeciesPlaceholder;
   }
 
@@ -2066,7 +2066,7 @@ class _BreedPickerSheetState extends State<_BreedPickerSheet> {
                           title: Text(
                             breed == 'Razza non specificata'
                                 ? context.l10n.petsBreedUnspecified
-                                : breed,
+                                : localizedBreedLabel(breed),
                             style: pinned ? const TextStyle(fontWeight: FontWeight.w600) : null,
                           ),
                           onTap: () => Navigator.of(context).pop(breed),

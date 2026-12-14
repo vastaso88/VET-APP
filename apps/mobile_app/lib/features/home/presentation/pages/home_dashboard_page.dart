@@ -18,7 +18,7 @@ import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
-import '../../../pets/presentation/pages/pet_create_page.dart';
+import '../../../pets/presentation/pet_create_refused_message.dart';
 import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
 import '../../../reminders/data/reminders_repository.dart';
@@ -177,9 +177,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
   }
 
   Future<void> _addPet() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PetCreatePage()),
-    );
+    await openPetCreateChecked(context);
     _syncHomeWidget();
   }
 

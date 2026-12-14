@@ -68,6 +68,14 @@ class _Remote implements ChatRemoteDataSource {
     );
   }
 
+  /// What the server already has: nothing (a new chat stopped by the limit is not stored).
+  @override
+  Future<Result<RemoteConversationPage>> fetchConversationSummaries({
+    int limit = 50,
+    String? cursor,
+  }) async =>
+      Result.success(const RemoteConversationPage(items: []));
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -226,6 +234,45 @@ void main() {
       expect(otherNow.sendingClosedByLimit(DateTime.now()), isFalse);
       expect(otherNow.backendConversationId, 'srv-pet-b');
     });
+    test(
+        'a new chat the limit stopped keeps the question and the notice after a restart, '
+        'until the chat reaches the server', () async {
+      remote.limitedPets.add('pet-a');
+      final limited = store.startConversation(petId: 'pet-a', petName: 'Rex');
+      await store.sendMessage(limited.id, 'Posso dargli le carote?');
+      await Future<void>.delayed(Duration.zero);
+
+      // The app is closed and opened again: a fresh store, the server holds nothing.
+      final reopened = ChatDemoStore.forTesting(
+        remoteDataSource: remote,
+        attachmentRemoteDataSource: _NoAttachments(),
+        configLoader: const _Config(),
+        ownerIdProvider: () => 'owner-a',
+        petNamesProvider: () async => {'pet-a': 'Rex', 'pet-b': 'Luna'},
+      );
+      await reopened.ensureHydrated();
+
+      final back = reopened.conversationById(limited.id);
+      expect(back, isNotNull);
+      expect(back!.messages.map((m) => m.text),
+          ['Posso dargli le carote?', _limitText]);
+      expect(back.messages.last.isLimitNotice, isTrue);
+      expect(back.backendConversationId, isNull);
+
+      // The next successful message gives the chat a server id: nothing is kept locally.
+      remote.limitedPets.clear();
+      await reopened.sendMessage(limited.id, 'Di nuovo');
+      await Future<void>.delayed(Duration.zero);
+      final again = ChatDemoStore.forTesting(
+        remoteDataSource: remote,
+        attachmentRemoteDataSource: _NoAttachments(),
+        configLoader: const _Config(),
+        ownerIdProvider: () => 'owner-a',
+        petNamesProvider: () async => {'pet-a': 'Rex', 'pet-b': 'Luna'},
+      );
+      await again.ensureHydrated();
+      expect(again.conversationById(limited.id), isNull);
+    });
   });
 
   group('the conversation page', () {
@@ -247,13 +294,9 @@ void main() {
       await _pumpPage(tester, chat);
 
       expect(find.byType(ChatComposer), findsOneWidget);
-      expect(find.textContaining('il conteggio riparte'), findsOneWidget);
-      expect(
-          find.textContaining('alle ${reset.toLocal().hour}:'), findsOneWidget);
-      // The line sits above the field.
-      expect(
-          tester.getBottomLeft(find.byKey(const ValueKey('chat-limit-closed'))).dy,
-          lessThanOrEqualTo(tester.getTopLeft(find.byType(ChatComposer)).dy));
+      // One notice only: the one in the conversation; no second line above the field.
+      expect(find.byType(ChatLimitNotice), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat-limit-closed')), findsNothing);
     });
 
     testWidgets('a weekly notice whose reset has passed leaves the chat open',
@@ -273,7 +316,7 @@ void main() {
     });
 
     testWidgets(
-        'shows the notice, not an answer bubble, and the limit line above an open field',
+        'shows the notice once, not an answer bubble, and no second line above an open field',
         (tester) async {
       await _pumpPage(
         tester,
@@ -284,8 +327,8 @@ void main() {
       expect(find.text(_limitText), findsOneWidget);
       expect(find.byType(AiDisclosureBadge), findsNothing);
       expect(find.byType(ChatComposer), findsOneWidget);
-      expect(find.byKey(const ValueKey('chat-limit-closed')), findsOneWidget);
-      expect(find.text(_closedText), findsOneWidget);
+      expect(find.byKey(const ValueKey('chat-limit-closed')), findsNothing);
+      expect(find.text(_closedText), findsNothing);
       expect(find.byType(ChatFixedLine), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

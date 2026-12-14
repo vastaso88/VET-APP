@@ -1181,6 +1181,18 @@
     }
   },
   "petsBreedUnspecified": "Breed not specified",
+  "petsBreedMixedDog": "Mixed breed / crossbreed",
+  "petsBreedMixedCat": "Mixed breed / domestic shorthair",
+  "petsBreedOtherDogCat": "Other breed (write it)",
+  "petsBreedOtherSpecies": "Other species (write it)",
+  "petsBreedGenericRabbit": "Common rabbit / mixed",
+  "petsBreedGenericRodent": "Other rodent",
+  "petsBreedGenericSmallMammal": "Other small mammal",
+  "petsBreedGenericBird": "Other bird",
+  "petsBreedGenericReptile": "Other reptile",
+  "petsBreedGenericAmphibian": "Other amphibian",
+  "petsBreedGenericFish": "Generic fish (species unknown)",
+  "petsBreedGenericAnimal": "Other animal",
   "petsSpeciesUnspecified": "Species not specified",
   "petsBreedOtherWithSize": "Other · {size} size",
   "@petsBreedOtherWithSize": {

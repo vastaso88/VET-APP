@@ -3488,6 +3488,78 @@ abstract class AppLocalizations {
   /// **'Razza non specificata'**
   String get petsBreedUnspecified;
 
+  /// No description provided for @petsBreedMixedDog.
+  ///
+  /// In it, this message translates to:
+  /// **'Meticcio / incrocio'**
+  String get petsBreedMixedDog;
+
+  /// No description provided for @petsBreedMixedCat.
+  ///
+  /// In it, this message translates to:
+  /// **'Meticcio / europeo comune'**
+  String get petsBreedMixedCat;
+
+  /// No description provided for @petsBreedOtherDogCat.
+  ///
+  /// In it, this message translates to:
+  /// **'Altra razza (scrivi)'**
+  String get petsBreedOtherDogCat;
+
+  /// No description provided for @petsBreedOtherSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Altra specie (scrivi)'**
+  String get petsBreedOtherSpecies;
+
+  /// No description provided for @petsBreedGenericRabbit.
+  ///
+  /// In it, this message translates to:
+  /// **'Coniglio comune / meticcio'**
+  String get petsBreedGenericRabbit;
+
+  /// No description provided for @petsBreedGenericRodent.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro roditore'**
+  String get petsBreedGenericRodent;
+
+  /// No description provided for @petsBreedGenericSmallMammal.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro piccolo mammifero'**
+  String get petsBreedGenericSmallMammal;
+
+  /// No description provided for @petsBreedGenericBird.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro uccello'**
+  String get petsBreedGenericBird;
+
+  /// No description provided for @petsBreedGenericReptile.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro rettile'**
+  String get petsBreedGenericReptile;
+
+  /// No description provided for @petsBreedGenericAmphibian.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro anfibio'**
+  String get petsBreedGenericAmphibian;
+
+  /// No description provided for @petsBreedGenericFish.
+  ///
+  /// In it, this message translates to:
+  /// **'Pesce generico (specie non nota)'**
+  String get petsBreedGenericFish;
+
+  /// No description provided for @petsBreedGenericAnimal.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro animale'**
+  String get petsBreedGenericAnimal;
+
   /// No description provided for @petsSpeciesUnspecified.
   ///
   /// In it, this message translates to:

@@ -225,7 +225,7 @@ class PetProfile {
     if (breed.trim() == 'Altro' && size != null && size.isNotEmpty) {
       return appL10n.petsBreedOtherWithSize(localizedDogSizeLabel(size));
     }
-    return breed.trim();
+    return localizedBreedLabel(breed.trim());
   }
 
   PetProfile copyWith({

@@ -2083,6 +2083,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get petsBreedUnspecified => 'Raza no especificada';
 
   @override
+  String get petsBreedMixedDog => 'Mestizo / cruce';
+
+  @override
+  String get petsBreedMixedCat => 'Mestizo / europeo común';
+
+  @override
+  String get petsBreedOtherDogCat => 'Otra raza (escríbela)';
+
+  @override
+  String get petsBreedOtherSpecies => 'Otra especie (escríbela)';
+
+  @override
+  String get petsBreedGenericRabbit => 'Conejo común / mestizo';
+
+  @override
+  String get petsBreedGenericRodent => 'Otro roedor';
+
+  @override
+  String get petsBreedGenericSmallMammal => 'Otro mamífero pequeño';
+
+  @override
+  String get petsBreedGenericBird => 'Otra ave';
+
+  @override
+  String get petsBreedGenericReptile => 'Otro reptil';
+
+  @override
+  String get petsBreedGenericAmphibian => 'Otro anfibio';
+
+  @override
+  String get petsBreedGenericFish => 'Pez genérico (especie desconocida)';
+
+  @override
+  String get petsBreedGenericAnimal => 'Otro animal';
+
+  @override
   String get petsSpeciesUnspecified => 'Especie no especificada';
 
   @override

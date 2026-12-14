@@ -7,6 +7,7 @@ import '../../../l10n/l10n.dart';
 import '../../../shared/date/calendar_days.dart';
 import '../../../shared/errors/app_network_error.dart';
 import '../../../shared/auth/current_user.dart';
+import '../../../shared/cache/owner_json_cache.dart';
 import '../../../shared/config/app_runtime_config_loader.dart';
 import '../../../shared/types/result.dart';
 import '../../pets/data/pet_demo_store.dart';
@@ -214,6 +215,8 @@ class ChatDemoStore extends ChangeNotifier {
       }
     });
 
+    final kept = await _readUnsyncedRefused(ownerId);
+    if (outdated()) return;
     final known = {
       for (final thread in _threads)
         if (thread.backendConversationId != null) thread.backendConversationId!,
@@ -252,6 +255,13 @@ class ChatDemoStore extends ChangeNotifier {
     // Most recently active first, matching how new threads are inserted.
     restored.sort((a, b) => b.key.compareTo(a.key));
     _threads.addAll(restored.map((entry) => entry.value));
+    // A new chat the limit stopped is not on the server: it comes back from this phone.
+    for (final thread in kept) {
+      if (_threads.any((existing) => existing.id == thread.id)) continue;
+      final petId = thread.petId;
+      if (petId == null || !petNames.containsKey(petId)) continue; // the pet is gone
+      _threads.insert(0, thread);
+    }
     // Already-seen history shouldn't show up as unread after every restart.
     _openedConversationIds.addAll(restored.map((entry) => entry.value.id));
 
@@ -466,6 +476,7 @@ class ChatDemoStore extends ChangeNotifier {
     _openedConversationIds.remove(id);
     _loadingMessages.remove(id);
     _messagesLoadFailed.remove(id);
+    _persistUnsyncedRefused();
     notifyListeners();
 
     final backendConversationId = thread?.backendConversationId;
@@ -898,6 +909,7 @@ class ChatDemoStore extends ChangeNotifier {
             );
             _replaceThread(conversationId, resultThread);
             _openedConversationIds.add(conversationId);
+            _persistUnsyncedRefused();
             notifyListeners();
 
             return Result.success(resultThread);
@@ -973,6 +985,83 @@ class ChatDemoStore extends ChangeNotifier {
         return Result.success(petId);
       },
     );
+  }
+
+  // --- A new chat the limit stopped (the server does not store it) -------------------------
+  //
+  // At the cap the server answers with the notice but does not create a chat that holds only
+  // the refused question (send_chat_message: no empty chats). The thread then lives only in
+  // memory, and the owner's question and the notice vanished with the app. They are kept on
+  // this phone (private app storage, emptied at sign-out with the other caches) until the chat
+  // reaches the server (its next successful message gives it an id) or is deleted.
+
+  static const _unsyncedRefusedCache = OwnerJsonCache('chat_refused');
+
+  void _persistUnsyncedRefused() {
+    final ownerId = _ownerIdProvider();
+    if (ownerId == null || !_configLoader.load().hasApiBaseUrl) return;
+    final rows = <Map<String, dynamic>>[
+      for (final thread in _threads)
+        if (thread.backendConversationId == null &&
+            thread.petId != null &&
+            thread.messages.isNotEmpty &&
+            thread.messages.last.isLimitNotice)
+          {
+            'id': thread.id,
+            'title': thread.title,
+            'pet_id': thread.petId,
+            'pet_name': thread.petName,
+            'messages': [
+              for (final message in thread.messages)
+                {
+                  'id': message.id,
+                  'user': message.author == ChatMessageAuthor.user,
+                  'text': message.text,
+                  'time_label': message.timeLabel,
+                  'notice_at': message.limitNoticeAt?.toIso8601String(),
+                  'resets_at': message.limitResetsAt?.toIso8601String(),
+                },
+            ],
+          },
+    ];
+    unawaited(_unsyncedRefusedCache.write(ownerId, rows));
+  }
+
+  Future<List<ChatConversationDetail>> _readUnsyncedRefused(String ownerId) async {
+    final rows = await _unsyncedRefusedCache.read(ownerId) ?? const [];
+    final threads = <ChatConversationDetail>[];
+    for (final row in rows) {
+      try {
+        final rawMessages = (row['messages'] as List<dynamic>).cast<Map>();
+        final messages = [
+          for (final raw in rawMessages)
+            ChatMessage(
+              id: raw['id'] as String,
+              author: raw['user'] == true
+                  ? ChatMessageAuthor.user
+                  : ChatMessageAuthor.assistant,
+              text: raw['text'] as String,
+              timeLabel: raw['time_label'] as String? ?? '',
+              limitNoticeAt: DateTime.tryParse(raw['notice_at'] as String? ?? ''),
+              limitResetsAt: DateTime.tryParse(raw['resets_at'] as String? ?? ''),
+            ),
+        ];
+        if (messages.isEmpty) continue;
+        threads.add(
+          ChatConversationDetail(
+            id: row['id'] as String,
+            title: row['title'] as String,
+            petName: row['pet_name'] as String,
+            petId: row['pet_id'] as String,
+            statusLabel: appL10n.chatStatusReplyReady,
+            messages: messages,
+          ),
+        );
+      } catch (_) {
+        continue; // an unreadable row is dropped, never a failed start
+      }
+    }
+    return threads;
   }
 
   /// Forgets everything that belongs to the account whose chats were loaded.

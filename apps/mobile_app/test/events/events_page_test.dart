@@ -89,6 +89,28 @@ void main() {
     expect((button.dx - 400).abs(), lessThan(30), reason: 'centred on an 800 px page');
   });
 
+  testWidgets('a page kept from yesterday moves its window to today: ended events are not shown',
+      (tester) async {
+    final repository = _FakeRepository((from, to) async => EventsLoadResult(events: [
+          _event('old', 'Mercato di ieri', startsOn: DateTime(2026, 10, 3)),
+          _event('today', 'Mercato di oggi', startsOn: DateTime(2026, 10, 4)),
+        ]));
+    Widget page(DateTime now) =>
+        MaterialApp(home: EventsPage(repository: repository, now: () => now));
+
+    await tester.pumpWidget(page(DateTime(2026, 10, 3, 9)));
+    await tester.pumpAndSettle();
+    expect(find.text('Mercato di ieri'), findsOneWidget);
+
+    // The next day, same page state (the tab stayed alive).
+    await tester.pumpWidget(page(DateTime(2026, 10, 4, 9)));
+    await tester.pumpAndSettle();
+
+    expect(repository.calls.last.$1, DateTime(2026, 10, 4));
+    expect(find.text('Mercato di ieri'), findsNothing);
+    expect(find.text('Mercato di oggi'), findsOneWidget, reason: 'an event of today stays');
+  });
+
   testWidgets('the filters answer on 48 px', (tester) async {
     await _pump(tester, _FakeRepository((_, __) async => const EventsLoadResult(events: [])));
     await tester.pumpAndSettle();
