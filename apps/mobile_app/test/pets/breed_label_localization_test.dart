@@ -11,10 +11,13 @@ import 'package:vet_app_mobile/l10n/l10n.dart';
 void main() {
   tearDown(() => AppLocaleHolder.current = const Locale('it'));
 
-  test('the pinned and generic entries follow the language, free text passes through', () {
+  test(
+      'the pinned and generic entries follow the language, free text passes through',
+      () {
     AppLocaleHolder.current = const Locale('es');
     expect(localizedBreedLabel(meticcioBreedLabel), 'Mestizo / cruce');
-    expect(localizedBreedLabel(catMeticcioBreedLabel), 'Mestizo / europeo común');
+    expect(
+        localizedBreedLabel(catMeticcioBreedLabel), 'Mestizo / europeo común');
     expect(localizedBreedLabel(otherBreedLabel), 'Otra raza (escríbela)');
     expect(localizedBreedLabel(otherEntryLabel), 'Otra especie (escríbela)');
     expect(localizedBreedLabel('Labrador Retriever'), 'Labrador Retriever');
@@ -23,7 +26,9 @@ void main() {
     expect(localizedBreedLabel(meticcioBreedLabel), meticcioBreedLabel);
   });
 
-  test('every pinned label of every category has a translation in every language', () {
+  test(
+      'every pinned label of every category has a translation in every language',
+      () {
     final pinned = [
       meticcioBreedLabel,
       catMeticcioBreedLabel,
@@ -59,11 +64,17 @@ void main() {
       'de': ['Deutscher Schäferhund', 'Widderkaninchen', 'Pudel', 'Perser'],
       'fr': ['Berger allemand', 'Lapin bélier', 'Caniche', 'Persan'],
     };
-    const stored = ['Pastore tedesco', 'Coniglio ariete', 'Barboncino', 'Persiano'];
+    const stored = [
+      'Pastore tedesco',
+      'Coniglio ariete',
+      'Barboncino',
+      'Persiano'
+    ];
     for (final entry in expected.entries) {
       AppLocaleHolder.current = Locale(entry.key);
       for (var i = 0; i < stored.length; i++) {
-        expect(localizedBreedLabel(stored[i]), entry.value[i], reason: entry.key);
+        expect(localizedBreedLabel(stored[i]), entry.value[i],
+            reason: entry.key);
       }
     }
   });
@@ -78,7 +89,8 @@ void main() {
   test('a free-text or unknown breed shows as typed, in every language', () {
     for (final locale in AppLocalizations.supportedLocales) {
       AppLocaleHolder.current = locale;
-      expect(localizedBreedLabel('Il mio cane speciale'), 'Il mio cane speciale');
+      expect(
+          localizedBreedLabel('Il mio cane speciale'), 'Il mio cane speciale');
       expect(localizedBreedLabel('Border Collie'), 'Border Collie');
     }
   });
@@ -107,7 +119,9 @@ void main() {
     expect(breedMatchesQuery('Pastore tedesco', 'deutscher'), isTrue);
   });
 
-  test('the picker order follows the displayed name and keeps the stored values', () {
+  test(
+      'the picker order follows the displayed name and keeps the stored values',
+      () {
     final options = [
       meticcioBreedLabel,
       'Pastore tedesco',
@@ -135,5 +149,22 @@ void main() {
       'Pastore tedesco',
       otherBreedLabel,
     ]);
+  });
+
+  test('a breed saved in lower case is still translated', () {
+    AppLocaleHolder.current = const Locale('es');
+    expect(localizedBreedLabel('pastore tedesco'),
+        localizedBreedLabel('Pastore tedesco'));
+    expect(localizedBreedLabel('pastore tedesco'), isNot('pastore tedesco'));
+    AppLocaleHolder.current = const Locale('it');
+    expect(localizedBreedLabel('pastore tedesco'), 'pastore tedesco');
+  });
+
+  test('two Italian names of one breed show once in another language', () {
+    const options = ['Alano', 'Dogo tedesco', 'Beagle'];
+    AppLocaleHolder.current = const Locale('es');
+    expect(sortedBreedsForDisplay(options).length, 2);
+    AppLocaleHolder.current = const Locale('it');
+    expect(sortedBreedsForDisplay(options).length, 3);
   });
 }
