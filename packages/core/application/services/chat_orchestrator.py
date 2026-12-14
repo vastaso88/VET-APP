@@ -224,9 +224,13 @@ from packages.core.domain.pet_profile.weight_period import without_a_wrong_perio
 from packages.core.domain.safety.bitten_person import (
     EMERGENCY_LINE,
     a_person_was_bitten,
+    a_person_was_bitten_not_scratched,
     a_serious_bite,
     only_a_doctor_for_the_person,
     says_the_emergency_call_outright,
+    sends_the_person_to_a_doctor,
+    the_person_was_already_seen,
+    with_the_doctor_line,
     with_the_emergency_line,
     without_a_person_called_a_puppy,
     without_the_fixed_emergency_sentences,
@@ -2036,6 +2040,7 @@ class ChatOrchestrator:
             ):
                 result = result.model_copy(update={"answer": f"{line}\n\n{result.answer}"})
         result = self._with_the_emergency_line(data, result)
+        result = self._with_the_doctor_line(data, result)
         result = self._with_weight_suggestion(data, result)
         if _question_counted.get():
             result = result.model_copy(update={"question_counted": True})
@@ -2097,6 +2102,46 @@ class ChatOrchestrator:
         if answer == result.answer:
             return result
         logger.warning("answer validator: the emergency line added to a serious bite")
+        return result.model_copy(update={"answer": answer})
+
+    def _with_the_doctor_line(
+        self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
+    ) -> ChatOrchestratorResult:
+        """Retry of giro 19 (sorella2: «Argo4 ha morso mia sorella e sanguina» got the dog in
+        another room, the vet and the ASL, no word on the sister): a bitten person always goes to a
+        doctor. The approved line (Normativa, section 8), once per chat, on the replies the model
+        writes: a bite, not a scratch; the fixed texts count as said; never for a person already
+        seen by a doctor."""
+        told = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        bites = [text for text in told if a_person_was_bitten_not_scratched(text)]
+        if (
+            any(the_person_was_already_seen(text) for text in told)
+            or not self._answer_v2
+            or result.mode not in ("natural", "evidence")
+            or not result.answer.strip()
+            or result.model in ("person-injury", "minor-hurt-guard")
+            or not bites
+            or any(
+                sends_the_person_to_a_doctor(m.content)
+                for m in data.conversation_history
+                if m.role == "assistant"
+            )
+        ):
+            return result
+        language = language_of(result.answer) or normalize_language(data.language)
+        answer = result.answer
+        adult_first = self._fixed_text(ADULT_FIRST, data)
+        if answer.startswith(adult_first):  # a minor: «call an adult» stays first
+            rest = with_the_doctor_line(answer[len(adult_first) :], language)
+            answer = adult_first + rest.replace("\n\n", " ", 1)
+        else:
+            answer = with_the_doctor_line(answer, language)
+        if answer == result.answer:
+            return result
+        logger.warning("answer validator: the doctor line added for a bitten person")
         return result.model_copy(update={"answer": answer})
 
     @classmethod
