@@ -18,6 +18,7 @@ import '../features/auth/domain/auth_link_notice.dart';
 import '../shared/errors/app_auth_error.dart';
 import '../features/billing/data/billing_demo_store.dart';
 import '../features/billing/data/store_billing_controller.dart';
+import '../features/billing/data/subscription_remote_data_source.dart';
 import '../features/chat/data/chat_demo_store.dart';
 import '../features/chat/data/system_dictation.dart';
 import '../features/dog_walks/data/active_walk_recovery_store.dart';
@@ -97,7 +98,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
         // The SDK drops the local session synchronously, then calls the
         // logout endpoint with no time limit: that request must not hold
         // the first frame. Offline it just fails; the session is gone anyway.
-        unawaited(auth.signOut(scope: SignOutScope.local).catchError((Object _) {}));
+        unawaited(
+            auth.signOut(scope: SignOutScope.local).catchError((Object _) {}));
       }
       // Network round-trips (up to two 5 s timeouts): never before the first
       // frame. The store notifies VetApp if the account's language differs.
@@ -133,6 +135,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           PetDemoStore.instance.reset();
           // The chats held in memory (and any read still in flight) go too.
           ChatDemoStore.instance.reset();
+          // The plan status read a moment ago belongs to the previous account.
+          HttpSubscriptionRemoteDataSource.clearSharedReads();
           // A dictation still listening: the microphone closes, its words are dropped.
           unawaited(SystemDictation.instance.cancel());
           // What was postponed ("Rimanda"); its notifications go with all the others
@@ -158,7 +162,9 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
         // device): the SDK reports it here. The sign-in screen tells the person, once.
         if (error is AuthException) {
           AuthLinkNotice.instance.record(
-            AppAuthError(code: error.code ?? error.statusCode ?? 'auth_error', message: error.message),
+            AppAuthError(
+                code: error.code ?? error.statusCode ?? 'auth_error',
+                message: error.message),
           );
         }
       });
@@ -197,11 +203,13 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
 
   // Scheduled notifications carry their text already translated: reschedule
   // them when the language changes.
-  LanguageStore.instance.addListener(NotificationScheduler.instance.requestResync);
+  LanguageStore.instance
+      .addListener(NotificationScheduler.instance.requestResync);
 
   initWalkHomeWidgetLaunchHandling();
   // Reminder, medicine and birthday notifications on the phone (no-op on web).
-  unawaited(initNotificationTimeZone().then((_) => NotificationScheduler.instance.start()));
+  unawaited(initNotificationTimeZone()
+      .then((_) => NotificationScheduler.instance.start()));
 }
 
 /// On a cold start the recovery link can arrive before the first frame, when
@@ -209,7 +217,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
 void _openSetNewPasswordWhenReady({int attempt = 0}) {
   final navigator = AppRouter.navigatorKey.currentState;
   if (navigator != null) {
-    navigator.pushNamedAndRemoveUntil(AppRouter.setNewPassword, (route) => false);
+    navigator.pushNamedAndRemoveUntil(
+        AppRouter.setNewPassword, (route) => false);
     return;
   }
   if (attempt < 50) {
