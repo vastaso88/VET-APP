@@ -144,3 +144,7 @@ per una prova o un'indagine (un messaggio di chat, una posizione, un'e-mail),
 serve una riga vera nella §2 con base del trasferimento e contratto, e un
 controllo dell'informativa con la Normativa, **prima** di farlo.
 
+
+### Notifiche amministrative
+
+`admin_notifications` e `admin_notification_rules` conservano metriche e messaggi operativi aggregati. `admin_notification_ticks` conserva solo le finestre orarie. Le righe di `admin_notification_inbox` sono legate all'account Auth dell'amministratore e vengono cancellate in cascata. `admin_notification_audit` registra le modifiche alle soglie, con il riferimento all'amministratore impostato a NULL alla cancellazione. Tabelle accessibili solo al backend tramite service role. Eventi conservati per 180 giorni, audit per 24 mesi. SMTP invia dati aggregati ai destinatari operativi configurati; indirizzi e contenuti SMTP non vengono conservati nello storico. Base documentata per l'operatività interna: legittimo interesse e sicurezza del servizio.

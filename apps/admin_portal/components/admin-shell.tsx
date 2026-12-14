@@ -10,6 +10,7 @@ const sections = [
   { href: "/pets", label: "Pets" },
   { href: "/moderation", label: "Moderation" },
   { href: "/ai-usage", label: "Consumi IA" },
+  { href: "/notifications", label: "Notifiche" },
   { href: "/age", label: "Closed by age" },
   { href: "/users/support-erasure", label: "Cancellazione su richiesta" },
   { href: "/billing", label: "Subscriptions" },
