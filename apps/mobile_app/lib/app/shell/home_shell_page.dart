@@ -344,9 +344,15 @@ class _HomeShellPageState extends State<HomeShellPage> {
               ),
             ),
             Expanded(
-              child: MediaQuery.removePadding(
-                context: context,
-                removeTop: true,
+              // The shell's own Scaffold already shrinks this body above the keyboard, but
+              // this MediaQuery is read from the context ABOVE that Scaffold: the keyboard's
+              // inset is removed here too, or each page's Scaffold shrank a second time and
+              // the chat lost its messages behind an empty band (owner's phone, 13 Dec;
+              // reproduced by Collaudo, 14 Dec).
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .removePadding(removeTop: true)
+                    .removeViewInsets(removeBottom: true),
                 child: SafeArea(
                   child: Column(
                     children: [
