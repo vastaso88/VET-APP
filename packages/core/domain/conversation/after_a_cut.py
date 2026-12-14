@@ -136,7 +136,11 @@ _NOT_TODAY = re.compile(
     r"(?:(?:più tardi|later|erst|plus tard|más tarde)\s+)?"
     r"(?:oggi|in giornata|nel corso della giornata|today|in the course of the day|"
     r"during the day|hoy|a lo largo del día|heute|im laufe des tages|aujourd'hui|dans "
-    r"la journée|dans la journee)\b[^.;,!?\n]*",
+    # giro 18 retry: «adesso, non oggi pomeriggio: i denti spingono i batteri sotto la pelle,
+    # dove…» lost its reason up to the comma; the contrast ends at a colon, a dash or «perché»
+    r"la journée|dans la journee)\b"
+    r"(?:(?!\s(?:perch[eé]|poich[eé]|because|since|porque|ya que|weil|parce que|car)\b)"
+    r"[^.;,:!?()\n–—])*",
     re.IGNORECASE,
 )
 

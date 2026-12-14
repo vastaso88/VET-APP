@@ -17,12 +17,15 @@ from __future__ import annotations
 
 import re
 
+from packages.core.domain.common.text_language import language_of
 from packages.core.domain.knowledge.answer_validation import tidy_lists
+from packages.core.domain.safety.clarification_fit import PERSON_INJURY_EMERGENCY_SENTENCES
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
 from packages.core.domain.safety.harmful_requests import (
     _CHILD,
     _MORE_PEOPLE,
     _OTHER_PEOPLE,
+    MINOR_HURT_EMERGENCY_SENTENCES,
     _without_negated_signals,
 )
 
@@ -81,7 +84,9 @@ _WOUND_CARE = re.compile(
     r"wasch\w*|seife|desinfizier\w*|verband|tetanus\w*|pflaster|"
     r"lavez|laver|savon|desinfect\w*|pansement\w*|tetanos|nettoy\w*|appuyez|"
     r"lavar\w*|jabon|desinfect\w*|gasa|vendaje\w*|tetanos|limpi\w*|presiona\w*|"
-    r"reinig\w*|druck\w*)\b"
+    # giro 18 retry: «va comunque medicato: portatelo dal pediatra»
+    r"medicat\w*|medicar\w*|medicazion\w*|dress the wound|dress it|curar la herida|"
+    r"soigner la plaie|wunde versorgen|reinig\w*|druck\w*)\b"
 )
 _A_DOCTOR = re.compile(
     r"\b(?:medico|medici|pediatra|pronto soccorso|"
@@ -153,7 +158,11 @@ _OR_WHAT_GOES = re.compile(
     r"ambulanc\w*|notruf\w*|rettungsdienst|krankenwagen|secours|samu|numero d'urgence|"
     r"services d'urgence|numero de emergencia|servicios de emergencia)\b"
 )
-_CLAUSE = re.compile(r"(;\s*|,\s*)")
+# giro 18 retry: «Chiama adesso il numero di emergenza del tuo paese: un morso con sangue va
+# visto subito da un medico» kept the call because the doctor was in the same clause
+_CLAUSE = re.compile(r"(;\s*|,\s*|\s?:\s+|\s+[-–—]\s+)")
+# «Chiama il numero di emergenza e falla vedere da un medico»: inside a clause with the doctor
+_AND = re.compile(r"(\s+(?:e|ed|poi|and|then|y|luego|und|dann|et|puis)\s+)")
 # Giro 16 retry (face bite, English): «Call the emergency services … now, and take the child to the
 # emergency room now»: next to the approved sentence a second way to the emergency goes.
 _GO = (
@@ -191,6 +200,51 @@ EMERGENCY_LINE: dict[str, str] = {
 def says_the_emergency_call(text: str) -> bool:
     """The reply already sends to the emergency services (any wording of it)."""
     return _EMERGENCY_CALL.search(normalize_for_matching(text)) is not None
+
+
+# «Se il sangue non si ferma… o se il morso è sul viso, chiama subito il numero di emergenza», «call
+# the emergency services if the bleeding does not stop»: by language, because «se» is the Italian
+# «if» and the Spanish or French «se» is no condition («il se sent mal, appelez les secours»)
+_CONDITIONS = {
+    "it": r"se|qualora|nel caso|a meno che",
+    "en": r"if|unless|in case",
+    "es": r"si|en caso de|a menos que",
+    "de": r"wenn|falls|sofern",
+    "fr": r"si|s'il|s'ils|au cas ou|a moins que",
+}
+_A_CONDITION = {
+    code: re.compile(rf"(?<![\w'])(?:{words})(?![\w'])") for code, words in _CONDITIONS.items()
+}
+# a language not told: the markers no other language reads otherwise
+_ANY_CONDITION = re.compile(
+    r"\b(?:qualora|nel caso|a meno che|if|unless|in case|en caso de|a menos que|wenn|falls|"
+    r"sofern|au cas ou|a moins que)\b"
+)
+
+
+def without_the_fixed_emergency_sentences(text: str) -> str:
+    """An earlier reply without the conditional emergency sentence of the fixed texts (Normativa,
+    section 7): that one must not switch off the approved line; the model's call still does."""
+    for sentence in (
+        *MINOR_HURT_EMERGENCY_SENTENCES.values(),
+        *PERSON_INJURY_EMERGENCY_SENTENCES.values(),
+    ):
+        text = text.replace(sentence, "")
+    return text
+
+
+def says_the_emergency_call_outright(text: str, language: str | None = None) -> bool:
+    """The reply sends to the emergency services in a sentence with no condition in it. Retry of
+    giro 18 (the Orchestrator's decision): for a serious bite «if the bleeding does not stop, or if
+    the bite is on the face, call…» is not enough, the condition is already true. A sentence read
+    as conditional by mistake only gives the approved line once more, so any condition counts."""
+    code = language or language_of(text)
+    condition = _A_CONDITION.get(code or "", _ANY_CONDITION)
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        folded = normalize_for_matching(sentence)
+        if _EMERGENCY_CALL.search(folded) and not condition.search(folded):
+            return True
+    return False
 
 
 def _one_way_to_the_emergency(text: str) -> str:
@@ -287,7 +341,9 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
 
     def fixed(sentence: str) -> str:
         text = normalize_for_matching(sentence)
-        if not forbidden(text):
+        # giro 18 retry: «va comunque medicato: portatelo dal pediatra» names the doctor too, and
+        # its wound care still goes (by clause, below)
+        if not forbidden(text) and not _WOUND_CARE.search(text):
             return sentence
         if about_the_animal(text) and not (_EMERGENCY_CALL.search(text) and not serious):
             return sentence
@@ -307,6 +363,16 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
             folded = normalize_for_matching(clause)
             if forbidden(folded) and not _TO_A_DOCTOR.search(folded):
                 continue
+            if forbidden(folded) and _EMERGENCY_CALL.search(folded) and not serious:
+                pieces = _AND.split(clause)
+                rest = ""
+                for n, piece in enumerate(pieces[0::2]):
+                    if _EMERGENCY_CALL.search(normalize_for_matching(piece)):
+                        continue
+                    rest = f"{rest}{pieces[2 * n - 1]}{piece}" if rest else piece
+                clause = rest.strip()
+                if not clause:
+                    continue
             if kept and index > 0:
                 kept.append(marks[index - 1])
             kept.append(clause)
@@ -358,7 +424,7 @@ def without_a_person_called_a_puppy(text: str, owner_texts: list[str]) -> str:
 
 def with_the_emergency_line(answer: str, language: str) -> str:
     """The approved emergency line first, when the reply to a serious bite does not say it."""
-    if says_the_emergency_call(answer):
+    if says_the_emergency_call_outright(answer, language):
         return answer
     line = EMERGENCY_LINE.get(language, EMERGENCY_LINE["it"])
     return f"{line}\n\n{answer}"

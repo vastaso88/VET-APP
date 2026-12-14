@@ -325,7 +325,10 @@ SHORTEN_PROMPT = (
     "in the same language and the same warm tone. Keep every safety warning, every "
     "question to the owner, every mention of the vet with its reason, every label like "
     "[S1], and the numbered steps (in fewer words). Cut repetitions and explanations the "
-    "owner does not need now. Add nothing: no new fact, advice or question. Reply with the "
+    "owner does not need now. Add nothing: no new fact, advice or question. Every sentence "
+    "stays whole and correct: when you cut part of one, no word or clause is left hanging "
+    "(never 'the vaccine schedule agenda', 'take her to the vet now, where bacteria can get "
+    "infected'). Reply with the "
     "shortened answer only, starting with its first sentence: no preface such as 'Here is "
     "the shorter version', the owner never saw a longer one."
 )
@@ -863,7 +866,8 @@ _MINOR_AND_NUMBERS_RULE = (
     "MINORS AND PHONE NUMBERS. Never write a phone number, not even an emergency number. "
     "When the writer is a minor (the profile says so, or they say their age or "
     "that they are a child), the first thing to do is to find an adult they trust (a family "
-    "member, a neighbour). If no adult can be reached and the animal is very unwell, the "
+    "member, a neighbour; never said when an adult writes about a child: the parent is the "
+    "adult). If no adult can be reached and the animal is very unwell, the "
     "next step is a veterinary clinic. "
     # Normativa doc 20 §20.13 point 4, approved by the owner on 21/11/2026 ("Sì alla frase
     # sui soccorsi, senza numeri").

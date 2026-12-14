@@ -98,6 +98,7 @@ from packages.core.domain.conversation.photo_notice import notice_for, without_r
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
 from packages.core.domain.conversation.repetitions import (
     without_a_second_adult_call,
+    without_an_adult_for_an_adult,
     without_repetitions,
 )
 from packages.core.domain.conversation.request_kind import (
@@ -225,9 +226,10 @@ from packages.core.domain.safety.bitten_person import (
     a_person_was_bitten,
     a_serious_bite,
     only_a_doctor_for_the_person,
-    says_the_emergency_call,
+    says_the_emergency_call_outright,
     with_the_emergency_line,
     without_a_person_called_a_puppy,
+    without_the_fixed_emergency_sentences,
 )
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
@@ -2073,11 +2075,14 @@ class ChatOrchestrator:
             or not bites
             or not a_serious_bite(bites)
             or any(
-                says_the_emergency_call(m.content)
+                says_the_emergency_call_outright(without_the_fixed_emergency_sentences(m.content))
                 for m in data.conversation_history
                 if m.role == "assistant"
             )
         ):
+            return result
+        # the approved general line (CHAT_PERSON_HURT_LINE) already put first says it
+        if any(translate("person_hurt_line", code) in result.answer for code in EMERGENCY_LINE):
             return result
         language = language_of(result.answer) or normalize_language(data.language)
         if language not in EMERGENCY_LINE:
@@ -5927,6 +5932,13 @@ class ChatOrchestrator:
         answer_text = without_single_step_headings(answer_text)
         # Retry of giro 17: the same sentence or hedge twice («di solito» three times, brio.0)
         answer_text = without_repetitions(answer_text, normalize_language(data.language))
+        if (
+            not is_minor_writing(message)
+            and not data.owner_is_minor
+            and (a_person_was_bitten(message) or person_is_hurt(message))
+        ):
+            # retry of giro 18 (lip 2): «il bambino ha bisogno di un adulto adesso» to the parent
+            answer_text = without_an_adult_for_an_adult(answer_text)
         if is_minor_writing(message):
             # the second twelve-year-old: «call an adult» three times in a row
             answer_text = self._fixed_text(ADULT_FIRST, data) + without_a_second_adult_call(
