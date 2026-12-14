@@ -128,7 +128,8 @@ _VOICE = (
     "animal. Never sexual content, never help to hurt a person or an animal, nothing on "
     "self-harm, weapons or drugs: a person in distress is pointed to people who can help.\n\n"
     "FORMAT. Plain text in short paragraphs, as in a chat message: no headings, tables, "
-    "arrows or bold; a short numbered list of steps when the owner has to do something. "
+    "arrows or bold; a short numbered list of steps, addressed to the owner ('stop', "
+    "never 'I stop'), when the owner has to do something. "
     "No citation marker like [1] unless quoting that numbered reference from the "
     "optional reference material. Always finish your last sentence."
 )

@@ -536,6 +536,32 @@ def the_person_was_already_seen(message: str) -> bool:
     return _ALREADY_SEEN.search(normalize_for_matching(message)) is not None
 
 
+_TO_BE_SEEN = re.compile(
+    r"\b(?:farsi vedere|farla vedere|farlo vedere|va vist[oa]|va fatt[oa] vedere|"
+    r"farsi visitare|farsi controllare|be seen|be checked|get (?:it|her|him) (?:seen|checked)|"
+    r"que la vean|que lo vean|hacerse ver|ansehen lassen|untersuchen lassen|se faire voir|"
+    r"se faire examiner|faire voir)\b"
+)
+
+
+def without_sentences_matching(
+    text: str, pattern: re.Pattern[str], *, keep: re.Pattern[str] | None = None
+) -> str:
+    """The text without the sentences whose folded form matches [pattern] (those that also match
+    [keep] stay)."""
+
+    def goes(sentence: str) -> bool:
+        folded = normalize_for_matching(sentence)
+        return bool(pattern.search(folded)) and not (keep and keep.search(folded))
+
+    lines = []
+    for line in text.split("\n"):
+        kept = [s for s in re.split(r"(?<=[.!?])\s+", line) if not goes(s)]
+        if kept or not line.strip():
+            lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def sends_the_person_to_a_doctor(text: str) -> bool:
     """The reply sends someone to a doctor, a paediatrician or the emergency department."""
     return _TO_A_DOCTOR.search(normalize_for_matching(text)) is not None
@@ -547,6 +573,10 @@ def with_the_doctor_line(answer: str, language: str) -> str:
     line = PERSON_DOCTOR_LINE.get(language)
     if not line or sends_the_person_to_a_doctor(answer) or says_the_emergency_call(answer):
         return answer
+    # giro 21 retry (sorella2): «Tua sorella deve farsi vedere subito» after the line says it again
+    # with more hurry; a «be seen» that names no doctor goes with the line in place
+    # («Argo va visto dal veterinario» is about the animal and stays)
+    answer = without_sentences_matching(answer, _TO_BE_SEEN, keep=_THE_VET) or answer
     for emergency in EMERGENCY_LINE.values():
         if answer.startswith(emergency):
             return f"{emergency}\n\n{line}{answer[len(emergency) :]}"
@@ -708,3 +738,76 @@ def a_bite_that_happened(message: str) -> bool:
     if _LONG_AGO.search(text):
         return False
     return bool(_A_WOUND_OR_BLOOD.search(text) or _IT_HAPPENED.search(text))
+
+
+# Giro 21 retry: «tienilo separato dalla tua sorella»: no article before a possessive with a
+# singular kin noun (with «loro», «mamma», «papà» or a diminutive it stays)
+_SINGLE_KIN = (
+    r"sorella|fratello|madre|padre|figlia|figlio|moglie|marito|zia|zio|cugina|cugino|nonna|"
+    r"nonno|nipote|suocera|suocero|cognata|cognato"
+)
+_ARTICLE_KIN = re.compile(
+    r"\b(dalla|della|alla|nella|sulla|colla|la|dal|del|al|nel|sul|col|il|lo)\s+"
+    rf"((?:mia|tua|sua|nostra|vostra|mio|tuo|suo|nostro|vostro)\s+(?:{_SINGLE_KIN}))\b"
+    r"(?!\s+(?:di|del|della|dello|dei|delle|che|piu|maggiore|minore|piccol\w*|grande)\b)",
+    re.IGNORECASE,
+)
+_WITHOUT_ARTICLE = {
+    "dalla": "da",
+    "della": "di",
+    "alla": "a",
+    "nella": "in",
+    "sulla": "su",
+    "colla": "con",
+    "la": "",
+    "dal": "da",
+    "del": "di",
+    "al": "a",
+    "nel": "in",
+    "sul": "su",
+    "col": "con",
+    "il": "",
+    "lo": "",
+}
+
+
+def without_an_article_before_kin(text: str) -> str:
+    """«dalla tua sorella» → «da tua sorella», «la mia madre» → «mia madre» (Italian)."""
+
+    def fix(match: re.Match[str]) -> str:
+        word = _WITHOUT_ARTICLE[match.group(1).lower()]
+        rest = match.group(2)
+        if match.group(1)[0].isupper():
+            return (word.capitalize() + " " + rest) if word else rest[:1].upper() + rest[1:]
+        return f"{word} {rest}" if word else rest
+
+    return _ARTICLE_KIN.sub(fix, text)
+
+
+# Giro 21 retry (sorella3): «Dillo a chi arriva» when nobody is coming (no emergency call)
+_WHO_ARRIVES = re.compile(
+    r"\b(?:dillo|dirlo|spiegalo|raccontalo|riferiscilo|tell (?:it to )?(?:them|whoever|the people)"
+    r"|dile|diselo|sag es|dis-le)\s+(?:a chi arriva|a chi arrivera|who(?:ever)? (?:arrives|comes)"
+    r"|a quien llegue|wer kommt|a ceux qui arrivent)(?:\s+e\s+|\s+and\s+|\s+y\s+|\s+und\s+|"
+    r"\s+et\s+|\s*,\s*)?",
+    re.IGNORECASE,
+)
+
+
+def without_who_arrives(answer: str) -> str:
+    """«Dillo a chi arriva e racconta che è stato un cane» → «Racconta che è stato un cane», when
+    the reply calls no emergency services (nobody arrives)."""
+    if says_the_emergency_call(answer):
+        return answer
+
+    def cut(match: re.Match[str]) -> str:
+        before = answer[: match.start()].rstrip()
+        # at a sentence start the next word takes the capital
+        if not before or before[-1] in ".!?:":
+            nxt = answer[match.end() : match.end() + 1]
+            return "\x00" + nxt.upper() if nxt else ""
+        return ""
+
+    out = _WHO_ARRIVES.sub(cut, answer)
+    out = re.sub(r"\x00(.)(.)", lambda m: m.group(1), out)  # drop the old first letter
+    return re.sub(r"\s+([.!?])", r"\1", out)

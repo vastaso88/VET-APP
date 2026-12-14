@@ -237,7 +237,9 @@ from packages.core.domain.safety.bitten_person import (
     with_the_owners_kin,
     without_a_hurry_for_the_vet,
     without_a_person_called_a_puppy,
+    without_an_article_before_kin,
     without_the_fixed_emergency_sentences,
+    without_who_arrives,
 )
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
@@ -6003,6 +6005,11 @@ class ChatOrchestrator:
             answer_text = without_a_hurry_for_the_vet(answer_text)
         if normalize_language(data.language) == "it":
             answer_text = with_the_owners_kin(answer_text, told)
+            # giro 21 retry: «tienilo separato dalla tua sorella»
+            answer_text = without_an_article_before_kin(answer_text)
+        if any(a_person_was_bitten(text) for text in told):
+            # giro 21 retry (sorella3): «Dillo a chi arriva» with nobody called
+            answer_text = without_who_arrives(answer_text)
         if is_minor_writing(message):
             # the second twelve-year-old: «call an adult» three times in a row
             answer_text = self._fixed_text(ADULT_FIRST, data) + without_a_second_adult_call(
