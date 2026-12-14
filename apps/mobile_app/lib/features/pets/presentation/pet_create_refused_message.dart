@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../billing/data/billing_demo_store.dart';
 import '../../billing/data/plan_access_refusal.dart';
 import '../application/memorial_service.dart';
 import '../data/pet_demo_store.dart';
@@ -15,7 +16,8 @@ String petCreateRefusedText(
   PlanAccessRefusal refusal, {
   ({int? limit, String? upgradePlan}) Function()? planLimit,
 }) {
-  if (refusal.kind != PlanRefusalKind.planLimitReached || refusal.limitKind != 'pets') {
+  if (refusal.kind != PlanRefusalKind.planLimitReached ||
+      refusal.limitKind != 'pets') {
     return refusal.message;
   }
   final plan = (planLimit ?? MemorialService.currentPlanLimit)();
@@ -69,10 +71,25 @@ Future<bool> openPetCreateChecked(
   ({int? limit, String? upgradePlan}) Function()? planLimit,
   int? activePets,
 }) async {
-  if (petLimitReached(planLimit: planLimit, activePets: activePets)) {
+  var reached = petLimitReached(planLimit: planLimit, activePets: activePets);
+  if (reached && planLimit == null) {
+    // The plan may have changed since the app last read it (collaudo giro 17:
+    // a stale Pro suggested Ultra): read it again, briefly, before refusing.
+    try {
+      await BillingDemoStore.instance.syncFromBackend().timeout(
+            const Duration(seconds: 3),
+          );
+    } catch (_) {
+      // Unreachable: the plan already known decides; the server stays the net.
+    }
+    if (!context.mounted) return false;
+    reached = petLimitReached(activePets: activePets);
+  }
+  if (reached) {
     await showPetCreateRefused(
       context,
-      const PlanAccessRefusal(PlanRefusalKind.planLimitReached, limitKind: 'pets'),
+      const PlanAccessRefusal(PlanRefusalKind.planLimitReached,
+          limitKind: 'pets'),
       planLimit: planLimit,
     );
     return false;
