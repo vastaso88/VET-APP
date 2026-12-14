@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import {
+  decideListingReview,
   resolveChatModeration,
-  liftMarketplaceRestrictionRequest,
   resolveMarketplaceMessageModeration,
   resolveMarketplaceModeration,
   resolveRadarModeration,
-  restrictMarketplaceUserRequest,
 } from "../../lib/admin-api";
 
 function refreshModeration(): void {
@@ -63,11 +63,13 @@ export async function resolveMarketplaceReport(formData: FormData): Promise<void
   if (!["remove_listing", "dismiss_report", "restore_listing", "reopen_report"].includes(action)) {
     throw new Error("Invalid Marketplace moderation action");
   }
+  const removalReason = String(formData.get("removal_reason") ?? "");
 
   await resolveMarketplaceModeration(
     reportId,
     action as "remove_listing" | "dismiss_report" | "restore_listing" | "reopen_report",
     note,
+    removalReason,
   );
   refreshModeration();
   revalidatePath(`/moderation/marketplace/${reportId}`);
@@ -92,28 +94,28 @@ export async function resolveMarketplaceMessageReport(formData: FormData): Promi
   revalidatePath(`/moderation/marketplace_messages/${reportId}`);
 }
 
-const RESTRICTION_REASONS = ["spam", "scam", "harassment", "prohibited_items", "other"];
-
-export async function restrictMarketplaceUser(formData: FormData): Promise<void> {
-  const ownerId = String(formData.get("owner_id") ?? "").trim();
+export async function decideListingReviewAction(formData: FormData): Promise<void> {
+  const reviewId = String(formData.get("review_id") ?? "");
+  const outcome = String(formData.get("outcome") ?? "");
   const reason = String(formData.get("reason") ?? "");
   const note = String(formData.get("note") ?? "");
 
-  if (!ownerId || ownerId.length > 100) throw new Error("Missing or invalid user id");
-  if (!RESTRICTION_REASONS.includes(reason)) throw new Error("Invalid restriction reason");
+  if (!reviewId) throw new Error("Missing review id");
+  if (!["checked", "removed", "restored"].includes(outcome)) {
+    throw new Error("Invalid listing decision");
+  }
+  if (outcome === "removed" && !["food", "supplement", "medicine", "other"].includes(reason)) {
+    throw new Error("Choose the reason told to the seller");
+  }
 
-  await restrictMarketplaceUserRequest(
-    ownerId,
-    reason as "spam" | "scam" | "harassment" | "prohibited_items" | "other",
+  const decided = await decideListingReview(
+    reviewId,
+    outcome as "checked" | "removed" | "restored",
+    reason,
     note,
   );
   refreshModeration();
-}
-
-export async function liftMarketplaceRestriction(formData: FormData): Promise<void> {
-  const ownerId = String(formData.get("owner_id") ?? "").trim();
-  if (!ownerId) throw new Error("Missing user id");
-
-  await liftMarketplaceRestrictionRequest(ownerId);
-  refreshModeration();
+  const page = `/moderation/listing_reviews/${encodeURIComponent(reviewId)}`;
+  revalidatePath(page);
+  if (!decided) redirect(`${page}?conflict=1`);
 }

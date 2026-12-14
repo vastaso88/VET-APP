@@ -45,7 +45,13 @@ from packages.shared.errors.base import ProviderError
 # 2026-11-16, synthetic users round 3: +250 for "24-48 ore only if it fits the
 # species", "never ask about a sign the owner did not write" and "stay consistent
 # with your earlier replies, say when advice changes" (about 60 tokens, cached).
-SYSTEM_PROMPT_MAX_CHARS = 10400
+# 2026-12-14: +100 for the steps addressed to the owner (collaudo giro 21: «fermo subito il
+# gioco… mi allontano»).
+# 2026-12-14: +100 for a reply neutral on the owner's gender (collaudo giro 25: «Quando ti senti
+# più tranquilla» to someone who never said it).
+# 2026-12-14: +100 for three style words (collaudo giro 26: the doctor said twice with a
+# different hurry, «Non punirlo» before saying who, «Argo» in two sentences running).
+SYSTEM_PROMPT_MAX_CHARS = 10700
 QUESTION = "da due giorni zoppica dopo le passeggiate"
 
 

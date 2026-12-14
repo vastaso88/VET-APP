@@ -67,8 +67,10 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
 }
 
 class _FakeGateway implements LocalNotificationsGateway {
+  /// The calls to schedule (0 = the first) the system refuses.
   final Set<int> refused = {};
   final List<int> scheduled = [];
+  int _calls = 0;
 
   @override
   Future<bool> canNotify() async => true;
@@ -86,7 +88,7 @@ class _FakeGateway implements LocalNotificationsGateway {
 
   @override
   Future<void> schedule(int id, PlannedNotification notification) async {
-    if (refused.contains(id)) throw PlatformException(code: 'refused');
+    if (refused.contains(_calls++)) throw PlatformException(code: 'refused');
     scheduled.add(id);
   }
 }
@@ -149,8 +151,7 @@ void main() {
       await scheduler.resync();
 
       // Two notifications per reminder: all but the refused one were scheduled.
-      expect(gateway.scheduled.length, 5);
-      expect(gateway.scheduled, isNot(contains(1)));
+      expect(gateway.scheduled.toSet(), hasLength(5));
       expect(scheduler.lastScheduleFailures, 1);
       expect(scheduler.lastScheduleError, isA<PlatformException>());
       scheduler.stop();

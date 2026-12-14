@@ -61,11 +61,16 @@ class HttpChatAttachmentRemoteDataSource implements ChatAttachmentRemoteDataSour
 
   String get _baseUrl => _configLoader.load().apiBaseUrl;
 
+  /// [purpose] `medical_record` from the cartella upload page (the server sends
+  /// the file to the AI provider only with the consent to the record) and
+  /// `pet_condition` from an illness (never sent), 2/12/2026. The chat sends
+  /// nothing (`chat` on the server).
   @override
   Future<Result<ChatAttachmentUploadResult>> upload({
     required String petId,
     required Uint8List imageBytes,
     required String fileName,
+    String? purpose,
   }) async {
     try {
       final token = CurrentUser.accessToken();
@@ -77,6 +82,7 @@ class HttpChatAttachmentRemoteDataSource implements ChatAttachmentRemoteDataSour
           if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
         })
         ..fields['pet_id'] = petId
+        ..fields.addAll({if (purpose != null) 'purpose': purpose})
         ..files.add(http.MultipartFile.fromBytes(
           'file',
           stripImageMetadata(imageBytes),

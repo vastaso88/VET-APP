@@ -29,7 +29,7 @@ from packages.infrastructure.persistence.in_memory_repositories import (
     InMemoryPetProfileRepository,
 )
 from packages.infrastructure.privacy.rule_based_pii_anonymizer import RuleBasedPiiAnonymizer
-from packages.shared.errors.base import ValidationError
+from packages.shared.errors.base import PetInMemoriesError, ValidationError
 
 
 class RecordingLLMClient:
@@ -205,3 +205,16 @@ def test_the_vet_summary_is_owner_scoped_and_needs_a_message() -> None:
             RecordingLLMClient(),
             RuleBasedPiiAnonymizer(),
         ).execute(VetSummaryInput(owner_id="owner-1", conversation_id=empty.id))
+
+
+def test_no_vet_summary_for_a_pet_in_ricordi_and_nothing_goes_to_the_provider() -> None:
+    client = RecordingLLMClient()
+    service, conversation = _summary_service(client)
+    pets = service._pet_profile_repository  # noqa: SLF001
+    pet = pets.get("pet-1")
+    assert pet is not None
+    pets.save(pet.model_copy(update={"is_memorial": True}))
+
+    with pytest.raises(PetInMemoriesError):
+        service.execute(VetSummaryInput(owner_id="owner-1", conversation_id=conversation.id))
+    assert client.requests == []

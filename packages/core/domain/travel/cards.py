@@ -15,7 +15,7 @@ the link to the official source remains.
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
@@ -85,10 +85,6 @@ class TravelCard(BaseModel):
         if age > OLD_AFTER_DAYS:
             return "old"
         return "fresh"
-
-    def expires_on(self) -> date:
-        """The day after which the app warns that the card may be out of date."""
-        return self.checked_on + timedelta(days=OLD_AFTER_DAYS)
 
 
 def load_travel_cards(

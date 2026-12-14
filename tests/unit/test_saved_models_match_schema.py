@@ -25,7 +25,6 @@ from types import ModuleType
 import pytest
 from pydantic import BaseModel
 
-from packages.core.application.ports.answer_cache_repository import CachedAnswer
 from packages.core.domain.consent.models import AccountConsents
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import Conversation
@@ -34,6 +33,7 @@ from packages.core.domain.device.models import UserDevice
 from packages.core.domain.dog_walk.models import WalkSession
 from packages.core.domain.events.submission import EventSubmission
 from packages.core.domain.feedback.models import ChatResponseReport
+from packages.core.domain.marketplace.content_review import ListingDecision, ListingReview
 from packages.core.domain.marketplace.messaging import (
     MarketplaceConversation,
     MarketplaceConversationReport,
@@ -92,6 +92,16 @@ SAVED_MODELS: dict[tuple[str, str], tuple[type[BaseModel], str, frozenset[str]]]
         Conversation,
         "conversations",
         frozenset({"last_message_at"}),
+    ),
+    ("supabase_listing_reviews.py", "SupabaseListingReviewRepository.save"): (
+        ListingReview,
+        "marketplace_listing_reviews",
+        frozenset(),
+    ),
+    ("supabase_listing_reviews.py", "SupabaseListingReviewRepository.log_decision"): (
+        ListingDecision,
+        "marketplace_listing_decision_log",
+        frozenset(),
     ),
     ("supabase_repositories.py", "SupabaseReminderRepository.save"): (
         Reminder,
@@ -161,11 +171,6 @@ SAVED_MODELS: dict[tuple[str, str], tuple[type[BaseModel], str, frozenset[str]]]
     ("supabase_repositories.py", "SupabaseChatAttachmentRepository.save"): (
         ChatAttachment,
         "chat_attachments",
-        frozenset(),
-    ),
-    ("supabase_repositories.py", "SupabaseAnswerCacheRepository.put"): (
-        CachedAnswer,
-        "chat_answer_cache",
         frozenset(),
     ),
     ("supabase_event_submissions.py", "SupabaseEventSubmissionRepository.add"): (

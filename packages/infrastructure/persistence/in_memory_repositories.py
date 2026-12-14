@@ -1,10 +1,7 @@
+import threading
 from datetime import date, datetime
 
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
-from packages.core.application.ports.answer_cache_repository import (
-    AnswerCacheRepository,
-    CachedAnswer,
-)
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
 from packages.core.application.ports.chat_response_report_repository import (
     ChatResponseReportRepository,
@@ -17,6 +14,10 @@ from packages.core.application.ports.llm_usage_repository import LlmUsageReposit
 from packages.core.application.ports.local_activity_repository import LocalActivityRepository
 from packages.core.application.ports.marketplace_listing_repository import (
     MarketplaceListingRepository,
+)
+from packages.core.application.ports.message_key_repository import (
+    MessageKey,
+    MessageKeyRepository,
 )
 from packages.core.application.ports.owner_contact_lookup import OwnerContact, OwnerContactLookup
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
@@ -34,20 +35,29 @@ from packages.core.application.ports.user_location_repository import UserLocatio
 from packages.core.application.ports.weight_measurement_repository import (
     WeightMeasurementRepository,
 )
-from packages.core.domain.consent.models import AccountConsents
+from packages.core.domain.consent.models import AccountConsents, ConsentRecord
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import Conversation
 from packages.core.domain.coverage.models import RadarCoverage
 from packages.core.domain.device.models import UserDevice
 from packages.core.domain.dog_walk.models import WalkSession
 from packages.core.domain.feedback.models import ChatResponseReport, ChatResponseReportCounter
+from packages.core.domain.geo.bounding_box import GeoBox
 from packages.core.domain.geo.models import UserLocation
 from packages.core.domain.llm_usage.models import LlmUsageEvent, ModelDailyUsage
 from packages.core.domain.local_activity.models import LocalActivity
-from packages.core.domain.marketplace.models import ListingReport, MarketplaceListing
+from packages.core.domain.marketplace.models import (
+    ListingCategory,
+    ListingReport,
+    MarketplaceListing,
+)
 from packages.core.domain.medical_record.models import ClinicalEvent, PetCondition
 from packages.core.domain.pet_profile.models import PetProfile
-from packages.core.domain.pet_profile.weight_measurement import WeightMeasurement
+from packages.core.domain.pet_profile.weight_measurement import (
+    EARLIEST_WEIGHT_DATE,
+    WeightMeasurement,
+    latest_allowed_date,
+)
 from packages.core.domain.radar_places.competences import RadarCompetenceClaim
 from packages.core.domain.radar_places.models import (
     RadarCountryCoverage,
@@ -107,6 +117,27 @@ class InMemoryConversationRepository(ConversationRepository):
         ]
         return stale[:limit]
 
+    def list_recent_for_context(
+        self,
+        owner_id: str,
+        pet_id: str,
+        *,
+        exclude_conversation_id: str | None,
+        active_since: datetime,
+        limit: int,
+    ) -> list[Conversation]:
+        recent = [
+            item
+            for item in self._items.values()
+            if item.owner_id == owner_id
+            and item.pet_id == pet_id
+            and item.id != exclude_conversation_id
+            and item.messages
+            and item.messages[-1].created_at >= active_since
+        ]
+        recent.sort(key=lambda item: item.messages[-1].created_at, reverse=True)
+        return recent[:limit]
+
 
 class InMemoryReminderRepository(ReminderRepository):
     def __init__(self) -> None:
@@ -139,6 +170,17 @@ class InMemoryWeightMeasurementRepository(WeightMeasurementRepository):
     ) -> WeightMeasurement | None:
         return self._latest(owner_id, pet_id, with_body_condition=True)
 
+    def recent_for_pet(self, owner_id: str, pet_id: str, limit: int) -> list[WeightMeasurement]:
+        own = [
+            measurement
+            for owner, measurement in self._items
+            if owner == owner_id
+            and measurement.pet_id == pet_id
+            and EARLIEST_WEIGHT_DATE <= measurement.measured_at <= latest_allowed_date()
+        ]
+        # a stable sort keeps the order of the same day
+        return sorted(own, key=lambda measurement: measurement.measured_at)[-limit:]
+
     def _latest(
         self, owner_id: str, pet_id: str, *, with_body_condition: bool
     ) -> WeightMeasurement | None:
@@ -147,6 +189,7 @@ class InMemoryWeightMeasurementRepository(WeightMeasurementRepository):
             for owner, measurement in self._items
             if owner == owner_id
             and measurement.pet_id == pet_id
+            and EARLIEST_WEIGHT_DATE <= measurement.measured_at <= latest_allowed_date()
             and (not with_body_condition or measurement.body_condition is not None)
         ]
         if not own:
@@ -167,6 +210,10 @@ class InMemoryClinicalEventRepository(ClinicalEventRepository):
     def list_by_pet(self, pet_id: str) -> list[ClinicalEvent]:
         return [item for item in self._items if item.pet_id == pet_id]
 
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        wanted = set(attachment_ids)
+        return {item.attachment_id for item in self._items if item.attachment_id in wanted}
+
 
 class InMemoryPetConditionRepository(PetConditionRepository):
     def __init__(self, seed: list[PetCondition] | None = None) -> None:
@@ -179,10 +226,15 @@ class InMemoryPetConditionRepository(PetConditionRepository):
     def list_by_pet(self, pet_id: str) -> list[PetCondition]:
         return [item for item in self._items if item.pet_id == pet_id]
 
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        wanted = set(attachment_ids)
+        return {item.attachment_id for item in self._items if item.attachment_id in wanted}
+
 
 class InMemoryAccountConsentsRepository(AccountConsentsRepository):
     def __init__(self) -> None:
         self._items: dict[str, AccountConsents] = {}
+        self._lock = threading.Lock()
 
     def get(self, owner_id: str) -> AccountConsents | None:
         return self._items.get(owner_id)
@@ -190,6 +242,15 @@ class InMemoryAccountConsentsRepository(AccountConsentsRepository):
     def save(self, account_consents: AccountConsents) -> AccountConsents:
         self._items[account_consents.owner_id] = account_consents
         return account_consents
+
+    def record(self, owner_id: str, consent_key: str, decision: ConsentRecord) -> AccountConsents:
+        with self._lock:
+            known = self._items.get(owner_id) or AccountConsents(owner_id=owner_id)
+            updated = known.model_copy(
+                update={"consents": {**known.consents, consent_key: decision}}
+            )
+            self._items[owner_id] = updated
+            return updated
 
 
 class InMemorySubscriptionRepository(SubscriptionRepository):
@@ -448,12 +509,59 @@ class InMemoryMarketplaceListingRepository(MarketplaceListingRepository):
             if item.status == "active" and (country is None or item.country == country)
         ]
 
+    def list_active_in_box(
+        self, box: GeoBox, category: ListingCategory | None = None
+    ) -> list[MarketplaceListing]:
+        return [
+            item
+            for item in self._items.values()
+            if item.status == "active"
+            and box.contains(item.location)
+            and (category is None or item.category == category)
+        ]
+
     def statuses(self, listing_ids: list[str]) -> dict[str, str]:
         return {
             item_id: self._items[item_id].status
             for item_id in listing_ids
             if item_id in self._items
         }
+
+    def list_by_owner(self, owner_id: str, limit: int) -> list[MarketplaceListing]:
+        mine = [item for item in self._items.values() if item.owner_id == owner_id]
+        mine.sort(key=lambda item: item.created_at, reverse=True)
+        return mine[:limit]
+
+    def delete(self, listing_id: str) -> None:
+        self._items.pop(listing_id, None)
+
+    def list_after(self, listing_id: str, limit: int) -> list[MarketplaceListing]:
+        ids = sorted(item_id for item_id in self._items if item_id > listing_id)
+        return [self._items[item_id] for item_id in ids[:limit]]
+
+    def set_photos(self, listing_id: str, photo_urls: list[str]) -> None:
+        listing = self._items.get(listing_id)
+        if listing is not None:
+            self._items[listing_id] = listing.model_copy(update={"photo_urls": photo_urls})
+
+    def list_hidden(self, limit: int) -> list[MarketplaceListing]:
+        hidden = [
+            item for item in self._items.values() if item.status in ("removed", "removed_policy")
+        ]
+        hidden.sort(key=lambda item: item.updated_at)
+        return hidden[:limit]
+
+    def record_reports(self, listing_id: str, count: int, *, hide: bool) -> None:
+        listing = self._items.get(listing_id)
+        if listing is None:
+            return
+        updates: dict[str, object] = {"report_count": count}
+        if hide and listing.status in ("active", "reserved"):
+            updates["status"] = "removed"
+        self._items[listing_id] = listing.model_copy(update=updates)
+
+    def list_by_ids(self, listing_ids: list[str]) -> list[MarketplaceListing]:
+        return [self._items[item_id] for item_id in set(listing_ids) if item_id in self._items]
 
 
 class InMemoryListingReportRepository(ListingReportRepository):
@@ -466,6 +574,9 @@ class InMemoryListingReportRepository(ListingReportRepository):
 
     def list_by_listing(self, listing_id: str) -> list[ListingReport]:
         return [item for item in self._items if item.listing_id == listing_id]
+
+    def list_by_listings(self, listing_ids: list[str]) -> list[ListingReport]:
+        return [item for item in self._items if item.listing_id in set(listing_ids)]
 
 
 class InMemoryChatResponseReportRepository(ChatResponseReportRepository):
@@ -514,11 +625,18 @@ class InMemoryChatAttachmentRepository(ChatAttachmentRepository):
     def list_by_conversation(self, conversation_id: str) -> list[ChatAttachment]:
         return [a for a in self._items.values() if a.conversation_id == conversation_id]
 
-    def list_orphans_before(self, cutoff: datetime, *, limit: int = 200) -> list[ChatAttachment]:
-        orphans = [
-            a for a in self._items.values() if a.conversation_id is None and a.created_at < cutoff
-        ]
-        return orphans[:limit]
+    def list_orphans_before(
+        self, cutoff: datetime, *, limit: int = 200, offset: int = 0
+    ) -> list[ChatAttachment]:
+        orphans = sorted(
+            (
+                a
+                for a in self._items.values()
+                if a.conversation_id is None and a.created_at < cutoff
+            ),
+            key=lambda a: (a.created_at, a.id),
+        )
+        return orphans[offset : offset + limit]
 
     def delete(self, attachment_id: str) -> None:
         self._items.pop(attachment_id, None)
@@ -567,10 +685,6 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
             if start <= d <= end
         ]
 
-    def mark_exhausted(self, model: str, day: date, until: datetime) -> None:
-        usage = self._daily.setdefault((day, model), ModelDailyUsage(day=day, model=model))
-        usage.exhausted_until = until
-
     def add_user_message(self, owner_id: str, day: date) -> int:
         return self.add_user_usage(owner_id, day, "messages")
 
@@ -580,6 +694,20 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
         counters[kind] = counters.get(kind, 0) + 1
         self._user_messages[key] = counters.get("messages", 0)
         return counters[kind]
+
+    def remove_user_usage(self, owner_id: str, day: date, kind: str) -> int:
+        key = (owner_id, day)
+        counters = self._user_usage.setdefault(key, {})
+        counters[kind] = max(0, counters.get(kind, 0) - 1)
+        self._user_messages[key] = counters.get("messages", 0)
+        return counters[kind]
+
+    def user_usage_between(self, owner_id: str, start: date, end: date, kind: str) -> int:
+        return sum(
+            counters.get(kind, 0)
+            for (owner, day), counters in self._user_usage.items()
+            if owner == owner_id and start <= day <= end
+        )
 
     def cleanup(self, today: date, *, usage_days: int, user_days: int) -> dict[str, int]:
         kept = [e for e in self.events if (today - e.day).days < usage_days]
@@ -592,23 +720,79 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
         return {"llm_usage": removed_events, "chat_user_daily_usage": len(old_users)}
 
 
-class InMemoryAnswerCacheRepository(AnswerCacheRepository):
+class InMemoryMessageKeyRepository(MessageKeyRepository):
+    """The reservation of a message (QK-03b), in one process: tests, local use, and what two
+    simulated instances share when they are given the same object."""
+
     def __init__(self) -> None:
-        self._items: dict[str, CachedAnswer] = {}
+        self._lock = threading.Lock()
+        self._items: dict[tuple[str, str], MessageKey] = {}
 
-    def get(self, key: str) -> CachedAnswer | None:
-        return self._items.get(key)
+    def claim(
+        self, owner_id: str, client_message_id: str, conversation_id: str, now: datetime
+    ) -> MessageKey | None:
+        with self._lock:
+            existing = self._items.get((owner_id, client_message_id))
+            if existing is not None:
+                return existing.model_copy()
+            self._items[(owner_id, client_message_id)] = MessageKey(
+                owner_id=owner_id,
+                client_message_id=client_message_id,
+                conversation_id=conversation_id,
+                claimed_at=now,
+                claimed_at_raw=now.isoformat(),
+            )
+            return None
 
-    def put(self, answer: CachedAnswer) -> None:
-        self._items[answer.key] = answer
+    def retake(
+        self,
+        key: MessageKey,
+        conversation_id: str,
+        now: datetime,
+        *,
+        require_unanswered: bool,
+    ) -> bool:
+        with self._lock:
+            current = self._items.get((key.owner_id, key.client_message_id))
+            if current is None or current.claimed_at != key.claimed_at:
+                return False
+            if require_unanswered and current.answered_reply_id is not None:
+                return False
+            self._items[(key.owner_id, key.client_message_id)] = MessageKey(
+                owner_id=key.owner_id,
+                client_message_id=key.client_message_id,
+                conversation_id=conversation_id,
+                claimed_at=now,
+                claimed_at_raw=now.isoformat(),
+            )
+            return True
 
-    def count_hit(self, key: str) -> None:
-        cached = self._items.get(key)
-        if cached is not None:
-            cached.hits += 1
+    def mark_answered(
+        self, owner_id: str, client_message_id: str, reply_id: str, claimed_at: datetime
+    ) -> None:
+        with self._lock:
+            current = self._items.get((owner_id, client_message_id))
+            if current is not None and current.claimed_at == claimed_at:
+                current.answered_reply_id = reply_id
 
-    def purge_expired(self, now: datetime) -> int:
-        expired = [key for key, cached in self._items.items() if cached.is_expired(now)]
-        for key in expired:
-            del self._items[key]
-        return len(expired)
+    def release(self, owner_id: str, client_message_id: str, claimed_at: datetime) -> None:
+        with self._lock:
+            current = self._items.get((owner_id, client_message_id))
+            if (
+                current is not None
+                and current.claimed_at == claimed_at
+                and current.answered_reply_id is None
+            ):
+                del self._items[(owner_id, client_message_id)]
+
+    def purge_before(self, cutoff: datetime) -> int:
+        with self._lock:
+            old = [key for key, item in self._items.items() if item.claimed_at < cutoff]
+            for key in old:
+                del self._items[key]
+            return len(old)
+
+    def keys_of(self, owner_id: str) -> list[MessageKey]:
+        """For tests: the keys of one owner."""
+        with self._lock:
+            return [item.model_copy() for item in self._items.values() if item.owner_id == owner_id]

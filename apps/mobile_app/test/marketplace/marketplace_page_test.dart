@@ -1,3 +1,4 @@
+import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 import 'package:vet_app_mobile/shared/widgets/short_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -256,14 +257,51 @@ void main() {
     expect(find.text('Pallina vicina'), findsNothing);
     expect(find.text('Gioco lontano'), findsNothing);
     expect(find.textContaining('Imposta la tua posizione'), findsOneWidget);
-    final chip = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '10 km'));
-    expect(chip.onSelected, isNull);
+    // Nothing to measure from: the distances are not there, rather than pale.
+    expect(find.widgetWithText(ChoiceChip, '10 km'), findsNothing);
 
     // The button leads straight to Impostazioni → Località.
     HomeShellNavigation.consumeLocationScroll();
     await tester.tap(find.byKey(const ValueKey('marketplace-set-location')));
     expect(find.widgetWithText(FilledButton, 'Imposta la posizione'), findsOneWidget);
     expect(HomeShellNavigation.consumeLocationScroll(), isTrue);
+  });
+
+  for (final size in const [Size(390, 844), Size(320, 568)]) {
+    testWidgets('without a position no floating button covers the set-location one '
+        '(${size.width.toInt()} px)', (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MarketplacePage(
+            repository: MarketplaceRepository.inMemory(_listings()),
+            referenceLoader: () async => null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Round 2: the floating "Nuovo annuncio" sat on half of "Imposta la posizione".
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final setLocation = find.byKey(const ValueKey('marketplace-set-location'));
+      final newListing = find.byKey(const ValueKey('marketplace-new-listing-inline'));
+      await tester.scrollUntilVisible(
+        newListing,
+        100,
+        scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget(newListing), isA<OutlinedButton>(), reason: 'not a second filled one');
+      expect(tester.getRect(setLocation).overlaps(tester.getRect(newListing)), isFalse);
+      expect(tester.getRect(newListing).top, greaterThan(tester.getRect(setLocation).bottom));
+    });
+  }
+
+  testWidgets('with a position the new ad floats and is not repeated in the page', (tester) async {
+    await _pumpPage(tester, reference: _me);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byKey(const ValueKey('marketplace-new-listing-inline')), findsNothing);
   });
 
   testWidgets('with a position there is no set-location button', (tester) async {
@@ -308,6 +346,17 @@ void main() {
   testWidgets('the map button is available once listings are loaded', (tester) async {
     await _pumpPage(tester, reference: _me);
     expect(find.widgetWithText(TextButton, 'Mappa'), findsOneWidget);
+  });
+
+  testWidgets('the map button is in the body, not in the header that holds the title',
+      (tester) async {
+    await _pumpPage(tester, reference: _me);
+    final map = find.widgetWithText(TextButton, 'Mappa');
+    expect(map, findsOneWidget);
+    final header = find.byType(PageHeader);
+    expect(header, findsOneWidget);
+    expect(find.descendant(of: header, matching: map), findsNothing);
+    expect(find.descendant(of: header, matching: find.byIcon(Icons.map_outlined)), findsNothing);
   });
 
   group('listing detail', () {

@@ -12,6 +12,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../../account_consents/data/account_consents_remote_data_source.dart';
+import '../../../account_consents/data/signup_consents.dart';
 import '../../../account_consents/domain/account_consent_models.dart';
 import '../../../account_consents/presentation/pages/consent_choices_page.dart';
 import '../../../billing/data/subscription_remote_data_source.dart';
@@ -27,6 +28,7 @@ import '../../../age/presentation/pages/underage_notice_page.dart';
 import '../../../age/presentation/widgets/birth_date_form.dart';
 import '../widgets/auth_widgets.dart';
 import '../widgets/phone_number_field.dart';
+import '../widgets/resend_confirmation_button.dart';
 import 'legal_text_page.dart';
 import 'login_page.dart';
 
@@ -56,7 +58,7 @@ class _TermsAcceptanceTextState extends State<_TermsAcceptanceText> {
 
   @override
   Widget build(BuildContext context) {
-    const base = TextStyle(
+    final base = TextStyle(
         fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text);
     final link = base.copyWith(
         color: AppColors.primary, decoration: TextDecoration.underline);
@@ -120,6 +122,8 @@ class _RegisterPageState extends State<RegisterPage> {
   String Function(AppLocalizations) _title = (_) => '';
   String Function(AppLocalizations) _message = (_) => '';
   bool _hasValidated = false;
+  // Set when the account exists but waits for the e-mail link: the address it went to.
+  String? _confirmationSentTo;
   String Function()? _emailServerError;
   String Function()? _passwordServerError;
 
@@ -149,6 +153,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     setState(() {
       _isLoading = true;
+      _confirmationSentTo = null;
       _emailServerError = null;
       _passwordServerError = null;
       _status = AuthBannerStatus.loading;
@@ -182,6 +187,18 @@ class _RegisterPageState extends State<RegisterPage> {
         if (error.code == 'sign_up_confirmation_required' && _birthDate != null) {
           unawaited(AgeStore.instance.rememberPending(_birthDate!));
         }
+        if (error.code == 'sign_up_confirmation_required') {
+          // Not a failure: the e-mail with the link is on its way.
+          final sentTo = _emailController.text.trim();
+          setState(() {
+            _isLoading = false;
+            _confirmationSentTo = sentTo;
+            _status = AuthBannerStatus.info;
+            _title = (l10n) => l10n.authRegisterCheckEmailTitle;
+            _message = (l10n) => l10n.authRegisterCheckEmailMessage(sentTo);
+          });
+          return false;
+        }
         final presented = presentAuthError(error);
         setState(() {
           _isLoading = false;
@@ -209,17 +226,8 @@ class _RegisterPageState extends State<RegisterPage> {
       // feature entirely).
       // Awaited, so the acceptance is on record before the first calls that follow
       // (the server can refuse them with `consent_required` until it is).
-      final consentsDataSource = HttpAccountConsentsRemoteDataSource();
-      await Future.wait([
-        consentsDataSource.setConsent(
-          consentKey: AccountConsentKeys.termsOfService,
-          granted: true,
-        ),
-        consentsDataSource.setConsent(
-          consentKey: AccountConsentKeys.privacyPolicy,
-          granted: true,
-        ),
-      ]);
+      // One after the other (the server kept only one of two parallel calls).
+      await SignUpConsents.send(HttpAccountConsentsRemoteDataSource());
 
       // The declared date goes to the backend now that a session exists; if
       // that fails it waits on the phone and is sent at the next start.
@@ -330,6 +338,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   status: _status!,
                   title: _title(context.l10n),
                   message: _message(context.l10n)),
+            if (_confirmationSentTo != null)
+              ResendConfirmationButton(
+                email: _confirmationSentTo!,
+                resend: _authRepository.resendConfirmation,
+                startWaiting: true,
+              ),
             PhoneNumberField(
               controller: _phone,
               label: context.l10n.authPhoneLabel,

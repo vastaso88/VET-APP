@@ -1,8 +1,7 @@
-"""Plan "fratello maggiore", stage 4 (2026-11-10): only the message that opens a
-topic counts as a question of the plan. Replies to the chat's own questions,
-the second try after "Non mi ha aiutato" and urgencies do not. Read only from
-the conversation's state, never from a field the app sends. The counters are
-Pricing's (llm_budget.py): a continuation has its own ceiling there."""
+"""Since 2026-12-13 EVERY message is a question of the plan: a reply to the chat's own
+questions, the second try after "Non mi ha aiutato" and the reply to the record-consent question
+count like any other. Only the fixed urgency replies never do. (Before, a continuation was not a
+question and had its own daily ceiling: that ceiling is gone.) The counters are in llm_budget.py."""
 
 from __future__ import annotations
 
@@ -99,7 +98,7 @@ def test_after_a_courtesy_question_the_next_message_counts() -> None:
     assert result.mode == LIMIT_MODE
 
 
-def test_the_answer_to_an_anamnesis_question_does_not_count() -> None:
+def test_the_answer_to_an_anamnesis_question_counts_too() -> None:
     orchestrator, _ = _setup()
     _ask(orchestrator, QUESTION)
 
@@ -110,7 +109,7 @@ def test_the_answer_to_an_anamnesis_question_does_not_count() -> None:
         anamnesis=True,
     )
 
-    assert result.mode != LIMIT_MODE
+    assert result.mode == LIMIT_MODE
 
 
 def test_a_new_topic_after_an_anamnesis_question_counts() -> None:
@@ -144,7 +143,7 @@ def test_the_anamnesis_flag_never_leaves_the_backend() -> None:
     assert "awaiting_anamnesis" not in dump
 
 
-def test_the_second_try_after_the_button_is_not_a_question() -> None:
+def test_the_second_try_after_the_button_counts_too() -> None:
     orchestrator, _ = _setup()
     _ask(orchestrator, "Toby ha la diarrea da due giorni, cosa faccio?")
 
@@ -156,16 +155,16 @@ def test_the_second_try_after_the_button_is_not_a_question() -> None:
         escalate=True,
     )
 
-    assert result.mode != LIMIT_MODE
+    assert result.mode == LIMIT_MODE
 
 
-def test_the_reply_to_the_record_consent_question_is_not_a_question() -> None:
+def test_the_reply_to_the_record_consent_question_counts_too() -> None:
     orchestrator, _ = _setup()
     _ask(orchestrator, QUESTION)
 
     result = _ask(orchestrator, "sì", consent_pending=True)
 
-    assert result.mode != LIMIT_MODE
+    assert result.mode == LIMIT_MODE
 
 
 def test_an_urgency_is_never_a_question_of_the_plan() -> None:

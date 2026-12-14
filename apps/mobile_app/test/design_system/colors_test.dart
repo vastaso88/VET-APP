@@ -59,11 +59,20 @@ void main() {
       'mutedText on surface': (AppColors.mutedText, AppColors.surface, 4.5),
       'mutedText on white': (AppColors.mutedText, AppColors.surfaceElevated, 4.5),
       'onPrimary on primary': (AppColors.onPrimary, AppColors.primary, 4.5),
-      'onPrimary on primaryStrong': (AppColors.onPrimary, AppColors.primaryStrong, 4.5),
       'primary on background': (AppColors.primary, AppColors.background, 4.5),
       'primary on secondarySoft': (AppColors.primary, AppColors.secondarySoft, 4.5),
       'primary on primarySoft': (AppColors.primary, AppColors.primarySoft, 4.5),
-      'primaryStrong on secondarySoft': (AppColors.primaryStrong, AppColors.secondarySoft, 4.5),
+      'primary on white': (AppColors.primary, AppColors.surfaceElevated, 4.5),
+      for (final (name, ground) in [
+        ('the page', AppColors.background),
+        ('the deep page', AppColors.backgroundDeep),
+        ('a card', AppColors.surface),
+        ('its own fill', AppColors.surfaceElevated),
+        ('a soft panel', AppColors.secondarySoft),
+        ('a chosen panel', AppColors.primarySoft),
+        ('a warning panel', AppColors.warningSoft),
+      ])
+        'edge of a field or a pill on $name': (AppColors.borderStrong, ground, 3.0),
       'secondaryStrong on secondarySoft': (AppColors.secondaryStrong, AppColors.secondarySoft, 4.5),
       'secondaryStrong on background': (AppColors.secondaryStrong, AppColors.background, 4.5),
       'danger on background': (AppColors.danger, AppColors.background, 4.5),
@@ -111,9 +120,5 @@ void main() {
             reason: 'categories $i and $j must stay distinguishable');
       }
     }
-  });
-
-  test('the page gradient is the same three steps everywhere', () {
-    expect(AppColors.backgroundGradient, [AppColors.surface, AppColors.background, AppColors.backgroundDeep]);
   });
 }

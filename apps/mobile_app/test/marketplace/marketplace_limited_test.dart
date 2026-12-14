@@ -49,7 +49,7 @@ Map<String, dynamic> _limitedRow(String id, {double distanceKm = 2.5}) => {
 
 MockClient _limitedBackend() => MockClient((request) async {
       final path = request.url.path;
-      if (path == '/marketplace/listings') {
+      if (path == '/marketplace/listings/nearby') {
         return http.Response(
           jsonEncode({
             'listings': [_limitedRow('ad-near', distanceKm: 2.5), _limitedRow('ad-far', distanceKm: 40)],

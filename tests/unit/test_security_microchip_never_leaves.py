@@ -4,7 +4,6 @@ provider, nor the external literature services, on any path."""
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
 
 from llm_fakes import RecordingLLMClient
 
@@ -20,7 +19,7 @@ from packages.core.application.services.evidence_query_normalizer import (
     EvidenceQueryNormalizer,
 )
 from packages.core.application.services.vet_summary import VetSummaryInput, VetSummaryService
-from packages.core.domain.conversation.answer_cache import normalize_question
+from packages.core.domain.conversation.general_question import normalize_question
 from packages.core.domain.conversation.models import ChatMessage, Conversation
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.pet_profile.models import PetProfile
@@ -161,11 +160,12 @@ def test_a_document_text_is_summarized_without_the_microchip() -> None:
     assert "12/03/2026" in request.user_prompt
 
 
-def test_the_answer_cache_key_carries_no_microchip() -> None:
+def test_a_question_with_a_microchip_is_never_a_general_curiosity() -> None:
+    """The anonymizer changes it, so the orchestrator answers it as this animal's case
+    (general_question.py; the shared answer cache that once keyed on it is gone)."""
+    question = f"Il microchip {CHIP} va registrato?"
     text = (
-        RuleBasedPiiAnonymizer()
-        .anonymize(PiiAnonymizationRequest(text=f"Il microchip {CHIP} va registrato?"))
-        .anonymized_text
+        RuleBasedPiiAnonymizer().anonymize(PiiAnonymizationRequest(text=question)).anonymized_text
     )
-    key: Any = normalize_question(text)
-    _assert_clean(str(key))
+    _assert_clean(normalize_question(text))
+    assert normalize_question(text) != normalize_question(question)

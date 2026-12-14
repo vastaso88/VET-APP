@@ -1,5 +1,7 @@
 # Prezzi per paese: studio e proposta
 
+**13 dicembre 2026: i prezzi di riferimento qui sotto sono superati.** Valgono quelli del foglio «Previsione costi Quokka»; la tabella per paese va rifatta su quelli.
+
 Stato: proposta del 2026-11-06, da approvare. I prezzi di riferimento sono quelli decisi per l'Italia ([02_brief](02_brief_app_per_analisi_pricing.md) §5): mensili Plus 4,59 €, Pro 8,59 €, Ultra 15,59 €; annuali a 10 mensilità (sconto circa 16,6%): 45,99 €, 85,99 €, 155,99 €.
 
 Domanda del proprietario: prezzi diversi in base al paese, più alti dove il potere d'acquisto è maggiore, in proporzione.

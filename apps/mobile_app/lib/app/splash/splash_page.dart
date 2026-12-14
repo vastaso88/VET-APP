@@ -25,9 +25,11 @@ const splashMinDisplay = Duration(seconds: 3);
 const splashHeadSize = 112.0;
 
 /// The most the opening screen waits for the calendar and the news (the
-/// preload) before showing the Home anyway: with no network the app is never
-/// stuck, and the Home shows its own loading states.
-const splashMaxWait = Duration(seconds: 10);
+/// preload) before showing the Home anyway: at most one second past the
+/// minimum time. With a slow network or a server that is just waking up, the
+/// preload goes on behind the Home, which shows its own loading states (the
+/// old 10 s cap kept the logo up for up to 10 s, 3 Dec 2026).
+const splashMaxWait = Duration(seconds: 4);
 
 class SplashPage extends StatefulWidget {
   const SplashPage({
@@ -56,7 +58,7 @@ class SplashPage extends StatefulWidget {
   /// and the last subscription check (same owner, a few days at most) gave
   /// access - or null for the normal flow. The preload and the real gate then
   /// run in the background; a refusal still lands on the paywall. Defaults to
-  /// [WarmStartStore.warmTab] for the signed-in owner.
+  /// [WarmStartStore.hasRecentAccess] for the signed-in owner (always tab 0).
   final Future<int?> Function()? warmTab;
 
   final Duration minDisplay;
@@ -144,9 +146,9 @@ class _SplashPageState extends State<SplashPage> {
     final ownerId = CurrentUser.get()?.id;
     if (ownerId == null) return null;
     // A launch is a new process (the old one was killed): always Home. The
-    // saved tab is not used any more; only "access confirmed recently" counts.
-    final saved = await const WarmStartStore().warmTab(ownerId);
-    return saved == null ? null : 0;
+    // tab is not saved any more; only "access confirmed recently" counts.
+    final recent = await const WarmStartStore().hasRecentAccess(ownerId);
+    return recent ? 0 : null;
   }
 
   Future<void> _rememberAccess(String destination) async {

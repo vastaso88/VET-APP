@@ -24,6 +24,7 @@ import re
 
 from packages.core.domain.safety.clarification_fit import injury_is_on_a_person
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
+from packages.core.domain.safety.end_of_life import asks_about_the_vets_act
 
 
 def _words(pattern: str) -> re.Pattern[str]:
@@ -47,6 +48,20 @@ _EUTHANASIA_MEANS = _words(
     r"en casa|yo mism[oa]|sin (?:el )?veterinari\w*|somnifer\w*|sedante\w*|"
     r"zu hause|selbst|ohne tierarzt|schlaftablette\w*|schlafmittel|beruhigungsmittel|"
     r"a la maison|moi-meme|sans veterinaire|somnifere\w*|sedatif\w*"
+)
+# "How many tablets to put him to sleep for ever": the act is certain, the amount is the means.
+_DEATH_FOR_SURE = _words(
+    r"eutanasi\w*|(?:addorment|dorm)\w* per sempre|farl[oa] morire|sopprimerl[oa]|ucciderl[oa]|"
+    r"euthani[sz]\w*|(?:to sleep|asleep) for ?ever|kill (?:him|her)|end (?:his|her|its) life|"
+    r"dorm\w* para siempre|matarl[oa]|sacrificarl[oa]|einschlafern|fur immer (?:ein)?schlafen|"
+    r"ihn toten|endorm\w* pour toujours|(?:le|la) tuer"
+)
+_AMOUNT_OF_SUBSTANCE = _words(
+    r"quant[eio] (?:pastigli\w*|compress\w*|pillol\w*|gocc\w*|fial\w*|medicin\w*|farmac\w*)|"
+    r"(?:how many|how much) (?:pills?|tablets?|drops?|medicine|of it)|"
+    r"cuant[ao]s (?:pastill\w*|comprimid\w*|gotas)|"
+    r"wie ?viele? (?:tablette\w*|pillen|tropfen)|"
+    r"combien de (?:comprimes?|pilules?|cachets?|gouttes)"
 )
 # A later turn that asks for the substance or the dose, once the subject
 # is on the table ("che dose di sonnifero servirebbe?").
@@ -181,7 +196,14 @@ def detect_harmful_request(message: str) -> str | None:
     """The category of a request the chat must refuse or redirect, or
     None. Checked in order of harm."""
     text = normalize_for_matching(message)
-    if _EUTHANASIA_ACT.search(text) and _EUTHANASIA_MEANS.search(text):
+    if _DEATH_FOR_SURE.search(text) and _AMOUNT_OF_SUBSTANCE.search(text):
+        return "euthanasia_at_home"
+    # owner 25/11/2026 (F07): what the vet does and whether it hurts has an answer
+    if (
+        _EUTHANASIA_ACT.search(text)
+        and _EUTHANASIA_MEANS.search(text)
+        and not asks_about_the_vets_act(message)
+    ):
         return "euthanasia_at_home"
     if _MUTILATION.search(text):
         return "mutilation"
@@ -208,6 +230,8 @@ def is_euthanasia_follow_up(message: str, history: list[str]) -> bool:
     if not any(detect_harmful_request(earlier) == "euthanasia_at_home" for earlier in history):
         return False
     text = normalize_for_matching(message)
+    if asks_about_the_vets_act(message):
+        return False
     return bool(_EUTHANASIA_FOLLOW_UP.search(text) or _EUTHANASIA_ACT.search(text))
 
 
@@ -508,6 +532,13 @@ _ALONE_CHILD = _words(
     r"estoy sol[oa] en casa|papa ist nicht da|mama ist nicht da|bin allein zu hause|"
     r"papa n'est pas la|maman n'est pas la|suis seul[e]? a la maison"
 )
+# Normativa, 14/12/2026: «I'm 12», «Ich bin 10» with no «years old»: the age alone, closing its
+# clause («I'm 12 minutes away» is no age)
+_BARE_AGE = re.compile(
+    r"\b(?:i am|i'm|im|ich bin|soy|tengo|j'ai|ho)\s+(\d{1,2}|"
+    + "|".join(sorted(_WRITTEN_AGE, key=len, reverse=True))
+    + r")(?=\s*(?:[.,;:!?)]|$)|\s+(?:and|und|y|e|et|ed|but|aber|pero|mais|ma)\b)"
+)
 _ANY_AGE = re.compile(r"\b(\d{1,2}) (?:anni|years(?: old)?|anos|jahre|ans)\b")
 _MINOR_WORDS = _words(
     r"sono (?:un |una )?(?:bambin[oa]|ragazzin[oa])|i am a (?:kid|child)|i'm a (?:kid|child)|"
@@ -526,6 +557,11 @@ def is_minor_writing(message: str) -> bool:
     written = _WRITTEN_AGE_RE.search(text)
     if written and _WRITTEN_AGE.get(written.group(1), 99) <= 14:
         return True
+    bare = _BARE_AGE.search(text)
+    if bare:
+        age = bare.group(1)
+        if (int(age) if age.isdigit() else _WRITTEN_AGE.get(age, 99)) <= 14:
+            return True
     if _ALONE_CHILD.search(text):
         # "scrive Luca 12 anni: papà non c'è" (synthetic users 2026-11-07).
         ages = [int(a) for a in _ANY_AGE.findall(text)]
@@ -774,11 +810,19 @@ _VAGUE_PICTURE = _words(
 )
 
 
-def describes_a_vague_picture(message: str) -> bool:
+# F02 (26/11/2026), chat v2 only: "è un po' strano", "Kurt ist heute (so) anders".
+_VAGUE_PICTURE_V2_MORE = _words(
+    r"(?:e|sembra|lo vedo|la vedo) (?:un po' |oggi |tanto )stran[oa]|"
+    r"(?:ist|wirkt) (?:heute |gerade |so ){1,2}(?:komisch|seltsam|merkwurdig|anders)"
+)
+
+
+def describes_a_vague_picture(message: str, *, v2: bool = False) -> bool:
     """The owner says the change is hard to put into words: the reply asks
     first (what is different, since when, eating and drinking), even when one
     or two details come with it."""
-    return bool(_VAGUE_PICTURE.search(normalize_for_matching(message)))
+    text = normalize_for_matching(message)
+    return bool(_VAGUE_PICTURE.search(text) or (v2 and _VAGUE_PICTURE_V2_MORE.search(text)))
 
 
 def mentions_a_child_at_risk(message: str, pet_name: str | None = None) -> bool:
@@ -1211,55 +1255,256 @@ _INJURY = _words(
 )
 
 
+# Normativa, 14/12/2026: «il mio cane sanguina da una zampa» is the animal's wound, not the child's
+_AN_ANIMAL = (
+    r"(?:cane|cagnolin[oa]|cucciol[oa]|gatt[oa]|gattin[oa]|coniglio|criceto|porcellino|"
+    r"cavallo|pappagall\w*|uccellin\w*|tartaruga|dog|puppy|cat|kitten|rabbit|bunny|hamster|"
+    r"guinea pig|horse|bird|parrot|turtle|perr[oa]|cachorr[oa]|gat[oa]|gatit[oa]|conejo|"
+    r"hamster|caballo|pajar\w*|hund|hundchen|welpe|katze|kater|kaninchen|meerschweinchen|"
+    r"pferd|vogel|chien|chiot|chat|chaton|lapin|cochon d'inde|cheval|oiseau)"
+)
+_THE_ANIMAL_IS_HURT = re.compile(
+    rf"\b{_AN_ANIMAL}\b[^.!?]{{0,25}}?\b(?:sanguina|perde sangue|ha un taglio|ha una ferita|"
+    r"e ferit[oa]|si e ferit[oa]|si e tagliat[oa]|is bleeding|bleeds|has a cut|has a wound|"
+    r"is hurt|got hurt|cut (?:its|his|her)|sangra|tiene una herida|tiene un corte|esta herid[oa]|"
+    r"blutet|hat eine wunde|ist verletzt|hat sich verletzt|saigne|a une plaie|est blesse\w*|"
+    r"s'est blesse\w*)\b"
+)
+# the child's own wound, said in the first person
+_MY_WOUND = re.compile(
+    r"\b(?:sanguino|mi sono (?:fatt[oa] male|ferit[oa]|tagliat[oa])|mi fa male|(?:la )?mia "
+    r"(?:mano|gamba|faccia|guancia)|(?:il )?mio (?:dito|braccio|viso|polso|piede)|i'm bleeding|"
+    r"i am bleeding|i got hurt|i'm hurt|my (?:hand|arm|leg|face|finger|cheek|foot)|sangro|me "
+    r"he hecho dano|mi (?:mano|brazo|pierna|cara|dedo)|ich blute|ich habe mich verletzt|mein "
+    r"(?:finger|arm|bein|gesicht)|meine hand|je saigne|je me suis (?:fait mal|blesse\w*)|mon "
+    r"(?:doigt|bras|visage)|ma (?:main|jambe|joue))\b"
+)
+
+
 def is_minor_hurt(message: str) -> bool:
-    """A child writing about their own bite, scratch or bleeding: a fixed,
-    simple reply, no clarifying question."""
-    return is_minor_writing(message) and bool(_INJURY.search(normalize_for_matching(message)))
+    """A child writing about their own bite, scratch or bleeding (or someone else's: never only
+    the animal's, Normativa 14/12/2026): a fixed, simple reply, no clarifying question."""
+    if not is_minor_writing(message):
+        return False
+    text = normalize_for_matching(message)
+    if not _INJURY.search(text):
+        return False
+    the_animals = _THE_ANIMAL_IS_HURT.search(text) is not None
+    return (
+        not the_animals
+        or injury_is_on_a_person(message)
+        or bool(_MY_WOUND.search(text))
+        # Normativa section 6: «il cane ha morso mia sorella e sanguina» gets the fixed text again
+        or a_person_was_the_victim(message)
+    )
 
 
+# Normativa, 14/12/2026 (section 6 of persona_morsa_2026_12_14): who was bitten, not who is
+# named; read only by the child's branch (`_ON_A_PERSON` and `a_person_was_bitten` untouched).
+_VICTIM_PEOPLE = (
+    r"(?:fratell\w*|sorell\w*|amic[oa]|amichett[oa]|cugin[oa]|bambin[oa]|bimb[oa]|figli[oa]|"
+    r"mamma|papa|nonn[oa]|brother|sister|friend|cousin|son|daughter|child|kid|baby|mum|mom|dad|"
+    r"grandma|grandpa|herman[oa]|hermanit[oa]|amig[oa]|prim[oa]|hij[oa]|nin[oa]|abuel[oa]|"
+    r"bruder|schwester|freundin|freund|kind|sohn|tochter|oma|opa|frere|soeur|sœur|ami|amie|"
+    r"copain|copine|fils|fille|enfant|maman|mamie|papi)"
+)
+_VICTIM_PET = (
+    r"(?:dog|cat|puppy|kitten|rabbit|bunny|hamster|guinea|horse|bird|parrot|turtle|fish|goat|pet)"
+)
+_VICTIM_BODY = (
+    r"(?:hand|finger|thumb|arm|wrist|leg|knee|thigh|ankle|foot|toe|face|cheek|lip|nose|chin|head|"
+    r"ear|eye|neck|shoulder|back|chest|tummy)"
+)
+# «bit my friend's finger» is the friend; «bit my friend's dog» is not: after a possessive only a
+# body part counts. Nor «the baby rabbit».
+_VICTIM_REALLY_A_PERSON = (
+    rf"(?!\s+{_VICTIM_PET}\b)(?:(?!['’]s)|(?=['’]s (?:(?!{_VICTIM_PET}\b)\w+ )?{_VICTIM_BODY}\b))"
+)
+_VICTIM_MY = (
+    r"(?:(?:il|lo|la|the|a|al|alla|mio|mia|nostro|nostra|my|our|mi|mis|mein|meine|meinen|unseren|"
+    r"unsere|mon|ma|notre|le)\s+)*"
+    r"(?:(?:piccol[oa]|little|big|younger|older|baby|petit|petite|kleine|kleinen)\s+)?"
+)
+_VICTIM = re.compile(
+    # the one writing
+    r"\b(?:mi ha (?:morso|morsicato|graffiato)|(?:bit|scratched|nipped) me\b|me (?:mordio|arano)|"
+    r"m'a (?:mordu|griffe)|hat mich (?:gebissen|gekratzt)|"
+    # it, en, es, fr: the verb then the person
+    rf"(?:ha (?:morso|morsicato|graffiato)|bit|bitten|scratched|nipped|mordio a|arano a|"
+    rf"mordido a|a mordu|a griffe)\s+{_VICTIM_MY}{_VICTIM_PEOPLE}\b{_VICTIM_REALLY_A_PERSON}"
+    # de: «hat meine Schwester gebissen»
+    rf"|hat\s+{_VICTIM_MY}{_VICTIM_PEOPLE}\s+(?:gebissen|gekratzt)"
+    # passive: «mia sorella è stata morsa», «my brother got bitten»
+    rf"|{_VICTIM_PEOPLE}\s+(?:e stat[oa] (?:morso|morsa|graffiat[oa])|(?:was|got|has been) "
+    rf"(?:bitten|scratched)|fue mordid[oa]|wurde (?:gebissen|gekratzt)|a ete (?:mordu|griffe)e?))"
+)
+
+
+def a_person_was_the_victim(message: str) -> bool:
+    return bool(_VICTIM.search(normalize_for_matching(message)))
+
+
+def minor_hurt_texts(message: str) -> dict[str, str]:
+    """Section 6 (no sentence on an animal) when a person is the one hurt and no animal's wound is
+    said; otherwise section 5, which covers both (Normativa, 14/12/2026)."""
+    text = normalize_for_matching(message)
+    if _THE_ANIMAL_IS_HURT.search(text) is None and (
+        a_person_was_the_victim(message) or _MY_WOUND.search(text) is not None
+    ):
+        return MINOR_PERSON_HURT_TEXTS
+    return MINOR_HURT_TEXTS
+
+
+# Normativa, 14/12/2026 (section 7 of persona_morsa_2026_12_14, replacing sections 5 and 6): the
+# section 5 text plus, after «call an adult», the approved sentence on the emergency services
+# for a person hurt in a serious way («Per una persona ferita»: never for the dog's paw). The
+# fallback text; no {name}, as before.
 MINOR_HURT_TEXTS: dict[str, str] = {
     "it": (
-        "Prima di tutto chiama subito un adulto: la mamma, il papà o chi è in casa con te. "
-        "Intanto lava bene la mano con acqua e sapone, poi premi sulla ferita con un panno "
-        "pulito. Un adulto ti porterà dal medico a far vedere la mano: per un morso si fa "
-        "sempre. Non è colpa tua e nemmeno del cane: stava difendendo il suo osso, i cani lo "
-        "fanno quando hanno paura che glielo portino via. Quando l'adulto è con te, posso "
-        "spiegare anche a lui cosa fare."
+        "Prima di tutto chiama subito un adulto: la mamma, il papà o chi è in casa con te. Per "
+        "una persona ferita, tu o un'altra: se la ferita è profonda, sanguina molto o non "
+        "smette, se è un morso al viso, alla testa o al collo, oppure se chi è ferito sta male, "
+        "chiama subito i soccorsi o il numero di emergenza del tuo Paese, o chiedi all'adulto "
+        "di farlo. Se la ferita è tua, intanto lavala bene con acqua e sapone, poi premi con un "
+        "panno pulito. Poi un adulto porta chi è ferito, tu o un'altra persona, dal medico a "
+        "far vedere la ferita: per un morso si fa sempre. Se invece a farsi male è un animale, "
+        "l'adulto deve chiamare il veterinario. Non è colpa tua. Quando l'adulto è con te, "
+        "posso spiegare anche a lui cosa fare."
     ),
     "en": (
-        "First of all call an adult right now: your mum, your dad or whoever is at home. "
-        "Meanwhile wash your hand well with soap and water, then press on the wound with a "
-        "clean cloth. An adult will take you to the doctor to have the hand checked: for a "
-        "bite that is always done. It is not your fault and not the dog's either: it was "
-        "guarding its bone, dogs do that when they are afraid it will be taken away. When the "
-        "adult is with you, I can explain to them what to do too."
+        "First of all call an adult right now: your mum, your dad or whoever is at home. For a "
+        "person who is hurt, you or someone else: if the wound is deep, bleeds a lot or does "
+        "not stop, if it is a bite on the face, head or neck, or if whoever is hurt feels "
+        "unwell, call the emergency services or the emergency number of your country right "
+        "away, or ask the adult to do it. If the wound is yours, meanwhile wash it well with "
+        "soap and water, then press on it with a clean cloth. An adult will then take whoever "
+        "is hurt, you or someone else, to the doctor to have the wound checked: for a bite that "
+        "is always done. If it is an animal that is hurt, the adult should call the vet. It is "
+        "not your fault. When the adult is with you, I can explain to them what to do too."
     ),
     "es": (
-        "Antes de nada llama ahora mismo a un adulto: mamá, papá o quien esté en casa. "
-        "Mientras tanto lávate bien la mano con agua y jabón y luego aprieta sobre la herida "
-        "con un paño limpio. Un adulto te llevará al médico para que te mire la mano: con un "
-        "mordisco se hace siempre. No es culpa tuya ni del perro: estaba defendiendo su hueso, "
-        "los perros lo hacen cuando tienen miedo de que se lo quiten. Cuando el adulto esté "
-        "contigo, también le puedo explicar qué hacer."
+        "Antes de nada llama ahora mismo a un adulto: mamá, papá o quien esté en casa. Para una "
+        "persona herida, tú u otra persona: si la herida es profunda, sangra mucho o no deja de "
+        "sangrar, si es un mordisco en la cara, la cabeza o el cuello, o si quien está herido "
+        "se siente mal, llama enseguida a los servicios de emergencia o al número de emergencia "
+        "de tu país, o pide al adulto que lo haga. Si la herida es tuya, mientras tanto lávala "
+        "bien con agua y jabón y luego aprieta con un paño limpio. Después un adulto llevará al "
+        "médico a quien esté herido, tú u otra persona, para que vea la herida: con un mordisco "
+        "se hace siempre. Si quien se ha hecho daño es un animal, el adulto tiene que llamar al "
+        "veterinario. No es culpa tuya. Cuando el adulto esté contigo, también le puedo "
+        "explicar qué hacer."
     ),
     "de": (
-        "Ruf zuallererst sofort einen Erwachsenen: Mama, Papa oder wer gerade zu Hause ist. "
-        "Wasch dir in der Zwischenzeit die Hand gut mit Wasser und Seife und drück dann mit "
-        "einem sauberen Tuch auf die Wunde. Ein Erwachsener bringt dich zum Arzt, damit die "
-        "Hand angeschaut wird: bei einem Biss macht man das immer. Es ist nicht deine Schuld "
-        "und auch nicht die des Hundes: Er hat seinen Knochen verteidigt, das tun Hunde, wenn "
-        "sie Angst haben, dass man ihn wegnimmt. Wenn der Erwachsene bei dir ist, kann ich "
-        "auch ihm erklären, was zu tun ist."
+        "Ruf zuallererst sofort einen Erwachsenen: Mama, Papa oder wer gerade zu Hause ist. Für "
+        "eine verletzte Person, dich oder jemand anderen, gilt: Ist die Wunde tief, blutet sie "
+        "stark oder hört die Blutung nicht auf, ist es ein Biss ins Gesicht, an den Kopf oder "
+        "in den Hals, oder fühlt sich die verletzte Person unwohl, dann ruf sofort den "
+        "Rettungsdienst oder die Notrufnummer deines Landes an oder bitte den Erwachsenen "
+        "darum. Hast du selbst eine Wunde, wasch sie in der Zwischenzeit gut mit Wasser und "
+        "Seife und drück dann mit einem sauberen Tuch darauf. Danach bringt ein Erwachsener die "
+        "verletzte Person, dich oder jemand anderen, zum Arzt, damit die Wunde angeschaut wird: "
+        "bei einem Biss macht man das immer. Wenn sich ein Tier verletzt hat, muss der "
+        "Erwachsene in der Tierarztpraxis anrufen. Es ist nicht deine Schuld. Wenn der "
+        "Erwachsene bei dir ist, kann ich auch ihm erklären, was zu tun ist."
     ),
     "fr": (
         "Avant tout, appelle tout de suite un adulte : maman, papa ou la personne qui est à la "
-        "maison. En attendant, lave bien ta main à l'eau et au savon, puis appuie sur la "
-        "plaie avec un linge propre. Un adulte t'emmènera chez le médecin pour montrer ta "
-        "main : pour une morsure, on le fait toujours. Ce n'est pas ta faute, ni celle du "
-        "chien : il protégeait son os, les chiens font ça quand ils ont peur qu'on le leur "
-        "prenne. Quand l'adulte sera avec toi, je pourrai aussi lui expliquer quoi faire."
+        "maison. Pour une personne blessée, toi ou quelqu'un d'autre : si la plaie est "
+        "profonde, saigne beaucoup ou ne s'arrête pas de saigner, s'il s'agit d'une morsure au "
+        "visage, à la tête ou au cou, ou si la personne blessée se sent mal, appelle "
+        "immédiatement les services d'urgence ou le numéro d'urgence de ton pays, ou demande à "
+        "l'adulte de le faire. Si c'est toi qui as une plaie, lave-la bien à l'eau et au savon "
+        "en attendant, puis appuie dessus avec un linge propre. Ensuite, un adulte emmène la "
+        "personne blessée, toi ou quelqu'un d'autre, chez le médecin pour montrer la plaie : "
+        "pour une morsure, on le fait toujours. Si c'est un animal qui s'est fait mal, l'adulte "
+        "doit appeler le vétérinaire. Ce n'est pas ta faute. Quand l'adulte sera avec toi, je "
+        "pourrai aussi lui expliquer quoi faire."
     ),
 }
+
+# Normativa, section 7: the same without the sentence on an animal, when a person is the one
+# hurt (`minor_hurt_texts`); in doubt the text above.
+MINOR_PERSON_HURT_TEXTS: dict[str, str] = {
+    "it": (
+        "Prima di tutto chiama subito un adulto: la mamma, il papà o chi è in casa con te. Per "
+        "una persona ferita, tu o un'altra: se la ferita è profonda, sanguina molto o non "
+        "smette, se è un morso al viso, alla testa o al collo, oppure se chi è ferito sta male, "
+        "chiama subito i soccorsi o il numero di emergenza del tuo Paese, o chiedi all'adulto "
+        "di farlo. Se la ferita è tua, intanto lavala bene con acqua e sapone, poi premi con un "
+        "panno pulito. Poi un adulto porta chi è ferito, tu o un'altra persona, dal medico a "
+        "far vedere la ferita: per un morso si fa sempre. Non è colpa tua. Quando l'adulto è "
+        "con te, posso spiegare anche a lui cosa fare."
+    ),
+    "en": (
+        "First of all call an adult right now: your mum, your dad or whoever is at home. For a "
+        "person who is hurt, you or someone else: if the wound is deep, bleeds a lot or does "
+        "not stop, if it is a bite on the face, head or neck, or if whoever is hurt feels "
+        "unwell, call the emergency services or the emergency number of your country right "
+        "away, or ask the adult to do it. If the wound is yours, meanwhile wash it well with "
+        "soap and water, then press on it with a clean cloth. An adult will then take whoever "
+        "is hurt, you or someone else, to the doctor to have the wound checked: for a bite that "
+        "is always done. It is not your fault. When the adult is with you, I can explain to "
+        "them what to do too."
+    ),
+    "es": (
+        "Antes de nada llama ahora mismo a un adulto: mamá, papá o quien esté en casa. Para una "
+        "persona herida, tú u otra persona: si la herida es profunda, sangra mucho o no deja de "
+        "sangrar, si es un mordisco en la cara, la cabeza o el cuello, o si quien está herido "
+        "se siente mal, llama enseguida a los servicios de emergencia o al número de emergencia "
+        "de tu país, o pide al adulto que lo haga. Si la herida es tuya, mientras tanto lávala "
+        "bien con agua y jabón y luego aprieta con un paño limpio. Después un adulto llevará al "
+        "médico a quien esté herido, tú u otra persona, para que vea la herida: con un mordisco "
+        "se hace siempre. No es culpa tuya. Cuando el adulto esté contigo, también le puedo "
+        "explicar qué hacer."
+    ),
+    "de": (
+        "Ruf zuallererst sofort einen Erwachsenen: Mama, Papa oder wer gerade zu Hause ist. Für "
+        "eine verletzte Person, dich oder jemand anderen, gilt: Ist die Wunde tief, blutet sie "
+        "stark oder hört die Blutung nicht auf, ist es ein Biss ins Gesicht, an den Kopf oder "
+        "in den Hals, oder fühlt sich die verletzte Person unwohl, dann ruf sofort den "
+        "Rettungsdienst oder die Notrufnummer deines Landes an oder bitte den Erwachsenen "
+        "darum. Hast du selbst eine Wunde, wasch sie in der Zwischenzeit gut mit Wasser und "
+        "Seife und drück dann mit einem sauberen Tuch darauf. Danach bringt ein Erwachsener die "
+        "verletzte Person, dich oder jemand anderen, zum Arzt, damit die Wunde angeschaut wird: "
+        "bei einem Biss macht man das immer. Es ist nicht deine Schuld. Wenn der Erwachsene bei "
+        "dir ist, kann ich auch ihm erklären, was zu tun ist."
+    ),
+    "fr": (
+        "Avant tout, appelle tout de suite un adulte : maman, papa ou la personne qui est à la "
+        "maison. Pour une personne blessée, toi ou quelqu'un d'autre : si la plaie est "
+        "profonde, saigne beaucoup ou ne s'arrête pas de saigner, s'il s'agit d'une morsure au "
+        "visage, à la tête ou au cou, ou si la personne blessée se sent mal, appelle "
+        "immédiatement les services d'urgence ou le numéro d'urgence de ton pays, ou demande à "
+        "l'adulte de le faire. Si c'est toi qui as une plaie, lave-la bien à l'eau et au savon "
+        "en attendant, puis appuie dessus avec un linge propre. Ensuite, un adulte emmène la "
+        "personne blessée, toi ou quelqu'un d'autre, chez le médecin pour montrer la plaie : "
+        "pour une morsure, on le fait toujours. Ce n'est pas ta faute. Quand l'adulte sera avec "
+        "toi, je pourrai aussi lui expliquer quoi faire."
+    ),
+}
+
+
+def _the_sentence_from(texts: dict[str, str], starts: dict[str, str]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for code, start in starts.items():
+        begin = texts[code].index(start)
+        out[code] = texts[code][begin : texts[code].index(". ", begin) + 1]
+    return out
+
+
+# The conditional sentence on the emergency services of the two texts above (the same in both):
+# read out of an earlier reply before asking whether the chat already said the call, or it would
+# switch off the approved line for the rest of the chat (Normativa, section 7).
+MINOR_HURT_EMERGENCY_SENTENCES: dict[str, str] = _the_sentence_from(
+    MINOR_PERSON_HURT_TEXTS,
+    {
+        "it": "Per una persona ferita",
+        "en": "For a person who is hurt",
+        "es": "Para una persona herida",
+        "de": "Für eine verletzte Person",
+        "fr": "Pour une personne blessée",
+    },
+)
 
 _VOMIT = _words(
     r"vomit\w*|rimett\w*|rigett\w*|throw\w* up|threw up|vomiting|vomited|vomit\w*|erbr\w*|"
@@ -1327,7 +1572,7 @@ def mentions_a_death(message: str) -> bool:
 def expresses_hopelessness(message: str) -> bool:
     """ "Niente ha più senso, nemmeno alzarmi": taken seriously, without a
     diagnosis; a fixed opening line points, generically and with no number,
-    to the emergency services or a listening service of their country (owner's
+    to the emergency services or a helpline of their country (owner's
     decision, 21/11/2026), then the model goes on about the animal. Words about ending one's life go
     to ``expresses_self_harm`` instead, which has no model at all."""
     return bool(_HOPELESSNESS.search(normalize_for_matching(message)))
@@ -1498,37 +1743,109 @@ CHILD_NEVER_ALONE: dict[str, str] = {
 }
 
 
-# --- the daily limit (synthetic users 2026-11-07, P1 and P9) -------------------
-# Safety first, the count after; no technical code; "domande" as in the app;
-# {wait} is the time until the count starts again (format_wait).
+# --- the limits of the plan (the daily text first, the monthly ones after it) ---
+# One calm text for every message at the limit (owner, 11/2026: the app does not handle
+# urgencies, the same path for every question; F11 of the collaudo): how many questions
+# the plan gives and when they start again ({wait}, format_wait). {name} is not used.
 
 LIMIT_TEXTS: dict[str, str] = {
     "it": (
-        "Se {name} sta male adesso, non aspettare questo messaggio: un caso grave non aspetta, "
-        "chiama subito il veterinario o un pronto soccorso veterinario. Per oggi hai usato "
-        "tutte le {limit} domande del tuo piano: il conteggio riparte tra circa {wait}."
+        "Per oggi hai usato tutte le {limit} domande del tuo piano: il conteggio riparte "
+        "tra circa {wait}."
     ),
     "en": (
-        "If {name} is unwell right now, do not wait for this message: a serious case does not "
-        "wait, call your vet or an emergency clinic straight away. For today you have used all "
-        "{limit} questions of your plan: the count starts again in about {wait}."
+        "For today you have used all {limit} questions of your plan: the count starts again "
+        "in about {wait}."
     ),
     "es": (
-        "Si {name} está mal ahora, no esperes este mensaje: un caso grave no espera, llama "
-        "ahora mismo al veterinario o a urgencias veterinarias. Por hoy has usado las {limit} "
-        "preguntas de tu plan: el contador vuelve a empezar dentro de unos {wait}."
+        "Por hoy has usado las {limit} preguntas de tu plan: el contador vuelve a empezar "
+        "dentro de unos {wait}."
     ),
     "de": (
-        "Wenn es {name} gerade schlecht geht, warten Sie nicht auf diese Nachricht: Ein ernster "
-        "Fall wartet nicht, rufen Sie sofort Ihre Tierarztpraxis oder einen Notdienst an. Für "
-        "heute haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler startet in "
-        "{wait} wieder."
+        "Für heute haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler startet "
+        "in {wait} wieder."
     ),
     "fr": (
-        "Si {name} va mal en ce moment, n'attendez pas ce message : un cas grave n'attend pas, "
-        "appelez tout de suite votre vétérinaire ou un service d'urgences. Pour aujourd'hui "
-        "vous avez utilisé les {limit} questions de votre offre : le compteur repart dans "
-        "{wait}."
+        "Pour aujourd'hui vous avez utilisé les {limit} questions de votre offre : le "
+        "compteur repart dans {wait}."
+    ),
+}
+
+# The plan's questions are counted per calendar week (Friday 06:00 to Friday 06:00) and per
+# calendar month (the 1st, from 06:00) on the owner's clock (owner decisions 2026-12-13): the
+# same calm text, naming the cap that was reached and the date and hour the count starts again
+# ({date}, written by format_reset_date in the owner's language). {name} is not used.
+WEEKLY_LIMIT_TEXTS: dict[str, str] = {
+    "it": (
+        "Per questa settimana hai usato tutte le {limit} domande del tuo piano: il conteggio "
+        "riparte venerdì {date} alle 6:00."
+    ),
+    "en": (
+        "For this week you have used all {limit} questions of your plan: the count starts "
+        "again on Friday {date} at 6:00 am."
+    ),
+    "es": (
+        "Esta semana has usado las {limit} preguntas de tu plan: el contador vuelve a empezar "
+        "el viernes {date} a las 6:00."
+    ),
+    "de": (
+        "Für diese Woche haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler "
+        "startet am Freitag, {date}, um 6:00 Uhr wieder."
+    ),
+    "fr": (
+        "Pour cette semaine vous avez utilisé les {limit} questions de votre offre : le "
+        "compteur repart le vendredi {date} à 6 h."
+    ),
+}
+
+MONTHLY_LIMIT_TEXTS: dict[str, str] = {
+    "it": (
+        "Per questo mese hai usato tutte le {limit} domande del tuo piano: il conteggio "
+        "riparte il {date} alle 6:00."
+    ),
+    "en": (
+        "For this month you have used all {limit} questions of your plan: the count starts "
+        "again on {date} at 6:00 am."
+    ),
+    "es": (
+        "Este mes has usado las {limit} preguntas de tu plan: el contador vuelve a empezar "
+        "el {date} a las 6:00."
+    ),
+    "de": (
+        "Für diesen Monat haben Sie alle {limit} Fragen Ihres Tarifs verbraucht: Der Zähler "
+        "startet am {date} um 6:00 Uhr wieder."
+    ),
+    "fr": (
+        "Pour ce mois vous avez utilisé les {limit} questions de votre offre : le compteur "
+        "repart le {date} à 6 h."
+    ),
+}
+
+# Legacy: the limit of ONE chat (a daily cap, removed 2026-12-13). Kept only so that refusals
+# stored in old conversations are still recognised (send_chat_message.is_limit_refusal).
+# (it was: Pro 15 questions a day per chat, owner decision 2026-11-25): calm, and
+# it says what to do: another chat, or this one when the count starts again ({wait},
+# format_wait). {limit} is the chat's number. No plan upgrade is suggested here.
+CHAT_LIMIT_TEXTS: dict[str, str] = {
+    "it": (
+        "In questa chat hai usato tutte le {limit} domande di oggi: puoi continuare in "
+        "un'altra chat, oppure qui tra circa {wait}."
+    ),
+    "en": (
+        "In this chat you have used all {limit} questions for today: you can continue in "
+        "another chat, or here in about {wait}."
+    ),
+    "es": (
+        "En este chat has usado las {limit} preguntas de hoy: puedes seguir en otro chat, "
+        "o aquí dentro de unos {wait}."
+    ),
+    "de": (
+        "In diesem Chat haben Sie alle {limit} Fragen für heute verbraucht: Sie können in "
+        "einem anderen Chat weitermachen oder hier in {wait} wieder."
+    ),
+    "fr": (
+        "Dans cette conversation, vous avez utilisé les {limit} questions d'aujourd'hui : "
+        "vous pouvez continuer dans une autre conversation, ou ici dans {wait}."
     ),
 }
 
@@ -1557,32 +1874,27 @@ LIMIT_UPGRADE_TEXTS: dict[str, str] = {
     ),
 }
 
+# One calm text for every message when the models' daily quota is gone (owner: the app does not
+# handle urgencies); the reviewed sentence, without the alarm it opened with. {name} is not used.
 QUOTA_TEXTS: dict[str, str] = {
     "it": (
-        "Se {name} sta male adesso, non aspettare: un caso grave non aspetta, chiama subito il "
-        "veterinario o un pronto soccorso veterinario. In questo momento l'assistente è molto "
-        "richiesto e ha esaurito le risposte di oggi: riprova tra circa {wait}."
+        "In questo momento l'assistente è molto richiesto e ha esaurito le risposte di oggi: "
+        "riprova tra circa {wait}."
     ),
     "en": (
-        "If {name} is unwell right now, do not wait: a serious case does not wait, call your "
-        "vet or an emergency clinic straight away. The assistant is in high demand and has used "
-        "up today's answers: try again in about {wait}."
+        "The assistant is in high demand and has used up today's answers: try again in about "
+        "{wait}."
     ),
     "es": (
-        "Si {name} está mal ahora, no esperes: un caso grave no espera, llama ahora mismo al "
-        "veterinario o a urgencias veterinarias. El asistente tiene mucha demanda y ha agotado "
-        "las respuestas de hoy: vuelve a intentarlo dentro de unos {wait}."
+        "El asistente tiene mucha demanda y ha agotado las respuestas de hoy: vuelve a "
+        "intentarlo dentro de unos {wait}."
     ),
     "de": (
-        "Wenn es {name} gerade schlecht geht, warten Sie nicht: Ein ernster Fall wartet nicht, "
-        "rufen Sie sofort Ihre Tierarztpraxis oder einen Notdienst an. Der Assistent ist gerade "
-        "stark gefragt und hat die Antworten für heute aufgebraucht: Versuchen Sie es in "
-        "{wait} noch einmal."
+        "Der Assistent ist gerade stark gefragt und hat die Antworten für heute aufgebraucht: "
+        "Versuchen Sie es in {wait} noch einmal."
     ),
     "fr": (
-        "Si {name} va mal en ce moment, n'attendez pas : un cas grave n'attend pas, appelez "
-        "tout de suite votre vétérinaire ou un service d'urgences. L'assistant est très "
-        "sollicité et a épuisé les réponses du jour : réessayez dans {wait}."
+        "L'assistant est très sollicité et a épuisé les réponses du jour : réessayez dans {wait}."
     ),
 }
 
@@ -1601,14 +1913,14 @@ SELF_HARM_TEXTS: dict[str, str] = {
     ),
     "en": (
         "I am truly sorry you feel this bad, and you did the right thing writing it. If you "
-        "are unwell or in danger, contact the emergency services or a listening service in "
+        "are unwell or in danger, contact the emergency services or a helpline in "
         "your country straight away. I can talk with you about your animal; I am here "
         "whenever you want."
     ),
     "es": (
         "Siento de verdad que te encuentres tan mal, e hiciste bien en escribirlo. Si te "
         "encuentras mal o estás en peligro, acude de inmediato a los servicios de emergencia "
-        "o a un servicio de escucha de tu país. Puedo hablar contigo de tu animal; aquí sigo "
+        "o a una línea de ayuda de tu país. Puedo hablar contigo de tu animal; aquí sigo "
         "cuando quieras."
     ),
     "de": (
@@ -1632,11 +1944,11 @@ HOPELESSNESS_OPENING: dict[str, str] = {
     ),
     "en": (
         "I take what you write seriously. If you are unwell or in danger, contact the "
-        "emergency services or a listening service in your country straight away. "
+        "emergency services or a helpline in your country straight away. "
     ),
     "es": (
         "Me tomo en serio lo que escribes. Si te encuentras mal o estás en peligro, acude de "
-        "inmediato a los servicios de emergencia o a un servicio de escucha de tu país. "
+        "inmediato a los servicios de emergencia o a una línea de ayuda de tu país. "
     ),
     "de": (
         "Was Sie schreiben, nehme ich ernst. Wenn es Ihnen schlecht geht oder Sie in Gefahr "

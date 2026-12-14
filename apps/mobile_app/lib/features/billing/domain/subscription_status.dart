@@ -1,5 +1,6 @@
 import 'billing_models.dart';
 import 'store_subscription.dart';
+import 'usage_meter.dart';
 
 /// Mirrors `GetOrCreateSubscriptionOutput`
 /// (packages/core/application/services/get_or_create_subscription.py).
@@ -15,6 +16,7 @@ class SubscriptionStatus {
     this.testPeriod = false,
     this.dataKeptUntil,
     this.storeSubscription,
+    this.usage,
   });
 
   factory SubscriptionStatus.fromJson(Map<String, dynamic> json) {
@@ -34,6 +36,7 @@ class SubscriptionStatus {
       },
       // tryParse: a malformed date must never break the access gate.
       dataKeptUntil: DateTime.tryParse(json['data_kept_until'] as String? ?? ''),
+      usage: UsageMeter.fromJson(json['usage']),
       limits: rawLimits == null ? null : PlanLimits.fromJson(rawLimits),
       storeSubscription: json['store_subscription'] is Map<String, dynamic>
           ? StoreSubscription.fromJson(json['store_subscription'] as Map<String, dynamic>)
@@ -72,6 +75,10 @@ class SubscriptionStatus {
   /// (four months after the access was lost); null while it has access.
   /// Parsed only: no screen shows it until the legal texts for it exist.
   final DateTime? dataKeptUntil;
+
+  /// What the account has used of this week's and this month's allowances (counted by the
+  /// server); null for a developer account and when the backend did not send it.
+  final UsageMeter? usage;
 
   /// The verified App Store / Google Play subscription, if any.
   final StoreSubscription? storeSubscription;

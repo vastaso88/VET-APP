@@ -67,7 +67,7 @@ class MemorialService {
     ({int? limit, String? upgradePlan}) Function()? planLimit,
     int? Function()? memorialLimit,
   })  : _store = store ?? PetDemoStore.instance,
-        _planLimit = planLimit ?? _currentPlanLimit,
+        _planLimit = planLimit ?? currentPlanLimit,
         _memorialLimit = memorialLimit ?? _currentMemorialLimit,
         _stopWalkOf = stopWalkOf ?? _stopActiveWalkOf,
         _revokeRecordsConsent = revokeRecordsConsent ?? _revokeConsentRemotely,
@@ -88,7 +88,7 @@ class MemorialService {
 
   /// The plan's maximum number of pets (null: no limit, or not known yet: the
   /// server decides) and the plan to suggest when it is full.
-  static ({int? limit, String? upgradePlan}) _currentPlanLimit() {
+  static ({int? limit, String? upgradePlan}) currentPlanLimit() {
     final billing = BillingDemoStore.instance;
     final limit = billing.currentLimits?.maxPets;
     // The free trial and the public test have no plan above to move to.

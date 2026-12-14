@@ -32,4 +32,6 @@ for name in ENVIRONMENT APP_NAME API_BASE_URL SUPABASE_URL SUPABASE_ANON_KEY; do
   fi
 done
 
-flutter build web --release ${FLUTTER_DART_DEFINES[@]+"${FLUTTER_DART_DEFINES[@]}"}
+# The web engine (CanvasKit) is served from our own host, not downloaded from
+# Google at every visit (same as the collaudo build).
+flutter build web --release --no-web-resources-cdn ${FLUTTER_DART_DEFINES[@]+"${FLUTTER_DART_DEFINES[@]}"}

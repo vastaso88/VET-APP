@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
 import '../../features/age/presentation/age_flow.dart';
+import '../../features/billing/data/billing_demo_store.dart';
 import '../../features/billing/data/subscription_remote_data_source.dart';
 import '../../features/billing/presentation/trial_countdown_dialog.dart';
 import '../../features/dog_walks/data/active_walk_controller.dart';
@@ -17,6 +18,7 @@ import '../../features/dog_walks/domain/walk_session.dart';
 import '../../features/dog_walks/presentation/walk_labels.dart';
 import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
+import '../../features/home/presentation/widgets/home_header_band.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
@@ -25,12 +27,14 @@ import '../../l10n/l10n.dart';
 import '../../features/notifications/application/notification_taps.dart';
 import '../../features/notifications/presentation/reminder_notification_permission.dart';
 import '../../features/reminders/data/reminders_repository.dart';
+import '../../features/reminders/domain/reminder_completion.dart';
 import '../../features/reminders/presentation/reminder_completion_prompter.dart';
+import '../../features/reminders/presentation/pages/reminder_detail_page.dart';
 import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
 import '../launch/route_restoration.dart';
-import '../launch/warm_start_store.dart';
+import 'shell_bottom_bar.dart';
 
 class HomeShellPage extends StatefulWidget {
   const HomeShellPage({super.key, this.initialIndex = 0});
@@ -49,9 +53,17 @@ class _HomeShellPageState extends State<HomeShellPage> {
     (_) => GlobalKey<NavigatorState>(),
   );
 
+  /// How many pages are open in the Home tab: on its first page alone the
+  /// status bar takes the petrol of Home's header (see [_StatusBarStrip]).
+  final _homePages = _PageDepthObserver();
+
   late final List<_ShellTabNavigator> _pages = [
     _ShellTabNavigator(
-        tab: 0, navigatorKey: _navigatorKeys[0], rootPage: const HomeDashboardPage()),
+      tab: 0,
+      navigatorKey: _navigatorKeys[0],
+      rootPage: const HomeDashboardPage(),
+      observers: [_homePages],
+    ),
     _ShellTabNavigator(
         tab: 1, navigatorKey: _navigatorKeys[1], rootPage: const PetsListPage()),
     _ShellTabNavigator(
@@ -66,10 +78,14 @@ class _HomeShellPageState extends State<HomeShellPage> {
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingMemory.addListener(_openTappedMemory);
+    NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
     _lifecycle = AppLifecycleListener(onResume: () {
       if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
       if (_ready) unawaited(_checkSessionOnResume());
+      // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
+      // it again (at most one call: a read of the last 10 s is reused).
+      if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreOpenPages());
@@ -83,10 +99,15 @@ class _HomeShellPageState extends State<HomeShellPage> {
         unawaited(_checkAccountAfterSignIn());
         _ready = true;
         // A notification tap that launched the app, then the reminders that
-        // fell due while it was closed.
-        _askAboutTappedReminder();
-        _openTappedMemory();
-        unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        // fell due while it was closed. The tap is read by the notifications
+        // plugin on its own time: waited for, so it is asked first.
+        unawaited(NotificationTaps.instance.launchRead.then((_) {
+          if (!mounted) return;
+          _askAboutTappedReminder();
+          _openTappedMemory();
+          _openTappedCourse();
+          unawaited(ReminderCompletionPrompter.instance.checkDue().whenComplete(_askNotificationPermission));
+        }));
       });
     });
   }
@@ -99,7 +120,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Future<void> _askNotificationPermission() async {
     if (!mounted) return;
     final reminders = await RemindersRepository().loadActiveReminders();
-    if (!mounted || reminders.every((reminder) => reminder.isDone)) return;
+    if (!mounted || !reminders.any(isOpenReminder)) return;
     await maybeAskReminderNotificationPermission(context);
   }
 
@@ -126,12 +147,30 @@ class _HomeShellPageState extends State<HomeShellPage> {
     }());
   }
 
+  /// The owner tapped a medicine dose's notification: the course's page, where
+  /// the doses and «Fatto» for the whole course are (no question per dose).
+  void _openTappedCourse() {
+    if (!_ready || !mounted) return;
+    final id = NotificationTaps.instance.takeCourse();
+    if (id == null) return;
+    unawaited(() async {
+      final reminders = await RemindersRepository().loadActiveReminders();
+      final matches = reminders.where((r) => r.id == id);
+      if (matches.isEmpty || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: matches.first)),
+      );
+    }());
+  }
+
   @override
   void dispose() {
     HomeShellNavigation._requests.removeListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.removeListener(_askAboutTappedReminder);
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
+    NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
+    _homePages.dispose();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
@@ -177,8 +216,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
   /// A deactivated account (waiting to be erased) is offered the cancellation
   /// and nothing else; otherwise the declared age is checked.
   Future<void> _checkAccountAfterSignIn() async {
-    // Paused or put in deletion from another device: nothing of it may run here.
-    if (await checkAccountSession(context) == SessionOutcome.paused) return;
+    // Put in deletion from another device: nothing of it may run here.
+    await checkAccountSession(context);
     if (!mounted) return;
     if (await checkPendingDeletionAfterSignIn(context)) return;
     if (!mounted) return;
@@ -194,13 +233,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (!mounted) return;
     await checkAgeAfterSignIn(context);
     if (!mounted) return;
-    // The pause is over: said once, with the new date for an account without a plan.
-    await showPauseEndedIfAny(context);
   }
 
   DateTime? _lastSessionCheck;
 
-  /// Back from the background: an account paused or put in deletion elsewhere
+  /// Back from the background: an account put in deletion elsewhere
   /// meanwhile is found out here (at most once a minute).
   Future<void> _checkSessionOnResume() async {
     final now = DateTime.now();
@@ -209,6 +246,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _lastSessionCheck = now;
     if (!mounted) return;
     final outcome = await checkAccountSession(context);
+    if (!mounted) return;
+    // A newer device may have taken this phone's place while the app stayed open.
+    if (outcome == SessionOutcome.ok && await checkDeviceStillActive(context)) return;
     if (!mounted) return;
     if (outcome == SessionOutcome.deactivated) {
       await checkPendingDeletionAfterSignIn(context);
@@ -296,13 +336,38 @@ class _HomeShellPageState extends State<HomeShellPage> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Column(
-            children: [
-              const _ActiveWalkBanner(),
-              Expanded(child: _buildTabsArea(context)),
-            ],
-          ),
+        body: Column(
+          children: [
+            // The room of the phone's status bar, painted by the shell: the
+            // pages below get the same space as with a SafeArea, and Home's
+            // first page can carry its petrol header up to the top edge.
+            ValueListenableBuilder<int>(
+              valueListenable: _homePages.depth,
+              builder: (context, depth, _) => _StatusBarStrip(
+                petrol: _currentIndex == 0 && depth <= 1,
+              ),
+            ),
+            Expanded(
+              // The shell's own Scaffold already shrinks this body above the keyboard, but
+              // this MediaQuery is read from the context ABOVE that Scaffold: the keyboard's
+              // inset is removed here too, or each page's Scaffold shrank a second time and
+              // the chat lost its messages behind an empty band (owner's phone, 13 Dec;
+              // reproduced by Collaudo, 14 Dec).
+              child: MediaQuery(
+                data: MediaQuery.of(context)
+                    .removePadding(removeTop: true)
+                    .removeViewInsets(removeBottom: true),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      const _ActiveWalkBanner(),
+                      Expanded(child: _buildTabsArea(context)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         bottomNavigationBar: LayoutBuilder(
           builder: (context, constraints) {
@@ -310,10 +375,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
               return const SizedBox.shrink();
             }
 
-            return NavigationBar(
-              height: 76,
-              backgroundColor: AppColors.surfaceElevated,
-              indicatorColor: AppColors.secondarySoft,
+            return ShellBottomBar(
+              width: constraints.maxWidth,
               selectedIndex: _currentIndex,
               onDestinationSelected: _handleDestinationSelected,
               destinations: _bottomDestinations,
@@ -345,7 +408,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border.all(color: AppColors.border),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
                     color: AppColors.shadowSoft,
                     blurRadius: 28,
@@ -365,11 +428,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
                     labelType: isExtendedRail
                         ? NavigationRailLabelType.none
                         : NavigationRailLabelType.selected,
-                    selectedLabelTextStyle: const TextStyle(
+                    selectedLabelTextStyle: TextStyle(
                       color: AppColors.onPrimary,
                       fontWeight: FontWeight.w600,
                     ),
-                    unselectedLabelTextStyle: const TextStyle(
+                    unselectedLabelTextStyle: TextStyle(
                       color: AppColors.secondarySoft,
                     ),
                     leading: Padding(
@@ -446,8 +509,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
     setState(() {
       _currentIndex = value;
     });
-    // So the next launch can reopen this tab (see WarmStartStore).
-    unawaited(const WarmStartStore().saveTab(value));
   }
 
   List<NavigationRailDestination> get _destinations => [
@@ -497,16 +558,90 @@ class _HomeShellPageState extends State<HomeShellPage> {
       ];
 }
 
+/// The strip behind the phone's status bar: the page's own ground, or the
+/// petrol of Home's header on Home's first page on a phone (on a wide screen
+/// Home sits in a framed card, away from the top edge). Its icons are set to
+/// stand out from it.
+class _StatusBarStrip extends StatelessWidget {
+  const _StatusBarStrip({required this.petrol});
+
+  final bool petrol;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.paddingOf(context).top;
+    if (height <= 0) return const SizedBox.shrink();
+    final onPetrol = petrol && MediaQuery.sizeOf(context).width < 900;
+    final lightIcons = onPetrol || AppColors.isDark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: lightIcons
+          ? const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: Brightness.dark,
+              statusBarIconBrightness: Brightness.light,
+            )
+          : const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarBrightness: Brightness.light,
+              statusBarIconBrightness: Brightness.dark,
+            ),
+      child: ColoredBox(
+        key: const ValueKey('shell-status-bar'),
+        color: onPetrol ? HomeHeaderBand.ground : AppColors.background,
+        child: SizedBox(height: height, width: double.infinity),
+      ),
+    );
+  }
+}
+
+/// Counts the pages (not dialogs or sheets) open in one tab's navigator. The
+/// count changes after the frame in which the navigator moved, never while it
+/// is being built.
+class _PageDepthObserver extends NavigatorObserver {
+  final ValueNotifier<int> depth = ValueNotifier<int>(0);
+  int _pages = 0;
+  bool _scheduled = false;
+  bool _disposed = false;
+
+  void _change(Route<dynamic> route, int by) {
+    if (route is! PageRoute) return;
+    _pages += by;
+    if (_scheduled) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!_disposed) depth.value = _pages;
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void dispose() {
+    _disposed = true;
+    depth.dispose();
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, 1);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
+}
+
 class _ShellTabNavigator extends StatelessWidget {
   const _ShellTabNavigator({
     required this.tab,
     required this.navigatorKey,
     required this.rootPage,
+    this.observers = const [],
   });
 
   final int tab;
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget rootPage;
+  final List<NavigatorObserver> observers;
 
   @override
   Widget build(BuildContext context) {
@@ -516,6 +651,7 @@ class _ShellTabNavigator extends StatelessWidget {
       index: tab,
       child: Navigator(
         key: navigatorKey,
+        observers: observers,
         onGenerateRoute: (_) {
           return MaterialPageRoute<void>(
             builder: (_) => rootPage,
@@ -543,7 +679,7 @@ class _ShellBrand extends StatelessWidget {
             color: AppColors.secondarySoft.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.pets_rounded,
             color: AppColors.onPrimary,
           ),
@@ -556,7 +692,7 @@ class _ShellBrand extends StatelessWidget {
               context.l10n.appTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.onPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -669,13 +805,13 @@ class _ActiveWalkBannerState extends State<_ActiveWalkBanner> {
                   Expanded(
                     child: Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: AppColors.onPrimary,
                           fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
+                  Icon(Icons.chevron_right_rounded,
                       color: AppColors.onPrimary),
                 ],
               ),

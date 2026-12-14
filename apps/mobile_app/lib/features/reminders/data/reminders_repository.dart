@@ -46,8 +46,10 @@ class ReminderEntry {
   final String petName;
 
   /// The pet's id (`reminders.pet_id`), known for reminders read from the
-  /// server; null on one just created on this phone. Lets Ricordi tell two
-  /// pets with the same name apart (see memorial_reminders.dart).
+  /// server and set by the form when one is created for a pet; null only when
+  /// the creator did not know it (then the name stands in). Lets the pet's
+  /// tab, the list filter and Ricordi tell two pets with the same name apart
+  /// (see reminderIsOfPet and memorial_reminders.dart).
   final String? petId;
   final String title;
   final EventKind kind;

@@ -1,5 +1,5 @@
 """The wide evaluation of 2026-11-06 (82 scenarios): fixed first aid,
-toxin intention, cache subject, evidence-mode text, dose next to another
+toxin intention, general-question subject, evidence-mode text, dose next to another
 question, duties by country, clinical notes, relevance threshold."""
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ from packages.core.application.services.chat_orchestrator import (
     ChatOrchestratorInput,
     ChatOrchestratorResult,
 )
-from packages.core.domain.conversation.answer_cache import is_cacheable_question
 from packages.core.domain.conversation.answer_cleanup import clean_answer_text
+from packages.core.domain.conversation.general_question import is_general_question
 from packages.core.domain.conversation.request_kind import RequestKind
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.knowledge.relevance import relevant_sources
@@ -27,9 +27,6 @@ from packages.core.domain.safety.first_aid import (
 )
 from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
-)
-from packages.infrastructure.persistence.in_memory_repositories import (
-    InMemoryAnswerCacheRepository,
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
 
@@ -44,12 +41,11 @@ def _ask(
     age: int | None = None,
     client: RecordingLLMClient | ScriptedContentLLMClient | None = None,
     language: str = "it",
-    cache: InMemoryAnswerCacheRepository | None = None,
     orchestrator: ChatOrchestrator | None = None,
 ) -> tuple[ChatOrchestratorResult, RecordingLLMClient | ScriptedContentLLMClient]:
     llm = client or RecordingLLMClient()
     orchestrator = orchestrator or ChatOrchestrator(
-        llm, InMemoryEvidenceRetriever(), NoopPiiAnonymizer(), answer_cache=cache
+        llm, InMemoryEvidenceRetriever(), NoopPiiAnonymizer()
     )
     result = orchestrator.answer(
         ChatOrchestratorInput(
@@ -206,7 +202,7 @@ def test_a_toxin_already_eaten_is_still_a_triage() -> None:
     assert result.mode == "triage"
 
 
-# --- 6. the answer cache: an explicit subject, the specific species ----------------
+# --- 6. a general question: an explicit subject, the specific species -------------
 
 
 @pytest.mark.parametrize(
@@ -221,7 +217,7 @@ def test_a_toxin_already_eaten_is_still_a_triage() -> None:
     ],
 )
 def test_a_question_without_an_explicit_subject_is_about_this_animal(message: str) -> None:
-    assert not is_cacheable_question(
+    assert not is_general_question(
         message,
         kind=RequestKind.DIRECT,
         pet_name="Pallino",
@@ -230,26 +226,23 @@ def test_a_question_without_an_explicit_subject_is_about_this_animal(message: st
     )
 
 
-def test_a_general_question_names_its_species_and_the_key_is_the_specific_one() -> None:
-    assert is_cacheable_question(
+def test_a_general_question_names_its_species_and_keeps_the_specific_animal() -> None:
+    assert is_general_question(
         "quanto vive un criceto?",
         kind=RequestKind.DIRECT,
         pet_name="Pallino",
         has_attachment=False,
         has_history=False,
     )
-    cache = InMemoryAnswerCacheRepository()
     client = RecordingLLMClient()
-    orchestrator = ChatOrchestrator(
-        client, InMemoryEvidenceRetriever(), NoopPiiAnonymizer(), answer_cache=cache
-    )
+    orchestrator = ChatOrchestrator(client, InMemoryEvidenceRetriever(), NoopPiiAnonymizer())
     question = "i piccoli roditori vedono i colori?"
     _ask(question, species="Piccoli mammiferi", breed="Criceto dorato", orchestrator=orchestrator)
     _ask(question, species="Piccoli mammiferi", breed="Coniglio nano", orchestrator=orchestrator)
 
-    # Two animals of the same group: two answers, not one reused.
-    assert len(client.requests_for("answer")) == 2
-    assert "Criceto dorato" in client.requests_for("answer")[0].user_prompt
+    # Two animals of the same group: each answer is written for its own specific animal.
+    first, second = (request.user_prompt for request in client.requests_for("answer"))
+    assert "Criceto dorato" in first and "Coniglio nano" in second
 
 
 def test_the_pets_own_context_reaches_the_model_for_a_question_without_subject() -> None:
