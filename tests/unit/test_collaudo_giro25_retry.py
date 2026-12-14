@@ -137,7 +137,9 @@ def test_a_clause_after_a_kept_one_stays() -> None:
 
 
 def test_the_prompt_asks_for_no_gender() -> None:
-    assert "no word about them that shows a gender" in _VOICE
+    # giro 27 retry: said in the positive, with examples, and never said to the owner
+    assert "words about the owner that need no gender" in _VOICE
+    assert "never saying so" in _VOICE
 
 
 @pytest.mark.parametrize(
@@ -163,9 +165,11 @@ def test_no_gender_guessed(reply: str, neutral: str) -> None:
 @pytest.mark.parametrize(
     "told", ["sono preoccupata, il cane tossisce", "sono una mamma", "mi sento stanco"]
 )
-def test_a_gender_the_owner_told_stays(told: str) -> None:
+def test_a_gender_the_owner_told_still_gets_no_gender(told: str) -> None:
+    # giro 27 retry: «Da piccolo…» and then «Se ti senti tesa»: a wording with no gender is never
+    # wrong, so it is used whatever the owner said
     reply = "Se sei preoccupata, chiama il veterinario."
-    assert without_a_guessed_gender(reply, [told]) == reply
+    assert without_a_guessed_gender(reply, [told]) == "Se sei in pensiero, chiama il veterinario."
 
 
 def test_the_twins_sorella1_line_through_the_answer_path() -> None:

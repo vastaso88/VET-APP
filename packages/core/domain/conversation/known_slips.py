@@ -29,6 +29,11 @@ _IT = (
     # collaudo giro 26 (14/12): «Le regole variano e decide loro», written so by the model
     (re.compile(r"\bdecide loro\b"), "decidono loro"),
     (re.compile(r"\bDecide loro\b"), "Decidono loro"),
+    # collaudo giro 27 (14/12): «Se sentì ticchettare» (the past of «lui»), «Quando sente i
+    # denti sulla pelle» said to the owner
+    (re.compile(r"\bse sentì\b"), "se senti"),
+    (re.compile(r"\bSe sentì\b"), "Se senti"),
+    (re.compile(r"\bsente i denti\b"), "senti i denti"),
 )
 _FR = (
     (re.compile(r"\bles cavias\b", re.IGNORECASE), "les cochons d'Inde"),

@@ -93,7 +93,10 @@ from packages.core.domain.conversation.known_slips import (
     without_known_slips,
 )
 from packages.core.domain.conversation.models import ChatMessage
-from packages.core.domain.conversation.owner_gender import without_a_guessed_gender
+from packages.core.domain.conversation.owner_gender import (
+    without_a_guessed_gender,
+    without_a_word_on_the_wording,
+)
 from packages.core.domain.conversation.pet_pronouns import with_the_pets_pronouns
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -6049,6 +6052,8 @@ class ChatOrchestrator:
             answer_text = without_a_hurry_for_the_vet(answer_text)
             # giro 22 retry: «Il morso può aver ferito anche lui», of the dog that bit
             answer_text = without_the_bite_hurting_the_pet(answer_text)
+        # giro 27 retry: «…quindi uso una forma neutra:», the model on its own wording
+        answer_text = without_a_word_on_the_wording(answer_text)
         if normalize_language(data.language) == "it":
             answer_text = with_the_owners_kin(answer_text, told)
             # giro 21 retry: «tienilo separato dalla tua sorella»
