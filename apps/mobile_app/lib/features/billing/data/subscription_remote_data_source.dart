@@ -23,10 +23,18 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
     http.Client? client,
     AppRuntimeConfigLoader? configLoader,
   })  : _client = client ?? http.Client(),
+        _shared = client == null,
         _configLoader = configLoader ?? const AppRuntimeConfigLoader();
 
   final http.Client _client;
   final AppRuntimeConfigLoader _configLoader;
+
+  /// True for the app's own instances (no injected client): they share one
+  /// request in flight per account, so the shell, the access gate and the
+  /// plan store asking at the same moment at start-up make one call, not
+  /// three (collaudo giro 24, phone).
+  final bool _shared;
+  static final Map<String, Future<Result<SubscriptionStatus>>> _inFlight = {};
 
   static const _timeout = Duration(seconds: 15);
 
@@ -41,7 +49,20 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
   }
 
   @override
-  Future<Result<SubscriptionStatus>> fetchStatus() async {
+  Future<Result<SubscriptionStatus>> fetchStatus() {
+    if (!_shared) return _fetchStatusNow();
+    final key = '$_baseUrl|${CurrentUser.accessToken() ?? ''}';
+    final running = _inFlight[key];
+    if (running != null) return running;
+    final started = _fetchStatusNow();
+    _inFlight[key] = started;
+    started.whenComplete(() {
+      if (identical(_inFlight[key], started)) _inFlight.remove(key);
+    }).ignore();
+    return started;
+  }
+
+  Future<Result<SubscriptionStatus>> _fetchStatusNow() async {
     try {
       final response = await _client
           .get(Uri.parse('$_baseUrl/subscription/status'), headers: _headers)
@@ -81,7 +102,9 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
     try {
       final decoded = jsonDecode(body);
       final code = decoded is Map<String, dynamic> ? decoded['code'] : null;
-      return code == kAgeRequiredCode || code == kGuardianRequiredCode ? code as String : null;
+      return code == kAgeRequiredCode || code == kGuardianRequiredCode
+          ? code as String
+          : null;
     } catch (_) {
       return null;
     }
@@ -101,16 +124,19 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         // 403 for the age rules: the screens turn these two codes into the
         // date-of-birth question / the parent's-authorisation dialog.
-        final ageCode = response.statusCode == 403 ? _ageBlockCode(response.body) : null;
+        final ageCode =
+            response.statusCode == 403 ? _ageBlockCode(response.body) : null;
         return Result.failure(
           AppNetworkError(
-            code: ageCode ?? 'subscription_select_plan_http_${response.statusCode}',
+            code: ageCode ??
+                'subscription_select_plan_http_${response.statusCode}',
             message: appL10n.billingErrorSelectPlan,
           ),
         );
       }
 
-      return await fetchStatus();
+      // A fresh read: a status asked before the change may still be in flight.
+      return await _fetchStatusNow();
     } on TimeoutException {
       return Result.failure<SubscriptionStatus>(
         AppNetworkError(
