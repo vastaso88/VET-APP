@@ -43,7 +43,8 @@ String localizedBreedLabel(String stored) {
     amphibianGenericBreedLabel => l10n.petsBreedGenericAmphibian,
     fishGenericLabel => l10n.petsBreedGenericFish,
     animalGenericBreedLabel => l10n.petsBreedGenericAnimal,
-    _ => translatedBreedName(stored, AppLocaleHolder.current.languageCode) ?? stored,
+    _ => translatedBreedName(stored, AppLocaleHolder.current.languageCode) ??
+        stored,
   };
 }
 
@@ -58,15 +59,26 @@ List<String> sortedBreedsForDisplay(List<String> breeds) {
     for (final breed in breeds)
       if (!isPinnedBreedEntry(breed) && !isOtherBreedEntry(breed)) breed,
   ];
-  final keys = {for (final breed in rest) breed: foldBreedText(localizedBreedLabel(breed))};
+  final keys = {
+    for (final breed in rest) breed: foldBreedText(localizedBreedLabel(breed))
+  };
   rest.sort((a, b) => keys[a]!.compareTo(keys[b]!));
-  return [...pinned, ...rest, ...freeText];
+  // Two Italian names of one breed (Alano / Dogo tedesco, Bracco tedesco /
+  // Cane da ferma tedesco) read the same in another language: show it once.
+  final seen = <String>{};
+  final unique = [
+    for (final breed in rest)
+      if (seen.add(keys[breed]!)) breed,
+  ];
+  return [...pinned, ...unique, ...freeText];
 }
 
 /// "Razza" for dogs and cats, "Specie" for every other animal (a budgerigar is
 /// a species of bird, not a breed of it).
 String petBreedFieldLabel(AppLocalizations t, String? species) =>
-    speciesUsesBreedWord(species) ? t.petsFormBreedLabel : t.petsFormBreedSpeciesLabel;
+    speciesUsesBreedWord(species)
+        ? t.petsFormBreedLabel
+        : t.petsFormBreedSpeciesLabel;
 
 /// Display label for a stored sex value (see `PetDemoStore.sexOptions`).
 String localizedSexLabel(String stored) {
