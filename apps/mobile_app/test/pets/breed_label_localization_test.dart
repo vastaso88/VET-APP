@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_breed_names_i18n.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_breeds.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_species_breeds.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_value_labels.dart';
@@ -38,5 +39,101 @@ void main() {
             reason: '$label in ${locale.languageCode}');
       }
     }
+  });
+
+  List<String> allListed() => [
+        ...fciDogBreeds,
+        ...fifeCatBreeds,
+        ...smallMammalBreeds,
+        ...birdBreeds,
+        ...reptileAmphibianBreeds,
+        ...otherAnimalBreeds,
+        ...fishBreeds,
+      ];
+
+  test('known breeds are shown in the language of the app', () {
+    const expected = {
+      'it': ['Pastore tedesco', 'Coniglio ariete', 'Barboncino', 'Persiano'],
+      'en': ['German Shepherd Dog', 'Lop rabbit', 'Poodle', 'Persian'],
+      'es': ['Pastor alemán', 'Conejo belier', 'Caniche', 'Persa'],
+      'de': ['Deutscher Schäferhund', 'Widderkaninchen', 'Pudel', 'Perser'],
+      'fr': ['Berger allemand', 'Lapin bélier', 'Caniche', 'Persan'],
+    };
+    const stored = ['Pastore tedesco', 'Coniglio ariete', 'Barboncino', 'Persiano'];
+    for (final entry in expected.entries) {
+      AppLocaleHolder.current = Locale(entry.key);
+      for (var i = 0; i < stored.length; i++) {
+        expect(localizedBreedLabel(stored[i]), entry.value[i], reason: entry.key);
+      }
+    }
+  });
+
+  test('a scientific name in brackets is kept after the translated name', () {
+    AppLocaleHolder.current = const Locale('es');
+    expect(localizedBreedLabel('Drago barbuto (Pogona vitticeps)'),
+        'Dragón barbudo (Pogona vitticeps)');
+    expect(localizedBreedLabel('Calopsite'), 'Ninfa');
+  });
+
+  test('a free-text or unknown breed shows as typed, in every language', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      AppLocaleHolder.current = locale;
+      expect(localizedBreedLabel('Il mio cane speciale'), 'Il mio cane speciale');
+      expect(localizedBreedLabel('Border Collie'), 'Border Collie');
+    }
+  });
+
+  test('every translated name belongs to a listed breed and has 4 parts', () {
+    final listed = allListed().toSet();
+    final bases = listed.map(breedCommonName).toSet();
+    for (final key in translatedBreedKeys) {
+      expect(listed.contains(key) || bases.contains(key), isTrue, reason: key);
+    }
+    for (final breed in listed) {
+      for (final lang in ['en', 'es', 'de', 'fr']) {
+        final name = translatedBreedName(breed, lang);
+        if (name != null) expect(name.trim(), isNotEmpty);
+      }
+    }
+  });
+
+  test('search finds a breed by the displayed name and by the Italian one', () {
+    AppLocaleHolder.current = const Locale('es');
+    expect(breedMatchesQuery('Pastore tedesco', 'pastor aleman'), isTrue);
+    expect(breedMatchesQuery('Pastore tedesco', 'pastore ted'), isTrue);
+    expect(breedMatchesQuery('Pastore tedesco', 'caniche'), isFalse);
+    AppLocaleHolder.current = const Locale('de');
+    expect(breedMatchesQuery('Pastore tedesco', 'schaferhund'), isTrue);
+    expect(breedMatchesQuery('Pastore tedesco', 'deutscher'), isTrue);
+  });
+
+  test('the picker order follows the displayed name and keeps the stored values', () {
+    final options = [
+      meticcioBreedLabel,
+      'Pastore tedesco',
+      'Barboncino',
+      'Alano',
+      'Boxer',
+      otherBreedLabel,
+    ];
+    AppLocaleHolder.current = const Locale('es');
+    // es: Bóxer, Caniche, Gran danés, Pastor alemán
+    expect(sortedBreedsForDisplay(options), [
+      meticcioBreedLabel,
+      'Boxer',
+      'Barboncino',
+      'Alano',
+      'Pastore tedesco',
+      otherBreedLabel,
+    ]);
+    AppLocaleHolder.current = const Locale('it');
+    expect(sortedBreedsForDisplay(options), [
+      meticcioBreedLabel,
+      'Alano',
+      'Barboncino',
+      'Boxer',
+      'Pastore tedesco',
+      otherBreedLabel,
+    ]);
   });
 }

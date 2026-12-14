@@ -1,3 +1,4 @@
+import 'pet_breed_names_i18n.dart';
 import 'pet_breeds.dart';
 import 'fish_species.dart';
 
@@ -326,7 +327,7 @@ const _querySynonyms = <String, List<String>>{
 bool breedMatchesQuery(String breed, String query) {
   final words = _searchFold(query).split(' ').where((word) => word.isNotEmpty);
   if (words.isEmpty) return true;
-  final haystack = _searchFold('$breed ${breedSearchAliases[breed] ?? ''}');
+  final haystack = _searchFold('${breedSearchText(breed)} ${breedSearchAliases[breed] ?? ''}');
   return words.every((word) {
     if (haystack.contains(word)) return true;
     final synonyms = _querySynonyms[word];

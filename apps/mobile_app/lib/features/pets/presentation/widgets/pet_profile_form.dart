@@ -2018,14 +2018,17 @@ class _BreedPickerSheet extends StatefulWidget {
 class _BreedPickerSheetState extends State<_BreedPickerSheet> {
   String _query = '';
 
+  /// Ordered by the name shown in the current language (stored values intact).
+  late final List<String> _options = sortedBreedsForDisplay(widget.options);
+
   @override
   Widget build(BuildContext context) {
     final query = foldBreedText(_query);
     // The free-text entry is always the last row, whatever was typed, so an
     // unlisted breed can be entered even when the search finds nothing.
-    final freeText = widget.options.where(isOtherBreedEntry).toList(growable: false);
+    final freeText = _options.where(isOtherBreedEntry).toList(growable: false);
     final matches = [
-      ...widget.options.where(
+      ..._options.where(
         (breed) => !isOtherBreedEntry(breed) && (query.isEmpty || breedMatchesQuery(breed, _query)),
       ),
       ...freeText,
