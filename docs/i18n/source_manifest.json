@@ -21688,5 +21688,23 @@
       "de": "e1ee19f2a3cd4817af4cbbf3bbc2b4b602fc267a76753343467df03ea671dbf3",
       "fr": "525c974b92aaec6ab3b452d7cb525f6a8e369aa540eebb0c7a0636722aa33175"
     }
+  },
+  "ui:petsCreateRefusedLimitFull": {
+    "source": "b082e8027b34bdcb9c116ea8d35d0615a93e508afde785f63d8d5479d678d7ae",
+    "targets": {
+      "en": "6fbce1a16e4c7c37119686cb952cd493b6735f53a989c54c8d1b55d01bdc040f",
+      "es": "30c7e254d25424e185472a60338612bb34ea60619c2266f40616385cdb06ec9e",
+      "de": "d652d1bf5083306e99bfaabd8ebeb273d7946a781d8c4e9a85feb355932538c0",
+      "fr": "6a74e92bc1b476f81facd32c9457a3656a08beaaf3a85a5743b1fe059926ee8b"
+    }
+  },
+  "ui:petsCreateRefusedLimitUpgrade": {
+    "source": "cb707eff1bc85c5f2e190bc73c9cf20b963ec979f18e3368b797d0248095de56",
+    "targets": {
+      "en": "8bcfbe1a056c52d146001488015d24d8bd96487f3af057588a6722d60738dc12",
+      "es": "5148a4bc8d4f889ce4dbb28980099465e07604ef7462284d9040c2923ddc127d",
+      "de": "d09b0d1fc0ea03eb08762c47db1603e33061f7aac9f1f64c564ccc26ea2891d2",
+      "fr": "5510790ddf0453ba3ead269ac75d90a9ed07377b61e4357cae7f4a29149345f5"
+    }
   }
 }

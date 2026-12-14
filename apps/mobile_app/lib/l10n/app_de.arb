@@ -4622,5 +4622,24 @@
   "authErrorLinkOtherDevice": "Dieser Link muss auf dem Gerät geöffnet werden, von dem Sie ihn angefordert haben. Wenn Sie Ihre Adresse bestätigen wollten, ist sie bereits bestätigt: Melden Sie sich mit E-Mail und Passwort an. Wenn Sie das Passwort zurücksetzen wollten, fordern Sie auf diesem Gerät einen neuen Link an.",
   "consentTextChanged": "Der Text hat sich geändert, während Sie ihn gelesen haben. Lesen Sie ihn noch einmal und stimmen Sie erneut zu.",
   "consentUpdateApp": "Zum Akzeptieren benötigen Sie die neueste Version der App: Aktualisieren Sie sie im Store.",
-  "consentGateOtherOptions": "Weitere Möglichkeiten"
+  "consentGateOtherOptions": "Weitere Möglichkeiten",
+  "petsCreateRefusedLimitFull": "Das Profil wurde nicht erstellt: Ihr Tarif erlaubt {limit} Tiere, und alle Plätze sind bereits belegt. Sie können ein Tier, das nicht mehr bei Ihnen ist, unter Andenken ablegen oder eines löschen, damit ein Platz frei wird.",
+  "@petsCreateRefusedLimitFull": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "petsCreateRefusedLimitUpgrade": "Das Profil wurde nicht erstellt: Ihr Tarif erlaubt {limit} Tiere, und alle Plätze sind bereits belegt. Sie können einen Platz freimachen (unter Andenken ablegen oder ein Tier löschen) oder in den Einstellungen → Abonnement und Zahlungen zum Tarif {plan} wechseln.",
+  "@petsCreateRefusedLimitUpgrade": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  }
 }

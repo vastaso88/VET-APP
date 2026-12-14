@@ -4788,5 +4788,24 @@
   "authErrorLinkOtherDevice": "Questo link va aperto sullo stesso dispositivo da cui l'hai richiesto. Se stavi confermando l'indirizzo, è già confermato: accedi con email e password. Se stavi reimpostando la password, richiedi un nuovo link da questo dispositivo.",
   "consentTextChanged": "Il testo è cambiato mentre lo leggevi. Rileggilo e accetta di nuovo.",
   "consentUpdateApp": "Per accettare serve la versione più recente dell'app: aggiornala dallo store.",
-  "consentGateOtherOptions": "Altre possibilità"
+  "consentGateOtherOptions": "Altre possibilità",
+  "petsCreateRefusedLimitFull": "Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi spostare nei Ricordi un animale che non c'è più oppure eliminarne uno, così si libera un posto.",
+  "@petsCreateRefusedLimitFull": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "petsCreateRefusedLimitUpgrade": "Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi liberare un posto (Ricordi o eliminazione di un animale) oppure passare al piano {plan} da Impostazioni → Abbonamento e pagamenti.",
+  "@petsCreateRefusedLimitUpgrade": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  }
 }

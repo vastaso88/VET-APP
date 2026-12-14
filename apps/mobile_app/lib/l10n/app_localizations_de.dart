@@ -8173,4 +8173,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Weitere Möglichkeiten';
+
+  @override
+  String petsCreateRefusedLimitFull(int limit) {
+    return 'Das Profil wurde nicht erstellt: Ihr Tarif erlaubt $limit Tiere, und alle Plätze sind bereits belegt. Sie können ein Tier, das nicht mehr bei Ihnen ist, unter Andenken ablegen oder eines löschen, damit ein Platz frei wird.';
+  }
+
+  @override
+  String petsCreateRefusedLimitUpgrade(int limit, String plan) {
+    return 'Das Profil wurde nicht erstellt: Ihr Tarif erlaubt $limit Tiere, und alle Plätze sind bereits belegt. Sie können einen Platz freimachen (unter Andenken ablegen oder ein Tier löschen) oder in den Einstellungen → Abonnement und Zahlungen zum Tarif $plan wechseln.';
+  }
 }

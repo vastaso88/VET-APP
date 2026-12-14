@@ -13441,6 +13441,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Altre possibilità'**
   String get consentGateOtherOptions;
+
+  /// No description provided for @petsCreateRefusedLimitFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi spostare nei Ricordi un animale che non c\'è più oppure eliminarne uno, così si libera un posto.'**
+  String petsCreateRefusedLimitFull(int limit);
+
+  /// No description provided for @petsCreateRefusedLimitUpgrade.
+  ///
+  /// In it, this message translates to:
+  /// **'Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi liberare un posto (Ricordi o eliminazione di un animale) oppure passare al piano {plan} da Impostazioni → Abbonamento e pagamenti.'**
+  String petsCreateRefusedLimitUpgrade(int limit, String plan);
 }
 
 class _AppLocalizationsDelegate

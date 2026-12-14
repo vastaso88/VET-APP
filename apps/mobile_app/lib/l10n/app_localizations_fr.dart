@@ -8185,4 +8185,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentGateOtherOptions => 'Autres possibilités';
+
+  @override
+  String petsCreateRefusedLimitFull(int limit) {
+    return 'Le profil n\'a pas été créé : votre offre permet $limit animaux et ils sont déjà tous là. Vous pouvez déplacer dans Souvenirs un animal qui n\'est plus là, ou en supprimer un, pour libérer une place.';
+  }
+
+  @override
+  String petsCreateRefusedLimitUpgrade(int limit, String plan) {
+    return 'Le profil n\'a pas été créé : votre offre permet $limit animaux et ils sont déjà tous là. Vous pouvez libérer une place (Souvenirs ou suppression d\'un animal) ou passer à l\'offre $plan dans Réglages → Abonnement et paiements.';
+  }
 }
