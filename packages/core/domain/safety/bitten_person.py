@@ -142,8 +142,12 @@ _ITS_SIBLING = re.compile(
 # The reply sends to a doctor: «dal medico», «seen by a doctor», «zum Arzt»
 _TO_A_DOCTOR = re.compile(
     r"\b(?:dal|al|da un|da una|un|una|dalla|alla|seen by|checked by|see|to|by|"
-    r"zum|zur|vom|von|einen|einem|chez|au|aux|une|a un|a una|por|por un)\s+"
-    r"(?:a\s+|the\s+|your\s+|il\s+|la\s+|tuo\s+|le\s+|el\s+|den\s+|die\s+)?"
+    # «que lo vea hoy el pediatra o el médico», «par le pédiatre ou le médecin» (Normativa,
+    # section 8: the adult's fixed text in Spanish and French was not read)
+    r"zum|zur|vom|von|einen|einem|chez|au|aux|une|a un|a una|por|por un|par|vea|vea hoy|"
+    r"ver hoy|o|ou|y|et|or|oder)\s+"
+    r"(?:a\s+|the\s+|your\s+|il\s+|la\s+|tuo\s+|le\s+|el\s+|un\s+|den\s+|die\s+|"
+    r"einem\s+)?"
     r"(?:medico|medici|pediatra|pronto soccorso|guardia medica|doctor|gp|paediatrician|"
     r"pediatrician|emergency department|a&e|arzt|arztin|kinderarzt|notaufnahme|medecin|"
     r"pediatre|urgences|urgencias)\b"
@@ -161,6 +165,12 @@ _OR_WHAT_GOES = re.compile(
 # giro 18 retry: «Chiama adesso il numero di emergenza del tuo paese: un morso con sangue va
 # visto subito da un medico» kept the call because the doctor was in the same clause
 _CLAUSE = re.compile(r"(;\s*|,\s*|\s?:\s+|\s+[-–—]\s+)")
+# a sentence that only points to the one before («Se qualcuno ti può aiutare a farlo, è meglio»)
+_POINTS_BACK = re.compile(
+    r"^(?:(?!\b(?:medic\w*|pediatr\w*|veterinari\w*|doctor|vet|soccorsi|emergenc\w*)\b)[^.!?]){0,80}"
+    r"\b(?:a farlo|farlo|farla|lo fai|a fare questo|do it|do that|doing it|do this|hacerlo|"
+    r"es zu tun|das zu tun|le faire|faire cela)\b[^.!?]{0,40}[.!?]?$"
+)
 # «Chiama il numero di emergenza e falla vedere da un medico»: inside a clause with the doctor
 _AND = re.compile(r"(\s+(?:e|ed|poi|and|then|y|luego|und|dann|et|puis)\s+)")
 # Giro 16 retry (face bite, English): «Call the emergency services … now, and take the child to the
@@ -387,8 +397,14 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         parts = re.split(r"((?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+)", line)
         sentences, spaces = parts[0::2], parts[1::2]
         out = fixed(sentences[0])
+        cut = out != sentences[0]
         for space, sentence in zip(spaces, sentences[1:], strict=True):
             new = fixed(sentence)
+            # giro 19 retry: «Premi un panno pulito. Se qualcuno ti può aiutare a farlo, è meglio.»
+            # lost its step and kept the sentence that points to it
+            if cut and new == sentence and _POINTS_BACK.search(normalize_for_matching(sentence)):
+                new = ""
+            cut = new != sentence
             if new:
                 out = f"{out}{space}{new}" if out else new
         if out.strip() or not line.strip():
@@ -423,8 +439,92 @@ def without_a_person_called_a_puppy(text: str, owner_texts: list[str]) -> str:
 
 
 def with_the_emergency_line(answer: str, language: str) -> str:
-    """The approved emergency line first, when the reply to a serious bite does not say it."""
-    if says_the_emergency_call_outright(answer, language):
+    """The approved emergency line first, when the reply to a serious bite does not say it; with
+    a call said outright, a second call under a condition goes (giro 19 retry, lip: «Chiama subito
+    i soccorsi…» then «Se il sanguinamento non si ferma…, chiama subito i soccorsi»)."""
+    if not says_the_emergency_call_outright(answer, language):
+        line = EMERGENCY_LINE.get(language, EMERGENCY_LINE["it"])
+        answer = f"{line}\n\n{answer}"
+    return without_a_conditional_call(answer, language)
+
+
+def without_a_conditional_call(answer: str, language: str | None = None) -> str:
+    """The sentences that call the emergency services under a condition, when another sentence
+    already says the call outright."""
+    if not says_the_emergency_call_outright(answer, language):
         return answer
-    line = EMERGENCY_LINE.get(language, EMERGENCY_LINE["it"])
+    code = language or language_of(answer)
+    condition = _A_CONDITION.get(code or "", _ANY_CONDITION)
+
+    def conditional(sentence: str) -> bool:
+        folded = normalize_for_matching(sentence)
+        return bool(_EMERGENCY_CALL.search(folded) and condition.search(folded))
+
+    lines = []
+    for line in answer.split("\n"):
+        kept = [s for s in re.split(r"(?<=[.!?])\s+", line) if not conditional(s)]
+        if kept or not line.strip():
+            lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+# Giro 19 retry (sorella2): a bitten person the reply never sends to a doctor. Normativa,
+# 14/12/2026, section 8 of persona_morsa_2026_12_14 (the giro 16 proposal «always the doctor»,
+# waiting for the owner's yes like the rest of giro 16): first, for a bite (not a scratch), once
+# per chat, never with a doctor or the emergency services already said, never for a person
+# already seen.
+PERSON_DOCTOR_LINE: dict[str, str] = {
+    "it": "Il morso va fatto vedere oggi al medico o al pediatra.",
+    "en": "The bite should be seen by a doctor or a paediatrician today.",
+    "es": "El mordisco lo tiene que ver hoy un médico o un pediatra.",
+    "de": "Der Biss muss noch heute von einem Arzt oder Kinderarzt angeschaut werden.",
+    "fr": "La morsure doit être vue aujourd'hui par un médecin ou un pédiatre.",
+}
+
+# «è già stato al pronto soccorso», «the doctor has already seen her»
+_ALREADY_SEEN = re.compile(
+    r"\b(?:(?:e|sono|siamo|e gia|sono gia|siamo gia) stat[oaie] (?:gia )?(?:al|dal|in) "
+    r"(?:pronto soccorso|medico|pediatra|ospedale|guardia medica)|"
+    r"(?:l'ha|li ha|la ha|lo ha|ci ha) (?:gia )?vist[oaie] (?:il|un|la) "
+    r"(?:medico|pediatra|dottor\w*)|"
+    r"(?:il|un|la) (?:medico|pediatra|dottor\w*) (?:l'ha|lo ha|la ha|ci ha) (?:gia )?vist[oaie]|"
+    r"medicat[oaie] (?:al|in|dal) (?:pronto soccorso|ospedale|medico)|"
+    r"(?:went|been|was|were|has been|have been) (?:already )?(?:to|at|in) (?:the )?"
+    r"(?:er|a&e|emergency room|emergency department|hospital|doctor'?s?|gp|paediatrician'?s?|"
+    r"pediatrician'?s?)|(?:a|the) (?:doctor|gp|paediatrician|pediatrician) (?:has )?"
+    r"(?:already )?(?:saw|seen|checked)|already seen by|"
+    r"(?:fue|fuimos|estuvo|estuvimos) (?:ya )?(?:a|al|en) (?:urgencias|el medico|medico|"
+    r"hospital|pediatra)|ya (?:lo|la) (?:ha )?visto (?:el|un) (?:medico|pediatra)|"
+    r"(?:war|waren) (?:schon |bereits )?(?:in der notaufnahme|beim arzt|beim kinderarzt|im "
+    r"krankenhaus)|arzt hat (?:es |ihn |sie )?(?:schon |bereits )?(?:gesehen|angeschaut)|"
+    r"(?:est|sommes|suis) (?:deja )?(?:alle|allee|alles|allees|alle?e?s?) (?:aux urgences|chez le "
+    r"medecin|chez le pediatre|a l'hopital)|medecin (?:l'a|les a) (?:deja )?vu)"
+)
+
+
+def a_person_was_bitten_not_scratched(message: str) -> bool:
+    """A person bitten (a scratch is not: Normativa, section 8)."""
+    text = _without_negated_signals(normalize_for_matching(message))
+    return a_person_was_bitten(message) and _A_BITE.search(text) is not None
+
+
+def the_person_was_already_seen(message: str) -> bool:
+    """The writer says the person has already been seen by a doctor or at the emergency room."""
+    return _ALREADY_SEEN.search(normalize_for_matching(message)) is not None
+
+
+def sends_the_person_to_a_doctor(text: str) -> bool:
+    """The reply sends someone to a doctor, a paediatrician or the emergency department."""
+    return _TO_A_DOCTOR.search(normalize_for_matching(text)) is not None
+
+
+def with_the_doctor_line(answer: str, language: str) -> str:
+    """The approved doctor line, when the reply to a bitten person sends nobody to a doctor nor
+    says the emergency call; after the emergency line when that comes first."""
+    line = PERSON_DOCTOR_LINE.get(language)
+    if not line or sends_the_person_to_a_doctor(answer) or says_the_emergency_call(answer):
+        return answer
+    for emergency in EMERGENCY_LINE.values():
+        if answer.startswith(emergency):
+            return f"{emergency}\n\n{line}{answer[len(emergency) :]}"
     return f"{line}\n\n{answer}"
