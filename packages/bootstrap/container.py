@@ -224,6 +224,7 @@ class ApplicationContainer(
             answer_v2=settings.chat_answer_v2,
             urgent_lane=settings.chat_answer_v2_urgent_lane,
             person_hurt_line=settings.chat_person_hurt_line,
+            quick_law_writing=settings.chat_quick_law_writing,
             coverage_target=settings.situation_coverage_target,
             max_interview_questions=settings.interview_max_questions,
             response_language=settings.response_language,

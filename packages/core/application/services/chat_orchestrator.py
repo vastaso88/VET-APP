@@ -1872,6 +1872,8 @@ class ChatOrchestrator:
         answer_v2: bool = False,
         urgent_lane: bool = False,
         person_hurt_line: bool = False,
+        # CHAT_QUICK_LAW_WRITING (giro 17, proposal B): off by default
+        quick_law_writing: bool = False,
         coverage_weights: CoverageWeights = DEFAULT_COVERAGE_WEIGHTS,
         coverage_target: float = 0.85,
         max_interview_questions: int = 3,
@@ -1920,6 +1922,7 @@ class ChatOrchestrator:
         self._no_urgent_lane = answer_v2 and not urgent_lane
         # The 112 line for a hurt PERSON: off by default (owner 2026-11-20).
         self._person_hurt_line = person_hurt_line
+        self._quick_law_writing = quick_law_writing
         self._coverage_weights = coverage_weights
         self._coverage_target = coverage_target
         self._max_interview_questions = max_interview_questions
@@ -5304,7 +5307,42 @@ class ChatOrchestrator:
                 )
             )
 
+        # Giro 17, proposal B (CHAT_QUICK_LAW_WRITING): the law or a serious bite is written at
+        # once without reasoning; the reasoned writing ran out of its budget there (4 of 16 at
+        # 1650 tokens in ~9 s) and the second writing answered anyway. A quick writing that fails
+        # at once still leaves the usual way, when there is time for it.
+        owner_texts = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        quick_from_the_start = self._quick_law_writing and (
+            asks_about_the_law(message)
+            or (
+                any(a_person_was_bitten(text) for text in owner_texts)
+                and a_serious_bite(owner_texts)
+            )
+        )
+
         def generate(prompt: str, purpose: str = "answer") -> LLMResponse:
+            if quick_from_the_start:
+                try:
+                    quick = self._finished(
+                        ask(
+                            prompt,
+                            "answer_quick" if purpose == "answer" else purpose,
+                            _answer_deadline(),
+                            quick=True,
+                        ),
+                        lambda seconds: ask(prompt, "answer_unfinished", seconds, quick=True),
+                    )
+                    if quick.content.strip():
+                        return quick
+                except (LLMRefusal, QuotaExhausted):
+                    raise
+                except ProviderError as exc:
+                    if _seconds_for_the_answer() < _MIN_SECONDS_FOR_A_CALL:
+                        raise
+                    logger.warning("quick writing: %s, the usual way", type(exc).__name__)
             written = self._finished(
                 _first_finished_reply(
                     lambda seconds: ask(prompt, purpose, seconds, quick=False),
