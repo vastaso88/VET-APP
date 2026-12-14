@@ -96,7 +96,13 @@ _WOUND_CARE = re.compile(
     r"mettine un altro|mettici un altro|aggiungine un altro|un secondo panno|"
     r"se si (?:bagna|inzuppa)|"
     r"put another|another one on top|if it soaks through|pon otro|otro encima|si se empapa|"
-    r"noch ein tuch|ein weiteres tuch|mettez-en un autre|un autre linge|s'il est imbibe)\b"
+    r"noch ein tuch|ein weiteres tuch|mettez-en un autre|un autre linge|s'il est imbibe|"
+    # giro 28 retry: «Se il panno si bagna, mettine sopra un altro»
+    r"se (?:il panno|la garza|il fazzoletto|il telo|lo straccio) si (?:bagna|inzuppa)|"
+    r"mettine sopra un altro|if the cloth (?:soaks|gets soaked|is soaked)|"
+    r"put another (?:one|cloth) on top|si el pano se empapa|pon otro (?:pano )?encima|"
+    r"wenn das tuch (?:durchnasst|nass wird)|si le linge est imbibe|"
+    r"mettez-en un autre par-dessus)\b"
 )
 _A_DOCTOR = re.compile(
     r"\b(?:medico|medici|pediatra|pronto soccorso|"
@@ -758,6 +764,38 @@ PERSON_DOCTOR_LINE: dict[str, str] = {
     "de": "Der Biss muss noch heute von einem Arzt oder Kinderarzt angeschaut werden.",
     "fr": "La morsure doit être vue aujourd'hui par un médecin ou un pédiatre.",
 }
+
+# Giro 28 retry (sorella): «Il morso va fatto vedere oggi al medico o al pediatra.\n\nTua sorella
+# viene prima di tutto.»: after the line, a short sentence that only says who comes first
+_ONLY_WHO_COMES_FIRST = re.compile(
+    r"^\W*(?:(?:prima di tutto|per prima cosa|innanzitutto),?\s+)?"
+    r"(?:(?:tua|tuo|la tua|il tuo|lei|lui|la persona|il bambino|la bambina|your|the child|"
+    r"she|he|tu|su|deine|dein|ihre|ihr|votre|ta|ton)\s*\w*\s+)?"
+    r"(?:viene prima di tutto|viene prima|e la cosa piu importante|e la priorita|"
+    r"prima di tutto|pensa prima a (?:lei|lui|loro)|comes first|is the priority|"
+    r"es lo primero|lo primero es \w+(?: \w+)?|geht vor|kommt zuerst|passe avant tout|"
+    r"d'abord \w+(?: \w+)?)\W*$"
+)
+
+
+def without_who_comes_first_after_the_line(answer: str) -> str:
+    """[answer] without a sentence of under eight words that only says who comes first, right
+    after the approved doctor line (giro 28 retry): the line already says what to do."""
+    for line in PERSON_DOCTOR_LINE.values():
+        at = answer.find(line)
+        if at < 0:
+            continue
+        head, rest = answer[: at + len(line)], answer[at + len(line) :]
+        match = re.match(r"(\s*)([^.!?\n]*[.!?])", rest)
+        if match is None:
+            return answer
+        sentence = normalize_for_matching(match.group(2))
+        if len(sentence.split()) < 8 and _ONLY_WHO_COMES_FIRST.match(sentence):
+            after = rest[match.end() :]
+            return head + (re.sub(r"^[ \t]+", " ", after) if after.strip() else "")
+        return answer
+    return answer
+
 
 # «è già stato al pronto soccorso», «the doctor has already seen her»
 _ALREADY_SEEN = re.compile(
