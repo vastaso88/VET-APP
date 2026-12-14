@@ -93,6 +93,7 @@ from packages.core.domain.conversation.known_slips import (
     without_known_slips,
 )
 from packages.core.domain.conversation.models import ChatMessage
+from packages.core.domain.conversation.owner_gender import without_a_guessed_gender
 from packages.core.domain.conversation.pet_pronouns import with_the_pets_pronouns
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
@@ -232,6 +233,7 @@ from packages.core.domain.safety.bitten_person import (
     sends_the_person_to_a_doctor,
     the_person_was_already_seen,
     the_pet_only_bit,
+    with_something_to_do_in_an_emergency,
     with_the_doctor_line,
     with_the_emergency_line,
     with_the_owners_kin,
@@ -2052,6 +2054,7 @@ class ChatOrchestrator:
                 result = result.model_copy(update={"answer": f"{line}\n\n{result.answer}"})
         result = self._with_the_emergency_line(data, result)
         result = self._with_the_doctor_line(data, result)
+        result = self._with_something_to_do_in_an_emergency(data, result)
         result = self._with_weight_suggestion(data, result)
         if _question_counted.get():
             result = result.model_copy(update={"question_counted": True})
@@ -2068,6 +2071,29 @@ class ChatOrchestrator:
             ConversationState.INSUFFICIENT_EVIDENCE,
         }
     )
+
+    def _with_something_to_do_in_an_emergency(
+        self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
+    ) -> ChatOrchestratorResult:
+        """Giro 25 retry (sorella3): «…è un'emergenza immediata.» with nothing to do gets the
+        approved emergency line after it, in a reply to a person bitten that has no call; last,
+        so the line switches off neither the doctor line nor anything else."""
+        told = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        if (
+            not self._answer_v2
+            or result.mode not in ("natural", "evidence")
+            or result.model in ("person-injury", "minor-hurt-guard")
+            or not any(a_person_was_bitten(text) for text in told)
+        ):
+            return result
+        language = language_of(result.answer) or normalize_language(data.language)
+        answer = with_something_to_do_in_an_emergency(result.answer, language)
+        if answer == result.answer:
+            return result
+        return result.model_copy(update={"answer": answer})
 
     def _with_the_emergency_line(
         self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
@@ -6029,6 +6055,8 @@ class ChatOrchestrator:
             answer_text = without_an_article_before_kin(answer_text)
             # giro 22 retry: «…dell'ASL), che di solito è tenuto a farlo chi ha il cane»
             answer_text = without_a_wrong_che(answer_text)
+            # giro 25 retry: «Quando ti senti più tranquilla» to someone who never said it
+            answer_text = without_a_guessed_gender(answer_text, told)
         if any(a_person_was_bitten(text) for text in told):
             # giro 21 retry (sorella3): «Dillo a chi arriva» with nobody called
             answer_text = without_who_arrives(answer_text)
