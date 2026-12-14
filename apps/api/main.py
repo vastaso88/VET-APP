@@ -15,6 +15,7 @@ from apps.api.routes.account_preferences import router as account_preferences_ro
 from apps.api.routes.admin import router as admin_router
 from apps.api.routes.admin_age import router as admin_age_router
 from apps.api.routes.admin_llm_usage import router as admin_llm_usage_router
+from apps.api.routes.admin_notifications import router as admin_notifications_router
 from apps.api.routes.admin_pets import router as admin_pets_router
 from apps.api.routes.admin_user_actions import router as admin_user_actions_router
 from apps.api.routes.admin_users import router as admin_users_router
@@ -361,6 +362,7 @@ app.include_router(auth_pages_router)
 app.include_router(admin_router)
 app.include_router(admin_age_router)
 app.include_router(admin_llm_usage_router)
+app.include_router(admin_notifications_router)
 app.include_router(admin_users_router)
 app.include_router(admin_pets_router)
 app.include_router(admin_user_actions_router)

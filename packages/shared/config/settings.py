@@ -3,7 +3,7 @@ import logging
 from functools import lru_cache
 from typing import Annotated, Any, Literal
 
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import BeforeValidator, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from packages.shared.config.groq_models import is_groq_production_model, production_models_only
@@ -160,6 +160,23 @@ class Settings(BaseSettings):
     # DEVELOPER_EMAILS so existing founder/developer accounts can be reused
     # without hardcoding personal addresses in source control.
     admin_emails: StringList = Field(default=[], alias="ADMIN_EMAILS")
+    admin_early_warning_enabled: bool = Field(default=False, alias="ADMIN_EARLY_WARNING_ENABLED")
+    admin_notification_emails: StringList = Field(default=[], alias="ADMIN_NOTIFICATION_EMAILS")
+    admin_notification_db_budget_bytes: int = Field(
+        default=0, ge=0, alias="ADMIN_NOTIFICATION_DB_BUDGET_BYTES"
+    )
+    admin_notification_storage_budget_bytes: int = Field(
+        default=0, ge=0, alias="ADMIN_NOTIFICATION_STORAGE_BUDGET_BYTES"
+    )
+    admin_notification_vercel_token: SecretStr = Field(
+        default=SecretStr(""), alias="ADMIN_NOTIFICATION_VERCEL_TOKEN"
+    )
+    admin_notification_vercel_team_id: str = Field(
+        default="", alias="ADMIN_NOTIFICATION_VERCEL_TEAM_ID"
+    )
+    admin_notification_vercel_budget_usd: float = Field(
+        default=0, ge=0, allow_inf_nan=False, alias="ADMIN_NOTIFICATION_VERCEL_BUDGET_USD"
+    )
     # Shared secret for POST /admin/scheduler/tick (GitHub workflow
     # admin-scheduler.yml). Random, 32+ bytes, rotated on its own; when
     # empty the route falls back to the legacy digest of the service key.

@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import logging
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +17,7 @@ from pydantic import BaseModel, Field
 from apps.api.dependencies.container import get_container
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+logger = logging.getLogger(__name__)
 
 
 class GeographicIngestionRequest(BaseModel):
@@ -1357,7 +1359,16 @@ def admin_scheduler_tick(
             ).eq("id", schedule_id).execute()
             outcomes.append({"id": schedule_id, "status": "failed", "error": str(exc)[:500]})
 
-    return {"claimed": len(schedules), "outcomes": outcomes}
+    response: dict[str, object] = {"claimed": len(schedules), "outcomes": outcomes}
+    if not schedules and get_container().settings.admin_early_warning_enabled:
+        from apps.api.routes.admin_notifications import run_early_warning
+
+        try:
+            response["early_warning"] = run_early_warning(client)
+        except Exception as exc:
+            logger.warning("Early Warning tick failed (%s)", type(exc).__name__)
+            response["early_warning"] = {"status": "unavailable"}
+    return response
 
 
 @router.get("/scientific")
