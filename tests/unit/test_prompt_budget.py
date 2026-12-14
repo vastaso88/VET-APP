@@ -47,7 +47,9 @@ from packages.shared.errors.base import ProviderError
 # with your earlier replies, say when advice changes" (about 60 tokens, cached).
 # 2026-12-14: +100 for the steps addressed to the owner (collaudo giro 21: «fermo subito il
 # gioco… mi allontano»).
-SYSTEM_PROMPT_MAX_CHARS = 10500
+# 2026-12-14: +100 for a reply neutral on the owner's gender (collaudo giro 25: «Quando ti senti
+# più tranquilla» to someone who never said it).
+SYSTEM_PROMPT_MAX_CHARS = 10600
 QUESTION = "da due giorni zoppica dopo le passeggiate"
 
 

@@ -440,8 +440,14 @@ def only_a_doctor_for_the_person(
         parts = _CLAUSE.split(sentence)
         clauses, marks = parts[0::2], parts[1::2]
         kept: list[str] = []
+        dropped = False  # the clause before went
         for index, clause in enumerate(clauses):
             folded = normalize_for_matching(clause)
+            # giro 25 retry (sorella3): «Chiama subito i soccorsi, anche se il sangue sembra
+            # fermarsi: tua sorella…» lost its call and opened with what hung on it
+            if dropped and _HANGS_ON_THE_ONE_BEFORE.match(folded):
+                continue
+            dropped = True
             if forbidden(folded) and not _TO_A_DOCTOR.search(folded):
                 continue
             if forbidden(folded) and call_goes(folded):
@@ -454,6 +460,7 @@ def only_a_doctor_for_the_person(
                 clause = rest.strip()
                 if not clause:
                     continue
+            dropped = False
             if kept and index > 0:
                 kept.append(marks[index - 1])
             kept.append(clause)
@@ -528,6 +535,43 @@ def only_a_doctor_for_the_person(
     return _a_lonely_item_unnumbered(tidy_lists(text)) if text != answer.strip() else text
 
 
+# Giro 25 retry (sorella3): «Se il sangue non si ferma o esce a fiotti, è un'emergenza
+# immediata.» says what it is, not what to do
+_AN_EMERGENCY_WITH_NOTHING_TO_DO = re.compile(
+    r"\b(?:e|si tratta di) (?:un'?\s?)?emergenza(?: (?:immediata|vera|seria|medica))?|"
+    r"\b(?:it's|it is|that's|that is|this is) an? (?:immediate |real |medical )?emergency|"
+    r"\bes una emergencia(?: inmediata| medica)?|"
+    r"\b(?:ist|ist das|ist es) ein (?:medizinischer )?notfall|"
+    r"\bc'est une urgence(?: immediate| medicale)?"
+)
+_SOMETHING_TO_DO = re.compile(
+    r"\b(?:chiam\w*|telefon\w*|vai|andate|porta\w*|call|go|take|llam\w*|ve|lleva\w*|ruf\w*|"
+    r"bring\w*|fahr\w*|appel\w*|allez|emmen\w*|amen\w*)\b"
+)
+
+
+def with_something_to_do_in_an_emergency(answer: str, language: str) -> str:
+    """Giro 25 retry (the Orchestrator, 14/12/2026): after «…è un'emergenza immediata.» with
+    nothing to do, the approved emergency line, only where the reply has no call; with a call
+    already in it, the sentence goes."""
+    line = EMERGENCY_LINE.get(language)
+    if not line:
+        return answer
+    sentences = re.split(r"((?<=[.!?])\s+)", answer)
+    for index in range(0, len(sentences), 2):
+        sentence = sentences[index]
+        folded = normalize_for_matching(sentence)
+        if not _AN_EMERGENCY_WITH_NOTHING_TO_DO.search(folded) or _SOMETHING_TO_DO.search(folded):
+            continue
+        rest = "".join(sentences[:index] + sentences[index + 1 :])
+        if says_the_emergency_call(rest):
+            gone = "".join(sentences[:index] + sentences[index + 2 :])
+            return re.sub(r"[ \t]+\n", "\n", gone).strip() or answer
+        sentences[index] = f"{sentence.rstrip()} {line}"
+        return "".join(sentences)
+    return answer
+
+
 _A_NUMBERED_LINE = re.compile(r"^\d{1,2}[.)]\s+", re.MULTILINE)
 
 
@@ -547,6 +591,14 @@ _STILL_BLEEDING_OR_UNWELL = re.compile(
     r"unwell|faint\w*|gets? worse|no (?:para|se detiene|deja de sangrar)|sigue sangrando|"
     r"se siente mal|empeora|hort nicht auf|blutet weiter|ohnmacht\w*|schlechter|"
     r"ne s'arrete pas|continue de saigner|se sent mal|malaise|s'aggrave)\b"
+)
+# a clause that only makes sense with the one before it: «anche se…», «perché…», «così…»
+_HANGS_ON_THE_ONE_BEFORE = re.compile(
+    r"^\W*(?:anche se|anche quando|perche|cosi|mentre|senza|prima che|finche|"
+    r"even if|even though|even when|because|so that|while|before|until|"
+    r"aunque|incluso si|porque|para que|mientras|antes de que|"
+    r"auch wenn|selbst wenn|weil|damit|bevor|solange|"
+    r"meme si|parce que|pour que|avant que|tant que)\b"
 )
 _A_LIST_MARK = re.compile(r"^\s*(?:\d{1,2}[.)]|[-*•])\s+")
 # what only makes sense with the call: what to say on the phone, «chiama e basta», «non aspettare»
