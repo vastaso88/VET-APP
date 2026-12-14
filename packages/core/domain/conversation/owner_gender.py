@@ -47,6 +47,11 @@ _KEEP_STILL = re.compile(
     rf"({_TO_YOU}) (?:sedut[oa] e ferm[oa]|ferm[oa] e sedut[oa]|ferm[oa])\b",
     re.IGNORECASE | re.MULTILINE,
 )
+# giro 31 retry (dodici2): «non restare da solo con la ferita»
+_ALONE = re.compile(
+    rf"({_TO_YOU}|\bnon (?:restare|rimanere|stare)) da sol[oa](?: con la ferita)?\b",
+    re.IGNORECASE | re.MULTILINE,
+)
 # «stai seduta»: sitting, not still, so «a sedere», which has no gender
 _SITTING = re.compile(rf"({_TO_YOU}) sedut[oa]\b", re.IGNORECASE | re.MULTILINE)
 _STILL = {"stai": "resta", "rimani": "resta", "stare": "restare", "rimanere": "restare"}
@@ -148,6 +153,7 @@ def without_a_guessed_gender(text: str, owner_texts: list[str] | None = None) ->
     text = _ABOUT_YOU.sub(neutral, text)
     text = _KEEP_STILL.sub(still, text)
     text = _SITTING.sub(lambda m: still(m).replace(" immobile", " a sedere"), text)
+    text = _ALONE.sub(lambda m: f"{m.group(1)} senza nessuno accanto", text)
     # giro 30 retry: «Resta a sedere e tranquillo, senza muoverti»: the adjective goes
     text = _AND_AN_ADJECTIVE.sub(r"\1", text)
 
