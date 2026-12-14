@@ -198,7 +198,8 @@ def test_the_full_profile_reaches_the_prompt_and_the_rule_forbids_asking_it() ->
 
 # --- length: a second pass past the tolerance ---------------------------------------------------
 
-LONG = " ".join(["Una frase utile per il proprietario di Rex."] * 40)  # 320 words
+# 40 different sentences (giro 18: the same sentence said twice now goes once)
+LONG = " ".join(f"Una frase utile numero {i} per il proprietario di Rex." for i in range(40))
 SHORT = "Il ringhio è un avviso. 1. Quanti anni hanno i figli? 2. Da quanto succede?"
 PLAIN = "come insegno a Rex a stare sul tappeto quando suonano?"
 

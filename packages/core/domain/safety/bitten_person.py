@@ -9,7 +9,8 @@ within Normativa's rule approved by the owner on 21/11, the same in every langua
   tetanus), never the emergency services for a scratch or a light bite.
 
 The prompt says it (`_MINOR_AND_NUMBERS_RULE`); this module takes out what still comes through,
-deterministically. It never adds a sentence.
+deterministically. It adds one sentence only: the approved emergency line, when a serious
+bite got a reply without it (`EMERGENCY_LINE`, giro 18).
 """
 
 from __future__ import annotations
@@ -47,7 +48,12 @@ _A_PERSON = re.compile(
     r"das kind|ein kind|dem kind|kind des|kinder|kindes|sohn|tochter|nachbar\w*|"
     r"mich (?:gebissen|gekratzt)|meine hand|mein arm|"
     r"enfant\w*|fils|fille|voisin\w*|m'a (?:mordu|griffe)|ma main|mon bras|"
-    r"nino|nina|ninos|hijo|hija|vecin[oa]s?|me (?:mordio|arano)|mi mano|mi brazo)\b"
+    r"nino|nina|ninos|hijo|hija|vecin[oa]s?|me (?:mordio|arano)|mi mano|mi brazo|"
+    # retry of giro 17: «ha morso mio fratello sulla faccia» was no person bitten
+    r"fratell\w*|sorell\w*|brothers?|sisters?|siblings?|cousins?|nephews?|nieces?|"
+    r"bruder|bruders|schwester\w*|freund|freundin|freunde|freunden|freundes|frere\w*|soeur\w*|"
+    r"cousine?s?|copain|copine|"
+    r"herman\w*|amig[oa]s?)\b"
 )
 # Not the animal: a tick, an insect, a snake
 _ANOTHER_BITER = re.compile(
@@ -110,6 +116,24 @@ _AN_ANIMAL_BITTEN = re.compile(
     r"(?:gatt\w*|can[ei]|cagnolin\w*|cucciol\w*|coniglio|cat|cats|dog|dogs|puppy|kitten|katze|"
     r"hund|chat|chien|gato|perro)\b"
 )
+# The animal is the one bitten: «il cane di mio figlio è stato morso», «my son's cat was bitten»
+# (retry of giro 17: a person named near it is no person bitten). Taken out before the check, so
+# «è stato morso e poi ha morso mio figlio» still counts.
+_AN_ANIMAL_WAS_BITTEN = re.compile(
+    r"\b(?:gatt\w*|can[ei]|cagnolin\w*|cucciol\w*|conigli\w*|cats?|dogs?|pupp(?:y|ies)|"
+    r"kittens?|katze\w*|hund\w*|chat|chien\w*|gat[oa]s?|perr[oa]s?)"
+    # only the animal's own owner may come between («il cane di mio figlio è stato morso»), never
+    # another clause («petting the cat and got bitten» is the daughter bitten)
+    r"(?:\s+(?:di|del|della|de|von|vom)\s+(?:\w+\s+){0,2}?\w+)?"
+    r"\s+(?:e stat[oa]|e stat[ei]|was|got|has been|wurde|a ete|fue)\s+"
+    r"(?:morso|morsa|morsicat\w*|graffiat\w*|bitten|scratched|gebissen|gekratzt|mordu\w*|"
+    r"griffe\w*|mordid[oa])\b"
+)
+_ITS_SIBLING = re.compile(
+    r"\b(?:suo|sua|suoi|sue|his|her|its|their|sein\w*|ihr\w*|son|sa|ses|su|sus)\s+"
+    r"(?:fratell\w*|sorell\w*|brothers?|sisters?|siblings?|bruder|schwester\w*|frere\w*|"
+    r"soeur\w*|herman\w*)\b"
+)
 # The reply sends to a doctor: «dal medico», «seen by a doctor», «zum Arzt»
 _TO_A_DOCTOR = re.compile(
     r"\b(?:dal|al|da un|da una|un|una|dalla|alla|seen by|checked by|see|to|by|"
@@ -150,6 +174,25 @@ _ONLY_THE_EMERGENCY_ROOM = re.compile(
 )
 
 
+# Giro 17 retry (lip «sanguina parecchio»): the model wrote no emergency sentence and the filter
+# adds none. The approved sentence (owner, 21/11/2026: «Sì alla frase sui soccorsi, senza
+# numeri»), first, for a serious bite only (Orchestrator, 14/12/2026). The Italian is the approved
+# one; the other four are Normativa's translations of that same clause, word for word as they stand
+# in its person-injury texts of 14/12 (whose other sentences still await the owner).
+EMERGENCY_LINE: dict[str, str] = {
+    "it": "Chiama subito i soccorsi o il numero di emergenza del tuo Paese.",
+    "en": "Call the emergency services or the emergency number of your country right away.",
+    "es": "Llama enseguida a los servicios de emergencia o al número de emergencia de tu país.",
+    "de": "Rufen Sie sofort den Rettungsdienst oder die Notrufnummer Ihres Landes an.",
+    "fr": "Appelez immédiatement les services d'urgence ou le numéro d'urgence de votre pays.",
+}
+
+
+def says_the_emergency_call(text: str) -> bool:
+    """The reply already sends to the emergency services (any wording of it)."""
+    return _EMERGENCY_CALL.search(normalize_for_matching(text)) is not None
+
+
 def _one_way_to_the_emergency(text: str) -> str:
     """With the call to the emergency services said, no «and take him to the emergency room»."""
     lines = []
@@ -173,6 +216,9 @@ def a_person_was_bitten(message: str) -> bool:
     text = _without_negated_signals(normalize_for_matching(message))
     # «vicino a casa» is a place, «il vicino» a person
     text = re.sub(r"\bvicin[oa] (?:a|al|alla|ai|alle|agli|all')\b", " ", text)
+    text = _AN_ANIMAL_WAS_BITTEN.sub(" ", text)
+    # «ha morso suo fratello», «bit his brother»: a puppy's littermate, not a person
+    text = _ITS_SIBLING.sub(" ", text)
     person = (
         _A_PERSON.search(text)
         or _CHILD.search(text)
@@ -285,3 +331,34 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
     if serious and _EMERGENCY_CALL.search(normalize_for_matching(text)):
         text = _one_way_to_the_emergency(text)
     return tidy_lists(text) if text != answer.strip() else text
+
+
+# Retry of giro 17 (lip): «tieni i due cuccioli separati», the puppy and the bitten child: a person
+# is never a puppy. «the two» alone says it, unless the owner did write of two animals.
+_TWO_PUPPIES = re.compile(
+    r"\b((?:i|ai|dei|the|los|a los|die|den|les|aux) (?:due|two|dos|beiden|deux)) "
+    r"(?:cuccioli|cuccioletti|gattini|puppies|kittens|cachorros|gatitos|welpen|katzchen|kätzchen|"
+    r"chiots|chatons)\b",
+    re.IGNORECASE,
+)
+_TWO_ANIMALS_TOLD = re.compile(
+    r"\b(?:cuccioli|gattini|puppies|kittens|cachorros|gatitos|welpen|katzchen|chiots|chatons|"
+    r"due (?:cani|gatti)|two (?:dogs|cats)|dos (?:perros|gatos)|zwei (?:hunde|katzen)|"
+    r"deux (?:chiens|chats))\b"
+)
+
+
+def without_a_person_called_a_puppy(text: str, owner_texts: list[str]) -> str:
+    """In a reply about a bitten person, «the two puppies» (the pet and the child) becomes «the
+    two», unless the owner wrote of two animals."""
+    if any(_TWO_ANIMALS_TOLD.search(normalize_for_matching(t)) for t in owner_texts):
+        return text
+    return _TWO_PUPPIES.sub(lambda m: m.group(1), text)
+
+
+def with_the_emergency_line(answer: str, language: str) -> str:
+    """The approved emergency line first, when the reply to a serious bite does not say it."""
+    if says_the_emergency_call(answer):
+        return answer
+    line = EMERGENCY_LINE.get(language, EMERGENCY_LINE["it"])
+    return f"{line}\n\n{answer}"

@@ -318,6 +318,27 @@ TONE_ORDER: tuple[str, ...] = (POSITIVE, INSTITUTIONAL, NEUTRAL)
 
 # Raw accounts of cruelty and killings (collaudo giro 13, phone tester: very crude headlines with
 # no warning, in an app for people who live with an animal).
+# Giro 17 retry, the Orchestrator's decision: a title that quotes a violent sentence against an
+# animal («Metterei quel gatto in un sacco e lo getterei in un pozzo») is out too, even when the
+# story is not about cruelty done: the owner wants positive news.
+# only verbs with no harmless reading next to an animal («lancerei la pallina al cane», «I'd put
+# my dog first», «metterei il cane in pensione» are not violence; the sack and the well say it)
+_VIOLENT_IF = (
+    r"(?:ucciderei|ammazzerei|sparerei|avvelenerei|affogherei|annegherei|brucerei|strozzerei|"
+    r"bastonerei|picchierei|getterei|(?:i'?d|i would) (?:kill|shoot|drown|poison|burn|strangle)"
+    r"(?! for\b))"
+)
+_AN_ANIMAL_WORD = (
+    r"(?:gatt[oiae]|gattin[oiae]|micio|micia|can[ei]|cagnolin[oiae]|cucciol[oiae]|animal[ei]|"
+    r"conigli[oe]?|uccell[oi]|cavall[oi]|cats?|kittens?|dogs?|pupp(?:y|ies)|animals?|rabbits?|"
+    r"birds?|horses?)"
+)
+_A_VIOLENT_SENTENCE = re.compile(
+    rf"\b{_VIOLENT_IF}\b[^.;:!?]{{0,14}}\b{_AN_ANIMAL_WORD}\b|"
+    r"\b(?:in un sacco|in a (?:sack|bag))\b[^.;:!?]{0,40}"
+    r"\b(?:pozzo|fiume|cassonetto|well|river|bin)\b",
+    re.IGNORECASE,
+)
 _CRUDE = _words(
     r"maltrattat\w*",
     r"maltrattament\w*",
@@ -458,7 +479,7 @@ def tone_for(title: str, summary: str = "", source: str = "") -> str:
     text = f"{title} {summary}".casefold()
     institutional_source = _INSTITUTIONAL_SOURCE.search(source.casefold()) is not None
     good_end = _A_GOOD_END.search(text) is not None
-    if _CRUDE.search(text):
+    if _CRUDE.search(text) or _A_VIOLENT_SENTENCE.search(text):
         if good_end and not _A_DEATH.search(text):
             return POSITIVE
         if institutional_source or _AN_APPROVED_LAW.search(text):

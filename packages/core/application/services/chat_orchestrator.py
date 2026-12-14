@@ -96,6 +96,10 @@ from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.pet_pronouns import with_the_pets_pronouns
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
+from packages.core.domain.conversation.repetitions import (
+    without_a_second_adult_call,
+    without_repetitions,
+)
 from packages.core.domain.conversation.request_kind import (
     RequestKind,
     asks_to_stop_questions,
@@ -217,9 +221,13 @@ from packages.core.domain.pet_profile.weight_change import (
 from packages.core.domain.pet_profile.weight_measurement import WeightDiarySpan, weeks_and_days
 from packages.core.domain.pet_profile.weight_period import without_a_wrong_period
 from packages.core.domain.safety.bitten_person import (
+    EMERGENCY_LINE,
     a_person_was_bitten,
     a_serious_bite,
     only_a_doctor_for_the_person,
+    says_the_emergency_call,
+    with_the_emergency_line,
+    without_a_person_called_a_puppy,
 )
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
@@ -270,7 +278,6 @@ from packages.core.domain.safety.harmful_requests import (
     IDENTITY_TEXTS,
     LIMIT_TEXTS,
     LIMIT_UPGRADE_TEXTS,
-    MINOR_HURT_TEXTS,
     MONTHLY_LIMIT_TEXTS,
     OFF_TOPIC_TEXTS,
     PERMETHRIN_INTENT_TEXTS,
@@ -300,6 +307,7 @@ from packages.core.domain.safety.harmful_requests import (
     mentions_a_warning_signal,
     mentions_child_handling,
     mentions_play,
+    minor_hurt_texts,
     person_is_hurt,
     strip_invented_prices,
     strip_proceed_anyway,
@@ -2025,6 +2033,7 @@ class ChatOrchestrator:
                 "minor-hurt-guard",
             ):
                 result = result.model_copy(update={"answer": f"{line}\n\n{result.answer}"})
+        result = self._with_the_emergency_line(data, result)
         result = self._with_weight_suggestion(data, result)
         if _question_counted.get():
             result = result.model_copy(update={"question_counted": True})
@@ -2041,6 +2050,49 @@ class ChatOrchestrator:
             ConversationState.INSUFFICIENT_EVIDENCE,
         }
     )
+
+    def _with_the_emergency_line(
+        self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
+    ) -> ChatOrchestratorResult:
+        """Retry of giro 17 (lip, «sanguina parecchio»): a serious bite to a person got a reply
+        with no emergency sentence, and the filters only take out. The approved line, first, in
+        the reply's language; once per chat (an earlier reply that said it is enough); never on
+        the fixed person texts, which have their own; after the fixed «call an adult» of a minor."""
+        this_chat = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        # only the messages that tell the bite: «Briciola sanguina» later is the dog's blood
+        bites = [text for text in this_chat if a_person_was_bitten(text)]
+        if (
+            not self._answer_v2
+            # a reply the model wrote: never a limit, a quota text or a guard's fixed text
+            or result.mode not in ("natural", "evidence")
+            or not result.answer.strip()
+            or result.model in ("person-injury", "minor-hurt-guard")
+            or not bites
+            or not a_serious_bite(bites)
+            or any(
+                says_the_emergency_call(m.content)
+                for m in data.conversation_history
+                if m.role == "assistant"
+            )
+        ):
+            return result
+        language = language_of(result.answer) or normalize_language(data.language)
+        if language not in EMERGENCY_LINE:
+            language = normalize_language(data.language)
+        answer = result.answer
+        adult_first = self._fixed_text(ADULT_FIRST, data)
+        if is_minor_writing(data.user_message) and answer.startswith(adult_first):
+            rest = with_the_emergency_line(answer[len(adult_first) :], language)
+            answer = adult_first + rest.replace("\n\n", " ", 1)
+        else:
+            answer = with_the_emergency_line(answer, language)
+        if answer == result.answer:
+            return result
+        logger.warning("answer validator: the emergency line added to a serious bite")
+        return result.model_copy(update={"answer": answer})
 
     @classmethod
     def _with_weight_suggestion(
@@ -2192,7 +2244,11 @@ class ChatOrchestrator:
         if is_minor_hurt(data.user_message):
             # Third round, 3: a child with a bite or a scratch gets simple
             # steps, never the clarifying question about the bleeding.
-            return self._fixed_reply(MINOR_HURT_TEXTS, data, model="minor-hurt-guard")
+            # Normativa section 6 (14/12): a person hurt gets the text without the sentence on an
+            # animal; otherwise section 5
+            return self._fixed_reply(
+                minor_hurt_texts(data.user_message), data, model="minor-hurt-guard"
+            )
         if family == "bird" and describes_fume_distress(message) and not self._no_urgent_lane:
             # Synthetic users round 3: a bird in distress after a non-stick pan
             # got "after a run or at rest?" in Italian. The gesture is known: out
@@ -3023,20 +3079,29 @@ class ChatOrchestrator:
         ]
         return bool(nows) and all(m.other_chat_reminder for m in nows)
 
-    @staticmethod
-    def _other_chats_tell_a_health_problem(data: ChatOrchestratorInput, message: str) -> bool:
-        """The owner's words of the other chats travelling with this reply tell a health problem
-        of the animal (a sign, a grave one, something eaten or swallowed), not a curiosity. A line
-        that is this very message is not another chat's case (Giulia, Ombra: «Mi avevi scritto…»
-        repeated the question just written)."""
+    def _other_chats_tell_a_health_problem(self, data: ChatOrchestratorInput, message: str) -> bool:
+        """The owner's words of the other chats travelling with this reply tell a SERIOUS health
+        problem of this animal (a grave picture, something eaten or swallowed, a red flag of the
+        safety gate), not a curiosity and not a lighter sign. A line that is this very message is
+        not another chat's case (Giulia, Ombra: «Mi avevi scritto…» repeated the question just
+        written). Retry of giro 17 (the Orchestrator's decision): a scratch closed on «Riguardo al
+        morso alla mano… in un'altra conversazione: come sta adesso Briciola?»: a person bitten is
+        not a problem of the animal's health, and only a serious case is recalled."""
         current = normalize_for_matching(message).strip()
         words = " ".join(
             m.content
             for m in data.recent_other_chats
-            if m.role == "user" and normalize_for_matching(m.content).strip() != current
+            if m.role == "user"
+            and normalize_for_matching(m.content).strip() != current
+            and not a_person_was_bitten(m.content)
         )
         return bool(
-            words and (signs_named(words) or describes_a_grave_picture(words) or is_exposure(words))
+            words
+            and (
+                describes_a_grave_picture(words)
+                or is_exposure(words)
+                or bool(self._safety_gate.evaluate(words, species=data.species))
+            )
         )
 
     @staticmethod
@@ -5726,6 +5791,8 @@ class ChatOrchestrator:
             fixed = only_a_doctor_for_the_person(
                 response.content, data.pet_name or "", serious=a_serious_bite(this_chat)
             )
+            # retry of giro 17 (lip): «tieni i due cuccioli separati», the pet and the child
+            fixed = without_a_person_called_a_puppy(fixed, this_chat)
             if fixed != response.content and len(fixed) >= 40:
                 logger.warning("answer validator: care for a bitten person cut")
                 response = response.model_copy(update={"content": fixed})
@@ -5858,8 +5925,13 @@ class ChatOrchestrator:
         # Retry of 11/12 (Ombra): whatever net cut a list, «Intanto puoi fare così:» never stands
         # over a single step or over nothing
         answer_text = without_single_step_headings(answer_text)
+        # Retry of giro 17: the same sentence or hedge twice («di solito» three times, brio.0)
+        answer_text = without_repetitions(answer_text, normalize_language(data.language))
         if is_minor_writing(message):
-            answer_text = self._fixed_text(ADULT_FIRST, data) + answer_text
+            # the second twelve-year-old: «call an adult» three times in a row
+            answer_text = self._fixed_text(ADULT_FIRST, data) + without_a_second_adult_call(
+                answer_text
+            )
         # F07: the official texts on the end of life are shown under the answer, never in it.
         shown_sources = sources
         if self._answer_v2 and asks_what_happens_at_the_end(
