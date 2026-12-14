@@ -445,7 +445,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Bis zu $count Geräte',
-      one: 'Handy oder Computer, jeweils nur eines',
+      one: 'Jeweils ein Gerät (Handy, Tablet oder Computer)',
     );
     return '$_temp0';
   }
@@ -1007,11 +1007,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chatLimitComposerClosed =>
-      'Sie haben das Limit Ihres Tarifs erreicht: Hier können Sie keine weiteren Fragen senden, bis der Zähler wieder startet.';
+      'Sie haben das Limit Ihres Tarifs erreicht: Sie können keine weiteren Fragen senden, bis der Zähler wieder startet.';
 
   @override
   String chatLimitComposerClosedUntil(String day, String time) {
-    return 'Sie haben das Limit Ihres Tarifs erreicht: Hier können Sie ab $day um $time Uhr wieder schreiben.';
+    return 'Sie haben das Limit Ihres Tarifs erreicht: Der Zähler startet am $day um $time Uhr wieder.';
   }
 
   @override
@@ -2805,13 +2805,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other':
-            'Wenn der Mikrochip von $name in einem Heimtierregister eingetragen war, muss der Tod in der Regel gemeldet werden: Ihre Tierärztin bzw. Ihr Tierarzt oder die Stelle, die in Ihrem Land das Register führt (in Italien die ASL oder die Gemeinde), sagt Ihnen, wie und bis wann.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other':
+          'Wenn der Mikrochip von $name in einem Heimtierregister eingetragen war, muss der Tod in der Regel gemeldet werden: Ihre Tierärztin bzw. Ihr Tierarzt oder die Stelle, die in Ihrem Land das Register führt (in Italien die ASL oder die Gemeinde), sagt Ihnen, wie und bis wann.',
+    });
     return '$_temp0';
   }
 
@@ -2837,12 +2834,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other': 'Versehentlich verschoben? Zurück zu den Tieren',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other': 'Versehentlich verschoben? Zurück zu den Tieren',
+    });
     return '$_temp0';
   }
 

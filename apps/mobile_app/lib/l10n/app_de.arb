@@ -158,7 +158,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{Handy oder Computer, jeweils nur eines} other{Bis zu {count} Geräte}}",
+  "billingLimitDevices": "{count, plural, =1{Jeweils ein Gerät (Handy, Tablet oder Computer)} other{Bis zu {count} Geräte}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -570,8 +570,8 @@
       }
     }
   },
-  "chatLimitComposerClosed": "Sie haben das Limit Ihres Tarifs erreicht: Hier können Sie keine weiteren Fragen senden, bis der Zähler wieder startet.",
-  "chatLimitComposerClosedUntil": "Sie haben das Limit Ihres Tarifs erreicht: Hier können Sie ab {day} um {time} Uhr wieder schreiben.",
+  "chatLimitComposerClosed": "Sie haben das Limit Ihres Tarifs erreicht: Sie können keine weiteren Fragen senden, bis der Zähler wieder startet.",
+  "chatLimitComposerClosedUntil": "Sie haben das Limit Ihres Tarifs erreicht: Der Zähler startet am {day} um {time} Uhr wieder.",
   "@chatLimitComposerClosedUntil": {
     "placeholders": {
       "day": {

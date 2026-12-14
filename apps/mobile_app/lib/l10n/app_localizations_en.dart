@@ -438,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Up to $count devices',
-      one: 'Phone or computer, one at a time',
+      one: 'One device at a time (phone, tablet or computer)',
     );
     return '$_temp0';
   }
@@ -997,11 +997,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatLimitComposerClosed =>
-      'You have reached your plan\'s limit: you can\'t send more questions here until the count starts again.';
+      'You have reached your plan\'s limit: you can\'t send more questions until the count starts again.';
 
   @override
   String chatLimitComposerClosedUntil(String day, String time) {
-    return 'You have reached your plan\'s limit: you can write here again from $day at $time.';
+    return 'You have reached your plan\'s limit: the count starts again on $day at $time.';
   }
 
   @override
@@ -2770,13 +2770,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other':
-            'If $name\'s microchip was registered with a pet registry, the death usually has to be reported: your vet or the body that keeps the registry in your country (in Italy, the ASL or the municipality) can tell you how and by when.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other':
+          'If $name\'s microchip was registered with a pet registry, the death usually has to be reported: your vet or the body that keeps the registry in your country (in Italy, the ASL or the municipality) can tell you how and by when.',
+    });
     return '$_temp0';
   }
 
@@ -2802,12 +2799,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other': 'Moved by mistake? Bring back to Pets',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other': 'Moved by mistake? Bring back to Pets',
+    });
     return '$_temp0';
   }
 

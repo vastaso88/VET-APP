@@ -442,7 +442,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Fino a $count dispositivi',
-      one: 'Telefono o computer, uno alla volta',
+      one: 'Un dispositivo alla volta (telefono, tablet o computer)',
     );
     return '$_temp0';
   }
@@ -1003,11 +1003,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatLimitComposerClosed =>
-      'Hai raggiunto il limite del tuo piano: qui non puoi inviare altre domande finché il conteggio non riparte.';
+      'Hai raggiunto il limite del tuo piano: non puoi inviare altre domande finché il conteggio non riparte.';
 
   @override
   String chatLimitComposerClosedUntil(String day, String time) {
-    return 'Hai raggiunto il limite del tuo piano: qui potrai scrivere di nuovo da $day alle $time.';
+    return 'Hai raggiunto il limite del tuo piano: il conteggio riparte $day alle $time.';
   }
 
   @override
@@ -2791,17 +2791,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'male':
-            'Se $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-        'female':
-            'Se $name era iscritta all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-        'other':
-            'Se il microchip di $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'male':
+          'Se $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+      'female':
+          'Se $name era iscritta all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+      'other':
+          'Se il microchip di $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+    });
     return '$_temp0';
   }
 
@@ -2827,13 +2824,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'female': 'Spostata per errore? Riporta tra gli animali',
-        'other': 'Spostato per errore? Riporta tra gli animali',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'female': 'Spostata per errore? Riporta tra gli animali',
+      'other': 'Spostato per errore? Riporta tra gli animali',
+    });
     return '$_temp0';
   }
 

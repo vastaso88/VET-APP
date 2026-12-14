@@ -66,7 +66,7 @@ import 'app_localizations_it.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -89,11 +89,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +101,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('it')
+    Locale('it'),
   ];
 
   /// No description provided for @petsConsentFullText.
@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingLimitDevices.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{Telefono o computer, uno alla volta} other{Fino a {count} dispositivi}}'**
+  /// **'{count, plural, =1{Un dispositivo alla volta (telefono, tablet o computer)} other{Fino a {count} dispositivi}}'**
   String billingLimitDevices(int count);
 
   /// No description provided for @billingPricePerMonth.
@@ -1751,13 +1751,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatLimitComposerClosed.
   ///
   /// In it, this message translates to:
-  /// **'Hai raggiunto il limite del tuo piano: qui non puoi inviare altre domande finché il conteggio non riparte.'**
+  /// **'Hai raggiunto il limite del tuo piano: non puoi inviare altre domande finché il conteggio non riparte.'**
   String get chatLimitComposerClosed;
 
   /// No description provided for @chatLimitComposerClosedUntil.
   ///
   /// In it, this message translates to:
-  /// **'Hai raggiunto il limite del tuo piano: qui potrai scrivere di nuovo da {day} alle {time}.'**
+  /// **'Hai raggiunto il limite del tuo piano: il conteggio riparte {day} alle {time}.'**
   String chatLimitComposerClosedUntil(String day, String time);
 
   /// No description provided for @chatRenameTitle.
@@ -13476,8 +13476,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

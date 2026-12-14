@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
@@ -62,14 +63,23 @@ class ChatConversationDetailPage extends StatefulWidget {
       _ChatConversationDetailPageState();
 }
 
-/// The closed field's line: with a weekly or monthly notice it names when the count starts over.
-String _closedText(BuildContext context, DateTime? until) {
+/// The limit line above the field: with a weekly or monthly notice it names when the count
+/// starts over. The field itself stays open (the server refuses while the cap holds).
+@visibleForTesting
+String limitClosedText(BuildContext context, DateTime? until) {
   if (until == null) return context.l10n.chatLimitComposerClosed;
   final local = until.toLocal();
-  return context.l10n.chatLimitComposerClosedUntil(
-    appDateFormat('EEEE d MMMM').format(local),
-    appDateFormat('H:mm').format(local),
-  );
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  final day = DateFormat.MMMMEEEEd(appIntlLocale).format(local);
+  return context.l10n.chatLimitComposerClosedUntil(day, _limitTime(local));
+}
+
+/// Same shapes as the «Si azzera» texts: «6:00 am», «6 h», «6:00» (the German text adds «Uhr»).
+String _limitTime(DateTime t) {
+  final lang = AppLocaleHolder.current.languageCode;
+  if (lang == 'en') return appDateFormat('h:mm a').format(t).toLowerCase();
+  if (lang == 'fr') return t.minute == 0 ? '${t.hour} h' : appDateFormat("H 'h' mm").format(t);
+  return appDateFormat('H:mm').format(t);
 }
 
 class _ChatConversationDetailPageState extends State<ChatConversationDetailPage> {
@@ -646,24 +656,24 @@ class _SuccessConversationView extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
                     )
-                  : closedByLimit
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _closedText(context, conversation.limitClosedUntil),
-                          key: const ValueKey('chat-limit-closed'),
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
-                        ),
-                        // The chat's fixed line stays where the field was (docs/compliance/22 §2).
-                        const ChatFixedLine(),
-                      ],
-                    )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        UsageNudge(refreshKey: conversation.messages.length),
+                        // At the cap the limit line takes the nudge's place; the field stays
+                        // open: the server refuses while the cap holds and accepts after an
+                        // upgrade or the reset.
+                        if (closedByLimit)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                            child: Text(
+                              limitClosedText(context, conversation.limitClosedUntil),
+                              key: const ValueKey('chat-limit-closed'),
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
+                            ),
+                          )
+                        else
+                          UsageNudge(refreshKey: conversation.messages.length),
                         ChatComposer(
                           hintText: context.l10n.chatComposerHint(conversation.petName),
                           petName: conversation.petName,

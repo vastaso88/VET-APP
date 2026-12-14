@@ -27,7 +27,7 @@ const _limitText =
     'In questa chat hai usato tutte le 15 domande di oggi: puoi continuare in '
     "un'altra chat, oppure qui tra circa 9 ore.";
 const _closedText =
-    'Hai raggiunto il limite del tuo piano: qui non puoi inviare altre domande finché il conteggio non riparte.';
+    'Hai raggiunto il limite del tuo piano: non puoi inviare altre domande finché il conteggio non riparte.';
 
 class _Config extends AppRuntimeConfigLoader {
   const _Config();
@@ -246,11 +246,14 @@ void main() {
 
       await _pumpPage(tester, chat);
 
-      expect(find.byType(ChatComposer), findsNothing);
-      expect(
-          find.textContaining('potrai scrivere di nuovo da'), findsOneWidget);
+      expect(find.byType(ChatComposer), findsOneWidget);
+      expect(find.textContaining('il conteggio riparte'), findsOneWidget);
       expect(
           find.textContaining('alle ${reset.toLocal().hour}:'), findsOneWidget);
+      // The line sits above the field.
+      expect(
+          tester.getBottomLeft(find.byKey(const ValueKey('chat-limit-closed'))).dy,
+          lessThanOrEqualTo(tester.getTopLeft(find.byType(ChatComposer)).dy));
     });
 
     testWidgets('a weekly notice whose reset has passed leaves the chat open',
@@ -270,7 +273,7 @@ void main() {
     });
 
     testWidgets(
-        'shows the notice, not an answer bubble, and no field to write in',
+        'shows the notice, not an answer bubble, and the limit line above an open field',
         (tester) async {
       await _pumpPage(
         tester,
@@ -280,11 +283,48 @@ void main() {
       expect(find.byType(ChatLimitNotice), findsOneWidget);
       expect(find.text(_limitText), findsOneWidget);
       expect(find.byType(AiDisclosureBadge), findsNothing);
-      expect(find.byType(ChatComposer), findsNothing);
+      expect(find.byType(ChatComposer), findsOneWidget);
       expect(find.byKey(const ValueKey('chat-limit-closed')), findsOneWidget);
       expect(find.text(_closedText), findsOneWidget);
       expect(find.byType(ChatFixedLine), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('at the limit the field still accepts typing and sends', (tester) async {
+      await _pumpPage(
+        tester,
+        _chat('chat-limit-type', [_user('u1'), _notice(at: DateTime.now())]),
+      );
+
+      final field = find.descendant(
+          of: find.byType(ChatComposer), matching: find.byType(TextField));
+      await tester.enterText(field, 'Una domanda dopo il cambio di piano');
+      await tester.pump();
+      expect(find.text('Una domanda dopo il cambio di piano'), findsOneWidget);
+      // The send button is live (the server decides whether the question goes through).
+      final send = find.ancestor(
+          of: find.byIcon(Icons.arrow_upward_rounded),
+          matching: find.byType(IconButton));
+      expect(tester.widget<IconButton>(send).onPressed, isNotNull);
+    });
+
+    testWidgets('the composer calls onSend (the page does not block it at the limit)',
+        (tester) async {
+      String? sent;
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('it'),
+        home: Scaffold(
+          body: ChatComposer(
+              hintText: 'Scrivi', petName: 'Rex', onSend: (t, {attachmentId, attachmentImageBytes}) => sent = t),
+        ),
+      ));
+      await tester.enterText(find.byType(TextField), 'Ciao');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+      await tester.pump();
+      expect(sent, 'Ciao');
     });
 
     testWidgets('the notice is read as a notice, not as the assistant',

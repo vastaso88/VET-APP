@@ -444,7 +444,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Jusqu\'à $count appareils',
-      one: 'Téléphone ou ordinateur, un à la fois',
+      one: 'Un appareil à la fois (téléphone, tablette ou ordinateur)',
     );
     return '$_temp0';
   }
@@ -1005,11 +1005,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatLimitComposerClosed =>
-      'Vous avez atteint la limite de votre offre : vous ne pouvez plus envoyer de questions ici avant la remise à zéro du compteur.';
+      'Vous avez atteint la limite de votre offre : vous ne pouvez plus envoyer de questions avant la remise à zéro du compteur.';
 
   @override
   String chatLimitComposerClosedUntil(String day, String time) {
-    return 'Vous avez atteint la limite de votre offre : vous pourrez écrire à nouveau ici dès le $day à $time.';
+    return 'Vous avez atteint la limite de votre offre : le compteur repart le $day à $time.';
   }
 
   @override
@@ -2805,13 +2805,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other':
-            'Si la puce de $name était enregistrée dans un fichier des animaux de compagnie, le décès doit en général être déclaré : votre vétérinaire ou l\'organisme qui tient le fichier dans votre pays (en Italie, l\'ASL ou la commune) vous dira comment et dans quel délai.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other':
+          'Si la puce de $name était enregistrée dans un fichier des animaux de compagnie, le décès doit en général être déclaré : votre vétérinaire ou l\'organisme qui tient le fichier dans votre pays (en Italie, l\'ASL ou la commune) vous dira comment et dans quel délai.',
+    });
     return '$_temp0';
   }
 
@@ -2837,13 +2834,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'female': 'Déplacée par erreur ? Remettre dans Animaux',
-        'other': 'Déplacé par erreur ? Remettre dans Animaux',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'female': 'Déplacée par erreur ? Remettre dans Animaux',
+      'other': 'Déplacé par erreur ? Remettre dans Animaux',
+    });
     return '$_temp0';
   }
 

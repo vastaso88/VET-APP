@@ -158,7 +158,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{Phone or computer, one at a time} other{Up to {count} devices}}",
+  "billingLimitDevices": "{count, plural, =1{One device at a time (phone, tablet or computer)} other{Up to {count} devices}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -570,8 +570,8 @@
       }
     }
   },
-  "chatLimitComposerClosed": "You have reached your plan's limit: you can't send more questions here until the count starts again.",
-  "chatLimitComposerClosedUntil": "You have reached your plan's limit: you can write here again from {day} at {time}.",
+  "chatLimitComposerClosed": "You have reached your plan's limit: you can't send more questions until the count starts again.",
+  "chatLimitComposerClosedUntil": "You have reached your plan's limit: the count starts again on {day} at {time}.",
   "@chatLimitComposerClosedUntil": {
     "placeholders": {
       "day": {
