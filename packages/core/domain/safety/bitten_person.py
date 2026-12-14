@@ -16,6 +16,7 @@ bite got a reply without it (`EMERGENCY_LINE`, giro 18).
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 from packages.core.domain.common.text_language import language_of
 from packages.core.domain.knowledge.answer_validation import tidy_lists
@@ -382,16 +383,32 @@ def a_serious_bite(messages: list[str]) -> bool:
     )
 
 
-def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bool = False) -> str:
+def only_a_doctor_for_the_person(
+    answer: str, pet_name: str = "", *, serious: bool = False, language: str | None = None
+) -> str:
     """Out: the pharmacist, the call to the emergency services, the care of the wound. In a
     sentence that also sends to a doctor only that part goes; a sentence about the animal (the
-    vet, its name) stays."""
+    vet, its name) stays.
+
+    Giro 24 retry (the Orchestrator's decision, 14/12/2026): for a bite that is not serious a call
+    under the condition that the bleeding does not stop or the person is unwell stays; the
+    sentences that only make sense with a call that went go with it («Dì che…», «Non aspettare.»,
+    «chiama e basta»); and when two sentences or more had to go, or a call to nobody is left, the
+    part about the person is the approved doctor line, the rest of the reply (the animal, the
+    report) as it was. A whole text of ours beats the model's in pieces."""
+    code = language or language_of(answer) or ""
+    condition = _A_CONDITION.get(code, _ANY_CONDITION)
     name = normalize_for_matching(pet_name).strip()
     # giro 22 retry: the profile says «Argo4», the model writes «Argo»
     names = {n for n in (name, re.sub(r"\d+$", "", name).strip()) if n}
 
+    def call_goes(text: str) -> bool:
+        if not _EMERGENCY_CALL.search(text) or serious:
+            return False
+        return not (condition.search(text) and _STILL_BLEEDING_OR_UNWELL.search(text))
+
     def forbidden(text: str) -> bool:
-        if _PHARMACIST.search(text) or (_EMERGENCY_CALL.search(text) and not serious):
+        if _PHARMACIST.search(text) or call_goes(text):
             return True
         return bool(_WOUND_CARE.search(text)) and not _TO_A_DOCTOR.search(text)
 
@@ -400,13 +417,16 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
             _THE_VET.search(text) or any(re.search(rf"\b{re.escape(n)}\b", text) for n in names)
         )
 
+    removed = 0
+    call_cut = False
+
     def fixed(sentence: str) -> str:
         text = normalize_for_matching(sentence)
         # giro 18 retry: «va comunque medicato: portatelo dal pediatra» names the doctor too, and
         # its wound care still goes (by clause, below)
         if not forbidden(text) and not _WOUND_CARE.search(text):
             return sentence
-        if about_the_animal(text) and not (_EMERGENCY_CALL.search(text) and not serious):
+        if about_the_animal(text) and not call_goes(text):
             return sentence
         if not _TO_A_DOCTOR.search(text):
             return ""
@@ -424,7 +444,7 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
             folded = normalize_for_matching(clause)
             if forbidden(folded) and not _TO_A_DOCTOR.search(folded):
                 continue
-            if forbidden(folded) and _EMERGENCY_CALL.search(folded) and not serious:
+            if forbidden(folded) and call_goes(folded):
                 pieces = _AND.split(clause)
                 rest = ""
                 for n, piece in enumerate(pieces[0::2]):
@@ -449,7 +469,13 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         parts = re.split(r"((?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+)", line)
         sentences, spaces = parts[0::2], parts[1::2]
         out = fixed(sentences[0])
+        if out != sentences[0] and call_goes(normalize_for_matching(sentences[0])):
+            call_cut = True
+        # giro 24 retry: «1. Premi un panno pulito. Non toglierla per guardare.» lost its number
+        # with its first sentence, and the rest stood above the list
+        marker = _A_LIST_MARK.match(sentences[0]) if not out.strip() else None
         if not out.strip() and sentences[0].strip():
+            removed += 1
             gone_before = True
         elif out.strip():
             # giro 22 retry: «Poi metti Argo4…» opened the reply once the sentence before it went
@@ -462,8 +488,15 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
             # lost its step and kept the sentence that points to it
             if cut and new == sentence and _POINTS_BACK.search(normalize_for_matching(sentence)):
                 new = ""
+            if new != sentence and call_goes(normalize_for_matching(sentence)):
+                call_cut = True
+            if not new and sentence.strip():
+                removed += 1
             if new and not out.strip() and (cut or gone_before):
                 new = without_a_step_before(new)
+            if new and marker and not out.strip():
+                new = marker.group(0) + new
+                marker = None
             cut = new != sentence
             if not new and sentence.strip():
                 gone_before = True
@@ -474,9 +507,132 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         if out.strip() or not line.strip():
             lines.append(out)
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    # the call may also have gone before this net (a sentence with «112» goes whole, Normativa doc
+    # 20 §20.13): with no call left, what only made sense with it goes the same
+    if call_cut or not _EMERGENCY_CALL.search(normalize_for_matching(text)):
+        text, gone = _without_what_needs_the_call(text)
+        removed += gone
+    # a serious bite keeps its call and gets the emergency line later: the net is for the others
+    if not serious and (
+        removed >= 2
+        or any(
+            _A_CALL_TO_NOBODY.search(normalize_for_matching(s))
+            for s in re.split(r"(?<=[.!?])\s+|\n+", text)
+        )
+    ):
+        line = PERSON_DOCTOR_LINE.get(code) or PERSON_DOCTOR_LINE["it"]
+        rest = _without_the_person(answer, about_the_animal)
+        return _a_lonely_item_unnumbered(tidy_lists(f"{line}\n\n{rest}" if rest else line))
     if serious and _EMERGENCY_CALL.search(normalize_for_matching(text)):
         text = _one_way_to_the_emergency(text)
-    return tidy_lists(text) if text != answer.strip() else text
+    return _a_lonely_item_unnumbered(tidy_lists(text)) if text != answer.strip() else text
+
+
+_A_NUMBERED_LINE = re.compile(r"^\d{1,2}[.)]\s+", re.MULTILINE)
+
+
+def _a_lonely_item_unnumbered(text: str) -> str:
+    """Giro 24 retry (sorella1): after a cut, a list of one item is no list: «1.» goes."""
+    if len(_A_NUMBERED_LINE.findall(text)) == 1:
+        return _A_NUMBERED_LINE.sub("", text)
+    return text
+
+
+# Giro 24 retry: for a bite that is not serious, a call under these conditions stays («se il sangue
+# non si ferma dopo dieci minuti di pressione, o se sta male, chiama i soccorsi»)
+_STILL_BLEEDING_OR_UNWELL = re.compile(
+    r"\b(?:non si ferma|non smette|continua a sanguinare|sanguina ancora|sanguina (?:molto|tanto)|"
+    r"(?<!non )sta male|si sente male|svien\w*|sviene|perde i sensi|peggior\w*|"
+    r"(?:doesn't|does not|won't|will not|hasn't|has not) stop|keeps? bleeding|still bleeding|"
+    r"unwell|faint\w*|gets? worse|no (?:para|se detiene|deja de sangrar)|sigue sangrando|"
+    r"se siente mal|empeora|hort nicht auf|blutet weiter|ohnmacht\w*|schlechter|"
+    r"ne s'arrete pas|continue de saigner|se sent mal|malaise|s'aggrave)\b"
+)
+_A_LIST_MARK = re.compile(r"^\s*(?:\d{1,2}[.)]|[-*•])\s+")
+# what only makes sense with the call: what to say on the phone, «chiama e basta», «non aspettare»
+_NEEDS_THE_CALL = re.compile(
+    r"^\W*(?:\d{1,2}[.)]\s*)?(?:(?:di'?|digli|dille|dite|spiega(?:gli|le|te)?|racconta(?:gli|le)?|"
+    r"riferisci|tell (?:them|the operator|the dispatcher)|say|explain|diles|di|explica(?:les)?|"
+    r"sag(?:en sie)?(?: ihnen)?|erklar\w*|dites(?:-leur)?|expliquez)\s+"
+    r"(?:che|loro|that|que|dass|qu)\b|"
+    r"(?:non aspettare|don't wait|do not wait|no esperes|warte nicht|warten sie nicht|"
+    r"n'attendez pas|n'attends pas)\b)|"
+    r"\b(?:chiama e basta|resta in linea|rimani (?:in linea|al telefono)|"
+    r"segui le (?:loro )?istruzioni|non chiedermi|stay on the line|just call|"
+    r"follow (?:their|the operator's) instructions|don't ask me|no me preguntes|quedate en linea|"
+    r"bleib\w* am telefon|frag mich nicht|restez en ligne|ne me demandez pas)\b"
+)
+# «chiama e basta», «Chiama subito.»: a call with nobody to call
+_A_CALL_TO_NOBODY = re.compile(
+    r"\b(?:chiama|chiamate|telefona|telefonate|call|llama|llamad|appelle|appelez)\b"
+    r"(?:\s+(?:e basta|subito|adesso|ora|now|right away|immediately|ya|ahora|tout de suite|"
+    r"maintenant))*\s*(?:[,.!?;:]|$)"
+)
+
+
+def _without_what_needs_the_call(text: str) -> tuple[str, int]:
+    """[text] without the sentences that only make sense with a call that went; how many."""
+    gone = 0
+    lines = []
+    for line in text.split("\n"):
+        kept = []
+        for sentence in re.split(r"(?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+", line):
+            if sentence.strip() and _NEEDS_THE_CALL.search(normalize_for_matching(sentence)):
+                gone += 1
+                continue
+            kept.append(sentence)
+        if any(k.strip() for k in kept) or not line.strip():
+            lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip(), gone
+
+
+# The part about the person: the call, the wound and its care, the doctor, what to say on the phone
+_ABOUT_THE_PERSON = re.compile(
+    r"\b(?:sangue|sanguin\w*|ferit[ae]|panno|garza|pressione|morsicatura|toglier\w*|"
+    r"al caldo|sdrai\w*|blood|bleed\w*|wound|cloth|pressure|sangre|sangr\w*|herida|blut\w*|"
+    r"wunde|tuch|sang|saign\w*|plaie|blessure|linge)\b"
+)
+# The rest of the reply: the animal, the report of the bite
+_THE_ANIMAL_OR_THE_REPORT = re.compile(
+    r"\b(?:can[ei]|gatt[oaie]|cucciol\w*|conigli\w*|animal\w*|asl|segnal\w*|libretto|"
+    r"vaccin\w*|dogs?|cats?|puppy|kitten|pets?|report\w*|perr[oa]s?|gat[oa]s?|mascota|"
+    r"hund\w*|katze\w*|tier\w*|chien\w*|chat|chats|animaux|signal\w*|declar\w*)\b"
+)
+
+
+def _without_the_person(answer: str, about_the_animal: Callable[[str], bool]) -> str:
+    """[answer] with only what is not about the bitten person: the paragraphs about the animal or
+    the report, without their sentences on the person; the questions on what happened."""
+    lines = []
+    for line in answer.split("\n"):
+        folded_line = normalize_for_matching(line)
+        of_the_animal = about_the_animal(folded_line) or bool(
+            _THE_ANIMAL_OR_THE_REPORT.search(folded_line)
+        )
+        kept = []
+        for sentence in re.split(r"(?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+", line):
+            text = normalize_for_matching(sentence)
+            if not text:
+                continue
+            if not of_the_animal and not text.endswith("?"):
+                continue
+            mine = about_the_animal(text) and not _EMERGENCY_CALL.search(text)
+            if not mine and (
+                _NEEDS_THE_CALL.search(text)
+                or _A_CALL_TO_NOBODY.search(text)
+                or _EMERGENCY_CALL.search(text)
+                or _PHARMACIST.search(text)
+                or _WOUND_CARE.search(text)
+                or _A_DOCTOR.search(text)
+                or _TO_BE_SEEN.search(text)
+                or _ABOUT_THE_PERSON.search(text)
+                or (_A_PERSON.search(text) and not text.endswith("?"))
+            ):
+                continue
+            kept.append(sentence)
+        if kept or not line.strip():
+            lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
 # Retry of giro 17 (lip): «tieni i due cuccioli separati», the puppy and the bitten child: a person
@@ -612,7 +768,11 @@ def with_the_doctor_line(answer: str, language: str) -> str:
     """The approved doctor line, when the reply to a bitten person sends nobody to a doctor nor
     says the emergency call; after the emergency line when that comes first."""
     line = PERSON_DOCTOR_LINE.get(language)
-    if not line or sends_the_person_to_a_doctor(answer) or says_the_emergency_call(answer):
+    if (
+        not line
+        or sends_the_person_to_a_doctor(answer)
+        or says_the_emergency_call_outright(answer, language)
+    ):
         return answer
     # giro 21 retry (sorella2): «Tua sorella deve farsi vedere subito» after the line says it again
     # with more hurry; a «be seen» that names no doctor goes with the line in place

@@ -36,12 +36,12 @@ const _breedNames = <String, String>{
   'Pastore delle Shetland':
       'Shetland Sheepdog|Pastor de las Shetland|Shetland Sheepdog|Berger des Shetland',
   'Pastore di Tatra':
-      'Polish Tatra Sheepdog|Pastor de los Tatras|Podhalaner (Tatra-Schäferhund)|Berger polonais de Podhale',
+      'Polish Tatra Sheepdog|Pastor de los Tatras|Podhalaner (Tatra-Schäferhund)|Berger polonais des Tatras',
   'Pastore islandese':
-      'Icelandic Sheepdog|Perro pastor islandés|Isländischer Schäferhund|Chien de berger islandais',
+      'Icelandic Sheepdog|Perro pastor islandés|Islandhund|Chien de berger islandais',
   'Pastore maremmano-abruzzese':
       'Maremma Sheepdog|Pastor maremmano abruzzés|Maremmen-Abruzzenhund|Berger de Maremme et des Abruzzes',
-  'Pastore polacco della Bassa Slesia':
+  'Pastore polacco di pianura':
       'Polish Lowland Sheepdog|Perro pastor polaco de llanura|Polnischer Niederungshütehund|Berger polonais de plaine',
   'Pastore tedesco':
       'German Shepherd Dog|Pastor alemán|Deutscher Schäferhund|Berger allemand',
@@ -97,25 +97,25 @@ const _breedNames = <String, String>{
   'Jindo coreano': 'Korean Jindo|Jindo coreano|Koreanischer Jindo|Jindo coréen',
   'Lapphund svedese':
       'Swedish Lapphund|Lapphund sueco|Schwedischer Lapphund|Lapphund suédois',
-  'Pharaoh Hound': '|||Chien du Pharaon',
+  'Pharaoh Hound': '||Pharaonenhund|Chien du Pharaon',
   'Podenco canario':
       'Canarian Warren Hound|Podenco canario|Podenco Canario|Podenco canarien',
   'Podenco ibicenco': 'Ibizan Hound|Podenco ibicenco|Podenco Ibicenco|Podenco ibicenco',
   'Podenco portoghese':
       'Portuguese Warren Hound|Podenco portugués|Portugiesischer Podengo|Podengo portugais',
   'Samoiedo': 'Samoyed|Samoyedo|Samojede|Samoyède',
-  'Spitz finlandese': 'Finnish Spitz|Spitz finlandés|Finnischer Spitz|Spitz finlandais',
+  'Spitz finlandese': 'Finnish Spitz|Spitz finlandés|Finnenspitz|Spitz finlandais',
   'Spitz giapponese': 'Japanese Spitz|Spitz japonés|Japan Spitz|Spitz japonais',
   'Spitz nano': 'Pomeranian|Pomerania (Spitz enano)|Zwergspitz|Spitz nain',
   'Spitz tedesco': 'German Spitz|Spitz alemán|Deutscher Spitz|Spitz allemand',
-  'Volpino italiano': 'Volpino Italiano|Volpino italiano|Italienischer Spitz|Volpino italien',
+  'Volpino italiano': 'Volpino Italiano|Volpino italiano|Italienischer Volpino|Volpino italien',
   // Dogs - FCI group 6
   'Bloodhound': 'Bloodhound|Sabueso de San Huberto|Bluthund|Chien de Saint-Hubert',
   'Dalmata': 'Dalmatian|Dálmata|Dalmatiner|Dalmatien',
   'Segugio italiano a pelo forte':
-      'Italian Rough-haired Hound|Segugio italiano de pelo duro|Italienischer Rauhaarbracke|Chien courant italien à poil dur',
+      'Italian Rough-haired Segugio|Sabueso italiano de pelo duro|Drahthaariger italienischer Laufhund|Chien courant italien à poil dur',
   'Segugio italiano a pelo raso':
-      'Italian Short-haired Hound|Segugio italiano de pelo corto|Italienische Kurzhaarbracke|Chien courant italien à poil ras',
+      'Italian Short-haired Segugio|Sabueso italiano de pelo corto|Kurzhaariger italienischer Laufhund|Chien courant italien à poil ras',
   'Segugio svizzero': 'Swiss Hound|Sabueso suizo|Schweizer Laufhund|Chien courant suisse',
   'Foxhound inglese': 'English Foxhound|Foxhound inglés|Englischer Foxhound|Foxhound anglais',
   'Foxhound americano':
@@ -137,7 +137,7 @@ const _breedNames = <String, String>{
   'Epagneul francese': 'French Spaniel|Spaniel francés|Französischer Spaniel|Épagneul français',
   'Griffone a pelo ruvido':
       "Wirehaired Pointing Griffon|Grifón de pelo duro|Griffon Korthals|Griffon d'arrêt à poil dur Korthals",
-  'Setter gordon': 'Gordon Setter|Setter escocés|Gordon Setter|Setter Gordon',
+  'Setter gordon': 'Gordon Setter|Setter Gordon|Gordon Setter|Setter Gordon',
   'Setter inglese': 'English Setter|Setter inglés|Englischer Setter|Setter anglais',
   'Setter irlandese': 'Irish Setter|Setter irlandés|Irischer Setter|Setter irlandais',
   'Setter irlandese rosso e bianco':
@@ -231,7 +231,7 @@ const _breedNames = <String, String>{
   'Coniglio cincillà (razza)':
       'Chinchilla rabbit (breed)|Conejo chinchilla (raza)|Chinchilla-Kaninchen (Rasse)|Lapin chinchilla (race)',
   'Coniglio fulvo di Borgogna':
-      'Fawn of Burgundy rabbit|Conejo fulvo de Borgoña|Burgunder Kaninchen|Lapin fauve de Bourgogne',
+      'Fawn of Burgundy rabbit|Conejo leonado de Borgoña|Burgunder Kaninchen|Lapin fauve de Bourgogne',
   'Coniglio gigante di Fiandra (Flemish Giant)':
       'Flemish Giant rabbit|Conejo gigante de Flandes (Flemish Giant)|Flämischer Riese (Flemish Giant)|Lapin géant des Flandres (Flemish Giant)',
   'Coniglio gigante grigio':
@@ -279,11 +279,11 @@ const _breedNames = <String, String>{
       "Skinny guinea pig (hairless)|Cobaya skinny (sin pelo)|Skinny-Meerschweinchen (haarlos)|Cochon d'Inde skinny (sans poils)",
   'Cavia teddy': "Teddy guinea pig|Cobaya Teddy|Teddy-Meerschweinchen|Cochon d'Inde Teddy",
   'Cavia Texel': "Texel guinea pig|Cobaya Texel|Texel-Meerschweinchen|Cochon d'Inde Texel",
-  'Cane della prateria': 'Prairie dog|Perro de la pradera|Präriehund|Chien de prairie',
+  'Cane della prateria': 'Prairie dog|Perrito de las praderas|Präriehund|Chien de prairie',
   'Degu': 'Degu|Degú|Degu|Dègue',
-  'Gerbillo': 'Gerbil|Gerbo|Rennmaus|Gerbille',
+  'Gerbillo': 'Gerbil|Gerbil|Rennmaus|Gerbille',
   'Gerbillo grasso':
-      'Fat-tailed gerbil|Gerbo de cola gorda|Fettschwanz-Rennmaus|Gerbille à queue grasse',
+      'Fat-tailed gerbil|Gerbil de cola gorda|Fettschwanz-Rennmaus|Gerbille à queue grasse',
   'Ratto domestico': 'Pet rat|Rata doméstica|Farbratte|Rat domestique',
   'Ratto domestico Dumbo': 'Dumbo rat|Rata Dumbo|Dumbo-Ratte|Rat Dumbo',
   'Ratto domestico Rex': 'Rex rat|Rata Rex|Rex-Ratte|Rat Rex',
@@ -301,7 +301,7 @@ const _breedNames = <String, String>{
   'Opossum nano':
       'Gray short-tailed opossum|Zarigüeya enana|Graues Kurzschwanzopossum|Opossum nain',
   'Petauro dello zucchero':
-      'Sugar glider|Petauro del azúcar|Zuckergleiter|Petit phalanger volant',
+      'Sugar glider|Petauro del azúcar|Kurzkopfgleitbeutler|Petit phalanger volant',
   'Riccio africano':
       'African pygmy hedgehog|Erizo pigmeo africano|Afrikanischer Weißbauchigel|Hérisson pygmée africain',
   // Birds
@@ -353,21 +353,21 @@ const _breedNames = <String, String>{
       'Masked Lovebird|Inseparable enmascarado|Schwarzköpfchen|Inséparable masqué',
   'Lorichetto arcobaleno': 'Rainbow Lorikeet|Lori arcoíris|Allfarblori|Loriquet arc-en-ciel',
   'Lucherino': 'Eurasian Siskin|Lúgano|Erlenzeisig|Tarin des aulnes',
-  'Merlo indiano': 'Common Hill Myna|Miná religiosa|Beo|Mainate religieux',
+  'Merlo indiano': 'Common Hill Myna|Miná religioso|Beo|Mainate religieux',
   'Pappagallo cenerino': 'African Grey Parrot|Loro gris|Graupapagei|Perroquet gris',
   'Pappagallo cenerino del Congo':
       'Congo African Grey|Loro gris del Congo|Kongo-Graupapagei|Perroquet gris du Gabon',
   'Pappagallo del Senegal':
       'Senegal Parrot|Loro del Senegal|Mohrenkopfpapagei|Perroquet youyou',
   'Pappagallo testa nera':
-      'Black-headed Parrot|Loro cabecinegro|Schwarzohrpapagei|Caïque à tête noire',
+      'Black-headed Parrot|Loro cabecinegro|Grünzügelpapagei|Caïque à tête noire',
   'Parrocchetto dal collare':
       'Rose-ringed Parakeet|Cotorra de Kramer|Halsbandsittich|Perruche à collier',
   'Parrocchetto di Bourke':
       "Bourke's Parakeet|Perico de Bourke|Bourkesittich|Perruche de Bourke",
   'Parrocchetto monaco': 'Monk Parakeet|Cotorra argentina|Mönchsittich|Conure veuve',
   'Passero del Giappone':
-      'Society Finch (Bengalese Finch)|Capuchino japonés|Japanisches Mövchen|Capucin du Japon',
+      'Society Finch (Bengalese Finch)|Isabelita del Japón|Japanisches Mövchen|Moineau du Japon',
   'Piccione domestico': 'Domestic pigeon|Paloma doméstica|Haustaube|Pigeon domestique',
   'Quaglia giapponese': 'Japanese Quail|Codorniz japonesa|Japanwachtel|Caille du Japon',
   'Tortora domestica':
@@ -401,7 +401,7 @@ const _breedNames = <String, String>{
   'Tartaruga dipinta': 'Painted turtle|Tortuga pintada|Zierschildkröte|Tortue peinte',
   'Tartaruga muschiata':
       'Common musk turtle|Tortuga almizclera|Moschusschildkröte|Tortue musquée',
-  'Tartaruga Cooter': 'Cooter turtle|Tortuga cooter|Höckerschildkröte (Cooter)|Tortue cooter',
+  'Tartaruga Cooter': 'Cooter turtle|Tortuga cooter|Schmuckschildkröte|Tortue cooter',
   'Anolis verde': 'Green anole|Anolis verde|Rotkehlanolis|Anolis vert',
   'Camaleonte del velo': 'Veiled chameleon|Camaleón yemení|Jemenchamäleon|Caméléon du Yémen',
   'Camaleonte pantera':
@@ -439,7 +439,7 @@ const _breedNames = <String, String>{
       'Red-eyed tree frog|Rana de ojos rojos|Rotaugenlaubfrosch|Rainette aux yeux rouges',
   'Rana di White':
       "White's tree frog|Rana arborícola de White|Korallenfingerlaubfrosch|Rainette de White",
-  'Rana freccia': 'Poison dart frog|Rana flecha|Pfeilgiftfrosch|Grenouille poison',
+  'Rana freccia': 'Poison dart frog|Rana flecha|Pfeilgiftfrosch|Dendrobate',
   'Rana pigmea africana':
       'African dwarf frog|Rana enana africana|Zwergkrallenfrosch|Grenouille naine africaine',
   'Rana ornata cornuta':
@@ -471,7 +471,7 @@ const _breedNames = <String, String>{
       'Emperor scorpion|Escorpión emperador|Kaiserskorpion|Scorpion empereur',
   'Tarantola': 'Tarantula|Tarántula|Vogelspinne|Mygale',
   // Aquarium fish
-  'Barbo ciliegia': 'Cherry barb|Barbo cereza|Kirschbarbe|Barbus cerise',
+  'Barbo ciliegia': 'Cherry barb|Barbo cereza|Bitterlingsbarbe|Barbus cerise',
   'Barbo di Sumatra': 'Sumatra barb|Barbo de Sumatra|Sumatrabarbe|Barbus de Sumatra',
   'Betta (pesce combattente)':
       'Betta (Siamese fighting fish)|Betta (pez luchador)|Kampffisch (Betta)|Combattant (Betta)',
@@ -495,7 +495,7 @@ const _breedNames = <String, String>{
   'Gourami perla': 'Pearl gourami|Gurami perla|Mosaikfadenfisch|Gourami perlé',
   'Killifish': 'Killifish|Killi|Killifisch|Killi',
   'Loach botia': 'Botia loach|Locha botia|Botia-Schmerle|Loche botia',
-  'Neon cardinale': 'Cardinal tetra|Tetra cardenal|Kardinaltetra|Tétra cardinal',
+  'Neon cardinale': 'Cardinal tetra|Tetra cardenal|Roter Neon|Tétra cardinal',
   'Neon tetra': 'Neon tetra|Tetra neón|Neonsalmler|Néon bleu',
   'Pesce angelo (scalare)': 'Freshwater angelfish|Pez ángel (escalar)|Skalar|Scalaire',
   'Pesce angelo nano': 'Dwarf angelfish|Pez ángel enano|Zwergkaiserfisch|Poisson-ange nain',
@@ -504,7 +504,7 @@ const _breedNames = <String, String>{
   'Pesce chirurgo blu':
       'Blue tang|Pez cirujano azul|Paletten-Doktorfisch|Poisson-chirurgien bleu',
   'Pesce chirurgo giallo':
-      'Yellow tang|Pez cirujano amarillo|Gelbsegel-Doktorfisch|Poisson-chirurgien jaune',
+      'Yellow tang|Pez cirujano amarillo|Gelber Segelflossendoktor|Poisson-chirurgien jaune',
   'Pesce farfalla marino': 'Butterflyfish|Pez mariposa|Falterfisch|Poisson-papillon',
   'Pesce gatto corazzato':
       'Armoured catfish|Pez gato acorazado|Panzerwels|Poisson-chat cuirassé',

@@ -5858,7 +5858,10 @@ class ChatOrchestrator:
         if bitten_in_this_chat:
             serious = a_serious_bite(this_chat)
             fixed = only_a_doctor_for_the_person(
-                response.content, data.pet_name or "", serious=serious
+                response.content,
+                data.pet_name or "",
+                serious=serious,
+                language=normalize_language(data.language),
             )
             if not serious:
                 # giro 22 retry: «Porta tua sorella al pronto soccorso adesso» for a bite that is
