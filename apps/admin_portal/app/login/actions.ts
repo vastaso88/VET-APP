@@ -7,10 +7,11 @@ import {
   ADMIN_COOKIE,
   ADMIN_REFRESH_COOKIE,
   ADMIN_REFRESH_MAX_AGE,
-  apiBaseUrl,
   supabasePublishableKey,
   supabaseUrl,
 } from "../../lib/admin-api";
+
+import { adminFetch } from "../../lib/admin-api-core";
 
 type SupabaseLoginPayload = {
   access_token?: string;
@@ -62,13 +63,7 @@ export async function login(formData: FormData): Promise<void> {
 
   let adminCheck: Response;
   try {
-    adminCheck = await fetch(`${apiBaseUrl()}/admin/me`, {
-      headers: {
-        Authorization: `Bearer ${payload.access_token}`,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
+    adminCheck = await adminFetch("/admin/me", payload.access_token);
   } catch {
     loginError("backend");
   }

@@ -17,16 +17,42 @@ export async function tokenFromCookie(): Promise<string | null> {
   return cookieStore.get(ADMIN_COOKIE)?.value ?? null;
 }
 
+const collaudoApi = "https://vet-app-git-collaudo-vastaso88-7135s-projects.vercel.app";
+let previewCookie: { value: string; until: number } | undefined;
+
+async function collaudoProtectionCookie(baseUrl: string): Promise<string | undefined> {
+  const share = process.env.ADMIN_API_PREVIEW_SHARE;
+  if (!share || baseUrl !== collaudoApi || process.env.VERCEL_GIT_COMMIT_REF !== "collaudo") {
+    return undefined;
+  }
+  if (previewCookie && previewCookie.until > Date.now()) return previewCookie.value;
+
+  const url = new URL("/health", baseUrl);
+  url.searchParams.set("_vercel_share", share);
+  const response = await fetch(url, {
+    redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(8000),
+  });
+  const cookie = response.headers.getSetCookie()
+    .map((header) => header.split(";", 1)[0])
+    .find((header) => header.startsWith("_vercel_jwt="));
+  if (!cookie) throw new Error("Protezione API di collaudo non disponibile");
+  previewCookie = { value: cookie, until: Date.now() + 300_000 };
+  return cookie;
+}
+
 export async function adminFetch(
   path: string,
   token: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  return fetch(`${apiBaseUrl()}${path}`, {
+  const baseUrl = apiBaseUrl();
+  const protectionCookie = await collaudoProtectionCookie(baseUrl);
+  return fetch(`${baseUrl}${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
+      ...(protectionCookie ? { Cookie: protectionCookie } : {}),
       ...(init.body ? { "Content-Type": "application/json" } : {}),
       ...(init.headers ?? {}),
     },
