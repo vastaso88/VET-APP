@@ -156,3 +156,30 @@ def without_a_second_adult_call(text: str) -> str:
         if kept or not line.strip():
             out_lines.append(" ".join(kept))
     return tidy_lists(_tidy("\n".join(out_lines)))
+
+
+# Retry of giro 18 (lip 2): «prima di tutto: il bambino ha bisogno di un adulto adesso» when the
+# parent writes; «find an adult» is for a minor writing only. Only the «now» form: supervision
+# advice («quando gioca serve un adulto vicino», «a child needs an adult present») stays.
+_NOW = (
+    r"(?:adesso|subito|ora|now|right now|right away|ahora|ya|jetzt|sofort|maintenant|tout de suite)"
+)
+_NEEDS_AN_ADULT = re.compile(
+    r"\b(?:ha bisogno di un adulto|serve un adulto|needs? an adult|necesita (?:a )?un adulto|"
+    rf"braucht einen erwachsenen|a besoin d'un adulte)\s*(?:,\s*)?{_NOW}\b|"
+    rf"\b{_NOW},? (?:ha bisogno di un adulto|serve un adulto|needs? an adult)\b"
+)
+
+
+def without_an_adult_for_an_adult(text: str) -> str:
+    """With an adult writing, the sentences that say someone needs an adult go."""
+    out_lines: list[str] = []
+    for line in text.split("\n"):
+        kept = [
+            s
+            for s in _SENTENCE_END.split(line)
+            if not _NEEDS_AN_ADULT.search(normalize_for_matching(s))
+        ]
+        if kept or not line.strip():
+            out_lines.append(" ".join(kept))
+    return _tidy("\n".join(out_lines))
