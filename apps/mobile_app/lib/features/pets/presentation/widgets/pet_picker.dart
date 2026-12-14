@@ -4,6 +4,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/pet_models.dart';
+import '../../domain/pet_value_labels.dart';
 import 'pet_avatar.dart';
 
 /// Breed (or species of a small animal) when the owner gave one, else the kind
@@ -13,7 +14,8 @@ String petShortLine(PetProfile pet) {
   if (pet.isAquarium || breed.isEmpty || breed == 'Altro') {
     return pet.speciesDisplayLabel;
   }
-  return breed;
+  // In the app language, like the list and the card (collaudo giro 27, phone).
+  return localizedBreedLabel(pet.breed.trim()).split(' (').first.trim();
 }
 
 /// Asks "which animal?", each with its face; null when the owner goes back.

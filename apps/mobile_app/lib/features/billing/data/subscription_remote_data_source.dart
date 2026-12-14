@@ -36,6 +36,32 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
   final bool _shared;
   static final Map<String, Future<Result<SubscriptionStatus>>> _inFlight = {};
 
+  /// A status read a moment ago is reused for a few seconds: the access gate
+  /// reads it and the shell asks again right after for the trial reminder
+  /// (collaudo giro 27, phone: two calls per start-up). A plan change always
+  /// stores its own fresh read here.
+  static const _reuseFor = Duration(seconds: 10);
+  static final Map<String, ({DateTime at, SubscriptionStatus status})> _recent =
+      {};
+
+  /// Test hook: forget shared reads.
+  static void clearSharedReads() {
+    _inFlight.clear();
+    _recent.clear();
+  }
+
+  String get _sharedKey => '$_baseUrl|${CurrentUser.accessToken() ?? ''}';
+
+  Result<SubscriptionStatus> _remember(
+      String key, Result<SubscriptionStatus> result) {
+    result.fold(
+      onSuccess: (status) =>
+          _recent[key] = (at: DateTime.now(), status: status),
+      onFailure: (_) => _recent.remove(key),
+    );
+    return result;
+  }
+
   static const _timeout = Duration(seconds: 15);
 
   String get _baseUrl => _configLoader.load().apiBaseUrl;
@@ -51,10 +77,14 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
   @override
   Future<Result<SubscriptionStatus>> fetchStatus() {
     if (!_shared) return _fetchStatusNow();
-    final key = '$_baseUrl|${CurrentUser.accessToken() ?? ''}';
+    final key = _sharedKey;
+    final recent = _recent[key];
+    if (recent != null && DateTime.now().difference(recent.at) < _reuseFor) {
+      return Future.value(Result.success(recent.status));
+    }
     final running = _inFlight[key];
     if (running != null) return running;
-    final started = _fetchStatusNow();
+    final started = _fetchStatusNow().then((result) => _remember(key, result));
     _inFlight[key] = started;
     started.whenComplete(() {
       if (identical(_inFlight[key], started)) _inFlight.remove(key);
@@ -136,7 +166,8 @@ class HttpSubscriptionRemoteDataSource implements SubscriptionRemoteDataSource {
       }
 
       // A fresh read: a status asked before the change may still be in flight.
-      return await _fetchStatusNow();
+      final fresh = await _fetchStatusNow();
+      return _shared ? _remember(_sharedKey, fresh) : fresh;
     } on TimeoutException {
       return Result.failure<SubscriptionStatus>(
         AppNetworkError(
