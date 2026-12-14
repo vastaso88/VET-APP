@@ -49,7 +49,9 @@ from packages.shared.errors.base import ProviderError
 # gioco… mi allontano»).
 # 2026-12-14: +100 for a reply neutral on the owner's gender (collaudo giro 25: «Quando ti senti
 # più tranquilla» to someone who never said it).
-SYSTEM_PROMPT_MAX_CHARS = 10600
+# 2026-12-14: +100 for three style words (collaudo giro 26: the doctor said twice with a
+# different hurry, «Non punirlo» before saying who, «Argo» in two sentences running).
+SYSTEM_PROMPT_MAX_CHARS = 10700
 QUESTION = "da due giorni zoppica dopo le passeggiate"
 
 

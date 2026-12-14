@@ -26,6 +26,9 @@ _IT = (
     (re.compile(r"\btienila al calmo\b", re.IGNORECASE), "tienila calma"),
     (re.compile(r"\btienilo al calmo\b", re.IGNORECASE), "tienilo calmo"),
     (re.compile(r"\bnon ti senti sicur[ao]\b", re.IGNORECASE), "non te la senti"),
+    # collaudo giro 26 (14/12): «Le regole variano e decide loro», written so by the model
+    (re.compile(r"\bdecide loro\b"), "decidono loro"),
+    (re.compile(r"\bDecide loro\b"), "Decidono loro"),
 )
 _FR = (
     (re.compile(r"\bles cavias\b", re.IGNORECASE), "les cochons d'Inde"),
