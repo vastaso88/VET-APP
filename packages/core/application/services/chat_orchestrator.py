@@ -87,6 +87,7 @@ from packages.core.domain.conversation.known_slips import (
     without_known_slips,
 )
 from packages.core.domain.conversation.models import ChatMessage
+from packages.core.domain.conversation.pet_pronouns import with_the_pets_pronouns
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
 from packages.core.domain.conversation.request_kind import (
@@ -99,6 +100,7 @@ from packages.core.domain.conversation.request_kind import (
     looks_like_document,
     may_ask_before_answering,
 )
+from packages.core.domain.conversation.said_before import without_a_false_reference_to_before
 from packages.core.domain.conversation.states import ConversationState
 from packages.core.domain.conversation.summary_request import asks_for_a_summary
 from packages.core.domain.conversation.unfinished_text import close_at_last_sentence
@@ -208,6 +210,11 @@ from packages.core.domain.pet_profile.weight_change import (
 )
 from packages.core.domain.pet_profile.weight_measurement import WeightDiarySpan, weeks_and_days
 from packages.core.domain.pet_profile.weight_period import without_a_wrong_period
+from packages.core.domain.safety.bitten_person import (
+    a_person_was_bitten,
+    a_serious_bite,
+    only_a_doctor_for_the_person,
+)
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
     clarifying_question_fits,
@@ -1473,7 +1480,9 @@ def _bounded[T](job: Callable[[], T]) -> T:
 # text; 4 more reasoned through their whole token budget (a bite to a child: 27 words left).
 # When the first writing has not answered while a second one still fits in the owner's wait,
 # a second writing with no reasoning starts beside it: the first finished reply goes out.
-_SECONDS_FOR_A_RESCUE = 5.0
+# Retry of giro 15: one rescue of three ran out at 4043 ms (it had 5 s, rounded down to 4): it
+# starts 2 s earlier and has about 7 s. The first writing keeps all its time.
+_SECONDS_FOR_A_RESCUE = 7.0
 # A writing with no reasoning gets more room for the reply itself: at the same budget as the
 # reasoned one it was cut twice in two (the duties after a bite, collaudo giro 13).
 _QUICK_WRITING_ROOM = 1.5
@@ -1527,8 +1536,9 @@ def _first_finished_reply(
     the token budget is kept as the last resort ([_finished] closes it). The provider's
     refusal and a spent daily quota are decisions: nobody else is asked."""
     allowed = _answer_deadline()
-    head_start = allowed - _SECONDS_FOR_A_RESCUE
-    if head_start < _MIN_SECONDS_FOR_A_CALL:
+    # giro 16: on a late turn the second writing still starts, after the shortest call
+    head_start = max(_MIN_SECONDS_FOR_A_CALL, allowed - _SECONDS_FOR_A_RESCUE)
+    if allowed - head_start < _MIN_SECONDS_FOR_A_CALL:
         return first(allowed)
     pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="chat-answer")
     try:
@@ -1988,7 +1998,15 @@ class ChatOrchestrator:
             # The API and the app show no source list (wide eval 2026-11-06):
             # no "[1]" and no "ti lascio le fonti" in the text.
             result = result.model_copy(update={"answer": clean_answer_text(result.answer)})
-        if self._answer_v2 and self._person_hurt_line and person_is_hurt(data.user_message):
+        if (
+            self._answer_v2
+            and self._person_hurt_line
+            and person_is_hurt(data.user_message)
+            # giro 16: a scratch or a light bite gets a doctor, not the emergency services
+            and not (
+                a_person_was_bitten(data.user_message) and not a_serious_bite([data.user_message])
+            )
+        ):
             # Normativa §16: a person bitten or wounded comes first, before the animal's
             # urgent opening; only where no fixed reply already sends to a doctor.
             line = translate("person_hurt_line", data.language)
@@ -5551,6 +5569,12 @@ class ChatOrchestrator:
             *(m.content for m in data.conversation_history if m.role == "user"),
         ]
         fixed = with_the_owners_appetite(fixed, this_chat)
+        # the bite may have been told in an earlier message of this chat
+        bitten_in_this_chat = any(a_person_was_bitten(text) for text in this_chat)
+        # retry of giro 15 (Brio, a male): «quante pastiglie darle»
+        if has_sex(data.species, data.breed):
+            reply_language = language_of(fixed) or normalize_language(data.language)
+            fixed = with_the_pets_pronouns(fixed, data.sex, reply_language)
         fixed = without_a_name_on_the_owners_words(fixed, this_chat)
         fixed = without_an_unsaid_medicine(fixed, this_chat)
         fixed = without_reminders_read_as_vaccines(fixed, data.reminders_context)
@@ -5572,7 +5596,13 @@ class ChatOrchestrator:
             logger.warning("answer validator: a figure or care advice with no source cut")
             response = response.model_copy(update={"content": fixed})
         # giro 14 retry: «segnalato alla ASL… entro poche ore o al massimo entro la giornata»
-        fixed = without_unsourced_deadlines(response.content, f"{evidence_block} {official}")
+        # giro 16: also the length of an observation, on a bite or a law question only; a figure
+        # the owner wrote is a given
+        fixed = without_unsourced_deadlines(
+            response.content,
+            f"{evidence_block} {official} {message}",
+            observation=asks_about_the_law(message) or bitten_in_this_chat,
+        )
         if fixed != response.content:
             logger.warning("answer validator: the time limit of a report with no source cut")
             response = response.model_copy(update={"content": fixed})
@@ -5593,6 +5623,15 @@ class ChatOrchestrator:
                 logger.warning(
                     "answer validator: first aid or another topic cut from a serious case"
                 )
+                response = response.model_copy(update={"content": fixed})
+        # giro 16: for a person bitten or scratched, no pharmacist and no wound care; the
+        # emergency services only for a serious bite (deep, bleeding a lot, face or neck, unwell)
+        if bitten_in_this_chat:
+            fixed = only_a_doctor_for_the_person(
+                response.content, data.pet_name or "", serious=a_serious_bite(this_chat)
+            )
+            if fixed != response.content and len(fixed) >= 40:
+                logger.warning("answer validator: care for a bitten person cut")
                 response = response.model_copy(update={"content": fixed})
         # Retry of 11/12 (Argo4): «si trova cercando "veterinario h24" nella tua zona», in any reply
         fixed = without_emergency_clinic_searches(response.content)
@@ -5650,6 +5689,13 @@ class ChatOrchestrator:
             )
         # Pina (round 2): the vet now said twice in one reply, at the top and at the bottom
         answer_text = _without_a_repeated_vet_now(strip_ritual_referral(response.content))
+        # retry of giro 15 (Ombra): «per quello che ti ho detto prima», never said
+        answer_text = without_a_false_reference_to_before(
+            answer_text,
+            names_the_vet=lambda text: _VET_WORD.search(normalize_for_matching(text)) is not None,
+            sends_to_the_vet_now=_sends_to_the_vet_now,
+            repeats_the_reason=_repeats_the_reason,
+        )
         if open_case_later:
             answer_text = _vet_now_at_the_end(answer_text)
         # Two answers no prompt fully prevents (stress test 2026-11-06): a

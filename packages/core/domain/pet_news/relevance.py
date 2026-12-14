@@ -405,7 +405,6 @@ _POSITIVE = _words(
     r"eroi",
     r"eroin\w*",
     r"premiat\w*",
-    r"record",
     r"festa",
     r"festeggi\w*",
     r"compleanno",
@@ -424,16 +423,50 @@ _POSITIVE = _words(
 )
 
 
+# A good end of the story: «maltrattato, salvato dai volontari e ora adottato» is the typical
+# rescue story, positive (proposal of the Chat session, 14/12/2026, awaiting the Orchestrator).
+# Only an adoption or a new home: «salvato», «ritrovato» alone also open the crudest reports
+# («ritrovato in un fosso», «salvato in condizioni gravissime»).
+_A_GOOD_END = _words(
+    r"adottat\w*",
+    r"nuova casa",
+    r"nuova famiglia",
+    r"lieto fine",
+)
+# ... unless an animal was killed, or the story is of an abandonment, a death, a loss
+_A_DEATH = _words(
+    r"uccis\w*",
+    r"ammazzat\w*",
+    r"mort[oaie]",
+    r"massacr\w*",
+    r"strage",
+    r"carcass\w*",
+    r"cadaver\w*",
+    r"decapitat\w*",
+    r"impiccat\w*",
+    r"sgozzat\w*",
+    r"senza vita",
+    r"in fin di vita",
+    r"gravissim\w*",
+    r"agonizzant\w*",
+)
+_SAD = _words(r"abbandon\w*", r"mort[oaie]", r"smarrit\w*", r"scompars\w*", r"investit\w*")
+
+
 def tone_for(title: str, summary: str = "", source: str = "") -> str:
     """POSITIVE, INSTITUTIONAL, NEUTRAL, or CRUDE (a raw account of cruelty: not shown, unless
-    a public body writes it, as an alert, or it is about a law)."""
+    a public body writes it, as an alert, or it is about a law, or it ends well with nobody
+    killed)."""
     text = f"{title} {summary}".casefold()
     institutional_source = _INSTITUTIONAL_SOURCE.search(source.casefold()) is not None
+    good_end = _A_GOOD_END.search(text) is not None
     if _CRUDE.search(text):
+        if good_end and not _A_DEATH.search(text):
+            return POSITIVE
         if institutional_source or _ABOUT_A_LAW.search(text):
             return INSTITUTIONAL
         return CRUDE
-    if _POSITIVE.search(text):
+    if _POSITIVE.search(text) and (good_end or not _SAD.search(text)):
         return POSITIVE
     if institutional_source or _INSTITUTIONAL.search(text):
         return INSTITUTIONAL

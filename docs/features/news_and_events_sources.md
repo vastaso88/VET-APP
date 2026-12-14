@@ -52,8 +52,8 @@ Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizi
 - convegni, congressi, «save the date», webinar e seminari contano come notizie per professionisti;
 - una notizia «Generale» che non nomina un animale da compagnia e parla di cibo o allevamento esce, salvo il cibo per animali;
 - le cronache crude di maltrattamenti e uccisioni escono, anche dalla copia salvata; un'allerta resta solo se la scrive un ente pubblico (IZS, ministero, regione, ASL), e resta una notizia su una legge;
-- ogni notizia ha un tono (`positive`, `institutional`, `neutral`, campo `tone` di `/news`): l'app mostra prima le positive, poi le istituzionali, poi le altre;
-- con `NEWS_TONE_COUNTS=true` il servizio scrive a ogni aggiornamento quante notizie nuove ha trovato per tono, solo numeri (sul gemello, per una settimana).
+- ogni notizia ha un tono (`positive`, `institutional`, `neutral`, campo `tone` di `/news`): il server ordina ogni categoria per tono prima del taglio (prima le positive, poi le istituzionali, poi le altre) e l'app nuova fa lo stesso tra le notizie che riceve; una storia di maltrattamento che finisce bene senza animali uccisi («salvato e adottato») è positiva;
+- con `NEWS_TONE_COUNTS=true` il servizio scrive a ogni aggiornamento quante notizie delle ultime 24 ore contano i feed per tono, solo numeri (sul gemello, per una settimana): si legge una riga al giorno, le righe non vanno sommate.
 
 Termini: nessuno dei siti dichiara nel feed una licenza restrittiva; i feed sono pubblicati
 per la ripresa dei titoli. Usiamo il minimo (titolo + link + nome fonte, riconoscibile) con

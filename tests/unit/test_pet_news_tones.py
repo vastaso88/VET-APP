@@ -1,7 +1,8 @@
 """Home news, the owner's decision of 13/12/2026: «concentriamoci sulle notizie positive (se non è
 troppo complesso) oltre a quelle istituzionali». Raw accounts of cruelty go (an alert stays when a
 public body writes it); every headline carries its tone, and the app shows the positive ones
-first. A count of new headlines by tone, numbers only, can be logged on the twin. Synthetic
+first. A count of the headlines of the last 24 hours by tone, numbers only, can be logged on
+the twin. Synthetic
 headlines only."""
 
 from __future__ import annotations
@@ -49,6 +50,16 @@ NOW = datetime(2026, 12, 13, 12, tzinfo=UTC)
             "Petsblog",
             "institutional",
         ),
+        # a rescue story ends well and nobody was killed: positive; a killing stays out
+        ("Cane maltrattato salvato dai volontari, ora adottato", "OIPA Italia", "positive"),
+        ("Gatto torturato e ucciso, i volontari chiedono giustizia", "OIPA Italia", "crude"),
+        # a sad story is positive only with a good end
+        ("Estate da record di abbandoni nei canili", "Petsblog", "neutral"),
+        ("Cane abbandonato in autostrada ritrovato e adottato", "Petsblog", "positive"),
+        # «salvato», «ritrovato» alone open nothing: the crudest reports stay out
+        ("Cane torturato ritrovato in un fosso", "Petsblog", "crude"),
+        ("Cucciolo seviziato salvato in condizioni gravissime", "Petsblog", "crude"),
+        ("Cane maltrattato ritrovato senza vita", "Petsblog", "crude"),
     ],
 )
 def test_the_tone_of_a_headline(title: str, source: str, tone: str) -> None:
@@ -89,17 +100,18 @@ def test_a_copy_saved_before_the_tones_loses_its_raw_accounts() -> None:
     assert served.categories["Cane"][0].tone == "neutral"
 
 
-def test_the_counts_are_of_new_headlines_only_one_per_link() -> None:
+def test_the_counts_are_of_the_last_24_hours_one_per_link() -> None:
+    from test_pet_news import NOW as FEED_NOW
+
     entries = [
         _raw("Cane adottato dopo tre anni in canile"),
         _raw("Cane adottato dopo tre anni in canile"),  # the same link twice
         _raw("Cane ucciso a bastonate nel cortile"),
         _raw("Come spazzolare il pelo del cane"),
-        _raw("Il cane corre"),
+        _raw("Il cane corre", hours_ago=30),  # before the last 24 hours
         _raw("Ricetta della torta di mele"),  # off topic: not counted
     ]
-    known = {"https://ex.test/Il-cane-corre"}
-    assert tone_counts(entries, known) == {
+    assert tone_counts(entries, since=FEED_NOW - timedelta(hours=24)) == {
         "positive": 1,
         "institutional": 0,
         "neutral": 1,
@@ -127,7 +139,8 @@ def test_the_count_is_logged_only_when_asked_with_numbers_only(
             assert lines == []
             continue
         assert lines == [
-            "pet_news new headlines by tone (it): positive=1 institutional=0 neutral=1 crude=0"
+            "pet_news headlines of the last 24 h by tone (it): positive=1 institutional=0 "
+            "neutral=1 crude=0"
         ]
         assert "adottato" not in lines[0] and "ex.test" not in lines[0]
 
@@ -148,3 +161,42 @@ def test_the_api_sends_the_tone(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(news, "get_container", lambda: _Container())
     body = TestClient(app).get("/news", params={"category": "Cane"}).json()
     assert body["categories"]["Cane"][0]["tone"] == "positive"
+
+
+def test_the_server_puts_the_positive_ones_first_before_the_cut() -> None:
+    """The app reads the first 4 of a category: the order must be the server's."""
+    items = [
+        PetNewsEntry(
+            category="Cane",
+            title=f"Neutra {i}",
+            source="Fonte",
+            url=f"https://example.com/n{i}",
+            published_at=NOW,
+            tone="neutral",
+        )
+        for i in range(5)
+    ] + [
+        PetNewsEntry(
+            category="Cane",
+            title="Positiva",
+            source="Fonte",
+            url="https://example.com/p",
+            published_at=NOW - timedelta(days=3),
+            tone="positive",
+        ),
+        PetNewsEntry(
+            category="Cane",
+            title="Istituzionale",
+            source="IZS",
+            url="https://example.com/i",
+            published_at=NOW - timedelta(days=2),
+            tone="institutional",
+        ),
+    ]
+    snapshot = PetNewsSnapshot(key="it", fetched_at=NOW, items=items)
+    assert [item.title for item in snapshot.for_category("Cane", 4)] == [
+        "Positiva",
+        "Istituzionale",
+        "Neutra 0",
+        "Neutra 1",
+    ]

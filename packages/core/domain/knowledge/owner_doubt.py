@@ -266,7 +266,8 @@ _OWNER_NOT_EATING = re.compile(
     r"\b(?:non (?:mangia|ha mangiato|tocca (?:cibo|niente|nulla))(?! (?:bene|molto|tanto|come))|"
     r"non mangia (?:niente|nulla)|non ha (?:mai )?mangiato|digiun\w*|niente da (?:ieri|stamattina)|"
     r"isn't eating|is not eating|hasn't eaten|has not eaten|won't eat|not eating at all|"
-    r"stopped eating|refuses (?:food|to eat))\b"
+    r"stopped eating|refuses (?:food|to eat)|"
+    r"rifiut\w* (?:il cibo|di mangiare|da mangiare|la pappa))\b"
 )
 _OWNER_EATS_LITTLE = re.compile(
     r"\b(?:poco|pochissimo|appena|meno del solito|non viene a (?:prendere|mangiare)|"
@@ -282,12 +283,16 @@ _REPLY_NOT_EATING = (
     ),
     (re.compile(r"\b(?:hasn't|has not) eaten\b"), "has eaten little"),
     (re.compile(r"\b(?:isn't|is not) eating\b"), "is eating little"),
+    # retry of giro 15 (Ombra, «li ha toccati poco»): «si nasconde e rifiuta il cibo»
+    (re.compile(r"\brifiuta (?:il cibo|di mangiare|da mangiare|i croccantini)\b"), "mangia poco"),
+    (re.compile(r"\brefuses (?:food|to eat|her food|his food)\b"), "is eating little"),
 )
 
 
 _A_CONDITION = re.compile(
     # no «si»: in Italian it is mostly «si nasconde», not «if»
-    r"\b(?:se|if|wenn|falls|oppure|or|ou|o|oder|quando|when|whenever|finche|until|"
+    # «da quando si nasconde» is no condition (retry of giro 15, Ombra)
+    r"\b(?:se|if|wenn|falls|oppure|or|ou|o|oder|(?<!da )quando|when|whenever|finche|until|"
     r"cuando|quand|sobald)\b"
 )
 
@@ -323,7 +328,10 @@ _OWNER_SAID_VERY_LITTLE = re.compile(
 
 
 def _with_replaced(
-    answer: str, pattern: re.Pattern[str], replacement: str, condition: re.Pattern[str]
+    answer: str,
+    pattern: re.Pattern[str],
+    replacement: str,
+    condition: re.Pattern[str],
 ) -> str:
     folded = _fold(answer)
     pieces: list[str] = []

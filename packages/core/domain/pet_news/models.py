@@ -37,6 +37,8 @@ MAX_ITEMS_PER_SOURCE_PER_CATEGORY = 8
 _MAX_TITLE_LENGTH = 220
 _MAX_SOURCE_LENGTH = 80
 
+# The order of the tones (relevance.TONE_ORDER), here to keep the model free of the rules.
+_TONE_RANK = {"positive": 0, "institutional": 1, "neutral": 2}
 # Any run of non-letters/digits: titles are compared with these removed so
 # "Cane, salvato!" and "cane salvato" count as the same headline.
 _NON_ALNUM = re.compile(r"[\W_]+", re.UNICODE)
@@ -84,7 +86,10 @@ class PetNewsSnapshot(BaseModel):
     items: list[PetNewsEntry]
 
     def for_category(self, category: str, limit: int) -> list[PetNewsEntry]:
-        return [item for item in self.items if item.category == category][:limit]
+        """Positive first, then institutional, then the rest, newest first in each (owner,
+        13/12/2026). Before the cut: the app reads only the first few of a category."""
+        mine = [item for item in self.items if item.category == category]
+        return sorted(mine, key=lambda item: _TONE_RANK.get(item.tone, 2))[:limit]
 
 
 def clean_title(raw: str) -> str:

@@ -79,13 +79,21 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
     return classified
 
 
-def tone_counts(raw_entries: list[RawNewsEntry], known_urls: set[str]) -> dict[str, int]:
-    """How many headlines not seen before have each tone (CRUDE: left out), one per link."""
+def tone_counts(raw_entries: list[RawNewsEntry], *, since: datetime) -> dict[str, int]:
+    """How many headlines published since [since] the feeds hold, by tone (CRUDE: left out), one
+    per link. A refresh every 2 hours counts the last 24 hours each time: one line a day is the
+    count of that day (counting «new» ones would count the left-out ones again at every read)."""
     counts = dict.fromkeys((*TONE_ORDER, CRUDE), 0)
-    seen = set(known_urls)
+    seen: set[str] = set()
     for raw in raw_entries:
         title = clean_title(raw.title)
-        if not title or raw.url in seen or not is_http_url(raw.url):
+        if (
+            not title
+            or raw.url in seen
+            or not is_http_url(raw.url)
+            or raw.published_at is None
+            or raw.published_at < since
+        ):
             continue
         tone = tone_for(title, raw.summary, raw.source)
         if tone != CRUDE and not categories_for(title, raw.summary):
@@ -156,11 +164,10 @@ class GetPetNewsService:
             try:
                 raw_entries = self._reader.read_all(country)
                 if self._count_tones:
-                    known = {item.url for item in snapshot.items} if snapshot else set()
-                    counts = tone_counts(raw_entries, known)
+                    counts = tone_counts(raw_entries, since=now - timedelta(hours=24))
                     # numbers only: no headline, no link
                     logger.info(
-                        "pet_news new headlines by tone (%s): %s",
+                        "pet_news headlines of the last 24 h by tone (%s): %s",
                         key,
                         " ".join(f"{tone}={n}" for tone, n in counts.items()),
                     )
