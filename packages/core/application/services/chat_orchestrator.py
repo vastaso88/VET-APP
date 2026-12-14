@@ -94,6 +94,7 @@ from packages.core.domain.conversation.known_slips import (
 )
 from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.conversation.owner_gender import (
+    with_one_pronoun_for_the_pet,
     without_a_guessed_gender,
     without_a_word_on_the_wording,
 )
@@ -6059,6 +6060,8 @@ class ChatOrchestrator:
             answer_text = without_the_bite_hurting_the_pet(answer_text)
         # giro 27 retry: «…quindi uso una forma neutra:», the model on its own wording
         answer_text = without_a_word_on_the_wording(answer_text)
+        # giro 30 retry: «il ne faut pas punir Argo4: elle ou il a voulu dire…»
+        answer_text = with_one_pronoun_for_the_pet(answer_text, data.sex)
         if normalize_language(data.language) == "it":
             answer_text = with_the_owners_kin(answer_text, told)
             # giro 21 retry: «tienilo separato dalla tua sorella»

@@ -63,6 +63,11 @@ _BOTH_GENDERS = re.compile(
     r"\s*\bda (piccol|bambin)[oa]\s*(?:\.\.\.|…|/)\s*(?:da )?\1[oa]\s*(?:\.\.\.|…)?",
     re.IGNORECASE,
 )
+# after the wording with no gender, a gendered adjective joined by «e»
+_AND_AN_ADJECTIVE = re.compile(
+    r"\b(a sedere|immobile)\s+e\s+(?:tranquill|calm|ferm|sedut|buon|zitt|rilassat)[oa]\b",
+    re.IGNORECASE,
+)
 # the model writing about its own wording, in any language
 _ON_THE_WORDING = re.compile(
     r"\b(?:forma neutra|forma neutrale|linguaggio neutro|in modo neutro|al neutro|"
@@ -72,6 +77,34 @@ _ON_THE_WORDING = re.compile(
     r"don't know (?:your gender|if you are a man)|no se si eres (?:hombre|mujer)|"
     r"je ne sais pas si vous etes)\b"
 )
+
+
+# Giro 30 retry: the rule on the owner's gender reached the pet, «il ne faut pas punir Argo4:
+# elle ou il a voulu dire…». Both pronouns, either order, with «o/ou/oder/or/y/e» or a slash
+_BOTH_PRONOUNS = re.compile(
+    r"\b(?:(elle) ou (il)|(il) ou (elle)|(il)/(elle)|(elle)/(il)|"
+    r"(él) o (ella)|(ella) o (él)|(él)/(ella)|(ella)/(él)|"
+    r"(er) oder (sie)|(sie) oder (er)|(er)/(sie)|(sie)/(er)|"
+    r"(lui) o (lei)|(lei) o (lui)|(lui)/(lei)|(lei)/(lui)|"
+    r"(he) or (she)|(she) or (he)|(he)/(she)|(she)/(he))\b",
+    re.IGNORECASE,
+)
+_FEMININE_PRONOUNS = frozenset({"elle", "ella", "sie", "lei", "she"})
+_FEMALE_SEX = frozenset({"femmina", "female", "hembra", "weiblich", "femelle", "f"})
+
+
+def with_one_pronoun_for_the_pet(text: str, sex: str | None) -> str:
+    """«elle ou il a voulu dire» → «il a voulu dire»: the pronoun of the profile's sex, the
+    generic masculine without one (giro 30 retry)."""
+    female = (sex or "").strip().casefold() in _FEMALE_SEX
+
+    def one(match: re.Match[str]) -> str:
+        words = [w for w in match.groups() if w]
+        pick = next((w for w in words if (w.casefold() in _FEMININE_PRONOUNS) == female), words[0])
+        whole = match.group(0)
+        return pick[:1].upper() + pick[1:] if whole[:1].isupper() else pick.lower()
+
+    return _BOTH_PRONOUNS.sub(one, text)
 
 
 def without_a_word_on_the_wording(text: str) -> str:
@@ -115,6 +148,8 @@ def without_a_guessed_gender(text: str, owner_texts: list[str] | None = None) ->
     text = _ABOUT_YOU.sub(neutral, text)
     text = _KEEP_STILL.sub(still, text)
     text = _SITTING.sub(lambda m: still(m).replace(" immobile", " a sedere"), text)
+    # giro 30 retry: «Resta a sedere e tranquillo, senza muoverti»: the adjective goes
+    text = _AND_AN_ADJECTIVE.sub(r"\1", text)
 
     def childhood(match: re.Match[str]) -> str:
         new = _YOUR_CHILDHOOD[(match.group(1) or "").lower()]
