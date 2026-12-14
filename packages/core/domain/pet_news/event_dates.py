@@ -59,6 +59,8 @@ _EVENT = re.compile(
     r"cors[oi]|event[oi]|adozion\w*|manifestazion\w*|fier[ae]|sagr[ae]|mostr[ae]|convegn\w*|"
     r"seminari\w*|webinar\w*|laboratori\w*|passeggiat[ae]|camminat[ae]|banchett\w*|"
     r"appuntament\w*|radun[oi]|concors[oi]|expo|esposizion\w*|"
+    # retry of giro 24: «Tombola di Natale dell'OIPA di Pescara – 13 dicembre – Pescara»
+    r"tombol[ae]|lotteri[ae]|pesca di beneficenza|cen[ae]|pranz[oi]|"
     r"markets?|fairs?|events?|days?|meetups?|meetings?|workshops?|courses?|adoptions?|shows?|"
     r"walks?|drives?|mercadill\w*|ferias?|jornadas?|eventos?|encuentros?|cursos?|adopcion\w*|"
     r"fiestas?|exposicion\w*|talleres|taller|markt\w*|messe\w*|veranstaltung\w*|treffen|"

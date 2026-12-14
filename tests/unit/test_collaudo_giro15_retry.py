@@ -178,10 +178,12 @@ def test_for_the_person_only_a_doctor_or_the_emergency_department() -> None:
         "Per Briciola, tienila tranquilla e lavora sul gioco con un educatore."
     )
     fixed = only_a_doctor_for_the_person(reply, "Briciola")
-    assert "medico o dal pediatra" in fixed and "pronto soccorso" in fixed
-    for gone in ("sapone", "numero di emergenza", "farmacista"):
-        assert gone not in fixed
-    assert "Per Briciola, tienila tranquilla e lavora sul gioco" in fixed
+    # giro 24 retry (the Orchestrator, 14/12/2026): two sentences gone (the wound, the
+    # pharmacist), the part about the person is the approved doctor line; the animal's stays
+    assert fixed == (
+        "Il morso va fatto vedere oggi al medico o al pediatra.\n\n"
+        "Per Briciola, tienila tranquilla e lavora sul gioco con un educatore."
+    )
 
 
 def test_the_prompt_says_it_and_keeps_the_emergency_services_for_other_dangers() -> None:
@@ -210,7 +212,9 @@ def test_the_bite_through_the_answer_path() -> None:
         species="Cane",
         name="Briciola",
     )
-    assert "numero di emergenza" not in result.answer
+    # giro 24 retry (the Orchestrator, 14/12/2026): a call under the condition that the bleeding
+    # does not stop is lawful for a bite that is not serious, and stays
+    assert "Se il sangue non si ferma, chiama subito il numero di emergenza." in result.answer
     assert "medico o dal pediatra" in result.answer
     assert "ASL" in result.answer
 
@@ -352,9 +356,8 @@ def test_an_emptied_list_item_leaves_no_number() -> None:
         "3. Don't put anything on the wound unless a doctor tells you to."
     )
     fixed = only_a_doctor_for_the_person(reply, "Briciola")
-    assert "Rinse" not in fixed and "Press" not in fixed
-    assert "1. Don't put anything on the wound" in fixed
-    assert "\n2." not in fixed
+    # giro 24 retry: two items gone, the approved doctor line instead of the list in pieces
+    assert fixed == "The bite should be seen by a doctor or a paediatrician today."
 
 
 @pytest.mark.parametrize(
@@ -385,8 +388,9 @@ def test_a_bite_told_in_an_earlier_message_still_counts() -> None:
     client = CuttingClient(
         answer=[
             (
+                # giro 24 retry: a call under a condition stays, this one has none
                 "Va segnalato al servizio veterinario della ASL. Fatelo vedere dal medico o dal "
-                "pediatra. Se il sangue non si ferma, chiama subito il numero di emergenza.",
+                "pediatra. Chiama subito il numero di emergenza.",
                 "stop",
             )
         ]
@@ -437,7 +441,10 @@ def test_a_serious_bite_keeps_the_approved_sentence_and_the_doctor() -> None:
         "Chiama subito i soccorsi o il numero di emergenza del tuo Paese. Fallo vedere dal "
         "medico o dal pediatra."
     )
-    assert only_a_doctor_for_the_person(reply, "Rex") == "Fallo vedere dal medico o dal pediatra."
+    # giro 24 retry: three sentences gone for a bite that is not serious, the approved line
+    assert only_a_doctor_for_the_person(reply, "Rex") == (
+        "Il morso va fatto vedere oggi al medico o al pediatra."
+    )
     assert only_a_doctor_for_the_person(
         "Portatelo al pronto soccorso o chiamate i soccorsi.", "Rex", serious=True
     ) == ("Portatelo al pronto soccorso o chiamate i soccorsi.")
