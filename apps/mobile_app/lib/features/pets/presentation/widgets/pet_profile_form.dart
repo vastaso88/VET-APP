@@ -9,6 +9,8 @@ import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../settings/domain/unit_system.dart';
 import '../../data/pet_demo_store.dart';
+import '../../../billing/data/plan_access_refusal.dart';
+import '../pet_create_refused_message.dart';
 import '../../domain/fish_species.dart';
 import '../../domain/pet_breeds.dart';
 import '../../domain/pet_details.dart';
@@ -1354,6 +1356,11 @@ class _PetProfileFormState extends State<PetProfileForm> {
           _done = true;
           _createdName = draft.name;
         });
+      }
+    } on PetCreateRefused catch (refused) {
+      // The plan said no: definitive, nothing was kept. No "Profile created".
+      if (refused.refusal.kind != PlanRefusalKind.subscriptionRequired && mounted) {
+        await showPetCreateRefused(context, refused.refusal);
       }
     } finally {
       if (mounted) setState(() => _submitting = false);

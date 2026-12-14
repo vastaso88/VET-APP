@@ -362,9 +362,15 @@ class PetDemoStore {
   /// when the server refuses because the plan has no free place, the pet is put
   /// back as it was (nothing flagged, nothing lost, no message here: the caller
   /// explains) and the result is `refusedByPlan`.
+  ///
+  /// [discardOnRefusal] is for a pet that exists only because the owner has just
+  /// created it: when the plan refuses it (limit, no plan, ...) the refusal is
+  /// definitive, so the pet is removed again (memory, cache, unsynced flag) and
+  /// [PetCreateRefused] is thrown. Nothing stays on the phone, nothing is retried.
   Future<_SaveOutcome> _persistRemote(
     PetProfile pet, {
     PetProfile? revertOnPlanLimit,
+    bool discardOnRefusal = false,
   }) async {
     final testWrite = debugUpsertRow;
     final ownerId = CurrentUser.get()?.id ?? (testWrite != null ? 'test-owner' : null);
@@ -397,6 +403,14 @@ class PetDemoStore {
       return _SaveOutcome.saved;
     } catch (error) {
       final refusal = planRefusalFromError(error);
+      if (discardOnRefusal && refusal != null) {
+        _pets = [for (final item in _pets) if (item.id != pet.id) item];
+        _unsynced.remove(pet.id);
+        changes.value++;
+        _saveToCache();
+        applyPlanRefusal(refusal); // the paywall when no plan; a limit is worded by the page
+        throw PetCreateRefused(refusal);
+      }
       if (revertOnPlanLimit != null &&
           refusal?.kind == PlanRefusalKind.planLimitReached) {
         _lastPlanRefusalLimit = refusal?.limit;
@@ -664,7 +678,11 @@ class PetDemoStore {
   /// bringing a pet back from Ricordi when the plan has no free place, or moving one
   /// to Ricordi when it is full. Then the pet stays as it was (this returns that
   /// copy) instead of being left "changed but not synced".
-  Future<PetProfile> upsert(PetProfile next, {PetProfile? revertOnPlanLimit}) async {
+  Future<PetProfile> upsert(
+    PetProfile next, {
+    PetProfile? revertOnPlanLimit,
+    bool discardOnRefusal = false,
+  }) async {
     _lastPlanRefusalLimit = null;
     // A pet in Ricordi: only its memorial fields change (as in the database).
     final stored = byId(next.id);
@@ -672,7 +690,11 @@ class PetDemoStore {
     _putLocal(pet);
     changes.value++;
     _saveToCache();
-    final outcome = await _persistRemote(pet, revertOnPlanLimit: revertOnPlanLimit);
+    final outcome = await _persistRemote(
+      pet,
+      revertOnPlanLimit: revertOnPlanLimit,
+      discardOnRefusal: discardOnRefusal,
+    );
     if (outcome == _SaveOutcome.refusedByPlan) return revertOnPlanLimit!;
     return pet;
   }
@@ -811,7 +833,7 @@ class PetDemoStore {
       habitat: habitat,
     );
 
-    return upsert(pet);
+    return upsert(pet, discardOnRefusal: true);
   }
 
   int _lastIdMicros = 0;
@@ -851,6 +873,17 @@ class PetDemoStore {
 }
 
 /// A pet change that did not reach the server. The message is shown to the owner.
+/// A new pet that the plan refused (pet limit reached, no plan): definitive, not a
+/// network failure. The pet was NOT kept anywhere on the phone.
+class PetCreateRefused implements Exception {
+  const PetCreateRefused(this.refusal);
+
+  final PlanAccessRefusal refusal;
+
+  @override
+  String toString() => 'PetCreateRefused(${refusal.kind.name})';
+}
+
 class PetSyncException implements Exception {
   const PetSyncException(this.message);
 

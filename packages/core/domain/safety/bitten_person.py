@@ -2,8 +2,9 @@
 within Normativa's rule approved by the owner on 21/11, the same in every language):
 - always a doctor or a paediatrician for the wound;
 - the approved sentence «call the emergency services or the emergency number of your country»
-  (no digits) only when the bite is serious: deep, bleeding a lot or not stopping, on the face
-  or neck, or the person feels unwell;
+  (no digits) only when it is serious: deep, bleeding a lot or not stopping, a bite on the
+  face, head or neck (not a scratch: near an eye, the doctor the same day), or the person feels
+  unwell;
 - never the pharmacist, never the care of the wound written by the model (washing, gauze,
   tetanus), never the emergency services for a scratch or a light bite.
 
@@ -90,18 +91,16 @@ _A_DOCTOR = re.compile(
 _SERIOUS = re.compile(
     r"\b(?:profond\w*|sanguina (?:molto|tanto|tantissimo|parecchio|forte)|"
     r"(?:il )?sangue non si ferma|non smette di sanguinare|(?:tanto|molto) sangue|"
-    r"(?:in|alla|sulla|sul|nella|la) faccia|(?:al|sul|in|il) viso|(?:al|sul|il) collo|"
-    r"(?:all'|nell'|vicino all')occhio|(?<!non )sta male|svenut\w*|sviene|non respira|"
+    r"(?<!non )sta male|svenut\w*|sviene|non respira|"
     r"deep|bleeding (?:a lot|heavily|badly)|bleeds (?:a lot|heavily|badly)|"
     r"(?:won't|will not|doesn't|does not|hasn't|has not|didn't) stop(?:ped)? bleeding|"
-    r"(?:lots|a lot) of blood|(?:on|in) (?:the|her|his|my) (?:face|neck)|"
-    r"(?:near|in) (?:the|her|his|my) eye|feels? (?:unwell|faint|sick)|fainted|passed out|"
+    r"(?:lots|a lot) of blood|feels? (?:unwell|faint|sick)|fainted|passed out|"
     r"tief\w*|blutet (?:stark|sehr)|stark blutend|hort nicht auf zu bluten|viel blut|"
-    r"(?:im|ins|am) gesicht|(?:am|in den) hals|ohnmacht\w*|"
+    r"ohnmacht\w*|"
     r"saigne (?:beaucoup|abondamment)|ne s'arrete pas de saigner|beaucoup de sang|"
-    r"(?:au|sur le) visage|(?:au|sur le) cou|malaise|evanoui\w*|"
+    r"malaise|evanoui\w*|"
     r"profund\w*|sangra mucho|no (?:deja|para) de sangrar|mucha sangre|"
-    r"(?:en la|la) cara|(?:en el|el) cuello|(?<!no )se siente mal|desmay\w*)\b"
+    r"(?<!no )se siente mal|desmay\w*)\b"
 )
 # The bite fell on an animal: «ha morso il gatto del vicino», «bit another dog»
 _AN_ANIMAL_BITTEN = re.compile(
@@ -131,6 +130,41 @@ _OR_WHAT_GOES = re.compile(
     r"services d'urgence|numero de emergencia|servicios de emergencia)\b"
 )
 _CLAUSE = re.compile(r"(;\s*|,\s*)")
+# Giro 16 retry (face bite, English): «Call the emergency services … now, and take the child to the
+# emergency room now»: next to the approved sentence a second way to the emergency goes.
+_GO = (
+    r"(?:take|bring|drive|go|head|porta\w*|accompagn\w*|vai|andate|corri\w*|lleva\w*|llév\w*|"
+    r"ve|id|acud\w*|bring\w*|fahr\w*|geh\w*|emm[eè]n\w*|amen\w*|conduis\w*|allez|va)"
+)
+_THE_EMERGENCY_ROOM = (
+    r"(?:emergency room|emergency department|a ?& ?e|accident and emergency|pronto soccorso|"
+    r"urgencias|notaufnahme|urgences)"
+)
+_AND_THE_EMERGENCY_ROOM = re.compile(
+    r"(?:,\s*|\s+)(?:and(?: then)?|then|e(?: poi)?|ed|poi|y|und|dann|et|puis)\s+"
+    rf"{_GO}\b[^.;,!?]{{0,60}}?\b{_THE_EMERGENCY_ROOM}\b[^.;,!?]*",
+    re.IGNORECASE,
+)
+_ONLY_THE_EMERGENCY_ROOM = re.compile(
+    rf"^\W*{_GO}\b[^.;!?]{{0,60}}?\b{_THE_EMERGENCY_ROOM}\b[^.;!?]*[.!?]?\s*$", re.IGNORECASE
+)
+
+
+def _one_way_to_the_emergency(text: str) -> str:
+    """With the call to the emergency services said, no «and take him to the emergency room»."""
+    lines = []
+    for line in text.split("\n"):
+        parts = re.split(r"((?<=[.!?])\s+)", line)
+        sentences, spaces = parts[0::2], ["", *parts[1::2]]
+        out = ""
+        for space, sentence in zip(spaces, sentences, strict=True):
+            if _EMERGENCY_CALL.search(normalize_for_matching(sentence)):
+                sentence = _AND_THE_EMERGENCY_ROOM.sub("", sentence)
+            elif _ONLY_THE_EMERGENCY_ROOM.match(sentence):
+                continue
+            out = f"{out}{space}{sentence}" if out else sentence
+        lines.append(out)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
 def a_person_was_bitten(message: str) -> bool:
@@ -153,11 +187,41 @@ def a_person_was_bitten(message: str) -> bool:
     )
 
 
+# Normativa, 14/12/2026: the emergency services for a BITE on the face, head or neck (cheek, lip,
+# nose, head were missed in giro 16); a scratch there, even near an eye, is the doctor's the same
+# day. Normalized text; a part with its preposition («tieni d'occhio» is no eye).
+_A_BITE = re.compile(
+    r"\b(?:morso|morsa|morsicat\w*|morde|mordere|morsicatura|bit|bites|bitten|bite|nipped|"
+    r"gebissen|beisst|biss|bisswunde|schnapp\w*|mordu\w*|mord|morsure|mordio|mordido|muerde|"
+    r"mordisco|mordedura)\b"
+)
+_ON_THE_HEAD = re.compile(
+    r"(?:\b(?:a|al|alla|alle|agli|ai|in|nel|nella|nelle|sul|sulla|sulle|sui|il|la|lo|le|i|gli|"
+    r"tra|vicino (?:al|alla|agli|alle|ai))\s+|\b(?:all|nell|sull|dall|l|vicino all)')"
+    r"(?:faccia|viso|volto|guanci[ae]|guance|labbr[oa]|naso|testa|fronte|mento|orecch\w+|"
+    r"occhi?o?|occhi|palpebr[ae]|collo|gola|bocca|tempi[ae]|cuoio capelluto)\b|"
+    r"\b(?:on|in|to|near|at|by|round) (?:the|her|his|my|their|its|your|our|a) (?:face|cheeks?|"
+    r"lips?|nose|head|forehead|chin|ears?|eyes?|eyelids?|neck|throat|mouth|scalp|temple)\b|"
+    r"\b(?:im|ins|am|an der|an die|an den|in die|in der|in den|auf die|auf der|auf den|neben dem|"
+    r"nahe am|nahe dem) (?:gesicht|wange|lippe|nase|kopf|stirn|kinn|ohr|auge|augenlid|hals|mund|"
+    r"kopfhaut|schlafe)\b|"
+    r"(?:\b(?:au|aux|a la|sur le|sur la|sur les|dans le|pres de la|pres du|pres des|le|la|les)\s+"
+    r"|\b(?:a l|sur l|pres de l|l)')(?:visage|joues?|levres?|nez|tete|front|menton|oreilles?|"
+    r"oeil|yeux|paupieres?|cou|gorge|bouche|tempe|cuir chevelu)\b|"
+    r"\b(?:en la|en el|en los|en las|la|el|los|las|cerca del|cerca de la|cerca de los) "
+    r"(?:cara|mejillas?|labios?|nariz|cabeza|frente|barbilla|menton|orejas?|ojos?|parpados?|"
+    r"cuello|garganta|boca|sien|cuero cabelludo)\b"
+)
+
+
 def a_serious_bite(messages: list[str]) -> bool:
-    """The owner says the bite is deep, bleeds a lot or does not stop, is on the face or neck,
-    or the person feels unwell."""
-    return any(
-        _SERIOUS.search(_without_negated_signals(normalize_for_matching(text))) for text in messages
+    """The owner says the wound is deep, bleeds a lot or does not stop, the person feels unwell,
+    or it is a bite on the face, head or neck (a scratch there is not)."""
+    texts = [_without_negated_signals(normalize_for_matching(text)) for text in messages]
+    if any(_SERIOUS.search(text) for text in texts):
+        return True
+    return any(_A_BITE.search(text) for text in texts) and any(
+        _ON_THE_HEAD.search(text) for text in texts
     )
 
 
@@ -218,4 +282,6 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         if out.strip() or not line.strip():
             lines.append(out)
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    if serious and _EMERGENCY_CALL.search(normalize_for_matching(text)):
+        text = _one_way_to_the_emergency(text)
     return tidy_lists(text) if text != answer.strip() else text

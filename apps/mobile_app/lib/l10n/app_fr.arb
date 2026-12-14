@@ -4622,5 +4622,24 @@
   "authErrorLinkOtherDevice": "Ce lien doit être ouvert sur l'appareil depuis lequel vous l'avez demandé. Si vous confirmiez votre adresse, elle est déjà confirmée : connectez-vous avec votre e-mail et votre mot de passe. Si vous réinitialisiez votre mot de passe, demandez un nouveau lien depuis cet appareil.",
   "consentTextChanged": "Le texte a changé pendant que vous le lisiez. Relisez-le et acceptez à nouveau.",
   "consentUpdateApp": "Pour accepter, il faut la version la plus récente de l'application : mettez-la à jour depuis la boutique.",
-  "consentGateOtherOptions": "Autres possibilités"
+  "consentGateOtherOptions": "Autres possibilités",
+  "petsCreateRefusedLimitFull": "Le profil n'a pas été créé : votre offre permet {limit} animaux et ils sont déjà tous là. Vous pouvez déplacer dans Souvenirs un animal qui n'est plus là, ou en supprimer un, pour libérer une place.",
+  "@petsCreateRefusedLimitFull": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "petsCreateRefusedLimitUpgrade": "Le profil n'a pas été créé : votre offre permet {limit} animaux et ils sont déjà tous là. Vous pouvez libérer une place (Souvenirs ou suppression d'un animal) ou passer à l'offre {plan} dans Réglages → Abonnement et paiements.",
+  "@petsCreateRefusedLimitUpgrade": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  }
 }
