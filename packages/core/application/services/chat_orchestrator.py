@@ -242,6 +242,7 @@ from packages.core.domain.safety.bitten_person import (
     with_the_emergency_line,
     with_the_owners_kin,
     without_a_hurry_for_the_vet,
+    without_a_link_at_the_start,
     without_a_person_called_a_puppy,
     without_a_step_before,
     without_a_wrong_che,
@@ -2039,7 +2040,9 @@ class ChatOrchestrator:
         if result.mode in ("natural", "evidence"):
             # The API and the app show no source list (wide eval 2026-11-06):
             # no "[1]" and no "ti lascio le fonti" in the text.
-            result = result.model_copy(update={"answer": clean_answer_text(result.answer)})
+            text = clean_answer_text(result.answer)
+            # giro 31 retry: «Anche dopo, deve essere visitata…» with nothing before it
+            result = result.model_copy(update={"answer": without_a_link_at_the_start(text)})
         if (
             self._answer_v2
             and self._person_hurt_line

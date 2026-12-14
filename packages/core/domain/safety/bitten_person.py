@@ -1303,12 +1303,35 @@ _A_STEP_BEFORE = re.compile(
 )
 
 
+# Giro 31 retry (sorella, 2 of 6): «Anche dopo, deve essere visitata da un medico oggi stesso»
+# opened the reply once the sentence before it went. Only with a comma: «Comunque vada…» and the
+# German inversion («Trotzdem muss sie…») stay.
+_A_LINK_TO_WHAT_WENT = re.compile(
+    r"^(\W*?)(?:anche dopo|dopo|poi|inoltre|comunque|anche cos[iì]|in pi[uù]|"
+    r"even after that|even afterwards|after that|afterwards|then|also|anyway|even so|"
+    r"besides|incluso despu[eé]s|despu[eé]s|luego|adem[aá]s|de todos modos|aun as[ií]|"
+    r"auch danach|danach|au[sß]erdem|trotzdem|"
+    r"m[eê]me apr[eè]s|ensuite|puis|de plus|en outre|de toute fa[cç]on|malgr[eé] tout),\s+(?=\w)",
+    re.IGNORECASE,
+)
+
+
 def without_a_step_before(sentence: str) -> str:
     """«Poi metti Argo4…» → «Metti Argo4…»: the step it followed is gone."""
-    match = _A_STEP_BEFORE.match(sentence)
+    match = _A_STEP_BEFORE.match(sentence) or _A_LINK_TO_WHAT_WENT.match(sentence)
     if not match:
         return sentence
     rest = sentence[match.end() :]
+    return match.group(1) + rest[:1].upper() + rest[1:]
+
+
+def without_a_link_at_the_start(answer: str) -> str:
+    """«Anche dopo, deve essere visitata…» as the reply's first words → «Deve essere visitata…»:
+    there is nothing before it to follow (giro 31 retry)."""
+    match = _A_LINK_TO_WHAT_WENT.match(answer)
+    if not match:
+        return answer
+    rest = answer[match.end() :]
     return match.group(1) + rest[:1].upper() + rest[1:]
 
 
