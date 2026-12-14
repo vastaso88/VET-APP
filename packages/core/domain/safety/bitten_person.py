@@ -363,6 +363,8 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
     sentence that also sends to a doctor only that part goes; a sentence about the animal (the
     vet, its name) stays."""
     name = normalize_for_matching(pet_name).strip()
+    # giro 22 retry: the profile says «Argo4», the model writes «Argo»
+    names = {n for n in (name, re.sub(r"\d+$", "", name).strip()) if n}
 
     def forbidden(text: str) -> bool:
         if _PHARMACIST.search(text) or (_EMERGENCY_CALL.search(text) and not serious):
@@ -370,7 +372,9 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         return bool(_WOUND_CARE.search(text)) and not _TO_A_DOCTOR.search(text)
 
     def about_the_animal(text: str) -> bool:
-        return bool(_THE_VET.search(text) or (name and re.search(rf"\b{re.escape(name)}\b", text)))
+        return bool(
+            _THE_VET.search(text) or any(re.search(rf"\b{re.escape(n)}\b", text) for n in names)
+        )
 
     def fixed(sentence: str) -> str:
         text = normalize_for_matching(sentence)
@@ -415,11 +419,18 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         return out[:1].upper() + out[1:]
 
     lines = []
+    gone_before = False  # the last sentence read went (a paragraph of its own counts)
     for line in answer.split("\n"):
         # «1. Lava la ferita.» is one sentence: the number stays with its item
         parts = re.split(r"((?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+)", line)
         sentences, spaces = parts[0::2], parts[1::2]
         out = fixed(sentences[0])
+        if not out.strip() and sentences[0].strip():
+            gone_before = True
+        elif out.strip():
+            # giro 22 retry: «Poi metti Argo4…» opened the reply once the sentence before it went
+            out = without_a_step_before(out) if gone_before else out
+            gone_before = False
         cut = out != sentences[0]
         for space, sentence in zip(spaces, sentences[1:], strict=True):
             new = fixed(sentence)
@@ -427,7 +438,13 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
             # lost its step and kept the sentence that points to it
             if cut and new == sentence and _POINTS_BACK.search(normalize_for_matching(sentence)):
                 new = ""
+            if new and not out.strip() and (cut or gone_before):
+                new = without_a_step_before(new)
             cut = new != sentence
+            if not new and sentence.strip():
+                gone_before = True
+            elif new:
+                gone_before = False
             if new:
                 out = f"{out}{space}{new}" if out else new
         if out.strip() or not line.strip():
@@ -600,6 +617,20 @@ _NOT_THE_VET = re.compile(
 )
 
 
+def _without_the_vets_hurry(text: str) -> str:
+    folded = normalize_for_matching(text)
+    if len(folded) != len(text):
+        return text
+    kept, last = [], 0
+    for match in _HURRY.finditer(folded):
+        kept.append(text[last : match.start()])
+        last = match.end()
+    kept.append(text[last:])
+    new = re.sub(r"\s+([,.:;!?])", r"\1", "".join(kept))
+    new = re.sub(r",\s*([.:;!?])", r"\1", new)
+    return re.sub(r"\s{2,}", " ", new).strip()
+
+
 def without_a_hurry_for_the_vet(answer: str) -> str:
     """For an animal that bit and is neither hurt nor ill: the vet without «subito», «adesso, non
     più tardi», «senza attendere» (a sentence that also sends a person somewhere keeps them)."""
@@ -608,20 +639,33 @@ def without_a_hurry_for_the_vet(answer: str) -> str:
         out = []
         for sentence in re.split(r"(?<=[.!?])\s+", line):
             folded = normalize_for_matching(sentence)
-            if not _THE_VET.search(folded) or _NOT_THE_VET.search(folded):
+            if not _THE_VET.search(folded) or len(folded) != len(sentence):  # «ß», «œ»
                 out.append(sentence)
                 continue
-            if len(folded) != len(sentence):  # «ß», «œ»: positions differ, leave it
-                out.append(sentence)
+            if not _NOT_THE_VET.search(folded):
+                new = _without_the_vets_hurry(sentence)
+                out.append(new[:1].upper() + new[1:] if new else sentence)
                 continue
-            kept, last = [], 0
-            for match in _HURRY.finditer(folded):
-                kept.append(sentence[last : match.start()])
-                last = match.end()
-            kept.append(sentence[last:])
-            new = re.sub(r"\s+([,.:;!?])", r"\1", "".join(kept))
-            new = re.sub(r",\s*([.:;!?])", r"\1", new)
-            new = re.sub(r"\s{2,}", " ", new).strip()
+            # giro 22 retry: «Chiama subito il veterinario o portaci Argo adesso, senza aspettare,
+            # perché… va visto subito, e tua sorella deve farsi vedere da un medico ora»: by
+            # clause, the vet's and what follows it lose the hurry, the doctor's keep their words
+            parts = _CLAUSE.split(sentence)
+            clauses, marks = parts[0::2], parts[1::2]
+            kept_clauses: list[str] = []
+            for_the_vet = False
+            for index, clause in enumerate(clauses):
+                text = normalize_for_matching(clause)
+                if _NOT_THE_VET.search(text) or len(text) != len(clause):
+                    for_the_vet = False
+                elif _THE_VET.search(text) or for_the_vet:
+                    for_the_vet = True
+                    clause = _without_the_vets_hurry(clause)
+                    if not _LEADING_AND.sub("", clause).strip(" ,.;:!?"):
+                        continue
+                if kept_clauses and index > 0:
+                    kept_clauses.append(marks[index - 1])
+                kept_clauses.append(clause)
+            new = "".join(kept_clauses).strip()
             out.append(new[:1].upper() + new[1:] if new else sentence)
         lines.append(" ".join(out))
     return "\n".join(lines)
@@ -811,3 +855,228 @@ def without_who_arrives(answer: str) -> str:
     out = _WHO_ARRIVES.sub(cut, answer)
     out = re.sub(r"\x00(.)(.)", lambda m: m.group(1), out)  # drop the old first letter
     return re.sub(r"\s+([.!?])", r"\1", out)
+
+
+# --- giro 22 retry (twin a8546ae9) ---------------------------------------------------------------
+
+# A person bitten, not seriously: «Porta tua sorella al pronto soccorso adesso», «Vai al pronto
+# soccorso adesso, senza aspettare» go like «chiama i soccorsi»; the doctor stays, without hurry.
+_TODAY_WORD = {"it": "oggi", "en": "today", "es": "hoy", "de": "heute", "fr": "aujourd'hui"}
+_A_TODAY = re.compile(r"\b(?:oggi|today|hoy|heute|aujourd'hui)\b")
+_PERSON_HURRY = re.compile(
+    r"\b(?:subito|immediatamente|adesso|(?<!per )(?<!l')ora|al piu presto|il prima possibile|"
+    # «senza aspettare domani» says today: it stays
+    r"senza (?:attendere|aspettare|perdere tempo)(?! domani| fino a domani)|non piu tardi|"
+    r"right away|right now|immediately|at once|now|without (?:waiting|delay)|"
+    r"as soon as possible|sofort|unverzuglich|umgehend|ohne zu warten|jetzt|tout de suite|"
+    r"immediatement|sans attendre|maintenant|enseguida|inmediatamente|ahora mismo|ahora|"
+    r"sin esperar|cuanto antes)\b"
+)
+_ER = re.compile(rf"\b{_THE_EMERGENCY_ROOM}\b")
+_ER_WORDS = (
+    r"(?:(?:al|in|nel|to|to the|the|an|the nearest|zur|in die|aux|a las|a urgencias|al servicio de)"
+    rf"\s+)?{_THE_EMERGENCY_ROOM}"
+)
+# «dal medico o al pronto soccorso subito»: with a doctor named, only the emergency room goes
+_OR_THE_ER = re.compile(rf"\s+(?:o|oppure|or|oder|ou)\s+{_ER_WORDS}\b")
+_THE_ER_OR = re.compile(rf"\b{_ER_WORDS}\s+(?:o|oppure|or|oder|ou)\s+(?=\w)")
+_LEADING_AND = re.compile(r"^(?:e|ed|ma|and|but|y|pero|und|aber|et|mais)\s+", re.IGNORECASE)
+
+
+def _calm(clause: str, today: str) -> str:
+    """[clause] without its words of hurry; the first one becomes [today] when given."""
+    folded = normalize_for_matching(clause)
+    if len(folded) != len(clause):
+        return clause
+    kept, last = [], 0
+    for match in _PERSON_HURRY.finditer(folded):
+        kept.append(clause[last : match.start()])
+        if today:
+            kept.append(today)
+            today = ""
+        last = match.end()
+    kept.append(clause[last:])
+    new = re.sub(r"\s+([,.:;!?])", r"\1", "".join(kept))
+    new = re.sub(r",\s*([.:;!?]|$)", r"\1", new)
+    return re.sub(r"\s{2,}", " ", new).strip()
+
+
+def _a_doctor_besides_the_er(folded: str) -> bool:
+    return bool(_TO_A_DOCTOR.search(_ER.sub(" ", folded)) or _TO_BE_SEEN.search(folded))
+
+
+def _calm_sentence(sentence: str, today: str) -> str:
+    folded = normalize_for_matching(sentence)
+    if (
+        len(folded) != len(sentence)
+        or _THE_VET.search(folded)
+        or not _PERSON_HURRY.search(folded)
+        or not (_ER.search(folded) or _a_doctor_besides_the_er(folded))
+    ):
+        return sentence
+    if _a_doctor_besides_the_er(_ER.sub(" ", folded)):
+        for pattern in (_OR_THE_ER, _THE_ER_OR):
+            cut = pattern.search(normalize_for_matching(sentence))
+            if cut and len(normalize_for_matching(sentence)) == len(sentence):
+                sentence = sentence[: cut.start()] + sentence[cut.end() :]
+    said_today = bool(_A_TODAY.search(normalize_for_matching(sentence)))
+    parts = _CLAUSE.split(sentence)
+    clauses, marks = parts[0::2], parts[1::2]
+    kept: list[str] = []
+    for index, clause in enumerate(clauses):
+        text = normalize_for_matching(clause)
+        if _PERSON_HURRY.search(text):
+            if _ER.search(text) and not _a_doctor_besides_the_er(text):
+                continue  # «Vai al pronto soccorso adesso»: like the emergency call
+            if not _a_doctor_besides_the_er(text):
+                rest = _LEADING_AND.sub("", _calm(clause, "")).strip(" ,.;:!?")
+                if not rest:
+                    continue  # «senza aspettare» alone
+                kept_clause = clause
+            else:
+                kept_clause = _calm(clause, "" if said_today else today)
+                said_today = said_today or bool(today)
+        else:
+            kept_clause = clause
+        if kept and index > 0:
+            kept.append(marks[index - 1])
+        kept.append(kept_clause if kept else _LEADING_AND.sub("", kept_clause))
+    out = "".join(kept).strip().rstrip(" ,;:")
+    if not out:
+        return ""
+    if out[-1] not in ".!?":
+        out += "."
+    return out[:1].upper() + out[1:]
+
+
+def without_the_emergency_room_in_a_hurry(answer: str, language: str) -> str:
+    """For a bite that is not serious: no emergency room «adesso / senza aspettare», and the
+    doctor today rather than «subito»."""
+    today = _TODAY_WORD.get(language, "")
+    lines = []
+    for line in answer.split("\n"):
+        parts = re.split(r"(?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+", line)
+        kept = [new for sentence in parts if (new := _calm_sentence(sentence, today))]
+        if kept or not line.strip():
+            lines.append(" ".join(kept))
+    out = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    return out if out != answer.strip() else answer
+
+
+# «Poi metti Argo4 in un'altra stanza» after the cut of the sentence it followed
+_A_STEP_BEFORE = re.compile(
+    r"^(\W*?)(?:(?:poi|intanto|nel frattempo|dopodich[eé]|subito dopo|then|meanwhile|"
+    r"in the meantime|after that|luego|mientras tanto|dann|inzwischen|ensuite|puis|"
+    r"pendant ce temps|en attendant),?|dopo,|despu[eé]s,|danach,)\s+(?=\w)",
+    re.IGNORECASE,
+)
+
+
+def without_a_step_before(sentence: str) -> str:
+    """«Poi metti Argo4…» → «Metti Argo4…»: the step it followed is gone."""
+    match = _A_STEP_BEFORE.match(sentence)
+    if not match:
+        return sentence
+    rest = sentence[match.end() :]
+    return match.group(1) + rest[:1].upper() + rest[1:]
+
+
+# «Il morso può aver ferito anche lui», of a dog that bit and that nobody said was hurt
+_THE_BITE_HURT_IT_TOO = re.compile(
+    r"\b(?:(?:il|nel) morso|mordendo|the bite|biting)\b[^.,;:]{0,30}?"
+    r"\b(?:(?:aver|avere) ferito|ferit[oa]|fatto male|hurt|injured)\s+(?:anche\s+)?"
+    r"(?:lui|lei|him|her|it|itself|himself|herself)\b|"
+    r"\banche (?:lui|lei) (?:potrebbe|puo) (?:essersi ferit[oa]|essersi fatt[oa] male|"
+    r"essere ferit[oa])\b|"
+    r"\b(?:he|she|it) (?:may|might|could) (?:have )?(?:been hurt|hurt (?:himself|herself|itself))"
+    r" too\b"
+)
+
+
+def without_the_bite_hurting_the_pet(answer: str) -> str:
+    """Out: the clause that says the bite may have hurt the animal that bit."""
+    lines = []
+    for line in answer.split("\n"):
+        out = []
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            if not _THE_BITE_HURT_IT_TOO.search(normalize_for_matching(sentence)):
+                out.append(sentence)
+                continue
+            parts = _CLAUSE.split(sentence)
+            clauses, marks = parts[0::2], parts[1::2]
+            kept: list[str] = []
+            for index, clause in enumerate(clauses):
+                if _THE_BITE_HURT_IT_TOO.search(normalize_for_matching(clause)):
+                    continue
+                if kept and index > 0:
+                    kept.append(marks[index - 1])
+                kept.append(clause if kept else _LEADING_AND.sub("", clause))
+            new = "".join(kept).strip().rstrip(" ,;:")
+            if new:
+                new = new[:1].upper() + new[1:]
+                out.append(new if new[-1] in ".!?" else new + ".")
+        if out or not line.strip():
+            lines.append(" ".join(out))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+# «va segnalato alle autorità sanitarie locali (…), che di solito è tenuto a farlo chi ha il cane»
+_A_WRONG_CHE = re.compile(
+    r",\s+che\s+((?:di solito|in genere|normalmente|generalmente|di norma)\s+)?"
+    r"(è|sono)\s+(tenut[oaie])\s+a\s+farlo\b"
+)
+
+
+def without_a_wrong_che(answer: str) -> str:
+    """«…, che di solito è tenuto a farlo chi ha il cane» → «…: di solito è tenuto a farlo…»."""
+    return _A_WRONG_CHE.sub(r": \1\2 \3 a farlo", answer)
+
+
+def _the_doctors_key(folded: str) -> str:
+    """«e tua sorella deve farsi vedere da un medico ora» → «tua sorella deve farsi vedere da un
+    medico»: what the clause says up to its doctor, without «e» and the time."""
+    match = _TO_A_DOCTOR.search(folded)
+    if not match:
+        return ""
+    head = _LEADING_AND.sub("", folded[: match.end()])
+    head = _A_TODAY.sub(" ", _PERSON_HURRY.sub(" ", head))
+    return re.sub(r"\s+", " ", head).strip()
+
+
+def without_the_doctor_twice(answer: str) -> str:
+    """«…, e tua sorella deve farsi vedere da un medico ora. Tua sorella deve farsi vedere da un
+    medico subito, anche se…»: the trailing clause that says the same doctor again goes."""
+    lines = answer.split("\n")
+    sentences = [re.split(r"(?<=[.!?])\s+", line) for line in lines]
+    seen: dict[str, int] = {}
+    for line in sentences:
+        for sentence in line:
+            for clause in _CLAUSE.split(sentence)[0::2]:
+                folded = normalize_for_matching(clause)
+                if (key := _the_doctors_key(folded)) and not _THE_VET.search(folded):
+                    seen[key] = seen.get(key, 0) + 1
+    twice = {key for key, count in seen.items() if count > 1}
+    if not twice:
+        return answer
+    out_lines = []
+    for line in sentences:
+        out = []
+        for sentence in line:
+            parts = _CLAUSE.split(sentence)
+            clauses, marks = parts[0::2], parts[1::2]
+            kept: list[str] = []
+            for index, clause in enumerate(clauses):
+                key = _the_doctors_key(normalize_for_matching(clause))
+                if index > 0 and key in twice:
+                    twice.discard(key)  # one of the two goes, never both
+                    continue
+                if kept and index > 0:
+                    kept.append(marks[index - 1])
+                kept.append(clause)
+            new = "".join(kept).strip().rstrip(" ,;:")
+            if new and new[-1] not in ".!?":
+                new += "."
+            if new:
+                out.append(new)
+        out_lines.append(" ".join(out))
+    return "\n".join(out_lines)
