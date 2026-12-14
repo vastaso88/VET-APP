@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
 import '../../features/age/presentation/age_flow.dart';
+import '../../features/billing/data/billing_demo_store.dart';
 import '../../features/billing/data/subscription_remote_data_source.dart';
 import '../../features/billing/presentation/trial_countdown_dialog.dart';
 import '../../features/dog_walks/data/active_walk_controller.dart';
@@ -82,6 +83,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _lifecycle = AppLifecycleListener(onResume: () {
       if (_ready) unawaited(ReminderCompletionPrompter.instance.checkDue());
       if (_ready) unawaited(_checkSessionOnResume());
+      // A plan bought, cancelled, renewed or refunded elsewhere meanwhile: read
+      // it again (at most one call: a read of the last 10 s is reused).
+      if (_ready) unawaited(BillingDemoStore.instance.syncFromBackend());
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreOpenPages());
