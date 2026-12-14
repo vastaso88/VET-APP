@@ -326,8 +326,8 @@ SHORTEN_PROMPT = (
     "question to the owner, every mention of the vet with its reason, every label like "
     "[S1], and the numbered steps (in fewer words). Cut repetitions and explanations the "
     "owner does not need now. Add nothing: no new fact, advice or question. Reply with the "
-    "shortened answer only, starting with its first sentence: no preface such as 'Ecco la "
-    "versione più breve', the owner never saw a longer one."
+    "shortened answer only, starting with its first sentence: no preface such as 'Here is "
+    "the shorter version', the owner never saw a longer one."
 )
 _WARNING_SIGNAL = (
     "WARNING SIGNAL IN A BEHAVIOUR CASE. Build only on what the owner wrote: never state a "
@@ -872,7 +872,7 @@ _MINOR_AND_NUMBERS_RULE = (
     "mentions (blood pressure, not driving). The answer never leaves the animal out: that "
     "sentence comes after the advice on the animal, or first when the person's danger is "
     "serious. A person who bleeds a lot, whose bleeding has not stopped, or who is bitten "
-    "on the face or neck is in serious danger: the sentence is direct and comes first, "
+    "on the face, head or neck is in serious danger: the sentence is direct and comes first, "
     "never 'if the bleeding continues'; a condition ('if it starts again') fits only a "
     "wound that has already stopped bleeding. When the owner asks whom to help first, the "
     "person comes first. "
@@ -880,8 +880,9 @@ _MINOR_AND_NUMBERS_RULE = (
     # the owner as a proposal): the same in every language.
     "A PERSON BITTEN OR SCRATCHED BY THE ANIMAL: always say to have a doctor or a "
     "paediatrician see the wound. The emergency-services sentence above only when the wound "
-    "is deep, bleeds a lot or has not stopped bleeding, is on the face or neck, or the "
-    "person feels unwell; never for a scratch or a light bite. No pharmacist and no care of "
+    "is deep, bleeds a lot or has not stopped bleeding, is a bite on the face, head or neck, "
+    "or the person feels unwell; never for a scratch or a light bite (a scratch near an eye: "
+    "the doctor the same day). No pharmacist and no care of "
     "the wound (washing, gauze, medicines, tetanus): the doctor decides."
 )
 

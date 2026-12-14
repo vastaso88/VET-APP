@@ -351,17 +351,15 @@ _CRUDE = _words(
     r"animali morti",
 )
 # A law on cruelty is news on rights, not a raw account.
-_ABOUT_A_LAW = _words(
-    r"legge",
-    r"leggi",
-    r"decreto",
-    r"disegno di legge",
-    r"ddl",
-    r"normativa",
-    r"parlamento",
-    r"senato",
-    r"camera approva",
-    r"codice penale",
+# Giro 16 retry: «…seviziata e gettata in un pozzo: l'On. … e cento cittadini in piazza» passed as
+# institutional, its summary naming a law asked for. A crude story is shown only for a law that
+# was passed or takes effect: a politician who asks for one, a bill or a petition does not save it.
+_LAW_WORD = r"(?:legge|leggi|decreto|norma|norme|normativa|emendamento|ddl|disegno di legge)"
+_PASSED = r"(?:approvat[aoie]|varat[aoie]|promulgat[aoie]|pubblicat[aoie] in gazzetta|in vigore)"
+_AN_APPROVED_LAW = re.compile(
+    rf"\b(?:{_PASSED}\b[^.;:!?]{{0,40}}\b{_LAW_WORD}|{_LAW_WORD}\b[^.;:!?]{{0,40}}\b{_PASSED}|"
+    r"(?:camera|senato|parlamento) approva|entra(?:ta|no)? in vigore|gazzetta ufficiale|"
+    r"via libera (?:definitivo )?(?:a|al|alla|alle|ai)\b[^.;:!?]{0,30}\b" + _LAW_WORD + r")\b"
 )
 # A public body writes it: its alerts (poisoned baits in an area) stay.
 _INSTITUTIONAL_SOURCE = re.compile(
@@ -455,15 +453,15 @@ _SAD = _words(r"abbandon\w*", r"mort[oaie]", r"smarrit\w*", r"scompars\w*", r"in
 
 def tone_for(title: str, summary: str = "", source: str = "") -> str:
     """POSITIVE, INSTITUTIONAL, NEUTRAL, or CRUDE (a raw account of cruelty: not shown, unless
-    a public body writes it, as an alert, or it is about a law, or it ends well with nobody
-    killed)."""
+    a public body writes it, as an alert, or it tells of a law passed or in force, or it ends
+    well with nobody killed)."""
     text = f"{title} {summary}".casefold()
     institutional_source = _INSTITUTIONAL_SOURCE.search(source.casefold()) is not None
     good_end = _A_GOOD_END.search(text) is not None
     if _CRUDE.search(text):
         if good_end and not _A_DEATH.search(text):
             return POSITIVE
-        if institutional_source or _ABOUT_A_LAW.search(text):
+        if institutional_source or _AN_APPROVED_LAW.search(text):
             return INSTITUTIONAL
         return CRUDE
     if _POSITIVE.search(text) and (good_end or not _SAD.search(text)):

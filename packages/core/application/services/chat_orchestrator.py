@@ -76,6 +76,12 @@ from packages.core.domain.common.spoken_french import (
     urgent_reading_missing,
 )
 from packages.core.domain.common.text_language import is_in_another_language, language_of
+from packages.core.domain.conversation.after_a_cut import (
+    with_the_owners_since,
+    without_a_dangling_otherwise,
+    without_a_today_contrast,
+    without_a_wrong_count,
+)
 from packages.core.domain.conversation.answer_cleanup import clean_answer_text
 from packages.core.domain.conversation.asked_length import asked_sentences, asked_words
 from packages.core.domain.conversation.general_question import (
@@ -251,6 +257,7 @@ from packages.core.domain.safety.first_aid import (
     describes_heat_distress,
     has_a_question_besides_the_dose,
     mentions_heat,
+    without_a_second_dose_refusal,
 )
 from packages.core.domain.safety.harmful_requests import (
     ADULT_FIRST,
@@ -3047,6 +3054,23 @@ class ChatOrchestrator:
         return without_unwritten_times(answer, owner_text=" ".join(recent), case_text=" ".join(old))
 
     @staticmethod
+    def _owners_messages_of_today(data: ChatOrchestratorInput) -> list[str]:
+        """The owner's messages of this day (UTC, as `_without_stale_times`), this one first."""
+        today = datetime.now(UTC).date()
+        return [
+            data.user_message,
+            *(
+                m.content
+                for m in data.conversation_history
+                if m.role == "user"
+                and (
+                    m.created_at if m.created_at.tzinfo else m.created_at.replace(tzinfo=UTC)
+                ).date()
+                >= today
+            ),
+        ]
+
+    @staticmethod
     def _without_unwritten_times(data: ChatOrchestratorInput, answer: str) -> str:
         """In the sentences on the case of another chat, a time the owner never wrote goes (the
         word, not the sentence): «la barretta che Argo ha mangiato ieri» for a case told an hour
@@ -3249,17 +3273,29 @@ class ChatOrchestrator:
         )
         return response.model_copy(update={"content": trimmed}) if len(trimmed) >= 80 else response
 
-    def _shortened(self, response: LLMResponse, words: int = 150) -> LLMResponse:
+    def _shortened(
+        self, response: LLMResponse, words: int = 150, language: str | None = None
+    ) -> LLMResponse:
         """The same answer in fewer words (SHORTEN_PROMPT), by the light
         model: about 0.0002 EUR, only when an answer runs long. Whatever
-        goes wrong, or a result that is not shorter, keeps the original."""
+        goes wrong, or a result that is not shorter, keeps the original.
+        Giro 16 retry (an English bite shortened into Italian): an account with a fixed language
+        other than Italian gets the shorter text written in [language], which also puts right a
+        reply still in the wrong one; for any account, a shorter text in another language than
+        the original's is not taken."""
         left = _seconds_left()
         if left < _MIN_SECONDS_FOR_A_CALL:
             return response
+        prompt = SHORTEN_PROMPT.format(words=words)
+        if language in LANGUAGE_NAMES:
+            prompt += (
+                f" Write the shortened answer in {LANGUAGE_NAMES[language]}."
+                + response_language_instruction(language)
+            )
         try:
             short = self._llm_client.generate(
                 LLMGenerationRequest(
-                    system_prompt=SHORTEN_PROMPT.format(words=words),
+                    system_prompt=prompt,
                     user_prompt=response.content,
                     max_tokens=SHORTEN_MAX_TOKENS,
                     purpose="shorten",
@@ -3277,7 +3313,22 @@ class ChatOrchestrator:
             return response
         if _word_count(text) >= _word_count(response.content):
             return response
+        wanted = language or language_of(response.content, min_words=12)
+        if (
+            wanted
+            and is_in_another_language(text, wanted)
+            and not is_in_another_language(response.content, wanted)
+        ):
+            logger.warning("shortening pass changed the language: the long answer is kept")
+            return response
         return response.model_copy(update={"content": text})
+
+    @staticmethod
+    def _fixed_language(data: ChatOrchestratorInput) -> str | None:
+        """The account's language when it is a fixed one (not Italian, whose accounts are
+        answered in the language they write in, see `_in_language`); else None."""
+        expected = normalize_language(data.language)
+        return None if expected == DEFAULT_LANGUAGE else expected
 
     @staticmethod
     def _already_said(texts: dict[str, str], data: ChatOrchestratorInput) -> bool:
@@ -5311,7 +5362,7 @@ class ChatOrchestrator:
         if asked is not None:
             budget = min(budget, round(1.3 * asked))
         if may_shorten and _word_count(response.content) > budget:
-            response = self._shortened(response, words=target)
+            response = self._shortened(response, words=target, language=self._fixed_language(data))
         if self._answer_v2:
             # giro 14 retry: the rescue of an English bite came back in Italian at ~10 s; the
             # severity check took 4-5 s and no time was left to translate. A reply in the wrong
@@ -5334,7 +5385,11 @@ class ChatOrchestrator:
             ):
                 # the rewrite adds the "now" sentence: shortened again, which keeps every
                 # mention of the vet with its reason (SHORTEN_PROMPT)
-                checked = self._shortened(checked, words=max(target, 90 if asked is None else 0))
+                checked = self._shortened(
+                    checked,
+                    words=max(target, 90 if asked is None else 0),
+                    language=self._fixed_language(data),
+                )
             response = self._in_language(checked, data.language, data.user_message)
             if data.recent_other_chats:
                 # «la barretta che Argo ha mangiato ieri»: no time the owner never wrote
@@ -5346,6 +5401,9 @@ class ChatOrchestrator:
                 update={"content": self._without_stale_times(data, response.content)}
             )
 
+        # the reply as written, before the cuts below: a list a cut shortened, an «otherwise»
+        # whose sentence went (giro 16 retry)
+        written = response.content
         if (sentences_asked := asked_sentences(message)) is not None:
             # F36 (collaudo round 2, 4 of 8 still long after the shortening): the sentences asked
             # for, and a first one on the vet now besides; never more
@@ -5696,6 +5754,13 @@ class ChatOrchestrator:
             sends_to_the_vet_now=_sends_to_the_vet_now,
             repeats_the_reason=_repeats_the_reason,
         )
+        # giro 16 retry: what the cuts left wrong, «now, not today», «da più di un giorno»
+        answer_text = without_a_dangling_otherwise(
+            written, without_a_wrong_count(written, answer_text)
+        )
+        answer_text = with_the_owners_since(
+            without_a_today_contrast(answer_text), self._owners_messages_of_today(data)
+        )
         if open_case_later:
             answer_text = _vet_now_at_the_end(answer_text)
         # Two answers no prompt fully prevents (stress test 2026-11-06): a
@@ -5749,7 +5814,8 @@ class ChatOrchestrator:
             answer_text = (
                 self._fixed_text(DOSE_PART_REFUSED, data)
                 + (toxicity.strip() + " " if toxicity else "")
-                + answer_text
+                # giro 16 retry: the refusal is said once
+                + without_a_second_dose_refusal(answer_text)
             )
         # Retry of 11/12 (Ombra): whatever net cut a list, «Intanto puoi fare così:» never stands
         # over a single step or over nothing

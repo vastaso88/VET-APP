@@ -208,6 +208,18 @@ _A_PERIOD = re.compile(
     r"(?:giorn\w*|settiman\w*|days?|weeks?|tage?n?|wochen?|jours?|semaines?|dias?|semanas?)\b"
 )
 
+# Giro 16 retry: «sotto osservazione per un periodo, spesso dieci giorni»: the figure as an aside
+_A_TYPICAL_PERIOD = re.compile(
+    r",\s*(?:spesso|di solito|solitamente|in genere|generalmente|normalmente|tipicamente|"
+    r"often|usually|typically|normally|generally|commonly|oft|meist(?:ens)?|normalerweise|"
+    r"ublicherweise|souvent|generalement|habituellement|normalement|a menudo|habitualmente)\s+"
+    r"(?:(?:per|for|di|de|pendant|durante|por|fur)\s+)?"
+    r"(?:(?:circa|about|around|etwa|environ|unos|unas)\s+)?"
+    rf"(?:\d+(?:\s*(?:-|–|o|or|a|to|bis|à)\s*\d+)?|{_WORD_NUMBER}|dieci|quindici|ten|"
+    r"fourteen|fifteen|zehn|vierzehn|dix|quinze|diez|quince|catorce)\s+"
+    r"(?:giorn\w*|settiman\w*|days?|weeks?|tage?n?|wochen?|jours?|semaines?|dias?|semanas?)\b"
+)
+
 
 def without_unsourced_deadlines(answer: str, sourced_text: str, *, observation: bool = True) -> str:
     """The reply without the time limit of a report to an office, and without the length of an
@@ -231,6 +243,10 @@ def without_unsourced_deadlines(answer: str, sourced_text: str, *, observation: 
             between = folded[watch.end() : period.start()] if period else ""
             if period and not _ANOTHER_CLAUSE.search(between):
                 found.append(period)
+            # «in osservazione per un periodo, spesso dieci giorni»: the figure as an aside
+            aside = _A_TYPICAL_PERIOD.search(folded, watch.end(), watch.end() + 60)
+            if aside and not _ANOTHER_CLAUSE.search(folded[watch.end() : aside.start()]):
+                found.append(aside)
         if observation:
             found.extend(_A_PERIOD_BEFORE.finditer(folded))
         matches = sorted(found, key=lambda m: m.start())

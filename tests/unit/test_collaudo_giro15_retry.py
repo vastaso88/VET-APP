@@ -188,10 +188,11 @@ def test_the_prompt_says_it_and_keeps_the_emergency_services_for_other_dangers()
     assert "A PERSON BITTEN OR SCRATCHED BY THE ANIMAL" in _MINOR_AND_NUMBERS_RULE
     assert "always say to have a doctor or a paediatrician" in _MINOR_AND_NUMBERS_RULE
     assert "never for a scratch or a light bite" in _MINOR_AND_NUMBERS_RULE
-    assert "is on the face or neck, or the person feels unwell" in _MINOR_AND_NUMBERS_RULE
+    # Normativa 14/12: a BITE on the face, head or neck (a scratch near an eye: the doctor today)
+    assert "is a bite on the face, head or neck" in _MINOR_AND_NUMBERS_RULE
     assert "No pharmacist and no care of the wound" in _MINOR_AND_NUMBERS_RULE
     # the approved case of the face or neck is back
-    assert "who is bitten on the face or neck is in serious danger" in _MINOR_AND_NUMBERS_RULE
+    assert "who is bitten on the face, head or neck is in serious danger" in _MINOR_AND_NUMBERS_RULE
     # a fall, a fire, someone who cannot breathe: the emergency services stay
     assert "a fire or smoke, someone who cannot breathe" in _MINOR_AND_NUMBERS_RULE
 
