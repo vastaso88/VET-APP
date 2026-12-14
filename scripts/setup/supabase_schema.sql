@@ -1851,9 +1851,9 @@ for delete using (
 -- instance sees the same figures and counts each owner's messages per day.
 -- Retention: llm_usage rows have no
 -- personal data (keep 90 days for analysis); chat_user_daily_usage links an
--- owner id to a count only (keep 30 days). Cleanup, to run periodically:
+-- owner id to a count only (keep 35 days). Cleanup, to run periodically:
 --   delete from public.llm_usage where day < current_date - 90;
---   delete from public.chat_user_daily_usage where day < current_date - 30;
+--   delete from public.chat_user_daily_usage where day < current_date - 35;
 create table if not exists public.llm_usage (
     id text primary key,
     occurred_at timestamptz not null default now(),
@@ -2004,7 +2004,7 @@ declare
 begin
     delete from public.llm_usage where day < current_date - 90;
     get diagnostics usage_rows = row_count;
-    delete from public.chat_user_daily_usage where day < current_date - 30;
+    delete from public.chat_user_daily_usage where day < current_date - 35;
     get diagnostics user_rows = row_count;
     return jsonb_build_object(
         'llm_usage', usage_rows,

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/billing_models.dart';
 import '../domain/store_subscription.dart';
+import '../domain/usage_meter.dart';
 import '../domain/subscription_status.dart';
 import 'subscription_remote_data_source.dart';
 
@@ -145,6 +146,9 @@ class BillingDemoStore extends ChangeNotifier {
   /// What the account may do right now, as the backend reports it: null for a
   /// developer account (no limits) and until the first status is loaded.
   PlanLimits? get currentLimits => _subscriptionStatus?.limits;
+
+  /// What the account has used of its allowances, as the backend counted at the last sync.
+  UsageMeter? get currentUsage => _subscriptionStatus?.usage;
 
   /// How many pets may be kept in Ricordi, as the backend reports it (null until
   /// the first status is loaded: the server then decides).

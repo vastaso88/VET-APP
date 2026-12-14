@@ -223,6 +223,7 @@ class BackendPetNewsRepository implements PetNewsRepository {
       extract: (item['source'] ?? '').toString(),
       sourceUrl: link,
       publishedAt: DateTime.tryParse((item['published_at'] ?? '').toString()),
+      tone: (item['tone'] ?? 'neutral').toString(),
     );
   }
 }

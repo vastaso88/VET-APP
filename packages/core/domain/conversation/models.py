@@ -76,6 +76,10 @@ class ChatMessage(BaseModel):
     # this chat's): the app shows it as a notice and closes the field for the day, also after a
     # restart, when it reads the history (collaudo phone round, 10/12/2026). None = an answer.
     kind: str | None = None
+    # With kind == LIMIT_NOTICE_KIND of a weekly or monthly allowance: the moment (UTC) the count
+    # starts over. The app keeps the chat's field closed until then (13/12/2026); None = a daily
+    # (legacy) refusal, closed for the rest of the day.
+    resets_at: datetime | None = None
 
 
 # The kind of the daily-limit notice (ChatMessage.kind; mode "user_limit_reached" of POST /chat).

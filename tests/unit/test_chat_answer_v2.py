@@ -26,6 +26,7 @@ from packages.core.application.services.chat_orchestrator import (
 )
 from packages.core.application.services.urgency_classifier import UrgencyVerdict
 from packages.core.domain.localization import translate
+from packages.core.domain.safety.bitten_person import a_person_was_bitten
 from packages.core.domain.safety.harmful_requests import (
     OFF_TOPIC_TEXTS,
     aggression_toward_animals,
@@ -258,8 +259,28 @@ def test_a_person_hurt_comes_first_only_when_switched_on(
         )
     )
     line = translate("person_hurt_line", language)
-    assert result.answer.startswith(line) is hurt
+    # giro 16: a scratch or a light bite gets a doctor, not the emergency services; the line
+    # stays for a serious bite and for the other dangers
+    assert a_person_was_bitten(message) is hurt
+    assert result.answer.startswith(line) is False
     assert person_is_hurt(message) is hurt
+
+
+def test_a_serious_bite_still_gets_the_emergency_line_when_switched_on() -> None:
+    llm = RecordingLLMClient()
+    orchestrator = ChatOrchestrator(
+        llm,
+        InMemoryEvidenceRetriever(),
+        NoopPiiAnonymizer(),
+        answer_v2=True,
+        person_hurt_line=True,
+    )
+    message = "Rex ha morso mio figlio in faccia, sanguina tanto"
+    result = orchestrator.answer(
+        ChatOrchestratorInput(user_message=message, species="Cane", pet_name="Rex", language="it")
+    )
+    assert person_is_hurt(message)
+    assert result.answer.startswith(translate("person_hurt_line", "it"))
 
 
 @pytest.mark.parametrize(

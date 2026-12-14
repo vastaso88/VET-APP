@@ -59,7 +59,7 @@ App (in_app_purchase)            Backend FastAPI                       Store
   - **Importo**: se lo store lo dice (Google, `autoRenewingPlan.recurringPrice`) è nel testo; se manca (sempre per Apple, o se la prossima spesa può cambiare) l'avviso parte lo stesso, senza la frase dell'addebito: la legge chiede la data. Vale anche per il 7 giorni (la frase tolta è `AMOUNT_CLAUSES` in `renewal_texts.py`).
   - **Una volta per rinnovo e per tipo**: la prenotazione è una riga di `store_events` (`QUOKKA_RENEWAL_NOTICE` per il 7 giorni, `QUOKKA_RENEWAL_NOTICE_30` per i due a 30), scritta prima dell'invio e tolta solo se è certo che non è partito. Il blocco contro i doppioni guarda lo stesso tipo: 60 giorni per l'annuale, 27 per il mensile (un mese dura almeno 28 giorni). La chiave con il giorno di scadenza è la seconda protezione.
   - **Lettura**: a pagine di 1.000 righe; i già avvisati si scartano a blocchi (una domanda ogni 100 abbonamenti) prima di chiedere allo store.
-  - **Testo**: il 7 giorni usa i testi rivisti (5 lingue). Quello a 30 giorni è un segnaposto italiano proposto da Normativa il 13 dicembre, **da approvare** (`# TESTO DA APPROVARE` in `renewal_texts.py`), usato per ora in ogni lingua; la riga con l'indirizzo sotto il pulsante di acquisto e i testi dei termini aspettano l'approvazione del proprietario. «Disdici fino al giorno prima» è da confermare con gli store.
+  - **Testo**: il 7 giorni usa i testi rivisti (5 lingue). Quello a 30 giorni è un segnaposto italiano proposto da Normativa il 13 dicembre, **da approvare** (`# TESTO DA APPROVARE` in `renewal_texts.py`), usato per ora in ogni lingua; la riga «Gli avvisi di rinnovo arrivano a {email}.» sotto il pulsante di acquisto c'è (`renewalNoticesGoTo`, l'e-mail è quella dell'account che l'app già conosce, mai nei log); i testi dei termini sono di Normativa. «Disdici fino al giorno prima» è da confermare con gli store.
 - **Ambienti**: un deployment accetta solo `BILLING_STORE_ENVIRONMENT` (sandbox o production), mai entrambi.
 - **Account del team e demo**: `DEVELOPER_EMAILS` resta come prima (accesso illimitato, nessun piano richiesto, anche con billing attivo). `BILLING_PLAN_OVERRIDES` (`email:piano,...`, solo variabile d'ambiente) tiene un account su un piano fisso senza store; `/subscription/status` lo dichiara con `plan_source: "override"`. Togliere l'email dalla variabile rimette l'account sotto lo store al controllo successivo. Nessuna richiesta può attivarlo.
 - **Admin test**: `POST /admin/billing/test-grant`, solo admin, rifiutato in produzione e se `BILLING_ADMIN_TEST_GRANTS` non è `true`; crea un diritto `admin_test` marcato come anomalia, separato dai flussi pubblici.
@@ -70,3 +70,19 @@ App (in_app_purchase)            Backend FastAPI                       Store
 - **Google Play Payments policy**: contenuti digitali solo con Google Play Billing; **Subscriptions policy**: informazioni chiare su prezzo, periodicità, rinnovo e come disdire; link alla gestione abbonamenti (presente). Acquisti da riconoscere (acknowledge) entro 3 giorni o vengono rimborsati (fatto server-side).
 - **UE**: recesso di 14 giorni e fatture gestiti dagli store come venditori (Apple/Google sono merchant of record); nessun dato di pagamento passa da Quokka.
 - Nessun checkout web o Stripe per gli abbonamenti dell'app.
+
+## Limiti dei piani (13/12/2026)
+
+Il foglio dei costi è l'unica fonte dei numeri; il codice li tiene in `packages/core/domain/subscription/limits.py` (`PlanLimits`) e l'app li legge da `GET /subscription/status` (mai una copia). **Nessun tetto giornaliero** sulle domande; chi supera un limite non perde nulla: gli animali, le chat e i dispositivi già presenti restano, non se ne possono aggiungere altri (il trigger SQL `plan_access_rules.sql` scatta solo su inserimento).
+
+| Piano | domande/settimana | domande/mese | risposte approfondite (Sonnet)/mese | animali | dispositivi | chat per animale |
+|---|---|---|---|---|---|---|
+| Plus | 60 | 150 | 20 | 2 | 1 | 3 |
+| Pro (e prova) | 125 | 310 | 45 | 5 | 2 | 4 |
+| Ultra | 300 | 750 | 100 | 12 | 5 | 6 |
+
+- Ogni messaggio dell'utente è una domanda, anche la risposta a un chiarimento della chat (lo dice la pagina dei piani).
+- Settimana: da venerdì 6:00 al venerdì dopo alle 6:00; mese: dal 1° alle 6:00; sull'orologio dell'utente (scarto dal telefono). I contatori giornalieri cominciano alle 6:00 (`quota_day`), così i confini sono esatti con un solo contatore.
+- I numeri settimanali sono in un solo blocco (`WEEKLY_QUESTIONS`), approvati dal proprietario il 13/12/2026.
+- Il contatore dei consumi (`usage` in `/subscription/status`): domande della settimana e del mese, risposte approfondite del mese, ciascuna con tetto e giorno di azzeramento; l'app lo mostra in Impostazioni > Abbonamento e, a parte, come riga discreta nella chat oltre l'80%.
+- SQL da eseguire su gemello e produzione prima del rilascio: `scripts/setup/plan_access_rules.sql` (rigenerato: animali 2/5/12) e `scripts/setup/chat_usage_monthly_retention.sql` (contatori tenuti 35 giorni).

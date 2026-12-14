@@ -702,6 +702,13 @@ class InMemoryLlmUsageRepository(LlmUsageRepository):
         self._user_messages[key] = counters.get("messages", 0)
         return counters[kind]
 
+    def user_usage_between(self, owner_id: str, start: date, end: date, kind: str) -> int:
+        return sum(
+            counters.get(kind, 0)
+            for (owner, day), counters in self._user_usage.items()
+            if owner == owner_id and start <= day <= end
+        )
+
     def cleanup(self, today: date, *, usage_days: int, user_days: int) -> dict[str, int]:
         kept = [e for e in self.events if (today - e.day).days < usage_days]
         removed_events = len(self.events) - len(kept)

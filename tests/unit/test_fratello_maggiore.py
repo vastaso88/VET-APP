@@ -79,7 +79,7 @@ def _ask(
                 for role, text, health in history
             ],
             escalate_health=escalate,
-            sonnet_daily_limit=sonnet_limit,
+            sonnet_monthly_limit=sonnet_limit,
         )
     )
 

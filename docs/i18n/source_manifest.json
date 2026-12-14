@@ -1080,12 +1080,12 @@
     }
   },
   "ui:billingLimitDevices": {
-    "source": "298fb2747d93d49bfbdc8b052d0b47c20f1942f159ca6c83e0cc2f655229ef70",
+    "source": "0cb88ec9d8ccbb93d71876bfa9daf086cf91a974cca315e282e972bda8539385",
     "targets": {
-      "en": "aec2a4585e2ede67364afea6f32c8c694427bfe77029125a0254ed04610fb680",
-      "es": "821934b7e73efb26de214786dd59358a5c8024cb3ae473c6c7d5dc573bda7938",
-      "de": "14a844b301b642e746c6c8234c0d3cc4f899cbe6b4a12b2f47e9fffdc1b0751d",
-      "fr": "6eeff3995bab319cbe5011942521bfc5ba821c8bf4d06288b20a53c93c951831"
+      "en": "7d03afebb95caeca52c9dbb058cf69f851787628de8f31b71ccba99ab6b25c06",
+      "es": "d03cf61b2ff6085b74132bc448e8bc51224c774b851f887606e247eda299b482",
+      "de": "473efad37af6999b1c1fba133a76751df071e9a2ff1f99d7e3ebf0f67a92076a",
+      "fr": "613ebffe2b32d524ef711178ef43755846b0f3f0e631921b831154cd50c9acdd"
     }
   },
   "ui:billingPricePerMonth": {
@@ -21537,12 +21537,12 @@
     }
   },
   "ui:chatLimitComposerClosed": {
-    "source": "fec876283302662c20f68f20f2fdfc74c514c5bf8d0491c6e6c7bb77250fc13e",
+    "source": "ee0c42bf210e27718dc8f1fb086c48394765d231cfc4f80ce5372cc633c3088a",
     "targets": {
-      "en": "2c7c5f0b2e40cdd34df173e32d5f00be6fd73ee9b7a23f522763a9959ccdf342",
-      "es": "fde779f35deeee52c5833fd202fd1b6f4c63415e9375bd3c3e1abf5f68037640",
-      "de": "f95f06f001f196e6051ff4292a42aa8c866733fd818064fc0a30a884b06d9a44",
-      "fr": "0df323fbe3bd1748da856aa66f08d50c2dc3930c3d718a10f3174defd3657153"
+      "en": "07b8d415d073a2a9eed56bd1f0a382e9b4a42fadfeb2ca3e8404568299a4ee02",
+      "es": "d4a5f7b2c586be85e9ab1649a98b6273845e1c53d49ff06a33ef86a371d95faf",
+      "de": "8305d0a0383f6ed03975b835055151cc68a4da96b2e31bae4e97f11db547355f",
+      "fr": "83517d8f1241d694bf5f67dfd9f4b057a25eb986c851913e24651966558fa7cd"
     }
   },
   "ui:localEventsNoServicesNearby": {
@@ -21579,6 +21579,114 @@
       "es": "0fbf4a33ba8e2714f3cd9f927c68178bceda5d2e54bbd5b2c830aa06792c1b52",
       "de": "f44608907c24bccb9d8eb38291f24f9af4cf7f66da473a8e13141dbdd0a52b77",
       "fr": "7948519cc826b1337f660678844391b1f02b52967deddfb40d1c5fa62d492d1b"
+    }
+  },
+  "ui:billingLimitQuestions": {
+    "source": "719c2959f47620f109b505b9f48fe467777154a1e2717d189574a7f781669a9e",
+    "targets": {
+      "en": "465b86e81bbf5366e40543c410e29f58045f0d6994c8932072b692ae49198d28",
+      "es": "a4ee6f76a49a9720c4601ce92ddb16e61b1f8412239c49e25297da155b1873e8",
+      "de": "ea25f24fb1a8cd4482a177bb0b05a616d7ed21a0627c231add314e2f836b2e95",
+      "fr": "076d9ab4172e5985d6862366ec1866ef599290b582c6482111db0f783785077a"
+    }
+  },
+  "ui:usageMeterTitle": {
+    "source": "196857657ef4efe2640a346412bf69fcbd67f8c11b02eb2090e8389bc5002af1",
+    "targets": {
+      "en": "4a74f5c809fa82de080079fc475dafcf434971c288e77921f2a105a2dcda8450",
+      "es": "96f38faeb9afa01c051ece5143b0098547d0d40420d26855922a9beaa4c5b9f0",
+      "de": "ec0fccc7675ae597759b57966a4e86d355b7be09ae8218dd8554a7d35918d84d",
+      "fr": "28005e148df3dbf2a8167526c1c2bf58ca1a6db2eb5c52d80b7cbec4201c1113"
+    }
+  },
+  "ui:usageQuestionsWeek": {
+    "source": "4d66332aa6da14484182b6f30728d562188229308e0b33bcaff4d8e833e90a13",
+    "targets": {
+      "en": "c6a89b8235052d3cea372d56b83ae9927b6d6b42a9f5023d103880e1d5ce3817",
+      "es": "fbdaa29e9d3b2cf99de305df99716530ac2a18fb2dbcfae9f2f9730d61ef37f6",
+      "de": "0636717f8dcd8a13afbb825eefa839689f50e30e11ace0f5919705ebfabfb706",
+      "fr": "8a62f685a94d4422fdb22dbebd61e12255849559831064cdfa6e4f68dcfbe467"
+    }
+  },
+  "ui:usageQuestionsMonth": {
+    "source": "dd0a59d49d0c4d70573e0ddb2493541dbb6ff84fbe161b14c7b05081a7a2a74e",
+    "targets": {
+      "en": "05e6f5c3c3fb458a513422c5c93d399fb6b0d822ff0a4cca7831228e3c805b1e",
+      "es": "0cde7f727812112b0774ea474894ce09792c4006fe7d4d0425e0ed6e1f4c4c24",
+      "de": "9c2621795fad47af4d476367920bc891c533e1ed140f239a4e1015d74b4e0900",
+      "fr": "ef6897c5b93ac4c7d864dee3ea0f8ecdcefdf8f15946de6232d39595a9ae54ac"
+    }
+  },
+  "ui:usageDeepAnswersMonth": {
+    "source": "112c592bd94f004f33d73e1b9b1dcbf1935451912ab998f23f0ea2e4dde3cb0b",
+    "targets": {
+      "en": "341c1508ee157c7724b29918bf9e0dd3de163413a4ae68538ce1fdb13d2d30da",
+      "es": "69cdb4e97c2355d44dfaa2cd016c5d8f4e8a2b1b6ac55bba7dcd8c6be23c4b9d",
+      "de": "229a1eaca76beb0bbc77e7186afee882c26f2f58b83a927ac94522ff71c289da",
+      "fr": "ffaf82e2aab3b5d9968486b48d846d911b4f2a9684db7324538f2cf6a4b20653"
+    }
+  },
+  "ui:usageOfTotal": {
+    "source": "f6ddbdd627162b10996ce1e1f8b4a84bdd7c8c925f97c5cfea58b14b3da7a287",
+    "targets": {
+      "en": "2c34d0e6096d34fd1b980b2351b0f9632082e96ca2fa1913b895e1b44d0c4960",
+      "es": "0a92338f354cfbcdd3462292ae98c6597b65a4eb835102137dae14c36f300abf",
+      "de": "6fdbc6ddfa20689eadfdcbc5f7147fec3fd8bee7fff34df3c7fb6cf28ef56b50",
+      "fr": "ccf8943f150fb2a407eda677335f9c03631c06bce6890f0248546ae612899567"
+    }
+  },
+  "ui:usageResetsFriday": {
+    "source": "9b20d36896922dafbf85491735ff29b0811c18eba297cdf03a394fa81f8952b4",
+    "targets": {
+      "en": "a9041f10addc41f460124add1120bb194f4c2c2f1e2c3fd5fecbcbd57e58d41b",
+      "es": "64a4a59e73b4bd352fc34d7ab5cc7d48bfb9244d29dd2187e15940214cfa3388",
+      "de": "2c4ca405f133d00fe61006330d4135292802b826deb918f3b6575227969877e1",
+      "fr": "22220876a62687e2c7ae917993d518e54797189e5cf343fc90656cf76b0362bc"
+    }
+  },
+  "ui:usageResetsFirstOfMonth": {
+    "source": "44d15faa91c571635df1cdcb02d7cc61662a859225a2b2cf188ec9266863a434",
+    "targets": {
+      "en": "fef4bce9012034f3f7668e05176713ddf613e467041354c8ab92773a11dcdf3b",
+      "es": "6da1fe30426884fa63999f31f15559c7a18ce33c5e3022644b4a59f4f5ef9ae0",
+      "de": "c4069df82cb74f1022505cbc9e6bf633a0936b2c5716ceb66d48857e7b449d6d",
+      "fr": "54b45eea4c56ac8fa4597c572528ca3518bf2a0d294f4c4bede0bf42be3a314d"
+    }
+  },
+  "ui:usageNudgeLine": {
+    "source": "731f43aaea7f1e756030466804252244d83c62ca9fe57b00620dba992138d311",
+    "targets": {
+      "en": "c29296c4692c040fd142ec826ea530febe4fd24e42ab8c45fcd1744fe4314e77",
+      "es": "9c1df3011ffee09305a50f2e86fab445b7b6623c19bda214a718c8bcaff2c9d1",
+      "de": "54c8677c5853b6b774567aa27a2548fbbe61cf5ddb53017662b0d47666b48361",
+      "fr": "3bb6ac25705d628c3115b30f77d68ba1d442a479a7b3f797a292155b462bcb08"
+    }
+  },
+  "ui:billingQuestionsCountNote": {
+    "source": "3f3a597b55e73a966d60c6aa6b5f990a5fe8cd85c6f4bbe15874a9bcd723ab15",
+    "targets": {
+      "en": "7034cec97528774f3291c187cecf102a7e1534e6dfe63da1159fe102d6080795",
+      "es": "fda4e9a0155d67b952483eec1c5fee5988b36234ad860951001bcc3a24dc7aed",
+      "de": "0d43059c5ffe642dbee58e30c9a858868b852e064322643bf4e696d2b47c4d18",
+      "fr": "ef8058f35848f943f195bd54f0462457c40b3327cab5c681ec3a6f6bbe4f7287"
+    }
+  },
+  "ui:renewalNoticesGoTo": {
+    "source": "99fc76117649c9afc641ffe925bc8930bc067d32e48172b73265b4fd7d762b21",
+    "targets": {
+      "en": "dca2f39273116f28dcc8af3b8c01ec17610fff59d14dd8f6388ea5fea4bbf9c0",
+      "es": "2f3a4cae2f06369982537708e342a9c61453111fa4cb3f52398b564f4f1e3622",
+      "de": "33ae9246d40ce4c82885f4676e9264a694079e38f76cb1f8fc7388fe2fa103a2",
+      "fr": "33a013951e6dd68d789fc8ebb111887c51332185971622d2046ab132df88cff7"
+    }
+  },
+  "ui:chatLimitComposerClosedUntil": {
+    "source": "1d38a986263f4fdc126c2e99d024fdc6e23c06da8bd9aebbfa3ee067c21f24c8",
+    "targets": {
+      "en": "6bb5411014d68c5207688d6646357c5337122c84fdedddc2113a64d09443777d",
+      "es": "5a300e22eb4bfbacdc9832853e4523d3897a981887997384701c083101df3674",
+      "de": "e1ee19f2a3cd4817af4cbbf3bbc2b4b602fc267a76753343467df03ea671dbf3",
+      "fr": "525c974b92aaec6ab3b452d7cb525f6a8e369aa540eebb0c7a0636722aa33175"
     }
   }
 }

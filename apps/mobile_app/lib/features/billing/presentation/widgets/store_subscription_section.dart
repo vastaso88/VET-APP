@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../../shared/auth/current_user.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -123,6 +124,7 @@ class _StoreSubscriptionSectionState extends State<StoreSubscriptionSection> {
                 storeName: defaultTargetPlatform == TargetPlatform.iOS ? 'Apple' : 'Google',
                 busy: _billing.isBusy,
                 onBuy: _buy,
+                email: CurrentUser.get()?.email,
               ),
             ],
             if (_billing.phase == StorePurchasePhase.verifying)

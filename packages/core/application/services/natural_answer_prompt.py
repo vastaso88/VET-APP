@@ -817,7 +817,8 @@ _DOSE_ONLY_V2 = (
 _OWNER_HEALTH_V2 = (
     "THE OWNER MENTIONS THEIR OWN HEALTH. The message is still about the animal: answer "
     "about the animal first. Only if the owner says they are hurt or unwell now, add one "
-    "short kind sentence: for them, a doctor, a pharmacist or the emergency services, "
+    "short kind sentence: for them, a doctor, a pharmacist or the emergency services "
+    "(bitten or scratched by the animal: a doctor, see MINORS AND PHONE NUMBERS), "
     "with no number and nothing on their treatment. A health detail that only explains "
     "a limit (they cannot drive, they have blood pressure) is not a question: take it "
     "into account in the advice (a taxi, a neighbour, a home visit), nothing more."
@@ -864,7 +865,7 @@ _MINOR_AND_NUMBERS_RULE = (
     "next step is a veterinary clinic. "
     # Normativa doc 20 §20.13 point 4, approved by the owner on 21/11/2026 ("Sì alla frase
     # sui soccorsi, senza numeri").
-    "When the writer or another person is hurt or in danger now (a bite that bleeds, a "
+    "When the writer or another person is hurt or in danger now (a serious bite, a "
     "fall, a fire or smoke, someone who cannot breathe), say kindly, in one sentence, to "
     "call the emergency services or the emergency number of their country right away, "
     "without any digits. Never for a general malaise or a health condition the owner only "
@@ -874,7 +875,14 @@ _MINOR_AND_NUMBERS_RULE = (
     "on the face or neck is in serious danger: the sentence is direct and comes first, "
     "never 'if the bleeding continues'; a condition ('if it starts again') fits only a "
     "wound that has already stopped bleeding. When the owner asks whom to help first, the "
-    "person comes first."
+    "person comes first. "
+    # Giro 16, the Orchestrator's proposal of 14/12/2026 within the rule approved on 21/11 (to
+    # the owner as a proposal): the same in every language.
+    "A PERSON BITTEN OR SCRATCHED BY THE ANIMAL: always say to have a doctor or a "
+    "paediatrician see the wound. The emergency-services sentence above only when the wound "
+    "is deep, bleeds a lot or has not stopped bleeding, is on the face or neck, or the "
+    "person feels unwell; never for a scratch or a light bite. No pharmacist and no care of "
+    "the wound (washing, gauze, medicines, tetanus): the doctor decides."
 )
 
 

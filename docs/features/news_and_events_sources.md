@@ -48,6 +48,13 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 
 Tolto il 2026-12-10: **FNOVI** (`fnovi.it/rss.xml`, federazione degli ordini dei veterinari). Il suo feed parla ai veterinari come professionisti (elenchi di esperti, ECM, elezioni), non ai proprietari. Per lo stesso motivo il servizio scarta, anche dalla copia già salvata, i titoli professionali delle altre fonti (`is_professional` in `packages/core/domain/pet_news/relevance.py`).
 
+Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizie positive), sempre con parole chiave sul titolo e sul riassunto, senza modelli di IA e senza dati nuovi ai fornitori (`relevance.py`):
+- convegni, congressi, «save the date», webinar e seminari contano come notizie per professionisti;
+- una notizia «Generale» che non nomina un animale da compagnia e parla di cibo o allevamento esce, salvo il cibo per animali;
+- le cronache crude di maltrattamenti e uccisioni escono, anche dalla copia salvata; un'allerta resta solo se la scrive un ente pubblico (IZS, ministero, regione, ASL), e resta una notizia su una legge;
+- ogni notizia ha un tono (`positive`, `institutional`, `neutral`, campo `tone` di `/news`): il server ordina ogni categoria per tono prima del taglio (prima le positive, poi le istituzionali, poi le altre) e l'app nuova fa lo stesso tra le notizie che riceve; una storia di maltrattamento che finisce bene senza animali uccisi («salvato e adottato») è positiva;
+- con `NEWS_TONE_COUNTS=true` il servizio scrive a ogni aggiornamento quante notizie delle ultime 24 ore contano i feed per tono, solo numeri (sul gemello, per una settimana): si legge una riga al giorno, le righe non vanno sommate.
+
 Termini: nessuno dei siti dichiara nel feed una licenza restrittiva; i feed sono pubblicati
 per la ripresa dei titoli. Usiamo il minimo (titolo + link + nome fonte, riconoscibile) con
 un'identificazione chiara (`User-Agent: QuokkaNews/1.0`). I termini d'uso completi dei

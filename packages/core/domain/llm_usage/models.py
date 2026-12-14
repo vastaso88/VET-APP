@@ -44,6 +44,53 @@ def next_owner_day_start(moment: datetime, offset_minutes: int) -> datetime:
     return next_midnight - timedelta(minutes=offset_minutes)
 
 
+# The plan's allowances (questions per week and per month, deep answers per month) are counted
+# on a "quota day" that starts at 06:00 on the owner's clock, not at midnight: the week then runs
+# from Friday 06:00 to the next Friday 06:00 (owner decision 2026-12-13: the fresh allowance
+# arrives before the weekend) and the month from the 1st at 06:00. One counter serves both, so
+# every boundary is exact. The same clock logic as the owner's day: the phone's offset.
+QUOTA_DAY_START_HOUR = 6
+WEEK_START_WEEKDAY = 4  # Friday (Monday is 0)
+
+
+def quota_day(moment: datetime, offset_minutes: int) -> date:
+    """The quota day [moment] belongs to: the owner's calendar day, shifted so that it starts
+    at 06:00 (at 05:59 it is still yesterday's)."""
+    return owner_day(moment - timedelta(hours=QUOTA_DAY_START_HOUR), offset_minutes)
+
+
+def _quota_day_start_utc(day: date, offset_minutes: int) -> datetime:
+    return datetime(day.year, day.month, day.day, QUOTA_DAY_START_HOUR, tzinfo=UTC) - timedelta(
+        minutes=offset_minutes
+    )
+
+
+def owner_week_start(moment: datetime, offset_minutes: int) -> date:
+    """The Friday on which the owner's current week (Friday 06:00 to the next Friday 06:00)
+    started: the first quota day of the week."""
+    today = quota_day(moment, offset_minutes)
+    return today - timedelta(days=(today.weekday() - WEEK_START_WEEKDAY) % 7)
+
+
+def next_owner_week_start(moment: datetime, offset_minutes: int) -> datetime:
+    """The instant (UTC) of the owner's next Friday 06:00: when the weekly counters start over."""
+    friday = owner_week_start(moment, offset_minutes) + timedelta(days=7)
+    return _quota_day_start_utc(friday, offset_minutes)
+
+
+def owner_month_start(moment: datetime, offset_minutes: int) -> date:
+    """The first quota day of the owner's current month (the 1st, from 06:00)."""
+    return quota_day(moment, offset_minutes).replace(day=1)
+
+
+def next_owner_month_start(moment: datetime, offset_minutes: int) -> datetime:
+    """The instant (UTC) of the owner's next 1st at 06:00: when the monthly counters start
+    over. Same summer-time caveat as `next_owner_day_start`."""
+    first = owner_month_start(moment, offset_minutes)
+    following = date(first.year + (first.month == 12), first.month % 12 + 1, 1)
+    return _quota_day_start_utc(following, offset_minutes)
+
+
 def estimate_tokens(text: str) -> int:
     """A provider-free estimate: about one token every 3.5 characters, which
     is close for Italian prose on the o200k tokenizer family (measured with

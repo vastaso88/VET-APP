@@ -28,6 +28,7 @@ class StorePlanOffers extends StatelessWidget {
     required this.busy,
     required this.onBuy,
     this.today,
+    this.email,
   });
 
   final BillingCycle cycle;
@@ -47,6 +48,10 @@ class StorePlanOffers extends StatelessWidget {
 
   /// The day of the purchase, for the date of the first renewal (tests).
   final DateTime? today;
+
+  /// The account's e-mail as the app knows it, for the line about the renewal notices;
+  /// null or empty = no line. Shown only, never logged.
+  final String? email;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +90,7 @@ class StorePlanOffers extends StatelessWidget {
               isCurrent: hasPlan && current?.plan == plan.tier.name,
               busy: busy,
               features: featuresFor(plan.tier),
+              email: email,
               onBuy: () => onBuy(plan.tier),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -111,6 +117,7 @@ class _StorePlanCard extends StatelessWidget {
     required this.busy,
     required this.features,
     required this.onBuy,
+    this.email,
   });
 
   final String name;
@@ -124,6 +131,7 @@ class _StorePlanCard extends StatelessWidget {
   final bool busy;
   final List<PlanFeature> features;
   final VoidCallback onBuy;
+  final String? email;
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +162,14 @@ class _StorePlanCard extends StatelessWidget {
               onPressed: busy ? null : onBuy,
               child: Text(context.l10n.subscribeButton, textAlign: TextAlign.center),
             ),
+            if (email != null && email!.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                context.l10n.renewalNoticesGoTo(email!),
+                key: const ValueKey('renewal-notices-line'),
+                style: AppTextStyles.caption,
+              ),
+            ],
           ],
         ],
       ),

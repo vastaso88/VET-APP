@@ -99,6 +99,7 @@ class ContentWiring(ContainerState):
                     )
                 ),
                 ttl=timedelta(minutes=self.settings.news_cache_ttl_minutes),
+                count_tones=self.settings.news_tone_counts,
             )
         return self._pet_news_service
 

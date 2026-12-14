@@ -147,15 +147,18 @@
       }
     }
   },
-  "billingLimitQuestionsPerDay": "{count, plural, =1{1 question a day} other{Up to {count} questions a day}}",
-  "@billingLimitQuestionsPerDay": {
+  "billingLimitQuestions": "{perWeek} questions a week · {perMonth} a month",
+  "@billingLimitQuestions": {
     "placeholders": {
-      "count": {
+      "perWeek": {
+        "type": "int"
+      },
+      "perMonth": {
         "type": "int"
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{1 device} other{Up to {count} devices}}",
+  "billingLimitDevices": "{count, plural, =1{One device at a time (phone, tablet or computer)} other{Up to {count} devices}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -517,7 +520,68 @@
   "chatSenderYou": "You",
   "chatSenderAssistant": "Assistant",
   "chatLimitNoticeLabel": "Notice",
-  "chatLimitComposerClosed": "For today you cannot send more questions in this chat.",
+  "billingQuestionsCountNote": "Your answers to the chat's clarifying questions count as questions too.",
+  "renewalNoticesGoTo": "Renewal notices are sent to {email}.",
+  "@renewalNoticesGoTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "usageMeterTitle": "Your usage",
+  "usageQuestionsWeek": "Questions this week",
+  "usageQuestionsMonth": "Questions this month",
+  "usageDeepAnswersMonth": "In-depth answers this month",
+  "usageOfTotal": "{used} of {limit}",
+  "@usageOfTotal": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "usageResetsFriday": "Resets on Friday at 6:00 am",
+  "usageResetsFirstOfMonth": "Resets on 1 {month} at 6:00 am",
+  "@usageResetsFirstOfMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "usageNudgeLine": "{label}: {used} of {limit}. {resets}.",
+  "@usageNudgeLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "resets": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLimitComposerClosed": "You have reached your plan's limit: you can't send more questions until the count starts again.",
+  "chatLimitComposerClosedUntil": "You have reached your plan's limit: the count starts again on {day} at {time}.",
+  "@chatLimitComposerClosedUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "chatRenameTitle": "Rename chat",
   "chatRenameFieldLabel": "Title",
   "chatSummaryLoading": "Preparing the summary…",
@@ -4523,8 +4587,6 @@
   "renewYearly": "{price} per year (taxes as shown by the store for your country). The plan renews automatically every year, on {date}, until you cancel it.",
   "renewCancelLine": "You can cancel at any time in Settings → Subscription and payments or in the store, and you keep using the plan until the end of the period you have already paid for. Payment and renewal are handled by {store}.",
   "subscribeButton": "Subscribe and pay",
-  "planLimitsPro": "{perChat} questions per chat · {perDay} per day",
-  "planLimitsUltra": "{perChat} questions per chat · {perDay} per day · {devices} devices",
   "cancelButton": "Cancel subscription",
   "cancelButtonNote": "This opens the store page where you cancel. You keep using the plan until the end of the period you have already paid for.",
   "emergencyNoticeShort": "Quokka does not handle emergencies: in an emergency, contact a vet, the emergency services or a helpline in your country right away. Do not wait for the app's reply.",

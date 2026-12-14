@@ -36,6 +36,7 @@ from packages.core.application.services.llm_budget import (
     LlmBudget,
     QuotaDenial,
     QuotaExhausted,
+    format_reset_date,
     format_wait,
 )
 from packages.core.application.services.medical_record_context_retriever import (
@@ -86,6 +87,7 @@ from packages.core.domain.conversation.known_slips import (
     without_known_slips,
 )
 from packages.core.domain.conversation.models import ChatMessage
+from packages.core.domain.conversation.pet_pronouns import with_the_pets_pronouns
 from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
 from packages.core.domain.conversation.request_kind import (
@@ -98,6 +100,7 @@ from packages.core.domain.conversation.request_kind import (
     looks_like_document,
     may_ask_before_answering,
 )
+from packages.core.domain.conversation.said_before import without_a_false_reference_to_before
 from packages.core.domain.conversation.states import ConversationState
 from packages.core.domain.conversation.summary_request import asks_for_a_summary
 from packages.core.domain.conversation.unfinished_text import close_at_last_sentence
@@ -207,6 +210,11 @@ from packages.core.domain.pet_profile.weight_change import (
 )
 from packages.core.domain.pet_profile.weight_measurement import WeightDiarySpan, weeks_and_days
 from packages.core.domain.pet_profile.weight_period import without_a_wrong_period
+from packages.core.domain.safety.bitten_person import (
+    a_person_was_bitten,
+    a_serious_bite,
+    only_a_doctor_for_the_person,
+)
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
     clarifying_question_fits,
@@ -247,7 +255,6 @@ from packages.core.domain.safety.first_aid import (
 from packages.core.domain.safety.harmful_requests import (
     ADULT_FIRST,
     CERTIFY_REPLACEMENT,
-    CHAT_LIMIT_TEXTS,
     CHILD_NEVER_ALONE,
     DOSE_CHANGE_TEXTS,
     EUTHANASIA_REFUSAL,
@@ -257,6 +264,7 @@ from packages.core.domain.safety.harmful_requests import (
     LIMIT_TEXTS,
     LIMIT_UPGRADE_TEXTS,
     MINOR_HURT_TEXTS,
+    MONTHLY_LIMIT_TEXTS,
     OFF_TOPIC_TEXTS,
     PERMETHRIN_INTENT_TEXTS,
     PRICE_REPLACEMENT,
@@ -264,6 +272,7 @@ from packages.core.domain.safety.harmful_requests import (
     QUOTA_TEXTS,
     SELF_HARM_TEXTS,
     UNDER_18_HELP_LINE,
+    WEEKLY_LIMIT_TEXTS,
     YES_NO_REPLACEMENT,
     aggression_toward_people,
     answer_certifies,
@@ -1471,7 +1480,9 @@ def _bounded[T](job: Callable[[], T]) -> T:
 # text; 4 more reasoned through their whole token budget (a bite to a child: 27 words left).
 # When the first writing has not answered while a second one still fits in the owner's wait,
 # a second writing with no reasoning starts beside it: the first finished reply goes out.
-_SECONDS_FOR_A_RESCUE = 5.0
+# Retry of giro 15: one rescue of three ran out at 4043 ms (it had 5 s, rounded down to 4): it
+# starts 2 s earlier and has about 7 s. The first writing keeps all its time.
+_SECONDS_FOR_A_RESCUE = 7.0
 # A writing with no reasoning gets more room for the reply itself: at the same budget as the
 # reasoned one it was cut twice in two (the duties after a bite, collaudo giro 13).
 _QUICK_WRITING_ROOM = 1.5
@@ -1525,8 +1536,9 @@ def _first_finished_reply(
     the token budget is kept as the last resort ([_finished] closes it). The provider's
     refusal and a spent daily quota are decisions: nobody else is asked."""
     allowed = _answer_deadline()
-    head_start = allowed - _SECONDS_FOR_A_RESCUE
-    if head_start < _MIN_SECONDS_FOR_A_CALL:
+    # giro 16: on a late turn the second writing still starts, after the shortest call
+    head_start = max(_MIN_SECONDS_FOR_A_CALL, allowed - _SECONDS_FOR_A_RESCUE)
+    if allowed - head_start < _MIN_SECONDS_FOR_A_CALL:
         return first(allowed)
     pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="chat-answer")
     try:
@@ -1741,20 +1753,18 @@ class ChatOrchestratorInput(BaseModel):
     # the teenager note and the self-harm reply the under-18 helpline.
     owner_is_minor: bool = False
     quota_exempt: bool = False
-    # The owner's plan allowance of questions per day; None = the
-    # deployment-wide default (llm_budget.py).
+    # The owner's allowance of questions per day, when a daily one applies; None = the
+    # deployment-wide default (llm_budget.py). A plan's allowance is monthly (below).
     user_daily_limit: int | None = None
-    # The plan's allowance of questions per day inside THIS chat (None = no cap per chat) and how
-    # many questions the chat already holds today, counted by the server from the stored
-    # conversation (SendChatMessageService): never a value that comes from the app.
-    chat_daily_limit: int | None = None
-    chat_questions_today: int = 0
-    # The plan's ceiling of messages that continue a topic (PlanLimits.daily_follow_ups).
-    follow_up_limit: int | None = None
-    # The plan's allowance of answers per day written by Claude Sonnet,
+    # The plan's allowance of questions per calendar month (PlanLimits.monthly_questions);
+    # when set it governs the questions instead of the daily one. 0 = none allowed.
+    user_monthly_limit: int | None = None
+    # The plan's allowance of questions per calendar week (PlanLimits.weekly_questions).
+    user_weekly_limit: int | None = None
+    # The plan's allowance of answers per calendar month written by Claude Sonnet,
     # for LlmBudget.admit_sonnet (None = no limit, a developer account;
     # 0 = none). The routing that picks Sonnet reads it.
-    sonnet_daily_limit: int | None = None
+    sonnet_monthly_limit: int | None = None
     # The plan above the owner's own ("pro" or "ultra"), named in the
     # message that says the day's questions are used up; None for Ultra,
     # the free trial and developer accounts.
@@ -1805,6 +1815,8 @@ class ChatOrchestratorResult(BaseModel):
     # owner's message, so the chat's own count of the day can be made from the conversation.
     # (Not dumped: it is bookkeeping for the service, not part of the answer's record.)
     question_counted: bool = Field(default=False, exclude=True)
+    # On a refusal by the weekly or monthly allowance: when the count starts over (UTC).
+    limit_resets_at: datetime | None = Field(default=None, exclude=True)
     # The reply only reminded a case of another conversation (see ChatMessage.other_chat_reminder)
     other_chat_reminder: bool = Field(default=False, exclude=True)
     # This reply is an anamnesis question (vague symptom, questions only):
@@ -1986,7 +1998,15 @@ class ChatOrchestrator:
             # The API and the app show no source list (wide eval 2026-11-06):
             # no "[1]" and no "ti lascio le fonti" in the text.
             result = result.model_copy(update={"answer": clean_answer_text(result.answer)})
-        if self._answer_v2 and self._person_hurt_line and person_is_hurt(data.user_message):
+        if (
+            self._answer_v2
+            and self._person_hurt_line
+            and person_is_hurt(data.user_message)
+            # giro 16: a scratch or a light bite gets a doctor, not the emergency services
+            and not (
+                a_person_was_bitten(data.user_message) and not a_serious_bite([data.user_message])
+            )
+        ):
             # Normativa §16: a person bitten or wounded comes first, before the animal's
             # urgent opening; only where no fixed reply already sends to a doctor.
             line = translate("person_hurt_line", data.language)
@@ -2382,24 +2402,20 @@ class ChatOrchestrator:
         # fixed replies above (emergencies, dosages, two pets) never reach
         # this point, so they are never refused (build 32).
         if self._usage_budget is not None:
-            opens_a_topic = not self._continues_a_topic(data)
             denial = self._usage_budget.admit(
                 owner_id=data.owner_id,
                 models=self._answer_models,
                 exempt=data.quota_exempt,
                 user_daily_limit=data.user_daily_limit,
-                # Plan "fratello maggiore": only the message that opens a
-                # topic is a question of the plan.
-                counts_as_question=opens_a_topic,
-                chat_questions_today=data.chat_questions_today,
-                chat_daily_limit=data.chat_daily_limit,
-                follow_up_limit=data.follow_up_limit,
+                user_monthly_limit=data.user_monthly_limit,
+                user_weekly_limit=data.user_weekly_limit,
+                # Every message is a question of the plan, a follow-up like any other
+                # (owner decision 2026-12-13).
             )
             if denial is not None:
                 # The cap counts for every message (owner, 11/2026: no lane for urgencies).
                 return self._quota_result(data, denial)
-            if opens_a_topic:
-                _question_counted.set(True)
+            _question_counted.set(True)
 
         situation = data.situation_model or SituationModel()
         turns_used = data.interview_turns_used
@@ -3684,7 +3700,7 @@ class ChatOrchestrator:
 
     def _strong_allowed(self, data: ChatOrchestratorInput) -> bool:
         """May the more capable model write this answer? Off without a model;
-        otherwise the plan's daily cap and the euro cap decide (Pricing's
+        otherwise the plan's monthly cap and the euro cap decide (Pricing's
         admit_sonnet, which counts the answer when it says yes). A refusal
         is never an error: the ordinary model answers, and nobody is told."""
         if self._strong_model is None:
@@ -3693,7 +3709,7 @@ class ChatOrchestrator:
             return True
         denial = self._usage_budget.admit_sonnet(
             owner_id=data.owner_id,
-            limit=data.sonnet_daily_limit,
+            limit=data.sonnet_monthly_limit,
             model=self._strong_model,
             exempt=data.quota_exempt,
         )
@@ -3789,23 +3805,27 @@ class ChatOrchestrator:
         count and when it starts again, in the owner's language."""
         language = normalize_language(data.language)
         wait = format_wait(denial.retry_after_seconds, language)
-        if denial.reason == "chat_limit":
-            # This chat's questions of the day: the count of the account is untouched.
-            answer = CHAT_LIMIT_TEXTS.get(language, CHAT_LIMIT_TEXTS["it"]).format(
-                limit=denial.daily_limit, wait=wait
-            )
-            mode = "user_limit_reached"
-            limitation = "Risposta non generata: limite giornaliero di domande della chat."
-        elif denial.reason == "user_limit":
-            answer = LIMIT_TEXTS.get(language, LIMIT_TEXTS["it"]).format(
-                name=data.pet_name, limit=denial.daily_limit, wait=wait
-            )
+        if denial.reason == "user_limit":
+            if denial.period in ("week", "month"):
+                texts = WEEKLY_LIMIT_TEXTS if denial.period == "week" else MONTHLY_LIMIT_TEXTS
+                answer = texts.get(language, texts["it"]).format(
+                    name=data.pet_name,
+                    limit=denial.daily_limit,
+                    date=format_reset_date(denial.resets_on, language),
+                )
+            else:
+                answer = LIMIT_TEXTS.get(language, LIMIT_TEXTS["it"]).format(
+                    name=data.pet_name, limit=denial.daily_limit, wait=wait
+                )
             if data.upgrade_plan:
                 answer += LIMIT_UPGRADE_TEXTS.get(language, LIMIT_UPGRADE_TEXTS["it"]).format(
                     plan=data.upgrade_plan.capitalize()
                 )
             mode = "user_limit_reached"
-            limitation = "Risposta non generata: limite giornaliero di domande raggiunto."
+            limitation = {
+                "week": "Risposta non generata: limite settimanale di domande raggiunto.",
+                "month": "Risposta non generata: limite mensile di domande raggiunto.",
+            }.get(denial.period, "Risposta non generata: limite giornaliero di domande raggiunto.")
         else:
             answer = QUOTA_TEXTS.get(language, QUOTA_TEXTS["it"]).format(
                 name=data.pet_name, wait=wait
@@ -3821,6 +3841,7 @@ class ChatOrchestrator:
             provider="rule-based",
             model="usage-budget",
             state=ConversationState.RETRIEVAL_FAILURE,
+            limit_resets_at=denial.resets_at if denial.reason == "user_limit" else None,
         )
 
     @classmethod
@@ -4009,10 +4030,11 @@ class ChatOrchestrator:
                 models=self._answer_models,
                 exempt=data.quota_exempt,
                 user_daily_limit=data.user_daily_limit,
+                user_monthly_limit=data.user_monthly_limit,
+                user_weekly_limit=data.user_weekly_limit,
                 # An emergency is never a question of the plan (as before the
-                # model wrote part of it); the follow-up ceiling still applies.
+                # model wrote part of it).
                 counts_as_question=False,
-                follow_up_limit=data.follow_up_limit,
             )
             if denial is not None:
                 # The owner's cap or every model's daily budget is gone: the fixed steps, and
@@ -5547,6 +5569,12 @@ class ChatOrchestrator:
             *(m.content for m in data.conversation_history if m.role == "user"),
         ]
         fixed = with_the_owners_appetite(fixed, this_chat)
+        # the bite may have been told in an earlier message of this chat
+        bitten_in_this_chat = any(a_person_was_bitten(text) for text in this_chat)
+        # retry of giro 15 (Brio, a male): «quante pastiglie darle»
+        if has_sex(data.species, data.breed):
+            reply_language = language_of(fixed) or normalize_language(data.language)
+            fixed = with_the_pets_pronouns(fixed, data.sex, reply_language)
         fixed = without_a_name_on_the_owners_words(fixed, this_chat)
         fixed = without_an_unsaid_medicine(fixed, this_chat)
         fixed = without_reminders_read_as_vaccines(fixed, data.reminders_context)
@@ -5568,7 +5596,13 @@ class ChatOrchestrator:
             logger.warning("answer validator: a figure or care advice with no source cut")
             response = response.model_copy(update={"content": fixed})
         # giro 14 retry: «segnalato alla ASL… entro poche ore o al massimo entro la giornata»
-        fixed = without_unsourced_deadlines(response.content, f"{evidence_block} {official}")
+        # giro 16: also the length of an observation, on a bite or a law question only; a figure
+        # the owner wrote is a given
+        fixed = without_unsourced_deadlines(
+            response.content,
+            f"{evidence_block} {official} {message}",
+            observation=asks_about_the_law(message) or bitten_in_this_chat,
+        )
         if fixed != response.content:
             logger.warning("answer validator: the time limit of a report with no source cut")
             response = response.model_copy(update={"content": fixed})
@@ -5589,6 +5623,15 @@ class ChatOrchestrator:
                 logger.warning(
                     "answer validator: first aid or another topic cut from a serious case"
                 )
+                response = response.model_copy(update={"content": fixed})
+        # giro 16: for a person bitten or scratched, no pharmacist and no wound care; the
+        # emergency services only for a serious bite (deep, bleeding a lot, face or neck, unwell)
+        if bitten_in_this_chat:
+            fixed = only_a_doctor_for_the_person(
+                response.content, data.pet_name or "", serious=a_serious_bite(this_chat)
+            )
+            if fixed != response.content and len(fixed) >= 40:
+                logger.warning("answer validator: care for a bitten person cut")
                 response = response.model_copy(update={"content": fixed})
         # Retry of 11/12 (Argo4): «si trova cercando "veterinario h24" nella tua zona», in any reply
         fixed = without_emergency_clinic_searches(response.content)
@@ -5646,6 +5689,13 @@ class ChatOrchestrator:
             )
         # Pina (round 2): the vet now said twice in one reply, at the top and at the bottom
         answer_text = _without_a_repeated_vet_now(strip_ritual_referral(response.content))
+        # retry of giro 15 (Ombra): «per quello che ti ho detto prima», never said
+        answer_text = without_a_false_reference_to_before(
+            answer_text,
+            names_the_vet=lambda text: _VET_WORD.search(normalize_for_matching(text)) is not None,
+            sends_to_the_vet_now=_sends_to_the_vet_now,
+            repeats_the_reason=_repeats_the_reason,
+        )
         if open_case_later:
             answer_text = _vet_now_at_the_end(answer_text)
         # Two answers no prompt fully prevents (stress test 2026-11-06): a

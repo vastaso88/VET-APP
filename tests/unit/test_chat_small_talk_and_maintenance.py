@@ -124,7 +124,7 @@ def test_the_maintenance_job_deletes_what_has_aged_out() -> None:
             )
         )
     usage.add_user_message("anna", today)
-    usage.add_user_message("bruno", today - timedelta(days=31))
+    usage.add_user_message("bruno", today - timedelta(days=36))
 
     output = ChatUsageMaintenanceService(usage).run(NOON)
 
@@ -161,5 +161,5 @@ def test_retention_defaults_match_the_sql_comment() -> None:
         USER_COUNTER_RETENTION_DAYS,
     )
 
-    assert (USAGE_RETENTION_DAYS, USER_COUNTER_RETENTION_DAYS) == (90, 30)
+    assert (USAGE_RETENTION_DAYS, USER_COUNTER_RETENTION_DAYS) == (90, 35)
     assert isinstance(date.today(), date)

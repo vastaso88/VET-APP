@@ -139,8 +139,9 @@ La misura di precisione (66 frasi per lingua) richiede la chiave di valutazione.
   molto richiesto e ha esaurito le risposte disponibili per oggi. Riprova tra circa 2
   ore..." (`mode` `quota_exhausted`), non un errore;
 - **Sonnet come "fratello maggiore"** (piano approvato il 10 novembre 2026): tetto di risposte
-  scritte da Claude Sonnet al giorno per piano (`PlanLimits.daily_sonnet_answers`: Plus 1,
-  Pro 2, Ultra 3; prova e test pubblico come Pro; azzeramento alla mezzanotte dell'utente).
+  scritte da Claude Sonnet **al mese** per piano (`PlanLimits.monthly_sonnet_answers`: Plus 20,
+  Pro 45, Ultra 100; prova e test pubblico come Pro; dal 13/12/2026 era al giorno 1/2/3;
+  azzeramento il 1° del mese alle 6:00 sull'orologio dell'utente).
   `LlmBudget.admit_sonnet(...)`: oltre il tetto, o oltre la soglia di riserva del tetto in
   euro, risponde Haiku (non è un errore e non si dice all'utente); se il registro non
   risponde **fallisce chiuso** (Haiku). La scelta di quando passare a Sonnet è della chat;
@@ -149,12 +150,17 @@ La misura di precisione (66 frasi per lingua) richiede la chiave di valutazione.
   (`LLM_MONTHLY_CREDITS_USD`, default 100), per modello, ultimi 30 giorni, risposte Sonnet e
   chiamate della riserva Groq. Solo aggregati del registro, nessun utente né testo; sono
   stime dai nostri conteggi (giorni UTC), il conto esatto è nella Console Anthropic;
-- **Continuazioni**: `admit(..., counts_as_question=False)` per il messaggio che continua
-  un argomento (la risposta a un chiarimento, il "non mi ha aiutato"): non è una domanda
-  del piano e non viene fermato dalle domande finite, ma ha un tetto suo di
-  `FOLLOWUPS_PER_QUESTION` (3) volte le domande del piano. Va derivato **dallo stato della
-  conversazione sul server**, mai da un campo dell'app. SQL:
-  `scripts/setup/chat_usage_sonnet_followups.sql` (due tipi in più nei contatori);
+- **Domande del piano (dal 13/12/2026)**: nessun tetto giornaliero. `admit(user_weekly_limit,
+  user_monthly_limit)` conta **ogni** messaggio (anche la risposta a un chiarimento e il «non mi
+  ha aiutato»); `counts_as_question=False` resta solo per le urgenze a testo fisso. Settimana =
+  da venerdì 6:00 al venerdì dopo alle 6:00, mese = dal 1° alle 6:00, sull'orologio dell'utente
+  (`quota_day` in `llm_usage/models.py`: il «giorno» dei contatori comincia alle 6:00). Il conto
+  lo fa il server sommando i contatori giornalieri di `chat_user_daily_usage` (al massimo ~31
+  righe per utente, una `select`), mai da un campo dell'app. Un tetto per chat e il tetto delle
+  continuazioni non esistono più (restano come vecchi testi riconosciuti in
+  `is_limit_refusal`). Lo stato dei consumi (`usage`) è in `GET /subscription/status`. SQL:
+  `scripts/setup/chat_usage_sonnet_followups.sql` (tipi dei contatori) e
+  `scripts/setup/chat_usage_monthly_retention.sql` (contatori tenuti 35 giorni);
 - oltre il limite delle domande il messaggio dice quando riparte il conteggio e, se esiste un
   piano sopra (`PlanLimits.upgrade_to`: Plus → Pro, Pro → Ultra; mai per Ultra e per la
   prova), lo propone (`LIMIT_UPGRADE_TEXTS`). Niente crediti a pagamento;
@@ -203,7 +209,7 @@ Nuove variabili (tutte con default): `LLM_MODEL_LIGHT`, `LLM_LIGHT_FALLBACK_MODE
   numero di telefono) è personale e non entra in cache; il testo salvato in
   `chat_answer_cache.question` passa comunque dall'anonimizzatore.
 - **Retention**: funzione SQL `chat_usage_cleanup()` (llm_usage > 90 giorni,
-  chat_user_daily_usage > 30 giorni; la cache scaduta fino all'8/12/2026), schedulata da pg_cron alle 03:15 UTC
+  chat_user_daily_usage > 35 giorni (30 prima del 13/12/2026: serve un mese intero); la cache scaduta fino all'8/12/2026), schedulata da pg_cron alle 03:15 UTC
   se l'estensione è attiva (Database > Extensions > pg_cron nel pannello Supabase, una
   volta sola, poi rieseguire lo script), oppure `POST /chat/maintenance` (solo account
   sviluppatore) da uno scheduler esterno. Servizio `ChatUsageMaintenanceService`.

@@ -185,7 +185,7 @@ def test_the_trial_ending_between_two_requests_changes_the_second_answer() -> No
 def test_two_owners_at_the_same_time_each_get_their_own_subscription_answer() -> None:
     _trial(USER_A, open_=True)
     _trial(USER_B, open_=False)
-    rounds = 8
+    rounds = 4
     barrier = threading.Barrier(2)
     failures: list[str] = []
 

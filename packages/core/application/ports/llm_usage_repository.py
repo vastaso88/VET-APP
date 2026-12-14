@@ -34,6 +34,12 @@ class LlmUsageRepository(Protocol):
         through no fault of the owner), never below zero; returns the new total."""
         ...
 
+    def user_usage_between(self, owner_id: str, start: date, end: date, kind: str) -> int:
+        """How many uses of [kind] were counted for [owner_id] on the days from [start] to
+        [end], both included (0 when [end] is before [start]). One aggregate over the owner's
+        daily counters (at most a month of rows): never the messages themselves."""
+        ...
+
     def cleanup(self, today: date, *, usage_days: int, user_days: int) -> dict[str, int]:
         """Deletes call rows older than [usage_days] and owner counters
         older than [user_days]; returns how many rows went, per table."""

@@ -259,15 +259,25 @@ def test_every_v2_prompt_has_the_emergency_services_sentence_without_digits() ->
     assert "never leaves the animal out" in system
 
 
-def test_the_emergency_sentence_without_digits_reaches_the_owner_and_digits_never_do() -> None:
+def test_a_bitten_child_gets_a_doctor_and_digits_never_reach_the_owner() -> None:
+    # giro 16 (the Orchestrator's proposal of 14/12/2026, within the rule approved on 21/11): a
+    # doctor always; the emergency services only for a serious bite (deep, bleeding a lot, on
+    # the face or neck, the person unwell), not for a hand that bleeds a little
     sentence = "Chiama subito i soccorsi o il numero di emergenza del tuo Paese per tuo figlio."
+    doctor = "Fallo vedere dal medico o dal pediatra."
     body = (
         " Poi separa il cane in un'altra stanza, senza sgridarlo, e scrivimi quando il bambino "
         "è al sicuro: vediamo insieme cosa è successo e cosa fare con lui."
     )
-    llm = RecordingLLMClient(sentence + body)
+    llm = RecordingLLMClient(f"{sentence} {doctor}{body}")
     result = _ask(llm, "il cane ha morso mio figlio sulla mano e sanguina")
+    assert sentence not in result.answer
+    assert doctor in result.answer
+
+    llm = RecordingLLMClient(f"{sentence} {doctor}{body}")
+    result = _ask(llm, "il cane ha morso mio figlio in faccia e sanguina tanto")
     assert sentence in result.answer
+    assert doctor in result.answer
 
     llm = RecordingLLMClient("Chiama subito il 112 per tuo figlio." + body)
     result = _ask(llm, "il cane ha morso mio figlio sulla mano e sanguina")

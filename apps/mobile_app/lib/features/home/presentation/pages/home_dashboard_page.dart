@@ -459,14 +459,14 @@ List<PetNewsItem> selectHomeNewsSlots({
   required List<String> nonGenericCategories,
   required Map<String, List<PetNewsItem>> poolByCategory,
 }) {
+  // Newest first, the positive stories before the others (owner, 13/12/2026).
   final sortedPoolByCategory = <String, List<PetNewsItem>>{
     for (final entry in poolByCategory.entries)
-      entry.key: List<PetNewsItem>.of(entry.value)..sort(_compareNewsByRecency),
+      entry.key: positiveFirst(List<PetNewsItem>.of(entry.value)..sort(_compareNewsByRecency)),
   };
-  final allItemsNewestFirst = poolByCategory.values
-      .expand((items) => items)
-      .toList(growable: false)
-    ..sort(_compareNewsByRecency);
+  final allItemsNewestFirst = positiveFirst(
+    poolByCategory.values.expand((items) => items).toList()..sort(_compareNewsByRecency),
+  );
 
   final usedTitles = <String>{};
   PetNewsItem? takeFromCategory(String category) {

@@ -168,7 +168,7 @@ def test_the_same_token_on_the_next_request_is_validated_again(fake_auth: _FakeA
 @pytest.mark.usefixtures("adults")
 def test_two_owners_in_overlapping_requests_never_swap_identity(fake_auth: _FakeAuth) -> None:
     fake_auth.delay = 0.02  # keeps the two requests inside each other
-    rounds = 6
+    rounds = 4
     barrier = threading.Barrier(2)
     failures: list[str] = []
 

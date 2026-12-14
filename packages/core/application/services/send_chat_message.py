@@ -41,7 +41,6 @@ from packages.core.domain.conversation.title import (
     title_from_message,
 )
 from packages.core.domain.knowledge.models import EvidenceSource
-from packages.core.domain.llm_usage.models import owner_day
 from packages.core.domain.localization import translate
 from packages.core.domain.medical_record.consent_text import (
     CURRENT_VERSION,
@@ -64,11 +63,12 @@ from packages.core.domain.pet_profile.weight_measurement import (
 from packages.core.domain.safety.harmful_requests import (
     CHAT_LIMIT_TEXTS,
     LIMIT_TEXTS,
+    MONTHLY_LIMIT_TEXTS,
     QUOTA_TEXTS,
+    WEEKLY_LIMIT_TEXTS,
 )
 from packages.core.domain.subscription.limits import PlanLimits
 from packages.shared.errors.base import ConversationLimitError, ValidationError
-from packages.shared.user_clock import current_utc_offset_minutes
 
 logger = logging.getLogger(__name__)
 
@@ -99,23 +99,6 @@ def not_answered(result: ChatOrchestratorResult) -> bool:
     return result.model in _UNANSWERED_MODELS and result.state not in _ANSWERED_STATES
 
 
-def questions_today_in(conversation: Conversation, now: datetime | None = None) -> int:
-    """How many questions of the plan this chat holds on the owner's current day: the owner's
-    messages the server itself marked `counted_as_question` (a continuation, a refused turn,
-    an apology and a message from before the mark are not). Read from the stored conversation
-    only, so it cannot be raised or lowered by the app; the day is the owner's own, from the
-    phone's offset, like every other daily counter."""
-    offset = current_utc_offset_minutes()
-    today = owner_day(now or datetime.now(UTC), offset)
-    return sum(
-        1
-        for message in conversation.messages
-        if message.role == "user"
-        and message.counted_as_question
-        and owner_day(_aware(message.created_at), offset) == today
-    )
-
-
 def _limit_refusal_pattern(template: str) -> re.Pattern[str]:
     parts = re.split(r"\{[a-z_]+\}", template.strip())
     return re.compile(".+?".join(re.escape(part) for part in parts), re.DOTALL)
@@ -126,7 +109,13 @@ def _limit_refusal_pattern(template: str) -> re.Pattern[str]:
 # known by the reply that refused it.
 _LIMIT_REFUSALS = [
     _limit_refusal_pattern(text)
-    for texts in (CHAT_LIMIT_TEXTS, LIMIT_TEXTS, QUOTA_TEXTS)
+    for texts in (
+        CHAT_LIMIT_TEXTS,
+        LIMIT_TEXTS,
+        MONTHLY_LIMIT_TEXTS,
+        WEEKLY_LIMIT_TEXTS,
+        QUOTA_TEXTS,
+    )
     for text in texts.values()
 ]
 
@@ -659,7 +648,6 @@ class SendChatMessageService:
         # The questions this chat already holds today, from what the server stored (before this
         # message is added): the chat's own allowance (Pro: 15 a day per chat) never relies on
         # a number the app sends.
-        chat_questions_today = questions_today_in(conversation)
         user_message = ChatMessage(
             role="user",
             content=data.user_message.strip(),
@@ -740,11 +728,9 @@ class SendChatMessageService:
                 other_pets=self._other_pets(data.owner_id, pet_profile.id),
                 quota_exempt=(getattr(data, "owner_email", None) or "").strip().lower()
                 in self._quota_exempt_emails,
-                user_daily_limit=plan_limits.daily_questions if plan_limits else None,
-                chat_daily_limit=plan_limits.daily_questions_per_chat if plan_limits else None,
-                follow_up_limit=plan_limits.daily_follow_ups if plan_limits else None,
-                chat_questions_today=chat_questions_today,
-                sonnet_daily_limit=(plan_limits.daily_sonnet_answers if plan_limits else None),
+                user_monthly_limit=plan_limits.monthly_questions if plan_limits else None,
+                user_weekly_limit=plan_limits.weekly_questions if plan_limits else None,
+                sonnet_monthly_limit=(plan_limits.monthly_sonnet_answers if plan_limits else None),
                 upgrade_plan=plan_limits.upgrade_to if plan_limits else None,
                 escalate_health=conversation.escalate_next_health,
                 awaiting_anamnesis=conversation.awaiting_anamnesis,
@@ -801,6 +787,11 @@ class SendChatMessageService:
             other_chat_reminder=orchestrator_result.other_chat_reminder or None,
             # The app's notice of a daily limit, also when it reads the history after a restart.
             kind=LIMIT_NOTICE_KIND if orchestrator_result.mode == LIMIT_REACHED_MODE else None,
+            resets_at=(
+                orchestrator_result.limit_resets_at
+                if orchestrator_result.mode == LIMIT_REACHED_MODE
+                else None
+            ),
         )
         conversation.messages.append(reply)
         conversation.awaiting_anamnesis = orchestrator_result.awaiting_anamnesis

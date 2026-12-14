@@ -151,10 +151,15 @@ def without_unsourced_figures(
 # della ASL del tuo comune, di solito entro poche ore o al massimo entro la giornata». A time
 # limit for a report to an office is said only when a note gives it: otherwise the duty stays,
 # without it. All three in one sentence: the report, the office and the time limit.
+# Retry of giro 15: «avvisare il servizio veterinario dell'ASL… di solito entro poche ore dal
+# morso» had no report verb of the list: telling, informing and contacting count too.
 _A_REPORT = re.compile(
     r"\b(?:segnalat\w*|segnalar\w*|segnala|segnalo|segnalazion\w*|denunc\w*|notific\w*|"
-    r"reported|report it|to report|reporting|notif(?:y|ied)|melden|gemeldet|anzeigen|"
-    r"angezeigt|declare\w*|declarar\w*|declarad\w*|declaree?s?|signale\w*|signaler)\b"
+    r"avvis\w*|comunic\w*|informar\w*|informa|informat\w*|contatt\w*|"
+    r"reported|report it|to report|reporting|report|notif(?:y|ied)|inform\w*|tell|contact\w*|"
+    r"melden|gemeldet|anzeigen|angezeigt|benachrichtig\w*|mitteil\w*|kontaktier\w*|"
+    r"declare\w*|declarar\w*|declarad\w*|declaree?s?|signale\w*|signaler|prevenir|"
+    r"previen\w*|avertir|avertisse\w*|avis\w*|comunicar\w*|contactar\w*)\b"
 )
 _AN_AUTHORITY = re.compile(
     r"\b(?:asl|ats|usl|servizio veterinario|(?:al|il|del|dal) comune|polizia|carabinieri|vigili|"
@@ -173,25 +178,66 @@ _A_DEADLINE = re.compile(
     r"(?:entro|within|innerhalb(?: von)?|binnen|dans les|dans un delai de|sous|dentro de|"
     r"en un plazo de|en las)\s+"
     rf"(?:[^,.;:!?\n]{{0,30}}?\b{_TIME_UNIT}\b)"
-    rf"(?:\s+(?:o|or|oder|ou|o al massimo|or at most)\s+[^,.;:!?\n]{{0,30}}?\b{_TIME_UNIT}\b)?",
+    rf"(?:\s+(?:o|or|oder|ou|o al massimo|or at most)\s+[^,.;:!?\n]{{0,30}}?\b{_TIME_UNIT}\b)?"
+    # «… dal morso», «… of the bite»: goes with the time limit
+    r"(?:\s+(?:dal|dalla|dall'|dopo il|dopo la|from the|after the|of the|nach dem|nach der|"
+    r"apres la|apres le|de la|desde la|desde el|tras la|tras el)\s*\w+)?",
 )
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# Retry of giro 15: «The law also requires the dog to be observed for about 15 days». How long an
+# animal is kept under observation is said only when a note gives it; the duty stays.
+_UNDER_OBSERVATION = re.compile(
+    r"\b(?:osservazion\w*|osservat\w*|sorveglianz\w*|quarantena|isolamento|observ\w*|"
+    r"quarantine|surveill\w*|beobacht\w*|quarantane|cuarentena|vigilancia|vigilad\w*|"
+    r"aislamiento)\b"
+)
+# German says it before: «14 Tage beobachtet», «zwei Wochen unter Beobachtung»
+_A_PERIOD_BEFORE = re.compile(
+    r"\s+(?:(?:etwa|ungefahr|mindestens|rund)\s+)?"
+    rf"(?:\d+(?:\s*(?:-|–|bis)\s*\d+)?|{_WORD_NUMBER}|zehn|vierzehn)\s+(?:tage?n?|wochen?)"
+    r"(?:\s+lang)?(?=\s+(?:unter\s+|in\s+)?(?:beobacht\w*|quarantane))"
+)
+# «in osservazione e chiama il veterinario per due giorni»: the days belong to the call
+_ANOTHER_CLAUSE = re.compile(r"[,;:]|\b(?:e|ed|and|und|et|y|o|or|oder|ou|ma|but|aber|mais|pero)\b")
+_A_PERIOD = re.compile(
+    r"(?:,\s*|\s+)(?:per|for|wahrend|fur|pendant|durante|por|de|di)\s+"
+    r"(?:(?:circa|about|around|approximately|roughly|etwa|ungefahr|environ|unos|unas|"
+    r"aproximadamente|almeno|at least|mindestens|au moins|al menos)\s+)?"
+    rf"(?:\d+(?:\s*(?:-|–|o|or|a|to|bis|à)\s*\d+)?|{_WORD_NUMBER}|dieci|quindici|ten|"
+    r"fourteen|fifteen|zehn|vierzehn|dix|quinze|diez|quince|catorce)\s+"
+    r"(?:giorn\w*|settiman\w*|days?|weeks?|tage?n?|wochen?|jours?|semaines?|dias?|semanas?)\b"
+)
 
 
-def without_unsourced_deadlines(answer: str, sourced_text: str) -> str:
-    """The reply without the time limit of a report to an office that no note given here
-    states. Only a sentence that names the report, the office and the time limit is touched."""
+def without_unsourced_deadlines(answer: str, sourced_text: str, *, observation: bool = True) -> str:
+    """The reply without the time limit of a report to an office, and without the length of an
+    observation, that no note given here states. Only a sentence that names the report and the
+    office (or the observation) is touched. [observation]: False leaves the length of an
+    observation alone (a question that is not about a bite or the law: «osservala per 2 giorni»
+    is care advice, not a legal period)."""
     sourced = normalize_for_matching(sourced_text)
     sourced_figures = _figures(sourced)
 
     def fixed(sentence: str) -> str:
         folded = normalize_for_matching(sentence)
-        if len(folded) != len(sentence) or not (
-            _A_REPORT.search(folded) and _AN_AUTHORITY.search(folded)
-        ):
+        if len(folded) != len(sentence):
             return sentence
+        found: list[re.Match[str]] = []
+        if _A_REPORT.search(folded) and _AN_AUTHORITY.search(folded):
+            found.extend(_A_DEADLINE.finditer(folded))
+        # the length of an observation: right after the word, within a few words, no comma
+        for watch in _UNDER_OBSERVATION.finditer(folded) if observation else ():
+            period = _A_PERIOD.search(folded, watch.end(), watch.end() + 40)
+            between = folded[watch.end() : period.start()] if period else ""
+            if period and not _ANOTHER_CLAUSE.search(between):
+                found.append(period)
+        if observation:
+            found.extend(_A_PERIOD_BEFORE.finditer(folded))
+        matches = sorted(found, key=lambda m: m.start())
         pieces, last = [], 0
-        for match in _A_DEADLINE.finditer(folded):
+        for match in matches:
+            if match.start() < last:
+                continue
             phrase = match.group(0).strip(" ,")
             numbers = _figures(phrase)
             # the notes are in English: «entro 15 giorni» is sourced by «within 15 days»

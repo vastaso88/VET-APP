@@ -28,7 +28,9 @@ from packages.core.domain.conversation.attachment import ChatAttachment
 logger = logging.getLogger("vetgpt.retention")
 
 USAGE_RETENTION_DAYS = 90
-USER_COUNTER_RETENTION_DAYS = 30
+# 35, not 30: the plan counts questions and Sonnet answers per calendar month (31 days, plus the
+# owner's offset from UTC), so the counters of the whole month must still be there.
+USER_COUNTER_RETENTION_DAYS = 35
 
 
 class ChatUsageMaintenanceOutput(BaseModel):

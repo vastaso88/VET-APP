@@ -27,20 +27,6 @@
     "de": "Kostenpflichtig abonnieren",
     "fr": "S'abonner et payer"
   },
-  "planLimitsPro": {
-    "it": "15 domande per chat · 40 al giorno",
-    "en": "15 questions per chat · 40 per day",
-    "es": "15 preguntas por chat · 40 al día",
-    "de": "15 Fragen pro Chat · 40 pro Tag",
-    "fr": "15 questions par chat · 40 par jour"
-  },
-  "planLimitsUltra": {
-    "it": "20 domande per chat · 80 al giorno · 5 dispositivi",
-    "en": "20 questions per chat · 80 per day · 5 devices",
-    "es": "20 preguntas por chat · 80 al día · 5 dispositivos",
-    "de": "20 Fragen pro Chat · 80 pro Tag · 5 Geräte",
-    "fr": "20 questions par chat · 80 par jour · 5 appareils"
-  },
   "cancelButton": {
     "it": "Disdici l'abbonamento",
     "en": "Cancel subscription",

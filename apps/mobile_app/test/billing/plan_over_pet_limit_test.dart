@@ -29,7 +29,7 @@ class _FakeSource implements SubscriptionRemoteDataSource {
 
 SubscriptionStatus _status({bool testPeriod = false}) {
   PlanLimits limits(int pets) =>
-      PlanLimits(maxPets: pets, maxChatsPerPet: 2, dailyQuestions: 9, maxDevices: 2);
+      PlanLimits(maxPets: pets, maxChatsPerPet: 2, monthlyQuestions: 9, weeklyQuestions: 3, maxDevices: 2);
   return SubscriptionStatus(
     trialEndsAt: DateTime.now().add(const Duration(days: 9)),
     plan: null,

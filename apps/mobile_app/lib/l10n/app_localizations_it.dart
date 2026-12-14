@@ -432,14 +432,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String billingLimitQuestionsPerDay(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Fino a $count domande al giorno',
-      one: '1 domanda al giorno',
-    );
-    return '$_temp0';
+  String billingLimitQuestions(int perWeek, int perMonth) {
+    return '$perWeek domande a settimana · $perMonth al mese';
   }
 
   @override
@@ -448,7 +442,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Fino a $count dispositivi',
-      one: '1 dispositivo',
+      one: 'Un dispositivo alla volta (telefono, tablet o computer)',
     );
     return '$_temp0';
   }
@@ -969,8 +963,52 @@ class AppLocalizationsIt extends AppLocalizations {
   String get chatLimitNoticeLabel => 'Avviso';
 
   @override
+  String get billingQuestionsCountNote =>
+      'Contano anche le risposte alle domande di chiarimento della chat.';
+
+  @override
+  String renewalNoticesGoTo(String email) {
+    return 'Gli avvisi di rinnovo arrivano a $email.';
+  }
+
+  @override
+  String get usageMeterTitle => 'Il tuo consumo';
+
+  @override
+  String get usageQuestionsWeek => 'Domande questa settimana';
+
+  @override
+  String get usageQuestionsMonth => 'Domande questo mese';
+
+  @override
+  String get usageDeepAnswersMonth => 'Risposte approfondite questo mese';
+
+  @override
+  String usageOfTotal(int used, int limit) {
+    return '$used di $limit';
+  }
+
+  @override
+  String get usageResetsFriday => 'Si azzera venerdì alle 6:00';
+
+  @override
+  String usageResetsFirstOfMonth(String month) {
+    return 'Si azzera il 1° $month alle 6:00';
+  }
+
+  @override
+  String usageNudgeLine(String label, int used, int limit, String resets) {
+    return '$label: $used di $limit. $resets.';
+  }
+
+  @override
   String get chatLimitComposerClosed =>
-      'Per oggi in questa chat non puoi inviare altre domande.';
+      'Hai raggiunto il limite del tuo piano: non puoi inviare altre domande finché il conteggio non riparte.';
+
+  @override
+  String chatLimitComposerClosedUntil(String day, String time) {
+    return 'Hai raggiunto il limite del tuo piano: il conteggio riparte $day alle $time.';
+  }
 
   @override
   String get chatRenameTitle => 'Rinomina chat';
@@ -2753,17 +2791,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'male':
-            'Se $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-        'female':
-            'Se $name era iscritta all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-        'other':
-            'Se il microchip di $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'male':
+          'Se $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+      'female':
+          'Se $name era iscritta all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+      'other':
+          'Se il microchip di $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+    });
     return '$_temp0';
   }
 
@@ -2789,13 +2824,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'female': 'Spostata per errore? Riporta tra gli animali',
-        'other': 'Spostato per errore? Riporta tra gli animali',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'female': 'Spostata per errore? Riporta tra gli animali',
+      'other': 'Spostato per errore? Riporta tra gli animali',
+    });
     return '$_temp0';
   }
 
@@ -8032,16 +8064,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get subscribeButton => 'Abbonati e paga';
-
-  @override
-  String planLimitsPro(int perChat, int perDay) {
-    return '$perChat domande per chat · $perDay al giorno';
-  }
-
-  @override
-  String planLimitsUltra(int perChat, int perDay, int devices) {
-    return '$perChat domande per chat · $perDay al giorno · $devices dispositivi';
-  }
 
   @override
   String get cancelButton => 'Disdici l\'abbonamento';

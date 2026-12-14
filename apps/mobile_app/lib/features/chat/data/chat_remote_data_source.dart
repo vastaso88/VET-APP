@@ -28,6 +28,7 @@ class ChatSendResult {
     this.messageId,
     this.healthAnswer = false,
     this.limitReached = false,
+    this.limitResetsAt,
   });
 
   final String content;
@@ -37,6 +38,10 @@ class ChatSendResult {
   /// `mode: user_limit_reached`: no answer, [content] is the server's sentence
   /// about the daily questions (of the chat or of the plan) being used up.
   final bool limitReached;
+
+  /// With [limitReached] of a weekly or monthly allowance: when the count starts over
+  /// (`reply.resets_at`); null on a daily (legacy) refusal.
+  final DateTime? limitResetsAt;
 
   /// `reply.id`: the server's id of the answer, needed to say it did not help.
   final String? messageId;
@@ -63,6 +68,7 @@ class RemoteChatMessage {
     this.clientMessageId,
     this.aiGenerated = false,
     this.limitNotice = false,
+    this.limitResetsAt,
   });
 
   final String id;
@@ -82,6 +88,10 @@ class RemoteChatMessage {
   /// The server marked this reply as the daily-limit notice (`kind: limit_notice`): the thread
   /// shows it as a notice and, when it is today's, keeps the field closed after a restart too.
   final bool limitNotice;
+
+  /// With a weekly or monthly limit notice: when the count starts over (`resets_at`). Null on a
+  /// daily (legacy) notice: the field is closed for the rest of that day.
+  final DateTime? limitResetsAt;
 }
 
 /// A stored backend conversation as returned by `GET /conversations` (which
@@ -372,6 +382,7 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
       // A retry comes back `mode: replayed`: the reply's own mark says it is the notice.
       limitReached: json['mode'] == userLimitReachedMode ||
           reply['kind'] == limitNoticeKind,
+      limitResetsAt: DateTime.tryParse(reply['resets_at'] as String? ?? ''),
     );
   }
 
@@ -735,6 +746,7 @@ class HttpChatRemoteDataSource implements ChatRemoteDataSource {
             aiGenerated: raw['ai_generated'] as bool? ?? raw['role'] != 'user',
             clientMessageId: raw['client_message_id'] as String?,
             limitNotice: raw['kind'] == limitNoticeKind,
+            limitResetsAt: DateTime.tryParse(raw['resets_at'] as String? ?? ''),
           ),
       ],
     );
@@ -960,7 +972,9 @@ String localizedBackendMessage(String raw, {String? detail}) {
     return appL10n.chatErrorConversationLimit(max);
   }
   if (lower.startsWith('invalid_title')) return appL10n.chatErrorTitleEmpty;
-  if (lower.startsWith('conversation_empty')) return appL10n.chatErrorSummaryEmpty;
+  if (lower.startsWith('conversation_empty')) {
+    return appL10n.chatErrorSummaryEmpty;
+  }
   switch (lower) {
     case 'conversation not found':
       return appL10n.chatErrorConversationNotFound;

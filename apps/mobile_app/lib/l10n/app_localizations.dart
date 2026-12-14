@@ -66,7 +66,7 @@ import 'app_localizations_it.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -89,11 +89,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +101,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('it')
+    Locale('it'),
   ];
 
   /// No description provided for @petsConsentFullText.
@@ -842,16 +842,16 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 chat per animale} other{Fino a {count} chat per animale}}'**
   String billingLimitChatsPerPet(int count);
 
-  /// No description provided for @billingLimitQuestionsPerDay.
+  /// No description provided for @billingLimitQuestions.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 domanda al giorno} other{Fino a {count} domande al giorno}}'**
-  String billingLimitQuestionsPerDay(int count);
+  /// **'{perWeek} domande a settimana · {perMonth} al mese'**
+  String billingLimitQuestions(int perWeek, int perMonth);
 
   /// No description provided for @billingLimitDevices.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{1 dispositivo} other{Fino a {count} dispositivi}}'**
+  /// **'{count, plural, =1{Un dispositivo alla volta (telefono, tablet o computer)} other{Fino a {count} dispositivi}}'**
   String billingLimitDevices(int count);
 
   /// No description provided for @billingPricePerMonth.
@@ -1688,11 +1688,77 @@ abstract class AppLocalizations {
   /// **'Avviso'**
   String get chatLimitNoticeLabel;
 
+  /// No description provided for @billingQuestionsCountNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Contano anche le risposte alle domande di chiarimento della chat.'**
+  String get billingQuestionsCountNote;
+
+  /// No description provided for @renewalNoticesGoTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli avvisi di rinnovo arrivano a {email}.'**
+  String renewalNoticesGoTo(String email);
+
+  /// No description provided for @usageMeterTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo consumo'**
+  String get usageMeterTitle;
+
+  /// No description provided for @usageQuestionsWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Domande questa settimana'**
+  String get usageQuestionsWeek;
+
+  /// No description provided for @usageQuestionsMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Domande questo mese'**
+  String get usageQuestionsMonth;
+
+  /// No description provided for @usageDeepAnswersMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Risposte approfondite questo mese'**
+  String get usageDeepAnswersMonth;
+
+  /// No description provided for @usageOfTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'{used} di {limit}'**
+  String usageOfTotal(int used, int limit);
+
+  /// No description provided for @usageResetsFriday.
+  ///
+  /// In it, this message translates to:
+  /// **'Si azzera venerdì alle 6:00'**
+  String get usageResetsFriday;
+
+  /// No description provided for @usageResetsFirstOfMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Si azzera il 1° {month} alle 6:00'**
+  String usageResetsFirstOfMonth(String month);
+
+  /// No description provided for @usageNudgeLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{label}: {used} di {limit}. {resets}.'**
+  String usageNudgeLine(String label, int used, int limit, String resets);
+
   /// No description provided for @chatLimitComposerClosed.
   ///
   /// In it, this message translates to:
-  /// **'Per oggi in questa chat non puoi inviare altre domande.'**
+  /// **'Hai raggiunto il limite del tuo piano: non puoi inviare altre domande finché il conteggio non riparte.'**
   String get chatLimitComposerClosed;
+
+  /// No description provided for @chatLimitComposerClosedUntil.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai raggiunto il limite del tuo piano: il conteggio riparte {day} alle {time}.'**
+  String chatLimitComposerClosedUntil(String day, String time);
 
   /// No description provided for @chatRenameTitle.
   ///
@@ -13244,18 +13310,6 @@ abstract class AppLocalizations {
   /// **'Abbonati e paga'**
   String get subscribeButton;
 
-  /// No description provided for @planLimitsPro.
-  ///
-  /// In it, this message translates to:
-  /// **'{perChat} domande per chat · {perDay} al giorno'**
-  String planLimitsPro(int perChat, int perDay);
-
-  /// No description provided for @planLimitsUltra.
-  ///
-  /// In it, this message translates to:
-  /// **'{perChat} domande per chat · {perDay} al giorno · {devices} dispositivi'**
-  String planLimitsUltra(int perChat, int perDay, int devices);
-
   /// No description provided for @cancelButton.
   ///
   /// In it, this message translates to:
@@ -13422,8 +13476,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

@@ -150,8 +150,7 @@ def test_the_time_limit_of_a_report_goes_without_a_source(reply: str, expected: 
     "reply",
     [
         "È un segnale comune di stress. Di solito passa entro pochi minuti.",
-        "La morsure doit être déclarée à la mairie, et le chien est placé sous surveillance "
-        "vétérinaire pendant 15 jours.",
+        # «pendant 15 jours» without a note goes since giro 16 (test_collaudo_giro15_retry.py)
         "Debes declarar la mordedura al ayuntamiento y mantener al perro dentro de casa.",
         "Report it to the council and keep the medicine within reach.",
         "Il morso va segnalato alla ASL. Se peggiora, portalo dal veterinario entro stasera.",

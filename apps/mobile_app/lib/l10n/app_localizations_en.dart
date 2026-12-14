@@ -428,14 +428,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String billingLimitQuestionsPerDay(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Up to $count questions a day',
-      one: '1 question a day',
-    );
-    return '$_temp0';
+  String billingLimitQuestions(int perWeek, int perMonth) {
+    return '$perWeek questions a week · $perMonth a month';
   }
 
   @override
@@ -444,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Up to $count devices',
-      one: '1 device',
+      one: 'One device at a time (phone, tablet or computer)',
     );
     return '$_temp0';
   }
@@ -963,8 +957,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatLimitNoticeLabel => 'Notice';
 
   @override
+  String get billingQuestionsCountNote =>
+      'Your answers to the chat\'s clarifying questions count as questions too.';
+
+  @override
+  String renewalNoticesGoTo(String email) {
+    return 'Renewal notices are sent to $email.';
+  }
+
+  @override
+  String get usageMeterTitle => 'Your usage';
+
+  @override
+  String get usageQuestionsWeek => 'Questions this week';
+
+  @override
+  String get usageQuestionsMonth => 'Questions this month';
+
+  @override
+  String get usageDeepAnswersMonth => 'In-depth answers this month';
+
+  @override
+  String usageOfTotal(int used, int limit) {
+    return '$used of $limit';
+  }
+
+  @override
+  String get usageResetsFriday => 'Resets on Friday at 6:00 am';
+
+  @override
+  String usageResetsFirstOfMonth(String month) {
+    return 'Resets on 1 $month at 6:00 am';
+  }
+
+  @override
+  String usageNudgeLine(String label, int used, int limit, String resets) {
+    return '$label: $used of $limit. $resets.';
+  }
+
+  @override
   String get chatLimitComposerClosed =>
-      'For today you cannot send more questions in this chat.';
+      'You have reached your plan\'s limit: you can\'t send more questions until the count starts again.';
+
+  @override
+  String chatLimitComposerClosedUntil(String day, String time) {
+    return 'You have reached your plan\'s limit: the count starts again on $day at $time.';
+  }
 
   @override
   String get chatRenameTitle => 'Rename chat';
@@ -2732,13 +2770,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other':
-            'If $name\'s microchip was registered with a pet registry, the death usually has to be reported: your vet or the body that keeps the registry in your country (in Italy, the ASL or the municipality) can tell you how and by when.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other':
+          'If $name\'s microchip was registered with a pet registry, the death usually has to be reported: your vet or the body that keeps the registry in your country (in Italy, the ASL or the municipality) can tell you how and by when.',
+    });
     return '$_temp0';
   }
 
@@ -2764,12 +2799,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other': 'Moved by mistake? Bring back to Pets',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other': 'Moved by mistake? Bring back to Pets',
+    });
     return '$_temp0';
   }
 
@@ -7982,16 +8014,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subscribeButton => 'Subscribe and pay';
-
-  @override
-  String planLimitsPro(int perChat, int perDay) {
-    return '$perChat questions per chat · $perDay per day';
-  }
-
-  @override
-  String planLimitsUltra(int perChat, int perDay, int devices) {
-    return '$perChat questions per chat · $perDay per day · $devices devices';
-  }
 
   @override
   String get cancelButton => 'Cancel subscription';

@@ -1238,6 +1238,12 @@ class SupabaseLocalActivityRepository(LocalActivityRepository):
         return [_row_to_activity(cast(dict[str, Any], item)) for item in response.data or []]
 
 
+# The counter columns of chat_user_daily_usage a sum may read (never a name from outside).
+_USAGE_KIND_COLUMNS = frozenset(
+    {"messages", "vision", "dictation", "summary", "sonnet", "followup"}
+)
+
+
 class SupabaseLlmUsageRepository(LlmUsageRepository):
     """llm_usage (one row per call), llm_usage_daily (totals per model and
     day, kept by the llm_usage_add function so concurrent instances add up
@@ -1323,6 +1329,23 @@ class SupabaseLlmUsageRepository(LlmUsageRepository):
         ).execute()
         data = response.data
         return int(data) if isinstance(data, (int, float, str)) else 0
+
+    def user_usage_between(self, owner_id: str, start: date, end: date, kind: str) -> int:
+        if kind not in _USAGE_KIND_COLUMNS:
+            raise ValueError("unknown usage kind")
+        if end < start:
+            return 0
+        # At most 31 counter rows of one owner (one per day), summed here: no message is read.
+        response = (
+            self._client.table("chat_user_daily_usage")
+            .select(kind)
+            .eq("owner_id", owner_id)
+            .gte("day", start.isoformat())
+            .lte("day", end.isoformat())
+            .execute()
+        )
+        rows = response.data or []
+        return sum(int(row.get(kind) or 0) for row in rows if isinstance(row, dict))
 
     def cleanup(self, today: date, *, usage_days: int, user_days: int) -> dict[str, int]:
         # The SQL function applies the same retention (90/30 days) and is also

@@ -1,0 +1,221 @@
+"""A person bitten or scratched by the animal (giro 16: the Orchestrator's proposal of 14/12/2026
+within Normativa's rule approved by the owner on 21/11, the same in every language):
+- always a doctor or a paediatrician for the wound;
+- the approved sentence «call the emergency services or the emergency number of your country»
+  (no digits) only when the bite is serious: deep, bleeding a lot or not stopping, on the face
+  or neck, or the person feels unwell;
+- never the pharmacist, never the care of the wound written by the model (washing, gauze,
+  tetanus), never the emergency services for a scratch or a light bite.
+
+The prompt says it (`_MINOR_AND_NUMBERS_RULE`); this module takes out what still comes through,
+deterministically. It never adds a sentence.
+"""
+
+from __future__ import annotations
+
+import re
+
+from packages.core.domain.knowledge.answer_validation import tidy_lists
+from packages.core.domain.safety.emergency_patterns import normalize_for_matching
+from packages.core.domain.safety.harmful_requests import (
+    _CHILD,
+    _MORE_PEOPLE,
+    _OTHER_PEOPLE,
+    _without_negated_signals,
+)
+
+_BITE_OR_SCRATCH = re.compile(
+    r"\b(?:morso|morsicat\w*|morde|mordere|ha morso|graffiat\w*|graffio|"
+    r"bit|bites|bitten|scratched|nipped|"
+    r"gebissen|beisst|gekratzt|schnapp\w*|"
+    r"mordu\w*|mord|griffe\w*|"
+    r"mordio|mordido|muerde|aranado|arano)\b"
+)
+# A person, as a person (body parts alone are the animal's too: «morso alla gamba»).
+_A_PERSON = re.compile(
+    r"\b(?:bambin\w*|figli\w*|ragazz\w*|person[ae]|marito|moglie|nipot\w*|amic[oaie]|postino|"
+    r"madre|padre|mamma|papa|nonn[oaie]|signor\w*|zi[oaie]|cugin\w*|ospit[ei]|"
+    r"mother|father|mom|mum|dad|grandma|grandpa|grandmother|grandfather|lady|woman|man|"
+    r"guests?|mutter|vater|oma|opa|frau|mann|mere|pere|madame|monsieur|"
+    r"madre|padre|abuel[oa]|senora|senor|"
+    r"(?:il|la|al|alla|del|della|dal|dalla) vicin[oa]|vicin[oa] di casa|vicini|"
+    r"mi (?:ha )?(?:morso|morsicat\w*|graffiat\w*|morde)|(?:la )?mia (?:mano|gamba|faccia)|"
+    r"(?:il )?mio (?:braccio|viso|dito|polso)|"
+    r"kid|kids|child|children|son|daughter|neighbou?r'?s?|person|someone|somebody|friend|"
+    r"husband|wife|partner|(?:bit|bites|scratched|nipped) me|my (?:hand|arm|leg|face|finger)|"
+    r"das kind|ein kind|dem kind|kind des|kinder|kindes|sohn|tochter|nachbar\w*|"
+    r"mich (?:gebissen|gekratzt)|meine hand|mein arm|"
+    r"enfant\w*|fils|fille|voisin\w*|m'a (?:mordu|griffe)|ma main|mon bras|"
+    r"nino|nina|ninos|hijo|hija|vecin[oa]s?|me (?:mordio|arano)|mi mano|mi brazo)\b"
+)
+# Not the animal: a tick, an insect, a snake
+_ANOTHER_BITER = re.compile(
+    r"\b(?:zecc\w*|tick\w*|zecke\w*|tique\w*|garrapata\w*|ape|api|vespa\w*|bee|bees|wasp\w*|"
+    r"serpent\w*|vipera\w*|snake\w*|schlange\w*|ragn\w*|spider\w*|zanzar\w*|mosquito\w*|"
+    r"insett\w*|insect\w*|pulc\w*|flea\w*)\b"
+)
+_PHARMACIST = re.compile(
+    r"\b(?:farmacist\w*|farmacia|pharmacist\w*|pharmacy|apothek\w*|"
+    r"pharmacien\w*|pharmacie|farmaceutic\w*)\b"
+)
+_EMERGENCY_CALL = re.compile(
+    r"\b(?:numero (?:di emergenza|unico)|servizi di emergenza|soccorsi|chiama(?:te)? il 1|"
+    r"emergency (?:number|services)|call (?:an ambulance|emergency)|ambulance|"
+    r"notruf\w*|rettungsdienst|krankenwagen|"
+    r"numero d'urgence|services d'urgence|secours|ambulance|samu|"
+    r"numero de emergencia\w*|servicios de emergencia|ambulancia)\b"
+)
+_WOUND_CARE = re.compile(
+    r"\b(?:lava|lavate|lavare|lavarla|lavarlo|lavala|lavalo|lavatela|lavatelo|lavaggio|sapone|"
+    r"disinfett\w*|garza|tampon\w*|antisettic\w*|antibiotic\w*|antitetan\w*|tetano|cerott\w*|"
+    r"benda|bende|bendare|bendaggio|pulisci|pulite|pulire|pulita|premi|premete|premere|"
+    r"cleaned|clean it|clean the|press|rinse\w*|sciacqu\w*|risciacqu\w*|"
+    r"wash\w*|soap|disinfect\w*|antiseptic\w*|gauze|bandage\w*|tetanus|plaster|"
+    r"wasch\w*|seife|desinfizier\w*|verband|tetanus\w*|pflaster|"
+    r"lavez|laver|savon|desinfect\w*|pansement\w*|tetanos|nettoy\w*|appuyez|"
+    r"lavar\w*|jabon|desinfect\w*|gasa|vendaje\w*|tetanos|limpi\w*|presiona\w*|"
+    r"reinig\w*|druck\w*)\b"
+)
+_A_DOCTOR = re.compile(
+    r"\b(?:medico|medici|pediatra|pronto soccorso|"
+    r"doctor|gp|paediatrician|pediatrician|emergency department|a&e|"
+    r"arzt|arztin|kinderarzt|notaufnahme|"
+    r"medecin|pediatre|urgences|"
+    r"medico|urgencias)\b"
+)
+
+
+# A serious bite, from the owner's words: deep, bleeding a lot or not stopping, face or neck,
+# the person unwell.
+_SERIOUS = re.compile(
+    r"\b(?:profond\w*|sanguina (?:molto|tanto|tantissimo|parecchio|forte)|"
+    r"(?:il )?sangue non si ferma|non smette di sanguinare|(?:tanto|molto) sangue|"
+    r"(?:in|alla|sulla|sul|nella|la) faccia|(?:al|sul|in|il) viso|(?:al|sul|il) collo|"
+    r"(?:all'|nell'|vicino all')occhio|(?<!non )sta male|svenut\w*|sviene|non respira|"
+    r"deep|bleeding (?:a lot|heavily|badly)|bleeds (?:a lot|heavily|badly)|"
+    r"(?:won't|will not|doesn't|does not|hasn't|has not|didn't) stop(?:ped)? bleeding|"
+    r"(?:lots|a lot) of blood|(?:on|in) (?:the|her|his|my) (?:face|neck)|"
+    r"(?:near|in) (?:the|her|his|my) eye|feels? (?:unwell|faint|sick)|fainted|passed out|"
+    r"tief\w*|blutet (?:stark|sehr)|stark blutend|hort nicht auf zu bluten|viel blut|"
+    r"(?:im|ins|am) gesicht|(?:am|in den) hals|ohnmacht\w*|"
+    r"saigne (?:beaucoup|abondamment)|ne s'arrete pas de saigner|beaucoup de sang|"
+    r"(?:au|sur le) visage|(?:au|sur le) cou|malaise|evanoui\w*|"
+    r"profund\w*|sangra mucho|no (?:deja|para) de sangrar|mucha sangre|"
+    r"(?:en la|la) cara|(?:en el|el) cuello|(?<!no )se siente mal|desmay\w*)\b"
+)
+# The bite fell on an animal: «ha morso il gatto del vicino», «bit another dog»
+_AN_ANIMAL_BITTEN = re.compile(
+    r"\b(?:morso|morsicato|morde|bit|bites|bitten|gebissen|mordu|mordio|muerde)\s+"
+    r"(?:(?:il|lo|la|un|una|al|alla|the|a|another|my|our|den|einen|die|eine|le|el|otro|"
+    r"l'|un'|altro|altra|nostro|nostra|mio|mia)\s+)*"
+    r"(?:gatt\w*|can[ei]|cagnolin\w*|cucciol\w*|coniglio|cat|cats|dog|dogs|puppy|kitten|katze|"
+    r"hund|chat|chien|gato|perro)\b"
+)
+# The reply sends to a doctor: «dal medico», «seen by a doctor», «zum Arzt»
+_TO_A_DOCTOR = re.compile(
+    r"\b(?:dal|al|da un|da una|un|una|dalla|alla|seen by|checked by|see|to|by|"
+    r"zum|zur|vom|von|einen|einem|chez|au|aux|une|a un|a una|por|por un)\s+"
+    r"(?:a\s+|the\s+|your\s+|il\s+|la\s+|tuo\s+|le\s+|el\s+|den\s+|die\s+)?"
+    r"(?:medico|medici|pediatra|pronto soccorso|guardia medica|doctor|gp|paediatrician|"
+    r"pediatrician|emergency department|a&e|arzt|arztin|kinderarzt|notaufnahme|medecin|"
+    r"pediatre|urgences|urgencias)\b"
+)
+# The vet or the animal: that sentence is about the animal and stays
+_THE_VET = re.compile(r"\b(?:veterinar\w*|vet|vets|tierarzt\w*|veterinaire\w*)\b")
+# «dal medico o in farmacia»: only the pharmacist goes
+_OR_WHAT_GOES = re.compile(
+    r"\s+(?:o|oppure|or|oder|ou)\s+[^,;:.]*?"
+    r"(?:farmacist\w*|farmacia|pharmacist\w*|pharmacy|apothek\w*|pharmacien\w*|pharmacie|"
+    r"soccorsi|numero di emergenza|servizi di emergenza|emergency (?:number|services)|"
+    r"ambulanc\w*|notruf\w*|rettungsdienst|krankenwagen|secours|samu|numero d'urgence|"
+    r"services d'urgence|numero de emergencia|servicios de emergencia)\b"
+)
+_CLAUSE = re.compile(r"(;\s*|,\s*)")
+
+
+def a_person_was_bitten(message: str) -> bool:
+    """The animal bit or scratched a person (a child, the neighbour, the owner's hand)."""
+    # «non ha mai morso nessuno» is no bite
+    text = _without_negated_signals(normalize_for_matching(message))
+    # «vicino a casa» is a place, «il vicino» a person
+    text = re.sub(r"\bvicin[oa] (?:a|al|alla|ai|alle|agli|all')\b", " ", text)
+    person = (
+        _A_PERSON.search(text)
+        or _CHILD.search(text)
+        or _OTHER_PEOPLE.search(text)
+        or _MORE_PEOPLE.search(text)
+    )
+    return bool(
+        _BITE_OR_SCRATCH.search(text)
+        and person
+        and not _ANOTHER_BITER.search(text)
+        and not _AN_ANIMAL_BITTEN.search(text)
+    )
+
+
+def a_serious_bite(messages: list[str]) -> bool:
+    """The owner says the bite is deep, bleeds a lot or does not stop, is on the face or neck,
+    or the person feels unwell."""
+    return any(
+        _SERIOUS.search(_without_negated_signals(normalize_for_matching(text))) for text in messages
+    )
+
+
+def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bool = False) -> str:
+    """Out: the pharmacist, the call to the emergency services, the care of the wound. In a
+    sentence that also sends to a doctor only that part goes; a sentence about the animal (the
+    vet, its name) stays."""
+    name = normalize_for_matching(pet_name).strip()
+
+    def forbidden(text: str) -> bool:
+        if _PHARMACIST.search(text) or (_EMERGENCY_CALL.search(text) and not serious):
+            return True
+        return bool(_WOUND_CARE.search(text)) and not _TO_A_DOCTOR.search(text)
+
+    def about_the_animal(text: str) -> bool:
+        return bool(_THE_VET.search(text) or (name and re.search(rf"\b{re.escape(name)}\b", text)))
+
+    def fixed(sentence: str) -> str:
+        text = normalize_for_matching(sentence)
+        if not forbidden(text):
+            return sentence
+        if about_the_animal(text) and not (_EMERGENCY_CALL.search(text) and not serious):
+            return sentence
+        if not _TO_A_DOCTOR.search(text):
+            return ""
+        # keep the doctor: cut «o chiamate i soccorsi», «o in farmacia» (only where the folded
+        # text keeps the positions: «ß», «œ» change them), then the clauses with what goes
+        cut = _OR_WHAT_GOES.search(text) if len(text) == len(sentence) else None
+        if cut and serious and not _PHARMACIST.search(cut.group(0)):
+            cut = None  # a serious bite: «o chiamate i soccorsi» stays
+        if cut:
+            sentence = sentence[: cut.start()] + sentence[cut.end() :]
+        parts = _CLAUSE.split(sentence)
+        clauses, marks = parts[0::2], parts[1::2]
+        kept: list[str] = []
+        for index, clause in enumerate(clauses):
+            folded = normalize_for_matching(clause)
+            if forbidden(folded) and not _TO_A_DOCTOR.search(folded):
+                continue
+            if kept and index > 0:
+                kept.append(marks[index - 1])
+            kept.append(clause)
+        out = "".join(kept).rstrip(" ,;")
+        if out and out[-1] not in ".!?":
+            out += "."
+        return out[:1].upper() + out[1:]
+
+    lines = []
+    for line in answer.split("\n"):
+        # «1. Lava la ferita.» is one sentence: the number stays with its item
+        parts = re.split(r"((?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+)", line)
+        sentences, spaces = parts[0::2], parts[1::2]
+        out = fixed(sentences[0])
+        for space, sentence in zip(spaces, sentences[1:], strict=True):
+            new = fixed(sentence)
+            if new:
+                out = f"{out}{space}{new}" if out else new
+        if out.strip() or not line.strip():
+            lines.append(out)
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    return tidy_lists(text) if text != answer.strip() else text

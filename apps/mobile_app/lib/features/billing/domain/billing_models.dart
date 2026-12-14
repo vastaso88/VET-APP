@@ -29,32 +29,30 @@ class PlanLimits {
   const PlanLimits({
     required this.maxPets,
     required this.maxChatsPerPet,
-    required this.dailyQuestions,
+    required this.monthlyQuestions,
+    required this.weeklyQuestions,
     required this.maxDevices,
-    this.dailyQuestionsPerChat,
   });
 
   factory PlanLimits.fromJson(Map<String, dynamic> json) {
     return PlanLimits(
       maxPets: json['max_pets'] as int,
       maxChatsPerPet: json['max_chats_per_pet'] as int,
-      dailyQuestions: json['daily_questions'] as int,
+      monthlyQuestions: json['monthly_questions'] as int,
+      weeklyQuestions: json['weekly_questions'] as int,
       maxDevices: json['max_devices'] as int,
-      // A backend that does not know it yet leaves it out: no limit per chat is shown then.
-      dailyQuestionsPerChat: switch (json['daily_questions_per_chat']) {
-        final int cap when cap > 0 => cap,
-        _ => null,
-      },
     );
   }
 
   final int maxPets;
   final int maxChatsPerPet;
-  final int dailyQuestions;
-  final int maxDevices;
 
-  /// Questions a day inside one chat (Pro and Ultra); null = no cap per chat.
-  final int? dailyQuestionsPerChat;
+  /// Questions a calendar month for the whole account.
+  final int monthlyQuestions;
+
+  /// Questions a calendar week (Friday 06:00 to Friday 06:00) for the whole account.
+  final int weeklyQuestions;
+  final int maxDevices;
 }
 
 /// Every feature line the plan screens can show; the wording lives in the
@@ -67,24 +65,20 @@ enum PlanFeatureId {
   includedNearbyServices,
   limitPets,
   limitChatsPerPet,
-  limitQuestionsPerDay,
+  limitQuestions,
   limitDevices,
-
-  /// Pro and Ultra say their questions in one line (and Ultra its devices too).
-  limitsPro,
-  limitsUltra,
 }
 
 /// One line in a plan's "what's included" list. [count] fills the number of
 /// the limit lines; [perChat] and [devices] the other numbers of the lines
 /// that hold more than one.
 class PlanFeature {
-  const PlanFeature(this.id, {this.count = 0, this.perChat = 0, this.devices = 0});
+  const PlanFeature(this.id, {this.count = 0, this.perWeek = 0, this.perMonth = 0});
 
   final PlanFeatureId id;
   final int count;
-  final int perChat;
-  final int devices;
+  final int perWeek;
+  final int perMonth;
 
   String get label {
     final l10n = appL10n;
@@ -96,35 +90,22 @@ class PlanFeature {
       PlanFeatureId.includedNearbyServices => l10n.billingIncludedNearbyServices,
       PlanFeatureId.limitPets => l10n.billingLimitPets(count),
       PlanFeatureId.limitChatsPerPet => l10n.billingLimitChatsPerPet(count),
-      PlanFeatureId.limitQuestionsPerDay => l10n.billingLimitQuestionsPerDay(count),
+      PlanFeatureId.limitQuestions => l10n.billingLimitQuestions(perWeek, perMonth),
       PlanFeatureId.limitDevices => l10n.billingLimitDevices(count),
-      PlanFeatureId.limitsPro => l10n.planLimitsPro(perChat, count),
-      PlanFeatureId.limitsUltra => l10n.planLimitsUltra(perChat, count, devices),
     };
   }
 
-  /// The limit lines of the plan [tier], in display order. The numbers are
-  /// always the backend's; the words of Pro and Ultra are the ones the owner
-  /// approved on 2026-11-25. Plus has no cap per chat: its lines do not change.
+  /// The limit lines of a plan, in display order. The numbers are always the backend's.
   static List<PlanFeature> forLimits(PlanLimits limits, {PlanTier? tier}) {
-    final perChat = limits.dailyQuestionsPerChat;
     return [
       PlanFeature(PlanFeatureId.limitPets, count: limits.maxPets),
       PlanFeature(PlanFeatureId.limitChatsPerPet, count: limits.maxChatsPerPet),
-      if (tier == PlanTier.ultra && perChat != null)
-        PlanFeature(
-          PlanFeatureId.limitsUltra,
-          perChat: perChat,
-          count: limits.dailyQuestions,
-          devices: limits.maxDevices,
-        )
-      else ...[
-        if (tier == PlanTier.pro && perChat != null)
-          PlanFeature(PlanFeatureId.limitsPro, perChat: perChat, count: limits.dailyQuestions)
-        else
-          PlanFeature(PlanFeatureId.limitQuestionsPerDay, count: limits.dailyQuestions),
-        PlanFeature(PlanFeatureId.limitDevices, count: limits.maxDevices),
-      ],
+      PlanFeature(
+        PlanFeatureId.limitQuestions,
+        perWeek: limits.weeklyQuestions,
+        perMonth: limits.monthlyQuestions,
+      ),
+      PlanFeature(PlanFeatureId.limitDevices, count: limits.maxDevices),
     ];
   }
 }

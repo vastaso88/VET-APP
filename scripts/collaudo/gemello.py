@@ -330,7 +330,7 @@ def accedi(gemello: Gemello, email: str, password: str) -> Risposta:
     )
 
 
-LIMITE_PRO = 40  # domande al giorno per account (Pro, dal 25/11/2026; 15 per chat)
+LIMITE_PRO = 310  # domande al mese per account (Pro, dal 13/12/2026; 125 a settimana)
 DOMANDA_DI_PROVA = "Quanta acqua dovrebbe bere al giorno un labrador adulto?"
 
 
@@ -403,9 +403,9 @@ def controllo(gemello: Gemello, *, domanda: bool = False) -> list[str]:
     if (
         not isinstance(limits, dict)
         or limits.get("source") != PIANO_COLLAUDO
-        or limits.get("daily_questions") != LIMITE_PRO
+        or limits.get("monthly_questions") != LIMITE_PRO
     ):
-        problems.append(f"l'account di prova non risulta Pro con {LIMITE_PRO} domande al giorno")
+        problems.append(f"l'account di prova non risulta Pro con {LIMITE_PRO} domande al mese")
     elif isinstance(status.body, dict) and status.body.get("test_period"):
         problems.append("SUBSCRIPTION_TEST_PLAN è acceso sul gemello: va spento")
     started = datetime.now(UTC).isoformat(timespec="seconds")

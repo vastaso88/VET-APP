@@ -27,11 +27,11 @@ AppLocalizations _l10n(String language) => lookupAppLocalizations(Locale(languag
 const _prices = {PlanTier.plus: '45,99 €', PlanTier.pro: '85,99 €', PlanTier.ultra: '155,99 €'};
 
 const _limits = {
-  PlanTier.plus: PlanLimits(maxPets: 4, maxChatsPerPet: 2, dailyQuestions: 9, maxDevices: 2),
+  PlanTier.plus: PlanLimits(maxPets: 2, maxChatsPerPet: 3, monthlyQuestions: 150, weeklyQuestions: 60, maxDevices: 1),
   PlanTier.pro: PlanLimits(
-      maxPets: 8, maxChatsPerPet: 4, dailyQuestions: 40, maxDevices: 3, dailyQuestionsPerChat: 15),
+      maxPets: 5, maxChatsPerPet: 4, monthlyQuestions: 310, weeklyQuestions: 125, maxDevices: 2),
   PlanTier.ultra: PlanLimits(
-      maxPets: 15, maxChatsPerPet: 6, dailyQuestions: 80, maxDevices: 5, dailyQuestionsPerChat: 20),
+      maxPets: 12, maxChatsPerPet: 6, monthlyQuestions: 750, weeklyQuestions: 300, maxDevices: 5),
 };
 
 StoreSubscription _subscription({String store = 'google', bool grantsAccess = true}) =>
@@ -118,9 +118,6 @@ void main() {
         expect(l10n.subscribeButton, text('subscribeButton'));
         expect(l10n.cancelButton, text('cancelButton'));
         expect(l10n.cancelButtonNote, text('cancelButtonNote'));
-        // The words are the reviewed ones; the numbers are the server's.
-        expect(l10n.planLimitsPro(15, 40), text('planLimitsPro'));
-        expect(l10n.planLimitsUltra(20, 80, 5), text('planLimitsUltra'));
       });
     }
   });
@@ -170,7 +167,7 @@ void main() {
     _screen(tester, const Size(400, 3000));
     await tester.pumpWidget(_app(_offers(cycle: BillingCycle.monthly)));
 
-    expect(find.textContaining('al mese'), findsNWidgets(3));
+    expect(find.textContaining('(imposte secondo lo store'), findsNWidgets(3));
     expect(find.textContaining('ogni mese, il 25/12/2026'), findsNWidgets(3));
     expect(find.textContaining('all\'anno'), findsNothing);
 
@@ -252,7 +249,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.text(_reviewed['subscribeButton']![language]!), findsNWidgets(3));
           expect(
-            find.text(_reviewed['planLimitsUltra']![language]!),
+            find.text(_l10n(language).billingLimitQuestions(300, 750)),
             findsOneWidget,
           );
           // Whole width on a narrow phone: the button is never squeezed.
@@ -266,60 +263,52 @@ void main() {
     List<String> lines(PlanTier tier, PlanLimits limits) =>
         [for (final f in PlanFeature.forLimits(limits, tier: tier)) f.label];
 
-    test('Pro says its questions per chat and per day', () {
+    test('every plan says its questions per week and per month, and its devices', () {
       expect(lines(PlanTier.pro, _limits[PlanTier.pro]!), [
-        'Fino a 8 animali',
+        'Fino a 5 animali',
         'Fino a 4 chat per animale',
-        '15 domande per chat · 40 al giorno',
-        'Fino a 3 dispositivi',
-      ]);
-    });
-
-    test('Ultra says its devices in the same line, once', () {
-      expect(lines(PlanTier.ultra, _limits[PlanTier.ultra]!), [
-        'Fino a 15 animali',
-        'Fino a 6 chat per animale',
-        '20 domande per chat · 80 al giorno · 5 dispositivi',
-      ]);
-    });
-
-    test('Plus is unchanged', () {
-      expect(lines(PlanTier.plus, _limits[PlanTier.plus]!), [
-        'Fino a 4 animali',
-        'Fino a 2 chat per animale',
-        'Fino a 9 domande al giorno',
+        '125 domande a settimana · 310 al mese',
         'Fino a 2 dispositivi',
       ]);
+      expect(lines(PlanTier.ultra, _limits[PlanTier.ultra]!), [
+        'Fino a 12 animali',
+        'Fino a 6 chat per animale',
+        '300 domande a settimana · 750 al mese',
+        'Fino a 5 dispositivi',
+      ]);
+      expect(lines(PlanTier.plus, _limits[PlanTier.plus]!), [
+        'Fino a 2 animali',
+        'Fino a 3 chat per animale',
+        '60 domande a settimana · 150 al mese',
+        'Un dispositivo alla volta (telefono, tablet o computer)',
+      ]);
+    });
+
+    test('there is no word about a day in the limit lines', () {
+      for (final tier in PlanTier.values) {
+        for (final line in lines(tier, _limits[tier]!)) {
+          expect(line.toLowerCase(), isNot(contains('giorno')));
+        }
+      }
     });
 
     test('the numbers are the server\'s, whatever they are', () {
       const changed = PlanLimits(
-          maxPets: 9, maxChatsPerPet: 5, dailyQuestions: 41, maxDevices: 4, dailyQuestionsPerChat: 17);
-      expect(lines(PlanTier.pro, changed), contains('17 domande per chat · 41 al giorno'));
-      expect(lines(PlanTier.ultra, changed),
-          contains('17 domande per chat · 41 al giorno · 4 dispositivi'));
+          maxPets: 9, maxChatsPerPet: 5, monthlyQuestions: 41, weeklyQuestions: 16, maxDevices: 4);
+      for (final tier in PlanTier.values) {
+        expect(lines(tier, changed), contains('16 domande a settimana · 41 al mese'));
+      }
     });
 
-    test('a server that does not know the limit per chat keeps the old lines', () {
-      const old = PlanLimits(maxPets: 8, maxChatsPerPet: 4, dailyQuestions: 16, maxDevices: 3);
-      expect(lines(PlanTier.pro, old),
-          containsAll(['Fino a 16 domande al giorno', 'Fino a 3 dispositivi']));
-      expect(lines(PlanTier.ultra, old),
-          containsAll(['Fino a 16 domande al giorno', 'Fino a 3 dispositivi']));
-    });
-
-    test('the limit per chat is read from the server\'s answer', () {
-      Map<String, dynamic> json(Object? perChat) => {
-            'max_pets': 8,
-            'max_chats_per_pet': 4,
-            'daily_questions': 40,
-            'max_devices': 3,
-            'daily_questions_per_chat': perChat,
-          };
-      expect(PlanLimits.fromJson(json(15)).dailyQuestionsPerChat, 15);
-      expect(PlanLimits.fromJson(json(null)).dailyQuestionsPerChat, isNull);
-      expect(PlanLimits.fromJson(json(0)).dailyQuestionsPerChat, isNull);
-      expect(PlanLimits.fromJson(json('x')).dailyQuestionsPerChat, isNull);
+    test('the limits are read from the server\'s answer', () {
+      final limits = PlanLimits.fromJson({
+        'max_pets': 8,
+        'max_chats_per_pet': 4,
+        'monthly_questions': 40,
+        'weekly_questions': 16,
+        'max_devices': 3,
+      });
+      expect((limits.weeklyQuestions, limits.monthlyQuestions), (16, 40));
     });
   });
 }
