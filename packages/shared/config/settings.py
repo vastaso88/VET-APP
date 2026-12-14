@@ -452,6 +452,10 @@ class Settings(BaseSettings):
     # The 112 line for a hurt person under v2: removed by the owner (2026-11-20), kept as an
     # option only.
     chat_person_hurt_line: bool = Field(default=False, alias="CHAT_PERSON_HURT_LINE")
+    # Giro 17, proposal B (Orchestrator, 14/12/2026): a question on the law or a serious bite is
+    # written at once without reasoning (2.6-3.9 s) instead of a reasoned writing that ran out of
+    # budget at 1650 tokens in ~9 s with the second writing beside it. Off: to compare on the twin.
+    chat_quick_law_writing: bool = Field(default=False, alias="CHAT_QUICK_LAW_WRITING")
     situation_coverage_target: float = Field(default=0.85, alias="SITUATION_COVERAGE_TARGET")
     interview_max_questions: int = Field(default=3, alias="INTERVIEW_MAX_QUESTIONS")
     # "rules" (default): the dependency-free rule-based anonymizer.
