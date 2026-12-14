@@ -223,6 +223,7 @@ from packages.core.domain.pet_profile.weight_measurement import WeightDiarySpan,
 from packages.core.domain.pet_profile.weight_period import without_a_wrong_period
 from packages.core.domain.safety.bitten_person import (
     EMERGENCY_LINE,
+    a_bite_that_happened,
     a_person_was_bitten,
     a_person_was_bitten_not_scratched,
     a_serious_bite,
@@ -230,8 +231,11 @@ from packages.core.domain.safety.bitten_person import (
     says_the_emergency_call_outright,
     sends_the_person_to_a_doctor,
     the_person_was_already_seen,
+    the_pet_only_bit,
     with_the_doctor_line,
     with_the_emergency_line,
+    with_the_owners_kin,
+    without_a_hurry_for_the_vet,
     without_a_person_called_a_puppy,
     without_the_fixed_emergency_sentences,
 )
@@ -2069,8 +2073,11 @@ class ChatOrchestrator:
             data.user_message,
             *(m.content for m in data.conversation_history if m.role == "user"),
         ]
-        # only the messages that tell the bite: «Briciola sanguina» later is the dog's blood
-        bites = [text for text in this_chat if a_person_was_bitten(text)]
+        # only the messages that tell the bite: «Briciola sanguina» later is the dog's blood; and
+        # a bite that happened (Normativa, section 8: never a habit, a game, a bite of years ago)
+        bites = [
+            text for text in this_chat if a_person_was_bitten(text) and a_bite_that_happened(text)
+        ]
         if (
             not self._answer_v2
             # a reply the model wrote: never a limit, a quota text or a guard's fixed text
@@ -2116,7 +2123,11 @@ class ChatOrchestrator:
             data.user_message,
             *(m.content for m in data.conversation_history if m.role == "user"),
         ]
-        bites = [text for text in told if a_person_was_bitten_not_scratched(text)]
+        bites = [
+            text
+            for text in told
+            if a_person_was_bitten_not_scratched(text) and a_bite_that_happened(text)
+        ]
         if (
             any(the_person_was_already_seen(text) for text in told)
             or not self._answer_v2
@@ -5984,6 +5995,14 @@ class ChatOrchestrator:
         ):
             # retry of giro 18 (lip 2): «il bambino ha bisogno di un adulto adesso» to the parent
             answer_text = without_an_adult_for_an_adult(answer_text)
+        told = [message, *(m.content for m in data.conversation_history if m.role == "user")]
+        if the_pet_only_bit(told, data.pet_name or "") and not any(
+            is_exposure(text) for text in told
+        ):
+            # retry of giro 20 (sorella2): no urgency at the vet for a dog that only bit
+            answer_text = without_a_hurry_for_the_vet(answer_text)
+        if normalize_language(data.language) == "it":
+            answer_text = with_the_owners_kin(answer_text, told)
         if is_minor_writing(message):
             # the second twelve-year-old: «call an adult» three times in a row
             answer_text = self._fixed_text(ADULT_FIRST, data) + without_a_second_adult_call(

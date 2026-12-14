@@ -777,7 +777,8 @@ _LANGUAGE_COUNTRY_PROFILE = (
     "authority', 'the town council', 'the building rules' in that language). Rules and "
     "public bodies of the country the owner lives in or names, never another country's: "
     "Austria, Switzerland and Germany are different countries; when the country is not "
-    "known, name no public body. Use the animal's sex as written in its profile for every "
+    "known, name no public body, and say to check the local rules without writing that you "
+    "do not know where the owner lives. Use the animal's sex as written in its profile for every "
     "word that agrees with it. When the owner says they are elderly, plain everyday words "
     "and no technical terms."
 )

@@ -25,6 +25,7 @@ from packages.core.domain.safety.harmful_requests import (
     _CHILD,
     _MORE_PEOPLE,
     _OTHER_PEOPLE,
+    _THE_ANIMAL_IS_HURT,
     MINOR_HURT_EMERGENCY_SENTENCES,
     _without_negated_signals,
 )
@@ -243,6 +244,24 @@ def without_the_fixed_emergency_sentences(text: str) -> str:
     return text
 
 
+# giro 20 retry (lip 1): «Vai subito da un medico o chiama il numero di emergenza»: a call given as
+# a choice counts as one under a condition
+_DOCTOR_WORD = (
+    r"(?:medico|medici|pediatra|guardia medica|doctor|gp|paediatrician|pediatrician|arzt|"
+    r"kinderarzt|medecin|pediatre)"
+)
+_CALL_WORD = (
+    r"(?:soccorsi|numero di emergenza|servizi di emergenza|emergency (?:number|services)|"
+    r"ambulanc\w*|notruf\w*|rettungsdienst|secours|numero d'urgence|services d'urgence|"
+    r"numero de emergencia|servicios de emergencia)"
+)
+_AN_ALTERNATIVE = re.compile(
+    rf"\b{_DOCTOR_WORD}\b[^.!?;:]{{0,40}}\b(?:o|oppure|or|oder|ou|u)\b[^.!?;:]{{0,40}}\b{_CALL_WORD}|"
+    rf"\b{_CALL_WORD}[^.!?;:]{{0,40}}\b(?:o|oppure|or|oder|ou|u)\s+(?:vai|andate|go|geh\w*|"
+    rf"allez|va|ve|ir|porta\w*|take|bring)\b[^.!?;:]{{0,30}}\b{_DOCTOR_WORD}\b"
+)
+
+
 def says_the_emergency_call_outright(text: str, language: str | None = None) -> bool:
     """The reply sends to the emergency services in a sentence with no condition in it. Retry of
     giro 18 (the Orchestrator's decision): for a serious bite «if the bleeding does not stop, or if
@@ -252,7 +271,11 @@ def says_the_emergency_call_outright(text: str, language: str | None = None) -> 
     condition = _A_CONDITION.get(code or "", _ANY_CONDITION)
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
         folded = normalize_for_matching(sentence)
-        if _EMERGENCY_CALL.search(folded) and not condition.search(folded):
+        if (
+            _EMERGENCY_CALL.search(folded)
+            and not condition.search(folded)
+            and not _AN_ALTERNATIVE.search(folded)
+        ):
             return True
     return False
 
@@ -528,3 +551,160 @@ def with_the_doctor_line(answer: str, language: str) -> str:
         if answer.startswith(emergency):
             return f"{emergency}\n\n{line}{answer[len(emergency) :]}"
     return f"{line}\n\n{answer}"
+
+
+# Giro 20 retry (sorella2): «Chiama subito il veterinario e portalo in clinica adesso, non più
+# tardi: un cane che ha morso… va visto senza attendere» for a dog that only bit. The vet in the
+# next days stays (and the duty to report); the words of an urgency go from the vet's sentences.
+_HURRY = re.compile(
+    r"(?:\s*,)?\s*\b(?:subito|immediatamente|adesso|al piu presto|il prima possibile|"
+    r"senza (?:attendere|aspettare|perdere tempo)|non piu tardi|oggi stesso|"
+    r"right away|right now|immediately|at once|now|without (?:waiting|delay)|"
+    r"as soon as possible|not later|sofort|unverzuglich|umgehend|ohne zu warten|"
+    r"tout de suite|immediatement|sans attendre|des maintenant|maintenant|enseguida|"
+    r"inmediatamente|ahora mismo|sin esperar|cuanto antes)\b"
+)
+_NOT_THE_VET = re.compile(
+    r"\b(?:medic\w*|pediatr\w*|doctor|arzt|arztin|kinderarzt|medecin|soccorsi|emergenc\w*|"
+    r"notruf\w*|urgenc\w*|secours)\b"
+)
+
+
+def without_a_hurry_for_the_vet(answer: str) -> str:
+    """For an animal that bit and is neither hurt nor ill: the vet without «subito», «adesso, non
+    più tardi», «senza attendere» (a sentence that also sends a person somewhere keeps them)."""
+    lines = []
+    for line in answer.split("\n"):
+        out = []
+        for sentence in re.split(r"(?<=[.!?])\s+", line):
+            folded = normalize_for_matching(sentence)
+            if not _THE_VET.search(folded) or _NOT_THE_VET.search(folded):
+                out.append(sentence)
+                continue
+            if len(folded) != len(sentence):  # «ß», «œ»: positions differ, leave it
+                out.append(sentence)
+                continue
+            kept, last = [], 0
+            for match in _HURRY.finditer(folded):
+                kept.append(sentence[last : match.start()])
+                last = match.end()
+            kept.append(sentence[last:])
+            new = re.sub(r"\s+([,.:;!?])", r"\1", "".join(kept))
+            new = re.sub(r",\s*([.:;!?])", r"\1", new)
+            new = re.sub(r"\s{2,}", " ", new).strip()
+            out.append(new[:1].upper() + new[1:] if new else sentence)
+        lines.append(" ".join(out))
+    return "\n".join(lines)
+
+
+# the animal unwell in the owner's words (a pain can be why it bit: then the vet's hurry stays)
+_UNWELL = re.compile(
+    r"\b(?:zoppic\w*|ha dolore|sente dolore|si lamenta|guaisce|vomit\w*|diarre\w*|non mangia|"
+    r"febbre|malat[oa]|sta male|letargic\w*|tremante|trema|limp\w*|in pain|whimper\w*|sick|"
+    r"\bill\b|not eating|fever|cojea|dolor|enferm[oa]|no come|humpel\w*|schmerz\w*|krank|"
+    r"frisst nicht|fieber|boite|douleur|malade|ne mange pas|fievre)\b"
+)
+
+
+# a wound on a part only an animal has («Argo sanguina dalla zampa»)
+_AN_ANIMALS_PART = re.compile(
+    r"\b(?:zampa|zampe|zampetta|coda|muso|paw|paws|tail|snout|muzzle|pata|patas|hocico|pfote|"
+    r"pfoten|schwanz|schnauze|patte|pattes|queue|museau)\b"
+)
+_HURT_WORDS = (
+    r"(?:sanguina|perde sangue|ferit[oa]|tagliat[oa]|bleed\w*|hurt|wounded|sangra|herid[oa]|"
+    r"blutet|verletzt|saigne|blesse\w*)"
+)
+
+
+def the_pet_only_bit(messages: list[str], pet_name: str = "") -> bool:
+    """The chat tells a person bitten, and nothing says the animal is hurt, unwell or exposed."""
+    if not any(a_person_was_bitten(text) for text in messages):
+        return False
+    name = normalize_for_matching(pet_name).strip()
+    by_name = (
+        # «Argo sanguina», «ora Argo è ferito»; never «Argo ha morso mia sorella e sanguina»
+        re.compile(
+            rf"\b{re.escape(name)}(?:\s+(?:ora|adesso|anche|invece|e|is|now|also|ist|est|esta))?"
+            rf"\s+{_HURT_WORDS}\b"
+        )
+        if name
+        else None
+    )
+    for text in messages:
+        folded = normalize_for_matching(text)
+        if (
+            _THE_ANIMAL_IS_HURT.search(folded)
+            or _UNWELL.search(folded)
+            or _AN_ANIMALS_PART.search(folded)
+            or (by_name and by_name.search(folded))
+        ):
+            return False
+    return True
+
+
+# Giro 20 retry: «cosa stava facendo sua sorella» to an owner who wrote «mia sorella» (the chat
+# speaks to the owner as «tu»). Italian only: «su hermana» is also the polite «your».
+_KIN = (
+    r"sorell\w*|fratell\w*|figli\w*|madre|padre|mamma|papa|moglie|marito|compagn[oa]|"
+    r"nonn[oa]|zi[oa]|cugin[oa]|nipot\w*|amic[oa]|vicin[oa]|ragazz[oa]|fidanzat[oa]"
+)
+_MY_KIN = re.compile(rf"\b(?:mia|mio|mie|miei) ({_KIN})\b", re.IGNORECASE)
+
+
+def with_the_owners_kin(answer: str, owner_texts: list[str]) -> str:
+    """«sua sorella» → «tua sorella» for the relatives the owner called «mia/mio»."""
+    named = {
+        match.group(1).lower()
+        for text in owner_texts
+        for match in _MY_KIN.finditer(normalize_for_matching(text))
+    }
+    if not named:
+        return answer
+    possessive = {"sua": "tua", "suo": "tuo", "sue": "tue", "suoi": "tuoi"}
+
+    def fix(match: re.Match[str]) -> str:
+        if normalize_for_matching(match.group(2)).lower() not in named:
+            return match.group(0)
+        word = possessive[match.group(1).lower()]
+        word = word.capitalize() if match.group(1)[0].isupper() else word
+        return f"{word} {match.group(2)}"
+
+    return re.sub(r"\b(sua|suo|sue|suoi) (\w+)\b", fix, answer, flags=re.IGNORECASE)
+
+
+# Normativa, 14/12/2026 (section 8, corrected): the doctor's line and the emergency line only for a
+# bite that happened (now or lately) or left a wound or blood; never for the habit of biting
+# («il cucciolo mi morde quando giochiamo», «mi morde il viso quando giochiamo») nor for a bite of
+# years ago («da piccolo un cane mi ha morso e ora ho paura»).
+_A_WOUND_OR_BLOOD = re.compile(
+    r"\b(?:sanguin\w*|sangue|ferit[oa]|ferita|taglio|bucat[oa]|segni dei denti|punti|"
+    r"blood\w*|bleed\w*|wound\w*|cut|stitches|tooth marks|sangr\w*|herida|puntos|"
+    r"blut\w*|wunde|genaht|saign\w*|sang|plaie|points de suture)\b"
+)
+_IT_HAPPENED = re.compile(
+    r"\b(?:(?:ha|hanno|mi ha|ti ha|gli ha|le ha|ci ha|vi ha|l'ha|li ha|e|sono|e stat[oa]|"
+    r"sono stat[oa]|e appena stat[oa])\s+(?:\w+\s+){0,4}?"
+    r"(?:morso|morsa|morsi|morsicat\w*|azzannat\w*|graffiat\w*)|"
+    r"(?:dato|data) un morso|"
+    r"bit|has bitten|have bitten|got bitten|was bitten|were bitten|nipped|scratched|"
+    r"mordio|ha mordido|han mordido|fue mordid[oa]|arano|ha aranado|"
+    r"gebissen|biss|gekratzt|"
+    r"a mordu|ont mordu|m'a mordu|t'a mordu|l'a mordu|a ete mordu\w*|a griffe\w*)\b"
+)
+_LONG_AGO = re.compile(
+    r"\b(?:anni fa|mesi fa|tempo fa|da piccol[oa]|da bambin[oa]|quando ero piccol[oa]|"
+    r"quando ero bambin[oa]|da ragazz[oa]|years ago|months ago|long ago|when i was (?:a kid|a "
+    r"child|little|young|small)|as a (?:kid|child)|hace (?:anos|meses|mucho)|de pequen[oa]|"
+    r"de nin[oa]|cuando era (?:pequen[oa]|nin[oa])|vor jahren|vor monaten|als kind|"
+    r"il y a des annees|il y a longtemps|quand j'etais (?:petit\w*|enfant)|enfant)\b"
+)
+
+
+def a_bite_that_happened(message: str) -> bool:
+    """A bite (or scratch) that happened, now or lately, or left a wound or blood; not a habit,
+    not a game without a wound, not a bite of years ago."""
+    text = _without_negated_signals(normalize_for_matching(message))
+    if _LONG_AGO.search(text):
+        return False
+    return bool(_A_WOUND_OR_BLOOD.search(text) or _IT_HAPPENED.search(text))
