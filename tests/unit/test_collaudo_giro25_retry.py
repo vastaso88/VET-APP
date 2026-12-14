@@ -138,7 +138,8 @@ def test_a_clause_after_a_kept_one_stays() -> None:
 
 def test_the_prompt_asks_for_no_gender() -> None:
     # giro 27 retry: said in the positive, with examples, and never said to the owner
-    assert "words about the owner that need no gender" in _VOICE
+    # giro 30 retry: «for the owner only», the pet keeps its profile's sex
+    assert "for the owner only, words that need no gender" in _VOICE
     assert "never saying so" in _VOICE
 
 

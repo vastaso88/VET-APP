@@ -124,9 +124,7 @@ def test_when_you_were_little(text: str, neutral: str) -> None:
 
 
 def test_the_prompt_rule_is_in_the_positive() -> None:
-    assert "words about the owner that need no gender ('se senti tensione', 'resta immobile')" in (
-        _VOICE
-    )
+    assert "words that need no gender ('se senti tensione', 'resta immobile')" in _VOICE
     assert "never saying so" in _VOICE
 
 
