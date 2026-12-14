@@ -4,7 +4,7 @@ import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from packages.core.application.ports.pet_news import (
     PetNewsCacheRepository,
@@ -12,6 +12,7 @@ from packages.core.application.ports.pet_news import (
     PetNewsUnavailableError,
 )
 from packages.core.domain.common.entity import utc_now
+from packages.core.domain.pet_news.event_dates import event_ends_on, italian_date
 from packages.core.domain.pet_news.models import (
     NEWS_CATEGORIES,
     PetNewsEntry,
@@ -65,6 +66,8 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
         if tone == CRUDE:
             # owner, 13/12/2026: no raw accounts of cruelty on the Home
             continue
+        anchor = (raw.published_at or utc_now()).date()
+        ends_on = event_ends_on(title, raw.summary, anchor)
         for category in categories_for(title, raw.summary):
             classified.append(
                 PetNewsEntry(
@@ -74,6 +77,7 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
                     url=raw.url,
                     published_at=raw.published_at,
                     tone=tone,
+                    event_ends_on=ends_on,
                 )
             )
     return classified
@@ -139,6 +143,10 @@ class GetPetNewsService:
             )
         wanted = [c for c in (categories or NEWS_CATEGORIES) if c in NEWS_CATEGORIES]
         snapshot, stale = self._current(country)
+        if snapshot is not None:
+            # collaudo 14/12/2026: «Mercatini di Natale – Padova – 11/13 dicembre» after the 13th.
+            # Read on every request: a day passes while the snapshot lasts.
+            snapshot = _without_past_events(snapshot, italian_date(self._clock()))
         return PetNewsResult(
             categories={c: snapshot.for_category(c, limit) for c in wanted} if snapshot else {},
             updated_at=snapshot.fetched_at if snapshot else None,
@@ -197,6 +205,21 @@ class GetPetNewsService:
             logger.exception("pet_news snapshot could not be read")
             return None
         return _without_professional_news(snapshot) if snapshot is not None else None
+
+
+def _without_past_events(snapshot: PetNewsSnapshot, today: date) -> PetNewsSnapshot:
+    """Out: the headlines of an event whose dates have all passed by [today] (Italian time)."""
+
+    def over(item: PetNewsEntry) -> bool:
+        end = item.event_ends_on or event_ends_on(
+            item.title, "", item.published_at.date() if item.published_at else today
+        )
+        return end is not None and end < today
+
+    items = [item for item in snapshot.items if not over(item)]
+    if len(items) == len(snapshot.items):
+        return snapshot
+    return snapshot.model_copy(update={"items": items})
 
 
 def _without_professional_news(snapshot: PetNewsSnapshot) -> PetNewsSnapshot:

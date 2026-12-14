@@ -88,7 +88,14 @@ def without_english_capitals(answer: str, language: str | None) -> str:
     return _ENGLISH_CAPITALS.sub(translated, answer)
 
 
+# Collaudo giro 23 (sorella2): «Appena la ferita è sotto controllo, ffalla vedere da un medico».
+# No Italian word opens on a doubled consonant: one of the two goes.
+_DOUBLED_OPENING = re.compile(r"(?<![\w'’])([bcdfglmnpqrstvz])\1(?=[aeiouàèéìòù])")
+
+
 def without_known_slips(answer: str, language: str | None) -> str:
+    if language == "it":
+        answer = _DOUBLED_OPENING.sub(r"\1", answer)
     for pattern, right in _BY_LANGUAGE.get(language or "", ()):
 
         def keep_case(match: re.Match[str], right: str = right) -> str:

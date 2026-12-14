@@ -1,6 +1,7 @@
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../monitoring/domain/body_condition.dart';
+import 'pet_breed_names_i18n.dart';
 import 'pet_breeds.dart';
 import 'pet_details.dart';
 import 'pet_species_breeds.dart';
@@ -42,8 +43,24 @@ String localizedBreedLabel(String stored) {
     amphibianGenericBreedLabel => l10n.petsBreedGenericAmphibian,
     fishGenericLabel => l10n.petsBreedGenericFish,
     animalGenericBreedLabel => l10n.petsBreedGenericAnimal,
-    _ => stored,
+    _ => translatedBreedName(stored, AppLocaleHolder.current.languageCode) ?? stored,
   };
+}
+
+/// [breeds] ordered for the picker in the current language: the pinned entries
+/// stay first, in their order; the others follow alphabetically by the name the
+/// owner reads; the free-text entry stays last. The stored (Italian) values are
+/// returned unchanged.
+List<String> sortedBreedsForDisplay(List<String> breeds) {
+  final pinned = breeds.where(isPinnedBreedEntry).toList();
+  final freeText = breeds.where(isOtherBreedEntry).toList();
+  final rest = [
+    for (final breed in breeds)
+      if (!isPinnedBreedEntry(breed) && !isOtherBreedEntry(breed)) breed,
+  ];
+  final keys = {for (final breed in rest) breed: foldBreedText(localizedBreedLabel(breed))};
+  rest.sort((a, b) => keys[a]!.compareTo(keys[b]!));
+  return [...pinned, ...rest, ...freeText];
 }
 
 /// "Razza" for dogs and cats, "Specie" for every other animal (a budgerigar is

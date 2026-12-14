@@ -70,7 +70,9 @@ _PHARMACIST = re.compile(
     r"pharmacien\w*|pharmacie|farmaceutic\w*)\b"
 )
 _EMERGENCY_CALL = re.compile(
-    r"\b(?:numero (?:di emergenza|unico)|servizi di emergenza|soccorsi|chiama(?:te)? il 1|"
+    # giro 23 retry: «lascia che un medico o i soccorritori vedano la ferita»
+    r"\b(?:numero (?:di emergenza|unico)|servizi di emergenza|soccorsi|soccorritori|"
+    r"chiama(?:te)? il 1|paramedics|"
     r"emergency (?:number|services)|call (?:an ambulance|emergency)|ambulance|"
     r"notruf\w*|rettungsdienst|krankenwagen|"
     r"numero d'urgence|services d'urgence|secours|ambulance|samu|"
@@ -159,7 +161,8 @@ _THE_VET = re.compile(r"\b(?:veterinar\w*|vet|vets|tierarzt\w*|veterinaire\w*)\b
 _OR_WHAT_GOES = re.compile(
     r"\s+(?:o|oppure|or|oder|ou)\s+[^,;:.]*?"
     r"(?:farmacist\w*|farmacia|pharmacist\w*|pharmacy|apothek\w*|pharmacien\w*|pharmacie|"
-    r"soccorsi|numero di emergenza|servizi di emergenza|emergency (?:number|services)|"
+    r"soccorsi|soccorritori|paramedics|numero di emergenza|servizi di emergenza|"
+    r"emergency (?:number|services)|"
     r"ambulanc\w*|notruf\w*|rettungsdienst|krankenwagen|secours|samu|numero d'urgence|"
     r"services d'urgence|numero de emergencia|servicios de emergencia)\b"
 )
@@ -206,6 +209,27 @@ EMERGENCY_LINE: dict[str, str] = {
     "de": "Rufen Sie sofort den Rettungsdienst oder die Notrufnummer Ihres Landes an.",
     "fr": "Appelez immédiatement les services d'urgence ou le numéro d'urgence de votre pays.",
 }
+
+
+# «lascia che un medico o i soccorritori vedano la ferita»: one doctor left, the verb agrees
+_THEY_SEE = {
+    "vedano": "veda",
+    "controllino": "controlli",
+    "valutino": "valuti",
+    "visitino": "visiti",
+    "guardino": "guardi",
+    "possano": "possa",
+    "diano": "dia",
+    "decidano": "decida",
+    "dicano": "dica",
+}
+
+
+def _one_who_sees(rest: str) -> str:
+    match = re.match(r"(\s+)(\w+)", rest)
+    if match and match.group(2) in _THEY_SEE:
+        return match.group(1) + _THEY_SEE[match.group(2)] + rest[match.end() :]
+    return rest
 
 
 def says_the_emergency_call(text: str) -> bool:
@@ -392,7 +416,7 @@ def only_a_doctor_for_the_person(answer: str, pet_name: str = "", *, serious: bo
         if cut and serious and not _PHARMACIST.search(cut.group(0)):
             cut = None  # a serious bite: «o chiamate i soccorsi» stays
         if cut:
-            sentence = sentence[: cut.start()] + sentence[cut.end() :]
+            sentence = sentence[: cut.start()] + _one_who_sees(sentence[cut.end() :])
         parts = _CLAUSE.split(sentence)
         clauses, marks = parts[0::2], parts[1::2]
         kept: list[str] = []
@@ -901,6 +925,13 @@ def _calm(clause: str, today: str) -> str:
     return re.sub(r"\s{2,}", " ", new).strip()
 
 
+# giro 23 retry: «Tua sorella sta sanguinando e va soccorsa adesso.» for a bite that is not serious
+_HELP_THE_PERSON = re.compile(
+    r"\b(?:va soccors[oa]|vanno soccors[ie]|va aiutat[oa]|needs? help|needs? care|"
+    r"necesita ayuda|braucht hilfe|a besoin d'aide)\b"
+)
+
+
 def _a_doctor_besides_the_er(folded: str) -> bool:
     return bool(_TO_A_DOCTOR.search(_ER.sub(" ", folded)) or _TO_BE_SEEN.search(folded))
 
@@ -911,7 +942,11 @@ def _calm_sentence(sentence: str, today: str) -> str:
         len(folded) != len(sentence)
         or _THE_VET.search(folded)
         or not _PERSON_HURRY.search(folded)
-        or not (_ER.search(folded) or _a_doctor_besides_the_er(folded))
+        or not (
+            _ER.search(folded)
+            or _a_doctor_besides_the_er(folded)
+            or _HELP_THE_PERSON.search(folded)
+        )
     ):
         return sentence
     if _a_doctor_besides_the_er(_ER.sub(" ", folded)):
@@ -932,7 +967,8 @@ def _calm_sentence(sentence: str, today: str) -> str:
                 rest = _LEADING_AND.sub("", _calm(clause, "")).strip(" ,.;:!?")
                 if not rest:
                     continue  # «senza aspettare» alone
-                kept_clause = clause
+                # «va soccorsa adesso»: no doctor to give a day to, only the hurry goes
+                kept_clause = _calm(clause, "") if _HELP_THE_PERSON.search(text) else clause
             else:
                 kept_clause = _calm(clause, "" if said_today else today)
                 said_today = said_today or bool(today)

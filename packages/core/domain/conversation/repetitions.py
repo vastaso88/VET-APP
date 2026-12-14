@@ -171,14 +171,23 @@ _NEEDS_AN_ADULT = re.compile(
 )
 
 
+# giro 23 retry (sorella3): «Chiedi a un adulto di restare con tua sorella», to an adult
+_ASK_AN_ADULT = re.compile(
+    r"\b(?:chiedi a un adulto|chiama un adulto|cerca un adulto|fatti aiutare da un adulto|"
+    r"ask an adult|get an adult|find an adult|pide a un adulto|busca a un adulto|"
+    r"bitte einen erwachsenen|hol einen erwachsenen|demande a un adulte|appelle un adulte)\b"
+)
+
+
 def without_an_adult_for_an_adult(text: str) -> str:
-    """With an adult writing, the sentences that say someone needs an adult go."""
+    """With an adult writing, the sentences that say someone needs an adult (or to ask one) go."""
     out_lines: list[str] = []
     for line in text.split("\n"):
         kept = [
             s
             for s in _SENTENCE_END.split(line)
             if not _NEEDS_AN_ADULT.search(normalize_for_matching(s))
+            and not _ASK_AN_ADULT.search(normalize_for_matching(s))
         ]
         if kept or not line.strip():
             out_lines.append(" ".join(kept))

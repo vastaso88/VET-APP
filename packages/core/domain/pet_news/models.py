@@ -8,7 +8,7 @@ the text of an article and its pictures stay on the publisher's site.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlparse
 
 from pydantic import BaseModel
@@ -65,6 +65,9 @@ class PetNewsEntry(BaseModel):
     # "positive", "institutional" or "neutral" (relevance.tone_for); a copy saved before the
     # tones has none, and counts as neutral
     tone: str = "neutral"
+    # the last day of the event the headline announces, read from its title and summary when the
+    # feeds were read (pet_news.event_dates); a copy saved before has none, and its title is read
+    event_ends_on: date | None = None
 
     @property
     def dedup_key(self) -> str:
