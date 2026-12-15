@@ -561,7 +561,8 @@ async function adminFetch(
       ...(init.headers ?? {}),
     },
     cache: "no-store",
-    signal: init.signal ?? AbortSignal.timeout(path === "/admin/me" ? 8000 : 20000),
+    // Allow time for a cold API start and the sequential Supabase account checks.
+    signal: init.signal ?? AbortSignal.timeout(path === "/admin/me" ? 30000 : 20000),
   });
 }
 
