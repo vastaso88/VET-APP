@@ -580,7 +580,7 @@ function isAdminApiStatus(error: unknown, status: number): boolean {
   return error instanceof AdminApiError && error.status === status;
 }
 
-async function authenticatedAdminRequest<T>(
+export async function authenticatedAdminRequest<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
