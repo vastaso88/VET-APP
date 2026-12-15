@@ -43,13 +43,16 @@ class InstrumentedLLMClient(LLMClient):
         try:
             response = self.inner.generate(request)
         except ProviderError as exc:
+            outcome = "rate_limited" if "429" in str(exc) else "error"
+            if str(exc) == "Anthropic billing limit":
+                outcome = "billing_error"
             self._record(
                 LlmUsageEvent(
                     model=f"({request.model_class})",
                     model_class=request.model_class,
                     purpose=request.purpose,
                     duration_ms=int((time.perf_counter() - started) * 1000),
-                    outcome="rate_limited" if "429" in str(exc) else "error",
+                    outcome=outcome,
                 )
             )
             raise
