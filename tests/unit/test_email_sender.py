@@ -101,7 +101,6 @@ def test_wiring_is_off_by_default_and_a_real_provider_needs_its_settings() -> No
     assert isinstance(container._build_email_sender(), SmtpEmailSender)
 
 
-
 def test_admin_notifications_can_send_while_app_email_is_disabled() -> None:
     settings = Settings(
         _env_file=None,  # type: ignore[call-arg]

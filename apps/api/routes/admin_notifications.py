@@ -2,7 +2,7 @@
 
 import re
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -115,7 +115,7 @@ def _recipients(client: Any) -> list[str]:
         .data
     )
     if rows:
-        return rows[0]["recipients"]
+        return cast(list[str], rows[0]["recipients"])
     settings = get_container().settings
     configured = settings.admin_notification_emails or _configured_admin_emails()
     return sorted({address.strip().lower() for address in configured if address.strip()})

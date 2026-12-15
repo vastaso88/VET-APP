@@ -171,6 +171,7 @@ class Settings(BaseSettings):
         if self.admin_notification_email_enabled is None:
             return self.email_sending_enabled
         return self.admin_notification_email_enabled
+
     admin_notification_db_budget_bytes: int = Field(
         default=0, ge=0, alias="ADMIN_NOTIFICATION_DB_BUDGET_BYTES"
     )
