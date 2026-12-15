@@ -1,5 +1,6 @@
 """Administrative inbox and scheduled operational checks."""
 
+import re
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
@@ -99,10 +100,56 @@ class ReadInbox(BaseModel):
     through: Annotated[int, Field(gt=0, le=9_007_199_254_740_991)]
 
 
-def _recipients() -> list[str]:
+class EmailRecipients(BaseModel):
+    recipients: Annotated[
+        list[Annotated[str, Field(max_length=254)]], Field(min_length=1, max_length=20)
+    ]
+
+
+def _recipients(client: Any) -> list[str]:
+    rows = (
+        client.table("admin_notification_email_settings")
+        .select("recipients")
+        .eq("singleton", True)
+        .execute()
+        .data
+    )
+    if rows:
+        return rows[0]["recipients"]
     settings = get_container().settings
     configured = settings.admin_notification_emails or _configured_admin_emails()
     return sorted({address.strip().lower() for address in configured if address.strip()})
+
+
+def _email_ready(recipients: list[str]) -> bool:
+    settings = get_container().settings
+    return bool(
+        settings.admin_notification_delivery_enabled
+        and settings.smtp_host
+        and settings.email_from
+        and (not settings.smtp_username or settings.smtp_password)
+        and recipients
+    )
+
+
+@router.put("/recipients")
+def save_recipients(body: EmailRecipients) -> dict[str, list[str]]:
+    admin = _require_admin()
+    recipients = list(dict.fromkeys(address.strip().lower() for address in body.recipients))
+    if any(
+        not re.fullmatch(r"[^\s@<>,;]+@[^\s@<>,;.]+(?:\.[^\s@<>,;.]+)+", address)
+        for address in recipients
+    ):
+        raise HTTPException(status_code=422, detail="Invalid notification recipient")
+    _admin_client().table("admin_notification_email_settings").upsert(
+        {
+            "singleton": True,
+            "recipients": recipients,
+            "updated_by": admin.id,
+            "updated_at": datetime.now(UTC).isoformat(),
+        }
+    ).execute()
+    return {"recipients": recipients}
 
 
 def _mail_status(results: list[str]) -> str:
@@ -152,10 +199,10 @@ def _send(sender: EmailSender, recipients: list[str], row: dict[str, Any]) -> st
 
 def _dispatch(client: Any) -> int:
     container = get_container()
-    if not container.settings.email_sending_enabled:
+    if not container.settings.admin_notification_delivery_enabled:
         return 0
-    recipients = _recipients()
-    if not recipients:
+    recipients = _recipients(client)
+    if not _email_ready(recipients):
         return 0
     attempted = 0
     for _ in range(5):
@@ -163,7 +210,7 @@ def _dispatch(client: Any) -> int:
         if not rows:
             break
         row = rows[0]
-        status = _send(container.email_sender, recipients, row)
+        status = _send(container.admin_notification_email_sender, recipients, row)
         client.table("admin_notifications").update({"email_status": status}).eq(
             "id", row["id"]
         ).execute()
@@ -199,18 +246,13 @@ def inbox() -> dict[str, Any]:
         stamp = rule["sampled_at"]
         if stamp is None or now - datetime.fromisoformat(stamp) > timedelta(hours=3):
             rule["value"] = None
-    settings = get_container().settings
-    email_ready = bool(
-        settings.email_sending_enabled
-        and settings.smtp_host
-        and settings.email_from
-        and _recipients()
-    )
+    recipients = _recipients(client)
     return {
         "rules": rules,
         "notifications": notifications,
         "read_through": read_through,
-        "email_configured": email_ready,
+        "email_configured": _email_ready(recipients),
+        "email_recipients": recipients,
     }
 
 
@@ -265,8 +307,11 @@ def configure_rule(metric: str, body: RuleUpdate) -> dict[str, bool]:
 
 @router.post("/test")
 def test_delivery() -> dict[str, str]:
-    admin = _require_admin()
+    _require_admin()
     client = _admin_client()
+    recipients = _recipients(client)
+    if not _email_ready(recipients):
+        raise HTTPException(status_code=409, detail="Notification email is not configured")
     row = (
         client.table("admin_notifications")
         .insert(
@@ -281,7 +326,7 @@ def test_delivery() -> dict[str, str]:
         .execute()
         .data[0]
     )
-    status = _send(get_container().email_sender, [admin.email], row)
+    status = _send(get_container().admin_notification_email_sender, recipients, row)
     client.table("admin_notifications").update({"email_status": status}).eq(
         "id", row["id"]
     ).execute()
