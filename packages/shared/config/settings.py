@@ -161,7 +161,17 @@ class Settings(BaseSettings):
     # without hardcoding personal addresses in source control.
     admin_emails: StringList = Field(default=[], alias="ADMIN_EMAILS")
     admin_early_warning_enabled: bool = Field(default=False, alias="ADMIN_EARLY_WARNING_ENABLED")
+    admin_notification_email_enabled: bool | None = Field(
+        default=None, alias="ADMIN_NOTIFICATION_EMAIL_ENABLED"
+    )
     admin_notification_emails: StringList = Field(default=[], alias="ADMIN_NOTIFICATION_EMAILS")
+
+    @property
+    def admin_notification_delivery_enabled(self) -> bool:
+        if self.admin_notification_email_enabled is None:
+            return self.email_sending_enabled
+        return self.admin_notification_email_enabled
+
     admin_notification_db_budget_bytes: int = Field(
         default=0, ge=0, alias="ADMIN_NOTIFICATION_DB_BUDGET_BYTES"
     )
