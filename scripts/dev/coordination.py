@@ -1,4 +1,4 @@
-"""Draft cooperative claim registry. Requires an initialized private GitHub repo."""
+"""Draft cooperative claim registry. Requires private VET-APP and isolated coordination branch."""
 import argparse
 import base64
 import datetime as dt
@@ -65,6 +65,7 @@ def apply(state: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
             del claims[key]
         else:
             raise ValueError("Unsupported command")
+    state["revision"] = int(state.get("revision", 0)) + 1
     return state
 
 
@@ -76,13 +77,13 @@ def main() -> None:
     parser.add_argument("--session")
     parser.add_argument("--resources", nargs="*", default=[])
     args = parser.parse_args()
-    repo = os.environ.get("QUOKKA_COORD_REPO", "")
-    if not repo or repo.lower() == "vastaso88/vet-app":
-        parser.error("Set QUOKKA_COORD_REPO to the approved private coordination repository")
+    repo = os.environ.get("QUOKKA_COORD_REPO", "vastaso88/VET-APP")
+    if repo.lower() != "vastaso88/vet-app":
+        parser.error("Registry must use the approved VET-APP repository")
     endpoint = f"repos/{repo}/contents/locks.json"
     try:
         if not gh(f"repos/{repo}").get("private"):
-            raise ValueError("Registry repository must be private")
+            raise ValueError("VET-APP must be private")
         remote = gh(f"{endpoint}?ref={BRANCH}")
         state = json.loads(base64.b64decode(remote["content"]))
         if args.command == "status":
