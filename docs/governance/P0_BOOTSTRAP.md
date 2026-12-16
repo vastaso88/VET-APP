@@ -30,9 +30,12 @@ No issue backlog available from Issues. Existing product documents remain intact
 |---|---|---|
 | GOV-01 | Protocol, agent instructions, templates, draft registry CLI | Draft PR |
 | GOV-02 | Reconcile branch/PR/local activity inventory | Remote snapshot complete; human reconciliation open |
-| GOV-03 | Enable Issues / private coordination repo; GitHub Project and branch protection | Blocked: admin |
+| GOV-03 | Convert VET-APP to private; enable Issues; GitHub Project and branch protection | Blocked: admin |
 | GOV-04 | Reconcile existing product roadmap and verified Ready backlog | Pending joint review |
 | GOV-05 | Initialize isolated registry and verify CAS/concurrent claims | Pending admin/review/tests |
 | GOV-06 | Rollout and activate on all active branches | Blocked by GOV-02/03/04/05 |
 
 No PR or branch is authorized for deletion or merge by this inventory. Maintainers must declare in-flight work, select integration baseline and approve final plan. Keep current production and release workflows unchanged.
+
+## Updated decision (2026-12-16)
+Use a single private VET-APP repository, not a second PM repository. Privacy conversion and enabling Issues require admin. Draft PR #80 compares roberto into main and is currently not mergeable; main-only changes span 42 files relative to the merge base. Preserve intended changes on both sides; no force push. Exclude the isolated coordination branch from Vercel and Actions before initializing locks. Do not initialize the registry while public.
