@@ -111,6 +111,18 @@ def test_wiring_is_off_by_default_and_a_real_provider_needs_its_settings() -> No
     assert isinstance(container._build_email_sender(), SmtpEmailSender)
 
 
+def test_admin_notifications_can_send_while_app_email_is_disabled() -> None:
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        EMAIL_SENDING_ENABLED=False,
+        ADMIN_NOTIFICATION_EMAIL_ENABLED=True,
+    )
+    container = Container(settings)
+
+    assert isinstance(container.email_sender, DisabledEmailSender)
+    assert isinstance(container.admin_notification_email_sender, InMemoryEmailSender)
+
+
 def test_an_html_message_carries_its_logo_inside_it_never_as_a_link() -> None:
     """The quokka of the exit e-mails travels in the message (multipart/related, `cid:`)."""
     from email import message_from_bytes

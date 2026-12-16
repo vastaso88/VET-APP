@@ -2,6 +2,7 @@
   "regions": [
     "dub1"
   ],
+  "ignoreCommand": "bash scripts/skip-mobile-vercel-preview.sh",
   "git": {
     "deploymentEnabled": {
       "Francesco": false

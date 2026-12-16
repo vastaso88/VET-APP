@@ -18,6 +18,7 @@ from apps.api.routes.admin_common import (
     _require_admin,
     _require_scheduler_token,
 )
+from apps.api.routes.admin_notifications import run_early_warning
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 logger = logging.getLogger(__name__)
@@ -587,7 +588,14 @@ def admin_scheduler_tick(
             ).eq("id", schedule_id).execute()
             outcomes.append({"id": schedule_id, "status": "failed", "error": failure})
 
-    return {"claimed": len(schedules), "outcomes": outcomes}
+    response: dict[str, object] = {"claimed": len(schedules), "outcomes": outcomes}
+    if not schedules and get_container().settings.admin_early_warning_enabled:
+        try:
+            response["early_warning"] = run_early_warning(client)
+        except Exception as exc:
+            logger.warning("Early Warning tick failed (%s)", type(exc).__name__)
+            response["early_warning"] = {"status": "unavailable"}
+    return response
 
 
 @router.get("/scientific")
