@@ -1,3 +1,5 @@
+> Coordination: read AGENTS.md and docs/governance/DEVELOPMENT_PROTOCOL.md before any development. Existing security rules below remain binding.
+
 # VetApp (product name: Quokka)
 
 Flutter-first app for pet owners' awareness: it helps people understand and manage their animal (ethology, relationship, daily care, health, owner duties), evidence-based, not a course and no certificates (`docs/product/11_riposizionamento_consapevolezza_proprietario.md`). Flutter web/mobile client + Python/FastAPI backend.
