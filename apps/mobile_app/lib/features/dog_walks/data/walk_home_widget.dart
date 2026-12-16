@@ -354,7 +354,7 @@ Future<void> _openWidgetAction(HomeWidgetAction action) async {
       unawaited(
         navigator.push(
           MaterialPageRoute<void>(
-            builder: (_) => ReminderCreatePage(petName: matchedPet.name),
+            builder: (_) => ReminderCreatePage(petName: matchedPet.name, petId: matchedPet.id),
           ),
         ),
       );

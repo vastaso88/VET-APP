@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// The Quokka logo (approved 2026-11-04). [QuokkaLogo.full] is the head with
-/// the name under it, [QuokkaLogo.head] the head alone for small places.
-/// Decorative: the app name is always written next to it where it matters.
+import '../../design_system/tokens/app_colors.dart';
+
+/// The Quokka logo (approved 2026-11-04), always in paper colour on the dark brand
+/// ground: drawn dark on a light page the face turns into a negative. On light pages
+/// use [QuokkaHeadTile]. Decorative: the app name is written next to it where it matters.
 class QuokkaLogo extends StatelessWidget {
-  const QuokkaLogo.full({super.key, this.size = 160}) : _asset = 'assets/brand/quokka_logo.png';
-
-  const QuokkaLogo.head({super.key, this.size = 40}) : _asset = 'assets/brand/quokka_head.png';
-
   /// The head with the name, in paper colour, for the dark brand ground.
   const QuokkaLogo.fullOnDark({super.key, this.size = 160})
       : _asset = 'assets/brand/quokka_logo_paper.png';
@@ -31,6 +29,59 @@ class QuokkaLogo extends StatelessWidget {
         fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
         errorBuilder: (_, __, ___) => SizedBox(width: size, height: size),
+      ),
+    );
+  }
+}
+
+/// The head as in the app icon: paper colour on a petrol tile, for light pages
+/// (in the dark theme with a paper frame around the tile).
+class QuokkaHeadTile extends StatelessWidget {
+  const QuokkaHeadTile({super.key, this.size = 56});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.brandDeep,
+          borderRadius: BorderRadius.circular(size * 0.26),
+          // On the dark page the petrol tile would melt into the ground: a
+          // paper frame keeps the quokka on its own light-edged tile.
+          border: AppColors.isDark ? Border.all(color: AppColors.brandPaper, width: 3) : null,
+        ),
+        child: QuokkaLogo.headOnDark(size: size * 0.76),
+      ),
+    );
+  }
+}
+
+/// The head in a petrol circle with a paper frame, for a coloured ground: the
+/// frame keeps the symbol apart from what is around it, and the two colours
+/// are the same on every ground and in every theme.
+class QuokkaHeadRound extends StatelessWidget {
+  const QuokkaHeadRound({super.key, this.size = 56});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.brandDeep,
+          shape: BoxShape.circle,
+          border: Border.all(color: AppColors.brandPaper, width: 3),
+        ),
+        child: QuokkaLogo.headOnDark(size: size * 0.7),
       ),
     );
   }

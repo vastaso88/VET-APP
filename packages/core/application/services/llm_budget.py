@@ -7,18 +7,16 @@ Two kinds of budget, by what a model costs (pricing.py):
   token is 5 times an input token, a cache read a tenth of one), converted
   at LLM_USD_PER_EUR. `daily_cap_eur()` is the one place where the cap is
   decided (today a fixed LLM_DAILY_BUDGET_EUR, minimum 1 EUR a day);
-* a FREE model (Groq's free tier) has a tokens-per-day limit per model,
-  counted for the whole organization.
+* a model with no price (the local stand-in) has a tokens-per-day limit.
 
 The same rules apply to both. The chat must not discover a limit by failing:
 
 * under 80% of a model's budget (configurable) it is used normally;
-* from 80% the reserve models go first, so the main model keeps a margin
-  for when the reserves run out too;
-* at 100%, or once Groq itself answered "per day" 429 for the model, it is
-  left alone until the counter resets; when every model of a chain is in
-  that state the chat says so kindly, with the time to wait, instead of
-  "servizio non disponibile";
+* from 80% the rest is kept as a margin: of several models the ones under
+  their share go first, and Sonnet leaves the answers to Haiku;
+* at 100% the model is left alone until the counter resets; when no model
+  is left (Claude has no reserve) the chat says so kindly, with the time to
+  wait, instead of "servizio non disponibile";
 * each owner has a daily number of messages (configurable), so one account
   cannot spend the quota of everyone else. The owner's day is their own:
   the counters start over at midnight on the clock of their phone (the
@@ -33,9 +31,11 @@ serverless instance sees the same totals) and are re-read at most every
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel
@@ -45,7 +45,12 @@ from packages.core.domain.llm_usage.models import (
     ModelDailyUsage,
     next_day_start,
     next_owner_day_start,
+    next_owner_month_start,
+    next_owner_week_start,
     owner_day,
+    owner_month_start,
+    owner_week_start,
+    quota_day,
 )
 from packages.core.domain.llm_usage.pricing import (
     DEFAULT_INFERENCE_GEO,
@@ -54,25 +59,18 @@ from packages.core.domain.llm_usage.pricing import (
     spend_usd,
 )
 from packages.core.domain.localization import translate
-from packages.shared.errors.base import ProviderError, QuotaExceededError
+from packages.core.domain.subscription.limits import PlanLimits
+from packages.shared.auth_context import get_identity_memo
+from packages.shared.errors.base import ProviderError, QuotaExceededError, VetAppError
 from packages.shared.user_clock import current_utc_offset_minutes
 
 logger = logging.getLogger("vetgpt.budget")
 
 DEFAULT_RESERVE_SHARE = 0.8
-# Groq's "try again in" for a daily limit can be most of a day; anything
-# past the next counter reset is pointless to remember.
-MAX_EXHAUSTION_SECONDS = 24 * 3600
-
-# A health case takes 3-4 messages (the chat asks before it answers): the
-# replies that continue a topic are not new questions, but they are not
-# free of limit either. Per day an owner may send this many of them for each
-# question the plan allows (3 x 16 = 48 for Pro).
-FOLLOWUPS_PER_QUESTION = 3
 
 # The kinds in the owner's daily counters (chat_user_daily_usage_add_kind).
+MESSAGES_KIND = "messages"
 SONNET_KIND = "sonnet"
-FOLLOWUP_KIND = "followup"
 
 
 class QuotaExhausted(ProviderError):
@@ -90,7 +88,18 @@ class QuotaDenial(BaseModel):
     # "models_exhausted": no model of the answer chain can answer today.
     reason: str
     retry_after_seconds: int
+    # The number of the limit that was reached (a day's or a month's, see [period]).
     daily_limit: int = 0
+    # "day": the counters start over at the owner's midnight (only the deployment default);
+    # "week": on Friday at 06:00; "month": on the first of the next month (the plan's allowances,
+    # since 2026-12-13).
+    period: str = "day"
+    # With period "week" or "month": the day the count starts over on the owner's clock,
+    # so the message can name the date instead of a wait of days or weeks.
+    resets_on: date | None = None
+    # With period "week" or "month": the exact moment (UTC) the count starts over, so the app
+    # keeps the chat's field closed until then.
+    resets_at: datetime | None = None
 
 
 def parse_budgets(value: str) -> dict[str, int]:
@@ -134,8 +143,58 @@ def format_wait(seconds: int, locale: str = "it") -> str:
     return f"{hours} {unit} {conjunction} {rest} {minutes_word}"
 
 
+_DATE_PATTERNS: dict[str, str] = {
+    "it": "{d}/{m}/{y}",
+    "es": "{d}/{m}/{y}",
+    "fr": "{d}/{m}/{y}",
+    "de": "{d}.{m}.{y}",
+    "en": "{y}-{m}-{d}",
+}
+
+
+def format_reset_date(day: date | None, locale: str = "it") -> str:
+    """The day a monthly count starts over, as digits in the chat's language ("01/01/2027",
+    "1.1.2027", "2027-01-01"): no month names to translate, no ambiguity with a wait."""
+    if day is None:
+        return ""
+    pattern = _DATE_PATTERNS.get((locale or "it").split("-")[0].lower(), _DATE_PATTERNS["it"])
+    return pattern.format(d=f"{day.day:02d}", m=f"{day.month:02d}", y=day.year)
+
+
 def format_wait_it(seconds: int) -> str:
     return format_wait(seconds, "it")
+
+
+# Errors that say "the owner's request cannot be served as asked" (an id that is not theirs, a
+# limit, a missing consent...): the owner's doing or state, never a reason to give a use back.
+# Everything else (the provider, a bug, a database outage, a timeout) is ours.
+_OWNERS_OWN_ERRORS: tuple[type[BaseException], ...] = (VetAppError,)
+
+
+def is_our_failure(exc: BaseException) -> bool:
+    """True when [exc] is a failure of ours or of a provider: the service could not do its
+    work through no fault of the owner. A cancellation is the client leaving, not a failure:
+    whoever hangs up keeps what was counted."""
+    if isinstance(exc, asyncio.CancelledError | GeneratorExit | KeyboardInterrupt | SystemExit):
+        return False
+    if isinstance(exc, ProviderError):
+        return True
+    return not isinstance(exc, _OWNERS_OWN_ERRORS)
+
+
+@contextmanager
+def refund_if_our_failure(budget: LlmBudget | None) -> Iterator[None]:
+    """For the body of a service that counted an allowance: when it fails through our fault
+    the service itself gives the use back, however the request ends (the client may have left
+    already, and then nobody else would). An error that is the owner's own (refused file, a
+    limit) keeps the use; the same for anything after `commit_request_quota_uses`, which
+    leaves nothing to give back."""
+    try:
+        yield
+    except BaseException as exc:
+        if budget is not None and is_our_failure(exc):
+            budget.refund_request_quota_uses()
+        raise
 
 
 def require_feature_allowance(
@@ -148,7 +207,7 @@ def require_feature_allowance(
     language: str = "it",
 ) -> None:
     """Raises QuotaExceededError when [owner_id] has used today's [limit] of
-    [kind] ("vision", "dictation", "summary"); counts the use otherwise.
+    [kind] ("vision", "summary"); counts the use otherwise.
     No budget, no limit or an exempt account: nothing happens."""
     if budget is None:
         return
@@ -349,24 +408,6 @@ class LlmBudget:
         usage.cache_write_tokens += max(0, cache_write_tokens)
         usage.calls += 1
 
-    def note_rate_limited(
-        self, model: str, *, daily: bool, retry_after_seconds: int | None
-    ) -> None:
-        """The provider refused [model]: a daily limit marks it exhausted for
-        everyone until the provider's own retry time (or the next reset)."""
-        if not daily:
-            return
-        now = self._clock()
-        wait = min(retry_after_seconds or MAX_EXHAUSTION_SECONDS, MAX_EXHAUSTION_SECONDS)
-        until = min(now + timedelta(seconds=wait), next_day_start(now))
-        self._refresh()
-        usage = self._known.setdefault(model, ModelDailyUsage(day=self._today(), model=model))
-        usage.exhausted_until = until
-        try:
-            self._repository.mark_exhausted(model, self._today(), until)
-        except Exception:  # noqa: BLE001 - the ledger must never take the chat down
-            logger.exception("llm budget: could not record that %s is exhausted", model)
-
     # --- admission of a chat turn ---------------------------------------------------
 
     def admit(
@@ -376,50 +417,113 @@ class LlmBudget:
         models: list[str],
         exempt: bool = False,
         user_daily_limit: int | None = None,
+        user_monthly_limit: int | None = None,
+        user_weekly_limit: int | None = None,
         counts_as_question: bool = True,
     ) -> QuotaDenial | None:
         """Checked once per turn, before anything that may call a model and
         after the fixed emergency replies. Counts the owner's message only
         when the turn is admitted.
 
-        [user_daily_limit] is the owner's plan allowance and replaces the
-        deployment-wide default; unlike that default, 0 here means "none
-        allowed" (an owner without access), not "no limit".
+        A plan limits the questions per calendar WEEK ([user_weekly_limit], Friday 06:00 to the
+        next Friday 06:00) and per calendar MONTH ([user_monthly_limit]), both on the owner's
+        own clock; there is
+        no daily cap on a plan (owner decision 2026-12-13). Every message counts, a reply that
+        continues a topic like any other. The counts are made here from the owner's daily
+        counters (today's, atomic, plus the earlier days of the week and of the month), never
+        from what the app sends. 0 means "none allowed" (an owner without access).
 
-        [counts_as_question] is False for a message that CONTINUES a topic
-        (the reply to a clarifying question of the chat, or the retry after
-        "this did not help me"): only the message that opens a topic is a
-        question of the plan. The caller must derive it from the conversation's
-        own state on the server, never from anything the app sends. A
-        continuation is not stopped by the day's questions being used up (a
-        case under way is never cut off), but it has its own ceiling, three
-        times the plan's questions, and the models' quota still applies."""
+        [user_daily_limit] is only the deployment-wide default for a caller without a plan
+        (CHAT_DAILY_MESSAGE_LIMIT_PER_USER); it applies when no weekly or monthly limit is given.
+
+        [counts_as_question] is False only for a fixed emergency reply: it is never a question
+        of the plan, but the models' quota still applies."""
         try:
             self.order(models)
         except QuotaExhausted as exc:
             return QuotaDenial(
                 reason="models_exhausted", retry_after_seconds=exc.retry_after_seconds
             )
+        planned = user_monthly_limit is not None or user_weekly_limit is not None
         limit = self._user_daily_limit if user_daily_limit is None else user_daily_limit
-        unlimited = user_daily_limit is None and self._user_daily_limit <= 0
-        if exempt or unlimited or not owner_id:
+        unlimited = not planned and user_daily_limit is None and self._user_daily_limit <= 0
+        if exempt or unlimited or not owner_id or not counts_as_question:
             return None
         now = self._clock()
         offset = current_utc_offset_minutes()
-        if not counts_as_question:
-            return self._admit_follow_up(owner_id, limit, now, offset)
+        # A plan counts on the quota day (from 06:00), the default on the plain day.
+        day = quota_day(now, offset) if planned else owner_day(now, offset)
         try:
-            count = self._repository.add_user_message(owner_id, owner_day(now, offset))
+            today_count = self._repository.add_user_message(owner_id, day)
+            week_count = month_count = today_count
+            if user_weekly_limit is not None:
+                week_count += self._used_earlier(
+                    owner_id, now, offset, MESSAGES_KIND, owner_week_start(now, offset)
+                )
+            if user_monthly_limit is not None:
+                month_count += self._used_earlier(
+                    owner_id, now, offset, MESSAGES_KIND, owner_month_start(now, offset)
+                )
         except Exception:  # noqa: BLE001 - fail open: a ledger outage must not block owners
             logger.exception("llm budget: could not count the owner's message")
             return None
-        if count > limit:
-            return QuotaDenial(
+        denial: QuotaDenial | None = None
+        if user_monthly_limit is not None and month_count > user_monthly_limit:
+            denial = self._period_denial("user_limit", "month", now, offset, user_monthly_limit)
+        elif user_weekly_limit is not None and week_count > user_weekly_limit:
+            denial = self._period_denial("user_limit", "week", now, offset, user_weekly_limit)
+        elif not planned and today_count > limit:
+            denial = QuotaDenial(
                 reason="user_limit",
                 retry_after_seconds=self._seconds_until_owner_midnight(now, offset),
                 daily_limit=limit,
             )
+        if denial is not None:
+            # A refused message is not a use: the count it added is taken back at once.
+            self._give_back(owner_id, day, MESSAGES_KIND)
+            return denial
+        self._reserve(owner_id, day, MESSAGES_KIND)
         return None
+
+    def usage(self, owner_id: str, limits: PlanLimits) -> dict[str, dict[str, object]]:
+        """What the owner has used of the plan's allowances, for the usage meter
+        (`/subscription/status`): questions this week and this month, deep (Sonnet) answers
+        this month, each with its cap and the day it starts over. Read only: nothing is
+        counted. Counts come from the server's own counters."""
+        now = self._clock()
+        offset = current_utc_offset_minutes()
+        today = quota_day(now, offset)
+        week_start = owner_week_start(now, offset)
+        month_start = owner_month_start(now, offset)
+
+        def used(kind: str, first: date) -> int:
+            try:
+                return self._repository.user_usage_between(owner_id, first, today, kind)
+            except Exception:  # noqa: BLE001 - the meter must never break the status
+                logger.warning("llm budget: could not read the usage meter", exc_info=False)
+                return 0
+
+        def reset(moment: datetime) -> str:
+            return (moment.astimezone(UTC) + timedelta(minutes=offset)).date().isoformat()
+
+        return {
+            "questions_week": {
+                "used": used(MESSAGES_KIND, week_start),
+                "limit": limits.weekly_questions,
+                "resets_on": reset(next_owner_week_start(now, offset)),
+                "resets_at": next_owner_week_start(now, offset).isoformat(),
+            },
+            "questions_month": {
+                "used": used(MESSAGES_KIND, month_start),
+                "limit": limits.monthly_questions,
+                "resets_on": reset(next_owner_month_start(now, offset)),
+            },
+            "deep_answers_month": {
+                "used": used(SONNET_KIND, month_start),
+                "limit": limits.monthly_sonnet_answers,
+                "resets_on": reset(next_owner_month_start(now, offset)),
+            },
+        }
 
     def admit_feature(
         self, *, owner_id: str, kind: str, limit: int, exempt: bool = False
@@ -431,38 +535,20 @@ class LlmBudget:
             return None
         now = self._clock()
         offset = current_utc_offset_minutes()
+        day = owner_day(now, offset)
         try:
-            count = self._repository.add_user_usage(owner_id, owner_day(now, offset), kind)
+            count = self._repository.add_user_usage(owner_id, day, kind)
         except Exception:  # noqa: BLE001 - fail open: a ledger outage must not block owners
             logger.exception("llm budget: could not count the owner's %s use", kind)
             return None
         if count > limit:
+            self._give_back(owner_id, day, kind)
             return QuotaDenial(
                 reason=f"{kind}_limit",
                 retry_after_seconds=self._seconds_until_owner_midnight(now, offset),
                 daily_limit=limit,
             )
-        return None
-
-    def _admit_follow_up(
-        self, owner_id: str, question_limit: int, now: datetime, offset: int
-    ) -> QuotaDenial | None:
-        """A message that continues a topic: counted apart from the questions,
-        refused only past its ceiling (FOLLOWUPS_PER_QUESTION times the
-        plan's questions). Same fail-open as the questions: a ledger outage
-        must not cut a case under way."""
-        ceiling = question_limit * FOLLOWUPS_PER_QUESTION
-        try:
-            count = self._repository.add_user_usage(owner_id, owner_day(now, offset), FOLLOWUP_KIND)
-        except Exception:  # noqa: BLE001 - fail open, as for the questions
-            logger.exception("llm budget: could not count the owner's follow-up")
-            return None
-        if count > ceiling:
-            return QuotaDenial(
-                reason="user_limit",
-                retry_after_seconds=self._seconds_until_owner_midnight(now, offset),
-                daily_limit=question_limit,
-            )
+        self._reserve(owner_id, day, kind)
         return None
 
     def admit_sonnet(
@@ -474,10 +560,10 @@ class LlmBudget:
         exempt: bool = False,
     ) -> QuotaDenial | None:
         """May Claude Sonnet write this answer? None: yes, and it is counted
-        against the owner's allowance of today. A denial is not an error for
+        against the owner's allowance of this month. A denial is not an error for
         the owner: Haiku writes the answer instead and nobody is told.
 
-        [limit] is the plan's allowance (PlanLimits.daily_sonnet_answers);
+        [limit] is the plan's allowance per calendar month (PlanLimits.monthly_sonnet_answers);
         None means no limit (a developer account), 0 none at all. [model] is
         the Sonnet model: while the euro cap of the day is past its reserve
         share the dearer model goes first, so Sonnet is refused and Haiku
@@ -496,16 +582,94 @@ class LlmBudget:
             return None
         if limit <= 0 or not owner_id:
             return QuotaDenial(reason="sonnet_limit", retry_after_seconds=wait, daily_limit=0)
+        day = quota_day(now, offset)
         try:
-            count = self._repository.add_user_usage(owner_id, owner_day(now, offset), SONNET_KIND)
+            count = self._repository.add_user_usage(owner_id, day, SONNET_KIND)
+            count += self._used_earlier(
+                owner_id, now, offset, SONNET_KIND, owner_month_start(now, offset)
+            )
         except Exception:  # noqa: BLE001 - fail closed: Haiku answers
             logger.exception("llm budget: could not count the owner's Sonnet answer")
             return QuotaDenial(reason="sonnet_ledger", retry_after_seconds=wait, daily_limit=limit)
         if count > limit:
-            return QuotaDenial(reason="sonnet_limit", retry_after_seconds=wait, daily_limit=limit)
+            self._give_back(owner_id, day, SONNET_KIND)
+            return self._period_denial("sonnet_limit", "month", now, offset, limit)
+        self._reserve(owner_id, day, SONNET_KIND)
         return None
 
+    # --- giving a use back ----------------------------------------------------------
+
+    @staticmethod
+    def _reserve(owner_id: str, day: date, kind: str) -> None:
+        """Remembers, for the request being served, that this use was counted: if the request
+        fails through no fault of the owner it is given back (`refund_request_quota_uses`).
+        Outside a request (a job, a test calling the service directly) nothing is remembered."""
+        memo = get_identity_memo()
+        if memo is not None:
+            memo.note_quota_use((owner_id, day, kind))
+
+    def _give_back(self, owner_id: str, day: date, kind: str) -> None:
+        try:
+            self._repository.remove_user_usage(owner_id, day, kind)
+        except Exception:  # noqa: BLE001 - the ledger must never take a request down
+            # Kind only: no owner, no counts. Without scripts/setup/chat_usage_refund.sql
+            # the call fails here and the counter stays as it was.
+            logger.warning("llm budget: could not give back a %s use", kind, exc_info=False)
+
+    def refund_request_quota_uses(self) -> int:
+        """Gives back every use counted so far in the request being served (the owner received
+        nothing for them): a question, a photo reading, a summary, a Sonnet answer. The
+        model spend (llm_usage) is NOT touched: money already spent stays counted.
+        Each use is returned once, however many times this is called. Returns how many."""
+        memo = get_identity_memo()
+        if memo is None:
+            return 0
+        uses = memo.take_quota_uses()
+        for owner_id, day, kind in uses:
+            self._give_back(owner_id, day, kind)
+        return len(uses)
+
+    def commit_request_quota_uses(self) -> int:
+        """The result is saved or handed over: every use counted so far in this request becomes
+        final. From here nobody can give it back, not even a failure that comes after (a 500
+        while building the response, the client having left): otherwise a client could send a
+        question, hang up, and read the saved answer for free. Returns how many."""
+        memo = get_identity_memo()
+        return len(memo.take_quota_uses()) if memo is not None else 0
+
     # --- internals ------------------------------------------------------------------
+
+    def _used_earlier(
+        self, owner_id: str, now: datetime, offset: int, kind: str, first: date
+    ) -> int:
+        """The uses of [kind] counted from [first] (the start of the owner's week or month) to
+        YESTERDAY: today's are the atomic counter the caller just raised. One aggregate over at
+        most 30 counters."""
+        today = quota_day(now, offset)
+        if today <= first:
+            return 0
+        return self._repository.user_usage_between(owner_id, first, today - timedelta(days=1), kind)
+
+    @staticmethod
+    def _period_denial(
+        reason: str, period: str, now: datetime, offset: int, limit: int
+    ) -> QuotaDenial:
+        """The refusal of a weekly or monthly allowance: it starts over on Friday at 06:00, or on
+        the first of next month, on the owner's clock."""
+        reset = (
+            next_owner_week_start(now, offset)
+            if period == "week"
+            else next_owner_month_start(now, offset)
+        )
+        local = reset.astimezone(UTC) + timedelta(minutes=offset)
+        return QuotaDenial(
+            reason=reason,
+            retry_after_seconds=max(60, int((reset - now).total_seconds())),
+            daily_limit=limit,
+            period=period,
+            resets_on=local.date(),
+            resets_at=reset.astimezone(UTC),
+        )
 
     @staticmethod
     def _seconds_until_owner_midnight(now: datetime, offset_minutes: int) -> int:

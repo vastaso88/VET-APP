@@ -111,6 +111,31 @@ def _rules_required(exc: ContributionRulesRequiredError) -> JSONResponse:
 # open datasets (OpenStreetMap is ODbL), and serving it only as bounded,
 # distance-filtered results keeps the app a "produced work" rather than a
 # redistributed derivative database (docs/features/radar_places_overpass.md).
+#
+# The position is the owner's (where they are, or their saved place): it travels in the body
+# of `POST /places/search`, which no request log of the hosting keeps. `GET /places` stays for
+# the app builds that still use it, until they are gone (docs/security/02, 2026-11-27).
+class NearbyPlacesSearch(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    # Bounded only against absurd values; the configured maximum is checked by the service.
+    radius_km: float | None = Field(default=None, gt=0, le=20_000)
+    place_type: list[RadarPlaceType] | None = Field(default=None, max_length=50)
+    per_type_limit: int = Field(default=60, ge=1, le=400)
+
+
+@router.post("/places/search")
+def search_nearby_places(search: NearbyPlacesSearch) -> dict[str, object]:
+    """The places around a point, the point in the body: the same answer as `GET /places`."""
+    return _nearby_places(
+        search.latitude,
+        search.longitude,
+        search.radius_km,
+        search.place_type,
+        search.per_type_limit,
+    )
+
+
 @router.get("/places")
 def list_nearby_places(
     latitude: Annotated[float, Query(ge=-90, le=90)],
@@ -118,6 +143,17 @@ def list_nearby_places(
     radius_km: Annotated[float | None, Query(gt=0)] = None,
     place_type: Annotated[list[RadarPlaceType] | None, Query()] = None,
     per_type_limit: Annotated[int, Query(ge=1, le=400)] = 60,
+) -> dict[str, object]:
+    """Older app builds: the point in the address. New builds use `POST /places/search`."""
+    return _nearby_places(latitude, longitude, radius_km, place_type, per_type_limit)
+
+
+def _nearby_places(
+    latitude: float,
+    longitude: float,
+    radius_km: float | None,
+    place_type: list[RadarPlaceType] | None,
+    per_type_limit: int,
 ) -> dict[str, object]:
     container = get_container()
     user = container.auth_provider.get_current_user()

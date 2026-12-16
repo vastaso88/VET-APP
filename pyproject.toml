@@ -12,8 +12,8 @@ dependencies = [
     "httpx>=0.28.0",
     "pydantic>=2.11.0",
     "pydantic-settings>=2.10.0",
-    # Required at runtime for FastAPI's File/UploadFile (voice dictation
-    # audio upload) — FastAPI raises at request time without it, not at
+    # Required at runtime for FastAPI's File/UploadFile (chat attachments,
+    # ad photos) — FastAPI raises at request time without it, not at
     # import time, so this is easy to miss until the endpoint is hit.
     "pypdf>=5.0",
     "python-multipart>=0.0.20",
@@ -27,6 +27,12 @@ dev = [
     "mypy>=1.17.0",
     "pytest>=8.4.0",
     "ruff>=0.12.0",
+]
+# Offline radar importers only (scripts/radar/), never installed with the API:
+# DuckDB reads Overture, pyosmium reads Geofabrik's OpenStreetMap extracts.
+radar-import = [
+    "duckdb==1.5.6",
+    "osmium>=4.3",
 ]
 privacy = [
     "presidio-analyzer>=2.2.0",

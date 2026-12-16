@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pet_medical_records_tab.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 
 void main() {
-  GoogleFonts.config.allowRuntimeFetching = false;
-
   Future<void> pumpTab(WidgetTester tester) async {
     final moka = samplePets.firstWhere((pet) => pet.name == 'Moka');
     await tester.pumpWidget(
@@ -37,14 +34,15 @@ void main() {
     expect(find.text('0 registrati'), findsNWidgets(3));
   });
 
-  testWidgets('a category without entries says so and offers to add the first one', (tester) async {
+  testWidgets('a category without entries says so, with one "Aggiungi" (the floating one)', (tester) async {
     await pumpTab(tester);
 
     await tester.tap(find.text('Terapie'));
     await tester.pumpAndSettle();
 
     expect(find.text('Nessuna terapia registrata'), findsOneWidget);
-    expect(find.text('Aggiungi la prima terapia'), findsOneWidget);
+    expect(find.text('Aggiungi la prima terapia'), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 
   testWidgets('a category lists its own entries and no others', (tester) async {

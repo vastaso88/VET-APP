@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/billing_demo_store.dart';
 import '../../domain/billing_models.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// Check-marked list of what a plan includes.
 class PlanFeatureList extends StatelessWidget {
@@ -25,13 +25,20 @@ class PlanFeatureList extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.check_rounded, size: 18, color: AppColors.success),
+                Icon(Icons.check_rounded, size: 18, color: AppColors.success),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(feature.label, style: AppTextStyles.bodySmall),
+                      // The owner's answers to the chat's clarifying questions are questions too.
+                      if (feature.id == PlanFeatureId.limitQuestions)
+                        Text(
+                          context.l10n.billingQuestionsCountNote,
+                          key: const ValueKey('questions-count-note'),
+                          style: AppTextStyles.caption,
+                        ),
                       // Owner decision 2026-11-16: pets in Ricordi do not count.
                       if (feature.id == PlanFeatureId.limitPets)
                         Text(
@@ -56,14 +63,8 @@ class IncludedInAllPlansCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

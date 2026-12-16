@@ -126,6 +126,13 @@ button, input, select { font: inherit; }
   color: #fff;
 }
 
+.sidebar-nav a[aria-current] {
+  background: #18372f;
+  box-shadow: inset 0 0 0 1px #437e70;
+  color: #fff;
+  font-weight: 600;
+}
+
 .sidebar-foot {
   margin-top: auto;
   color: #8f9ba8;

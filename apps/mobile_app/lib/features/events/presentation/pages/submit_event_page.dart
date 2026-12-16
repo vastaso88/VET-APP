@@ -4,13 +4,19 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/regional_defaults.dart' show appCountryName;
 import '../../../../shared/date/calendar_days.dart';
+import '../../../location/data/location_preference_store.dart';
+import '../../../territory/domain/territory.dart';
 import '../../data/event_submission_repository.dart';
 import '../../domain/event_entry.dart';
+import '../../domain/event_regions.dart';
 import '../../domain/event_submission.dart';
 import '../event_labels.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_field.dart';
 
-/// "Segnala un evento": titolo, tipo, date, luogo e link. L'invio va in
+/// "Segnala un evento": titolo, tipo, date, paese, luogo e link. L'invio va in
 /// moderazione (non compare subito nell'elenco) e non raccoglie dati di terzi.
 class SubmitEventPage extends StatefulWidget {
   const SubmitEventPage({super.key, this.repository, this.now = DateTime.now});
@@ -34,6 +40,9 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
       widget.repository ?? EventSubmissionRepository();
 
   String _eventType = eventTypeCodes.first;
+  late String _country =
+      defaultEventCountry(LocationPreferenceStore.instance.preference.homeCountryCode);
+  String? _region;
   DateTimeRange? _dates;
   bool _datesMissing = false;
   bool _sending = false;
@@ -67,6 +76,18 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
     });
   }
 
+  /// Only Italy writes the two letters of the province.
+  bool get _asksProvince => _country == sourceTerritoryCode;
+
+  void _chooseCountry(String? country) {
+    if (country == null || country == _country) return;
+    setState(() {
+      _country = country;
+      _region = null;
+      _province.clear();
+    });
+  }
+
   String? _optional(TextEditingController controller) {
     final value = controller.text.trim();
     return value.isEmpty ? null : value;
@@ -87,6 +108,8 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
         eventType: _eventType,
         startsOn: dayOnly(_dates!.start),
         endsOn: dayOnly(_dates!.end),
+        country: _country,
+        region: _region,
         city: _city.text.trim(),
         provinceCode: _optional(_province)?.toUpperCase(),
         venueName: _optional(_venue),
@@ -121,117 +144,173 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final countries = [
+      for (final code in knownTerritoryCodes) (code: code, name: appCountryName(code) ?? code),
+    ]..sort((a, b) => a.name.compareTo(b.name));
+    final regions = eventRegionsByCountry[_country] ?? const <String>[];
     String? required(String? value) =>
         value == null || value.trim().isEmpty ? l10n.eventsSuggestRequired : null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(l10n.eventsSuggestTitle, style: AppTextStyles.title),
-      ),
+      appBar: PageHeader(title: l10n.eventsSuggestTitle),
       body: SafeArea(
         child: Form(
           key: _formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
+              AppSpacing.page,
+              0,
+              AppSpacing.page,
               AppSpacing.xxxl,
             ),
-            children: [
-              Text(l10n.eventsSuggestIntro, style: AppTextStyles.body),
-              const SizedBox(height: AppSpacing.sm),
-              Text(l10n.eventsSuggestPrivacy, style: AppTextStyles.caption),
-              const SizedBox(height: AppSpacing.lg),
-              TextFormField(
-                controller: _title,
-                maxLength: 120,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: l10n.eventsSuggestFieldTitle),
-                validator: required,
-              ),
-              DropdownButtonFormField<String>(
-                initialValue: _eventType,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.eventsSuggestFieldType),
-                items: [
-                  for (final code in eventTypeCodes)
-                    DropdownMenuItem(value: code, child: Text(eventTypeLabel(code))),
-                ],
-                onChanged: (value) => setState(() => _eventType = value ?? _eventType),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton.icon(
-                onPressed: _pickDates,
-                icon: const Icon(Icons.event_outlined),
-                label: Text(
-                  _dates == null
-                      ? l10n.eventsSuggestFieldDates
-                      : eventDateRangeLabel(_dates!.start, _dates!.end),
-                ),
-              ),
-              if (_datesMissing)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    l10n.eventsSuggestRequired,
-                    style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+            // Not a lazy list: the fields out of view must be validated too.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.eventsSuggestIntro, style: AppTextStyles.body),
+                const SizedBox(height: AppSpacing.sm),
+                Text(l10n.eventsSuggestPrivacy, style: AppTextStyles.caption),
+                const SizedBox(height: AppSpacing.lg),
+                AppField(
+                  label: l10n.eventsSuggestFieldTitle,
+                  child: TextFormField(
+                    controller: _title,
+                    maxLength: 120,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: required,
                   ),
                 ),
-              const SizedBox(height: AppSpacing.md),
-              TextFormField(
-                controller: _city,
-                maxLength: 80,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(labelText: l10n.eventsSuggestFieldCity),
-                validator: required,
-              ),
-              TextFormField(
-                controller: _province,
-                maxLength: 2,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(labelText: l10n.eventsSuggestFieldProvince),
-                validator: (value) {
-                  final text = value?.trim() ?? '';
-                  return text.isNotEmpty && text.length != 2
-                      ? l10n.eventsSuggestInvalidProvince
-                      : null;
-                },
-              ),
-              TextFormField(
-                controller: _venue,
-                maxLength: 80,
-                decoration: InputDecoration(labelText: l10n.eventsSuggestFieldVenue),
-              ),
-              TextFormField(
-                controller: _link,
-                keyboardType: TextInputType.url,
-                decoration: InputDecoration(labelText: l10n.eventsSuggestFieldLink),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) return l10n.eventsSuggestRequired;
-                  return isValidEventLink(value) ? null : l10n.eventsSuggestInvalidLink;
-                },
-              ),
-              if (_error != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  label: l10n.eventsSuggestFieldType,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _eventType,
+                    isExpanded: true,
+                    items: [
+                      for (final code in eventTypeCodes)
+                        DropdownMenuItem(value: code, child: Text(eventTypeLabel(code))),
+                    ],
+                    onChanged: (value) => setState(() => _eventType = value ?? _eventType),
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.md),
-                Text(_error!, style: AppTextStyles.body.copyWith(color: AppColors.danger)),
+                OutlinedButton.icon(
+                  onPressed: _pickDates,
+                  icon: const Icon(Icons.event_outlined),
+                  label: Text(
+                    _dates == null
+                        ? l10n.eventsSuggestFieldDates
+                        : eventDateRangeLabel(_dates!.start, _dates!.end),
+                  ),
+                ),
+                if (_datesMissing)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      l10n.eventsSuggestRequired,
+                      style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  key: const ValueKey('event-country'),
+                  label: l10n.eventsSuggestFieldCountry,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _country,
+                    isExpanded: true,
+                    items: [
+                      for (final country in countries)
+                        DropdownMenuItem(value: country.code, child: Text(country.name)),
+                    ],
+                    onChanged: _chooseCountry,
+                  ),
+                ),
+                if (regions.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppField(
+                    key: ValueKey('event-region-$_country'),
+                    label: l10n.eventsSuggestFieldRegion,
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: _region,
+                      isExpanded: true,
+                      items: [
+                        DropdownMenuItem<String?>(child: Text(l10n.eventsSuggestRegionNone)),
+                        for (final region in regions)
+                          DropdownMenuItem<String?>(value: region, child: Text(region)),
+                      ],
+                      onChanged: (value) => setState(() => _region = value),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  // Keys: the fields below keep their own state when the region or the
+                  // province comes and goes with the country.
+                  key: const ValueKey('event-city'),
+                  label: l10n.eventsSuggestFieldCity,
+                  child: TextFormField(
+                    controller: _city,
+                    maxLength: 80,
+                    textCapitalization: TextCapitalization.words,
+                    validator: required,
+                  ),
+                ),
+                if (_asksProvince)
+                  AppField(
+                    key: const ValueKey('event-province'),
+                    label: l10n.eventsSuggestFieldProvince,
+                    child: TextFormField(
+                      controller: _province,
+                      maxLength: 2,
+                      textCapitalization: TextCapitalization.characters,
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        return text.isNotEmpty && text.length != 2
+                            ? l10n.eventsSuggestInvalidProvince
+                            : null;
+                      },
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  key: const ValueKey('event-venue'),
+                  label: l10n.eventsSuggestFieldVenue,
+                  child: TextFormField(
+                    controller: _venue,
+                    maxLength: 80,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  key: const ValueKey('event-link'),
+                  label: l10n.eventsSuggestFieldLink,
+                  child: TextFormField(
+                    controller: _link,
+                    keyboardType: TextInputType.url,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) return l10n.eventsSuggestRequired;
+                      return isValidEventLink(value) ? null : l10n.eventsSuggestInvalidLink;
+                    },
+                  ),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(_error!, style: AppTextStyles.body.copyWith(color: AppColors.danger)),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                FilledButton(
+                  onPressed: _sending ? null : _send,
+                  child: _sending
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.eventsSuggestSend),
+                ),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                onPressed: _sending ? null : _send,
-                child: _sending
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.eventsSuggestSend),
-              ),
-            ],
+            ),
           ),
         ),
       ),

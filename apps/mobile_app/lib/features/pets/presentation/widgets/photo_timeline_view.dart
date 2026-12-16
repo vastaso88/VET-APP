@@ -283,14 +283,14 @@ class _PhotoThumbState extends State<PhotoThumb> {
           future: _bytes,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const ColoredBox(
+              return ColoredBox(
                 color: AppColors.surfaceElevated,
                 child: Center(child: PetLoader.small()),
               );
             }
             final bytes = snapshot.data;
             if (bytes == null) {
-              return const ColoredBox(
+              return ColoredBox(
                 color: AppColors.surfaceElevated,
                 child: Icon(Icons.broken_image_outlined, color: AppColors.mutedText),
               );
@@ -344,7 +344,7 @@ class PhotoCaptionStrip extends StatelessWidget {
               Text(
                 text,
                 maxLines: 1,
-                style: AppTextStyles.caption.copyWith(color: AppColors.onMedia, fontSize: 11),
+                style: AppTextStyles.caption.copyWith(color: AppColors.onMedia),
               ),
             ],
           ),
@@ -366,7 +366,7 @@ class _VideoTile extends StatelessWidget {
     return Semantics(
       label: context.l10n.petsMediaVideoSemantics,
       child: ColoredBox(
-        color: AppColors.primaryStrong,
+        color: AppColors.primary,
         child: Stack(
           children: [
             const Center(
@@ -384,7 +384,7 @@ class _VideoTile extends StatelessWidget {
                   ),
                   child: Text(
                     petVideoDurationLabel(durationSeconds!),
-                    style: AppTextStyles.caption.copyWith(color: AppColors.onMedia, fontSize: 11),
+                    style: AppTextStyles.caption.copyWith(color: AppColors.onMedia),
                   ),
                 ),
               ),

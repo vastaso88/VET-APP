@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/ai_disclosure_badge.dart';
@@ -28,6 +30,7 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (message.isLimitNotice) return ChatLimitNotice(message: message);
     return ListenableBuilder(
       listenable: LayoutSettingsStore.instance,
       builder: (context, _) => _build(context, LayoutSettingsStore.instance.settings.chatTextSize),
@@ -43,12 +46,17 @@ class ChatMessageBubble extends StatelessWidget {
     final foregroundColor = isUser ? AppColors.onPrimary : AppColors.text;
     final showAiDisclosure = !isUser && message.aiGenerated;
 
+    final sender = isUser ? context.l10n.chatSenderYou : context.l10n.chatSenderAssistant;
     final bubble = Row(
       mainAxisAlignment:
           isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: [
         Flexible(
-          child: GestureDetector(
+          // The reader says who is speaking before the text.
+          child: Semantics(
+            label: sender,
+            container: true,
+            child: GestureDetector(
             onLongPress: onLongPress,
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -85,36 +93,35 @@ class ChatMessageBubble extends StatelessWidget {
                             color: foregroundColor,
                           ),
                         ),
+                  // A reply says only that an AI wrote it: no date, no time (owner decision
+                  // of 25 November 2026).
                   if (showAiDisclosure) ...[
                     const SizedBox(height: AppSpacing.xs),
                     const AiDisclosureBadge(),
                   ],
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        message.timeLabel,
-                        style: AppTextStyles.caption.copyWith(
-                          color: isUser
-                              ? AppColors.onPrimary.withValues(alpha: 0.72)
-                              : AppColors.mutedText,
+                  if (isUser) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          message.timeLabel,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.onPrimary.withValues(alpha: 0.72),
+                          ),
                         ),
-                      ),
-                      if (isUser) ...[
                         const SizedBox(width: AppSpacing.xs),
                         Icon(
-                          message.isRead
-                              ? Icons.done_all_rounded
-                              : Icons.done_rounded,
+                          message.isRead ? Icons.done_all_rounded : Icons.done_rounded,
                           size: 14,
                           color: AppColors.onPrimary.withValues(alpha: 0.8),
                         ),
                       ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ],
               ),
+            ),
             ),
           ),
         ),
@@ -132,8 +139,60 @@ class ChatMessageBubble extends StatelessWidget {
   }
 }
 
+/// The server's daily-limit message (`user_limit_reached`): a calm notice
+/// across the thread, not an answer bubble. No sender «Assistente», no AI mark:
+/// nobody answered. The text is the server's own (it says when and where the
+/// owner can go on).
+class ChatLimitNotice extends StatelessWidget {
+  const ChatLimitNotice({super.key, required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: LayoutSettingsStore.instance,
+      builder: (context, _) {
+        final scale = LayoutSettingsStore.instance.settings.chatTextSize.scale;
+        return Semantics(
+          key: ValueKey('chat-limit-notice-${message.id}'),
+          label: context.l10n.chatLimitNoticeLabel,
+          container: true,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.infoSoft,
+              borderRadius: BorderRadius.circular(AppRadii.medium),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.schedule_rounded, size: 20, color: AppColors.infoStrong),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    message.text,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.text,
+                      fontSize: (AppTextStyles.bodySmall.fontSize ?? 14) * scale,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Under a health answer: a quiet «Non mi ha aiutato». After the tap the
-/// button gives way to a short note that invites the owner to say what was
+/// button gives way, for 5 seconds with «Annulla» beside it, to a short note that invites the owner to say what was
 /// missing; the owner then writes it as a normal message (this does not add a
 /// message and does not use up a question). If the signal cannot be sent the
 /// button stays and a short error appears.
@@ -148,17 +207,38 @@ class NotHelpfulFeedback extends StatefulWidget {
 }
 
 class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
+  /// How long «Annulla» stays before the signal leaves.
+  static const undoWindow = Duration(seconds: 5);
+
   bool _sending = false;
   bool _failed = false;
   bool _sent = false;
+  Timer? _pending;
+
+  /// A tap waits [undoWindow] with «Annulla» on screen; the signal leaves only after it.
+  void _tap() {
+    if (widget.onNotHelpful == null || _sending || _pending != null) return;
+    setState(() {
+      _failed = false;
+      _pending = Timer(undoWindow, _send);
+    });
+  }
+
+  void _undo() {
+    _pending?.cancel();
+    setState(() => _pending = null);
+  }
 
   Future<void> _send() async {
+    _pending = null;
     final send = widget.onNotHelpful;
     if (send == null || _sending) return;
-    setState(() {
-      _sending = true;
-      _failed = false;
-    });
+    if (mounted) {
+      setState(() {
+        _sending = true;
+        _failed = false;
+      });
+    }
     final ok = await send();
     if (!mounted) return;
     setState(() {
@@ -169,19 +249,44 @@ class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
   }
 
   @override
+  void dispose() {
+    // Leaving the chat inside the window is not an «Annulla»: the signal still leaves.
+    final send = widget.onNotHelpful;
+    if (_pending != null && send != null) {
+      _pending!.cancel();
+      unawaited(send());
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (widget.message.notHelpful || _sent) {
+    final pending = _pending != null || _sending;
+    if (widget.message.notHelpful || _sent || pending) {
+      final note = Semantics(
+        liveRegion: true,
+        child: Text(
+          l10n.chatNotHelpfulRetry,
+          key: ValueKey('chat-not-helpful-note-${widget.message.id}'),
+          style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
+        ),
+      );
       return Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.sm, 0),
-        child: Semantics(
-          liveRegion: true,
-          child: Text(
-            l10n.chatNotHelpfulRetry,
-            key: ValueKey('chat-not-helpful-note-${widget.message.id}'),
-            style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
-          ),
-        ),
+        child: _pending == null
+            ? note
+            : Row(
+                children: [
+                  Expanded(child: note),
+                  TextButton(
+                    key: ValueKey('chat-not-helpful-undo-${widget.message.id}'),
+                    onPressed: _undo,
+                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                    child: Text(l10n.commonCancel),
+                  ),
+                ],
+              ),
       );
     }
 
@@ -199,7 +304,7 @@ class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
               excludeSemantics: true,
               child: TextButton.icon(
                 key: ValueKey('chat-not-helpful-${widget.message.id}'),
-                onPressed: _sending ? null : _send,
+                onPressed: _tap,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
                   foregroundColor: AppColors.secondaryText,
@@ -241,6 +346,7 @@ class _MarkdownLiteText extends StatelessWidget {
 
   static final _boldPattern = RegExp(r'\*\*(.+?)\*\*');
   static final _bulletPattern = RegExp(r'^[*-]\s+(.*)');
+  static final _numberedPattern = RegExp(r'^(\d{1,2})[.)]\s+(.*)');
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +370,28 @@ class _MarkdownLiteText extends StatelessWidget {
           children: [
             Text('•  ', style: style),
             Expanded(child: _richText(bulletMatch.group(1)!)),
+          ],
+        ),
+      );
+    }
+
+    // "1. Do this": the number is its own column and the lines that wrap stay
+    // under the text, not under the number; a little air between the steps.
+    final numberedMatch = _numberedPattern.firstMatch(line);
+    if (numberedMatch != null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 26,
+              child: Text(
+                '${numberedMatch.group(1)}.',
+                style: style.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+            Expanded(child: _richText(numberedMatch.group(2)!)),
           ],
         ),
       );

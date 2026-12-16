@@ -9,7 +9,7 @@ senza toccare il resto.
 
 Il backend legge i feed RSS, classifica e filtra i titoli (`packages/core/domain/pet_news/`),
 li unisce a quelli già in cache senza duplicati e tiene uno **snapshot condiviso** nella
-tabella `pet_news_snapshots` (una riga per pubblico, oggi `it`). L'app legge solo da lì.
+tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo da lì.
 
 - **Cache**: Supabase (sopravvive ai riavvii serverless), TTL 120 minuti
   (`NEWS_CACHE_TTL_MINUTES`, 10–720). Il refresh avviene alla lettura, solo se la copia è
@@ -43,21 +43,30 @@ tabella `pet_news_snapshots` (una riga per pubblico, oggi `it`). L'app legge sol
 | amoreaquattrozampe | Amoreaquattrozampe | `amoreaquattrozampe.it/feed/` | magazine animali | idem |
 | veterinari-it | Veterinari.it | `veterinari.it/feed` | community veterinaria | idem |
 | dogalize | Dogalize | `dogalize.com/feed/` | magazine cani | idem |
-| fnovi | FNOVI | `fnovi.it/rss.xml` | federazione ordini veterinari (ente) | idem |
 | izsve | IZS delle Venezie | `izsvenezie.it/feed/` | istituto pubblico sanità animale | idem |
 | oipa | OIPA Italia | `oipa.org/italia/feed/` | associazione protezione animali | idem |
 
+Tolto il 2026-12-10: **FNOVI** (`fnovi.it/rss.xml`, federazione degli ordini dei veterinari). Il suo feed parla ai veterinari come professionisti (elenchi di esperti, ECM, elezioni), non ai proprietari. Per lo stesso motivo il servizio scarta, anche dalla copia già salvata, i titoli professionali delle altre fonti (`is_professional` in `packages/core/domain/pet_news/relevance.py`).
+
+Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizie positive), sempre con parole chiave sul titolo e sul riassunto, senza modelli di IA e senza dati nuovi ai fornitori (`relevance.py`):
+- convegni, congressi, «save the date», webinar e seminari contano come notizie per professionisti;
+- una notizia «Generale» che non nomina un animale da compagnia e parla di cibo o allevamento esce, salvo il cibo per animali;
+- le cronache crude di maltrattamenti e uccisioni escono, anche dalla copia salvata; un'allerta resta solo se la scrive un ente pubblico (IZS, ministero, regione, ASL), e resta una notizia su una legge;
+- ogni notizia ha un tono (`positive`, `institutional`, `neutral`, campo `tone` di `/news`): il server ordina ogni categoria per tono prima del taglio (prima le positive, poi le istituzionali, poi le altre) e l'app nuova fa lo stesso tra le notizie che riceve; una storia di maltrattamento che finisce bene senza animali uccisi («salvato e adottato») è positiva;
+- con `NEWS_TONE_COUNTS=true` il servizio scrive a ogni aggiornamento quante notizie delle ultime 24 ore contano i feed per tono, solo numeri (sul gemello, per una settimana): si legge una riga al giorno, le righe non vanno sommate.
+
 Termini: nessuno dei siti dichiara nel feed una licenza restrittiva; i feed sono pubblicati
 per la ripresa dei titoli. Usiamo il minimo (titolo + link + nome fonte, riconoscibile) con
-un'identificazione chiara (`User-Agent: VetApp-NewsReader/1.0`). I termini d'uso completi dei
+un'identificazione chiara (`User-Agent: QuokkaNews/1.0`). I termini d'uso completi dei
 singoli siti non sono stati letti uno per uno: **rischio residuo basso e gestibile**
 (`NEWS_DISABLED_FEEDS` + eventuale richiesta di rimozione). Non sono incluse ANSA (la
 categoria animali non ha un feed dedicato), LifeGate (`/feed/` vietato dal robots.txt),
 LAV/ENPA (il feed risponde HTML), greenMe (feed generalista).
 
-Per aggiungere una fonte: una riga in `ITALIAN_FEEDS` (`feeds.py`), controllare robots.txt e
-termini, aggiungere la riga a questa tabella. Per un altro paese: nuova chiave in
-`FEEDS_BY_AUDIENCE` e `?audience=` nella rotta (oggi fissa a `it`).
+Per aggiungere una fonte: una riga in `FEEDS` (`feeds.py`) con il suo paese, controllare
+robots.txt e termini, aggiungere la riga a questa tabella. Ogni feed si legge solo per
+`GET /news?country=<paese>`. Per un altro paese servono anche le parole chiave nella sua lingua
+(`packages/core/domain/pet_news/relevance.py`) e l'edizione in `backendPetNewsEditions` nell'app.
 
 ## 2. Eventi (fiere e incontri pet-friendly)
 
@@ -110,6 +119,9 @@ uv run --with truststore python scripts/events/moderate_submissions.py list
 uv run --with truststore python scripts/events/moderate_submissions.py approve <id> --link-checked
 uv run --with truststore python scripts/events/moderate_submissions.py reject <id> --note "…"
 ```
+Con `approve`: `--level international --level-basis <documento>` per un evento internazionale
+(si vede in tutti i paesi), `--latitude` e `--longitude` perché lo veda chi abita appena oltre
+confine (30 km).
 Prima di `approve` aprire il link e verificare date e luogo; con un link social usare
 `--source-url` con la pagina dell'organizzatore. Limite: 3 segnalazioni/giorno per utente
 (429), solo utenti con accesso; `event_submissions` è cancellata con l'account.

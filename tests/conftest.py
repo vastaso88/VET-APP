@@ -15,8 +15,6 @@ os.environ["PERSISTENCE_BACKEND"] = "in_memory"
 os.environ["BOOTSTRAP_USER_ID"] = "demo-user"
 os.environ["BOOTSTRAP_USER_EMAIL"] = "demo@vetapp.local"
 os.environ["LLM_PROVIDER"] = "echo"
-os.environ["LLM_MODEL"] = "demo-model"
-os.environ["LLM_API_KEY"] = "test-key"
 
 
 @pytest.fixture(autouse=True)
@@ -36,6 +34,19 @@ class _EveryoneIsAdult(InMemoryAccountAgeRepository):
             birth_date=date(1980, 1, 1),
             declared_at=datetime(2026, 1, 1, tzinfo=UTC),
         )
+
+
+@pytest.fixture
+def deliverable_test_domain(monkeypatch: pytest.MonkeyPatch) -> str:
+    """Opt-in, for the e-mail tests that must get past the recipient guard to a FAKE connection:
+    `example.org` stops counting as reserved for that test only, and the fixture returns the
+    domain to use (`prove.example.org`). The repository is public: test addresses stay on the
+    reserved example domains, never on one somebody could register (passive security review
+    8/12/2026). The guard itself is tested with the real list in test_email_recipient_rules.py."""
+    from packages.infrastructure.email import rules
+
+    monkeypatch.setattr(rules, "_RESERVED_DOMAINS", rules._RESERVED_DOMAINS - {"example.org"})
+    return "prove.example.org"
 
 
 @pytest.fixture

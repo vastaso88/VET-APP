@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 import re
 import time
@@ -7,10 +8,6 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 from packages.core.application.ports.account_consents_repository import AccountConsentsRepository
-from packages.core.application.ports.answer_cache_repository import (
-    AnswerCacheRepository,
-    CachedAnswer,
-)
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
 from packages.core.application.ports.chat_response_report_repository import (
     ChatResponseReportRepository,
@@ -39,20 +36,29 @@ from packages.core.application.ports.user_location_repository import UserLocatio
 from packages.core.application.ports.weight_measurement_repository import (
     WeightMeasurementRepository,
 )
-from packages.core.domain.consent.models import AccountConsents
+from packages.core.domain.consent.models import AccountConsents, ConsentRecord
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import INTERNAL_CONVERSATION_FIELDS, Conversation
 from packages.core.domain.coverage.models import RadarCoverage
 from packages.core.domain.device.models import UserDevice
 from packages.core.domain.dog_walk.models import WalkSession
 from packages.core.domain.feedback.models import ChatResponseReport, ChatResponseReportCounter
+from packages.core.domain.geo.bounding_box import GeoBox
 from packages.core.domain.geo.models import Coordinates, UserLocation
 from packages.core.domain.llm_usage.models import LlmUsageEvent, ModelDailyUsage
 from packages.core.domain.local_activity.models import LocalActivity
-from packages.core.domain.marketplace.models import ListingReport, MarketplaceListing
+from packages.core.domain.marketplace.models import (
+    ListingCategory,
+    ListingReport,
+    MarketplaceListing,
+)
 from packages.core.domain.medical_record.models import ClinicalEvent, PetCondition
 from packages.core.domain.pet_profile.models import PetProfile
-from packages.core.domain.pet_profile.weight_measurement import WeightMeasurement
+from packages.core.domain.pet_profile.weight_measurement import (
+    EARLIEST_WEIGHT_DATE,
+    WeightMeasurement,
+    latest_allowed_date,
+)
 from packages.core.domain.radar_places.competences import RadarCompetenceClaim
 from packages.core.domain.radar_places.models import (
     OSM_SOURCE_NAME,
@@ -69,11 +75,25 @@ from packages.core.domain.radar_reports.models import (
 )
 from packages.core.domain.reminders.models import Reminder
 from packages.core.domain.subscription.models import Subscription
+from packages.infrastructure.persistence.supabase.missing_table import is_missing_function
 
 if TYPE_CHECKING:
     from supabase import Client
 
 _logger = logging.getLogger(__name__)
+
+
+def _readable_rows(model: Any, rows: list[Any], table: str) -> list[Any]:
+    """The rows of [table] that the model can read. A row it cannot read (a value written by
+    something other than the app) is skipped, so one bad row never takes the whole record,
+    and the chat of that pet, down. The log carries the table name and nothing of the row."""
+    readable = []
+    for row in rows:
+        try:
+            readable.append(model.model_validate(row))
+        except ValueError:
+            _logger.warning("skipped an unreadable row of %s", table)
+    return readable
 
 
 def _serialize_payload(payload: dict[str, Any]) -> dict[str, Any]:
@@ -163,6 +183,63 @@ class SupabaseConversationRepository(ConversationRepository):
         )
         return [Conversation.model_validate(item) for item in response.data or []]
 
+    # QK-11: what the "other chats" context needs, not the chat's working state.
+    _CONTEXT_COLUMNS = "id,owner_id,pet_id,title,messages,medical_record_consent,last_message_at"
+    # Rows saved before `last_message_at` existed and not yet backfilled: judged by their
+    # messages, a bounded few (the retention backfill empties them).
+    _CONTEXT_UNDATED_MAX = 20
+
+    def list_recent_for_context(
+        self,
+        owner_id: str,
+        pet_id: str,
+        *,
+        exclude_conversation_id: str | None,
+        active_since: datetime,
+        limit: int,
+    ) -> list[Conversation]:
+        def scoped() -> Any:
+            query = (
+                self._client.table(self._table)
+                .select(self._CONTEXT_COLUMNS)
+                .eq("owner_id", owner_id)
+                .eq("pet_id", pet_id)
+            )
+            if exclude_conversation_id is not None:
+                query = query.neq("id", exclude_conversation_id)
+            return query
+
+        try:
+            dated = (
+                scoped()
+                .gte("last_message_at", active_since.isoformat())
+                .order("last_message_at", desc=True)
+                .limit(limit)
+                .execute()
+            )
+            undated = (
+                scoped().is_("last_message_at", "null").limit(self._CONTEXT_UNDATED_MAX).execute()
+            )
+            rows = list(dated.data or []) + list(undated.data or [])
+        except Exception:  # noqa: BLE001 - a column of the live table is missing, or the read failed
+            # The answer never fails on this context, and must not lose it either: all of the
+            # pet's conversations as before QK-11, narrowed below. No text in the log.
+            _logger.warning("conversations context read degraded to the whole pet, see schema")
+            response = self._client.table(self._table).select("*").eq("pet_id", pet_id).execute()
+            rows = list(response.data or [])
+        recent = [Conversation.model_validate(row) for row in rows]
+        recent = [
+            item
+            for item in recent
+            if item.owner_id == owner_id
+            and item.pet_id == pet_id
+            and item.id != exclude_conversation_id
+            and item.messages
+            and item.messages[-1].created_at >= active_since
+        ]
+        recent.sort(key=lambda item: item.messages[-1].created_at, reverse=True)
+        return recent[:limit]
+
     def get(self, conversation_id: str) -> Conversation | None:
         response = (
             self._client.table(self._table).select("*").eq("id", conversation_id).limit(1).execute()
@@ -190,6 +267,11 @@ class SupabaseReminderRepository(ReminderRepository):
 
     def save(self, reminder: Reminder) -> Reminder:
         payload = _serialize_payload(reminder.model_dump(mode="json"))
+        if payload.get("kind") is None:
+            # reminders.kind is NOT NULL with the default 'custom' on the live table: a missing
+            # key takes the default, an explicit null is refused (a reminder created through
+            # the API, which has no kind, would not save).
+            payload.pop("kind", None)
         self._client.table(self._table).upsert(payload).execute()
         return reminder
 
@@ -205,7 +287,10 @@ class SupabaseClinicalEventRepository(ClinicalEventRepository):
 
     def list_by_pet(self, pet_id: str) -> list[ClinicalEvent]:
         response = self._client.table(self._table).select("*").eq("pet_id", pet_id).execute()
-        return [ClinicalEvent.model_validate(item) for item in response.data or []]
+        return _readable_rows(ClinicalEvent, response.data or [], self._table)
+
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        return _attachment_ids_in_use(self._client, self._table, attachment_ids)
 
 
 class SupabasePetConditionRepository(PetConditionRepository):
@@ -215,7 +300,25 @@ class SupabasePetConditionRepository(PetConditionRepository):
 
     def list_by_pet(self, pet_id: str) -> list[PetCondition]:
         response = self._client.table(self._table).select("*").eq("pet_id", pet_id).execute()
-        return [PetCondition.model_validate(item) for item in response.data or []]
+        return _readable_rows(PetCondition, response.data or [], self._table)
+
+    def attachment_ids_in_use(self, attachment_ids: list[str]) -> set[str]:
+        return _attachment_ids_in_use(self._client, self._table, attachment_ids)
+
+
+def _attachment_ids_in_use(client: Client, table: str, attachment_ids: list[str]) -> set[str]:
+    """The ids among [attachment_ids] that a row of [table] points at. Errors go up: the
+    caller deletes nothing when it cannot tell."""
+    if not attachment_ids:
+        return set()
+    response = (
+        client.table(table).select("attachment_id").in_("attachment_id", attachment_ids).execute()
+    )
+    in_use: set[str] = set()
+    for row in response.data or []:
+        if isinstance(row, dict) and row.get("attachment_id"):
+            in_use.add(str(row["attachment_id"]))
+    return in_use
 
 
 class SupabaseAccountConsentsRepository(AccountConsentsRepository):
@@ -235,6 +338,31 @@ class SupabaseAccountConsentsRepository(AccountConsentsRepository):
         payload = _serialize_payload(account_consents.model_dump(mode="json"))
         self._client.table(self._table).upsert(payload).execute()
         return account_consents
+
+    def record(self, owner_id: str, consent_key: str, decision: ConsentRecord) -> AccountConsents:
+        # One command in the database: reading the row, adding a key and writing it all back
+        # kept one consent of the three an app sends at sign-up (collaudo, 24/11/2026).
+        try:
+            response = self._client.rpc(
+                "account_consent_record",
+                {
+                    "p_owner_id": owner_id,
+                    "p_key": consent_key,
+                    "p_record": json.loads(decision.model_dump_json()),
+                },
+            ).execute()
+        except Exception as exc:  # noqa: BLE001 - only "no such function" is handled
+            if not is_missing_function(exc):
+                raise
+            _logger.warning(
+                "account_consent_record not found (scripts/setup/account_consents_merge.sql not "
+                "run): consents sent together may overwrite each other"
+            )
+            known = self.get(owner_id) or AccountConsents(owner_id=owner_id)
+            return self.save(
+                known.model_copy(update={"consents": {**known.consents, consent_key: decision}})
+            )
+        return AccountConsents.model_validate({"owner_id": owner_id, "consents": response.data})
 
 
 class SupabaseSubscriptionRepository(SubscriptionRepository):
@@ -742,6 +870,27 @@ class SupabaseWeightMeasurementRepository(WeightMeasurementRepository):
     ) -> WeightMeasurement | None:
         return self._latest(owner_id, pet_id, with_body_condition=True)
 
+    def recent_for_pet(self, owner_id: str, pet_id: str, limit: int) -> list[WeightMeasurement]:
+        try:
+            response = (
+                self._client.table(self._table)
+                .select("pet_id,measured_at,weight_kg,body_condition")
+                .eq("owner_id", owner_id)
+                .eq("pet_id", pet_id)
+                # Never a weighing dated in the future (a row written around the app's checks).
+                .lte("measured_at", latest_allowed_date().isoformat())
+                .gte("measured_at", EARLIEST_WEIGHT_DATE.isoformat())
+                .order("measured_at", desc=True)
+                .order("created_at", desc=True)
+                .limit(limit)
+                .execute()
+            )
+            rows = [WeightMeasurement.model_validate(row) for row in response.data or []]
+            return list(reversed(rows))
+        except Exception:
+            _logger.warning("weight measurements unavailable: pet_weight_measurements not read")
+            return []
+
     def _latest(
         self, owner_id: str, pet_id: str, *, with_body_condition: bool
     ) -> WeightMeasurement | None:
@@ -751,6 +900,9 @@ class SupabaseWeightMeasurementRepository(WeightMeasurementRepository):
                 .select("pet_id,measured_at,weight_kg,body_condition")
                 .eq("owner_id", owner_id)
                 .eq("pet_id", pet_id)
+                # Never a weighing dated in the future (a row written around the app's checks).
+                .lte("measured_at", latest_allowed_date().isoformat())
+                .gte("measured_at", EARLIEST_WEIGHT_DATE.isoformat())
             )
             if with_body_condition:
                 # The column holds 1..5 or null: "> 0" keeps only the filled ones.
@@ -778,6 +930,10 @@ def _listing_to_row(listing: MarketplaceListing) -> dict[str, Any]:
 def _row_to_listing(row: dict[str, Any]) -> MarketplaceListing:
     location = Coordinates(latitude=row["latitude"], longitude=row["longitude"])
     return MarketplaceListing.model_validate({**row, "location": location})
+
+
+_PAGE = 1000  # rows per request: the provider's own window
+_MAX_BOX_ROWS = 50_000  # safety limit on the candidates of one search area
 
 
 class SupabaseMarketplaceListingRepository(MarketplaceListingRepository):
@@ -808,6 +964,41 @@ class SupabaseMarketplaceListingRepository(MarketplaceListingRepository):
         response = query.execute()
         return [_row_to_listing(cast(dict[str, Any], item)) for item in response.data or []]
 
+    def list_active_in_box(
+        self, box: GeoBox, category: ListingCategory | None = None
+    ) -> list[MarketplaceListing]:
+        """Category and the geographic box are filtered by the database (QK-08), and
+        every page is read: the provider returns at most _PAGE rows per request, and a
+        list cut at that window would silently drop ads inside the radius."""
+        found: dict[str, MarketplaceListing] = {}
+        for low, high in box.longitude_ranges:
+            for offset in range(0, _MAX_BOX_ROWS, _PAGE):
+                query = (
+                    self._client.table(self._table)
+                    .select("*")
+                    .eq("status", "active")
+                    .gte("latitude", box.min_latitude)
+                    .lte("latitude", box.max_latitude)
+                    .gte("longitude", low)
+                    .lte("longitude", high)
+                )
+                if category is not None:
+                    query = query.eq("category", category)
+                rows = cast(
+                    list[dict[str, Any]],
+                    query.order("id").range(offset, offset + _PAGE - 1).execute().data or [],
+                )
+                for row in rows:
+                    listing = _row_to_listing(row)
+                    found[listing.id] = listing
+                if len(rows) < _PAGE:
+                    break
+            else:
+                # More candidates than the safety limit: an incomplete list must not
+                # read as a complete one.
+                raise RuntimeError("Too many ads inside the search area")
+        return list(found.values())
+
     def statuses(self, listing_ids: list[str]) -> dict[str, str]:
         if not listing_ids:
             return {}
@@ -819,6 +1010,70 @@ class SupabaseMarketplaceListingRepository(MarketplaceListingRepository):
         )
         rows = cast(list[dict[str, Any]], response.data or [])
         return {str(row["id"]): str(row["status"]) for row in rows}
+
+    def list_by_owner(self, owner_id: str, limit: int) -> list[MarketplaceListing]:
+        response = (
+            self._client.table(self._table)
+            .select("*")
+            .eq("owner_id", owner_id)
+            .order("created_at", desc=True)
+            .limit(limit)
+            .execute()
+        )
+        return [_row_to_listing(cast(dict[str, Any], item)) for item in response.data or []]
+
+    def delete(self, listing_id: str) -> None:
+        self._client.table(self._table).delete().eq("id", listing_id).execute()
+
+    def list_after(self, listing_id: str, limit: int) -> list[MarketplaceListing]:
+        response = (
+            self._client.table(self._table)
+            .select("*")
+            .gt("id", listing_id)
+            .order("id")
+            .limit(limit)
+            .execute()
+        )
+        return [_row_to_listing(cast(dict[str, Any], item)) for item in response.data or []]
+
+    def set_photos(self, listing_id: str, photo_urls: list[str]) -> None:
+        self._client.table(self._table).update({"photo_urls": photo_urls}).eq(
+            "id", listing_id
+        ).execute()
+
+    def list_hidden(self, limit: int) -> list[MarketplaceListing]:
+        response = (
+            self._client.table(self._table)
+            .select("*")
+            .in_("status", ["removed", "removed_policy"])
+            .order("updated_at")
+            .limit(limit)
+            .execute()
+        )
+        return [_row_to_listing(cast(dict[str, Any], item)) for item in response.data or []]
+
+    def record_reports(self, listing_id: str, count: int, *, hide: bool) -> None:
+        table = self._client.table(self._table)
+        table.update({"report_count": count}).eq("id", listing_id).execute()
+        if hide:
+            self._client.table(self._table).update({"status": "removed"}).eq("id", listing_id).in_(
+                "status", ["active", "reserved"]
+            ).execute()
+
+    def list_by_ids(self, listing_ids: list[str]) -> list[MarketplaceListing]:
+        ids = sorted(set(listing_ids))
+        found: list[MarketplaceListing] = []
+        for start in range(0, len(ids), 100):
+            response = (
+                self._client.table(self._table)
+                .select("*")
+                .in_("id", ids[start : start + 100])
+                .execute()
+            )
+            found.extend(
+                _row_to_listing(cast(dict[str, Any], item)) for item in response.data or []
+            )
+        return found
 
 
 class SupabaseListingReportRepository(ListingReportRepository):
@@ -836,6 +1091,19 @@ class SupabaseListingReportRepository(ListingReportRepository):
             self._client.table(self._table).select("*").eq("listing_id", listing_id).execute()
         )
         return [ListingReport.model_validate(item) for item in response.data or []]
+
+    def list_by_listings(self, listing_ids: list[str]) -> list[ListingReport]:
+        ids = sorted(set(listing_ids))
+        found: list[ListingReport] = []
+        for start in range(0, len(ids), 100):
+            response = (
+                self._client.table(self._table)
+                .select("*")
+                .in_("listing_id", ids[start : start + 100])
+                .execute()
+            )
+            found.extend(ListingReport.model_validate(item) for item in response.data or [])
+        return found
 
 
 class SupabaseChatResponseReportRepository(ChatResponseReportRepository):
@@ -925,13 +1193,17 @@ class SupabaseChatAttachmentRepository(ChatAttachmentRepository):
         )
         return [ChatAttachment.model_validate(item) for item in response.data or []]
 
-    def list_orphans_before(self, cutoff: datetime, *, limit: int = 200) -> list[ChatAttachment]:
+    def list_orphans_before(
+        self, cutoff: datetime, *, limit: int = 200, offset: int = 0
+    ) -> list[ChatAttachment]:
         response = (
             self._client.table(self._table)
             .select("*")
             .is_("conversation_id", "null")
             .lt("created_at", cutoff.isoformat())
-            .limit(limit)
+            .order("created_at")
+            .order("id")
+            .range(offset, offset + limit - 1)
             .execute()
         )
         return [ChatAttachment.model_validate(item) for item in response.data or []]
@@ -964,6 +1236,12 @@ class SupabaseLocalActivityRepository(LocalActivityRepository):
     def list_active(self) -> list[LocalActivity]:
         response = self._client.table(self._table).select("*").eq("status", "active").execute()
         return [_row_to_activity(cast(dict[str, Any], item)) for item in response.data or []]
+
+
+# The counter columns of chat_user_daily_usage a sum may read (never a name from outside).
+_USAGE_KIND_COLUMNS = frozenset(
+    {"messages", "vision", "dictation", "summary", "sonnet", "followup"}
+)
 
 
 class SupabaseLlmUsageRepository(LlmUsageRepository):
@@ -1028,12 +1306,6 @@ class SupabaseLlmUsageRepository(LlmUsageRepository):
         )
         return [ModelDailyUsage.model_validate(item) for item in response.data or []]
 
-    def mark_exhausted(self, model: str, day: date, until: datetime) -> None:
-        self._client.table("llm_usage_daily").upsert(
-            {"day": day.isoformat(), "model": model, "exhausted_until": until.isoformat()},
-            on_conflict="day,model",
-        ).execute()
-
     def add_user_message(self, owner_id: str, day: date) -> int:
         response = self._client.rpc(
             "chat_user_daily_usage_add", {"p_owner_id": owner_id, "p_day": day.isoformat()}
@@ -1049,37 +1321,35 @@ class SupabaseLlmUsageRepository(LlmUsageRepository):
         data = response.data
         return int(data) if isinstance(data, (int, float, str)) else 0
 
+    def remove_user_usage(self, owner_id: str, day: date, kind: str) -> int:
+        # scripts/setup/chat_usage_refund.sql; without it the call fails and the budget logs it.
+        response = self._client.rpc(
+            "chat_user_daily_usage_remove_kind",
+            {"p_owner_id": owner_id, "p_day": day.isoformat(), "p_kind": kind},
+        ).execute()
+        data = response.data
+        return int(data) if isinstance(data, (int, float, str)) else 0
+
+    def user_usage_between(self, owner_id: str, start: date, end: date, kind: str) -> int:
+        if kind not in _USAGE_KIND_COLUMNS:
+            raise ValueError("unknown usage kind")
+        if end < start:
+            return 0
+        # At most 31 counter rows of one owner (one per day), summed here: no message is read.
+        response = (
+            self._client.table("chat_user_daily_usage")
+            .select(kind)
+            .eq("owner_id", owner_id)
+            .gte("day", start.isoformat())
+            .lte("day", end.isoformat())
+            .execute()
+        )
+        rows = response.data or []
+        return sum(int(row.get(kind) or 0) for row in rows if isinstance(row, dict))
+
     def cleanup(self, today: date, *, usage_days: int, user_days: int) -> dict[str, int]:
-        # The SQL function applies the same retention (90/30 days and the
-        # expired cache rows) and is also what pg_cron runs at night.
+        # The SQL function applies the same retention (90/30 days) and is also
+        # what pg_cron runs at night.
         response = self._client.rpc("chat_usage_cleanup", {}).execute()
         data = response.data if isinstance(response.data, dict) else {}
         return {str(key): int(value) for key, value in data.items()}
-
-
-class SupabaseAnswerCacheRepository(AnswerCacheRepository):
-    def __init__(self, client: Client) -> None:
-        self._client = client
-        self._table = "chat_answer_cache"
-
-    def get(self, key: str) -> CachedAnswer | None:
-        response = self._client.table(self._table).select("*").eq("key", key).limit(1).execute()
-        if not response.data:
-            return None
-        return CachedAnswer.model_validate(response.data[0])
-
-    def put(self, answer: CachedAnswer) -> None:
-        payload = _serialize_payload(answer.model_dump(mode="json"))
-        self._client.table(self._table).upsert(payload).execute()
-
-    def count_hit(self, key: str) -> None:
-        try:
-            self._client.rpc("chat_answer_cache_hit", {"p_key": key}).execute()
-        except Exception:  # noqa: BLE001 - a missing counter is not worth an error
-            _logger.debug("chat_answer_cache_hit unavailable", exc_info=True)
-
-    def purge_expired(self, now: datetime) -> int:
-        response = (
-            self._client.table(self._table).delete().lt("expires_at", now.isoformat()).execute()
-        )
-        return len(response.data or [])

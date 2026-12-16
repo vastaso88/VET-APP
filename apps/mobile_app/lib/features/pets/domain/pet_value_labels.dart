@@ -1,7 +1,10 @@
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../monitoring/domain/body_condition.dart';
+import 'pet_breed_names_i18n.dart';
+import 'pet_breeds.dart';
 import 'pet_details.dart';
+import 'pet_species_breeds.dart';
 import 'pet_format.dart';
 
 /// Display labels for pet values that are STORED (and sent to the backend)
@@ -22,10 +25,60 @@ String localizedSpeciesLabel(String stored) {
   };
 }
 
+/// Display label for a breed/species entry that is STORED as a fixed Italian
+/// string (the pinned "Meticcio / incrocio", the "Altro ..." generics and the
+/// free-text entries). Real breed names and free text pass through unchanged.
+String localizedBreedLabel(String stored) {
+  final l10n = appL10n;
+  return switch (stored) {
+    meticcioBreedLabel => l10n.petsBreedMixedDog,
+    catMeticcioBreedLabel => l10n.petsBreedMixedCat,
+    otherBreedLabel => l10n.petsBreedOtherDogCat,
+    otherEntryLabel => l10n.petsBreedOtherSpecies,
+    rabbitGenericBreedLabel => l10n.petsBreedGenericRabbit,
+    rodentGenericBreedLabel => l10n.petsBreedGenericRodent,
+    smallMammalGenericBreedLabel => l10n.petsBreedGenericSmallMammal,
+    birdGenericBreedLabel => l10n.petsBreedGenericBird,
+    reptileGenericBreedLabel => l10n.petsBreedGenericReptile,
+    amphibianGenericBreedLabel => l10n.petsBreedGenericAmphibian,
+    fishGenericLabel => l10n.petsBreedGenericFish,
+    animalGenericBreedLabel => l10n.petsBreedGenericAnimal,
+    _ => translatedBreedName(stored, AppLocaleHolder.current.languageCode) ??
+        stored,
+  };
+}
+
+/// [breeds] ordered for the picker in the current language: the pinned entries
+/// stay first, in their order; the others follow alphabetically by the name the
+/// owner reads; the free-text entry stays last. The stored (Italian) values are
+/// returned unchanged.
+List<String> sortedBreedsForDisplay(List<String> breeds) {
+  final pinned = breeds.where(isPinnedBreedEntry).toList();
+  final freeText = breeds.where(isOtherBreedEntry).toList();
+  final rest = [
+    for (final breed in breeds)
+      if (!isPinnedBreedEntry(breed) && !isOtherBreedEntry(breed)) breed,
+  ];
+  final keys = {
+    for (final breed in rest) breed: foldBreedText(localizedBreedLabel(breed))
+  };
+  rest.sort((a, b) => keys[a]!.compareTo(keys[b]!));
+  // Two Italian names of one breed (Alano / Dogo tedesco, Bracco tedesco /
+  // Cane da ferma tedesco) read the same in another language: show it once.
+  final seen = <String>{};
+  final unique = [
+    for (final breed in rest)
+      if (seen.add(keys[breed]!)) breed,
+  ];
+  return [...pinned, ...unique, ...freeText];
+}
+
 /// "Razza" for dogs and cats, "Specie" for every other animal (a budgerigar is
 /// a species of bird, not a breed of it).
 String petBreedFieldLabel(AppLocalizations t, String? species) =>
-    speciesUsesBreedWord(species) ? t.petsFormBreedLabel : t.petsFormBreedSpeciesLabel;
+    speciesUsesBreedWord(species)
+        ? t.petsFormBreedLabel
+        : t.petsFormBreedSpeciesLabel;
 
 /// Display label for a stored sex value (see `PetDemoStore.sexOptions`).
 String localizedSexLabel(String stored) {

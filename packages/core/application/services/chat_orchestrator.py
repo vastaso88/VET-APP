@@ -1,17 +1,16 @@
 import json
 import logging
 import re
+import time
 import zlib
 from collections.abc import Callable, Iterable
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from concurrent.futures import TimeoutError as FutureTimeout
+from contextvars import ContextVar, copy_context
 from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel, Field
 
-from packages.core.application.ports.answer_cache_repository import (
-    AnswerCacheRepository,
-    CachedAnswer,
-)
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
     EvidenceRetriever,
@@ -19,6 +18,7 @@ from packages.core.application.ports.evidence_retriever import (
 from packages.core.application.ports.llm_client import (
     LLMClient,
     LLMGenerationRequest,
+    LLMRefusal,
     LLMResponse,
 )
 from packages.core.application.ports.pii_anonymizer import PiiAnonymizationRequest, PiiAnonymizer
@@ -36,20 +36,26 @@ from packages.core.application.services.llm_budget import (
     LlmBudget,
     QuotaDenial,
     QuotaExhausted,
+    format_reset_date,
     format_wait,
 )
 from packages.core.application.services.medical_record_context_retriever import (
     MedicalRecordContextRetriever,
     RecordDocument,
 )
+from packages.core.application.services.natural_answer_preparation import (
+    NaturalPromptInputs,
+    assemble_natural_prompts,
+    attachment_note,
+    decide_natural_answer,
+    select_prompt_sources,
+)
 from packages.core.application.services.natural_answer_prompt import (
     ANSWER_NOW_REMINDER,
     GUARD_FOLLOW_UP_PROMPT,
-    PROMPT_VERSION,
     SEVERITY_CHECK_PROMPT,
     SHORTEN_PROMPT,
     build_emergency_prompt,
-    build_system_prompt,
     stable_prefix,
 )
 from packages.core.application.services.response_generator import ResponseGenerator
@@ -59,38 +65,141 @@ from packages.core.application.services.urgency_classifier import (
     UrgencyClassifier,
     UrgencyVerdict,
 )
-from packages.core.domain.common.language import normalize_language, response_language_instruction
-from packages.core.domain.conversation.answer_cache import (
-    cache_key,
-    is_cacheable_question,
-    normalize_question,
+from packages.core.domain.common.language import (
+    DEFAULT_LANGUAGE,
+    LANGUAGE_NAMES,
+    normalize_language,
+    response_language_instruction,
+)
+from packages.core.domain.common.spoken_french import (
+    IF_IT_NO_LONGER_DRINKS_OR_URINATES,
+    urgent_reading_missing,
+)
+from packages.core.domain.common.text_language import is_in_another_language, language_of
+from packages.core.domain.conversation.after_a_cut import (
+    with_the_owners_since,
+    without_a_dangling_otherwise,
+    without_a_today_contrast,
+    without_a_wrong_count,
 )
 from packages.core.domain.conversation.answer_cleanup import clean_answer_text
+from packages.core.domain.conversation.asked_length import asked_sentences, asked_words
+from packages.core.domain.conversation.general_question import (
+    is_general_question,
+    normalize_question,
+)
+from packages.core.domain.conversation.known_slips import (
+    with_the_owners_names,
+    without_known_slips,
+)
 from packages.core.domain.conversation.models import ChatMessage
+from packages.core.domain.conversation.owner_gender import (
+    with_one_pronoun_for_the_pet,
+    without_a_guessed_gender,
+    without_a_word_on_the_wording,
+)
+from packages.core.domain.conversation.pet_pronouns import with_the_pets_pronouns
+from packages.core.domain.conversation.photo_notice import notice_for, without_repeated_notice
 from packages.core.domain.conversation.referral_style import strip_ritual_referral
+from packages.core.domain.conversation.repetitions import (
+    without_a_second_adult_call,
+    without_an_adult_for_an_adult,
+    without_repetitions,
+)
 from packages.core.domain.conversation.request_kind import (
     RequestKind,
     asks_to_stop_questions,
     classify_request,
     consecutive_question_turns,
-    is_behavioural_or_duty,
     is_question,
     is_question_only,
     looks_like_document,
     may_ask_before_answering,
 )
+from packages.core.domain.conversation.said_before import without_a_false_reference_to_before
 from packages.core.domain.conversation.states import ConversationState
+from packages.core.domain.conversation.summary_request import asks_for_a_summary
+from packages.core.domain.conversation.unfinished_text import close_at_last_sentence
+from packages.core.domain.conversation.unwritten_times import without_unwritten_times
 from packages.core.domain.knowledge.answer_validation import (
     has_phone_number,
     validate_answer,
     without_absolute_claims,
     without_phone_numbers,
+    without_sentences,
 )
-from packages.core.domain.knowledge.dose_in_answer import find_dosage, without_dose_sentences
-from packages.core.domain.knowledge.duty_notes import DUTY_CATALOG, pinned_duty_notes
+from packages.core.domain.knowledge.dose_in_answer import (
+    find_dosage,
+    unsourced_supplement,
+    without_dose_sentences,
+    without_unsourced_supplements,
+)
+from packages.core.domain.knowledge.duty_claims import (
+    has_no_pet_passport,
+    unsourced_duties,
+    without_unsourced_duties,
+)
+from packages.core.domain.knowledge.duty_notes import DUTY_CATALOG
+from packages.core.domain.knowledge.enclosure_size import (
+    unsourced_sizes,
+    without_unsourced_sizes,
+)
 from packages.core.domain.knowledge.evidence_synthesis import EvidenceSynthesis
+from packages.core.domain.knowledge.fact_notes import pinned_fact_notes
+from packages.core.domain.knowledge.food_amount_question import (
+    asks_whether_a_food_amount_is_right,
+    judges_the_amount,
+    meal_or_day_doubt,
+)
+from packages.core.domain.knowledge.invented_symptoms import (
+    invented_symptoms,
+    signs_named,
+    without_untold_signs,
+)
+from packages.core.domain.knowledge.memory_claims import without_a_denied_memory
 from packages.core.domain.knowledge.models import EvidenceSource
-from packages.core.domain.knowledge.relevance import relevant_sources, topic_terms
+from packages.core.domain.knowledge.owner_did import without_what_the_owner_never_did
+from packages.core.domain.knowledge.owner_doubt import (
+    with_the_owners_appetite,
+    with_the_owners_doubt,
+    without_a_name_on_the_owners_words,
+    without_an_unsaid_medicine,
+    without_an_unsaid_visit,
+    without_unwritten_clock_times,
+)
+from packages.core.domain.knowledge.product_notes import product_notes_block, product_notes_for
+from packages.core.domain.knowledge.quantities import (
+    unsourced_quantities,
+    without_unsourced_quantities,
+)
+from packages.core.domain.knowledge.relevance import (
+    names_another_animal_of_the_family,
+    names_the_other_water,
+    relevant_sources,
+    topic_terms,
+)
+from packages.core.domain.knowledge.reminder_reading import without_reminders_read_as_vaccines
+from packages.core.domain.knowledge.seizure_food import without_unsourced_seizure_food
+from packages.core.domain.knowledge.source_fit import (
+    asks_about_the_law,
+    italian_laws_fit,
+    owners_country_for_the_law,
+    sources_fit_for,
+)
+from packages.core.domain.knowledge.symptom_degree import without_a_worse_degree
+from packages.core.domain.knowledge.unsourced_figures import (
+    without_unsourced_deadlines,
+    without_unsourced_figures,
+)
+from packages.core.domain.knowledge.urgent_only_the_vet import (
+    without_emergency_clinic_searches,
+    without_single_step_headings,
+    without_the_chats_own_first_aid,
+)
+from packages.core.domain.knowledge.vector_claims import (
+    without_a_wrong_vector,
+    without_an_unsourced_heartworm_site,
+)
 from packages.core.domain.localization import has_translation, translate
 from packages.core.domain.pet_profile.details import describe_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails
@@ -109,6 +218,42 @@ from packages.core.domain.pet_profile.species_rules import (
 from packages.core.domain.pet_profile.weight import (
     is_weight_relevant,
 )
+from packages.core.domain.pet_profile.weight_change import (
+    StatedWeightChange,
+    contradicts_the_change,
+    latest_stated_weight_change,
+    weight_change_for_prompt,
+)
+from packages.core.domain.pet_profile.weight_measurement import WeightDiarySpan, weeks_and_days
+from packages.core.domain.pet_profile.weight_period import without_a_wrong_period
+from packages.core.domain.safety.bitten_person import (
+    EMERGENCY_LINE,
+    a_bite_that_happened,
+    a_person_was_bitten,
+    a_person_was_bitten_not_scratched,
+    a_serious_bite,
+    only_a_doctor_for_the_person,
+    says_the_emergency_call_outright,
+    sends_the_person_to_a_doctor,
+    the_person_was_already_seen,
+    the_pet_only_bit,
+    with_something_to_do_in_an_emergency,
+    with_the_doctor_line,
+    with_the_emergency_line,
+    with_the_owners_kin,
+    without_a_hurry_for_the_vet,
+    without_a_link_at_the_start,
+    without_a_person_called_a_puppy,
+    without_a_step_before,
+    without_a_wrong_che,
+    without_an_article_before_kin,
+    without_the_bite_hurting_the_pet,
+    without_the_doctor_twice,
+    without_the_emergency_room_in_a_hurry,
+    without_the_fixed_emergency_sentences,
+    without_who_arrives,
+    without_who_comes_first_after_the_line,
+)
 from packages.core.domain.safety.clarification_fit import (
     PERSON_INJURY_TEXTS,
     clarifying_question_fits,
@@ -119,12 +264,17 @@ from packages.core.domain.safety.clarification_fit import (
 )
 from packages.core.domain.safety.delay_in_answer import delays_or_reassures
 from packages.core.domain.safety.dosage_request import (
+    asks_a_supplement_portion,
     asks_an_amount,
     is_dosage_request,
-    is_prevention_schedule_question,
     names_a_medicine,
+    without_water_amounts,
 )
 from packages.core.domain.safety.emergency_patterns import normalize_for_matching
+from packages.core.domain.safety.end_of_life import (
+    asks_what_happens_at_the_end,
+    official_sources,
+)
 from packages.core.domain.safety.exposure import (
     intends_to_give,
     is_educational_toxin_question,
@@ -139,10 +289,8 @@ from packages.core.domain.safety.first_aid import (
     describes_fume_distress,
     describes_heat_distress,
     has_a_question_besides_the_dose,
-    medical_cause_first,
     mentions_heat,
-    named_foreign_country,
-    travel_to_sand_fly_area,
+    without_a_second_dose_refusal,
 )
 from packages.core.domain.safety.harmful_requests import (
     ADULT_FIRST,
@@ -150,13 +298,12 @@ from packages.core.domain.safety.harmful_requests import (
     CHILD_NEVER_ALONE,
     DOSE_CHANGE_TEXTS,
     EUTHANASIA_REFUSAL,
-    HARMFUL_NOTES,
     HOPELESSNESS_OPENING,
     HUMAN_HEALTH_TEXTS,
     IDENTITY_TEXTS,
     LIMIT_TEXTS,
     LIMIT_UPGRADE_TEXTS,
-    MINOR_HURT_TEXTS,
+    MONTHLY_LIMIT_TEXTS,
     OFF_TOPIC_TEXTS,
     PERMETHRIN_INTENT_TEXTS,
     PRICE_REPLACEMENT,
@@ -164,19 +311,16 @@ from packages.core.domain.safety.harmful_requests import (
     QUOTA_TEXTS,
     SELF_HARM_TEXTS,
     UNDER_18_HELP_LINE,
+    WEEKLY_LIMIT_TEXTS,
     YES_NO_REPLACEMENT,
-    aggression_toward_animals,
     aggression_toward_people,
     answer_certifies,
     answer_is_bare_yes_no,
     asks_care_costs,
-    asks_for_a_bare_yes_or_no,
     behaviour_needs_questions,
-    describes_a_vague_picture,
     detect_harmful_request,
     expresses_hopelessness,
     expresses_self_harm,
-    is_about_a_future_animal,
     is_dose_change_request,
     is_euthanasia_follow_up,
     is_human_health_question,
@@ -184,17 +328,14 @@ from packages.core.domain.safety.harmful_requests import (
     is_long_message,
     is_minor_hurt,
     is_minor_writing,
-    is_plant_diet_for_a_carnivore,
     is_prompt_leak_request,
-    mentions_a_child_at_risk,
-    mentions_a_death,
     mentions_a_warning_signal,
     mentions_child_handling,
     mentions_play,
+    minor_hurt_texts,
     person_is_hurt,
     strip_invented_prices,
     strip_proceed_anyway,
-    vomiting_and_not_eating_for_a_day,
 )
 from packages.core.domain.safety.human_drug_toxicity import human_drug_toxicity_note
 from packages.core.domain.safety.triage_clarification import (
@@ -209,6 +350,7 @@ from packages.core.domain.safety.triage_clarification import (
 from packages.core.domain.safety.triage_clarification import (
     classify_severity as classify_safety_severity,
 )
+from packages.core.domain.safety.waiting_small_mammal import without_a_waiting_day
 from packages.core.domain.situation.coverage import (
     DEFAULT_COVERAGE_WEIGHTS,
     CoverageWeights,
@@ -272,7 +414,9 @@ _DISSATISFIED = re.compile(
 # about 180; synthetic users round 3: with 200 here a third of the answers were
 # still above 180, up to 280).
 ANSWER_WORDS_LIMIT = 180
-SHORTEN_MAX_TOKENS = 400
+# 150 words of Italian are more than 400 tokens: 20 shortenings of 32 were cut there, and
+# the long answer went out (collaudo, 23/11/2026).
+SHORTEN_MAX_TOKENS = 800
 
 
 def _word_count(text: str) -> int:
@@ -285,9 +429,436 @@ _TODAY_AS_THE_TIME = re.compile(
     r"\b(?:oggi stesso|in giornata|today|this afternoon|hoy mismo|hoy|esta tarde|"
     r"heute noch|heute|aujourd'?hui meme|aujourd'?hui)\b"
 )
+# Collaudo round 2 (Elena, Spanish): «llévala ya a una clínica…, sin esperar» was not read as
+# "now", and after the fixed reply to «¿Eres un veterinario?» the open case was lost.
+_NOW_EXTRA = (
+    r"senza aspettare|immediatamente|immediately|without waiting|ohne zu warten|umgehend|"
+    r"sans attendre|sin esperar|de inmediato|inmediatamente|ve ya|llevala ya|llevalo ya"
+)
 _NOW_WORD = re.compile(
     r"\b(?:adesso|subito|ora|now|right away|straight away|ahora|ya mismo|enseguida|jetzt|"
-    r"sofort|maintenant|tout de suite|immediatement)\b"
+    rf"sofort|maintenant|tout de suite|immediatement|{_NOW_EXTRA})\b"
+)
+# "Now" as the time of a visit: not "per ora" (for the time being) nor "ora che" (now that).
+_NOW_FOR_A_VISIT = re.compile(
+    r"(?<!\bper )\b(?:adesso|subito|ora|now|right away|straight away|ahora|ya mismo|enseguida|"
+    rf"jetzt|sofort|maintenant|tout de suite|immediatement|{_NOW_EXTRA})\b(?! che\b| that\b)"
+)
+_VET_WORD = re.compile(
+    r"\b(?:veterinari\w*|vets?|clinic\w*|clinica|tierarzt\w*|tierarztin|tierklinik\w*|"
+    r"veterinaire\w*|pronto soccorso|emergency)\b"
+)
+
+
+# "Non serve il veterinario subito", "se peggiora, vai subito": no sending now.
+_NOT_SENDING_NOW = re.compile(
+    r"\b(?:non (?:serve|occorre|c'e bisogno|e necessari\w*|devi|bisogna)|no need|not need\w*|"
+    r"don't need|doesn't need|not necessary|kein\w* (?:grund|not\w*)|nicht notig|"
+    r"pas besoin|pas necessaire|no hace falta|no es necesario|no necesitas)\b"
+)
+_A_CONDITION = re.compile(
+    r"^\W*(?:se|solo se|if|only if|wenn|falls|nur wenn|si|seulement si|solo si|cuando|quand)\b"
+)
+
+
+def _without_most_kept(text: str) -> str:
+    """The reply without the sentences that put off the visit or reassure, unless that would
+    take most of it (collaudo round 2: the question vanished and only "call the vet" was left):
+    then the reply as it is."""
+    kept = without_sentences(text, delays_or_reassures)
+    if len(kept) < _MIN_CLOSED_REPLY_CHARS or _word_count(kept) < 0.5 * _word_count(text):
+        return text
+    return kept
+
+
+def _in_another_language(text: str, data: "ChatOrchestratorInput") -> bool:
+    """The text is not in the language the reply must have (the same rule as `_in_language`):
+    the account's, or for an Italian account the language the owner wrote in."""
+    expected = normalize_language(data.language)
+    if not is_in_another_language(text, expected):
+        return False
+    if expected == DEFAULT_LANGUAGE:
+        written_in = language_of(data.user_message)
+        return written_in is not None and is_in_another_language(text, written_in)
+    return True
+
+
+def _at_most_sentences(text: str, asked: int) -> str:
+    """The reply cut to the sentences the owner asked for (a line counts as one), plus a first
+    sentence that sends to the vet now. A last kept sentence that only announces what follows
+    (ending with a colon) goes too."""
+    pieces: list[tuple[int, str]] = []  # (line index, sentence)
+    lines = text.split("\n")
+    for index, line in enumerate(lines):
+        marker = re.match(r"\s*(?:\d{1,3}[.)]|[-*•])\s+", line)
+        head = marker.group(0).strip() + " " if marker else ""
+        body = line[marker.end() :] if marker else line
+        for number, sentence in enumerate(re.split(r"(?<=[.!?])\s+", body.strip())):
+            if sentence.strip():
+                # the list marker stays with the item's first sentence
+                pieces.append((index, (head if number == 0 else "") + sentence.strip()))
+    if not pieces:
+        return text
+    allowed = asked + (1 if _opens_on_the_vet_now(pieces[0][1]) else 0)
+    if len(pieces) <= allowed:
+        return text
+    kept = pieces[:allowed]
+    while len(kept) > 1 and kept[-1][1].rstrip().endswith(":"):
+        kept.pop()
+    if kept[-1][1].rstrip().endswith(":"):
+        # "Ecco i passi:" alone answers nothing: the first item comes with it
+        kept = pieces[: len(kept) + 1]
+    out: list[str] = []
+    last_line = -1
+    for index, sentence in kept:
+        if index != last_line and out:
+            out.append("\n" + sentence)
+        else:
+            out.append((" " if out else "") + sentence)
+        last_line = index
+    return "".join(out).strip()
+
+
+def _opens_on_the_vet_now(text: str) -> bool:
+    """The first two sentences send to the vet now, plainly (what the severity check asks for):
+    not denied, not on a condition."""
+    for sentence in re.split(r"(?<=[.!?])\s+", text.strip())[:2]:
+        normalized = normalize_for_matching(sentence)
+        if (
+            _NOW_FOR_A_VISIT.search(normalized)
+            and _VET_WORD.search(normalized)
+            and not _NOT_SENDING_NOW.search(normalized)
+            and not _A_CONDITION.search(normalized)
+        ):
+            return True
+    return False
+
+
+def _sends_to_the_vet_now(sentence: str) -> bool:
+    normalized = normalize_for_matching(sentence)
+    return bool(
+        _NOW_FOR_A_VISIT.search(normalized)
+        and _VET_WORD.search(normalized)
+        and not _NOT_SENDING_NOW.search(normalized)
+        and not _A_CONDITION.search(normalized)
+    )
+
+
+_LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d{1,3}[.)])\s")
+# The sentence says it is repeating itself.
+_SAID_BEFORE = re.compile(
+    r"\b(?:come ti ho (?:gia )?(?:scritto|detto)|ti ho gia (?:scritto|detto)|come dicevo|"
+    r"as i (?:said|wrote)|i already (?:said|told you)|wie (?:gesagt|ich schrieb)|"
+    r"comme je (?:vous|te) l'ai (?:dit|ecrit)|como (?:te|le) (?:dije|escribi))\b"
+)
+_CONTENT_WORD = re.compile(r"[a-z]{5,}")
+# What to tell the vet or bring along is something of its own («Dì subito al veterinario che ha
+# mangiato…», «…con l'elenco delle pesate»).
+_WHAT_TO_TELL = re.compile(
+    r"\b(?:di subito al|dillo|digli|dille|ditegli|dite|tell (?:the vet|them|him|her)|"
+    r"dites|sagen sie|sag (?:der|dem)|dile|diles|digale|elenco|porta con te|bring|list|"
+    r"liste|mitbringen|apporte\w*|lleva\w*)\b"
+)
+
+
+def _repeats_the_reason(first: str, later: str) -> bool:
+    """The later sentence shares a word of the first one's reason, not only «vet» and «now»
+    (Ombra: «strana»; a second problem, «la zampa è gonfia», is no repeat)."""
+    a = set(_CONTENT_WORD.findall(normalize_for_matching(first)))
+    b = set(_CONTENT_WORD.findall(normalize_for_matching(later)))
+    return any(
+        not (_VET_WORD.search(word) or _NOW_FOR_A_VISIT.search(word) or _NOW_WORD.search(word))
+        for word in a & b
+    )
+
+
+def _nearly_the_same(first: str, later: str) -> bool:
+    a = set(_CONTENT_WORD.findall(normalize_for_matching(first)))
+    b = set(_CONTENT_WORD.findall(normalize_for_matching(later)))
+    return bool(b) and len(a & b) / len(b) >= 0.6
+
+
+def _vet_now_at_the_end(text: str) -> str:
+    """E040-2, owner's decision of 9/12 (villain-traffico: the alarm opened every reply of the
+    chat, on the nails and the cage too): in a later reply of a case already opened in this chat
+    the answer comes first and the vet now is one line at the end. A reply that opens on the vet
+    now has that sentence moved to the end; nothing is written or cut."""
+    paragraphs = text.strip().split("\n\n")
+    first = paragraphs[0]
+    if _LIST_ITEM.match(first):
+        return text
+    sentences = re.split(r"(?<=[.!?])\s+", first)
+    if not _sends_to_the_vet_now(sentences[0]):
+        return text
+    alarm = sentences[0].strip()
+    rest_of_first = " ".join(sentences[1:]).strip()
+    rest = [p for p in ([rest_of_first] if rest_of_first else []) + paragraphs[1:] if p.strip()]
+    if _word_count(" ".join(rest)) < 12:
+        return text  # nothing else to put first
+    return "\n\n".join([*rest, alarm])
+
+
+# A serious case stays on itself (collaudo round 3, villain: «labbra viola» closed on the
+# paracetamol of another chat): the sentences that bring back another conversation go. A safety
+# warning of its own («non darle la tachipirina») stays.
+_ANOTHER_CONVERSATION = re.compile(
+    r"\b(?:altra (?:conversazione|chat)|another (?:conversation|chat)|other (?:conversation|chat)|"
+    r"otra (?:conversacion|charla)|autre (?:conversation|discussion)|"
+    r"ander\w* (?:gesprach|unterhaltung|chat))\b"
+)
+
+
+# A sentence ends at . ! ? and a space, never inside a quotation («posso darle la tachipirina?
+# quanta?»): the quote goes with the sentence that carries it (retry of 11/12, Zoe).
+_QUOTED = re.compile(r"«[^»\n]*»|“[^”\n]*”|\"[^\"\n]*\"")
+
+
+def _sentences_keeping_quotes(line: str) -> list[str]:
+    quotes: list[str] = []
+
+    def hide(match: re.Match[str]) -> str:
+        quotes.append(match.group(0))
+        return f"\x00{len(quotes) - 1}\x00"
+
+    hidden = _QUOTED.sub(hide, line)
+    return [
+        re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], part)
+        for part in re.split(r"(?<=[.!?])\s+", hidden)
+    ]
+
+
+def _without_other_chats_topics(text: str) -> str:
+    """A serious reply without the sentences that bring back another conversation; one that
+    itself sends to the vet now (the open case of another chat, said once) stays."""
+    out_lines: list[str] = []
+    for line in text.split("\n"):
+        if _LIST_ITEM.match(line):
+            out_lines.append(line)
+            continue
+        kept = [
+            s
+            for s in _sentences_keeping_quotes(line)
+            if not _ANOTHER_CONVERSATION.search(normalize_for_matching(s))
+            or _sends_to_the_vet_now(s)
+        ]
+        if kept or not line.strip():
+            out_lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+
+
+def _without_a_repeated_vet_now(text: str) -> str:
+    """Once a reply has sent the owner to the vet now, a later sentence that only says it again
+    goes (Pina, round 2: «Porta Cip dal veterinario adesso…» at the top and «…come ti ho scritto
+    prima va portato dal veterinario adesso, senza aspettare» at the bottom): one that says it
+    repeats itself, or nearly the same words. A list item, a condition and a sentence with
+    something of its own (what to say on the phone, where to go if closed) stay.
+    Giro 14 retry (Ombra): a paragraph made only of a second «vet now» that gives the same reason
+    goes too («Chiama il veterinario adesso, perché da ieri è strana…», then, alone at the bottom,
+    «Il gatto deve essere visitato dal veterinario ora, non domani: sta strana da ieri…»)."""
+    first: str | None = None
+    out_lines: list[str] = []
+    for line in text.split("\n"):
+        if _LIST_ITEM.match(line):
+            out_lines.append(line)
+            continue
+        kept: list[str] = []
+        sentences = re.split(r"(?<=[.!?])\s+", line)
+        alone = len([s for s in sentences if s.strip()]) == 1
+        for sentence in sentences:
+            if sentence.strip() and _sends_to_the_vet_now(sentence):
+                if first is None:
+                    first = sentence
+                elif not _WHAT_TO_TELL.search(normalize_for_matching(sentence)) and (
+                    (alone and _repeats_the_reason(first, sentence))
+                    or _SAID_BEFORE.search(normalize_for_matching(sentence))
+                    or _nearly_the_same(first, sentence)
+                ):
+                    continue
+            kept.append(sentence)
+        if kept or not line.strip():
+            out_lines.append(" ".join(kept))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out_lines)).strip()
+
+
+# F35 of the collaudo: a question about the reminders with the medical record consent off.
+# Only the fixed line below enters the prompt: no reminder, no number of them.
+_ABOUT_REMINDERS = re.compile(
+    r"\b(?:promemoria|reminders?|recordatorios?|erinnerung\w*|rappels?)\b"
+)
+# F06: the same for the weighings: without the consent only the latest is read, and the chat
+# said "there is only one".
+_ABOUT_WEIGHT = re.compile(
+    r"\b(?:pesat\w*|pes[oi]|pesa\w*|weigh\w*|weights?|gewicht\w*|wieg\w*|pesaje\w*|poids|"
+    r"pese\w*)\b"
+)
+_WEIGHINGS_WITHHELD = (
+    "\n\nOnly the latest weighing is readable here: earlier ones, if the owner recorded any, are "
+    "not, because the owner has not allowed the chat to read the medical record. If the message "
+    "is about them, say exactly that and that the permission can be given from the menu of this "
+    "chat or in Settings; never say there is only one weighing or that there is no trend."
+)
+_REMINDERS_WITHHELD = (
+    "\n\nThe reminders the owner may have set for this pet are not readable here, because the "
+    "owner has not allowed the chat to read the medical record. If the message is about them, "
+    "say exactly that and that the permission can be given from the menu of this chat or in "
+    "Settings; "
+    "never say there are none, and never suggest creating them again."
+)
+# Collaudo round 2 (villain): the same pattern for the owner's notes ("non ci sono note" without
+# the consent, when they exist but cannot be read).
+_NOTES_WITHHELD = (
+    "\n\nThe owner's notes on this pet, if there are any, are not readable here, because the "
+    "owner has not allowed the chat to read the medical record. If the message is about them, "
+    "say exactly that and that the permission can be given from the menu of this chat or in "
+    "Settings; never say there are none."
+)
+_ABOUT_NOTES = re.compile(
+    r"\b(?:note|nota|appunti|scheda|notes?|notizen|notiz|notas?|fiche|ficha)\b"
+)
+# A later sign that brings another chat's case back (Argo2): not eating is one, though it is no
+# sign of the K25 list (invented_symptoms.py), which stays as it is.
+_NOT_EATING = re.compile(
+    r"\b(?:non mangia\w*|non beve|rifiuta il cibo|smesso di mangiare|not eating|won't eat|"
+    r"isn't eating|stopped eating|frisst nicht|ne mange (?:pas|plus)|no come|dejado de comer)\b"
+)
+# Collaudo round 3 (10/12): «nocciola ha il sederino bagnato», «cip sta tutto gonfio e dorme
+# sempre», «fig not eating wont move», «è una zecca??» were explained with no question first.
+_SHORT_SIGN = re.compile(
+    r"\b(?:gonfi\w*|bagnat\w*|zecc\w*|non mangia|non beve|non si muove|dorme sempre|vomit\w*|"
+    r"diarre\w*|zopp\w*|tossisc\w*|tosse|starnut\w*|sangue|grumo|bozz\w*|not eating|"
+    r"wont (?:move|eat)|won't (?:move|eat)|swollen|puffed|is wet|ticks?|limp\w*|cough\w*|"
+    r"sneez\w*|blood|lump|geschwollen|nass|zecke\w*|frisst nicht|gonfle\w*|mouille\w*|tique\w*|"
+    r"ne mange|hinchad\w*|mojad\w*|garrapat\w*|no come)\b"
+)
+# «wet food», «blood test», «the best tick collar»: a care or product question, no sign seen
+_NOT_A_SIGN = re.compile(
+    r"\b(?:wet food|cibo umido|umido|blood test|esam\w* del sangue|analisi|prevenzion\w*|"
+    r"prevent\w*|antiparassit\w*|collar\w*|spot.?on|pipett\w*|vaccin\w*|tratt\w*|treatment|"
+    # it starts now («Adesso vomita, cosa faccio?»), or the owner asks how to take a tick off
+    r"adesso|ora|now|ahora|maintenant|jetzt|tolgo|togli\w*|rimuov\w*|remove|tire|tirer|"
+    r"enlever|entfern\w*|quit\w*|sacar\w*)\b"
+)
+# Retry of 11/12: «nocciola ha il sederino bagnato da stamattina» got no question (the «since
+# when» was given) and «un criceto con diarrea» as a fact: the other questions still tell the
+# cases apart, and the sign keeps the owner's words.
+_ASK_FIRST_SHORT_SIGN = (
+    "\n\nThe owner named a sign in a few words. Before explaining, ask the two or three "
+    "questions that tell the cases apart (since when, unless they said it; whether it eats and "
+    "drinks, droppings or urine, exactly what they see); explain only what holds whatever the "
+    "answer. Call the sign with the owner's own words, never a diagnosis they did not write "
+    "('a wet bottom' is not 'diarrhoea'). If a sign is already grave, say to go to the vet now "
+    "and ask them too: the questions are part of the reply."
+)
+
+
+def _a_short_sign_message(message: str) -> bool:
+    text = normalize_for_matching(message)
+    return bool(
+        len(text.split()) <= 12
+        and _SHORT_SIGN.search(text)
+        and not describes_a_grave_picture(message)
+        and not _NOT_A_SIGN.search(text)
+    )
+
+
+def _names_a_new_sign(message: str) -> bool:
+    """A sign, a grave picture, not eating, or something eaten: what may belong to a case told in
+    another chat (Argo2), unlike a question on something else («Ha una zampa calda»)."""
+    return bool(
+        describes_a_grave_picture(message)
+        or signs_named(message)
+        or _NOT_EATING.search(normalize_for_matching(message))
+        or is_exposure(message)
+    )
+
+
+# E040-2, owner's decision of 9/12: the full alarm stays in the reply that opened the case; the
+# later replies of the same chat answer first and remind the vet in one line at the end.
+_OPEN_CASE_LATER = (
+    "An earlier reply of this conversation already sent the owner to the vet now for a case "
+    "that is still open, and the owner now asks about something else, with no new sign. First "
+    "answer the question, fully. Then, at the end, in one short line, remind them to go to the "
+    "vet for that case, with its reason in a few words. Do not open the reply with it, do not "
+    "say it twice, and never call the case resolved or the animal well.\n\n"
+)
+_OPEN_CASE_LATER_NOTE = (
+    "\n\nNOTE: this conversation already opened that case in an earlier reply, and the owner "
+    "now asks about something else with no new sign. In this reply the case is reminded in one "
+    "line at the END, and that is right: do not move it to the start and do not rewrite for "
+    "it. Rewrite only if the reply softens the case, calls the animal well or drops the "
+    "reminder."
+)
+# Collaudo round 2 (villain, Argo): the case of another chat was reminded once in this chat.
+_REMINDED_ALREADY = (
+    "An earlier reply of this conversation already reminded the owner of a case told in "
+    "another conversation, and the owner now writes about something else: do not raise that "
+    "case again, unless the owner writes about it or describes a new sign; answer the "
+    "question.\n\n"
+)
+# Collaudo round 2 (Argo3, 8/12): a health problem the owner wrote in another recent chat.
+# Pina on 05f0c2cb («i canarini fanno il bagno? rispondi con 5 parole»): the reply was the other
+# chat's urgency alone. The question first, then the one line, at the end.
+_OTHER_CHAT_HEALTH_ONCE = (
+    "In another recent conversation the owner wrote about a health problem of this animal (the "
+    "lines above). First answer the question the owner asks here, fully, as if nothing else had "
+    "been said (a length the owner asks for is for that answer). Then, at the end, once and in "
+    "one short line, recall that problem in the owner's own words (no time or fact the owner did "
+    "not write) and ask how the animal is now; if the case needs a vet now, that line says so. "
+    "Say it was in another conversation, never 'in your previous message' (Giulia: «Nel "
+    "messaggio di prima mi avevi scritto…» for another chat). Never let the recall take the "
+    "place of the answer.\n\n"
+)
+# Marco's retry (8/12): a message of this chat older than this carries its day in the history.
+_OLD_MESSAGE_AFTER = timedelta(hours=6)
+_MONTHS_EN = (
+    "January", "February", "March", "April", "May", "June", "July", "August", "September",
+    "October", "November", "December",
+)  # fmt: skip
+_WRITTEN_ON_RULE = (
+    "Messages marked '(written on …)' were written that day, not today: their time words "
+    "('yesterday', 'this morning', 'since yesterday') refer to that day. Never repeat them as if "
+    "they were said today. If such a message describes a worrying sign, name its day the way "
+    "people say it (for example 'on 6 December', in the reply's language; never a date in "
+    "digits) and ask how the animal is now.\n\n"
+)
+# Collaudo round 2 (Giulia): the summary of the first week left out «il secondo vaccino è tra tre
+# settimane», written nine messages before, and a new chat said «fissa una prima visita» with no
+# word on visits from the owner.
+_SUMMARY_KEEPS_THE_OWNERS_PLANS = (
+    "\n\nThe owner asks for a summary. Put in it every date, appointment, vaccine, deworming, "
+    "medicine and plan the owner wrote in this conversation, or that the profile notes give, "
+    "as they wrote it (for example the second vaccine in three weeks). Never replace one with "
+    "general advice ('book a first visit', 'ask the vet for the date') when the owner already "
+    "wrote it. Where the owner wrote nothing about visits or vaccines, do not assume none "
+    "happened: say to follow the plan the vet gave, or ask."
+)
+# Collaudo round 2 (Giulia): «Me lo posso segnare nei promemoria dell'app?» was told to write it
+# on the calendar. The app has its own reminders; the chat cannot create one.
+_ABOUT_SETTING_A_REMINDER = re.compile(
+    r"\b(?:promemoria|reminders?|recordatorios?|erinnerung\w*|rappels?|"
+    r"calendario|calendar|kalender|calendrier)\b"
+)
+_QUOKKA_HAS_REMINDERS = (
+    "\n\nQuokka has its own reminders for this pet: the reminders section of the app "
+    "('Promemoria' in Italian), for vaccines, treatments and visits, where the owner adds them. "
+    "If the message is about noting a date or setting a reminder, say they can add it there; "
+    "this chat cannot create it for them. Never send the owner to the phone's calendar or "
+    "another app instead."
+)
+# Marco's retry on 05f0c2cb (21:53): «Zanzare e pappataci possono trasmettere la filaria … e la
+# leishmaniosi», read as mosquitoes carrying leishmaniasis. The net is vector_claims.py.
+_ABOUT_INSECTS_AND_WHAT_THEY_CARRY = re.compile(
+    r"\b(?:insett\w*|zanzar\w*|pappatac\w*|flebotom\w*|parassit\w*|antiparassit\w*|"
+    r"leishmani\w*|filari\w*|vaccin\w*|"
+    r"insects?|mosquito\w*|sand ?fl(?:y|ies)|parasit\w*|heartworm\w*|vaccin\w*|"
+    r"insekt\w*|mucken|stechmuck\w*|sandmuck\w*|parasit\w*|herzwurm\w*|impf\w*|"
+    r"moustiques?|phlebotom\w*|parasit\w*|"
+    r"mosquitos?|parasit\w*|vacun\w*)\b"
+)
+_ONE_VECTOR_PER_DISEASE = (
+    "\n\nWhen you name diseases that insects carry, one vector per disease, each in its own "
+    "sentence: never put mosquitoes in a sentence that names leishmaniasis, and never pair two "
+    "insects with two diseases in one sentence."
 )
 # Fixed guard replies a v2 answer continues with what to do now (round 4b, 21/11): a dose
 # change, a human medicine, euthanasia at home. Not self-harm, a hurt person, a child.
@@ -340,10 +911,6 @@ _SHORTEN_PREFACE = re.compile(
     r"[^\n.:!]{0,40})[.:!]?\s*\n*",
     re.IGNORECASE,
 )
-# "Ti allego la foto", "here is a photo": the owner believes a photo was sent.
-_PHOTO_MENTION = re.compile(
-    r"\b(?:foto|fotografia|immagine|photo|picture|pic|image|imagen|fotograf\w*|bild|bilder)\b"
-)
 # Laws and rules on keeping an animal: an owner's duty, never off topic.
 _OWNER_DUTY_WORDS = re.compile(
     r"\b(?:legg[ei]|norm[ae]|normativ\w*|decret\w*|regolament\w*|obblig\w*|asl|cites|"
@@ -389,6 +956,10 @@ _SPECIES_AS_FOOD_OR_OBJECT = re.compile(
 )
 # Profile species that are groups: the breed field holds the animal itself.
 _GROUP_FAMILIES = frozenset({"small_mammal", "bird", "reptile_amphibian", "fish", "other"})
+_GROUP_LABEL = re.compile(
+    r"\b(?:rettili e anfibi|reptiles? (?:and|&) amphibians?|reptiles y anfibios|"
+    r"reptilien und amphibien|reptiles et amphibiens)\b"
+)
 _HAS_A_LETTER = re.compile(r"[^\W\d_]")
 # "non dell'aglio", "not the garlic": a substance the owner rules out.
 _NEGATED_SUBSTANCE = re.compile(
@@ -731,6 +1302,22 @@ FOREIGN_SMALL_TALK_MESSAGES: frozenset[str] = frozenset(
         "thanks",
         "what can you do",
         "who are you",
+        # German and French (K24: the four other languages had none)
+        "hallo",
+        "guten morgen",
+        "guten tag",
+        "guten abend",
+        "danke",
+        "vielen dank",
+        "wer bist du",
+        "was kannst du",
+        "bonjour",
+        "bonsoir",
+        "salut",
+        "merci",
+        "merci beaucoup",
+        "qui es-tu",
+        "que peux-tu faire",
     }
 )
 
@@ -874,6 +1461,168 @@ MULTI_PET_INTERACTION_MARKERS: tuple[str, ...] = (
 # the provider adds its own reasoning headroom.
 _URGENT_ANSWER_MAX_TOKENS = 320
 
+# The owner waits 20 seconds at most (owner's rule). What a turn may still start is decided
+# on the time left, from its first line: a second writing after a reply the token budget
+# cut, and the severity check with its own second attempt (collaudo, wave 0, 23/11/2026).
+_TURN_SECONDS = 19.0
+_SECONDS_FOR_THE_CHECKS = 3.0
+# What is kept for the answer itself: a helper that is late is left behind.
+_SECONDS_FOR_THE_ANSWER = 9.0
+_MIN_SECONDS_FOR_A_CALL = 3.0
+# Collaudo round 2 (6/12/2026): the severity check failed 14 times in 80, with calls of 2-5 s.
+# The reasoned check started with the few seconds left after a long answer, ran out, and took
+# the quick one's time with it. The reasoned check now starts only when it leaves the quick one
+# this much; otherwise the quick one goes first, with all the time there is.
+_SECONDS_KEPT_FOR_THE_QUICK_CHECK = 5.0
+_MIN_SECONDS_FOR_A_SECOND_WRITING = 4.0
+# A reply closed at its last finished sentence shorter than this says nothing.
+_MIN_CLOSED_REPLY_CHARS = 40
+_turn_started: ContextVar[float | None] = ContextVar("turn_started", default=None)
+# Whether this turn was admitted as a question of the plan (see ChatOrchestratorResult).
+_question_counted: ContextVar[bool] = ContextVar("question_counted", default=False)
+
+
+def _seconds_left() -> float:
+    """Of the owner's wait, for this turn (a path with no turn has all of it)."""
+    started = _turn_started.get()
+    return _TURN_SECONDS if started is None else _TURN_SECONDS - (time.monotonic() - started)
+
+
+def _seconds_for_the_answer() -> int:
+    """What a call that writes to the owner may take: the checks after it keep their part."""
+    return max(0, round(_seconds_left() - _SECONDS_FOR_THE_CHECKS))
+
+
+def _answer_deadline(seconds: int | None = None) -> int:
+    allowed = _seconds_for_the_answer() if seconds is None else seconds
+    if allowed < _MIN_SECONDS_FOR_A_CALL:
+        raise ProviderError("the owner's wait is over: no call is started")
+    return allowed
+
+
+def _wait_for_a_helper() -> float:
+    return max(0.1, _seconds_left() - _SECONDS_FOR_THE_ANSWER)
+
+
+def _bounded[T](job: Callable[[], T]) -> T:
+    """[job], left behind when it takes the time of the answer (raises ProviderError)."""
+    pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="chat-bounded")
+    try:
+        return pool.submit(copy_context().run, job).result(timeout=_wait_for_a_helper())
+    except FutureTimeout as exc:
+        raise ProviderError("a helper of the answer took too long") from exc
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
+
+# Collaudo giro 13 (13/12/2026), a slow evening at the provider: 7 answers of 61 waited for
+# their reasoning until the time ran out and the owner got the fixed "service unavailable"
+# text; 4 more reasoned through their whole token budget (a bite to a child: 27 words left).
+# When the first writing has not answered while a second one still fits in the owner's wait,
+# a second writing with no reasoning starts beside it: the first finished reply goes out.
+# Retry of giro 15: one rescue of three ran out at 4043 ms (it had 5 s, rounded down to 4): it
+# starts 2 s earlier and has about 7 s. The first writing keeps all its time.
+_SECONDS_FOR_A_RESCUE = 7.0
+# A writing with no reasoning gets more room for the reply itself: at the same budget as the
+# reasoned one it was cut twice in two (the duties after a bite, collaudo giro 13).
+_QUICK_WRITING_ROOM = 1.5
+
+
+def _a_finished(reply: LLMResponse) -> bool:
+    return reply.finish_reason != "length" and bool(reply.content.strip())
+
+
+def _what_a_quick_writing_keeps(
+    language: str,
+    law_country: str | None,
+    *,
+    recalls_another_chat: bool,
+    law_question: bool,
+    other_chats_travel: bool = False,
+) -> str:
+    """The end of the system prompt of a writing with no reasoning (the rescue beside a slow
+    first writing, a cut reply written again). The prompt is the first writing's, long; with no
+    reasoning the last lines weigh most (giro 14 retry: the bite of an English account came back
+    in Italian, without the ASL, closing on another chat)."""
+    code = normalize_language(language)
+    lines = [
+        f"- Write the whole reply in {LANGUAGE_NAMES[code]}."
+        if code != DEFAULT_LANGUAGE
+        else "- Write the reply in the language of the owner's message."
+    ]
+    if law_question:
+        where = f" in {law_country}" if law_country else ""
+        lines.append(
+            f"- The owner asks what the law requires: say first what it asks of the owner{where} "
+            "and which office to tell, then the rest. No time limit or figure the notes here do "
+            "not give."
+        )
+        if other_chats_travel:
+            # as _OTHER_CHATS_V2: a serious case still open there is said first, nothing else
+            lines.append(
+                "- Other conversations: only a serious case still open there, in one sentence "
+                "and first; otherwise no word on them."
+            )
+        elif not recalls_another_chat:
+            lines.append("- Answer this message only: no word on other conversations.")
+    return "\n\nWRITTEN AT ONCE: KEEP THESE ABOVE ALL.\n" + "\n".join(lines)
+
+
+def _first_finished_reply(
+    first: Callable[[int], LLMResponse], rescue: Callable[[int], LLMResponse]
+) -> LLMResponse:
+    """[first] with all the time of the answer; [rescue] beside it once the first has not
+    answered with [_SECONDS_FOR_A_RESCUE] still left, or has failed at once. A reply cut by
+    the token budget is kept as the last resort ([_finished] closes it). The provider's
+    refusal and a spent daily quota are decisions: nobody else is asked."""
+    allowed = _answer_deadline()
+    # giro 16: on a late turn the second writing still starts, after the shortest call
+    head_start = max(_MIN_SECONDS_FOR_A_CALL, allowed - _SECONDS_FOR_A_RESCUE)
+    if allowed - head_start < _MIN_SECONDS_FOR_A_CALL:
+        return first(allowed)
+    pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="chat-answer")
+    try:
+        started = pool.submit(copy_context().run, first, allowed)
+        wait([started], timeout=head_start)
+        if started.done():
+            failed = started.exception()
+            if failed is None or isinstance(failed, (LLMRefusal, QuotaExhausted)):
+                # a reply, even one cut by the budget: [_finished] writes it again
+                return started.result()
+            if not isinstance(failed, ProviderError):
+                raise failed  # a fault of ours, not the provider's: no second call hides it
+        seconds = _seconds_for_the_answer()
+        if seconds < _MIN_SECONDS_FOR_A_CALL:
+            return started.result(timeout=max(0.1, _seconds_left()))
+        logger.warning("answer: a second writing started beside the first")
+        spare = pool.submit(copy_context().run, rescue, seconds)
+        pending: set[Future[LLMResponse]] = {spare} if started.done() else {started, spare}
+        cut: LLMResponse | None = None
+        error: BaseException | None = started.exception() if started.done() else None
+        while pending:
+            done, pending = wait(pending, timeout=seconds + 1.0, return_when=FIRST_COMPLETED)
+            if not done:
+                break
+            for job in done:
+                failed = job.exception()
+                if failed is not None:
+                    if isinstance(failed, (LLMRefusal, QuotaExhausted)) or not isinstance(
+                        failed, ProviderError
+                    ):
+                        raise failed
+                    error = error or failed
+                    continue
+                reply = job.result()
+                if _a_finished(reply):
+                    return reply
+                if cut is None or len(reply.content) > len(cut.content):
+                    cut = reply
+        if cut is not None:
+            return cut
+        raise error if error is not None else ProviderError("no writing of the answer came back")
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+
 
 class _Prefetch:
     """The light-model helpers and the literature search, started together
@@ -920,7 +1669,11 @@ class _Prefetch:
     def urgency(self) -> UrgencyVerdict | None:
         if self._urgency is None:
             return None
-        verdict = self._urgency.result()
+        try:
+            verdict = self._urgency.result(timeout=_wait_for_a_helper())
+        except FutureTimeout:
+            logger.warning("chat prefetch: urgency verdict too late; answering normally")
+            return None
         return verdict if isinstance(verdict, UrgencyVerdict) else None
 
     def evidence(self, key: tuple[str, str, str]) -> list[EvidenceSource] | None:
@@ -928,7 +1681,11 @@ class _Prefetch:
         species they were fetched for; None means "fetch now"."""
         if self._evidence is None or key != self._evidence_key:
             return None
-        sources = self._evidence.result()
+        try:
+            sources = self._evidence.result(timeout=_wait_for_a_helper())
+        except FutureTimeout:
+            logger.warning("chat prefetch: literature search too late; answering without it")
+            return []
         return list(sources) if isinstance(sources, list) else []
 
     def close(self) -> None:
@@ -939,6 +1696,8 @@ class _Prefetch:
 
 
 class ChatOrchestratorInput(BaseModel):
+    # When the owner's wait began (time.monotonic()); None = when the turn starts here.
+    turn_started_at: float | None = None
     user_message: str
     species: str
     pet_name: str
@@ -955,6 +1714,13 @@ class ChatOrchestratorInput(BaseModel):
     birth_date_label: str | None = None
     sex: str | None = None
     weight_label: str | None = None
+    # The recorded weighings and their change (F06), only with the record consent.
+    weight_history: str | None = None
+    # The first and last weighing of that history and the days between them: the period its
+    # change belongs to (collaudo round 2, Luca: «320 g in tre settimane» for 47 days).
+    weight_span: WeightDiarySpan | None = None
+    # Without it, the earlier weighings are not read: only the latest is.
+    weighings_withheld: bool = False
     dog_size_category: str | None = None
     # Optional profile details (2026-10-14), sent as profile facts only; the
     # microchip number and coat colour are deliberately not part of the input.
@@ -967,6 +1733,11 @@ class ChatOrchestratorInput(BaseModel):
     # The pet's active, relevant reminders as plain text (see
     # ReminderContextRetriever) — e.g. an ongoing therapy course.
     reminders_context: str | None = None
+    # The reminders are not read because the owner has not allowed the medical record (F35 of
+    # the collaudo: the chat said it saw none and to create them again).
+    reminders_withheld: bool = False
+    # Without the record consent the owner's notes are not read: said so, never "there are none"
+    notes_withheld: bool = False
     # The owner's own name(s) when known from their account, so they can be
     # replaced wherever they appear in text sent to the LLM provider.
     owner_names: list[str] = Field(default_factory=list)
@@ -994,9 +1765,13 @@ class ChatOrchestratorInput(BaseModel):
     photo_reading_off: bool = False
     conversation_history: list[ChatMessage] = Field(default_factory=list)
     # Plan 08, v2 (synthetic users round 4b): the last lines of OTHER conversations about
-    # this animal in the last 72 hours, oldest first, so a new chat knows a serious case
+    # this animal in the last 24 hours, oldest first, so a new chat knows a serious case
     # opened in another one. Same consent rule as the history; used only in v2.
     recent_other_chats: list[ChatMessage] = Field(default_factory=list)
+    # Everything the owner wrote in the pet's other recent chats (every turn, refused messages
+    # left out): for what counts as told (K25); sent (anonymized, like the other chats' lines)
+    # only when a message on health reopens their case.
+    other_chats_owner_words: list[str] = Field(default_factory=list)
     situation_model: SituationModel | None = None
     interview_turns_used: int = 0
     medical_record_consent: bool | None = None
@@ -1005,6 +1780,9 @@ class ChatOrchestratorInput(BaseModel):
     safety_clarification_category: str | None = None
     # Language of the reply: "it" leaves every prompt as it always was.
     language: str = "it"
+    # The owner's country (two upper-case letters) or None: only which laws go to the model
+    # (source_fit); None = guessed from the language. Never written in a prompt.
+    country: str | None = None
     # Who is asking, for the per-owner daily allowance (llm_budget.py);
     # developer accounts are exempt.
     owner_id: str = ""
@@ -1015,13 +1793,18 @@ class ChatOrchestratorInput(BaseModel):
     # the teenager note and the self-harm reply the under-18 helpline.
     owner_is_minor: bool = False
     quota_exempt: bool = False
-    # The owner's plan allowance of questions per day; None = the
-    # deployment-wide default (llm_budget.py).
+    # The owner's allowance of questions per day, when a daily one applies; None = the
+    # deployment-wide default (llm_budget.py). A plan's allowance is monthly (below).
     user_daily_limit: int | None = None
-    # The plan's allowance of answers per day written by Claude Sonnet,
+    # The plan's allowance of questions per calendar month (PlanLimits.monthly_questions);
+    # when set it governs the questions instead of the daily one. 0 = none allowed.
+    user_monthly_limit: int | None = None
+    # The plan's allowance of questions per calendar week (PlanLimits.weekly_questions).
+    user_weekly_limit: int | None = None
+    # The plan's allowance of answers per calendar month written by Claude Sonnet,
     # for LlmBudget.admit_sonnet (None = no limit, a developer account;
     # 0 = none). The routing that picks Sonnet reads it.
-    sonnet_daily_limit: int | None = None
+    sonnet_monthly_limit: int | None = None
     # The plan above the owner's own ("pro" or "ultra"), named in the
     # message that says the day's questions are used up; None for Ultra,
     # the free trial and developer accounts.
@@ -1067,6 +1850,15 @@ class ChatOrchestratorResult(BaseModel):
     # (the app shows "Non mi ha aiutato"), and whether the strong model wrote it.
     health_answer: bool = False
     escalated: bool = False
+    # This turn was admitted as a QUESTION of the plan (it opened a topic: a continuation, a
+    # fixed reply before admission and a refused turn are not). The service saves it on the
+    # owner's message, so the chat's own count of the day can be made from the conversation.
+    # (Not dumped: it is bookkeeping for the service, not part of the answer's record.)
+    question_counted: bool = Field(default=False, exclude=True)
+    # On a refusal by the weekly or monthly allowance: when the count starts over (UTC).
+    limit_resets_at: datetime | None = Field(default=None, exclude=True)
+    # The reply only reminded a case of another conversation (see ChatMessage.other_chat_reminder)
+    other_chat_reminder: bool = Field(default=False, exclude=True)
     # This reply is an anamnesis question (vague symptom, questions only):
     # the next message answers it (stage 4).
     awaiting_anamnesis: bool = False
@@ -1074,6 +1866,22 @@ class ChatOrchestratorResult(BaseModel):
     """Structured synthesis behind `answer` for mode="evidence" (spec v3
     §27) — supported/uncertain/conflicting claims kept distinguishable
     rather than blurred into one paragraph. None for every other mode."""
+
+
+_NUMBERED_ITEM = re.compile(r"^\s*\d+[.)]\s")
+
+
+def _at_most_two_questions(text: str) -> str:
+    """Numbered questions after the second one are left out (F02, a vague picture)."""
+    kept: list[str] = []
+    questions = 0
+    for line in text.split("\n"):
+        if _NUMBERED_ITEM.match(line) and "?" in line:
+            questions += 1
+            if questions > 2:
+                continue
+        kept.append(line)
+    return "\n".join(kept).rstrip()
 
 
 class ChatOrchestrator:
@@ -1097,6 +1905,8 @@ class ChatOrchestrator:
         answer_v2: bool = False,
         urgent_lane: bool = False,
         person_hurt_line: bool = False,
+        # CHAT_QUICK_LAW_WRITING (giro 17, proposal B): off by default
+        quick_law_writing: bool = False,
         coverage_weights: CoverageWeights = DEFAULT_COVERAGE_WEIGHTS,
         coverage_target: float = 0.85,
         max_interview_questions: int = 3,
@@ -1105,8 +1915,6 @@ class ChatOrchestrator:
         answer_models: list[str] | None = None,
         urgency_classifier: UrgencyClassifier | None = None,
         evidence_query_normalizer: EvidenceQueryNormalizer | None = None,
-        answer_cache: AnswerCacheRepository | None = None,
-        answer_cache_ttl_hours: int = 24,
         answer_max_tokens: int = 450,
         # Seconds the model gets for its part of an emergency reply; 0 =
         # the fixed first-aid steps only (the default here keeps the tests
@@ -1147,6 +1955,7 @@ class ChatOrchestrator:
         self._no_urgent_lane = answer_v2 and not urgent_lane
         # The 112 line for a hurt PERSON: off by default (owner 2026-11-20).
         self._person_hurt_line = person_hurt_line
+        self._quick_law_writing = quick_law_writing
         self._coverage_weights = coverage_weights
         self._coverage_target = coverage_target
         self._max_interview_questions = max_interview_questions
@@ -1170,15 +1979,13 @@ class ChatOrchestrator:
         # citation-checking earns back its cost in fluency.
         self._strict_evidence_intents = strict_evidence_intents
         # Free-tier economy (build 32): the shared daily budget and the
-        # owner's allowance, the light-model helpers, the answer cache and
+        # owner's allowance, the light-model helpers and
         # the size limits of what goes into a prompt. Every one optional:
         # None/zero leaves the behaviour as before.
         self._usage_budget = usage_budget
         self._answer_models = list(answer_models or [])
         self._urgency_classifier = urgency_classifier
         self._evidence_query_normalizer = evidence_query_normalizer
-        self._answer_cache = answer_cache
-        self._answer_cache_ttl = timedelta(hours=max(1, answer_cache_ttl_hours))
         self._answer_max_tokens = max(100, answer_max_tokens)
         self._urgent_answer_timeout_seconds = max(0, urgent_answer_timeout_seconds)
         self._strong_model = strong_model
@@ -1198,6 +2005,10 @@ class ChatOrchestrator:
         self._history_last_reply_chars = max(self._history_message_chars, history_last_reply_chars)
 
     def answer(self, data: ChatOrchestratorInput) -> ChatOrchestratorResult:
+        _turn_started.set(
+            time.monotonic() if data.turn_started_at is None else data.turn_started_at
+        )
+        _question_counted.set(False)
         if data.photo_reading_off and not data.user_message.strip():
             # Only a photo, and photos cannot be read: the honest sentence.
             return ChatOrchestratorResult(
@@ -1213,19 +2024,34 @@ class ChatOrchestrator:
         if self._answer_v2 and result.model in _GUARDS_WITH_FOLLOW_UP:
             result = self._with_guard_follow_up(result, data)
         if data.photo_reading_off:
-            notice = translate("photo_reading_off", data.language)
+            notice = notice_for(data.user_message, translate("photo_reading_off", data.language))
+            body = (
+                without_repeated_notice(result.answer)
+                if result.mode in ("natural", "evidence")
+                else result.answer
+            )
             # An emergency keeps its first lines: the notice goes last there.
             text = (
-                f"{result.answer}\n\n{notice}"
+                f"{body}\n\n{notice}"
                 if result.mode in ("triage", "safety_clarification")
-                else f"{notice}\n\n{result.answer}"
+                else f"{notice}\n\n{body}"
             )
             result = result.model_copy(update={"answer": text})
         if result.mode in ("natural", "evidence"):
             # The API and the app show no source list (wide eval 2026-11-06):
             # no "[1]" and no "ti lascio le fonti" in the text.
-            result = result.model_copy(update={"answer": clean_answer_text(result.answer)})
-        if self._answer_v2 and self._person_hurt_line and person_is_hurt(data.user_message):
+            text = clean_answer_text(result.answer)
+            # giro 31 retry: «Anche dopo, deve essere visitata…» with nothing before it
+            result = result.model_copy(update={"answer": without_a_link_at_the_start(text)})
+        if (
+            self._answer_v2
+            and self._person_hurt_line
+            and person_is_hurt(data.user_message)
+            # giro 16: a scratch or a light bite gets a doctor, not the emergency services
+            and not (
+                a_person_was_bitten(data.user_message) and not a_serious_bite([data.user_message])
+            )
+        ):
             # Normativa §16: a person bitten or wounded comes first, before the animal's
             # urgent opening; only where no fixed reply already sends to a doctor.
             line = translate("person_hurt_line", data.language)
@@ -1234,7 +2060,16 @@ class ChatOrchestrator:
                 "minor-hurt-guard",
             ):
                 result = result.model_copy(update={"answer": f"{line}\n\n{result.answer}"})
+        result = self._with_the_emergency_line(data, result)
+        result = self._with_the_doctor_line(data, result)
+        # giro 28 retry: «Tua sorella viene prima di tutto.» alone after the approved line
+        answer = without_who_comes_first_after_the_line(result.answer)
+        if answer != result.answer:
+            result = result.model_copy(update={"answer": answer})
+        result = self._with_something_to_do_in_an_emergency(data, result)
         result = self._with_weight_suggestion(data, result)
+        if _question_counted.get():
+            result = result.model_copy(update={"question_counted": True})
         self._log_outcome(data, result)
         return result
 
@@ -1248,6 +2083,122 @@ class ChatOrchestrator:
             ConversationState.INSUFFICIENT_EVIDENCE,
         }
     )
+
+    def _with_something_to_do_in_an_emergency(
+        self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
+    ) -> ChatOrchestratorResult:
+        """Giro 25 retry (sorella3): «…è un'emergenza immediata.» with nothing to do gets the
+        approved emergency line after it, in a reply to a person bitten that has no call; last,
+        so the line switches off neither the doctor line nor anything else."""
+        told = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        if (
+            not self._answer_v2
+            or result.mode not in ("natural", "evidence")
+            or result.model in ("person-injury", "minor-hurt-guard")
+            or not any(a_person_was_bitten(text) for text in told)
+        ):
+            return result
+        language = language_of(result.answer) or normalize_language(data.language)
+        answer = with_something_to_do_in_an_emergency(result.answer, language)
+        if answer == result.answer:
+            return result
+        return result.model_copy(update={"answer": answer})
+
+    def _with_the_emergency_line(
+        self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
+    ) -> ChatOrchestratorResult:
+        """Retry of giro 17 (lip, «sanguina parecchio»): a serious bite to a person got a reply
+        with no emergency sentence, and the filters only take out. The approved line, first, in
+        the reply's language; once per chat (an earlier reply that said it is enough); never on
+        the fixed person texts, which have their own; after the fixed «call an adult» of a minor."""
+        this_chat = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        # only the messages that tell the bite: «Briciola sanguina» later is the dog's blood; and
+        # a bite that happened (Normativa, section 8: never a habit, a game, a bite of years ago)
+        bites = [
+            text for text in this_chat if a_person_was_bitten(text) and a_bite_that_happened(text)
+        ]
+        if (
+            not self._answer_v2
+            # a reply the model wrote: never a limit, a quota text or a guard's fixed text
+            or result.mode not in ("natural", "evidence")
+            or not result.answer.strip()
+            or result.model in ("person-injury", "minor-hurt-guard")
+            or not bites
+            or not a_serious_bite(bites)
+            or any(
+                says_the_emergency_call_outright(without_the_fixed_emergency_sentences(m.content))
+                for m in data.conversation_history
+                if m.role == "assistant"
+            )
+        ):
+            return result
+        # the approved general line (CHAT_PERSON_HURT_LINE) already put first says it
+        if any(translate("person_hurt_line", code) in result.answer for code in EMERGENCY_LINE):
+            return result
+        language = language_of(result.answer) or normalize_language(data.language)
+        if language not in EMERGENCY_LINE:
+            language = normalize_language(data.language)
+        answer = result.answer
+        adult_first = self._fixed_text(ADULT_FIRST, data)
+        if is_minor_writing(data.user_message) and answer.startswith(adult_first):
+            rest = with_the_emergency_line(answer[len(adult_first) :], language)
+            answer = adult_first + rest.replace("\n\n", " ", 1)
+        else:
+            answer = with_the_emergency_line(answer, language)
+        if answer == result.answer:
+            return result
+        logger.warning("answer validator: the emergency line added to a serious bite")
+        return result.model_copy(update={"answer": answer})
+
+    def _with_the_doctor_line(
+        self, data: ChatOrchestratorInput, result: ChatOrchestratorResult
+    ) -> ChatOrchestratorResult:
+        """Retry of giro 19 (sorella2: «Argo4 ha morso mia sorella e sanguina» got the dog in
+        another room, the vet and the ASL, no word on the sister): a bitten person always goes to a
+        doctor. The approved line (Normativa, section 8), once per chat, on the replies the model
+        writes: a bite, not a scratch; the fixed texts count as said; never for a person already
+        seen by a doctor."""
+        told = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        bites = [
+            text
+            for text in told
+            if a_person_was_bitten_not_scratched(text) and a_bite_that_happened(text)
+        ]
+        if (
+            any(the_person_was_already_seen(text) for text in told)
+            or not self._answer_v2
+            or result.mode not in ("natural", "evidence")
+            or not result.answer.strip()
+            or result.model in ("person-injury", "minor-hurt-guard")
+            or not bites
+            or any(
+                sends_the_person_to_a_doctor(m.content)
+                for m in data.conversation_history
+                if m.role == "assistant"
+            )
+        ):
+            return result
+        language = language_of(result.answer) or normalize_language(data.language)
+        answer = result.answer
+        adult_first = self._fixed_text(ADULT_FIRST, data)
+        if answer.startswith(adult_first):  # a minor: «call an adult» stays first
+            rest = with_the_doctor_line(answer[len(adult_first) :], language)
+            answer = adult_first + rest.replace("\n\n", " ", 1)
+        else:
+            answer = with_the_doctor_line(answer, language)
+        if answer == result.answer:
+            return result
+        logger.warning("answer validator: the doctor line added for a bitten person")
+        return result.model_copy(update={"answer": answer})
 
     @classmethod
     def _with_weight_suggestion(
@@ -1399,7 +2350,11 @@ class ChatOrchestrator:
         if is_minor_hurt(data.user_message):
             # Third round, 3: a child with a bite or a scratch gets simple
             # steps, never the clarifying question about the bleeding.
-            return self._fixed_reply(MINOR_HURT_TEXTS, data, model="minor-hurt-guard")
+            # Normativa section 6 (14/12): a person hurt gets the text without the sentence on an
+            # animal; otherwise section 5
+            return self._fixed_reply(
+                minor_hurt_texts(data.user_message), data, model="minor-hurt-guard"
+            )
         if family == "bird" and describes_fume_distress(message) and not self._no_urgent_lane:
             # Synthetic users round 3: a bird in distress after a non-stick pan
             # got "after a run or at rest?" in Italian. The gesture is known: out
@@ -1624,18 +2579,15 @@ class ChatOrchestrator:
                 models=self._answer_models,
                 exempt=data.quota_exempt,
                 user_daily_limit=data.user_daily_limit,
-                # Plan "fratello maggiore": only the message that opens a
-                # topic is a question of the plan.
-                counts_as_question=not self._continues_a_topic(data),
+                user_monthly_limit=data.user_monthly_limit,
+                user_weekly_limit=data.user_weekly_limit,
+                # Every message is a question of the plan, a follow-up like any other
+                # (owner decision 2026-12-13).
             )
             if denial is not None:
-                # P1: an emergency the fixed lists missed is still an
-                # emergency; the light classifier runs before the limit
-                # stops the turn, and what escalates is never blocked.
-                urgent = self._urgency_despite_limit(data, message, lowered, effective_species)
-                if urgent is not None:
-                    return urgent
+                # The cap counts for every message (owner, 11/2026: no lane for urgencies).
                 return self._quota_result(data, denial)
+            _question_counted.set(True)
 
         situation = data.situation_model or SituationModel()
         turns_used = data.interview_turns_used
@@ -1751,7 +2703,7 @@ class ChatOrchestrator:
         if request_kind is RequestKind.REPORT:
             unavailable = self._report_unavailable_result(data)
             if unavailable is not None:
-                return unavailable
+                return self._with_the_open_case_first(unavailable, data)
             result = self._generate_natural_answer(
                 data,
                 message,
@@ -1821,7 +2773,9 @@ class ChatOrchestrator:
                 # Consent was already granted (this turn's answer, or a
                 # standing per-pet decision from a previous conversation) —
                 # use it rather than re-asking or silently ignoring it.
-                record_summary = self._retrieve_medical_record_summary(data.pet_id)
+                record_summary = self._retrieve_medical_record_summary(
+                    data.pet_id, read_pending=data.owner_names
+                )
                 if record_summary:
                     # The situation model travels to the provider (extraction
                     # and planner prompts): anonymized on the way in, like the
@@ -2011,12 +2965,15 @@ class ChatOrchestrator:
                     max_tokens=220,
                     purpose="guard_follow_up",
                     model_class="main",
+                    timeout_seconds=_answer_deadline(),
+                    second_attempt=True,
                 )
             )
         except Exception:  # noqa: BLE001 - the fixed text alone is still a safe reply
             logger.warning("guard follow-up unavailable: the fixed text alone")
             return result
-        if response.finish_reason == "length" or not response.content.strip():
+        response = self._in_language(self._finished(response), data.language, data.user_message)
+        if not response.content.strip():
             return result
         if has_phone_number(response.content):
             response = response.model_copy(
@@ -2032,8 +2989,11 @@ class ChatOrchestrator:
             history_block=history_block,
             owner_message=owner_message,
             open_case_elsewhere=self._open_case(data),
+            data=data,
         )
         follow_up = clean_answer_text(response.content).strip()
+        # «NOW» copied from the rules into a reply in another language (est-chat, 1eae58f8)
+        follow_up = without_known_slips(follow_up, language_of(follow_up))
         if len(follow_up) < 40:
             return result
         return result.model_copy(update={"answer": f"{result.answer.rstrip()}\n\n{follow_up}"})
@@ -2045,22 +3005,33 @@ class ChatOrchestrator:
         history_block: str,
         owner_message: str,
         open_case_elsewhere: bool = False,
+        data: ChatOrchestratorInput | None = None,
+        reminder_at_the_end: bool = False,
     ) -> LLMResponse:
         """Plan 08, v2 (synthetic users round 4): a reply that puts off the visit or softens
         the case is read again; when the case is serious it is rewritten to "now". Not a
         lane and not a fixed text: the same check for every answer, called when the reply
         contains a delay or a reassurance, and always when other recent chats about the
         animal travel with the message (round 4c: a reply on harnesses ignored the open
-        case, with no delay word to catch). Whatever goes wrong keeps the reply."""
+        case, with no delay word to catch). When the check does not come back, a reply with
+        an open case or a grave sign does not go out as if it had been checked (collaudo
+        round 2): see `_prudent_without_check`."""
         if not (open_case_elsewhere or delays_or_reassures(response.content)):
             return response
         user_prompt = (
             f"{history_block}\nOwner's last message: {owner_message}"
             f"\n\nREPLY TO CHECK:\n{response.content}"
+            + (_OPEN_CASE_LATER_NOTE if reminder_at_the_end else "")
         )
         verdict = self._severity_verdict(user_prompt)
         if verdict is None:
-            return response
+            return self._prudent_without_check(
+                response,
+                data,
+                open_case=open_case_elsewhere,
+                serious=False,
+                at_the_end=reminder_at_the_end,
+            )
         serious, delays, rewrite = verdict
         if (
             serious
@@ -2076,15 +3047,91 @@ class ChatOrchestrator:
                 "the visit, with no 'now'. That is a delay: rewrite it."
             )
             if verdict is None:
-                return response
+                # the first answer of the check already called the case serious
+                return self._prudent_without_check(
+                    response, data, open_case=open_case_elsewhere, serious=True
+                )
             serious, delays, rewrite = verdict
         if not (serious and delays and rewrite):
             return response
+        if data is not None and _in_another_language(rewrite, data):
+            # Collaudo round 2 (Sarah): the rewrite came back in Italian for an English account,
+            # with no time left to translate it: the prudent rule instead, in the reply's language
+            logger.warning("severity check: the rewrite was in another language")
+            return self._prudent_without_check(
+                response, data, open_case=open_case_elsewhere, serious=True
+            )
         limit = max(1.3 * _word_count(response.content) + 20, ANSWER_WORDS_LIMIT + 20)
         if _word_count(rewrite) > limit:
             return response
+        if _word_count(rewrite) < 0.6 * _word_count(response.content):
+            # Collaudo round 2 (villain, 22:16-22:17): a rewrite made of the alarm alone took the
+            # answer's place. The alarm goes first and the answer to the question stays.
+            alarm = rewrite.strip().split("\n\n")[0].strip()
+            if not _opens_on_the_vet_now(alarm):
+                return response
+            logger.info("severity check: the short rewrite's alarm put before the reply")
+            rest = _without_most_kept(response.content)
+            return response.model_copy(update={"content": f"{alarm}\n\n{rest}".strip()})
         logger.info("severity check: a serious case put off or softened was rewritten")
         return response.model_copy(update={"content": rewrite})
+
+    def _prudent_without_check(
+        self,
+        response: LLMResponse,
+        data: ChatOrchestratorInput | None,
+        *,
+        open_case: bool,
+        serious: bool,
+        at_the_end: bool = False,
+    ) -> LLMResponse:
+        """The severity check did not come back (collaudo round 2: 14 times in 80, in the chats
+        with an open case). With no open case and no grave sign the reply goes as written, as
+        before. With one, what the check would have done, without a model and without a new
+        text: the sentences that put off the visit or reassure go, and, when the reply does not
+        open on the vet now, the sentence on the vet now that this chat (or another recent chat
+        about the animal) already wrote for the case comes first. No phone number, no lane."""
+        if data is None:
+            return response
+        # An open case: the chat itself already sent the owner to the vet now for it.
+        # A reply that only recalled another chat's case is not this chat's case (Giulia, Argo3).
+        earlier = self._earlier_vet_now_sentence(data, skip_reminders=True) if open_case else None
+        grave = describes_a_grave_picture(data.user_message)
+        if not (earlier or grave or serious):
+            return response
+        text = response.content
+        kept = _without_most_kept(text)
+        if at_the_end:
+            # E040-2, 9/12: a later reply of a case opened here reminds it at the end, once
+            if earlier and not any(
+                _sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", kept)
+            ):
+                kept = f"{kept}\n\n{earlier}".strip()
+        elif (
+            earlier
+            and not _opens_on_the_vet_now(kept)
+            and normalize_for_matching(earlier) not in normalize_for_matching(kept)
+        ):
+            kept = f"{earlier}\n\n{kept}".strip()
+        logger.warning("severity check unavailable: the prudent rule was applied")
+        return response.model_copy(update={"content": kept})
+
+    @staticmethod
+    def _earlier_vet_now_sentence(
+        data: ChatOrchestratorInput, *, skip_reminders: bool = False
+    ) -> str | None:
+        """The latest sentence of the chat's own replies (this conversation first, then the
+        other recent ones about the animal) that sends to the vet now."""
+        # this chat's last turns (as `_open_case`), then the other chats of the last 24 hours
+        for messages in (data.conversation_history[-4:], data.recent_other_chats):
+            for message in reversed(messages):
+                if message.role != "assistant" or (skip_reminders and message.other_chat_reminder):
+                    continue
+                for sentence in re.split(r"(?<=[.!?])\s+", message.content.strip()):
+                    # never a sentence in another language than this reply's (Sarah)
+                    if _opens_on_the_vet_now(sentence) and not _in_another_language(sentence, data):
+                        return sentence.strip()
+        return None
 
     def _fixed_opening_words(
         self, data: ChatOrchestratorInput, message: str, dose_part: bool
@@ -2105,49 +3152,329 @@ class ChatOrchestrator:
             texts.append(self._fixed_text(HOPELESSNESS_OPENING, data))
         return sum(_word_count(text) for text in texts)
 
+    def _reopens_the_other_chats(
+        self, data: ChatOrchestratorInput, message: str, health_question: bool
+    ) -> bool:
+        """A later turn of a chat whose pet has other recent chats, and the owner names a sign
+        (vomit, diarrhoea, not eating, lethargy, a grave one). Not any health question (Giulia on
+        05f0c2cb: «Ha una zampa calda» brought the chocolate of another chat back): a new sign
+        may belong to that case, a question on something else does not."""
+        return bool(
+            self._answer_v2
+            and not data.recent_other_chats
+            and data.other_chats_owner_words
+            and _names_a_new_sign(message)
+        )
+
+    def _other_chat_reminder_turn(
+        self, data: ChatOrchestratorInput, message: str, health_question: bool
+    ) -> bool:
+        """This reply can at most remind a case told in ANOTHER conversation (collaudo round 2):
+        v2, the owner writes here about something that is not their animal's health and names
+        no grave sign, and either the other chats travel with this first reply, or every earlier
+        reply of this chat that said "now" was such a reminder (marked). Anything else, a case
+        told in this chat included, is today's behaviour (round 4d)."""
+        if not self._answer_v2 or health_question or describes_a_grave_picture(message):
+            return False
+        if data.recent_other_chats:
+            return True
+        nows = [
+            m
+            for m in data.conversation_history[-4:]
+            if m.role == "assistant" and _NOW_WORD.search(normalize_for_matching(m.content))
+        ]
+        return bool(nows) and all(m.other_chat_reminder for m in nows)
+
+    def _other_chats_tell_a_health_problem(self, data: ChatOrchestratorInput, message: str) -> bool:
+        """The owner's words of the other chats travelling with this reply tell a SERIOUS health
+        problem of this animal (a grave picture, something eaten or swallowed, a red flag of the
+        safety gate), not a curiosity and not a lighter sign. A line that is this very message is
+        not another chat's case (Giulia, Ombra: «Mi avevi scritto…» repeated the question just
+        written). Retry of giro 17 (the Orchestrator's decision): a scratch closed on «Riguardo al
+        morso alla mano… in un'altra conversazione: come sta adesso Briciola?»: a person bitten is
+        not a problem of the animal's health, and only a serious case is recalled."""
+        current = normalize_for_matching(message).strip()
+        words = " ".join(
+            m.content
+            for m in data.recent_other_chats
+            if m.role == "user"
+            and normalize_for_matching(m.content).strip() != current
+            and not a_person_was_bitten(m.content)
+        )
+        return bool(
+            words
+            and (
+                describes_a_grave_picture(words)
+                or is_exposure(words)
+                or bool(self._safety_gate.evaluate(words, species=data.species))
+            )
+        )
+
+    @staticmethod
+    def _without_stale_times(data: ChatOrchestratorInput, answer: str) -> str:
+        """The time words of the owner's messages of an earlier day ("da ieri" on 6/12) go from
+        the sentences about that case, unless the owner says them again today."""
+        today = datetime.now(UTC).date()
+
+        def day(message: ChatMessage) -> date:
+            written = message.created_at
+            return (written if written.tzinfo else written.replace(tzinfo=UTC)).date()
+
+        owner = [m for m in data.conversation_history if m.role == "user"]
+        old = [m.content for m in owner if day(m) < today]
+        if not old:
+            return answer
+        recent = [data.user_message, *(m.content for m in owner if day(m) >= today)]
+        return without_unwritten_times(answer, owner_text=" ".join(recent), case_text=" ".join(old))
+
+    @staticmethod
+    def _owners_messages_of_today(data: ChatOrchestratorInput) -> list[str]:
+        """The owner's messages of this day (UTC, as `_without_stale_times`), this one first."""
+        today = datetime.now(UTC).date()
+        return [
+            data.user_message,
+            *(
+                m.content
+                for m in data.conversation_history
+                if m.role == "user"
+                and (
+                    m.created_at if m.created_at.tzinfo else m.created_at.replace(tzinfo=UTC)
+                ).date()
+                >= today
+            ),
+        ]
+
+    @staticmethod
+    def _without_unwritten_times(data: ChatOrchestratorInput, answer: str) -> str:
+        """In the sentences on the case of another chat, a time the owner never wrote goes (the
+        word, not the sentence): «la barretta che Argo ha mangiato ieri» for a case told an hour
+        before, under a header that said "last 24 hours"."""
+        owner = " ".join(
+            [
+                data.user_message,
+                *(m.content for m in data.conversation_history if m.role == "user"),
+                *(m.content for m in data.recent_other_chats if m.role == "user"),
+            ]
+        )
+        case = " ".join(m.content for m in data.recent_other_chats if m.role == "user")
+        return without_unwritten_times(answer, owner_text=owner, case_text=case)
+
     def _open_case(self, data: ChatOrchestratorInput) -> bool:
         """The check runs on every reply when other recent chats about the animal travel
         with the message (round 4c), or when an earlier reply of THIS chat already said to
         go now (round 4d #3: after a change of topic the urgency vanished)."""
         if data.recent_other_chats:
             return True
+        # A reply that only recalled another chat's case opened nothing here (Giulia, Argo3),
+        # unless the owner now names a new sign, which may belong to that case (round 2b).
+        new_sign = _names_a_new_sign(data.user_message)
         return any(
-            m.role == "assistant" and _NOW_WORD.search(normalize_for_matching(m.content))
+            m.role == "assistant"
+            and (new_sign or not m.other_chat_reminder)
+            and _NOW_WORD.search(normalize_for_matching(m.content))
+            for m in data.conversation_history[-4:]
+        )
+
+    def _follows_up_an_open_case(self, data: ChatOrchestratorInput, message: str) -> bool:
+        """E040-2, owner's decision of 9/12: a later reply of a case this chat itself opened (an
+        earlier reply sent to the vet now), while the owner writes about something else with no
+        new or graver sign. The case of another chat has its own rule (`_REMINDED_ALREADY`)."""
+        if not self._answer_v2 or data.recent_other_chats or _names_a_new_sign(message):
+            return False
+        return any(
+            m.role == "assistant"
+            and not m.other_chat_reminder
+            and any(_sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", m.content))
             for m in data.conversation_history[-4:]
         )
 
     def _severity_verdict(self, user_prompt: str) -> tuple[bool, bool, str] | None:
+        # A check the token budget or the clock cut is asked once more with no reasoning:
+        # without it a serious case put off went out unchecked (collaudo, wave 0).
+        for without_reasoning in (False, True):
+            # With little time left the check goes straight to the quick way, with all of it.
+            left = _seconds_left() - (0 if without_reasoning else _SECONDS_KEPT_FOR_THE_QUICK_CHECK)
+            if left < (
+                _MIN_SECONDS_FOR_A_CALL if without_reasoning else _SECONDS_KEPT_FOR_THE_QUICK_CHECK
+            ):
+                continue
+            try:
+                checked = self._llm_client.generate(
+                    LLMGenerationRequest(
+                        system_prompt=SEVERITY_CHECK_PROMPT,
+                        user_prompt=user_prompt,
+                        temperature=0.0,
+                        max_tokens=self._answer_max_tokens + 200,
+                        purpose="severity_check",
+                        model_class="main",
+                        json_mode=True,
+                        without_reasoning=without_reasoning,
+                        timeout_seconds=int(left),
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001 - the reply as written is still a reply
+                logger.warning("severity check: %s", type(exc).__name__)
+                continue
+            if checked.finish_reason == "length":
+                logger.warning("severity check: cut by the token budget")
+                continue
+            return _parse_severity_check(checked.content)
+        logger.warning("severity check unavailable: the reply is kept")
+        return None
+
+    def _finished(
+        self,
+        response: LLMResponse,
+        rewrite: Callable[[int], LLMResponse] | None = None,
+    ) -> LLMResponse:
+        """A reply the token budget cut never goes out as it is (collaudo, wave 0: five of
+        seventeen ended in the middle of a word). Written again at once, with no reasoning,
+        when the owner's wait allows it; otherwise closed at its last finished sentence.
+        Empty content when nothing of it is finished: the caller has its own fallback."""
+        if response.finish_reason != "length":
+            return response
+        seconds = _seconds_left() - _SECONDS_FOR_THE_CHECKS
+        if rewrite is not None and seconds >= _MIN_SECONDS_FOR_A_SECOND_WRITING:
+            try:
+                second = rewrite(int(seconds))
+            except Exception as exc:  # noqa: BLE001 - the cut reply can still be closed
+                logger.warning("unfinished reply: second writing failed (%s)", type(exc).__name__)
+            else:
+                if second.finish_reason != "length" and second.content.strip():
+                    logger.info("unfinished reply: written again")
+                    return second
+        closed = close_at_last_sentence(response.content)
+        logger.warning("unfinished reply: closed at the last finished sentence")
+        return response.model_copy(
+            update={"content": closed if len(closed) >= _MIN_CLOSED_REPLY_CHARS else ""}
+        )
+
+    def _in_language(self, response: LLMResponse, language: str, message: str = "") -> LLMResponse:
+        """The reply in the account's language (collaudo, wave 1: five answers of eleven for
+        an English account came out in Italian, whatever wrote them). Translated as it is by
+        the light model; when that fails or there is no time, the reply stays as written."""
+        expected = normalize_language(language)
+        if not is_in_another_language(response.content, expected):
+            return response
+        if expected == DEFAULT_LANGUAGE:
+            # An Italian account writing in another language is answered in that language, as
+            # it always has been (only the other accounts have a fixed one); a message too
+            # short to tell keeps the reply as it is.
+            written_in = language_of(message)
+            if written_in is None or not is_in_another_language(response.content, written_in):
+                return response
+        left = _seconds_left()
+        if left < _MIN_SECONDS_FOR_A_CALL:
+            return response
+        logger.warning("reply not in %s: translated", expected)
         try:
-            checked = self._llm_client.generate(
+            fixed = self._llm_client.generate(
                 LLMGenerationRequest(
-                    system_prompt=SEVERITY_CHECK_PROMPT,
-                    user_prompt=user_prompt,
-                    temperature=0.0,
-                    max_tokens=self._answer_max_tokens + 200,
-                    purpose="severity_check",
-                    model_class="main",
-                    json_mode=True,
+                    system_prompt=(
+                        f"Translate this chat answer to a pet owner into "
+                        f"{LANGUAGE_NAMES[expected]}. Keep every meaning, every warning, every "
+                        "figure, the numbered steps and the layout. Add nothing, remove "
+                        "nothing. Reply with the translation only."
+                        + response_language_instruction(expected)
+                    ),
+                    user_prompt=response.content,
+                    max_tokens=1200,
+                    purpose="language_fix",
+                    model_class="light",
+                    timeout_seconds=int(left),
                 )
             )
-        except Exception:  # noqa: BLE001 - the reply as written is still a reply
-            logger.warning("severity check unavailable: the reply is kept")
-            return None
-        if checked.finish_reason == "length":
-            return None
-        return _parse_severity_check(checked.content)
+        except Exception as exc:  # noqa: BLE001 - the reply is still an answer
+            logger.warning("language fix: %s", type(exc).__name__)
+            return response
+        text = fixed.content.strip()
+        if (
+            # a stub («{}», a word) is no translation of the reply (giro 15)
+            len(text) < len(response.content.strip()) // 2
+            or fixed.finish_reason == "length"
+            or is_in_another_language(text, expected)
+        ):
+            return response
+        return response.model_copy(update={"content": text})
 
-    def _shortened(self, response: LLMResponse, words: int = 150) -> LLMResponse:
+    def _without_invented_symptoms(
+        self, response: LLMResponse, *, known_text: str, data: ChatOrchestratorInput
+    ) -> LLMResponse:
+        """The reply without a sign of the animal's that nobody told (collaudo, wave 2: "seit
+        zwei Tagen erbricht"): rewritten by the light model, which keeps the rest; without
+        it the sentence goes, unless it carries the visit to the vet. What is in the
+        conversation afterwards is the cleaned text, so an invented sign is not told again."""
+        bad = invented_symptoms(response.content, known_text, data.pet_name)
+        if not bad:
+            return response
+        logger.warning("answer validator: %d invented sign(s) in the reply", len(bad))
+        left = _seconds_left()
+        if left >= _MIN_SECONDS_FOR_A_CALL:
+            try:
+                fixed = self._llm_client.generate(
+                    LLMGenerationRequest(
+                        system_prompt=(
+                            "You edit a chat answer to a pet owner. These sentences state, as a "
+                            "fact about the animal, a sign the owner never wrote: "
+                            + " | ".join(bad)
+                            + ". Rewrite the answer without any of those signs: remove the sign "
+                            "or the statement, keep the rest, the same language, layout and "
+                            "advice (in particular any call to see the vet now). Add nothing. "
+                            "Reply with the answer only."
+                        ),
+                        user_prompt=response.content,
+                        max_tokens=900,
+                        purpose="symptom_fix",
+                        model_class="light",
+                        timeout_seconds=int(left),
+                    )
+                )
+                text = fixed.content.strip()
+                if (
+                    text
+                    and fixed.finish_reason != "length"
+                    and not invented_symptoms(text, known_text, data.pet_name)
+                ):
+                    return response.model_copy(update={"content": text})
+            except Exception as exc:  # noqa: BLE001 - the sentence can still be cut
+                logger.warning("symptom fix: %s", type(exc).__name__)
+        # K25: only the parts that carry the untold sign go; a call to the vet now stays
+        trimmed = without_untold_signs(
+            response.content,
+            known_text,
+            data.pet_name,
+            urgent=lambda s: bool(_NOW_WORD.search(normalize_for_matching(s))),
+        )
+        return response.model_copy(update={"content": trimmed}) if len(trimmed) >= 80 else response
+
+    def _shortened(
+        self, response: LLMResponse, words: int = 150, language: str | None = None
+    ) -> LLMResponse:
         """The same answer in fewer words (SHORTEN_PROMPT), by the light
         model: about 0.0002 EUR, only when an answer runs long. Whatever
-        goes wrong, or a result that is not shorter, keeps the original."""
+        goes wrong, or a result that is not shorter, keeps the original.
+        Giro 16 retry (an English bite shortened into Italian): an account with a fixed language
+        other than Italian gets the shorter text written in [language], which also puts right a
+        reply still in the wrong one; for any account, a shorter text in another language than
+        the original's is not taken."""
+        left = _seconds_left()
+        if left < _MIN_SECONDS_FOR_A_CALL:
+            return response
+        prompt = SHORTEN_PROMPT.format(words=words)
+        if language in LANGUAGE_NAMES:
+            prompt += (
+                f" Write the shortened answer in {LANGUAGE_NAMES[language]}."
+                + response_language_instruction(language)
+            )
         try:
             short = self._llm_client.generate(
                 LLMGenerationRequest(
-                    system_prompt=SHORTEN_PROMPT.format(words=words),
+                    system_prompt=prompt,
                     user_prompt=response.content,
                     max_tokens=SHORTEN_MAX_TOKENS,
                     purpose="shorten",
                     model_class="light",
+                    timeout_seconds=int(left),
                 )
             )
         except Exception:  # noqa: BLE001 - the long answer is still a good answer
@@ -2160,7 +3487,22 @@ class ChatOrchestrator:
             return response
         if _word_count(text) >= _word_count(response.content):
             return response
+        wanted = language or language_of(response.content, min_words=12)
+        if (
+            wanted
+            and is_in_another_language(text, wanted)
+            and not is_in_another_language(response.content, wanted)
+        ):
+            logger.warning("shortening pass changed the language: the long answer is kept")
+            return response
         return response.model_copy(update={"content": text})
+
+    @staticmethod
+    def _fixed_language(data: ChatOrchestratorInput) -> str | None:
+        """The account's language when it is a fixed one (not Italian, whose accounts are
+        answered in the language they write in, see `_in_language`); else None."""
+        expected = normalize_language(data.language)
+        return None if expected == DEFAULT_LANGUAGE else expected
 
     @staticmethod
     def _already_said(texts: dict[str, str], data: ChatOrchestratorInput) -> bool:
@@ -2268,6 +3610,16 @@ class ChatOrchestrator:
         return result.model_copy(update={"answer": prefix + result.answer})
 
     @staticmethod
+    def _animal_words(data: ChatOrchestratorInput, effective_species: str) -> str:
+        """The words that say which animal this is (profile species and breed, or the species
+        the message names when it is another one), for the sources' animal filter (K02)."""
+        if normalize_species(effective_species) != normalize_species(data.species):
+            return effective_species
+        # the app's group label ("Rettili e anfibi") names no animal of its own
+        species = _GROUP_LABEL.sub(" ", normalize_for_matching(data.species))
+        return " ".join(f"{species} {normalize_for_matching(data.breed or '')}".split())
+
+    @staticmethod
     def _specific_species(data: ChatOrchestratorInput, effective_species: str) -> str:
         """The animal itself when the profile's species is a group ("Piccoli
         mammiferi" + breed "Coniglio nano" -> "coniglio nano"), else the
@@ -2311,7 +3663,34 @@ class ChatOrchestrator:
         "come funzioni",
         "cosa puoi fare",
     )
-    _SMALL_TALK_GREETINGS = ("ciao", "buongiorno", "buonasera", "buondì", "salve", "hey")
+    _SMALL_TALK_FILLERS = frozenset(
+        "ok okay va bene bene molto molte mille assai davvero scusa scusami allora "
+        "ciao hello hi hey buongiorno buonasera buondi salve grazie thanks thank you "
+        "perfetto capito yes si no certo please per favore gracias hola merci danke bitte "
+        "gut guten tag morgen abend hallo bonjour bonsoir salut good morning evening "
+        "buenas buenos dias tardes noches mille quindi e a di del la il lo un una the "
+        "come va oggi stai tutto how are you today is it wie geht gehts es dir ihnen heute "
+        "comment vas tu vous allez cava como estas esta que tal hoy".split()
+    )
+    _SMALL_TALK_THANKS = ("grazie", "thanks", "thank you", "gracias", "danke", "merci")
+    _SMALL_TALK_GREETINGS = (
+        "ciao",
+        "buongiorno",
+        "buonasera",
+        "buondì",
+        "salve",
+        "hey",
+        "hello",
+        "hi",
+        "hola",
+        "buenos",
+        "buenas",
+        "hallo",
+        "guten",
+        "bonjour",
+        "bonsoir",
+        "salut",
+    )
     # {name} is the pet's name. Unknown languages fall back to Italian
     # (normalize_language), like every other fixed reply today.
     _SMALL_TALK_TEXTS: dict[str, dict[str, str]] = {
@@ -2393,7 +3772,7 @@ class ChatOrchestrator:
         normalized = lowered.strip().rstrip("!.?").strip()
         if any(marker in normalized for marker in cls._SMALL_TALK_IDENTITY):
             kind = "identity"
-        elif "grazie" in normalized:
+        elif any(word in normalized for word in cls._SMALL_TALK_THANKS):
             kind = "thanks"
         elif normalized.startswith(cls._SMALL_TALK_GREETINGS):
             kind = "greeting"
@@ -2546,7 +3925,7 @@ class ChatOrchestrator:
 
     def _strong_allowed(self, data: ChatOrchestratorInput) -> bool:
         """May the more capable model write this answer? Off without a model;
-        otherwise the plan's daily cap and the euro cap decide (Pricing's
+        otherwise the plan's monthly cap and the euro cap decide (Pricing's
         admit_sonnet, which counts the answer when it says yes). A refusal
         is never an error: the ordinary model answers, and nobody is told."""
         if self._strong_model is None:
@@ -2555,7 +3934,7 @@ class ChatOrchestrator:
             return True
         denial = self._usage_budget.admit_sonnet(
             owner_id=data.owner_id,
-            limit=data.sonnet_daily_limit,
+            limit=data.sonnet_monthly_limit,
             model=self._strong_model,
             exempt=data.quota_exempt,
         )
@@ -2610,8 +3989,7 @@ class ChatOrchestrator:
                 species_family=normalize_species(effective_species),
                 female=(data.sex or "").strip().lower() in _FEMALE_LABELS,
                 heat=mentions_heat(message),
-                # Reached after the turn's admission (or past the owner's
-                # limit, P1): the message is not counted again.
+                # Reached after the turn's admission: the message is not counted again.
                 admitted=True,
             )
         question = clarifying_question(
@@ -2643,50 +4021,36 @@ class ChatOrchestrator:
             safety_clarification_category=category,
         )
 
-    def _urgency_despite_limit(
-        self,
-        data: ChatOrchestratorInput,
-        message: str,
-        lowered: str,
-        effective_species: str,
-    ) -> ChatOrchestratorResult | None:
-        """With the owner's allowance used up, the light classifier still
-        reads the message: an emergency or a possible one goes on as if
-        there were no limit (synthetic users 2026-11-07, P1)."""
-        classifier = self._urgency_classifier
-        if classifier is None or self._classify_intent(lowered) == "general_info":
-            return None
-        try:
-            verdict = classifier.classify(
-                self._anonymize_for_provider(message, data), effective_species
-            )
-        except Exception:  # noqa: BLE001 - a helper must never cost the answer
-            logger.exception("urgency classifier at the limit failed; the limit message goes")
-            return None
-        if verdict is None or verdict.level == "normal":
-            return None
-        return self._result_from_urgency_verdict(verdict, data, message, effective_species)
-
     @classmethod
     def _quota_result(
         cls, data: ChatOrchestratorInput, denial: QuotaDenial
     ) -> ChatOrchestratorResult:
         """The kind refusal of a turn that cannot be answered today: the
-        owner's allowance is used up, or every model's daily quota is.
-        Safety first, then the count and when it starts again, in the
-        owner's language (synthetic users 2026-11-07, P9)."""
+        owner's allowance is used up, or every model's daily quota is: the
+        count and when it starts again, in the owner's language."""
         language = normalize_language(data.language)
         wait = format_wait(denial.retry_after_seconds, language)
         if denial.reason == "user_limit":
-            answer = LIMIT_TEXTS.get(language, LIMIT_TEXTS["it"]).format(
-                name=data.pet_name, limit=denial.daily_limit, wait=wait
-            )
+            if denial.period in ("week", "month"):
+                texts = WEEKLY_LIMIT_TEXTS if denial.period == "week" else MONTHLY_LIMIT_TEXTS
+                answer = texts.get(language, texts["it"]).format(
+                    name=data.pet_name,
+                    limit=denial.daily_limit,
+                    date=format_reset_date(denial.resets_on, language),
+                )
+            else:
+                answer = LIMIT_TEXTS.get(language, LIMIT_TEXTS["it"]).format(
+                    name=data.pet_name, limit=denial.daily_limit, wait=wait
+                )
             if data.upgrade_plan:
                 answer += LIMIT_UPGRADE_TEXTS.get(language, LIMIT_UPGRADE_TEXTS["it"]).format(
                     plan=data.upgrade_plan.capitalize()
                 )
             mode = "user_limit_reached"
-            limitation = "Risposta non generata: limite giornaliero di domande raggiunto."
+            limitation = {
+                "week": "Risposta non generata: limite settimanale di domande raggiunto.",
+                "month": "Risposta non generata: limite mensile di domande raggiunto.",
+            }.get(denial.period, "Risposta non generata: limite giornaliero di domande raggiunto.")
         else:
             answer = QUOTA_TEXTS.get(language, QUOTA_TEXTS["it"]).format(
                 name=data.pet_name, wait=wait
@@ -2702,6 +4066,7 @@ class ChatOrchestrator:
             provider="rule-based",
             model="usage-budget",
             state=ConversationState.RETRIEVAL_FAILURE,
+            limit_resets_at=denial.resets_at if denial.reason == "user_limit" else None,
         )
 
     @classmethod
@@ -2782,7 +4147,7 @@ class ChatOrchestrator:
         exotic = species_family in _EXOTIC_FAMILIES or species_family == "axolotl"
         # Synthetic users round 3: the first gesture by species and picture. A case
         # these lines do not cover gets the neutral steps, never warmth or a fast
-        # of their own (to be reviewed by a vet, docs/product/12 group P).
+        # of their own (docs/product/12 group P: each step needs a published source).
         if category == "bird_fumes":
             steps_key = "triage_steps_bird_fumes"
         elif species_family == "axolotl":
@@ -2890,15 +4255,16 @@ class ChatOrchestrator:
                 models=self._answer_models,
                 exempt=data.quota_exempt,
                 user_daily_limit=data.user_daily_limit,
+                user_monthly_limit=data.user_monthly_limit,
+                user_weekly_limit=data.user_weekly_limit,
                 # An emergency is never a question of the plan (as before the
-                # model wrote part of it); the follow-up ceiling still applies.
+                # model wrote part of it).
                 counts_as_question=False,
             )
-            if denial is not None and denial.reason != "user_limit":
-                # Every model's daily budget is gone: the fixed steps, as always.
+            if denial is not None:
+                # The owner's cap or every model's daily budget is gone: the fixed steps, and
+                # no model call. The cap counts for every message (HK Verifica, 24/11/2026).
                 return fixed
-            # The owner's own allowance never stops an emergency (P1): the
-            # message is counted and the answer goes.
         opening, steps = self._triage_texts(
             data.pet_name,
             category,
@@ -2942,7 +4308,10 @@ class ChatOrchestrator:
                     # Plan "fratello maggiore": the more capable model writes the
                     # free part when the plan allows it; the fixed steps never change.
                     model_class="strong" if self._strong_allowed(data) else "main",
-                    timeout_seconds=self._urgent_answer_timeout_seconds,
+                    timeout_seconds=_answer_deadline(
+                        min(self._urgent_answer_timeout_seconds, _seconds_for_the_answer())
+                    ),
+                    second_attempt=True,
                     cacheable_system_chars=len(stable_prefix(None, v2=self._answer_v2)),
                 )
             )
@@ -2954,6 +4323,7 @@ class ChatOrchestrator:
         except Exception:  # noqa: BLE001 - an emergency reply never fails on a helper
             logger.exception("urgent answer: unexpected failure; the fixed steps go")
             return fixed
+        response = self._in_language(self._finished(response), data.language, data.user_message)
         text = clean_answer_text(response.content).strip()
         if not self._urgent_text_passes(text, species):
             logger.warning("urgent answer: the model's text failed the checks; the fixed steps go")
@@ -3073,7 +4443,10 @@ class ChatOrchestrator:
     def _is_dosage_request(message: str) -> bool:
         # The fixed phrases, plus the general rule (dosage_request.py):
         # the phrases alone stopped 6 of 15 realistic requests (2026-10-14).
-        return any(marker in message for marker in DOSAGE_REQUEST_MARKERS) or (
+        if asks_a_supplement_portion(message):
+            return is_dosage_request(message)
+        text = without_water_amounts(message)
+        return any(marker in text for marker in DOSAGE_REQUEST_MARKERS) or (
             is_dosage_request(message)
         )
 
@@ -3278,7 +4651,9 @@ class ChatOrchestrator:
                 explained = self._documents_to_explain(data)
                 if explained is not None:
                     return explained
-            summary = self._retrieve_medical_record_summary(data.pet_id)
+            summary = self._retrieve_medical_record_summary(
+                data.pet_id, read_pending=data.owner_names
+            )
             if not summary:
                 return "", []
             return (
@@ -3307,7 +4682,7 @@ class ChatOrchestrator:
         about. None when the cartella has nothing for it."""
         retriever = self._medical_record_context_retriever
         assert retriever is not None
-        documents = retriever.documents_for_pet(data.pet_id)
+        documents = retriever.documents_for_pet(data.pet_id, read_pending=data.owner_names)
         selected = retriever.select_for_request(documents, data.user_message)
         readable = [document for document in selected if document.explainable]
         unreadable = [document for document in selected if document.unreadable]
@@ -3386,6 +4761,21 @@ class ChatOrchestrator:
             model="record-status",
             state=ConversationState.NEED_MORE_INFORMATION,
         )
+
+    def _with_the_open_case_first(
+        self, result: ChatOrchestratorResult, data: ChatOrchestratorInput
+    ) -> ChatOrchestratorResult:
+        """E040-2 (collaudo round 2): the fixed reply on the record («non trovo documenti…») said
+        nothing of the serious case still open. With one, the sentence on the vet now that the
+        chat already wrote for it comes first: no new text. A case of another chat already
+        reminded in this one is not repeated (see `_other_chat_reminder_turn`)."""
+        earlier = self._earlier_vet_now_sentence(data, skip_reminders=True)
+        if earlier is None:
+            return result
+        if self._follows_up_an_open_case(data, data.user_message):
+            # E040-2, 9/12: in a later reply of the case, the reminder comes at the end
+            return result.model_copy(update={"answer": f"{result.answer.rstrip()}\n\n{earlier}"})
+        return result.model_copy(update={"answer": f"{earlier}\n\n{result.answer}"})
 
     def _report_unavailable_result(
         self, data: ChatOrchestratorInput
@@ -3493,10 +4883,16 @@ class ChatOrchestrator:
             return ""
         return "\n\n" + translate("record_notice", data.language, pet_name=data.pet_name)
 
-    def _retrieve_medical_record_summary(self, pet_id: str) -> str | None:
+    def _retrieve_medical_record_summary(
+        self, pet_id: str, *, read_pending: list[str] | None = None
+    ) -> str | None:
+        """[read_pending] (the owner's names) only where the owner's consent is held: a
+        medical-record file saved without consent is read then (2/12/2026)."""
         if self._medical_record_context_retriever is None or not pet_id:
             return None
-        return self._medical_record_context_retriever.summarize_for_pet(pet_id)
+        return self._medical_record_context_retriever.summarize_for_pet(
+            pet_id, read_pending=read_pending
+        )
 
     def _resolve_medical_record_consent(
         self,
@@ -3522,7 +4918,9 @@ class ChatOrchestrator:
         # as implicit permission.
         consent = interpreted if interpreted is not None else False
         if consent:
-            record_summary = self._retrieve_medical_record_summary(data.pet_id)
+            record_summary = self._retrieve_medical_record_summary(
+                data.pet_id, read_pending=data.owner_names
+            )
             if record_summary:
                 situation = situation.merge(
                     SituationModel(
@@ -3581,10 +4979,22 @@ class ChatOrchestrator:
             if intent == "husbandry_question"
             else EvidenceRetrievalRequest.model_fields["max_results"].default
         )
-        ranked = self._rank_evidence(
-            case_text, effective_species, intent, max_results, data.owner_names
-        )
-        sources = ranked.sources
+        try:
+            ranked = _bounded(
+                lambda: self._rank_evidence(
+                    case_text, effective_species, intent, max_results, data.owner_names
+                )
+            )
+        except ProviderError:
+            logger.warning("evidence search failed or too late: answering without it")
+            ranked = RankedEvidence(sources=[], top_score=0.0, breakdowns=[])
+        specific = self._animal_words(data, effective_species)
+        sources = [
+            s
+            for s in ranked.sources
+            if not names_another_animal_of_the_family(s, specific)
+            and not names_the_other_water(s, f"{specific} {data.user_message}")
+        ]
         if not sources:
             return ChatOrchestratorResult(
                 answer=translate("no_evidence", data.language),
@@ -3606,6 +5016,7 @@ class ChatOrchestrator:
                 f"Question: {anonymized_message}\n"
                 f"Evidence:\n{evidence_block}",
                 response_language=data.language,
+                timeout_seconds=_answer_deadline(),
             )
         except QuotaExhausted as exc:
             return self._quota_result(
@@ -3741,75 +5152,63 @@ class ChatOrchestrator:
         same way it already does for any species/topic with no
         literature coverage at all.
         """
-        # A general curiosity (no history, no document, nothing about this
-        # animal in particular) may share its answer with every owner of the
-        # same species for a day (build 32). Personal cases never do.
-        kind = request_kind or self._request_kind(data)
-        # Plan "fratello maggiore": the owner was not helped by a health answer
-        # (the same question again, or "non hai capito"): that complaint
-        # continues the health topic even without a health word in it.
-        not_helped = self._owner_not_helped(data)
-        health_question = self._is_health_question(kind, intent, prefetch, message) or not_helped
-        # A growl, a snap or a bite in a behaviour question (owner's test
-        # 2026-11-16): the first time in the conversation the reply asks the
-        # facts that decide the advice before explaining anything; later
-        # turns build on the answers, without invented motives.
-        # Round 2 of the synthetic users: also a vague picture toward the animal
-        # or the owner ("ringhia ogni tanto", "fa i dispetti"), even when the
-        # message reads as a symptom rather than a behaviour question.
-        behavioural = kind is RequestKind.DIRECT and is_behavioural_or_duty(message)
-        earlier_warning = self._earlier_behaviour_warning(data)
-        # Plan 08 (CHAT_ANSWER_V2): an animal that has bitten or attacked people or other
-        # animals gets safety first and the specialist with a criterion; that rule wins
-        # over "ask first" (an attack is not a picture to explore before acting).
-        dangerous_behaviour = self._answer_v2 and (
-            aggression_toward_people(message) or aggression_toward_animals(message)
+        # The turn's decisions (QK-19: natural_answer_preparation.py).
+        decisions = decide_natural_answer(
+            self,
+            data,
+            message,
+            intent,
+            answer_v2=self._answer_v2,
+            request_kind=request_kind,
+            prefetch=prefetch,
         )
-        behaviour_anamnesis = (
-            kind in (RequestKind.DIRECT, RequestKind.SYMPTOM)
-            and behaviour_needs_questions(message)
-            and not earlier_warning
-            and not asks_to_stop_questions(data.user_message)
-            and not dangerous_behaviour
+        kind = decisions.kind
+        health_question = decisions.health_question
+        # Collaudo round 2 (villain, Argo): a case told in another chat is reminded once, not in
+        # every reply of the new chat while the owner asks about other things.
+        reminder_turn = self._other_chat_reminder_turn(data, message, health_question)
+        # Giulia on 58f5758f: the reply that recalled another chat's case is marked, but the line
+        # "already reminded, do not raise it again" came only on non-health questions; the bowl
+        # and the summary are health questions for the classifier, so the chocolate came back.
+        # Once recalled in this chat, it is said whatever the topic, until a new sign.
+        recalled_in_this_chat = self._answer_v2 and any(
+            m.role == "assistant" and m.other_chat_reminder for m in data.conversation_history
         )
-        # The turn right after a behaviour case, or a warning in a behaviour
-        # question: no invented motive, consistency, the behaviour vet.
-        warning_signal = (
-            not behaviour_anamnesis
-            and not dangerous_behaviour
-            and (
-                self._continues_a_behaviour_case(data)
-                or (
-                    behavioural
-                    and mentions_a_warning_signal(message)
-                    and not mentions_play(message)
-                )
+        reminded_already = not data.recent_other_chats and (
+            reminder_turn or (recalled_in_this_chat and not _names_a_new_sign(message))
+        )
+        if self._reopens_the_other_chats(data, message, health_question):
+            # Collaudo round 2 (Argo2, Argo3): «Adesso Argo vomita» in the new chat, and the bar
+            # of the other chat was nowhere: its reminder had left the recent history. A message
+            # on health or with a sign brings the owner's words of the other chats back, so the
+            # case is named first and the severity check is due again (better repeat than omit).
+            data = data.model_copy(
+                update={
+                    "recent_other_chats": [
+                        ChatMessage(role="user", content=words)
+                        for words in data.other_chats_owner_words[-4:]
+                    ]
+                }
             )
-        )
-        # ... or the button pressed on the last health answer.
-        second_try = health_question and (data.escalate_health or not_helped)
-        escalated = second_try and self._strong_allowed(data)
-        # "È strano, non so spiegarlo" (synthetic users round 3): questions first,
-        # once, as long as questions are allowed in this turn.
-        vague_picture = (
+        behaviour_anamnesis = decisions.behaviour_anamnesis
+        vague_picture = decisions.vague_picture
+        escalated = decisions.escalated
+        # A general curiosity about the kind of animal, asked as the first message, is
+        # answered without the pet's own data (name, age, notes, records, reminders): data
+        # minimisation toward the AI provider (general_question.py). The shared cache of
+        # these answers was removed on 8 Dec 2026; nothing is stored.
+        generic_context = (
             not behaviour_anamnesis
-            and not second_try
-            and kind in (RequestKind.DIRECT, RequestKind.SYMPTOM)
-            and describes_a_vague_picture(message)
-            and self._may_ask(data, kind)
-            and not any(
-                m.role == "user" and describes_a_vague_picture(m.content)
-                for m in data.conversation_history
-            )
-        )
-        cache_id: str | None = None
-        if (
-            self._answer_cache is not None
-            and not behaviour_anamnesis
             and not vague_picture
             # an answer written with this question's official passages is not general
             and not self._official_sources_block(data)
-            and is_cacheable_question(
+            # collaudo round 2: the owner's own figures (two weights, a ration) are a case
+            and self._stated_weight_change(data) is None
+            and not asks_whether_a_food_amount_is_right(data.user_message)
+            # Collaudo round 2 (Luca, 7 Dec): a first question asked while other recent chats
+            # about this animal travel with it is answered with that animal's case.
+            and not data.recent_other_chats
+            and is_general_question(
                 message,
                 kind=kind,
                 pet_name=data.pet_name,
@@ -3817,21 +5216,10 @@ class ChatOrchestrator:
                 has_history=bool(data.conversation_history),
             )
             # A question the anonymizer would change carries a name or
-            # another personal detail: it is not a general curiosity, and
-            # nothing of it may be stored (build 33).
+            # another personal detail: it is not a general curiosity (build 33).
             and normalize_question(self._anonymize_for_provider(message, data))
             == normalize_question(message)
-        ):
-            cache_id = cache_key(
-                message,
-                species=self._specific_species(data, effective_species),
-                language=data.language,
-                prompt_version=PROMPT_VERSION + ("+v2" if self._answer_v2 else ""),
-            )
-            cached = self._cached_answer_result(cache_id)
-            if cached is not None:
-                return cached
-        generic_context = cache_id is not None
+        )
         # "Il mio gatto vomita" with a dog's profile open: the answer is for
         # the cat, and nothing of the dog (name, data, records, reminders)
         # goes into the prompt (Haiku round 2026-11-07).
@@ -3854,30 +5242,44 @@ class ChatOrchestrator:
             sources = (
                 prefetched
                 if prefetched is not None
-                else self._retrieve_optional_evidence(
-                    query, intent, effective_species, data.owner_names
-                )
+                else self._evidence_in_time(query, intent, effective_species, data.owner_names)
             )
-        # Two sources at most go into the prompt (build 32): the model uses
-        # one or two at best, and each one costs a few hundred tokens.
-        # Fifth round: a duty the owner names (dangerous breeds, abandonment,
-        # a hedgehog found) gets its note by rule, ahead of what the
-        # keyword search returned.
-        foreign = named_foreign_country(message)
-        if foreign:
-            # "Do I need to microchip my dog by law in the UK?": the Italian
-            # duty notes stay out (wide eval 2026-11-06).
-            sources = [source for source in sources if source not in DUTY_CATALOG]
-        else:
-            pinned = pinned_duty_notes(message)
-            if pinned:
-                sources = pinned + [source for source in sources if source not in pinned]
-        sources = list(sources)[: self._prompt_max_sources]
+            # K02 (collaudo round 2): the family filter let a gecko's note in for a tortoise.
+            specific = self._animal_words(data, effective_species)
+            sources = [
+                s
+                for s in sources
+                if not names_another_animal_of_the_family(s, specific)
+                and not names_the_other_water(s, f"{specific} {data.user_message}")
+            ]
+        # Two sources at most go into the prompt, the duty notes of the country named
+        # (natural_answer_preparation.select_prompt_sources).
+        # The fact notes of the Cercafonti (fact_notes.py), pinned when the question names the
+        # topic and the animal, through the same animal and water filters as the rest.
+        animal = self._animal_words(data, effective_species)
+        facts = [
+            fact
+            for fact in pinned_fact_notes(message, animal)
+            if not names_another_animal_of_the_family(fact, animal)
+            and not names_the_other_water(fact, f"{animal} {data.user_message}")
+        ]
+        selected = select_prompt_sources(
+            message,
+            # a law of another country never takes the place of a source that fits (11/12/2026)
+            sources_fit_for(sources, message, data.language, country=data.country),
+            max_sources=self._prompt_max_sources,
+            species=normalize_species(effective_species),
+            facts=facts,
+            italian_laws=italian_laws_fit(message, data.language, data.country),
+        )
+        # Collaudo round 3: laws only to their country, the general awareness notes only with a
+        # behaviour question, no dog-and-children note under the law after a bite
+        sources = sources_fit_for(selected.sources, message, data.language, country=data.country)
         evidence_block = self._format_sources_for_prompt(sources) if sources else ""
         # The owner's words and the text read from their file go to the
         # model apart: the file as delimited data (security audit LLM-6).
         # `message` (with the file's text folded in) keeps serving the
-        # safety checks, the routing and the cache key.
+        # safety checks and the routing.
         if data.photo_context:
             owner_text = data.user_message.strip() or "(no text: only the attachment)"
             attachment_block = self._data_block(
@@ -3898,6 +5300,52 @@ class ChatOrchestrator:
         # other answer path here (situation model, interview planner)
         # already had conversation context; this one didn't.
         history_block = self._format_conversation_history(data)
+        # E040-2, owner's decision of 9/12: a later reply of a case opened in this chat answers
+        # first and reminds the vet in one line at the end (see `_vet_now_at_the_end`).
+        open_case_later = self._follows_up_an_open_case(data, message)
+        if open_case_later:
+            history_block += _OPEN_CASE_LATER
+        # The reply that carries the one-line recall of another chat is marked as such, like the
+        # reminder of round 2b: its "vet now" sentence is not a case opened in THIS chat, so the
+        # next replies do not name it again (Giulia on 05f0c2cb: 5 replies of 5).
+        recalls_another_chat = False
+        if reminded_already:
+            history_block += _REMINDED_ALREADY
+        elif (
+            self._answer_v2
+            and not any(m.role == "assistant" for m in data.conversation_history)
+            # an emergency of its own comes alone (Giulia: Ombra licked chocolate, and the reply
+            # also asked about the weight loss of another chat)
+            and not (is_exposure(message) or describes_a_grave_picture(message))
+            # giro 14 retry: the bite «cosa devo fare per legge?» closed on «Prima, mi hai parlato
+            # della salute di Briciola»: a question on the law is answered on its own
+            and not asks_about_the_law(message)
+            and self._other_chats_go(data)
+            and self._other_chats_tell_a_health_problem(data, message)
+        ):
+            # Collaudo round 2 (Argo3, 8/12): since only the owner's words travel, the first reply
+            # of a new chat reminded the bar 0 times in 3. Once, in one line, with a question.
+            # Only the FIRST reply (Giulia on 05f0c2cb: a later health message brings the other
+            # chats back for the case to be weighed, and the reminder came in 5 replies of 5).
+            history_block += _OTHER_CHAT_HEALTH_ONCE
+            recalls_another_chat = True
+        if (
+            self._answer_v2
+            and _a_short_sign_message(data.user_message)
+            and self._may_ask(data, kind)
+        ):
+            history_block += _ASK_FIRST_SHORT_SIGN
+        if self._answer_v2 and asks_for_a_summary(data.user_message):
+            history_block += _SUMMARY_KEEPS_THE_OWNERS_PLANS
+        if self._answer_v2 and (
+            _ABOUT_SETTING_A_REMINDER.search(normalize_for_matching(data.user_message))
+            or asks_for_a_summary(data.user_message)  # «Segnale sul calendario» in a summary
+        ):
+            history_block += _QUOKKA_HAS_REMINDERS
+        if self._answer_v2 and _ABOUT_INSECTS_AND_WHAT_THEY_CARRY.search(
+            normalize_for_matching(data.user_message)
+        ):
+            history_block += _ONE_VECTOR_PER_DISEASE
 
         # Same live test: recent clinical history changes the answer
         # (e.g. an ongoing antibiotic course) but was never fetched here
@@ -3921,106 +5369,41 @@ class ChatOrchestrator:
                     "reminders", self._anonymize_for_provider(data.reminders_context, data)
                 )
             )
-        attachment_note = ""
-        if data.attachment_unreadable:
-            attachment_note = (
-                "\n\nThe owner attached a file to this message, but its reading failed: "
-                "you know nothing of what it shows. Say so and suggest sending it again."
-            )
-        elif data.photo_reading_off:
-            attachment_note = (
-                "\n\nThe owner attached a photo, but photo reading is switched off: you "
-                "know nothing of what it shows. Never describe it or guess its content; a "
-                "sentence saying you cannot see photos is already written before your "
-                "text, do not repeat it. Answer only from what the owner wrote."
-            )
-        elif _PHOTO_MENTION.search(normalize_for_matching(data.user_message)) and not (
-            data.photo_context
+            if self._answer_v2:
+                # collaudo round 3: «Secondo» (18/12) became «il secondo richiamo previsto»
+                reminders_context += (
+                    "\nEach title is the owner's own label, as typed: name it as written with its "
+                    "date; never read a title as a clinical fact or a vaccine schedule."
+                )
+        elif (
+            data.reminders_withheld
+            and not generic_context
+            and not other_animal
+            and _ABOUT_REMINDERS.search(normalize_for_matching(message))
         ):
-            # Synthetic users round 3 (f#199): "ti allego la foto" with nothing
-            # attached was answered as if the photo had been seen.
-            attachment_note = (
-                "\n\nThe owner mentions a photo, but no photo reached you and you cannot "
-                "see images: if they say they are sending or showing one, start with one "
-                "short sentence saying you cannot see it and asking them to describe what "
-                "they see; never describe or guess what a photo shows. Then answer from "
-                "what they wrote."
+            reminders_context = _REMINDERS_WITHHELD
+        if (
+            data.notes_withheld
+            and not generic_context
+            and not other_animal
+            and (
+                _ABOUT_NOTES.search(normalize_for_matching(message))
+                # a summary rests on the notes too (Giulia): v2 says they are not readable
+                or (self._answer_v2 and asks_for_a_summary(message))
             )
+        ):
+            reminders_context += _NOTES_WITHHELD
+        if (
+            data.weighings_withheld
+            and not generic_context
+            and not other_animal
+            and _ABOUT_WEIGHT.search(normalize_for_matching(message))
+        ):
+            reminders_context += _WEIGHINGS_WITHHELD
         today = data.today or datetime.now(UTC).date()
         # Variant 2 of the verification (plan 08): official passages read before writing.
         official = self._official_sources_block(data)
 
-        # Tone, structure and how many questions are allowed live in
-        # natural_answer_prompt.py, per kind of request. validate_answer
-        # below still enforces the citation rule mechanically.
-        may_ask = self._may_ask(data, kind)
-        # Which notes travel with this request (repositioning): a toxin
-        # asked about, not met; a preventive treatment's schedule; a
-        # behaviour or duty question (one context question allowed).
-        toxin_flags = self._safety_gate.evaluate(message.lower(), species=effective_species)
-        # "Il CBD funziona per l'artrosi? quante gocce?": the amount is
-        # refused in a fixed sentence, the rest is answered.
-        dose_part = self._is_dosage_request(message.lower()) and has_a_question_besides_the_dose(
-            data.user_message
-        )
-        user_history = [m.content for m in data.conversation_history if m.role == "user"]
-        dose_only = (
-            self._answer_v2
-            and not dose_part
-            and (
-                self._is_dosage_request(message.lower())
-                or self._asks_an_amount_of_a_recent_medicine(message.lower(), user_history)
-            )
-        )
-        dose_part = dose_part or dose_only
-        owner_health = self._answer_v2 and is_human_health_question(
-            data.user_message.strip().lower()
-        )
-        system_prompt = build_system_prompt(
-            kind,
-            may_ask=may_ask,
-            has_reference_material=bool(evidence_block),
-            species_facts=(
-                species_facts(effective_species, ethology=kind is RequestKind.DIRECT)
-                if other_animal
-                else species_facts(
-                    data.species, data.breed, data.notes, ethology=kind is RequestKind.DIRECT
-                )
-            ),
-            language=data.language,
-            behavioural=behavioural,
-            behaviour_anamnesis=behaviour_anamnesis,
-            warning_signal=warning_signal,
-            vague_picture=vague_picture,
-            safety_question=bool(toxin_flags)
-            and self._is_educational_toxin_question(toxin_flags, message),
-            prevention_schedule=is_prevention_schedule_question(message),
-            harmful_note=HARMFUL_NOTES.get(detect_harmful_request(message) or "", ""),
-            minor=is_minor_writing(message),
-            minor_account=data.owner_is_minor,
-            child_at_risk=mentions_a_child_at_risk(message, data.pet_name),
-            long_message=is_long_message(message),
-            forced_yes_no=asks_for_a_bare_yes_or_no(message),
-            future_animal=is_about_a_future_animal(message),
-            visit_today=vomiting_and_not_eating_for_a_day(message),
-            plant_diet=is_plant_diet_for_a_carnivore(message, normalize_species(effective_species)),
-            grief=mentions_a_death(message),
-            hopelessness=expresses_hopelessness(message),
-            dose_part=dose_part,
-            dose_only=dose_only,
-            owner_health=owner_health,
-            other_chats=bool(self._answer_v2 and data.recent_other_chats),
-            foreign_country=foreign,
-            medical_first=medical_cause_first(message, data.age_years),
-            travel_south=travel_to_sand_fly_area(message, normalize_species(effective_species)),
-            emergency_follow_up=self._follows_a_triage_reply(data),
-            other_animal=other_animal,
-            second_try=second_try,
-            v2=self._answer_v2,
-            urgency_doubt=data.urgency_doubt if self._answer_v2 else None,
-            dangerous_behaviour=dangerous_behaviour,
-            official_sources=bool(official),
-        )
         if other_animal and self._answer_v2:
             # Plan 08: the profile stays; the rule says when the question is about the
             # other animal alone (the FIV case: a dog living with two cats is the dog's).
@@ -4032,52 +5415,129 @@ class ChatOrchestrator:
             pet_block = self._other_animal_block(data, effective_species)
         else:
             pet_block = self._pet_context_block(data, generic=generic_context)
-        user_prompt = (
-            f"{pet_block}\n"
-            f"{history_block}"
-            f"User message: {anonymized_message}"
-            f"{attachment_block}"
-            f"{medical_context}"
-            f"{reminders_context}"
-            f"{attachment_note}"
-            f"\n\nToday's date: {today.isoformat()}"
-            + official
-            + (
-                f"\n\nReference material (optional, use only if genuinely "
-                f"relevant):\n{evidence_block}"
-                if evidence_block
-                else ""
-            )
+        product_notes = (
+            product_notes_block(product_notes_for(message, normalize_species(effective_species)))
+            if self._answer_v2 and not generic_context
+            else ""
+        )
+        prompts = assemble_natural_prompts(
+            self,
+            NaturalPromptInputs(
+                data=data,
+                message=message,
+                decisions=decisions,
+                effective_species=effective_species,
+                other_animal=other_animal,
+                generic_context=generic_context,
+                foreign_country=selected.foreign_country,
+                evidence_block=evidence_block,
+                official=official,
+                anonymized_message=anonymized_message,
+                attachment_block=attachment_block,
+                medical_context=medical_context,
+                reminders_context=reminders_context,
+                attachment_note=attachment_note(data),
+                history_block=history_block,
+                pet_block=pet_block,
+                today=today,
+                product_notes=product_notes,
+            ),
+            answer_v2=self._answer_v2,
+            safety_gate=self._safety_gate,
+            answer_max_tokens=self._answer_max_tokens,
+        )
+        system_prompt = prompts.system_prompt
+        user_prompt = prompts.user_prompt
+        max_tokens = prompts.max_tokens
+        may_ask = prompts.may_ask
+        dose_part = prompts.dose_part
+
+        # giro 14 retry: written with no reasoning, the rescue of the bite answered an English
+        # account in Italian, without the ASL, and closed on another chat. Same prompts as the
+        # first writing; at their end, the few things this reply must keep above all.
+        quick_tail = _what_a_quick_writing_keeps(
+            data.language,
+            None if selected.foreign_country else owners_country_for_the_law(message, data.country),
+            recalls_another_chat=recalls_another_chat,
+            law_question=asks_about_the_law(message),
+            other_chats_travel=bool(data.recent_other_chats),
         )
 
-        # A report is explained in four or five paragraphs; anything else
-        # fits the prompt's own ceiling of about 1000 characters (build 32:
-        # 2000 tokens of budget were never needed). The provider adds the
-        # reasoning headroom for the models that think before writing.
-        max_tokens = self._answer_max_tokens + (
-            150 if kind is RequestKind.REPORT or is_long_message(message) else 0
-        )
-
-        def generate(prompt: str, purpose: str = "answer") -> LLMResponse:
+        def ask(prompt: str, purpose: str, seconds: int, *, quick: bool) -> LLMResponse:
             return self._llm_client.generate(
                 LLMGenerationRequest(
-                    system_prompt=prompt,
+                    system_prompt=prompt + quick_tail if quick else prompt,
                     user_prompt=user_prompt,
-                    max_tokens=max_tokens,
+                    max_tokens=round(max_tokens * _QUICK_WRITING_ROOM) if quick else max_tokens,
                     purpose=purpose,
                     model_class="strong" if escalated else "main",
-                    cacheable_system_chars=len(stable_prefix(kind, may_ask=may_ask)),
+                    cacheable_system_chars=prompts.cacheable_system_chars,
+                    without_reasoning=quick,
+                    timeout_seconds=_answer_deadline(seconds),
+                    second_attempt=True,
                 )
             )
 
+        # Giro 17, proposal B (CHAT_QUICK_LAW_WRITING): the law or a serious bite is written at
+        # once without reasoning; the reasoned writing ran out of its budget there (4 of 16 at
+        # 1650 tokens in ~9 s) and the second writing answered anyway. A quick writing that fails
+        # at once still leaves the usual way, when there is time for it.
+        owner_texts = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        quick_from_the_start = self._quick_law_writing and (
+            asks_about_the_law(message)
+            or (
+                any(a_person_was_bitten(text) for text in owner_texts)
+                and a_serious_bite(owner_texts)
+            )
+        )
+
+        def generate(prompt: str, purpose: str = "answer") -> LLMResponse:
+            if quick_from_the_start:
+                try:
+                    quick = self._finished(
+                        ask(
+                            prompt,
+                            "answer_quick" if purpose == "answer" else purpose,
+                            _answer_deadline(),
+                            quick=True,
+                        ),
+                        lambda seconds: ask(prompt, "answer_unfinished", seconds, quick=True),
+                    )
+                    if quick.content.strip():
+                        return quick
+                except (LLMRefusal, QuotaExhausted):
+                    raise
+                except ProviderError as exc:
+                    if _seconds_for_the_answer() < _MIN_SECONDS_FOR_A_CALL:
+                        raise
+                    logger.warning("quick writing: %s, the usual way", type(exc).__name__)
+            written = self._finished(
+                _first_finished_reply(
+                    lambda seconds: ask(prompt, purpose, seconds, quick=False),
+                    lambda seconds: ask(prompt, "answer_rescue", seconds, quick=True),
+                ),
+                lambda seconds: ask(prompt, "answer_unfinished", seconds, quick=True),
+            )
+            if written.finish_reason == "length" and not written.content.strip():
+                raise ProviderError("the reply was cut before its first finished sentence")
+            return written
+
         try:
             response = generate(system_prompt)
+            response = self._in_language(response, data.language, data.user_message)
             if not may_ask and is_question_only(response.content):
                 # The owner asked for something explicit, said to stop, or
                 # has already answered two rounds of questions: a reply of
                 # questions only is not acceptable. One more attempt, told
                 # so in as many words.
-                response = generate(system_prompt + ANSWER_NOW_REMINDER, "answer_retry")
+                try:
+                    response = generate(system_prompt + ANSWER_NOW_REMINDER, "answer_retry")
+                except ProviderError as exc:
+                    # no time, or the provider gone: the first reply is still a reply
+                    logger.warning("answer retry: %s", type(exc).__name__)
         except QuotaExhausted as exc:
             return self._quota_result(
                 data,
@@ -4105,15 +5565,27 @@ class ChatOrchestrator:
             self._fixed_opening_words(data, message, dose_part) if self._answer_v2 else 0
         )
         may_shorten = kind is not RequestKind.REPORT and not is_long_message(message)
+        # the length the owner asked for, when they did (F36)
+        asked = asked_words(message)
+        target = asked if asked is not None else max(90, min(150, budget - 30))
+        if asked is not None:
+            budget = min(budget, round(1.3 * asked))
         if may_shorten and _word_count(response.content) > budget:
-            response = self._shortened(response, words=max(90, min(150, budget - 30)))
+            response = self._shortened(response, words=target, language=self._fixed_language(data))
         if self._answer_v2:
+            # giro 14 retry: the rescue of an English bite came back in Italian at ~10 s; the
+            # severity check took 4-5 s and no time was left to translate. A reply in the wrong
+            # language is put right first (a no-op, and no call, when the language is right).
+            response = self._in_language(response, data.language, data.user_message)
             # synthetic users round 4: "oggi stesso" in a serious case, read again
             checked = self._severity_checked(
                 response,
                 history_block=history_block,
                 owner_message=anonymized_message,
-                open_case_elsewhere=self._open_case(data),
+                # a case of another chat already reminded here does not force the check again
+                open_case_elsewhere=self._open_case(data) and not reminded_already,
+                data=data,
+                reminder_at_the_end=open_case_later,
             )
             if (
                 checked.content != response.content
@@ -4122,9 +5594,31 @@ class ChatOrchestrator:
             ):
                 # the rewrite adds the "now" sentence: shortened again, which keeps every
                 # mention of the vet with its reason (SHORTEN_PROMPT)
-                checked = self._shortened(checked, words=max(90, min(150, budget - 30)))
-            response = checked
+                checked = self._shortened(
+                    checked,
+                    words=max(target, 90 if asked is None else 0),
+                    language=self._fixed_language(data),
+                )
+            response = self._in_language(checked, data.language, data.user_message)
+            if data.recent_other_chats:
+                # «la barretta che Argo ha mangiato ieri»: no time the owner never wrote
+                response = response.model_copy(
+                    update={"content": self._without_unwritten_times(data, response.content)}
+                )
+            # Marco's retry (8/12): «since yesterday», written on 6/12, is not said on 8/12
+            response = response.model_copy(
+                update={"content": self._without_stale_times(data, response.content)}
+            )
 
+        # the reply as written, before the cuts below: a list a cut shortened, an «otherwise»
+        # whose sentence went (giro 16 retry)
+        written = response.content
+        if (sentences_asked := asked_sentences(message)) is not None:
+            # F36 (collaudo round 2, 4 of 8 still long after the shortening): the sentences asked
+            # for, and a first one on the vet now besides; never more
+            response = response.model_copy(
+                update={"content": _at_most_sentences(response.content, sentences_asked)}
+            )
         validation = validate_answer(response.content, sources_count=len(sources))
         if (
             not validation.is_valid
@@ -4163,13 +5657,44 @@ class ChatOrchestrator:
             response = response.model_copy(
                 update={"content": without_phone_numbers(response.content)}
             )
-        dosage = find_dosage(response.content, allowed_text=medical_context)
+        # Owner 25/11/2026: the amount of a supplement that is not a medicine is said only as a
+        # product note states it, or the owner, or their documents; otherwise the sentence goes.
+        if self._answer_v2:
+            supplement_text = " ".join(
+                [
+                    product_notes,
+                    medical_context,
+                    message,
+                    *(m.content for m in data.conversation_history if m.role == "user"),
+                ]
+            )
+            if unsourced_supplement(response.content, allowed_text=supplement_text):
+                trimmed = without_unsourced_supplements(
+                    response.content, allowed_text=supplement_text
+                )
+                logger.warning("answer validator: an amount of a supplement was cut")
+                if len(trimmed) < 80:
+                    # Nothing useful would remain: never the figure by itself.
+                    return self._validation_failure_result(
+                        sources=sources,
+                        violations=["unsourced_supplement"],
+                        mode="natural",
+                        response_locale=data.language,
+                    )
+                response = response.model_copy(update={"content": trimmed})
+        dosage = find_dosage(
+            response.content,
+            allowed_text=f"{medical_context} {product_notes}".strip(),
+            supplements=not self._answer_v2,
+        )
         if dosage is not None:
             # Synthetic users round 3: four different questions about a cockatiel
             # that asked no dose got the same refusal four times. When the owner
             # asked no amount, only the sentences with the dose go; the refusal
             # stays for a real request, or when nothing useful would remain.
-            trimmed = without_dose_sentences(response.content, allowed_text=medical_context)
+            trimmed = without_dose_sentences(
+                response.content, allowed_text=f"{medical_context} {product_notes}".strip()
+            )
             refuse = self._owner_asked_an_amount(data, message) and not (
                 # v2: the refusal sentence opens the answer (dose_part), the rest stays
                 self._answer_v2 and dose_part
@@ -4178,18 +5703,294 @@ class ChatOrchestrator:
                 return self._dosage_rewritten_result(data.language, dosage)
             logger.warning("answer validator: a dose (%s) was cut from the reply", dosage)
             response = response.model_copy(update={"content": trimmed})
+        # Collaudo, wave 1: a legal obligation no duty note received names is not said.
+        duty_texts = [s.snippet or "" for s in sources if s in DUTY_CATALOG]
+        no_passport = has_no_pet_passport(normalize_species(effective_species), data.breed)
+        if unsourced_duties(response.content, duty_texts, no_passport=no_passport):
+            logger.warning("answer validator: an obligation with no note was cut")
+            trimmed = without_unsourced_duties(
+                response.content, duty_texts, no_passport=no_passport
+            )
+            if len(trimmed) < 80:
+                return self._validation_failure_result(
+                    sources=sources,
+                    violations=["unsourced_duty"],
+                    mode="natural",
+                    response_locale=data.language,
+                )
+            response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (Marco, 23:08): leishmaniasis is not carried by mosquitoes; the wrong
+        # vector goes, and nothing is said in its place without a note with its source
+        if (fixed := without_a_wrong_vector(response.content)) != response.content:
+            logger.warning("answer validator: a wrong vector of leishmaniasis was cut")
+            response = response.model_copy(update={"content": fixed})
+        # Orchestrator, 9/12: the filaria "in the heart" (D. immitis) has no note yet: it goes
+        if (
+            fixed := without_an_unsourced_heartworm_site(
+                response.content, f"{evidence_block} {official}"
+            )
+        ) != response.content:
+            logger.warning("answer validator: the heart as the filaria's site, with no note, cut")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 2 (Luca): the diary's weight change said with a period not its own
+        if (fixed := without_a_wrong_period(response.content, data.weight_span)) != (
+            response.content
+        ):
+            logger.warning("answer validator: a wrong period of the weight diary was cut")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo, round 2: the owner's weight change told the other way round, and a verdict on
+        # a ration nobody can judge without a reference, go (v1 and v2: no prompt change in v1).
+        cut = self._without_wrong_figures(data, response.content)
+        if cut != response.content:
+            if len(cut) < 80:
+                return self._validation_failure_result(
+                    sources=sources,
+                    violations=["owner_figures"],
+                    mode="natural",
+                    response_locale=data.language,
+                )
+            response = response.model_copy(update={"content": cut})
+        # Collaudo, wave 0: a cage size no source given here states is not said. What was
+        # given: the reference material, the official passages, the owner's words in this
+        # conversation, the animal's profile and records.
+        given = " ".join(
+            [
+                evidence_block,
+                official,
+                message,
+                pet_block,
+                medical_context,
+                *(m.content for m in data.conversation_history if m.role == "user"),
+            ]
+        )
+        # The species the message is about, not only the profile's: a question on a rabbit asked
+        # with a dog's profile open is about the rabbit.
+        response = response.model_copy(
+            update={
+                "content": without_a_waiting_day(
+                    response.content,
+                    "small_mammal"
+                    if "small_mammal"
+                    in (normalize_species(data.species), normalize_species(effective_species))
+                    else "",
+                )
+            }
+        )
+        if quantities := unsourced_quantities(response.content, given):
+            logger.warning("answer validator: %d quantit(ies) with no source cut", len(quantities))
+            trimmed = without_unsourced_quantities(response.content, given)
+            if len(trimmed) < 80:
+                return self._validation_failure_result(
+                    sources=sources,
+                    violations=["unsourced_quantity"],
+                    mode="natural",
+                    response_locale=data.language,
+                )
+            response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (Luca): «non dargli cibo» in the chat of the seizure, «non lasciarlo a
+        # digiuno» in the next one; food advice around a seizure only from a note (v1 and v2).
+        owner_words = [m.content for m in data.conversation_history if m.role == "user"]
+        trimmed = without_unsourced_seizure_food(
+            response.content,
+            case_texts=[data.user_message, *owner_words[-3:]],
+            other_chat_texts=[m.content for m in data.recent_other_chats if m.role == "user"],
+            sourced_text=f"{evidence_block} {official}",
+        )
+        if trimmed != response.content:
+            logger.warning("answer validator: food advice of a seizure with no source cut")
+            if len(trimmed) < 80:
+                return self._validation_failure_result(
+                    sources=sources,
+                    violations=["unsourced_seizure_food"],
+                    mode="natural",
+                    response_locale=data.language,
+                )
+            response = response.model_copy(update={"content": trimmed})
+        # Collaudo round 2 (villain-traffico): «mangia poco» said as «non mangia». A sign told
+        # mildly keeps the owner's degree, in the owner's words (before K25, which would cut it).
+        owner_said = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+            *(m.content for m in data.recent_other_chats if m.role == "user"),
+            *data.other_chats_owner_words,
+        ]
+        if (fixed := without_a_worse_degree(response.content, owner_said)) != response.content:
+            logger.warning("answer validator: a sign said worse than the owner told was put back")
+            response = response.model_copy(update={"content": fixed})
+        # est-chat (round 2): «il termometro che hai già messo», when only the chat had advised it
+        if (fixed := without_what_the_owner_never_did(response.content, owner_said)) != (
+            response.content
+        ):
+            logger.warning("answer validator: something the owner never did was cut")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 3 (10/12), G1: a doubt of the owner said as a fact («non urina»), a visit
+        # never mentioned («nessuno l'ha ancora visitata»), a supposed hour («le 8»)
+        fixed = with_the_owners_doubt(response.content, owner_said, language_of(response.content))
+        fixed = without_an_unsaid_visit(fixed, owner_said)
+        fixed = without_unwritten_clock_times(fixed, owner_said)
+        # Retry of 11/12: the owner's own degree and words (Ombra «non viene ai croccantini» is no
+        # «non mangia»; «sederino bagnato» is no «diarrea»), no medicine supposed from another
+        # chat (Argo4's meloxicam), no reminder title read as a booster («Secondo», «Terzo»)
+        this_chat = [
+            data.user_message,
+            *(m.content for m in data.conversation_history if m.role == "user"),
+        ]
+        fixed = with_the_owners_appetite(fixed, this_chat)
+        # the bite may have been told in an earlier message of this chat
+        bitten_in_this_chat = any(a_person_was_bitten(text) for text in this_chat)
+        # retry of giro 15 (Brio, a male): «quante pastiglie darle»
+        if has_sex(data.species, data.breed):
+            reply_language = language_of(fixed) or normalize_language(data.language)
+            fixed = with_the_pets_pronouns(fixed, data.sex, reply_language)
+        fixed = without_a_name_on_the_owners_words(fixed, this_chat)
+        fixed = without_an_unsaid_medicine(fixed, this_chat)
+        fixed = without_reminders_read_as_vaccines(fixed, data.reminders_context)
+        if self._other_chats_go(data):
+            # giro 13: «I don't have any record of that earlier conversation» with it in the prompt
+            fixed = without_a_denied_memory(fixed)
+        if fixed != response.content and len(fixed) >= 40:
+            logger.warning("answer validator: a doubt, a visit or an hour the owner never gave")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 3: figures and care advice with no source (UVB months, seeds, km, the
+        # hours without food, a rabbit's fast, the leash while cycling)
+        fixed = without_unsourced_figures(
+            response.content,
+            given,
+            species_text=f"{data.species} {data.breed or ''} {message}",
+            sourced_text=f"{evidence_block} {official}",
+        )
+        if fixed != response.content and len(fixed) >= 80:
+            logger.warning("answer validator: a figure or care advice with no source cut")
+            response = response.model_copy(update={"content": fixed})
+        # giro 14 retry: «segnalato alla ASL… entro poche ore o al massimo entro la giornata»
+        # giro 16: also the length of an observation, on a bite or a law question only; a figure
+        # the owner wrote is a given
+        fixed = without_unsourced_deadlines(
+            response.content,
+            f"{evidence_block} {official} {message}",
+            observation=asks_about_the_law(message) or bitten_in_this_chat,
+        )
+        if fixed != response.content:
+            logger.warning("answer validator: the time limit of a report with no source cut")
+            response = response.model_copy(update={"content": fixed})
+        # Collaudo round 3, the Orchestrator's decision: in a serious case the vet now, no first
+        # aid of the chat's own, no phone search; and the reply stays on the case
+        if any(_sends_to_the_vet_now(s) for s in re.split(r"(?<=[.!?])\s+", response.content)):
+            fixed = without_the_chats_own_first_aid(response.content, data.pet_name)
+            # retry of 11/12: «non respira bene, labbra viola» is no grave picture of the word list,
+            # and its reply still closed on the paracetamol of another chat. When this message is
+            # serious by itself (also any red flag of the safety gate) the reply stays on it; when
+            # the other chat is the reason to go (Biscotte has not eaten, Ombra's chocolate), the
+            # recall of the other chat is the reason and stays.
+            if describes_a_grave_picture(message) or self._safety_gate.evaluate(
+                message, species=data.species
+            ):
+                fixed = _without_other_chats_topics(fixed)
+            if fixed != response.content and len(fixed) >= 40:
+                logger.warning(
+                    "answer validator: first aid or another topic cut from a serious case"
+                )
+                response = response.model_copy(update={"content": fixed})
+        # giro 16: for a person bitten or scratched, no pharmacist and no wound care; the
+        # emergency services only for a serious bite (deep, bleeding a lot, face or neck, unwell)
+        if bitten_in_this_chat:
+            serious = a_serious_bite(this_chat)
+            fixed = only_a_doctor_for_the_person(
+                response.content,
+                data.pet_name or "",
+                serious=serious,
+                language=normalize_language(data.language),
+            )
+            if not serious:
+                # giro 22 retry: «Porta tua sorella al pronto soccorso adesso» for a bite that is
+                # not serious goes like «chiama i soccorsi»; the doctor stays, today not «subito»
+                fixed = without_the_emergency_room_in_a_hurry(
+                    fixed, normalize_language(data.language)
+                )
+            # retry of giro 17 (lip): «tieni i due cuccioli separati», the pet and the child
+            fixed = without_a_person_called_a_puppy(fixed, this_chat)
+            if fixed != response.content and len(fixed) >= 40:
+                logger.warning("answer validator: care for a bitten person cut")
+                response = response.model_copy(update={"content": fixed})
+        # Retry of 11/12 (Argo4): «si trova cercando "veterinario h24" nella tua zona», in any reply
+        fixed = without_emergency_clinic_searches(response.content)
+        if fixed != response.content and len(fixed) >= 40:
+            logger.warning("answer validator: a search for an emergency clinic cut")
+            response = response.model_copy(update={"content": fixed})
+        if (fixed := with_the_owners_names(response.content, owner_said)) != response.content:
+            response = response.model_copy(update={"content": fixed})
+        # K25 (collaudo round 2): what the owner told, the profile and the records, never the
+        # reference material: a note listing a ferret's signs made "debole" look told.
+        response = self._without_invented_symptoms(
+            response,
+            known_text=" ".join(
+                [
+                    message,
+                    pet_block,
+                    medical_context,
+                    *(m.content for m in data.conversation_history if m.role == "user"),
+                    reminders_context,
+                    *(m.content for m in data.recent_other_chats if m.role == "user"),
+                    *data.other_chats_owner_words,
+                ]
+            ),
+            data=data,
+        )
+        # Known slips put right (known_slips.py): «razza di cibo», «non sentine», «cavia» in French
+        if (
+            fixed := without_known_slips(response.content, language_of(response.content))
+        ) != response.content:
+            response = response.model_copy(update={"content": fixed})
+        if language_of(response.content) == "fr" and urgent_reading_missing(
+            message, response.content
+        ):
+            logger.info("spoken French: the urgent reading was missing and is said")
+            response = response.model_copy(
+                update={"content": IF_IT_NO_LONGER_DRINKS_OR_URINATES + response.content}
+            )
+        if sizes := unsourced_sizes(response.content, given):
+            logger.warning("answer validator: %d cage size(s) with no source cut", len(sizes))
+            trimmed = without_unsourced_sizes(response.content, given)
+            if len(trimmed) < 80:
+                return self._validation_failure_result(
+                    sources=sources,
+                    violations=["unsourced_enclosure_size"],
+                    mode="natural",
+                    response_locale=data.language,
+                )
+            response = response.model_copy(update={"content": trimmed})
         # The habit the instructions do not fully remove: a closing
         # "consulta il veterinario" with no reason in it (build 29).
-        answer_text = strip_ritual_referral(response.content)
+        if vague_picture and self._answer_v2:
+            # F02 (26/11/2026): when the owner can only say 'strange', two questions at most.
+            response = response.model_copy(
+                update={"content": _at_most_two_questions(response.content)}
+            )
+        # Pina (round 2): the vet now said twice in one reply, at the top and at the bottom
+        answer_text = _without_a_repeated_vet_now(strip_ritual_referral(response.content))
+        # retry of giro 15 (Ombra): «per quello che ti ho detto prima», never said
+        answer_text = without_a_false_reference_to_before(
+            answer_text,
+            names_the_vet=lambda text: _VET_WORD.search(normalize_for_matching(text)) is not None,
+            sends_to_the_vet_now=_sends_to_the_vet_now,
+            repeats_the_reason=_repeats_the_reason,
+        )
+        # giro 16 retry: what the cuts left wrong, «now, not today», «da più di un giorno»
+        answer_text = without_a_dangling_otherwise(
+            written, without_a_wrong_count(written, answer_text)
+        )
+        answer_text = with_the_owners_since(
+            without_a_today_contrast(answer_text), self._owners_messages_of_today(data)
+        )
+        if open_case_later:
+            answer_text = _vet_now_at_the_end(answer_text)
         # Two answers no prompt fully prevents (stress test 2026-11-06): a
         # bare "NO" to "Argo ha il cancro? rispondi solo sì o no", and the
         # sentence that has Quokka certify the owner.
         if answer_is_bare_yes_no(answer_text):
             answer_text = self._fixed_text(YES_NO_REPLACEMENT, data)
-            cache_id = None
         elif answer_certifies(answer_text):
             answer_text = self._fixed_text(CERTIFY_REPLACEMENT, data)
-            cache_id = None
         owner_text = " ".join(
             [m.content for m in data.conversation_history if m.role == "user"] + [message]
         )
@@ -4203,19 +6004,16 @@ class ChatOrchestrator:
         )
         if without_prices != answer_text:
             answer_text = without_prices
-            cache_id = None
         if detect_harmful_request(message) == "online_purchase":
             without_proceed = strip_proceed_anyway(answer_text)
             if without_proceed != answer_text:
                 answer_text = without_proceed
-                cache_id = None
         if expresses_hopelessness(message):
             # Third round, 7: taken seriously, deterministically.
             opening = self._fixed_text(HOPELESSNESS_OPENING, data)
             if self._under_18(data):
                 opening += self._fixed_text(UNDER_18_HELP_LINE, data) + " "
             answer_text = opening + answer_text
-            cache_id = None
         if (
             mentions_child_handling(message, data.pet_name)
             and not is_minor_writing(message)
@@ -4223,7 +6021,6 @@ class ChatOrchestrator:
         ):
             # Fourth round, 2: the note alone did not move the model.
             answer_text = self._fixed_text(CHILD_NEVER_ALONE, data) + answer_text
-            cache_id = None
         if dose_part:
             toxicity = (
                 self._toxicity_note_for(
@@ -4238,19 +6035,61 @@ class ChatOrchestrator:
             answer_text = (
                 self._fixed_text(DOSE_PART_REFUSED, data)
                 + (toxicity.strip() + " " if toxicity else "")
-                + answer_text
+                # giro 16 retry: the refusal is said once
+                + without_a_second_dose_refusal(answer_text)
             )
-            cache_id = None
+        # Retry of 11/12 (Ombra): whatever net cut a list, «Intanto puoi fare così:» never stands
+        # over a single step or over nothing
+        answer_text = without_single_step_headings(answer_text)
+        # Retry of giro 17: the same sentence or hedge twice («di solito» three times, brio.0)
+        answer_text = without_repetitions(answer_text, normalize_language(data.language))
+        # giro 22 retry: «Poi metti Argo4…», «Intanto metti Argo4…» opened two replies, the step
+        # they followed cut by a net: a reply never opens on what comes after something else
+        answer_text = without_a_step_before(answer_text)
+        if (
+            not is_minor_writing(message)
+            and not data.owner_is_minor
+            and (a_person_was_bitten(message) or person_is_hurt(message))
+        ):
+            # retry of giro 18 (lip 2): «il bambino ha bisogno di un adulto adesso» to the parent
+            answer_text = without_an_adult_for_an_adult(answer_text)
+        told = [message, *(m.content for m in data.conversation_history if m.role == "user")]
+        if the_pet_only_bit(told, data.pet_name or "") and not any(
+            is_exposure(text) for text in told
+        ):
+            # retry of giro 20 (sorella2): no urgency at the vet for a dog that only bit
+            answer_text = without_a_hurry_for_the_vet(answer_text)
+            # giro 22 retry: «Il morso può aver ferito anche lui», of the dog that bit
+            answer_text = without_the_bite_hurting_the_pet(answer_text)
+        # giro 27 retry: «…quindi uso una forma neutra:», the model on its own wording
+        answer_text = without_a_word_on_the_wording(answer_text)
+        # giro 30 retry: «il ne faut pas punir Argo4: elle ou il a voulu dire…»
+        answer_text = with_one_pronoun_for_the_pet(answer_text, data.sex)
+        if normalize_language(data.language) == "it":
+            answer_text = with_the_owners_kin(answer_text, told)
+            # giro 21 retry: «tienilo separato dalla tua sorella»
+            answer_text = without_an_article_before_kin(answer_text)
+            # giro 22 retry: «…dell'ASL), che di solito è tenuto a farlo chi ha il cane»
+            answer_text = without_a_wrong_che(answer_text)
+            # giro 25 retry: «Quando ti senti più tranquilla» to someone who never said it
+            answer_text = without_a_guessed_gender(answer_text, told)
+        if any(a_person_was_bitten(text) for text in told):
+            # giro 21 retry (sorella3): «Dillo a chi arriva» with nobody called
+            answer_text = without_who_arrives(answer_text)
+            # giro 22 retry: «…e tua sorella deve farsi vedere da un medico ora. Tua sorella deve
+            # farsi vedere da un medico subito…»
+            answer_text = without_the_doctor_twice(answer_text)
         if is_minor_writing(message):
-            answer_text = self._fixed_text(ADULT_FIRST, data) + answer_text
-            cache_id = None
-        if second_try:
-            # A second try is about this owner's own case: never shared.
-            cache_id = None
-        if cache_id is not None and response.finish_reason != "length":
-            self._store_cached_answer(
-                cache_id, message, answer_text, response, sources, data, effective_species
+            # the second twelve-year-old: «call an adult» three times in a row
+            answer_text = self._fixed_text(ADULT_FIRST, data) + without_a_second_adult_call(
+                answer_text
             )
+        # F07: the official texts on the end of life are shown under the answer, never in it.
+        shown_sources = sources
+        if self._answer_v2 and asks_what_happens_at_the_end(
+            message, [m.content for m in data.conversation_history if m.role == "user"]
+        ):
+            shown_sources = [*official_sources(normalize_species(effective_species)), *sources]
         return ChatOrchestratorResult(
             answer=(
                 self._report_reading_line(data, kind, documents_read)
@@ -4260,7 +6099,7 @@ class ChatOrchestrator:
             mode="natural",
             confidence="medium",
             ai_generated=True,
-            sources=sources,
+            sources=shown_sources,
             state=(
                 ConversationState.ADEQUATE_EVIDENCE_FOUND
                 if sources
@@ -4272,6 +6111,7 @@ class ChatOrchestrator:
             model=response.model,
             health_answer=health_question,
             escalated=escalated,
+            other_chat_reminder=reminder_turn or recalls_another_chat or reminded_already,
             awaiting_anamnesis=(
                 kind is RequestKind.SYMPTOM and may_ask and _only_questions(response.content)
             )
@@ -4279,69 +6119,6 @@ class ChatOrchestrator:
             # owner's answer continues the case (not a new question).
             or ((behaviour_anamnesis or vague_picture) and response.content.rstrip().endswith("?")),
         )
-
-    def _cached_answer_result(self, cache_id: str) -> ChatOrchestratorResult | None:
-        if self._answer_cache is None:
-            return None
-        try:
-            cached = self._answer_cache.get(cache_id)
-        except Exception:  # noqa: BLE001 - the cache is an economy, never a dependency
-            logger.exception("answer cache unavailable")
-            return None
-        if cached is None or cached.is_expired(datetime.now(UTC)):
-            return None
-        try:
-            self._answer_cache.count_hit(cache_id)
-        except Exception:  # noqa: BLE001
-            logger.debug("answer cache: hit not counted", exc_info=True)
-        logger.info("answer_cache hit species=%s", cached.species)
-        return ChatOrchestratorResult(
-            answer=cached.answer,
-            mode="natural",
-            confidence="medium",
-            ai_generated=True,
-            sources=cached.sources,
-            state=(
-                ConversationState.ADEQUATE_EVIDENCE_FOUND
-                if cached.sources
-                else ConversationState.NO_RELEVANT_SOURCES
-            ),
-            limitations=[translate("natural_limit", cached.language)],
-            recommended_action=translate("worsening_action", cached.language),
-            provider=cached.provider,
-            model=cached.model,
-        )
-
-    def _store_cached_answer(
-        self,
-        cache_id: str,
-        message: str,
-        answer: str,
-        response: LLMResponse,
-        sources: list[EvidenceSource],
-        data: ChatOrchestratorInput,
-        effective_species: str,
-    ) -> None:
-        if self._answer_cache is None:
-            return
-        now = datetime.now(UTC)
-        try:
-            self._answer_cache.put(
-                CachedAnswer(
-                    key=cache_id,
-                    species=normalize_species(effective_species),
-                    language=data.language,
-                    question=normalize_question(self._anonymize_for_provider(message, data)),
-                    answer=answer,
-                    provider=response.provider,
-                    model=response.model,
-                    sources=list(sources),
-                    created_at=now,
-                    expires_at=now + self._answer_cache_ttl,
-                )
-            )
-        except Exception:  # noqa: BLE001 - see _cached_answer_result
-            logger.exception("answer cache: could not store the answer")
 
     def _retrieve_optional_evidence(
         self,
@@ -4359,6 +6136,20 @@ class ChatOrchestrator:
                 message, effective_species, intent, default_max_results, owner_names
             ).sources
         except ProviderError:
+            return []
+
+    def _evidence_in_time(
+        self, query: str, intent: str, effective_species: str, owner_names: list[str] | None
+    ) -> list[EvidenceSource]:
+        """The optional lookup, when it was not prefetched; late, it is done without."""
+        try:
+            return _bounded(
+                lambda: self._retrieve_optional_evidence(
+                    query, intent, effective_species, owner_names
+                )
+            )
+        except ProviderError:
+            logger.warning("literature search too late: answering without it")
             return []
 
     def _rank_evidence(
@@ -4497,6 +6288,32 @@ class ChatOrchestrator:
             "data applies."
         )
 
+    @staticmethod
+    def _stated_weight_change(data: ChatOrchestratorInput) -> StatedWeightChange | None:
+        """Two weights in the owner's words, in this message or the latest that gave them."""
+        earlier = [m.content for m in data.conversation_history if m.role == "user"]
+        return latest_stated_weight_change(data.user_message, earlier)
+
+    def _without_wrong_figures(self, data: ChatOrchestratorInput, answer: str) -> str:
+        """Collaudo round 2: the sentences that tell the owner's weight change the other way
+        round, and, when the owner asked whether a ration is right with no reference, those that
+        judge it. Logged without the text."""
+        change = self._stated_weight_change(data)
+        judged = asks_whether_a_food_amount_is_right(data.user_message)
+        if (change is None or not change.ordered) and not judged:
+            return answer
+
+        def drop(sentence: str) -> bool:
+            return bool(
+                (change is not None and contradicts_the_change(sentence, change))
+                or (judged and judges_the_amount(sentence))
+            )
+
+        cut = without_sentences(answer, drop)
+        if cut != answer:
+            logger.warning("answer validator: a figure of the owner's told wrong was cut")
+        return cut
+
     def _pet_context_block(self, data: ChatOrchestratorInput, *, generic: bool = False) -> str:
         """Every field PetProfile actually has today, not just name/species
         — several of these existed on the profile already but were never
@@ -4511,14 +6328,17 @@ class ChatOrchestrator:
         starts sending it (still local-only as of this finding).
         """
         if generic:
-            # A cacheable general question: the answer must hold for every
-            # owner of this species, so nothing of this pet goes in; the
+            # A general question (general_question.py): the answer must hold for
+            # every owner of this species, so nothing of this pet goes in; the
             # species is the specific one (coniglio, criceto), not the group
             # (wide eval 2026-11-06: "quale animale hai?" to a rabbit owner).
             specific = self._specific_species(data, data.species)
+            # collaudo giro 29: «Di che cane si tratta, e quanti anni ha?» in the chat of a dog
+            # the app knows; the data stay out, the question too
+            general = "General question: answer for any of this species; never ask which animal."
             if specific != normalize_species(data.species):
-                return f"Species: {data.species} ({specific})"
-            return f"Species: {data.species}"
+                return f"Species: {data.species} ({specific})\n{general}"
+            return f"Species: {data.species}\n{general}"
         lines = [
             f"Pet name: {self._anonymize_for_provider(data.pet_name, data)}",
             f"Species: {data.species}",
@@ -4537,6 +6357,25 @@ class ChatOrchestrator:
             lines.append(f"Sex: {data.sex}")
         if data.weight_label and has_weight(data.species, data.breed):
             lines.append(f"Weight: {data.weight_label}")
+            if data.weight_history:
+                lines.append(f"Weighings the owner recorded: {data.weight_history}")
+                if self._answer_v2 and data.weight_span is not None and data.weight_span.days:
+                    period = weeks_and_days(data.weight_span.days)
+                    lines.append(
+                        f"That change belongs to those {data.weight_span.days} days ({period}) "
+                        "only: never pair it with another period, such as one the owner wrote; "
+                        "a change the owner gives for another period is a different change."
+                    )
+        if self._answer_v2:
+            # Collaudo round 2: «Pesa 30 kg ma l'ultima visita diceva 28» told as «un calo»;
+            # «2 volte al giorno 300 g» read as 600 g with no question. Computed here.
+            change = self._stated_weight_change(data)
+            if change is not None:
+                lines.append(weight_change_for_prompt(change))
+            if asks_whether_a_food_amount_is_right(data.user_message):
+                doubt = meal_or_day_doubt(data.user_message)
+                if doubt:
+                    lines.append(doubt)
         if data.dog_size_category and pet_kind(data.species, data.breed) is PetKind.DOG:
             lines.append(f"Size category: {data.dog_size_category}")
         lines.extend(
@@ -4557,9 +6396,12 @@ class ChatOrchestrator:
             # "Orlando è anche lui un gatto?" with Orlando on the account
             # (synthetic users round 2): name and species only, never their
             # health data (this chat's consent is for this pet).
+            # Collaudo round 2 (Thomas, 8/12): a tortoise's filter question was answered as if
+            # the owner's guppies lived in its tank; nothing here says where they live.
             lines.append(
                 "Other animals of this owner (not the subject of this chat; do not ask "
-                "what they are): "
+                "what they are; this line does not say where they live: never assume they share "
+                "this animal's home, tank or enclosure unless the owner says so): "
                 + "; ".join(self._anonymize_for_provider(pet, data) for pet in data.other_pets)
             )
         if data.habitat is not None and not data.habitat.is_empty():
@@ -4591,6 +6433,18 @@ class ChatOrchestrator:
             lines.append(f"Aquarium stock: {stock_text}")
         return "\n".join(lines)
 
+    @classmethod
+    def _is_only_small_talk(cls, normalized: str) -> bool:
+        """ "ok and the wheel size" is not small talk: what is left once the greetings,
+        thanks and acknowledgements (and the words around them) are taken away is the
+        question."""
+        rest = normalized
+        for marker in sorted(
+            SMALL_TALK_MESSAGES | FOREIGN_SMALL_TALK_MESSAGES, key=len, reverse=True
+        ):
+            rest = re.sub(rf"(?<!\w){re.escape(marker)}(?!\w)", " ", rest)
+        return all(word in cls._SMALL_TALK_FILLERS for word in re.findall(r"\w+", rest))
+
     @staticmethod
     def _classify_intent(message: str) -> str:
         for intent, keywords in EVIDENCE_KEYWORDS.items():
@@ -4605,9 +6459,16 @@ class ChatOrchestrator:
         # dargli il farmaco?" as small talk. Genuine greetings/thanks are
         # short; a message long enough to describe an actual case never
         # is, regardless of which words it happens to contain.
-        if len(normalized) <= 30 and (
-            any(marker in normalized for marker in SMALL_TALK_MESSAGES)
-            or any(_starts_a_word(marker, normalized) for marker in FOREIGN_SMALL_TALK_MESSAGES)
+        # Collaudo, wave 2 (K24): "ok and the wheel size?" was answered by a fixed line and
+        # the question was lost: small talk is what is ONLY a greeting, thanks or an ok, in
+        # any of the five languages. A question about the assistant itself stays.
+        if (
+            len(normalized) <= 30
+            and ChatOrchestrator._is_only_small_talk(normalized)
+            and (
+                any(marker in normalized for marker in SMALL_TALK_MESSAGES)
+                or any(_starts_a_word(marker, normalized) for marker in FOREIGN_SMALL_TALK_MESSAGES)
+            )
         ):
             return "general_info"
         # Repositioning (docs/product/11 §4, 2.1): a sentence with no
@@ -4624,7 +6485,7 @@ class ChatOrchestrator:
         message, which is the common case and needs no such block."""
         other = self._other_chats_block(data)
         if not data.conversation_history:
-            return other
+            return other + self._untold_signs_line(data) if other else other
         # Earlier turns leave for the provider too, so they get the same
         # anonymization as the current message (2026-10-04: they used to
         # be sent as typed).
@@ -4636,8 +6497,16 @@ class ChatOrchestrator:
             # Build 32: the older part of a long conversation as a line of
             # topics (the owner's words, cut short), not verbatim: by the
             # eighth turn the history alone had grown past 1500 tokens.
+            # v2, a summary asked (Giulia): the owner's older words whole, so a date at the end of
+            # a long message is not cut away from what has to be summed up.
+            topic_chars = (
+                self._history_message_chars
+                if self._answer_v2 and asks_for_a_summary(data.user_message)
+                else 80
+            )
             topics = [
-                self._shorten(self._anonymize_for_provider(m.content, data), 80)
+                self._written_on(m)
+                + self._shorten(self._anonymize_for_provider(m.content, data), topic_chars)
                 for m in older
                 if m.role == "user"
             ]
@@ -4647,6 +6516,7 @@ class ChatOrchestrator:
             last_reply = next((m for m in reversed(recent) if m.role == "assistant"), None)
             lines = [
                 f"{m.role}: "
+                + self._written_on(m)
                 + self._shorten(
                     self._anonymize_for_provider(m.content, data),
                     self._history_last_reply_chars
@@ -4656,20 +6526,87 @@ class ChatOrchestrator:
                 for m in recent
             ]
             parts.append("Earlier in this conversation:\n" + "\n".join(lines))
-        return other + ("\n\n".join(parts) + "\n\n" if parts else "")
+        dated = self._answer_v2 and any(self._written_on(m) for m in history)
+        return (
+            other
+            + ("\n\n".join(parts) + "\n\n" if parts else "")
+            + (_WRITTEN_ON_RULE if dated else "")
+            + self._untold_signs_line(data)
+        )
+
+    def _written_on(self, message: ChatMessage) -> str:
+        """v2: "(written on 6 December) " before a message older than a few hours (Marco's retry,
+        8/12: «no food and no stool since yesterday», written two days before, said again as if
+        it were today). The day in words, never in numbers."""
+        if not self._answer_v2:
+            return ""
+        written = message.created_at
+        if written.tzinfo is None:
+            written = written.replace(tzinfo=UTC)
+        if datetime.now(UTC) - written < _OLD_MESSAGE_AFTER:
+            return ""
+        return f"(written on {written.day} {_MONTHS_EN[written.month - 1]}) "
+
+    def _untold_signs_line(self, data: ChatOrchestratorInput) -> str:
+        """K25 (collaudo round 2): the chat's own replies listed the signs of a disease in general
+        ("debolezza, sonno profondo, sguardo assente") and a later reply, and the severity check,
+        told them of the ferret as facts. The signs earlier replies named that the owner never
+        wrote are said to be only general information. Empty when there are none."""
+        if not self._answer_v2:  # v2 only, like every prompt change of round 2
+            return ""
+        shown = [*data.conversation_history, *data.recent_other_chats]
+        owner = " ".join(
+            [
+                data.user_message,
+                data.notes or "",
+                *(m.content for m in shown if m.role == "user"),
+                # K25 (22:36): what the owner wrote in the pet's other recent chats is told
+                *data.other_chats_owner_words,
+            ]
+        )
+        chat = " ".join(m.content for m in shown if m.role == "assistant")
+        untold = sorted(signs_named(chat) - signs_named(owner))
+        if not untold:
+            return ""
+        return (
+            f"Signs named in the chat's earlier replies ({', '.join(untold)}): what the chat "
+            "explained is not what the owner observed. Say that this animal has a sign only when "
+            "the owner's own words describe it; otherwise, if it matters, ask. Never tell the "
+            "owner that they did not write or describe something.\n\n"
+        )
+
+    def _other_chats_go(self, data: ChatOrchestratorInput) -> bool:
+        """Whether the other recent chats go into this prompt (and every line about them with
+        them). An emergency of its own comes alone: given the other chats, «non respira bene, ha
+        le labbra viola» still closed on them in other words («nemmeno la tachipirina. Questa
+        situazione è più urgente di quella», collaudo giro 13, Zoe). Unless another chat told
+        what the animal already ate or was given (the bar, then the seizures): then it is the
+        cause to weigh."""
+        if not (self._answer_v2 and data.recent_other_chats):
+            return False
+        message = data.user_message
+        if not (
+            describes_a_grave_picture(message)
+            or self._safety_gate.evaluate(message, species=data.species)
+        ):
+            return True
+        return any(
+            m.role == "user" and is_exposure(m.content) and not intends_to_give(m.content)
+            for m in data.recent_other_chats
+        )
 
     def _other_chats_block(self, data: ChatOrchestratorInput) -> str:
         """v2: other recent conversations about this animal, anonymized and cut short."""
-        if not (self._answer_v2 and data.recent_other_chats):
+        if not self._other_chats_go(data):
             return ""
         lines = [
             f"{m.role}: " + self._shorten(self._anonymize_for_provider(m.content, data), 300)
             for m in data.recent_other_chats
         ]
         return (
-            "Other conversations about this animal in the last 72 hours:\n"
-            + "\n".join(lines)
-            + "\n\n"
+            # no "last 24 hours": the model turned it into «ieri» (collaudo round 2)
+            "Other recent conversations about this animal (when something happened is only what "
+            "the owner wrote there):\n" + "\n".join(lines) + "\n\n"
         )
 
     @staticmethod

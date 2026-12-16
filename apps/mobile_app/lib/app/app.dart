@@ -7,6 +7,7 @@ import '../features/language/data/language_store.dart';
 import '../l10n/l10n.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
+import 'theme/phone_palette.dart';
 import 'config/app_bootstrap_state.dart';
 
 class VetApp extends StatefulWidget {
@@ -54,10 +55,16 @@ class _VetAppState extends State<VetApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    // The app follows the phone's light or dark setting (PhonePalette sets the
+    // colours that widgets read through AppColors).
+    return PhonePalette(builder: (context) => MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
+      // The colours read through AppColors switch at once: the theme too.
+      themeAnimationDuration: Duration.zero,
       navigatorKey: AppRouter.navigatorKey,
       scaffoldMessengerKey: AppRouter.scaffoldMessengerKey,
       locale: LanguageStore.instance.locale,
@@ -71,8 +78,8 @@ class _VetAppState extends State<VetApp> {
         // App text is sized via AppTextStyles' fixed fontSizes, tuned against
         // `referenceScreenWidth`, so it follows the screen width (see
         // design_system/responsive.dart). The text size the owner chose in the
-        // phone's settings is kept, not replaced: the two multiply, up to
-        // maxTextScaleFactor.
+        // phone's settings is kept, not replaced: the two multiply, the phone's
+        // part up to maxSystemTextScale.
         final mediaQuery = MediaQuery.of(context);
         final widthFactor = (mediaQuery.size.width / referenceScreenWidth).clamp(0.85, 1.35);
         final body = MediaQuery(
@@ -92,6 +99,6 @@ class _VetAppState extends State<VetApp> {
           child: body,
         );
       },
-    );
+    ));
   }
 }

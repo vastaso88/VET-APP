@@ -1,0 +1,152 @@
+"""Calendari di eventi: ponte e V-F (doc 20 §23.12): si ammette solo ciò che è nei file."""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import pytest
+from test_cercafonti import make
+
+from scripts.sources import events_bridge as B
+from scripts.sources import fetcher as F
+
+TODAY = date(2026, 12, 3)
+FIELDS = ["nome", "date", "citta_paese", "sede", "organizzatore", "collegamento"]
+
+
+def _entry(**kw: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "uso": "fatti",
+        "classe": "ponte",
+        "scade_il": "2027-03-31",
+        "divieto_automatico": False,
+        "collegamento": True,
+        "campi": FIELDS,
+        "max_pagine_notte": 2,
+    }
+    return {**base, **kw}
+
+
+def _write(tmp_path: Path, bridge: dict[str, Any], vf: dict[str, Any] | None = None) -> None:
+    (tmp_path / B.BRIDGE_FILE).write_text(json.dumps(bridge), "utf-8")
+    (tmp_path / B.VF_FILE).write_text(json.dumps(vf or {}), "utf-8")
+
+
+def _no_stop(host: str) -> None:
+    return None
+
+
+def test_a_host_outside_the_two_files_is_never_admitted(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    ok, why = B.admission("b.example.org", B.load_hosts(tmp_path), TODAY, _no_stop)
+    assert not ok and "non ammesso" in why
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"uso": "no"}, {"uso": "ritirato"}, {"divieto_automatico": True}],
+)
+def test_only_uso_fatti_without_an_automatic_ban(tmp_path: Path, change: dict[str, Any]) -> None:
+    _write(tmp_path, {"a.example.org": _entry(**change)})
+    assert not B.admission("a.example.org", B.load_hosts(tmp_path), TODAY, _no_stop)[0]
+
+
+def test_the_bridge_expires_and_never_goes_past_31_march_2027(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry(scade_il="2027-12-31")})
+    hosts = B.load_hosts(tmp_path)
+    assert B.admission("a.example.org", hosts, date(2027, 3, 31), _no_stop)[0]
+    assert not B.admission("a.example.org", hosts, date(2027, 4, 1), _no_stop)[0]
+    _write(tmp_path, {"a.example.org": _entry(scade_il="2026-12-01")})
+    assert not B.admission("a.example.org", B.load_hosts(tmp_path), TODAY, _no_stop)[0]
+
+
+def test_host_fermati_wins_over_the_file(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    ok, why = B.admission("www.a.example.org", B.load_hosts(tmp_path), TODAY, lambda h: "403")
+    assert not ok and "host_fermati" in why
+
+
+def test_vf_is_rechecked_every_90_days(tmp_path: Path) -> None:
+    vf = {"www.vdh.de": _entry(classe="V-F", letto_il="2026-12-02", ricontrollo_giorni=90)}
+    vf["www.vdh.de"].pop("scade_il")
+    _write(tmp_path, {}, vf)
+    hosts = B.load_hosts(tmp_path)
+    assert B.admission("vdh.de", hosts, date(2027, 3, 1), _no_stop)[0]
+    assert not B.admission("vdh.de", hosts, date(2027, 3, 5), _no_stop)[0]
+
+
+def test_a_withdrawn_host_is_listed_for_removal_within_24_hours(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry(uso="ritirato"), "b.example.org": _entry()})
+    assert B.withdrawn_hosts(B.load_hosts(tmp_path)) == ["a.example.org"]
+
+
+def test_validate_event_allows_only_the_closed_fields(tmp_path: Path) -> None:
+    entry = _entry(campi=["nome", "date"])
+    ok = {"slug": "x", "title": "T", "starts_on": "2027-01-01", "ends_on": "2027-01-02"}
+    assert B.validate_event(ok, entry) == []
+    bad = {**ok, "venue_name": "Sala", "organizer_name": "Club"}
+    assert "venue_name" in B.validate_event(bad, entry)[0]
+    assert B.validate_event({**ok, "description": "x" * 300}, entry)
+
+
+def test_without_permission_for_links_there_is_no_source_url() -> None:
+    entry = _entry(collegamento=False)
+    problems = B.validate_event({"slug": "x", "title": "T", "source_url": "https://a/x"}, entry)
+    assert any("source_url" in p for p in problems)
+
+
+def test_validate_events_finds_the_host_from_the_source_url(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    events = [
+        {"slug": "ok", "title": "T", "source_url": "https://www.a.example.org/x"},
+        {"slug": "fuori", "title": "T", "source_url": "https://altro.example.org/x"},
+    ]
+    report = B.validate_events(events, B.load_hosts(tmp_path))
+    assert report["ok"] == [] and "non ammesso" in report["fuori"][0]
+
+
+def _fetcher(tmp_path: Path, host: str, page: tuple[Any, ...]) -> F.Fetcher:
+    table = {f"https://{host}/robots.txt": (404, ""), f"https://{host}/cal": page}
+    fetcher, _, _ = make(tmp_path, table)
+    return fetcher
+
+
+def test_reads_one_admitted_page_and_counts_the_pages_of_the_night(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry(max_pagine_notte=1)})
+    fetcher = _fetcher(tmp_path, "a.example.org", (200, "<p>Show 2027</p>", "text/html"))
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert outcome == "OK" and "Show 2027" in (text or "")
+    again, none = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert again.startswith("STOP") and none is None  # tetto a 1 pagina
+
+
+def test_a_login_page_removes_the_host(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    body = '<form><input type="password" name="p"></form>'
+    fetcher = _fetcher(tmp_path, "a.example.org", (200, body, "text/html"))
+    outcome, _ = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert "accesso" in outcome
+    assert "a.example.org" in B.load_excluded(tmp_path)
+    again, _ = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert "uscito" in again
+
+
+def test_a_tdm_reservation_in_the_page_removes_the_host(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    body = '<meta name="tdm-reservation" content="1"><p>x</p>'
+    fetcher = _fetcher(tmp_path, "a.example.org", (200, body, "text/html"))
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert "tdm-reservation" in outcome and text is None
+    assert not B.admission(
+        "a.example.org", B.load_hosts(tmp_path), TODAY, _no_stop, B.load_excluded(tmp_path)
+    )[0]
+
+
+def test_nothing_is_requested_for_a_host_that_is_not_admitted(tmp_path: Path) -> None:
+    _write(tmp_path, {})
+    fetcher, opener, _ = make(tmp_path, {})
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://x.example.org/cal", TODAY)
+    assert outcome.startswith("STOP") and text is None and opener.seen == []

@@ -28,10 +28,12 @@ from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
 )
 from packages.infrastructure.persistence.in_memory_repositories import (
+    InMemoryChatAttachmentRepository,
     InMemoryConversationRepository,
     InMemoryPetProfileRepository,
 )
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
+from packages.infrastructure.storage.in_memory_media_storage import InMemoryMediaStorage
 
 NOW = datetime.now(UTC)
 
@@ -135,21 +137,22 @@ def test_at_most_two_conversations_first_line_and_last_two() -> None:
     prompt = _ask(repo, "owner-a", "pet-a1")
 
     assert "CONV1" not in prompt  # the third conversation back is left out
-    assert "CONV2-a" in prompt and "CONV2-b" in prompt
-    assert "CONV3-a" in prompt and "CONV3-b" in prompt
-    # round 4c: the owner's first line (where the case was described) and the last two
+    # round 4c: the owner's first line (where the case was described) and the last two; since
+    # collaudo round 2 the owner's own lines only, never a reply of the assistant
+    assert "CONV2-a" in prompt and "CONV2-b" not in prompt
+    assert "CONV3-a" in prompt and "CONV3-b" not in prompt
     assert "CONV3-old1" in prompt
     assert "CONV3-old2" not in prompt
 
 
-@pytest.mark.parametrize(("hours_ago", "kept"), [(71.0, True), (73.0, False)])
-def test_only_the_last_72_hours(hours_ago: float, kept: bool) -> None:
+@pytest.mark.parametrize(("hours_ago", "kept"), [(23.0, True), (25.0, False)])
+def test_only_the_last_24_hours(hours_ago: float, kept: bool) -> None:
     repo = InMemoryConversationRepository()
-    repo.save(_chat("owner-a", "pet-a1", "FINESTRA-72", "ok", hours_ago=hours_ago))
+    repo.save(_chat("owner-a", "pet-a1", "FINESTRA-24", "ok", hours_ago=hours_ago))
 
     prompt = _ask(repo, "owner-a", "pet-a1")
 
-    assert ("FINESTRA-72" in prompt) is kept
+    assert ("FINESTRA-24" in prompt) is kept
 
 
 # --- (c) a deleted conversation -------------------------------------------------------------
@@ -158,9 +161,12 @@ def test_only_the_last_72_hours(hours_ago: float, kept: bool) -> None:
 def test_a_deleted_conversation_is_not_selectable() -> None:
     repo = InMemoryConversationRepository()
     stored = repo.save(_chat("owner-a", "pet-a1", "CANCELLATA feci verdi", "Vai adesso."))
-    DeleteConversationService(repo).execute(
-        DeleteConversationInput(owner_id="owner-a", conversation_id=stored.id)
-    )
+    DeleteConversationService(
+        repo,
+        attachments=InMemoryChatAttachmentRepository(),
+        media_storage=InMemoryMediaStorage(),
+        references=(),
+    ).execute(DeleteConversationInput(owner_id="owner-a", conversation_id=stored.id))
 
     prompt = _ask(repo, "owner-a", "pet-a1")
 

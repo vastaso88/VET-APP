@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -25,11 +27,59 @@ class WeightChartView extends StatelessWidget {
     return hundredths % 10 == 0 ? 1 : 2;
   }
 
+  /// The largest text size the axes follow (the history under the chart has the rest).
+  static const axisMaxTextScale = 1.3;
+
+  /// Room for the labels of the vertical axis, from [minY] to [maxY] every
+  /// [interval]: the widest one on a single line, plus the gap the chart keeps
+  /// from them (8, SideTitleWidget.space), never less than [minimum]. A fixed 40
+  /// broke "1000" into "100" over "0" (test round 2).
+  static double axisLabelsWidth(
+    BuildContext context, {
+    required double minY,
+    required double maxY,
+    required double interval,
+    required int digits,
+    required TextStyle style,
+    double minimum = 40,
+  }) {
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: axisMaxTextScale);
+    final effective = DefaultTextStyle.of(context).style.merge(style);
+    var widest = 0.0;
+    final values = <double>[minY, maxY];
+    if (interval > 0) {
+      for (var v = minY; v <= maxY && values.length < 100; v += interval) {
+        values.add(v);
+      }
+    }
+    for (final value in values) {
+      final painter = TextPainter(
+        text: TextSpan(text: formatDecimal(value, digits: digits), style: effective),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return math.max(minimum, widest.ceilToDouble() + 8 + 2);
+  }
+
+  /// Whether the label at [value] of the horizontal axis has room: the chart
+  /// always prints its two ends, and a regular step that falls closer than
+  /// 3/4 of a step to an end would be drawn on top of it ("15 set" over
+  /// "21 set"), so that one is left out.
+  static bool axisLabelFits(double value, {required double minX, required double maxX, required double interval}) {
+    const epsilon = 1e-6;
+    if ((value - minX).abs() < epsilon || (value - maxX).abs() < epsilon) return true;
+    return value - minX >= interval * 0.75 && maxX - value >= interval * 0.75;
+  }
+
   @override
   Widget build(BuildContext context) {
     final byAge = data.mode == WeightChartMode.byAge;
     final digits = axisDigits(data.yInterval);
-    final labelStyle = AppTextStyles.caption.copyWith(fontSize: 11);
+    final labelStyle = AppTextStyles.caption.copyWith(fontSize: 12);
     final reference = data.reference;
 
     final pointsBar = LineChartBarData(
@@ -85,112 +135,127 @@ class WeightChartView extends StatelessWidget {
       height: 220,
       child: Padding(
         padding: const EdgeInsets.only(right: 12, top: 8),
-        child: LineChart(
-          LineChartData(
-            minX: data.minX,
-            maxX: data.maxX,
-            minY: data.minY,
-            maxY: data.maxY,
-            clipData: const FlClipData.all(),
-            borderData: FlBorderData(show: false),
-            gridData: FlGridData(
-              drawVerticalLine: false,
-              horizontalInterval: data.yInterval,
-              getDrawingHorizontalLine: (_) =>
-                  const FlLine(color: AppColors.border, strokeWidth: 1),
-            ),
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(),
-              rightTitles: const AxisTitles(),
-              leftTitles: AxisTitles(
-                axisNameSize: 18,
-                axisNameWidget: Text(
-                  context.l10n.monitoringAxisWeight(data.unit.label),
-                  style: labelStyle,
+        // The axes cannot grow with the text; the same values are written in full
+        // in the history under the chart.
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: axisMaxTextScale,
+          child: LineChart(
+            LineChartData(
+              minX: data.minX,
+              maxX: data.maxX,
+              minY: data.minY,
+              maxY: data.maxY,
+              clipData: const FlClipData.all(),
+              borderData: FlBorderData(show: false),
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                horizontalInterval: data.yInterval,
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: AppColors.border, strokeWidth: 1),
+              ),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(),
+                rightTitles: const AxisTitles(),
+                leftTitles: AxisTitles(
+                  axisNameSize: 18,
+                  axisNameWidget: Text(
+                    context.l10n.monitoringAxisWeight(data.unit.label),
+                    style: labelStyle,
+                  ),
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: axisLabelsWidth(
+                      context,
+                      minY: data.minY,
+                      maxY: data.maxY,
+                      interval: data.yInterval,
+                      digits: digits,
+                      style: labelStyle,
+                    ),
+                    interval: data.yInterval,
+                    getTitlesWidget: (value, meta) => SideTitleWidget(
+                      meta: meta,
+                      child: Text(formatDecimal(value, digits: digits),
+                          maxLines: 1, softWrap: false, style: labelStyle),
+                    ),
+                  ),
                 ),
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 40,
-                  interval: data.yInterval,
-                  getTitlesWidget: (value, meta) => SideTitleWidget(
-                    meta: meta,
-                    child: Text(formatDecimal(value, digits: digits),
-                        style: labelStyle),
+                bottomTitles: AxisTitles(
+                  axisNameSize: byAge ? 18 : 0,
+                  axisNameWidget: byAge
+                      ? Text(context.l10n.monitoringAxisAgeMonths,
+                          style: labelStyle)
+                      : null,
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 28,
+                    interval: data.xInterval,
+                    getTitlesWidget: (value, meta) {
+                      if (value > data.maxX ||
+                          value < data.minX ||
+                          !axisLabelFits(value,
+                              minX: data.minX, maxX: data.maxX, interval: data.xInterval)) {
+                        return const SizedBox.shrink();
+                      }
+                      final text = byAge
+                          ? value.round().toString()
+                          : formatAppDate(data.dateAt(value), 'd MMM');
+                      return SideTitleWidget(
+                          meta: meta, child: Text(text, style: labelStyle));
+                    },
                   ),
                 ),
               ),
-              bottomTitles: AxisTitles(
-                axisNameSize: byAge ? 18 : 0,
-                axisNameWidget: byAge
-                    ? Text(context.l10n.monitoringAxisAgeMonths,
-                        style: labelStyle)
-                    : null,
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 28,
-                  interval: data.xInterval,
-                  getTitlesWidget: (value, meta) {
-                    if (value > data.maxX || value < data.minX) {
-                      return const SizedBox.shrink();
-                    }
-                    final text = byAge
-                        ? value.round().toString()
-                        : formatAppDate(data.dateAt(value), 'd MMM');
-                    return SideTitleWidget(
-                        meta: meta, child: Text(text, style: labelStyle));
-                  },
-                ),
-              ),
-            ),
-            lineTouchData: LineTouchData(
-              getTouchedSpotIndicator: (bar, indexes) => [
-                for (final _ in indexes)
-                  if (identical(bar, pointsBar))
-                    TouchedSpotIndicatorData(
-                      const FlLine(color: AppColors.primary, strokeWidth: 1),
-                      FlDotData(
-                        getDotPainter: (_, __, ___, ____) =>
-                            FlDotCirclePainter(
-                          radius: 6,
-                          color: AppColors.primary,
-                          strokeWidth: 2,
-                          strokeColor: AppColors.surface,
+              lineTouchData: LineTouchData(
+                getTouchedSpotIndicator: (bar, indexes) => [
+                  for (final _ in indexes)
+                    if (identical(bar, pointsBar))
+                      TouchedSpotIndicatorData(
+                        FlLine(color: AppColors.primary, strokeWidth: 1),
+                        FlDotData(
+                          getDotPainter: (_, __, ___, ____) =>
+                              FlDotCirclePainter(
+                            radius: 6,
+                            color: AppColors.primary,
+                            strokeWidth: 2,
+                            strokeColor: AppColors.surface,
+                          ),
                         ),
+                      )
+                    else
+                      const TouchedSpotIndicatorData(
+                        FlLine(color: Colors.transparent),
+                        FlDotData(show: false),
                       ),
-                    )
-                  else
-                    const TouchedSpotIndicatorData(
-                      FlLine(color: Colors.transparent),
-                      FlDotData(show: false),
-                    ),
-              ],
-              touchTooltipData: LineTouchTooltipData(
-                fitInsideHorizontally: true,
-                fitInsideVertically: true,
-                getTooltipColor: (_) => AppColors.primaryStrong,
-                getTooltipItems: (spots) => [
-                  for (final spot in spots)
-                    spot.barIndex == bars.length - 1
-                        ? _tooltipFor(context, spot)
-                        : null,
                 ],
+                touchTooltipData: LineTouchTooltipData(
+                  fitInsideHorizontally: true,
+                  fitInsideVertically: true,
+                  getTooltipColor: (_) => AppColors.primary,
+                  getTooltipItems: (spots) => [
+                    for (final spot in spots)
+                      spot.barIndex == bars.length - 1
+                          ? _tooltipFor(context, spot)
+                          : null,
+                  ],
+                ),
               ),
-            ),
-            betweenBarsData: [
-              if (reference != null) ...[
-                BetweenBarsData(
-                  fromIndex: 0,
-                  toIndex: 1,
-                  color: AppColors.primary.withValues(alpha: 0.09),
-                ),
-                BetweenBarsData(
-                  fromIndex: 2,
-                  toIndex: 3,
-                  color: AppColors.primary.withValues(alpha: 0.17),
-                ),
+              betweenBarsData: [
+                if (reference != null) ...[
+                  BetweenBarsData(
+                    fromIndex: 0,
+                    toIndex: 1,
+                    color: AppColors.primary.withValues(alpha: 0.09),
+                  ),
+                  BetweenBarsData(
+                    fromIndex: 2,
+                    toIndex: 3,
+                    color: AppColors.primary.withValues(alpha: 0.17),
+                  ),
+                ],
               ],
-            ],
-            lineBarsData: bars,
+              lineBarsData: bars,
+            ),
           ),
         ),
       ),
@@ -204,10 +269,12 @@ class WeightChartView extends StatelessWidget {
         ? '${formatAppDate(measurement.measuredOn, 'd MMM y')} · '
             '${context.l10n.monitoringTooltipAge(point.x.round())}'
         : formatAppDate(measurement.measuredOn, 'd MMM y');
+    final condition = measurement.bodyCondition;
+    final level = condition == null ? '' : '\n${condition.score}/5 · ${condition.label}';
     return LineTooltipItem(
-      '${formatMeasuredWeight(measurement.weightKg, system)}\n$when',
+      '${formatMeasuredWeight(measurement.weightKg, system, alwaysKg: data.alwaysKg)}\n$when$level',
       AppTextStyles.caption
-          .copyWith(color: AppColors.onMedia, fontWeight: FontWeight.w700),
+          .copyWith(color: AppColors.onInverse, fontWeight: FontWeight.w700),
     );
   }
 }

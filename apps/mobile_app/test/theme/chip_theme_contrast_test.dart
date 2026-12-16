@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 
@@ -15,7 +14,6 @@ double _contrast(Color a, Color b) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false;
 
   testWidgets('selected chip label meets WCAG AA (4.5:1) against the selected fill', (tester) async {
     final chip = AppTheme.light().chipTheme;
@@ -28,7 +26,7 @@ void main() {
     final chip = AppTheme.light().chipTheme;
     final label = chip.secondaryLabelStyle!.color!;
     expect(label.computeLuminance(), greaterThan(0.5));
-    expect(label, isNot(AppColors.primaryStrong));
+    expect(label, isNot(AppColors.primary));
   });
 
   testWidgets('unselected chip label meets WCAG AA against its background', (tester) async {
@@ -79,9 +77,10 @@ void main() {
     );
 
     final style = DefaultTextStyle.of(tester.element(find.text('Acquario'))).style;
-    expect(
-      _contrast(style.color!, theme.colorScheme.secondaryContainer),
-      greaterThanOrEqualTo(4.5),
-    );
+    expect(_contrast(style.color!, AppColors.primary), greaterThanOrEqualTo(4.5));
+    // Told apart from the other segment without the hue: 3 to 1 between the fills.
+    expect(_contrast(AppColors.primary, AppColors.surfaceElevated), greaterThanOrEqualTo(3));
+    final selected = theme.segmentedButtonTheme.style!.backgroundColor!;
+    expect(selected.resolve({WidgetState.selected}), AppColors.primary);
   });
 }

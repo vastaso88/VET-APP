@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/billing_models.dart';
 import '../domain/store_subscription.dart';
+import '../domain/usage_meter.dart';
 import '../domain/subscription_status.dart';
 import 'subscription_remote_data_source.dart';
 
@@ -17,7 +18,8 @@ class BillingDemoStore extends ChangeNotifier {
   static final BillingDemoStore instance = BillingDemoStore._();
 
   /// What every plan shares. Each line maps to a real backend route (pets,
-  /// chat + chat attachments + speech_to_text, reminders, local_services).
+  /// chat + chat attachments, reminders, local_services), except the dictation, done by
+  /// the phone.
   /// What changes from plan to plan is the four limits, see
   /// [limitFeaturesFor].
   static const List<PlanFeature> includedInAllPlans = [
@@ -116,10 +118,10 @@ class BillingDemoStore extends ChangeNotifier {
   /// successful sync (the screens then simply leave the limit lines out).
   PlanLimits? planLimitsFor(PlanTier tier) => _subscriptionStatus?.planLimits[tier];
 
-  /// The four limit lines of [tier], empty until the backend has answered.
+  /// The limit lines of [tier], empty until the backend has answered.
   List<PlanFeature> limitFeaturesFor(PlanTier tier) {
     final limits = planLimitsFor(tier);
-    return limits == null ? const [] : PlanFeature.forLimits(limits);
+    return limits == null ? const [] : PlanFeature.forLimits(limits, tier: tier);
   }
 
   /// True while the account has no chosen plan yet and the 14-day free
@@ -144,6 +146,9 @@ class BillingDemoStore extends ChangeNotifier {
   /// What the account may do right now, as the backend reports it: null for a
   /// developer account (no limits) and until the first status is loaded.
   PlanLimits? get currentLimits => _subscriptionStatus?.limits;
+
+  /// What the account has used of its allowances, as the backend counted at the last sync.
+  UsageMeter? get currentUsage => _subscriptionStatus?.usage;
 
   /// How many pets may be kept in Ricordi, as the backend reports it (null until
   /// the first status is loaded: the server then decides).

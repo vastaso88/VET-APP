@@ -33,10 +33,18 @@ void main() {
     );
     for (final reset in [
       'PetDemoStore.instance.reset()',
+      'ChatDemoStore.instance.reset()',
       'MarketplaceUnreadStore.instance.reset()',
       'BillingDemoStore.instance.reset()',
       'OwnerJsonCache.clearAll()',
       'RouteRestoration.instance.forget()',
+      'ReminderPostponementStore.instance.clear()',
+      'forgetExactAlarmAsk()',
+      // The answer at the first chat, the AI provider's notice included.
+      'ChatNotice.clear()',
+      'ShortNoticeStore.instance.clear()',
+      // A dictation still listening.
+      'SystemDictation.instance.cancel()',
     ]) {
       expect(handler, contains(reset), reason: reset);
     }

@@ -44,6 +44,8 @@ class EditChatMessageInput(BaseModel):
     client_message_id: str | None = None
     owner_display_name: str | None = None
     language: str = "it"
+    # Same meaning as SendChatMessageInput.country.
+    country: str | None = None
 
 
 class EditChatMessageService:
@@ -66,6 +68,7 @@ class EditChatMessageService:
             owner_display_name=data.owner_display_name,
             client_message_id=data.client_message_id,
             language=data.language,
+            country=data.country,
         )
         # A retry of an edit that was already applied: the edited message is
         # in the conversation with this client id (and the original is gone),

@@ -118,13 +118,13 @@ begin
     end if;
     if stored_plan in ('plus', 'pro', 'ultra') then
         return case stored_plan
-        when 'plus' then 4
-        when 'pro' then 8
-        when 'ultra' then 15
+        when 'plus' then 2
+        when 'pro' then 5
+        when 'ultra' then 12
         end;
     end if;
     if stored_trial_ends_at is not null and stored_trial_ends_at > now() then
-        return 8;
+        return 5;
     end if;
     return 0;
 end;

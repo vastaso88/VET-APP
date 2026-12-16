@@ -26,7 +26,13 @@ _NOON = datetime.now(UTC)
 
 
 def _limits(max_devices: int) -> PlanLimits:
-    return PlanLimits(max_pets=3, max_chats_per_pet=2, daily_questions=8, max_devices=max_devices)
+    return PlanLimits(
+        max_pets=3,
+        max_chats_per_pet=2,
+        monthly_questions=8,
+        weekly_questions=4,
+        max_devices=max_devices,
+    )
 
 
 def _service(

@@ -30,7 +30,7 @@ const _fciGroup1 = <String>[
   'Pastore di Tatra',
   'Pastore islandese',
   'Pastore maremmano-abruzzese',
-  'Pastore polacco della Bassa Slesia',
+  'Pastore polacco di pianura',
   'Pastore tedesco',
   'Puli',
   'Pumi',

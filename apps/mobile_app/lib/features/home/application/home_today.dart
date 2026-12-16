@@ -1,0 +1,135 @@
+import '../../../shared/date/calendar_days.dart';
+import '../../notifications/domain/notification_plan.dart';
+import '../../pets/domain/pet_models.dart';
+import '../../reminders/data/reminders_repository.dart';
+import '../../reminders/domain/clock_time.dart';
+import '../../reminders/domain/memorial_reminders.dart';
+import '../../reminders/domain/reminder_calendar.dart';
+import '../../reminders/domain/reminder_completion.dart';
+
+/// What Home says about today, read once from the reminders and shared by the
+/// header line, the «Adesso» card and the calendar, so the three never
+/// disagree.
+class HomeToday {
+  const HomeToday._({
+    required this.open,
+    required this.todayOpen,
+    required this.doneToday,
+    required this.next,
+  });
+
+  /// Builds it from the reminders as loaded (done ones included) at [now].
+  /// Those of animals in Ricordi are left out, as everywhere on Home.
+  factory HomeToday.from(
+    List<ReminderEntry> loaded,
+    List<PetProfile> petsWithMemorial,
+    DateTime now,
+  ) {
+    final today = DateTime(now.year, now.month, now.day);
+    final active = remindersOfActivePets(loaded, petsWithMemorial);
+    final open = openReminders(active)..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+    final todayOpen = [
+      for (final reminder in open)
+        if (reminderActiveOnDay(reminder, today)) reminder,
+    ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
+    final doneToday = [
+      for (final reminder in active)
+        if (reminder.isDone && reminderActiveOnDay(reminder, today)) reminder,
+    ].length;
+    return HomeToday._(
+      open: open,
+      todayOpen: todayOpen,
+      doneToday: doneToday,
+      next: _nextFor(
+        todayOpen,
+        open,
+        now,
+        [for (final pet in petsWithMemorial) if (!pet.isMemorial) pet],
+      ),
+    );
+  }
+
+  /// Every open reminder, by due date: what the calendar strip marks.
+  final List<ReminderEntry> open;
+
+  /// The open reminders of today, those without a time first, then by time:
+  /// what the «Oggi» panel lists and the header line counts.
+  final List<ReminderEntry> todayOpen;
+
+  /// Today's reminders already closed. A repeating reminder that was done moves
+  /// on to its next date, so it is no longer counted here: the number is the
+  /// best the stored reminders can tell.
+  final int doneToday;
+
+  /// What «Adesso» shows; null when there is nothing (the card is not shown).
+  final ReminderEntry? next;
+
+  /// Today's reminders, done and still open.
+  int get totalToday => doneToday + todayOpen.length;
+}
+
+/// The first open reminder of today, also when its time has already passed
+/// (it is still to be done); with nothing left today, the first one coming
+/// within 24 hours. When today still has only a running course, no card:
+/// tomorrow's activity would sit beside the header's «Oggi: 1 cosa da fare»
+/// and today's ring (col-telefono, 9 Dec).
+///
+/// A course still under way is left out: it is one reminder for all its days,
+/// and «Fatto» would close every day still to come. It stays in the «Oggi»
+/// list and in the reminders, where its days can be seen. So is a reminder
+/// whose animal is not among [pets] (the card shows the animal).
+ReminderEntry? _nextFor(
+  List<ReminderEntry> todayOpen,
+  List<ReminderEntry> open,
+  DateTime now,
+  List<PetProfile> pets,
+) {
+  bool eligible(ReminderEntry reminder) =>
+      !keepsRunningWhenNotDone(reminder, now) && petOfReminder(pets, reminder) != null;
+
+  ReminderEntry? best;
+  for (final reminder in todayOpen) {
+    if (!eligible(reminder)) continue;
+    if (best == null || _nowOrder(reminder) < _nowOrder(best)) best = reminder;
+  }
+  if (best != null) return best;
+  if (todayOpen.isNotEmpty) return null;
+
+  final limit = now.add(const Duration(hours: 24));
+  for (final reminder in open) {
+    if (!eligible(reminder)) continue;
+    final due = reminderTime(reminder.dueAt);
+    if (!due.isAfter(now) || due.isAfter(limit)) continue;
+    if (best == null || due.isBefore(reminderTime(best.dueAt))) best = reminder;
+  }
+  return best;
+}
+
+/// Minute of the day «Adesso» orders today's reminders by: a date-only one
+/// counts from 09:00, like its notification.
+int _nowOrder(ReminderEntry reminder) {
+  if (reminder.doseTimes.isNotEmpty) return homeMinuteOfDay(reminder);
+  final due = reminderTime(reminder.dueAt);
+  return due.hour * 60 + due.minute;
+}
+
+/// Where the activity falls in the day; those without a time come first.
+int homeMinuteOfDay(ReminderEntry reminder) {
+  if (reminder.doseTimes.isNotEmpty) {
+    final first = parseClockTime(reminder.doseTimes.first);
+    if (first != null) return first.hour * 60 + first.minute;
+  }
+  return reminder.dueAt.hour * 60 + reminder.dueAt.minute;
+}
+
+/// "11:00", the dose times of a course, or nothing for an all-day activity.
+String homeTimeLabel(ReminderEntry reminder) {
+  if (reminder.doseTimes.isNotEmpty) return reminder.doseTimes.join(', ');
+  final due = reminder.dueAt;
+  if (due.hour == 0 && due.minute == 0) return '';
+  return formatClockTime(due.hour, due.minute);
+}
+
+/// Whether [reminder] falls on the day after [now] (for «Domani, 08:00»).
+bool homeIsTomorrow(ReminderEntry reminder, DateTime now) =>
+    isSameDay(reminder.dueAt, addCalendarDays(DateTime(now.year, now.month, now.day), 1));
