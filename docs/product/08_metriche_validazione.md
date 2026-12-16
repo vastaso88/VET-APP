@@ -1,5 +1,27 @@
 # 08 — Metriche e Validazione
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Metriche di beta e lancio
+
+Mantenere gli indicatori storici di attivazione, first value, core loop, ritorno, storico e reminder. Prima di raccogliere dati definire evento, coorte, finestra, denominatore, trattamento autorizzato, fonte e responsabilità. Evitare identificativi e contenuti sensibili nei log pubblici.
+
+| Metrica | Definizione candidata |
+|---|---|
+| Registrazione → profilo | Utenti registrati eleggibili che completano un profilo / registrati eleggibili |
+| Primo valore | Utenti che ricevono la prima risposta utile o la dichiarano tale / utenti osservati con la misura disponibile; distinguere proxy da giudizio esplicito |
+| Core loop | Utenti che completano domanda, memoria e reminder / coorte attivata, nella finestra stabilita |
+| Retention D7 | Utenti della coorte attivata che tornano al giorno 7 / coorte con finestra maturata |
+| Conversione trial | Nuovi paganti / trial eleggibili terminati, soltanto dopo billing verificato |
+| Qualità e operazioni | errori, incidenti, segnalazioni e tempi di presa in carico, con definizioni e severità coerenti |
+| Economia | costi per attivo e pagante, margine e acquisizione nel modello approvato; risultati in sede privata |
+
+Separare risultati sintetici, QA umano e beta reale. Nessuna soglia numerica di product-market fit è approvata da questa revisione. Proposta: zero difetti bloccanti nella release, completamento del core loop senza assistenza e prova di valore/ritorno; soglie e campione concordati prima della beta. Verifiche periodiche e retrospettive dopo il rilascio; non confondere installazioni con retention.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Obiettivo della misurazione
 Capire se il prodotto genera valore reale e ripetibile, non solo curiosità iniziale.
 
