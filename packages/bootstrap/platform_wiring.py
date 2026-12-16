@@ -57,12 +57,12 @@ logger = logging.getLogger("packages.bootstrap.container")
 
 
 class PlatformWiring(ContainerState):
-    def _build_email_sender(self) -> EmailSender:
-        """The one door for e-mail. Off (nothing leaves) unless
-        EMAIL_SENDING_ENABLED is true AND a provider is configured; local and
-        test runs never reach a real provider."""
+    def _build_email_sender(self, *, enabled: bool | None = None) -> EmailSender:
+        """Build a sender for an enabled flow; local tests never reach SMTP."""
         settings = self.settings
-        if not settings.email_sending_enabled:
+        if enabled is None:
+            enabled = settings.email_sending_enabled
+        if not enabled:
             return DisabledEmailSender()
         if settings.persistence_backend != "supabase":
             return InMemoryEmailSender()

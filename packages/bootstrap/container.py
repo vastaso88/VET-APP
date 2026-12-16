@@ -166,6 +166,9 @@ class ApplicationContainer(
         self.account_deletion_repository = self._build_account_deletion_repository()
         self.deletion_log_service = self._build_deletion_log_service()
         self.email_sender = self._build_email_sender()
+        self.admin_notification_email_sender = self._build_email_sender(
+            enabled=self.settings.admin_notification_delivery_enabled,
+        )
         self.owner_contact_lookup = self._build_owner_contact_lookup()
         # A blank entry (a trailing comma) must not make "" a developer: an
         # unconfirmed address is compared as "" (allowlist_email).
