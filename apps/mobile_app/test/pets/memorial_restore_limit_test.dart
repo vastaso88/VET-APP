@@ -78,7 +78,7 @@ SubscriptionStatus _status({
   int maxPets = 2,
   bool hasAccess = true,
 }) {
-  final limits = PlanLimits(maxPets: maxPets, maxChatsPerPet: 2, dailyQuestions: 9, maxDevices: 2);
+  final limits = PlanLimits(maxPets: maxPets, maxChatsPerPet: 2, monthlyQuestions: 9, weeklyQuestions: 3, maxDevices: 2);
   return SubscriptionStatus(
     trialEndsAt: DateTime.now().add(const Duration(days: 9)),
     plan: plan,
@@ -407,7 +407,7 @@ void main() {
     });
 
     testWidgets('a plan says it next to the number of pets, and only there', (tester) async {
-      const limits = PlanLimits(maxPets: 8, maxChatsPerPet: 4, dailyQuestions: 16, maxDevices: 3);
+      const limits = PlanLimits(maxPets: 8, maxChatsPerPet: 4, monthlyQuestions: 16, weeklyQuestions: 6, maxDevices: 3);
       await tester.pumpWidget(_app(Scaffold(
         body: PlanFeatureList(features: PlanFeature.forLimits(limits)),
       )));

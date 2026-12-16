@@ -5,8 +5,8 @@ from pydantic import BaseModel
 
 from apps.api.dependencies.container import get_container
 from packages.infrastructure.auth.age_guarded_auth_provider import (
-    AgeGuardedAuthProvider,
     allow_closed_account,
+    forget_gate_cache,
 )
 
 router = APIRouter(prefix="/account", tags=["account-age"])
@@ -14,12 +14,6 @@ router = APIRouter(prefix="/account", tags=["account-age"])
 
 class DeclareAgeRequest(BaseModel):
     birth_date: date
-
-
-def _forget_cached_answer(owner_id: str) -> None:
-    provider = get_container().auth_provider
-    if isinstance(provider, AgeGuardedAuthProvider):
-        provider.forget(owner_id)
 
 
 @router.get("/age")
@@ -39,15 +33,15 @@ def get_age_status() -> dict[str, object]:
 
 @router.post("/age")
 def declare_age(request: DeclareAgeRequest) -> dict[str, object]:
-    """Records the declared date of birth, once. 409 `age_already_declared`
-    afterwards: a correction goes through support (right to rectification),
-    otherwise a minor could simply type another date. A date under the
-    minimum is kept too, because it is what keeps the account closed."""
+    """Records the declared date of birth, once. The SAME date again is answered like the
+    first time (nothing changes); a DIFFERENT one is 409 `age_already_declared`: a correction
+    goes through support (right to rectification), otherwise a minor could simply type another
+    date. A date under the minimum is kept too, because it is what keeps the account closed."""
     container = get_container()
     with allow_closed_account():
         user = container.auth_provider.get_current_user()
     status = container.age_gate_service().declare(user.id, request.birth_date)
-    _forget_cached_answer(user.id)
+    forget_gate_cache(container.auth_provider, user.id)
     return status.model_dump()
 
 

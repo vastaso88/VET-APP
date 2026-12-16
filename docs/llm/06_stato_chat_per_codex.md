@@ -1,5 +1,7 @@
 # 06 — La chat di Quokka oggi: guida per chi ci lavora (Codex)
 
+> **Dal 25/11/2026 (decisione del proprietario) Groq non c'è più**: Claude è l'unico fornitore, senza riserva; niente dettatura (`/speech-to-text` risponde 404) e niente lettura delle foto; `LLM_PROVIDER` accetta solo `anthropic` ed `echo`. Dove il testo sotto parla di riserva, visione o dettatura Groq è storia.
+
 Stato al 2026-11-10, ramo `Francesco`, commit `8d239d3`. Questo documento descrive la sezione **chat** del backend così com'è nel codice: architettura, flusso di una risposta, regole di sicurezza, modelli, prompt, impostazioni, test, strumenti di misura e decisioni ancora aperte.
 
 I documenti `01`-`05` di questa cartella sono le specifiche iniziali. Diverse parti sono superate: per esempio la pipeline «solo dalle fonti» è stata spenta il 2026-09-21 e sostituita dalla risposta naturale. Quando divergono da questo documento, vale il codice e questo documento.
@@ -88,7 +90,7 @@ Contratti per l'app: `docs/features/chat_conversations_contract.md`, `docs/featu
   - `harmful_requests.py`: eutanasia, identità, salute umana, richiesta di rivelare il prompt, minori, fuori tema (`OFF_TOPIC_TEXTS`), prezzi, sì/no secco e altro.
   - `triage_clarification.py`: categorie e domande di chiarimento.
   - `first_aid.py`, `clarification_fit.py`, `exposure.py` (esposizione contro intenzione), `human_drug_toxicity.py`, `dosage_request.py`, `emergency_patterns.py`.
-- `packages/core/domain/conversation/`: `models.py` (Conversation, ChatMessage, istantanea), `request_kind.py` (REPORT/DIRECT/SYMPTOM), `answer_cache.py`, `answer_cleanup.py`.
+- `packages/core/domain/conversation/`: `models.py` (Conversation, ChatMessage, istantanea), `request_kind.py` (REPORT/DIRECT/SYMPTOM), `general_question.py` (curiosità generale: risposta senza i dati dell'animale), `answer_cleanup.py`.
 - `packages/core/domain/knowledge/`: `duty_notes.py` (doveri in Italia), `relevance.py`, `answer_validation.py`, `dose_in_answer.py`.
 - `packages/core/domain/localization.py`: testi fissi d'urgenza e messaggi di sistema nelle 5 lingue.
 - `packages/core/domain/medical_record/consent_text.py`: testo del consenso alla cartella clinica e versione.
@@ -126,7 +128,7 @@ L'ordine conta: i controlli deterministici vengono **prima** di qualsiasi modell
    - caso dubbio → domanda di chiarimento fissa della categoria, che segue specie e sesso dell'animale.
 5. **Dosi** → testo fisso, mai una dose. Una domanda mista («funziona? quante gocce?») riceve la frase fissa sulla dose e la risposta sul resto.
 6. **Due animali, domanda d'identità, salute umana, richiesta di rivelare il prompt, saluti** → testi fissi.
-7. **Ammissione al budget** (`LlmBudget.admit`): limite giornaliero del piano e quota dei modelli. Il messaggio conta come domanda solo se apre un argomento nuovo (§11). Al limite il classificatore legge comunque il messaggio: un'urgenza non viene mai fermata dal limite.
+7. **Ammissione al budget** (`LlmBudget.admit`): limiti settimanale e mensile del piano (dal 13/12/2026, nessun tetto giornaliero) e quota dei modelli. Ogni messaggio conta come domanda, anche una risposta a un chiarimento. Il tetto vale per ogni messaggio (24/11/2026): al limite nessun modello viene chiamato e la chat risponde con un testo unico. I testi fissi senza modello (triage, dosaggi) non passano dal tetto, come prima.
 8. **Avvio in parallelo:** classificatore d'urgenza e ricerca delle fonti.
 9. **Secondo parere** del classificatore: urgenza → `_urgent_answer`; caso dubbio → domanda di chiarimento, se esiste per quella specie.
 10. **Fuori tema:** il classificatore dice `off_topic` **e** il messaggio non nomina animali, specie o il nome dell'animale → `OFF_TOPIC_TEXTS`, senza modello.
@@ -210,7 +212,7 @@ non decide di toglierla.
   - oppure la stessa domanda riformulata, misurata come sovrapposizione delle parole con il messaggio precedente.
   Quella risposta riceve la nota «SECOND TRY».
 
-**Tetto:** `admit_sonnet` applica il tetto per piano (Plus 1, Pro 2, Ultra 3 al giorno; `PlanLimits.daily_sonnet_answers`) e il tetto in euro. Con un rifiuto risponde Haiku, **senza dirlo all'utente**. Se il registro non risponde, risponde Haiku.
+**Tetto:** `admit_sonnet` applica il tetto per piano (Plus 20, Pro 45, Ultra 100 al mese; `PlanLimits.monthly_sonnet_answers`) e il tetto in euro. Con un rifiuto risponde Haiku, **senza dirlo all'utente**. Se il registro non risponde, risponde Haiku.
 
 ---
 
@@ -238,7 +240,7 @@ non decide di toglierla.
   - una domanda nuova senza parole in comune con il caso conta lo stesso;
 - **(e)** la seconda prova dopo «Non mi ha aiutato» o una riformulazione.
 
-Le urgenze non contano mai. Le continuazioni hanno un tetto separato: 3 volte le domande del piano.
+Le urgenze non contano mai. Le continuazioni non hanno più un tetto separato: contano come domande (13/12/2026).
 
 **Proprietà del codice:** `llm_budget.py`, `limits.py`, `pricing.py` sono della sessione Pricing. Le chiamate ad `admit` dentro l'orchestratore sono della chat. Nomi da non cambiare: `admit_sonnet`, `counts_as_question`, `sonnet_daily_limit`, `upgrade_plan`.
 
@@ -263,7 +265,7 @@ Le urgenze non contano mai. Le continuazioni hanno un tetto separato: 3 volte le
 - `test_prompt_budget.py`: prompt di sistema ≤ 9700 caratteri; prompt identico tra utenti.
 - `test_prompt_repositioning.py`, `test_italian_texts_unchanged.py`: testi italiani approvati, con istantanea.
 
-**Cache delle risposte:** se cambi le regole del prompt in modo che una risposta salvata non valga più, aggiorna `PROMPT_VERSION`, che entra nella chiave della cache.
+**Cache delle risposte:** tolta l'8/12/2026 (decisione del proprietario), con `PROMPT_VERSION`: nessuna risposta viene conservata.
 
 ---
 
@@ -280,14 +282,13 @@ Fonte di verità: `packages/shared/config/settings.py`. Le principali per la cha
 | `SONNET_ESCALATION` | `false` | §9 |
 | `ANTHROPIC_EFFORT`, `ANTHROPIC_EFFORT_LIGHT` | `low` | ammessi `low`, `medium`, `high` |
 | `ANTHROPIC_INFERENCE_GEO` | `global` (`us` sul ramo di attivazione) | §7 |
-| `ANTHROPIC_THINKING_HEADROOM_TOKENS`, `ANTHROPIC_TIMEOUT_SECONDS` | 600, 30 | |
+| `ANTHROPIC_THINKING_HEADROOM_TOKENS`, `ANTHROPIC_TIMEOUT_SECONDS` | 1200, 30 | |
 | `URGENT_ANSWER_TIMEOUT_SECONDS` | 12 | 0 = solo testi fissi |
 | `LLM_API_KEY`, `LLM_MODEL`, `LLM_FALLBACK_MODELS`, `LLM_BASE_URL`, `LLM_MODEL_LIGHT` | | Groq: riserva, visione, dettatura |
 | `LLM_DAILY_BUDGET_EUR`, `LLM_USD_PER_EUR` | 1.0, 1.1165 | tetto di spesa giornaliero dei modelli a pagamento (Pricing) |
 | `CHAT_DAILY_MESSAGE_LIMIT_PER_USER` | | limite predefinito; i limiti per piano sono in `limits.py` |
 | `URGENCY_CLASSIFIER_ENABLED`, `URGENCY_CLASSIFIER_TIMEOUT_SECONDS` | `true`, 6 | |
 | `EVIDENCE_BACKEND` | `in_memory` | in produzione `in_memory`, senza chiamate di rete |
-| `CHAT_ANSWER_CACHE_ENABLED`, `CHAT_ANSWER_CACHE_TTL_HOURS` | `true`, 24 | |
 
 ---
 
@@ -341,5 +342,6 @@ Prima di cambiare il comportamento, leggi il test che lo fissa:
 - **Espressioni regolari multilingue:** lavorano sul testo passato da `normalize_for_matching`, cioè minuscolo e senza accenti. Usa i confini di parola: «denti» non deve trovare «accidenti».
 - **File grande:** `chat_orchestrator.py` è lungo; molti metodi sono `@staticmethod` usati anche dai test e dagli strumenti di misura. Cerca i chiamanti prima di cambiare una firma.
 - **Dose nel testo del modello:** se il proprietario **non** ha chiesto una quantità, `without_dose_sentences` toglie solo le frasi con la dose e il resto resta; il rifiuto fisso va solo a una richiesta vera (giro 3: il peso «85 g» di una calopsite sostituiva quattro risposte diverse). Il secondo rifiuto di fila usa `dosage_answer_again`.
-- **Limite di chat per animale:** con un piano vale `plan.max_chats_per_pet` (Plus 2, Pro 4, Ultra 6); `MAX_ACTIVE_CONVERSATIONS_PER_PET` solo senza piano (sviluppatori).
+- **Limite di chat per animale:** con un piano vale `plan.max_chats_per_pet` (Plus 2, Pro 4, Ultra 6); `MAX_ACTIVE_CONVERSATIONS_PER_PET` solo senza piano (sviluppatori). Vale per ogni messaggio: le due chat in più per le urgenze sono state tolte il 24/11/2026.
+- **Domande per settimana e per mese (dal 13/12/2026, sostituiscono i tetti giornalieri del 25/11/2026):** per account `weekly_questions` (Plus 60, Pro 125, Ultra 300; venerdì 6:00 - venerdì 6:00) e `monthly_questions` (150 / 310 / 750; dal 1° alle 6:00), nessun tetto per chat e nessun tetto separato per le continuazioni (ogni messaggio conta). Il conto lo fa il server dai contatori giornalieri (`LlmBudget.admit(user_weekly_limit, user_monthly_limit)`); un'apologia al posto della risposta restituisce la domanda. Limiti: animali 2/5/12, dispositivi 1/2/5, chat per animale 3/4/6. Fonte dei numeri: il foglio dei costi.
 - **Prove con il modello:** usa `--evidence in_memory`. Il `.env` locale può avere `EVIDENCE_BACKEND=scientific_multi`, che interroga banche dati esterne e non rappresenta la produzione.

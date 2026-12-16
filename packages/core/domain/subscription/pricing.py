@@ -7,15 +7,12 @@ enforced in Supabase SQL for direct Flutter writes.
 
 from __future__ import annotations
 
+from typing import Literal, get_args
+
 from packages.core.domain.subscription.limits import LIMITS_BY_PLAN, PlanLimits
 
-FEATURE_KEYS = (
-    "max_pets",
-    "max_chats_per_pet",
-    "daily_questions",
-    "max_devices",
-    "daily_sonnet_answers",
-)
+PricingFeature = Literal["max_pets", "max_chats_per_pet", "max_devices"]
+FEATURE_KEYS = get_args(PricingFeature)
 
 
 def configured_plan_limits(rows: list[dict[str, object]]) -> dict[str, PlanLimits]:

@@ -17,8 +17,10 @@ import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/limited_marketplace_notice.dart';
 import '../widgets/listing_photo.dart';
+import '../widgets/listing_removal_notice.dart';
 import 'create_listing_page.dart';
 import 'marketplace_conversation_page.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// Pops `true` whenever the listing changed (edited, deleted, removed by
 /// reports) so the list reloads.
@@ -222,21 +224,20 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     final isOwner = canManageListing(listing, _currentOwnerId);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(listing.title, style: AppTextStyles.title, overflow: TextOverflow.ellipsis),
-      ),
+      appBar: PageHeader(title: listing.title),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.md,
-            AppSpacing.xl,
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
             AppSpacing.xxxl,
           ),
           children: [
+            if (listing.removal case final removal?) ...[
+              ListingRemovalNotice(removal: removal),
+              const SizedBox(height: AppSpacing.xl),
+            ],
             if (listing.photoUrls.isNotEmpty) ...[
               _PhotoCarousel(urls: listing.photoUrls),
               const SizedBox(height: AppSpacing.xl),
@@ -312,7 +313,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                 onPressed: _busy ? null : _reportListing,
               )
             else if (isOwner) ...[
-              if (!listing.isLimited) ...[
+              if (!listing.isLimited && listing.isEditable) ...[
                 DashboardActionButton(
                   label: context.l10n.marketplaceEditListing,
                   icon: Icons.edit_outlined,
@@ -395,11 +396,11 @@ class _PhotoCarouselState extends State<_PhotoCarousel> {
             children: List.generate(
               widget.urls.length,
               (index) => Container(
-                width: 7,
-                height: 7,
+                width: index == _page ? 20 : 8,
+                height: 8,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
                   color: index == _page ? AppColors.primary : AppColors.borderStrong,
                 ),
               ),

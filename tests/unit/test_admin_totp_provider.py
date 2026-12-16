@@ -3,6 +3,7 @@
 GoTrue lists factors on GET /auth/v1/user. POST /auth/v1/factors enrolls
 new factors; GET /auth/v1/factors returns an error on hosted Supabase Auth.
 """
+
 from __future__ import annotations
 
 import base64
@@ -12,6 +13,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
+import httpx
 import pytest
 from fastapi import HTTPException
 
@@ -65,7 +67,11 @@ def _provider(
             return Response(user_status, {"id": user_id, "factors": factors})
 
         def post(
-            self, url: str, *, headers: dict[str, str], json: dict[str, str],
+            self,
+            url: str,
+            *,
+            headers: dict[str, str],
+            json: dict[str, str],
         ) -> Response:
             calls.append(("POST", url))
             if url.endswith("/challenge"):
@@ -74,16 +80,18 @@ def _provider(
             assert json == {"challenge_id": "challenge-id", "code": CODE}
             return Response(verify_status, {"access_token": _token(aal=aal)})
 
-    monkeypatch.setattr(admin_users.httpx, "Client", Client)
+    monkeypatch.setattr(httpx, "Client", Client)
     monkeypatch.setattr(admin_users, "get_access_token", lambda: "test-session")
     monkeypatch.setattr(
         admin_users,
         "get_container",
-        lambda: SimpleNamespace(settings=SimpleNamespace(
-            supabase_url="https://example.supabase.co",
-            supabase_anon_key="public-key",
-            reporter_pseudonym_secret=lambda: "test-secret",
-        )),
+        lambda: SimpleNamespace(
+            settings=SimpleNamespace(
+                supabase_url="https://example.supabase.co",
+                supabase_anon_key="public-key",
+                reporter_pseudonym_secret=lambda: "test-secret",
+            )
+        ),
     )
     return calls
 
@@ -94,7 +102,9 @@ def test_admin_totp_reads_verified_factors_from_auth_user(
     calls = _provider(monkeypatch)
     proof = admin_users._verify_plan_totp(ADMIN_ID, CODE)
     expected = hmac.new(
-        b"test-secret", f"admin-plan-totp:{ADMIN_ID}:{CODE}".encode(), hashlib.sha256,
+        b"test-secret",
+        f"admin-plan-totp:{ADMIN_ID}:{CODE}".encode(),
+        hashlib.sha256,
     ).hexdigest()
     assert proof == expected
     assert calls == [
@@ -132,7 +142,9 @@ def test_admin_totp_blocks_mismatched_user(
     [(401, 401), (403, 401), (404, 503)],
 )
 def test_admin_totp_handles_provider_status(
-    monkeypatch: pytest.MonkeyPatch, status: int, expected_status: int,
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    expected_status: int,
 ) -> None:
     calls = _provider(monkeypatch, user_status=status)
     with pytest.raises(HTTPException) as exc:

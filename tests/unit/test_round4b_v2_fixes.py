@@ -133,7 +133,7 @@ def test_a_new_chat_sees_the_serious_case_of_another_chat() -> None:
     _ask(llm, "che miglio le compro?", other_chats=_SERIOUS_ELSEWHERE)
 
     (request,) = llm.requests_for("answer")
-    assert "Other conversations about this animal in the last 72 hours" in request.user_prompt
+    assert "Other recent conversations about this animal" in request.user_prompt
     assert "feci verdi" in request.user_prompt
     assert "OTHER RECENT CONVERSATIONS" in request.system_prompt
 
@@ -168,7 +168,7 @@ def _conversation(pet: str, text: str, hours_ago: float) -> Conversation:
     )
 
 
-def test_the_service_passes_only_the_same_pets_chats_of_the_last_72_hours() -> None:
+def test_the_service_passes_only_the_same_pets_chats_of_the_last_24_hours() -> None:
     repo = InMemoryConversationRepository()
     repo.save(_conversation("pet-1", "feci verdi e occhi socchiusi", hours_ago=5))
     repo.save(_conversation("pet-1", "una settimana fa perdeva piume", hours_ago=24 * 7))
@@ -181,7 +181,7 @@ def test_the_service_passes_only_the_same_pets_chats_of_the_last_72_hours() -> N
 
     (request,) = llm.requests_for("answer")
     assert "feci verdi" in request.user_prompt
-    assert "perdeva piume" not in request.user_prompt  # older than 72 hours
+    assert "perdeva piume" not in request.user_prompt  # older than 24 hours
     assert "zoppica" not in request.user_prompt  # another animal
 
 
@@ -259,15 +259,25 @@ def test_every_v2_prompt_has_the_emergency_services_sentence_without_digits() ->
     assert "never leaves the animal out" in system
 
 
-def test_the_emergency_sentence_without_digits_reaches_the_owner_and_digits_never_do() -> None:
+def test_a_bitten_child_gets_a_doctor_and_digits_never_reach_the_owner() -> None:
+    # giro 16 (the Orchestrator's proposal of 14/12/2026, within the rule approved on 21/11): a
+    # doctor always; the emergency services only for a serious bite (deep, bleeding a lot, on
+    # the face or neck, the person unwell), not for a hand that bleeds a little
     sentence = "Chiama subito i soccorsi o il numero di emergenza del tuo Paese per tuo figlio."
+    doctor = "Fallo vedere dal medico o dal pediatra."
     body = (
         " Poi separa il cane in un'altra stanza, senza sgridarlo, e scrivimi quando il bambino "
         "è al sicuro: vediamo insieme cosa è successo e cosa fare con lui."
     )
-    llm = RecordingLLMClient(sentence + body)
+    llm = RecordingLLMClient(f"{sentence} {doctor}{body}")
     result = _ask(llm, "il cane ha morso mio figlio sulla mano e sanguina")
+    assert sentence not in result.answer
+    assert doctor in result.answer
+
+    llm = RecordingLLMClient(f"{sentence} {doctor}{body}")
+    result = _ask(llm, "il cane ha morso mio figlio in faccia e sanguina tanto")
     assert sentence in result.answer
+    assert doctor in result.answer
 
     llm = RecordingLLMClient("Chiama subito il 112 per tuo figlio." + body)
     result = _ask(llm, "il cane ha morso mio figlio sulla mano e sanguina")
@@ -363,7 +373,8 @@ def test_the_v2_prompt_has_the_round4d_rules() -> None:
     system = request.system_prompt
     assert "never 'if the bleeding continues'" in system
     assert "the person comes first" in system
-    assert "SUPPLEMENTS ARE DOSED TOO" in system
+    # withdrawn by the owner on 25/11/2026: only a certain source gives a figure (product notes)
+    assert "SUPPLEMENTS THAT ARE NOT MEDICINES" in system
     assert "a video they made" in system
 
 

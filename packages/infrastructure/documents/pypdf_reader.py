@@ -2,16 +2,14 @@ import io
 import logging
 from typing import Any
 
-from pypdf import PdfReader as _PypdfReader
-from pypdf import PdfWriter
-from pypdf.errors import PyPdfError
-
 from packages.core.application.ports.pdf_reader import PdfContent, PdfReader
 from packages.shared.errors.base import ValidationError
 
 logger = logging.getLogger("vetgpt.documents")
 
 _JPEG_FILTER = "/DCTDecode"
+# pypdf is imported in the methods that read a file, not at the top: the container imports this
+# module at every cold start, and only an uploaded PDF needs the library.
 
 
 class PypdfReader(PdfReader):
@@ -29,6 +27,9 @@ class PypdfReader(PdfReader):
         self._max_image_pages = max_image_pages
 
     def read(self, content: bytes) -> PdfContent:
+        from pypdf import PdfReader as _PypdfReader
+        from pypdf.errors import PyPdfError
+
         try:
             reader = _PypdfReader(io.BytesIO(content))
             if reader.is_encrypted:
@@ -64,6 +65,10 @@ class PypdfReader(PdfReader):
         # The document is cloned object by object (no content stream is
         # decoded or re-compressed) and written back without its Info
         # dictionary and XMP packet.
+        from pypdf import PdfReader as _PypdfReader
+        from pypdf import PdfWriter
+        from pypdf.errors import PyPdfError
+
         try:
             writer = PdfWriter(clone_from=_PypdfReader(io.BytesIO(content)))
             writer.metadata = None

@@ -51,6 +51,36 @@ void main() {
       }
     });
 
+    test('a light animal is typed in grams or ounces', () {
+      expect(parseWeightInput('385', UnitSystem.metric, small: true), 0.385);
+      expect(parseWeightInput('4', UnitSystem.us, small: true), closeTo(0.113, 0.001));
+      expect(weightInputText(0.385, UnitSystem.metric, small: true), '385');
+      expect(isShownInSmallUnit(0.38, UnitSystem.metric), isTrue);
+      expect(isShownInSmallUnit(0.9999, UnitSystem.metric), isFalse);
+      expect(isShownInSmallUnit(1, UnitSystem.metric), isFalse);
+    });
+
+    test('a dog or a cat is always in kilos, a small animal in grams', () {
+      expect(formatMeasuredWeight(0.6, UnitSystem.metric, alwaysKg: true), '0,6 kg');
+      expect(formatMeasuredWeight(0.095, UnitSystem.metric, alwaysKg: true), '0,095 kg');
+      expect(formatMeasuredWeight(0.6, UnitSystem.metric), '600 g');
+      expect(formatWeightChange(0.04, UnitSystem.metric, alwaysKg: true), '+0,04 kg');
+      expect(weightLabelIn('600 g', UnitSystem.metric, alwaysKg: true), '0,6 kg');
+      expect(weightLabelIn('380 g', UnitSystem.metric), '380 g');
+      expect(weightLabelIn('17,8 kg', UnitSystem.metric), '17,8 kg');
+      expect(weightLabelIn('5,1 kg', UnitSystem.us), '11,24 lb');
+      expect(weightLabelIn('boh', UnitSystem.us), 'boh');
+      expect(weightChartUnit(0.6, UnitSystem.metric, alwaysKg: true), WeightUnit.kg);
+      expect(isShownInSmallUnit(0.6, UnitSystem.metric, alwaysKg: true), isFalse);
+    });
+
+    test('twenty times the known weight is a likely slip, a growing puppy is not', () {
+      expect(isWeightJump(385, 0.38), isTrue);
+      expect(isWeightJump(0.012, 12), isTrue);
+      expect(isWeightJump(8, 0.9), isFalse);
+      expect(isWeightJump(8, 0), isFalse);
+    });
+
     test('the chart is drawn in the small unit for a tiny pet', () {
       expect(weightChartUnit(23, UnitSystem.metric), WeightUnit.kg);
       expect(weightChartUnit(0.05, UnitSystem.metric), WeightUnit.g);

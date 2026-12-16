@@ -1,15 +1,21 @@
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
 from packages.core.application.ports.chat_attachment_repository import ChatAttachmentRepository
 from packages.core.application.ports.clinical_event_repository import ClinicalEventRepository
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
+from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.request_kind import ANALYTES
 from packages.core.domain.medical_record.models import ClinicalEvent, PetCondition
 
 logger = logging.getLogger(__name__)
+
+# Reads a medical-record file saved without consent (2/12/2026): the attachment and the
+# owner's names to remove from the text; returns the attachment as saved after the reading.
+PendingReader = Callable[[ChatAttachment, list[str]], ChatAttachment]
 
 # How many ongoing conditions the chat reads, most recently started first.
 # The consent text says "al massimo cinque": tests/unit/test_consent_texts_match_behaviour.py
@@ -107,11 +113,13 @@ class MedicalRecordContextRetriever:
         attachment_repository: ChatAttachmentRepository | None = None,
         condition_repository: PetConditionRepository | None = None,
         max_entries: int = 3,
+        pending_reader: PendingReader | None = None,
     ) -> None:
         self._repository = repository
         self._attachment_repository = attachment_repository
         self._condition_repository = condition_repository
         self._max_entries = max_entries
+        self._pending_reader = pending_reader
 
     def count_for_pet(self, pet_id: str) -> int:
         """How many records exist — existence only, no content, so it is
@@ -119,10 +127,18 @@ class MedicalRecordContextRetriever:
         that there are documents it is not allowed to read)."""
         return len(self._repository.list_by_pet(pet_id))
 
-    def summarize_for_pet(self, pet_id: str) -> str | None:
+    def summarize_for_pet(
+        self, pet_id: str, *, read_pending: list[str] | None = None
+    ) -> str | None:
         """The most recent entries (with category and event date), then the
-        illnesses still ongoing (name and start date only)."""
+        illnesses still ongoing (name and start date only).
+
+        [read_pending] (the owner's names) only from a caller that holds the
+        owner's consent: one file saved unread among the entries shown is
+        read first."""
         events = self._sorted_events(pet_id)
+        if read_pending is not None:
+            self._read_one_pending(events[: self._max_entries], read_pending)
         lines = [self._format_event(event) for event in events[: self._max_entries]]
         conditions = self._ongoing_conditions(pet_id)
         if conditions:
@@ -130,10 +146,38 @@ class MedicalRecordContextRetriever:
             lines.extend(self._format_condition(condition) for condition in conditions)
         return "\n".join(lines) if lines else None
 
-    def documents_for_pet(self, pet_id: str) -> list[RecordDocument]:
+    def documents_for_pet(
+        self, pet_id: str, *, read_pending: list[str] | None = None
+    ) -> list[RecordDocument]:
         """Every record, most recent first, with the full text read from
-        its file. Content — call only with the owner's consent."""
-        return [self._to_document(event) for event in self._sorted_events(pet_id)]
+        its file. Content — call only with the owner's consent ([read_pending]
+        as in `summarize_for_pet`)."""
+        events = self._sorted_events(pet_id)
+        if read_pending is not None:
+            self._read_one_pending(events, read_pending)
+        return [self._to_document(event) for event in events]
+
+    def _read_one_pending(self, events: list[ClinicalEvent], owner_names: list[str]) -> None:
+        """At most one file per call (a reading is a model call inside the chat turn); the
+        others are read on the following turns. Same pet only, checked before reading."""
+        if self._pending_reader is None or self._attachment_repository is None:
+            return
+        for event in events:
+            if not event.attachment_id:
+                continue
+            attachment = self._attachment_repository.get(event.attachment_id)
+            if (
+                attachment is None
+                or attachment.pet_id != event.pet_id
+                or attachment.analysis is not None
+                or attachment.analysis_failed
+            ):
+                continue
+            try:
+                self._pending_reader(attachment, owner_names)
+            except Exception:  # noqa: BLE001 - the record is read without it, as before
+                logger.warning("medical record: a file saved unread could not be read now")
+            return
 
     @staticmethod
     def select_for_request(documents: list[RecordDocument], request: str) -> list[RecordDocument]:

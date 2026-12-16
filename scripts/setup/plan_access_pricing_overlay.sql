@@ -34,10 +34,10 @@ begin
   if to_regclass('public.pricing_plan_features') is not null then
     select case when enabled then quota else 0 end into configured_quota
       from public.pricing_plan_features
-      where plan=stored_plan and feature='max_pets';
+      where plan=stored_plan and feature='max_pets' and updated_by is not null;
     if found then return configured_quota; end if;
   end if;
-  return case stored_plan when 'plus' then 4 when 'pro' then 8 else 15 end;
+  return case stored_plan when 'plus' then 2 when 'pro' then 5 else 12 end;
 end $$;
 
 create or replace function public.caller_can_write()

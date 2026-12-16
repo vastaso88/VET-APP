@@ -1,7 +1,6 @@
 import json
 import urllib.parse
-from collections.abc import Callable
-from urllib import error, request
+from urllib import error
 
 from packages.core.application.ports.evidence_retriever import (
     EvidenceRetrievalRequest,
@@ -9,6 +8,8 @@ from packages.core.application.ports.evidence_retriever import (
 )
 from packages.core.application.services.evidence_query_planner import EvidenceQueryPlanner
 from packages.core.domain.knowledge.models import EvidenceSource
+from packages.infrastructure.llm.retrieval.intent_domain import domain_from_intent
+from packages.infrastructure.llm.retrieval.json_fetch import FetchFn, fetch_json_bytes
 
 BASE_URL = "https://api.openalex.org/works"
 
@@ -27,8 +28,6 @@ SPECIES_TERMS: dict[str, str] = {
 HIGH_TIER_TITLE_MARKERS = ("systematic review", "meta-analysis", "clinical guideline", "consensus")
 MID_TIER_TITLE_MARKERS = ("randomized controlled trial", "randomised controlled trial")
 
-FetchFn = Callable[[str], bytes]
-
 
 def _tier_from_title_and_type(title: str, work_type: str) -> str:
     lowered = title.lower()
@@ -41,15 +40,6 @@ def _tier_from_title_and_type(title: str, work_type: str) -> str:
     if work_type == "review":
         return "B"
     return "C"
-
-
-def _domain_from_intent(intent: str) -> str:
-    return {
-        "clinical_question": "clinical",
-        "nutrition_question": "nutrition",
-        "behavior_question": "behavior",
-        "preventive_care": "preventive",
-    }.get(intent, "general")
 
 
 def _reconstruct_abstract(inverted_index: dict[str, list[int]] | None) -> str | None:
@@ -65,13 +55,6 @@ def _reconstruct_abstract(inverted_index: dict[str, list[int]] | None) -> str | 
     positioned.sort(key=lambda pair: pair[0])
     text = " ".join(word for _, word in positioned)
     return text[:400] or None
-
-
-def _default_fetcher(url: str, *, timeout_seconds: int) -> bytes:
-    http_request = request.Request(url, headers={"Accept": "application/json"})
-    with request.urlopen(http_request, timeout=timeout_seconds) as response:
-        body: bytes = response.read()
-        return body
 
 
 class OpenAlexEvidenceRetriever(EvidenceRetriever):
@@ -93,7 +76,7 @@ class OpenAlexEvidenceRetriever(EvidenceRetriever):
     ) -> None:
         self._timeout_seconds = timeout_seconds
         self._fetcher = fetcher or (
-            lambda url: _default_fetcher(url, timeout_seconds=timeout_seconds)
+            lambda url: fetch_json_bytes(url, timeout_seconds=timeout_seconds)
         )
         self._query_planner = query_planner or EvidenceQueryPlanner()
 
@@ -158,7 +141,7 @@ class OpenAlexEvidenceRetriever(EvidenceRetriever):
             pmid=None,
             tier=tier,
             access_depth="A" if is_open_access else ("B" if tier in ("A", "B") else "C"),
-            clinical_domain=_domain_from_intent(request_data.intent),
+            clinical_domain=domain_from_intent(request_data.intent),
             species=request_data.species,
             snippet=_reconstruct_abstract(item.get("abstract_inverted_index")),
             source_url=item.get("id"),

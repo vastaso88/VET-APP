@@ -11,12 +11,16 @@ I contrasti sono controllati da `scripts/design/contrast_check.py` (WCAG AA, anc
 |---|---|---|---|
 | **60%** | Neutro | sfondo, schede, bordi, testo | carta calda: `background` `#F6F1EA`, `surface` `#FCFAF7`, bianco `#FFFFFF`, testi `#213134` / `#52645F` / `#5E6E6B` |
 | **30%** | Secondario | struttura: pannelli morbidi, chip non selezionati, indicatore della barra, icone decorative, titoli di sezione | salvia: `secondary` `#6E9482`, `secondarySoft` `#E4EDE7`, `secondaryMid` `#CADBD0`, `secondaryStrong` `#35604F` |
-| **10%** | Accento | solo dove si agisce o si guarda: pulsanti principali, tab/chip selezionati, link, focus, passo corrente, grafici | verde-petrolio: `primary` `#2E686A`, `primaryStrong` `#214E50`, `primarySoft` `#DCEBEA` |
+| **10%** | Accento | solo dove si agisce o si guarda: pulsanti principali, tab/chip selezionati, link, focus, passo corrente, grafici | verde-petrolio, uno solo: `primary` `#2E686A` (pieno = si agisce qui; gli altri comandi sono di contorno, bordo `borderStrong`), `primarySoft` `#DCEBEA` |
 
 Fuori dalla regola, perché portano significato: stato (verde/ambra/rosso/azzurro con varianti
 `Strong` per il testo e `Soft` per gli sfondi), colori delle categorie del radar
 (`AppCategoryColors`) e colore d'identità dell'animale (`AppIdentityColors`).
 Su foto, mappe e video: famiglia `onMedia` / `scrim` (niente più bianco e nero scritti a mano).
+
+Due bordi, con due compiti: `border` `#E6DDD2` per i filetti e le schede che si leggono soltanto;
+`borderStrong` `#648A78` per ciò in cui si scrive o che si tocca (campi, pillole non scelte, schede che
+si aprono, pulsanti di contorno), almeno 3 a 1 su ogni fondo dell'app (WCAG 1.4.11).
 
 ## Com'era prima (inventario)
 
@@ -43,7 +47,8 @@ pulsanti tondi; nove colori sparsi nei marker della mappa). Ora sono **0** fuori
 * Il corallo non è più un accento: le sue 22 occorrenze diventano salvia (decorazione) o petrolio
   (prezzo/badge dei piani).
 * I pannelli pesca (`accentSoft`) diventano salvia chiara (`secondarySoft`).
-* Un solo sfondo sfumato per tutta l'app (`backgroundGradient`: tre passi), al posto di tre diversi.
+* Un solo fondo per tutta l'app, piatto (`background`): la sfumatura a tre passi usata da Home, Animali e
+  Promemoria non c'è più (25 novembre 2026), insieme a un solo margine dal bordo (`AppSpacing.page`, 16).
 * Contrasti: `mutedText` `#82908D` → `#5E6E6B` (era 3,0:1, ora 4,8:1), `danger` `#D66B61` → `#B73E34`
   (testo e pulsante ≥ 4,5:1), `success`/`warning`/`info` scuriti per le icone (≥ 3:1) con varianti
   `Strong` per il testo. Pulsante principale: `onPrimary` su `primary` 5,9:1.
@@ -59,7 +64,6 @@ complementari, quindi il contrasto cromatico è più forte; costa la continuità
 | Token | Proposta (petrolio) | Alternativa (terracotta) |
 |---|---|---|
 | `primary` | `#2E686A` | `#AA4730` |
-| `primaryStrong` | `#214E50` | `#8A3623` |
 | `primarySoft` | `#DCEBEA` | `#F9E8E2` |
 | `onPrimary` | `#F9F6F0` | `#FFFFFF` |
 
@@ -76,11 +80,17 @@ Dopo lo spostamento: `primary` 163 → 112 usi (restano controlli, selezione, li
 
 ## Tema scuro
 
-Oggi l'app **non ha un tema scuro**: esiste solo `AppTheme.light()` e i token sono costanti `const`
-usate in centinaia di punti, quindi non cambiano a runtime. Con i colori tutti in un solo file, un tema
-scuro diventa un lavoro a sé (token resi dipendenti dal tema); non l'ho incluso in questa proposta.
+L'app segue l'impostazione chiaro/scuro del telefono (E6, 26/11/2026). I ruoli sono gli stessi;
+i valori sono due serie, `AppPalette.light` e `AppPalette.dark` (tabella del direttore artistico,
+giro 1 §7), e `AppColors.x` legge quella in uso. Restano uguali nei due temi: il fondo petrolio del
+logo (`brandDeep`/`brandPaper`), i colori sopra foto, video e mappe (`onMedia`, `scrim`, `AppColors.map`
+per ciò che si disegna sulle mappe, che restano chiare). Il colore d'identità di un animale e le
+categorie del radar si salvano come prima; in scuro si disegnano con `shown()`, appena più chiari dove
+il contrasto sul fondo scuro non arrivava a 3:1. Contrasti: `scripts/design/contrast_check.py`
+(sezioni DARK THEME). Un test (`test/theme/dark_theme_test.dart`) impedisce di scrivere un colore
+fisso fuori dai file dove serve e di tenere un colore in un campo.
 
 ## Come cambiare un colore in futuro
 
 Un punto solo: `app_colors.dart`. Se un colore nuovo serve, va aggiunto lì col suo ruolo
-(60, 30, 10, stato, media, categoria) e poi usato per nome.
+(60, 30, 10, stato, media, categoria), con il valore chiaro e quello scuro, e poi usato per nome.

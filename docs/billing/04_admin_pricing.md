@@ -4,9 +4,10 @@ Stato: implementato in repository; richiede migrazione SQL e deployment coordina
 
 La pagina /pricing nel portale Next.js gestisce prezzi obiettivo per paese ISO-3166,
 store Apple/Google, piano Plus/Pro/Ultra, periodicità, valuta e importo in centesimi.
-Gestisce inoltre la quota numerica e la checkbox di attivazione per le cinque
-funzionalità già controllate nel backend: max_pets, max_chats_per_pet,
-daily_questions, max_devices, daily_sonnet_answers.
+Gestisce la quota e l'attivazione di max_pets, max_chats_per_pet e max_devices.
+Le quote AI settimanali e mensili seguono il codice della baseline corrente.
+Le righe storiche senza autore usano i valori della baseline; le quote modificate
+esplicitamente in amministrazione si applicano ai tre indicatori supportati.
 
 Ogni salvataggio e cancellazione verifica un nuovo TOTP con Supabase Auth sul
 backend FastAPI. L'admin deve essere autenticato e avere email verificata; il
@@ -30,7 +31,8 @@ funzioni non ancora dotate di una verifica server-side specifica.
 
 1. Verificare l'applicazione di scripts/setup/plan_access_rules.sql e di
    20261121222500_admin_plan_totp.sql.
-2. Applicare supabase/migrations/20261121230000_admin_pricing.sql.
+2. Verificare che sia registrata 20261121230000_admin_pricing.sql e applicare
+   20261216150000_align_pricing_entitlements.sql prima di abilitare l'uso del portale.
 3. Distribuire insieme API FastAPI e portale Next.js con Vercel.
 4. Verificare con account amministrativo di test: codice valido, codice errato,
    replay, throttle, salvataggio prezzo, modifica quota e audit.

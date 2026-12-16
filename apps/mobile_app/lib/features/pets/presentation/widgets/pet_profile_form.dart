@@ -9,6 +9,8 @@ import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../settings/domain/unit_system.dart';
 import '../../data/pet_demo_store.dart';
+import '../../../billing/data/plan_access_refusal.dart';
+import '../pet_create_refused_message.dart';
 import '../../domain/fish_species.dart';
 import '../../domain/pet_breeds.dart';
 import '../../domain/pet_details.dart';
@@ -26,9 +28,12 @@ import '../../../../l10n/regional_defaults.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import 'pet_avatar.dart';
 import 'pet_form_fields.dart';
 import 'pet_sections.dart';
+import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 class PetProfileDraft {
   const PetProfileDraft({
@@ -157,6 +162,14 @@ class _PetProfileFormState extends State<PetProfileForm> {
   /// that, changing a dimension no longer overwrites their value.
   bool _volumeManuallyEdited = false;
   bool _isAutoUpdatingVolume = false;
+
+  /// True after a "Prosegui"/save that found errors: from then on the form
+  /// re-checks itself as the owner edits, until every error is gone. Before
+  /// that each field speaks only for itself (choosing the size must not make
+  /// the birth date complain).
+  bool _showErrors = false;
+  final _birthDateFieldKey = GlobalKey<FormFieldState<String>>();
+  bool _pickingBirthDate = false;
 
   // Step-by-step creation only.
   int _step = 0;
@@ -305,15 +318,15 @@ class _PetProfileFormState extends State<PetProfileForm> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.petsFormOtherSpeciesDialogTitle),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: _inputDecoration(
-            dialogContext.l10n.petsFormBreedSpeciesLabel,
-            dialogContext.l10n.petsFormOtherSpeciesHint,
+        content: AppField(
+          label: dialogContext.l10n.petsFormBreedSpeciesLabel,
+          child: TextField(
+            controller: controller,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(hintText: dialogContext.l10n.petsFormOtherSpeciesHint),
+            onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
           ),
-          onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
         ),
         actions: [
           TextButton(
@@ -358,14 +371,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
     });
   }
 
-  Color _speciesAccentColor() {
-    final species = _species;
-    if (species == null || species.trim().isEmpty) {
-      return widget.initialPet?.accentColor ?? AppColors.secondarySoft;
-    }
-    return PetDemoStore.optionForSpecies(species).accentColor;
-  }
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -388,23 +393,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
 
   bool get _isAquariumProfile => _species == 'Pesce' && _isAquarium;
 
-  /// The animal as far as the species and the chosen breed/species tell.
-  PetKind get _kind => petKindOf(_species, _breed);
-
-  /// Birds, small mammals, reptiles, amphibians and invertebrates are weighed
-  /// in grams (a budgerigar is 35 g, not 0,035 kg). Rabbits, dogs, cats and
-  /// the larger animals stay in kg, and imperial owners keep their pounds.
-  bool get _weighsInGrams =>
-      !_units.usesPounds &&
-      switch (_kind) {
-        PetKind.bird ||
-        PetKind.smallMammal ||
-        PetKind.reptile ||
-        PetKind.amphibian ||
-        PetKind.invertebrate =>
-          true,
-        _ => false,
-      };
+  bool get _weighsInGrams => !_units.usesPounds && isWeighedInGrams(_species, _breed);
 
   /// The species changed (dropdown or chip): breed, size and aquarium choices
   /// belonged to the previous one. Sex is kept: fish simply never use it.
@@ -445,30 +434,19 @@ class _PetProfileFormState extends State<PetProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _nameController,
-          builder: (context, value, _) {
-            final trimmed = value.text.trim();
-            final label = trimmed.isNotEmpty
-                ? trimmed[0].toUpperCase()
-                : (widget.initialPet?.avatarEmoji ?? '?');
-            return _PhotoPicker(
-              photoBytes: _photoBytes,
-              photoPath: _photoTouched ? null : widget.initialPet?.photoPath,
-              identityColor: _identityColor,
-              backgroundColor: _speciesAccentColor(),
-              label: label,
-              onPick: _pickPhoto,
-              onRemove: _photoBytes == null &&
-                      (_photoTouched || widget.initialPet?.photoPath == null)
-                  ? null
-                  : _removePhoto,
-            );
-          },
+        _PhotoPicker(
+          species: _species ?? '',
+          breed: _breed,
+          photoBytes: _photoBytes,
+          photoPath: _photoTouched ? null : widget.initialPet?.photoPath,
+          identityColor: _identityColor,
+          onPick: _pickPhoto,
+          onRemove: _photoBytes == null && (_photoTouched || widget.initialPet?.photoPath == null)
+              ? null
+              : _removePhoto,
         ),
         const SizedBox(height: AppSpacing.md),
-        Text(context.l10n.petsFormIdentityColor, style: AppTextStyles.caption),
-        const SizedBox(height: AppSpacing.xs),
+        FieldLabel(context.l10n.petsFormIdentityColor),
         _IdentityColorPicker(
           value: _identityColor,
           onChanged: (color) => setState(() => _identityColor = color),
@@ -478,42 +456,51 @@ class _PetProfileFormState extends State<PetProfileForm> {
   }
 
   Widget _nameField() {
-    return TextFormField(
-      controller: _nameController,
-      textInputAction: TextInputAction.next,
-      decoration: _inputDecoration(context.l10n.petsFormNameLabel, context.l10n.petsFormNameHint),
-      validator: (value) {
-        if ((value ?? '').trim().isEmpty) {
-          return context.l10n.petsFormNameError;
-        }
-        return null;
-      },
+    return AppField(
+      label: context.l10n.petsFormNameLabel,
+      child: TextFormField(
+        controller: _nameController,
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          hintText: context.l10n.petsFormNameHint,
+          helperText: widget.stepped ? ' ' : null,
+        ),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        // "Prosegui" becomes the full button once there is a name.
+        onChanged: (_) => setState(() {}),
+        validator: (value) {
+          if ((value ?? '').trim().isEmpty) {
+            return context.l10n.petsFormNameError;
+          }
+          return null;
+        },
+      ),
     );
   }
 
   Widget _speciesDropdown() {
-    return DropdownButtonFormField<String>(
-      isExpanded: true,
-      initialValue: _species,
-      decoration: _inputDecoration(
-        context.l10n.petsFormSpeciesLabel,
-        context.l10n.petsFormSpeciesHint,
+    return AppField(
+      label: context.l10n.petsFormSpeciesLabel,
+      child: DropdownButtonFormField<String>(
+        isExpanded: true,
+        initialValue: _species,
+        decoration: InputDecoration(hintText: context.l10n.petsFormSpeciesHint),
+        items: PetDemoStore.speciesOptions
+            .map(
+              (option) => DropdownMenuItem<String>(
+                value: option.label,
+                child: Text(localizedSpeciesLabel(option.label)),
+              ),
+            )
+            .toList(growable: false),
+        onChanged: _onSpeciesChanged,
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return context.l10n.petsFormSpeciesError;
+          }
+          return null;
+        },
       ),
-      items: PetDemoStore.speciesOptions
-          .map(
-            (option) => DropdownMenuItem<String>(
-              value: option.label,
-              child: Text(localizedSpeciesLabel(option.label)),
-            ),
-          )
-          .toList(growable: false),
-      onChanged: _onSpeciesChanged,
-      validator: (value) {
-        if (value == null || value.trim().isEmpty) {
-          return context.l10n.petsFormSpeciesError;
-        }
-        return null;
-      },
     );
   }
 
@@ -589,41 +576,47 @@ class _PetProfileFormState extends State<PetProfileForm> {
       key: ValueKey('breed-$_species-$_isAquarium'),
       initialValue: _breed,
       validator: (_) => _breedError(),
-      builder: (field) => InkWell(
-        onTap: _species == null
-            ? null
-            : () async {
-                final picked = await _pickBreed(breedOptions);
-                if (picked == null || !mounted) return;
-                setState(() {
-                  if (isOtherBreedEntry(picked)) {
-                    _otherBreed = true;
-                    _breed = _otherBreedController.text.trim().isEmpty
-                        ? 'Altro'
-                        : _otherBreedController.text.trim();
-                  } else {
-                    _otherBreed = false;
-                    _breed = picked == 'Razza non specificata' ? null : picked;
-                  }
-                });
-                field.didChange(picked);
-              },
-        borderRadius: BorderRadius.circular(18),
-        child: InputDecorator(
-          decoration: _inputDecoration(petBreedFieldLabel(context.l10n, _species), '')
-              .copyWith(errorText: field.errorText),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _breedDisplay(context.l10n),
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: _breedIsPlaceholder ? AppColors.mutedText : AppColors.text,
+      builder: (field) => AppField(
+        label: petBreedFieldLabel(context.l10n, _species),
+        child: InkWell(
+          onTap: _species == null
+              ? null
+              : () async {
+                  final picked = await _pickBreed(breedOptions);
+                  if (picked == null || !mounted) return;
+                  setState(() {
+                    if (isOtherBreedEntry(picked)) {
+                      _otherBreed = true;
+                      _breed = _otherBreedController.text.trim().isEmpty
+                          ? 'Altro'
+                          : _otherBreedController.text.trim();
+                    } else {
+                      _otherBreed = false;
+                      _breed = picked == 'Razza non specificata' ? null : picked;
+                    }
+                  });
+                  field.didChange(picked);
+                },
+          borderRadius: BorderRadius.circular(AppRadii.medium),
+          child: InputDecorator(
+            decoration: InputDecoration(
+              errorText: field.errorText,
+              // The place of the error is kept: nothing jumps when it comes.
+              helperText: widget.stepped ? ' ' : null,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _breedDisplay(context.l10n),
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: _breedIsPlaceholder ? AppColors.mutedText : AppColors.text,
+                    ),
                   ),
                 ),
-              ),
-              const Icon(Icons.search_rounded, color: AppColors.secondaryStrong),
-            ],
+                Icon(Icons.search_rounded, color: AppColors.secondaryStrong),
+              ],
+            ),
           ),
         ),
       ),
@@ -631,26 +624,28 @@ class _PetProfileFormState extends State<PetProfileForm> {
   }
 
   Widget _otherBreedField() {
-    return TextFormField(
-      controller: _otherBreedController,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: _usesBreedWord
-          ? _inputDecoration(
-              context.l10n.petsFormOtherBreedLabel,
-              context.l10n.petsFormOtherBreedHint,
-            )
-          : _inputDecoration(
-              context.l10n.petsFormOtherSpeciesLabel,
-              context.l10n.petsFormOtherSpeciesHint,
-            ),
-      validator: (value) => (value ?? '').trim().isEmpty
-          ? (_usesBreedWord
-              ? context.l10n.petsFormBreedTextRequired
-              : context.l10n.petsFormBreedSpeciesTextRequired)
-          : null,
-      onChanged: (value) => setState(() {
-        _breed = value.trim().isEmpty ? 'Altro' : value.trim();
-      }),
+    return AppField(
+      label: _usesBreedWord
+          ? context.l10n.petsFormOtherBreedLabel
+          : context.l10n.petsFormOtherSpeciesLabel,
+      child: TextFormField(
+        controller: _otherBreedController,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(
+          hintText: _usesBreedWord
+              ? context.l10n.petsFormOtherBreedHint
+              : context.l10n.petsFormOtherSpeciesHint,
+        ),
+        validator: (value) => (value ?? '').trim().isEmpty
+            ? (_usesBreedWord
+                ? context.l10n.petsFormBreedTextRequired
+                : context.l10n.petsFormBreedSpeciesTextRequired)
+            : null,
+        onChanged: (value) => setState(() {
+          _breed = value.trim().isEmpty ? 'Altro' : value.trim();
+        }),
+      ),
     );
   }
 
@@ -689,8 +684,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(petHabitatLabel(_species, context.l10n), style: AppTextStyles.caption),
-        const SizedBox(height: AppSpacing.xs),
+        FieldLabel(petHabitatLabel(_species, context.l10n)),
         _HabitatFields(
           showVolume: _species == 'Pesce',
           lengthController: _lengthController,
@@ -700,7 +694,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
           temperatureController: _temperatureController,
           substrateController: _substrateController,
           notesController: _habitatNotesController,
-          inputDecoration: _inputDecoration,
           onDimensionChanged: _recalculateVolume,
         ),
       ],
@@ -711,14 +704,29 @@ class _PetProfileFormState extends State<PetProfileForm> {
   /// single pet (a lone fish included).
   Widget? _birthDateField() {
     if (_isAquariumProfile) return null;
+    return AppField(
+      label: context.l10n.petsFormBirthDateLabel,
+      // Checked when the owner leaves it (not while the calendar is open),
+      // then again as they correct it; never because another field changed.
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (hasFocus) {
+          if (!hasFocus && !_pickingBirthDate) _birthDateFieldKey.currentState?.validate();
+        },
+        child: _birthDateInput(),
+      ),
+    );
+  }
+
+  Widget _birthDateInput() {
     return TypedDateField(
+      fieldKey: _birthDateFieldKey,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       controller: _birthDateController,
       onPick: _pickBirthDate,
-      pickIcon: const Icon(Icons.calendar_month_rounded, color: AppColors.secondaryStrong),
-      decoration: _inputDecoration(
-        context.l10n.petsFormBirthDateLabel,
-        appDateInputText(context.l10n.petsFormBirthDateHint),
-      ),
+      pickIcon: Icon(Icons.calendar_month_rounded, color: AppColors.secondaryStrong),
+      decoration: InputDecoration(hintText: appDateInputText(context.l10n.petsFormBirthDateHint)),
       validator: (value) {
         final raw = (value ?? '').trim();
         if (raw.isEmpty) {
@@ -759,38 +767,39 @@ class _PetProfileFormState extends State<PetProfileForm> {
   Widget? _weightField() {
     if (!speciesHasWeight(_species)) return null;
     final grams = _weighsInGrams;
-    return TextFormField(
-      controller: _weightController,
-      textInputAction: TextInputAction.next,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9,.\s]')),
-      ],
-      decoration: _inputDecoration(
-        grams
+    return AppField(
+      label: grams
             ? context.l10n.petsFormWeightLabelG
             : _units.usesPounds
                 ? context.l10n.petsFormWeightLabelLb
                 : context.l10n.petsFormWeightLabelKg,
-        grams
-            ? context.l10n.petsFormWeightHintG
-            : _units.usesPounds
-                ? context.l10n.petsFormWeightHintLb
-                : context.l10n.petsFormWeightHintKg,
-      ),
-      validator: (value) {
-        if ((value ?? '').trim().isEmpty) {
+      child: TextFormField(
+        controller: _weightController,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        textInputAction: TextInputAction.next,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9,.\s]')),
+        ],
+        decoration: InputDecoration(hintText: grams
+              ? context.l10n.petsFormWeightHintG
+              : _units.usesPounds
+                  ? context.l10n.petsFormWeightHintLb
+                  : context.l10n.petsFormWeightHintKg),
+        validator: (value) {
+          if ((value ?? '').trim().isEmpty) {
+            return null;
+          }
+          final parsed = _parseWeight(value);
+          if (parsed == null) {
+            return context.l10n.petsFormWeightInvalid;
+          }
+          if (parsed <= 0) {
+            return context.l10n.petsFormWeightPositive;
+          }
           return null;
-        }
-        final parsed = _parseWeight(value);
-        if (parsed == null) {
-          return context.l10n.petsFormWeightInvalid;
-        }
-        if (parsed <= 0) {
-          return context.l10n.petsFormWeightPositive;
-        }
-        return null;
-      },
+        },
+      ),
     );
   }
 
@@ -825,43 +834,44 @@ class _PetProfileFormState extends State<PetProfileForm> {
   Widget? _coatColorField() {
     if (!speciesHasCoatColor(_species)) return null;
     final furred = speciesHasCoat(_species, breed: _breed);
-    return TextFormField(
-      controller: _coatColorController,
-      textInputAction: TextInputAction.next,
-      textCapitalization: TextCapitalization.sentences,
-      decoration: _inputDecoration(
-        furred ? context.l10n.petsFormCoatColorLabel : context.l10n.petsFormColorLabel,
-        furred ? context.l10n.petsFormCoatColorHint : context.l10n.petsFormColorHint,
+    return AppField(
+      label: furred ? context.l10n.petsFormCoatColorLabel : context.l10n.petsFormColorLabel,
+      child: TextFormField(
+        controller: _coatColorController,
+        textInputAction: TextInputAction.next,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: InputDecoration(hintText: furred ? context.l10n.petsFormCoatColorHint : context.l10n.petsFormColorHint),
       ),
     );
   }
 
   Widget? _microchipField() {
     if (!speciesHasMicrochip(_species, breed: _breed)) return null;
-    return TextFormField(
-      controller: _microchipController,
-      textInputAction: TextInputAction.next,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'[0-9\s-]')),
-        LengthLimitingTextInputFormatter(25),
-      ],
-      decoration: _inputDecoration(
-        context.l10n.petsFormMicrochipLabel,
-        context.l10n.petsFormMicrochipHint,
+    return AppField(
+      label: context.l10n.petsFormMicrochipLabel,
+      child: TextFormField(
+        controller: _microchipController,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        textInputAction: TextInputAction.next,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9\s-]')),
+          LengthLimitingTextInputFormatter(25),
+        ],
+        decoration: InputDecoration(hintText: context.l10n.petsFormMicrochipHint),
+        validator: (value) =>
+            isValidMicrochip(value) ? null : context.l10n.petsFormMicrochipInvalid,
       ),
-      validator: (value) =>
-          isValidMicrochip(value) ? null : context.l10n.petsFormMicrochipInvalid,
     );
   }
 
   Widget _notesField() {
-    return TextFormField(
-      controller: _notesController,
-      maxLines: 4,
-      decoration: _inputDecoration(
-        context.l10n.petsFormNotesLabel,
-        context.l10n.petsFormNotesHint,
+    return AppField(
+      label: context.l10n.petsFormNotesLabel,
+      child: TextFormField(
+        controller: _notesController,
+        maxLines: 4,
+        decoration: InputDecoration(hintText: context.l10n.petsFormNotesHint),
       ),
     );
   }
@@ -875,9 +885,9 @@ class _PetProfileFormState extends State<PetProfileForm> {
     return SingleChildScrollView(
       child: Form(
         key: _formKey,
-        // Re-validate each field as the owner edits it, so a message clears as
-        // soon as its value becomes valid instead of lingering until next submit.
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+        // After a save with errors, re-validate as the owner edits, so a message
+        // clears as soon as its value becomes valid.
+        autovalidateMode: _formAutovalidateMode,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -911,7 +921,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
               child: ElevatedButton.icon(
                 onPressed: _submitting ? null : _submit,
                 icon: _submitting
-                    ? const PetLoader.small(color: AppColors.onPrimary)
+                    ? PetLoader.small(color: AppColors.onPrimary)
                     : const Icon(Icons.save_rounded),
                 label: Text(_submitting ? context.l10n.petsFormSaving : widget.submitLabel),
               ),
@@ -954,7 +964,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
         controller: _scrollController,
         child: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode: _formAutovalidateMode,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -969,13 +979,26 @@ class _PetProfileFormState extends State<PetProfileForm> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
+                  // It always answers (and says what is missing): only full when ready.
                   onPressed: _submitting ? null : _next,
+                  style: _stepComplete
+                      ? null
+                      : ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.surfaceElevated,
+                          foregroundColor: AppColors.primary,
+                          side: BorderSide(color: AppColors.borderStrong),
+                        ),
                   child: _submitting
-                      ? const PetLoader.small(color: AppColors.onPrimary)
+                      ? PetLoader.small(color: AppColors.onPrimary)
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(isLast ? t.petsWizardConfirm : t.petsWizardNext),
+                            Flexible(
+                              child: Text(
+                                isLast ? t.petsWizardConfirm : t.petsWizardNext,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
                             if (!isLast) ...[
                               const SizedBox(width: AppSpacing.xs),
                               const Icon(Icons.arrow_forward_rounded, size: 18),
@@ -1055,7 +1078,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
                 color: AppColors.success.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check_rounded, size: 48, color: AppColors.success),
+              child: Icon(Icons.check_rounded, size: 48, color: AppColors.success),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(t.petsWizardDoneTitle, style: AppTextStyles.heading, textAlign: TextAlign.center),
@@ -1091,13 +1114,26 @@ class _PetProfileFormState extends State<PetProfileForm> {
   void _goToStep(int step) {
     if (step < 0 || step >= _kWizardSteps) return;
     FocusScope.of(context).unfocus();
-    setState(() => _step = step);
+    setState(() {
+      _step = step;
+      _showErrors = false;
+    });
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
   }
 
+  /// Whether the visible step has everything it cannot do without.
+  bool get _stepComplete => switch (_step) {
+        0 => _species != null &&
+            _breedError() == null &&
+            !(_otherBreed && _otherBreedController.text.trim().isEmpty) &&
+            !(_isAquariumProfile && _aquariumStock.isEmpty),
+        1 => _nameController.text.trim().isNotEmpty,
+        _ => true,
+      };
+
   /// Validates the visible step, then moves on (or saves, on the last step).
   void _next() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!_validateAndReveal()) return;
     if (_step == 0 && _isAquariumProfile && _aquariumStock.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.petsFormAquariumNeedsSpecies)),
@@ -1109,6 +1145,74 @@ class _PetProfileFormState extends State<PetProfileForm> {
       return;
     }
     _submit();
+  }
+
+  AutovalidateMode get _formAutovalidateMode =>
+      _showErrors ? AutovalidateMode.onUserInteractionIfError : AutovalidateMode.disabled;
+
+  /// Validates what is on screen. With errors, the first one (the highest on
+  /// the page) is scrolled into view and gets the focus, so "Prosegui" never
+  /// seems to do nothing; the form itself reads that message to screen readers.
+  bool _validateAndReveal() {
+    final form = _formKey.currentState;
+    if (form == null) return false;
+    _showErrors = true;
+    final invalid = form.validateGranularly();
+    if (invalid.isEmpty) return true;
+    final first = invalid.reduce((a, b) => _topOf(a) <= _topOf(b) ? a : b);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _revealField(first));
+    return false;
+  }
+
+  double _topOf(FormFieldState<Object?> field) {
+    final box = field.context.findRenderObject();
+    return box is RenderBox && box.attached ? box.localToGlobal(Offset.zero).dy : double.infinity;
+  }
+
+  Future<void> _revealField(FormFieldState<Object?> field) async {
+    if (!mounted || !field.mounted) return;
+    final fieldContext = field.context;
+    if (!_fullyVisible(fieldContext)) {
+      await Scrollable.ensureVisible(
+        fieldContext,
+        // Room above for the field's title.
+        alignment: 0.15,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+    if (!mounted || !field.mounted) return;
+    _focusTarget(field.context)?.requestFocus();
+  }
+
+  /// Whether the field (with its message) is entirely inside the scrolling page.
+  bool _fullyVisible(BuildContext fieldContext) {
+    final scrollable = Scrollable.maybeOf(fieldContext);
+    final box = fieldContext.findRenderObject();
+    final viewport = scrollable?.context.findRenderObject();
+    if (box is! RenderBox || viewport is! RenderBox) return true;
+    final fieldTop = box.localToGlobal(Offset.zero).dy;
+    final viewportTop = viewport.localToGlobal(Offset.zero).dy;
+    return fieldTop >= viewportTop &&
+        fieldTop + box.size.height <= viewportTop + viewport.size.height;
+  }
+
+  /// The text input inside a field, if it has one (choices such as the
+  /// species chips are only brought into view: their message is read out).
+  FocusNode? _focusTarget(BuildContext fieldContext) {
+    FocusNode? text;
+    void visit(Element element) {
+      if (text != null) return;
+      final widget = element.widget;
+      if (widget is EditableText) {
+        text = widget.focusNode;
+        return;
+      }
+      element.visitChildren(visit);
+    }
+
+    fieldContext.visitChildElements(visit);
+    return text;
   }
 
   /// Back to an empty step 1 for another animal.
@@ -1149,10 +1253,9 @@ class _PetProfileFormState extends State<PetProfileForm> {
       _createdName = '';
       _done = false;
       _step = 0;
+      _showErrors = false;
     });
   }
-
-  InputDecoration _inputDecoration(String label, String hint) => petFieldDecoration(label, hint);
 
   /// True while the breed row shows a hint ("Seleziona una razza") rather than a value.
   bool get _breedIsPlaceholder {
@@ -1164,10 +1267,10 @@ class _PetProfileFormState extends State<PetProfileForm> {
   String _breedDisplay(AppLocalizations t) {
     if (_species == null) return t.petsFormBreedSelectSpeciesFirst;
     if (_otherBreed) {
-      return _usesBreedWord ? otherBreedLabel : otherEntryLabel;
+      return localizedBreedLabel(_usesBreedWord ? otherBreedLabel : otherEntryLabel);
     }
     final breed = _breed;
-    if (breed != null && breed.isNotEmpty) return breed;
+    if (breed != null && breed.isNotEmpty) return localizedBreedLabel(breed);
     return _usesBreedWord ? t.petsFormBreedPlaceholder : t.petsFormBreedSpeciesPlaceholder;
   }
 
@@ -1185,25 +1288,29 @@ class _PetProfileFormState extends State<PetProfileForm> {
 
   Future<void> _pickBirthDate() async {
     final initialDate = parseStrictDate(_birthDateController.text) ?? DateTime(2021, 1, 1);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-      // The dialog's own "write" mode has no gg/mm/aaaa slashes; typing
-      // already happens in the field next to this icon, so the dialog only
-      // needs to offer the calendar.
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-    );
-    if (picked == null) return;
-    setState(() => _birthDateController.text = formatDateForInput(picked));
+    _pickingBirthDate = true;
+    final DateTime? picked;
+    try {
+      picked = await showDatePicker(
+        context: context,
+        initialDate: initialDate,
+        firstDate: DateTime(2000),
+        lastDate: DateTime.now(),
+        // The dialog's own "write" mode has no gg/mm/aaaa slashes; typing
+        // already happens in the field next to this icon, so the dialog only
+        // needs to offer the calendar.
+        initialEntryMode: DatePickerEntryMode.calendarOnly,
+      );
+    } finally {
+      _pickingBirthDate = false;
+    }
+    final date = picked;
+    if (date == null || !mounted) return;
+    setState(() => _birthDateController.text = formatDateForInput(date));
   }
 
   void _submit() async {
-    final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid) {
-      return;
-    }
+    if (!_validateAndReveal()) return;
 
     if (_isAquariumProfile && _aquariumStock.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1249,6 +1356,11 @@ class _PetProfileFormState extends State<PetProfileForm> {
           _done = true;
           _createdName = draft.name;
         });
+      }
+    } on PetCreateRefused catch (refused) {
+      // The plan said no: definitive, nothing was kept. No "Profile created".
+      if (refused.refusal.kind != PlanRefusalKind.subscriptionRequired && mounted) {
+        await showPetCreateRefused(context, refused.refusal);
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -1354,20 +1466,20 @@ class _PetProfileFormState extends State<PetProfileForm> {
 
 class _PhotoPicker extends StatelessWidget {
   const _PhotoPicker({
+    required this.species,
+    required this.breed,
     required this.photoBytes,
     required this.identityColor,
-    required this.backgroundColor,
-    required this.label,
     required this.onPick,
     this.photoPath,
     this.onRemove,
   });
 
+  final String species;
+  final String? breed;
   final Uint8List? photoBytes;
   final String? photoPath;
   final Color identityColor;
-  final Color backgroundColor;
-  final String label;
   final VoidCallback onPick;
   final VoidCallback? onRemove;
 
@@ -1376,12 +1488,12 @@ class _PhotoPicker extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        PetAvatar(
-          label: label,
-          backgroundColor: backgroundColor,
+        PetRingAvatar.draft(
+          species: species,
+          breed: breed,
           photoBytes: photoBytes,
           photoPath: photoPath,
-          identityColor: identityColor,
+          color: identityColor,
           size: 64,
         ),
         const SizedBox(width: AppSpacing.md),
@@ -1472,7 +1584,7 @@ class _FishKindCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.medium),
           side: BorderSide(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected ? AppColors.primary : AppColors.borderStrong,
             width: selected ? 1.6 : 1,
           ),
         ),
@@ -1483,7 +1595,7 @@ class _FishKindCard extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                Icon(icon, color: selected ? AppColors.primaryStrong : AppColors.mutedText),
+                Icon(icon, color: selected ? AppColors.primary : AppColors.mutedText),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -1501,7 +1613,7 @@ class _FishKindCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.primary),
+                if (selected) Icon(Icons.check_circle_rounded, color: AppColors.primary),
               ],
             ),
           ),
@@ -1578,13 +1690,8 @@ class _StockRow extends StatelessWidget {
     // zebra" → "Da…"). Name + remove share the top line (both fixed,
     // short); the male/female counters — the part users actually adjust —
     // get their own full-width line below.
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-        border: Border.all(color: AppColors.border),
-        color: AppColors.background,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1598,7 +1705,12 @@ class _StockRow extends StatelessWidget {
                   style: AppTextStyles.bodySmall.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                 ),
               ),
-              _CompactIconButton(onPressed: onRemove, icon: Icons.close_rounded, color: AppColors.mutedText),
+              _CompactIconButton(
+                onPressed: onRemove,
+                icon: Icons.close_rounded,
+                color: AppColors.mutedText,
+                tooltip: context.l10n.commonRemove,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -1655,19 +1767,27 @@ class _SexCounter extends StatelessWidget {
           onPressed: count > 0 ? () => onChanged(count - 1) : null,
           icon: Icons.remove_circle_outline,
           color: AppColors.secondaryStrong,
+          tooltip: context.l10n.commonDecrease,
         ),
-        SizedBox(
-          width: 20,
-          child: Text(
-            '$count',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700, color: AppColors.text),
+        Flexible(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 20),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$count',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall
+                    .copyWith(fontWeight: FontWeight.w700, color: AppColors.text),
+              ),
+            ),
           ),
         ),
         _CompactIconButton(
           onPressed: () => onChanged(count + 1),
           icon: Icons.add_circle_outline,
           color: AppColors.secondaryStrong,
+          tooltip: context.l10n.commonIncrease,
         ),
       ],
     );
@@ -1678,19 +1798,25 @@ class _SexCounter extends StatelessWidget {
 /// actions) where the default [IconButton] 48×48 minimum would crowd out
 /// the content next to it on a narrow phone screen.
 class _CompactIconButton extends StatelessWidget {
-  const _CompactIconButton({required this.onPressed, required this.icon, required this.color});
+  const _CompactIconButton({
+    required this.onPressed,
+    required this.icon,
+    required this.color,
+    required this.tooltip,
+  });
 
   final VoidCallback? onPressed;
   final IconData icon;
   final Color color;
+  final String tooltip;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
+      tooltip: tooltip,
       onPressed: onPressed,
       icon: Icon(icon, size: 20),
       color: color,
-      visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
     );
@@ -1710,7 +1836,6 @@ class _HabitatFields extends StatelessWidget {
     required this.temperatureController,
     required this.substrateController,
     required this.notesController,
-    required this.inputDecoration,
     required this.onDimensionChanged,
   });
 
@@ -1722,7 +1847,6 @@ class _HabitatFields extends StatelessWidget {
   final TextEditingController temperatureController;
   final TextEditingController substrateController;
   final TextEditingController notesController;
-  final InputDecoration Function(String label, String hint) inputDecoration;
   final VoidCallback onDimensionChanged;
 
   @override
@@ -1740,79 +1864,88 @@ class _HabitatFields extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: TextFormField(
-                controller: lengthController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: dimensionFormatters,
-                decoration: inputDecoration(context.l10n.petsFormHabitatLength, lengthUnit),
-                onChanged: (_) => onDimensionChanged(),
+              child: AppField(
+                label: context.l10n.petsFormHabitatLength,
+                child: TextFormField(
+                  controller: lengthController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: dimensionFormatters,
+                  decoration: InputDecoration(hintText: lengthUnit),
+                  onChanged: (_) => onDimensionChanged(),
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
-              child: TextFormField(
-                controller: widthController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: dimensionFormatters,
-                decoration: inputDecoration(context.l10n.petsFormHabitatWidth, lengthUnit),
-                onChanged: (_) => onDimensionChanged(),
+              child: AppField(
+                label: context.l10n.petsFormHabitatWidth,
+                child: TextFormField(
+                  controller: widthController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: dimensionFormatters,
+                  decoration: InputDecoration(hintText: lengthUnit),
+                  onChanged: (_) => onDimensionChanged(),
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
-              child: TextFormField(
-                controller: heightController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: dimensionFormatters,
-                decoration: inputDecoration(context.l10n.petsFormHabitatHeight, lengthUnit),
-                onChanged: (_) => onDimensionChanged(),
+              child: AppField(
+                label: context.l10n.petsFormHabitatHeight,
+                child: TextFormField(
+                  controller: heightController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: dimensionFormatters,
+                  decoration: InputDecoration(hintText: lengthUnit),
+                  onChanged: (_) => onDimensionChanged(),
+                ),
               ),
             ),
           ],
         ),
         if (showVolume) ...[
           const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            controller: volumeController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              system.usesUsGallons
-                  ? FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))
-                  : FilteringTextInputFormatter.digitsOnly,
-            ],
-            decoration: inputDecoration(
-              system.usesUsGallons
+          AppField(
+            label: system.usesUsGallons
                   ? context.l10n.petsFormHabitatUsGallons
                   : context.l10n.petsFormHabitatLiters,
-              context.l10n.petsFormHabitatVolumeHint,
+            child: TextFormField(
+              controller: volumeController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                system.usesUsGallons
+                    ? FilteringTextInputFormatter.allow(RegExp(r'[0-9,.]'))
+                    : FilteringTextInputFormatter.digitsOnly,
+              ],
+              decoration: InputDecoration(hintText: context.l10n.petsFormHabitatVolumeHint),
             ),
           ),
         ],
         const SizedBox(height: AppSpacing.md),
-        TextFormField(
-          controller: temperatureController,
-          decoration: inputDecoration(
-            context.l10n.petsFormHabitatTemperature,
-            system.usesFahrenheit
-                ? context.l10n.petsFormHabitatTemperatureHintF
-                : context.l10n.petsFormHabitatTemperatureHintC,
+        AppField(
+          label: context.l10n.petsFormHabitatTemperature,
+          child: TextFormField(
+            controller: temperatureController,
+            decoration: InputDecoration(hintText: system.usesFahrenheit
+                  ? context.l10n.petsFormHabitatTemperatureHintF
+                  : context.l10n.petsFormHabitatTemperatureHintC),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        TextFormField(
-          controller: substrateController,
-          decoration: inputDecoration(
-            context.l10n.petsFormHabitatSubstrate,
-            context.l10n.petsFormHabitatSubstrateHint,
+        AppField(
+          label: context.l10n.petsFormHabitatSubstrate,
+          child: TextFormField(
+            controller: substrateController,
+            decoration: InputDecoration(hintText: context.l10n.petsFormHabitatSubstrateHint),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        TextFormField(
-          controller: notesController,
-          maxLines: 3,
-          decoration: inputDecoration(
-            context.l10n.petsFormHabitatEquipment,
-            context.l10n.petsFormHabitatEquipmentHint,
+        AppField(
+          label: context.l10n.petsFormHabitatEquipment,
+          child: TextFormField(
+            controller: notesController,
+            maxLines: 3,
+            decoration: InputDecoration(hintText: context.l10n.petsFormHabitatEquipmentHint),
           ),
         ),
       ],
@@ -1826,31 +1959,44 @@ class _IdentityColorPicker extends StatelessWidget {
   final Color value;
   final ValueChanged<Color> onChanged;
 
+  /// The spoken name of an identity colour.
+  static String nameOf(Color color, AppLocalizations t) => petIdentityColorName(color, t);
+
   @override
   Widget build(BuildContext context) {
+    // Each dot is drawn at 30 px but answers on 48 x 48, and says its name
+    // and whether it is the chosen one.
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
       children: [
         for (final color in petIdentityColors)
-          InkWell(
+          MinTapTarget(
             onTap: () => onChanged(color),
-            customBorder: const CircleBorder(),
-            child: Container(
-              width: 30,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color,
-                border: Border.all(
-                  color: color == value ? AppColors.text : Colors.transparent,
-                  width: 2,
+            child: Semantics(
+              button: true,
+              selected: color == value,
+              label: nameOf(color, context.l10n),
+              onTap: () => onChanged(color),
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: () => onChanged(color),
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppIdentityColors.shown(color),
+                    border: Border.all(
+                      color: color == value ? AppColors.text : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: color == value
+                      ? const Icon(Icons.check_rounded, color: AppColors.onMedia, size: 16)
+                      : null,
                 ),
               ),
-              child: color == value
-                  ? const Icon(Icons.check_rounded, color: AppColors.onMedia, size: 16)
-                  : null,
             ),
           ),
       ],
@@ -1872,14 +2018,17 @@ class _BreedPickerSheet extends StatefulWidget {
 class _BreedPickerSheetState extends State<_BreedPickerSheet> {
   String _query = '';
 
+  /// Ordered by the name shown in the current language (stored values intact).
+  late final List<String> _options = sortedBreedsForDisplay(widget.options);
+
   @override
   Widget build(BuildContext context) {
     final query = foldBreedText(_query);
     // The free-text entry is always the last row, whatever was typed, so an
     // unlisted breed can be entered even when the search finds nothing.
-    final freeText = widget.options.where(isOtherBreedEntry).toList(growable: false);
+    final freeText = _options.where(isOtherBreedEntry).toList(growable: false);
     final matches = [
-      ...widget.options.where(
+      ..._options.where(
         (breed) => !isOtherBreedEntry(breed) && (query.isEmpty || breedMatchesQuery(breed, _query)),
       ),
       ...freeText,
@@ -1903,7 +2052,6 @@ class _BreedPickerSheetState extends State<_BreedPickerSheet> {
                       ? context.l10n.petsFormBreedSearchHint
                       : context.l10n.petsFormBreedSearchHintScientific,
                   prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
                 ),
               ),
             ),
@@ -1917,11 +2065,11 @@ class _BreedPickerSheetState extends State<_BreedPickerSheet> {
                             (index + 1 >= matches.length || !isPinnedBreedEntry(matches[index + 1]));
                         final tile = ListTile(
                           tileColor: pinned ? AppColors.secondarySoft.withValues(alpha: 0.35) : null,
-                          leading: pinned ? const Icon(Icons.pets_outlined, color: AppColors.secondaryStrong) : null,
+                          leading: pinned ? Icon(Icons.pets_outlined, color: AppColors.secondaryStrong) : null,
                           title: Text(
                             breed == 'Razza non specificata'
                                 ? context.l10n.petsBreedUnspecified
-                                : breed,
+                                : localizedBreedLabel(breed),
                             style: pinned ? const TextStyle(fontWeight: FontWeight.w600) : null,
                           ),
                           onTap: () => Navigator.of(context).pop(breed),

@@ -3,6 +3,7 @@
 Only the service-role backend can fetch these rows. No client request can select
 its own feature flags. New settings take effect across warm instances in <=15s.
 """
+
 from __future__ import annotations
 
 import logging
@@ -11,15 +12,20 @@ import time
 from typing import cast
 
 from packages.core.domain.subscription.limits import LIMITS_BY_PLAN, PlanLimits
-from packages.core.domain.subscription.pricing import configured_plan_limits
+from packages.core.domain.subscription.pricing import FEATURE_KEYS, configured_plan_limits
 from packages.shared.config.settings import Settings
 
 logger = logging.getLogger(__name__)
 
 _CLOSED = {
     name: PlanLimits(
-        max_pets=0, max_chats_per_pet=0, daily_questions=0,
-        max_devices=0, daily_sonnet_answers=0, source=name,
+        max_pets=0,
+        max_chats_per_pet=0,
+        monthly_questions=0,
+        weekly_questions=0,
+        max_devices=0,
+        monthly_sonnet_answers=0,
+        source=name,
     )
     for name in LIMITS_BY_PLAN
 }
@@ -52,13 +58,20 @@ class PricingLimitsCache:
                 response = (
                     build_supabase_client(self._settings)
                     .table("pricing_plan_features")
-                    .select("plan,feature,enabled,quota")
+                    .select("plan,feature,enabled,quota,updated_by")
                     .execute()
                 )
                 rows = response.data or []
                 if len(rows) != 15 or not all(isinstance(row, dict) for row in rows):
                     raise ValueError("Incomplete pricing feature catalogue")
-                loaded = configured_plan_limits(cast(list[dict[str, object]], rows))
+                # Unedited rows were seeded by an older pricing migration.
+                # Apply only intentional edits to quotas still enforced by main.
+                overrides = [
+                    row
+                    for row in cast(list[dict[str, object]], rows)
+                    if row.get("updated_by") is not None and row.get("feature") in FEATURE_KEYS
+                ]
+                loaded = configured_plan_limits(overrides)
             except Exception as exc:  # noqa: BLE001 - defensive entitlement fallback
                 message = str(exc)
                 # Deploy the migration before turning this feature on. On

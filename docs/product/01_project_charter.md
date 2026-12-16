@@ -1,5 +1,25 @@
 # 01 — Project Charter
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Charter di lancio proposto
+
+**Nome prodotto:** Quokka. Il repository mantiene il nome VET-APP.
+
+**Missione:** aiutare chi vive con un animale a capirlo e a gestirlo bene, con divulgazione basata su evidenze e posizioni ufficiali, nei cinque ambiti del [riposizionamento approvato](11_riposizionamento_consapevolezza_proprietario.md): etologia e comunicazione; relazione e convivenza; gestione quotidiana e benessere; salute e prevenzione; doveri e responsabilità. Non è un corso, non rilascia attestati e non sostituisce un professionista.
+
+**Obiettivo di questa fase:** validare il valore consumer con utenti reali e preparare una release sostenibile, sicura e distribuibile. Conservare il core loop profilo → domanda → risposta utile → memoria → reminder → ritorno. Il valore educativo deve emergere già al primo utilizzo.
+
+**Perimetro e piattaforme:** Flutter web e Android fanno parte della baseline osservata; iOS e distribuzione negli store sono obiettivi di release, non risultati già ottenuti. Il rilascio commerciale e i territori abilitati richiedono approvazione esplicita. Lo scope precedente (sola demo web) non è più il criterio corrente.
+
+**Non-obiettivi:** diagnosi, prescrizioni, certificazioni formative, piattaforma assicurativa, gestionale veterinario, apertura indiscriminata di nuove macrofunzionalità. Il Mercatino tra utenti, già presente nel codice, non coincide con un marketplace di prestazioni veterinarie.
+
+**Successo:** core loop provato senza assistenza, qualità e limiti dell'IA comprensibili, requisiti di release verificati, evidenze di utilizzo ricorrente e decisione documentata su beta e commercializzazione. Riferimenti: [scope](03_scope_mvp_v1.md), [DoD](22_definition_of_done.md), [piano di lancio](../launch/README.md).
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Nome di lavoro
 **VET APP**
 

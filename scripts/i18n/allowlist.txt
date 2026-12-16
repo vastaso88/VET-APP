@@ -5,11 +5,14 @@
 
 # Data lists (breeds, species): not translated, they are the stored values.
 lib/features/pets/domain/pet_breeds.dart
+lib/features/pets/domain/pet_breed_names_i18n.dart
 lib/features/pets/domain/pet_species_breeds.dart
 lib/features/pets/domain/fish_species.dart
 # News search words and off-topic filters per language (it, en, es, de, fr): they are
 # queries sent to Google News in the language of the edition, never shown to the owner.
 lib/features/pet_news/domain/pet_news_edition.dart
+# Names of the regions of each country, as the country writes them: the stored values of an event.
+lib/features/events/domain/event_regions.dart
 # Language names are written in their own language, never translated.
 lib/features/language/domain/app_language.dart
 # Brand and required map attribution are proper names, not translated copy.
@@ -32,7 +35,7 @@ lib/features/reminders/data/reminders_repository.dart :: 'Verifica intensità
 # Developer-only page, not linked from the app.
 lib/app/preview/maps_demo_page.dart
 # Technical id.
-lib/features/reminders/presentation/pages/reminders_pages.dart :: 'promemoria-$
+lib/features/reminders/presentation/widgets/reminder_form.dart :: 'promemoria-$
 # Backend Italian texts used as lookup keys (the user sees the localized key, not these).
 lib/features/nearby_places/data/radar_contributions_repository.dart
 # Proper name of a municipality (data source).

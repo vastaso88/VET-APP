@@ -1,22 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { requireAdminSession } from "../lib/admin-api";
 import { logout } from "../app/login/actions";
-
-const sections = [
-  { href: "/", label: "Overview" },
-  { href: "/users", label: "Users" },
-  { href: "/pets", label: "Pets" },
-  { href: "/moderation", label: "Moderation" },
-  { href: "/ai-usage", label: "Consumi IA" },
-  { href: "/age", label: "Closed by age" },
-  { href: "/billing", label: "Subscriptions" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/data/geographic", label: "Geographic data" },
-  { href: "/data/scientific", label: "Scientific data" },
-  { href: "/jobs", label: "Ingestion jobs" },
-];
+import { AdminSidebarNav } from "./admin-sidebar-nav";
 
 export async function AdminShell({
   title,
@@ -42,13 +28,7 @@ export async function AdminShell({
           </div>
         </div>
 
-        <nav className="sidebar-nav" aria-label="Admin navigation">
-          {sections.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <AdminSidebarNav />
 
         <div className="sidebar-foot">
           <span className="status-dot" />
