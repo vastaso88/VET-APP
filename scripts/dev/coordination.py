@@ -1,4 +1,5 @@
-"""Draft cooperative claim registry. Requires private VET-APP and isolated coordination branch."""
+"""Draft cooperative claim registry on an isolated coordination branch."""
+
 import argparse
 import base64
 import datetime as dt
@@ -8,7 +9,12 @@ import subprocess
 import uuid
 from typing import Any
 
-RESOURCES = set("mobile admin api core infra auth billing database ai config ci release-ios release-android documentation governance global".split())
+RESOURCES = set(
+    (
+        "mobile admin api core infra auth billing database ai config ci "
+        "release-ios release-android documentation governance global"
+    ).split()
+)
 AGENTS = set("ROB-01 ROB-02 ROB-03 ROB-04 FRA-01 FRA-02".split())
 BRANCH = "coordination"
 
@@ -31,6 +37,8 @@ def now() -> dt.datetime:
 def apply(state: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
     if state.get("version") != 1 or not isinstance(state.get("claims"), dict):
         raise ValueError("Invalid registry")
+    if state.get("active") is not True:
+        raise ValueError("Registry is not active")
     claims = state["claims"]
     key = str(args.issue)
     current = claims.get(key)
@@ -46,20 +54,35 @@ def apply(state: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
             if requested & held or "global" in requested or "global" in held:
                 raise ValueError("Resource already claimed")
         claims[key] = {
+            "actor": args.actor,
             "agent": args.agent,
             "session": args.session,
             "resources": sorted(requested),
             "expires_at": expiry,
         }
     else:
-        if not current or (current["agent"], current["session"]) != (
+        if not current or (current["actor"], current["agent"], current["session"]) != (
+            args.actor,
             args.agent,
             args.session,
         ):
             raise ValueError("Claim not owned by this session")
-        if args.command == "renew":
+        if args.command in {"renew", "check", "extend"}:
             if dt.datetime.fromisoformat(current["expires_at"]) <= now():
                 raise ValueError("Expired: human reconciliation required")
+            if args.command == "check":
+                return state
+            if args.command == "extend":
+                requested = set(args.resources) | set(current["resources"])
+                if not requested <= RESOURCES:
+                    raise ValueError("Unknown resources")
+                for other_key, other in claims.items():
+                    if other_key == key:
+                        continue
+                    held = set(other["resources"])
+                    if requested & held or "global" in requested or "global" in held:
+                        raise ValueError("Resource already claimed")
+                current["resources"] = sorted(requested)
             current["expires_at"] = expiry
         elif args.command == "release":
             del claims[key]
@@ -71,7 +94,9 @@ def apply(state: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["status", "claim", "renew", "release"])
+    parser.add_argument(
+        "command", choices=["status", "claim", "renew", "release", "check", "extend"]
+    )
     parser.add_argument("--issue", type=int)
     parser.add_argument("--agent", choices=sorted(AGENTS))
     parser.add_argument("--session")
@@ -82,13 +107,14 @@ def main() -> None:
         parser.error("Registry must use the approved VET-APP repository")
     endpoint = f"repos/{repo}/contents/locks.json"
     try:
-        if not gh(f"repos/{repo}").get("private"):
-            raise ValueError("VET-APP must be private")
         remote = gh(f"{endpoint}?ref={BRANCH}")
         state = json.loads(base64.b64decode(remote["content"]))
         if args.command == "status":
             print(json.dumps(state, indent=2))
             return
+        if not gh(f"repos/{repo}").get("permissions", {}).get("push"):
+            raise ValueError("GitHub write access required")
+        args.actor = gh("user")["login"]
         if not args.issue or args.issue <= 0 or not args.agent or not args.session:
             raise ValueError("Issue, agent and session required")
         if str(uuid.UUID(args.session)) != args.session:
@@ -100,6 +126,9 @@ def main() -> None:
             if "ready" not in {label["name"].lower() for label in issue["labels"]}:
                 raise ValueError("Issue must have the ready label")
         updated = apply(state, args)
+        if args.command == "check":
+            print(f"Active claim verified for issue {args.issue}")
+            return
         encoded = base64.b64encode(
             (json.dumps(updated, sort_keys=True, indent=2) + "\n").encode()
         ).decode()
@@ -118,7 +147,11 @@ def main() -> None:
         )
         print(f"Recorded {args.command} for issue {args.issue}")
     except (ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
-        parser.exit(1, f"STOP: registry operation failed ({type(exc).__name__}); reload status and reconcile before writing.\n")
+        parser.exit(
+            1,
+            f"STOP: registry operation failed ({type(exc).__name__}); "
+            "reload status and reconcile before writing.\n",
+        )
 
 
 if __name__ == "__main__":
