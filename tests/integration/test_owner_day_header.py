@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from apps.api.main import app
 from packages.bootstrap.container import get_container
-from packages.core.domain.llm_usage.models import owner_day
+from packages.core.domain.llm_usage.models import quota_day
 from packages.infrastructure.persistence.in_memory_repositories import InMemoryLlmUsageRepository
 
 OWNER = "demo-user"
@@ -48,7 +48,7 @@ def test_the_question_is_counted_under_the_day_of_the_phones_clock() -> None:
 
     assert _ask(client, pet_id, **{"X-UTC-Offset-Minutes": "840"}) == 200
 
-    assert _counted_days() == {owner_day(now, 840)}
+    assert _counted_days() == {quota_day(now, 840)}
 
 
 def test_without_the_header_the_day_is_the_utc_day() -> None:
@@ -58,7 +58,7 @@ def test_without_the_header_the_day_is_the_utc_day() -> None:
 
     assert _ask(client, pet_id) == 200
 
-    assert _counted_days() == {owner_day(now, 0)}
+    assert _counted_days() == {quota_day(now, 0)}
 
 
 @pytest.mark.parametrize("sent", ["abc", "9999", "61", "1e2", ""])
@@ -69,7 +69,7 @@ def test_a_header_that_is_not_believable_is_treated_as_utc(sent: str) -> None:
 
     assert _ask(client, pet_id, **{"X-UTC-Offset-Minutes": sent}) == 200
 
-    assert _counted_days() == {owner_day(now, 0)}
+    assert _counted_days() == {quota_day(now, 0)}
 
 
 def test_the_offset_of_one_request_does_not_leak_into_the_next() -> None:
@@ -80,7 +80,7 @@ def test_the_offset_of_one_request_does_not_leak_into_the_next() -> None:
     _ask(client, pet_id, **{"X-UTC-Offset-Minutes": "-720"})
     _ask(client, pet_id)
 
-    assert _counted_days() == {owner_day(now, -720), owner_day(now, 0)}
+    assert _counted_days() == {quota_day(now, -720), quota_day(now, 0)}
 
 
 def test_production_cors_lets_the_browser_send_the_header() -> None:

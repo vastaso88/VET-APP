@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:vet_app_mobile/app/router/app_router.dart';
 import 'package:vet_app_mobile/app/splash/app_preloader.dart';
 import 'package:vet_app_mobile/app/splash/splash_messages.dart';
@@ -22,10 +21,6 @@ Widget _harness(SplashPage splash) {
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
-
   testWidgets('teaser texts rotate every 2.5 s', (tester) async {
     final gate = Completer<void>();
     await tester.pumpWidget(
@@ -34,6 +29,8 @@ void main() {
           restoreSignedIn: () async => true,
           preload: () => gate.future,
           resolveDestination: () async => AppRouter.homeShell,
+          // Long enough to see three phrases (the real cap is shorter).
+          maxWait: const Duration(seconds: 10),
         ),
       ),
     );
@@ -142,13 +139,36 @@ void main() {
       ),
     );
 
-    await tester.pump(splashMinDisplay + const Duration(seconds: 2));
+    // Within the cap the logo waits for the preload...
+    await tester.pump(splashMinDisplay + const Duration(milliseconds: 500));
     expect(find.text('ROUTE:${AppRouter.homeShell}'), findsNothing);
 
     preload.complete();
     await tester.pump();
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.text('ROUTE:${AppRouter.homeShell}'), findsOneWidget);
+  });
+
+  testWidgets('slow network: the Home opens one second after the minimum time', (tester) async {
+    final never = Completer<void>();
+    await tester.pumpWidget(
+      _harness(
+        SplashPage(
+          restoreSignedIn: () async => true,
+          warmTab: () async => 0,
+          preload: () => never.future,
+          resolveDestination: () async => AppRouter.homeShell,
+        ),
+      ),
+    );
+
+    await tester.pump(splashMaxWait - const Duration(milliseconds: 200));
+    expect(find.text('ROUTE:${AppRouter.homeShell}'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('ROUTE:${AppRouter.homeShell}'), findsOneWidget);
+    expect(splashMaxWait - splashMinDisplay, const Duration(seconds: 1));
+    never.complete();
   });
 
   testWidgets('no network: after the cap the Home opens anyway', (tester) async {

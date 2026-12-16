@@ -24,14 +24,6 @@ class _Backend implements AccountDeletionRemoteDataSource {
     return Result.success(null);
   }
 
-  int pauseCalls = 0;
-
-  @override
-  Future<Result<DateTime?>> pause() async {
-    pauseCalls++;
-    return Result.success(null);
-  }
-
   @override
   Future<Result<DeletionStatus>> fetch() async =>
       Result.success(const DeletionStatus(pending: true, graceDays: 30));
@@ -88,7 +80,7 @@ void main() {
 
     Navigator.of(tester.element(find.byType(ResetPasswordPage))).pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Accedi con la stessa e-mail'));
+    await tester.tap(find.text('Accedi con la stessa email'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginPage), findsOneWidget);
   });

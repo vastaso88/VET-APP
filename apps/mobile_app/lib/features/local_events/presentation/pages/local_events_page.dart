@@ -32,6 +32,8 @@ import '../../../nearby_places/presentation/widgets/radar_map.dart';
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/empty_state.dart';
 
 /// "Vicino a me": the pet-related places around the user's Località in
 /// one page. Clinics, shops, dog parks and the other businesses come from
@@ -421,12 +423,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(context.l10n.localEventsTitle, style: AppTextStyles.title),
-      ),
+      appBar: PageHeader(title: context.l10n.localEventsTitle),
       body: SafeArea(
         child: FutureBuilder<_LocalEventsViewData?>(
           future: _dataFuture,
@@ -500,6 +497,21 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
 
     final clinics = entries.where((entry) => entry.category == RadarCategory.veterinary).toList();
     final services = entries.where((entry) => entry.category != RadarCategory.veterinary).toList();
+    // What the list says when it has nothing: the filter wording only when a
+    // filter other than «Tutti» is on; nothing when the clinics below have
+    // places, or when the radar did not answer (its status says why).
+    final filtered = _categories.isNotEmpty || _exoticOnly;
+    final radiusLabel = formatKilometersIn(_radiusKm, UnitSettingsStore.instance.system);
+    final String? noServicesLabel = clinics.isNotEmpty
+        ? null
+        : !filtered
+            ? (radar == null ? null : context.l10n.localEventsNoServicesNearby)
+            : _categories.contains(RadarCategory.veterinary) && !_exoticOnly
+                ? context.l10n.localEventsCategoryNone(
+                    context.l10n.localEventsClinicsHeader,
+                    radiusLabel,
+                  )
+                : context.l10n.localEventsNoServices;
 
     final mapItems = <RadarMapItem>[
       ...entries.map(
@@ -517,9 +529,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       onRefresh: _reload,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.md,
-          AppSpacing.xl,
+          AppSpacing.page,
+          0,
+          AppSpacing.page,
           AppSpacing.xxxl,
         ),
         children: [
@@ -571,6 +583,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           const SizedBox(height: AppSpacing.md),
           _ServicesByCategory(
             entries: services,
+            emptyLabel: noServicesLabel,
             selected: _categories.difference({RadarCategory.veterinary}),
             radiusKm: _radiusKm,
             openSection: _openSection,
@@ -584,7 +597,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
             ),
             onOpen: _openEntry,
           ),
-          if (_showsCategory(RadarCategory.veterinary))
+          // A section with nothing in it is not shown: «(0)» with an arrow
+          // only invited the owner to open an empty list.
+          if (_showsCategory(RadarCategory.veterinary) && clinics.isNotEmpty)
             _CollapsibleSection(
               category: RadarCategory.veterinary,
               title: context.l10n.localEventsCategoryCount(
@@ -871,26 +886,12 @@ class _NoLocationState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return CenteredPageState(
+      child: EmptyState(
+        title: context.l10n.localEventsNoLocationTitle,
+        text: context.l10n.localEventsNoLocationBody,
+        action: Column(
           children: [
-            const Icon(Icons.location_off_outlined, size: 48, color: AppColors.mutedText),
-            const SizedBox(height: AppSpacing.lg),
-            Text(
-              context.l10n.localEventsNoLocationTitle,
-              style: AppTextStyles.title,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              context.l10n.localEventsNoLocationBody,
-              style: AppTextStyles.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xl),
             FilledButton.icon(
               onPressed: onOpenSettings,
               icon: const Icon(Icons.settings_outlined),
@@ -1027,6 +1028,7 @@ class _EntryList extends StatelessWidget {
 class _ServicesByCategory extends StatelessWidget {
   const _ServicesByCategory({
     required this.entries,
+    required this.emptyLabel,
     required this.selected,
     required this.radiusKm,
     required this.openSection,
@@ -1039,6 +1041,10 @@ class _ServicesByCategory extends StatelessWidget {
 
   /// Sorted by distance.
   final List<_RadarEntry> entries;
+
+  /// Said when there is nothing to list and no category was picked; null says
+  /// nothing (see LocalEventsPage._buildContent).
+  final String? emptyLabel;
 
   /// Categories the user picked (clinics excluded: they have their own
   /// section). A picked category with nothing nearby still gets a line, so
@@ -1055,7 +1061,13 @@ class _ServicesByCategory extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty && selected.isEmpty) {
-      return Text(context.l10n.localEventsNoServices, style: AppTextStyles.bodySmall);
+      final label = emptyLabel;
+      if (label == null) return const SizedBox.shrink();
+      return Text(
+        label,
+        key: const ValueKey('radar-services-empty'),
+        style: AppTextStyles.bodySmall,
+      );
     }
     final groups = <Widget>[];
     for (final category in RadarCategory.values) {
@@ -1217,7 +1229,7 @@ class _ServiceRow extends StatelessWidget {
         formatDistance(entry.distanceMeters),
       ].join(' · '),
       leading: RadarCategoryBadge(category: entry.category, pending: pending),
-      trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
       onTap: onTap,
     );
   }
@@ -1256,7 +1268,7 @@ class _ClinicRow extends StatelessWidget {
             ),
           IconButton(
             tooltip: context.l10n.localEventsDirectionsTooltip(entry.title),
-            icon: const Icon(Icons.directions_outlined, color: AppColors.secondaryStrong),
+            icon: Icon(Icons.directions_outlined, color: AppColors.secondaryStrong),
             onPressed: () => openDirections(entry.location),
           ),
         ],

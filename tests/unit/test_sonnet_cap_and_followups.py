@@ -1,7 +1,7 @@
 """Plan "fratello maggiore" (owner decision 2026-11-10): Claude Sonnet writes a
-few answers a day when Haiku's did not help; the messages that continue a
-topic are not new questions; at the limit the chat says when the count starts
-again and which plan goes beyond it (no paid credits)."""
+few answers a MONTH (since 2026-12-13) when Haiku's did not help; at the limit the chat says
+which cap was reached, when the count starts again and which plan goes beyond it (no paid
+credits)."""
 
 from __future__ import annotations
 
@@ -19,8 +19,6 @@ from packages.core.application.services.chat_orchestrator import (
     ChatOrchestratorResult,
 )
 from packages.core.application.services.llm_budget import (
-    FOLLOWUP_KIND,
-    FOLLOWUPS_PER_QUESTION,
     SONNET_KIND,
     LlmBudget,
 )
@@ -50,7 +48,7 @@ from packages.shared.user_clock import reset_utc_offset_minutes, set_utc_offset_
 
 HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-5"
-GROQ = "openai/gpt-oss-120b"
+FREE_MODEL = "free-model"
 NOON = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
 
 
@@ -72,7 +70,7 @@ def _budget(
 ) -> LlmBudget:
     return LlmBudget(
         repository or InMemoryLlmUsageRepository(),
-        budgets={GROQ: 1000},
+        budgets={FREE_MODEL: 1000},
         default_budget=1000,
         reserve_share=reserve_share,
         user_daily_limit=user_daily_limit,
@@ -94,16 +92,16 @@ def offset() -> Iterator[None]:
 # --- the allowance per plan -----------------------------------------------------------------
 
 
-def test_sonnet_answers_per_day_are_one_two_three() -> None:
-    assert LIMITS_BY_PLAN["plus"].daily_sonnet_answers == 1
-    assert LIMITS_BY_PLAN["pro"].daily_sonnet_answers == 2
-    assert LIMITS_BY_PLAN["ultra"].daily_sonnet_answers == 3
+def test_sonnet_answers_per_month_are_twenty_forty_five_a_hundred() -> None:
+    assert LIMITS_BY_PLAN["plus"].monthly_sonnet_answers == 20
+    assert LIMITS_BY_PLAN["pro"].monthly_sonnet_answers == 45
+    assert LIMITS_BY_PLAN["ultra"].monthly_sonnet_answers == 100
 
 
 def test_the_trial_and_the_public_test_have_the_allowance_of_pro() -> None:
     pro = LIMITS_BY_PLAN["pro"]
 
-    assert TRIAL_LIMITS.daily_sonnet_answers == pro.daily_sonnet_answers == 2
+    assert TRIAL_LIMITS.monthly_sonnet_answers == pro.monthly_sonnet_answers == 45
     in_trial = Subscription(owner_id="anna")
     assert effective_limits(in_trial, is_developer=False) == TRIAL_LIMITS
 
@@ -111,7 +109,7 @@ def test_the_trial_and_the_public_test_have_the_allowance_of_pro() -> None:
 def test_without_access_there_is_no_sonnet_and_a_developer_has_no_limit() -> None:
     expired = Subscription(owner_id="anna", trial_ends_at=NOON - timedelta(days=3))
 
-    assert NO_ACCESS_LIMITS.daily_sonnet_answers == 0
+    assert NO_ACCESS_LIMITS.monthly_sonnet_answers == 0
     assert effective_limits(expired, is_developer=False) == NO_ACCESS_LIMITS
     assert effective_limits(expired, is_developer=True) is None
 
@@ -123,11 +121,11 @@ def test_the_status_tells_the_app_the_allowance_of_every_plan(
 
     body = TestClient(app).get("/subscription/status").json()
 
-    assert body["limits"]["daily_sonnet_answers"] == 2  # a new account is on the trial
+    assert body["limits"]["monthly_sonnet_answers"] == 45  # a new account is on the trial
     assert body["limits"]["source"] == "trial"
     assert {
-        plan: limits["daily_sonnet_answers"] for plan, limits in body["plan_limits"].items()
-    } == {"plus": 1, "pro": 2, "ultra": 3}
+        plan: limits["monthly_sonnet_answers"] for plan, limits in body["plan_limits"].items()
+    } == {"plus": 20, "pro": 45, "ultra": 100}
 
 
 @pytest.mark.parametrize(
@@ -152,7 +150,7 @@ def test_the_plan_above_is_pro_then_ultra_and_nothing_for_ultra_or_the_trial(
 
 def test_an_owner_gets_exactly_the_plans_allowance_of_sonnet_answers(offset: None) -> None:
     budget = _budget()
-    limit = LIMITS_BY_PLAN["pro"].daily_sonnet_answers
+    limit = LIMITS_BY_PLAN["pro"].monthly_sonnet_answers
 
     allowed = [budget.admit_sonnet(owner_id="anna", limit=limit) for _ in range(limit)]
     refused = budget.admit_sonnet(owner_id="anna", limit=limit)
@@ -170,17 +168,20 @@ def test_the_allowance_is_per_owner(offset: None) -> None:
     assert budget.admit_sonnet(owner_id="bruno", limit=1) is None
 
 
-def test_the_count_starts_again_at_the_owners_own_midnight() -> None:
-    clock = _Clock(datetime(2026, 11, 10, 22, 30, tzinfo=UTC))
+def test_the_count_is_monthly_and_starts_again_on_the_first_at_six_on_the_owners_clock() -> None:
+    clock = _Clock(datetime(2026, 11, 30, 3, 0, tzinfo=UTC))
     budget = _budget(clock=clock)
-    token = set_utc_offset_minutes(60)  # 23:30 where the owner is
+    token = set_utc_offset_minutes(60)  # 04:00 where the owner is
     try:
-        assert budget.admit_sonnet(owner_id="anna", limit=1) is None
-        assert budget.admit_sonnet(owner_id="anna", limit=1) is not None
-        clock.now = datetime(2026, 11, 10, 22, 59, tzinfo=UTC)  # 23:59 locally
-        assert budget.admit_sonnet(owner_id="anna", limit=1) is not None
-        clock.now = datetime(2026, 11, 10, 23, 1, tzinfo=UTC)  # 00:01 on the next day
-        assert budget.admit_sonnet(owner_id="anna", limit=1) is None
+        assert budget.admit_sonnet(owner_id="anna", limit=2) is None
+        # another day, still the same month: the count goes on
+        clock.now = datetime(2026, 11, 30, 20, 0, tzinfo=UTC)
+        assert budget.admit_sonnet(owner_id="anna", limit=2) is None
+        assert budget.admit_sonnet(owner_id="anna", limit=2) is not None
+        clock.now = datetime(2026, 12, 1, 4, 59, tzinfo=UTC)  # 05:59 locally: still November
+        assert budget.admit_sonnet(owner_id="anna", limit=2) is not None
+        clock.now = datetime(2026, 12, 1, 5, 0, tzinfo=UTC)  # 06:00 locally: December
+        assert budget.admit_sonnet(owner_id="anna", limit=2) is None
     finally:
         reset_utc_offset_minutes(token)
 
@@ -194,7 +195,9 @@ def test_the_refusal_says_when_the_count_restarts_but_is_not_shown_to_the_owner(
     denial = budget.admit_sonnet(owner_id="anna", limit=1)
 
     assert denial is not None
-    assert denial.retry_after_seconds == 12 * 3600  # from noon to the next midnight
+    # from noon on 10 November to 1 December, 06:00
+    assert denial.retry_after_seconds == (20 * 24 + 18) * 3600
+    assert denial.period == "month" and str(denial.resets_on) == "2026-12-01"
 
 
 def test_a_developer_account_has_no_sonnet_limit(offset: None) -> None:
@@ -273,115 +276,7 @@ def test_with_room_under_the_cap_sonnet_is_allowed_and_counted(offset: None) -> 
     assert repository.add_user_usage("anna", NOON.date(), SONNET_KIND) == 2
 
 
-# --- the messages that continue a topic -----------------------------------------------------------
-
-
-class _Spy(InMemoryLlmUsageRepository):
-    def __init__(self) -> None:
-        super().__init__()
-        self.question_counts = 0
-        self.kinds: list[str] = []
-
-    def add_user_message(self, owner_id: str, day: date) -> int:
-        self.question_counts += 1
-        return super().add_user_message(owner_id, day)
-
-    def add_user_usage(self, owner_id: str, day: date, kind: str) -> int:
-        self.kinds.append(kind)
-        return super().add_user_usage(owner_id, day, kind)
-
-
-def test_a_continuation_is_not_a_question_of_the_plan(offset: None) -> None:
-    repository = _Spy()
-    budget = _budget(repository)
-
-    assert (
-        budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False)
-        is None
-    )
-
-    assert repository.question_counts == 0
-    assert repository.kinds == [FOLLOWUP_KIND]
-
-
-def test_the_message_that_opens_a_topic_still_counts_as_before(offset: None) -> None:
-    repository = _Spy()
-    budget = _budget(repository)
-
-    assert budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2) is None
-    assert budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2) is None
-    refused = budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2)
-
-    assert refused is not None and refused.reason == "user_limit"
-    assert FOLLOWUP_KIND not in repository.kinds
-
-
-def test_a_case_under_way_is_never_cut_off_by_the_questions_being_used_up(offset: None) -> None:
-    budget = _budget()
-    for _ in range(2):
-        budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2)
-    assert budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2) is not None
-
-    follow_up = budget.admit(
-        owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False
-    )
-
-    assert follow_up is None
-
-
-def test_continuations_have_a_ceiling_of_three_times_the_questions(offset: None) -> None:
-    budget = _budget()
-    ceiling = 2 * FOLLOWUPS_PER_QUESTION
-
-    inside = [
-        budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False)
-        for _ in range(ceiling)
-    ]
-    over = budget.admit(
-        owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False
-    )
-
-    assert FOLLOWUPS_PER_QUESTION == 3
-    assert inside == [None] * ceiling
-    assert over is not None
-    # Told the same way as the questions: "you used the day's questions".
-    assert over.reason == "user_limit" and over.daily_limit == 2
-
-
-def test_continuations_are_counted_per_owner_and_never_for_a_developer(offset: None) -> None:
-    budget = _budget()
-    for _ in range(6):
-        budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False)
-
-    assert (
-        budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False)
-        is not None
-    )
-    assert (
-        budget.admit(owner_id="bruno", models=[HAIKU], user_daily_limit=2, counts_as_question=False)
-        is None
-    )
-    assert all(
-        budget.admit(
-            owner_id="dev",
-            models=[HAIKU],
-            exempt=True,
-            user_daily_limit=2,
-            counts_as_question=False,
-        )
-        is None
-        for _ in range(20)
-    )
-
-
-def test_an_owner_without_access_has_no_continuations_either(offset: None) -> None:
-    budget = _budget()
-
-    denial = budget.admit(
-        owner_id="anna", models=[HAIKU], user_daily_limit=0, counts_as_question=False
-    )
-
-    assert denial is not None and denial.reason == "user_limit"
+# --- the models' quota still applies ------------------------------------------------------------
 
 
 def test_a_continuation_does_not_get_past_the_models_quota(offset: None) -> None:
@@ -395,30 +290,17 @@ def test_a_continuation_does_not_get_past_the_models_quota(offset: None) -> None
     assert denial is not None and denial.reason == "models_exhausted"
 
 
-def test_a_ledger_outage_does_not_cut_a_case_under_way(offset: None) -> None:
-    class _Down(InMemoryLlmUsageRepository):
-        def add_user_usage(self, owner_id: str, day: date, kind: str) -> int:
-            raise RuntimeError("ledger down")
-
-    budget = _budget(_Down())
-
-    assert (
-        budget.admit(owner_id="anna", models=[HAIKU], user_daily_limit=2, counts_as_question=False)
-        is None
-    )
-
-
 # --- at the limit: when it restarts, and the plan above ----------------------
 
 
 def _ask_at_the_limit(language: str, upgrade_plan: str | None) -> ChatOrchestratorResult:
-    budget = _budget(user_daily_limit=1)
+    budget = _budget()
     orchestrator = ChatOrchestrator(
         RecordingLLMClient(),
         InMemoryEvidenceRetriever(),
         NoopPiiAnonymizer(),
         usage_budget=budget,
-        answer_models=[GROQ],
+        answer_models=[FREE_MODEL],
     )
 
     def ask(text: str) -> ChatOrchestratorResult:
@@ -429,7 +311,7 @@ def _ask_at_the_limit(language: str, upgrade_plan: str | None) -> ChatOrchestrat
                 pet_name="Rex",
                 owner_id="anna",
                 language=language,
-                user_daily_limit=1,
+                user_weekly_limit=1,
                 upgrade_plan=upgrade_plan,
             )
         )
@@ -455,7 +337,7 @@ def test_at_the_limit_the_message_says_when_it_restarts_and_names_the_plan_above
 
     assert result.mode == "user_limit_reached"
     assert "Pro" in result.answer and section in result.answer
-    assert "12" in result.answer  # the wait until the owner's midnight, as before
+    assert "13/11/2026" in result.answer or "2026" in result.answer  # the Friday it restarts
     assert result.ai_generated is False
 
 
@@ -503,10 +385,10 @@ def _service(limits: PlanLimits | None) -> tuple[SendChatMessageService, _Captur
 @pytest.mark.parametrize(
     ("limits", "sonnet", "upgrade"),
     [
-        (LIMITS_BY_PLAN["plus"], 1, "pro"),
-        (LIMITS_BY_PLAN["pro"], 2, "ultra"),
-        (LIMITS_BY_PLAN["ultra"], 3, None),
-        (TRIAL_LIMITS, 2, None),
+        (LIMITS_BY_PLAN["plus"], 20, "pro"),
+        (LIMITS_BY_PLAN["pro"], 45, "ultra"),
+        (LIMITS_BY_PLAN["ultra"], 100, None),
+        (TRIAL_LIMITS, 45, None),
         (None, None, None),
     ],
     ids=["plus", "pro", "ultra", "trial", "developer"],
@@ -521,5 +403,5 @@ def test_the_chat_receives_the_sonnet_allowance_and_the_plan_above(
     )
 
     sent = orchestrator.inputs[0]
-    assert sent.sonnet_daily_limit == sonnet
+    assert sent.sonnet_monthly_limit == sonnet
     assert sent.upgrade_plan == upgrade

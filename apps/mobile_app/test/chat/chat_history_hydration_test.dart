@@ -67,12 +67,27 @@ class _FakeRemote implements ChatRemoteDataSource {
             role: 'assistant',
             content: 'Da quando?',
             createdAt: DateTime.utc(2021, 1, 1, 0, 1),
+            aiGenerated: true,
           ),
         ],
       ),
       const RemoteConversation(id: 'c-orphan', petId: 'gone', title: 'x', messages: []),
     ]);
   }
+
+  // An older server: no light list, the whole history is read instead (QK-12 fallback).
+  @override
+  Future<Result<RemoteConversationPage>> fetchConversationSummaries({
+    int limit = 50,
+    String? cursor,
+  }) async =>
+      Result.failure(
+        const AppNetworkError(code: conversationSummariesUnsupportedCode, message: 'old'),
+      );
+
+  @override
+  Future<Result<RemoteConversation>> fetchConversation(String conversationId) async =>
+      Result.failure(const AppNetworkError(code: 'x', message: 'unused'));
 
   @override
   Future<Result<Map<String, String>>> fetchPetNamesById() async =>
@@ -153,6 +168,9 @@ void main() {
     expect(detail.messages.map((m) => m.text), ['Mangia poco', 'Da quando?']);
     expect(detail.messages.last.author, ChatMessageAuthor.assistant);
     expect(store.conversations.first.unreadCount, 0);
+    // The "Generato da IA" mark survives a reload (stored ai_generated flag).
+    expect(detail.messages.last.aiGenerated, isTrue);
+    expect(detail.messages.first.aiGenerated, isFalse);
   });
 
   test('hydrates once per owner and retries after a failure', () async {

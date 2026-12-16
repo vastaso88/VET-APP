@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -21,14 +20,16 @@ import '../../data/account_deletion_remote_data_source.dart';
 import '../../data/profile_photo_repository.dart';
 import '../widgets/account_page_scaffold.dart';
 import 'change_password_page.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// Account deletion (required by the App Store, Google Play and GDPR art. 17).
 /// The owner must type their password and tick that they understand; the
 /// backend then erases their data and the sign-in account.
-enum _Leave { pause, delete }
-
 class DeleteAccountPage extends StatefulWidget {
-  const DeleteAccountPage({super.key});
+  const DeleteAccountPage({super.key, this.deletionSource});
+
+  /// Where the period to change one's mind is read (tests pass a fake).
+  final AccountDeletionRemoteDataSource? deletionSource;
 
   @override
   State<DeleteAccountPage> createState() => _DeleteAccountPageState();
@@ -38,18 +39,22 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   final _formKey = GlobalKey<FormState>();
   final _password = TextEditingController();
 
-  /// Nothing is chosen at first: neither road is preselected (docs/auth/02).
-  _Leave? _choice;
-  bool _pausing = false;
   bool _understood = false;
   bool _deleting = false;
   String? _passwordError;
   String? _failure;
 
   /// The backend's period to change one's mind (a setting, read from there).
-  /// Null until known, and for an account closed for age, which is erased at
-  /// once with no period.
-  DeletionStatus? _period;
+  /// Until it answers, or if it cannot be reached, the default period is
+  /// shown, so the note is there from the first frame and the form does not
+  /// move when the answer arrives.
+  int _graceDays = DeletionStatus.defaultGraceDays;
+
+  /// True once the backend has answered with its period.
+  bool _periodFromServer = false;
+
+  /// An account closed for age is erased at once, with no period.
+  bool get _hasPeriod => AgeStore.instance.status.band != AgeBand.underMinimum;
 
   @override
   void initState() {
@@ -58,20 +63,23 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   }
 
   Future<void> _loadPeriod() async {
-    if (AgeStore.instance.status.band == AgeBand.underMinimum) return;
-    final result = await HttpAccountDeletionRemoteDataSource().fetch();
+    if (!_hasPeriod) return;
+    final source = widget.deletionSource ?? HttpAccountDeletionRemoteDataSource();
+    final result = await source.fetch();
     if (!mounted) return;
     result.fold(
-      onSuccess: (status) => setState(() => _period = status),
+      onSuccess: (status) => setState(() {
+        _graceDays = status.graceDays;
+        _periodFromServer = true;
+      }),
+      // The default note stays.
       onFailure: (_) {},
     );
   }
 
   /// The day the account would be erased if the owner confirmed now.
-  DateTime? _erasureDay() {
-    final period = _period;
-    return period == null ? null : DateTime.now().add(Duration(days: period.graceDays));
-  }
+  DateTime? _erasureDay() =>
+      _hasPeriod ? DateTime.now().add(Duration(days: _graceDays)) : null;
 
   @override
   void dispose() {
@@ -129,100 +137,9 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     );
   }
 
-  Future<void> _pause() async {
-    if (_pausing || _deleting) return;
-    final l10n = context.l10n;
-    setState(() {
-      _pausing = true;
-      _failure = null;
-    });
-    final result = await HttpAccountDeletionRemoteDataSource().pause();
-    if (!mounted) return;
-    await result.fold(
-      onSuccess: (deleteAfter) async {
-        // The account is inactive now: nothing of it stays on the phone, and the
-        // session that asked is refused by the server from here on.
-        unawaited(NotificationScheduler.instance.clearAll());
-        unawaited(PetPhotoRepository.clearLocalCaches());
-        ProfilePhotoRepository.clearLocalCache();
-        await const AuthRepositoryFactory().create().signOut();
-        if (!mounted) return;
-        final navigator = Navigator.of(context, rootNavigator: true);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.accountPauseDone(
-                formatAppDate(
-                  deleteAfter ?? DateTime.now().add(const Duration(days: 730)),
-                  appNumericDatePattern(),
-                ),
-              ),
-            ),
-          ),
-        );
-        navigator.pushNamedAndRemoveUntil(AppRouter.auth, (route) => false);
-      },
-      onFailure: (_) async => setState(() {
-        _pausing = false;
-        _failure = l10n.accountPauseFailed;
-      }),
-    );
-  }
-
-  Widget _choiceCard({
-    required _Leave value,
-    required String title,
-    required String body,
-    required Color accent,
-  }) {
-    final selected = _choice == value;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        onTap: _pausing || _deleting ? null : () => setState(() => _choice = value),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.large),
-            border: Border.all(
-              color: selected ? accent : AppColors.border,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: selected ? accent : AppColors.mutedText,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(title, style: AppTextStyles.title.copyWith(fontSize: 17)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(body, style: AppTextStyles.bodySmall),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // A closed account (declared age under the minimum) cannot pause: the server
-    // refuses everything but deleting itself, so the card is not offered.
-    final canPause = AgeStore.instance.status.band != AgeBand.underMinimum;
-
     return AccountPageScaffold(
       title: l10n.accountDeleteTitle,
       child: Form(
@@ -230,53 +147,16 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.accountLeaveQuestion, style: AppTextStyles.title),
-            const SizedBox(height: AppSpacing.md),
-            if (canPause) ...[
-              _choiceCard(
-                value: _Leave.pause,
-                title: l10n.accountPauseOptionTitle,
-                // The number is the server's setting; 24 only until it is read.
-                body: l10n.accountPauseOptionBody(_period?.pauseMaxMonths ?? 24),
-                accent: AppColors.primary,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            _choiceCard(
-              value: _Leave.delete,
-              title: l10n.accountDeleteOptionTitle,
-              body: l10n.accountDeleteOptionBody,
-              accent: AppColors.danger,
-            ),
-            if (_choice == _Leave.pause) ...[
-              const SizedBox(height: AppSpacing.lg),
-              if (_failure != null) ...[
-                Text(
-                  _failure!,
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              FilledButton(
-                onPressed: _pausing ? null : () => unawaited(_pause()),
-                child: _pausing ? const PetLoader.small() : Text(l10n.accountPauseSubmit),
-              ),
-            ],
-            if (_choice == _Leave.delete) ...[
+            ...[
             const SizedBox(height: AppSpacing.lg),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadii.large),
-                border: Border.all(color: AppColors.danger),
-              ),
+            AppCard(
+              borderColor: AppColors.danger,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded, color: AppColors.danger),
+                      Icon(Icons.warning_amber_rounded, color: AppColors.danger),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -294,11 +174,11 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                 ],
               ),
             ),
-            if (_period != null) ...[
+            if (_hasPeriod) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.accountDeletePeriodNote(
-                  _period!.graceDays,
+                  _graceDays,
                   formatAppDate(_erasureDay()!, appNumericDatePattern()),
                 ),
                 style: AppTextStyles.body.copyWith(color: AppColors.text),
@@ -336,7 +216,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               onPressed: _understood && !_deleting ? () => unawaited(_delete()) : null,
               child: _deleting ? const PetLoader.small() : Text(l10n.accountDeleteSubmit),
             ),
-            if (_period != null)
+            if (_periodFromServer)
               TextButton(
                 onPressed: _understood && !_deleting ? () => unawaited(_delete(immediate: true)) : null,
                 style: TextButton.styleFrom(foregroundColor: AppColors.danger),

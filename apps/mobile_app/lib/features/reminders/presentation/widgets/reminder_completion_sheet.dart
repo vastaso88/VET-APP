@@ -11,12 +11,15 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../medical_records/data/medical_records_repository.dart';
+import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../application/reminder_completion_service.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/reminder_category.dart';
 import '../../domain/reminder_completion.dart';
 import 'reminder_category_picker.dart';
+import 'reminder_postpone_sheet.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// What the owner answered to "Fatto?".
 sealed class ReminderAnswer {
@@ -40,16 +43,30 @@ class ReminderDone extends ReminderAnswer {
 }
 
 class ReminderPostponed extends ReminderAnswer {
-  const ReminderPostponed();
+  const ReminderPostponed(this.until);
+
+  /// The moment chosen in "Quando vuoi che te lo ricordi?".
+  final DateTime until;
 }
 
 class ReminderNotDone extends ReminderAnswer {
   const ReminderNotDone();
 }
 
+/// The animal's name for [reminder]: the one in the pet list by id first (a
+/// reminder read back from the server or a notification may carry no name),
+/// then the name saved on the reminder. Empty when neither is known.
+String reminderPetName(ReminderEntry reminder) {
+  final petId = reminder.petId;
+  final pet = petId == null ? null : PetDemoStore.instance.byId(petId);
+  return (pet?.name ?? reminder.petName).trim();
+}
+
 /// Asks "Fatto? Registralo nello storico" for [reminder] and carries out the
 /// answer (see [ReminderCompletionService]). Returns true when the reminder was
-/// dealt with (done or "non fatto"), false when postponed or dismissed.
+/// dealt with (done or "non fatto"), false when postponed (to the moment asked
+/// for by [askPostponeMoment]), dismissed, or a course still under way was
+/// answered "non fatto" (it keeps its days).
 ///
 /// Used by the reminders list and detail, the pet's Promemoria tab, the app's
 /// own question when a reminder falls due and the notification tap, so all of
@@ -58,6 +75,8 @@ Future<bool> askToCompleteReminder(
   BuildContext context,
   ReminderEntry reminder, {
   ReminderCompletionService? service,
+  DateTime Function() now = DateTime.now,
+  Future<bool> Function(ReminderEntry reminder)? alertsCanRing,
 }) async {
   final answer = await showModalBottomSheet<ReminderAnswer>(
     context: context,
@@ -67,7 +86,15 @@ Future<bool> askToCompleteReminder(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.large)),
     ),
-    builder: (_) => _CompletionSheet(reminder: reminder),
+    builder: (_) => _CompletionSheet(
+      reminder: reminder,
+      askPostpone: (sheetContext) => askPostponeMoment(
+        sheetContext,
+        reminder,
+        now: now,
+        alertsCanRing: alertsCanRing,
+      ),
+    ),
   );
   if (answer == null) return false;
 
@@ -86,15 +113,18 @@ Future<bool> askToCompleteReminder(
           subtype: answer.subtype,
           notes: answer.notes,
         );
-        message = record == null
+        final petName = reminderPetName(reminder);
+        message = record == null || petName.isEmpty
             ? l10n.remindersDoneMarked
-            : l10n.remindersDoneRecorded(reminder.petName);
+            : l10n.remindersDoneRecorded(petName);
       case ReminderNotDone():
-        await completion.dismiss(reminder);
-        message = l10n.remindersDoneDismissed;
-      case ReminderPostponed():
-        await completion.postpone(reminder);
-        message = l10n.remindersDonePostponed;
+        final closed = await completion.dismiss(reminder);
+        // A course still under way keeps its days: nothing was closed.
+        message = closed ? l10n.remindersDoneDismissed : l10n.remindersDoneCourseContinues;
+        handled = closed;
+      case ReminderPostponed(:final until):
+        await completion.postpone(reminder, until);
+        message = l10n.remindersPostponedTo(postponeMomentLabel(until, now()));
         handled = false;
     }
   } on MedicalRecordSaveException catch (error) {
@@ -105,13 +135,19 @@ Future<bool> askToCompleteReminder(
     handled = false;
   }
   AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+  if (answer is ReminderPostponed) {
+    // An hour was just chosen. Waited for, so that the next question of
+    // ReminderCompletionPrompter does not open over this window.
+    await maybeAskExactAlarmPermission(AppRouter.navigatorKey.currentContext);
+  }
   return handled;
 }
 
 class _CompletionSheet extends StatefulWidget {
-  const _CompletionSheet({required this.reminder});
+  const _CompletionSheet({required this.reminder, required this.askPostpone});
 
   final ReminderEntry reminder;
+  final Future<DateTime?> Function(BuildContext context) askPostpone;
 
   @override
   State<_CompletionSheet> createState() => _CompletionSheetState();
@@ -131,7 +167,9 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   @override
   void initState() {
     super.initState();
-    final pet = PetDemoStore.instance.byName(widget.reminder.petName);
+    final petId = widget.reminder.petId;
+    final pet = (petId == null ? null : PetDemoStore.instance.byId(petId)) ??
+        PetDemoStore.instance.byName(widget.reminder.petName);
     _offered = ReminderCategory.offeredFor(pet?.species, breed: pet?.breed);
     final current = widget.reminder.effectiveCategory;
     // A category that makes no sense for this animal (a vaccine for a fish)
@@ -183,11 +221,19 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     );
   }
 
+  /// "Rimanda": closing the choice without choosing leaves this sheet as it was.
+  Future<void> _postpone() async {
+    final until = await widget.askPostpone(context);
+    if (until == null || !mounted) return;
+    Navigator.of(context).pop(ReminderPostponed(until));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final reminder = widget.reminder;
     final clinical = _category.isClinical;
+    final petName = reminderPetName(reminder);
 
     return SafeArea(
       child: Padding(
@@ -201,13 +247,13 @@ class _CompletionSheetState extends State<_CompletionSheet> {
               Text(l10n.remindersDoneTitle, style: AppTextStyles.heading),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                reminder.petName.isEmpty ? reminder.title : '${reminder.title} · ${reminder.petName}',
+                petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
                 style: AppTextStyles.body,
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                clinical
-                    ? l10n.remindersDoneRecordHint(reminder.petName)
+                clinical && petName.isNotEmpty
+                    ? l10n.remindersDoneRecordHint(petName)
                     : l10n.remindersDonePlainHint,
                 style: AppTextStyles.bodySmall,
               ),
@@ -225,29 +271,35 @@ class _CompletionSheetState extends State<_CompletionSheet> {
               ),
               if (clinical) ...[
                 const SizedBox(height: AppSpacing.md),
-                _Label(l10n.remindersDoneFieldTitle),
-                TextField(controller: _title, decoration: _decoration()),
-                const SizedBox(height: AppSpacing.md),
-                _Label(l10n.remindersDoneFieldDate),
-                TypedDateField(
-                  controller: _date,
-                  onPick: _pickDate,
-                  pickIcon: const Icon(Icons.calendar_today_outlined,
-                      size: 18, color: AppColors.primary),
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                  decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
-                  onChanged: (_) {
-                    if (_dateError != null) setState(() => _dateError = null);
-                  },
+                AppField(
+                  label: l10n.remindersDoneFieldTitle,
+                  child: TextField(controller: _title, decoration: _decoration()),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                _Label(l10n.remindersDoneFieldNotes),
-                TextField(
-                  controller: _notes,
-                  minLines: 1,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: _decoration(),
+                AppField(
+                  label: l10n.remindersDoneFieldDate,
+                  child: TypedDateField(
+                    controller: _date,
+                    onPick: _pickDate,
+                    pickIcon: Icon(Icons.calendar_today_outlined,
+                        size: 18, color: AppColors.primary),
+                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                    decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
+                    onChanged: (_) {
+                      if (_dateError != null) setState(() => _dateError = null);
+                    },
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  label: l10n.remindersDoneFieldNotes,
+                  child: TextField(
+                    controller: _notes,
+                    minLines: 1,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: _decoration(),
+                  ),
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
@@ -265,7 +317,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(const ReminderPostponed()),
+                      onPressed: _postpone,
                       child: Text(l10n.remindersDonePostpone),
                     ),
                   ),
@@ -287,29 +339,5 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   InputDecoration _decoration({String? hint, String? error}) => InputDecoration(
         hintText: hint,
         errorText: error,
-        filled: true,
-        fillColor: AppColors.background,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          borderSide: const BorderSide(color: AppColors.border),
-        ),
-      );
-}
-
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Text(text, style: AppTextStyles.caption),
       );
 }

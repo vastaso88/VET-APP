@@ -26,13 +26,11 @@ enum _SaveOutcome { saved, failed, refusedByPlan }
 class PetSpeciesOption {
   const PetSpeciesOption({
     required this.label,
-    required this.avatarEmoji,
     required this.accentColor,
     required this.breeds,
   });
 
   final String label;
-  final String avatarEmoji;
   final Color accentColor;
   final List<String> breeds;
 }
@@ -51,7 +49,6 @@ class PetDemoStore {
   static final List<PetSpeciesOption> speciesOptions = [
     const PetSpeciesOption(
       label: 'Cane',
-      avatarEmoji: '🐶',
       accentColor: AppIdentityColors.tintGreen,
       breeds: [
         'Akita',
@@ -95,7 +92,6 @@ class PetDemoStore {
     ),
     const PetSpeciesOption(
       label: 'Gatto',
-      avatarEmoji: '🐱',
       accentColor: AppIdentityColors.tintAmber,
       breeds: [
         'Abissino',
@@ -127,31 +123,26 @@ class PetDemoStore {
     ),
     PetSpeciesOption(
       label: 'Piccoli mammiferi',
-      avatarEmoji: '🐹',
       accentColor: AppIdentityColors.tintYellow,
       breeds: smallMammalBreeds,
     ),
     PetSpeciesOption(
       label: 'Uccello',
-      avatarEmoji: '🦜',
       accentColor: AppIdentityColors.tintBlue,
       breeds: birdBreeds,
     ),
     PetSpeciesOption(
       label: 'Rettili e anfibi',
-      avatarEmoji: '🦎',
       accentColor: AppIdentityColors.tintOlive,
       breeds: reptileAmphibianBreeds,
     ),
     PetSpeciesOption(
       label: 'Pesce',
-      avatarEmoji: '🐠',
       accentColor: AppIdentityColors.tintTeal,
       breeds: aquariumFishSpecies,
     ),
     PetSpeciesOption(
       label: 'Altro',
-      avatarEmoji: '🐾',
       accentColor: AppIdentityColors.tintViolet,
       breeds: otherAnimalBreeds,
     ),
@@ -191,11 +182,19 @@ class PetDemoStore {
   /// [ensureHydrated] then refreshes them from the server. Does nothing when
   /// the store already holds pets or no owner is signed in.
   Future<void> restoreFromCache() async {
-    final ownerId = CurrentUser.get()?.id;
+    final ownerId = _ownerId();
     if (ownerId == null || _pets.isNotEmpty || _hydratedOwnerId == ownerId) return;
+    final generation = _generation;
     final rows = await _cache.read(ownerId);
-    // Re-check: the server answer may have landed while the disk was read.
-    if (rows == null || _pets.isNotEmpty || _hydratedOwnerId == ownerId) return;
+    // Re-check: the server answer may have landed while the disk was read, or
+    // the account may have signed out (a late disk read must not bring its pets back).
+    if (rows == null ||
+        generation != _generation ||
+        _ownerId() != ownerId ||
+        _pets.isNotEmpty ||
+        _hydratedOwnerId == ownerId) {
+      return;
+    }
     final cached = <PetProfile>[];
     for (final row in rows) {
       final item = _petFromRow(row);
@@ -218,30 +217,92 @@ class PetDemoStore {
   /// configured or the request fails — same best-effort-remote pattern as
   /// RemindersRepository.
   Future<void> ensureHydrated() {
-    final ownerId = CurrentUser.get()?.id;
+    final ownerId = _ownerId();
     if (ownerId == null || ownerId == _hydratedOwnerId) {
       return Future<void>.value();
     }
-    // Concurrent callers (splash preload, Home, Pets, walk widget...) share
-    // one in-flight query instead of each issuing their own.
-    return _hydrating ??= _hydrate(ownerId).whenComplete(() => _hydrating = null);
+    // Concurrent callers (splash preload, Home, Pets, walk widget, the chat...)
+    // share one in-flight query instead of each issuing their own.
+    final running = _hydrating;
+    if (running != null && _hydratingOwnerId == ownerId) return running;
+    final generation = _generation;
+    late final Future<void> started;
+    started = _hydrate(ownerId, generation).whenComplete(() {
+      // Only the newest read clears the marker: a read left over from an
+      // account that signed out must not hide the one of the next account.
+      if (identical(_hydrating, started)) _hydrating = null;
+    });
+    _hydrating = started;
+    _hydratingOwnerId = ownerId;
+    return started;
   }
 
   Future<void>? _hydrating;
+  String? _hydratingOwnerId;
 
-  Future<void> _hydrate(String ownerId) async {
+  /// Bumped by [reset]: an answer or a disk read that started before a
+  /// sign-out is dropped when it lands, so it never fills the next account.
+  int _generation = 0;
+
+  bool _lastHydrationFailed = false;
+
+  /// True when the last attempt to read this account's pets from the server
+  /// failed (offline, timeout, error). An empty list is NOT a failure: see
+  /// [syncedPetNamesById].
+  bool get lastHydrationFailed => _lastHydrationFailed;
+
+  /// Id -> name of the pets the server confirmed for the signed-in account
+  /// (Ricordi included, pets not yet saved on the server left out), shared with
+  /// the chat so the start reads the profiles once.
+  ///
+  /// `null` means "not known": still loading, the read failed, offline, nobody
+  /// signed in, or only the copy saved on the phone is on screen. An empty map
+  /// means the server really has no pet for this account.
+  Map<String, String>? syncedPetNamesById() {
+    final ownerId = _ownerId();
+    if (ownerId == null || ownerId != _hydratedOwnerId) return null;
+    return {
+      for (final pet in _pets)
+        if (!_unsynced.contains(pet.id) && pet.name.trim().isNotEmpty) pet.id: pet.name,
+    };
+  }
+
+  /// Waits for the (shared) read of the profiles, then answers like
+  /// [syncedPetNamesById]. Never throws.
+  Future<Map<String, String>?> loadSyncedPetNames() async {
+    await ensureHydrated();
+    return syncedPetNamesById();
+  }
+
+  /// Test seams: who is signed in, and what the server answers for the pets.
+  @visibleForTesting
+  String? Function()? debugOwnerId;
+
+  @visibleForTesting
+  Future<List<dynamic>> Function(String ownerId)? debugFetchRows;
+
+  String? _ownerId() => debugOwnerId != null ? debugOwnerId!() : CurrentUser.get()?.id;
+
+  Future<List<dynamic>?> _fetchRows(String ownerId) async {
+    final testRead = debugFetchRows;
+    if (testRead != null) return testRead(ownerId);
     final client = _resolveClient();
-    if (client == null) {
-      return;
-    }
+    if (client == null) return null;
+    final response = await client
+        .from('pet_profiles')
+        .select('*')
+        .eq('owner_id', ownerId)
+        .timeout(const Duration(seconds: 12));
+    return response as List<dynamic>;
+  }
+
+  Future<void> _hydrate(String ownerId, int generation) async {
+    bool outdated() => generation != _generation || _ownerId() != ownerId;
 
     try {
-      final response = await client
-          .from('pet_profiles')
-          .select('*')
-          .eq('owner_id', ownerId)
-          .timeout(const Duration(seconds: 12));
-      final rows = response as List<dynamic>;
+      final rows = await _fetchRows(ownerId);
+      if (rows == null) return; // no Supabase here: nothing to read
+      if (outdated()) return; // signed out (or another account) meanwhile
       final loaded = <PetProfile>[];
       for (final row in rows) {
         final pet = _petFromRow(row as Map<String, dynamic>);
@@ -256,6 +317,7 @@ class PetDemoStore {
       }
       _pets = loaded;
       _hydratedOwnerId = ownerId;
+      _lastHydrationFailed = false;
       changes.value++;
       unawaited(_cache.write(ownerId, [
         for (final row in rows) Map<String, dynamic>.from(row as Map),
@@ -263,6 +325,7 @@ class PetDemoStore {
     } catch (_) {
       // Leave the local/demo contents in place; retried next call since
       // _hydratedOwnerId wasn't set.
+      if (!outdated()) _lastHydrationFailed = true;
     }
   }
 
@@ -274,6 +337,9 @@ class PetDemoStore {
     _unsynced.clear();
     _hydratedOwnerId = null;
     _hydrating = null;
+    _hydratingOwnerId = null;
+    _generation++;
+    _lastHydrationFailed = false;
     changes.value++;
   }
 
@@ -296,9 +362,15 @@ class PetDemoStore {
   /// when the server refuses because the plan has no free place, the pet is put
   /// back as it was (nothing flagged, nothing lost, no message here: the caller
   /// explains) and the result is `refusedByPlan`.
+  ///
+  /// [discardOnRefusal] is for a pet that exists only because the owner has just
+  /// created it: when the plan refuses it (limit, no plan, ...) the refusal is
+  /// definitive, so the pet is removed again (memory, cache, unsynced flag) and
+  /// [PetCreateRefused] is thrown. Nothing stays on the phone, nothing is retried.
   Future<_SaveOutcome> _persistRemote(
     PetProfile pet, {
     PetProfile? revertOnPlanLimit,
+    bool discardOnRefusal = false,
   }) async {
     final testWrite = debugUpsertRow;
     final ownerId = CurrentUser.get()?.id ?? (testWrite != null ? 'test-owner' : null);
@@ -331,6 +403,14 @@ class PetDemoStore {
       return _SaveOutcome.saved;
     } catch (error) {
       final refusal = planRefusalFromError(error);
+      if (discardOnRefusal && refusal != null) {
+        _pets = [for (final item in _pets) if (item.id != pet.id) item];
+        _unsynced.remove(pet.id);
+        changes.value++;
+        _saveToCache();
+        applyPlanRefusal(refusal); // the paywall when no plan; a limit is worded by the page
+        throw PetCreateRefused(refusal);
+      }
       if (revertOnPlanLimit != null &&
           refusal?.kind == PlanRefusalKind.planLimitReached) {
         _lastPlanRefusalLimit = refusal?.limit;
@@ -485,7 +565,8 @@ class PetDemoStore {
       nextVisitLabel: (row['next_visit_label'] ?? '').toString(),
       avatarEmoji: (row['avatar_emoji'] ?? (name.isEmpty ? '' : name[0].toUpperCase())).toString(),
       accentColor: _colorFromValue(row['accent_color_value']) ?? option.accentColor,
-      identityColor: _colorFromValue(row['identity_color_value']) ?? option.accentColor,
+      identityColor:
+          _colorFromValue(row['identity_color_value']) ?? defaultIdentityColorForId(id),
       dogSizeCategory: row['dog_size_category'] as String?,
       isMemorial: row['is_memorial'] as bool? ?? false,
       memorialDate: parsePetBirthDateLabel(row['memorial_date_label'] as String?),
@@ -597,7 +678,11 @@ class PetDemoStore {
   /// bringing a pet back from Ricordi when the plan has no free place, or moving one
   /// to Ricordi when it is full. Then the pet stays as it was (this returns that
   /// copy) instead of being left "changed but not synced".
-  Future<PetProfile> upsert(PetProfile next, {PetProfile? revertOnPlanLimit}) async {
+  Future<PetProfile> upsert(
+    PetProfile next, {
+    PetProfile? revertOnPlanLimit,
+    bool discardOnRefusal = false,
+  }) async {
     _lastPlanRefusalLimit = null;
     // A pet in Ricordi: only its memorial fields change (as in the database).
     final stored = byId(next.id);
@@ -605,7 +690,11 @@ class PetDemoStore {
     _putLocal(pet);
     changes.value++;
     _saveToCache();
-    final outcome = await _persistRemote(pet, revertOnPlanLimit: revertOnPlanLimit);
+    final outcome = await _persistRemote(
+      pet,
+      revertOnPlanLimit: revertOnPlanLimit,
+      discardOnRefusal: discardOnRefusal,
+    );
     if (outcome == _SaveOutcome.refusedByPlan) return revertOnPlanLimit!;
     return pet;
   }
@@ -624,6 +713,16 @@ class PetDemoStore {
     }
   }
 
+  /// The pet's photo as the server already has it (see
+  /// [PetPhotoRepository.setProfile]): every page shows it at once.
+  void setPhotoLocal(String petId, String storagePath) {
+    final pet = byId(petId);
+    if (pet == null) return;
+    _putLocal(pet.copyWith(photoPath: storagePath, clearPhoto: true));
+    changes.value++;
+    _saveToCache();
+  }
+
   /// Applies a consent decision to the in-memory pet and notifies listeners,
   /// so the records tab and anything else showing the pet update at once.
   void setMedicalRecordConsentLocal(String petId, bool granted) {
@@ -636,25 +735,31 @@ class PetDemoStore {
 
   /// Reads this pet's consent from its Supabase row (the same data the backend
   /// stores in `pet_profiles.medical_record_consent`). Null when unavailable.
-  Future<bool?> fetchMedicalRecordConsent(String petId) async {
+  Future<bool?> fetchMedicalRecordConsent(String petId) async =>
+      (await readMedicalRecordConsent(petId)).granted;
+
+  /// Same read, but telling "the server answered, no decision yet" (`reachable`
+  /// true, `granted` null) from "could not read it" (`reachable` false): the
+  /// first used to be shown as a connection problem.
+  Future<({bool reachable, bool? granted})> readMedicalRecordConsent(String petId) async {
     final client = _resolveClient();
-    if (client == null) return null;
+    if (client == null) return (reachable: false, granted: null);
     try {
       final row = await client
           .from('pet_profiles')
           .select('medical_record_consent')
           .eq('id', petId)
           .maybeSingle();
-      return _grantedFromConsentJson(row?['medical_record_consent']);
+      return (reachable: true, granted: _grantedFromConsentJson(row?['medical_record_consent']));
     } catch (_) {
-      return null;
+      return (reachable: false, granted: null);
     }
   }
 
   /// The consent text version the app shows today (see
   /// medical_record_consent_card.dart and, on the backend,
   /// packages/core/domain/medical_record/consent_text.py).
-  static const _currentConsentVersion = 'v5';
+  static const _currentConsentVersion = 'v6';
 
   /// A decision taken under an earlier consent text counts as no decision
   /// (2026-10-06): the switch shows "off / not decided" and the owner
@@ -720,7 +825,7 @@ class PetDemoStore {
       medicalNote: medicalNote.trim().isEmpty ? appL10n.petsDemoNewProfileNote : medicalNote.trim(),
       healthBadge: '',
       nextVisitLabel: appL10n.petsDemoNextVisitToPlan,
-      avatarEmoji: name.trim().isEmpty ? option.avatarEmoji : name.trim()[0].toUpperCase(),
+      avatarEmoji: name.trim().isEmpty ? '' : name.trim()[0].toUpperCase(),
       accentColor: option.accentColor,
       identityColor: identityColor,
       photoBytes: photoBytes,
@@ -728,7 +833,7 @@ class PetDemoStore {
       habitat: habitat,
     );
 
-    return upsert(pet);
+    return upsert(pet, discardOnRefusal: true);
   }
 
   int _lastIdMicros = 0;
@@ -768,6 +873,17 @@ class PetDemoStore {
 }
 
 /// A pet change that did not reach the server. The message is shown to the owner.
+/// A new pet that the plan refused (pet limit reached, no plan): definitive, not a
+/// network failure. The pet was NOT kept anywhere on the phone.
+class PetCreateRefused implements Exception {
+  const PetCreateRefused(this.refusal);
+
+  final PlanAccessRefusal refusal;
+
+  @override
+  String toString() => 'PetCreateRefused(${refusal.kind.name})';
+}
+
 class PetSyncException implements Exception {
   const PetSyncException(this.message);
 

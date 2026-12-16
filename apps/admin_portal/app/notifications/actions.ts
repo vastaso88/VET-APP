@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { authenticatedAdminRequest } from "../../lib/admin-api";
+import { authenticatedAdminRequest } from "../../lib/admin-api-core";
 
 const path = "/admin/notifications";
 

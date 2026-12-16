@@ -1,4 +1,9 @@
 import logging
+import re
+import threading
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 
 from pydantic import BaseModel
@@ -14,15 +19,18 @@ from packages.core.application.ports.weight_measurement_repository import (
 from packages.core.application.services.chat_orchestrator import (
     ChatOrchestrator,
     ChatOrchestratorInput,
+    ChatOrchestratorResult,
 )
+from packages.core.application.services.llm_budget import is_our_failure
+from packages.core.application.services.message_claims import MessageClaims
 from packages.core.application.services.reminder_context_retriever import (
     ReminderContextRetriever,
 )
-from packages.core.application.services.safety_gate import SafetyGate
 from packages.core.domain.age.models import AgeBand, band_for
 from packages.core.domain.common.language import normalize_language
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import (
+    LIMIT_NOTICE_KIND,
     ChatMessage,
     Conversation,
     history_without_record,
@@ -45,15 +53,24 @@ from packages.core.domain.pet_profile.body_condition import (
 )
 from packages.core.domain.pet_profile.memorial import ensure_not_in_memories
 from packages.core.domain.pet_profile.models import PetProfile
-from packages.core.domain.pet_profile.species import normalize_species
 from packages.core.domain.pet_profile.weight_measurement import (
+    WeightDiarySpan,
     format_date_it,
+    weight_diary_span,
+    weight_history_for_prompt,
     weight_label_with_date,
 )
+from packages.core.domain.safety.bitten_person import a_person_was_bitten
 from packages.core.domain.safety.clarification_fit import describes_a_grave_picture
-from packages.core.domain.safety.first_aid import describes_fume_distress, describes_heat_distress
-from packages.core.domain.safety.triage_clarification import requires_immediate_escalation
-from packages.core.domain.subscription.limits import EMERGENCY_CHATS_ABOVE_PET_LIMIT, PlanLimits
+from packages.core.domain.safety.exposure import is_exposure
+from packages.core.domain.safety.harmful_requests import (
+    CHAT_LIMIT_TEXTS,
+    LIMIT_TEXTS,
+    MONTHLY_LIMIT_TEXTS,
+    QUOTA_TEXTS,
+    WEEKLY_LIMIT_TEXTS,
+)
+from packages.core.domain.subscription.limits import PlanLimits
 from packages.shared.errors.base import ConversationLimitError, ValidationError
 
 logger = logging.getLogger(__name__)
@@ -62,6 +79,84 @@ logger = logging.getLogger(__name__)
 # resend the entire history). SituationModelBuilder itself only looks at
 # the last 6, so this is a generous ceiling, not the real working window.
 MAX_HISTORY_MESSAGES = 12
+
+
+# What the orchestrator answers when it could not answer: the provider failed (the text says
+# so and the model is a guard, not a model), or the day's quota ended mid-turn.
+_UNANSWERED_MODELS = frozenset({"natural-answer-guard", "evidence-guard"})
+# Except this one: the sources were searched and none was about the question.
+_ANSWERED_STATES = frozenset({ConversationState.INSUFFICIENT_EVIDENCE})
+# The weighings the chat reads (oldest first): about a year of monthly ones.
+_WEIGHINGS_FOR_THE_CHAT = 12
+
+# A daily limit refused the turn (the plan's questions, or this chat's): the reply is a notice.
+LIMIT_REACHED_MODE = "user_limit_reached"
+_UNANSWERED_MODES = frozenset({"quota_exhausted", LIMIT_REACHED_MODE})
+
+
+def not_answered(result: ChatOrchestratorResult) -> bool:
+    """True for a result that is an apology or a refusal rather than an answer: only what the
+    owner actually received counts against their daily questions."""
+    if result.mode in _UNANSWERED_MODES:
+        return True
+    return result.model in _UNANSWERED_MODELS and result.state not in _ANSWERED_STATES
+
+
+def _limit_refusal_pattern(template: str) -> re.Pattern[str]:
+    parts = re.split(r"\{[a-z_]+\}", template.strip())
+    return re.compile(".+?".join(re.escape(part) for part in parts), re.DOTALL)
+
+
+# The refusals a limit writes, in every language: a refused message saved before the mark
+# existed (collaudo round 2, Sarah: refused at 21:38, still raised in new chats at 22:21) is
+# known by the reply that refused it.
+_LIMIT_REFUSALS = [
+    _limit_refusal_pattern(text)
+    for texts in (
+        CHAT_LIMIT_TEXTS,
+        LIMIT_TEXTS,
+        MONTHLY_LIMIT_TEXTS,
+        WEEKLY_LIMIT_TEXTS,
+        QUOTA_TEXTS,
+    )
+    for text in texts.values()
+]
+
+
+def is_limit_refusal(text: str) -> bool:
+    return any(pattern.match(text.strip()) for pattern in _LIMIT_REFUSALS)
+
+
+def without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
+    return _without_refused_turns(messages)
+
+
+def _without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
+    """The conversation without the owner's messages a limit refused and the refusal that
+    answered each (collaudo round 2, K15; Orchestrator's decision: a refused message is not read
+    by the chat, in this conversation or in the others; the owner writes it again when the limit
+    starts again). Marked by the server, or, saved before the mark, known by the refusal."""
+    kept: list[ChatMessage] = []
+    refused = False
+    for index, message in enumerate(messages):
+        following = messages[index + 1] if index + 1 < len(messages) else None
+        if message.role == "user":
+            refused = bool(message.refused_by_limit) or (
+                following is not None
+                and following.role == "assistant"
+                and is_limit_refusal(following.content)
+            )
+            if not refused:
+                kept.append(message)
+        elif refused:
+            refused = False  # the refusal that answered it goes too
+        elif not is_limit_refusal(message.content):
+            kept.append(message)
+    return kept
+
+
+def _aware(moment: datetime) -> datetime:
+    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
 
 
 def owner_names_for_anonymization(display_name: str | None, *, pet_name: str) -> list[str]:
@@ -106,6 +201,9 @@ class SendChatMessageInput(BaseModel):
     client_message_id: str | None = None
     # Language of the reply (see packages.core.domain.common.language).
     language: str = "it"
+    # The owner's country (two upper-case letters, from the app's language variant), or None
+    # from an older app: only which laws fit (source_fit). Never stored, logged or in a prompt.
+    country: str | None = None
 
 
 class SendChatMessageOutput(BaseModel):
@@ -128,6 +226,47 @@ class SendChatMessageOutput(BaseModel):
     awaiting_medical_record_consent: bool = False
     awaiting_safety_clarification: bool = False
     safety_clarification_category: str | None = None
+
+
+class _InFlightMessages:
+    """One lock per (owner, client_message_id) while a message is being answered (QK-03).
+
+    A duplicate of a message still being answered (the app's retry after its timeout, a
+    double tap) used to find nothing stored, call the model again and, for a new chat, open
+    a second conversation. It now waits for the first request to finish and then finds the
+    saved answer: the same reply id, no second model call.
+
+    Limits, on purpose: the registry lives in this process, so two duplicates served by
+    different serverless instances at the very same moment are not caught (a durable guard
+    needs a unique key in the database); and a duplicate that waits longer than
+    [wait_seconds] goes on and answers, as before, rather than hang the app.
+    """
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._entries: dict[tuple[str, str], tuple[threading.Lock, list[int]]] = {}
+
+    @contextmanager
+    def hold(self, owner_id: str, client_message_id: str, wait_seconds: float) -> Iterator[bool]:
+        key = (owner_id, client_message_id)
+        with self._guard:
+            lock, users = self._entries.setdefault(key, (threading.Lock(), [0]))
+            users[0] += 1
+        acquired = lock.acquire(timeout=wait_seconds)
+        try:
+            yield acquired
+        finally:
+            if acquired:
+                lock.release()
+            with self._guard:
+                users[0] -= 1
+                if users[0] == 0:
+                    self._entries.pop(key, None)
+
+
+_IN_FLIGHT = _InFlightMessages()
+# How long a duplicate waits for the first copy of its message to be answered.
+DUPLICATE_WAIT_SECONDS = 45.0
 
 
 def _last_activity(conversation: Conversation) -> datetime:
@@ -153,6 +292,10 @@ class SendChatMessageService:
         account_age_repository: AccountAgeRepository | None = None,
         photo_reading_enabled: bool = True,
         recent_other_chats: bool = False,
+        message_claims: MessageClaims | None = None,
+        in_flight: _InFlightMessages | None = None,
+        quota_refund: Callable[[], object] | None = None,
+        quota_commit: Callable[[], object] | None = None,
     ) -> None:
         self._repository = repository
         # Plan 08, v2 only (CHAT_ANSWER_V2): the last lines of the pet's other recent
@@ -176,56 +319,133 @@ class SendChatMessageService:
         self._owner_limits = owner_limits
         # None: no age is ever declared here, every owner is treated as an adult.
         self._account_age_repository = account_age_repository
-        # False: photos are saved but never read (VISION_PROVIDER=off, or no
-        # Groq production vision model: docs/compliance/19).
+        # False: photos are saved but never read (what production does).
         self._photo_reading_enabled = photo_reading_enabled
+        # QK-03b: the reservation shared by every instance (None: only the lock below).
+        self._message_claims = message_claims
+        # The lock inside this process; a test gives each simulated instance its own.
+        self._in_flight = in_flight or _IN_FLIGHT
+        # Gives back the daily allowances counted for this request (LlmBudget
+        # .refund_request_quota_uses) when the turn ends without an answer.
+        self._quota_refund = quota_refund
+        # Makes the counted allowances final once the answer is stored: nothing that happens
+        # afterwards (a 500 building the response, the client gone) can give them back.
+        self._quota_commit = quota_commit
 
     _MAX_OTHER_PETS = 12
 
-    _OTHER_CHATS_WINDOW = timedelta(hours=72)
+    # A case opened in another chat is raised once, in the first reply of a new one, and
+    # only while it is fresh (collaudo, wave 1: the chocolate of one chat came back as
+    # "call the vet now" at the head of every reply of another, for hours).
+    _OTHER_CHATS_WINDOW = timedelta(hours=24)
     _OTHER_CHATS_MAX = 2  # conversations
     _OTHER_CHATS_LINES = 2  # last messages of each, after the owner's first one
 
-    def _recent_other_chat_lines(
-        self, conversation: Conversation, record_allowed: bool, now: datetime
-    ) -> list[ChatMessage]:
-        """The owner's first line and the last two lines of the pet's OTHER conversations of
-        the last 72 hours, oldest first: a serious case opened there stays known in a new
-        chat. Same owner, same pet, the same consent rule as the history; nothing beyond
-        what the app already stores."""
+    def _recent_others(self, conversation: Conversation, now: datetime) -> list[Conversation]:
+        """The pet's OTHER conversations of the window, oldest first: one bounded read per turn.
+        Empty with the switch off or when the read fails (the answer never fails on it)."""
         if not self._recent_other_chats:
             return []
         try:
+            # QK-11: a bounded read (this owner, this pet, not this chat, active in the window)
+            # instead of every conversation of the pet; two spare rows in case the stored
+            # last-message date is stale. The same checks as before still apply below.
             others = [
                 c
-                for c in self._repository.list_by_pet(conversation.pet_id)
+                for c in self._repository.list_recent_for_context(
+                    conversation.owner_id,
+                    conversation.pet_id,
+                    exclude_conversation_id=conversation.id,
+                    active_since=now - self._OTHER_CHATS_WINDOW,
+                    limit=self._OTHER_CHATS_MAX + 2,
+                )
                 if c.id != conversation.id
                 and c.owner_id == conversation.owner_id
+                and c.pet_id == conversation.pet_id
                 and c.messages
                 and now - _last_activity(c) <= self._OTHER_CHATS_WINDOW
             ]
         except Exception:  # noqa: BLE001 - the answer never fails on this context
             return []
         others.sort(key=_last_activity)
+        return others
+
+    def _recent_other_chat_lines(
+        self,
+        conversation: Conversation,
+        record_allowed: bool,
+        now: datetime,
+        others: list[Conversation] | None = None,
+    ) -> list[ChatMessage]:
+        """The owner's first line and the last two lines of the pet's OTHER conversations of
+        the last 24 hours, oldest first, for the FIRST reply of a new conversation only: a
+        serious case opened there is raised once. Same owner, same pet, the same consent
+        rule as the history; nothing beyond what the app already stores."""
+        if not self._recent_other_chats:
+            return []
+        if any(m.role == "assistant" for m in conversation.messages):
+            return []  # this conversation has already had its first reply
+        if others is None:
+            others = self._recent_others(conversation, now)
         lines: list[ChatMessage] = []
         for other in others[-self._OTHER_CHATS_MAX :]:
-            messages = other.messages
+            messages = _without_refused_turns(other.messages)
             if not record_allowed:
                 messages = history_without_record(
                     messages, conversation_had_consent=other.medical_record_consent is True
                 )
             # The owner's first message is where the case was described (round 4c: the lily
             # was in it, the last two lines only spoke of a medicine); then the last lines.
-            first = next((m for m in messages if m.role == "user"), None)
+            # Only the owner's own words (collaudo round 2, Toby and Biscuit after giro 2c): a
+            # reply written before the refused-message fix had repeated a refused message, and it
+            # carried it into every new chat. A case comes from what the owner wrote.
+            # Retry of giro 17: a person bitten or scratched there is not this animal's health
+            # case, and its recall closed a reply about a scratch; it stays in what the chat
+            # counts as told (`_other_chats_owner_words`), never in what is sent.
+            # ...unless the same line also tells a grave sign or something eaten by the animal
+            owner_lines = [
+                m
+                for m in messages
+                if m.role == "user"
+                and (
+                    not a_person_was_bitten(m.content)
+                    or describes_a_grave_picture(m.content)
+                    or is_exposure(m.content)
+                )
+            ]
+            first = owner_lines[0] if owner_lines else None
             chosen = [first] if first is not None else []
-            chosen += [m for m in messages[-self._OTHER_CHATS_LINES :] if m is not first]
+            chosen += [m for m in owner_lines[-self._OTHER_CHATS_LINES :] if m is not first]
             lines += [m for m in chosen if now - m.created_at <= self._OTHER_CHATS_WINDOW]
         return lines
+
+    def _other_chats_owner_words(
+        self, others: list[Conversation], record_allowed: bool, now: datetime
+    ) -> list[str]:
+        """Everything the owner wrote about this pet in its other recent chats (not only for the
+        first reply, and never a message a limit refused), for what the chat counts as told:
+        K25 (collaudo round 2, 22:36) made a new chat say «non hai descritto convulsioni» to an
+        owner who had written them an hour before in another chat. Read here only, never sent."""
+        words: list[str] = []
+        for other in others:
+            messages = _without_refused_turns(other.messages)
+            if not record_allowed:
+                messages = history_without_record(
+                    messages, conversation_had_consent=other.medical_record_consent is True
+                )
+            words += [
+                m.content
+                for m in messages
+                if m.role == "user" and now - m.created_at <= self._OTHER_CHATS_WINDOW
+            ]
+        return words
 
     def _other_pets(self, owner_id: str, pet_id: str) -> list[str]:
         """The owner's other animals, name and species only ("Orlando (Gatto,
         Europeo)"): the chat knows they exist without asking. Never their
-        notes, records or health, which follow each pet's own consent."""
+        notes, records or health, which follow each pet's own consent. Never a
+        pet in Ricordi (3/12/2026): nothing of it reaches the AI provider, the
+        same rule that refuses its vet summary."""
         try:
             pets = self._pet_profile_repository.list_by_owner(owner_id)
         except Exception:  # noqa: BLE001 - a nicety: the chat answers without it
@@ -233,7 +453,10 @@ class SendChatMessageService:
         return [
             f"{pet.name} ({', '.join(part for part in (pet.species, pet.breed) if part)})"
             for pet in pets
-            if pet.id != pet_id and pet.owner_id == owner_id and pet.name.strip()
+            if pet.id != pet_id
+            and pet.owner_id == owner_id
+            and not pet.is_memorial
+            and pet.name.strip()
         ][: self._MAX_OTHER_PETS]
 
     @staticmethod
@@ -245,7 +468,8 @@ class SendChatMessageService:
         revoked), the turns written while it was are left out (Orchestrator
         decision 2026-11-16): a revocation also stops what the chat already
         said about the record from leaving again."""
-        history = conversation.messages[:-1]
+        # a message a limit refused is not read again, in this chat either (K15)
+        history = _without_refused_turns(conversation.messages[:-1])
         if not record_allowed:
             history = history_without_record(
                 history, conversation_had_consent=conversation.medical_record_consent is True
@@ -276,8 +500,35 @@ class SendChatMessageService:
             except Exception:
                 latest = None
             if latest is not None:
-                return weight_label_with_date(latest, today)
+                # how long ago, computed here (Luca: a weighing of two days before was «di ieri»)
+                days = (today - latest.measured_at).days
+                ago = (
+                    " (today)"
+                    if days == 0
+                    else " (yesterday)"
+                    if days == 1
+                    else f" ({days} days before today)"
+                    if days > 1
+                    else ""
+                )
+                return weight_label_with_date(latest, today) + ago
         return pet_profile.weight_label
+
+    def _weight_history(
+        self, owner_id: str, pet_profile: PetProfile, today: date
+    ) -> tuple[str | None, WeightDiarySpan | None]:
+        """The last weighings, oldest first, with the change between them (F06), and the period
+        that change belongs to. The caller asks for it only with the record consent: the chat
+        knows the latest weight without it."""
+        if self._weight_measurement_repository is None:
+            return None, None
+        try:
+            measurements = self._weight_measurement_repository.recent_for_pet(
+                owner_id, pet_profile.id, _WEIGHINGS_FOR_THE_CHAT
+            )
+            return weight_history_for_prompt(measurements, today), weight_diary_span(measurements)
+        except Exception:
+            return None, None
 
     def _body_condition_context(
         self, owner_id: str, pet_profile: PetProfile, today: date
@@ -314,16 +565,64 @@ class SendChatMessageService:
         # Past chats of a pet in Ricordi stay readable; no new messages.
         ensure_not_in_memories(pet_profile)
 
+        if not data.client_message_id:
+            return self._answer_new_message(data, pet_profile)
+        # The same message twice at once waits for the first to be answered (see
+        # _InFlightMessages); then the retry below finds it stored.
+        with self._in_flight.hold(data.owner_id, data.client_message_id, DUPLICATE_WAIT_SECONDS):
+            return self._answer_new_message(data, pet_profile)
+
+    def _answer_new_message(
+        self, data: SendChatMessageInput, pet_profile: PetProfile
+    ) -> SendChatMessageOutput:
+        # The conversations that can hold this message are read ONCE and serve both the
+        # retry check and the loading of the chat (QK-03: they used to be read twice).
+        candidates = self._load_candidates(data)
+
         # A retry of a message this server already answered (the app gave up
         # waiting, the answer was stored anyway — 2026-10-07): hand back that
         # answer. No second model call, no duplicate turn, and for a new chat
         # no second conversation.
-        replay = self.already_answered(data)
+        replay = self.already_answered(data, candidates)
         if replay is not None:
             return replay
 
-        conversation = self._load_or_create_conversation(data, pet_profile)
-        return self.respond_in(conversation, data, pet_profile)
+        conversation = self._load_or_create_conversation(data, pet_profile, candidates)
+        claims = self._message_claims
+        if claims is None or not data.client_message_id:
+            return self.respond_in(conversation, data, pet_profile)
+
+        # QK-03b: the same message may be in flight on ANOTHER instance. Reserved before the
+        # model is called; a duplicate waits and gets the stored answer. The reservation is a
+        # lock only: the replay is always read from the stored conversation.
+        replay, claim = claims.acquire(
+            data.owner_id,
+            data.client_message_id,
+            conversation.id,
+            lambda: self.already_answered(data),
+            wait_seconds=DUPLICATE_WAIT_SECONDS,
+        )
+        if replay is not None:
+            return replay
+        try:
+            output = self.respond_in(conversation, data, pet_profile)
+        except BaseException:
+            # A failed request must not leave the retry waiting on its reservation.
+            if claim is not None:
+                claims.release(claim)
+            raise
+        if claim is not None:
+            claims.answered(claim, output.reply.id)
+        return output
+
+    def _load_candidates(self, data: SendChatMessageInput) -> list[Conversation]:
+        """The stored conversations that could hold this message: the one it names, or the
+        pet's conversations for a new chat. Not filtered by owner here: each user of the
+        list does it."""
+        if data.conversation_id:
+            stored = self._repository.get(data.conversation_id)
+            return [stored] if stored is not None else []
+        return self._repository.list_by_pet(data.pet_id)
 
     def respond_in(
         self,
@@ -333,7 +632,27 @@ class SendChatMessageService:
     ) -> SendChatMessageOutput:
         """Adds the owner's message to [conversation] (already loaded, and
         possibly changed by the caller — see EditChatMessageService), answers
-        it through the usual path and stores the result."""
+        it through the usual path and stores the result.
+
+        The question counted for this turn is settled HERE, by the service, whoever calls it
+        (a new message or an edited one) and whether or not the client is still connected (a
+        client that hangs up does not stop this work, and nothing outside gives back for a
+        client that left): given back if the turn fails through our fault or the provider's,
+        final once the answer is stored."""
+        try:
+            return self._respond_in(conversation, data, pet_profile)
+        except BaseException as exc:
+            if self._quota_refund is not None and is_our_failure(exc):
+                self._quota_refund()
+            raise
+
+    def _respond_in(
+        self,
+        conversation: Conversation,
+        data: SendChatMessageInput,
+        pet_profile: PetProfile | None = None,
+    ) -> SendChatMessageOutput:
+        turn_started_at = time.monotonic()
         if pet_profile is None:
             pet_profile = self._pet_profile_repository.get(conversation.pet_id)
             if pet_profile is None:
@@ -342,6 +661,9 @@ class SendChatMessageService:
         ensure_not_in_memories(pet_profile)
         attachment = self._resolve_attachment(data, pet_profile)
         photo_context = attachment.analysis if attachment is not None else None
+        # The questions this chat already holds today, from what the server stored (before this
+        # message is added): the chat's own allowance (Pro: 15 a day per chat) never relies on
+        # a number the app sends.
         user_message = ChatMessage(
             role="user",
             content=data.user_message.strip(),
@@ -379,9 +701,19 @@ class SendChatMessageService:
             if record_allowed and self._reminder_context_retriever is not None
             else None
         )
+        reminders_withheld = not record_allowed and self._reminder_context_retriever is not None
+        # one bounded read of the pet's other recent chats for this turn (K25: what is told)
+        now = datetime.now(UTC)
+        others = self._recent_others(conversation, now)
+        weight_history, weight_span = (
+            self._weight_history(data.owner_id, pet_profile, today)
+            if record_allowed
+            else (None, None)
+        )
 
         orchestrator_result = self._orchestrator.answer(
             ChatOrchestratorInput(
+                turn_started_at=turn_started_at,
                 user_message=data.user_message.strip(),
                 species=pet_profile.species,
                 pet_name=pet_profile.name,
@@ -392,20 +724,29 @@ class SendChatMessageService:
                 birth_date_label=pet_profile.birth_date_label,
                 sex=pet_profile.sex,
                 weight_label=self._weight_label(data.owner_id, pet_profile, today),
+                weight_history=weight_history,
+                weight_span=weight_span,
                 dog_size_category=pet_profile.dog_size_category,
                 is_sterilized=pet_profile.is_sterilized,
                 body_condition=body_condition,
                 body_condition_as_of=body_condition_as_of,
                 activity_level=pet_profile.activity_level,
                 reminders_context=reminders_context,
+                reminders_withheld=reminders_withheld,
+                notes_withheld=not record_allowed,
+                weighings_withheld=(
+                    not record_allowed and self._weight_measurement_repository is not None
+                ),
                 language=normalize_language(data.language),
+                country=data.country,
                 owner_id=data.owner_id,
                 owner_is_minor=self._owner_is_minor(data.owner_id, today),
                 other_pets=self._other_pets(data.owner_id, pet_profile.id),
                 quota_exempt=(getattr(data, "owner_email", None) or "").strip().lower()
                 in self._quota_exempt_emails,
-                user_daily_limit=plan_limits.daily_questions if plan_limits else None,
-                sonnet_daily_limit=(plan_limits.daily_sonnet_answers if plan_limits else None),
+                user_monthly_limit=plan_limits.monthly_questions if plan_limits else None,
+                user_weekly_limit=plan_limits.weekly_questions if plan_limits else None,
+                sonnet_monthly_limit=(plan_limits.monthly_sonnet_answers if plan_limits else None),
                 upgrade_plan=plan_limits.upgrade_to if plan_limits else None,
                 escalate_health=conversation.escalate_next_health,
                 awaiting_anamnesis=conversation.awaiting_anamnesis,
@@ -428,8 +769,9 @@ class SendChatMessageService:
                 # structured summary of everything older forward.
                 conversation_history=self._history_for_provider(conversation, record_allowed),
                 recent_other_chats=self._recent_other_chat_lines(
-                    conversation, record_allowed, datetime.now(UTC)
+                    conversation, record_allowed, now, others=others
                 ),
+                other_chats_owner_words=self._other_chats_owner_words(others, record_allowed, now),
                 situation_model=conversation.situation_model,
                 interview_turns_used=conversation.interview_turns_used,
                 medical_record_consent=medical_record_consent,
@@ -438,6 +780,18 @@ class SendChatMessageService:
                 safety_clarification_category=conversation.safety_clarification_category,
             )
         )
+        # The question the turn counted is written on the owner's message, for the chat's own
+        # count. Not for an apology instead of an answer: the owner received nothing, so the
+        # question is given back (the account's count and the chat's alike).
+        if not_answered(orchestrator_result):
+            if self._quota_refund is not None:
+                # Provider down, models out of quota: not counted against the owner.
+                self._quota_refund()
+            if orchestrator_result.mode in _UNANSWERED_MODES:
+                # K15: refused by a limit, never remembered by the pet's other chats
+                user_message.refused_by_limit = True
+        elif orchestrator_result.question_counted:
+            user_message.counted_as_question = True
         reply = ChatMessage(
             role="assistant",
             content=orchestrator_result.answer,
@@ -446,6 +800,14 @@ class SendChatMessageService:
             # Written with the record readable (granted before, or in this very
             # turn): never resent after a revocation.
             record_shared=record_allowed or orchestrator_result.medical_record_consent is True,
+            other_chat_reminder=orchestrator_result.other_chat_reminder or None,
+            # The app's notice of a daily limit, also when it reads the history after a restart.
+            kind=LIMIT_NOTICE_KIND if orchestrator_result.mode == LIMIT_REACHED_MODE else None,
+            resets_at=(
+                orchestrator_result.limit_resets_at
+                if orchestrator_result.mode == LIMIT_REACHED_MODE
+                else None
+            ),
         )
         conversation.messages.append(reply)
         conversation.awaiting_anamnesis = orchestrator_result.awaiting_anamnesis
@@ -482,6 +844,9 @@ class SendChatMessageService:
         else:
             stored_conversation = self._repository.save(conversation)
             self._link_attachment(attachment, stored_conversation)
+        if self._quota_commit is not None:
+            # The answer is stored: the question is spent, whatever happens next.
+            self._quota_commit()
         return SendChatMessageOutput(
             conversation=stored_conversation,
             reply=reply,
@@ -503,14 +868,18 @@ class SendChatMessageService:
             safety_clarification_category=orchestrator_result.safety_clarification_category,
         )
 
-    def already_answered(self, data: SendChatMessageInput) -> SendChatMessageOutput | None:
+    def already_answered(
+        self,
+        data: SendChatMessageInput,
+        candidates: list[Conversation] | None = None,
+    ) -> SendChatMessageOutput | None:
+        """The stored answer to a message this server already answered (same
+        client_message_id, same owner), or None. [candidates] are the conversations already
+        read by the caller; without them they are read here."""
         if not data.client_message_id:
             return None
-        if data.conversation_id:
-            stored = self._repository.get(data.conversation_id)
-            candidates = [stored] if stored is not None else []
-        else:
-            candidates = self._repository.list_by_pet(data.pet_id)
+        if candidates is None:
+            candidates = self._load_candidates(data)
         for conversation in candidates:
             if conversation.owner_id != data.owner_id:
                 continue
@@ -551,10 +920,14 @@ class SendChatMessageService:
         if self._attachment_repository is None:
             raise ValidationError("attachments are not enabled for this deployment")
         attachment = self._attachment_repository.get(data.attachment_id)
-        if attachment is None:
+        # An attachment of another owner (or of another pet of this owner) answers exactly like
+        # one that does not exist (K28).
+        if (
+            attachment is None
+            or attachment.owner_id != data.owner_id
+            or attachment.pet_id != pet_profile.id
+        ):
             raise ValidationError("attachment not found")
-        if attachment.owner_id != data.owner_id or attachment.pet_id != pet_profile.id:
-            raise ValidationError("attachment does not belong to this pet")
         return attachment
 
     def _link_attachment(
@@ -581,18 +954,21 @@ class SendChatMessageService:
                     logger.warning("chat attachment not linked to its conversation")
 
     def _load_or_create_conversation(
-        self, data: SendChatMessageInput, pet_profile: PetProfile | None = None
+        self,
+        data: SendChatMessageInput,
+        pet_profile: PetProfile | None = None,
+        candidates: list[Conversation] | None = None,
     ) -> Conversation:
+        if candidates is None:
+            candidates = self._load_candidates(data)
         if data.conversation_id:
-            stored = self._repository.get(data.conversation_id)
+            stored = candidates[0] if candidates else None
             if stored and stored.owner_id == data.owner_id and stored.pet_id == data.pet_id:
                 return migrate_legacy_title(stored)
             raise ValidationError("conversation not found")
 
         existing_for_pet = [
-            conversation
-            for conversation in self._repository.list_by_pet(data.pet_id)
-            if conversation.owner_id == data.owner_id
+            conversation for conversation in candidates if conversation.owner_id == data.owner_id
         ]
         # With a plan the plan decides (Plus 2, Pro 4, Ultra 6): the setting is only the
         # fallback where no plan is wired. Taking the smaller of the two kept Ultra at 4
@@ -603,19 +979,6 @@ class SendChatMessageService:
         else:
             max_per_pet = self._max_active_conversations_per_pet
         if len(existing_for_pet) >= max_per_pet:
-            if existing_for_pet and self._is_an_emergency(data.user_message, pet_profile):
-                # An emergency never waits for a free slot (synthetic users
-                # 2026-11-07 P5, 2026-11-16 giro 2): it gets a chat of its own, a few
-                # above the limit, so it is neither refused nor buried in an old
-                # chat about something else. Past that allowance it goes on in the
-                # chat used last.
-                if len(existing_for_pet) < max_per_pet + EMERGENCY_CHATS_ABOVE_PET_LIMIT:
-                    return Conversation(
-                        owner_id=data.owner_id,
-                        pet_id=data.pet_id,
-                        title=title_from_message(data.user_message),
-                    )
-                return migrate_legacy_title(max(existing_for_pet, key=_last_activity))
             pet_name = pet_profile.name if pet_profile is not None else ""
             raise ConversationLimitError(
                 translate(
@@ -627,20 +990,6 @@ class SendChatMessageService:
             owner_id=data.owner_id,
             pet_id=data.pet_id,
             title=title_from_message(data.user_message),
-        )
-
-    @staticmethod
-    def _is_an_emergency(message: str, pet_profile: PetProfile | None) -> bool:
-        species = pet_profile.species if pet_profile is not None else "other"
-        lowered = message.lower()
-        # The grave pictures and a heatstroke too (Pricing, synthetic users round 2):
-        # the wider this is, the less the per-pet chat limit can ever weigh.
-        return (
-            bool(SafetyGate().evaluate(lowered, species=species))
-            or requires_immediate_escalation(lowered)
-            or describes_a_grave_picture(message)
-            or describes_heat_distress(message)
-            or (normalize_species(species) == "bird" and describes_fume_distress(message))
         )
 
     def _persist_pet_level_consent(self, pet_profile: PetProfile, granted: bool | None) -> None:

@@ -16,10 +16,14 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../chat/data/chat_attachment_remote_data_source.dart';
 import '../../../pets/data/pet_demo_store.dart';
+import '../../../pets/domain/pet_models.dart';
 import '../../data/medical_record_file_cache.dart';
 import '../../data/medical_records_repository.dart';
 import '../../domain/record_category.dart';
 import '../record_category_labels.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// Adds an entry to a pet's cartella clinica, or edits the details of one.
 ///
@@ -39,11 +43,16 @@ class MedicalRecordUploadPage extends StatefulWidget {
   const MedicalRecordUploadPage({
     super.key,
     required this.petName,
+    this.petId,
     this.initialCategory = RecordCategory.document,
     this.existing,
   });
 
   final String petName;
+
+  /// The pet's id for a new entry; an edited one keeps its own. Preferred over
+  /// [petName] everywhere (two pets may share a name).
+  final String? petId;
   final RecordCategory initialCategory;
   final MedicalRecordEntry? existing;
 
@@ -69,7 +78,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   /// The categories that make sense for this animal (no vaccines for a fish),
   /// plus the one already chosen, so editing an old entry never drops its category.
   List<RecordCategory> get _offeredCategories {
-    final pet = PetDemoStore.instance.byName(widget.petName);
+    final pet = _pet;
     return [
       for (final category in RecordCategory.values)
         if (category == _category || category.isOfferedFor(pet?.species, breed: pet?.breed))
@@ -83,6 +92,16 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   bool _suggestionDismissed = false;
 
   bool get _editing => widget.existing != null;
+
+  String? get _petId => widget.existing?.petId ?? widget.petId;
+
+  /// The animal this entry is for: by id, by name only when no id was given.
+  PetProfile? get _pet {
+    final store = PetDemoStore.instance;
+    final id = _petId;
+    // A known id never falls back to the name: that could be the other pet.
+    return id == null ? store.byName(widget.petName) : store.byId(id);
+  }
 
   static const _imageExtensions = {'jpg', 'jpeg', 'png', 'webp'};
 
@@ -191,7 +210,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
     String? rejectionMessage;
     if (picked != null && bytes != null && _isUploadableFile(picked)) {
       await PetDemoStore.instance.ensureHydrated();
-      final petId = PetDemoStore.instance.byName(widget.petName)?.id;
+      final petId = _petId ?? _pet?.id;
       if (petId == null) {
         uploadFailed = true;
       } else {
@@ -199,6 +218,8 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
           petId: petId,
           imageBytes: bytes,
           fileName: picked.name,
+          // Read by the AI provider only with the consent to the record.
+          purpose: 'medical_record',
         );
         result.fold(
           onSuccess: (uploaded) {
@@ -291,6 +312,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
     final record = MedicalRecordEntry(
       id: id,
       petName: widget.petName,
+      petId: _petId ?? _pet?.id,
       title: _titleOrFileName,
       subtitle: picked == null
           ? ''
@@ -416,7 +438,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final picked = _picked;
-    final consentPet = _editing ? null : PetDemoStore.instance.byName(widget.petName);
+    final consentPet = _editing ? null : _pet;
     final suggestion =
         _category == RecordCategory.document && !_suggestionDismissed
         ? suggestCategoryFromTitle(_titleController.text)
@@ -424,13 +446,8 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(
-          _editing ? l10n.medEditDetailsTitle : _category.newEntryTitle(l10n),
-        ),
+      appBar: PageHeader(
+        title: _editing ? l10n.medEditDetailsTitle : _category.newEntryTitle(l10n),
       ),
       body: SafeArea(
         child: Column(
@@ -438,9 +455,9 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.page,
+                  0,
+                  AppSpacing.page,
                   AppSpacing.lg,
                 ),
                 child: Form(
@@ -461,7 +478,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                         const SizedBox(height: AppSpacing.md),
                       ],
                       const SizedBox(height: AppSpacing.xs),
-                      _FieldLabel(l10n.medFieldCategory),
+                      FieldLabel(l10n.medFieldCategory),
                       Wrap(
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
@@ -479,7 +496,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                               ),
                               selectedColor: AppColors.primary,
                               backgroundColor: AppColors.surface,
-                              side: const BorderSide(color: AppColors.border),
+                              side: BorderSide(color: AppColors.borderStrong),
                               showCheckmark: false,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(
@@ -491,33 +508,37 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                       ),
                       if (_category.subtypes.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        _FieldLabel(l10n.medFieldType),
-                        DropdownButtonFormField<String?>(
-                          initialValue: _subtype,
-                          isExpanded: true,
-                          decoration: _decoration(),
-                          items: [
-                            DropdownMenuItem<String?>(
-                              value: null,
-                              child: Text(l10n.medFieldTypeNone),
-                            ),
-                            for (final key in _category.subtypes)
+                        AppField(
+                          label: l10n.medFieldType,
+                          child: DropdownButtonFormField<String?>(
+                            initialValue: _subtype,
+                            isExpanded: true,
+                            decoration: _decoration(),
+                            items: [
                               DropdownMenuItem<String?>(
-                                value: key,
-                                child: Text(recordSubtypeLabel(l10n, key)),
+                                value: null,
+                                child: Text(l10n.medFieldTypeNone),
                               ),
-                          ],
-                          onChanged: (value) =>
-                              setState(() => _subtype = value),
+                              for (final key in _category.subtypes)
+                                DropdownMenuItem<String?>(
+                                  value: key,
+                                  child: Text(recordSubtypeLabel(l10n, key)),
+                                ),
+                            ],
+                            onChanged: (value) =>
+                                setState(() => _subtype = value),
+                          ),
                         ),
                       ],
                       const SizedBox(height: AppSpacing.lg),
-                      _FieldLabel(l10n.medFieldTitle),
-                      TextField(
-                        controller: _titleController,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: _decoration(),
-                        onChanged: (_) => _titleEdited = true,
+                      AppField(
+                        label: l10n.medFieldTitle,
+                        child: TextField(
+                          controller: _titleController,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _decoration(),
+                          onChanged: (_) => _titleEdited = true,
+                        ),
                       ),
                       if (suggestion != null) ...[
                         const SizedBox(height: AppSpacing.sm),
@@ -532,24 +553,26 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                         ),
                       ],
                       const SizedBox(height: AppSpacing.lg),
-                      _FieldLabel(l10n.medFieldEventDate),
-                      TypedDateField(
-                        controller: _dateController,
-                        validator: _validateDate,
-                        onPick: _pickDate,
-                        pickIcon: const Icon(
-                          Icons.calendar_today_outlined,
-                          size: 18,
-                          color: AppColors.secondaryStrong,
+                      AppField(
+                        label: l10n.medFieldEventDate,
+                        child: TypedDateField(
+                          controller: _dateController,
+                          validator: _validateDate,
+                          onPick: _pickDate,
+                          pickIcon: Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: AppColors.secondaryStrong,
+                          ),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.text,
+                          ),
+                          decoration: _decoration(hint: l10n.medDatePlaceholder),
                         ),
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.text,
-                        ),
-                        decoration: _decoration(hint: l10n.medDatePlaceholder),
                       ),
                       if (!_editing) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        _FieldLabel(l10n.medFieldFile),
+                        FieldLabel(l10n.medFieldFile),
                         if (picked == null)
                           _PickArea(onTap: _pickFile)
                         else
@@ -559,13 +582,15 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                           ),
                       ],
                       const SizedBox(height: AppSpacing.lg),
-                      _FieldLabel(l10n.medFieldNotes),
-                      TextField(
-                        controller: _notesController,
-                        minLines: 3,
-                        maxLines: 6,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: _decoration(hint: l10n.medFieldNotesHint),
+                      AppField(
+                        label: l10n.medFieldNotes,
+                        child: TextField(
+                          controller: _notesController,
+                          minLines: 3,
+                          maxLines: 6,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: _decoration(hint: l10n.medFieldNotesHint),
+                        ),
                       ),
                     ],
                   ),
@@ -584,7 +609,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                 child: FilledButton(
                   onPressed: _canSave ? _save : null,
                   child: _saving
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: PetLoader.small(color: AppColors.onPrimary),
@@ -602,37 +627,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
   }
 }
 
-InputDecoration _decoration({String? hint}) {
-  OutlineInputBorder border() => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadii.medium),
-    borderSide: const BorderSide(color: AppColors.border),
-  );
-  return InputDecoration(
-    hintText: hint,
-    filled: true,
-    fillColor: AppColors.surface,
-    contentPadding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.lg,
-      vertical: AppSpacing.md,
-    ),
-    border: border(),
-    enabledBorder: border(),
-  );
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Text(text, style: AppTextStyles.caption),
-    );
-  }
-}
+InputDecoration _decoration({String? hint}) => InputDecoration(hintText: hint);
 
 /// "Looks like an exam — file it as one?": a proposal from the title, never
 /// applied without the owner's tap.
@@ -664,7 +659,7 @@ class _SuggestionBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.lightbulb_outline_rounded,
             size: 18,
             color: AppColors.secondaryStrong,
@@ -673,10 +668,10 @@ class _SuggestionBanner extends StatelessWidget {
           Expanded(child: Text(text, style: AppTextStyles.caption)),
           TextButton(onPressed: onApply, child: Text(applyLabel)),
           IconButton(
+            tooltip: context.l10n.commonClose,
             onPressed: onDismiss,
             icon: const Icon(Icons.close_rounded, size: 18),
             color: AppColors.mutedText,
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -691,56 +686,45 @@ class _PickArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.large),
-            border: Border.all(color: AppColors.border),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      width: double.infinity,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.secondarySoft,
+              borderRadius: BorderRadius.circular(AppRadii.medium),
+            ),
+            child: Icon(
+              Icons.upload_file_outlined,
+              size: 22,
+              color: AppColors.secondaryStrong,
+            ),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySoft,
-                  borderRadius: BorderRadius.circular(AppRadii.medium),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.medicalUploadPickPrompt,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.upload_file_outlined,
-                  size: 22,
-                  color: AppColors.secondaryStrong,
+                Text(
+                  context.l10n.medicalUploadPickHint,
+                  style: AppTextStyles.caption,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.medicalUploadPickPrompt,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.text,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      context.l10n.medicalUploadPickHint,
-                      style: AppTextStyles.caption,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -754,14 +738,8 @@ class _PickedFileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
       child: Row(
         children: [
           Container(
@@ -771,7 +749,7 @@ class _PickedFileCard extends StatelessWidget {
               color: AppColors.secondarySoft,
               borderRadius: BorderRadius.circular(AppRadii.medium),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.description_outlined,
               color: AppColors.primary,
             ),

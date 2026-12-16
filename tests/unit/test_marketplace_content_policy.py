@@ -26,7 +26,7 @@ from packages.shared.errors.base import ValidationError
         "Chiamami al 3331234567 o scrivi a davide@example.com",
         "Tel. 333 123 4567",
         "+39 02 1234567 dopo le 18",
-        "scrivimi: mario.rossi@gmail.com",
+        "scrivimi: mario.rossi@example.org",
         "instagram @milo_il_beagle",
         "vedi www.esempio.it",
         "https://esempio.com/annuncio",
@@ -72,7 +72,7 @@ def test_medicines_are_recognised(title: str, description: str | None) -> None:
 @pytest.mark.parametrize(
     "title, description",
     [
-        ("Collare antipulci nuovo", "Mai aperto"),
+        ("Pettine antipulci nuovo", "Mai aperto"),
         ("Integratore per articolazioni", "Scaduto nel 2027"),
         ("Shampoo delicato", None),
         ("Crocchette ipoallergeniche 12 kg", "Ricetta speciale del produttore senza cereali"),

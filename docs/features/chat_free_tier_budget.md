@@ -1,5 +1,9 @@
 # Chat sul free tier di Groq: misura, budget e degrado graziosa
 
+> **Nota storica.** Dal 25/11/2026 Groq non c'è più (decisione del proprietario): Claude è l'unico
+> fornitore, senza riserva. Il registro dei consumi, il tetto in euro e i limiti per proprietario
+> restano; le catene di modelli, le quote in token di Groq e le loro variabili no.
+
 Build 32 (2026-10-14). Decisione dell'utente: la chat resta su Groq gratuito. Il free
 tier conta i token **al giorno e per modello, per tutta l'organizzazione** (non per
 chiave): il 2026-10-05 una sola esecuzione della valutazione ha esaurito la quota e la
@@ -135,8 +139,9 @@ La misura di precisione (66 frasi per lingua) richiede la chiave di valutazione.
   molto richiesto e ha esaurito le risposte disponibili per oggi. Riprova tra circa 2
   ore..." (`mode` `quota_exhausted`), non un errore;
 - **Sonnet come "fratello maggiore"** (piano approvato il 10 novembre 2026): tetto di risposte
-  scritte da Claude Sonnet al giorno per piano (`PlanLimits.daily_sonnet_answers`: Plus 1,
-  Pro 2, Ultra 3; prova e test pubblico come Pro; azzeramento alla mezzanotte dell'utente).
+  scritte da Claude Sonnet **al mese** per piano (`PlanLimits.monthly_sonnet_answers`: Plus 20,
+  Pro 45, Ultra 100; prova e test pubblico come Pro; dal 13/12/2026 era al giorno 1/2/3;
+  azzeramento il 1° del mese alle 6:00 sull'orologio dell'utente).
   `LlmBudget.admit_sonnet(...)`: oltre il tetto, o oltre la soglia di riserva del tetto in
   euro, risponde Haiku (non è un errore e non si dice all'utente); se il registro non
   risponde **fallisce chiuso** (Haiku). La scelta di quando passare a Sonnet è della chat;
@@ -145,12 +150,17 @@ La misura di precisione (66 frasi per lingua) richiede la chiave di valutazione.
   (`LLM_MONTHLY_CREDITS_USD`, default 100), per modello, ultimi 30 giorni, risposte Sonnet e
   chiamate della riserva Groq. Solo aggregati del registro, nessun utente né testo; sono
   stime dai nostri conteggi (giorni UTC), il conto esatto è nella Console Anthropic;
-- **Continuazioni**: `admit(..., counts_as_question=False)` per il messaggio che continua
-  un argomento (la risposta a un chiarimento, il "non mi ha aiutato"): non è una domanda
-  del piano e non viene fermato dalle domande finite, ma ha un tetto suo di
-  `FOLLOWUPS_PER_QUESTION` (3) volte le domande del piano. Va derivato **dallo stato della
-  conversazione sul server**, mai da un campo dell'app. SQL:
-  `scripts/setup/chat_usage_sonnet_followups.sql` (due tipi in più nei contatori);
+- **Domande del piano (dal 13/12/2026)**: nessun tetto giornaliero. `admit(user_weekly_limit,
+  user_monthly_limit)` conta **ogni** messaggio (anche la risposta a un chiarimento e il «non mi
+  ha aiutato»); `counts_as_question=False` resta solo per le urgenze a testo fisso. Settimana =
+  da venerdì 6:00 al venerdì dopo alle 6:00, mese = dal 1° alle 6:00, sull'orologio dell'utente
+  (`quota_day` in `llm_usage/models.py`: il «giorno» dei contatori comincia alle 6:00). Il conto
+  lo fa il server sommando i contatori giornalieri di `chat_user_daily_usage` (al massimo ~31
+  righe per utente, una `select`), mai da un campo dell'app. Un tetto per chat e il tetto delle
+  continuazioni non esistono più (restano come vecchi testi riconosciuti in
+  `is_limit_refusal`). Lo stato dei consumi (`usage`) è in `GET /subscription/status`. SQL:
+  `scripts/setup/chat_usage_sonnet_followups.sql` (tipi dei contatori) e
+  `scripts/setup/chat_usage_monthly_retention.sql` (contatori tenuti 35 giorni);
 - oltre il limite delle domande il messaggio dice quando riparte il conteggio e, se esiste un
   piano sopra (`PlanLimits.upgrade_to`: Plus → Pro, Pro → Ultra; mai per Ultra e per la
   prova), lo propone (`LIMIT_UPGRADE_TEXTS`). Niente crediti a pagamento;
@@ -162,22 +172,23 @@ La misura di precisione (66 frasi per lingua) richiede la chiave di valutazione.
 Il tempo di attesa è relativo ("tra circa 2 ore e 20 minuti"): niente fusi orari da
 indovinare lato server.
 
-## 6. Cache delle risposte
+## 6. Curiosità generali (la cache delle risposte è stata tolta l'8/12/2026)
 
-Solo per una curiosità generale sulla specie, prima domanda della conversazione, senza
-allegati, senza nome dell'animale, senza possessivi/pronomi/riferimenti al momento,
-senza numeri (`answer_cache.py`). La domanda normalizzata (minuscole, senza accenti,
-punteggiatura e convenevoli) + specie + lingua è la chiave; la risposta vive
-`CHAT_ANSWER_CACHE_TTL_HOURS` (24) in `chat_answer_cache`. La domanda in cache viene
-generata **senza i dati dell'animale** (solo la specie), così vale per tutti. Badge e
-contratto invariati (`ai_generated` true, provider/modello di chi l'ha generata). Sintomi
-e casi personali non entrano mai.
+**Rimossa l'8 dicembre 2026 (decisione del proprietario)**: la cache condivisa delle
+risposte (`chat_answer_cache`, `CHAT_ANSWER_CACHE_*`) non esiste più; nessuna domanda viene
+conservata, il risparmio verrà dalla biblioteca di fonti curate. Resta la regola di
+minimizzazione: una curiosità generale sulla specie (prima domanda della conversazione,
+senza allegati, senza nome dell'animale, senza possessivi/pronomi/riferimenti al momento,
+senza numeri, che l'anonimizzatore non cambierebbe; `general_question.py`) è scritta
+**senza i dati dell'animale** (solo la specie). Sintomi e casi personali hanno sempre il
+contesto dell'animale.
 
 ## SQL e variabili
 
 `scripts/setup/supabase_schema.sql` (in coda, idempotente; lo esegue l'utente): tabelle
-`llm_usage`, `llm_usage_daily`, `chat_user_daily_usage`, `chat_answer_cache`; funzioni
-`llm_usage_add`, `chat_user_daily_usage_add`, `chat_answer_cache_hit`. Senza le tabelle il
+`llm_usage`, `llm_usage_daily`, `chat_user_daily_usage`; funzioni `llm_usage_add`,
+`chat_user_daily_usage_add` (`chat_answer_cache` e `chat_answer_cache_hit` sono tolte dallo
+stesso script dall'8/12/2026). Senza le tabelle il
 backend continua a funzionare: il ledger fallisce in modo silenzioso (log) e il budget
 usa solo ciò che vede la singola istanza.
 
@@ -186,19 +197,19 @@ Nuove variabili (tutte con default): `LLM_MODEL_LIGHT`, `LLM_LIGHT_FALLBACK_MODE
 `LLM_PROMPT_SOURCE_CHARS`, `LLM_HISTORY_RECENT_MESSAGES`, `LLM_HISTORY_MESSAGE_CHARS`,
 `LLM_DAILY_TOKEN_BUDGETS`, `LLM_DEFAULT_DAILY_TOKEN_BUDGET`, `LLM_BUDGET_RESERVE_SHARE`,
 `LLM_DAILY_BUDGET_EUR`, `LLM_USD_PER_EUR`, `CHAT_DAILY_MESSAGE_LIMIT_PER_USER`, `URGENCY_CLASSIFIER_ENABLED`,
-`URGENCY_CLASSIFIER_TIMEOUT_SECONDS`, `EVIDENCE_QUERY_NORMALIZER_ENABLED`,
-`CHAT_ANSWER_CACHE_ENABLED`, `CHAT_ANSWER_CACHE_TTL_HOURS`.
+`URGENCY_CLASSIFIER_TIMEOUT_SECONDS`, `EVIDENCE_QUERY_NORMALIZER_ENABLED`
+(`CHAT_ANSWER_CACHE_ENABLED` e `CHAT_ANSWER_CACHE_TTL_HOURS` tolte l'8/12/2026).
 
 ## Build 33: le correzioni del controllo del gestore git
 
 - **Funzioni SQL `security definer`**: ognuna è revocata a public/anon/authenticated e
   concessa solo a service_role; il test `test_schema_function_grants.py` legge lo schema e
   lo pretende per ogni funzione futura che non sia un trigger.
-- **Cache delle risposte**: una domanda che l'anonimizzatore cambierebbe (un nome, un
+- **Cache delle risposte** (tolta l'8/12/2026): una domanda che l'anonimizzatore cambierebbe (un nome, un
   numero di telefono) è personale e non entra in cache; il testo salvato in
   `chat_answer_cache.question` passa comunque dall'anonimizzatore.
 - **Retention**: funzione SQL `chat_usage_cleanup()` (llm_usage > 90 giorni,
-  chat_user_daily_usage > 30 giorni, cache scaduta), schedulata da pg_cron alle 03:15 UTC
+  chat_user_daily_usage > 35 giorni (30 prima del 13/12/2026: serve un mese intero); la cache scaduta fino all'8/12/2026), schedulata da pg_cron alle 03:15 UTC
   se l'estensione è attiva (Database > Extensions > pg_cron nel pannello Supabase, una
   volta sola, poi rieseguire lo script), oppure `POST /chat/maintenance` (solo account
   sviluppatore) da uno scheduler esterno. Servizio `ChatUsageMaintenanceService`.

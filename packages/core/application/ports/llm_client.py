@@ -14,9 +14,8 @@ class LLMGenerationRequest(BaseModel):
     # ...): recorded with the usage of every call, never sent to the provider.
     purpose: str = "answer"
     # "main": the configured model, for the answer the owner reads. "light":
-    # a smaller model with its own (larger) daily quota, for mechanical work
-    # — extraction, keywords, classification. A provider without a light
-    # model serves both from the main one.
+    # mechanical work — extraction, keywords, classification — where the
+    # provider writes at once, with no reasoning (Claude: the same model).
     # "strong": the occasional more capable model (Claude Sonnet, plan
     # "fratello maggiore"), when the provider has one; the others serve it
     # from the main model.
@@ -26,6 +25,13 @@ class LLMGenerationRequest(BaseModel):
     # A deadline shorter than the provider's default, for calls that must
     # not hold the answer up (the urgency classifier). None = the default.
     timeout_seconds: int | None = None
+    # Within timeout_seconds, once more after a failure that came at once (overloaded, a
+    # dropped connection). Never after a timeout: the time is gone.
+    second_attempt: bool = False
+    # Write at once, with no reasoning first: a second attempt after a reply whose
+    # reasoning spent the token budget (collaudo, wave 0). A provider that cannot switch
+    # reasoning off ignores it.
+    without_reasoning: bool = False
     # The first N characters of system_prompt are the same for every owner
     # and every call of this kind: a provider with a prompt cache marks
     # them as the cacheable prefix. 0 = treat the whole prompt as stable.
@@ -41,8 +47,8 @@ class LLMResponse(BaseModel):
     model: str
     token_count: int
     finish_reason: str | None = None
-    # From the provider's usage report when it gives one (Groq does); the
-    # cached count is the part of the prompt served from its prompt cache.
+    # From the provider's usage report; the cached count is the part of the
+    # prompt served from its prompt cache.
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cached_prompt_tokens: int = 0
@@ -53,8 +59,8 @@ class LLMResponse(BaseModel):
 
 class LLMRefusal(ProviderError):
     """The provider's own safety classifiers declined the request (Claude:
-    `stop_reason: refusal`). A decision, not an outage: the reserve is not
-    asked the same thing and the owner gets a fixed, safe reply."""
+    `stop_reason: refusal`). A decision, not an outage: nobody else is asked
+    the same thing and the owner gets a fixed, safe reply."""
 
 
 class LLMClient(Protocol):

@@ -1,0 +1,722 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../../../design_system/responsive.dart';
+import '../../../../../design_system/tokens/app_colors.dart';
+import '../../../../../design_system/tokens/app_radii.dart';
+import '../../../../../design_system/tokens/app_spacing.dart';
+import '../../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../../l10n/date_formats.dart';
+import '../../../../../shared/date/calendar_days.dart';
+import '../../../../../l10n/l10n.dart';
+import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
+import '../../../pets/data/pet_demo_store.dart';
+import '../../../pets/domain/pet_models.dart';
+import '../../../settings/data/layout_settings_store.dart';
+import '../../data/reminders_repository.dart';
+import '../../domain/reminder_calendar.dart';
+import '../../domain/reminder_completion.dart';
+import '../../domain/reminder_presentation.dart';
+import '../widgets/reminder_completion_sheet.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../../shared/widgets/pill_row.dart';
+import '../widgets/reminder_page_parts.dart';
+import 'reminder_create_edit_pages.dart';
+import 'reminder_detail_page.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/pet_loader.dart';
+
+enum _ViewMode { list, calendar }
+
+/// Collapses spot+recurring into one "Eventi" filter, alongside Cicli —
+/// simpler than the underlying 3-way [EventKind] split, which read as too
+/// granular for a filter strip.
+enum _KindFilterOption {
+  all,
+  events,
+  courses;
+
+  bool matches(EventKind kind) => switch (this) {
+        _KindFilterOption.all => true,
+        _KindFilterOption.events =>
+          kind == EventKind.spot || kind == EventKind.recurring,
+        _KindFilterOption.courses => kind == EventKind.course,
+      };
+}
+
+class RemindersListPage extends StatefulWidget {
+  const RemindersListPage({super.key});
+
+  @override
+  State<RemindersListPage> createState() => _RemindersListPageState();
+}
+
+class _RemindersListPageState extends State<RemindersListPage> {
+  final RemindersRepository _repository = RemindersRepository();
+
+  _KindFilterOption _kindFilter = _KindFilterOption.all;
+  /// The id of the pet the list is filtered on (two pets may share a name).
+  String? _petFilter;
+  _ViewMode _viewMode = _ViewMode.list;
+
+  Future<void> _reload() async {
+    // The list already rebuilds on its own via RemindersRepository.changes
+    // (see the ValueListenableBuilder in build()) — this just forces one
+    // more rebuild for the "Riprova" retry button, which also re-attempts
+    // ensureHydrated() since a failed hydration leaves _hydratedOwnerId
+    // unset.
+    setState(() {});
+    await _repository.loadReminders();
+  }
+
+  void _openCreate() {
+    unawaited(() async {
+      await PetDemoStore.instance.ensureHydrated();
+      if (!mounted) return;
+      await openReminderCreate(
+        context,
+        pets: PetDemoStore.instance.list(),
+      );
+      if (mounted) await _reload();
+    }());
+  }
+
+  void _openDetail(ReminderEntry reminder) {
+    unawaited(
+      Navigator.of(context)
+          .push(
+        MaterialPageRoute<void>(
+            builder: (_) => ReminderDetailPage(reminder: reminder)),
+      )
+          .then((_) {
+        if (mounted) {
+          _reload();
+        }
+      }),
+    );
+  }
+
+  /// Asks "Fatto? Registralo nello storico" and does what the owner answers.
+  Future<void> _markDone(ReminderEntry reminder) async {
+    await askToCompleteReminder(context, reminder);
+    if (!mounted) return;
+    await _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ReminderPageShell(
+          title: context.l10n.remindersTitle,
+          subtitle: context.l10n.remindersSubtitle,
+          actions: [
+            IconButton(
+              tooltip: context.l10n.remindersCreateTitle,
+              onPressed: _openCreate,
+              icon: const Icon(Icons.add_rounded),
+              color: AppColors.onPrimary,
+              style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+            ),
+          ],
+          showNotificationsBanner: true,
+          child: ValueListenableBuilder<int>(
+            valueListenable: RemindersRepository.changes,
+            builder: (context, _, __) => FutureBuilder<List<ReminderEntry>>(
+              future: _repository.loadActiveReminders(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
+                    child: Center(
+                      child: PetLoader(label: context.l10n.remindersLoadingTitle),
+                    ),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return EmptyState.icon(
+                    icon: Icons.wifi_off_outlined,
+                    title: context.l10n.remindersSyncErrorTitle,
+                    text: context.l10n.remindersSyncErrorBody,
+                    padding: EdgeInsets.zero,
+                    action: FilledButton(
+                      onPressed: () => unawaited(_reload()),
+                      child: Text(context.l10n.commonRetry),
+                    ),
+                  );
+                }
+
+                final all = openReminders(snapshot.data ?? const <ReminderEntry>[]);
+
+                if (all.isEmpty) {
+                  return EmptyState.icon(
+                    icon: Icons.event_note_outlined,
+                    title: context.l10n.remindersEmptyLabel,
+                    text: context.l10n.remindersEmptyBody,
+                    padding: EdgeInsets.zero,
+                    // No button here: the "+" in the header is the one way to add.
+                  );
+                }
+
+                final pets = PetDemoStore.instance.list();
+                PetProfile? filterPet;
+                for (final pet in pets) {
+                  if (pet.id == _petFilter) filterPet = pet;
+                }
+                final filtered = all
+                    .where((r) =>
+                        _kindFilter.matches(r.kind) &&
+                        (filterPet == null || reminderIsOfPet(r, filterPet)))
+                    .toList()
+                  ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ViewModeToggle(
+                      value: _viewMode,
+                      onChanged: (mode) => setState(() => _viewMode = mode),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    _KindFilterBar(
+                      selected: _kindFilter,
+                      onSelect: (kind) => setState(() => _kindFilter = kind),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    _PetFilterBar(
+                      pets: pets,
+                      selected: filterPet?.id,
+                      onSelect: (petId) =>
+                          setState(() => _petFilter = petId),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    if (_viewMode == _ViewMode.calendar)
+                      _MonthCalendarView(
+                        reminders: filtered,
+                        onOpenReminder: _openDetail,
+                        onMarkDone: _markDone,
+                      )
+                    else if (filtered.isEmpty)
+                      EmptyState.icon(
+                        icon: Icons.filter_alt_off_outlined,
+                        text: context.l10n.remindersNoMatchForFilters,
+                        padding: EdgeInsets.zero,
+                      )
+                    else
+                      ...filtered.asMap().entries.expand(
+                        (entry) {
+                          final index = entry.key;
+                          final reminder = entry.value;
+                          return <Widget>[
+                            _ReminderTile(
+                              reminder: reminder,
+                              onTap: () => _openDetail(reminder),
+                              onMarkDone: () => _markDone(reminder),
+                            ),
+                            if (index != filtered.length - 1)
+                              const SizedBox(height: AppSpacing.sm),
+                          ];
+                        },
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+  }
+}
+
+class _KindFilterBar extends StatelessWidget {
+  const _KindFilterBar({required this.selected, required this.onSelect});
+
+  final _KindFilterOption selected;
+  final ValueChanged<_KindFilterOption> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return PillRow(
+      children: [
+        ReminderKindChip(
+          label: context.l10n.remindersFilterAll,
+          selected: selected == _KindFilterOption.all,
+          onTap: () => onSelect(_KindFilterOption.all),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        ReminderKindChip(
+          label: context.l10n.remindersFilterEvents,
+          icon: Icons.event_outlined,
+          selected: selected == _KindFilterOption.events,
+          onTap: () => onSelect(_KindFilterOption.events),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        ReminderKindChip(
+          label: context.l10n.remindersFilterCourses,
+          icon: Icons.medication_outlined,
+          selected: selected == _KindFilterOption.courses,
+          onTap: () => onSelect(_KindFilterOption.courses),
+        ),
+      ],
+    );
+  }
+}
+
+class _PetFilterBar extends StatelessWidget {
+  const _PetFilterBar(
+      {required this.pets, required this.selected, required this.onSelect});
+
+  final List<PetProfile> pets;
+  final String? selected;
+  final ValueChanged<String?> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return PillRow(
+      children: [
+        ReminderKindChip(
+            label: context.l10n.remindersFilterAll,
+            selected: selected == null,
+            onTap: () => onSelect(null)),
+        for (final pet in pets) ...[
+          const SizedBox(width: AppSpacing.sm),
+          _PetChip(
+              pet: pet,
+              selected: selected == pet.id,
+              onTap: () => onSelect(pet.id)),
+        ],
+      ],
+    );
+  }
+}
+
+class _PetChip extends StatelessWidget {
+  const _PetChip(
+      {required this.pet, required this.selected, required this.onTap});
+
+  final PetProfile pet;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MinTapTarget(
+      onTap: onTap,
+      child: Material(
+      color: selected ? AppColors.primary : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadii.pill),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            border: Border.all(
+                color: selected ? AppColors.primary : AppColors.borderStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PetInitialMark(pet: pet),
+              const SizedBox(width: 6),
+              Text(
+                pet.name,
+                style: AppTextStyles.caption.copyWith(
+                  color: selected ? AppColors.onPrimary : AppColors.text,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+    );
+  }
+}
+
+class _ViewModeToggle extends StatelessWidget {
+  const _ViewModeToggle({required this.value, required this.onChanged});
+
+  final _ViewMode value;
+  final ValueChanged<_ViewMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<_ViewMode>(
+      segments: [
+        ButtonSegment(
+          value: _ViewMode.list,
+          icon: const Icon(Icons.view_list_rounded, size: 16),
+          label: Text(context.l10n.remindersViewList),
+        ),
+        ButtonSegment(
+          value: _ViewMode.calendar,
+          icon: const Icon(Icons.calendar_month_rounded, size: 16),
+          label: Text(context.l10n.remindersViewCalendar),
+        ),
+      ],
+      selected: {value},
+      showSelectedIcon: false,
+      onSelectionChanged: (selection) => onChanged(selection.first),
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        textStyle: WidgetStatePropertyAll(
+            AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+}
+
+/// Classic monthly calendar, reached from "Vedi tutti": bigger and more
+/// detailed than the Home week-strip, with a day's reminders listed below
+/// the grid — tapping one reuses the same detail page (edit/delete/mark
+/// done) as the list view.
+class _MonthCalendarView extends StatefulWidget {
+  const _MonthCalendarView({
+    required this.reminders,
+    required this.onOpenReminder,
+    required this.onMarkDone,
+  });
+
+  final List<ReminderEntry> reminders;
+  final ValueChanged<ReminderEntry> onOpenReminder;
+  final ValueChanged<ReminderEntry> onMarkDone;
+
+  @override
+  State<_MonthCalendarView> createState() => _MonthCalendarViewState();
+}
+
+class _MonthCalendarViewState extends State<_MonthCalendarView> {
+  late DateTime _visibleMonth =
+      DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime? _selectedDay = DateTime.now();
+
+  static String _capitalized(String text) =>
+      text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+  /// "Gennaio" … "Dicembre" in the app language.
+  static List<String> _monthNames() => appLongMonths().map(_capitalized).toList();
+
+  /// "Lunedì" … "Domenica" in the app language (Monday first).
+  static List<String> _weekdayNames() => appLongWeekdaysMondayFirst().map(_capitalized).toList();
+
+  /// One-letter weekday headers, Monday first ("L", "M", "M", "G", "V", "S", "D").
+  static List<String> _mondayFirstLabels() =>
+      _weekdayNames().map((name) => name.substring(0, 1)).toList();
+
+  static List<String> _sundayFirstLabels() {
+    final labels = _mondayFirstLabels();
+    return [labels.last, ...labels.sublist(0, 6)];
+  }
+
+  void _changeMonth(int delta) {
+    setState(() {
+      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta);
+    });
+  }
+
+  void _selectDay(DateTime day) {
+    setState(() {
+      _selectedDay =
+          _selectedDay != null && isSameDay(_selectedDay!, day) ? null : day;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final weekStartDay = LayoutSettingsStore.instance.settings.weekStartDay;
+    final pets = PetDemoStore.instance.list();
+    final labels = weekStartDay == WeekStartDay.monday
+        ? _mondayFirstLabels()
+        : _sundayFirstLabels();
+
+    final firstOfMonth = DateTime(_visibleMonth.year, _visibleMonth.month);
+    final firstOffset = weekStartDay == WeekStartDay.monday
+        ? firstOfMonth.weekday - 1
+        : firstOfMonth.weekday % 7;
+    final gridStart = addCalendarDays(firstOfMonth, -firstOffset);
+    final daysInMonth =
+        DateUtils.getDaysInMonth(_visibleMonth.year, _visibleMonth.month);
+    final totalWeeks = ((firstOffset + daysInMonth) / 7).ceil();
+
+    final today = DateTime.now();
+    final startOfToday = DateTime(today.year, today.month, today.day);
+    final selectedDay = _selectedDay;
+
+    final selectedReminders = selectedDay == null
+        ? const <ReminderEntry>[]
+        : (widget.reminders
+            .where((r) => reminderActiveOnDay(r, selectedDay))
+            .toList()
+          ..sort((a, b) => a.dueAt.compareTo(b.dueAt)));
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: context.l10n.remindersPreviousMonth,
+                onPressed: () => _changeMonth(-1),
+                icon: const Icon(Icons.chevron_left_rounded),
+                color: AppColors.secondaryStrong,
+              ),
+              Expanded(
+                child: Text(
+                  '${_monthNames()[_visibleMonth.month - 1]} ${_visibleMonth.year}',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.title.copyWith(fontSize: 18),
+                ),
+              ),
+              IconButton(
+                tooltip: context.l10n.remindersNextMonth,
+                onPressed: () => _changeMonth(1),
+                icon: const Icon(Icons.chevron_right_rounded),
+                color: AppColors.secondaryStrong,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              for (final label in labels)
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      label,
+                      style: AppTextStyles.caption
+                          .copyWith(color: AppColors.mutedText),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (var week = 0; week < totalWeeks; week++) ...[
+            if (week != 0) const SizedBox(height: 2),
+            Row(
+              children: [
+                for (var i = 0; i < 7; i++) ...[
+                  Builder(
+                    builder: (context) {
+                      final day = addCalendarDays(gridStart, week * 7 + i);
+                      return Expanded(
+                        child: _MonthDayCell(
+                          day: day,
+                          inMonth: day.month == _visibleMonth.month,
+                          isToday: isSameDay(day, startOfToday),
+                          isSelected: selectedDay != null &&
+                              isSameDay(day, selectedDay),
+                          markers: activityMarkersForDay(widget.reminders, pets, day),
+                          onTap: () => _selectDay(day),
+                        ),
+                      );
+                    },
+                  ),
+                  if (i != 6) const SizedBox(width: 2),
+                ],
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          if (selectedDay != null) ...[
+            Text(
+              _selectedDayLabel(selectedDay),
+              style: AppTextStyles.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.secondaryText,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (selectedReminders.isEmpty)
+              Text(context.l10n.remindersNothingThisDay, style: AppTextStyles.bodySmall)
+            else
+              ...selectedReminders.asMap().entries.expand((entry) {
+                final index = entry.key;
+                final reminder = entry.value;
+                return <Widget>[
+                  _ReminderTile(
+                    reminder: reminder,
+                    compact: true,
+                    onTap: () => widget.onOpenReminder(reminder),
+                    onMarkDone: () => widget.onMarkDone(reminder),
+                  ),
+                  if (index != selectedReminders.length - 1)
+                    const SizedBox(height: AppSpacing.sm),
+                ];
+              }),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _selectedDayLabel(DateTime day) {
+    if (isSameDay(day, DateTime.now())) return context.l10n.remindersTodayCapitalized;
+    return '${_weekdayNames()[day.weekday - 1]} ${day.day} ${_monthNames()[day.month - 1]}';
+  }
+}
+
+class _MonthDayCell extends StatelessWidget {
+  const _MonthDayCell({
+    required this.day,
+    required this.inMonth,
+    required this.isToday,
+    required this.isSelected,
+    required this.markers,
+    required this.onTap,
+  });
+
+  final DateTime day;
+  final bool inMonth;
+  final bool isToday;
+  final bool isSelected;
+  final List<DayMarker> markers;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = isSelected
+        ? AppColors.primary
+        : (isToday ? AppColors.secondarySoft : Colors.transparent);
+    final foreground = isSelected
+        ? AppColors.onPrimary
+        : (inMonth
+            ? AppColors.text
+            : AppColors.mutedText.withValues(alpha: 0.5));
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: markers.isEmpty
+          ? '${day.day}'
+          : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadii.medium),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(AppRadii.medium),
+              border: isToday && !isSelected
+                  ? Border.all(color: AppColors.primary.withValues(alpha: 0.4))
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${day.day}',
+                    maxLines: 1,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                SizedBox(
+                  height: DayMark.sizeOf(context),
+                  child: markers.isEmpty ? null : DayMark(markers: markers),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReminderTile extends StatelessWidget {
+  const _ReminderTile({
+    required this.reminder,
+    required this.onTap,
+    this.compact = false,
+    this.onMarkDone,
+  });
+
+  final ReminderEntry reminder;
+  final VoidCallback onTap;
+  final bool compact;
+  final VoidCallback? onMarkDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final presentation = ReminderPresentation.of(reminder);
+    final palette = DashboardPrimitivePalette.colorsFor(presentation.tone);
+    final iconSize = (compact ? 40.0 : 52.0) * appScaleOf(context);
+
+    return AppCard(
+      padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
+      width: double.infinity,
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: iconSize,
+            height: iconSize,
+            decoration: BoxDecoration(
+              color: palette.background,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(presentation.icon,
+                color: palette.foreground, size: compact ? 18 : 24),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  reminder.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title
+                      .copyWith(fontSize: compact ? 15 : 17),
+                ),
+                if (!compact &&
+                    (reminder.petName.isNotEmpty || presentation.listKindLabel != null)) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    [
+                      if (reminder.petName.isNotEmpty) reminder.petName,
+                      if (presentation.listKindLabel != null) presentation.listKindLabel!,
+                    ].join(' · '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                // Under the title, so that neither is cut or made smaller.
+                DashboardBadge(
+                    label: presentation.dateLabel,
+                    tone: presentation.tone,
+                    compact: true),
+              ],
+            ),
+          ),
+          if (onMarkDone != null)
+            IconButton(
+              tooltip: context.l10n.remindersDoneTooltip,
+              onPressed: onMarkDone,
+              icon: const Icon(Icons.check_circle_outline, size: 22),
+              color: AppColors.successStrong,
+            ),
+        ],
+      ),
+    );
+  }
+}

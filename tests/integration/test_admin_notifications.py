@@ -36,7 +36,7 @@ def test_regular_user_cannot_access_notifications(
     monkeypatch: pytest.MonkeyPatch, method: str, suffix: str, data: dict[str, object] | None
 ) -> None:
     monkeypatch.setattr(
-        "apps.api.routes.admin._configured_admin_emails",
+        "apps.api.routes.admin_common._configured_admin_emails",
         lambda: frozenset({"admin@example.com"}),
     )
     monkeypatch.setattr(

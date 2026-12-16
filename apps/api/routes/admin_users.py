@@ -4,21 +4,47 @@ import base64
 import hashlib
 import hmac
 import json
-from collections import Counter
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from typing import Any, Literal
 
-import httpx
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
-from apps.api.routes.admin import _admin_client, _list_auth_users, _parse_datetime, _require_admin
+from apps.api.routes.admin_access_log import record_admin_access
+from apps.api.routes.admin_common import _admin_client, _parse_datetime, _require_admin
 from packages.core.domain.subscription.models import Subscription
-from packages.infrastructure.admin.user_reports import countries, moderation
+from packages.infrastructure.admin.user_reports import moderation, users_directory
 from packages.shared.auth_context import get_access_token
 
 router = APIRouter(prefix="/admin/users", tags=["admin"])
+
+
+def _directory_user(row: dict[str, Any]) -> SimpleNamespace:
+    """A directory row shaped like the Auth user `_account` reads, plus its location."""
+    country_code = row.get("home_country_code")
+    city = row.get("home_city")
+    saved_at = row.get("home_saved_at")
+    located = country_code is not None or city is not None or saved_at is not None
+    return SimpleNamespace(
+        id=row["id"],
+        email=row.get("email"),
+        created_at=row.get("created_at"),
+        last_sign_in_at=row.get("last_sign_in_at"),
+        email_confirmed_at=row.get("email_confirmed_at"),
+        banned_until=row.get("banned_until"),
+        location=(
+            {
+                "country_code": country_code,
+                "city": city,
+                "source": "residence" if country_code else None,
+                "updated_at": saved_at,
+            }
+            if located
+            else None
+        ),
+    )
 
 
 def _account(user: Any, row: dict[str, Any] | None, now: datetime) -> dict[str, Any]:
@@ -68,39 +94,20 @@ def list_users(
     page_size: int = Query(default=50, ge=1, le=100),
     country: str = Query(default="", pattern=r"^(|unknown|[A-Z]{2})$"),
 ) -> dict[str, Any]:
-    _require_admin()
+    admin = _require_admin()
     try:
         client = _admin_client()
-        users = _list_auth_users(client)
-        locations = countries(client)
-        needle = q.strip().casefold()
-        if needle:
-            users = [
-                user
-                for user in users
-                if needle in str(getattr(user, "email", "") or "").casefold()
-                or needle in str(user.id).casefold()
-            ]
-        country_counts = Counter(
-            locations.get(str(user.id), {}).get("country_code") or "unknown" for user in users
+        record_admin_access(admin.id, "users_list", client=client)
+        # Search, country filter, order and page are applied in the database (QK-07):
+        # one page of accounts comes back, not every account of the project.
+        directory = users_directory(
+            client,
+            q=q,
+            country=country,
+            page=page,
+            page_size=page_size,
         )
-        if country:
-            users = [
-                user
-                for user in users
-                if (locations.get(str(user.id), {}).get("country_code") or "unknown") == country
-            ]
-        users.sort(
-            key=lambda user: (
-                _parse_datetime(getattr(user, "created_at", None))
-                or datetime.min.replace(tzinfo=UTC),
-                str(user.id),
-            ),
-            reverse=True,
-        )
-        total = len(users)
-        page = min(page, max(1, (total + page_size - 1) // page_size))
-        selected = users[(page - 1) * page_size : page * page_size]
+        selected = [_directory_user(row) for row in directory["rows"]]
         subscriptions = {}
         if selected:
             response = (
@@ -115,16 +122,16 @@ def list_users(
             "users": [
                 {
                     **_account(user, subscriptions.get(str(user.id)), now),
-                    "location": locations.get(str(user.id)),
+                    "location": user.location,
                 }
                 for user in selected
             ],
-            "total": total,
-            "page": page,
+            "total": directory["total"],
+            "page": directory["page"],
             "page_size": page_size,
             "test_plan": get_container().subscription_test_plan,
             "payments_available": False,
-            "countries": dict(sorted(country_counts.items())),
+            "countries": dict(sorted(directory["countries"].items())),
         }
     except HTTPException:
         raise
@@ -150,10 +157,11 @@ def auth_user(client: Any, owner_id: str) -> Any:
 def user_detail(
     owner_id: str = Path(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_-]+$"),
 ) -> dict[str, Any]:
-    _require_admin()
+    admin = _require_admin()
     try:
         client = _admin_client()
         user = auth_user(client, owner_id)
+        record_admin_access(admin.id, "user_detail", [owner_id], client=client)
         subscription = (
             client.table("subscriptions")
             .select("owner_id,plan,trial_ends_at,created_at")
@@ -252,6 +260,8 @@ def _verify_plan_totp(admin_id: str, code: str) -> str:
     inspected only after it comes from Supabase over TLS. It is never persisted.
     Return a keyed HMAC, not the TOTP code, for replay protection in Postgres.
     """
+    import httpx  # here, not at the top: only this admin step needs it at run time
+
     token = get_access_token()
     settings = get_container().settings
     if not token:
@@ -274,7 +284,8 @@ def _verify_plan_totp(admin_id: str, code: str) -> str:
             factors = factors_response.json().get("factors", [])
             verified = next(
                 (
-                    item for item in factors
+                    item
+                    for item in factors
                     if (item.get("factor_type") or item.get("type")) == "totp"
                     and item.get("status") == "verified"
                 ),
@@ -315,9 +326,7 @@ def _verify_plan_totp(admin_id: str, code: str) -> str:
                 raise HTTPException(status_code=503, detail="MFA verification unavailable")
             # Check that Supabase issued an AAL2 token for the *same* admin.
             segment = upgraded_token.split(".")[1]
-            claims = json.loads(
-                base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4))
-            )
+            claims = json.loads(base64.urlsafe_b64decode(segment + "=" * (-len(segment) % 4)))
             if claims.get("sub") != admin_id or claims.get("aal") != "aal2":
                 raise HTTPException(status_code=403, detail="MFA identity mismatch")
     except httpx.RequestError:
@@ -346,9 +355,9 @@ def change_user_plan(
         raise HTTPException(status_code=403, detail="Protected team account")
     # Shared per-admin throttle: effective across multiple serverless instances.
     try:
-        allowed = client.rpc(
-            "admin_plan_totp_register_attempt", {"p_admin_id": admin.id}
-        ).execute().data
+        allowed = (
+            client.rpc("admin_plan_totp_register_attempt", {"p_admin_id": admin.id}).execute().data
+        )
     except Exception:
         raise HTTPException(status_code=503, detail="MFA rate limit unavailable") from None
     if allowed is not True:

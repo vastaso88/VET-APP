@@ -84,20 +84,23 @@ void main() {
           'limits': {
             'max_pets': 8,
             'max_chats_per_pet': 4,
-            'daily_questions': 16,
+            'monthly_questions': 16,
+            'weekly_questions': 6,
             'max_devices': 3,
           },
           'plan_limits': {
             'plus': {
               'max_pets': 4,
               'max_chats_per_pet': 2,
-              'daily_questions': 9,
+              'monthly_questions': 9,
+            'weekly_questions': 3,
               'max_devices': 2,
             },
             'ultra': {
               'max_pets': 15,
               'max_chats_per_pet': 6,
-              'daily_questions': 30,
+              'monthly_questions': 30,
+            'weekly_questions': 12,
               'max_devices': 3,
             },
           },
@@ -107,7 +110,7 @@ void main() {
       final status = SubscriptionStatus.fromJson(json(plan: 'pro'));
 
       expect(status.plan, PlanTier.pro);
-      expect(status.limits?.dailyQuestions, 16);
+      expect(status.limits?.monthlyQuestions, 16);
       expect(status.planLimits[PlanTier.plus]?.maxPets, 4);
       expect(status.planLimits[PlanTier.ultra]?.maxChatsPerPet, 6);
     });

@@ -8,19 +8,18 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from apps.api.dependencies.container import get_container
-from apps.api.routes.admin import (
+from apps.api.routes.admin_common import (
     _admin_client,
     _configured_admin_emails,
     _require_admin,
     _require_scheduler_token,
 )
-from packages.core.application.ports.email_sender import EmailMessage, EmailSender
+from packages.core.application.ports.email_sender import UNCERTAIN, EmailMessage, EmailSender
 from packages.core.application.services.admin_early_warning import ai_samples, utc_bucket
 from packages.infrastructure.monitoring.vercel_usage import billed_usage_percent
 
 router = APIRouter(prefix="/admin/notifications", tags=["admin"])
 
-UNCERTAIN = "uncertain"
 PORTAL = "/notifications"
 ANTHROPIC = "https://platform.claude.com/cost"
 METRICS = {
@@ -187,13 +186,7 @@ def _send(sender: EmailSender, recipients: list[str], row: dict[str, Any]) -> st
             # Delivery may already have happened. Never include addresses or SMTP errors.
             results.append(UNCERTAIN)
         else:
-            if result.sent:
-                results.append("sent")
-            elif result.reason == "failed":
-                # The current SMTP sender cannot tell whether delivery was accepted.
-                results.append(UNCERTAIN)
-            else:
-                results.append(result.reason or "failed")
+            results.append("sent" if result.sent else result.reason or "failed")
     return _mail_status(results)
 
 

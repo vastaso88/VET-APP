@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,7 @@ import 'package:vet_app_mobile/features/nearby_places/presentation/radar_categor
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_contributions.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar_chip.dart';
 import 'package:vet_app_mobile/shared/errors/app_network_error.dart';
+import 'package:vet_app_mobile/shared/maps/map_attribution.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
 
 const _milan = Coordinates(latitude: 45.4642, longitude: 9.1900);
@@ -155,6 +157,7 @@ class _FakeConsents implements AccountConsentsRemoteDataSource {
   Future<Result<AccountConsentsSnapshot>> setConsent({
     required String consentKey,
     required bool granted,
+    String? shownVersion,
   }) async {
     _contributions.rulesAccepted = granted;
     return Result.success(_snapshot);
@@ -164,6 +167,17 @@ class _FakeConsents implements AccountConsentsRemoteDataSource {
 class _FakeReverseGeocoder extends ReverseGeocoder {
   @override
   Future<String?> addressOf(Coordinates position) async => 'Via Esempio 10, Milano';
+}
+
+/// Remembers the point the report was sent for.
+class _RecordingReverseGeocoder extends ReverseGeocoder {
+  Coordinates? asked;
+
+  @override
+  Future<String?> addressOf(Coordinates position) async {
+    asked = position;
+    return 'Via Esempio 10, Milano';
+  }
 }
 
 const _noGps = _NoGps();
@@ -328,14 +342,14 @@ void main() {
     await _pumpRadar(tester, [_reportedDogPark]);
 
     expect(
-      find.textContaining('Segnalata dagli utenti, verifica che sia un’area pubblica (1/5)'),
+      find.textContaining("Segnalata dagli utenti, verifica che sia un'area pubblica (1/5)"),
       findsOneWidget,
     );
 
     await tester.tap(find.text('Area cani'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Non è un’area pubblica? Scrivici'), findsOneWidget);
+    expect(find.text("Non è un'area pubblica? Scrivici"), findsOneWidget);
     // Not confirmed yet: it can be confirmed or denied, but not rated.
     expect(find.text('Confermo'), findsOneWidget);
     expect(find.byTooltip('Dai 5 stelle'), findsNothing);
@@ -347,7 +361,7 @@ void main() {
     await tester.tap(find.text('Negozio Mio'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('L’hai segnalato tu'), findsOneWidget);
+    expect(find.textContaining("L'hai segnalato tu"), findsOneWidget);
     expect(find.text('Confermo'), findsNothing);
     expect(find.text('Non è così'), findsNothing);
     expect(find.text('Scade tra 5 giorni se nessuno conferma.'), findsOneWidget);
@@ -674,5 +688,42 @@ void main() {
 
     expect(repository.calls, ['missing:grooming:Toelettatura Bau:Via Esempio 10, Milano']);
     expect(reloaded, 1);
+  });
+
+  testWidgets('the report map shows its credit and sends the point under the pin (QK-24)',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _FakeContributions();
+    final geocoder = _RecordingReverseGeocoder();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReportMissingPlacePage(
+          contributions: RadarContributions(
+            repository: repository,
+            consents: _FakeConsents(repository),
+            onChanged: () {},
+          ),
+          initialPosition: _milan,
+          reverseGeocoder: geocoder,
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    expect(find.byType(QuokkaMapAttribution), findsOneWidget);
+    expect(find.text(kOsmAttribution), findsOneWidget);
+    expect(find.byIcon(Icons.location_on), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(RadarChip, 'Toelettatura'));
+    await tester.enterText(find.byType(TextField), 'Toelettatura Bau');
+    await tester.pump();
+    await tester.drag(find.byType(FlutterMap), const Offset(-120, 80));
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Invia segnalazione'));
+    await _settle(tester);
+
+    final sent = geocoder.asked!;
+    expect(sent.latitude != _milan.latitude || sent.longitude != _milan.longitude, isTrue);
   });
 }

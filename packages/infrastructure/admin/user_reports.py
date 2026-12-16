@@ -14,6 +14,62 @@ def all_rows(query: Callable[[], Any]) -> list[dict[str, Any]]:
     raise RuntimeError("Result exceeds the support listing limit")
 
 
+def _directory_page(client: Any, function: str, params: dict[str, Any]) -> dict[str, Any]:
+    """One database call: the function (supabase/migrations/20261122100000_admin_directories.sql)
+    filters, orders and pages inside Postgres. Any failure of the call propagates (the routes
+    answer a generic 503) and a reply that is not a page is an error: an unavailable directory
+    must never read as "no accounts"."""
+    data = client.rpc(function, params).execute().data
+    if not isinstance(data, dict) or not isinstance(data.get("rows"), list):
+        raise RuntimeError("Directory function returned an unexpected reply")
+    return data
+
+
+def users_directory(
+    client: Any,
+    *,
+    q: str,
+    country: str,
+    page: int,
+    page_size: int,
+) -> dict[str, Any]:
+    """{total, page, page_size, countries, rows}: one page of accounts. `countries` counts
+    the accounts matching `q` per country WITHOUT the country filter, so the portal can
+    show the other countries while one is picked; 'unknown' = no residence country."""
+    return _directory_page(
+        client,
+        "admin_users_directory",
+        {"p_q": q.strip(), "p_country": country, "p_page": page, "p_page_size": page_size},
+    )
+
+
+def pets_directory(
+    client: Any,
+    *,
+    q: str,
+    species: str,
+    status: str,
+    country: str,
+    region: str,
+    page: int,
+    page_size: int,
+) -> dict[str, Any]:
+    """{total, page, page_size, rows}: one page of pets (directory fields only)."""
+    return _directory_page(
+        client,
+        "admin_pets_directory",
+        {
+            "p_q": q.strip(),
+            "p_species": species,
+            "p_status": status,
+            "p_country": country,
+            "p_region": region,
+            "p_page": page,
+            "p_page_size": page_size,
+        },
+    )
+
+
 def countries(client: Any) -> dict[str, dict[str, Any]]:
     return {
         str(row["owner_id"]): {

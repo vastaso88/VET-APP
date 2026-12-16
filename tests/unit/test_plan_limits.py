@@ -71,8 +71,20 @@ def test_every_limit_grows_from_plus_to_ultra() -> None:
 
     assert plus.max_pets < pro.max_pets < ultra.max_pets
     assert plus.max_chats_per_pet < pro.max_chats_per_pet < ultra.max_chats_per_pet
-    assert plus.daily_questions < pro.daily_questions < ultra.daily_questions
-    assert plus.max_devices <= pro.max_devices <= ultra.max_devices
+    # Questions a month (cost sheet) and a week (owner, 2026-12-13): account 150 / 310 / 750 and
+    # 60 / 125 / 300. No daily cap, no cap per chat.
+    assert plus.monthly_questions < pro.monthly_questions < ultra.monthly_questions
+    assert (plus.monthly_questions, pro.monthly_questions, ultra.monthly_questions) == (
+        150,
+        310,
+        750,
+    )
+    assert (plus.weekly_questions, pro.weekly_questions, ultra.weekly_questions) == (60, 125, 300)
+    # Devices: 1 / 2 / 5. Pets 2 / 5 / 12, chats per pet 3 / 4 / 6.
+    assert (plus.max_pets, pro.max_pets, ultra.max_pets) == (2, 5, 12)
+    assert (plus.max_chats_per_pet, pro.max_chats_per_pet, ultra.max_chats_per_pet) == (3, 4, 6)
+    assert (plus.max_devices, pro.max_devices, ultra.max_devices) == (1, 2, 5)
+    assert plus.max_devices < pro.max_devices < ultra.max_devices
 
 
 def test_there_is_no_free_plan() -> None:
@@ -110,7 +122,8 @@ def test_effective_limits_by_state() -> None:
 def test_an_expired_owner_is_allowed_nothing() -> None:
     assert NO_ACCESS_LIMITS.max_pets == 0
     assert NO_ACCESS_LIMITS.max_chats_per_pet == 0
-    assert NO_ACCESS_LIMITS.daily_questions == 0
+    assert NO_ACCESS_LIMITS.monthly_questions == 0
+    assert NO_ACCESS_LIMITS.weekly_questions == 0
 
 
 def test_status_carries_the_limits_and_the_catalogue() -> None:
@@ -122,7 +135,7 @@ def test_status_carries_the_limits_and_the_catalogue() -> None:
     assert result.limits == TRIAL_LIMITS
     assert result.plan_limits == LIMITS_BY_PLAN
     dumped = result.model_dump()
-    assert dumped["plan_limits"]["ultra"]["daily_questions"] == 30
+    assert dumped["plan_limits"]["ultra"]["monthly_questions"] == 750
 
 
 # --- pets -------------------------------------------------------------------
@@ -145,6 +158,23 @@ def test_a_plan_caps_the_number_of_pets() -> None:
     assert error.value.kind == "pets"
     assert error.value.limit == plus.max_pets
     assert len(pets.list_by_owner("owner-a")) == plus.max_pets
+
+
+def test_lowering_the_pet_limit_keeps_every_existing_pet_and_only_blocks_new_ones() -> None:
+    pets = InMemoryPetProfileRepository()
+    generous = LIMITS_BY_PLAN["pro"]  # 5 pets
+    service = CreatePetProfileService(pets, owner_limits=lambda _owner, _email: generous)
+    for index in range(4):
+        _create_pet(service, "owner-a", f"Pet {index}")
+    plus = LIMITS_BY_PLAN["plus"]  # 2 pets: the owner is now above the limit
+    lowered = CreatePetProfileService(pets, owner_limits=lambda _owner, _email: plus)
+
+    with pytest.raises(PlanLimitError):
+        _create_pet(lowered, "owner-a", "New one")
+
+    assert len(pets.list_by_owner("owner-a")) == 4  # nothing was deleted
+    stored = pets.list_by_owner("owner-a")[0]
+    assert pets.get(stored.id) is not None
 
 
 def test_another_owners_pets_do_not_count_toward_the_limit() -> None:

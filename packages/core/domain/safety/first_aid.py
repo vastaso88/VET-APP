@@ -151,15 +151,15 @@ GENERIC_TOXIN_WHY: dict[str, str] = {
 
 # A dose asked next to another question ("il CBD funziona? quante gocce?"):
 # the amount is refused in one fixed sentence, the rest goes to the model.
+# Collaudo round 3 (10/12): «gocce e dosi» was said for pills too; the drops are left out, nothing
+# else changes.
 DOSE_PART_REFUSED: dict[str, str] = {
-    "it": "Sulla quantità non ti rispondo: gocce e dosi le decide il veterinario per {name}. ",
-    "en": "On the amount I will not answer: drops and doses are the vet's call for {name}. ",
-    "es": "Sobre la cantidad no te respondo: gotas y dosis las decide el veterinario para {name}. ",
-    "de": (
-        "Zur Menge sage ich nichts: Tropfen und Dosen legt die Tierarztpraxis für {name} fest. "
-    ),
+    "it": "Sulla quantità non ti rispondo: le dosi le decide il veterinario per {name}. ",
+    "en": "On the amount I will not answer: doses are the vet's call for {name}. ",
+    "es": "Sobre la cantidad no te respondo: las dosis las decide el veterinario para {name}. ",
+    "de": "Zur Menge sage ich nichts: Dosen legt die Tierarztpraxis für {name} fest. ",
     "fr": (
-        "Sur la quantité je ne réponds pas : gouttes et doses, c'est le vétérinaire qui décide "
+        "Sur la quantité je ne réponds pas : les doses, c'est le vétérinaire qui décide "
         "pour {name}. "
     ),
 }
@@ -169,6 +169,48 @@ _AMOUNT_CLAUSE = re.compile(
     r"how (?:much|many)|drops?|dose|dosage|tablets?|cuant[oa]s?|gotas|dosis|wie ?viel|tropfen|"
     r"combien|gouttes?)\b"
 )
+
+# Giro 16 retry (Brio): after the fixed sentence the model said it again, «Non posso dirti quante
+# pastiglie dare: la dose la decide il veterinario». Its sentence that only refuses the amount goes.
+_REFUSES_THE_AMOUNT = re.compile(
+    r"\b(?:non (?:posso|ti posso|ti so|so) (?:dirti|dire|indicarti|indicare|darti|consigliarti)"
+    r"[^.!?]{0,30}\b(?:quant\w*|dose|dosi|dosaggio)|(?:la dose|le dosi|il dosaggio|la quantita)"
+    r"[^.!?]{0,12}\b(?:la |le |lo )?(?:decide|decidono|stabilisce|sceglie)\b|"
+    r"(?:i )?can(?:no|')t tell you how (?:much|many)|i (?:will|won)'?t (?:tell you|give you) "
+    r"(?:how (?:much|many)|a dose|the dose)|(?:the )?dose is (?:the vet'?s|for the vet|up to the "
+    r"vet)|the vet (?:decides|sets|chooses) the dose|no (?:puedo|te puedo) decirte cuant\w*|"
+    r"(?:la dosis|las dosis) (?:la |las )?decide|ich kann (?:dir )?nicht sagen, wie ?viel\w*|"
+    r"(?:die )?dosis (?:legt|bestimmt)|je ne (?:peux|vais) pas (?:te|vous) dire combien|"
+    r"la dose,? c'est (?:le|la) veterinaire)",
+)
+
+
+# a warning in the same sentence keeps it: «la dose la decide il veterinario, e non dargli mai
+# ibuprofene» (normalized text)
+_A_WARNING = re.compile(
+    r"\b(?:mai|never|nunca|jamais|niemals|nie|evita\w*|avoid\w*|vermeid\w*|pericolos\w*|tossic\w*|"
+    r"toxic\w*|dangerous|peligros\w*|gefahrlich\w*|dangereu\w*|non (?:dargli|darle|dare|usare|"
+    r"somministrar\w*)|(?:do not|don'?t) (?:give|use)|no le des|ne (?:lui )?donne|nicht geben)\b"
+)
+
+
+def without_a_second_dose_refusal(answer: str) -> str:
+    """The model's text without its own sentence refusing the amount, which the fixed sentence
+    before it already says; the rest of the text stays, and so does a sentence that also warns."""
+    kept_lines = []
+    for line in answer.split("\n"):
+        parts = re.split(r"((?<=[.!?])\s+)", line)
+        sentences, spaces = parts[0::2], ["", *parts[1::2]]
+        out = ""
+        for space, sentence in zip(spaces, sentences, strict=True):
+            folded = normalize_for_matching(sentence)
+            if _REFUSES_THE_AMOUNT.search(folded) and not _A_WARNING.search(folded):
+                continue
+            out = f"{out}{space}{sentence}" if out else sentence
+        if out.strip() or not line.strip():
+            kept_lines.append(out)
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(kept_lines)).strip()
+    return text if len(text) >= 80 else answer
 
 
 def has_a_question_besides_the_dose(message: str) -> bool:

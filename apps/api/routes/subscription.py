@@ -25,7 +25,12 @@ def get_subscription_status() -> dict[str, object]:
             owner_id=user.id, email=user.email, email_verified=getattr(user, "email_verified", None)
         )
     )
-    return result.model_dump()
+    body: dict[str, object] = result.model_dump()
+    # The usage meter: what this owner has used of the plan's allowances, counted by the server
+    # from its own counters (read only, nothing is counted). Developers have no limits.
+    if result.limits is not None and result.has_access:
+        body["usage"] = container.llm_budget.usage(user.id, result.limits)
+    return body
 
 
 @router.post("/select-plan", response_model=None)

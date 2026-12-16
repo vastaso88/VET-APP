@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -67,7 +69,11 @@ def test_chat_and_reminder_flow() -> None:
 
     reminder_create = client.post(
         "/reminders",
-        json={"pet_id": pet_id, "title": "Vaccino", "due_date": "2026-04-01"},
+        json={
+            "pet_id": pet_id,
+            "title": "Vaccino",
+            "due_date": (date.today() + timedelta(days=30)).isoformat(),
+        },
     )
     assert reminder_create.status_code == 200
 
@@ -119,7 +125,7 @@ def test_account_consents_flow() -> None:
     assert revoke_terms.status_code == 400
 
 
-def test_local_services_places_flow() -> None:
+def test_local_services_places_flow(monkeypatch: pytest.MonkeyPatch) -> None:
     from apps.api.dependencies.container import get_container
     from packages.core.application.services.request_radar_places_ingestion import (
         RequestRadarPlacesIngestionInput,
@@ -146,6 +152,21 @@ def test_local_services_places_flow() -> None:
     get_container().radar_places_source = _FakeSource()
     client = TestClient(app)
 
+    # Nothing downloaded for the area: an answer at once, empty, that says so (collaudo F29).
+    empty = client.get("/local-services/places", params={"latitude": 45.4642, "longitude": 9.19})
+    assert empty.status_code == 200
+    assert empty.json()["places"] == []
+    assert empty.json()["context"]["coverage_level"] == "live"
+
+    monkeypatch.setattr(get_container().settings, "radar_live_search_enabled", True)
+    # Switched on but no server configured: still off (no public server by default).
+    still_empty = client.get(
+        "/local-services/places", params={"latitude": 45.4642, "longitude": 9.19}
+    )
+    assert still_empty.json()["places"] == []
+    monkeypatch.setattr(
+        get_container().settings, "overpass_base_url", "https://overpass.example/api/interpreter"
+    )
     response = client.get("/local-services/places", params={"latitude": 45.4642, "longitude": 9.19})
 
     assert response.status_code == 200
@@ -779,5 +800,5 @@ def test_not_helpful_flow_on_a_health_answer() -> None:
     assert "escalate_next_health" not in stored
 
     missing = client.post(f"/conversations/{conversation_id}/messages/nope/not-helpful")
-    assert missing.status_code == 400
+    assert missing.status_code == 404
     assert "not found" in missing.json()["detail"]

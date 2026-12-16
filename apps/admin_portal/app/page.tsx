@@ -30,7 +30,7 @@ export default async function OverviewPage() {
     ["Account", formatNumber(overview.metrics.users), "Supabase Auth", "/users"],
     ["Pet", formatNumber(overview.metrics.pets), "Profili nel database", "/pets"],
     ["Conversazioni", formatNumber(overview.metrics.conversations), "Conversazioni persistite", "/moderation"],
-    ["Radar places", formatNumber(overview.metrics.radar_places), "OSM + open datasets", "/data/geographic"],
+    ["Radar places", formatNumber(overview.metrics.radar_places), "OSM + open datasets", "/jobs"],
     ["Moderazione", formatNumber(overview.metrics.open_moderation), "Elementi aperti", "/moderation"],
     ["Scrape runs", formatNumber(overview.metrics.scrape_runs), "Esecuzioni registrate", "/jobs"],
   ];
@@ -58,8 +58,6 @@ export default async function OverviewPage() {
             </div>
             <div className="mini-kpi-grid">
               <Link href="/users" className="overview-kpi-link"><span>Auth accounts</span><strong>{overview.user_details.auth_accounts}</strong></Link>
-              <Link href="/users" className="overview-kpi-link"><span>Owner profiles</span><strong>{overview.user_details.profiles}</strong></Link>
-              <Link href="/data/geographic" className="overview-kpi-link"><span>Geolocated</span><strong>{overview.user_details.geolocated}</strong></Link>
               <Link href="/pets" className="overview-kpi-link"><span>With pets</span><strong>{overview.user_details.with_pets}</strong></Link>
               <Link href="/users" className="overview-kpi-link"><span>New 7d</span><strong>{overview.user_details.new_7d}</strong></Link>
               <Link href="/users" className="overview-kpi-link"><span>New 30d</span><strong>{overview.user_details.new_30d}</strong></Link>
@@ -103,7 +101,7 @@ export default async function OverviewPage() {
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Geographic data</p>
-              <h2><Link href="/data/geographic">Data sources <span aria-hidden="true">↗</span></Link></h2>
+              <h2><Link href="/jobs">Data sources <span aria-hidden="true">↗</span></Link></h2>
             </div>
             <span className="tag">{formatNumber(overview.metrics.radar_places)} POI</span>
           </div>
@@ -112,7 +110,7 @@ export default async function OverviewPage() {
               <span>Source</span><span>Release</span><span>Records</span><span>Imported</span>
             </div>
             {overview.data_sources.map((source) => (
-              <Link className="table-row overview-table-link" href="/data/geographic" key={source.source}>
+              <Link className="table-row overview-table-link" href="/jobs" key={source.source}>
                 <span>{source.source}</span>
                 <span>{source.release}</span>
                 <span>{formatNumber(source.place_count)}</span>
@@ -133,6 +131,7 @@ export default async function OverviewPage() {
             <Link href="/moderation"><strong>{overview.moderation.radar_reports}</strong><span>Radar reports</span></Link>
             <Link href="/moderation"><strong>{overview.moderation.chat_reports}</strong><span>Chat response reports</span></Link>
             <Link href="/moderation"><strong>{overview.moderation.marketplace_reports}</strong><span>Marketplace reports</span></Link>
+            <Link href="/moderation"><strong>{overview.moderation.listing_reviews ?? 0}</strong><span>Listings to check</span></Link>
           </div>
         </section>
       </div>

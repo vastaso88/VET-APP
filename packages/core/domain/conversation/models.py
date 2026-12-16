@@ -55,6 +55,35 @@ class ChatMessage(BaseModel):
     record_shared: bool | None = None
     # On assistant messages: the conversation's state after this reply.
     state_after: ConversationSnapshot | None = None
+    # On the owner's messages, set by the server only: this message was admitted as a QUESTION of
+    # the plan (it opened a topic, and was answered). The chat's own count of the day (Pro: 15 per
+    # chat) is made from these, so it never depends on anything the app sends. A message from
+    # before the mark existed has None and is not counted.
+    counted_as_question: bool | None = None
+    # On the owner's messages, set by the server only: the message was refused by a limit (the
+    # plan's daily questions, the chat's, the provider's quota) and got no answer. It never
+    # enters the memory of the pet's other chats (collaudo round 2, K15: a new chat raised a
+    # symptom written only in a refused message).
+    refused_by_limit: bool | None = None
+    # On assistant messages, set by the server only: the reply reminded a serious case told in
+    # ANOTHER conversation of the pet, while the owner wrote here about something else (collaudo
+    # round 2: five neutral questions in a new chat all opened on that case). The reminder is
+    # said once: later replies of this chat do not raise it again unless the owner writes about
+    # health. A case told in this conversation is never marked (round 4d keeps it named).
+    other_chat_reminder: bool | None = None
+    # On assistant messages, set by the server only, and sent to the app: what the message is when
+    # it is not an answer. LIMIT_NOTICE_KIND = the notice of a daily limit (the plan's questions or
+    # this chat's): the app shows it as a notice and closes the field for the day, also after a
+    # restart, when it reads the history (collaudo phone round, 10/12/2026). None = an answer.
+    kind: str | None = None
+    # With kind == LIMIT_NOTICE_KIND of a weekly or monthly allowance: the moment (UTC) the count
+    # starts over. The app keeps the chat's field closed until then (13/12/2026); None = a daily
+    # (legacy) refusal, closed for the rest of the day.
+    resets_at: datetime | None = None
+
+
+# The kind of the daily-limit notice (ChatMessage.kind; mode "user_limit_reached" of POST /chat).
+LIMIT_NOTICE_KIND = "limit_notice"
 
 
 # Fields of Conversation that never leave the backend (see public_dump).
@@ -74,8 +103,20 @@ INTERNAL_CONVERSATION_FIELDS: frozenset[str] = frozenset(
 )
 
 
+# Fields of a message that never leave the backend (the app does not read them).
+_SERVER_ONLY_MESSAGE_FIELDS: frozenset[str] = frozenset(
+    {
+        "state_after",
+        "record_shared",
+        "counted_as_question",
+        "refused_by_limit",
+        "other_chat_reminder",
+    }
+)
+
+
 def public_message(message: ChatMessage) -> dict[str, Any]:
-    return message.model_dump(exclude={"state_after", "record_shared"})
+    return message.model_dump(exclude=set(_SERVER_ONLY_MESSAGE_FIELDS))
 
 
 def history_without_record(
@@ -129,7 +170,7 @@ class Conversation(BaseModel):
         return self.model_dump(
             exclude={
                 **{name: True for name in INTERNAL_CONVERSATION_FIELDS},
-                "messages": {"__all__": {"state_after", "record_shared"}},
+                "messages": {"__all__": set(_SERVER_ONLY_MESSAGE_FIELDS)},
             }
         )
 

@@ -57,7 +57,7 @@ REQUIRED = (
 # giorni entro cui rileggere la fonte (piano §5): leggi 3 mesi, tutto il resto 6 mesi
 REVIEW_DAYS = {"legge": 92}
 DEFAULT_REVIEW_DAYS = 183
-SPECIES = [f"S{n:02d}" for n in range(1, 13)]
+SPECIES = [f"S{n:02d}" for n in range(1, 14)]  # S13 = cavallo: solo conoscenza di base (8/12/2026)
 THEMES = [f"T{n:02d}" for n in range(1, 13)]
 
 
@@ -176,7 +176,10 @@ class Store:
         if decisione == "no":
             src["stato"] = "non_approvata"
             src["nota_no"] = nota
-        elif decisione == "ok" and src["stato"] == "non_approvata":
+        elif decisione == "ok" and (
+            src["stato"] == "non_approvata"
+            or (src["stato"] == "in_sospeso" and src["classe"] in ("V", "VR"))
+        ):  # le «dubbie» (diritti a posto) entrano in uso con il sì del proprietario
             src["stato"] = "in_uso"
         self.save(data)
 
@@ -189,6 +192,35 @@ class Store:
             if s["stato"] != "non_approvata"
             and s.get("prossimo_controllo", "9999") <= today.isoformat()
         ]
+
+    def add_topics(self, source_id: str, topics: list[str]) -> str:
+        """Collega una fonte in uso a degli argomenti (unione; mai su fonti non in uso)."""
+        with self._locked():
+            data = self.load()
+            if source_id not in data:
+                return f"SCONOSCIUTA {source_id}"
+            src = data[source_id]
+            if src["stato"] != "in_uso":
+                return f"NON_IN_USO {source_id}"
+            if not all(isinstance(x, str) and x.startswith("ARG-") for x in topics):
+                return "ARGOMENTI_NON_VALIDI: servono id del tipo ARG-Sxx-Tyy-NNN"
+            merged = sorted(set(src.get("argomenti", [])) | set(topics))
+            src["argomenti"] = merged
+            self.save(data)
+            return f"OK {source_id} {len(merged)} argomenti"
+
+    def remove_topics(self, source_id: str, topics: list[str]) -> str:
+        """Scollega una fonte da degli argomenti (i collegamenti deboli si tolgono)."""
+        with self._locked():
+            data = self.load()
+            if source_id not in data:
+                return f"SCONOSCIUTA {source_id}"
+            src = data[source_id]
+            before = set(src.get("argomenti", []))
+            after = before - set(topics)
+            src["argomenti"] = sorted(after)
+            self.save(data)
+            return f"OK {source_id} tolti {len(before) - len(after)}, restano {len(after)}"
 
     def topic_coverage(self) -> dict[str, int]:
         """Fonti verdi in uso per argomento (identificativi dell'elenco degli argomenti comuni)."""
@@ -237,6 +269,8 @@ def page_doc(src: dict[str, Any]) -> dict[str, Any]:
         "attribuzione",
         "avvertenza",
         "argomenti",
+        "livello_evidenza",  # «revisione», «studio singolo», «ente ufficiale»: la chat lo dice
+        "approvata",
     )
     doc = {k: src[k] for k in keys if k in src}
     doc["visto"] = bool(src.get("visto"))

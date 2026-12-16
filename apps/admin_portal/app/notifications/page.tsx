@@ -1,5 +1,5 @@
 import { AdminShell } from "../../components/admin-shell";
-import { authenticatedAdminRequest } from "../../lib/admin-api";
+import { authenticatedAdminRequest } from "../../lib/admin-api-core";
 import { markRead, saveRecipients, saveRule, sendTest } from "./actions";
 
 type Rule = {
