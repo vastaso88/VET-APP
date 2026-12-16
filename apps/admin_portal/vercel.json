@@ -3,7 +3,8 @@
   "ignoreCommand": "bash ../../scripts/skip-mobile-vercel-preview.sh",
   "git": {
     "deploymentEnabled": {
-      "Francesco": false
+      "Francesco": false,
+      "coordination": false
     }
   }
 }
