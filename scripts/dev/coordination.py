@@ -7,7 +7,7 @@ import json
 import os
 import subprocess
 import uuid
-from typing import Any
+from typing import Any, cast
 
 RESOURCES = set(
     (
@@ -27,11 +27,11 @@ def gh(*args: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         capture_output=True,
         check=True,
     )
-    return json.loads(result.stdout)
+    return cast(dict[str, Any], json.loads(result.stdout))
 
 
 def now() -> dt.datetime:
-    return dt.datetime.now(dt.timezone.utc)
+    return dt.datetime.now(dt.UTC)
 
 
 def apply(state: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
