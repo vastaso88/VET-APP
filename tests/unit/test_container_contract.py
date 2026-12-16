@@ -254,6 +254,7 @@ INSTANCE_STATE = [
     "_event_catalog_repository",
     "_event_submission_repository",
     "_pet_news_service",
+    "_pricing_limits_cache",
     "_store_billing",
     "developer_emails",
     "last_verified_access",

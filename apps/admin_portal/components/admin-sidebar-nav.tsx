@@ -12,6 +12,7 @@ const sections = [
   { href: "/notifications", label: "Notifiche" },
   { href: "/age", label: "Closed by age" },
   { href: "/billing", label: "Subscriptions" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/users/support-erasure", label: "Cancellazione su richiesta" },
   { href: "/data/scientific", label: "Scientific data" },
   { href: "/jobs", label: "Ingestion jobs" },

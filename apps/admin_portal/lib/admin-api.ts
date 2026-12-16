@@ -15,3 +15,4 @@ export * from "./admin-api-users";
 export * from "./admin-api-dashboard";
 export * from "./admin-api-moderation";
 export * from "./admin-api-ingestion";
+export * from "./admin-api-pricing";
