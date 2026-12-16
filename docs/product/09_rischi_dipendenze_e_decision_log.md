@@ -1,5 +1,26 @@
 # 09 — Rischi, Dipendenze e Decision Log
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Registro decisionale della fase di lancio
+
+Il riposizionamento del 01/11/2026 (documento 11) resta approvato. Le decisioni sul nuovo scope, sui mercati e sulla commercializzazione non sono dedotte dalla presenza del codice.
+
+| Decisione richiesta | Criterio di chiusura | Gate |
+|---|---|---|
+| Scope e moduli condizionati | Elenco inclusi/esclusi con motivazione, prove e gestione delle esclusioni | G0 |
+| Paesi, lingue e piattaforme | Territori effettivamente validati e canali di distribuzione | G0 |
+| Beta vs lancio commerciale | Accessi, trial, billing e condizioni approvati; nessun addebito reale prima dei test | G0/G3 |
+| Listino e limiti | Un'unica fonte approvata e allineata agli store; i prezzi storici non sono automaticamente correnti | G0/G2 |
+| Compliance, brand e contenuti | Verifiche appropriate e approvazioni documentate; riferimenti pubblici senza pareri riservati | G2 |
+| Validazione e Go/No-Go | Criteri stabiliti prima del test, report e responsabilità congiunta | G4/G5 |
+
+Rischi aggiuntivi: divergenza fra branch e documenti, confusione fra CI verde e release firmata, ambiente errato, promesse commerciali non corrispondenti al prodotto, costi non sostenibili, supporto o moderazione insufficienti. Gestirli tramite registro privato e [DoD](22_definition_of_done.md), senza pubblicare dettagli operativi sensibili. Nessuna decisione storica sul marketplace di prestazioni professionali va interpretata come attestazione dello stato del Mercatino tra utenti.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Rischi principali
 
 ### 1. Scope creep
