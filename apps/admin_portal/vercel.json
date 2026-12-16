@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "bash ../../scripts/skip-mobile-vercel-preview.sh",
+  "ignoreCommand": "sh scripts/ignore-build.sh",
   "git": {
     "deploymentEnabled": {
       "Francesco": false
