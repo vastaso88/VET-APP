@@ -39,10 +39,7 @@ class ContextBundle:
 
     def manifest(self) -> dict[str, object]:
         return {
-            "files": [
-                {"path": item.path, "characters": len(item.content)}
-                for item in self.files
-            ],
+            "files": [{"path": item.path, "characters": len(item.content)} for item in self.files],
             "rendered_characters": len(self.render()),
         }
 
