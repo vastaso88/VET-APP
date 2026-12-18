@@ -1,6 +1,6 @@
 import { AdminShell } from "../../components/admin-shell";
 import { authenticatedAdminRequest } from "../../lib/admin-api-core";
-import { markRead, saveRule, sendTest } from "./actions";
+import { markRead, saveRecipients, saveRule, sendTest } from "./actions";
 
 type Rule = {
   metric: string;
@@ -36,6 +36,7 @@ type Notice = {
 type Inbox = {
   read_through: number;
   email_configured: boolean;
+  email_recipients: string[];
   rules: Rule[];
   notifications: Notice[];
 };
@@ -43,6 +44,8 @@ type Inbox = {
 const outcomes: Record<string, string> = {
   invalid: "Controlla l’ordine delle soglie.",
   saved: "Regola salvata.",
+  "recipients-saved": "Destinatari salvati.",
+  "recipients-invalid": "Inserisci da 1 a 20 indirizzi email validi.",
   sent: "Il server SMTP ha accettato l’e-mail di prova.",
   "email-error": "Invio di prova non confermato. Controlla lo stato nello storico.",
 };
@@ -72,19 +75,36 @@ export default async function NotificationsPage({
   return (
     <AdminShell title="Notifiche amministrative" eyebrow="Operatività">
       {result && outcomes[result] && <p role="status">{outcomes[result]}</p>}
+      <section className="panel" aria-labelledby="notification-email">
+        <h2 id="notification-email">Destinatari email</h2>
+        <p>Un indirizzo per riga. L’invio di prova usa la lista salvata.</p>
+        <form action={saveRecipients} className="support-action-form">
+          <label className="support-note" htmlFor="notification-recipients">Indirizzi email</label>
+          <textarea
+            id="notification-recipients"
+            className="support-note"
+            name="recipients"
+            defaultValue={inbox.email_recipients.join("\n")}
+            rows={4}
+            required
+            maxLength={5200}
+          />
+          <button type="submit" className="primary-button">Salva destinatari</button>
+        </form>
+        <p>Servizio e-mail: {inbox.email_configured ? "configurato" : "non disponibile"}</p>
+        <form action={sendTest}>
+          <button type="submit" className="ghost-button" disabled={!inbox.email_configured}>
+            TEST NOTIFICATION SERVICE
+          </button>
+        </form>
+      </section>
       <section className="panel" aria-labelledby="notification-inbox">
         <h2 id="notification-inbox">Registro notifiche</h2>
         <p>Non lette nelle ultime 100 notifiche: {unread.length}</p>
-        <p>Servizio e-mail: {inbox.email_configured ? "configurato" : "non disponibile"}</p>
         {unread.length > 0 && (
           <form action={markRead}>
             <input type="hidden" name="through" value={unread[0].id} />
             <button type="submit" className="ghost-button">Segna come lette</button>
-          </form>
-        )}
-        {inbox.email_configured && (
-          <form action={sendTest}>
-            <button type="submit" className="ghost-button">Invia una prova al mio indirizzo</button>
           </form>
         )}
         {inbox.notifications.length === 0 && <p>Nessuna notifica registrata.</p>}

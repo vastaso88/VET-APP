@@ -8,27 +8,63 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
+
+concurrency:
+  group: legislative-watch
+  cancel-in-progress: false
 
 jobs:
   legislative-watch:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - name: Install uv
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
       - name: Install dependencies
         run: uv sync
       - name: Run legislative watch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uv run python -m packages.infrastructure.compliance.legislative_watch
-      - name: Commit updated snapshots and reports
+      - name: Publish updated snapshots and reports via pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+
+          git add -- docs/compliance/legislative-watch/snapshots docs/compliance/legislative-watch/reports
+          if git diff --cached --quiet; then
+            echo "No legislative watch updates to publish."
+            exit 0
+          fi
+
+          # Never include changes outside the generated snapshot/report files.
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              docs/compliance/legislative-watch/snapshots/*.txt|docs/compliance/legislative-watch/reports/*.md) ;;
+              *) echo "::error::Unexpected staged path: $path"; exit 1 ;;
+            esac
+          done < <(git diff --cached --name-only -z)
+
+          branch="automation/legislative-watch-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/compliance/legislative-watch
-          git diff --cached --quiet || git commit -m "chore: update legislative watch snapshots"
-          git push
+          git commit -m "chore: update legislative watch snapshots"
+          commit=$(git rev-parse HEAD)
+          git push origin "HEAD:refs/heads/$branch"
+
+          pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "chore: update legislative watch snapshots" \
+            --body "Automatic updates limited to legislative watch snapshots and reports. No application changes.")
+          echo "Legislative watch pull request: $pr"
+
+          # Preserve automatic publication, but respect all branch rules.
+          # If merge is blocked, leave the PR open and fail visibly; never bypass protection.
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash \
+            --match-head-commit "$commit" --delete-branch

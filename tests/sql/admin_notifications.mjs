@@ -17,13 +17,29 @@ await db.exec(`
 `);
 const migration = await readFile(new URL("../../supabase/migrations/20261214120000_admin_notifications.sql", import.meta.url), "utf8");
 await db.exec(migration);
+const recipientsMigration = await readFile(new URL("../../supabase/migrations/20261215131303_admin_notification_recipients.sql", import.meta.url), "utf8");
+await db.exec(recipientsMigration);
 
 const admin = "11111111-1111-4111-8111-111111111111";
 await db.exec("set role authenticated");
 await assert.rejects(db.exec("select * from public.admin_notifications"), /permission denied/);
 await assert.rejects(db.exec("select public.admin_notification_growth()"), /permission denied/);
 
+await assert.rejects(db.exec("select * from public.admin_notification_email_settings"), /permission denied/);
+await db.exec("set role anon");
+await assert.rejects(db.exec("select * from public.admin_notification_email_settings"), /permission denied/);
+
 await db.exec("set role service_role");
+await db.query(
+  "insert into public.admin_notification_email_settings (recipients, updated_by) values ($1, $2)",
+  [["ops@example.com"], admin],
+);
+await db.query("update public.admin_notification_email_settings set recipients = $1", [["qa@example.com"]]);
+assert.deepEqual(
+  (await db.query("select recipients from public.admin_notification_email_settings")).rows[0].recipients,
+  ["qa@example.com"],
+);
+await assert.rejects(db.exec("update public.admin_notification_email_settings set recipients = '{}'"), /check constraint/);
 assert.equal((await db.query("select public.admin_notification_begin_tick() as ran")).rows[0].ran, true);
 assert.equal((await db.query("select public.admin_notification_begin_tick() as ran")).rows[0].ran, false);
 

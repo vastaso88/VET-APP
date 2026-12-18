@@ -38,10 +38,36 @@ export async function markRead(form: FormData) {
   revalidatePath("/notifications");
 }
 
-export async function sendTest() {
-  const result = await authenticatedAdminRequest<{ email_status: string }>(`${path}/test`, {
-    method: "POST",
-  });
+export async function saveRecipients(form: FormData) {
+  const recipients = String(form.get("recipients") ?? "").split(/[,;\n]+/).map((value) => value.trim()).filter(Boolean);
+  try {
+    await authenticatedAdminRequest(`${path}/recipients`, {
+      method: "PUT",
+      body: JSON.stringify({ recipients }),
+    });
+  } catch (error) {
+    if (error instanceof Error && "status" in error && error.status === 422) {
+      redirect("/notifications?result=recipients-invalid");
+    }
+    throw error;
+  }
   revalidatePath("/notifications");
-  redirect(result.email_status === "sent" ? "/notifications?result=sent" : "/notifications?result=email-error");
+  redirect("/notifications?result=recipients-saved");
+}
+
+export async function sendTest() {
+  let sent: boolean;
+  try {
+    const result = await authenticatedAdminRequest<{ email_status: string }>(`${path}/test`, {
+      method: "POST",
+    });
+    sent = result.email_status === "sent";
+  } catch (error) {
+    if (error instanceof Error && "status" in error && error.status === 409) {
+      redirect("/notifications?result=email-error");
+    }
+    throw error;
+  }
+  revalidatePath("/notifications");
+  redirect(sent ? "/notifications?result=sent" : "/notifications?result=email-error");
 }

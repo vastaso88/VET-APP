@@ -1,5 +1,19 @@
 # 04 — Personas e JTBD
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Allineamento al posizionamento approvato
+
+Le due personas consumer già descritte rimangono ipotesi da validare; il proprietario è il destinatario principale, non il veterinario come buyer. Il professionista può essere interlocutore, revisore o canale di distribuzione previa verifica di compatibilità e accordi.
+
+Estendere i JTBD già definiti a: comprendere i comportamenti e la comunicazione della specie; migliorare relazione e convivenza; gestire ambiente, routine e prevenzione; orientarsi nei doveri del proprietario. Il dubbio di salute è solo uno dei casi. Non presumere che tutti gli utenti siano interessati agli stessi moduli.
+
+Criterio di validazione: interviste e percorsi osservati con proprietari reali di specie diverse, senza confondere tester sintetici con evidenze di mercato. Segmenti e messaggi da approvare prima delle campagne. Non pubblicare recapiti, profili individuali o dati clinici nella repository.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Persona primaria
 ### Proprietario coinvolto e digitale
 Persona che vive il pet come parte importante della propria quotidianità, usa già strumenti digitali, cerca informazioni online ma si sente spesso dispersa.
