@@ -9,6 +9,7 @@ from packages.bootstrap.content_wiring import ContentWiring
 from packages.bootstrap.marketplace_wiring import MarketplaceWiring
 from packages.bootstrap.persistence_wiring import PersistenceWiring
 from packages.bootstrap.platform_wiring import PlatformWiring
+from packages.bootstrap.pricing_limits_cache import PricingLimitsCache
 from packages.bootstrap.radar_wiring import RadarWiring
 from packages.bootstrap.settings_rules import (  # noqa: F401 - moved there, re-exported (QK-20)
     _parse_plan_overrides,
@@ -127,6 +128,7 @@ class ApplicationContainer(
 ):
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        self._pricing_limits_cache = PricingLimitsCache(settings)
         self._pet_news_service: GetPetNewsService | None = None
         self._event_submission_repository: EventSubmissionRepository | None = None
         self._event_catalog_repository: EventCatalogRepository | None = None
@@ -166,6 +168,9 @@ class ApplicationContainer(
         self.account_deletion_repository = self._build_account_deletion_repository()
         self.deletion_log_service = self._build_deletion_log_service()
         self.email_sender = self._build_email_sender()
+        self.admin_notification_email_sender = self._build_email_sender(
+            enabled=self.settings.admin_notification_delivery_enabled,
+        )
         self.owner_contact_lookup = self._build_owner_contact_lookup()
         # A blank entry (a trailing comma) must not make "" a developer: an
         # unconfirmed address is compared as "" (allowlist_email).
@@ -293,6 +298,7 @@ class ApplicationContainer(
             trial_days=self.settings.billing_trial_days,
             store_billing=self.store_billing_service() if self.settings.billing_enabled else None,
             plan_overrides=_parse_plan_overrides(self.settings.billing_plan_overrides),
+            plan_limits_provider=self._pricing_limits_cache.load,
         )
 
     def _build_store_entitlement_repository(self) -> StoreEntitlementRepository:

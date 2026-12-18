@@ -31,7 +31,7 @@ export async function adminFetch(
       ...(init.headers ?? {}),
     },
     cache: "no-store",
-    signal: init.signal ?? AbortSignal.timeout(path === "/admin/me" ? 8000 : 20000),
+    signal: init.signal ?? AbortSignal.timeout(path === "/admin/me" ? 30000 : 20000),
   });
 }
 

@@ -122,6 +122,21 @@ assert.ok(
 const tables = (await db.query("select count(*)::int as n from pg_tables where schemaname = 'public'")).rows[0].n;
 assert.ok(tables > 40, `only ${tables} tables in public: scripts did not install`);
 
+// The historical Pricing migration seeded older caps. Only audited overrides
+// should supersede the current limits on direct app writes.
+await db.exec(`
+  select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
+  update public.plan_access_config set test_plan = 'plus' where id = 1;
+`);
+const currentPetCap = async () => (await db.query("select public.caller_max_pets() as cap")).rows[0].cap;
+assert.equal(await currentPetCap(), 2);
+await db.exec(`
+  update public.pricing_plan_features
+  set quota = 3, updated_by = '00000000-0000-4000-8000-000000000002'
+  where plan = 'plus' and feature = 'max_pets';
+`);
+assert.equal(await currentPetCap(), 3);
+
 console.log(`schema_from_scratch: ok (${ran} scripts, ${tables} public tables)`);
 for (const line of skipped) console.log(`  skipped: ${line}`);
 console.log("  not loaded on purpose: scripts/setup/supabase_security_hardening.sql, pg_cron");

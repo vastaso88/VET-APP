@@ -136,6 +136,17 @@ def _provider_error(exc: anthropic.APIError) -> ProviderError:
     if isinstance(exc, anthropic.APIConnectionError):
         return ProviderError("Anthropic connection failed")
     if isinstance(exc, anthropic.APIStatusError):
+        # Record only a controlled category; the body can contain user input.
+        body = exc.body
+        message = body.get("message", "") if isinstance(body, dict) else ""
+        if isinstance(body, dict) and isinstance(body.get("error"), dict):
+            message = body["error"].get("message", "")
+        if exc.status_code == 402 or (
+            exc.status_code == 400
+            and isinstance(message, str)
+            and message.lower().startswith("your credit balance")
+        ):
+            return ProviderError("Anthropic billing limit")
         return ProviderError(f"Anthropic request failed with status {exc.status_code}")
     return ProviderError("Anthropic request failed")
 

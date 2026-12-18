@@ -17,3 +17,6 @@
 - `packages/core/`: domain and use cases.
 - `packages/infrastructure/`: concrete adapters.
 - `packages/shared/`: truly cross-cutting utilities only.
+
+## Multi-agent coordination
+Read AGENTS.md and docs/governance/DEVELOPMENT_PROTOCOL.md before any work. The P0 bootstrap status is in docs/governance/P0_BOOTSTRAP.md.
