@@ -46,9 +46,13 @@ class ContextBundle:
 
 def _safe_path(root: Path, relative: Path) -> Path:
     """Reject potentially ambiguous or private paths, including symlinks."""
-    if relative.is_absolute() or relative.drive or any(
-        part == ".." or part.startswith(".") or any(ord(char) < 32 for char in part)
-        for part in relative.parts
+    if (
+        relative.is_absolute()
+        or relative.drive
+        or any(
+            part == ".." or part.startswith(".") or any(ord(char) < 32 for char in part)
+            for part in relative.parts
+        )
     ):
         raise ContextError(f"Expected a visible repository-relative path: {relative!s}")
     current = root
