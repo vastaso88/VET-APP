@@ -94,7 +94,7 @@ jobs:
         with:
           node-version: "24"
       - name: Install admin dependencies
-        run: npm install
+        run: npm ci
       - name: Admin typecheck
         run: npm run typecheck
       - name: User operations SQL transactions and permissions
