@@ -34,6 +34,8 @@ _IT = (
     (re.compile(r"\bse sentì\b"), "se senti"),
     (re.compile(r"\bSe sentì\b"), "Se senti"),
     (re.compile(r"\bsente i denti\b"), "senti i denti"),
+    # collaudo giro 32: «usa una luce o un pettorina catarifrangente»
+    (re.compile(r"\bun pettorina\b", re.IGNORECASE), "una pettorina"),
     # collaudo giro 30: «4. Fate sessioni brevi» in a reply that says «tu»
     (re.compile(r"(?<=\d\. )Fate\b(?= (?:sessioni|esercizi|pause|brevi))"), "Fai"),
 )
