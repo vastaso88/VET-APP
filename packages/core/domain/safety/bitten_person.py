@@ -547,6 +547,49 @@ def only_a_doctor_for_the_person(
     return _a_lonely_item_unnumbered(tidy_lists(text)) if text != answer.strip() else text
 
 
+# Giro 32 retry (dodici1): «1. Non toglierlo ogni due secondi per guardare.», with the sentence on
+# the cloth gone: «lo» points to nothing. Folded text (no accents).
+_LIFT_IT = re.compile(
+    r"\bnon (?:toglier|sollevar|spostar|alzar|levar)l[oa]\b|"
+    r"\bdon'?t (?:lift|remove|take off|move) it\b|\bdo not (?:lift|remove|take off|move) it\b|"
+    r"\bno (?:lo|la) (?:levantes|quites|retires|muevas)\b|"
+    r"\bno (?:levantar|quitar|retirar|mover)(?:lo|la)\b|"
+    r"\b(?:nimm|heb|beweg) (?:es|ihn|sie) nicht\b|"
+    r"\bne (?:le|la) (?:soulevez|retirez|enlevez|bougez|souleve|retire|enleve|bouge) pas\b"
+)
+_A_CLOTH = re.compile(
+    r"\b(?:pann\w*|garz\w*|fazzolett\w*|tel[oi]|stracci\w*|asciugaman\w*|bend\w*|cloth\w*|"
+    r"gauze|towel\w*|tissues?|bandage\w*|pano\w*|pañ\w*|gasas?|toallas?|vendas?|tuch|tucher|"
+    r"kompressen?|handtuch\w*|verband\w*|linge|compresses?|serviettes?|mouchoirs?|pansements?)\b"
+)
+
+
+def without_lifting_what_is_gone(answer: str) -> str:
+    """«Non toglierlo per guardare» goes when no cloth was named before it (the sentence on the
+    cloth went): the list is renumbered (giro 32 retry)."""
+    lines: list[str] = []
+    a_cloth = False
+    changed = False
+    for line in answer.split("\n"):
+        kept = []
+        for sentence in re.split(r"(?<=[.!?])(?<!\b\d\.)(?<!\b\d\d\.)\s+", line):
+            text = normalize_for_matching(sentence)
+            if _LIFT_IT.search(text) and not a_cloth and not _A_CLOTH.search(text):
+                changed = True
+                continue
+            a_cloth = a_cloth or bool(_A_CLOTH.search(text))
+            kept.append(sentence)
+        out = " ".join(kept)
+        # «1. Non toglierlo…» is one sentence: an item that lost it goes, number and all
+        if line.strip() and not out.strip():
+            continue
+        lines.append(out)
+    if not changed:
+        return answer
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    return _a_lonely_item_unnumbered(tidy_lists(text))
+
+
 # Giro 25 retry (sorella3): «Se il sangue non si ferma o esce a fiotti, è un'emergenza
 # immediata.» says what it is, not what to do
 _AN_EMERGENCY_WITH_NOTHING_TO_DO = re.compile(
