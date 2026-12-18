@@ -1,4 +1,4 @@
-> Coordination: read AGENTS.md and docs/governance/DEVELOPMENT_PROTOCOL.md before any development. Existing security rules below remain binding.
+> Coordination: read AGENTS.md and docs/governance/DEVELOPMENT_PROTOCOL.md before any development. Existing security rules below remain binding. Resolve the scoped development context using `python scripts/dev/context_engine.py <target> [<target> ...]`; read the applicable nested AGENTS.md files before edits.
 
 # VetApp (product name: Quokka)
 
