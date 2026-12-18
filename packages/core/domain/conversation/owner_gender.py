@@ -52,6 +52,16 @@ _ALONE = re.compile(
     rf"({_TO_YOU}|\bnon (?:restare|rimanere|stare)) da sol[oa](?: con la ferita)?\b",
     re.IGNORECASE | re.MULTILINE,
 )
+# giro 32 retry: «Resta calmo e non lasciarlo libero», to the owner
+_CALM = re.compile(rf"({_TO_YOU}) (?:calm|tranquill)[oa]\b", re.IGNORECASE | re.MULTILINE)
+_KEEP_CALM = {
+    "resta": "mantieni",
+    "stai": "mantieni",
+    "rimani": "mantieni",
+    "restare": "mantenere",
+    "stare": "mantenere",
+    "rimanere": "mantenere",
+}
 # «stai seduta»: sitting, not still, so «a sedere», which has no gender
 _SITTING = re.compile(rf"({_TO_YOU}) sedut[oa]\b", re.IGNORECASE | re.MULTILINE)
 _STILL = {"stai": "resta", "rimani": "resta", "stare": "restare", "rimanere": "restare"}
@@ -143,6 +153,12 @@ def without_a_guessed_gender(text: str, owner_texts: list[str] | None = None) ->
     def neutral(match: re.Match[str]) -> str:
         return match.group(1) + _NEUTRAL[match.group(2).lower()]
 
+    def keep_calm(match: re.Match[str]) -> str:
+        head, _, verb = match.group(1).rpartition(" ")
+        new = _KEEP_CALM.get(verb.lower(), "mantieni")
+        new = new[:1].upper() + new[1:] if verb[:1].isupper() else new
+        return f"{head} {new} la calma".lstrip()
+
     def still(match: re.Match[str]) -> str:
         said = match.group(1)
         head, _, verb = said.rpartition(" ")
@@ -154,6 +170,7 @@ def without_a_guessed_gender(text: str, owner_texts: list[str] | None = None) ->
     text = _KEEP_STILL.sub(still, text)
     text = _SITTING.sub(lambda m: still(m).replace(" immobile", " a sedere"), text)
     text = _ALONE.sub(lambda m: f"{m.group(1)} senza nessuno accanto", text)
+    text = _CALM.sub(keep_calm, text)
     # giro 30 retry: «Resta a sedere e tranquillo, senza muoverti»: the adjective goes
     text = _AND_AN_ADJECTIVE.sub(r"\1", text)
 

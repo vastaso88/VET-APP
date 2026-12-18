@@ -247,6 +247,7 @@ from packages.core.domain.safety.bitten_person import (
     without_a_step_before,
     without_a_wrong_che,
     without_an_article_before_kin,
+    without_lifting_what_is_gone,
     without_the_bite_hurting_the_pet,
     without_the_doctor_twice,
     without_the_emergency_room_in_a_hurry,
@@ -5909,6 +5910,8 @@ class ChatOrchestrator:
                 )
             # retry of giro 17 (lip): «tieni i due cuccioli separati», the pet and the child
             fixed = without_a_person_called_a_puppy(fixed, this_chat)
+            # giro 32 retry: «1. Non toglierlo per guardare.» with the cloth gone
+            fixed = without_lifting_what_is_gone(fixed)
             if fixed != response.content and len(fixed) >= 40:
                 logger.warning("answer validator: care for a bitten person cut")
                 response = response.model_copy(update={"content": fixed})
