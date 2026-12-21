@@ -1,12 +1,16 @@
-# Regole del Mercatino v2: spagnolo, tedesco e francese, e stringhe dell'app in cinque lingue
+# Regole del Mercatino v3: spagnolo, tedesco e francese, e stringhe dell'app in cinque lingue
 
-Data: 2026-11-23, sera. Fonte: le regole v2 in italiano e inglese di [24](24_regole_del_mercatino_v1.md), **approvate dal proprietario il 23 novembre** (A ok, con i tempi B e C). Questa pagina dà alla chat «Mercatino: messaggi dentro l'app» le stringhe esatte.
+Data: 2026-11-23 (v2); **aggiornata il 21 dicembre 2026 per la v3**. Fonte: le regole v3 in italiano e inglese di [24](24_regole_del_mercatino_v1.md), scelte dal proprietario il 21 dicembre (testo «consigliato»). Le regole v2, approvate il 23 novembre (A ok, con i tempi B e C), restano qui come archivio (§7-§9). Questa pagina dà alla chat «Mercatino: messaggi dentro l'app» le stringhe esatte.
 
-**Stato delle traduzioni: bozze non riviste.** Nessuna persona le ha lette (nessun madrelingua e nessun giurista); non sono consulenza legale. Finché non sono riviste l'app serve queste lingue in inglese, mai in italiano. Seguono il glossario e lo stile di [GLOSSARIO_E_STILE](../i18n/GLOSSARIO_E_STILE.md): «tú» in spagnolo, «Sie» in tedesco, «vous» in francese (con gli spazi insecabili prima di `: ; ? !` e dentro `« »`); Mercatino = «mercadillo» / «Gebrauchtmarkt» / «marché de l'occasion»; annuncio = «anuncio» / «Anzeige» / «annonce»; segnalare = «denunciar» / «melden» / «signaler»; piano = «plan» / «Tarif» / «offre»; i nomi dei pulsanti sono quelli già presenti nei file `app_xx.arb` (`marketplaceReportListing`, `marketplaceMessagesReport`, `marketplaceMessagesBlock`, `settingsContactUs`). Il rinvio «§8» è la sezione del Mercatino nei Termini italiani: controllare che nei Termini mostrati nelle altre lingue resti lo stesso numero.
+**Stato delle traduzioni.** **Regole v3: ES, DE e FR riviste dalla sessione Revisione traduzioni il 21 dicembre, con le correzioni applicate** (riferito dall'Orchestratore e dalla chat Mercatino; la Normativa non le ha rilette, ha rivisto l'inglese): sono nel codice (`account_consent_text.py`) e coincidono parola per parola con §3-§5 (confrontato il 21 dicembre, in lettura). **Tutto il resto in ES, DE e FR di questa pagina** (avvisi, esiti, stringhe, regole v2 in archivio) **è ancora bozza non rivista**: nessuna persona l'ha letta (nessun madrelingua e nessun giurista); non è consulenza legale. Se una lingua non ha un testo proprio l'app serve l'inglese, mai l'italiano. Seguono il glossario e lo stile di [GLOSSARIO_E_STILE](../i18n/GLOSSARIO_E_STILE.md): «tú» in spagnolo, «Sie» in tedesco, «vous» in francese (con gli spazi insecabili prima di `: ; ? !` e dentro `« »`); Mercatino = «mercadillo» / «Gebrauchtmarkt» / «marché de l'occasion»; annuncio = «anuncio» / «Anzeige» / «annonce»; segnalare = «denunciar» / «melden» / «signaler»; piano = «plan» / «Tarif» / «offre»; i nomi dei pulsanti sono quelli già presenti nei file `app_xx.arb` (`marketplaceReportListing`, `marketplaceMessagesReport`, `marketplaceMessagesBlock`, `settingsContactUs`). Il rinvio «§8» è la sezione del Mercatino nei Termini italiani: controllare che nei Termini mostrati nelle altre lingue resti lo stesso numero.
 
 ## 1. Stringhe esatte dell'app
 
 ### `marketplaceInfoForbidden`
+
+**v3 (esce con la v3).** Italiano, approvato dalla Normativa il 21 dicembre su richiesta della chat Mercatino (il sì del proprietario è sulle regole v3, non su queste parole): «Vietati animali, cibo, mangimi, snack, integratori, farmaci e prodotti con principi attivi. Il team toglie gli annunci che non rispettano le regole, ma non controlla tutto.» Mai «vengono rimossi» (promette un controllo che non facciamo: [11](11_esclusioni_responsabilita.md) §4, «Cosa non si dice»). Le altre quattro lingue le scrive la chat Mercatino con la Revisione traduzioni (glossario e stile qui sopra); non erano ancora nei file `.arb` il 21 dicembre: quando ci sono si riportano qui.
+
+**v2, in uso fino all'uscita della v3:**
 
 | Lingua | Testo |
 |---|---|
@@ -15,6 +19,17 @@ Data: 2026-11-23, sera. Fonte: le regole v2 in italiano e inglese di [24](24_reg
 | Español | No se venden animales, comida, piensos, snacks, suplementos ni fármacos o medicamentos, tampoco veterinarios. La app revisa el texto de los anuncios: bloquea los medicamentos, pide confirmación para la comida, los suplementos y los productos que podrían tener principios activos, y hace que el equipo los revise después de publicarlos, pero puede equivocarse y no reconocerlo todo: si ves alguno, denúncialo. |
 | Deutsch | Tiere, Futter, Futtermittel, Snacks, Nahrungsergänzungsmittel und Arzneimittel, auch Tierarzneimittel, dürfen nicht verkauft werden. Die App prüft den Text der Anzeigen: Sie blockiert Arzneimittel, verlangt eine Bestätigung bei Futter, Nahrungsergänzungsmitteln und Produkten, die Wirkstoffe enthalten könnten, und lässt sie nach der Veröffentlichung vom Team prüfen, kann sich aber irren und nicht alles erkennen: Wenn Sie eine solche Anzeige sehen, melden Sie sie. |
 | Français | On ne vend ni animaux, ni nourriture, ni aliments pour animaux, ni friandises, ni compléments alimentaires, ni médicaments, y compris vétérinaires. L'application contrôle le texte des annonces : elle bloque les médicaments, demande une confirmation pour la nourriture, les compléments et les produits susceptibles de contenir des principes actifs, et les fait vérifier par l'équipe après leur publication, mais elle peut se tromper et ne pas tout reconnaître : si vous en voyez une, signalez-la. |
+
+### `marketplaceInfoPrivateOnly` e `marketplaceInfoReports` (v3)
+
+Due voci della pagina «Come funziona il Mercatino» si accorciano con la v3. Italiano, approvato dalla Normativa il 21 dicembre su richiesta della chat Mercatino; le altre quattro lingue come sopra. Escono insieme alla v3 (stringhe `.arb`, cinque lingue, `auto_translate.py check/acknowledge`, `tests/fixtures/italian_texts.json`).
+
+| Chiave | Italiano v3 | Italiano v2 (in uso) |
+|---|---|---|
+| `marketplaceInfoPrivateOnly` | Solo privati: chi vende come attività commerciale o professionale non può usare il Mercatino. | Se vendi come attività commerciale o professionale non puoi usare il Mercatino: Quokka può rimuovere gli annunci e sospendere l'accesso. |
+| `marketplaceInfoReports` | Annunci e messaggi sono scritti dagli utenti, che ne sono responsabili. Se qualcosa non va, segnalalo. | Annunci e messaggi sono scritti dagli utenti, che ne sono responsabili. Se un annuncio o una conversazione ti sembra scorretto, segnalalo: il nostro team valuta la segnalazione e può rimuovere l'annuncio, chiudere la conversazione o tenere una persona fuori dal Mercatino. |
+
+Che cosa non si perde: «Quokka può rimuovere gli annunci e sospendere l'accesso» e «il team … può rimuovere l'annuncio, chiudere la conversazione o tenere una persona fuori dal Mercatino» stanno nella regola 6 della v3 e nei Termini §8 («Dopo una segnalazione»); la lettura delle conversazioni segnalate resta in `marketplaceInfoPrivacy`. Restano invariate le voci di responsabilità e gli avvisi di esito (art. 17 DSA).
 
 ### `marketplaceLimitedNotice`
 
@@ -96,7 +111,55 @@ Il testo di prima diceva «Non controlliamo in anticipo gli annunci né gli ogge
 | Deutsch | Die Anzeige wurde am {date} ausgeblendet: Der Text scheint ein Tier anzubieten, und auf dem Gebrauchtmarkt dürfen Tiere in keinem Land verkauft, verschenkt oder getauscht werden. Die Entscheidung ist automatisch und kann sich irren. |
 | Français | Annonce masquée le {date} : le texte semble proposer un animal, et sur le marché de l'occasion les animaux ne peuvent être ni vendus, ni donnés, ni échangés, dans aucun pays. La décision est automatique et peut se tromper. |
 
-## 3. Regole del Mercatino v2: testo in spagnolo (bozza non riletta)
+## 3. Regole del Mercatino v3: testo in spagnolo (rivisto dalla Revisione traduzioni, 21 dicembre)
+
+> Reglas del mercadillo
+> 1. Solo objetos usados para animales: camas, transportines, correas, comederos, juguetes, ropa.
+> 2. Prohibido vender, regalar o intercambiar animales.
+> 3. Prohibidos la comida, los piensos, los snacks y los suplementos, los medicamentos (también sin receta) y los productos con principios activos (antiparasitarios, champús medicados), y las mercancías ilegales, falsificadas o peligrosas.
+> 4. Solo particulares mayores de edad: nada de actividades comerciales o profesionales.
+> 5. Describe el objeto tal como es. En el texto del anuncio, nada de teléfonos, correos electrónicos, sitios web, perfiles de redes sociales ni datos de otras personas.
+> 6. El equipo retira los anuncios que no cumplen las reglas y puede dejar fuera del mercadillo a quien las incumple. No lo revisamos todo: si ves un anuncio que no cumple las reglas, denúncialo.
+> 7. Quokka no es parte de la compraventa: el acuerdo, el pago, la entrega y las garantías conciernen solo a ti y a la otra persona. No pagues por adelantado a quien no conoces.
+> 8. Las conversaciones son privadas. Si se denuncia una conversación, por ti o por la otra persona, el equipo de Quokka puede leerla, solo para valorar la denuncia.
+>
+> El resto se explica en «Cómo funciona el mercadillo», en los Términos del servicio (§8) y en la Política de privacidad.
+
+## 4. Regeln des Gebrauchtmarkts v3: Text auf Deutsch (rivisto dalla Revisione traduzioni, 21 dicembre)
+
+> Regeln des Gebrauchtmarkts
+> 1. Nur gebrauchte Gegenstände für Tiere: Körbchen, Transportboxen, Leinen, Näpfe, Spielzeug, Kleidung.
+> 2. Tiere dürfen nicht verkauft, verschenkt oder getauscht werden.
+> 3. Verboten sind Futter, Futtermittel, Snacks und Nahrungsergänzungsmittel, Arzneimittel (auch ohne Rezept) und Produkte mit Wirkstoffen (Parasitenmittel, medizinische Shampoos) sowie illegale, gefälschte oder gefährliche Waren.
+> 4. Nur volljährige Privatpersonen: keine gewerbliche oder berufliche Tätigkeit.
+> 5. Beschreiben Sie den Gegenstand so, wie er ist. Im Text der Anzeige keine Telefonnummern, E-Mail-Adressen, Websites, Social-Media-Profile oder Daten anderer Personen.
+> 6. Das Team entfernt Anzeigen, die gegen die Regeln verstoßen, und kann Personen, die sich nicht daran halten, vom Gebrauchtmarkt ausschließen. Wir prüfen nicht alles: Wenn Sie eine Anzeige sehen, die gegen die Regeln verstößt, melden Sie sie.
+> 7. Quokka ist nicht Partei des Kaufs: Vereinbarung, Bezahlung, Übergabe und Garantien betreffen nur Sie und die andere Person. Zahlen Sie nicht im Voraus an Personen, die Sie nicht kennen.
+> 8. Unterhaltungen sind privat. Wird eine Unterhaltung gemeldet, von Ihnen oder von der anderen Person, kann das Quokka-Team sie lesen, nur um die Meldung zu beurteilen.
+>
+> Alles Weitere steht unter „So funktioniert der Gebrauchtmarkt“, in den Nutzungsbedingungen (§ 8) und in der Datenschutzerklärung.
+
+## 5. Règles du marché de l'occasion v3 : texte en français (rivisto dalla Revisione traduzioni, 21 dicembre)
+
+> Règles du marché de l'occasion
+> 1. Uniquement des objets d'occasion pour animaux : paniers, caisses de transport, laisses, gamelles, jouets, vêtements.
+> 2. Il est interdit de vendre, de donner ou d'échanger des animaux.
+> 3. Sont interdits : la nourriture, les aliments pour animaux, les friandises et les compléments alimentaires, les médicaments (même sans ordonnance) et les produits contenant des principes actifs (antiparasitaires, shampooings médicamenteux), ainsi que les marchandises illégales, contrefaites ou dangereuses.
+> 4. Uniquement des particuliers majeurs : pas d'activité commerciale ou professionnelle.
+> 5. Décrivez l'objet tel qu'il est. Dans le texte de l'annonce, pas de téléphones, d'e-mails, de sites web, de profils de réseaux sociaux ni de données d'autres personnes.
+> 6. L'équipe retire les annonces qui ne respectent pas les règles et peut exclure du marché de l'occasion les personnes qui les enfreignent. Nous ne contrôlons pas tout : si vous voyez une annonce qui ne respecte pas les règles, signalez-la.
+> 7. Quokka n'est pas partie à la vente : l'accord, le paiement, la remise et les garanties ne concernent que vous et l'autre personne. Ne payez pas à l'avance quelqu'un que vous ne connaissez pas.
+> 8. Les conversations sont privées. Si une conversation est signalée, par vous ou par l'autre personne, l'équipe de Quokka peut la lire, uniquement pour évaluer le signalement.
+>
+> Le reste est expliqué dans « Comment fonctionne le marché de l'occasion », dans les Conditions d'utilisation (§ 8) et dans la Politique de confidentialité.
+
+## 6. Testo nuovo per il sito (superato il 21 dicembre)
+
+Questa sezione dava il testo dei nuovi tempi dei messaggi («6 mesi dopo la decisione», le conversazioni di un annuncio tolto dal team, le esclusioni) per le pagine del sito. Non serve più: il sito legge l'Informativa e i Termini da `docs/compliance/it/`, dove quei testi ci sono già ([it/02](it/02_informativa_privacy_it.md); [it/03](it/03_termini_di_servizio_it.md) §8, «Quanto durano» e «Dopo una segnalazione»), con «[in attesa del codice]» finché il codice non c'è. Il testo di prima si trova nella storia git di questo file.
+
+## 7. Archivio: regole del Mercatino v2 in spagnolo (bozza non riletta)
+
+Sono i testi che le accettazioni registrate «v2» hanno mostrato nelle tre lingue: non si riscrivono. Non riviste.
 
 **Reglas del mercadillo**
 
@@ -115,7 +178,9 @@ Il testo di prima diceva «Non controlliamo in anticipo gli annunci né gli ogge
 
 Las reglas completas están en los Términos de Servicio (§8).
 
-## 4. Regeln des Gebrauchtmarkts v2: Text auf Deutsch (ungeprüfter Entwurf)
+## 8. Archivio: Regeln des Gebrauchtmarkts v2 auf Deutsch (ungeprüfter Entwurf)
+
+Sono i testi che le accettazioni registrate «v2» hanno mostrato nelle tre lingue: non si riscrivono. Non riviste.
 
 **Regeln des Gebrauchtmarkts**
 
@@ -134,7 +199,9 @@ Las reglas completas están en los Términos de Servicio (§8).
 
 Die vollständigen Regeln stehen in den Nutzungsbedingungen (§ 8).
 
-## 5. Règles du marché de l'occasion v2 : texte en français (brouillon non relu)
+## 9. Archivio: règles du marché de l'occasion v2 en français (brouillon non relu)
+
+Sono i testi che le accettazioni registrate «v2» hanno mostrato nelle tre lingue: non si riscrivono. Non riviste.
 
 **Règles du marché de l'occasion**
 
@@ -152,15 +219,3 @@ Die vollständigen Regeln stehen in den Nutzungsbedingungen (§ 8).
 12. **Messages.** Texte uniquement, sans pièces jointes. Vous pouvez bloquer une personne à tout moment.
 
 Les règles complètes figurent dans les Conditions d'utilisation (§ 8).
-
-## 6. Testo nuovo per il sito
-
-Il sito (`apps/site/it/privacy` e `apps/site/it/termini`) dice ancora «12 mesi dopo la decisione». Lo aggiorna la sua chat **quando il codice è in produzione**; finché il codice non c'è restano i segnaposto `[in attesa del codice]`, che si tolgono insieme. Testi nuovi, uguali a quelli di [it/02](it/02_informativa_privacy_it.md) e [it/03](it/03_termini_di_servizio_it.md):
-
-1. **Informativa, tabella delle basi giuridiche**, riga «Conservare una conversazione segnalata dopo la cancellazione dell'account», terza colonna: «Solo se la segnalazione è aperta o è stata accolta; solo quella conversazione, senza i dati di account di chi ha cancellato; fino a 6 mesi dopo la decisione sulla segnalazione».
-2. **Informativa, tabella della conservazione**, riga «Messaggi del Mercatino»: «6 mesi dopo l'ultimo messaggio se l'annuncio è chiuso, comunque 12 mesi; mai finché la conversazione ha una segnalazione aperta; se è stata segnalata, dopo la decisione sulla segnalazione (accolta o respinta) la teniamo almeno altri 6 mesi, poi valgono i tempi normali. Se elimini l'account la conversazione sparisce; fa eccezione una conversazione segnalata, con la segnalazione aperta o accolta: resta, senza i tuoi dati di account, fino a 6 mesi dopo la decisione sulla segnalazione; se la segnalazione è respinta, sparisce subito. Le conversazioni non segnalate su un annuncio tolto dal team si cancellano quando si cancella l'annuncio, e comunque non oltre 12 mesi dopo l'ultimo messaggio. Se il team ti tiene fuori dal Mercatino, il motivo e la data si conservano finché dura l'esclusione e per 12 mesi dopo che finisce. Il registro delle letture e delle decisioni del team di moderazione si conserva 24 mesi.»
-3. **Informativa, «Limiti alla cancellazione»**: «… può restare fino a 6 mesi dopo la decisione, perché serve a difendere diritti (art. 17(3)(e) GDPR); puoi sempre chiedere una copia dei tuoi messaggi (art. 15).»
-4. **Termini, «Quanto durano»**: «Una conversazione si cancella 6 mesi dopo l'ultimo messaggio se l'annuncio è chiuso, e comunque dopo 12 mesi; mai finché ha una segnalazione aperta; se è stata segnalata, dopo la decisione sulla segnalazione (accolta o respinta) la teniamo almeno altri 6 mesi, poi valgono i tempi normali. Se elimini l'account, le tue conversazioni spariscono; fa eccezione una conversazione segnalata, con la segnalazione aperta o accolta: resta, senza i tuoi dati di account, fino a 6 mesi dopo la decisione, perché serve a difendere diritti (art. 17(3)(e) GDPR); se la segnalazione è respinta, sparisce subito. Le conversazioni non segnalate su un annuncio tolto dal team si cancellano quando si cancella l'annuncio, e comunque non oltre 12 mesi dopo l'ultimo messaggio.»
-5. **Termini, «Dopo una segnalazione»**: aggiungere in fondo «Se ti teniamo fuori dal Mercatino, conserviamo il motivo e la data finché dura e per 12 mesi dopo che finisce; poi li cancelliamo.»
-
-Le pagine del sito non hanno ancora tutto il §8 v2 dei Termini (cibo e integratori, controllo degli annunci): è un altro aggiornamento, da fare con la clausola «non gestisce le urgenze».
