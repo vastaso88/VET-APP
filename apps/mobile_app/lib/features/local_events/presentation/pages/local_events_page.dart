@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/shell/home_shell_page.dart';
@@ -45,7 +47,9 @@ import '../../../../shared/widgets/empty_state.dart';
 ///
 /// The page is always centered on the Località chosen in Impostazioni
 /// (current position or home). There is no default city: until a position
-/// is known the page shows a loader, and without one it asks for it.
+/// is known the page shows a loader, and without one it asks for it. A
+/// position saved earlier shows the page at once; nothing else (GPS,
+/// services, radar) holds the whole page back.
 class LocalEventsPage extends StatefulWidget {
   const LocalEventsPage({
     super.key,
@@ -111,9 +115,25 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   bool _showAllClinics = false;
   late Future<_LocalEventsViewData?> _dataFuture;
 
-  /// False until the first radar answer (success or failure) arrived:
-  /// while false the whole page is a loader instead of an empty map.
-  bool _firstRadarAnswerReady = false;
+  /// Hand-entered services: shown as soon as they arrive, never waited for.
+  List<LocalActivity> _activities = const [];
+  static const _activitiesTimeout = Duration(seconds: 15);
+
+  /// One GPS refresh per page opening (or explicit reload): the page's own
+  /// reading must not start another one when it moves the page.
+  bool _positionRefreshStarted = false;
+
+  /// Set by [_resolveLocation]; the refresh starts only once the load is
+  /// over, so that its reading is seen as a change and not swallowed by it.
+  bool _positionRefreshDue = false;
+
+  /// A fresh reading closer than this to the saved position leaves the page
+  /// where it is: GPS noise indoors is tens of meters.
+  static const _positionRefreshMeters = 250.0;
+
+  /// Bumped whenever the radar answers on screen are thrown away: a retry
+  /// loop of an older request must not write over the new ones.
+  int _radarGeneration = 0;
 
   /// Contact for "this should not be listed", from the last radar answer.
   String? _supportContactEmail;
@@ -170,6 +190,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
     super.initState();
     LocationPreferenceStore.instance.addListener(_onLocationChanged);
     _dataFuture = _loadData();
+    unawaited(_loadActivities());
   }
 
   @override
@@ -186,7 +207,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       return;
     }
     setState(() {
-      _firstRadarAnswerReady = false;
+      _radarGeneration++;
       // The user has just chosen a Località: no need to ask about it again.
       _locationConsentAsked = true;
       _dataFuture = _loadData();
@@ -199,28 +220,42 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   Future<_LocalEventsViewData?> _loadData() async {
     _loadingLocation = true;
     try {
-      return await _loadDataFor(await _resolveLocation());
+      final location = await _resolveLocation();
+      return location == null ? null : _LocalEventsViewData(referenceLocation: location);
     } finally {
       _loadedLocationKey = _locationKey(LocationPreferenceStore.instance.preference);
       _loadingLocation = false;
+      if (_positionRefreshDue) {
+        _positionRefreshDue = false;
+        unawaited(_refreshPosition());
+      }
     }
   }
 
-  Future<_LocalEventsViewData?> _loadDataFor(Coordinates? referenceLocation) async {
-    if (referenceLocation == null) {
-      return null;
+  /// Standing services only: dated events belong to their own section. A
+  /// slow or failed read leaves the list as it was.
+  Future<void> _loadActivities() async {
+    final List<LocalActivity> activities;
+    try {
+      activities = (await LocalActivitiesRepository()
+              .loadActiveActivities()
+              .timeout(_activitiesTimeout))
+          .where((activity) => activity.startsAt == null)
+          .toList();
+    } catch (_) {
+      return;
     }
-    // Standing services only: dated events belong to their own section.
-    final activities = (await LocalActivitiesRepository().loadActiveActivities())
-        .where((activity) => activity.startsAt == null)
-        .toList();
-    return _LocalEventsViewData(referenceLocation: referenceLocation, activities: activities);
+    if (mounted) {
+      setState(() => _activities = activities);
+    }
   }
 
-  /// The Località the user chose in Impostazioni. "Posizione attuale"
-  /// takes a fresh GPS reading (asking for the permission only now, when
-  /// it is needed) and falls back to the last saved one; "Residenza" uses
-  /// the saved home. Null when neither exists - never a default city.
+  /// The Località the user chose in Impostazioni. "Residenza" uses the saved
+  /// home. "Posizione attuale" uses the last saved position at once and
+  /// refreshes it from GPS in the background (see [_refreshPosition]); only
+  /// without any saved position does the page wait for the GPS reading
+  /// (asking for the permission only now, when it is needed). Null when no
+  /// position is known - never a default city.
   Future<Coordinates?> _resolveLocation() async {
     final store = LocationPreferenceStore.instance;
     await store.ensureLoaded();
@@ -250,6 +285,15 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       }
     }
 
+    final saved = preference.current ?? preference.home;
+    if (saved != null) {
+      if (!_positionRefreshStarted) {
+        _positionRefreshStarted = true;
+        _positionRefreshDue = true;
+      }
+      return saved;
+    }
+
     final reading = await widget.locationSampler.requestCurrentPosition();
     final coordinates = reading.coordinates;
     if (coordinates != null) {
@@ -263,7 +307,37 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       );
       return coordinates;
     }
-    return preference.current ?? preference.home;
+    return null;
+  }
+
+  /// A fresh GPS reading after the page is already shown on the saved
+  /// position. Saved (and the page moved, via [_onLocationChanged]) only
+  /// when the owner is clearly somewhere else; without a reading the saved
+  /// position simply stays.
+  Future<void> _refreshPosition() async {
+    final reading = await widget.locationSampler.requestCurrentPosition();
+    final fix = reading.coordinates;
+    if (fix == null) {
+      return;
+    }
+    final store = LocationPreferenceStore.instance;
+    final preference = store.preference;
+    // The owner chose "Residenza" in the meantime.
+    if (preference.mode == LocationMode.homeResidence && preference.home != null) {
+      return;
+    }
+    final current = preference.current;
+    if (current != null && haversineMeters(current, fix) < _positionRefreshMeters) {
+      return;
+    }
+    await store.update(
+      preference.copyWith(
+        mode: LocationMode.currentPosition,
+        current: fix,
+        currentSource: LocationSource.deviceGps,
+        currentCapturedAt: DateTime.now(),
+      ),
+    );
   }
 
   Future<_LocationChoice?> _askLocationConsent() async {
@@ -301,6 +375,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
     if (data == null) {
       return Result.failure(const AppNetworkError(code: 'radar_places_no_location'));
     }
+    final generation = _radarGeneration;
     final repository = widget.radarPlacesRepository ?? RadarPlacesRepository();
     var result = await repository.loadNearby(center: data.referenceLocation, radiusKm: radiusKm);
     for (final delay in _preparingRetryDelays) {
@@ -308,13 +383,21 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
         onSuccess: (_) => false,
         onFailure: (error) => error.code == RadarPlacesRepository.preparingErrorCode,
       );
-      if (!stillPreparing || !mounted) {
+      if (!stillPreparing || !mounted || generation != _radarGeneration) {
         break;
       }
+      // While it waits the page says the area is being prepared, with
+      // «Riprova», instead of a bare loader.
+      setState(() => _lastRadarResults[radiusKm] = result);
       await Future<void>.delayed(delay);
+      if (!mounted || generation != _radarGeneration) {
+        return result;
+      }
       result = await repository.loadNearby(center: data.referenceLocation, radiusKm: radiusKm);
     }
-    _firstRadarAnswerReady = true;
+    if (generation != _radarGeneration) {
+      return result;
+    }
     _lastRadarResults[radiusKm] = result;
     _supportContactEmail = result.fold(
       onSuccess: (value) => value.supportContactEmail ?? _supportContactEmail,
@@ -327,10 +410,13 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
     setState(() {
       // An explicit "Riprova" may ask for the position again.
       _locationConsentAsked = false;
+      _positionRefreshStarted = false;
+      _radarGeneration++;
       _dataFuture = _loadData();
       _radarFutures.clear();
       _lastRadarResults.clear();
     });
+    unawaited(_loadActivities());
     await _dataFuture;
   }
 
@@ -342,6 +428,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
 
   void _retryRadarPlaces() {
     setState(() {
+      _radarGeneration++;
       _radarFutures.remove(_radiusKm);
       _lastRadarResults.remove(_radiusKm);
     });
@@ -428,7 +515,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
         child: FutureBuilder<_LocalEventsViewData?>(
           future: _dataFuture,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            // A new Località keeps the page on the previous one until it is
+            // resolved (immediately when saved): no full-page loader then.
+            if (snapshot.connectionState != ConnectionState.done && !snapshot.hasData) {
               return _PageLoader(label: context.l10n.localEventsLocating);
             }
             final data = snapshot.data;
@@ -440,13 +529,12 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
               builder: (context, radarSnapshot) {
                 // While a newly selected radius loads, FutureBuilder still
                 // holds the previous radius' data: do not show it as if it
-                // were the answer for the new one.
+                // were the answer for the new one. Null while the radar has
+                // not answered: the page is shown anyway, its status line
+                // says the search is running.
                 final radarResult = radarSnapshot.connectionState == ConnectionState.done
                     ? radarSnapshot.data
                     : _lastRadarResults[_radiusKm];
-                if (radarResult == null && !_firstRadarAnswerReady) {
-                  return _PageLoader(label: context.l10n.localEventsSearchingAround);
-                }
                 return _buildContent(data, radarResult);
               },
             );
@@ -466,7 +554,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
     final showsActivities = failureCode != RadarPlacesRepository.signedOutErrorCode &&
         failureCode != RadarPlacesRepository.sessionExpiredErrorCode;
 
-    final activities = data.activities
+    final activities = _activities
         .map(
           (activity) => (
             activity: activity,
@@ -637,10 +725,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
 enum _LocationChoice { allow, address }
 
 class _LocalEventsViewData {
-  const _LocalEventsViewData({required this.referenceLocation, required this.activities});
+  const _LocalEventsViewData({required this.referenceLocation});
 
   final Coordinates referenceLocation;
-  final List<LocalActivity> activities;
 }
 
 /// A standing (undated) thing near the user: either an OpenStreetMap place

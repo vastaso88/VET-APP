@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -20,7 +22,6 @@ import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar
 import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar_map.dart';
 import 'package:vet_app_mobile/shared/errors/app_network_error.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
-import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
 const _milan = Coordinates(latitude: 45.4642, longitude: 9.1900);
 const _turin = Coordinates(latitude: 45.0703, longitude: 7.6869);
@@ -58,6 +59,31 @@ class _FakeLocationSampler implements LocationSampler {
 
   @override
   Future<DeviceLocationResult> requestCurrentPosition() async => _result;
+}
+
+/// GPS indoors that never gets a fix.
+class _SilentLocationSampler implements LocationSampler {
+  int requests = 0;
+
+  @override
+  Future<DeviceLocationResult> requestCurrentPosition() {
+    requests++;
+    return Completer<DeviceLocationResult>().future;
+  }
+}
+
+/// A backend that never answers.
+class _SilentRadarPlacesRepository extends RadarPlacesRepository {
+  int requests = 0;
+
+  @override
+  Future<Result<RadarPlacesResult>> loadNearby({
+    required Coordinates center,
+    required double radiusKm,
+  }) {
+    requests++;
+    return Completer<Result<RadarPlacesResult>>().future;
+  }
 }
 
 const _noGps = _FakeLocationSampler(
@@ -864,8 +890,8 @@ void main() {
     expect(repository.requestedCenters.last.latitude, closeTo(41.9028, 0.0001));
   });
 
-  testWidgets('the page’s own GPS reading does not make it reload itself', (tester) async {
-    await _useHome(null);
+  testWidgets('a GPS reading close to the saved position does not reload the page',
+      (tester) async {
     await LocationPreferenceStore.instance.update(
       const UserLocationPreference(mode: LocationMode.currentPosition, current: _milan),
     );
@@ -873,14 +899,62 @@ void main() {
     await _pumpPage(
       tester,
       repository,
+      // About 100 m from the saved position: GPS noise, not a move.
       locationSampler: const _FakeLocationSampler(
-        DeviceLocationResult.success(Coordinates(latitude: 45.5, longitude: 9.2)),
+        DeviceLocationResult.success(Coordinates(latitude: 45.4650, longitude: 9.1905)),
       ),
     );
     await _settle(tester);
 
-    // One load: the reading it saved itself did not count as a change.
-    expect(repository.requestedRadii, [10]);
+    expect(repository.requestedCenters, [_milan]);
+    expect(LocationPreferenceStore.instance.preference.current, _milan);
+  });
+
+  testWidgets('the saved position shows the page at once, a GPS reading elsewhere moves it once',
+      (tester) async {
+    await LocationPreferenceStore.instance.update(
+      const UserLocationPreference(mode: LocationMode.currentPosition, current: _milan),
+    );
+    final repository = _repositoryWith([_clinic]);
+    await _pumpPage(
+      tester,
+      repository,
+      locationSampler: const _FakeLocationSampler(DeviceLocationResult.success(_turin)),
+    );
+    await _settle(tester);
+
+    // The page ends on the fresh reading, with at most one load before it on
+    // the saved position (a fast fix may come first) and never a third one:
+    // the page's own reading does not start another.
+    expect(repository.requestedCenters.last, _turin);
+    expect(repository.requestedCenters.length, lessThanOrEqualTo(2));
+    expect(LocationPreferenceStore.instance.preference.current, _turin);
+    expect(find.textContaining('Cliniche e ambulatori ('), findsOneWidget);
+  });
+
+  testWidgets('GPS that never answers does not hold the page: the saved position is used',
+      (tester) async {
+    await LocationPreferenceStore.instance.update(
+      const UserLocationPreference(mode: LocationMode.currentPosition, current: _milan),
+    );
+    final repository = _repositoryWith([_clinic]);
+    final gps = _SilentLocationSampler();
+    await _pumpPage(tester, repository, locationSampler: gps);
+
+    expect(gps.requests, 1);
+    expect(repository.requestedCenters, [_milan]);
+    expect(find.textContaining('Cliniche e ambulatori ('), findsOneWidget);
+  });
+
+  testWidgets('a radar that has not answered yet does not hold the page', (tester) async {
+    final repository = _SilentRadarPlacesRepository();
+    await _pumpPage(tester, repository);
+
+    expect(repository.requests, 1);
+    // The page is there, with its filters and a line saying the search runs.
+    expect(find.text('Servizi nella zona'), findsOneWidget);
+    expect(find.textContaining('Cerco i servizi nella tua zona'), findsOneWidget);
+    expect(find.text('Cerco la tua posizione…'), findsNothing);
   });
 
   testWidgets('without any position asks for a Località instead of showing a default city',
@@ -921,7 +995,7 @@ void main() {
     expect(find.textContaining('Cliniche e ambulatori ('), findsOneWidget);
   });
 
-  testWidgets('shows a full-page loader, then retries on its own while the area is prepared',
+  testWidgets('says the area is being prepared, then retries on its own',
       (tester) async {
     final repository = _FakeRadarPlacesRepository([
       Result.failure(
@@ -932,14 +1006,15 @@ void main() {
 
     await _pumpPage(tester, repository);
 
-    // First answer was "still preparing": no map, no lists, just the loader.
-    expect(find.byType(PetLoader), findsOneWidget);
-    expect(find.text('Servizi nella zona'), findsNothing);
+    // First answer was "still preparing": the page is there and says so.
+    expect(find.text('Servizi nella zona'), findsOneWidget);
+    expect(find.text('attendi'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 9));
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(repository.requestedRadii, [10, 10]);
+    expect(find.text('attendi'), findsNothing);
     expect(find.textContaining('Cliniche e ambulatori ('), findsOneWidget);
   });
 }
