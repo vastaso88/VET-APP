@@ -1,12 +1,12 @@
 # Sito pubblico di Quokka (`apps/site`)
 
-Sito statico in HTML/CSS puro: nessun framework, nessun JavaScript, nessun cookie, nessuna analisi, nessun font esterno. Serve per gli indirizzi che Google Play chiede (informativa privacy, termini, assistenza, cancellazione dell'account).
+Sito statico in HTML/CSS puro: nessun framework, nessun JavaScript, nessun cookie, nessuna analisi, nessun font esterno (Figtree e Fraunces, gli stessi dell'app, sono in `assets/fonts/` con le loro licenze OFL). Serve per gli indirizzi che Google Play chiede (informativa privacy, termini, assistenza, cancellazione dell'account).
 
 ## Struttura
 
 | Percorso | Cosa è |
 |---|---|
-| `it/…/index.html` | Pagine in italiano: home, `supporto`, `privacy`, `termini`, `cancellazione-account`, `avviso-ia`, `fonti-e-licenze`. **File generati**, vanno committati |
+| `it/…/index.html` | Pagine in italiano: home, `supporto`, `privacy`, `termini`, `cancellazione-account`, `avviso-ia`, `cookie`, `accessibilita`, `contatti`, `fonti-e-licenze`. Il piè di pagina elenca i documenti (`"footer": "docs"` o `"site"` in `pages_it.py`), solo quelli pubblicati. **File generati**, vanno committati |
 | `404.html`, `index.html`, `robots.txt` | Pagina non trovata, ingresso (rimanda a `/it/`), robots |
 | `assets/style.css` | Stile. Colori = token di `apps/mobile_app/lib/design_system/tokens/app_colors.dart` |
 | `vercel.json` | Header di sicurezza (CSP senza script, HSTS, nosniff, Referrer-Policy, …), redirect `/` → `/it/` |
@@ -78,14 +78,42 @@ Oggi tutto è in **modalità bozza**: ogni pagina ha `noindex` e `robots.txt` bl
 - [ ] In Play Console: informativa = `https://quokkapet.net/it/privacy/`, eliminazione account = `https://quokkapet.net/it/cancellazione-account/`.
 - [ ] Nell'app: sostituire la frase «L'informativa completa è in preparazione» con il link (vedi `docs/compliance/it/README.md`).
 
-## Aggiungere una lingua
+## Testo corretto fuori da `docs/` (`--md-from`)
 
-1. Copiare `tools/pages_it.py` in `tools/pages_en.py` e tradurlo (`LANG = "en"`); puntare `md` ai testi di `docs/compliance/<lingua>/`.
-2. Aggiungere `"en"` a `LANGS` in `tools/build.py`.
-3. Aggiornare il redirect di `/` in `vercel.json` se la lingua predefinita cambia.
+`--md-from DOC=FILE` fa leggere a una build il testo che una pagina indica come `DOC` (il suo `md`) da `FILE`. Serve quando la Normativa corregge un testo legale in una copia fuori da `docs/` (21/12: l'informativa). Vale solo per quella build: senza l'opzione la pagina torna al suo file.
+
+## Lingue (it, en, es, de, fr)
+
+- **Indirizzi**: `/<lingua>/<pagina>/`, con gli stessi nomi di pagina (italiani) in tutte le lingue, per esempio `/en/privacy/` e `/de/termini/`. L'app usa una sola mappa.
+- **L'italiano è la base.** Le altre lingue sono in `tools/pages_<lingua>.py`, con le stesse pagine nello stesso ordine; un test lo controlla.
+- **Pagine tradotte** (home, cookie, accessibilità, contatti e le parole comuni):
+  - escono solo dopo il sì della sessione «Revisione traduzioni»: si aggiunge la pagina a `REVIEWED` (`""` = home e parole comuni);
+  - senza la home rivista, la lingua non esce affatto.
+- **Pagine legali** (`"legal": True`: privacy, termini, assistenza, cancellazione, avviso IA, fonti):
+  - in un'altra lingua escono solo con il via della Normativa, dato pagina per pagina e lingua per lingua. Servono l'italiano definitivo, la revisione della traduzione e il confronto della Normativa sui punti sensibili;
+  - il via si scrive in `LEGAL_RELEASED = {pagina: impronta}`. L'impronta è quella del testo italiano tradotto (`build.italian_fingerprint("privacy")`). Il testo approvato va in `md` o `body`;
+  - se il testo italiano cambia, l'impronta non coincide più: la pagina torna da sola al rimando e il build lo scrive («the Italian text changed…»), finché la traduzione non è riallineata e l'impronta aggiornata;
+  - in cima a ogni traduzione legale pubblicata c'è la sua `translation_note`, con il testo della Normativa del 21/12:
+    - per informativa, avviso IA e cancellazione: «Traduzione del testo italiano del [DATA]. Se trovi una differenza, scrivici.»;
+    - per i Termini: «Traduzione di cortesia… prevale il testo italiano, salvo che la legge del tuo paese ti dia una tutela maggiore», con un segno aperto finché un legale del paese non l'ha vista;
+    - senza nota, la pagina non esce;
+  - fino al via, a quell'indirizzo c'è una breve pagina nella lingua dell'utente che porta al testo italiano (`noindex`, canonical verso l'italiano). Menu e schede la segnano «(in Italian)». Rimando e voce esistono solo se la pagina italiana è online;
+  - l'inglese è uno solo, tradotto dall'italiano: i testi `docs/compliance/uk` e `us` sono bozze per paese, non si usano qui.
+- **Selettore di lingua e `hreflang`**:
+  - il selettore compare in ogni pagina quando sono pubblicate almeno due lingue; porta alla stessa pagina nell'altra lingua, se esiste, altrimenti alla sua home;
+  - `hreflang` collega solo le versioni vere, non le pagine di rimando; `x-default` è l'italiano.
+- **`/` porta alla lingua del browser**, senza cookie né script:
+  - Firebase Hosting, con `"i18n": {"root": "/intl"}` in `firebase.json`, serve `/intl/<lingua>_ALL/index.html` a chi chiede quella lingua, e il generatore crea la cartella solo per le lingue pubblicate;
+  - per tutti gli altri `/index.html` porta a `/it/`;
+  - **da provare al primo deploy** su `quokkapet.web.app`, con il browser in inglese: in locale non si può.
+  - `vercel.json`, che è l'alternativa, porta sempre a `/it/`.
+
+## Accessibilità
+
+Obiettivo WCAG 2.2 AA, dichiarato in `/it/accessibilita/`. Ogni modifica all'aspetto va riprovata su tutte le pagine, a 1024, 375 e 320 pixel di larghezza: contrasto (minimo 4,5:1; oggi il peggiore è 5,66:1), una sola `h1` e titoli in ordine, testo alternativo, nome di ogni collegamento, comandi di almeno 24×24 pixel, nessuno scorrimento laterale della pagina, collegamento «Vai al contenuto» e contorno del punto attivo visibili con la tastiera. Aggiornare la data e l'esito nella dichiarazione.
 
 ## Sicurezza (coerente con `docs/security/`)
 
-- CSP `default-src 'none'; style-src 'self'; img-src 'self'; frame-ancestors 'none'`: niente script, niente risorse esterne. Se un giorno servirà qualcosa di esterno (analisi, font), prima va aggiornata la CSP e, per le analisi, serve il banner di consenso (informativa §11).
+- CSP `default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`: niente script, niente risorse esterne (i font sono serviti dal sito). Se un giorno servirà qualcosa di esterno (analisi), prima va aggiornata la CSP e, per le analisi, serve il banner di consenso (informativa §11).
 - HSTS senza `preload`: attivarlo solo quando tutti i sottodomini di `quokkapet.net` sono su HTTPS.
 - Niente segreti né dati personali reali nel repository (è pubblico).

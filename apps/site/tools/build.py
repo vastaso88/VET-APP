@@ -21,6 +21,7 @@ publication build fills them from environment variables named QUOKKA_SITE_<NAME>
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import importlib
 import os
@@ -38,7 +39,17 @@ import sources_page  # type: ignore[import-not-found]  # noqa: E402
 
 SITE_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = SITE_DIR.parents[1]
-LANGS = ["it"]  # add "en", "de", ... here once pages_<lang>.py exists
+# The languages of the app. Italian is the base: its pages are the reference, the others are
+# translations that go public page by page (see ready_slugs and is_pointer).
+LANGS = ["it", "en", "es", "de", "fr"]
+BASE_LANG = "it"
+LANG_NAMES = {"it": "Italiano", "en": "English", "es": "Español", "de": "Deutsch", "fr": "Français"}
+SITE_URL = "https://quokkapet.net"
+
+# What this build publishes, by language: {"en": {"": "page", "privacy": "pointer"}}. A
+# "pointer" stands in for a legal text not yet released in that language and leads to the
+# Italian one. Set by main() before any page is written; empty = no language menu, no hreflang.
+_SITE: dict[str, dict[str, str]] = {}
 
 # Where the site is written. None = in place, next to the sources (draft, local preview).
 OUT_DIR: Path | None = None
@@ -66,6 +77,55 @@ _DRAFT_ONLY_UI = {"draft_banner", "footer_draft"}
 
 def _load_lang(lang: str) -> ModuleType:
     return importlib.import_module(f"pages_{lang}")
+
+
+def italian_fingerprint(slug: str) -> str:
+    """A short fingerprint of the Italian text a legal translation is made from. Normativa
+    releases a translation together with this value (LEGAL_RELEASED = {slug: fingerprint});
+    when the Italian text changes, the translation is out of date and the page goes back to
+    the pointer until it is realigned (Normativa, 21/12/2026)."""
+    page = next(p for p in _load_lang(BASE_LANG).PAGES if p["slug"] == slug)
+    if "md" in page:
+        text = _legal_raw(page)[0]
+    elif page.get("generated"):
+        text = sources_page.INTRO  # only the opening is translated, never the entries
+    else:
+        text = page["body"]
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def _released(lang_mod: ModuleType, page: dict[str, Any]) -> bool:
+    fingerprint = getattr(lang_mod, "LEGAL_RELEASED", {}).get(page["slug"])
+    return fingerprint is not None and fingerprint == italian_fingerprint(page["slug"])
+
+
+def is_pointer(lang_mod: ModuleType, page: dict[str, Any]) -> bool:
+    """A legal page in a language whose text Normativa has not released yet, or whose Italian
+    text has changed since: the site shows a short page in that language that leads to the
+    Italian text, never a draft or an out-of-date translation."""
+    return lang_mod.LANG != BASE_LANG and bool(page.get("legal")) and not _released(lang_mod, page)
+
+
+def stale_translations(lang_mod: ModuleType) -> list[str]:
+    """Released legal translations whose Italian text has changed since (shown as pointers)."""
+    released = getattr(lang_mod, "LEGAL_RELEASED", {})
+    return [
+        f"{lang_mod.LANG}/{slug}: the Italian text changed after the translation was released "
+        f"(fingerprint {italian_fingerprint(slug)}, released {mark}): back to the pointer"
+        for slug, mark in released.items()
+        if mark != italian_fingerprint(slug)
+    ]
+
+
+def _translation_problems(lang_mod: ModuleType, page: dict[str, Any]) -> list[str]:
+    """A translated page (not a legal one) goes public only once the reviewers have approved it:
+    its slug in REVIEWED ("" = the home and the words every page shares)."""
+    reviewed = getattr(lang_mod, "REVIEWED", None)
+    if reviewed is None or lang_mod.LANG == BASE_LANG or page.get("legal"):
+        return []
+    if page["slug"] in reviewed:
+        return []
+    return [f"pages_{lang_mod.LANG}.py [{page['slug'] or 'home'}]: traduzione da rivedere"]
 
 
 def _out() -> Path:
@@ -117,6 +177,92 @@ def _fill(text: str, *, escape: bool) -> str:
     return text
 
 
+def _page_link(lang_mod: ModuleType, page: dict[str, Any], path: str, label: str) -> str:
+    slug = page["slug"]
+    current = ' aria-current="page"' if path == slug else ""
+    href = f"/{lang_mod.LANG}/{slug}{'/' if slug else ''}"
+    return f'<li><a href="{href}"{current}>{html.escape(label)}</a></li>'
+
+
+def _label(lang_mod: ModuleType, page: dict[str, Any], label: str) -> str:
+    """A link label, with «(in Italian)» when it leads to a pointer page."""
+    mark = lang_mod.UI.get("in_italian", "")
+    return f"{label} {mark}" if mark and is_pointer(lang_mod, page) else label
+
+
+def _alternates(lang: str, slug: str, pointer: bool) -> str:
+    """hreflang links to the same page in the other published languages, and, on a pointer
+    page, the Italian text as the canonical address (a pointer is not a page of its own)."""
+    path = f"{slug}/" if slug else ""
+    if pointer:
+        return f'<link rel="canonical" href="{SITE_URL}/{BASE_LANG}/{path}">\n'
+    langs = [code for code in LANGS if _SITE.get(code, {}).get(slug) == "page"]
+    if len(langs) < 2 or lang not in langs:
+        return ""
+    links = [
+        f'<link rel="alternate" hreflang="{code}" href="{SITE_URL}/{code}/{path}">'
+        for code in langs
+    ]
+    if BASE_LANG in langs:
+        links.append(
+            f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}/{BASE_LANG}/{path}">'
+        )
+    return "\n".join(links) + "\n"
+
+
+def _language_menu(lang_mod: ModuleType, slug: str) -> str:
+    """Links to the published languages: the same page where it exists, else that language's
+    home. Each name is written in its own language. Nothing while only one language is out."""
+    langs = [code for code in LANGS if _SITE.get(code)]
+    if len(langs) < 2:
+        return ""
+    items = []
+    for code in langs:
+        target = slug if slug in _SITE[code] else ""
+        href = f"/{code}/{target}{'/' if target else ''}"
+        current = ' aria-current="true"' if code == lang_mod.LANG else ""
+        name = LANG_NAMES[code]
+        items.append(
+            f'<li><a href="{href}" hreflang="{code}" lang="{code}"{current}>{name}</a></li>'
+        )
+    label = lang_mod.UI.get("lang_label", "Lingua")
+    return f'<nav class="langs" aria-label="{label}"><ul>{"".join(items)}</ul></nav>'
+
+
+def _footer(lang_mod: ModuleType, path: str, published: set[str]) -> str:
+    """Every published document, grouped as the pages say ("footer": "docs" or "site"), then
+    the company line and what the site does not do. Only published pages are linked, so a
+    published page never leads to a held-back one."""
+    T = lang_mod.UI
+    columns = []
+    for group, key in (("docs", "footer_docs"), ("site", "footer_site")):
+        heading = T.get(key, "")
+        links = "".join(
+            _page_link(lang_mod, p, path, _label(lang_mod, p, p.get("footer_label") or p["title"]))
+            for p in lang_mod.PAGES
+            if p.get("footer") == group and p["slug"] in published
+        )
+        if links and heading:
+            columns.append(f'<nav aria-label="{heading}"><h2>{heading}</h2><ul>{links}</ul></nav>')
+    owner = _fill(T["footer_owner"], escape=True).strip()
+    if DRAFT:
+        owner = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", owner)
+    about = f"<div><h2>Quokka</h2><p>{T['footer_about']}</p></div>" if T.get("footer_about") else ""
+    return f"""<footer class="site-footer">
+<div class="wrap-wide">
+<div class="footer-cols">
+{about}
+{"".join(columns)}
+</div>
+<div class="footer-legal">
+<p>{owner}</p>
+<p>{T["footer_note"]}{" " + T["footer_draft"] if DRAFT else ""}</p>
+{f"<p>{T['footer_fonts']}</p>" if T.get("footer_fonts") else ""}
+</div>
+</div>
+</footer>"""
+
+
 def _page_shell(
     lang_mod: ModuleType,
     *,
@@ -126,20 +272,23 @@ def _page_shell(
     path: str,
     published: set[str],
     nav: bool = True,
+    wide: bool = False,
+    pointer: bool = False,
 ) -> str:
     T = lang_mod.UI
     links = "".join(
-        f'<li><a href="/{lang_mod.LANG}/{p["slug"]}{"/" if p["slug"] else ""}"'
-        f"{' aria-current="page"' if path == p['slug'] else ''}>{html.escape(p['nav'])}</a></li>"
+        _page_link(lang_mod, p, path, p["nav"])
         for p in lang_mod.PAGES
         if p.get("nav") and p["slug"] in published
     )
     if links.count("<li>") < 2:
         nav = False  # a menu with only "Home" in it says nothing
     robots = '<meta name="robots" content="noindex, nofollow">\n' if DRAFT else ""
-    owner = _fill(T["footer_owner"], escape=True).strip()
-    if DRAFT:
-        owner = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", owner)
+    if pointer and not DRAFT:
+        robots = '<meta name="robots" content="noindex, follow">\n'
+    alternates = _alternates(lang_mod.LANG, path, pointer)
+    # the home lays out its own full-width bands; every other page is one readable column
+    content = body if wide else f'<div class="wrap page">\n{body}\n</div>'
     return f"""<!doctype html>
 <html lang="{lang_mod.LANG}">
 <head>
@@ -147,42 +296,54 @@ def _page_shell(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
-{robots}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e3b47">
+{robots}{alternates}<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
 <a class="skip" href="#contenuto">{T["skip"]}</a>
 <header class="site-header">
-<div class="wrap">
+<div class="wrap-wide">
 <a class="brand" href="/{lang_mod.LANG}/">
-<img src="/assets/logo.svg" alt="" width="36" height="36">Quokka</a>
+<img src="/assets/logo.svg" alt="" width="38" height="38">Quokka</a>
 {f'<nav aria-label="{T["nav_label"]}"><ul>{links}</ul></nav>' if nav else ""}
+{_language_menu(lang_mod, path)}
 </div>
 </header>
-<main id="contenuto" class="wrap">
-{body}
+<main id="contenuto" tabindex="-1">
+{content}
 </main>
-<footer class="site-footer">
-<div class="wrap">
-<p>{owner}</p>
-<p>{T["footer_note"]}{" " + T["footer_draft"] if DRAFT else ""}</p>
-</div>
-</footer>
+{_footer(lang_mod, path, published)}
 </body>
 </html>
 """
 
 
+# Texts read from another file than the one a page names (--md-from): a copy Normativa has
+# corrected outside docs/ (for example .local/consegne/sito/), used for one release build.
+_MD_FROM: dict[str, Path] = {}
+
+
+def _md_file(page: dict[str, Any]) -> Path:
+    return _MD_FROM.get(str(page["md"]), REPO_DIR / str(page["md"]))
+
+
 def _legal_source(page: dict[str, Any]) -> tuple[str, int]:
-    """The publishable part of a docs/compliance text, and the file line it starts on."""
-    raw = (REPO_DIR / page["md"]).read_text(encoding="utf-8")
+    """The publishable part of a docs/compliance text, filled, and the file line it starts on."""
+    text, first_line = _legal_raw(page)
+    return _fill(text, escape=False), first_line
+
+
+def _legal_raw(page: dict[str, Any]) -> tuple[str, int]:
+    """The publishable part of a docs/compliance text, before filling, and its first line."""
+    raw = _md_file(page).read_text(encoding="utf-8")
     # Drop the draft header (before the first rule) and the reviewer notes (last section).
     header, text = raw.split("\n---\n", 1)
     first_line = header.count("\n") + 3
     text = text.split("\n## Note per il revisore", 1)[0].rstrip().rstrip("-").rstrip()
     for old, new in page.get("subs", {}).items():
         text = text.replace(old, new)
-    return _fill(text, escape=False), first_line
+    return text, first_line
 
 
 def _generated_body(lang_mod: ModuleType, page: dict[str, Any]) -> str:
@@ -214,13 +375,19 @@ def _open_markers(label: str, text: str, first_line: int = 1) -> list[str]:
 
 
 def page_problems(lang_mod: ModuleType, page: dict[str, Any]) -> list[str]:
-    """What must be settled before this one page can go public (empty = ready)."""
-    problems: list[str] = []
+    """What must be settled before this one page can go public (empty = ready). A pointer page
+    has nothing of its own to settle: it is ready when the Italian text is (see ready_slugs)."""
+    if is_pointer(lang_mod, page):
+        return []
+    problems: list[str] = _translation_problems(lang_mod, page)
     if "md" in page:
         text, first_line = _legal_source(page)
-        problems += _open_markers(page["md"], text, first_line)
+        label = str(_MD_FROM.get(page["md"], page["md"]))
+        problems += _open_markers(label, text, first_line)
     label = f"pages_{lang_mod.LANG}.py [{page['slug'] or 'home'}]"
-    for key in ("title", "description", "intro", "body", "card"):
+    if lang_mod.LANG != BASE_LANG and page.get("legal") and not page.get("translation_note"):
+        problems.append(f"{label}: nota di traduzione mancante (Normativa)")
+    for key in ("title", "description", "intro", "body", "card", "translation_note"):
         problems += _open_markers(f"{label} {key}", _fill(page.get(key, ""), escape=True))
     if page.get("generated"):
         problems += _open_markers(
@@ -254,15 +421,20 @@ def _internal_links(lang_mod: ModuleType, page: dict[str, Any]) -> set[str]:
     return set(re.findall(rf"/{lang_mod.LANG}/([a-z0-9-]+)/", text))
 
 
-def ready_slugs(lang_mod: ModuleType) -> tuple[set[str], dict[str, list[str]]]:
+def ready_slugs(
+    lang_mod: ModuleType, base: set[str] | None = None
+) -> tuple[set[str], dict[str, list[str]]]:
     """Pages that can go public on their own, and why each other page is held back.
 
     A page is ready when it has no open marker and every page it links to is ready too,
-    so a published page never leads to a draft or to a missing page.
+    so a published page never leads to a draft or to a missing page. `base`: the Italian
+    pages that are ready; a pointer page is ready only when the Italian text it leads to is.
     """
     held: dict[str, list[str]] = {}
     for page in lang_mod.PAGES:
         problems = page_problems(lang_mod, page)
+        if is_pointer(lang_mod, page) and base is not None and page["slug"] not in base:
+            problems = ["il testo italiano a cui porta non è pubblicato"]
         if problems:
             held[page["slug"]] = problems
     known = {page["slug"] for page in lang_mod.PAGES}
@@ -317,7 +489,8 @@ def _legal_body(lang_mod: ModuleType, page: dict[str, Any]) -> str:
 def _cards(lang_mod: ModuleType, published: set[str]) -> str:
     """The home's links to the other published pages (pages with a "card" text)."""
     items = "".join(
-        f'<li><a href="/{lang_mod.LANG}/{p["slug"]}/"><strong>{html.escape(p["title"])}</strong>'
+        f'<li><a href="/{lang_mod.LANG}/{p["slug"]}/">'
+        f"<strong>{html.escape(_label(lang_mod, p, p['title']))}</strong>"
         f"<span>{html.escape(p['card'])}</span></a></li>"
         for p in lang_mod.PAGES
         if p["slug"] and p["slug"] in published and p.get("card")
@@ -327,7 +500,10 @@ def _cards(lang_mod: ModuleType, published: set[str]) -> str:
 
 def _play_block(lang_mod: ModuleType) -> str:
     """Download button once the store link exists, otherwise a "coming soon" line."""
-    url = getattr(lang_mod, "PLAY_STORE_URL", "")
+    # the store link lives in the base language only (pages_it.PLAY_STORE_URL)
+    url = getattr(lang_mod, "PLAY_STORE_URL", "") or (
+        "" if lang_mod.LANG == BASE_LANG else getattr(_load_lang(BASE_LANG), "PLAY_STORE_URL", "")
+    )
     if url:
         return str(lang_mod.UI.get("play_button", "")).replace("{url}", html.escape(url))
     return str(lang_mod.UI.get("play_soon", ""))
@@ -335,7 +511,15 @@ def _play_block(lang_mod: ModuleType) -> str:
 
 def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str]) -> str:
     """The whole HTML of one page, as build_lang writes it."""
-    if "md" in page:
+    pointer = is_pointer(lang_mod, page)
+    if pointer:
+        url = f"/{BASE_LANG}/{page['slug']}/"
+        body = (
+            lang_mod.UI["pointer"]
+            .replace("{title}", html.escape(page["title"]))
+            .replace("{url}", url)
+        )
+    elif "md" in page:
         body = _legal_body(lang_mod, page)
     elif page.get("generated"):
         body = _fill(_generated_body(lang_mod, page), escape=True)
@@ -343,8 +527,16 @@ def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str])
             body = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", body)
     else:
         body = _fill(page["body"], escape=True)
+        if DRAFT:  # open points stand out in the draft, as in the legal texts
+            body = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", body)
     body = body.replace("<!--CARDS-->", _cards(lang_mod, published))
     body = body.replace("<!--PLAY-->", _play_block(lang_mod))
+    plans = getattr(lang_mod, "PLANS", "") if getattr(lang_mod, "SHOW_PLANS", False) else ""
+    body = body.replace("<!--PLANS-->", plans)
+    if lang_mod.LANG != BASE_LANG and page.get("legal") and not pointer:
+        # a released legal translation opens with Normativa's note on the Italian text
+        note = _fill(page["translation_note"], escape=True)
+        body = body.replace("</h1>", f'</h1>\n<p class="notice" role="note">{note}</p>', 1)
     if DRAFT and page.get("draft") and "md" not in page:
         body = body.replace(
             "</h1>", f'</h1>\n<p class="draft" role="note">{lang_mod.UI["draft_banner"]}</p>', 1
@@ -356,6 +548,8 @@ def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str])
         body=body,
         path=page["slug"],
         published=published,
+        wide=bool(page.get("wide")),
+        pointer=pointer,
     )
 
 
@@ -372,13 +566,22 @@ def build_lang(lang: str, published: set[str] | None = None) -> None:
         (out_dir / "index.html").write_text(
             render_page(lang_mod, page, published), encoding="utf-8"
         )
+    if lang != LANGS[0]:
+        return
+    # One 404 for the whole site, in Italian, with the way home in every published language.
     not_found = lang_mod.NOT_FOUND
+    others = "".join(
+        f'<li><a href="/{code}/" hreflang="{code}" lang="{code}">{LANG_NAMES[code]}</a></li>'
+        for code in LANGS
+        if code != lang and _SITE.get(code)
+    )
+    body = not_found["body"] + (f'\n<ul class="plain">{others}</ul>' if others else "")
     (_out() / "404.html").write_text(
         _page_shell(
             lang_mod,
             title=not_found["title"] + " · Quokka",
             description=not_found["title"],
-            body=not_found["body"],
+            body=body,
             path="",
             published=published,
         ),
@@ -386,38 +589,74 @@ def build_lang(lang: str, published: set[str] | None = None) -> None:
     )
 
 
-def build_root() -> None:
-    first = LANGS[0]
-    links = "".join(
-        f'<li><a href="/{lang}/" hreflang="{lang}" lang="{lang}">{lang.upper()}</a></li>'
-        for lang in LANGS
-    )
+def _redirect_page(lang: str, links: str) -> str:
+    """A page that sends the browser to /<lang>/ at once (no script: a meta refresh), with the
+    list of languages for anyone whose browser does not follow it."""
     robots = '<meta name="robots" content="noindex, nofollow">\n' if DRAFT else ""
-    out = _out()
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(
-        f"""<!doctype html>
-<html lang="{first}">
+    return f"""<!doctype html>
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quokka</title>
-{robots}<meta http-equiv="refresh" content="0; url=/{first}/">
+{robots}<meta http-equiv="refresh" content="0; url=/{lang}/">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-<main class="wrap"><h1>Quokka</h1><ul class="plain">{links}</ul></main>
+<main class="wrap page"><h1>Quokka</h1><ul class="plain">{links}</ul></main>
 </body>
 </html>
-""",
-        encoding="utf-8",
+"""
+
+
+def build_root() -> None:
+    """/ goes to Italian; Firebase Hosting serves /intl/<lang>_ALL/index.html instead to a
+    browser that asks for that language first (its i18n feature reads Accept-Language), so
+    / leads to /en/ for an English browser without cookies or scripts. Only published
+    languages get a folder."""
+    first = LANGS[0]
+    langs = [code for code in LANGS if _SITE.get(code)] or [first]
+    links = "".join(
+        f'<li><a href="/{code}/" hreflang="{code}" lang="{code}">{LANG_NAMES.get(code, code)}'
+        "</a></li>"
+        for code in langs
     )
-    (out / "robots.txt").write_text(
-        "User-agent: *\nDisallow: /\n" if DRAFT else "User-agent: *\nAllow: /\n", encoding="utf-8"
-    )
+    out = _out()
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(_redirect_page(first, links), encoding="utf-8")
+    intl = out / "intl"
+    if intl.exists():
+        shutil.rmtree(intl)
+    for code in langs:
+        if code != first:
+            folder = intl / f"{code}_ALL"
+            folder.mkdir(parents=True)
+            (folder / "index.html").write_text(_redirect_page(code, links), encoding="utf-8")
+    robots = "User-agent: *\nDisallow: /\n" if DRAFT else "User-agent: *\nAllow: /\n"
+    robots_file = out / "robots.txt"
+    # written only when it changes: on Windows a preview server or an antivirus may hold it open
+    if not robots_file.is_file() or robots_file.read_text(encoding="utf-8") != robots:
+        robots_file.write_text(robots, encoding="utf-8")
     if out.resolve() != SITE_DIR.resolve():
         shutil.copytree(SITE_DIR / "assets", out / "assets", dirs_exist_ok=True)
+
+
+def set_site(published: Mapping[str, set[str]] | None = None) -> None:
+    """Record what this build publishes in each language (_SITE), before any page is written:
+    the language menu, hreflang and the root pages read it. A language missing from
+    `published` publishes every page (a draft, or a release where everything is ready);
+    an empty set leaves the language out."""
+    _SITE.clear()
+    for lang in LANGS:
+        lang_mod = _load_lang(lang)
+        slugs = (published or {}).get(lang, {page["slug"] for page in lang_mod.PAGES})
+        if slugs:
+            _SITE[lang] = {
+                page["slug"]: "pointer" if is_pointer(lang_mod, page) else "page"
+                for page in lang_mod.PAGES
+                if page["slug"] in slugs
+            }
 
 
 def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None) -> int:
@@ -450,7 +689,22 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
     parser.add_argument(
         "--out", type=Path, help="write the site here instead of next to the sources"
     )
+    parser.add_argument(
+        "--md-from",
+        action="append",
+        default=[],
+        metavar="DOC=FILE",
+        help="read the text a page names as DOC (its md path, e.g. "
+        "docs/compliance/it/02_informativa_privacy_it.md) from FILE instead; repeatable",
+    )
     args = parser.parse_args(argv)
+    _MD_FROM.clear()
+    known = {page["md"] for lang in LANGS for page in _load_lang(lang).PAGES if "md" in page}
+    for item in args.md_from:
+        doc, sep, file = item.partition("=")
+        if not sep or doc not in known or not Path(file).is_file():
+            parser.error(f"--md-from {item}: DOC must be a page's md path and FILE must exist")
+        _MD_FROM[doc] = Path(file)
     release = args.release or (args.vercel and environ.get("VERCEL_ENV") == "production")
     if args.partial and not release:
         parser.error("--partial only makes sense with --release")
@@ -468,10 +722,18 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
         _VALUES.update(values)
         if args.partial:
             problems = []
+            base: set[str] | None = None
             for lang in LANGS:
                 lang_mod = _load_lang(lang)
-                ready, held = ready_slugs(lang_mod)
-                problems += ui_problems(lang_mod) + held.get("", [])
+                ready, held = ready_slugs(lang_mod, base)
+                if base is None:  # the base language: its home and footer must be ready
+                    problems += ui_problems(lang_mod) + held.get("", [])
+                    base = ready
+                elif "" in held or ui_problems(lang_mod):
+                    # a translation goes out whole or not at all: no home, no language
+                    print(f"{lang}: not published (home or shared words not ready)")
+                    published[lang] = set()
+                    continue
                 published[lang] = ready
                 for slug, reasons in held.items():
                     if slug:
@@ -494,10 +756,15 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
         # (a draft, or a page now held back) must never be uploaded with it.
         if OUT_DIR is not None and OUT_DIR.resolve() != SITE_DIR.resolve() and OUT_DIR.exists():
             shutil.rmtree(OUT_DIR)
+    for lang in LANGS[1:]:
+        for line in stale_translations(_load_lang(lang)):
+            print(line)
+    set_site(published)
     for lang in LANGS:
-        build_lang(lang, published.get(lang))
+        if lang in _SITE:
+            build_lang(lang, set(_SITE[lang]))
     build_root()
-    print(f"built {', '.join(LANGS)} (draft={DRAFT}) in {_out()}")
+    print(f"built {', '.join(_SITE)} (draft={DRAFT}) in {_out()}")
     return 0
 
 

@@ -34,6 +34,16 @@ OGL_STATEMENT = (
 )
 
 
+class WorkPage(BaseModel):
+    """One page of a body's site behind a fact-only entry (strada B2, doc 20 §23.13): its own
+    title as printed, the date the page shows, and its address, written out in full on the site
+    page where the body asks for it (WHO «Copyright notice»)."""
+
+    title: str
+    dated: str  # ISO date printed on the page
+    url: str
+
+
 class SourceWork(BaseModel):
     """One document, with what its entry on the page needs (§4.3).
 
@@ -81,6 +91,11 @@ class SourceWork(BaseModel):
     via: str | None = None
     source_note: str | None = None
     read_on: str | None = None  # ISO date
+    # official, fact-only entry (strada B2): one entry per body, one line per page used, «fatti
+    # riscritti da Quokka» instead of «riassunto/modificato» (owner, 21/12/2026: WHO)
+    pages: tuple[WorkPage, ...] = ()
+    # points someone must still settle; each shows as «[da verificare: …]» and holds the page back
+    open_points: tuple[str, ...] = ()
 
     @property
     def licence_url(self) -> str | None:
@@ -623,5 +638,30 @@ WORKS: dict[str, SourceWork] = {
         "Veiledning om hold av ilder - Aktivisering av ilder",
         "ilder/veiledning-om-hold-av-ilder?kapittel=7-aktivisering-av-ilder",
         read_on="2026-12-08",
+    ),
+    # Owner, 21/12/2026: the WHO facts behind the texts for a person bitten or scratched get an
+    # entry here (way (a) of Normativa's delivery of 18/12; the WHO «Copyright notice» asks that
+    # each use credit WHO with the page's address). Facts only, rewritten (strada B2, host
+    # www.who.int admitted 18/12/2026, terms to recheck by 18/03/2027); WHO's name never in the
+    # fixed texts or the prompt. Pages read on 18/12/2026 (Normativa, from the Cercafonti log).
+    "oms-morsi-rabbia": SourceWork(
+        kind="official",
+        body="Organizzazione mondiale della sanità (OMS)",
+        pages=(
+            WorkPage(
+                title="Animal bites",
+                dated="2024-01-12",
+                url="https://www.who.int/news-room/fact-sheets/detail/animal-bites",
+            ),
+            WorkPage(
+                title="Rabies",
+                dated="2026-09-17",
+                url="https://www.who.int/news-room/fact-sheets/detail/rabies",
+            ),
+        ),
+        # Two pages only: a fact taken from any other WHO page is not loaded (Normativa, 21/12).
+        # Form and section confirmed by Normativa (21/12/2026); WHO «Linking» read by the
+        # Cercafonti (21/12): whole pages may be linked, no emblem, informative purpose only.
+        read_on="2026-12-18",
     ),
 }

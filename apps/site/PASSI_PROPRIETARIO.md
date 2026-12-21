@@ -2,7 +2,7 @@
 
 Il sito sta su **Firebase Hosting** (Google), piano gratuito (Spark: dominio personalizzato e certificato inclusi, 10 GB di spazio, 360 MB al giorno di traffico). A differenza del piano gratuito di Vercel (Hobby), che i documenti di Vercel riservano all'uso personale non commerciale, nelle condizioni di Firebase non risulta un divieto analogo: da ricontrollare nei termini di Firebase prima del lancio. Vercel resta per il server dell'app. Il dominio resta su **Aruba**, posta compresa.
 
-**Stato (13 dicembre 2026): pubblicazione rimandata per decisione del proprietario.** Nessun `firebase deploy` e nessuna modifica DNS fino a un suo nuovo ordine. Tutto è pronto perché il giorno del via bastino pochi passi (parte B).
+**Stato (21 dicembre 2026): rinvio tolto dal proprietario** («non pubblico l'app se prima non pubblico il sito»). Il rinvio era stato deciso il 13 dicembre. Ora il proprietario collega il dominio (parte C, guidato dall'Orchestratore). Il `firebase deploy` (parte B) aspetta il via dell'Orchestratore. Finché non c'è un deploy, `quokkapet.net` mostra la pagina di Firebase «sito non trovato»: è normale.
 
 > I nomi dei menu cambiano ogni tanto: se una voce ha un nome un po' diverso, cerca quella che gli somiglia. Non scrivere mai password in chat.
 
@@ -13,12 +13,15 @@ Il generatore pubblica solo le pagine pronte: nessun segno aperto e nessun colle
 | Pagina | Oggi | Il giorno del via, con le date |
 |---|---|---|
 | Home (`/it/`) | esce | esce |
-| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`) | esce |
+| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`). **Il testo da pubblicare è la copia corretta della Normativa** (21/12), non `docs/compliance/it/02` di oggi, che descrive ancora la cache delle risposte tolta l'8/12: vedi il comando al punto B2 | esce, dalla copia |
 | Cancellazione dell'account (`/it/cancellazione-account/`) | ferma: rimanda all'informativa | esce |
 | Avviso sull'intelligenza artificiale (`/it/avviso-ia/`) | ferma: rimanda all'informativa | esce |
-| Fonti e licenze (`/it/fonti-e-licenze/`) | ferma: manca solo la sua data (`DATA_FONTI`) | esce |
+| Contatti e dati della società (`/it/contatti/`) | ferma: aspetta il sì del proprietario su una pagina con tutti i dati della società (il 27/11 aveva detto sì solo alla riga nel piè di pagina); contiene il punto di contatto DSA (testo della Normativa) con l'indirizzo dei contatti | esce dopo il suo sì; non obbligatoria (i dati obbligatori sono già nel piè di pagina) |
+| Fonti e licenze (`/it/fonti-e-licenze/`) | ferma: manca solo la sua data (`DATA_FONTI`); la voce OMS è chiusa il 21/12 | esce |
+| Cookie (`/it/cookie/`) | pronta: testo della Normativa (21/12) sui registri di Firebase Hosting | esce |
+| Dichiarazione di accessibilità (`/it/accessibilita/`) | pronta: dichiarazione volontaria (microimpresa), testo della Normativa (21/12), nessun riferimento di legge | esce; la Normativa chiede al proprietario se pubblicarla: se dice no, va fermata prima del deploy |
 | Assistenza (`/it/supporto/`) | ferma: punti in attesa del codice (cancellazione automatica, ciò che resta disponibile) | resta ferma finché la Normativa non li chiude |
-| Termini (`/it/termini/`) | ferma: 37 punti aperti (prezzi, preavviso, recesso, punti ⚖ della Normativa) | resta ferma |
+| Termini (`/it/termini/`) | ferma: 40 punti aperti (prezzi, preavviso, recesso, punti ⚖ della Normativa) | resta ferma |
 
 I dati della società sono nel file `.local/site/owner.env` di questo computer, che non va mai su GitHub. Da confermare dal proprietario prima del via:
 
@@ -36,12 +39,14 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
 2. **Build di rilascio**, dalla cartella del progetto, sullo stesso commit che porta le note della chat in produzione (la pagina delle fonti si genera dalle note, deve combaciare):
 
    ```bash
-   SUPABASE_URL= uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist
+   SUPABASE_URL= uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist --md-from docs/compliance/it/02_informativa_privacy_it.md=.local/consegne/sito/02_informativa_privacy_it_pubblicabile_senza_frase_morso_2026_12_21.md
    ```
+
+   `--md-from` fa leggere l'informativa dalla copia corretta della Normativa, versione **senza** la frase sul morso, che corrisponde al codice in produzione oggi. Non serve più quando la copia entra in `docs/compliance/it/02`; la versione **con** la frase si usa solo dopo che il codice della Chat che la rende vera è in produzione.
 
    (Su questo computer, se `uv run` si ferma per il certificato dell'antivirus, lo stesso comando con `.venv/Scripts/python` al posto di `uv run python`.)
 
-   Controllo: la cartella `apps/site/dist` deve contenere esattamente `index.html`, `404.html`, `it/index.html` e le quattro pagine della tabella (privacy, cancellazione-account, avviso-ia, fonti-e-licenze), più `assets/` e `robots.txt`. Se manca una di queste o ce n'è una in più, ci si ferma.
+   Controllo: la cartella `apps/site/dist` deve contenere esattamente `index.html`, `404.html`, `it/index.html` e le pagine che nella tabella «escono» (oggi privacy, cancellazione-account, avviso-ia, fonti-e-licenze, cookie, accessibilita; contatti dopo il sì del proprietario), più `assets/` e `robots.txt`. Finché le traduzioni non sono approvate, solo `it/`: niente cartelle `en/`, `es/`, `de/`, `fr/`, `intl/`, e il build scrive «en: not published …» per ogni lingua. Se manca una di queste o ce n'è una in più, ci si ferma.
 3. **Deploy:**
 
    ```bash
@@ -51,6 +56,8 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
 
 4. **Controllo delle pagine online** su `https://quokkapet.web.app`:
    - `/` porta a `/it/`; le pagine si aprono, il logo c'è, la riga della società è in fondo;
+   - nessuna risposta ha l'intestazione `Set-Cookie` (lo chiede la Normativa: la pagina Cookie dice che non ce ne sono);
+   - **quando esce la prima lingua tradotta**: con il browser in inglese (o un'altra lingua pubblicata) `/` deve portare a `/en/`, con il browser in un'altra lingua a `/it/`. È la funzione «i18n» di Firebase (`firebase.json`) e in locale non si può provare;
    - le intestazioni di sicurezza ci sono (mai verificate finora: in locale Firebase non le mostra) e i collegamenti del menu portano solo a pagine pubblicate.
 5. **Dominio** (parte C, la fai tu su Firebase e Aruba): servono da 15 minuti a qualche ora, il lucchetto HTTPS a volte arriva entro 24 ore. Poi controlla di nuovo le pagine del punto 4 su `https://quokkapet.net`.
 6. **Solo dopo il punto 5**, la build dell'app con `--dart-define=SOURCES_PAGE_ONLINE=true`. La voce «Fonti e licenze» delle Impostazioni apre `https://quokkapet.net/it/fonti-e-licenze/` (il dominio, non `quokkapet.web.app`): se il dominio non risponde ancora, l'utente trova una pagina vuota. Quindi il giorno del via è «pochi minuti» per il sito, ma la build dell'app aspetta il dominio.

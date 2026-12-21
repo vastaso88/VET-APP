@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import re
 from pathlib import Path
@@ -500,6 +501,32 @@ def test_partial_release_still_needs_the_home_and_the_footer(
     assert not out.exists()
 
 
+def test_a_corrected_copy_replaces_the_text_a_page_names_for_that_build_only(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Normativa corrects a legal text in a copy outside docs/ (21/12: the privacy notice
+    # still described a removed cache): the release reads the copy, the draft the original.
+    page = _legal(tmp_path, "Testo vecchio, con la cache.")
+    copy = tmp_path / "outside" / "copia.md"
+    copy.parent.mkdir()
+    copy.write_text(f"{_HEADER}# Titolo\n\nTesto corretto.\n{_NOTES}", encoding="utf-8")
+    (tmp_path / "site" / "assets").mkdir(parents=True)
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _code: _lang([page]))
+    out = tmp_path / "dist"
+
+    assert build.main(["--release", "--out", str(out), "--md-from", f"privacy.md={copy}"]) == 0
+    html = (out / "it" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert "Testo corretto." in html and "cache" not in html
+
+    assert build.main([]) == 0  # without the option the page names its own file again
+    assert "cache" in (tmp_path / "site" / "it" / "privacy" / "index.html").read_text("utf-8")
+
+    for bad in (f"altro.md={copy}", "privacy.md=" + str(tmp_path / "missing.md")):
+        with pytest.raises(SystemExit):
+            build.main(["--release", "--md-from", bad])
+
+
 def test_partial_needs_release(build: ModuleType) -> None:
     with pytest.raises(SystemExit):
         build.main(["--partial"], {})
@@ -560,3 +587,263 @@ def test_release_output_starts_empty_so_old_pages_are_never_uploaded(
 
     assert not (out / "it" / "privacy").exists()
     assert (out / "it" / "index.html").is_file()
+
+
+def test_the_footer_links_every_published_document_and_never_a_held_one(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    privacy = _legal(tmp_path, "Titolare [TITOLARE] [in attesa del codice].")
+    privacy["footer"] = "docs"
+    cookie = {**_hand_page("cookie"), "footer": "docs"}
+    access = {**_hand_page("accessibilita"), "footer": "site"}
+    ui = {**_PLAY_UI, "footer_docs": "Documenti", "footer_site": "Il sito"}
+    lang = _lang([_HOME, privacy, cookie, access], ui)
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _code: lang)
+    (tmp_path / "site" / "assets").mkdir(parents=True)
+    out = tmp_path / "dist"
+
+    assert build.main(["--release", "--partial", "--out", str(out)], {}) == 0
+
+    page = (out / "it" / "cookie" / "index.html").read_text(encoding="utf-8")
+    footer = page.split('<footer class="site-footer">', 1)[1]
+    assert '<nav aria-label="Documenti"><h2>Documenti</h2>' in footer
+    assert 'href="/it/cookie/" aria-current="page"' in footer
+    assert 'href="/it/accessibilita/"' in footer
+    assert "/it/privacy/" not in page  # held back: in no menu, card or footer
+
+
+_REAL_SITE = _BUILD_PATH.parents[1]
+
+
+def test_the_real_site_loads_nothing_from_other_sites_and_runs_no_script(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import re
+
+    monkeypatch.setattr(build, "REPO_DIR", _BUILD_PATH.parents[3])
+    monkeypatch.setattr(build, "SITE_DIR", _REAL_SITE)
+    monkeypatch.setattr(build, "OUT_DIR", tmp_path / "draft")
+    build.build_lang("it")
+    build.build_root()
+
+    pages = list((tmp_path / "draft").rglob("*.html"))
+    assert len(pages) > 10
+    for path in pages:
+        text = path.read_text(encoding="utf-8")
+        assert "<script" not in text.lower(), path
+        assert 'lang="it"' in text, path
+        if path.parent != tmp_path / "draft":  # the root page only redirects to /it/
+            assert 'class="skip"' in text, path
+        # what the browser fetches by itself (styles, images, fonts) is always on this site
+        for url in re.findall(r'<(?:link|img|source)[^>]+(?:href|src)="([^"]+)"', text):
+            assert url.startswith("/"), (path, url)
+    css = (_REAL_SITE / "assets" / "style.css").read_text(encoding="utf-8")
+    assert re.findall(r"url\(([^)]+)\)", css) and all(
+        u.strip("\"'").startswith("/assets/fonts/") for u in re.findall(r"url\(([^)]+)\)", css)
+    )
+    for font in re.findall(r'url\("(/assets/fonts/[^"]+)"\)', css):
+        assert (_REAL_SITE / font.lstrip("/")).is_file(), font
+    for licence in ("OFL-Figtree.txt", "OFL-Fraunces.txt"):
+        assert "SIL Open Font License" in (_REAL_SITE / "assets" / "fonts" / licence).read_text(
+            encoding="utf-8"
+        )
+
+
+@pytest.mark.parametrize("config", ["firebase.json", "vercel.json"])
+def test_the_security_policy_lets_the_site_fonts_in_and_nothing_else(config: str) -> None:
+    text = (_REAL_SITE / config).read_text(encoding="utf-8")
+    assert "default-src 'none'" in text
+    assert "font-src 'self'" in text and "script-src" not in text
+
+
+# --- languages -------------------------------------------------------------------------------
+
+_EN_UI = {
+    **_PLAY_UI,
+    "skip": "Skip to content",
+    "lang_label": "Language",
+    "in_italian": "(in Italian)",
+    "pointer": (
+        '<h1>{title}</h1><p>Italian only.</p><p><a href="{url}" hreflang="it">Italian</a></p>'
+    ),
+}
+
+
+def _en(reviewed: set[str], released: dict[str, str] | None = None) -> SimpleNamespace:
+    home = {**_HOME, "body": "<h1>Quokka EN</h1>\n<!--PLAY-->\n<!--CARDS-->"}
+    privacy = {
+        "slug": "privacy",
+        "legal": True,
+        "title": "Privacy policy",
+        "description": "d",
+        "card": "card privacy en",
+        "footer": "docs",
+        "body": "<h1>Privacy policy</h1><p>English text.</p>",
+        "translation_note": "Translation of the Italian text.",
+    }
+    cookie = {
+        **_hand_page("cookie", '<h1>Cookies</h1><a href="/en/privacy/">p</a>'),
+        "footer": "docs",
+    }
+    return SimpleNamespace(
+        LANG="en",
+        UI=_EN_UI,
+        PAGES=[home, privacy, cookie],
+        NOT_FOUND={"title": "Not found", "body": "<h1>Not found</h1>"},
+        REVIEWED=frozenset(reviewed),
+        LEGAL_RELEASED=released or {},
+    )
+
+
+def _two_languages(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, en: SimpleNamespace
+) -> Path:
+    privacy = _hand_page("privacy")
+    privacy["legal"] = True
+    italian = _partial_lang([privacy, {**_hand_page("cookie"), "footer": "docs"}])
+    modules = {"it": italian, "en": en}
+    monkeypatch.setattr(build, "LANGS", ["it", "en"])
+    monkeypatch.setattr(build, "_load_lang", lambda code: modules[code])
+    (tmp_path / "site" / "assets").mkdir(parents=True, exist_ok=True)
+    out = tmp_path / "dist"
+    assert build.main(["--release", "--partial", "--out", str(out)], {}) == 0
+    return out
+
+
+def test_a_translation_not_yet_reviewed_is_not_published_at_all(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = _two_languages(build, tmp_path, monkeypatch, _en(reviewed=set()))
+
+    assert not (out / "en").exists() and not (out / "intl").exists()
+    home = (out / "it" / "index.html").read_text(encoding="utf-8")
+    # one language only: no language menu, no hreflang
+    assert 'class="langs"' not in home and "hreflang" not in home
+
+
+def test_a_reviewed_translation_goes_out_and_legal_texts_lead_to_the_italian_one(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = _two_languages(build, tmp_path, monkeypatch, _en(reviewed={"", "cookie"}))
+
+    home = (out / "en" / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="en">' in home and "Quokka EN" in home
+    # the language menu: each language named in its own language, the current one marked
+    assert '<nav class="langs" aria-label="Language">' in home
+    assert 'href="/it/" hreflang="it" lang="it">Italiano</a>' in home
+    assert 'href="/en/" hreflang="en" lang="en" aria-current="true">English</a>' in home
+    # the same page in both languages: hreflang both ways, Italian as x-default
+    assert '<link rel="alternate" hreflang="en" href="https://quokkapet.net/en/">' in home
+    assert '<link rel="alternate" hreflang="x-default" href="https://quokkapet.net/it/">' in home
+    # the legal text is not released in English: a pointer page to the Italian text
+    pointer = (out / "en" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert 'href="/it/privacy/" hreflang="it"' in pointer and "Italian only." in pointer
+    assert '<link rel="canonical" href="https://quokkapet.net/it/privacy/">' in pointer
+    assert 'content="noindex, follow"' in pointer
+    assert "Privacy policy (in Italian)" in home  # its card says so
+    # no hreflang to a pointer from the Italian page
+    italian_privacy = (out / "it" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert 'hreflang="en" href=' not in italian_privacy
+    # / leads an English browser to /en/ (Firebase i18n folder), everyone else to /it/
+    assert 'url=/en/"' in (out / "intl" / "en_ALL" / "index.html").read_text(encoding="utf-8")
+    assert 'url=/it/"' in (out / "index.html").read_text(encoding="utf-8")
+
+
+def test_a_released_legal_translation_opens_with_its_note_until_the_italian_text_changes(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # the Italian privacy page of _two_languages is the hand page "<h1>P</h1>"
+    fingerprint = hashlib.sha256(b"<h1>P</h1>").hexdigest()[:12]
+    en = _en(reviewed={""}, released={"privacy": fingerprint})
+    out = _two_languages(build, tmp_path, monkeypatch, en)
+
+    page = (out / "en" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert "English text." in page and "noindex" not in page
+    assert '</h1>\n<p class="notice" role="note">Translation of the Italian text.' in page
+    assert '<link rel="alternate" hreflang="en" href="https://quokkapet.net/en/privacy/">' in page
+    assert "(in Italian)" not in (out / "en" / "index.html").read_text(encoding="utf-8")
+
+    # the Italian text changes: the translation is out of date and the pointer is back
+    en.LEGAL_RELEASED = {"privacy": "0" * 12}
+    out = _two_languages(build, tmp_path, monkeypatch, en)
+    page = (out / "en" / "privacy" / "index.html").read_text(encoding="utf-8")
+    assert "English text." not in page and "Italian only." in page
+    assert "en/privacy: the Italian text changed" in capsys.readouterr().out
+
+
+def test_a_released_legal_translation_needs_its_note(build: ModuleType) -> None:
+    en = _en(reviewed={""})
+    privacy = next(p for p in en.PAGES if p["slug"] == "privacy")
+    del privacy["translation_note"]
+    assert build.page_problems(en, privacy) == []  # still a pointer: nothing to settle
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(build, "is_pointer", lambda *_args: False)
+        assert any("nota di traduzione mancante" in p for p in build.page_problems(en, privacy))
+
+
+def test_a_translated_page_still_under_review_stays_out_and_so_do_links_to_it(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = _two_languages(build, tmp_path, monkeypatch, _en(reviewed={""}))
+
+    assert (out / "en" / "index.html").is_file()
+    assert not (out / "en" / "cookie").exists()
+    cookie_it = (out / "it" / "cookie" / "index.html").read_text(encoding="utf-8")
+    # the language menu leads to the English home where the page has no English version
+    assert 'href="/en/" hreflang="en" lang="en">English</a>' in cookie_it
+
+
+def test_a_pointer_waits_for_the_italian_text_it_leads_to(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    privacy = _legal(tmp_path, "Titolare [TITOLARE].")
+    privacy["legal"] = True
+    italian = _partial_lang([privacy])
+    modules = {"it": italian, "en": _en(reviewed={"", "cookie"})}
+    monkeypatch.setattr(build, "LANGS", ["it", "en"])
+    monkeypatch.setattr(build, "_load_lang", lambda code: modules[code])
+
+    ready, held = build.ready_slugs(modules["en"], base={""})
+
+    assert "privacy" in held and "cookie" in held  # cookie links to the held privacy page
+    assert "" in ready
+
+
+_TOOLS = _BUILD_PATH.parent
+
+
+def _real(build: ModuleType, code: str) -> Any:
+    return build._load_lang(code)
+
+
+@pytest.mark.parametrize("code", ["en", "es", "de", "fr"])
+def test_each_translation_has_the_italian_pages_and_shared_words(
+    build: ModuleType, code: str
+) -> None:
+    italian, other = _real(build, "it"), _real(build, code)
+
+    assert [p["slug"] for p in other.PAGES] == [p["slug"] for p in italian.PAGES]
+    assert other.CONTACT_EMAIL == italian.CONTACT_EMAIL
+    for it_page, page in zip(italian.PAGES, other.PAGES, strict=True):
+        # the same pages are legal texts in every language (they wait for Normativa)
+        assert bool(page.get("legal")) == bool(it_page.get("legal")), page["slug"]
+        for key in ("nav", "footer", "card"):
+            assert bool(page.get(key)) == bool(it_page.get(key)), (page["slug"], key)
+        if not page.get("legal"):
+            # same sections (heading ids) and the same open points as the Italian page
+            ids = re.findall(r'id="([a-z-]+)"', it_page["body"])
+            assert re.findall(r'id="([a-z-]+)"', page["body"]) == ids, page["slug"]
+            assert re.findall(r"\[[^\]]+\]", page["body"]) == re.findall(
+                r"\[[^\]]+\]", it_page["body"]
+            ), page["slug"]
+            # a translated page links within its own language
+            assert "/it/" not in page["body"], page["slug"]
+    shared = set(italian.UI) - {"play_button"} | {"in_italian", "pointer"}
+    assert shared <= set(other.UI), shared - set(other.UI)
+    assert "{title}" in other.UI["pointer"] and 'href="{url}" hreflang="it"' in other.UI["pointer"]
+    # nothing goes public before review (reviewers) and release (Normativa)
+    assert isinstance(other.REVIEWED, frozenset) and isinstance(other.LEGAL_RELEASED, dict)
