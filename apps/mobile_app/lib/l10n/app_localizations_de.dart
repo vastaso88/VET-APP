@@ -305,6 +305,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Text kann gerade nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.';
 
   @override
+  String get authLegalReadFullText => 'Vollständigen Text lesen';
+
+  @override
+  String get authLegalReadFullTextError =>
+      'Die Seite konnte nicht geöffnet werden. Bitte versuchen Sie es später noch einmal.';
+
+  @override
   String get authLegalPreparingNotice =>
       'Der vollständige Text der Datenschutzerklärung wird gerade fertiggestellt und ist hier bald verfügbar, mit der Möglichkeit zum Herunterladen. Vorab in Kürze: Ein Teil Ihrer Daten (Fragen und Text der angehängten Dokumente) wird an Anbieter künstlicher Intelligenz gesendet, die Daten in den Vereinigten Staaten verarbeiten. Über Einstellungen → Kontakt können Sie Auskunft, Berichtigung, Löschung oder eine Kopie Ihrer Daten verlangen. Sie können Ihre Daten außerdem selbst herunterladen (Einstellungen → Konto → Meine Daten herunterladen) oder Ihr Konto löschen. Außerdem können Sie sich bei der Datenschutzaufsichtsbehörde Ihres Landes beschweren (in Italien: der Garante).';
 
@@ -2841,10 +2848,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other':
-          'Wenn der Mikrochip von $name in einem Heimtierregister eingetragen war, muss der Tod in der Regel gemeldet werden: Ihre Tierärztin bzw. Ihr Tierarzt oder die Stelle, die in Ihrem Land das Register führt (in Italien die ASL oder die Gemeinde), sagt Ihnen, wie und bis wann.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other':
+            'Wenn der Mikrochip von $name in einem Heimtierregister eingetragen war, muss der Tod in der Regel gemeldet werden: Ihre Tierärztin bzw. Ihr Tierarzt oder die Stelle, die in Ihrem Land das Register führt (in Italien die ASL oder die Gemeinde), sagt Ihnen, wie und bis wann.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -2870,9 +2880,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other': 'Versehentlich verschoben? Zurück zu den Tieren',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other': 'Versehentlich verschoben? Zurück zu den Tieren',
+      },
+    );
     return '$_temp0';
   }
 

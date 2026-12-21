@@ -102,6 +102,8 @@
   "authSetPasswordSaveButton": "Salva nuova password",
   "authLegalShareTooltip": "Condividi o scarica",
   "authLegalLoadError": "Non riesco a caricare il testo adesso. Riprova tra poco.",
+  "authLegalReadFullText": "Leggi il testo completo",
+  "authLegalReadFullTextError": "Non riesco ad aprire la pagina. Riprova più tardi.",
   "authLegalPreparingNotice": "Il testo completo dell'informativa è in fase di completamento e sarà qui a breve, con la possibilità di scaricarlo. Intanto, in sintesi: una parte dei dati (domande e testo dei documenti allegati) viene inviata a fornitori di intelligenza artificiale che trattano i dati negli Stati Uniti. Puoi chiedere accesso, correzione, cancellazione o una copia dei tuoi dati da Impostazioni → Contattaci, scaricarli da Impostazioni → Account → Scarica i miei dati o eliminare l'account. Puoi anche proporre reclamo all'autorità per la protezione dei dati personali del tuo paese (in Italia, il Garante).",
   "authHubTitle": "Quokka: capire il tuo animale",
   "authHubSubtitle": "Accedi al tuo account oppure creane uno nuovo in pochi secondi.",

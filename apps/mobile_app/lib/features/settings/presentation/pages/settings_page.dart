@@ -52,6 +52,7 @@ import '../../data/layout_settings_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
+import '../../../auth/data/legal_site_pages.dart';
 import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
 import 'location_picker_page.dart';
@@ -111,8 +112,20 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(() => _openSection = _openSection == id ? null : id);
   }
 
-  void _openFullPrivacyPolicy() {
-    Navigator.of(context).push(
+  Future<void> _openFullPrivacyPolicy() async {
+    // Once the site pages are online the full policy is read there.
+    final site = legalSitePageOnline(AccountConsentKeys.privacyPolicy)
+        ? legalSitePage(AccountConsentKeys.privacyPolicy)
+        : null;
+    if (site != null) {
+      if (!await openLegalSitePage(site) && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.authLegalReadFullTextError)));
+      }
+      return;
+    }
+    if (!mounted) return;
+    unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => LegalTextPage(
           consentKey: AccountConsentKeys.privacyPolicy,
@@ -120,7 +133,7 @@ class _SettingsPageState extends State<SettingsPage> {
           shareable: true,
         ),
       ),
-    );
+    ));
   }
 
   /// From "Scegli un indirizzo": open Località; the section scrolls itself

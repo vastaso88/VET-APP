@@ -303,6 +303,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'I can\'t load the text right now. Try again shortly.';
 
   @override
+  String get authLegalReadFullText => 'Read the full text';
+
+  @override
+  String get authLegalReadFullTextError =>
+      'I couldn\'t open the page. Try again later.';
+
+  @override
   String get authLegalPreparingNotice =>
       'The full privacy policy is being completed and will be available here soon, with a download option. In the meantime, in short: part of your data (questions and the text of attached documents) is sent to artificial intelligence providers that process data in the United States. You can ask for access, correction, deletion or a copy of your data from Settings → Contact us, download it from Settings → Account → Download my data, or delete your account. You can also lodge a complaint with the data protection authority of your country (in Italy, the Garante).';
 
@@ -2806,10 +2813,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other':
-          'If $name\'s microchip was registered with a pet registry, the death usually has to be reported: your vet or the body that keeps the registry in your country (in Italy, the ASL or the municipality) can tell you how and by when.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other':
+            'If $name\'s microchip was registered with a pet registry, the death usually has to be reported: your vet or the body that keeps the registry in your country (in Italy, the ASL or the municipality) can tell you how and by when.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -2835,9 +2845,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other': 'Moved by mistake? Bring back to Pets',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other': 'Moved by mistake? Bring back to Pets',
+      },
+    );
     return '$_temp0';
   }
 

@@ -21814,5 +21814,23 @@
       "de": "d36273be77b519192770b34df150c891d763bf94b69323e484d74edf692a9eb8",
       "fr": "2a3abf0dbf4c85fe471e5d7dabc02db85d2d8c2924d608c9a6c7320f2facec08"
     }
+  },
+  "ui:authLegalReadFullText": {
+    "source": "eb9a0fea095f647b74c33a1186babd3376df6b33864b49d98858243129e0bd0e",
+    "targets": {
+      "en": "29af6f3671e3571326bd124b9b6c3dac974c9aff52bf36e58ed5ffa5094861fd",
+      "es": "454345fc21de85c987bcca97ac8c680898c3e2df0d47594318f91743e59e241f",
+      "de": "3ce0f6587e8a99391319fa5a799ca050279f1b5528ee433731cd421de4ea9ba2",
+      "fr": "c3714e14bb15c4e6d3a7dc5e199d0a1246551ece98d6d29228f12b0acf0c0f7f"
+    }
+  },
+  "ui:authLegalReadFullTextError": {
+    "source": "4a1f827f692983d0cfa927ae24e9bff414cc79dc948eb935fa37d0b2b47f4052",
+    "targets": {
+      "en": "41f438cca09f52c1b36540ecb71c499e212ad76bb80120a19b9fed06f3fc98f0",
+      "es": "8b0a25f7064b4788b09c9a510ce30fffd908871e685871532d85fa104c621b8d",
+      "de": "f6ba7ef5fb7ab74cb69f2f1317314293d4b178b05f2ee8ddabd655f751b6a0c7",
+      "fr": "e08cd58672e6b6e08c13cab45206ddaa0d71bbfd10f3bad2b36fe088970d1e7e"
+    }
   }
 }

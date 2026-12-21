@@ -30,6 +30,7 @@ import '../example_questions.dart';
 import '../widgets/chat_fixed_line.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_conversation_menu.dart';
+import '../widgets/chat_compact_scope.dart';
 import '../widgets/chat_message_bubble.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
@@ -196,14 +197,16 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
             if (!_noticeAccepted) return const Center(child: PetLoader.small());
             final conversation = known ?? ChatSeedData.detail;
 
-            return Column(
+            return ChatCompactScope(
+              child: Builder(builder: (context) => Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  // Keyboard open: every pixel counts for the list.
+                  padding: EdgeInsets.fromLTRB(
                     AppSpacing.lg,
-                    AppSpacing.sm,
+                    ChatCompactScope.of(context) ? 0 : AppSpacing.sm,
                     AppSpacing.lg,
-                    AppSpacing.sm,
+                    ChatCompactScope.of(context) ? 0 : AppSpacing.sm,
                   ),
                   child: _Header(conversation: conversation),
                 ),
@@ -277,6 +280,7 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
                   ),
                 ),
               ],
+            )),
             );
           },
         ),
@@ -299,7 +303,10 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
       _isSending = true;
       // The owner's own message and the typing indicator go to the bottom.
       _anchoredReplyId = null;
+      // From here the list follows its end, also while the keyboard settles.
+      _atEnd = true;
     });
+    _scrollToBottom();
 
     final result = await _store.sendMessage(
       widget.conversationId,
