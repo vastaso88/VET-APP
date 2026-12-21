@@ -17,7 +17,9 @@ to the Italian text. A released page opens with its "translation_note" (Normativ
 LANG = "en"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"  # the same as pages_it.CONTACT_EMAIL (a test checks it)
 
-REVIEWED: frozenset[str] = frozenset()
+# «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
+# contatti approved (the legal pages wait for Normativa).
+REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
 LEGAL_RELEASED: dict[str, str] = {}
 
 UI = {
@@ -30,7 +32,7 @@ UI = {
         "lawyer. The highlighted details in square brackets are still to be filled in."
     ),
     "footer_owner": (
-        "Quokka is a service of [TITOLARE], registered office [SEDE], tax code and VAT number "
+        "Quokka is a service provided by [TITOLARE], registered office [SEDE], tax code and VAT number "
         "[CF_PIVA]. Companies register: [REA_REGISTRO_IMPRESE_SE_SOCIETA]. "
         "Paid-up share capital: [CAPITALE_SOCIALE_VERSATO]. "
         "[SOCIO_UNICO_O_VUOTO] [LIQUIDAZIONE_O_VUOTO]"
@@ -101,7 +103,7 @@ PAGES = [
 <div class="wrap-wide">
 <h2 id="per-chi">Who it is for</h2>
 <p>For people who live with a dog, a cat, a rabbit or another small mammal, a bird, a reptile, an amphibian or fish. Quokka is not a course and does not issue certificates: it helps you get to know your animal and take care of it, one day at a time.</p>
-<p class="notice"><strong>Quokka is not a vet</strong> and does not replace a dog trainer or a behaviourist. Quokka does not handle emergencies: in an emergency, contact a vet, the emergency services or a helpline in your country right away. Do not wait for the app's reply.</p>
+<p class="notice"><strong>Quokka is not a vet</strong> and does not replace a trainer or a behaviorist. Quokka does not handle emergencies: in an emergency, contact a vet, the emergency services or a helpline in your country right away. Do not wait for the app's reply.</p>
 </div>
 </section>
 <!--PLANS-->
@@ -127,7 +129,7 @@ PAGES = [
         "footer": "site",
         "footer_label": "Help and frequently asked questions",
         "title": "Help",
-        "description": "How to contact Quokka's help and the frequently asked questions.",
+        "description": "How to contact Quokka support and the frequently asked questions.",
     },
     {
         "slug": "privacy",
@@ -217,7 +219,7 @@ PAGES = [
 <p><strong>What this statement is.</strong> We publish it for transparency. We have no certification and no check by an outside expert: the tests described above are our own. If the answer to your report does not satisfy you, write to us again explaining what is wrong: we will look for another solution.</p>
 
 <h2 id="segnala">Report a problem</h2>
-<p>If you cannot read or use something on the site, write to <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> with the subject «Website accessibility». Tell us which page and what does not work; if needed, we will send you the content in another form.</p>""",
+<p>If you cannot read or use something on the site, write to <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> with the subject “Website accessibility”. Tell us which page and what does not work; if needed, we will send you the content in another form.</p>""",
     },
     {
         "slug": "contatti",
@@ -246,9 +248,9 @@ PAGES = [
     {
         "slug": "fonti-e-licenze",
         "legal": True,
-        "card": "Authors and licences of the documents Quokka uses.",
+        "card": "Authors and licenses of the documents Quokka uses.",
         "footer": "docs",
-        "title": "Sources and licences",
-        "description": "Authors and licences of the documents Quokka uses.",
+        "title": "Sources and licenses",
+        "description": "Authors and licenses of the documents Quokka uses.",
     },
 ]

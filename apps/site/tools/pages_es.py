@@ -8,7 +8,9 @@ Informal «tú», as in the app; the emergency notice is the app's `emergencyNot
 LANG = "es"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"
 
-REVIEWED: frozenset[str] = frozenset()
+# «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
+# contatti approved (the legal pages wait for Normativa).
+REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
 LEGAL_RELEASED: dict[str, str] = {}
 
 UI = {
@@ -76,7 +78,7 @@ PAGES = [
 <div class="wrap-wide">
 <h2 id="cosa-trovi">Qué encuentras en la aplicación</h2>
 <ul class="grid three">
-<li class="tile"><h3>Un chat para tus preguntas</h3><p>Respuestas en palabras sencillas, pensadas para la especie de tu animal. El chat usa una inteligencia artificial: no es un veterinario y puede equivocarse.</p></li>
+<li class="tile"><h3>Un chat para tus preguntas</h3><p>Respuestas en palabras sencillas, pensadas para la especie de tu animal. El chat usa una inteligencia artificial: no es veterinario y puede equivocarse.</p></li>
 <li class="tile"><h3>Las fichas de tus animales</h3><p>Informes, vacunas y peso en un solo lugar, con la evolución del peso en el tiempo.</p></li>
 <li class="tile"><h3>Recordatorios</h3><p>Medicamentos, vacunas, revisiones y cumpleaños: la aplicación te los recuerda con una notificación.</p></li>
 <li class="tile"><h3>Paseos con el perro</h3><p>Registra las salidas, con el recorrido y la duración.</p></li>
@@ -90,7 +92,7 @@ PAGES = [
 <div class="wrap-wide">
 <h2 id="per-chi">Para quién es</h2>
 <p>Para quien vive con un perro, un gato, un conejo u otro pequeño mamífero, un ave, un reptil, un anfibio o peces. Quokka no es un curso y no expide certificados: te ayuda a conocer a tu animal y a cuidarlo, día a día.</p>
-<p class="notice"><strong>Quokka no es un veterinario</strong> y no sustituye a un educador canino ni a un especialista en comportamiento. Quokka no gestiona urgencias: ante una emergencia, acude de inmediato a un veterinario, a los servicios de emergencia o a una línea de ayuda de tu país. No esperes la respuesta de la aplicación.</p>
+<p class="notice"><strong>Quokka no es veterinario</strong> y no sustituye a un educador ni a un especialista en comportamiento. Quokka no gestiona urgencias: ante una emergencia, acude de inmediato a un veterinario, a los servicios de emergencia o a una línea de ayuda de tu país. No esperes la respuesta de la aplicación.</p>
 </div>
 </section>
 <!--PLANS-->
@@ -116,7 +118,7 @@ PAGES = [
         "footer": "site",
         "footer_label": "Ayuda y preguntas frecuentes",
         "title": "Ayuda",
-        "description": "Cómo contactar con la ayuda de Quokka y las preguntas frecuentes.",
+        "description": "Cómo contactar con la asistencia de Quokka y las preguntas frecuentes.",
     },
     {
         "slug": "privacy",
@@ -154,7 +156,7 @@ PAGES = [
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
         "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
-        "card": "El chat usa una inteligencia artificial: no es un veterinario.",
+        "card": "El chat usa una inteligencia artificial: no es veterinario.",
         "footer": "docs",
         "footer_label": "Avisos: inteligencia artificial y veterinario",
         "title": "Aviso sobre la inteligencia artificial",
@@ -220,7 +222,7 @@ PAGES = [
 <p>[in attesa del sì del proprietario su questa pagina con i dati della società: il 27/11 aveva approvato solo la riga nel piè di pagina]</p>
 <h2 id="scrivici">Escríbenos</h2>
 <p>Para preguntas sobre la aplicación, tu cuenta o tus datos escribe a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. No nos envíes contraseñas ni documentos sobre tu salud o la de otras personas.</p>
-<p><strong>Comunicaciones y punto de contacto.</strong> Para denunciar un contenido ilícito del mercadillo de segunda mano, o para hablar de una decisión sobre tu cuenta o tus anuncios, escribe a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. La misma dirección es el punto de contacto para las autoridades y los usuarios en el sentido de los artículos 11 y 12 del Reglamento (UE) 2022/2065 (Reglamento de Servicios Digitales). Puedes escribir en italiano o en inglés.</p>
+<p><strong>Denuncias y punto de contacto.</strong> Para denunciar un contenido ilícito del mercadillo de segunda mano, o para hablar de una decisión sobre tu cuenta o tus anuncios, escribe a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. La misma dirección es el punto de contacto para las autoridades y los usuarios en el sentido de los artículos 11 y 12 del Reglamento (UE) 2022/2065 (Reglamento de Servicios Digitales). Puedes escribir en italiano o en inglés.</p>
 
 <h2 id="societa">Quién gestiona Quokka</h2>
 <dl class="facts">

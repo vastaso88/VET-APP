@@ -8,7 +8,9 @@ Formal «vous», as in the app; the emergency notice is the app's `emergencyNoti
 LANG = "fr"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"
 
-REVIEWED: frozenset[str] = frozenset()
+# «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
+# contatti approved (the legal pages wait for Normativa).
+REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
 LEGAL_RELEASED: dict[str, str] = {}
 
 UI = {
@@ -22,8 +24,8 @@ UI = {
     ),
     "footer_owner": (
         "Quokka est un service de [TITOLARE], siège social [SEDE], code fiscal et numéro de "
-        "TVA [CF_PIVA]. Registre des entreprises : [REA_REGISTRO_IMPRESE_SE_SOCIETA]. "
-        "Capital social libéré : [CAPITALE_SOCIALE_VERSATO]. "
+        "TVA [CF_PIVA]. Registre des entreprises : [REA_REGISTRO_IMPRESE_SE_SOCIETA]. "
+        "Capital social libéré : [CAPITALE_SOCIALE_VERSATO]. "
         "[SOCIO_UNICO_O_VUOTO] [LIQUIDAZIONE_O_VUOTO]"
     ),
     "footer_note": "Ce site n'utilise ni cookies ni outils d'analyse.",
@@ -32,7 +34,7 @@ UI = {
     "footer_site": "Le site",
     "footer_about": (
         "Une application pour comprendre votre animal et prendre soin de lui chaque jour. "
-        f'Écrivez-nous : <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.'
+        f'Écrivez-nous : <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.'
     ),
     "footer_fonts": (
         "Polices Figtree et Fraunces, sous licence SIL Open Font License 1.1 "
@@ -60,13 +62,13 @@ PAGES = [
         "nav": "Accueil",
         "wide": True,
         "title": "Quokka",
-        "description": "Quokka vous aide à comprendre votre animal : pourquoi il fait ce qu'il fait, comment le gérer au quotidien, vos obligations et quand il a besoin du vétérinaire.",
+        "description": "Quokka vous aide à comprendre votre animal : pourquoi il fait ce qu'il fait, comment le gérer au quotidien, vos obligations et quand il a besoin du vétérinaire.",
         "body": """<section class="hero on-brand" aria-labelledby="titolo">
 <div class="wrap-wide">
 <img class="hero-logo" src="/assets/logo.svg" alt="" width="208" height="208">
 <div>
 <h1 id="titolo">Quokka</h1>
-<p class="lead">Quokka vous aide à comprendre votre animal : pourquoi il fait ce qu'il fait, comment le gérer au quotidien, quelles sont vos obligations et quand il a besoin du vétérinaire. Des réponses en mots simples, pensées pour l'espèce de votre animal.</p>
+<p class="lead">Quokka vous aide à comprendre votre animal : pourquoi il fait ce qu'il fait, comment le gérer au quotidien, quelles sont vos obligations et quand il a besoin du vétérinaire. Des réponses en mots simples, pensées pour l'espèce de votre animal.</p>
 <!--PLAY-->
 </div>
 </div>
@@ -76,9 +78,9 @@ PAGES = [
 <div class="wrap-wide">
 <h2 id="cosa-trovi">Ce que vous trouvez dans l'application</h2>
 <ul class="grid three">
-<li class="tile"><h3>Un chat pour vos questions</h3><p>Des réponses en mots simples, pensées pour l'espèce de votre animal. Le chat utilise une intelligence artificielle : ce n'est pas un vétérinaire et il peut se tromper.</p></li>
+<li class="tile"><h3>Une conversation pour vos questions</h3><p>Des réponses en mots simples, pensées pour l'espèce de votre animal. L'assistant utilise une intelligence artificielle : ce n'est pas un vétérinaire et il peut se tromper.</p></li>
 <li class="tile"><h3>Les fiches de vos animaux</h3><p>Comptes rendus, vaccins et poids au même endroit, avec l'évolution du poids dans le temps.</p></li>
-<li class="tile"><h3>Rappels</h3><p>Médicaments, vaccins, contrôles et anniversaires : l'application vous les rappelle par une notification.</p></li>
+<li class="tile"><h3>Rappels</h3><p>Médicaments, vaccins, contrôles et anniversaires : l'application vous les rappelle par une notification.</p></li>
 <li class="tile"><h3>Promenades avec le chien</h3><p>Enregistrez vos sorties, avec le parcours et la durée.</p></li>
 <li class="tile"><h3>Services, actualités et événements</h3><p>Les services pour animaux près de chez vous sur une carte, les actualités du monde animal et les événements.</p></li>
 <li class="tile"><h3>Marché de l'occasion</h3><p>Des objets d'occasion pour animaux, entre particuliers. Jamais d'animaux à vendre.</p></li>
@@ -89,8 +91,8 @@ PAGES = [
 <section class="band" aria-labelledby="per-chi">
 <div class="wrap-wide">
 <h2 id="per-chi">Pour qui</h2>
-<p>Pour celles et ceux qui vivent avec un chien, un chat, un lapin ou un autre petit mammifère, un oiseau, un reptile, un amphibien ou des poissons. Quokka n'est pas une formation et ne délivre pas d'attestations : l'application vous aide à connaître votre animal et à prendre soin de lui, jour après jour.</p>
-<p class="notice"><strong>Quokka n'est pas un vétérinaire</strong> et ne remplace pas un éducateur canin ni un comportementaliste. Quokka ne gère pas les urgences : en cas d'urgence, adressez-vous immédiatement à un vétérinaire, aux services d'urgence ou à un service d'écoute de votre pays. N'attendez pas la réponse de l'application.</p>
+<p>Pour celles et ceux qui vivent avec un chien, un chat, un lapin ou un autre petit mammifère, un oiseau, un reptile, un amphibien ou des poissons. Quokka n'est pas une formation et ne délivre pas d'attestations : l'application vous aide à connaître votre animal et à prendre soin de lui, jour après jour.</p>
+<p class="notice"><strong>Quokka n'est pas un vétérinaire</strong> et ne remplace pas un éducateur ni un comportementaliste. Quokka ne gère pas les urgences : en cas d'urgence, adressez-vous immédiatement à un vétérinaire, aux services d'urgence ou à un service d'écoute de votre pays. N'attendez pas la réponse de l'application.</p>
 </div>
 </section>
 <!--PLANS-->
@@ -116,7 +118,7 @@ PAGES = [
         "footer": "site",
         "footer_label": "Aide et questions fréquentes",
         "title": "Aide",
-        "description": "Comment contacter l'aide de Quokka et les questions fréquentes.",
+        "description": "Comment contacter l'assistance de Quokka et les questions fréquentes.",
     },
     {
         "slug": "privacy",
@@ -133,7 +135,7 @@ PAGES = [
         "slug": "termini",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traduction de courtoisie du texte italien. En cas de différence, le texte italien prévaut, sauf si la loi de votre pays vous accorde une protection plus élevée. [da verificare: con un legale del paese prima di aprirlo (Normativa)]",
+        "translation_note": "Traduction à titre indicatif du texte italien. En cas de différence, le texte italien prévaut, sauf si la loi de votre pays vous accorde une protection plus élevée. [da verificare: con un legale del paese prima di aprirlo (Normativa)]",
         "card": "Les règles d'utilisation de Quokka.",
         "footer": "docs",
         "title": "Conditions d'utilisation",
@@ -154,11 +156,11 @@ PAGES = [
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
         "translation_note": "Traduction du texte italien du [DATA]. Si vous trouvez une différence, écrivez-nous.",
-        "card": "Le chat utilise une intelligence artificielle : ce n'est pas un vétérinaire.",
+        "card": "L'assistant utilise une intelligence artificielle : ce n'est pas un vétérinaire.",
         "footer": "docs",
-        "footer_label": "Avertissements : intelligence artificielle et vétérinaire",
+        "footer_label": "Avertissements : intelligence artificielle et vétérinaire",
         "title": "Avis sur l'intelligence artificielle",
-        "description": "Le chat de Quokka utilise une intelligence artificielle : il ne pose pas de diagnostic et ne remplace pas le vétérinaire.",
+        "description": "L'assistant de Quokka utilise une intelligence artificielle : il ne pose pas de diagnostic et ne remplace pas le vétérinaire.",
     },
     {
         "slug": "cookie",
@@ -169,9 +171,9 @@ PAGES = [
         "description": "Le site de Quokka n'utilise ni cookies, ni outils d'analyse, ni publicité.",
         "draft": True,
         "body": """<h1>Cookies et outils de suivi</h1>
-<p class="lead">Ce site n'utilise pas de cookies, ni techniques ni de profilage, ni d'outils d'analyse, de publicité ou de boutons de réseaux sociaux. C'est pourquoi il ne vous demande aucun consentement.</p>
+<p class="lead">Ce site n'utilise aucun cookie, ni technique ni de profilage, et aucun outil d'analyse, de publicité ou bouton de réseaux sociaux. C'est pourquoi il ne vous demande aucun consentement.</p>
 <ul>
-<li>Les pages, les polices et les images proviennent uniquement de ce site : votre navigateur ne contacte aucun autre site pendant que vous le lisez.</li>
+<li>Les pages, les polices et les images proviennent uniquement de ce site : votre navigateur ne contacte aucun autre site pendant que vous le lisez.</li>
 <li>Le site n'utilise pas de programmes (JavaScript) et n'enregistre rien dans votre navigateur.</li>
 <li>Si vous suivez un lien vers un autre site, ce sont les règles de ce site qui s'appliquent.</li>
 </ul>
@@ -189,7 +191,7 @@ PAGES = [
 <p class="lead">Nous voulons que chacun puisse lire et utiliser ce site, y compris avec un lecteur d'écran, avec le clavier seul ou avec un texte agrandi.</p>
 
 <h2 id="obiettivo">Notre objectif</h2>
-<p>Notre objectif est de respecter les règles WCAG 2.2, niveau AA. Cette déclaration concerne le site quokkapet.net ; l'application Quokka fait l'objet de sa propre vérification.</p>
+<p>Notre objectif est de respecter les règles WCAG 2.2, niveau AA. Cette déclaration concerne le site quokkapet.net ; l'application Quokka fait l'objet de sa propre vérification.</p>
 
 <h2 id="cosa-abbiamo-fatto">Ce que nous avons fait</h2>
 <ul>
@@ -201,12 +203,12 @@ PAGES = [
 </ul>
 
 <h2 id="verifica">Comment nous l'avons vérifié</h2>
-<p>La dernière vérification date du 21 décembre 2026, sur toutes les pages, sur un écran large et sur celui d'un téléphone (jusqu'à 320 pixels de large) : un contrôle automatique (contraste, langue, titres, alternatives textuelles, noms des liens, taille des commandes, adaptation à l'écran, contour de l'élément actif, tableaux) et un essai avec le clavier seul du début à la fin de la page la plus longue, la politique de confidentialité. Il n'a trouvé aucun problème.</p>
-<p>Limites connues : sur un écran étroit, les tableaux larges défilent horizontalement. Nous n'avons pas encore testé le site avec un lecteur d'écran.</p>
-<p><strong>Ce qu'est cette déclaration.</strong> Nous la publions par souci de transparence. Nous n'avons ni certification ni vérification par un expert externe : les essais décrits ci-dessus sont les nôtres. Si la réponse à votre signalement ne vous satisfait pas, écrivez-nous à nouveau en expliquant ce qui ne va pas : nous chercherons une autre solution.</p>
+<p>La dernière vérification date du 21 décembre 2026, sur toutes les pages, sur un écran large et sur celui d'un téléphone (jusqu'à 320 pixels de large) : un contrôle automatique (contraste, langue, titres, alternatives textuelles, noms des liens, taille des commandes, adaptation à l'écran, contour de l'élément actif, tableaux) et un essai avec le clavier seul du début à la fin de la page la plus longue, la politique de confidentialité. Il n'a trouvé aucun problème.</p>
+<p>Limites connues : sur un écran étroit, les tableaux larges défilent horizontalement. Nous n'avons pas encore testé le site avec un lecteur d'écran.</p>
+<p><strong>Ce qu'est cette déclaration.</strong> Nous la publions par souci de transparence. Nous n'avons ni certification ni vérification par un expert externe : les essais décrits ci-dessus sont les nôtres. Si la réponse à votre signalement ne vous satisfait pas, écrivez-nous à nouveau en expliquant ce qui ne va pas : nous chercherons une autre solution.</p>
 
 <h2 id="segnala">Signalez-nous un problème</h2>
-<p>Si vous ne parvenez pas à lire ou à utiliser un élément du site, écrivez à <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>, avec l'objet « Accessibilité du site ». Indiquez-nous la page et ce qui ne fonctionne pas ; si nécessaire, nous vous enverrons le contenu sous une autre forme.</p>""",
+<p>Si vous ne parvenez pas à lire ou à utiliser un élément du site, écrivez à <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>, avec l'objet « Accessibilité du site ». Indiquez-nous la page et ce qui ne fonctionne pas ; si nécessaire, nous vous enverrons le contenu sous une autre forme.</p>""",
     },
     {
         "slug": "contatti",

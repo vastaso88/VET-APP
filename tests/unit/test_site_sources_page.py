@@ -43,6 +43,7 @@ def _complete() -> list[SourceWork]:
             year=2025,
             url="https://doi.org/10.1/x",
             licence_version="4.0",
+            copyright_notice="© 2025 by the authors.",
         ),
         SourceWork(kind="ogl", title="A guide", body="A Body", url="https://example.com/g"),
         SourceWork(
@@ -128,7 +129,8 @@ def test_entries_follow_the_format_of_section_4_3(build: ModuleType) -> None:
     cc_by, ogl, act = _complete()
 
     assert page.entry(cc_by) == (
-        "Rossi M., Bianchi L. (2025). <em>A title.</em> A Journal. Licenza CC BY 4.0. "
+        "Rossi M., Bianchi L. (2025). <em>A title.</em> A Journal. © 2025 by the authors. "
+        "Licenza CC BY 4.0. "
         "Riassunto e tradotto da Quokka (modificato). "
         '<a href="https://doi.org/10.1/x" rel="noopener">Apri il documento originale</a> '
         '<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">'
@@ -167,11 +169,15 @@ def test_the_real_page_is_held_back_while_data_are_missing(
     lang = build._load_lang("it")
     works = build.sources_page.load_works(build.REPO_DIR)
     # the real notes' documents carry every required field (the WHO entry's form confirmed by
-    # Normativa, its «Linking» page read, 21/12): only the date of the list is still open
+    # Normativa, its «Linking» page read, 21/12) except the copyright notices still to read
+    # (see the next test): those and the date of the list are what is still open
     problems = build.page_problems(lang, _page(lang))
-    assert len(problems) == 1 and "[DATA_FONTI]" in problems[0], problems
+    notices = [p for p in problems if "[da verificare: avviso di copyright]" in p]
+    assert len(notices) == len(_CC_BY_NOTICE_TO_READ), problems
+    assert len(problems) == len(notices) + 1, problems
+    assert any("[DATA_FONTI]" in p for p in problems), problems
     monkeypatch.setitem(build._VALUES, "DATA_FONTI", "13 dicembre 2026")
-    assert build.page_problems(lang, _page(lang)) == []
+    assert build.page_problems(lang, _page(lang)) == notices
     assert all(not work.open_points for work in works)
 
     # one real CC BY document losing its version holds the real page back again
@@ -184,6 +190,32 @@ def test_the_real_page_is_held_back_while_data_are_missing(
     assert any("[da verificare: versione]" in problem for problem in problems)
     ready, held = build.ready_slugs(lang)
     assert _SLUG in held and _SLUG not in ready
+
+
+# CC BY entries whose copyright notice is still to be read (ask the Cercafonti). Each holds the
+# page back; the set is empty since 21/12/2026 (the DAFF notice, read on its copyright page).
+_CC_BY_NOTICE_TO_READ: set[str] = set()
+
+
+def test_every_cc_by_entry_keeps_its_copyright_notice_or_records_that_it_has_none(
+    build: ModuleType,
+) -> None:
+    # CC BY asks to keep the copyright notice the document supplies (4.0 §3(a)(1)(A)(iv)):
+    # the Cercafonti read them in the Europe PMC XML (13/12, confirmed 21/12)
+    shown = {work.url for work in build.sources_page.load_works(build.REPO_DIR)}
+    from packages.core.domain.knowledge.source_works import WORKS
+
+    without = {
+        key
+        for key, work in WORKS.items()
+        if work.kind == "cc_by"
+        and work.url in shown
+        and not work.copyright_notice
+        and not work.copyright_notice_absent
+    }
+    assert without == _CC_BY_NOTICE_TO_READ
+    entry = build.sources_page.entry(WORKS["epmc-vaccination-and-antibody-testing-in-cats"])
+    assert "© 2022 by the authors." in entry
 
 
 def test_the_sources_date_is_separate_from_the_legal_texts_date(
@@ -291,11 +323,11 @@ def test_a_cc_by_year_is_s_d_only_where_the_data_say_there_is_none(build: Module
     )
 
 
-def test_a_cc_by_2_or_3_entry_needs_its_copyright_notice(build: ModuleType) -> None:
+def test_a_cc_by_entry_needs_its_copyright_notice(build: ModuleType) -> None:
     base = _complete()[0].model_copy(update={"copyright_notice": None})
     marker = "[da verificare: avviso di copyright]"
 
-    for version in ("2.0", "3.0"):
+    for version in ("2.0", "3.0", "4.0"):
         work = base.model_copy(update={"licence_version": version})
         assert marker in build.sources_page.entry(work)
         assert marker not in build.sources_page.entry(
@@ -304,9 +336,6 @@ def test_a_cc_by_2_or_3_entry_needs_its_copyright_notice(build: ModuleType) -> N
         assert marker not in build.sources_page.entry(
             work.model_copy(update={"copyright_notice": "© 2013 The Authors"})
         )
-    assert marker not in build.sources_page.entry(
-        base.model_copy(update={"licence_version": "4.0"})
-    )
 
 
 def test_mattilsynet_entries_use_its_own_citation_form(build: ModuleType) -> None:

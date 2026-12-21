@@ -111,7 +111,9 @@ def _date(iso: str | None, what: str = "data di lettura") -> str:
     return f"{day}/{month}/{year}"
 
 
-_NOTICE_REQUIRED = frozenset({"2.0", "3.0"})
+# Every CC BY version asks to keep the copyright notice the document supplies (4.0 §3(a)(1)(A)(iv);
+# 2.0/3.0 §4(b)); an entry without one is held until it is read, or recorded as absent.
+_NOTICE_REQUIRED = frozenset({"2.0", "3.0", "4.0"})
 
 
 def _cc_by(work: Any) -> str:
@@ -129,7 +131,7 @@ def _cc_by(work: Any) -> str:
     if work.copyright_notice:
         parts.append(_e(_sentence(work.copyright_notice)))
     elif work.licence_version in _NOTICE_REQUIRED and not work.copyright_notice_absent:
-        # CC BY 2.0/3.0 §4(b): the notice must be kept in the entry, a link is not enough
+        # the notice must be kept in the entry, a link is not enough
         parts.append(missing("avviso di copyright"))
     version = _e(work.licence_version) if work.licence_version else missing("versione")
     parts += [f"Licenza CC BY {version}.", MODIFIED]

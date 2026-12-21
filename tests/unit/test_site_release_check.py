@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import re
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -818,6 +819,20 @@ _TOOLS = _BUILD_PATH.parent
 
 def _real(build: ModuleType, code: str) -> Any:
     return build._load_lang(code)
+
+
+@pytest.mark.parametrize("code", ["it", "en", "es", "de", "fr"])
+def test_the_home_emergency_notice_is_the_apps_own_reviewed_sentence(
+    build: ModuleType, code: str
+) -> None:
+    # A safety text: the site repeats the app's emergencyNoticeShort word for word (French
+    # no-break spaces included), never a retyped version that could drift from it.
+    arb = Path(__file__).resolve().parents[2] / "apps/mobile_app/lib/l10n" / f"app_{code}.arb"
+    sentence = json.loads(arb.read_text(encoding="utf-8"))["emergencyNoticeShort"]
+    home = _real(build, code).PAGES[0]
+    notice = re.search(r'<p class="notice">(.*?)</p>', home["body"], re.S)
+    assert notice is not None
+    assert re.sub(r"<[^>]+>", "", notice.group(1)).endswith(" " + sentence)
 
 
 @pytest.mark.parametrize("code", ["en", "es", "de", "fr"])

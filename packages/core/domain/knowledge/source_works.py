@@ -77,7 +77,7 @@ class SourceWork(BaseModel):
     url: str | None = None
     licence_version: str | None = None
     copyright_notice: str | None = None
-    # cc_by 2.0/3.0: the article's XML carries no copyright notice (recorded after reading it);
+    # cc_by: the document carries no copyright notice (recorded after reading it);
     # without this flag a 2.0/3.0 entry with no notice keeps the page back (doc 20, 13/12/2026)
     copyright_notice_absent: bool = False
     attribution_statement: str | None = None
@@ -162,6 +162,7 @@ def _cc_by(
     more_authors: bool = False,
     version: str | None = None,
     copyright_notice: str | None = None,
+    copyright_notice_absent: bool = False,
 ) -> SourceWork:
     return SourceWork(
         kind="cc_by",
@@ -173,6 +174,7 @@ def _cc_by(
         url=f"https://doi.org/{doi}",
         licence_version=version,
         copyright_notice=copyright_notice,
+        copyright_notice_absent=copyright_notice_absent,
     )
 
 
@@ -183,8 +185,10 @@ WORKS: dict[str, SourceWork] = {
     # --- CC BY (Europe PMC open-access articles). Version and copyright notice from the Europe
     # PMC XML for sand flies (12/12/2026), Salmonella 2021, Dirofilaria 2018 and the two Betta
     # articles 2024 (13/12/2026); for the others the version is the one declared in Crossref for
-    # the version of record (content-version «vor», to check at the first XML reading), no
-    # copyright notice recorded. Every entry now has its version. Out on 13/12/2026: Curin 2017
+    # the version of record (content-version «vor», to check at the first XML reading). The
+    # copyright notices of those 10 were read in the Europe PMC XML (<copyright-statement>,
+    # Cercafonti 13/12, confirmed 21/12); coprophagy 2018 has none. Every entry now has its
+    # version. Out on 13/12/2026: Curin 2017
     # (XML «CC BY» without version, no licence in Crossref) and Boseret 2013 (CC BY 2.0, replaced
     # by the UKHSA psittacosis page, OGL).
     "epmc-sand-flies-basic-information-on-the-vectors-of-leishmaniasis": _cc_by(
@@ -207,6 +211,7 @@ WORKS: dict[str, SourceWork] = {
         2023,
         "10.1186/s40104-022-00827-8",
         version="4.0",
+        copyright_notice="© The Author(s) 2023",
     ),
     "epmc-vaccination-and-antibody-testing-in-cats": _cc_by(
         "Vaccination and Antibody Testing in Cats",
@@ -231,6 +236,7 @@ WORKS: dict[str, SourceWork] = {
         2022,
         "10.3390/v14081602",
         version="4.0",
+        copyright_notice="© 2022 by the authors.",
     ),
     "epmc-potential-drivers-for-the-re-emergence-of-canine-leptospiros": _cc_by(
         "Potential Drivers for the Re-Emergence of Canine Leptospirosis in the United States and "
@@ -240,6 +246,7 @@ WORKS: dict[str, SourceWork] = {
         2022,
         "10.3390/tropicalmed7110377",
         version="4.0",
+        copyright_notice="© 2022 by the authors.",
     ),
     "epmc-zoonotic-potential-and-prevalence-of-salmonella-serovars-iso": _cc_by(
         "Zoonotic potential and prevalence of Salmonella serovars isolated from pets",
@@ -260,6 +267,7 @@ WORKS: dict[str, SourceWork] = {
         2023,
         "10.3390/ani13091473",
         version="4.0",
+        copyright_notice="© 2023 by the authors.",
     ),
     "epmc-early-weaning-increases-aggression-and-stereotypic-behaviour": _cc_by(
         "Early weaning increases aggression and stereotypic behaviour in cats",
@@ -268,6 +276,7 @@ WORKS: dict[str, SourceWork] = {
         2017,
         "10.1038/s41598-017-11173-5",
         version="4.0",
+        copyright_notice="© The Author(s) 2017",
     ),
     "epmc-using-owner-return-as-a-reinforcer-to-operantly-treat-separa": _cc_by(
         "Using Owner Return as a Reinforcer to Operantly Treat Separation-Related Problem "
@@ -277,6 +286,7 @@ WORKS: dict[str, SourceWork] = {
         2020,
         "10.3390/ani10071110",
         version="4.0",
+        copyright_notice="© 2020 by the authors.",
     ),
     # The registry's author list is cut after the eighteenth name: the page shows the first one
     # and «e altri», with the link to the full list. Version and notice from the Europe PMC XML
@@ -318,6 +328,7 @@ WORKS: dict[str, SourceWork] = {
         2018,
         "10.1002/vms3.92",
         version="4.0",
+        copyright_notice_absent=True,
     ),
     "epmc-using-principles-from-applied-behaviour-analysis-to-address": _cc_by(
         "Using Principles from Applied Behaviour Analysis to Address an Undesired Behaviour: "
@@ -327,6 +338,7 @@ WORKS: dict[str, SourceWork] = {
         2019,
         "10.3390/ani9121091",
         version="4.0",
+        copyright_notice="© 2019 by the authors.",
     ),
     "epmc-coast-development-group-s-international-consensus-guidelines": _cc_by(
         "COAST Development Group's international consensus guidelines for the treatment of "
@@ -347,6 +359,10 @@ WORKS: dict[str, SourceWork] = {
         "10.3389/fvets.2023.1137888",
         # the XML says «CC BY» without a version: 4.0 is the Crossref licence for the vor
         version="4.0",
+        copyright_notice=(
+            "Copyright © 2023 Cachon, Frykman, Innes, Lascelles, Okumura, Sousa, "
+            "Staffieri, Steagall and Van Ryssen."
+        ),
     ),
     "epmc-physiotherapeutic-strategies-and-their-current-evidence-for": _cc_by(
         "Physiotherapeutic Strategies and Their Current Evidence for Canine Osteoarthritis",
@@ -355,18 +371,24 @@ WORKS: dict[str, SourceWork] = {
         2022,
         "10.3390/vetsci10010002",
         version="4.0",
+        copyright_notice="© 2022 by the authors.",
     ),
     # A government page: «CC BY 4.0» on the site's copyright page (read 13/12/2026). No year of
     # the document is recorded (the © year there is the site's): «s.d.» (Normativa, 13/12).
     "daff-protect-aquatic-animal-health": SourceWork(
         kind="cc_by",
         title="How you can protect Australia's aquatic animal health",
-        body="Commonwealth of Australia (Department of Agriculture, Fisheries and Forestry)",
+        # attribution in the manner the site's copyright page asks (CC BY 4.0 §3(a)(1)(A)(i);
+        # Normativa, 21/12/2026), not «Commonwealth of Australia (…)»
+        body="Department of Agriculture, Fisheries and Forestry",
         url=(
             "https://www.agriculture.gov.au/agriculture-land/animal/aquatic/"
             "how-you-can-protect-aquatic-animal-health"
         ),
         licence_version="4.0",
+        # the site's own notice, on its copyright page (Cercafonti, read 13/12/2026, given
+        # 21/12): its year is the site's, not the document's, which stays «s.d.»
+        copyright_notice="© Department of Agriculture, Fisheries and Forestry 2026",
         no_year=True,
     ),
     # --- Open Government Licence v3.0. No body-specific statement recorded: the standard one.

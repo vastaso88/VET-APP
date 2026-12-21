@@ -8,7 +8,9 @@ Formal «Sie», as in the app; the emergency notice is the app's `emergencyNotic
 LANG = "de"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"
 
-REVIEWED: frozenset[str] = frozenset()
+# «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
+# contatti approved (the legal pages wait for Normativa).
+REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
 LEGAL_RELEASED: dict[str, str] = {}
 
 UI = {
@@ -80,7 +82,7 @@ PAGES = [
 <li class="tile"><h3>Die Profile Ihrer Tiere</h3><p>Befunde, Impfungen und Gewicht an einem Ort, mit dem Gewichtsverlauf über die Zeit.</p></li>
 <li class="tile"><h3>Erinnerungen</h3><p>Medikamente, Impfungen, Kontrollen und Geburtstage: Die App erinnert Sie mit einer Benachrichtigung.</p></li>
 <li class="tile"><h3>Spaziergänge mit dem Hund</h3><p>Zeichnen Sie Ihre Runden auf, mit Strecke und Dauer.</p></li>
-<li class="tile"><h3>Dienste, Nachrichten und Veranstaltungen</h3><p>Tierservices in Ihrer Nähe auf einer Karte, Nachrichten aus der Tierwelt und Veranstaltungen.</p></li>
+<li class="tile"><h3>Dienste, News und Veranstaltungen</h3><p>Tierservices in Ihrer Nähe auf einer Karte, News aus der Tierwelt und Veranstaltungen.</p></li>
 <li class="tile"><h3>Gebrauchtmarkt</h3><p>Gebrauchte Dinge für Tiere, von privat an privat. Niemals Tiere zum Verkauf.</p></li>
 </ul>
 </div>
@@ -90,7 +92,7 @@ PAGES = [
 <div class="wrap-wide">
 <h2 id="per-chi">Für wen die App ist</h2>
 <p>Für alle, die mit einem Hund, einer Katze, einem Kaninchen oder einem anderen kleinen Säugetier, einem Vogel, einem Reptil, einer Amphibie oder Fischen leben. Quokka ist kein Kurs und stellt keine Bescheinigungen aus: Die App hilft Ihnen, Ihr Tier kennenzulernen und Tag für Tag gut für es zu sorgen.</p>
-<p class="notice"><strong>Quokka ist kein Tierarzt</strong> und ersetzt weder eine Hundetrainerin oder einen Hundetrainer noch eine Verhaltensberatung. Quokka ist nicht für Notfälle zuständig: Wenden Sie sich in einem Notfall sofort an eine Tierärztin oder einen Tierarzt, an den Rettungsdienst oder an eine Beratungsstelle in Ihrem Land. Warten Sie nicht auf die Antwort der App.</p>
+<p class="notice"><strong>Quokka ist kein Tierarzt</strong> und ersetzt weder eine Trainerin oder einen Trainer noch eine Verhaltensberatung. Quokka ist nicht für Notfälle zuständig: Wenden Sie sich in einem Notfall sofort an eine Tierärztin oder einen Tierarzt, an den Rettungsdienst oder an eine Beratungsstelle in Ihrem Land. Warten Sie nicht auf die Antwort der App.</p>
 </div>
 </section>
 <!--PLANS-->
@@ -116,7 +118,7 @@ PAGES = [
         "footer": "site",
         "footer_label": "Hilfe und häufige Fragen",
         "title": "Hilfe",
-        "description": "Wie Sie die Hilfe von Quokka erreichen, und häufige Fragen.",
+        "description": "Wie Sie den Quokka-Support erreichen, und häufige Fragen.",
     },
     {
         "slug": "privacy",
@@ -169,7 +171,7 @@ PAGES = [
         "description": "Die Website von Quokka verwendet keine Cookies, Analyse- oder Werbewerkzeuge.",
         "draft": True,
         "body": """<h1>Cookies und Tracking-Werkzeuge</h1>
-<p class="lead">Diese Website verwendet keine Cookies, weder technische noch solche zur Profilbildung, und keine Analyse- oder Werbewerkzeuge oder Schaltflächen sozialer Netzwerke. Deshalb bittet sie Sie um keine Einwilligung.</p>
+<p class="lead">Diese Website verwendet keine Cookies, weder technische noch solche zur Profilbildung, und keine Analyse- oder Werbewerkzeuge oder Schaltflächen sozialer Netzwerke. Deshalb fragt sie nicht nach Ihrer Einwilligung.</p>
 <ul>
 <li>Seiten, Schriften und Bilder kommen nur von dieser Website: Ihr Browser kontaktiert keine anderen Websites, während Sie sie lesen.</li>
 <li>Die Website verwendet keine Programme (JavaScript) und speichert nichts in Ihrem Browser.</li>
@@ -206,7 +208,7 @@ PAGES = [
 <p><strong>Was diese Erklärung ist.</strong> Wir veröffentlichen sie aus Gründen der Transparenz. Wir haben keine Zertifizierung und keine Prüfung durch externe Fachleute: Die oben beschriebenen Tests sind unsere eigenen. Wenn Sie mit der Antwort auf Ihre Meldung nicht zufrieden sind, schreiben Sie uns erneut und erklären Sie, was nicht stimmt: Wir suchen eine andere Lösung.</p>
 
 <h2 id="segnala">Melden Sie uns ein Problem</h2>
-<p>Wenn Sie etwas auf der Website nicht lesen oder nutzen können, schreiben Sie an <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>, Betreff «Barrierefreiheit der Website». Nennen Sie uns die Seite und was nicht funktioniert; bei Bedarf senden wir Ihnen den Inhalt in einer anderen Form.</p>""",
+<p>Wenn Sie etwas auf der Website nicht lesen oder nutzen können, schreiben Sie an <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>, Betreff „Barrierefreiheit der Website“. Nennen Sie uns die Seite und was nicht funktioniert; bei Bedarf senden wir Ihnen den Inhalt in einer anderen Form.</p>""",
     },
     {
         "slug": "contatti",

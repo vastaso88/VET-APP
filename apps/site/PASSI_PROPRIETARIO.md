@@ -13,7 +13,7 @@ Il generatore pubblica solo le pagine pronte: nessun segno aperto e nessun colle
 | Pagina | Oggi | Il giorno del via, con le date |
 |---|---|---|
 | Home (`/it/`) | esce | esce |
-| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`). **Il testo da pubblicare è la copia corretta della Normativa** (21/12), non `docs/compliance/it/02` di oggi, che descrive ancora la cache delle risposte tolta l'8/12: vedi il comando al punto B2 | esce, dalla copia |
+| Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`); il testo è quello allineato al codice di oggi (21/12) | esce |
 | Cancellazione dell'account (`/it/cancellazione-account/`) | ferma: rimanda all'informativa | esce |
 | Avviso sull'intelligenza artificiale (`/it/avviso-ia/`) | ferma: rimanda all'informativa | esce |
 | Contatti e dati della società (`/it/contatti/`) | ferma: aspetta il sì del proprietario su una pagina con tutti i dati della società (il 27/11 aveva detto sì solo alla riga nel piè di pagina); contiene il punto di contatto DSA (testo della Normativa) con l'indirizzo dei contatti | esce dopo il suo sì; non obbligatoria (i dati obbligatori sono già nel piè di pagina) |
@@ -39,10 +39,10 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
 2. **Build di rilascio**, dalla cartella del progetto, sullo stesso commit che porta le note della chat in produzione (la pagina delle fonti si genera dalle note, deve combaciare):
 
    ```bash
-   SUPABASE_URL= uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist --md-from docs/compliance/it/02_informativa_privacy_it.md=.local/consegne/sito/02_informativa_privacy_it_pubblicabile_senza_frase_morso_2026_12_21.md
+   SUPABASE_URL= uv run python apps/site/tools/build.py --release --partial --env-file .local/site/owner.env --out apps/site/dist
    ```
 
-   `--md-from` fa leggere l'informativa dalla copia corretta della Normativa, versione **senza** la frase sul morso, che corrisponde al codice in produzione oggi. Non serve più quando la copia entra in `docs/compliance/it/02`; la versione **con** la frase si usa solo dopo che il codice della Chat che la rende vera è in produzione.
+   L'informativa è `docs/compliance/it/02`, allineata al codice di oggi (commit a4e8c682: la copia della Normativa **senza** la frase sul morso). La frase sul morso entra solo quando il codice della Chat che la rende vera è in produzione: lo dice la Normativa.
 
    (Su questo computer, se `uv run` si ferma per il certificato dell'antivirus, lo stesso comando con `.venv/Scripts/python` al posto di `uv run python`.)
 
