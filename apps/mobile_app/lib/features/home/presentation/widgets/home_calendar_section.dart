@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -26,6 +27,21 @@ List<DateTime> homeCalendarDays(
     DateTime today, int weeksShown, WeekStartDay weekStartDay) {
   final weekStart = _startOfWeek(today, weekStartDay);
   return List.generate(weeksShown * 7, (i) => addCalendarDays(weekStart, i));
+}
+
+/// "Dicembre 2026" (or "Dicembre 2026 – Gennaio 2027" when the strip crosses
+/// a month), in the app language through intl, first letter capitalised.
+@visibleForTesting
+String homeCalendarMonthLabel(List<DateTime> days) {
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  String one(DateTime d) {
+    final text = DateFormat.yMMMM(appIntlLocale).format(d);
+    return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+  }
+
+  final first = one(days.first);
+  final last = one(days.last);
+  return first == last ? first : '$first – $last';
 }
 
 DateTime _startOfWeek(DateTime day, WeekStartDay weekStartDay) {
@@ -191,6 +207,21 @@ class _WeekStrip extends StatelessWidget {
 
     return Column(
       children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Text(
+              homeCalendarMonthLabel(days),
+              key: const ValueKey('home-calendar-month'),
+              style: AppTextStyles.bodySmall.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.text,
+              ),
+            ),
+          ),
+        ),
         for (var week = 0; week < weeksShown; week++) ...[
           if (week != 0) const SizedBox(height: AppSpacing.xs),
           Row(

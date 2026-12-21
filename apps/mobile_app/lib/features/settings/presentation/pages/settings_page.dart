@@ -46,7 +46,6 @@ import '../../../account/presentation/pages/export_data_page.dart';
 import '../../../../app/launch/restorable_pages.dart';
 import '../../../../shared/crash/crash_reporting.dart';
 import '../../../../shared/permissions/permission_explainer.dart';
-import '../../../../app/launch/warm_start_store.dart';
 import '../../../account/presentation/widgets/profile_avatar.dart';
 import '../../data/gallery_save_settings_store.dart';
 import '../../data/layout_settings_store.dart';
@@ -88,7 +87,6 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadConsents();
     unawaited(LayoutSettingsStore.instance.ensureLoaded());
     unawaited(GallerySaveSettingsStore.instance.ensureLoaded());
-    unawaited(_restoreOpenSection());
     unawaited(_loadLocation());
     unawaited(_loadSupportContact());
     unawaited(_loadAppVersion());
@@ -111,17 +109,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _toggleSection(String id) {
     setState(() => _openSection = _openSection == id ? null : id);
-    // Remembered so a restart (app killed in the background) reopens it.
-    unawaited(const WarmStartStore().saveDraft(_openSectionDraftKey, _openSection ?? ''));
-  }
-
-  static const _openSectionDraftKey = 'settings.open_section';
-
-  Future<void> _restoreOpenSection() async {
-    final id = await const WarmStartStore().loadDraft(_openSectionDraftKey);
-    if (mounted && _openSection == null && id != null && id.isNotEmpty) {
-      setState(() => _openSection = id);
-    }
   }
 
   void _openFullPrivacyPolicy() {

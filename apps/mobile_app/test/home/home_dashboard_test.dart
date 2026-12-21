@@ -32,6 +32,7 @@ import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
+import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 import 'package:vet_app_mobile/shared/widgets/quokka_logo.dart';
 
@@ -227,6 +228,7 @@ Finder _newsDots() => find.descendant(
     );
 
 void main() {
+  homeCalendarMonthTests();
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     AppLocaleHolder.current = const Locale('it');
@@ -1169,5 +1171,24 @@ void main() {
         }
       }
     }
+  });
+}
+
+void homeCalendarMonthTests() {
+  group('home calendar month label', () {
+    setUp(() => AppLocaleHolder.current = const Locale('it'));
+    tearDown(() => AppLocaleHolder.current = const Locale('it'));
+
+    test('names month and year in the app language', () {
+      final days = homeCalendarDays(DateTime(2026, 12, 21), 1, WeekStartDay.monday);
+      expect(homeCalendarMonthLabel(days), 'Dicembre 2026');
+      AppLocaleHolder.current = const Locale('en');
+      expect(homeCalendarMonthLabel(days), 'December 2026');
+    });
+
+    test('a strip crossing the month names both', () {
+      final days = homeCalendarDays(DateTime(2026, 12, 21), 2, WeekStartDay.monday);
+      expect(homeCalendarMonthLabel(days), 'Dicembre 2026 – Gennaio 2027');
+    });
   });
 }
