@@ -359,14 +359,23 @@ def _generated_body(lang_mod: ModuleType, page: dict[str, Any]) -> str:
     )
 
 
+# Any other text in square brackets is a note someone left for a decision (for example
+# «[I pagamenti non sono ancora attivi…]», Normativa 21/12/2026): it would go out with its
+# brackets, so it blocks the release too. Not a note: a Markdown link «[text](url)» and the
+# few literal labels a text quotes on purpose (the app writes «verificata il [data]»).
+_BRACKETS = re.compile(r"\[[^\[\]\n]*\](?!\()")
+_LITERAL_BRACKETS = frozenset({"[data]"})
+
+
 def _open_markers(label: str, text: str, first_line: int = 1) -> list[str]:
-    """One message per placeholder or review flag still in the text, with its line."""
+    """One message per placeholder, note in square brackets or review flag still in the
+    text, with its line."""
     found = []
     for number, line in enumerate(text.splitlines(), start=first_line):
         markers = [
             m.group(0)
-            for m in mdlite.PLACEHOLDER.finditer(line)
-            if not _OPTIONAL.fullmatch(m.group(0))
+            for m in _BRACKETS.finditer(line)
+            if m.group(0) not in _LITERAL_BRACKETS and not _OPTIONAL.fullmatch(m.group(0))
         ]
         if _REVIEW_FLAG in line:
             markers.append(_REVIEW_FLAG)

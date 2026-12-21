@@ -78,6 +78,23 @@ def test_every_kind_of_open_marker_is_reported(
     assert problems[0].startswith("privacy.md:")
 
 
+def test_a_note_left_in_square_brackets_blocks_the_release_but_links_do_not(
+    build: ModuleType, tmp_path: Path
+) -> None:
+    # Normativa 21/12/2026: a sentence in brackets («[I pagamenti non sono ancora attivi…]»)
+    # is a note for a decision, not text; it must never go out with its brackets.
+    page = _legal(tmp_path, "Paga [I pagamenti non sono ancora attivi.] ora.")
+    problems = build.page_problems(_lang([page]), page)
+    assert problems == ["privacy.md:7: [I pagamenti non sono ancora attivi.]"], problems
+
+    fine = _legal(
+        tmp_path,
+        "Leggi [l'informativa](/it/privacy/). Accanto c'è scritto «verificata il [data]».",
+        "fine.md",
+    )
+    assert build.page_problems(_lang([fine]), fine) == []
+
+
 def test_message_gives_the_real_line_of_the_source_file(build: ModuleType, tmp_path: Path) -> None:
     page = _legal(tmp_path, "uno\n\ndue [TITOLARE]")
     (problem,) = build.release_problems(_lang([page]))
