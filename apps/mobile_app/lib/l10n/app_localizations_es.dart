@@ -308,7 +308,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authLegalReadFullTextError =>
-      'No he podido abrir la página. Inténtalo más tarde.';
+      'No pude abrir la página. Inténtalo más tarde.';
 
   @override
   String get authLegalPreparingNotice =>
