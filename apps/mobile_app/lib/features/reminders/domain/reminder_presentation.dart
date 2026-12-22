@@ -6,7 +6,6 @@ import '../../../shared/date/calendar_days.dart';
 import '../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../data/reminders_repository.dart';
 import '../presentation/reminder_category_labels.dart';
-import 'clock_time.dart';
 import 'relative_date.dart';
 
 /// Icon, type label, date/progress label, and urgency tone for a
@@ -35,9 +34,13 @@ class ReminderPresentation {
   /// useful to say), the real label for recurring reminders and courses.
   String? get listKindLabel => isSingleEvent ? null : kindLabel;
 
-  factory ReminderPresentation.of(ReminderEntry reminder, {DateTime? now}) {
+  /// [forDay]: the day of a calendar the reminder is shown under, when that is
+  /// not today (a course says "Giorno 2 di 4" for that day, a repeating one
+  /// names that day, not its next due date).
+  factory ReminderPresentation.of(ReminderEntry reminder, {DateTime? now, DateTime? forDay}) {
     final today = now ?? DateTime.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
+    final shownDay = forDay == null ? null : DateTime(forDay.year, forDay.month, forDay.day);
 
     switch (reminder.kind) {
       case EventKind.spot:
@@ -45,8 +48,8 @@ class ReminderPresentation {
           icon: reminder.effectiveCategory.icon,
           kindLabel: appL10n.remindersKindEvent,
           isSingleEvent: true,
-          dateLabel: _withTime(relativeDayLabel(reminder.dueAt), reminder.dueAt),
-          tone: _urgencyTone(reminder.dueAt, startOfToday),
+          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder.dueAt),
+          tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.recurring:
         return ReminderPresentation(
@@ -55,11 +58,11 @@ class ReminderPresentation {
             _intervalLabel(reminder),
             _recurrenceEndLabel(reminder),
           ),
-          dateLabel: _withTime(relativeDayLabel(reminder.dueAt), reminder.dueAt),
-          tone: _urgencyTone(reminder.dueAt, startOfToday),
+          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder.dueAt),
+          tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.course:
-        return _coursePresentation(reminder, startOfToday);
+        return _coursePresentation(reminder, shownDay ?? startOfToday);
     }
   }
 
@@ -77,7 +80,11 @@ class ReminderPresentation {
       dateLabel = appL10n.remindersCourseCompleted;
       tone = DashboardTone.success;
     } else {
-      dateLabel = appL10n.remindersCourseDayOf(dayNumber, duration);
+      final dayLabel = appL10n.remindersCourseDayOf(dayNumber, duration);
+      // "Giorno 2 di 4 · 08:00, 20:00": what is to be done that day.
+      dateLabel = reminder.doseTimes.isEmpty
+          ? dayLabel
+          : '$dayLabel · ${formatDoseTimesForDisplay(reminder.doseTimes)}';
       tone = dayNumber == duration ? DashboardTone.warning : DashboardTone.primary;
     }
 
@@ -85,7 +92,7 @@ class ReminderPresentation {
       icon: reminder.effectiveCategory.icon,
       kindLabel: reminder.doseTimes.isEmpty
           ? appL10n.remindersKindCourse(duration)
-          : appL10n.remindersKindCourseWithTimes(duration, reminder.doseTimes.join(', ')),
+          : appL10n.remindersKindCourseWithTimes(duration, formatDoseTimesForDisplay(reminder.doseTimes)),
       dateLabel: dateLabel,
       tone: tone,
     );
@@ -94,7 +101,7 @@ class ReminderPresentation {
   /// "Domani · 15:30"; date-only reminders (midnight) keep just the day.
   static String _withTime(String dayLabel, DateTime dueAt) {
     if (dueAt.hour == 0 && dueAt.minute == 0) return dayLabel;
-    return '$dayLabel · ${formatClockTime(dueAt.hour, dueAt.minute)}';
+    return '$dayLabel · ${formatDisplayTime(dueAt.hour, dueAt.minute)}';
   }
 
   static DashboardTone _urgencyTone(DateTime dueAt, DateTime startOfToday) {

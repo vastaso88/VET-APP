@@ -46,13 +46,13 @@ import '../../../account/presentation/pages/export_data_page.dart';
 import '../../../../app/launch/restorable_pages.dart';
 import '../../../../shared/crash/crash_reporting.dart';
 import '../../../../shared/permissions/permission_explainer.dart';
-import '../../../../app/launch/warm_start_store.dart';
 import '../../../account/presentation/widgets/profile_avatar.dart';
 import '../../data/gallery_save_settings_store.dart';
 import '../../data/layout_settings_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
+import '../../../auth/data/legal_site_pages.dart';
 import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
 import 'location_picker_page.dart';
@@ -88,7 +88,6 @@ class _SettingsPageState extends State<SettingsPage> {
     _loadConsents();
     unawaited(LayoutSettingsStore.instance.ensureLoaded());
     unawaited(GallerySaveSettingsStore.instance.ensureLoaded());
-    unawaited(_restoreOpenSection());
     unawaited(_loadLocation());
     unawaited(_loadSupportContact());
     unawaited(_loadAppVersion());
@@ -111,21 +110,22 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _toggleSection(String id) {
     setState(() => _openSection = _openSection == id ? null : id);
-    // Remembered so a restart (app killed in the background) reopens it.
-    unawaited(const WarmStartStore().saveDraft(_openSectionDraftKey, _openSection ?? ''));
   }
 
-  static const _openSectionDraftKey = 'settings.open_section';
-
-  Future<void> _restoreOpenSection() async {
-    final id = await const WarmStartStore().loadDraft(_openSectionDraftKey);
-    if (mounted && _openSection == null && id != null && id.isNotEmpty) {
-      setState(() => _openSection = id);
+  Future<void> _openFullPrivacyPolicy() async {
+    // Once the site pages are online the full policy is read there.
+    final site = legalSitePageOnline(AccountConsentKeys.privacyPolicy)
+        ? legalSitePage(AccountConsentKeys.privacyPolicy)
+        : null;
+    if (site != null) {
+      if (!await openLegalSitePage(site) && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.authLegalReadFullTextError)));
+      }
+      return;
     }
-  }
-
-  void _openFullPrivacyPolicy() {
-    Navigator.of(context).push(
+    if (!mounted) return;
+    unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => LegalTextPage(
           consentKey: AccountConsentKeys.privacyPolicy,
@@ -133,7 +133,7 @@ class _SettingsPageState extends State<SettingsPage> {
           shareable: true,
         ),
       ),
-    );
+    ));
   }
 
   /// From "Scegli un indirizzo": open Località; the section scrolls itself
@@ -1236,14 +1236,12 @@ class _StepperRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.body
                       .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(subtitle,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
+                // Whole, never cut with dots: the row grows with the text.
+                Text(subtitle, style: AppTextStyles.bodySmall),
               ],
             ),
           ),

@@ -16,6 +16,7 @@ _MAIL = f"[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})"
 UI = {
     "skip": "Vai al contenuto",
     "nav_label": "Pagine del sito",
+    "lang_label": "Lingua",
     "toc_label": "Indice della pagina",
     "draft_banner": (
         "<strong>BOZZA.</strong> Questo testo non è ancora definitivo e non è stato rivisto da un "
@@ -31,15 +32,38 @@ UI = {
     ),
     "footer_note": "Questo sito non usa cookie né strumenti di analisi.",
     "footer_draft": "Sito in costruzione.",
+    "footer_docs": "Documenti",
+    "footer_site": "Il sito",
+    "footer_about": (
+        "Un'app per capire il tuo animale e prendertene cura ogni giorno. "
+        f'Scrivici: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.'
+    ),
+    # SIL Open Font License 1.1: the licence travels with the fonts (assets/fonts/OFL-*.txt)
+    "footer_fonts": (
+        "Caratteri Figtree e Fraunces, con licenza SIL Open Font License 1.1 "
+        '(<a href="/assets/fonts/OFL-Figtree.txt">Figtree</a>, '
+        '<a href="/assets/fonts/OFL-Fraunces.txt">Fraunces</a>).'
+    ),
     # Home: shown while PLAY_STORE_URL is empty, then replaced by the button.
     "play_soon": (
-        '<div class="callout"><p><strong>Quokka arriverà presto su Google Play.</strong> '
-        "Quando sarà disponibile, qui troverai il link per scaricarla.</p></div>"
+        '<p class="soon"><strong>Presto su Google Play.</strong> Quando sarà disponibile, '
+        "qui troverai il link per scaricarla.</p>"
     ),
     "play_button": (
         '<p><a class="button" href="{url}" rel="noopener">Scarica Quokka da Google Play</a></p>'
     ),
 }
+
+# The plans in short, from the Terms §4 (Normativa's text). Out of the home until the owner
+# confirms the plans and Normativa closes §4 (prices, limits «in attesa del codice»): the home
+# must stay free of open points, or nothing can be published. Set SHOW_PLANS = True then.
+SHOW_PLANS = False
+PLANS = """<section class="band" aria-labelledby="piani">
+<div class="wrap-wide">
+<h2 id="piani">Piani</h2>
+<p>Dopo l'iscrizione hai 14 giorni di prova gratuita, senza carta di pagamento. Poi scegli uno dei tre piani, <strong>Plus</strong>, <strong>Pro</strong> e <strong>Ultra</strong>, che si distinguono per i limiti d'uso: per esempio quante domande puoi fare alla chat e quanti animali puoi seguire. Non c'è un piano gratuito. Prezzi e limiti li vedi nell'app prima di scegliere.</p>
+</div>
+</section>"""
 
 # The app's page on Google Play. Empty until Google approves the listing; when it is set,
 # the home shows the download button instead of the "coming soon" line.
@@ -59,23 +83,64 @@ _SUPPORT_SUBS = {
 PAGES = [
     {
         "slug": "",
-        "nav": "Home",
+        "nav": "Home",  # the menu shows from two entries: Home counts, so a lone page gets none
+        "wide": True,
         "title": "Quokka",
         "description": "Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, i tuoi doveri e quando serve il veterinario.",
-        "body": """<h1>Quokka</h1>
+        "body": """<section class="hero on-brand" aria-labelledby="titolo">
+<div class="wrap-wide">
+<img class="hero-logo" src="/assets/logo.svg" alt="" width="208" height="208">
+<div>
+<h1 id="titolo">Quokka</h1>
 <p class="lead">Quokka ti aiuta a capire il tuo animale: perché fa quello che fa, come gestirlo ogni giorno, quali sono i tuoi doveri e quando serve il veterinario. Risposte in parole semplici, pensate per la specie del tuo animale.</p>
-<p>Nell'app trovi una chat che usa un'intelligenza artificiale per rispondere alle tue domande, le schede dei tuoi animali con referti, vaccini e peso, i promemoria, le passeggiate con il cane, i servizi per animali vicino a te, notizie ed eventi e un mercatino dell'usato tra privati. Quokka non è un veterinario e non sostituisce un educatore o un comportamentalista.</p>
 <!--PLAY-->
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="cosa-trovi">
+<div class="wrap-wide">
+<h2 id="cosa-trovi">Cosa trovi nell'app</h2>
+<ul class="grid three">
+<li class="tile"><h3>Una chat per le tue domande</h3><p>Risposte in parole semplici, pensate per la specie del tuo animale. La chat usa un'intelligenza artificiale: non è un veterinario e può sbagliare.</p></li>
+<li class="tile"><h3>Le schede dei tuoi animali</h3><p>Referti, vaccini e peso in un posto solo, con l'andamento del peso nel tempo.</p></li>
+<li class="tile"><h3>Promemoria</h3><p>Farmaci, vaccini, controlli e compleanni: l'app te li ricorda con una notifica.</p></li>
+<li class="tile"><h3>Passeggiate con il cane</h3><p>Registra le uscite, con il percorso e la durata.</p></li>
+<li class="tile"><h3>Servizi, notizie ed eventi</h3><p>I servizi per animali della tua zona su una mappa, le notizie dal mondo degli animali e gli eventi.</p></li>
+<li class="tile"><h3>Mercatino</h3><p>Oggetti usati per animali, tra privati. Mai animali in vendita.</p></li>
+</ul>
+</div>
+</section>
+
+<section class="band" aria-labelledby="per-chi">
+<div class="wrap-wide">
+<h2 id="per-chi">Per chi è</h2>
+<p>Per chi vive con un cane, un gatto, un coniglio o un altro piccolo mammifero, un uccello, un rettile, un anfibio o dei pesci. Quokka non è un corso e non rilascia attestati: ti aiuta a conoscere il tuo animale e a prendertene cura, un giorno alla volta.</p>
+<p class="notice"><strong>Quokka non è un veterinario</strong> e non sostituisce un educatore o un comportamentalista. Quokka non gestisce le urgenze: in emergenza rivolgiti subito a un veterinario, ai servizi di emergenza o a un servizio di ascolto del tuo Paese. Non aspettare la risposta dell'app.</p>
+</div>
+</section>
+<!--PLANS-->
+<section class="band" aria-labelledby="documenti">
+<div class="wrap-wide">
+<h2 id="documenti">Documenti e informazioni</h2>
 <!--CARDS-->
+</div>
+</section>
+
+<section class="band" aria-labelledby="contatti">
+<div class="wrap-wide">
 <h2 id="contatti">Contatti</h2>
-<p>Per qualsiasi domanda scrivi a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>""".replace(
-            "{CONTACT_EMAIL}", CONTACT_EMAIL
-        ),
+<p>Per qualsiasi domanda scrivi a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+</div>
+</section>""".replace("{CONTACT_EMAIL}", CONTACT_EMAIL),
     },
     {
         "slug": "supporto",
+        "legal": True,  # other languages: only with Normativa's go (build.is_pointer)
         "card": "Come contattarci e le domande più frequenti.",
         "nav": "Assistenza",
+        "footer": "site",
+        "footer_label": "Assistenza e domande frequenti",
         "title": "Assistenza",
         "description": "Come contattare l'assistenza di Quokka e le domande più frequenti.",
         "md": "docs/compliance/it/04_pagina_assistenza_it.md",
@@ -90,8 +155,10 @@ PAGES = [
     },
     {
         "slug": "privacy",
+        "legal": True,  # other languages: only with Normativa's go (build.is_pointer)
         "card": "Quali dati trattiamo, perché e quali sono i tuoi diritti.",
         "nav": "Privacy",
+        "footer": "docs",
         "title": "Informativa sulla privacy",
         "description": "Quali dati personali tratta Quokka, perché, con chi li condivide e quali sono i tuoi diritti.",
         "md": "docs/compliance/it/02_informativa_privacy_it.md",
@@ -100,8 +167,9 @@ PAGES = [
     },
     {
         "slug": "termini",
+        "legal": True,  # other languages: only with Normativa's go (build.is_pointer)
         "card": "Le regole per usare Quokka.",
-        "nav": "Termini",
+        "footer": "docs",
         "title": "Termini di servizio",
         "description": "Le regole per usare Quokka.",
         "md": "docs/compliance/it/03_termini_di_servizio_it.md",
@@ -110,8 +178,9 @@ PAGES = [
     },
     {
         "slug": "cancellazione-account",
+        "legal": True,  # other languages: only with Normativa's go (build.is_pointer)
         "card": "Come eliminare l'account e i tuoi dati, con o senza l'app.",
-        "nav": "Cancella account",
+        "footer": "docs",
         "title": "Cancellazione dell'account",
         "description": "Come eliminare il tuo account Quokka e i tuoi dati, dall'app o scrivendoci.",
         "draft": True,
@@ -178,8 +247,10 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
     },
     {
         "slug": "avviso-ia",
+        "legal": True,  # other languages: only with Normativa's go (build.is_pointer)
         "card": "La chat usa un'intelligenza artificiale: non è un veterinario.",
-        "nav": "Avviso IA",
+        "footer": "docs",
+        "footer_label": "Avvertenze: intelligenza artificiale e veterinario",
         "title": "Avviso sull'intelligenza artificiale",
         "description": "La chat di Quokka usa un'intelligenza artificiale: non fa diagnosi e non sostituisce il veterinario.",
         "draft": True,
@@ -209,11 +280,89 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <p>La chat legge la cartella clinica di un tuo animale, documenti compresi, solo se lo consenti, animale per animale: in quel caso anche quei dati, ripuliti allo stesso modo, vengono inviati al fornitore. Puoi revocare il consenso quando vuoi. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, nella sezione «Come usiamo l'intelligenza artificiale».</p>""",
     },
     {
+        # The site's own behaviour, in facts. The form, and whether the hosting logs need a
+        # word here or in the privacy notice, are Normativa's (open point below).
+        "slug": "cookie",
+        "card": "Questo sito non usa cookie né strumenti di analisi.",
+        "footer": "docs",
+        "footer_label": "Cookie (nessuno)",
+        "title": "Cookie e strumenti di tracciamento",
+        "description": "Il sito di Quokka non usa cookie, strumenti di analisi o pubblicità.",
+        "draft": True,
+        "body": """<h1>Cookie e strumenti di tracciamento</h1>
+<p class="lead">Questo sito non usa cookie, né tecnici né di profilazione, e non usa strumenti di analisi, pubblicità o pulsanti dei social network. Per questo non ti chiede alcun consenso.</p>
+<ul>
+<li>Le pagine, i caratteri e le immagini arrivano solo da questo sito: il tuo browser non contatta altri siti mentre lo leggi.</li>
+<li>Il sito non usa programmi (JavaScript) e non salva nulla nel tuo browser.</li>
+<li>Se segui un collegamento verso un altro sito, valgono le regole di quel sito.</li>
+</ul>
+<p>Questa pagina riguarda il sito. Come l'app tratta i tuoi dati è spiegato nell'<a href="/it/privacy/">informativa sulla privacy</a>.</p>
+<p>Come ogni sito, quando lo visiti il server che lo ospita (Firebase Hosting, di Google) riceve il tuo indirizzo IP e i dati tecnici del tuo browser e li registra nei suoi registri tecnici, secondo le regole di Google. Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, sezioni 4 e 11.</p>""",
+    },
+    {
+        "slug": "accessibilita",
+        "card": "Come abbiamo reso il sito accessibile e come segnalarci un problema.",
+        "footer": "site",
+        "title": "Dichiarazione di accessibilità",
+        "description": "L'accessibilità del sito di Quokka e come segnalarci un problema.",
+        "draft": True,
+        "body": f"""<h1>Dichiarazione di accessibilità</h1>
+<p class="lead">Vogliamo che questo sito si possa leggere e usare da tutti, anche con un lettore di schermo, con la sola tastiera o con il testo ingrandito.</p>
+
+<h2 id="obiettivo">Il nostro obiettivo</h2>
+<p>Il nostro obiettivo è rispettare le linee guida WCAG 2.2, livello AA. Questa dichiarazione riguarda il sito quokkapet.net; l'app Quokka ha una sua verifica.</p>
+
+<h2 id="cosa-abbiamo-fatto">Cosa abbiamo fatto</h2>
+<ul>
+<li>Testo e sfondo hanno un contrasto sufficiente, e il testo si può ingrandire fino al doppio senza perdere contenuti.</li>
+<li>Tutto si raggiunge con la tastiera, con il punto in cui ti trovi sempre visibile, e in ogni pagina il primo collegamento porta direttamente al contenuto.</li>
+<li>Le pagine dichiarano la lingua, hanno titoli in ordine e le tabelle hanno le intestazioni.</li>
+<li>Il sito si legge anche su uno schermo stretto, senza scorrere di lato (tranne le tabelle larghe, che scorrono da sole).</li>
+<li>Il sito non usa programmi né animazioni.</li>
+</ul>
+
+<h2 id="verifica">Come lo abbiamo verificato</h2>
+<p>L'ultima verifica è del 21 dicembre 2026, su tutte le pagine, con lo schermo largo e con quello di un telefono (fino a 320 pixel di larghezza): un controllo automatico (contrasto, lingua, titoli, testi alternativi, nomi dei collegamenti, dimensione dei comandi, adattamento allo schermo, contorno del punto attivo, tabelle) e una prova con la sola tastiera dall'inizio alla fine della pagina più lunga, l'informativa sulla privacy. Non ha trovato problemi.</p>
+<p>Limiti noti: le tabelle larghe, su uno schermo stretto, scorrono di lato. Non abbiamo ancora provato il sito con un lettore di schermo.</p>
+<p><strong>Che cos'è questa dichiarazione.</strong> La pubblichiamo per trasparenza. Non abbiamo una certificazione né la verifica di un esperto esterno: le prove descritte sopra sono nostre. Se la risposta a una tua segnalazione non ti soddisfa, scrivici di nuovo spiegando che cosa non va: cerchiamo un'altra soluzione.</p>
+
+<h2 id="segnala">Segnalaci un problema</h2>
+<p>Se qualcosa del sito non riesci a leggere o a usare, scrivici a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>, con oggetto «Accessibilità del sito». Dicci quale pagina e che cosa non funziona; se ci serve, ti mandiamo il contenuto in un'altra forma.</p>""",
+    },
+    {
+        # The company facts the law wants on the site (art. 2250 c.c., art. 35 DPR 633/1972),
+        # filled from QUOKKA_SITE_* at publication, never written here.
+        "slug": "contatti",
+        "nav": "Contatti",
+        "card": "Come scriverci e i dati della società che gestisce Quokka.",
+        "footer": "site",
+        "footer_label": "Contatti e dati della società",
+        "title": "Contatti e dati della società",
+        "description": "Come contattare Quokka e i dati della società che la gestisce.",
+        "body": f"""<h1>Contatti e dati della società</h1>
+<p>[in attesa del sì del proprietario su questa pagina con i dati della società: il 27/11 aveva approvato solo la riga nel piè di pagina]</p>
+<h2 id="scrivici">Scrivici</h2>
+<p>Per domande sull'app, sul tuo account o sui tuoi dati scrivi a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Non mandarci password né documenti sulla salute tua o di altre persone.</p>
+<p><strong>Segnalazioni e punto di contatto.</strong> Per segnalare un contenuto illecito del Mercatino, o per parlare di una decisione sul tuo account o sui tuoi annunci, scrivi a <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Lo stesso indirizzo è il punto di contatto per le autorità e per gli utenti ai sensi degli articoli 11 e 12 del regolamento (UE) 2022/2065 (Digital Services Act). Puoi scrivere in italiano o in inglese.</p>
+
+<h2 id="societa">Chi gestisce Quokka</h2>
+<dl class="facts">
+<dt>Società</dt><dd>[TITOLARE]</dd>
+<dt>Sede legale</dt><dd>[SEDE]</dd>
+<dt>Codice fiscale e partita IVA</dt><dd>[CF_PIVA]</dd>
+<dt>Registro delle imprese</dt><dd>[REA_REGISTRO_IMPRESE_SE_SOCIETA]</dd>
+<dt>Capitale sociale versato</dt><dd>[CAPITALE_SOCIALE_VERSATO]</dd>
+<dt>PEC</dt><dd>[PEC]</dd>
+</dl>""",
+    },
+    {
         # Generated from the chat's notes (sources_page.py, docs/compliance/20 §4.5); the app's
         # Settings → Info → «Fonti e licenze» opens this address. No menu entry: a card on the
         # home, which disappears while the page is held back.
         "slug": "fonti-e-licenze",
+        "legal": True,  # other languages: only with Normativa's go (build.is_pointer)
         "card": "Autori e licenze dei documenti usati da Quokka.",
+        "footer": "docs",
         "title": "Fonti e licenze",
         "description": "Autori e licenze dei documenti usati da Quokka.",
         "draft": True,

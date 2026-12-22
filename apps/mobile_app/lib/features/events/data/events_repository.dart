@@ -68,6 +68,10 @@ class EventsRepository {
 
   static const _apiTimeout = Duration(seconds: 20);
 
+  /// The direct read when the backend did not answer: bounded too, so the
+  /// page ends on its error message with «Riprova», never on a loader.
+  static const _directTimeout = Duration(seconds: 10);
+
   /// Gli eventi dal backend: null quando non si puo' interpellare o non ha
   /// risposto in modo utile (si ripiega); un risultato `needsPlan` su 402.
   Future<EventsLoadResult?> _loadFromApi({
@@ -143,7 +147,8 @@ class EventsRepository {
           .eq('country', countryCode)
           .gte('ends_on', formatEventDate(from))
           .lte('starts_on', formatEventDate(to))
-          .order('starts_on', ascending: true);
+          .order('starts_on', ascending: true)
+          .timeout(_directTimeout);
 
       final events = _parseRows(response as List<dynamic>);
       // The query already filters; this keeps a misconfigured policy from

@@ -44,11 +44,19 @@ def _from_product(note: ProductNote) -> SourceWork:
     )
 
 
+# Documents behind fixed texts of ours that are not notes: the WHO fact sheets for a person
+# bitten or scratched (owner, 21/12/2026). The entry holds the page back until Normativa confirms
+# its form (`open_points`); the texts with WHO facts reach `main` only with the page online.
+FIXED_TEXT_WORKS: tuple[str, ...] = ("oms-morsi-rabbia",)
+
+
 def chat_sources(
     notes: Iterable[EvidenceSource] | None = None,
     products: Iterable[ProductNote] = PRODUCT_NOTES,
+    fixed_texts: Iterable[str] = FIXED_TEXT_WORKS,
 ) -> list[SourceWork]:
-    """Every document the chat's notes come from, once, in the order the notes first name it.
+    """Every document the chat's notes come from, once, in the order the notes first name it,
+    then the documents behind fixed texts, then the products.
 
     A note without `work_ids`, or naming an unknown id, is an error: the page would miss it.
     """
@@ -60,5 +68,9 @@ def chat_sources(
             if work_id not in WORKS:
                 raise ValueError(f"unknown work id {work_id!r} in note {note.title}")
             ids.setdefault(work_id)
+    for work_id in fixed_texts:
+        if work_id not in WORKS:
+            raise ValueError(f"unknown work id {work_id!r} in FIXED_TEXT_WORKS")
+        ids.setdefault(work_id)
     usable = [product for product in products if product.problem() is None]
     return [*(WORKS[work_id] for work_id in ids), *(_from_product(p) for p in usable)]

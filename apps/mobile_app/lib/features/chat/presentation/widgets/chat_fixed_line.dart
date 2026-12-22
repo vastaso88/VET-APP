@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'chat_compact_scope.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../l10n/l10n.dart';
@@ -13,13 +14,19 @@ class ChatFixedLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // With the keyboard open the line is smaller, never hidden: it is an obligation.
+    final compact = ChatCompactScope.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: Text(
         context.l10n.chatFixedLine,
         key: const ValueKey('chat-fixed-line'),
         textAlign: TextAlign.center,
-        style: TextStyle(color: AppColors.secondaryText, fontSize: 14, height: 1.25),
+        style: TextStyle(
+          color: AppColors.secondaryText,
+          fontSize: compact ? 11 : 14,
+          height: compact ? 1.15 : 1.25,
+        ),
       ),
     );
   }

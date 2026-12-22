@@ -3,7 +3,11 @@ page «Fonti e licenze» (docs/compliance/20 §4.5). Nothing of this reaches the
 
 import pytest
 
-from packages.core.application.services.chat_sources import chat_notes, chat_sources
+from packages.core.application.services.chat_sources import (
+    FIXED_TEXT_WORKS,
+    chat_notes,
+    chat_sources,
+)
 from packages.core.domain.knowledge.models import EvidenceSource
 from packages.core.domain.knowledge.product_notes import ProductNote
 from packages.core.domain.knowledge.source_works import (
@@ -15,7 +19,7 @@ from packages.core.domain.knowledge.source_works import (
 
 
 def test_every_note_names_its_documents_and_every_document_is_used() -> None:
-    used = {work_id for note in chat_notes() for work_id in note.work_ids}
+    used = {work_id for note in chat_notes() for work_id in note.work_ids} | set(FIXED_TEXT_WORKS)
 
     assert all(note.work_ids for note in chat_notes())
     assert used <= set(WORKS)
@@ -73,7 +77,7 @@ def test_usable_product_notes_are_listed_and_broken_ones_are_not() -> None:
     )
     broken = good.model_copy(update={"source_url": "http://example.com/calcium"})
 
-    sources = chat_sources(notes=[], products=[good, broken])
+    sources = chat_sources(notes=[], products=[good, broken], fixed_texts=())
 
     assert [(s.kind, s.body, s.title, s.via, s.url) for s in sources] == [
         ("official", "Example Maker", "Calcium powder", "example.com", good.source_url)
@@ -85,3 +89,12 @@ def test_document_ids_never_leave_the_server() -> None:
 
     assert "work_ids" not in note.model_dump()
     assert "work_ids" not in note.model_dump_json()
+
+
+def test_documents_behind_fixed_texts_follow_the_notes_once_each() -> None:
+    sources = chat_sources(products=())
+
+    assert sources[-1] is WORKS["oms-morsi-rabbia"]
+    assert sum(work is WORKS["oms-morsi-rabbia"] for work in sources) == 1
+    with pytest.raises(ValueError, match="FIXED_TEXT_WORKS"):
+        chat_sources(notes=[], products=(), fixed_texts=("nope",))

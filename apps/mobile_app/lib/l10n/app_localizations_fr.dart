@@ -306,6 +306,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Je n\'arrive pas à charger le texte pour le moment. Réessayez dans un instant.';
 
   @override
+  String get authLegalReadFullText => 'Lire le texte complet';
+
+  @override
+  String get authLegalReadFullTextError =>
+      'Je n\'ai pas pu ouvrir la page. Réessayez plus tard.';
+
+  @override
   String get authLegalPreparingNotice =>
       'La politique de confidentialité complète est en cours de finalisation et sera bientôt disponible ici, avec la possibilité de la télécharger. En attendant, en bref : une partie de vos données (questions et texte des documents joints) est envoyée à des fournisseurs d\'intelligence artificielle qui traitent les données aux États-Unis. Vous pouvez demander l\'accès, la rectification, la suppression ou une copie de vos données depuis Paramètres → Nous contacter, les télécharger depuis Paramètres → Compte → Télécharger mes données ou supprimer votre compte. Vous pouvez aussi déposer une réclamation auprès de l\'autorité de protection des données de votre pays (en Italie, le Garante).';
 
@@ -1867,8 +1874,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pipettes et cures, pour tous les animaux.';
 
   @override
-  String homeAgendaSummary(int count) {
-    return '$count activités dans les 10 prochains jours';
+  String homeAgendaSummary(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activités dans les $days prochains jours',
+      one: '1 activité dans les $days prochains jours',
+      zero: 'Aucune activité dans les $days prochains jours',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1902,6 +1916,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeNowTitle => 'Maintenant';
+
+  @override
+  String get homeOverdueLabel => 'En retard';
+
+  @override
+  String get homeGreetingEvening => 'Bonsoir';
+
+  @override
+  String get remindersSavingLabel => 'Enregistrement…';
 
   @override
   String get homeNowDone => 'Fait';
@@ -2841,10 +2864,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other':
-          'Si la puce de $name était enregistrée dans un fichier des animaux de compagnie, le décès doit en général être déclaré : votre vétérinaire ou l\'organisme qui tient le fichier dans votre pays (en Italie, l\'ASL ou la commune) vous dira comment et dans quel délai.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other':
+            'Si la puce de $name était enregistrée dans un fichier des animaux de compagnie, le décès doit en général être déclaré : votre vétérinaire ou l\'organisme qui tient le fichier dans votre pays (en Italie, l\'ASL ou la commune) vous dira comment et dans quel délai.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -2870,10 +2896,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'female': 'Déplacée par erreur ? Remettre dans Animaux',
-      'other': 'Déplacé par erreur ? Remettre dans Animaux',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'female': 'Déplacée par erreur ? Remettre dans Animaux',
+        'other': 'Déplacé par erreur ? Remettre dans Animaux',
+      },
+    );
     return '$_temp0';
   }
 

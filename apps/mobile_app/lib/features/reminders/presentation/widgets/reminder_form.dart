@@ -11,11 +11,14 @@ import '../../../../../design_system/tokens/app_spacing.dart';
 import '../../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../../l10n/regional_defaults.dart';
+import '../../../../shared/date/calendar_days.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/clock_time.dart';
 import '../../domain/reminder_category.dart';
 import '../widgets/reminder_category_picker.dart';
+import '../../../../../l10n/date_formats.dart';
+import 'clock_time_picker.dart';
 import 'reminder_page_parts.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -32,6 +35,7 @@ class ReminderForm extends StatefulWidget {
     required this.petName,
     this.petId,
     required this.initial,
+    this.initialDay,
     required this.onSave,
     required this.onCancel,
   });
@@ -41,7 +45,11 @@ class ReminderForm extends StatefulWidget {
   /// The pet's id for a new reminder; an edited one keeps its own.
   final String? petId;
   final ReminderEntry? initial;
-  final ValueChanged<ReminderEntry> onSave;
+
+  /// The day a new reminder starts on (the day chosen in the calendar); null =
+  /// tomorrow.
+  final DateTime? initialDay;
+  final FutureOr<void> Function(ReminderEntry) onSave;
   final VoidCallback onCancel;
 
   @override
@@ -130,7 +138,18 @@ class _ReminderFormState extends State<ReminderForm> {
     final initial = widget.initial?.dueAt;
     if (initial == null) {
       final today = DateTime.now();
-      return DateTime(today.year, today.month, today.day + 1, 9);
+      final chosen = widget.initialDay;
+      if (chosen == null) return DateTime(today.year, today.month, today.day + 1, 9);
+      final day = DateTime(chosen.year, chosen.month, chosen.day);
+      if (day.isBefore(DateTime(today.year, today.month, today.day))) {
+        return DateTime(today.year, today.month, today.day + 1, 9);
+      }
+      if (isSameDay(day, today)) {
+        // Today: 09:00 when it is still ahead, else the next full hour.
+        final hour = today.hour < 8 ? 9 : today.hour + 1;
+        return DateTime(day.year, day.month, day.day, hour > 23 ? 23 : hour, hour > 23 ? 59 : 0);
+      }
+      return DateTime(day.year, day.month, day.day, 9);
     }
     if (initial.hour == 0 && initial.minute == 0) {
       return DateTime(initial.year, initial.month, initial.day, 9);
@@ -164,7 +183,7 @@ class _ReminderFormState extends State<ReminderForm> {
 
   Future<void> _pickTime() async {
     _dropFocus();
-    final picked = await showTimePicker(
+    final picked = await showClockTimePicker(
       context: context,
       initialTime: _time,
     );
@@ -175,7 +194,7 @@ class _ReminderFormState extends State<ReminderForm> {
 
   Future<void> _addDoseTime() async {
     _dropFocus();
-    final picked = await showTimePicker(
+    final picked = await showClockTimePicker(
       context: context,
       initialTime: _doseTimes.isEmpty
           ? const TimeOfDay(hour: 8, minute: 0)
@@ -236,11 +255,21 @@ class _ReminderFormState extends State<ReminderForm> {
   DateTime _combine(DateTime day) =>
       DateTime(day.year, day.month, day.day, _time.hour, _time.minute);
 
-  void _save() {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+  /// While the reminder is being saved (the server takes a few seconds), the
+  /// button shows it is working and cannot be pressed twice.
+  bool _saving = false;
+
+  Future<void> _save() async {
+    if (_saving || !(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
+    final dueAt = _combine(parseStrictDate(_dateController.text.trim())!);
+    final monthly = _kind == EventKind.recurring && _intervalUnit == IntervalUnit.months;
+    // A monthly series started on the 29th-31st remembers that day (31 Jan, 28 Feb, 31 Mar).
+    final initial = widget.initial;
+    final keptAnchor = initial != null && isSameDay(initial.dueAt, dueAt) ? initial.anchorDay : null;
+    final anchorDay = !monthly ? null : (dueAt.day > 28 ? dueAt.day : keptAnchor);
     final reminder = ReminderEntry(
       id: widget.initial?.id ??
           'promemoria-${DateTime.now().microsecondsSinceEpoch}',
@@ -248,7 +277,8 @@ class _ReminderFormState extends State<ReminderForm> {
       petId: widget.initial?.petId ?? widget.petId,
       title: _titleController.text.trim(),
       kind: _kind,
-      dueAt: _combine(parseStrictDate(_dateController.text.trim())!),
+      dueAt: dueAt,
+      anchorDay: anchorDay,
       note: _noteController.text.trim(),
       intervalUnit: _kind == EventKind.recurring ? _intervalUnit : null,
       intervalValue: _kind == EventKind.recurring ? _intervalValue : null,
@@ -268,7 +298,12 @@ class _ReminderFormState extends State<ReminderForm> {
       subtype: _category.subtypes.contains(_subtype) ? _subtype : null,
     );
 
-    widget.onSave(reminder);
+    setState(() => _saving = true);
+    try {
+      await widget.onSave(reminder);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -335,7 +370,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   label: context.l10n.remindersFieldTime,
                   child: PickerField(
                     icon: Icons.schedule_rounded,
-                    text: formatClockTime(_time.hour, _time.minute),
+                    text: formatDisplayTime(_time.hour, _time.minute),
                     onTap: _pickTime,
                     // Narrow, next to the date: no arrow to squeeze the value.
                     trailing: null,
@@ -477,7 +512,25 @@ class _ReminderFormState extends State<ReminderForm> {
               children: [
                 Expanded(
                     child: FilledButton(
-                        onPressed: _save, child: Text(context.l10n.commonSave))),
+                        onPressed: _saving ? null : _save,
+                        child: _saving
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Flexible(
+                                    child: Text(context.l10n.remindersSavingLabel,
+                                        overflow: TextOverflow.ellipsis),
+                                  ),
+                                ],
+                              )
+                            : Text(context.l10n.commonSave))),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: OutlinedButton(

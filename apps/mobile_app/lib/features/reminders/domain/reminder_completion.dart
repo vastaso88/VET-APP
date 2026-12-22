@@ -105,7 +105,7 @@ DateTime? nextDueAfter(ReminderEntry reminder) {
   }
   final due = reminder.dueAt;
   final next = unit == IntervalUnit.months
-      ? addMonthsClamped(due, step)
+      ? addMonthsClamped(due, step, anchorDay: reminder.anchorDay)
       : DateTime(due.year, due.month, due.day + step, due.hour, due.minute);
 
   final lastDay = reminder.recurrenceEnd == RecurrenceEnd.onDate ? reminder.recurrenceEndDate : null;

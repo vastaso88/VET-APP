@@ -4,6 +4,7 @@ import '../../pets/domain/pet_models.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
+import '../../../l10n/date_formats.dart';
 import '../../reminders/domain/clock_time.dart';
 import 'memory_notifications.dart';
 
@@ -249,7 +250,7 @@ List<DateTime> reminderOccurrences(ReminderEntry reminder, DateTime until) {
   for (var index = 0; index < 5000; index++) {
     if (maxCount != null && index >= maxCount) break;
     final at = reminder.intervalUnit == IntervalUnit.months
-        ? addMonthsClamped(first, step * index)
+        ? addMonthsClamped(first, step * index, anchorDay: reminder.anchorDay)
         : DateTime(first.year, first.month, first.day + step * index, first.hour, first.minute);
     if (at.isAfter(until)) break;
     if (lastDay != null && dayOnly(at).isAfter(dayOnly(lastDay))) break;
@@ -260,10 +261,14 @@ List<DateTime> reminderOccurrences(ReminderEntry reminder, DateTime until) {
 
 /// [date] moved by [months], kept on the same day of the month or, when that
 /// month is shorter, on its last day (31 Jan + 1 month = 28/29 Feb).
-DateTime addMonthsClamped(DateTime date, int months) {
+///
+/// With [anchorDay] (the day the series started on) the series returns to that
+/// day whenever the month is long enough: 31 Jan, 28 Feb, 31 Mar, never stuck on 28.
+DateTime addMonthsClamped(DateTime date, int months, {int? anchorDay}) {
   final firstOfTarget = DateTime(date.year, date.month + months);
   final lastDay = DateTime(firstOfTarget.year, firstOfTarget.month + 1, 0).day;
-  final day = date.day > lastDay ? lastDay : date.day;
+  final wanted = anchorDay != null && anchorDay > date.day ? anchorDay : date.day;
+  final day = wanted > lastDay ? lastDay : wanted;
   return DateTime(firstOfTarget.year, firstOfTarget.month, day, date.hour, date.minute);
 }
 
@@ -285,7 +290,7 @@ Iterable<PlannedNotification> _eventNotifications(
 ) sync* {
   final l10n = appL10n;
   for (final at in reminderOccurrences(reminder, until)) {
-    final time = formatClockTime(at.hour, at.minute);
+    final time = formatDisplayTime(at.hour, at.minute);
     yield PlannedNotification(
       at: at,
       title: reminder.title,
@@ -348,7 +353,7 @@ Iterable<PlannedNotification> _courseNotifications(
         body: course.doseTimes.isEmpty
             ? l10n.notificationsMedicineDayBody(course.title, day + 1, days)
             : l10n.notificationsMedicineDoseBody(
-                course.title, formatClockTime(time.hour, time.minute)),
+                course.title, formatDisplayTime(time.hour, time.minute)),
         category: NotificationCategory.medicines,
         payload: '$kCoursePayloadPrefix${course.id}',
         petId: petId,

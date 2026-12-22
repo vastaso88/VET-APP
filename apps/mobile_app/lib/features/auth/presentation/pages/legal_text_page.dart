@@ -5,6 +5,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../data/legal_site_pages.dart';
 import '../../data/legal_texts_remote_data_source.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -18,7 +19,19 @@ class LegalTextPage extends StatefulWidget {
     required this.consentKey,
     required this.title,
     this.shareable = false,
+    this.loadText,
+    this.siteOnline,
+    this.openSite = openLegalSitePage,
   });
+
+  /// Shows «Leggi il testo completo» (off until the site pages are online).
+  final bool? siteOnline;
+
+  bool get _siteOnline => siteOnline ?? legalSitePageOnline(consentKey);
+  final Future<bool> Function(Uri page) openSite;
+
+  /// Reads the text; the public catalog by default. A test passes its own.
+  final Future<String?> Function(String consentKey)? loadText;
 
   final String consentKey;
   final String title;
@@ -36,8 +49,18 @@ class LegalTextPage extends StatefulWidget {
 }
 
 class _LegalTextPageState extends State<LegalTextPage> {
-  final _dataSource = LegalTextsRemoteDataSource();
-  late final Future<String?> _text = _dataSource.fetchText(widget.consentKey);
+  late final Future<String?> _text =
+      (widget.loadText ?? LegalTextsRemoteDataSource().fetchText)(widget.consentKey);
+
+  Future<void> _openFullText() async {
+    final page = legalSitePage(widget.consentKey);
+    if (page == null) return;
+    final opened = await widget.openSite(page);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.authLegalReadFullTextError)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,8 +104,10 @@ class _LegalTextPageState extends State<LegalTextPage> {
               ),
             );
           }
-          final preparing =
-              widget.shareable && text.length < LegalTextPage.fullTextMinLength;
+          // The notice goes once the full text is on the site (the button is there).
+          final preparing = widget.shareable &&
+              text.length < LegalTextPage.fullTextMinLength &&
+              !widget._siteOnline;
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.page,
@@ -102,6 +127,15 @@ class _LegalTextPageState extends State<LegalTextPage> {
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 Text(text, style: AppTextStyles.body),
+                if (widget._siteOnline && legalSitePage(widget.consentKey) != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  OutlinedButton.icon(
+                    key: const ValueKey('legal-read-full-text'),
+                    onPressed: _openFullText,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: Text(context.l10n.authLegalReadFullText),
+                  ),
+                ],
               ],
             ),
           );

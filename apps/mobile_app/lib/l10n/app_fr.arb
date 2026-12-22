@@ -102,6 +102,8 @@
   "authSetPasswordSaveButton": "Enregistrer le nouveau mot de passe",
   "authLegalShareTooltip": "Partager ou télécharger",
   "authLegalLoadError": "Je n'arrive pas à charger le texte pour le moment. Réessayez dans un instant.",
+  "authLegalReadFullText": "Lire le texte complet",
+  "authLegalReadFullTextError": "Je n'ai pas pu ouvrir la page. Réessayez plus tard.",
   "authLegalPreparingNotice": "La politique de confidentialité complète est en cours de finalisation et sera bientôt disponible ici, avec la possibilité de la télécharger. En attendant, en bref : une partie de vos données (questions et texte des documents joints) est envoyée à des fournisseurs d'intelligence artificielle qui traitent les données aux États-Unis. Vous pouvez demander l'accès, la rectification, la suppression ou une copie de vos données depuis Paramètres → Nous contacter, les télécharger depuis Paramètres → Compte → Télécharger mes données ou supprimer votre compte. Vous pouvez aussi déposer une réclamation auprès de l'autorité de protection des données de votre pays (en Italie, le Garante).",
   "authHubTitle": "Quokka : comprendre votre animal",
   "authHubSubtitle": "Connectez-vous à votre compte ou créez-en un nouveau en quelques secondes.",
@@ -1031,10 +1033,13 @@
   "homeAskQuokka": "Demandez à Quokka",
   "homeAgendaTitle": "Votre calendrier",
   "homeAgendaLoadingSubtitle": "Pipettes et cures, pour tous les animaux.",
-  "homeAgendaSummary": "{count} activités dans les 10 prochains jours",
+  "homeAgendaSummary": "{count, plural, =0{Aucune activité dans les {days} prochains jours} =1{1 activité dans les {days} prochains jours} other{{count} activités dans les {days} prochains jours}}",
   "@homeAgendaSummary": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "days": {
         "type": "int"
       }
     }
@@ -1053,6 +1058,9 @@
   },
   "homeTodayAllDone": "Aujourd'hui : tout est fait",
   "homeNowTitle": "Maintenant",
+  "homeOverdueLabel": "En retard",
+  "homeGreetingEvening": "Bonsoir",
+  "remindersSavingLabel": "Enregistrement…",
   "homeNowDone": "Fait",
   "homeNowTomorrow": "Demain, {time}",
   "@homeNowTomorrow": {

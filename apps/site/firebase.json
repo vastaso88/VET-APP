@@ -5,14 +5,12 @@
     "ignore": ["firebase.json", "**/.*"],
     "cleanUrls": true,
     "trailingSlash": true,
-    "redirects": [
-      { "source": "/", "destination": "/it/", "type": 302 }
-    ],
+    "i18n": { "root": "/intl" },
     "headers": [
       {
         "source": "**",
         "headers": [
-          { "key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
+          { "key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
           { "key": "Strict-Transport-Security", "value": "max-age=31536000" },
           { "key": "X-Content-Type-Options", "value": "nosniff" },
           { "key": "X-Frame-Options", "value": "DENY" },

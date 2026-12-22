@@ -6,6 +6,8 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../shared/date/calendar_days.dart';
 import '../../pets/domain/pet_models.dart';
+import '../../notifications/domain/notification_plan.dart' show addMonthsClamped, nextBirthday;
+import '../../pets/domain/pet_format.dart' show parsePetBirthdayLabel;
 import '../data/reminders_repository.dart';
 
 PetProfile? petByName(List<PetProfile> pets, String name) {
@@ -25,7 +27,39 @@ bool reminderActiveOnDay(ReminderEntry reminder, DateTime day) {
     final end = addCalendarDays(start, (reminder.courseDurationDays ?? 1) - 1);
     return !day.isBefore(start) && !day.isAfter(end);
   }
+  if (reminder.kind == EventKind.recurring) return _recurringOccursOn(reminder, day);
   return isSameDay(reminder.dueAt, day);
+}
+
+/// Whether a repeating reminder has an occurrence on [day]: its next due date
+/// and every interval after it, until the series ends. The one rule the Home
+/// strip, the month view and the day lists use, so they show the same days.
+bool _recurringOccursOn(ReminderEntry reminder, DateTime day) {
+  final start = dayOnly(reminder.dueAt);
+  final target = dayOnly(day);
+  if (target.isBefore(start)) return false;
+  final unit = reminder.intervalUnit;
+  final step = reminder.intervalValue ?? 0;
+  if (unit == null || step <= 0) return isSameDay(start, target);
+
+  final lastDay = reminder.recurrenceEnd == RecurrenceEnd.onDate && reminder.recurrenceEndDate != null
+      ? dayOnly(reminder.recurrenceEndDate!)
+      : null;
+  if (lastDay != null && target.isAfter(lastDay)) return false;
+  final maxCount =
+      reminder.recurrenceEnd == RecurrenceEnd.afterOccurrences ? reminder.occurrenceCount : null;
+
+  if (unit == IntervalUnit.days) {
+    final gap = calendarDaysBetween(start, target);
+    if (gap % step != 0) return false;
+    return maxCount == null || gap ~/ step < maxCount;
+  }
+  for (var index = 0; maxCount == null || index < maxCount; index++) {
+    final at = dayOnly(addMonthsClamped(start, step * index, anchorDay: reminder.anchorDay));
+    if (at.isAfter(target)) return false;
+    if (at == target) return true;
+  }
+  return false;
 }
 
 enum MarkerShape { dot, pill }
@@ -71,7 +105,30 @@ List<DayMarker> activityMarkersForDay(
   return [
     for (final reminder in reminders)
       if (reminderActiveOnDay(reminder, day)) _activityMarker(reminder, petOfReminder(pets, reminder)),
+    for (final pet in petsWithBirthdayOn(pets, day))
+      DayMarker(
+        color: pet.identityColor,
+        shape: MarkerShape.dot,
+        initial: pet.name.trim().isEmpty ? '' : pet.name.trim().characters.first.toUpperCase(),
+      ),
   ];
+}
+
+/// The animals whose birthday falls on [day] (from their first one on; those in
+/// Ricordi are left out): shown in the calendars next to the reminders, with no
+/// «Fatto» since there is nothing to confirm.
+List<PetProfile> petsWithBirthdayOn(List<PetProfile> pets, DateTime day) {
+  final target = dayOnly(day);
+  return [
+    for (final pet in pets)
+      if (!pet.isMemorial && _isBirthdayOn(pet, target)) pet,
+  ];
+}
+
+bool _isBirthdayOn(PetProfile pet, DateTime day) {
+  final birth = parsePetBirthdayLabel(pet.birthDateLabel);
+  if (birth == null || day.year <= birth.year) return false;
+  return nextBirthday(birth, day) == day;
 }
 
 DayMarker _activityMarker(ReminderEntry reminder, PetProfile? pet) {
@@ -81,6 +138,32 @@ DayMarker _activityMarker(ReminderEntry reminder, PetProfile? pet) {
     shape: reminder.kind == EventKind.course ? MarkerShape.pill : MarkerShape.dot,
     initial: name.isEmpty ? '' : name.characters.first.toUpperCase(),
   );
+}
+
+/// The colour of the course running on [day], for the continuous band under the
+/// day's number (it stays visible when the day has more activities and its mark
+/// shows only how many); null when no course runs that day.
+Color? courseBandColorOnDay(List<ReminderEntry> reminders, List<PetProfile> pets, DateTime day) {
+  for (final reminder in reminders) {
+    if (reminder.kind == EventKind.course && reminderActiveOnDay(reminder, day)) {
+      return AppIdentityColors.shown(petOfReminder(pets, reminder)?.identityColor ?? AppColors.secondary);
+    }
+  }
+  return null;
+}
+
+/// The band itself: full width of its day, so that neighbouring days of one
+/// course read as one continuous strip.
+class DayBand extends StatelessWidget {
+  const DayBand({super.key, required this.color});
+
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 3,
+        child: color == null ? null : ColoredBox(color: color!),
+      );
 }
 
 /// The mark of a day: one activity shows the animal's initial in a ring of its
@@ -113,9 +196,10 @@ class DayMark extends StatelessWidget {
       decoration: BoxDecoration(
         shape: course ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: course ? BorderRadius.circular(height * 0.28) : null,
-        color: AppColors.secondarySoft,
+        // A count is a filled badge, so it is not read as a day number (12 or 2).
+        color: counted ? AppColors.secondaryStrong : AppColors.secondarySoft,
         border: Border.all(
-          color: counted ? AppColors.borderStrong : AppIdentityColors.shown(single!.color),
+          color: counted ? AppColors.secondaryStrong : AppIdentityColors.shown(single!.color),
           width: counted ? 1 : 2,
         ),
       ),
@@ -128,7 +212,7 @@ class DayMark extends StatelessWidget {
             fontSize: 12,
             height: 1,
             fontWeight: FontWeight.w700,
-            color: counted ? AppColors.secondaryStrong : AppColors.text,
+            color: counted ? AppColors.surface : AppColors.text,
           ),
         ),
       ),

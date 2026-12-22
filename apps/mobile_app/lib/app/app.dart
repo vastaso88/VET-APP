@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../design_system/app_text_scaler.dart';
 import '../design_system/responsive.dart';
 import '../features/language/data/language_store.dart';
+import '../l10n/date_formats.dart';
 import '../l10n/l10n.dart';
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
@@ -81,6 +82,8 @@ class _VetAppState extends State<VetApp> {
         // phone's settings is kept, not replaced: the two multiply, the phone's
         // part up to maxSystemTextScale.
         final mediaQuery = MediaQuery.of(context);
+        // Times follow the phone's 12/24-hour setting where the language allows both.
+        appDevicePrefers24Hour = mediaQuery.alwaysUse24HourFormat;
         final widthFactor = (mediaQuery.size.width / referenceScreenWidth).clamp(0.85, 1.35);
         final body = MediaQuery(
           data: mediaQuery.copyWith(

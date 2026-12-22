@@ -64,6 +64,8 @@ ORDINE_SCHEMA: tuple[str, ...] = (
     "scripts/setup/weight_no_future_dates.sql",
     # PROMEM: a reminder with an empty title is refused by the database.
     "scripts/setup/reminder_title_not_blank.sql",
+    # F7: the day a monthly series started on (29th-31st), so it never sticks on the 28th.
+    "scripts/setup/reminder_anchor_day.sql",
     # F42: the country of a suggested event, the coordinates of an event.
     "scripts/setup/events_abroad.sql",
     # A deactivated account (deletion asked) writes nothing straight into the database.

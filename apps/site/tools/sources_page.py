@@ -17,7 +17,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-# Normativa's opening text (§4.3), verbatim; {contact} is the site's contact link, [DATA_FONTI]
+# Normativa's opening text (§4.3), verbatim (the sentence on licences and «fatti riscritti»
+# approved by the owner on 21/12/2026); {contact} is the site's contact link, [DATA_FONTI]
 # the date this list was last updated (QUOKKA_SITE_DATA_FONTI in a release build). It is not
 # [DATA], the date of the legal texts: a new source must not re-date the privacy notice.
 INTRO = (
@@ -25,8 +26,9 @@ INTRO = (
     "risposte usano anche informazioni tratte dai documenti elencati qui sotto (leggi e atti "
     "ufficiali, guide di enti pubblici, articoli scientifici ad accesso aperto): una risposta può "
     "usarne uno, più d'uno o nessuno, e la chat non dice quale. Li usiamo nei limiti delle loro "
-    "licenze e li riassumiamo o traduciamo con parole nostre: per questo ogni voce dice "
-    "«riassunto» o «modificato», e un riassunto può contenere errori. Gli autori e gli enti "
+    "licenze; dove non c'è una licenza aperta, riportiamo solo i fatti e li riscriviamo con "
+    "parole nostre. Per questo ogni voce dice «riassunto», «modificato» o «fatti riscritti», e un "
+    "riassunto o una riscrittura può contenere errori. Gli autori e gli enti "
     "citati non hanno approvato Quokka né le sue risposte. Per capire meglio apri il documento "
     "originale dal collegamento; per la salute del tuo animale rivolgiti a un veterinario. Per i "
     "testi di legge fa fede la pubblicazione ufficiale, non il nostro riassunto. I nomi degli "
@@ -45,6 +47,8 @@ OGL_STANDARD_STATEMENT = (
 )
 MODIFIED = "Riassunto e tradotto da Quokka (modificato)."
 SUMMARY = "Riassunto da Quokka."
+# strada B2 (doc 20 §23.13): only facts, in our words; the form awaits Normativa (21/12/2026)
+FACTS = "Fatti riscritti da Quokka."
 OPEN = "Apri il documento originale"
 LICENCE_TEXT = "Testo della licenza"
 MAX_AUTHORS = 6  # beyond six names: the first and «e altri», the link leads to the full list
@@ -107,7 +111,9 @@ def _date(iso: str | None, what: str = "data di lettura") -> str:
     return f"{day}/{month}/{year}"
 
 
-_NOTICE_REQUIRED = frozenset({"2.0", "3.0"})
+# Every CC BY version asks to keep the copyright notice the document supplies (4.0 §3(a)(1)(A)(iv);
+# 2.0/3.0 §4(b)); an entry without one is held until it is read, or recorded as absent.
+_NOTICE_REQUIRED = frozenset({"2.0", "3.0", "4.0"})
 
 
 def _cc_by(work: Any) -> str:
@@ -125,7 +131,7 @@ def _cc_by(work: Any) -> str:
     if work.copyright_notice:
         parts.append(_e(_sentence(work.copyright_notice)))
     elif work.licence_version in _NOTICE_REQUIRED and not work.copyright_notice_absent:
-        # CC BY 2.0/3.0 §4(b): the notice must be kept in the entry, a link is not enough
+        # the notice must be kept in the entry, a link is not enough
         parts.append(missing("avviso di copyright"))
     version = _e(work.licence_version) if work.licence_version else missing("versione")
     parts += [f"Licenza CC BY {version}.", MODIFIED]
@@ -159,7 +165,25 @@ def _last_update(work: Any) -> str:
     return f" Ultimo aggiornamento: {updated}."
 
 
+def _facts(work: Any) -> str:
+    """A fact-only entry: «Fonte: <body>», then each page used with its own title, the date it
+    shows and its address written out in full (the WHO asks for the address), the date read and
+    «fatti riscritti»."""
+    body = _e(work.body) if work.body else missing("ente")
+    lines = []
+    for page in work.pages:
+        address = f'<a href="{_e(page.url)}" rel="noopener">{_e(page.url)}</a>'
+        lines.append(
+            f'<span lang="en">«{_e(page.title)}»</span>, pagina del {_date(page.dated)}: {address}'
+        )
+    return " ".join(
+        [f"Fonte: {body}.", "; ".join(lines) + ".", f"Letto il {_date(work.read_on)}.", FACTS]
+    )
+
+
 def _official(work: Any) -> str:
+    if work.pages:
+        return _facts(work)
     body = _e(work.body) if work.body else missing("ente")
     title = _e(work.title) if work.title else missing("atto o titolo")
     via = _e(work.via) if work.via else missing("sito da cui è stato letto")
@@ -191,7 +215,8 @@ _ENTRY = {"cc_by": _cc_by, "ogl": _ogl, "official": _official}
 
 
 def entry(work: Any) -> str:
-    return _ENTRY[work.kind](work)
+    text = _ENTRY[work.kind](work)
+    return " ".join([text, *(missing(point) for point in work.open_points)])
 
 
 def page_body(works: Sequence[Any], *, title: str, contact_email: str) -> str:

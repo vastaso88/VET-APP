@@ -102,6 +102,8 @@
   "authSetPasswordSaveButton": "Guardar nueva contraseña",
   "authLegalShareTooltip": "Compartir o descargar",
   "authLegalLoadError": "No puedo cargar el texto ahora. Inténtalo en unos instantes.",
+  "authLegalReadFullText": "Lee el texto completo",
+  "authLegalReadFullTextError": "No pude abrir la página. Inténtalo más tarde.",
   "authLegalPreparingNotice": "La política de privacidad completa se está ultimando y estará disponible aquí pronto, con opción de descarga. Mientras tanto, en resumen: una parte de tus datos (preguntas y texto de los documentos adjuntos) se envía a proveedores de inteligencia artificial que tratan los datos en Estados Unidos. Puedes pedir acceso, corrección, eliminación o una copia de tus datos desde Ajustes → Contáctanos, descargarlos desde Ajustes → Cuenta → Descargar mis datos o eliminar tu cuenta. También puedes presentar una reclamación ante la autoridad de protección de datos de tu país (en Italia, el Garante).",
   "authHubTitle": "Quokka: entiende a tu animal",
   "authHubSubtitle": "Inicia sesión o crea una cuenta nueva en pocos segundos.",
@@ -1031,10 +1033,13 @@
   "homeAskQuokka": "Pregunta a Quokka",
   "homeAgendaTitle": "Tu calendario",
   "homeAgendaLoadingSubtitle": "Actividades puntuales y recurrentes para todos los animales.",
-  "homeAgendaSummary": "{count} actividades en los próximos 10 días",
+  "homeAgendaSummary": "{count, plural, =0{Ninguna actividad en los próximos {days} días} =1{1 actividad en los próximos {days} días} other{{count} actividades en los próximos {days} días}}",
   "@homeAgendaSummary": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "days": {
         "type": "int"
       }
     }
@@ -1053,6 +1058,9 @@
   },
   "homeTodayAllDone": "Hoy: todo hecho",
   "homeNowTitle": "Ahora",
+  "homeOverdueLabel": "Atrasado",
+  "homeGreetingEvening": "Buenas tardes",
+  "remindersSavingLabel": "Guardando…",
   "homeNowDone": "Hecho",
   "homeNowTomorrow": "Mañana, {time}",
   "@homeNowTomorrow": {

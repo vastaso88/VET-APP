@@ -140,3 +140,13 @@ def test_same_day_reminders_keep_a_stable_order() -> None:
     result = ListRemindersService(reminders).execute(ListRemindersInput(owner_id="user-1"))
 
     assert [reminder.id for reminder in result.reminders] == ["a", "b", "c"]
+
+
+def test_a_reminder_made_through_the_api_is_readable_by_the_app() -> None:
+    """The app skips a row without `kind` and `due_at` (22/12): the service fills both."""
+    service, _ = _service()
+
+    reminder = _create(service, "Vaccino", date(2026, 12, 1))
+
+    assert reminder.kind == "spot"
+    assert reminder.due_at == datetime(2026, 12, 1, 0, 0)
