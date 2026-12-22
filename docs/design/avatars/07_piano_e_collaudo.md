@@ -28,6 +28,10 @@ Le tappe seguenti sono proposte di lavoro, non attività già eseguite o impegni
 
 [Registro, prove e istruzioni](09_laboratorio.md). AV-01 dispone di tavole statiche nei due temi e sette misure. AV-02 ha una verifica tecnica dei lati e un confronto anonimo, resta aperta la prova con cinque persone. AV-03 è verificata nel laboratorio. Per AV-04 e AV-05 sono funzionanti renderer ed editor con ricostruzione A → B. L'accettazione artistica dipende ancora da AV-02. AV-06–11 restano progettate. Come estensione separata è stato anticipato il [catalogo statico del cane](09_laboratorio.md#estensione-statica-al-cane). I test di movimento e integrazione restano aperti per entrambe le specie.
 
+### Avanzamento della Milestone 2 · 22 dicembre 2026
+
+[AV-06 e AV-07 nel laboratorio](10_animazioni.md). Sei gesti e un ciclo da seduti per i due cataloghi, confronto allo stesso istante, orologio simulato e controllo degli appoggi. AV-02 resta da provare con persone. Per AV-08 partire dalle pose di discesa, riposo e risalita prima dei contatti con oggetti. AV-09–11 rimangono proposte.
+
 **Punto di arresto consigliato.** Se la prova statica non distingue gli individui, fermarsi ad AV-02 e correggere la tavola. Se la parte statica è convincente ma il movimento richiede troppi rifacimenti, considerare una prima versione con ritratti fermi. La pubblicazione generale di Quokka non dipende dall'approvazione di questo laboratorio.
 
 ## Prova di riconoscimento

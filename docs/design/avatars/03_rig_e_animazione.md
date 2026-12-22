@@ -2,6 +2,8 @@
 
 [Indice](README.md) · [Catalogo](02_direzione_artistica.md) · [Comportamento](04_comportamento_e_contesto.md)
 
+Il [registro della Milestone 2](10_animazioni.md) distingue i controlli realizzati da quelli previsti per altre pose. Sono disponibili i primi cinque gesti, l'inclinazione e il ciclo combinato per entrambe le specie.
+
 ## Costruire un personaggio riutilizzabile
 
 Il rig è l'insieme dei collegamenti fra parti, perni e limiti di movimento. Nel primo laboratorio ogni gatto condivide i nomi delle articolazioni e la sequenza dei gesti. Le forme e le distanze fra i perni dipendono dalla corporatura. Una posa descrive il corpo in un istante. Una clip contiene le variazioni nel tempo. Una transizione collega due pose ammesse.
@@ -63,6 +65,8 @@ Tempi iniziali per lo studio del movimento, da rivedere con l'animazione visibil
 | `listen` | seduto → seduto | Un orecchio e testa | 0,9 s | Primo movimento |
 | `tail_flick` | riposo → riposo | Centro e punta della coda | 1,3 s | Primo movimento |
 | `look` | seduto → seduto | Pupille, testa, orecchie | 1,6 s | Prima reazione |
+| `tilt` | seduto → seduto | Sguardo, testa e orecchie | 2,4 s | Curiosità |
+| `idle` | seduto → seduto | Combinazione dei sei gesti | 10,8 s | Studio d'insieme |
 | `tap_ball` | seduto → seduto | Busto, spalla, zampa, sguardo | 2,1 s | Seconda prova |
 | `lie_down` | seduto → sdraiato | Corpo intero | 1,4 s | Cambio di posa |
 | `rest` | sdraiato → sdraiato | Corpo adagiato e torace | 4,4 s | Cambio di posa |

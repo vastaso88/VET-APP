@@ -52,6 +52,10 @@ D04–D07 hanno una prima realizzazione statica nel [laboratorio](09_laboratorio
 
 Il [catalogo dog.1](09_laboratorio.md#estensione-statica-al-cane) estende la sola posa seduta ai cani. Il confronto riguarda tre morfologie sintetiche, senza etichette di razza. Il costo del riuso delle clip resta da misurare quando esisterà il primo movimento. Il dossier felino iniziale resta il riferimento storico.
 
+## Movimento seduto · 22 dicembre 2026
+
+D06 ha una prima implementazione condivisa. La [Milestone 2](10_animazioni.md) mantiene le sei geometrie delle code e deforma i punti delle curve. La rotazione rigida non permetteva di ritardare la punta rispetto alla base. Ripetere le prove con la macchia sull'occhio del gatto compatto e con le orecchie pendenti del cane atletico prima di cambiare i vincoli. Riaprire la scelta se la posa sdraiata richiede di far passare la coda davanti al corpo.
+
 ## Riprendere dopo una pausa
 
 1. Verificare il ramo di destinazione e le regole aggiornate. Confrontare [la base iniziale](https://github.com/vastaso88/VET-APP/commit/c2d0f200a40ab7ff08c99a993f1bafb5512d0368) con il codice attuale dei componenti elencati in [05](05_architettura_flutter.md).
@@ -60,7 +64,7 @@ Il [catalogo dog.1](09_laboratorio.md#estensione-statica-al-cane) estende la sol
 4. Cercare evidenze per il primo compito aperto nel [piano](07_piano_e_collaudo.md). Se mancano le tavole, partire da AV-01. Non dedurre che il motore esista perché la specifica usa nomi di classi.
 5. Prima di ampliare il progetto, registrare l'esito della prova, il perché della scelta e ciò che la farebbe cambiare.
 
-### Traccia per il prossimo incarico di progettazione
+### Traccia storica per la prima tavola
 
 > Studia i tre gatti del catalogo cat.1. Prepara la tavola statica frontale del corpo e del muso, applicando le stesse ricette a entrambi. Mantieni la palette attuale e verifica dimensioni, lati anatomici e leggibilità nei due temi. Consegna un confronto che permetta di scegliere quali dettagli tenere e segnala le parti che non potranno essere animate per semplice rotazione. Lascia invariati app, backend e dati reali.
 

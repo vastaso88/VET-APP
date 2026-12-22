@@ -1,6 +1,6 @@
 # Quokka · Avatar Lab
 
-Editor statico indipendente. Usare il checkout di `feature/pet-avatars` e
+Laboratorio indipendente per animare e personalizzare cani e gatti. Usare il checkout di `feature/pet-avatars` e
 soltanto dati sintetici. Da `apps/avatar_lab`, con Node.js 22+ e Python 3.12:
 
 ```sh
@@ -25,12 +25,30 @@ Il file HTML nella radice di questa directory è il template.
 - Trascinare un segno o usare le frecce della tastiera su un cursore.
   Ctrl/Cmd+Z annulla, Maiusc+Ctrl/Cmd+Z ripete. Il pulsante circolare
   ripristina il modello. Ingrandire e trascinare lo sfondo per i dettagli.
-- La freccia verso il basso esporta la figura SVG. JSON esporta la bozza
+- La freccia verso il basso esporta la figura SVG in posa neutra. JSON esporta la bozza
   dell'editor e accetta un singolo cane o gatto. Salva aggiunge una copia nel browser.
   Con la cartella si riapre o elimina. Con file locali la persistenza dipende
   dal browser, quindi conservare il JSON per lo scambio e l'archiviazione.
 - In Confronto scegliere tre ricette, anche di specie diverse, incluse le copie salvate,
   e provare i temi, i nomi nascosti e il mantello uniforme.
+
+## Movimento
+
+- **Al naturale** combina i sei gesti su un ciclo di 10,8 secondi. Il menu sotto
+  il disegno permette di isolare respiro, palpebre, sguardo, orecchie, coda e
+  inclinazione. Il battito singolo termina dopo 0,18 secondi. Per studiarlo
+  scegliere 0,25× e usare i pulsanti accanto a Riproduci.
+- La timeline mette in pausa e salta al tempo scelto. Un passo vale 1/30 s.
+  Il comando con due frecce ripete la sequenza. Con movimento ridotto il
+  laboratorio si apre in pausa. Anche trascinare una macchia ferma la clip.
+- **Rig** mostra scheletro, ancoraggi e perni. Le opzioni di visibilità
+  valgono anche in Confronto. Ripristina visibilità riattiva gli otto livelli
+  e spegne le guide. I ritratti restano fermi e il JSON descrive solo l'aspetto.
+- In **Confronto** la stessa timeline pilota le tre figure. Provare Al naturale
+  a 2,63 s per le palpebre e a 3,96 s per la testa inclinata. Scambiare Cane
+  e Gatto o cambiare ricetta conserva il tempo scelto.
+
+## Verifica
 
 Con il server attivo, Chromium e Playwright Python (provati con 156 e 1.62),
 eseguire in un secondo terminale dalla stessa directory:
@@ -40,4 +58,5 @@ python smoke.py
 ```
 
 Il test usa un profilo temporaneo isolato e scrive le tavole PNG in `.local/`.
-Vedere [decisioni, collaudo e limiti](../../docs/design/avatars/09_laboratorio.md).
+Vedere [disegno ed editor](../../docs/design/avatars/09_laboratorio.md) e
+[animazioni, prove e limiti](../../docs/design/avatars/10_animazioni.md).

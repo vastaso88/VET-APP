@@ -1,5 +1,7 @@
 # 09 · Laboratorio statico · Milestone 1
 
+Per le modifiche successive a editor e figure sedute vedere [10 · Animazioni di base](10_animazioni.md).
+
 [Indice](README.md) · [Piano](07_piano_e_collaudo.md) · [Contratto](06_dati_e_versioni.md)
 
 ## Scelta prima della costruzione
