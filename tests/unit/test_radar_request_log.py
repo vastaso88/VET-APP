@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import json
 import sys
@@ -63,10 +64,22 @@ def test_host_turns_keep_thirty_seconds_plus_the_random_wait_even_across_runs(
     now[0] += 4
     # A shorter pause is never accepted: 30 s is the floor, plus this turn's random wait.
     assert turns.seconds_to_wait("mirror.example.org") == pytest.approx(33)
-    assert turns.seconds_to_wait("other.example.com") == 0
+    # Another host only waits for the 5 s between any two requests.
+    assert turns.seconds_to_wait("other.example.com") == pytest.approx(1)
     # A new run (new object) reads the last turn from disk.
     again = log.HostTurns(tmp_path, clock=lambda: now[0])
     assert again.seconds_to_wait("mirror.example.org") == pytest.approx(33)
+
+
+def test_any_two_requests_are_five_seconds_apart_whatever_the_host(tmp_path: Path) -> None:
+    log = _load("request_log")
+    now = [0.0]
+    turns = log.HostTurns(tmp_path, clock=lambda: now[0], jitter=lambda: 0.0)
+    turns.record("first.example.org")
+    assert turns.seconds_to_wait("second.example.com") == pytest.approx(5)
+    now[0] += 5
+    assert turns.seconds_to_wait("second.example.com") == 0
+    assert turns.seconds_to_wait("first.example.org") == pytest.approx(25)
 
 
 def test_the_random_wait_stays_within_fifteen_seconds(tmp_path: Path) -> None:
@@ -107,3 +120,63 @@ def test_the_scripts_refuse_production_without_the_flag(
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test-only-not-a-key")
     with pytest.raises(SystemExit, match="produzione"):
         common.build_client()
+
+
+class _Answer:
+    def __init__(self, status: int, body: bytes) -> None:
+        self.status = status
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self) -> _Answer:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+
+def _dataset(municipal: Any) -> Any:
+    csv_dataset = next(d for d in municipal.MUNICIPAL_DATASETS if d.file_format == "csv")
+    return dataclasses.replace(csv_dataset, download_url="https://open.example.org/parks.csv")
+
+
+def test_municipal_dog_parks_log_each_request_and_wait_their_turn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = _load("import_municipal_dog_parks")
+    slept: list[float] = []
+    monkeypatch.setattr(script.time, "sleep", slept.append)
+    monkeypatch.setattr(script, "urlopen", lambda *_a, **_k: _Answer(200, b"a,b\n1,2\n"))
+    dataset = _dataset(script)
+
+    script.download(dataset, tmp_path)
+    script.download(dataset, tmp_path)
+
+    # The second request to the same host waited at least 30 s.
+    assert slept[0] == 0
+    assert slept[1] >= 29
+    lines = (tmp_path / "requests.log").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2
+    entry = json.loads(lines[0])
+    assert entry["nome"].startswith("Quokka")
+    assert entry["indirizzo"] == "https://open.example.org/parks.csv"
+
+
+def test_municipal_dog_parks_stop_the_host_on_429(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = _load("import_municipal_dog_parks")
+    monkeypatch.setattr(script.time, "sleep", lambda _s: None)
+
+    def refuse(*_a: object, **_k: object) -> _Answer:
+        raise script.HTTPError("https://open.example.org/parks.csv", 429, "Too Many", {}, None)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(script, "urlopen", refuse)
+    with pytest.raises(script.HostStoppedError):
+        script.download(_dataset(script), tmp_path)
+    # Never asked again: the next run stops before any request.
+    with pytest.raises(script.HostStoppedError):
+        script.download(_dataset(script), tmp_path)
+    assert len((tmp_path / "requests.log").read_text(encoding="utf-8").splitlines()) == 1

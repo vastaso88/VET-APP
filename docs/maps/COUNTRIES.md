@@ -1,6 +1,12 @@
 # Servizi per animali: un radar per paese
 
-Stato: codice pronto, **nessun import lanciato** (li lancia l'Orchestratore). Paesi: Italia (già in produzione), Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.
+Stato (22/12/2026):
+
+- **Produzione**: solo l'Italia. Gli altri paesi entrano dopo il VIA del proprietario.
+- **Gemello di collaudo**: IT, FR, DE, ES, GB, AU importati dalle letture del 26/11. Per tutti `GET /local-services/countries` risponde `complete`, e le grandi città hanno centinaia di luoghi entro 10 km.
+- **Stati Uniti**: nulla, finché non si decide il piano Supabase (§7).
+
+Paesi: Italia, Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.
 
 ## 1. Come funziona la copertura
 
@@ -113,7 +119,11 @@ Come leggerla:
 2. **Apache-2.0 (Foursquare) in Overture**: serve conservare l'avviso di copyright; oggi mostriamo solo "© Overture Maps Foundation — Places". Da far valutare alla sessione legale; il testo Apache-2.0 va aggiunto in `docs/licenses/`.
 3. **Import "tutto o niente" per paese**: un paese diventa `complete` solo quando il suo estratto è stato letto per intero. Per gli USA l'estratto Geofabrik è uno per stato: va deciso come unirli prima di importarli.
 4. **Rettangoli ai confini**: vedi §1; si risolve con la rete di sicurezza ma l'avviso di copertura può essere sbagliato di pochi chilometri.
-5. **Rinfresco OSM**: il workflow mensile rinfresca solo l'Italia (estratto Geofabrik); gli altri cinque paesi si rinfrescano a mano.
+5. **Rinfresco**: il workflow mensile (`radar-places-import.yml`) rinfresca OSM per i paesi della variabile GitHub `RADAR_COUNTRIES`, che vale «IT» se non è impostata.
+   - Un estratto per paese, uno dopo l'altro, con le pause e il registro.
+   - Un paese si aggiunge alla variabile solo dopo il suo primo import in produzione.
+   - Overture non si rinfresca nel workflow: DuckDB legge con molte richieste in parallelo. Finché l'import non scarica i file interi uno alla volta, le righe Overture restano quelle importate a mano.
+   - Un fallimento apre (o commenta) la issue «Lavoro automatico fallito: Radar places import».
 6. **Nomi mostrati**: i luoghi senza nome in OSM restano col nome generico salvato nel database (nella lingua del paese), non tradotto nella lingua dell'app.
 7. **Tile delle mappe**: la mappa usa i tile pubblici di OSM (avviso di flutter_map nei test): con più paesi e più utenti va rivista la policy dei tile (https://operations.osmfoundation.org/policies/tiles); non toccata qui.
 8. **Domande**: l'ordine di import (§3) va bene o segue le lingue pronte? Piano Supabase Pro sì/no? Il Regno Unito include l'Irlanda del Nord (sì, come `GB-NIR`)? Territori d'oltremare francesi (esclusi) e Porto Rico/altri territori USA (esclusi)?

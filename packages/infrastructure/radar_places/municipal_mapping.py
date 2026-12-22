@@ -206,7 +206,12 @@ MILANO = MunicipalDataset(
     to_place=milano_feature_to_place,
 )
 
-MUNICIPAL_DATASETS: tuple[MunicipalDataset, ...] = (BOLOGNA, TORINO, MILANO)
+# The datasets the import may read by program. Out (22/12/2026): Bologna, whose
+# robots.txt forbids /api/ and dataset downloads to programs (for good), and
+# Milano, whose server answered 403 to robots.txt (stopped; one retry by hand
+# with the same name and pace after 30 days). Their rows already imported stay
+# as they are: the import never deletes a dataset it did not read.
+MUNICIPAL_DATASETS: tuple[MunicipalDataset, ...] = (TORINO,)
 
 
 def municipal_records_to_places(

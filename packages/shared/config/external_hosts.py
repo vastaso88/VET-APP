@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 # host -> why (neutral, shown in errors and in the importers' stop list)
 FORBIDDEN_HOSTS: dict[str, str] = {
     "overpass-api.de": "il suo robots.txt vieta /api/ ai programmi",
+    # Letto il 22/12/2026: vieta a tutti i programmi /api/ e i download dei dataset.
+    "opendata.comune.bologna.it": "il suo robots.txt vieta /api/ e i download ai programmi",
 }
 
 

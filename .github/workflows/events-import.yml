@@ -7,6 +7,8 @@ name: Events import
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
 #   RADAR_SUPABASE_SERVICE_ROLE_KEY    the project's secret (service-role) key
 # Without them the job stops at the first step and writes nothing.
+# A failure opens (or adds a comment to) the issue
+# "Lavoro automatico fallito: Events import".
 
 on:
   schedule:
@@ -16,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: events-import
@@ -47,3 +50,22 @@ jobs:
         run: uv run python scripts/events/import_curated.py
       - name: Import public calendars
         run: uv run python scripts/events/import_feeds.py
+      # Where someone reads: one open issue per job, a comment for each new
+      # failure. Only the job name, the date and the link to the run (the
+      # repository is public).
+      - name: Report the failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Lavoro automatico fallito: ${GITHUB_WORKFLOW}"
+          body="Esecuzione del $(date -u +%Y-%m-%d) fallita: ${RUN_URL}"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,title --jq '.[] | "\(.number)\t\(.title)"' \
+            | awk -F'\t' -v t="$title" '$2 == t { print $1; exit }')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

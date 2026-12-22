@@ -1,23 +1,37 @@
 name: Radar places import
 
-# Refreshes the radar's offline catalog for Italy in Supabase: Overture Maps
-# and OpenStreetMap (from the Geofabrik extract, not from public Overpass
-# servers). Needs two repository secrets, set by the owner in
-# Settings -> Secrets and variables -> Actions:
+# Monthly refresh of the radar's offline catalog in Supabase, from the
+# OpenStreetMap extracts of Geofabrik (not from public Overpass servers): one
+# download per country, one at a time, with the project's pauses and request
+# log (scripts/radar/request_log.py, CLAUDE.md "Richieste a siti esterni").
+#
+# Countries: the repository variable RADAR_COUNTRIES (Settings -> Secrets and
+# variables -> Actions -> Variables), ISO codes separated by spaces, e.g.
+# "IT FR DE ES GB AU". Without it: IT. A country goes in only after its first
+# import into production was done with the owner's go (docs/maps/COUNTRIES.md).
+#
+# Overture is not refreshed here: DuckDB reads its files with many parallel
+# requests, against the one-request-at-a-time rule. Its rows stay as imported
+# by hand until the import reads whole files one at a time.
+#
+# Needs two repository secrets, set by the owner:
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
-#   RADAR_SUPABASE_SERVICE_ROLE_KEY    the project's secret (service-role) key
+#   RADAR_SUPABASE_SERVICE_ROLE_KEY    a secret key of the project
 # Without them the job stops at the first step and writes nothing.
 # The scripts refuse the production project unless --allow-production is
 # given: this job is the decided monthly refresh, so it passes it.
+# A failure opens (or adds a comment to) the issue
+# "Lavoro automatico fallito: Radar places import".
 
 on:
   schedule:
-    # 03:00 UTC on the 2nd of each month: Overture publishes monthly.
+    # 03:00 UTC on the 2nd of each month.
     - cron: "0 3 2 * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: radar-places-import
@@ -26,15 +40,22 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # About 5 GB per country at most (France, Germany), downloaded one after
+    # the other with 30-45 s between them, read and deleted.
+    timeout-minutes: 240
     env:
       SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RADAR_SUPABASE_SERVICE_ROLE_KEY }}
+      RADAR_COUNTRIES: ${{ vars.RADAR_COUNTRIES }}
     steps:
-      - name: Check secrets
+      - name: Check secrets and countries
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "::error::RADAR_SUPABASE_URL and RADAR_SUPABASE_SERVICE_ROLE_KEY are not set"
+            exit 1
+          fi
+          if ! printf '%s' "${RADAR_COUNTRIES:-IT}" | grep -Eq '^[A-Z]{2}( [A-Z]{2})*$'; then
+            echo "::error::RADAR_COUNTRIES must be ISO codes separated by spaces, e.g. IT FR DE"
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -45,17 +66,15 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
       - name: Install dependencies
         run: uv sync
-      - name: Import Overture places
-        run: uv run --extra radar-import python scripts/radar/import_overture_places.py --allow-production
-      # One download of the Italian extract from download.geofabrik.de
-      # (robots.txt and usage page allow programs; ~2.1 GB), read with
-      # pyosmium in three passes without a node index, then deleted. Measured
-      # locally on 2026-11-26: see docs/maps/COUNTRIES.md §3. A standard
-      # runner (4 CPU, 16 GB RAM, ~14 GB free disk) has room for it.
-      - name: Import OpenStreetMap places (Geofabrik extract)
-        run: >-
-          uv run --extra radar-import python scripts/radar/import_osm_places.py
-          --country IT --pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf --allow-production
+      # One download per country from download.geofabrik.de (robots.txt and
+      # usage page allow programs), read with pyosmium in three passes without
+      # a node index, then deleted. A 403 or 429 stops the host (exit 4).
+      - name: Import OpenStreetMap places (Geofabrik extracts)
+        run: |
+          for country in ${RADAR_COUNTRIES:-IT}; do
+            uv run --extra radar-import python scripts/radar/import_osm_places.py \
+              --country "$country" --pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf --allow-production
+          done
       - name: Import municipal dog parks
         run: uv run python scripts/radar/import_municipal_dog_parks.py --allow-production
       - name: Apply report retention
@@ -70,3 +89,22 @@ jobs:
           path: .local/radar/requests.log
           if-no-files-found: ignore
           retention-days: 90
+      # Where someone reads: one open issue per job, a comment for each new
+      # failure. Only the job name, the date and the link to the run (the
+      # repository is public).
+      - name: Report the failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Lavoro automatico fallito: ${GITHUB_WORKFLOW}"
+          body="Esecuzione del $(date -u +%Y-%m-%d) fallita: ${RUN_URL}"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,title --jq '.[] | "\(.number)\t\(.title)"' \
+            | awk -F'\t' -v t="$title" '$2 == t { print $1; exit }')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

@@ -29,6 +29,9 @@ TURNS_NAME = "ultima_richiesta.json"
 STOPPED_NAME = "host_fermati.json"
 MIN_GAP_SECONDS = 30.0
 JITTER_SECONDS = 15.0
+# CLAUDE.md: at least 5 s between any two requests, whatever the host.
+ANY_HOST_GAP_SECONDS = 5.0
+_ANY_HOST_KEY = "*"
 # Answers that mean "stop": the host stays out until a person decides.
 STOP_STATUSES = frozenset({403, 429})
 
@@ -124,14 +127,24 @@ class HostTurns:
         self._write(self._stopped_path, stopped)
 
     def seconds_to_wait(self, host: str) -> float:
-        last = self._read(self._turns_path).get(host)
-        if not isinstance(last, int | float):
-            return 0.0
-        return max(0.0, float(last) + self._gap - self._clock())
+        """The longer of the two pauses: this host's (30 s plus the random
+        wait) and the one between any two requests (5 s)."""
+        turns = self._read(self._turns_path)
+        now = self._clock()
+        waits = [0.0]
+        last = turns.get(host)
+        if isinstance(last, int | float):
+            waits.append(float(last) + self._gap - now)
+        last_any = turns.get(_ANY_HOST_KEY)
+        if isinstance(last_any, int | float):
+            waits.append(float(last_any) + ANY_HOST_GAP_SECONDS - now)
+        return max(waits)
 
     def record(self, host: str) -> None:
         """Called when a request to `host` ends (the gap counts from there,
         plus this turn's random wait)."""
         turns = self._read(self._turns_path)
-        turns[host] = self._clock() + max(0.0, self._jitter())
+        now = self._clock()
+        turns[host] = now + max(0.0, self._jitter())
+        turns[_ANY_HOST_KEY] = now
         self._write(self._turns_path, turns)
