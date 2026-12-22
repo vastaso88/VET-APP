@@ -56,6 +56,10 @@ Il [catalogo dog.1](09_laboratorio.md#estensione-statica-al-cane) estende la sol
 
 D06 ha una prima implementazione condivisa. La [Milestone 2](10_animazioni.md) mantiene le sei geometrie delle code e deforma i punti delle curve. La rotazione rigida non permetteva di ritardare la punta rispetto alla base. Ripetere le prove con la macchia sull'occhio del gatto compatto e con le orecchie pendenti del cane atletico prima di cambiare i vincoli. Riaprire la scelta se la posa sdraiata richiede di far passare la coda davanti al corpo.
 
+## Movimento a corpo intero · 22 dicembre 2026
+
+Il [secondo rig](11_movimento.md) aggiunge quattro arti e una proiezione laterale del tronco, condividendo testa e coda. La posa frontale copriva le zampe lontane durante il passo. La regia è ripetibile, con audio delle fusa generato localmente solo su richiesta. Rivedere i contatti e la distribuzione del peso prima di sviluppare corsa e salto.
+
 ## Riprendere dopo una pausa
 
 1. Verificare il ramo di destinazione e le regole aggiornate. Confrontare [la base iniziale](https://github.com/vastaso88/VET-APP/commit/c2d0f200a40ab7ff08c99a993f1bafb5512d0368) con il codice attuale dei componenti elencati in [05](05_architettura_flutter.md).

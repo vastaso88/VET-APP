@@ -34,6 +34,19 @@ Il file HTML nella radice di questa directory è il template.
 
 ## Movimento
 
+- **Sequenza** avvia **In azione**, un ciclo di 18 secondi con camminata,
+  discesa, rotolamento sulla schiena, pausa, stiracchiamento e ripartenza.
+  La vista segue l'animale. Il terreno scorre sotto le zampe.
+- **Cammina**, **Rotola**, **Riposa** e **Fusa** (gatto) o **Coccole** (cane)
+  avviano direttamente il gesto. Il menu include anche **Pallina** e
+  **Stiracchiamento**. In Pallina fermare il tempo a 1,80 s per il contatto.
+- Con un gatto nella scena, l'altoparlante abilita le fusa sintetiche durante
+  la fase delle coccole in Sequenza e nella clip Fusa. L'audio è facoltativo,
+  parte spento e si ferma durante la pausa.
+- In **Rig**, scegliere una delle sette pose per fermare il sonnellino
+  all'istante corrispondente. Con movimento ridotto l'editor si apre sulla
+  figura frontale ferma. I comandi rapidi consentono la riproduzione manuale.
+
 - **Al naturale** combina i sei gesti su un ciclo di 10,8 secondi. Il menu sotto
   il disegno permette di isolare respiro, palpebre, sguardo, orecchie, coda e
   inclinazione. Il battito singolo termina dopo 0,18 secondi. Per studiarlo
@@ -58,5 +71,6 @@ python smoke.py
 ```
 
 Il test usa un profilo temporaneo isolato e scrive le tavole PNG in `.local/`.
-Vedere [disegno ed editor](../../docs/design/avatars/09_laboratorio.md) e
-[animazioni, prove e limiti](../../docs/design/avatars/10_animazioni.md).
+Vedere [disegno ed editor](../../docs/design/avatars/09_laboratorio.md),
+[gesti da seduto](../../docs/design/avatars/10_animazioni.md) e
+[pose e azioni a corpo intero](../../docs/design/avatars/11_movimento.md).

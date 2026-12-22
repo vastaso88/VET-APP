@@ -1,5 +1,7 @@
 # 10 · Animazioni di base · Milestone 2
 
+Per le pose successive vedere [11 · Movimento](11_movimento.md).
+
 [Indice](README.md) · [Avvio e comandi](../../../apps/avatar_lab/README.md) · [Geometrie](09_laboratorio.md) · [Piano di collaudo](07_piano_e_collaudo.md)
 
 ## Stato del laboratorio · 22 dicembre 2026

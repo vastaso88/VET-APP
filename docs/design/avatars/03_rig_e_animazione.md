@@ -2,7 +2,7 @@
 
 [Indice](README.md) · [Catalogo](02_direzione_artistica.md) · [Comportamento](04_comportamento_e_contesto.md)
 
-Il [registro della Milestone 2](10_animazioni.md) distingue i controlli realizzati da quelli previsti per altre pose. Sono disponibili i primi cinque gesti, l'inclinazione e il ciclo combinato per entrambe le specie.
+Per le quattro zampe articolate e la vista di tre quarti consultare [11 · Movimento](11_movimento.md). Il [registro della Milestone 2](10_animazioni.md) distingue i controlli realizzati da quelli previsti per altre pose. Sono disponibili i primi cinque gesti, l'inclinazione e il ciclo combinato per entrambe le specie.
 
 ## Costruire un personaggio riutilizzabile
 

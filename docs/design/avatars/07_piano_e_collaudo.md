@@ -32,6 +32,10 @@ Le tappe seguenti sono proposte di lavoro, non attività già eseguite o impegni
 
 [AV-06 e AV-07 nel laboratorio](10_animazioni.md). Sei gesti e un ciclo da seduti per i due cataloghi, confronto allo stesso istante, orologio simulato e controllo degli appoggi. AV-02 resta da provare con persone. Per AV-08 partire dalle pose di discesa, riposo e risalita prima dei contatti con oggetti. AV-09–11 rimangono proposte.
 
+### Avanzamento di AV-08 · 22 dicembre 2026
+
+[Pose e azioni](11_movimento.md). Il laboratorio mostra discesa, riposo, ritorno in piedi e contatto con la pallina sulle sei sagome. Verifiche aggiuntive per passo, ritorno ciclico, rotolamento e fusa. Il riconoscimento con persone e i confronti su dispositivo restano aperti.
+
 **Punto di arresto consigliato.** Se la prova statica non distingue gli individui, fermarsi ad AV-02 e correggere la tavola. Se la parte statica è convincente ma il movimento richiede troppi rifacimenti, considerare una prima versione con ritratti fermi. La pubblicazione generale di Quokka non dipende dall'approvazione di questo laboratorio.
 
 ## Prova di riconoscimento

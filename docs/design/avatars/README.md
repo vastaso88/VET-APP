@@ -6,6 +6,8 @@ Base verificata [Francesco, c2d0f200](https://github.com/vastaso88/VET-APP/tree/
 
 Il primo traguardo è far riconoscere a una persona il proprio gatto tra altri gatti simili, anche quando il ritratto è piccolo e il nome è coperto. Il secondo è conservare quella somiglianza mentre si muove. Un gatto bianco con una macchia sull'occhio destro deve restare quel gatto in ogni posa, anche quando si gira.
 
+**Movimento a corpo intero.** Il [laboratorio](../../../apps/avatar_lab/README.md) include sette pose, camminata, rotolamento, fusa del gatto, coccole del cane e gioco con la pallina. [11 · Movimento](11_movimento.md) documenta la Milestone 3 e le azioni già disponibili della Milestone 4.
+
 **Aggiornamento · Milestone 2.** I tre [cani](esempi/cani.json) e i tre [gatti](esempi/gatti.json) del [laboratorio](../../../apps/avatar_lab/README.md) condividono sei gesti da seduti e un ciclo combinato. Vedi [09 · Disegno ed editor](09_laboratorio.md) e [10 · Animazioni e verifiche](10_animazioni.md).
 
 **Situazione all'apertura del dossier (547028c0).** Il ramo conteneva documentazione, uno schema sperimentale e tre esempi sintetici. Il laboratorio, i disegni SVG di produzione, le animazioni, l'editor e l'integrazione con l'app erano ancora da realizzare. Nessuna scelta di libreria, data di rilascio o modifica alla gestione dei dati è approvata da questi documenti.
