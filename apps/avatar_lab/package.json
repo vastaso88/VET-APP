@@ -1,0 +1,8 @@
+{
+  "name": "quokka-avatar-lab",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "imports": {"#lab/*": "./engine/*.js"},
+  "scripts": {"build": "node build.js", "test": "node --test"}
+}
