@@ -134,3 +134,9 @@ Come leggerla:
 6. **Nomi mostrati**: i luoghi senza nome in OSM restano col nome generico salvato nel database (nella lingua del paese), non tradotto nella lingua dell'app.
 7. **Tile delle mappe**: la mappa usa i tile pubblici di OSM (avviso di flutter_map nei test): con più paesi e più utenti va rivista la policy dei tile (https://operations.osmfoundation.org/policies/tiles); non toccata qui.
 8. **Domande**: l'ordine di import (§3) va bene o segue le lingue pronte? Piano Supabase Pro sì/no? Il Regno Unito include l'Irlanda del Nord (sì, come `GB-NIR`)? Territori d'oltremare francesi (esclusi) e Porto Rico/altri territori USA (esclusi)?
+
+## 8. Eventi per paese (fonti aperte, giro del 23/12/2026)
+
+- 🇪🇸 **Spagna, agende comunali di Madrid e Barcellona**: **utilità bassa**, nessun importatore. I dati sono in CC BY 4.0, ma il robots.txt di tutti e due i portali vieta ai programmi i download dei file e l'API (Madrid: `/dataset/*/resource/*/download`, `/api/`; Barcellona: `/data/dataset/*/download`, `/data/api*`). Quindi non si leggono da programma e non si contano. In più sono agende di centri culturali, dove gli eventi con animali sono rari.
+- 🇫🇷 **Francia, OpenAgenda**: gli eventi delle agende pubbliche sono sotto Licence Ouverte 2.0. Si leggono solo dall'API, con una chiave che crea il proprietario.
+- 🇺🇸 **Stati Uniti, NYC Open Data**: i termini non vietano la lettura automatica, ma il portale non ha un calendario di eventi con animali: utilità bassa.
