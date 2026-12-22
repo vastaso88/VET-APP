@@ -71,6 +71,25 @@ export function bindRig(svg, pet) {
   if (pad) svg.setAttribute('viewBox',[-pad/2,-pad,512+pad,512+pad].join(' '));
   const head = joint(parts.head), torso = joint(parts.torso);
   const collar = parts.collar && joint(parts.collar);
+  const features = bindFeatures(parts,pet,prefix);
+  let last = {};
+  return pose => {
+    const {breath,tilt} = pose;
+    const angle = tilt * (dog ? 13 : 10);
+    if (last.breath !== breath) {
+      const expansion = breath && 'scale('+(1+.026*breath)+' '+(1+.016*breath)+')';
+      torso(expansion);
+      collar?.(expansion);
+    }
+    if (last.tilt !== tilt || last.breath !== breath)
+      head((angle || breath) && 'translate(0 '+(-3*breath)+') rotate('+angle+' 0 42)');
+    features(pose);
+    last = pose;
+  };
+}
+
+export function bindFeatures(parts,pet,prefix) {
+  const dog = pet.species === 'dog';
   const eyes = sides.map(side => bindEye(parts,side,prefix,pet));
   const ears = sides.map(side => {
     const rotate = joint(parts['ear'+suffix(side)]);
@@ -84,15 +103,8 @@ export function bindRig(svg, pet) {
   const tail = bindTail(parts['tail.base']);
   let last = {};
   return pose => {
-    const {breath,tilt,left,right,blink,gazeX,gazeY,sweep,tip} = pose;
+    const {tilt,left,right,blink,gazeX,gazeY,sweep,tip} = pose;
     const angle = tilt * (dog ? 13 : 10);
-    if (last.breath !== breath) {
-      const expansion = breath && 'scale('+(1+.026*breath)+' '+(1+.016*breath)+')';
-      torso(expansion);
-      collar?.(expansion);
-    }
-    if (last.tilt !== tilt || last.breath !== breath)
-      head((angle || breath) && 'translate(0 '+(-3*breath)+') rotate('+angle+' 0 42)');
     if (last.left !== left || last.right !== right || last.tilt !== tilt)
       ears.forEach(ear => ear(pose,angle));
     if (last.blink !== blink || last.gazeX !== gazeX || last.gazeY !== gazeY)
@@ -143,9 +155,17 @@ export function inspect(svg, pet, options) {
     add('ear'+id,'head',true);
     add('eye'+id,'head');
     add('shoulder'+id,'chest');
-    add('paw'+id,'shoulder'+id);
     add('haunch'+id,'pelvis');
-    add('hindPaw'+id,'haunch'+id);
+    if (svg.hasAttribute('data-profile')) {
+      add('elbow'+id,'shoulder'+id,true);
+      add('paw'+id,'elbow'+id);
+      add('knee'+id,'haunch'+id,true);
+      add('hock'+id,'knee'+id,true);
+      add('hindPaw'+id,'hock'+id);
+    } else {
+      add('paw'+id,'shoulder'+id);
+      add('hindPaw'+id,'haunch'+id);
+    }
   }
   add('tail.base','pelvis',true);
   add('tail.mid','tail.base',true,tailPoint(129,-38),'tail.base');

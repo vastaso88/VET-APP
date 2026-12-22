@@ -176,6 +176,7 @@ $('fields').onclick = e => {
   const button = e.target.closest('button');
   if (!button) return;
   const data = button.dataset;
+  if (data.pose) player.showPose(data.pose);
   if (data.field) selectField(data.field,data.key);
   if (data.markKey) { selected = data.markKey; refresh(); }
   switch (data.action) {

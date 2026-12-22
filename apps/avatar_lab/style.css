@@ -301,3 +301,5 @@ select { background:var(--surface); max-width:100% }
   #player select { font-size:12px; padding-inline:0 }
   #tabs button { font-size:11px }
 }
+.stills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px }
+.stills button { padding:0 10px; min-height:34px; font-size:14px }
