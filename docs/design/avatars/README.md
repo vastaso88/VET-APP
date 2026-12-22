@@ -6,7 +6,9 @@ Base verificata [Francesco, c2d0f200](https://github.com/vastaso88/VET-APP/tree/
 
 Il primo traguardo è far riconoscere a una persona il proprio gatto tra altri gatti simili, anche quando il ritratto è piccolo e il nome è coperto. Il secondo è conservare quella somiglianza mentre si muove. Un gatto bianco con una macchia sull'occhio destro deve restare quel gatto in ogni posa, anche quando si gira.
 
-Questo dossier definisce il progetto. Il ramo contiene documentazione, uno schema sperimentale e tre esempi sintetici. Il laboratorio, i disegni SVG di produzione, le animazioni, l'editor e l'integrazione con l'app sono ancora da realizzare. Nessuna scelta di libreria, data di rilascio o modifica alla gestione dei dati è approvata da questi documenti.
+**Aggiornamento · Milestone 1.** È disponibile il [laboratorio statico](../../../apps/avatar_lab/README.md). Vedi [09 · Implementazione, controlli e ripresa](09_laboratorio.md) per i risultati e i limiti del prototipo.
+
+**Situazione all'apertura del dossier (547028c0).** Il ramo conteneva documentazione, uno schema sperimentale e tre esempi sintetici. Il laboratorio, i disegni SVG di produzione, le animazioni, l'editor e l'integrazione con l'app erano ancora da realizzare. Nessuna scelta di libreria, data di rilascio o modifica alla gestione dei dati è approvata da questi documenti.
 
 ## Da dove ripartire
 

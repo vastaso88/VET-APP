@@ -44,6 +44,10 @@ Per il cane provare per prime due conformazioni molto diverse, con orecchie e pr
 
 Riutilizzare il formato dei parametri generali, il controllo del tempo, le preferenze di accessibilità e le prove di isolamento. Definire per ciascuna specie le sue parti, i gesti plausibili e i limiti di compatibilità. Conservare le figure di specie finché non esiste un'alternativa verificata.
 
+## Prima implementazione · 22 dicembre 2026
+
+D04–D07 hanno una prima realizzazione statica nel [laboratorio](09_laboratorio.md). D09 resta aperta per Flutter, D10 per i profili reali. Il salvataggio locale riguarda esclusivamente ricette sintetiche. La prossima verifica è AV-02 sui ritratti generati. Le indicazioni iniziali qui sotto documentano il punto di partenza.
+
 ## Riprendere dopo una pausa
 
 1. Verificare il ramo di destinazione e le regole aggiornate. Confrontare [la base iniziale](https://github.com/vastaso88/VET-APP/commit/c2d0f200a40ab7ff08c99a993f1bafb5512d0368) con il codice attuale dei componenti elencati in [05](05_architettura_flutter.md).

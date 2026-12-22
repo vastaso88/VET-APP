@@ -24,6 +24,10 @@ Le tappe seguenti sono proposte di lavoro, non attività già eseguite o impegni
 | AV-10 | Integrazione facoltativa · prima una sola superficie di Quokka | AV-09 e decisione sui dati | Prova reversibile, parità con il percorso foto e verifica di accessibilità |
 | AV-11 | Valutazioni future separate · altre specie, famiglie, contesto | Esito della prima integrazione | Un esperimento per volta, motivazione e criterio di arresto propri |
 
+### Avanzamento della Milestone 1 · 22 dicembre 2026
+
+[Registro, prove e istruzioni](09_laboratorio.md). AV-01 dispone di tavole statiche nei due temi e sette misure. AV-02 ha una verifica tecnica dei lati e un confronto anonimo, resta aperta la prova con cinque persone. AV-03 è verificata nel laboratorio. Per AV-04 e AV-05 sono funzionanti renderer ed editor con ricostruzione A → B. L'accettazione artistica dipende ancora da AV-02. AV-06–11 restano progettate.
+
 **Punto di arresto consigliato.** Se la prova statica non distingue gli individui, fermarsi ad AV-02 e correggere la tavola. Se la parte statica è convincente ma il movimento richiede troppi rifacimenti, considerare una prima versione con ritratti fermi. La pubblicazione generale di Quokka non dipende dall'approvazione di questo laboratorio.
 
 ## Prova di riconoscimento
