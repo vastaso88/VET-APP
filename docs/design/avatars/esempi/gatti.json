@@ -1,0 +1,146 @@
+[
+  {
+    "schemaVersion": 1,
+    "catalogVersion": "cat.1",
+    "species": "cat",
+    "body": "slender",
+    "fur": "short",
+    "head": "wedge",
+    "ears": {
+      "left": {
+        "shape": "high",
+        "notch": false
+      },
+      "right": {
+        "shape": "high",
+        "notch": false
+      }
+    },
+    "eyes": {
+      "left": "sage",
+      "right": "sage"
+    },
+    "coat": {
+      "base": "ink",
+      "bib": "slim",
+      "blaze": "thin",
+      "marks": [
+        {
+          "shape": "sock",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        },
+        {
+          "shape": "sock",
+          "side": "right",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "slim",
+      "tone": "ink",
+      "tip": "contrast"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "catalogVersion": "cat.1",
+    "species": "cat",
+    "body": "compact",
+    "fur": "short",
+    "head": "round",
+    "ears": {
+      "left": {
+        "shape": "round",
+        "notch": false
+      },
+      "right": {
+        "shape": "round",
+        "notch": false
+      }
+    },
+    "eyes": {
+      "left": "sage",
+      "right": "sage"
+    },
+    "coat": {
+      "base": "paper",
+      "bib": "none",
+      "blaze": "none",
+      "marks": [
+        {
+          "shape": "eye_patch",
+          "side": "right",
+          "x": -2,
+          "y": 0,
+          "scale": 105
+        },
+        {
+          "shape": "flank_oval",
+          "side": "left",
+          "x": 3,
+          "y": 2,
+          "scale": 110
+        }
+      ]
+    },
+    "tail": {
+      "shape": "curved",
+      "tone": "ink",
+      "tip": "solid"
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "catalogVersion": "cat.1",
+    "species": "cat",
+    "body": "stocky",
+    "fur": "long",
+    "head": "tufted",
+    "ears": {
+      "left": {
+        "shape": "short",
+        "notch": true
+      },
+      "right": {
+        "shape": "short",
+        "notch": false
+      }
+    },
+    "eyes": {
+      "left": "sage",
+      "right": "sage"
+    },
+    "coat": {
+      "base": "ink",
+      "bib": "ruff",
+      "blaze": "none",
+      "marks": [
+        {
+          "shape": "half_muzzle",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        },
+        {
+          "shape": "sock",
+          "side": "right",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "plume",
+      "tone": "ink",
+      "tip": "solid"
+    }
+  }
+]

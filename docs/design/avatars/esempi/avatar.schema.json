@@ -1,0 +1,246 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quokka • Avatar di gatto, proposta di laboratorio v1",
+  "description": "Un singolo aspetto sintetico. I lati sono anatomici. Le regole di composizione sono in 06_dati_e_versioni.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "catalogVersion",
+    "species",
+    "body",
+    "fur",
+    "head",
+    "ears",
+    "eyes",
+    "coat",
+    "tail"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "catalogVersion": {
+      "const": "cat.1"
+    },
+    "species": {
+      "const": "cat"
+    },
+    "body": {
+      "type": "string",
+      "enum": [
+        "slender",
+        "compact",
+        "stocky"
+      ]
+    },
+    "fur": {
+      "type": "string",
+      "enum": [
+        "short",
+        "long"
+      ]
+    },
+    "head": {
+      "type": "string",
+      "enum": [
+        "wedge",
+        "round",
+        "tufted"
+      ]
+    },
+    "ears": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shape",
+            "notch"
+          ],
+          "properties": {
+            "shape": {
+              "type": "string",
+              "enum": [
+                "high",
+                "round",
+                "short"
+              ]
+            },
+            "notch": {
+              "type": "boolean"
+            }
+          }
+        },
+        "right": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shape",
+            "notch"
+          ],
+          "properties": {
+            "shape": {
+              "type": "string",
+              "enum": [
+                "high",
+                "round",
+                "short"
+              ]
+            },
+            "notch": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "eyes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "type": "string",
+          "enum": [
+            "sage",
+            "deep_sage"
+          ]
+        },
+        "right": {
+          "type": "string",
+          "enum": [
+            "sage",
+            "deep_sage"
+          ]
+        }
+      }
+    },
+    "coat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "bib",
+        "blaze",
+        "marks"
+      ],
+      "properties": {
+        "base": {
+          "type": "string",
+          "enum": [
+            "ink",
+            "paper"
+          ]
+        },
+        "bib": {
+          "type": "string",
+          "enum": [
+            "none",
+            "slim",
+            "ruff"
+          ]
+        },
+        "blaze": {
+          "type": "string",
+          "enum": [
+            "none",
+            "thin",
+            "wide"
+          ]
+        },
+        "marks": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "shape",
+              "side",
+              "x",
+              "y",
+              "scale"
+            ],
+            "properties": {
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "eye_patch",
+                  "half_muzzle",
+                  "flank_oval",
+                  "sock"
+                ]
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "x": {
+                "type": "integer",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "y": {
+                "type": "integer",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "scale": {
+                "type": "integer",
+                "minimum": 80,
+                "maximum": 120
+              }
+            }
+          }
+        }
+      }
+    },
+    "tail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape",
+        "tone",
+        "tip"
+      ],
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": [
+            "slim",
+            "curved",
+            "plume"
+          ]
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "ink",
+            "paper"
+          ]
+        },
+        "tip": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "contrast"
+          ]
+        }
+      }
+    }
+  }
+}
