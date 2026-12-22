@@ -28,6 +28,7 @@ ReminderEntry _course() => ReminderEntry(
     );
 
 void main() {
+  displayFormatTests();
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AppLocaleHolder.current = const Locale('it');
@@ -112,5 +113,40 @@ void main() {
     await tester.pumpAndSettle();
     final text = formatDateForInput(day);
     expect(find.widgetWithText(TextFormField, text), findsOneWidget);
+  });
+}
+
+void displayFormatTests() {
+  group('titles and times follow the language (collaudo 22/12)', () {
+    test('the day title is written by intl, with the right capitals, in all five languages',
+        () {
+      final day = DateTime(2026, 12, 31);
+      final expected = {
+        'it': 'Giovedì 31 dicembre',
+        'en': 'Thursday, December 31',
+        'es': 'Jueves, 31 de diciembre',
+        'fr': 'Jeudi 31 décembre',
+        'de': 'Donnerstag, 31. Dezember',
+      };
+      expected.forEach((code, text) {
+        AppLocaleHolder.current = Locale(code);
+        expect(formatAppWeekdayDayMonth(day), text, reason: code);
+      });
+    });
+
+    test('US English writes AM/PM, unless the phone is on 24 h; the others write 24 h', () {
+      AppLocaleHolder.current = const Locale('en');
+      appDevicePrefers24Hour = false;
+      expect(formatDisplayTime(13, 30), matches(RegExp(r'^1:30\s?PM$')));
+      expect(appUses12HourClock(), isTrue);
+      appDevicePrefers24Hour = true;
+      expect(formatDisplayTime(13, 30), '13:30');
+      appDevicePrefers24Hour = false;
+      for (final code in ['it', 'es', 'fr', 'de']) {
+        AppLocaleHolder.current = Locale(code);
+        expect(formatDisplayTime(9, 5), '09:05', reason: code);
+        expect(formatDoseTimesForDisplay(['08:00', '20:00']), '08:00, 20:00');
+      }
+    });
   });
 }

@@ -29,6 +29,36 @@ DateFormat appDateFormat(String pattern) {
 /// `formatAppDate(date, 'd MMM y')` → "5 mag 2021".
 String formatAppDate(DateTime date, String pattern) => appDateFormat(pattern).format(date);
 
+/// True when the phone is set to the 24-hour clock; the app writes it from
+/// MediaQuery (app.dart), so a US-English phone on 24 h shows "13:30".
+bool appDevicePrefers24Hour = false;
+
+/// Whether times are shown with AM/PM: the language writes them so (US English)
+/// and the phone is not set to the 24-hour clock.
+bool appUses12HourClock() {
+  if (appDevicePrefers24Hour) return false;
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  return (DateFormat.jm(appIntlLocale).pattern ?? '').contains('a');
+}
+
+/// A time of day as the owner reads it: "13:30", or "1:30 PM" where the language
+/// and the phone use the 12-hour clock. What is stored stays "HH:mm".
+String formatDisplayTime(int hour, int minute) {
+  if (!appUses12HourClock()) {
+    return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+  }
+  return DateFormat.jm(appIntlLocale).format(DateTime(2000, 1, 1, hour, minute));
+}
+
+/// Stored dose times ("08:00") written for display, joined by ", ".
+String formatDoseTimesForDisplay(List<String> times) {
+  return times.map((time) {
+    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(time.trim());
+    if (match == null) return time;
+    return formatDisplayTime(int.parse(match.group(1)!), int.parse(match.group(2)!));
+  }).join(', ');
+}
+
 /// Month names of the app language, January first: "gen" … "dic".
 List<String> appShortMonths() => appDateFormat('MMM').dateSymbols.SHORTMONTHS;
 

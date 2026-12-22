@@ -916,22 +916,27 @@ void main() {
       expect(tester.widget<HomeDayChip>(chip(27)).markers, hasLength(5));
     });
 
-    testWidgets('today is a solid accent block with paper text', (tester) async {
+    testWidgets('today: only its number sits on a low accent pill, columns stay equally tall',
+        (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla]);
       await tester.pumpWidget(_home());
       await _load(tester);
 
-      final block = tester.widget<Container>(
-        find.descendant(of: chip(25), matching: find.byType(Container)).first,
-      );
-      expect((block.decoration! as BoxDecoration).color, AppColors.primary);
+      final pill = tester.widget<Container>(find
+          .ancestor(of: find.descendant(of: chip(25), matching: find.text('25')),
+              matching: find.byType(Container))
+          .first);
+      expect((pill.decoration! as BoxDecoration).color, AppColors.primary);
       final number = tester.widget<Text>(find.descendant(of: chip(25), matching: find.text('25')));
       expect(number.style?.color, AppColors.surface);
-      final other = tester.widget<Container>(
-        find.descendant(of: chip(26), matching: find.byType(Container)).first,
-      );
-      expect(other.decoration, isNull);
+      final other = tester.widget<Text>(find.descendant(of: chip(26), matching: find.text('26')));
+      expect(other.style?.color, isNot(AppColors.surface));
+      // The accent is the number's pill only: no taller than a plain number.
+      expect(tester.getSize(find.ancestor(
+              of: find.descendant(of: chip(25), matching: find.text('25')),
+              matching: find.byType(Container)).first).height,
+          lessThan(tester.getSize(chip(25)).height / 2));
     });
 
     testWidgets('today: its activities by time, with the animal', (tester) async {
@@ -1019,7 +1024,7 @@ void main() {
       expect(find.byType(RemindersListPage), findsOneWidget);
       // Calendar view, on that day: its own reminder is listed under the grid.
       expect(find.byKey(const ValueKey('reminders-month-today')), findsOneWidget);
-      expect(find.text('Sabato 28 Novembre'), findsOneWidget);
+      expect(find.text('Sabato 28 novembre'), findsOneWidget);
     });
 
     testWidgets('the summary counts as many days as the strip shows, and says one (F3)',

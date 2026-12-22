@@ -17,6 +17,7 @@ import '../../data/reminders_repository.dart';
 import '../../domain/clock_time.dart';
 import '../../domain/reminder_category.dart';
 import '../widgets/reminder_category_picker.dart';
+import '../../../../../l10n/date_formats.dart';
 import 'clock_time_picker.dart';
 import 'reminder_page_parts.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -369,7 +370,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   label: context.l10n.remindersFieldTime,
                   child: PickerField(
                     icon: Icons.schedule_rounded,
-                    text: formatClockTime(_time.hour, _time.minute),
+                    text: formatDisplayTime(_time.hour, _time.minute),
                     onTap: _pickTime,
                     // Narrow, next to the date: no arrow to squeeze the value.
                     trailing: null,

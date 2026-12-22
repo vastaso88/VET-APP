@@ -4,6 +4,7 @@ import '../../pets/domain/pet_models.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
+import '../../../l10n/date_formats.dart';
 import '../../reminders/domain/clock_time.dart';
 import 'memory_notifications.dart';
 
@@ -289,7 +290,7 @@ Iterable<PlannedNotification> _eventNotifications(
 ) sync* {
   final l10n = appL10n;
   for (final at in reminderOccurrences(reminder, until)) {
-    final time = formatClockTime(at.hour, at.minute);
+    final time = formatDisplayTime(at.hour, at.minute);
     yield PlannedNotification(
       at: at,
       title: reminder.title,
@@ -352,7 +353,7 @@ Iterable<PlannedNotification> _courseNotifications(
         body: course.doseTimes.isEmpty
             ? l10n.notificationsMedicineDayBody(course.title, day + 1, days)
             : l10n.notificationsMedicineDoseBody(
-                course.title, formatClockTime(time.hour, time.minute)),
+                course.title, formatDisplayTime(time.hour, time.minute)),
         category: NotificationCategory.medicines,
         payload: '$kCoursePayloadPrefix${course.id}',
         petId: petId,

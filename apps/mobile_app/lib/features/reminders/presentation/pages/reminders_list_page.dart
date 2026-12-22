@@ -423,9 +423,6 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
   /// "Gennaio" … "Dicembre" in the app language.
   static List<String> _monthNames() => appLongMonths().map(_capitalized).toList();
 
-  /// "Lunedì" … "Domenica" in the app language (Monday first).
-  static List<String> _weekdayNames() => appLongWeekdaysMondayFirst().map(_capitalized).toList();
-
   /// One-letter weekday headers, Monday first ("L", "M", "M", "G", "V", "S", "D").
   static List<String> _mondayFirstLabels() => appWeekdayHeaderLabels();
 
@@ -592,7 +589,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
 
   String _selectedDayLabel(DateTime day) {
     if (isSameDay(day, DateTime.now())) return context.l10n.remindersTodayCapitalized;
-    return '${_weekdayNames()[day.weekday - 1]} ${day.day} ${_monthNames()[day.month - 1]}';
+    return formatAppWeekdayDayMonth(day);
   }
 }
 

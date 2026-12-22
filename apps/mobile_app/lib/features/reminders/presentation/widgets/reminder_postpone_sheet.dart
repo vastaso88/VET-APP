@@ -10,7 +10,6 @@ import '../../../../shared/date/calendar_days.dart';
 import '../../../notifications/application/notification_availability.dart';
 import '../../../notifications/domain/notification_plan.dart';
 import '../../data/reminders_repository.dart';
-import '../../domain/clock_time.dart';
 import '../../domain/reminder_postponement.dart';
 import 'clock_time_picker.dart';
 
@@ -46,7 +45,7 @@ Future<bool> _alertsCanRing(ReminderEntry reminder) =>
 
 /// "15:23" today, "gio 26 nov, 09:00" any other day.
 String postponeMomentLabel(DateTime at, DateTime now) {
-  final time = formatClockTime(at.hour, at.minute);
+  final time = formatDisplayTime(at.hour, at.minute);
   if (isSameDay(at, now)) return time;
   return '${formatAppDate(at, 'EEE')} ${formatAppDate(at, 'd MMM')}, $time';
 }

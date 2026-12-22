@@ -1236,14 +1236,12 @@ class _StepperRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.body
                       .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
-                Text(subtitle,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
+                // Whole, never cut with dots: the row grows with the text.
+                Text(subtitle, style: AppTextStyles.bodySmall),
               ],
             ),
           ),

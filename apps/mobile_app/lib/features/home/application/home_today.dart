@@ -2,6 +2,7 @@ import '../../../shared/date/calendar_days.dart';
 import '../../notifications/domain/notification_plan.dart';
 import '../../pets/domain/pet_models.dart';
 import '../../reminders/data/reminders_repository.dart';
+import '../../../l10n/date_formats.dart';
 import '../../reminders/domain/clock_time.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../reminders/domain/reminder_calendar.dart';
@@ -139,10 +140,10 @@ int homeMinuteOfDay(ReminderEntry reminder) {
 
 /// "11:00", the dose times of a course, or nothing for an all-day activity.
 String homeTimeLabel(ReminderEntry reminder) {
-  if (reminder.doseTimes.isNotEmpty) return reminder.doseTimes.join(', ');
+  if (reminder.doseTimes.isNotEmpty) return formatDoseTimesForDisplay(reminder.doseTimes);
   final due = reminder.dueAt;
   if (due.hour == 0 && due.minute == 0) return '';
-  return formatClockTime(due.hour, due.minute);
+  return formatDisplayTime(due.hour, due.minute);
 }
 
 /// Whether [reminder] falls on the day after [now] (for «Domani, 08:00»).

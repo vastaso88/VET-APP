@@ -6,7 +6,6 @@ import '../../../shared/date/calendar_days.dart';
 import '../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../data/reminders_repository.dart';
 import '../presentation/reminder_category_labels.dart';
-import 'clock_time.dart';
 import 'relative_date.dart';
 
 /// Icon, type label, date/progress label, and urgency tone for a
@@ -85,7 +84,7 @@ class ReminderPresentation {
       // "Giorno 2 di 4 · 08:00, 20:00": what is to be done that day.
       dateLabel = reminder.doseTimes.isEmpty
           ? dayLabel
-          : '$dayLabel · ${reminder.doseTimes.join(', ')}';
+          : '$dayLabel · ${formatDoseTimesForDisplay(reminder.doseTimes)}';
       tone = dayNumber == duration ? DashboardTone.warning : DashboardTone.primary;
     }
 
@@ -93,7 +92,7 @@ class ReminderPresentation {
       icon: reminder.effectiveCategory.icon,
       kindLabel: reminder.doseTimes.isEmpty
           ? appL10n.remindersKindCourse(duration)
-          : appL10n.remindersKindCourseWithTimes(duration, reminder.doseTimes.join(', ')),
+          : appL10n.remindersKindCourseWithTimes(duration, formatDoseTimesForDisplay(reminder.doseTimes)),
       dateLabel: dateLabel,
       tone: tone,
     );
@@ -102,7 +101,7 @@ class ReminderPresentation {
   /// "Domani · 15:30"; date-only reminders (midnight) keep just the day.
   static String _withTime(String dayLabel, DateTime dueAt) {
     if (dueAt.hour == 0 && dueAt.minute == 0) return dayLabel;
-    return '$dayLabel · ${formatClockTime(dueAt.hour, dueAt.minute)}';
+    return '$dayLabel · ${formatDisplayTime(dueAt.hour, dueAt.minute)}';
   }
 
   static DashboardTone _urgencyTone(DateTime dueAt, DateTime startOfToday) {

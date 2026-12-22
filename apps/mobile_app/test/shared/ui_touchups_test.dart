@@ -143,7 +143,7 @@ void main() {
     });
   }
 
-  testWidgets('today in the Home calendar is a solid accent block, in both themes', (tester) async {
+  testWidgets('today in the Home calendar: its number on a solid accent pill, in both themes', (tester) async {
     Widget chip(ThemeData theme) => _app(
           Scaffold(
             body: HomeDayChip(
@@ -157,7 +157,7 @@ void main() {
         );
     BoxDecoration today() => tester
         .widget<Container>(
-          find.descendant(of: find.byType(HomeDayChip), matching: find.byType(Container)).first,
+          find.ancestor(of: find.text('19'), matching: find.byType(Container)).first,
         )
         .decoration! as BoxDecoration;
 

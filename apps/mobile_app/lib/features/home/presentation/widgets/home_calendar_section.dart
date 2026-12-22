@@ -309,12 +309,6 @@ class HomeDayChip extends StatelessWidget {
         child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         margin: const EdgeInsets.symmetric(horizontal: 1),
-        decoration: isToday
-            ? BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppRadii.medium),
-              )
-            : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -325,11 +319,20 @@ class HomeDayChip extends StatelessWidget {
                 style: AppTextStyles.bodySmall.copyWith(
                   fontSize: 13,
                   height: 1.3,
-                  color: isToday ? AppColors.surface : null,
                 ),
               ),
             // The 1st says its month ("1 gen"), so a new month starts visibly.
-            FittedBox(
+            // Today: only the number sits on the accent, a low pill, so every
+            // column keeps the same height.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              decoration: isToday
+                  ? BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    )
+                  : null,
+              child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 day.day == 1 ? '1 ${DateFormat.MMM(appIntlLocale).format(day)}' : '${day.day}',
@@ -341,6 +344,7 @@ class HomeDayChip extends StatelessWidget {
                   height: 1.35,
                 ),
               ),
+            ),
             ),
             const SizedBox(height: 3),
             // The animal's initial in a ring of its colour (or how many, on a
