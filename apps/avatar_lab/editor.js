@@ -256,7 +256,8 @@ $('figure').onpointerdown = e => {
   player.pause();
   const inverse = mark.parentElement.getScreenCTM().inverse();
   // Paw marks are authored in a reflected parent, with x positive screen-right.
-  const mirror = inverse.a < 0 ? -1 : 1;
+  // A head rotating past 90° still has a positive determinant.
+  const mirror = inverse.a*inverse.d-inverse.b*inverse.c < 0 ? -1 : 1;
   drag = {id:e.pointerId, x:e.clientX, y:e.clientY, inverse,
     dx:Number(mark.dataset.width)*mirror/100, dy:Number(mark.dataset.height)/100};
   selected = mark.dataset.mark;

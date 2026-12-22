@@ -1,3 +1,4 @@
+import {purrControl} from '#lab/purr';
 import {actions,action} from '#lab/actions';
 import {poses} from '#lab/posture';
 import {bindProfile} from '#lab/profile';
@@ -22,7 +23,18 @@ export function createPlayer() {
     for (const [key,{label}] of Object.entries(group)) section.append(new Option(label,key));
     clip.add(section);
   }
-  clip.value = 'idle';
+  clip.value = reduced.matches ? 'idle' : 'life';
+  const sound = purrControl($('sound'));
+  function labels() {
+    const cats = targets.filter(scene=>scene.pet.species==='cat').length;
+    const label = cats===0 ? 'Coccole' : cats===targets.length ? 'Fusa' : 'Fusa e coccole';
+    clip.querySelector('[value=cuddle]').textContent = label;
+    for (const key of $('shortcuts').children) {
+      if (key.dataset.clip==='cuddle') key.textContent=cats?'Fusa':'Coccole';
+      key.ariaPressed = String(clip.value===key.dataset.clip);
+    }
+    $('sound').hidden = !cats || !['cuddle','life'].includes(clip.value);
+  }
   const duration = () => (actions[clip.value] ?? clips[clip.value]).duration;
   function bind(scene) {
     const active = clip.value in actions;
@@ -43,13 +55,19 @@ export function createPlayer() {
       const pose = (scene.active ? action : sample)(clip.value,time,species);
       if (transition) {
         const previous = transition[species];
-        const weight = 1-smooth(transition.elapsed/.16);
-        for (const key of Object.keys(pose)) pose[key] = previous[key]*weight;
+        const weight = 1-smooth(transition.elapsed/transition.duration);
+        for (const key of new Set([...Object.keys(pose),...Object.keys(previous)])) {
+          if (key==='ball') continue;
+          if (key==='phase') pose.phase = pose.phase ?? previous.phase;
+          else pose[key] = (previous[key]??0)*weight+(pose[key]??0)*(1-weight);
+        }
       }
       scene.apply(pose);
       scene.overlay?.(pose);
       scene.pose = pose;
     }
+    const audible = playing && visible && !document.hidden && !$('dialog').open && !$('sound').hidden;
+    sound(audible ? Math.max(...targets.map(scene=>scene.pose.purr??0)) : 0);
     timeline.value = time;
     $('elapsed').textContent = seconds(time)+' / '+seconds(duration())+' s';
   }
@@ -60,7 +78,7 @@ export function createPlayer() {
     last = now;
     if (transition) {
       transition.elapsed += dt;
-      if (transition.elapsed >= .16) transition = null;
+      if (transition.elapsed >= transition.duration) transition = null;
     } else {
       time += dt;
       if (time >= duration()) {
@@ -73,6 +91,7 @@ export function createPlayer() {
   }
   function sync() {
     cancelAnimationFrame(pending);
+    sound(0);
     last = undefined;
     if (playing && visible && !document.hidden && !$('dialog').open)
       pending = requestAnimationFrame(tick);
@@ -103,11 +122,11 @@ export function createPlayer() {
     loop.ariaPressed = String(repeat);
   };
   clip.onchange = () => {
-    // Let the old gesture settle before starting even the shortest new gesture.
+    labels();
     transition = null;
-    if (playing && !reduced.matches && time > 0 && clip.value in clips && targets[0]?.active === false) {
+    if (playing && !reduced.matches && time > 0 && targets[0]?.active === (clip.value in actions)) {
       const pose = targets[0].pose;
-      transition = {elapsed:0, dog:pose, cat:pose};
+      transition = {elapsed:0, duration:targets[0].active ? .38 : .16, dog:pose, cat:pose};
       for (const target of targets) transition[target.pet.species] = target.pose;
     }
     time = 0;
@@ -116,6 +135,13 @@ export function createPlayer() {
     loop.ariaPressed = String(clip.value !== 'blink' && repeat);
     paint();
     sync();
+  };
+  $('shortcuts').onclick = e => {
+    const key=e.target.closest('button')?.dataset.clip;
+    if (!key) return;
+    clip.value=key;
+    clip.onchange();
+    if (!playing) { playing=true; update(); }
   };
   reduced.onchange = e => { if (e.matches) pause(); };
   document.addEventListener('visibilitychange',sync);
@@ -137,6 +163,7 @@ export function createPlayer() {
       const svg = drawings[i];
       return {svg,pet,original:svg.cloneNode(true)};
     });
+    labels();
     paint();
     observer.disconnect();
     observer.observe(container);

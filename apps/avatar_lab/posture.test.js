@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {structure, skeleton, ground, restPose, poses} from '#lab/posture';
+import {purrSamples} from '#lab/purr';
 import {action, actions} from '#lab/actions';
 
 const pets=['cani','gatti'].flatMap(file=>JSON.parse(readFileSync(new URL(
@@ -26,4 +27,80 @@ test('POSE-01 • seven landmarks and a continuous return to standing',()=>{
       }
     }
   }
+});
+
+test('WALK-01 • planted toes travel with the floor and at least two feet bear weight',()=>{
+  for (const pet of pets) {
+    const model=structure(pet);
+    const frame=t=>skeleton(model,action('walk',t,pet.species));
+    const delta=1/120;
+    const speed=model.stride*(model.dog?1:1.25);
+    for(let i=0;i<480;i++){
+      const legs=frame(i*delta).legs;
+      const next=frame((i+1)*delta).legs;
+      let contacts=0;
+      for(const [j,leg] of legs.entries()){
+        const [x,y]=leg.points.at(-1), [u,v]=next[j].points.at(-1);
+        const floor=ground-(leg.near?0:6)-13*model.size;
+        assert.ok(y<=floor);
+        if(y===floor) {
+          contacts++;
+          if (v===floor) assert.ok(Math.abs((u-x)/delta-speed)<1e-6);
+        }
+      }
+      assert.ok(contacts>=2);
+    }
+  }
+});
+
+test('ACT-01 • finite geometry, projected extremities and repeatable action loops',()=>{
+  for (const pet of pets) for (const height of [90,110]) {
+    const model=structure({...pet,proportions:{height,width:110,head:110}});
+    for (const [key,{duration}] of Object.entries(actions)) {
+      const points=t=>{
+        const body=skeleton(model,action(key,t,pet.species));
+        return [body.head,body.angle,body.tailAngle,...body.legs.map(l=>[l.points,l.angle])].flat(Infinity);
+      };
+      const start=points(0), last=points(duration);
+      assert.ok(start.every((v,i)=>Math.abs(last[i]-v)<1e-6),key+' '+pet.body);
+      for (let i=0;i<duration*30;i++) {
+        const pose=action(key,i/30,pet.species);
+        assert.ok(points(i/30).every(Number.isFinite));
+        const body=skeleton(model,pose);
+        for (const {points,angle} of body.legs) {
+          const a=angle*Math.PI/180;
+          for (const [x,y] of [[-29,3],[-21,13],[7,13]]) {
+            const toe=points.at(-1)[1]+model.size*(Math.sin(a)*x+Math.cos(a)*y);
+            assert.ok(toe<ground+.01, key+' '+pet.body+' '+i+' '+toe);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('ACT-02 • belly-up paws, kneading, panting and ball impact',()=>{
+  for (const pet of pets) {
+    const model=structure(pet);
+    const frame=(key,t)=>skeleton(model,action(key,t,pet.species));
+    const back=frame('roll',2.52);
+    assert.ok(back.angle < -120);
+    assert.ok(back.legs.every(l=>l.points.at(-1)[1]<l.points[0][1]));
+    const hit=frame('play',1.8);
+    assert.ok(Math.abs(hit.ball.x+19-(hit.legs[3].points.at(-1)[0]-29*model.size))<1);
+    assert.ok(hit.ball.x>frame('play',1.7).ball.x && hit.ball.x>frame('play',1.9).ball.x);
+    const pose=action('cuddle',1.55,pet.species);
+    assert.equal(pose.purr,model.dog?0:1);
+    assert.equal(pose.pant>0,model.dog);
+    assert.equal(pose.knead!==0,!model.dog);
+  }
+});
+
+test('ACT-03 • quiet purr loop with bounded samples and no abrupt edges',()=>{
+  const samples=purrSamples(48000);
+  assert.equal(samples.length,4*48000);
+  assert.equal(Math.abs(samples[0]),0);
+  assert.ok(Math.abs(samples.at(-1))<.001);
+  assert.ok(samples.every(v=>Number.isFinite(v) && Math.abs(v)<1));
+  assert.ok(samples.some(v=>Math.abs(v)>.2));
 });

@@ -1,4 +1,5 @@
 const strokes = {
+  sound: 'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
   play: 'M6 4l13 8-13 8Z',
   pause: 'M8 5v14M16 5v14',
   previous: 'M5 5v14M19 5L9 12l10 7Z',

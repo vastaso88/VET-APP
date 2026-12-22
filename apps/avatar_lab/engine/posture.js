@@ -39,8 +39,16 @@ export function structure(pet) {
   const dog = pet.species === 'dog';
   const long = pet.fur === 'long';
   const length = {athletic:166,low:171,powerful:159,slender:163,compact:150,stocky:157}[pet.body];
-  return {dog,long,length,hip,rise,height:rise*.56, radius:hip*.36+17+(long?4:0),
-    size:paw/29, faceScale:headScale*(dog?.76:.79)};
+  return {dog,long,length,hip,rise,height:rise*.56,stride:rise*.54, radius:hip*.36+17+(long?4:0),
+    size:paw/29, faceScale:headScale*(dog ? .76 : .79)};
+}
+
+// A paw moves with the tracking ground for 62% of a stride. The swing
+// phase matches the contact velocity on both sides of the wrap.
+export function step(phase,front,near) {
+  const cycle=(phase+(near?0:.5)+(front ? .75 : 0))%1;
+  const swing=ramp(cycle,.62,1);
+  return {advance:cycle-.31-swing, lift:Math.sin(Math.PI*swing)**2};
 }
 
 function limb(model,p,anchor,front,near) {
@@ -51,13 +59,38 @@ function limb(model,p,anchor,front,near) {
   const x = anchor[0]+depth*(front?14:12);
   const y = anchor[1]+depth*4;
   const floor = ground-(near?0:6);
-  const footX = x+(front ? -8-fore*56-bow*37 : 6-49*bend);
-  const footY = floor-13*size;
+  let footX = x+(front ? -8-fore*56-bow*37 : 6-49*bend);
+  let footY = floor-13*size;
+  const {walk=0,phase=0,knead=0,roll=0,kick=0}=p;
+  const {advance,lift}=step(phase,front,near);
+  const press=front?Math.max(0,knead*depth):0;
+  footX+=advance*model.stride*walk+16*press;
+  // Tuck before rotating the toes so the leading edge clears the floor.
+  footY-=lift*model.height*.23*walk+21*press+19*size*Math.sin(Math.PI*Math.min(2*roll,1));
+  if (near && front && p.track) {
+    footX=mix(footX,106,p.reach)+16*p.lift;
+    footY=mix(footY,ground-19-4*size,p.reach)-59*p.lift;
+  }
   const ankle = [footX,footY];
-  const elbow = [mix(x,footX,.44)+15+18*bend, mix(y,footY,.5)+8*bend];
-  const knee = [mix(x,footX,.39)-30+18*bend, mix(y,footY,.34)+5*bend];
+  const elbow = [mix(x,footX,.44)+15+18*bend+lift*walk*23, mix(y,footY,.5)+8*bend];
+  const knee = [mix(x,footX,.39)-30+18*bend-lift*walk*18, mix(y,footY,.34)+5*bend];
   const hock = [mix(x,footX,.78)+18-17*bend,mix(y,footY,.72)];
-  return {front,near,points:front ? [[x,y],elbow,ankle] : [[x,y],knee,hock,ankle],angle:0};
+  const points=front ? [[x,y],elbow,ankle] : [[x,y],knee,hock,ankle];
+  if (roll) {
+    // Tuck, lift, then paddle on the back. The two sides reach the floor
+    // at slightly different times as the chest turns over.
+    const u=ramp(roll,near ? .09 : 0,near?1:.88);
+    const pedal=depth*kick*(front?1:-1);
+    const reach=(front?110:117)*(near ? .94 : 1.13);
+    const goal=front?[[x+27,y-49],[x+29+18*pedal,y-reach+25*pedal]]:
+      [[x-42,y-50],[x+6,y-78+13*pedal],[x-11+26*pedal,y-reach+29*pedal]];
+    for (let i=1;i<points.length;i++) {
+      const q=points[i], [a,b]=goal[i-1];
+      q[0]=mix(q[0],a,u)+Math.sin(Math.PI*u)*(front?39:-35);
+      q[1]=mix(q[1],b,u);
+    }
+  }
+  return {front,near,points,angle:roll*(-145+depth*kick*22)-lift*walk*27-press*14};
 }
 
 export function skeleton(model,p) {
@@ -65,13 +98,34 @@ export function skeleton(model,p) {
   const {fore,rear,bow,sit,breath,sleep} = p;
   const chest = [184+29*sit-6*fore,ground-mix(height,radius+4,fore)-4*breath];
   const pelvis = [184+length-37*sit,ground-mix(height+5,radius+3,rear+sit)-6*bow];
-  const hx = chest[0]-49-12*fore+23*sit;
-  const hy = mix(chest[1]-65,ground-119,fore)+sleep*41+bow*24;
-  const head = [hx,Math.min(hy,ground-faceScale*(dog?102:90))];
+  const {walk=0,phase=0,purr=0,roll=0,kick=0,vibration=0}=p;
+  chest[1]+=walk*6*wave(phase*2-.19)-roll*4+vibration;
+  pelvis[1]+=walk*5*wave(phase*2+.24)-roll*3;
+  const sway=wave(phase-.11);
+  const hx=chest[0]-49-12*fore+23*sit-14*walk-23*roll+6*roll*kick+4*sway*walk;
+  const hy=mix(chest[1]-65,ground-119,fore)+sleep*41+bow*24+5*wave(2*phase)*walk
+    +purr*(14+6*breath)+vibration*1.7;
+  const clearance=Math.max(ground-hy,faceScale*(dog?102:90));
+  const head=[hx,ground-mix(clearance,faceScale*(dog?141:151)+3,roll)-5*Math.sin(Math.PI*roll)];
   const legs = [];
   for (const near of [false,true]) for (const front of [false,true])
     legs.push(limb(model,p,front?chest:pelvis,front,near));
-  return {chest,pelvis,head,legs,
-    angle: p.tilt*13+3-18*sleep-3*bow-4*sit,
-    tailAngle:mix(dog?26:-18,7,rear+sit)-19*bow};
+  const ball = p.ball == null ? null : ballPosition(p.ball,model.size);
+  return {chest,pelvis,head,legs,ball,
+    angle: p.tilt*13+3-18*sleep-3*bow-4*sit-159*roll+6*walk,
+    tailAngle:mix(dog?26:-18,7,rear+sit)-19*bow-13*roll+walk*7*sway};
+}
+
+// Incoming bounces decay. The paw reverses the velocity at 1.80 s.
+function ballPosition(t,size) {
+  const contact=106-29*size-19;
+  const dt=t-1.8;
+  const x=contact+(dt<0 ? 98 : -217)*dt;
+  const impacts=[0,.86,1.43,1.8,2.33,2.68];
+  let height=0;
+  for (let i=1;i<impacts.length;i++) {
+    const a=impacts[i-1], b=impacts[i];
+    if (t>=a && t<b) height=400*(t-a)*(b-t);
+  }
+  return {x,y:ground-19-height,angle:x/19*180/Math.PI};
 }

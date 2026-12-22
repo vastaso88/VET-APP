@@ -303,3 +303,21 @@ select { background:var(--surface); max-width:100% }
 }
 .stills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px }
 .stills button { padding:0 10px; min-height:34px; font-size:14px }
+#shortcuts { display:flex; grid-column:1/-1; justify-content:space-between; gap:4px;
+  padding-bottom:6px; border-bottom:1px solid var(--border); margin-bottom:3px }
+#player #shortcuts button { flex:1; padding:0 6px; min-height:32px; border-radius:15px; font-size:14px }
+#player #sound { min-height:28px; min-width:30px }
+#sound[aria-pressed=false] svg { opacity:.62 }
+#player #sound[aria-pressed=false] { position:relative }
+#sound[aria-pressed=false]::after { content:''; position:absolute; width:24px;
+  border-top:2px solid currentColor; transform:rotate(-45deg) }
+#stage.expanded #figure { bottom:162px }
+#stage.expanded :is(.zoom,#inset) { bottom:162px }
+@media (max-width:610px) {
+  #player #shortcuts button { font-size:12px; padding:0 2px }
+  #shortcuts { gap:0 }
+  #player #shortcuts button:first-child { flex:1.16 }
+}
+@media (max-width:370px) {
+  #player #shortcuts button { font-size:11px }
+}

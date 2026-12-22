@@ -18,7 +18,7 @@ function skin(parent,id,tone) {
   const base = add(parent,'path',{fill:tone});
   const paint = add(parent,'g',{'clip-path':'url(#'+id+')'});
   const edge = add(parent,'path',{fill:'none','pointer-events':'none','stroke-width':1.4,
-    'stroke-linejoin':'round',stroke:tone===c.ink ? c.sage : c.inside,opacity:tone===c.ink?.24:.74});
+    'stroke-linejoin':'round',stroke:tone===c.ink ? c.sage : c.inside,opacity:tone===c.ink ? .24 : .74});
   return {paint, draw(d) { for (const node of [silhouette,base,edge]) attr(node,'d',d); }};
 }
 
@@ -67,8 +67,12 @@ function bindLeg(root,pet,model,front,near,marks,id) {
   }
   add(paw,'path',{d:'M-16 12 Q-20 8 -17 5 M-8 12 Q-11 8 -9 5',fill:'none',
     stroke:c.inside,'stroke-width':1.6,'stroke-linecap':'round'});
+  const pads=add(paw,'g',{fill:near?c.nose:c.inside});
+  for (const [cx,cy,r] of [[-2,0,6],[-15,-6,3],[-18,0,3],[-15,6,3]])
+    add(pads,'circle',{cx,cy,r});
   const radii=(front?[23,17,12]:[36,31,16,12]).map(r=>r*size);
-  return ({points,angle}) => {
+  return ({points,angle},roll) => {
+    attr(pads,'opacity',Math.max(0,roll*2-1));
     const [x,y]=points[0];
     const local=points.map(([u,v])=>[u-x,v-y]);
     move(group,[x,y]);
@@ -100,15 +104,17 @@ function bindTrunk(root,pet,model,marks,id) {
   return ({chest:[x,y],pelvis:[u,v]},pose) => {
     const w=Math.hypot(u-x,v-y), angle=Math.atan2(v-y,u-x)*180/Math.PI;
     move(torso,[x,y],'rotate('+angle+')');
+    const shift=pose.roll??0;
     const h=r+2*pose.breath;
+    // Rotate the narrow waist from the ventral to the dorsal edge.
+    const tuck=shift*r*.65;
     const fringe=long ? 'l9 -3 -12 23 10 -3 -8 19' : 'q3 17 -1 36';
-    const d='M0 '+(-h)+' C'+[w*.34,-h+6,w*.64,-r-6,w,-r]+' Q'+[w+r*.87,-r,w+r*.88,-18]+fringe+
+    const d='M0 '+(-h)+' C'+[w*.34,-h+6+tuck,w*.64,-r-6+tuck,w,-r]+' Q'+[w+r*.87,-r,w+r*.88,-18]+fringe+
       ' C'+[w+r*.7,r,w+.1*r,r+2,w-r*.65,r*.75]+
-      ' Q'+[w*.52,r*.48,w*.32,h*.89]+' C'+[-h*.65,h*1.35,-h*.99,h*.32,-h*.91,-12]+
+      ' Q'+[w*.52,r*.48+tuck*.97,w*.32,h*.89]+' C'+[-h*.65,h*1.35,-h*.99,h*.32,-h*.91,-12]+
       ' Q'+[-h*.79,-h,0,-h]+'Z';
     coat.draw(d);
-    const shift=pose.roll??0;
-    move(chest,[-10*pose.fore,30*pose.fore-r*shift],'scale(1 '+(1-.7*shift)+')');
+    move(chest,[-10*pose.fore,30*pose.fore-r*shift*1.6],'scale(1 '+(1-.35*shift)+')');
     for (const {host,near} of flanks) {
       const source=(near?1:-1)*model.hip*.83;
       const cy=near ? -r*shift*1.75 : r*(1.9-1.6*shift);
@@ -124,14 +130,30 @@ export function bindProfile(svg,pet) {
   const prefix=parts.torso.querySelector('clipPath').id.slice(0,-6);
   const features=bindFeatures(parts,pet,prefix);
   const marks=[...svg.querySelectorAll('[data-mark]')];
+  const tongue=add(parts.muzzle,'g',{'pointer-events':'none'});
+  add(tongue,'path',{d:'M-16 30 Q0 35 16 30 L14 49 Q11 62 0 62 Q-12 62 -14 49Z',
+    fill:c.nose,stroke:c.ink,'stroke-width':2.2});
+  add(tongue,'path',{d:'M0 33v15',stroke:c.ink,opacity:.38,'stroke-width':2});
   const model=structure(pet);
   const {faceScale,dog}=model;
   const head=parts.head, tail=parts['tail.base'];
-  attr(svg,'viewBox','-44 -52 600 600');
+  attr(svg,'viewBox','-44 -26 600 510');
   attr(svg,'data-profile','');
   const guides=svg.lastElementChild.localName==='path';
   svg.replaceChildren();
+  const trail=add(svg,'path',{stroke:c.inside,fill:'none','stroke-width':3,'stroke-linecap':'round'});
+  const {stride}=model;
+  let marksOnGround='';
+  for (let x=-stride*8;x<1440;x+=stride)
+    marksOnGround+='M'+x+' 410h27m8 0h4 M'+(x+64)+' 393h13 M'+(x+85)+' 419h8';
+  attr(trail,'d',marksOnGround);
   const shadow=add(svg,'ellipse',{fill:c.ground,opacity:.16,cy:ground-3,ry:12});
+  const ball=part(svg,'ball');
+  const ballShadow=add(ball,'ellipse',{fill:c.ground,opacity:.23,cy:ground,rx:22,ry:4});
+  const toy=add(ball,'g',{});
+  add(toy,'circle',{fill:c.nose,r:19});
+  add(toy,'path',{d:'M-16 -10 Q2 -7 4 -18 M-4 18 Q-2 7 16 10',
+    fill:'none',stroke:c.paper,'stroke-width':3});
   const frame=add(svg,'g',{});
   const root=part(frame,'root'), chest=part(frame,'chest'), pelvis=part(frame,'pelvis');
   const neck=part(frame,'neck');
@@ -153,17 +175,29 @@ export function bindProfile(svg,pet) {
   return pose => {
     const body=skeleton(model,pose);
     const {chest:a,pelvis:b,head:h,angle,tailAngle}=body;
+    attr(ball,'display',body.ball?'inline':'none');
+    if (body.ball) {
+      const {x,y,angle}=body.ball;
+      attr(ballShadow,'cx',x);
+      move(toy,[x,y],'rotate('+angle+')');
+    }
     const mid=(a[0]+b[0])/2;
+    const {pant=0,walk=0,phase=0}=pose;
+    attr(tongue,'display',pant>0?'inline':'none');
+    if (pant) attr(tongue,'transform','translate(0 30) scale(1 '+pant+') translate(0 -30)');
+    attr(trail,'opacity',walk*.46);
+    // The ground travels at the same speed as the paws in contact.
+    if (walk) move(trail,[(phase%1)*stride,0]);
     move(root,[mid,ground]);
     move(chest,a);
     move(pelvis,b);
     move(neck,[mix(a[0],h[0],.48),mix(a[1],h[1],.48)]);
     attr(shadow,'cx',mid-8);
     attr(shadow,'rx',Math.abs(b[0]-a[0])*.5+81+pose.fore*33);
-    move(tail,[b[0]+8,b[1]-12],'rotate('+tailAngle+') scale('+(dog?.8:.93)+')');
+    move(tail,[b[0]+8,b[1]-12],'rotate('+tailAngle+') scale('+(dog ? .8 : .93)+')');
     move(head,h,'rotate('+angle+') scale('+(faceScale*.97)+' '+faceScale+')');
     trunk(body,pose);
-    legs.forEach((draw,i)=>draw(body.legs[i]));
+    legs.forEach((draw,i)=>draw(body.legs[i],pose.roll??0));
     features(pose);
   };
 }

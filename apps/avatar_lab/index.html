@@ -46,6 +46,13 @@
           </div>
         </div>
         <section id="player" aria-label="Animazione">
+          <div id="shortcuts" role="group" aria-label="Azioni rapide">
+            <button data-clip="life">Sequenza</button>
+            <button data-clip="walk">Cammina</button>
+            <button data-clip="roll">Rotola</button>
+            <button data-clip="cuddle">Fusa</button>
+            <button data-clip="rest">Riposa</button>
+          </div>
           <div class="transport">
             <button id="previous" data-icon="previous" title="Fotogramma precedente"></button>
             <button id="play" class="primary" title="Riproduci"></button>
@@ -62,6 +69,7 @@
           <button id="loop" data-icon="loop" aria-pressed="true" title="Ripeti in ciclo"></button>
           <div class="track">
             <input id="timeline" type="range" min="0" step=".001" value="0" aria-label="Tempo in secondi">
+            <button id="sound" hidden data-icon="sound" aria-pressed="false" title="Audio delle fusa"></button>
             <span id="elapsed"></span>
           </div>
         </section>

@@ -162,6 +162,7 @@ def motion(page: Page) -> None:
     page.emulate_media(reduced_motion="no-preference")
     page.reload()
     page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0.1")
+    assert page.input_value("#clip") == "life"
     page.click("#files")
     paused = page.input_value("#timeline")
     page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -199,6 +200,60 @@ def motion(page: Page) -> None:
       return [before,resumed,elapsed()];
     }""")
     assert times == [0.3, 0.3, 0.5]
+    page.reload()
+
+
+def activities(page: Page) -> None:
+    def seek(t: float) -> None:
+        page.locator("#timeline").evaluate(
+            "(el,v)=>{ el.value=v; el.dispatchEvent(new Event('input')) }", t
+        )
+
+    page.click('[data-tab="rig"]')
+    for pose in ["stand", "crouch", "down", "sleep", "awake", "bow", "sit"]:
+        page.click(f'[data-pose="{pose}"]')
+        assert page.get_attribute("#play", "aria-label") == "Riproduci"
+        assert page.locator("#figure svg[data-profile]").count() == 1
+        assert page.locator('#figure [data-part^="hock."]').count() == 2
+    page.check('[data-inspect="bones"]')
+    page.check('[data-inspect="pivots"]')
+    page.click('[data-clip="walk"]')
+    assert page.get_attribute("#play", "aria-label") == "Pausa"
+    seek(0.62)
+    page.screenshot(path=OUT / "camminata.png", full_page=True)
+    page.uncheck('[data-inspect="legs"]')
+    assert page.locator('#figure [data-part="hindPaw.L"]').is_hidden()
+    page.click('[data-action="restore"]')
+    page.click("#compare")
+    page.click('[data-clip="roll"]')
+    seek(2.52)
+    assert page.locator(".study svg[data-profile]").count() == 3
+    assert page.locator(".sizes svg[data-profile]").count() == 0
+    for species in ["dog", "cat"]:
+        page.click(f'#comparison [data-species="{species}"]')
+        page.locator("#board").screenshot(path=OUT / f"rotolamento-{species}.png")
+        assert page.input_value("#timeline") == "2.52"
+    page.click("#edit")
+    page.click('[data-clip="cuddle"]')
+    page.click("#sound")
+    assert page.get_attribute("#sound", "aria-pressed") == "true"
+    page.click("#sound")
+    assert page.get_attribute("#sound", "aria-pressed") == "false"
+    seek(1.55)
+    page.click('#canvas [data-species="dog"]')
+    assert page.is_hidden("#sound")
+    assert page.inner_text('[data-clip="cuddle"]') == "Coccole"
+    page.select_option("#clip", "play")
+    seek(1.8)
+    assert page.locator('#figure [data-part="ball"]').is_visible()
+    page.select_option("#clip", "idle")
+    assert page.locator("#figure [data-profile]").count() == 0
+    assert page.locator('#figure [data-part="head"]').count() == 1
+    assert page.locator('#figure [data-mark^="sock:"]').count() == 2
+    assert page.evaluate("""() => {
+        const ids = [...document.querySelectorAll('[id]')].map(e=>e.id);
+        return new Set(ids).size === ids.length;
+    }""")
     page.reload()
 
 
@@ -431,6 +486,8 @@ def responsive(page: Page) -> None:
         for tab in ["body", "face", "coat", "marks", "rig"]:
             page.locator(f'[data-tab="{tab}"]').evaluate("el=>el.click()")
             assert page.evaluate("document.body.scrollWidth <= innerWidth"), (width, tab)
+        page.select_option("#clip", "life")
+        assert page.evaluate("document.body.scrollWidth <= innerWidth"), width
         page.click("#compare")
         assert page.evaluate("document.body.scrollWidth <= innerWidth"), width
         page.click("#edit")
@@ -456,6 +513,7 @@ def main() -> None:
         check_canine_bounds(page)
         moving_bounds(page)
         motion(page)
+        activities(page)
         dogs(page)
         page.click('#canvas [data-species="cat"]')
         editor(page)
@@ -471,7 +529,7 @@ def main() -> None:
         page.click('#canvas [data-species="cat"]')
         page.click('[data-base="2"]')
         assert (page.get_attribute("#figure", "aria-label") or "").startswith("Robusto")
-        page.select_option("#clip", "listen")
+        page.select_option("#clip", "life")
         page.click("#play")
         page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0")
         assert not errors, errors[:4]
