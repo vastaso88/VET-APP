@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from packages.shared.config.external_hosts import forbidden_reason
+from packages.shared.config.external_hosts import forbidden_reason, paused_reason
 
 LOG_NAME = "requests.log"
 TURNS_NAME = "ultima_richiesta.json"
@@ -115,9 +115,13 @@ class HostTurns:
 
     def stopped_reason(self, host: str) -> str | None:
         """Why `host` is out: the permanent list first (never contacted),
-        then the hosts stopped by a 403/429 in an earlier run."""
+        then the temporary stops kept in the repository (seen on GitHub too,
+        where .local/ does not exist), then the hosts stopped by a 403/429 in
+        an earlier local run."""
         if permanent := forbidden_reason(host):
             return f"escluso per sempre: {permanent}"
+        if paused := paused_reason(host, datetime.now(UTC).date()):
+            return f"fermato: {paused}"
         reason = self._read(self._stopped_path).get(host)
         return str(reason) if reason is not None else None
 

@@ -189,3 +189,15 @@ def test_municipal_dog_parks_stop_the_host_on_429(
     with pytest.raises(script.HostStoppedError):
         script.download(_dataset(script), tmp_path, _open_gate(tmp_path))
     assert len((tmp_path / "requests.log").read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_hosts_paused_in_the_repository_are_refused_without_the_local_file(
+    tmp_path: Path,
+) -> None:
+    log = _load("request_log")
+    turns = log.HostTurns(tmp_path / "empty")  # as on GitHub: no .local/
+    reason = turns.stopped_reason("dati.comune.milano.it")
+    assert reason is not None and reason.startswith("fermato:") and "22/01/2027" in reason
+    assert "nessuna richiesta finché la riga non viene tolta" in reason  # never lifts by itself
+    assert turns.stopped_reason("www.garanteprivacy.it") is not None
+    assert turns.stopped_reason("risorse.comune.torino.it") is None

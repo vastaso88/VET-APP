@@ -33,6 +33,13 @@ def forbidden_reason(url_or_host: str) -> str | None:
 PAUSED_HOSTS: dict[str, tuple[str, date | None]] = {
     # 403 on 23/12/2026; the retry is made by hand by Normativa, under the same name.
     "garanteprivacy.it": ("riprova manuale di Normativa dal 23/01/2027", None),
+    # 403 on robots.txt on 22/12/2026 (Mappe, municipal dog parks). One retry only, by hand,
+    # same name and pace, allowed from 22/01/2027; if it blocks again the host moves to
+    # FORBIDDEN_HOSTS. No stop lifts by itself.
+    "dati.comune.milano.it": (
+        "HTTP 403 su robots.txt il 22/12/2026; riprova manuale dal 22/01/2027",
+        None,
+    ),
 }
 
 
