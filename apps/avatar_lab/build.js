@@ -1,6 +1,6 @@
 // Bundle local ES modules, design assets and synthetic data for offline file:// use.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-import {resolve} from '#lab/spec';
+import {resolve, dogSchema} from '#lab/spec';
 import {render} from '#lab/render';
 
 process.chdir(import.meta.dirname);
@@ -20,6 +20,7 @@ const faces = [
   return `@font-face{font-family:${family};font-weight:${weight};src:url(${url})}`;
 });
 const recipes = {
+  dogs: JSON.parse(read(examples + 'cani.json')),
   cats: JSON.parse(read(examples + 'gatti.json')),
   schema: JSON.parse(read(examples + 'avatar.schema.json'))
 };
@@ -35,8 +36,10 @@ mkdirSync('.local', {recursive: true});
 writeFileSync('.local/index.html', html);
 
 // Export independent layered examples alongside the editor.
-for (const cat of recipes.cats) {
-  const spec = resolve(cat, recipes.schema);
+const canine = dogSchema(recipes.schema);
+writeFileSync('.local/dog.schema.json', JSON.stringify(canine, null, 2));
+for (const pet of [...recipes.cats, ...recipes.dogs]) {
+  const spec = resolve(pet, pet.species === 'dog' ? canine : recipes.schema);
   const name = '.local/' + spec.body;
   writeFileSync(name + '.svg', render(spec, spec.body));
   writeFileSync(name + '-portrait.svg', render(spec, spec.body + '-portrait', {portrait:true}));

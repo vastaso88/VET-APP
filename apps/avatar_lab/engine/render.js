@@ -1,5 +1,6 @@
 import {sit, direction, suffix} from '#lab/anatomy';
-import {skull, ear, tails, torso, foreleg, legLines, regions, bibs, blazes} from '#lab/geometry';
+import * as feline from '#lab/geometry';
+import * as canine from '#lab/dog';
 import {colors as c, inverse, path, line, surface} from '#lab/materials';
 import {sides, markKey} from '#lab/spec';
 
@@ -24,12 +25,19 @@ function muzzle(small) {
 }
 
 // A caller provides a distinct internal prefix for each instance in one DOM.
-export function render(cat, prefix, {portrait = false, size = 512, guides = false} = {}) {
-  const rig = sit(cat);
+export function render(pet, prefix, {portrait = false, size = 512, guides = false} = {}) {
+  const dog = pet.species === 'dog';
+  const geometry = dog ? canine : feline;
+  const {skull, ear, tails, torso, foreleg, legLines, bibs, blazes} = geometry;
+  const rig = sit(pet);
   const {hip, rise, stance, paw, headScale, anchors} = rig;
-  const {base, bib, blaze, marks} = cat.coat;
-  const long = cat.fur === 'long', small = portrait && size <= 52;
-  const opposite = inverse(base), patches = regions(rig);
+  const {base, bib, blaze, marks} = pet.coat;
+  const long = pet.fur === 'long', small = portrait && size <= 52;
+  const opposite = inverse(base), patches = feline.regions(rig);
+  if (dog) {
+    patches.eye_patch.y = -4;
+    patches.half_muzzle.y = rig.nose + 4;
+  }
   const joint = (name, content, scale = 1) =>
     group(name, `translate(${anchors[name].join(' ')}) scale(${scale})`, content);
   const skin = (name, shape, content, tone = base, outline) =>
@@ -50,20 +58,26 @@ export function render(cat, prefix, {portrait = false, size = 512, guides = fals
   }
 
   function face() {
-    const ears = pair((side, id, d) => {
-      const {inner, outer} = ear(cat.ears[side]);
+    const ears = front => pair((side, id, d) => {
+      const part = pet.ears[side];
+      if ((part.shape === 'folded') !== front) return '';
+      const {inner, outer, crease} = ear(part);
+      const tone = part.tone ?? base;
+      const detail = crease ? line(crease,c.inside,2.4) :
+        path(inner, tone === 'ink' ? c.inside : c.sage);
       return joint('ear' + id, group('auricle' + id, `scale(${d} 1)`,
-        skin('ear' + id, outer, small ? '' : path(inner, base === 'ink' ? c.inside : c.sage))));
+        skin('ear' + id, outer, small ? '' : detail, tone)));
     });
+    const drawEye = dog ? canine.eye : eye;
     const eyes = pair((side, id, d) =>
-      joint('eye' + id, group('lid' + id, `scale(${d} 1)`, eye(cat.eyes[side], small, d))));
-    return ears + skin('skull', skull(cat.head, long),
+      joint('eye' + id, group('lid' + id, `scale(${d} 1)`, drawEye(pet.eyes[side], small, d))));
+    return ears(false) + skin('skull', skull(pet.head, long),
       (blaze === 'none' ? '' : path(blazes[blaze], opposite)) + spots('head')) +
-      eyes + joint('muzzle', muzzle(small));
+      ears(true) + eyes + joint('muzzle', dog ? canine.muzzle(small,pet.head) : muzzle(small));
   }
 
   function body() {
-    const {shape, tone, tip} = cat.tail;
+    const {shape, tone, tip} = pet.tail;
     const tail = joint('tail.base', skin('tail', tails[shape].path,
       tip === 'solid' ? '' : group('tail.tip', 'translate(0 0)', path(tails[shape].tip, inverse(tone))), tone));
     const legs = pair((side, id, d) => {
@@ -75,7 +89,7 @@ export function render(cat, prefix, {portrait = false, size = 512, guides = fals
       group('toes' + id, `scale(${d} 1)`, path(`M${-paw} -27 Q${paw} -33 ${paw} -9 Q${paw} 0 ${paw*.56} 0 H${-paw}Z`, c[base]) +
         line(`M${paw*.57} -1 q1 -6 -3 -9`, c.inside, 1.8)))));
     const gap = stance - paw*.79;
-    const separation = path(`M0 -63 Q${gap*.5} -23 ${gap+2} 0 H${-gap-2} Q${-gap*.5} -23 0 -63Z`, c.ground, 'opacity=".47"');
+    const separation = path(`M0 ${dog ? -44 : -63} Q${gap*.5} -23 ${gap+2} 0 H${-gap-2} Q${-gap*.5} -23 0 ${dog ? -44 : -63}Z`, c.ground, 'opacity=".47"');
     const chest = bib === 'none' ? '' : group('bib', `translate(0 ${80-rise}) scale(${Math.min(rig.shoulder/78,1)} 1)`, path(bibs[bib], opposite));
     const skinBody = group('torso', 'translate(0 68)', skin('trunk', torso(rig, long),
       spots('pelvis') + separation));
@@ -85,8 +99,9 @@ export function render(cat, prefix, {portrait = false, size = 512, guides = fals
     return joint('pelvis', tail + skinBody + back + joint('chest', legs + collar + head));
   }
 
-  const scale = portrait ? (small ? 233 : 255) : 512;
-  const frame = portrait ? `${-scale/2} ${-scale/2-14} ${scale} ${scale}` : '0 0 512 512';
+  const scale = dog ? (small ? 272 : 288) : (small ? 233 : 255);
+  const centerY = dog ? -4 : -14;
+  const frame = portrait ? `${-scale/2} ${-scale/2+centerY} ${scale} ${scale}` : '0 0 512 512';
   const shadow = `<ellipse cx="273" cy="461" rx="${hip+66}" ry="13" fill="${c.ground}" opacity=".16"/>`;
   const content = portrait ? group('head', 'translate(0 0)', face()) :
     shadow + joint('root', body());

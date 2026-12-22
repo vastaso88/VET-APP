@@ -1,0 +1,71 @@
+[
+  {
+    "schemaVersion": 1,
+    "catalogVersion": "dog.1",
+    "species": "dog",
+    "body": "athletic",
+    "fur": "short",
+    "head": "tapered",
+    "ears": {
+      "left": {"shape": "drop", "notch": false, "tone": "ink"},
+      "right": {"shape": "drop", "notch": false, "tone": "ink"}
+    },
+    "eyes": {"left": "deep_sage", "right": "deep_sage"},
+    "coat": {
+      "base": "ink",
+      "bib": "slim",
+      "blaze": "wide",
+      "marks": [
+        {"shape": "sock", "side": "left", "x": 0, "y": 2, "scale": 95},
+        {"shape": "sock", "side": "right", "x": 0, "y": -6, "scale": 110}
+      ]
+    },
+    "tail": {"shape": "saber", "tone": "ink", "tip": "contrast"}
+  },
+  {
+    "schemaVersion": 1,
+    "catalogVersion": "dog.1",
+    "species": "dog",
+    "body": "low",
+    "fur": "short",
+    "head": "broad",
+    "ears": {
+      "left": {"shape": "upright", "notch": false, "tone": "paper"},
+      "right": {"shape": "upright", "notch": true, "tone": "ink"}
+    },
+    "eyes": {"left": "deep_sage", "right": "sage"},
+    "coat": {
+      "base": "paper",
+      "bib": "none",
+      "blaze": "none",
+      "marks": [
+        {"shape": "eye_patch", "side": "right", "x": -4, "y": -2, "scale": 113},
+        {"shape": "flank_oval", "side": "left", "x": -3, "y": 2, "scale": 102}
+      ]
+    },
+    "tail": {"shape": "curl", "tone": "ink", "tip": "solid"}
+  },
+  {
+    "schemaVersion": 1,
+    "catalogVersion": "dog.1",
+    "species": "dog",
+    "body": "powerful",
+    "fur": "long",
+    "head": "shepherd",
+    "ears": {
+      "left": {"shape": "folded", "notch": false, "tone": "ink"},
+      "right": {"shape": "folded", "notch": false, "tone": "ink"}
+    },
+    "eyes": {"left": "sage", "right": "sage"},
+    "coat": {
+      "base": "ink",
+      "bib": "ruff",
+      "blaze": "thin",
+      "marks": [
+        {"shape": "half_muzzle", "side": "left", "x": 1, "y": 1, "scale": 106},
+        {"shape": "sock", "side": "right", "x": 0, "y": -3, "scale": 113}
+      ]
+    },
+    "tail": {"shape": "feather", "tone": "ink", "tip": "contrast"}
+  }
+]

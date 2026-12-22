@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {resolve, randomCat, resize, sides, shapes, markKey} from '#lab/spec';
+import {resolve, dogSchema, randomPet, resize, sides, shapes, markKey} from '#lab/spec';
 import {render} from '#lab/render';
 import {sit} from '#lab/anatomy';
 import {regions} from '#lab/geometry';
@@ -89,7 +89,7 @@ test('Every seeded random recipe resolves with anchors and bounded, local paths'
   let seed = 41;
   const next = () => (seed = seed*16807 % 2147483647) / 2147483647;
   for (let i=0; i<500; ++i) {
-    const cat = validate(randomCat(cats,next));
+    const cat = validate(randomPet(cats,next));
     const rig = sit(cat);
     const image = render(cat,'test');
     for (const mark of cat.coat.marks) {
@@ -97,5 +97,58 @@ test('Every seeded random recipe resolves with anchors and bounded, local paths'
       assert.ok(image.includes('data-mark="'+markKey(mark)+'"'));
     }
     assert.doesNotMatch(image,/NaN|undefined|Infinity/);
+  }
+});
+
+const dogs = example('cani');
+const canine = dogSchema(schema);
+test('dog.1 • round trips, unique layered bodies, independent surfaces and species boundaries', () => {
+  assert.equal(dogs.length,3);
+  assert.deepEqual(schema, example('avatar.schema'));
+  const outlines = new Set();
+  for (const recipe of dogs) {
+    const pet = resolve(recipe,canine);
+    assert.deepEqual(pet,recipe);
+    assert.throws(() => validate(recipe));
+    for (const field of ['head','body','ears','tail','species','catalogVersion'])
+      assert.throws(() => resolve({...recipe, [field]:cats[0][field]},canine));
+    for (const portrait of [false,true]) {
+      const svg = render(pet,'sample',{portrait});
+      assert.equal(svg,render(resolve(JSON.parse(JSON.stringify(pet)),canine),'sample',{portrait}));
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+      assert.equal(ids.length, new Set(ids).size);
+      for (const [,ref] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref));
+      for (const ear of ['R','L']) assert.ok(svg.includes('data-part="ear.'+ear+'"'));
+    }
+    const uniform = structuredClone(pet);
+    uniform.coat = {base:'ink',bib:'none',blaze:'none',marks:[]};
+    const torso = render(uniform,'dog').match(/id="dog-trunk"><path d="([^"]+)"/);
+    assert.ok(torso);
+    outlines.add(torso[1]);
+  }
+  assert.equal(outlines.size,3);
+  const invalid = structuredClone(dogs[0]);
+  delete invalid.ears.right.tone;
+  assert.throws(() => resolve(invalid,canine),/tone/);
+  invalid.ears.right.tone = '#ffffff';
+  assert.throws(() => resolve(invalid,canine),/tone/);
+});
+
+test('dog.1 • local markings, ears and ground contacts across seeded variants and v2 limits', () => {
+  let seed = 271;
+  const next = () => (seed = seed*16807 % 2147483647) / 2147483647;
+  for (let i=0; i<500; ++i) {
+    const pet = randomPet(dogs,next);
+    for (const field of ['width','height','head']) resize(pet,field,next()<.5 ? 90 : 110);
+    const resolved = resolve(pet,canine);
+    assert.equal(resolved.schemaVersion,2);
+    const image = render(resolved,'sample');
+    assert.doesNotMatch(image,/NaN|undefined|Infinity|<script|href=/);
+    for (const m of pet.coat.marks) assert.ok(image.includes('data-mark="'+markKey(m)+'"'));
+    const {anchors} = sit(resolved);
+    for (const side of ['.R','.L']) {
+      const chain = ['root','pelvis','chest','shoulder'+side,'paw'+side];
+      assert.equal(chain.reduce((y,id) => y+anchors[id][1],0),464);
+    }
   }
 });

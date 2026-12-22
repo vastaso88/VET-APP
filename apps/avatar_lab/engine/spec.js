@@ -4,7 +4,7 @@ export const shapes = ['eye_patch', 'half_muzzle', 'flank_oval', 'sock'];
 export const markKey = mark => mark.shape + ':' + mark.side;
 export const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
-// Only the closed subset used by the local cat.1 schema. Rebuild in schema
+// Only the closed subset used by the local avatar schemas. Rebuild in schema
 // order so untrusted keys never travel into state, storage or templates.
 function readField(value, schema, field) {
   function fail(reason) { throw new Error(field + ' · ' + reason); }
@@ -34,6 +34,33 @@ function readField(value, schema, field) {
   return value;
 }
 
+// Both catalogs use the same mark and proportion contract. Only replace
+// species-specific enums on an independent copy of the bundled v1 schema.
+export const dogParts = {
+  bodies: ['athletic','low','powerful'],
+  heads: ['tapered','broad','shepherd'],
+  ears: ['drop','upright','folded'],
+  tails: ['saber','curl','feather']
+};
+
+export function dogSchema(source) {
+  const schema = structuredClone(source);
+  const fields = schema.properties;
+  schema.title = 'Quokka · Avatar di cane v1';
+  fields.species.const = 'dog';
+  fields.catalogVersion.const = 'dog.1';
+  fields.body.enum = dogParts.bodies;
+  fields.head.enum = dogParts.heads;
+  fields.tail.properties.shape.enum = dogParts.tails;
+  for (const side of sides) {
+    const ear = fields.ears.properties[side];
+    ear.properties.shape.enum = dogParts.ears;
+    ear.properties.tone = fields.coat.properties.base;
+    ear.required.push('tone');
+  }
+  return schema;
+}
+
 export function resolve(value, schema) {
   let definition = schema;
   if (value?.schemaVersion === 2) {
@@ -60,23 +87,27 @@ export function resize(spec, key, value) {
   }
 }
 
-export function randomCat(presets, random = Math.random) {
+export function randomPet(presets, random = Math.random) {
   const pick = list => list[Math.floor(random() * list.length)];
-  const cat = structuredClone(pick(presets));
-  cat.body = pick(presets).body;
-  cat.fur = pick(['long', 'short']);
-  cat.head = pick(cat.fur === 'long' ? ['round', 'tufted', 'wedge'] : ['round', 'wedge']);
-  cat.coat.bib = pick(cat.fur === 'long' ? ['ruff', 'slim', 'none'] : ['slim', 'none']);
-  cat.coat.base = pick(['paper', 'ink']);
-  cat.coat.blaze = pick(['none', 'thin', 'wide']);
-  cat.coat.marks = [];
+  const pet = structuredClone(pick(presets));
+  const dog = pet.species === 'dog';
+  pet.body = pick(presets).body;
+  pet.fur = pick(['long', 'short']);
+  pet.head = dog ? pick(dogParts.heads) : pick(pet.fur === 'long' ? ['round', 'tufted', 'wedge'] : ['round', 'wedge']);
+  pet.coat.bib = pick(pet.fur === 'long' ? ['ruff', 'slim', 'none'] : ['slim', 'none']);
+  pet.coat.base = pick(['paper', 'ink']);
+  pet.coat.blaze = pick(['none', 'thin', 'wide']);
+  pet.coat.marks = [];
+  const dogEar = dog && pick(dogParts.ears);
   for (const side of sides) {
-    cat.eyes[side] = pick(['sage', 'deep_sage']);
-    cat.ears[side] = {shape: pick(['round', 'high', 'short']), notch: random() < .15};
+    pet.eyes[side] = pick(['sage', 'deep_sage']);
+    pet.ears[side] = dog
+      ? {shape: dogEar, notch: random() < .08, tone: pick([pet.coat.base, 'ink'])}
+      : {shape: pick(['round', 'high', 'short']), notch: random() < .15};
     for (const shape of shapes) {
-      if (random() < .3) cat.coat.marks.push({shape, side, x: pick([-6,0,6]), y: 0, scale: pick([90,100,110])});
+      if (random() < .3) pet.coat.marks.push({shape, side, x: pick([-6,0,6]), y: 0, scale: pick([90,100,110])});
     }
   }
-  cat.tail = structuredClone(pick(presets).tail);
-  return cat;
+  pet.tail = structuredClone(pick(presets).tail);
+  return pet;
 }
