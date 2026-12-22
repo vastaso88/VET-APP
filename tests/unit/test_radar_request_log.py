@@ -137,6 +137,14 @@ class _Answer:
         return None
 
 
+def _open_gate(tmp_path: Path) -> Any:
+    """A robots.txt with no rules, without the network."""
+    gate = _load("robots_gate")
+    return gate.RobotsGate(
+        tmp_path, "QuokkaImport/1.0", fetch=lambda _url: (404, ""), sleep=lambda _s: None
+    )
+
+
 def _dataset(municipal: Any) -> Any:
     csv_dataset = next(d for d in municipal.MUNICIPAL_DATASETS if d.file_format == "csv")
     return dataclasses.replace(csv_dataset, download_url="https://open.example.org/parks.csv")
@@ -151,11 +159,12 @@ def test_municipal_dog_parks_log_each_request_and_wait_their_turn(
     monkeypatch.setattr(script, "urlopen", lambda *_a, **_k: _Answer(200, b"a,b\n1,2\n"))
     dataset = _dataset(script)
 
-    script.download(dataset, tmp_path)
-    script.download(dataset, tmp_path)
+    gate = _open_gate(tmp_path)
+    script.download(dataset, tmp_path, gate)
+    script.download(dataset, tmp_path, gate)
 
-    # The second request to the same host waited at least 30 s.
-    assert slept[0] == 0
+    # robots.txt came first (its own turn), then each file waited at least 30 s.
+    assert slept[0] >= 29
     assert slept[1] >= 29
     lines = (tmp_path / "requests.log").read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
@@ -175,8 +184,8 @@ def test_municipal_dog_parks_stop_the_host_on_429(
 
     monkeypatch.setattr(script, "urlopen", refuse)
     with pytest.raises(script.HostStoppedError):
-        script.download(_dataset(script), tmp_path)
+        script.download(_dataset(script), tmp_path, _open_gate(tmp_path))
     # Never asked again: the next run stops before any request.
     with pytest.raises(script.HostStoppedError):
-        script.download(_dataset(script), tmp_path)
+        script.download(_dataset(script), tmp_path, _open_gate(tmp_path))
     assert len((tmp_path / "requests.log").read_text(encoding="utf-8").splitlines()) == 1

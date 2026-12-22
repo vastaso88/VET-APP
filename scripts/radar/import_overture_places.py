@@ -1,49 +1,59 @@
 """Imports pet-related places for one country from Overture Maps into Supabase.
 
     uv run --system-certs --with duckdb --with truststore python \\
-        scripts/radar/import_overture_places.py --country GB
+        scripts/radar/import_overture_places.py --country GB \\
+        --files-dir E:/tmp/radar_paesi/overture
 
 (`--system-certs` and `--with truststore` matter only where an antivirus
 intercepts HTTPS: the first lets uv download the packages, the second lets
 the script reach Supabase. See scripts/radar/common.py.)
 
-Reads the public Overture release on S3 with DuckDB (no account needed),
-keeps veterinarians, groomers, pet shops, boarding, sitters, trainers and
-breeders that Overture is confident about and that are not closed, and
-replaces the content of `radar_places_open` for that country (the places of
-other countries and of other sources are never touched). Use --dry-run to
-see the numbers without touching the database.
+Downloads the public Overture release's place files from S3 whole, one
+request per file and one at a time (`--files-dir`, outside the repository;
+`--delete-files` removes them once read), then reads them locally with
+DuckDB, which never goes on the network itself. Keeps veterinarians,
+groomers, pet shops, boarding, sitters, trainers and breeders that Overture
+is confident about and that are not closed, and replaces the content of
+`radar_places_open` for that country (the places of other countries and of
+other sources are never touched). Use --dry-run to see the numbers without
+touching the database.
 
-What was downloaded is kept under `.local/radar/overture/` (ignored by git)
-and reused for 24 hours, so a failed write does not mean downloading the
-country again. `--list-categories` prints the pet-looking categories a
-country has in the release, to check that the mapping in
-overture_mapping.py misses none; it writes nothing.
+The release's files (about 12 GB for the whole planet) stay in
+`--files-dir/<release>/` and serve every country: a file already there with
+the listed size is not downloaded again. Use `--delete-files` only with the
+last country, or the next one downloads the planet again. The country's
+rows read from them are kept under `.local/radar/overture/` (ignored by git)
+and reused for 24 hours, so a failed write does not mean reading again.
+`--list-categories` prints the pet-looking categories a country has in the
+release, to check that the mapping in overture_mapping.py misses none; it
+writes nothing.
 
 Every request is written to `.local/radar/requests.log` (time, name,
-address, outcome; no content): the release catalogue read, and for each
-DuckDB query one line per file, method and answer, with the number of
-requests (DuckDB reads a Parquet file in many ranged requests). DuckDB
-names itself `QuokkaImport/1.0` like the rest of the script, does not
-retry, and a 403 or 429 stops the host for good (`host_fermati.json`,
-exit code 4). `--cache-dir` moves caches and log elsewhere (e.g. the main
-checkout's `.local/radar` when running from a worktree).
+address, outcome; no content): the release catalogue, the bucket listing
+and one line per file. Requests follow CLAUDE.md: one at a time, 30 s plus
+a random wait up to 15 s per host, the name `QuokkaImport/1.0`, no retry;
+a 403 or 429 stops the host for good (`host_fermati.json`, exit code 4).
+`--list-files` prints the files and their size with one request.
+`--cache-dir` moves caches and log elsewhere (e.g. the main checkout's
+`.local/radar` when running from a worktree).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
+import shutil
 import sys
 import time
 from collections import Counter
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
 
 from common import (  # type: ignore[import-not-found]
     ROOT_DIR,
@@ -87,8 +97,10 @@ CACHE_DIR = LOCAL_DIR / "overture"
 S3_REGION = "us-west-2"
 S3_ENDPOINT = f"s3.{S3_REGION}.amazonaws.com"
 S3_HOST = f"overturemaps-{S3_REGION}.{S3_ENDPOINT}"
+S3_BUCKET_URL = f"https://{S3_HOST}"
+_S3_NS = "{http://s3.amazonaws.com/doc/2006-03-01/}"
 HTTP_TIMEOUT_SECONDS = 120
-DUCKDB_THREADS = 4
+CHUNK_BYTES = 8 * 1024 * 1024
 DEFAULT_CACHE_HOURS = 24
 ATTRIBUTION = "© Overture Maps Foundation — Places"
 
@@ -131,94 +143,168 @@ def latest_release() -> str:
     return latest
 
 
+@dataclass(frozen=True)
+class ReleaseFile:
+    """One Parquet file of the release's places, as the bucket lists it."""
+
+    key: str
+    size: int
+
+    @property
+    def name(self) -> str:
+        return self.key.rsplit("/", 1)[-1]
+
+
+def _paced_request(url: str, target: Path | None = None) -> bytes:
+    """One request, after the pauses, written to the log; with `target` the
+    answer is streamed to that file (whole, then renamed) and b"" returned.
+    A 403 or 429 stops the host for good."""
+    host = urlsplit(url).netloc
+    turns = HostTurns(LOCAL_DIR)
+    if reason := turns.stopped_reason(host):
+        raise HostStoppedError(host, reason)
+    time.sleep(turns.seconds_to_wait(host))
+    started = now_iso()
+    outcome: object = "errore"
+    size = 0
+    body = b""
+    partial = target.with_name(target.name + ".part") if target is not None else None
+    try:
+        request = Request(url, headers={"User-Agent": USER_AGENT})
+        with urlopen(request, timeout=HTTP_TIMEOUT_SECONDS) as response:
+            outcome = response.status
+            if target is None or partial is None:
+                body = response.read()
+            else:
+                with partial.open("wb") as handle:
+                    while chunk := response.read(CHUNK_BYTES):
+                        handle.write(chunk)
+                        size += len(chunk)
+                partial.replace(target)
+    except HTTPError as exc:
+        outcome = exc.code
+        raise
+    except (URLError, TimeoutError, OSError) as exc:
+        outcome = f"errore {type(exc).__name__}"
+        raise
+    finally:
+        if partial is not None:
+            partial.unlink(missing_ok=True)
+        turns.record(host)
+        logged = (
+            f"{outcome} ({size / 1e6:.0f} MB)" if target is not None and outcome == 200 else outcome
+        )
+        log_request(
+            LOCAL_DIR / LOG_NAME, user_agent=USER_AGENT, url=url, outcome=logged, started=started
+        )
+        if isinstance(outcome, int) and outcome in STOP_STATUSES:
+            turns.stop(host, f"HTTP {outcome}")
+            raise HostStoppedError(host, f"HTTP {outcome}")
+    return body
+
+
+def parse_listing(xml_bytes: bytes) -> tuple[list[ReleaseFile], str | None]:
+    """The Parquet files of one page of an S3 listing, and the token of the
+    next page (None on the last one)."""
+    root = ElementTree.fromstring(xml_bytes)
+    files = [
+        ReleaseFile(
+            key=entry.findtext(f"{_S3_NS}Key") or "",
+            size=int(entry.findtext(f"{_S3_NS}Size") or 0),
+        )
+        for entry in root.iter(f"{_S3_NS}Contents")
+    ]
+    truncated = root.findtext(f"{_S3_NS}IsTruncated") == "true"
+    token = root.findtext(f"{_S3_NS}NextContinuationToken") if truncated else None
+    return [item for item in files if item.key.endswith(".parquet")], token or None
+
+
+def list_release_files(release: str) -> list[ReleaseFile]:
+    """The release's place files: one listing request per page (one page
+    for the places theme)."""
+    prefix = f"release/{release}/theme=places/type=place/"
+    files: list[ReleaseFile] = []
+    token: str | None = None
+    while True:
+        params = {"list-type": "2", "prefix": prefix}
+        if token:
+            params["continuation-token"] = token
+        page, token = parse_listing(_paced_request(f"{S3_BUCKET_URL}/?{urlencode(params)}"))
+        files.extend(page)
+        if token is None:
+            return files
+
+
+def download_release_files(release: str, files_dir: Path) -> Path:
+    """Every place file of the release, whole, one request per file and one
+    at a time, into `files_dir/<release>/`. A file already there with the
+    listed size is not asked again."""
+    folder = files_dir / release
+    folder.mkdir(parents=True, exist_ok=True)
+    files = list_release_files(release)
+    if not files:
+        raise SystemExit(f"Overture {release}: nessun file di luoghi nell'elenco del bucket.")
+    missing = [item for item in files if not _complete(folder / item.name, item.size)]
+    needed = sum(item.size for item in missing)
+    total = sum(item.size for item in files)
+    print(
+        f"Overture {release}: {len(files)} file, {total / 1e9:.1f} GB "
+        f"({len(missing)} da scaricare, {needed / 1e9:.1f} GB)",
+        flush=True,
+    )
+    free = shutil.disk_usage(folder).free
+    if needed > free:
+        raise SystemExit(
+            f"Spazio insufficiente in {folder}: servono {needed / 1e9:.1f} GB, "
+            f"liberi {free / 1e9:.1f} GB."
+        )
+    for item in missing:
+        _paced_request(f"{S3_BUCKET_URL}/{quote(item.key, safe='/=')}", folder / item.name)
+        print(f"  {item.name}: {item.size / 1e6:.0f} MB", flush=True)
+    listed = {item.name for item in files}
+    for stray in folder.glob("*.parquet"):
+        # A file of an older listing would be read with the others.
+        if stray.name not in listed:
+            stray.unlink()
+    return folder
+
+
+def _complete(path: Path, size: int) -> bool:
+    return path.exists() and path.stat().st_size == size
+
+
+def local_source(folder: Path) -> str:
+    """The DuckDB glob of the downloaded files (quotes doubled for SQL)."""
+    return f"{folder.as_posix()}/*.parquet".replace("'", "''")
+
+
 def _connect() -> Any:
     import duckdb
 
-    _refuse_stopped(S3_HOST)
     connection = duckdb.connect()
-    # INSTALL is a no-op when the extension is already there.
-    connection.execute("INSTALL httpfs; LOAD httpfs;")
-    connection.execute(
-        f"SET s3_region='{S3_REGION}'; SET s3_endpoint='{S3_ENDPOINT}'; SET http_retries=0;"
-        # No retry (a 429 must not be asked again): a longer timeout and fewer
-        # parallel reads instead, so a slow line does not abort the query.
-        f" SET http_timeout={HTTP_TIMEOUT_SECONDS}; SET threads={DUCKDB_THREADS};"
-    )
-    # Replaces DuckDB's own User-Agent on every request, s3:// paths included.
-    quoted_agent = "'" + USER_AGENT.replace("'", "") + "'"
-    connection.execute(
-        "CREATE SECRET quokka_agent "
-        f"(TYPE http, EXTRA_HTTP_HEADERS MAP {{'User-Agent': {quoted_agent}}})"
-    )
-    connection.execute("CALL enable_logging('HTTP')")
+    # Local files only: no httpfs, and no extension fetched on the fly, so
+    # DuckDB itself never goes on the network.
+    connection.execute("SET autoinstall_known_extensions = false")
+    connection.execute("SET autoload_known_extensions = false")
     return connection
 
 
-def _status_code(status: object) -> int | None:
-    """DuckDB writes an answer as e.g. 'PartialContent_206'."""
-    found = re.search(r"(\d{3})$", str(status or ""))
-    return int(found.group(1)) if found else None
-
-
-def log_duckdb_requests(connection: Any) -> None:
-    """Writes what DuckDB asked during the query: one line per file, method
-    and answer, with how many requests (ranged reads of one file are many).
-    A 403 or 429 stops the host."""
-    found = connection.execute(
-        "SELECT request.type, request.url, response.status, epoch(request.start_time) "
-        "FROM duckdb_logs_parsed('HTTP')"
-    ).fetchall()
-    groups: dict[tuple[str, str, object], list[float]] = {}
-    for method, url, status, started in found:
-        code = _status_code(status)
-        outcome: object = code if code is not None else "errore"
-        groups.setdefault((str(method), str(url), outcome), []).append(float(started or 0))
-    stopping: set[str] = set()
-    for (method, url, outcome), starts in groups.items():
-        log_request(
-            LOCAL_DIR / LOG_NAME,
-            user_agent=USER_AGENT,
-            url=url,
-            outcome=f"{method} {outcome}",
-            started=datetime.fromtimestamp(min(starts), UTC).isoformat(timespec="seconds"),
-            count=len(starts),
-        )
-        if isinstance(outcome, int) and outcome in STOP_STATUSES:
-            stopping.add(urlsplit(url).netloc)
-    for host in stopping:
-        HostTurns(LOCAL_DIR).stop(host, "HTTP 403/429 da DuckDB")
-    if stopping:
-        raise HostStoppedError(", ".join(sorted(stopping)), "HTTP 403/429")
-
-
-def _run_logged(sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
+def _run_local(sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
     connection = _connect()
-    started = now_iso()
     try:
         cursor = connection.execute(sql)
         columns = [description[0] for description in cursor.description]
         return columns, cursor.fetchall()
-    except Exception as exc:
-        # A request that fails in the network (timeout) may leave no line in
-        # DuckDB's own log: the failed query gets one of its own.
-        log_request(
-            LOCAL_DIR / LOG_NAME,
-            user_agent=USER_AGENT,
-            url=f"https://{S3_HOST}/",
-            outcome=f"query interrotta: {type(exc).__name__}",
-            started=started,
-        )
-        raise
     finally:
-        log_duckdb_requests(connection)
+        connection.close()
 
 
-def fetch_rows(release: str, country: RadarCountry) -> list[dict[str, Any]]:
-    columns, found = _run_logged(build_overture_query(release, country))
+def fetch_rows(release: str, country: RadarCountry, folder: Path) -> list[dict[str, Any]]:
+    columns, found = _run_local(build_overture_query(release, country, source=local_source(folder)))
     return [dict(zip(columns, row, strict=True)) for row in found]
 
 
-def list_categories(release: str, country: RadarCountry) -> list[tuple[str, int]]:
+def list_categories(release: str, country: RadarCountry, folder: Path) -> list[tuple[str, int]]:
     """Categories of the country whose name looks pet-related, with their
     counts: the check that the category mapping is complete for a country
     nobody has looked at yet."""
@@ -227,13 +313,10 @@ def list_categories(release: str, country: RadarCountry) -> list[tuple[str, int]
         f"AND bbox.ymin BETWEEN {box.min_latitude} AND {box.max_latitude})"
         for box in country.bounds
     )
-    _, found = _run_logged(
+    _, found = _run_local(
         f"""
         SELECT taxonomy.primary AS category, count(*) AS places
-        FROM read_parquet(
-            's3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*',
-            hive_partitioning = 1
-        )
+        FROM read_parquet('{local_source(folder)}')
         WHERE ({inside})
           AND addresses[1].country = '{country.code}'
           AND regexp_matches(taxonomy.primary, 'pet|vet|animal|dog|cat_|kennel|groom|horse')
@@ -311,6 +394,19 @@ def main() -> int:
     parser.add_argument(
         "--list-categories", action="store_true", help="print pet-looking categories and exit"
     )
+    parser.add_argument(
+        "--list-files",
+        action="store_true",
+        help="print the release's place files and their size (one request) and exit",
+    )
+    parser.add_argument(
+        "--files-dir",
+        type=Path,
+        help="folder outside the repository for the release's whole files",
+    )
+    parser.add_argument(
+        "--delete-files", action="store_true", help="delete the release's files once read"
+    )
     parser.add_argument("--dry-run", action="store_true", help="count only, write nothing")
     parser.add_argument("--output", type=Path, help="also save the places as JSON (inspection)")
     parser.add_argument(
@@ -333,11 +429,34 @@ def main() -> int:
         return 4
 
 
+def _files_folder(args: argparse.Namespace, release: str) -> Path | None:
+    """The release's files, downloaded whole if needed; None (with a message)
+    when no folder was given."""
+    if args.files_dir is None:
+        print(
+            "Serve --files-dir: la cartella (fuori dal repository) dove scaricare i file "
+            "interi della release, uno alla volta.",
+            file=sys.stderr,
+        )
+        return None
+    return download_release_files(release, args.files_dir)
+
+
 def _run(args: argparse.Namespace, country: RadarCountry) -> int:
     release = args.release or latest_release()
+    if args.list_files:
+        files = list_release_files(release)
+        for item in files:
+            print(f"  {item.name}: {item.size / 1e6:.0f} MB")
+        total = sum(item.size for item in files)
+        print(f"Overture {release}: {len(files)} file di luoghi, {total / 1e9:.1f} GB")
+        return 0
     if args.list_categories:
+        folder = _files_folder(args, release)
+        if folder is None:
+            return 2
         print(f"Overture release {release}, {country.name}: categorie simili a pet/veterinari")
-        for name, count in list_categories(release, country):
+        for name, count in list_categories(release, country, folder):
             print(f"  {name}: {count}")
         return 0
 
@@ -347,13 +466,19 @@ def _run(args: argparse.Namespace, country: RadarCountry) -> int:
         else load_cached_rows(release, country, timedelta(hours=args.cache_hours))
     )
     if rows is None:
-        print(f"Overture release {release}, {country.name}: scarico i luoghi...", flush=True)
+        folder = _files_folder(args, release)
+        if folder is None:
+            return 2
+        print(f"Overture release {release}, {country.name}: leggo i luoghi...", flush=True)
         started = time.monotonic()
-        rows = fetch_rows(release, country)
+        rows = fetch_rows(release, country, folder)
         save_cached_rows(release, country, rows)
         print(f"  {len(rows)} righe delle categorie pet in {time.monotonic() - started:.0f} s")
+        if args.delete_files:
+            shutil.rmtree(folder)
+            print(f"  file della release cancellati ({folder})")
     else:
-        print(f"Overture release {release}, {country.name}: {len(rows)} righe già scaricate")
+        print(f"Overture release {release}, {country.name}: {len(rows)} righe già lette")
 
     client = None if args.dry_run else build_client(allow_production=args.allow_production)
     excluded = load_excluded_ids(client, OVERTURE_SOURCE_NAME) if client else frozenset()

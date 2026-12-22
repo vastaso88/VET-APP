@@ -3667,6 +3667,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesSourceLicenseLink => 'License and terms';
 
   @override
+  String get placesSourceLicenseTextLink => 'License text';
+
+  @override
+  String get placesSourcesMunicipalProcessed =>
+      'Quokka processes the municipalities\' data: each area is shown as a single point and, if it is also on OpenStreetMap, the two cards are merged.';
+
+  @override
+  String get placesSourceProcessedByQuokka => 'Data processed by Quokka';
+
+  @override
   String get placesSourceOsmDescription =>
       'A free map maintained by volunteers. It provides dog parks and some veterinarians, shops and other services, with details entered by volunteers.';
 
@@ -3692,7 +3702,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placesSourceTorinoAttribution =>
-      'Municipality of Turin, dog parks (aperto.comune.torino.it), CC BY 4.0 license, 2019 data';
+      'Città di Torino - www.comune.torino.it, dog parks (aperto.comune.torino.it), CC BY 4.0 license, 2019 data';
 
   @override
   String get placesSourceMilanoAttribution =>

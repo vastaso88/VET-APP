@@ -411,6 +411,19 @@ void main() {
         find.textContaining('Versione 2026-09-23.1, importata il 4 ottobre 2026'), findsOneWidget);
     // The contact shown is the one the backend configures, never a hardcoded one.
     expect(find.textContaining('Scrivi a aiuto@esempio.example'), findsOneWidget);
+    // CC BY 4.0: the municipalities' data say they were changed, and link the license text.
+    expect(find.textContaining('elaborati da Quokka'), findsWidgets);
+    expect(find.text('Testo della licenza', skipOffstage: false), findsWidgets);
+  });
+
+  test('the municipal sources link the CC BY 4.0 text and say Quokka changed their data', () {
+    for (final source in ['comune_bologna', 'comune_torino', 'comune_milano']) {
+      final info = radarSourceInfo(source)!;
+      expect(info.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
+      expect(info.processedByQuokka, isTrue);
+    }
+    expect(radarSourceInfo('openstreetmap_overpass')!.processedByQuokka, isFalse);
+    expect(radarUserSourceInfo.licenseUrl, isNull);
   });
 
   testWidgets('a quick category filter narrows lists without a new request', (tester) async {

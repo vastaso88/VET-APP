@@ -6056,6 +6056,24 @@ abstract class AppLocalizations {
   /// **'Licenza e condizioni'**
   String get placesSourceLicenseLink;
 
+  /// No description provided for @placesSourceLicenseTextLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo della licenza'**
+  String get placesSourceLicenseTextLink;
+
+  /// No description provided for @placesSourcesMunicipalProcessed.
+  ///
+  /// In it, this message translates to:
+  /// **'I dati dei Comuni sono elaborati da Quokka: ogni area è mostrata con un punto e, se c\'è anche su OpenStreetMap, le due schede sono unite.'**
+  String get placesSourcesMunicipalProcessed;
+
+  /// No description provided for @placesSourceProcessedByQuokka.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati elaborati da Quokka'**
+  String get placesSourceProcessedByQuokka;
+
   /// No description provided for @placesSourceOsmDescription.
   ///
   /// In it, this message translates to:
@@ -6095,7 +6113,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesSourceTorinoAttribution.
   ///
   /// In it, this message translates to:
-  /// **'Comune di Torino, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0, dati del 2019'**
+  /// **'Città di Torino - www.comune.torino.it, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0, dati del 2019'**
   String get placesSourceTorinoAttribution;
 
   /// No description provided for @placesSourceMilanoAttribution.

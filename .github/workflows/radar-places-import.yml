@@ -10,9 +10,9 @@ name: Radar places import
 # "IT FR DE ES GB AU". Without it: IT. A country goes in only after its first
 # import into production was done with the owner's go (docs/maps/COUNTRIES.md).
 #
-# Overture is not refreshed here: DuckDB reads its files with many parallel
-# requests, against the one-request-at-a-time rule. Its rows stay as imported
-# by hand until the import reads whole files one at a time.
+# Overture is not refreshed here: the import downloads the release's place
+# files whole (about 12 GB), too much for the runner's disk. It is refreshed
+# by hand when a new release comes out (docs/maps/COUNTRIES.md, section 2).
 #
 # Needs two repository secrets, set by the owner:
 #   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
@@ -75,7 +75,12 @@ jobs:
             uv run --extra radar-import python scripts/radar/import_osm_places.py \
               --country "$country" --pbf-dir "$RUNNER_TEMP/pbf" --delete-pbf --allow-production
           done
+      # Off unless the repository variable RADAR_MUNICIPAL_ENABLED is "true",
+      # set by the owner. Torino is the only municipal source still read by
+      # program (robots.txt and terms read on 23/12/2026); the script reads
+      # each host's robots.txt again before its file (scripts/radar/robots_gate.py).
       - name: Import municipal dog parks
+        if: vars.RADAR_MUNICIPAL_ENABLED == 'true'
         run: uv run python scripts/radar/import_municipal_dog_parks.py --allow-production
       - name: Apply report retention
         run: uv run python scripts/radar/cleanup_reports.py --allow-production

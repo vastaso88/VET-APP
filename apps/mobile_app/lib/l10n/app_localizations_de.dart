@@ -3707,6 +3707,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get placesSourceLicenseLink => 'Lizenz und Bedingungen';
 
   @override
+  String get placesSourceLicenseTextLink => 'Lizenztext';
+
+  @override
+  String get placesSourcesMunicipalProcessed =>
+      'Die Daten der Gemeinden werden von Quokka bearbeitet: Jede Fläche wird als Punkt gezeigt und, wenn sie auch in OpenStreetMap steht, werden die beiden Einträge zusammengeführt.';
+
+  @override
+  String get placesSourceProcessedByQuokka => 'Daten von Quokka bearbeitet';
+
+  @override
   String get placesSourceOsmDescription =>
       'Freie Karte, von Freiwilligen gepflegt. Quelle der Hundeausläufe und eines Teils der Tierärzte, Geschäfte und weiteren Services, mit den Angaben der Freiwilligen.';
 
@@ -3732,7 +3742,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get placesSourceTorinoAttribution =>
-      'Comune di Torino, Aree Cani (aperto.comune.torino.it), Lizenz CC BY 4.0, Daten von 2019';
+      'Città di Torino - www.comune.torino.it, Aree Cani (aperto.comune.torino.it), Lizenz CC BY 4.0, Daten von 2019';
 
   @override
   String get placesSourceMilanoAttribution =>

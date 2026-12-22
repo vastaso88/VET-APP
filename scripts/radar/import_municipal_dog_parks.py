@@ -44,6 +44,10 @@ from request_log import (  # type: ignore[import-not-found]  # noqa: E402
     HostTurns,
     log_request,
 )
+from robots_gate import (  # type: ignore[import-not-found]  # noqa: E402
+    RobotsGate,
+    RobotsRefusedError,
+)
 
 from packages.infrastructure.radar_places.municipal_mapping import (  # noqa: E402
     MUNICIPAL_DATASETS,
@@ -58,10 +62,14 @@ USER_AGENT = "QuokkaImport/1.0 (+https://quokkapet.net; import periodico)"
 LOCAL_DIR = ROOT_DIR / ".local" / "radar"
 
 
-def download(dataset: MunicipalDataset, local_dir: Path = LOCAL_DIR) -> list[dict[str, Any]]:
-    """One logged request for the dataset's file, after the pauses."""
+def download(
+    dataset: MunicipalDataset, local_dir: Path = LOCAL_DIR, gate: RobotsGate | None = None
+) -> list[dict[str, Any]]:
+    """One logged request for the dataset's file, after the host's robots.txt
+    (read once per run, see robots_gate.py) and the pauses."""
     url = dataset.download_url
     host = (urlparse(url).hostname or "").lower()
+    (gate or RobotsGate(local_dir, USER_AGENT)).check(url)
     turns = HostTurns(local_dir)
     if reason := turns.stopped_reason(host):
         raise HostStoppedError(host, reason)
@@ -111,14 +119,22 @@ def main() -> int:
             file=sys.stderr,
         )
         return 4
+    except RobotsRefusedError as exc:
+        print(
+            f"Lettura vietata: {exc}. L'host va tolto dai dataset letti da programma: "
+            "avvisare l'Orchestratore.",
+            file=sys.stderr,
+        )
+        return 4
 
 
 def _run(args: argparse.Namespace) -> int:
     local_dir = args.cache_dir or LOCAL_DIR
     client = None if args.dry_run else build_client(allow_production=args.allow_production)
     imported_at = now_iso()
+    gate = RobotsGate(local_dir, USER_AGENT)
     for dataset in MUNICIPAL_DATASETS:
-        records = download(dataset, local_dir)
+        records = download(dataset, local_dir, gate)
         excluded = load_excluded_ids(client, dataset.source) if client else frozenset()
         places = [
             place

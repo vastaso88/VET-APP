@@ -91,12 +91,18 @@ _DETAIL_TAGS = (
 # an HTTP request with a person waiting, and the app retries on its own.
 _TOTAL_TIME_BUDGET_SECONDS = 40.0
 _MIN_ATTEMPT_SECONDS = 8.0
-_RATE_LIMIT_WAITS_SECONDS = (5.0, 10.0)
 _MIN_QUERY_TIMEOUT_SECONDS = 15
+# CLAUDE.md "Richieste a siti esterni": a 403 or 429 is a stop, with no retry
+# in the same round and no other server "to get through".
+_STOP_STATUSES = frozenset({403, 429})
+# Hosts that answered 403/429 since this process started: not asked again.
+# The lasting record is STOPPED_HOSTS in packages/shared/config/external_hosts.py,
+# which a person updates after the warning in the logs.
+_stopped_hosts: set[str] = set()
 
 
-class _RateLimitedError(ProviderError):
-    """HTTP 429: the server is fine, this client just has to wait."""
+class _BlockedError(ProviderError):
+    """HTTP 403 or 429: the server said no; the round stops here."""
 
 
 class OverpassRadarPlacesSource:
@@ -151,41 +157,43 @@ class OverpassRadarPlacesSource:
         ]
 
     def _fetch_elements(self, body: bytes, *, query_timeout: int) -> list[object]:
-        """Tries the main interpreter, then each fallback mirror. The
-        public Overpass servers are a shared free resource and routinely
-        answer 429/504 under load, so one busy server must not make the
-        whole radar unavailable. Bounded by one overall time budget so a
-        slow chain cannot outlive the client's own timeout."""
-        if not self._settings.overpass_urls:
-            raise ProviderError("No Overpass server is configured.")
+        """Tries the main interpreter, then each fallback mirror, once each,
+        but only when a server is overloaded or unreachable (5xx, network).
+        A 403 or 429 is a stop: the host is not asked again by this process,
+        no other server is tried in the same round, and the error goes back.
+        Bounded by one overall time budget so a slow chain cannot outlive
+        the client's own timeout."""
+        urls = [
+            url
+            for url in self._settings.overpass_urls
+            if parse.urlsplit(url).netloc not in _stopped_hosts
+        ]
+        if not urls:
+            raise ProviderError("No Overpass server is configured or available.")
         deadline = time.monotonic() + _TOTAL_TIME_BUDGET_SECONDS
         last_error: ProviderError | None = None
-        for url in self._settings.overpass_urls:
-            for wait_seconds in (0.0, *_RATE_LIMIT_WAITS_SECONDS):
-                # 429 means "your slot frees up in a few seconds": waiting
-                # on the same server beats moving to a slower mirror.
-                if wait_seconds and deadline - time.monotonic() > wait_seconds:
-                    time.sleep(wait_seconds)
-                remaining = deadline - time.monotonic()
-                if last_error is not None and remaining < _MIN_ATTEMPT_SECONDS:
-                    raise last_error
-                try:
-                    return self._request_elements(
-                        url,
-                        body,
-                        timeout=min(query_timeout + 5, remaining),
-                    )
-                except _RateLimitedError as exc:
-                    last_error = exc
-                    _logger.warning("Overpass rate limited by %s", parse.urlsplit(url).netloc)
-                except ProviderError as exc:
-                    last_error = exc
-                    _logger.warning(
-                        "Overpass attempt failed on %s: %s",
-                        parse.urlsplit(url).netloc,
-                        str(exc)[:200],
-                    )
-                    break
+        for url in urls:
+            host = parse.urlsplit(url).netloc
+            remaining = deadline - time.monotonic()
+            if last_error is not None and remaining < _MIN_ATTEMPT_SECONDS:
+                raise last_error
+            try:
+                return self._request_elements(
+                    url,
+                    body,
+                    timeout=min(query_timeout + 5, remaining),
+                )
+            except _BlockedError:
+                _stopped_hosts.add(host)
+                _logger.warning(
+                    "Overpass host %s answered 403/429: stopped, no retry and no other "
+                    "server in this round; add it to STOPPED_HOSTS",
+                    host,
+                )
+                raise
+            except ProviderError as exc:
+                last_error = exc
+                _logger.warning("Overpass attempt failed on %s: %s", host, str(exc)[:200])
         assert last_error is not None
         raise last_error
 
@@ -206,7 +214,7 @@ class OverpassRadarPlacesSource:
                 payload = json.loads(response.read().decode("utf-8"))
         except error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")[:500]
-            error_type = _RateLimitedError if exc.code == 429 else ProviderError
+            error_type = _BlockedError if exc.code in _STOP_STATUSES else ProviderError
             raise error_type(f"Overpass request failed with status {exc.code}: {detail}") from exc
         except error.URLError as exc:
             raise ProviderError(f"Unable to reach Overpass API: {exc.reason}") from exc

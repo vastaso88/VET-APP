@@ -178,7 +178,8 @@ TORINO = MunicipalDataset(
     city="Torino",
     license="CC-BY-4.0",
     attribution=(
-        "Fonte: Comune di Torino, Aree Cani (aperto.comune.torino.it), licenza CC BY 4.0 "
+        "Fonte: Città di Torino - www.comune.torino.it, Aree Cani (aperto.comune.torino.it), "
+        "licenza CC BY 4.0 "
         "(https://creativecommons.org/licenses/by/4.0/). Dati del 2019."
     ),
     dataset_url="https://aperto.comune.torino.it/dataset/aree-cani",

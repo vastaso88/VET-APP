@@ -32,6 +32,10 @@ void main() {
       'opendata.comune.bologna.it',
       'dati.comune.milano.it',
       'aperto.comune.torino.it',
+      // License texts linked next to the data (CC BY 4.0, ODbL, CDLA): opened in the browser.
+      'creativecommons.org',
+      'opendatacommons.org',
+      'cdla.dev',
       // Subscription management: links handed to the system (App Store, Google Play
       // and the Quokka account page), nothing is sent to them by the app.
       'apps.apple.com',

@@ -81,10 +81,14 @@ def place_type_for(category_type: str, name: str, *, generic: bool = False) -> s
     return stated[0] if len(stated) == 1 else category_type
 
 
-def build_overture_query(release: str, country: RadarCountry) -> str:
+def build_overture_query(release: str, country: RadarCountry, source: str | None = None) -> str:
     """DuckDB query for one country's pet places in an Overture release.
     The rectangles of the country let DuckDB skip most of the planet's
-    files; the country code then drops the neighbours inside them."""
+    rows; the country code then drops the neighbours inside them. `source`
+    is the glob of the release's files downloaded whole (the importer reads
+    only local files); without it, the release's address on S3.
+
+    Returns SQL text; `source` must already have its quotes doubled."""
     categories = ", ".join(f"'{name}'" for name in sorted(OVERTURE_CATEGORIES))
     inside = " OR ".join(
         f"(bbox.xmin BETWEEN {box.min_longitude} AND {box.max_longitude} "
@@ -105,7 +109,7 @@ def build_overture_query(release: str, country: RadarCountry) -> str:
                websites[1] AS website,
                sources[1].license AS license
         FROM read_parquet(
-            's3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*',
+            '{source or f"s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*"}',
             hive_partitioning = 1
         )
         WHERE ({inside})

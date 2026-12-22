@@ -48,8 +48,20 @@ jobs:
         run: uv sync
       - name: Import curated events
         run: uv run python scripts/events/import_curated.py
+      # robots.txt first, the project's pauses, a log line per request and a
+      # stop on 403/429 (scripts/events/import_feeds.py); today no source.
       - name: Import public calendars
         run: uv run python scripts/events/import_feeds.py
+      # The request log (time, name, address, outcome; no content) is kept,
+      # as the project rule on external sites asks.
+      - name: Keep the request log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: events-requests-log
+          path: .local/events/requests.log
+          if-no-files-found: ignore
+          retention-days: 90
       # Where someone reads: one open issue per job, a comment for each new
       # failure. Only the job name, the date and the link to the run (the
       # repository is public).

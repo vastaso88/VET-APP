@@ -113,6 +113,12 @@ Voce in `scripts/events/sources.json` (`enabled: true` solo dopo aver letto i te
 `python scripts/events/import_feeds.py --dry-run` mostra eventi validi e scartati prima di
 scrivere. Livello sempre `local`; la descrizione del feed non viene copiata.
 
+Richieste (dal 22/12/2026), le stesse regole degli import del radar:
+- prima il robots.txt dell'host, letto dal programma una volta per giro;
+- una richiesta alla volta, 30 s più un'attesa casuale fino a 15 per host e 5 s fra due richieste qualsiasi;
+- nome `QuokkaEvents/1.0` e una riga per richiesta in `.local/events/requests.log` (su GitHub diventa un artifact);
+- un 403 o 429, o un robots.txt che vieta, fa fallire il lavoro (codice 4) e apre la sua issue: la fonte va tolta da una persona.
+
 ### Moderazione delle segnalazioni
 ```
 uv run --with truststore python scripts/events/moderate_submissions.py list

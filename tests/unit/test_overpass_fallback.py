@@ -128,32 +128,39 @@ def test_dog_parks_are_kept_without_a_name_and_species_are_read_from_tags(
     assert boarding.summary is None
 
 
-def test_waits_and_retries_the_same_server_when_rate_limited(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize("status", [403, 429])
+def test_a_block_stops_the_round_without_retry_or_other_server(
+    monkeypatch: pytest.MonkeyPatch, status: int
 ) -> None:
     called: list[str] = []
     waits: list[float] = []
 
     def fake_urlopen(http_request: Any, timeout: float) -> _OkResponse:
         called.append(http_request.full_url)
-        if len(called) == 1:
-            raise error.HTTPError(
-                http_request.full_url,
-                429,
-                "Too Many Requests",
-                None,  # type: ignore[arg-type]
-                io.BytesIO(b"slow down"),
-            )
-        return _OkResponse()
+        raise error.HTTPError(
+            http_request.full_url,
+            status,
+            "Blocked",
+            None,  # type: ignore[arg-type]
+            io.BytesIO(b"no"),
+        )
 
     monkeypatch.setattr(overpass_places_source.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(overpass_places_source.time, "sleep", waits.append)
+    monkeypatch.setattr(overpass_places_source, "_stopped_hosts", set())
+    source = OverpassRadarPlacesSource(_settings())
 
-    places = OverpassRadarPlacesSource(_settings()).fetch_places(_REQUEST)
+    with pytest.raises(ProviderError, match=str(status)):
+        source.fetch_places(_REQUEST)
+    assert called == ["https://main.example/api/interpreter"]
+    assert waits == []
 
-    assert called == ["https://main.example/api/interpreter"] * 2
-    assert waits == [5.0]
-    assert len(places) == 1
+    # The stopped host is not asked again by this process; the mirror is,
+    # in a later round, only because it never refused.
+    called.clear()
+    with pytest.raises(ProviderError):
+        source.fetch_places(_REQUEST)
+    assert called == ["https://mirror.example/api/interpreter"]
 
 
 def test_declared_query_timeout_grows_with_the_radius(monkeypatch: pytest.MonkeyPatch) -> None:

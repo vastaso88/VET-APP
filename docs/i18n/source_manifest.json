@@ -7722,12 +7722,12 @@
     }
   },
   "ui:placesSourceTorinoAttribution": {
-    "source": "653ea99ade7a3f9b217eab8e1b253ccd47f413da2b326e1fab28c39a28385284",
+    "source": "ce913aa68a12b63a7421f3da7f6bed1851280b4c311d687c59dd72a711c8e544",
     "targets": {
-      "en": "740722ddcd8767f4d2edbc297e9181ef2b0c43d5b356129de3d89a595de15417",
-      "es": "fb0dbc5ffbd541cefbcfe64949c0716f2d4f0ae038d4c1feb2dafd1a323df65c",
-      "de": "6ea85cd188e310a3d72c5d649d8b0d9c0515452a7345a150231f91f3dd4b4891",
-      "fr": "6ac32d85926612c19ce3fd86141bb05ee441cd8844ab7c151a4ebf6b58376992"
+      "en": "75f4bbdd9c94fe7e3a0b3cf6c983487d3decebd8ccfe9865afd929f07ea4b62f",
+      "es": "836380c86d575f89e9f12536db5498be94fd1fc1a831242994cc03f732c76098",
+      "de": "98fd5775e962cf405cf0d1d587a6848a52a3fbbb19b21a68d63f405095b0d478",
+      "fr": "7c2f3da30eb1949330b35eb03e02ea77fa5bdf8558a9372e3830aea727140432"
     }
   },
   "ui:placesSourceMilanoAttribution": {
@@ -21858,6 +21858,33 @@
       "es": "37e0a72f228050ec64464cdc62e85b3187ba0406547a0ea953f707c7c56d2c5e",
       "de": "29ad59b073c620df9a40a6165a57942a41c1431e2c5f842d9f1cc94176523675",
       "fr": "2593f8e3e6148cce731bb4d5b55276ca1b59257ed299afd4ae86514ee45c84bf"
+    }
+  },
+  "ui:placesSourceLicenseTextLink": {
+    "source": "6be2a374ad284152efe302638ca03858a8fd0897f502e9ccf45c3698df26e7c3",
+    "targets": {
+      "en": "29bdbf32c8da756bf5b88a841ebb1664b3648387031f02bf028925f0c0569b3a",
+      "es": "d6fd4b40e9df68798511c96115d4e05be4c1a7d72863d4fc5d0b435207d25813",
+      "de": "46e288ea91801a483b19302820c2e682a2d882c3eb5e241104e8ad5b52599aee",
+      "fr": "e731ebe1b486b8e3deb719f843275619ab1e152ffbb0f50f400a6a33668d812f"
+    }
+  },
+  "ui:placesSourcesMunicipalProcessed": {
+    "source": "06c984a428991896afb64a186f0b6366fbe0a84c5465e699c6812666f3ac23b9",
+    "targets": {
+      "en": "e41d342ddadb0c5d09fbca60583fbd591d15104462d096b41c45e92af997cc1e",
+      "es": "f27848e314ba9b8951e90281cf47e96f935664fe2bb814f6d72bfbe99e92d82c",
+      "de": "25a9dafe57ddcd4a3b737e03c121653e7485e3b20d5ed37c5f4f8eea0815932b",
+      "fr": "dca89b94e3121540037072dbb1f17c39b4cb84fd54562015c494a8b845d06474"
+    }
+  },
+  "ui:placesSourceProcessedByQuokka": {
+    "source": "12b1de995e4c848ae05d5e08610b375ddecf307fb5a2a188061186908caab1fd",
+    "targets": {
+      "en": "517be90ad05d31f5b626e0445dbf12b913c6e645111f581551f380121f6423fe",
+      "es": "99b53eb635a23fca441272e9ea56e3ae25949a58de67a53cc066ae3a05654960",
+      "de": "306b47eaabe72f3ce6ea94b57c2484ba2b790650fb9bf035c7597ce574a82b81",
+      "fr": "5b18de517cc763b6b906377a46215011e1b83015390a3b3002003bcd9080e089"
     }
   }
 }

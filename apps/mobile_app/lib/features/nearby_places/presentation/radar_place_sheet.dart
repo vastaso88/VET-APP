@@ -493,10 +493,22 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
             Text(
               [
                 context.l10n.placesSourceLine(source?.attribution ?? place.sourceName),
+                if (source != null && source.processedByQuokka)
+                  context.l10n.placesSourceProcessedByQuokka,
                 if (confirmedBy.isNotEmpty) context.l10n.placesAlsoIn(confirmedBy),
               ].join('. '),
               style: AppTextStyles.caption,
             ),
+            if (source != null && source.processedByQuokka)
+              if (source.licenseUrl case final licenseUrl?)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    onPressed: () => launchUrl(Uri.parse(licenseUrl), webOnlyWindowName: '_blank'),
+                    child: Text(context.l10n.placesSourceLicenseTextLink),
+                  ),
+                ),
             // A user report is corrected with "Non è così", not with a
             // second report about the report.
             if (canContribute && community == null)

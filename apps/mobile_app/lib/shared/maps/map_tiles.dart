@@ -30,7 +30,18 @@ const _tileRequestTimeout = Duration(seconds: 20);
 /// One HTTP client for every map of the app, for the app's whole life. flutter_map closes a
 /// client only when it created it itself, so this one is never closed; creating a provider
 /// with its own client at every rebuild left one open client behind each time.
-final http.Client _tileHttpClient = RetryClient(_TileDiagnosticsClient(http.Client()));
+final http.Client _tileHttpClient = tileRetryClient(_TileDiagnosticsClient(http.Client()));
+
+/// Retries a tile only on 503 (the server is momentarily down), with the library's growing
+/// wait. Never on 429 or 403: the server said no, and asking again in the same round is
+/// against the rule on external sites (CLAUDE.md, «Stop» on 403/429). Network errors are not
+/// retried either.
+@visibleForTesting
+http.Client tileRetryClient(http.Client inner) => RetryClient(
+      inner,
+      when: (response) => response.statusCode == 503,
+      whenError: (_, __) => false,
+    );
 
 /// At most this many lines per app run: enough to tell a cause, never a flood.
 const _maxDiagnosticLines = 4;
