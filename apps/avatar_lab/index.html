@@ -17,7 +17,7 @@
       </nav>
       <div class="actions">
         <button id="theme" data-icon="moon" title="Tema scuro"></button>
-        <button id="library" data-icon="folder" title="Gatti salvati"></button>
+        <button id="library" data-icon="folder" title="Avatar salvati"></button>
         <button id="files" data-icon="code" title="Importa o esporta JSON">JSON</button>
         <button id="save" class="primary" data-icon="bookmark">Salva</button>
       </div>
@@ -45,7 +45,13 @@
             <button id="plus" data-icon="plus" title="Ingrandisci"></button>
           </div>
         </div>
-        <h2>Modelli di partenza</h2>
+        <div class="row models">
+          <h2>Modelli di partenza</h2>
+          <div class="species" role="group" aria-label="Specie">
+            <button data-species="dog" data-icon="dogFace">Cane</button>
+            <button data-species="cat" data-icon="face">Gatto</button>
+          </div>
+        </div>
         <div id="presets"></div>
       </section>
       <section id="panel" aria-labelledby="heading">
@@ -65,6 +71,10 @@
     <section id="comparison" hidden>
       <div class="row">
         <h1>Confronto</h1>
+        <div class="species" role="group" aria-label="Specie">
+            <button data-species="dog" data-icon="dogFace">Cane</button>
+            <button data-species="cat" data-icon="face">Gatto</button>
+          </div>
         <label><input id="uniform" type="checkbox"> Mantello uniforme</label>
         <label><input id="hide" type="checkbox"> Nascondi nomi</label>
       </div>

@@ -48,6 +48,10 @@ Riutilizzare il formato dei parametri generali, il controllo del tempo, le prefe
 
 D04–D07 hanno una prima realizzazione statica nel [laboratorio](09_laboratorio.md). D09 resta aperta per Flutter, D10 per i profili reali. Il salvataggio locale riguarda esclusivamente ricette sintetiche. La prossima verifica è AV-02 sui ritratti generati. Le indicazioni iniziali qui sotto documentano il punto di partenza.
 
+## Seconda specie · 22 dicembre 2026
+
+Il [catalogo dog.1](09_laboratorio.md#estensione-statica-al-cane) estende la sola posa seduta ai cani. Il confronto riguarda tre morfologie sintetiche, senza etichette di razza. Il costo del riuso delle clip resta da misurare quando esisterà il primo movimento. Il dossier felino iniziale resta il riferimento storico.
+
 ## Riprendere dopo una pausa
 
 1. Verificare il ramo di destinazione e le regole aggiornate. Confrontare [la base iniziale](https://github.com/vastaso88/VET-APP/commit/c2d0f200a40ab7ff08c99a993f1bafb5512d0368) con il codice attuale dei componenti elencati in [05](05_architettura_flutter.md).

@@ -241,3 +241,24 @@ select { background:var(--surface); max-width:100% }
 #figure.magnified>svg { cursor:move; touch-action:none }
 #figure.magnified [data-part] { cursor:move }
 #figure.magnified [data-mark] { cursor:grab }
+.models { margin:18px 0 12px }
+#canvas .models h2 { margin:0 }
+.species { display:flex; background:var(--surface); padding:3px; border:1px solid var(--border); border-radius:24px }
+.species button { font-size:14px; min-height:34px; border-radius:20px; padding:0 15px; color:var(--quiet) }
+.species button[aria-pressed=true] { background:var(--accent); color:var(--on) }
+.species .icon { width:19px; height:19px }
+@media (max-width:1190px) {
+  .models { margin:12px 0 10px }
+  .species button { padding:0 10px }
+}
+@media (max-width:610px) {
+  .models { gap:6px }
+  .species button { gap:5px; font-size:13px; padding:0 8px; min-height:32px }
+  #canvas .models h2 { font-size:18px }
+  #comparison .row { justify-content:center }
+  #comparison .row h1 { width:auto; font-size:20px }
+}
+@media (max-width:385px) {
+  .species .icon { display:none }
+  #canvas .models h2 { font-size:16px }
+}

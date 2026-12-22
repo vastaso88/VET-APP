@@ -1,8 +1,14 @@
-import {standard, sides, shapes, markKey} from '#lab/spec';
+import {standard, sides, shapes, markKey, dogParts} from '#lab/spec';
 import {tails, heads} from '#lab/geometry';
+import * as dogArt from '#lab/dog';
 import {icon} from '#lab/icons';
 
-export const names = {slender: 'Slanciato', compact: 'Compatto', stocky: 'Robusto',
+export const names = {dog:'Cane', cat:'Gatto',
+  athletic: 'Atletico', low: 'Compatto', powerful: 'Massiccio',
+  tapered: 'Allungato', broad: 'Largo', shepherd: 'A cuneo',
+  drop: 'Pendulo', upright: 'Eretto', folded: 'Piegato',
+  saber: 'A sciabola', curl: 'Arricciata', feather: 'Frangiata',
+  slender: 'Slanciato', compact: 'Compatto', stocky: 'Robusto',
   short: 'Corto', long: 'Lungo', wedge: 'Affilato', round: 'Rotondo', tufted: 'A ciuffi',
   high: 'Alte', ink: 'Petrolio', paper: 'Carta', none: 'Assente', slim: 'Sottile',
   curved: 'Curva', plume: 'A piuma', solid: 'Unita', contrast: 'A contrasto',
@@ -14,13 +20,18 @@ const silhouettes = {
   compact: 'M26 14L34 18H46L54 14V25Q54 30 50 32Q61 41 61 52Q61 61 52 61H28Q19 61 19 52Q19 41 30 32Q26 30 26 25Z',
   stocky: 'M24 10L32 14H48L56 10L57 23L61 29L54 28L58 34Q66 39 66 52Q66 61 55 61H25Q14 61 14 52Q14 39 22 34L26 28L19 29L23 23Z'
 };
+const dogSilhouettes = {
+  athletic: 'M40 5 Q28 5 23 19 Q22 28 29 24 L33 19 C23 37 29 37 23 50 Q21 60 28 62 H52 Q59 60 57 50 C51 37 57 37 47 19 L51 24 Q58 28 57 19 Q52 5 40 5Z',
+  low: 'M23 15L33 20H47L57 15Q60 22 55 27L52 35Q63 43 63 54Q64 62 55 62H25Q16 62 17 54Q17 43 28 35L25 27Q20 22 23 15Z',
+  powerful: 'M40 9L54 6L62 15L55 26L61 33L58 32Q68 48 65 61H15Q12 48 22 32L19 33L25 26L18 15L26 6Z'
+};
 function sample(field, key) {
   function art(view, d) {
     return `<svg class="sample" aria-hidden="true" viewBox="${view}"><path fill="currentColor" d="${d}"/></svg>`;
   }
-  if (field === 'body') return art('0 0 80 68', silhouettes[key]);
-  if (field === 'tail.shape') return art('-15 -175 220 225', tails[key].path);
-  if (field === 'head') return art('-122 -95 244 190', heads[key]);
+  if (field === 'body') return art('0 0 80 68', silhouettes[key] ?? dogSilhouettes[key]);
+  if (field === 'tail.shape') return art('-15 -175 220 225', (tails[key] ?? dogArt.tails[key]).path);
+  if (field === 'head') return art('-122 -95 244 190', heads[key] ?? dogArt.heads[key]);
   if (field === 'fur') return icon(key);
   if (['paper', 'ink', 'sage', 'deep_sage'].includes(key)) return `<i class="${key}"></i>`;
   return '';
@@ -37,28 +48,31 @@ function slider(label, id, n, min = 90, max = 110, suffix = '%') {
     <input type="range" min="${min}" max="${max}" value="${n}" data-range="${id}" aria-label="${label}">
     <span>${n}${suffix}</span></label>`;
 }
-function sidePicker(side) {
-  return choice('Lato anatomico del gatto', 'side', sides, side) +
+function sidePicker(side, animal) {
+  return choice('Lato anatomico del ' + animal, 'side', sides, side) +
     `<p>La sua destra è a sinistra sullo schermo.</p>`;
 }
 
-export function controls(cat, tab, side, selected) {
-  const {coat, tail, fur} = cat;
+export function controls(pet, tab, side, selected) {
+  const {coat, tail, species} = pet;
+  const dog = species === 'dog';
+  const animal = names[species].toLowerCase();
   if (tab === 'body') {
-    const {height, width, head} = cat.proportions ?? standard;
-    return choice('Corporatura', 'body', Object.keys(silhouettes), cat.body) +
-      choice('Pelo', 'fur', ['short','long'], fur) +
+    const {height, width, head} = pet.proportions ?? standard;
+    return choice('Corporatura', 'body', dog ? dogParts.bodies : Object.keys(silhouettes), pet.body) +
+      choice('Pelo', 'fur', ['short','long'], pet.fur) +
       `<fieldset><legend>Proporzioni</legend><button data-action="defaults" title="Ripristina proporzioni">${icon('reset')}</button>
       ${slider('Altezza','height',height)}${slider('Larghezza','width',width)}${slider('Testa','head',head)}</fieldset>` +
-      choice('Forma della coda', 'tail.shape', Object.keys(tails), tail.shape);
+      choice('Forma della coda', 'tail.shape', dog ? dogParts.tails : Object.keys(tails), tail.shape);
   }
   if (tab === 'face') {
-    return choice('Forma del muso', 'head', Object.keys(heads), cat.head) +
-      sidePicker(side) +
-      choice('Orecchio', 'ears.'+side+'.shape', ['high','round','short'], cat.ears[side].shape,
+    return choice('Forma del muso', 'head', dog ? dogParts.heads : Object.keys(heads), pet.head) +
+      sidePicker(side, animal) +
+      choice('Orecchio', 'ears.'+side+'.shape', dog ? dogParts.ears : ['high','round','short'], pet.ears[side].shape,
         {high:'Alto', round:'Arrotondato'}) +
-      `<label><input type="checkbox" id="notch" ${cat.ears[side].notch ? 'checked' : ''}> Tacca sul bordo</label>` +
-      choice('Iride', 'eyes.'+side, ['sage','deep_sage'], cat.eyes[side]) +
+      `<label><input type="checkbox" id="notch" ${pet.ears[side].notch ? 'checked' : ''}> Tacca sul bordo</label>` +
+      (dog ? choice('Colore dell’orecchio', 'ears.'+side+'.tone', ['ink','paper'], pet.ears[side].tone) : '') +
+      choice('Iride', 'eyes.'+side, ['sage','deep_sage'], pet.eyes[side]) +
       '<button class="outline" data-action="both">Applica a entrambi i lati…</button>';
   }
   if (tab === 'coat') {
@@ -75,7 +89,7 @@ export function controls(cat, tab, side, selected) {
   return `<div class="row"><strong>Macchie (${coat.marks.length}/8)</strong>
     <button class="outline" data-action="add" ${coat.marks.length === 8 ? 'disabled' : ''}>${icon('plus')}Aggiungi</button></div>
     <div class="chips">${list}</div>` +
-    (mark ? sidePicker(mark.side) +
+    (mark ? sidePicker(mark.side, animal) +
       `<fieldset><legend>Posizione</legend>
       ${slider('Orizzontale','x',mark.x,-10,10)}${slider('Verticale','y',mark.y,-10,10)}
       ${slider('Dimensione','scale',mark.scale,80,120)}</fieldset>
@@ -86,10 +100,10 @@ export function controls(cat, tab, side, selected) {
       '<p>Aggiungi una macchia su un occhio, una guancia, un fianco o una zampa.</p>');
 }
 
-export function availableMarks(cat) {
-  return `<p>La destra del gatto è a sinistra sullo schermo.</p>` + shapes.map(shape =>
+export function availableMarks(pet) {
+  return `<p>La destra del ${names[pet.species].toLowerCase()} è a sinistra sullo schermo.</p>` + shapes.map(shape =>
     `<fieldset><legend>${names[shape]}</legend><div class="choices">` + sides.map(side => {
-      const used = cat.coat.marks.some(m => m.shape === shape && m.side === side);
+      const used = pet.coat.marks.some(m => m.shape === shape && m.side === side);
       return `<button data-new="${shape}:${side}" ${used ? 'disabled' : ''}>${names[side]} ${used ? '✓' : ''}</button>`;
     }).join('') + '</div></fieldset>').join('');
 }

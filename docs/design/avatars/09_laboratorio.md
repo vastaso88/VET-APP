@@ -142,3 +142,53 @@ non assegna un punteggio di riconoscimento umano. Usare gli errori di AV-02
 per valutare la tacca e il ritaglio minimo. Quando si introdurrà
 il primo respiro, controllare su tutti e tre i soggetti che la macchia sul
 fianco di B segua il contorno e che i piedi restino sul terreno.
+
+## Estensione statica al cane
+
+22 dicembre 2026 · [Tre ricette dog.1](esempi/cani.json). L'editor si apre sul
+cane. Cambiare specie mantiene due bozze e due cronologie separate fino alla
+ricarica. La cartella delle copie esplicite rimane comune, con lo stesso limite
+di 30 e la stessa chiave locale. L'importazione e la riapertura di una copia
+attivano la specie corrispondente. In Confronto si possono combinare entrambe
+le specie, incluse le bozze. Mantello uniforme neutralizza anche le orecchie.
+
+| Modello | Corpo e testa | Orecchie, segni e coda |
+|---|---|---|
+| Atletico | `athletic`, `tapered`, torace alto, muso lungo | `drop`, lista larga e calzini sfalsati, `saber` con punta chiara |
+| Compatto | `low`, `broad`, arti corti, mascella larga | `upright`, tacca e macchia a destra, fianco sinistro, `curl` |
+| Massiccio | `powerful`, `shepherd`, pelo lungo e gorgiera | `folded`, guancia chiara a sinistra, calzino destro, `feather` |
+
+La funzione `dogSchema` in `engine/spec.js` deriva lo schema strutturale v1
+da una copia del contratto comune. Richiede `species = dog`, `catalogVersion =
+dog.1`, gli identificatori canini e `tone` per ogni orecchio (`ink` o `paper`).
+La build scrive `.local/dog.schema.json`. L'estensione v2 per le proporzioni
+e le regole sui segni seguono il laboratorio felino. La gorgiera richiede
+pelo lungo. Il colore di un orecchio resta indipendente dal mantello.
+
+`engine/dog.js` definisce tracciati, occhi con pupilla rotonda, tartufo, muso
+e contorni di torace e arti. La gerarchia statica e il terreno restano comuni.
+`engine/anatomy.js` risolve inserzione delle orecchie, posizione del tartufo,
+appoggi e volumi canini. I segni del muso seguono la quota del naso. La
+prima tavola nascondeva la piega dell'orecchio dietro il cranio. Ora il
+renderer porta davanti solo le orecchie piegate, anche singolarmente.
+L'inserzione delle orecchie erette lascia margine alla massima altezza.
+I ritratti piccoli semplificano le linee del muso e ingrandiscono l'occhio.
+
+### Collaudo dei due cataloghi
+
+- Otto test Node superati, comprese 500 ricette casuali per specie.
+  I sei SVG felini di riferimento coincidono byte per byte con quelli
+  prodotti prima dell'estensione.
+- In Chromium il test su 648 combinazioni delle tre corporature, tre teste,
+  tre coppie di orecchie, tre code e otto estremi delle proporzioni verifica
+  l'ingombro dei tracciati di orecchie e coda nella tavola 512 × 512.
+- Provati i salvataggi misti, il ritorno alle bozze, le modifiche a un solo
+  orecchio, l'annullamento separato, l'esportazione SVG e JSON, il rifiuto
+  di un catalogo incompatibile, la riapertura da file JSON e l'uso senza rete.
+  Verificati i due editor e il confronto da 320 a 1024 px di larghezza.
+- Ispezionate le tavole generate da `python smoke.py` in `.local/` con nomi
+  `cani-chiaro.png`, `cani-scuro.png` e `cani-sagome.png`. Nelle miniature
+  minime la forma delle orecchie e la lista rimangono più leggibili della
+  tacca e della linea delle labbra. Nessun dato di riconoscimento umano.
+  L'estensione riguarda soltanto la figura seduta e i ritratti. Animazione,
+  misure su dispositivi e integrazione Flutter restano da verificare.

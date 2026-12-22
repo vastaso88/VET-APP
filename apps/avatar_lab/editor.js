@@ -1,14 +1,19 @@
-import {resolve, clamp, randomCat, markKey, resize} from '#lab/spec';
+import {resolve, dogSchema, clamp, randomPet, markKey, resize} from '#lab/spec';
 import {render} from '#lab/render';
 import {controls, names, availableMarks} from '#lab/controls';
 import {icon} from '#lab/icons';
 
 const $ = id => document.getElementById(id);
-const {cats, schema} = JSON.parse($('catalog').textContent);
-const validate = spec => resolve(spec, schema);
-const presets = cats.map(validate);
-const historyBack = [], historyForward = [];
-let state = {cat: presets[0], base: 0};
+const {cats, dogs, schema} = JSON.parse($('catalog').textContent);
+const canine = dogSchema(schema);
+const validate = spec => resolve(spec, spec?.species === 'dog' ? canine : schema);
+
+function workspace(recipes) {
+  const presets = recipes.map(validate);
+  return {presets, state:{pet:presets[0], base:0}, historyBack:[], historyForward:[], slots:[0,1,2]};
+}
+const sessions = {cat:workspace(cats), dog:workspace(dogs)};
+let session;
 let tab = 'body', side = 'right', selected, zoom = 100;
 let transaction, drag, toastTimer, pan;
 let offset = {x: 0, y: 0};
@@ -39,111 +44,128 @@ function confirmChange(text, action, preview = '') {
   $('accept').onclick = () => { dialog.close(); action(); };
 }
 
-function description(cat) {
-  return `${names[cat.body]}, pelo ${names[cat.fur].toLowerCase()}, mantello ${names[cat.coat.base].toLowerCase()}`;
+function description(pet) {
+  return `${names[pet.body]}, pelo ${names[pet.fur].toLowerCase()}, mantello ${names[pet.coat.base].toLowerCase()}`;
 }
-function portrait(cat, id, size) {
-  return `<span class="ring" style="--diameter:${size}px">${render(cat,id,{portrait:true,size})}</span>`;
+function portrait(pet, id, size) {
+  return `<span class="ring" style="--diameter:${size}px">${render(pet,id,{portrait:true,size})}</span>`;
 }
-$('presets').innerHTML = presets.map((cat, i) =>
-  `<button data-base="${i}">${portrait(cat,'preset'+i,72)}
-  <span>${names[cat.body]}<small>Pelo ${names[cat.fur].toLowerCase()}</small></span>${icon('check')}</button>`).join('');
+function switchSpecies(species) {
+  if (transaction || session === sessions[species]) return;
+  session = sessions[species];
+  selected = null;
+  magnify(100);
+  for (const el of document.querySelectorAll('[data-species]'))
+    el.ariaPressed = String(el.dataset.species === species);
+  $('presets').innerHTML = session.presets.map((pet,i) =>
+    `<button data-base="${i}">${portrait(pet,'preset'+i,72)}
+    <span>${names[pet.body]}<small>Pelo ${names[pet.fur].toLowerCase()}</small></span>${icon('check')}</button>`).join('');
+  const [body, face] = $('tabs').children;
+  body.innerHTML = icon(species) + 'Corpo';
+  face.innerHTML = icon(species === 'dog' ? 'dogFace' : 'face') + 'Muso';
+  refresh();
+  if ($('workbench').hidden) compare();
+}
+for (const el of document.querySelectorAll('[data-species]'))
+  el.onclick = () => switchSpecies(el.dataset.species);
 
 function draw() {
-  const {cat} = state;
-  $('figure').setAttribute('aria-label', description(cat));
-  $('figure').innerHTML = render(cat,'main',{guides:$('guides').ariaPressed === 'true'});
-  $('portrait').innerHTML = portrait(cat,'inset',112);
+  const {pet} = session.state;
+  $('figure').setAttribute('aria-label', description(pet));
+  $('figure').innerHTML = render(pet,'main',{guides:$('guides').ariaPressed === 'true'});
+  $('portrait').innerHTML = portrait(pet,'inset',112);
   if (tab === 'marks') {
     for (const el of $('figure').querySelectorAll('[data-mark]')) {
       el.classList.toggle('selected',el.dataset.mark === selected);
     }
   }
-  $('undo').disabled = !historyBack.length;
-  $('redo').disabled = !historyForward.length;
+  $('undo').disabled = !session.historyBack.length;
+  $('redo').disabled = !session.historyForward.length;
 }
 function refresh() {
-  const {cat, base} = state;
-  if (!cat.coat.marks.some(m => markKey(m) === selected))
-    selected = cat.coat.marks.length ? markKey(cat.coat.marks[0]) : null;
+  const {pet, base} = session.state;
+  if (!pet.coat.marks.some(m => markKey(m) === selected))
+    selected = pet.coat.marks.length ? markKey(pet.coat.marks[0]) : null;
   for (const el of $('presets').children) el.ariaPressed = String(Number(el.dataset.base) === base);
   for (const el of $('tabs').children) el.ariaPressed = String(el.dataset.tab === tab);
   const focus = document.activeElement;
   const focusIndex = [...$('fields').querySelectorAll('button,input')].indexOf(focus);
-  $('fields').innerHTML = controls(cat, tab, side, selected);
+  $('fields').innerHTML = controls(pet, tab, side, selected);
   if (focusIndex >= 0) $('fields').querySelectorAll('button,input')[focusIndex]?.focus({preventScroll:true});
   draw();
 }
 function record(previous) {
-  if (JSON.stringify(previous) !== JSON.stringify(state)) {
-    historyBack.push(previous);
-    if (historyBack.length > 100) historyBack.shift();
-    historyForward.length = 0;
+  if (JSON.stringify(previous) !== JSON.stringify(session.state)) {
+    session.historyBack.push(previous);
+    if (session.historyBack.length > 100) session.historyBack.shift();
+    session.historyForward.length = 0;
   }
 }
-function setCat(cat, base = state.base) {
-  const previous = state;
-  state = {cat: validate(cat), base};
+function setPet(pet, base = session.state.base) {
+  const previous = session.state;
+  session.state = {pet: validate(pet), base};
   record(previous);
   refresh();
 }
 function change(edit) {
-  const cat = structuredClone(state.cat);
-  edit(cat);
-  setCat(cat);
+  const pet = structuredClone(session.state.pet);
+  edit(pet);
+  setPet(pet);
 }
 function travel(from, to) {
   if (!from.length || transaction) return;
-  to.push(state);
-  state = from.pop();
+  to.push(session.state);
+  session.state = from.pop();
   refresh();
 }
-$('undo').onclick = () => travel(historyBack, historyForward);
-$('redo').onclick = () => travel(historyForward, historyBack);
-$('reset').onclick = () => setCat(presets[state.base], state.base);
-$('random').onclick = () => setCat(randomCat(presets));
+$('undo').onclick = () => travel(session.historyBack, session.historyForward);
+$('redo').onclick = () => travel(session.historyForward, session.historyBack);
+$('reset').onclick = () => setPet(session.presets[session.state.base], session.state.base);
+$('random').onclick = () => setPet(randomPet(session.presets));
 $('presets').onclick = e => {
   const button = e.target.closest('button');
   if (button) {
     const i = Number(button.dataset.base);
-    setCat(presets[i],i);
+    setPet(session.presets[i],i);
   }
 };
 $('tabs').onclick = e => {
   const button = e.target.closest('button');
   if (button) { tab = button.dataset.tab; refresh(); }
 };
-const chosen = (cat, id = selected) => cat.coat.marks.find(m => markKey(m) === id);
+const chosen = (pet, id = selected) => pet.coat.marks.find(m => markKey(m) === id);
 
 function selectField(field, value) {
   if (field === 'side') {
     if (tab === 'marks') {
-      const current = chosen(state.cat);
+      const current = chosen(session.state.pet);
       const next = markKey({...current,side:value});
-      if (next !== selected && chosen(state.cat,next)) {
+      if (next !== selected && chosen(session.state.pet,next)) {
         announce('Questo segno è già presente sul lato scelto.');
         return;
       }
       const old = selected;
       selected = next;
-      change(cat => { chosen(cat,old).side = value; });
+      change(pet => { chosen(pet,old).side = value; });
     } else { side = value; refresh(); }
     return;
   }
-  const cat = structuredClone(state.cat);
+  const pet = structuredClone(session.state.pet);
   const keys = field.split('.');
   const last = keys.pop();
-  keys.reduce((obj,k) => obj[k],cat)[last] = value;
-  if (cat.fur === 'short' && (cat.head === 'tufted' || cat.coat.bib === 'ruff')) {
+  keys.reduce((obj,k) => obj[k],pet)[last] = value;
+  if (pet.fur === 'short' && (pet.head === 'tufted' || pet.coat.bib === 'ruff')) {
     if (field === 'fur') {
-      if (cat.head === 'tufted') cat.head = 'round';
-      if (cat.coat.bib === 'ruff') cat.coat.bib = 'slim';
-      confirmChange('Il pelo corto richiede di sostituire i ciuffi con un muso rotondo e la gorgiera con un petto sottile, se presenti.', () => setCat(cat));
+      if (pet.head === 'tufted') pet.head = 'round';
+      if (pet.coat.bib === 'ruff') pet.coat.bib = 'slim';
+      const notice = pet.species === 'dog' ? 'Con il pelo corto la gorgiera diventerà un petto sottile.' :
+        'Il pelo corto sostituirà i ciuffi con un muso rotondo e la gorgiera con un petto sottile, se presenti.';
+      confirmChange(notice, () => setPet(pet));
     } else {
-      cat.fur = 'long';
-      confirmChange('Questa variante richiede il pelo lungo. Vuoi applicarlo?', () => setCat(cat));
+      pet.fur = 'long';
+      confirmChange('Questa variante richiede il pelo lungo. Vuoi applicarlo?', () => setPet(pet));
     }
-  } else setCat(cat);
+  } else setPet(pet);
 }
 
 $('fields').onclick = e => {
@@ -153,17 +175,17 @@ $('fields').onclick = e => {
   if (data.field) selectField(data.field,data.key);
   if (data.markKey) { selected = data.markKey; refresh(); }
   switch (data.action) {
-    case 'defaults': change(cat => { delete cat.proportions; cat.schemaVersion = 1; }); break;
-    case 'add': modal('Aggiungi macchia',availableMarks(state.cat)); break;
-    case 'remove': change(cat => { cat.coat.marks = cat.coat.marks.filter(m => markKey(m) !== selected); }); break;
-    case 'center': change(cat => Object.assign(chosen(cat), {x:0,y:0})); break;
+    case 'defaults': change(pet => { delete pet.proportions; pet.schemaVersion = 1; }); break;
+    case 'add': modal('Aggiungi macchia',availableMarks(session.state.pet)); break;
+    case 'remove': change(pet => { pet.coat.marks = pet.coat.marks.filter(m => markKey(m) !== selected); }); break;
+    case 'center': change(pet => Object.assign(chosen(pet), {x:0,y:0})); break;
     case 'both': {
       const other = side === 'right' ? 'left' : 'right';
-      const cat = structuredClone(state.cat);
-      cat.eyes[other] = cat.eyes[side];
-      cat.ears[other] = {...cat.ears[side]};
-      confirmChange(`Copia orecchio e iride sulla parte ${names[other].toLowerCase()} del gatto?`,
-        () => setCat(cat), `<div class="pair">${portrait(state.cat,'before',112)} → ${portrait(cat,'after',112)}</div>`);
+      const pet = structuredClone(session.state.pet);
+      pet.eyes[other] = pet.eyes[side];
+      pet.ears[other] = {...pet.ears[side]};
+      confirmChange(`Copia orecchio e iride sulla parte ${names[other].toLowerCase()} del ${names[pet.species].toLowerCase()}?`,
+        () => setPet(pet), `<div class="pair">${portrait(session.state.pet,'before',112)} → ${portrait(pet,'after',112)}</div>`);
     }
   }
 };
@@ -172,18 +194,18 @@ $('content').onclick = e => {
   if (!id) return;
   const [shape, side] = id.split(':');
   selected = id;
-  change(cat => cat.coat.marks.push({shape,side,x:0,y:0,scale:100}));
+  change(pet => pet.coat.marks.push({shape,side,x:0,y:0,scale:100}));
   dialog.close();
 };
 
 // Keep one immutable baseline per continuous gesture, including pointer capture.
 function begin() {
-  transaction = state;
-  state = structuredClone(state);
+  transaction = session.state;
+  session.state = structuredClone(session.state);
 }
 function end(cancel = false) {
   if (!transaction) return;
-  if (cancel) state = transaction;
+  if (cancel) session.state = transaction;
   else record(transaction);
   transaction = null;
   drag = null;
@@ -198,13 +220,13 @@ $('fields').oninput = e => {
   if (!prop) return;
   if (!transaction) begin();
   const n = input.valueAsNumber;
-  if (tab === 'marks') chosen(state.cat)[prop] = n;
-  else resize(state.cat,prop,n);
+  if (tab === 'marks') chosen(session.state.pet)[prop] = n;
+  else resize(session.state.pet,prop,n);
   updateSlider(input,n);
   draw();
 };
 $('fields').onchange = e => {
-  if (e.target.id === 'notch') change(cat => { cat.ears[side].notch = e.target.checked; });
+  if (e.target.id === 'notch') change(pet => { pet.ears[side].notch = e.target.checked; });
   else end();
 };
 $('figure').onpointerdown = e => {
@@ -242,7 +264,7 @@ $('figure').onpointermove = e => {
     return;
   }
   if (e.pointerId !== drag?.id) return;
-  const previous = chosen(transaction.cat), current = chosen(state.cat);
+  const previous = chosen(transaction.pet), current = chosen(session.state.pet);
   for (const axis of ['x','y']) {
     const delta = (axis === 'x' ? e.clientX : e.clientY) - drag[axis];
     current[axis] = clamp(previous[axis] + Math.round(delta / drag['d'+axis]),-10,10);
@@ -302,15 +324,16 @@ function store(values) {
 $('save').onclick = () => {
   try {
     const saved = readSaved();
-    if (saved.length >= 30) return announce('Archivio pieno. Rimuovi un gatto o esporta il JSON.');
-    store([...saved,state.cat]);
-    announce(`Gatto ${saved.length+1} salvato in questo browser.`);
+    if (saved.length >= 30) return announce('Archivio pieno. Rimuovi un avatar o esporta il JSON.');
+    store([...saved,session.state.pet]);
+    announce(`${names[session.state.pet.species]} ${saved.length+1} salvato in questo browser.`);
   } catch {
     announce('Salvataggio locale non disponibile. Esporta il JSON.');
   }
 };
-function load(cat) {
-  setCat(cat,presets.findIndex(p => p.body === cat.body));
+function load(pet) {
+  switchSpecies(pet.species);
+  setPet(pet,session.presets.findIndex(p => p.body === pet.body));
   dialog.close();
   view(false);
 }
@@ -318,10 +341,10 @@ function library() {
   let saved;
   try { saved = readSaved(); }
   catch { announce('Archivio non disponibile o formato incompatibile. Dati invariati.'); return; }
-  const lines = saved.map((cat,i) => `<div class="row entry">
-    <button data-load="${i}">${portrait(cat,'saved'+i,52)}Gatto ${i+1} · ${names[cat.body]}</button>
-    <button data-remove="${i}" title="Elimina gatto ${i+1}">${icon('trash')}</button></div>`);
-  modal('Gatti salvati', lines.reverse().join('') +
+  const lines = saved.map((pet,i) => `<div class="row entry">
+    <button data-load="${i}">${portrait(pet,'saved'+i,52)}${names[pet.species]} ${i+1} · ${names[pet.body]}</button>
+    <button data-remove="${i}" title="Elimina avatar ${i+1}">${icon('trash')}</button></div>`);
+  modal('Avatar salvati', lines.reverse().join('') +
     '<p>Solo configurazioni sintetiche, in questo browser. Usa Salva per aggiungere una copia.</p>');
   $('content').querySelectorAll('[data-load]').forEach(el => {
     el.onclick = () => load(saved[el.dataset.load]);
@@ -330,6 +353,7 @@ function library() {
     el.onclick = () => confirmChange('Eliminare questa copia dal browser?', () => {
       try {
         store(saved.filter((_,i) => i !== Number(el.dataset.remove)));
+        for (const draft of Object.values(sessions)) draft.slots = [0,1,2];
         library();
         if ($('workbench').hidden) compare();
       } catch { announce('Eliminazione non riuscita.'); }
@@ -340,19 +364,19 @@ $('library').onclick = library;
 function download(text, type, extension) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], {type}));
-  a.download = 'quokka-'+state.cat.body+'.'+extension;
+  a.download = 'quokka-'+session.state.pet.body+'.'+extension;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
 }
-$('vector').onclick = () => download(render(state.cat, 'quokka'), 'image/svg+xml', 'svg');
+$('vector').onclick = () => download(render(session.state.pet, 'quokka'), 'image/svg+xml', 'svg');
 $('files').onclick = () => {
   modal('Configurazione JSON', `
-    <p>Esporta la bozza dell’editor oppure importa un singolo gatto dal catalogo cat.1.</p>
+    <p>Esporta la bozza dell’editor oppure importa un cane (dog.1) o un gatto (cat.1).</p>
     <button class="primary" id="download">${icon('download')}Esporta JSON</button>
     <label class="outline">Importa da file<input id="file" type="file" accept=".json,application/json"></label>
     <textarea id="json" aria-label="Configurazione JSON" maxlength="16384" spellcheck="false"></textarea>
     <button class="outline" id="apply">Applica JSON</button>`);
-  const json = JSON.stringify(validate(state.cat),null,2);
+  const json = JSON.stringify(validate(session.state.pet),null,2);
   $('json').value = json;
   $('download').onclick = () => download(json, 'application/json', 'json');
   $('apply').onclick = () => {
@@ -372,28 +396,35 @@ $('files').onclick = () => {
   };
 };
 
-const slots = [0,1,2];
 function compare() {
   let saved = [];
   try { saved = readSaved(); } catch { announce('Archivio locale non disponibile.'); }
-  const options = [...presets,state.cat,...saved];
-  const labels = [...presets.map(c => names[c.body]),'Bozza editor',...saved.map((_,i) => 'Gatto '+(i+1))];
-  $('board').innerHTML = slots.map((slot,i) => {
+  const other = session.state.pet.species === 'dog' ? sessions.cat : sessions.dog;
+  const builtins = [...session.presets,session.state.pet,...other.presets,other.state.pet];
+  const options = [...builtins,...saved];
+  const labels = options.map((item, i) => {
+    const species = names[item.species];
+    if (i === session.presets.length || i === builtins.length-1) return 'Bozza · ' + species;
+    if (i >= builtins.length) return species + ' ' + (i-builtins.length+1);
+    return species + ' · ' + names[item.body];
+  });
+  $('board').innerHTML = session.slots.map((slot,i) => {
     const index = options[slot] ? slot : i;
-    const cat = structuredClone(options[index]);
+    const pet = structuredClone(options[index]);
     if ($('uniform').checked) {
-      cat.coat = {base:'ink',bib:'none',blaze:'none',marks:[]};
-      Object.assign(cat.tail,{tone:'ink',tip:'solid'});
+      pet.coat = {base:'ink',bib:'none',blaze:'none',marks:[]};
+      if (pet.species === 'dog') pet.ears.left.tone = pet.ears.right.tone = 'ink';
+      Object.assign(pet.tail,{tone:'ink',tip:'solid'});
     }
     const picker = labels.map((label,j) =>
       `<option value="${j}" ${index === j ? 'selected' : ''}>${label}</option>`).join('');
     const sizes = [30.6,36,40,48,52,72,112].map((size,j) =>
-      `<div>${portrait(cat,'ring'+i+'-'+j,size)}<small>${size.toLocaleString('it')}</small></div>`).join('');
-    return `<article><select aria-label="Gatto ${i+1}" data-slot="${i}" ${$('hide').checked ? 'hidden' : ''}>${picker}</select>
-      <div class="study">${render(cat,'study'+i)}</div><div class="sizes">${sizes}</div></article>`;
+      `<div>${portrait(pet,'ring'+i+'-'+j,size)}<small>${size.toLocaleString('it')}</small></div>`).join('');
+    return `<article><select aria-label="Avatar ${i+1}" data-slot="${i}" ${$('hide').checked ? 'hidden' : ''}>${picker}</select>
+      <div class="study">${render(pet,'study'+i)}</div><div class="sizes">${sizes}</div></article>`;
   }).join('');
 }
-$('board').onchange = e => { slots[e.target.dataset.slot] = Number(e.target.value); compare(); };
+$('board').onchange = e => { session.slots[e.target.dataset.slot] = Number(e.target.value); compare(); };
 $('uniform').onchange = $('hide').onchange = compare;
 function view(comparing) {
   $('edit').ariaPressed = String(!comparing);
@@ -406,4 +437,4 @@ function view(comparing) {
 }
 $('edit').onclick = () => view(false);
 $('compare').onclick = () => view(true);
-refresh();
+switchSpecies('dog');
