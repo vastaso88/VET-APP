@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quokka · Avatar Lab</title>
+  <link rel="icon" href="data:,">
+  <!-- resources -->
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><!-- brand -->Quokka<span>Avatar Lab</span></div>
+      <nav aria-label="Area">
+        <button id="edit" aria-pressed="true" data-icon="pen">Editor</button>
+        <button id="compare" aria-pressed="false" data-icon="compare">Confronto</button>
+      </nav>
+      <div class="actions">
+        <button id="theme" data-icon="moon" title="Tema scuro"></button>
+        <button id="library" data-icon="folder" title="Gatti salvati"></button>
+        <button id="files" data-icon="code" title="Importa o esporta JSON">JSON</button>
+        <button id="save" class="primary" data-icon="bookmark">Salva</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="workbench">
+      <section id="canvas" aria-label="Anteprima">
+        <div id="stage">
+          <div id="figure" role="img"></div>
+          <div class="tools history">
+            <button id="undo" data-icon="undo" title="Annulla ultima modifica"></button>
+            <button id="redo" data-icon="redo" title="Ripeti modifica"></button>
+            <button id="reset" data-icon="reset" title="Ripristina modello di partenza"></button>
+          </div>
+          <div class="tools display">
+            <button id="vector" data-icon="download" title="Esporta figura SVG"></button>
+            <button id="guides" data-icon="grid" title="Mostra assi" aria-pressed="false"></button>
+            <button id="expand" data-icon="expand" title="Espandi anteprima"></button>
+          </div>
+          <div id="inset"><div id="portrait" role="img" aria-label="Ritratto"></div>Ritratto</div>
+          <div class="tools zoom">
+            <button id="minus" data-icon="minus" title="Riduci"></button>
+            <button id="zoom" title="Torna al 100%">100%</button>
+            <button id="plus" data-icon="plus" title="Ingrandisci"></button>
+          </div>
+        </div>
+        <h2>Modelli di partenza</h2>
+        <div id="presets"></div>
+      </section>
+      <section id="panel" aria-labelledby="heading">
+        <div class="row">
+          <h1 id="heading">Personalizza</h1>
+          <button id="random" data-icon="dice">Casuale</button>
+        </div>
+        <div id="tabs">
+          <button data-tab="body" data-icon="cat">Corpo</button>
+          <button data-tab="face" data-icon="face">Muso</button>
+          <button data-tab="coat" data-icon="layers">Mantello</button>
+          <button data-tab="marks" data-icon="spots">Macchie</button>
+        </div>
+        <div id="fields"></div>
+      </section>
+    </div>
+    <section id="comparison" hidden>
+      <div class="row">
+        <h1>Confronto</h1>
+        <label><input id="uniform" type="checkbox"> Mantello uniforme</label>
+        <label><input id="hide" type="checkbox"> Nascondi nomi</label>
+      </div>
+      <div id="board"></div>
+      <p>Ritratti in pixel logici con anello da 3 px. La prima misura simula la scala minima di Quokka.</p>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="title">
+    <div class="row"><h2 id="title"></h2><button data-icon="close" title="Chiudi" id="close"></button></div>
+    <div id="content"></div>
+    <div id="error" role="alert"></div>
+  </dialog>
+  <output id="message" aria-live="polite"></output>
+  <!-- editor -->
+</body>
+</html>

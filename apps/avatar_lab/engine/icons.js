@@ -1,0 +1,26 @@
+const strokes = {
+  pen: 'M15 5l4 4 M4 16L17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1Z M13 21h8',
+  compare: 'M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1Z M12 2v20',
+  moon: 'M20.8 14.2A9.1 9.1 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z',
+  sun: 'M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  folder: 'M3 19V5q0-1 1-1h5l3 3h8q1 0 1 1v11q0 1-1 1H4q-1 0-1-1Z M3 10h18',
+  code: 'M8 3H6q-2 0-2 2v5l-2 2 2 2v5q0 2 2 2h2 M16 3h2q2 0 2 2v5l2 2-2 2v5q0 2-2 2h-2',
+  bookmark: 'M5 5q0-2 2-2h10q2 0 2 2v16l-7-5-7 5Z',
+  undo: 'M9 5l-6 6 6 6 M3 11h11q7 0 7 8',
+  redo: 'M15 5l6 6-6 6 M21 11h-11q-7 0-7 8',
+  reset: 'M3 10a9 9 0 1 1 2 8 M3 4v6h6',
+  grid: 'M8 3v18M16 3v18M3 8h18M3 16h18',
+  expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  plus: 'M5 12h14M12 5v14', minus: 'M5 12h14', close: 'M5 5l14 14M5 19 19 5',
+  dice: 'M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3Z M7.5 7.5h.3m8.7 0h.3M12 12h.3M7.5 16.5h.3m8.7 0h.3',
+  cat: 'M11 20H6q-2 0-1-3l1-3V9Q4 7 5 3l3 2h3l3-2q1 4-1 6c0 3 5 5 4 11h-6v-5 M17 20q5 0 4-6',
+  face: 'M3 12V4l5 3q4-1 8 0l5-3v8q2 9-9 9T3 12Z M8 12v1m8-1v1m-5 3 1 1 1-1',
+  layers: 'M2 8l10-5 10 5-10 5Z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  spots: 'M3 12C-1 3 16-2 13 8S5 17 3 12Z M12 17c0-6 11-11 9-2S9 22 12 17Z M5 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+  check: 'M4 12l5 5L20 6',
+  short: 'M3 10q5-4 9 0t9 0M3 15q5-4 9 0t9 0',
+  long: 'M3 6q5-4 9 0t9 0M3 12q5-4 9 0t9 0M3 18q5-4 9 0t9 0',
+  download: 'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',
+  trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'
+};
+export const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${strokes[key]}"/></svg>`;

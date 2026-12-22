@@ -1,0 +1,95 @@
+import {standard, sides, shapes, markKey} from '#lab/spec';
+import {tails, heads} from '#lab/geometry';
+import {icon} from '#lab/icons';
+
+export const names = {slender: 'Slanciato', compact: 'Compatto', stocky: 'Robusto',
+  short: 'Corto', long: 'Lungo', wedge: 'Affilato', round: 'Rotondo', tufted: 'A ciuffi',
+  high: 'Alte', ink: 'Petrolio', paper: 'Carta', none: 'Assente', slim: 'Sottile',
+  curved: 'Curva', plume: 'A piuma', solid: 'Unita', contrast: 'A contrasto',
+  sage: 'Salvia', deep_sage: 'Salvia scuro', ruff: 'Gorgiera', thin: 'Sottile', wide: 'Larga',
+  eye_patch: 'Occhio', half_muzzle: 'Guancia', flank_oval: 'Fianco', sock: 'Calzino',
+  right: 'Destra', left: 'Sinistra'};
+const silhouettes = {
+  slender: 'M30 7L36 12H44L50 7V17Q50 22 47 24C47 39 57 42 57 54Q57 61 51 61H29Q23 61 23 54C23 42 33 39 33 24Q30 22 30 17Z',
+  compact: 'M26 14L34 18H46L54 14V25Q54 30 50 32Q61 41 61 52Q61 61 52 61H28Q19 61 19 52Q19 41 30 32Q26 30 26 25Z',
+  stocky: 'M24 10L32 14H48L56 10L57 23L61 29L54 28L58 34Q66 39 66 52Q66 61 55 61H25Q14 61 14 52Q14 39 22 34L26 28L19 29L23 23Z'
+};
+function sample(field, key) {
+  function art(view, d) {
+    return `<svg class="sample" aria-hidden="true" viewBox="${view}"><path fill="currentColor" d="${d}"/></svg>`;
+  }
+  if (field === 'body') return art('0 0 80 68', silhouettes[key]);
+  if (field === 'tail.shape') return art('-15 -175 220 225', tails[key].path);
+  if (field === 'head') return art('-122 -95 244 190', heads[key]);
+  if (field === 'fur') return icon(key);
+  if (['paper', 'ink', 'sage', 'deep_sage'].includes(key)) return `<i class="${key}"></i>`;
+  return '';
+}
+function choice(title, field, keys, selected, labels = {}) {
+  const visual = ['body', 'tail.shape', 'head'].includes(field);
+  const items = keys.map(key =>
+    `<button data-field="${field}" data-key="${key}" aria-pressed="${selected === key}">
+      ${sample(field,key)}${labels[key] ?? names[key]}</button>`).join('');
+  return `<fieldset><legend>${title}</legend><div class="choices ${visual ? 'visual' : ''}">${items}</div></fieldset>`;
+}
+function slider(label, id, n, min = 90, max = 110, suffix = '%') {
+  return `<label class="slider">${label}
+    <input type="range" min="${min}" max="${max}" value="${n}" data-range="${id}" aria-label="${label}">
+    <span>${n}${suffix}</span></label>`;
+}
+function sidePicker(side) {
+  return choice('Lato anatomico del gatto', 'side', sides, side) +
+    `<p>La sua destra è a sinistra sullo schermo.</p>`;
+}
+
+export function controls(cat, tab, side, selected) {
+  const {coat, tail, fur} = cat;
+  if (tab === 'body') {
+    const {height, width, head} = cat.proportions ?? standard;
+    return choice('Corporatura', 'body', Object.keys(silhouettes), cat.body) +
+      choice('Pelo', 'fur', ['short','long'], fur) +
+      `<fieldset><legend>Proporzioni</legend><button data-action="defaults" title="Ripristina proporzioni">${icon('reset')}</button>
+      ${slider('Altezza','height',height)}${slider('Larghezza','width',width)}${slider('Testa','head',head)}</fieldset>` +
+      choice('Forma della coda', 'tail.shape', Object.keys(tails), tail.shape);
+  }
+  if (tab === 'face') {
+    return choice('Forma del muso', 'head', Object.keys(heads), cat.head) +
+      sidePicker(side) +
+      choice('Orecchio', 'ears.'+side+'.shape', ['high','round','short'], cat.ears[side].shape,
+        {high:'Alto', round:'Arrotondato'}) +
+      `<label><input type="checkbox" id="notch" ${cat.ears[side].notch ? 'checked' : ''}> Tacca sul bordo</label>` +
+      choice('Iride', 'eyes.'+side, ['sage','deep_sage'], cat.eyes[side]) +
+      '<button class="outline" data-action="both">Applica a entrambi i lati…</button>';
+  }
+  if (tab === 'coat') {
+    return choice('Colore di base', 'coat.base', ['ink','paper'], coat.base) +
+      choice('Petto', 'coat.bib', ['none','slim','ruff'], coat.bib) +
+      choice('Lista frontale', 'coat.blaze', ['none','thin','wide'], coat.blaze) +
+      choice('Colore della coda', 'tail.tone', ['ink','paper'], tail.tone) +
+      choice('Punta della coda', 'tail.tip', ['solid','contrast'], tail.tip) +
+      '<p>Petto, lista e macchie usano il tono opposto alla base.</p>';
+  }
+  const mark = coat.marks.find(m => markKey(m) === selected);
+  const list = coat.marks.map(m =>
+    `<button aria-pressed="${m === mark}" data-mark-key="${markKey(m)}">${names[m.shape]} · ${names[m.side]}</button>`).join('');
+  return `<div class="row"><strong>Macchie (${coat.marks.length}/8)</strong>
+    <button class="outline" data-action="add" ${coat.marks.length === 8 ? 'disabled' : ''}>${icon('plus')}Aggiungi</button></div>
+    <div class="chips">${list}</div>` +
+    (mark ? sidePicker(mark.side) +
+      `<fieldset><legend>Posizione</legend>
+      ${slider('Orizzontale','x',mark.x,-10,10)}${slider('Verticale','y',mark.y,-10,10)}
+      ${slider('Dimensione','scale',mark.scale,80,120)}</fieldset>
+      <p>Trascina la macchia sulla figura o usa i cursori con le frecce della tastiera.
+      ${['sock','flank_oval'].includes(mark.shape) ? 'Visibile solo a figura intera.' : ''}</p>
+      <div class="row"><button class="outline" data-action="center">Centra</button>
+      <button data-action="remove">${icon('trash')}Rimuovi</button></div>` :
+      '<p>Aggiungi una macchia su un occhio, una guancia, un fianco o una zampa.</p>');
+}
+
+export function availableMarks(cat) {
+  return `<p>La destra del gatto è a sinistra sullo schermo.</p>` + shapes.map(shape =>
+    `<fieldset><legend>${names[shape]}</legend><div class="choices">` + sides.map(side => {
+      const used = cat.coat.marks.some(m => m.shape === shape && m.side === side);
+      return `<button data-new="${shape}:${side}" ${used ? 'disabled' : ''}>${names[side]} ${used ? '✓' : ''}</button>`;
+    }).join('') + '</div></fieldset>').join('');
+}
