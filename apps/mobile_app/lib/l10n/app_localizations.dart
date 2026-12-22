@@ -3203,8 +3203,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeAgendaSummary.
   ///
   /// In it, this message translates to:
-  /// **'{count} attività nei prossimi 10 giorni'**
-  String homeAgendaSummary(int count);
+  /// **'{count, plural, =0{Nessuna attività nei prossimi {days} giorni} =1{1 attività nei prossimi {days} giorni} other{{count} attività nei prossimi {days} giorni}}'**
+  String homeAgendaSummary(int count, int days);
 
   /// No description provided for @homeNewsTitle.
   ///
@@ -3247,6 +3247,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Adesso'**
   String get homeNowTitle;
+
+  /// No description provided for @homeOverdueLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'In ritardo'**
+  String get homeOverdueLabel;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In it, this message translates to:
+  /// **'Buonasera'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @remindersSavingLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvataggio in corso…'**
+  String get remindersSavingLabel;
 
   /// No description provided for @homeNowDone.
   ///

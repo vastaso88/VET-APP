@@ -1033,10 +1033,13 @@
   "homeAskQuokka": "Fragen Sie Quokka",
   "homeAgendaTitle": "Ihr Kalender",
   "homeAgendaLoadingSubtitle": "Einmalige und wiederkehrende, für alle Tiere.",
-  "homeAgendaSummary": "{count} Aktivitäten in den nächsten 10 Tagen",
+  "homeAgendaSummary": "{count, plural, =0{Keine Aktivitäten in den nächsten {days} Tagen} =1{1 Aktivität in den nächsten {days} Tagen} other{{count} Aktivitäten in den nächsten {days} Tagen}}",
   "@homeAgendaSummary": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "days": {
         "type": "int"
       }
     }
@@ -1055,6 +1058,9 @@
   },
   "homeTodayAllDone": "Heute: alles erledigt",
   "homeNowTitle": "Jetzt",
+  "homeOverdueLabel": "Überfällig",
+  "homeGreetingEvening": "Guten Abend",
+  "remindersSavingLabel": "Wird gespeichert…",
   "homeNowDone": "Erledigt",
   "homeNowTomorrow": "Morgen, {time}",
   "@homeNowTomorrow": {

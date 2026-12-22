@@ -896,7 +896,7 @@ void main() {
       // Two activities: how many, as in the reminders calendar.
       expect(mark(tester, 25), '2');
       expect(mark(tester, 27), isNull);
-      expect(find.text('5 attività nei prossimi 10 giorni'), findsOneWidget);
+      expect(find.text('5 attività nei prossimi 14 giorni'), findsOneWidget);
     });
 
     testWidgets('a busy day shows how many; the day says them all aloud', (tester) async {
@@ -1003,6 +1003,66 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('home-calendar')));
 
       expect(find.byType(RemindersListPage), findsOneWidget);
+    });
+
+    testWidgets('a tap on a day opens the calendar of Promemoria on that day (F1)',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla, _ciuffo]);
+      await tester.pumpWidget(_home());
+      await _load(tester);
+
+      final chip = find.byWidgetPredicate(
+          (w) => w is HomeDayChip && w.day == DateTime(2026, 11, 28));
+      await _tap(tester, chip);
+
+      expect(find.byType(RemindersListPage), findsOneWidget);
+      // Calendar view, on that day: its own reminder is listed under the grid.
+      expect(find.byKey(const ValueKey('reminders-month-today')), findsOneWidget);
+      expect(find.text('Sabato 28 Novembre'), findsOneWidget);
+    });
+
+    testWidgets('the summary counts as many days as the strip shows, and says one (F3)',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown: 4));
+      await tester.pumpWidget(_home(
+          reminders: _Reminders(() async => [
+                _reminder('far', 'Controllo', _lilla, DateTime(2026, 12, 15, 9)),
+              ])));
+      await _load(tester);
+      expect(find.text('1 attività nei prossimi 28 giorni'), findsOneWidget);
+
+      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown: 1));
+      await tester.pump();
+      expect(find.text('Nessuna attività nei prossimi 7 giorni'), findsOneWidget);
+    });
+
+    testWidgets('a past reminder not done stays in Oggi as «In ritardo» until done (F9)',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_home(
+          reminders: _Reminders(() async => [
+                _reminder('late', 'Vermifugo', _lilla, DateTime(2026, 11, 23, 9)),
+              ])));
+      await _load(tester);
+
+      expect(find.text('In ritardo'), findsOneWidget);
+      expect(find.text('Vermifugo · Lilla'), findsOneWidget);
+      expect(find.text('Oggi: 1 cosa da fare'), findsOneWidget);
+    });
+
+    testWidgets('an animal\'s birthday is in the calendar, with no «Fatto» (F2)',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla.copyWith(birthDateLabel: '25 nov 2020')]);
+      await tester.pumpWidget(_home(reminders: _Reminders(() async => const [])));
+      await _load(tester);
+
+      expect(find.text('Buon compleanno, Lilla!'), findsOneWidget);
+      expect(mark(tester, 25), 'L');
     });
   });
 
@@ -1171,6 +1231,51 @@ void main() {
         }
       }
     }
+  });
+
+  group('midnight (collaudo 22/12: Home stayed on yesterday)', () {
+    Widget homeAt(DateTime Function() clock) => _app(
+          Scaffold(
+            body: HomeDashboardPage(
+              petNewsRepository: _NewsRepository(_news),
+              remindersRepository: _Reminders(() async => _draftReminders),
+              noticeGate: (_) async => true,
+              clock: clock,
+            ),
+          ),
+        );
+
+    testWidgets('the day changes at midnight with the app left open', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla, _ciuffo]);
+      var now = DateTime(2026, 11, 25, 23, 59, 30);
+      await tester.pumpWidget(homeAt(() => now));
+      await _load(tester);
+      expect(find.text('Mercoledì 25 novembre'), findsOneWidget);
+
+      now = DateTime(2026, 11, 26, 0, 0, 40);
+      await tester.pump(const Duration(seconds: 32));
+      expect(find.text('Giovedì 26 novembre'), findsOneWidget);
+
+      // And the next midnight is armed again.
+      now = DateTime(2026, 11, 27, 0, 0, 40);
+      await tester.pump(const Duration(hours: 24));
+      expect(find.text('Venerdì 27 novembre'), findsOneWidget);
+    });
+
+    testWidgets('coming back to the foreground after midnight moves on', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla, _ciuffo]);
+      var now = DateTime(2026, 11, 25, 22, 0);
+      await tester.pumpWidget(homeAt(() => now));
+      await _load(tester);
+      expect(find.text('Mercoledì 25 novembre'), findsOneWidget);
+
+      now = DateTime(2026, 11, 26, 7, 30);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Giovedì 26 novembre'), findsOneWidget);
+    });
   });
 }
 

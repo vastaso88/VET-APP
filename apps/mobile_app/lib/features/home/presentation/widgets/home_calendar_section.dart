@@ -65,6 +65,7 @@ class HomeCalendarSection extends StatelessWidget {
     required this.now,
     required this.onRetry,
     required this.onOpenReminders,
+    this.onOpenDay,
   });
 
   /// What there is, once read; null while nothing has been read yet (the
@@ -77,6 +78,9 @@ class HomeCalendarSection extends StatelessWidget {
   final DateTime now;
   final VoidCallback onRetry;
   final VoidCallback onOpenReminders;
+
+  /// A tap on a day of the strip: Promemoria in calendar view on that day.
+  final ValueChanged<DateTime>? onOpenDay;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +132,7 @@ class HomeCalendarSection extends StatelessWidget {
 
     return _section(
       context,
-      subtitle: _summaryLine(context, reminders, today),
+      subtitle: _summaryLine(context, reminders, pets, today, layout.weeksShown),
       child: HomeCard(
         key: const ValueKey('home-calendar'),
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -144,28 +148,34 @@ class HomeCalendarSection extends StatelessWidget {
               weeksShown: layout.weeksShown,
               weekStartDay: layout.weekStartDay,
               today: today,
+              onOpenDay: onOpenDay,
             ),
             const SizedBox(height: AppSpacing.sm),
-            _TodayPanel(reminders: data.todayOpen),
+            _TodayPanel(
+              reminders: data.todayOpen,
+              overdue: data.overdue,
+              birthdays: petsWithBirthdayOn(pets, today),
+            ),
           ],
         ),
       ),
     );
   }
 
-  /// Fixed 10-day window, deliberately independent of the "weeks shown"
-  /// layout setting, which only governs the calendar strip above. Courses
-  /// aren't counted here: they're ongoing rather than "upcoming".
-  String _summaryLine(BuildContext context, List<ReminderEntry> reminders, DateTime today) {
-    final endOfWindow = addCalendarDays(today, 10);
-
-    final count = reminders.where((r) {
-      if (r.kind == EventKind.course) return false;
-      final d = DateTime(r.dueAt.year, r.dueAt.month, r.dueAt.day);
-      return !d.isBefore(today) && !d.isAfter(endOfWindow);
-    }).length;
-
-    return context.l10n.homeAgendaSummary(count);
+  /// The activities from today over as many days as the strip shows (weeks x 7),
+  /// each repeat of a repeating reminder counted on its own day. Courses are not
+  /// counted: they are ongoing rather than "upcoming".
+  String _summaryLine(BuildContext context, List<ReminderEntry> reminders, List<PetProfile> pets,
+      DateTime today, int weeksShown) {
+    final days = weeksShown * 7;
+    var count = 0;
+    for (var offset = 0; offset < days; offset++) {
+      final day = addCalendarDays(today, offset);
+      for (final reminder in reminders) {
+        if (reminder.kind != EventKind.course && reminderActiveOnDay(reminder, day)) count++;
+      }
+    }
+    return context.l10n.homeAgendaSummary(count, days);
   }
 }
 
@@ -176,8 +186,10 @@ class _WeekStrip extends StatelessWidget {
     required this.weeksShown,
     required this.weekStartDay,
     required this.today,
+    this.onOpenDay,
   });
 
+  final ValueChanged<DateTime>? onOpenDay;
   final List<ReminderEntry> reminders;
   final List<PetProfile> pets;
   final int weeksShown;
@@ -186,17 +198,12 @@ class _WeekStrip extends StatelessWidget {
 
   /// One-letter weekday headers in the app language ("L M M G V S D" in
   /// Italian), Monday first.
-  static List<String> _mondayFirstLabels() => [
-        for (final name in appShortWeekdaysMondayFirst()) _initial(name),
-      ];
+  static List<String> _mondayFirstLabels() => appWeekdayHeaderLabels();
 
   static List<String> _sundayFirstLabels() {
     final monday = _mondayFirstLabels();
     return [monday.last, ...monday.sublist(0, 6)];
   }
-
-  static String _initial(String name) =>
-      name.isEmpty ? '' : String.fromCharCode(name.runes.first).toUpperCase();
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +243,8 @@ class _WeekStrip extends StatelessWidget {
                     isToday: isSameDay(days[week * 7 + i], today),
                     isPast: days[week * 7 + i].isBefore(today),
                     markers: activityMarkersForDay(reminders, pets, days[week * 7 + i]),
+                    band: courseBandColorOnDay(reminders, pets, days[week * 7 + i]),
+                    onTap: onOpenDay == null ? null : () => onOpenDay!(days[week * 7 + i]),
                   ),
                 ),
             ],
@@ -260,7 +269,15 @@ class HomeDayChip extends StatelessWidget {
     required this.isToday,
     required this.markers,
     this.isPast = false,
+    this.band,
+    this.onTap,
   });
+
+  /// The colour of a course running that day (a band under the mark).
+  final Color? band;
+
+  /// Opens that day in the reminders calendar.
+  final VoidCallback? onTap;
 
   final DateTime day;
   final String label;
@@ -284,7 +301,12 @@ class HomeDayChip extends StatelessWidget {
           ? '${day.day}'
           : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
       excludeSemantics: true,
-      child: Container(
+      button: onTap != null,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.medium),
+        child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6),
         margin: const EdgeInsets.symmetric(horizontal: 1),
         decoration: isToday
@@ -306,14 +328,18 @@ class HomeDayChip extends StatelessWidget {
                   color: isToday ? AppColors.surface : null,
                 ),
               ),
-            Text(
-              '${day.day}',
-              maxLines: 1,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w700,
-                fontSize: 15,
-                height: 1.35,
+            // The 1st says its month ("1 gen"), so a new month starts visibly.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                day.day == 1 ? '1 ${DateFormat.MMM(appIntlLocale).format(day)}' : '${day.day}',
+                maxLines: 1,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: ink,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  height: 1.35,
+                ),
               ),
             ),
             const SizedBox(height: 3),
@@ -323,8 +349,11 @@ class HomeDayChip extends StatelessWidget {
               height: markSize,
               child: markers.isEmpty ? null : DayMark(markers: markers),
             ),
+            const SizedBox(height: 2),
+            DayBand(color: band),
           ],
         ),
+      ),
       ),
     );
   }
@@ -332,9 +361,15 @@ class HomeDayChip extends StatelessWidget {
 
 /// "Oggi" and its activities, the ones with a time in order of time.
 class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({required this.reminders});
+  const _TodayPanel({required this.reminders, required this.overdue, this.birthdays = const []});
+
+  /// Animals whose birthday is today (no «Fatto»).
+  final List<PetProfile> birthdays;
 
   final List<ReminderEntry> reminders;
+
+  /// Earlier days still open, listed first.
+  final List<ReminderEntry> overdue;
 
   /// More than these open with the calendar.
   static const _shown = 5;
@@ -343,7 +378,12 @@ class _TodayPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final ordered = List<ReminderEntry>.of(reminders)
       ..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
-    final extra = math.max(0, ordered.length - _shown);
+    final rows = [
+      for (final pet in birthdays) (reminder: _birthdayAsReminder(context, pet), late: false),
+      for (final reminder in overdue) (reminder: reminder, late: true),
+      for (final reminder in ordered) (reminder: reminder, late: false),
+    ];
+    final extra = math.max(0, rows.length - _shown);
 
     return Container(
       key: const ValueKey('home-today'),
@@ -363,16 +403,16 @@ class _TodayPanel extends StatelessWidget {
               color: AppColors.text,
             ),
           ),
-          if (ordered.isEmpty) ...[
+          if (rows.isEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               context.l10n.remindersNothingThisDay,
               style: AppTextStyles.bodySmall.copyWith(fontSize: 13),
             ),
           ],
-          for (final reminder in ordered.take(_shown)) ...[
+          for (final row in rows.take(_shown)) ...[
             const SizedBox(height: AppSpacing.xs),
-            _TodayRow(reminder: reminder),
+            _TodayRow(reminder: row.reminder, late: row.late),
           ],
           if (extra > 0) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -391,15 +431,29 @@ class _TodayPanel extends StatelessWidget {
   }
 }
 
+/// A birthday as a row of the «Oggi» list (title and animal, no time).
+ReminderEntry _birthdayAsReminder(BuildContext context, PetProfile pet) => ReminderEntry(
+      id: 'birthday-${pet.id}',
+      petName: '',
+      title: context.l10n.notificationsBirthdayTitle(pet.name),
+      kind: EventKind.spot,
+      dueAt: DateTime(2000),
+    );
+
 class _TodayRow extends StatelessWidget {
-  const _TodayRow({required this.reminder});
+  const _TodayRow({required this.reminder, this.late = false});
 
   final ReminderEntry reminder;
 
+  /// From an earlier day and not done: marked «In ritardo».
+  final bool late;
+
   @override
   Widget build(BuildContext context) {
-    final time = homeTimeLabel(reminder);
+    final time = late ? context.l10n.homeOverdueLabel : homeTimeLabel(reminder);
     final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, color: AppColors.text);
+    final timeStyle =
+        late ? style.copyWith(color: AppColors.dangerStrong, fontWeight: FontWeight.w700) : style;
     return LayoutBuilder(
       builder: (context, constraints) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +475,7 @@ class _TodayRow extends StatelessWidget {
             // of squeezing the title out.
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.4),
-              child: Text(time, textAlign: TextAlign.end, style: style),
+              child: Text(time, textAlign: TextAlign.end, style: timeStyle),
             ),
           ],
         ],

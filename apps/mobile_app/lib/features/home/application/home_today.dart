@@ -14,6 +14,7 @@ class HomeToday {
   const HomeToday._({
     required this.open,
     required this.todayOpen,
+    required this.overdue,
     required this.doneToday,
     required this.next,
   });
@@ -32,6 +33,13 @@ class HomeToday {
       for (final reminder in open)
         if (reminderActiveOnDay(reminder, today)) reminder,
     ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
+    // Earlier days not closed yet: they stay in sight, as «in ritardo», until
+    // marked «Fatto» (a reminder that reached its time must not just vanish at midnight).
+    final overdue = [
+      for (final reminder in open)
+        if (occurrenceDay(reminder).isBefore(today) && isAwaitingConfirmation(reminder, now))
+          reminder,
+    ];
     final doneToday = [
       for (final reminder in active)
         if (reminder.isDone && reminderActiveOnDay(reminder, today)) reminder,
@@ -39,6 +47,7 @@ class HomeToday {
     return HomeToday._(
       open: open,
       todayOpen: todayOpen,
+      overdue: overdue,
       doneToday: doneToday,
       next: _nextFor(
         todayOpen,
@@ -55,6 +64,12 @@ class HomeToday {
   /// The open reminders of today, those without a time first, then by time:
   /// what the «Oggi» panel lists and the header line counts.
   final List<ReminderEntry> todayOpen;
+
+  /// Open reminders of earlier days that were never marked done, oldest first.
+  final List<ReminderEntry> overdue;
+
+  /// How many things Home counts for today: today's open ones and the overdue.
+  int get toDoCount => todayOpen.length + overdue.length;
 
   /// Today's reminders already closed. A repeating reminder that was done moves
   /// on to its next date, so it is no longer counted here: the number is the

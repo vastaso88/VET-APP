@@ -47,7 +47,11 @@ enum _KindFilterOption {
 }
 
 class RemindersListPage extends StatefulWidget {
-  const RemindersListPage({super.key});
+  /// [initialDay]: opens the monthly calendar on that day (a tap on a day of
+  /// Home's calendar), instead of the list.
+  const RemindersListPage({super.key, this.initialDay});
+
+  final DateTime? initialDay;
 
   @override
   State<RemindersListPage> createState() => _RemindersListPageState();
@@ -59,7 +63,13 @@ class _RemindersListPageState extends State<RemindersListPage> {
   _KindFilterOption _kindFilter = _KindFilterOption.all;
   /// The id of the pet the list is filtered on (two pets may share a name).
   String? _petFilter;
-  _ViewMode _viewMode = _ViewMode.list;
+  late _ViewMode _viewMode = widget.initialDay == null ? _ViewMode.list : _ViewMode.calendar;
+
+  /// What the monthly calendar shows, kept here so that changing a filter (which
+  /// rebuilds the calendar) leaves the month and the chosen day where they are.
+  late DateTime _visibleMonth = DateTime(
+      (widget.initialDay ?? DateTime.now()).year, (widget.initialDay ?? DateTime.now()).month);
+  late DateTime? _selectedDay = widget.initialDay ?? DateTime.now();
 
   Future<void> _reload() async {
     // The list already rebuilds on its own via RemindersRepository.changes
@@ -78,6 +88,8 @@ class _RemindersListPageState extends State<RemindersListPage> {
       await openReminderCreate(
         context,
         pets: PetDemoStore.instance.list(),
+        // In the calendar with a day chosen, the new reminder is for that day.
+        initialDay: _viewMode == _ViewMode.calendar ? _selectedDay : null,
       );
       if (mounted) await _reload();
     }());
@@ -194,6 +206,10 @@ class _RemindersListPageState extends State<RemindersListPage> {
                     if (_viewMode == _ViewMode.calendar)
                       _MonthCalendarView(
                         reminders: filtered,
+                        visibleMonth: _visibleMonth,
+                        selectedDay: _selectedDay,
+                        onMonthChanged: (month) => setState(() => _visibleMonth = month),
+                        onDaySelected: (day) => setState(() => _selectedDay = day),
                         onOpenReminder: _openDetail,
                         onMarkDone: _markDone,
                       )
@@ -377,11 +393,19 @@ class _ViewModeToggle extends StatelessWidget {
 class _MonthCalendarView extends StatefulWidget {
   const _MonthCalendarView({
     required this.reminders,
+    required this.visibleMonth,
+    required this.selectedDay,
+    required this.onMonthChanged,
+    required this.onDaySelected,
     required this.onOpenReminder,
     required this.onMarkDone,
   });
 
   final List<ReminderEntry> reminders;
+  final DateTime visibleMonth;
+  final DateTime? selectedDay;
+  final ValueChanged<DateTime> onMonthChanged;
+  final ValueChanged<DateTime?> onDaySelected;
   final ValueChanged<ReminderEntry> onOpenReminder;
   final ValueChanged<ReminderEntry> onMarkDone;
 
@@ -390,9 +414,8 @@ class _MonthCalendarView extends StatefulWidget {
 }
 
 class _MonthCalendarViewState extends State<_MonthCalendarView> {
-  late DateTime _visibleMonth =
-      DateTime(DateTime.now().year, DateTime.now().month);
-  DateTime? _selectedDay = DateTime.now();
+  DateTime get _visibleMonth => widget.visibleMonth;
+  DateTime? get _selectedDay => widget.selectedDay;
 
   static String _capitalized(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
@@ -404,8 +427,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
   static List<String> _weekdayNames() => appLongWeekdaysMondayFirst().map(_capitalized).toList();
 
   /// One-letter weekday headers, Monday first ("L", "M", "M", "G", "V", "S", "D").
-  static List<String> _mondayFirstLabels() =>
-      _weekdayNames().map((name) => name.substring(0, 1)).toList();
+  static List<String> _mondayFirstLabels() => appWeekdayHeaderLabels();
 
   static List<String> _sundayFirstLabels() {
     final labels = _mondayFirstLabels();
@@ -413,16 +435,18 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
   }
 
   void _changeMonth(int delta) {
-    setState(() {
-      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month + delta);
-    });
+    widget.onMonthChanged(DateTime(_visibleMonth.year, _visibleMonth.month + delta));
+  }
+
+  /// Back to today: its month, and today chosen.
+  void _goToToday() {
+    final now = DateTime.now();
+    widget.onMonthChanged(DateTime(now.year, now.month));
+    widget.onDaySelected(DateTime(now.year, now.month, now.day));
   }
 
   void _selectDay(DateTime day) {
-    setState(() {
-      _selectedDay =
-          _selectedDay != null && isSameDay(_selectedDay!, day) ? null : day;
-    });
+    widget.onDaySelected(_selectedDay != null && isSameDay(_selectedDay!, day) ? null : day);
   }
 
   @override
@@ -472,6 +496,11 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                   style: AppTextStyles.title.copyWith(fontSize: 18),
                 ),
               ),
+              TextButton(
+                key: const ValueKey('reminders-month-today'),
+                onPressed: _goToToday,
+                child: Text(context.l10n.remindersTodayCapitalized),
+              ),
               IconButton(
                 tooltip: context.l10n.remindersNextMonth,
                 onPressed: () => _changeMonth(1),
@@ -512,6 +541,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                           isSelected: selectedDay != null &&
                               isSameDay(day, selectedDay),
                           markers: activityMarkersForDay(widget.reminders, pets, day),
+                          band: courseBandColorOnDay(widget.reminders, pets, day),
                           onTap: () => _selectDay(day),
                         ),
                       );
@@ -532,7 +562,11 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            if (selectedReminders.isEmpty)
+            for (final pet in petsWithBirthdayOn(pets, selectedDay)) ...[
+              _BirthdayTile(pet: pet),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            if (selectedReminders.isEmpty && petsWithBirthdayOn(pets, selectedDay).isEmpty)
               Text(context.l10n.remindersNothingThisDay, style: AppTextStyles.bodySmall)
             else
               ...selectedReminders.asMap().entries.expand((entry) {
@@ -542,6 +576,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                   _ReminderTile(
                     reminder: reminder,
                     compact: true,
+                    day: selectedDay,
                     onTap: () => widget.onOpenReminder(reminder),
                     onMarkDone: () => widget.onMarkDone(reminder),
                   ),
@@ -568,9 +603,11 @@ class _MonthDayCell extends StatelessWidget {
     required this.isToday,
     required this.isSelected,
     required this.markers,
+    required this.band,
     required this.onTap,
   });
 
+  final Color? band;
   final DateTime day;
   final bool inMonth;
   final bool isToday;
@@ -630,10 +667,39 @@ class _MonthDayCell extends StatelessWidget {
                   height: DayMark.sizeOf(context),
                   child: markers.isEmpty ? null : DayMark(markers: markers),
                 ),
+                const SizedBox(height: 2),
+                DayBand(color: band),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// An animal's birthday in the day list: nothing to confirm, so no «Fatto».
+class _BirthdayTile extends StatelessWidget {
+  const _BirthdayTile({required this.pet});
+
+  final PetProfile pet;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      width: double.infinity,
+      child: Row(
+        children: [
+          Icon(Icons.cake_outlined, color: AppColors.secondaryStrong, size: 22),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              context.l10n.notificationsBirthdayTitle(pet.name),
+              style: AppTextStyles.title.copyWith(fontSize: 15),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -645,7 +711,11 @@ class _ReminderTile extends StatelessWidget {
     required this.onTap,
     this.compact = false,
     this.onMarkDone,
+    this.day,
   });
+
+  /// The day of the calendar the tile is shown under (see ReminderPresentation).
+  final DateTime? day;
 
   final ReminderEntry reminder;
   final VoidCallback onTap;
@@ -654,7 +724,7 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final presentation = ReminderPresentation.of(reminder);
+    final presentation = ReminderPresentation.of(reminder, forDay: day);
     final palette = DashboardPrimitivePalette.colorsFor(presentation.tone);
     final iconSize = (compact ? 40.0 : 52.0) * appScaleOf(context);
 
@@ -686,13 +756,15 @@ class _ReminderTile extends StatelessWidget {
                   style: AppTextStyles.title
                       .copyWith(fontSize: compact ? 15 : 17),
                 ),
-                if (!compact &&
-                    (reminder.petName.isNotEmpty || presentation.listKindLabel != null)) ...[
+                // Each row names its animal, in the day list too.
+                if (reminder.petName.isNotEmpty ||
+                    (!compact && presentation.listKindLabel != null)) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     [
                       if (reminder.petName.isNotEmpty) reminder.petName,
-                      if (presentation.listKindLabel != null) presentation.listKindLabel!,
+                      if (!compact && presentation.listKindLabel != null)
+                        presentation.listKindLabel!,
                     ].join(' · '),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

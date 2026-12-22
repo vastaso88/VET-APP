@@ -1033,10 +1033,13 @@
   "homeAskQuokka": "Demandez à Quokka",
   "homeAgendaTitle": "Votre calendrier",
   "homeAgendaLoadingSubtitle": "Pipettes et cures, pour tous les animaux.",
-  "homeAgendaSummary": "{count} activités dans les 10 prochains jours",
+  "homeAgendaSummary": "{count, plural, =0{Aucune activité dans les {days} prochains jours} =1{1 activité dans les {days} prochains jours} other{{count} activités dans les {days} prochains jours}}",
   "@homeAgendaSummary": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "days": {
         "type": "int"
       }
     }
@@ -1055,6 +1058,9 @@
   },
   "homeTodayAllDone": "Aujourd'hui : tout est fait",
   "homeNowTitle": "Maintenant",
+  "homeOverdueLabel": "En retard",
+  "homeGreetingEvening": "Bonsoir",
+  "remindersSavingLabel": "Enregistrement…",
   "homeNowDone": "Fait",
   "homeNowTomorrow": "Demain, {time}",
   "@homeNowTomorrow": {

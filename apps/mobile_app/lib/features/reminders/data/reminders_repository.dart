@@ -36,6 +36,7 @@ class ReminderEntry {
     this.occurrenceCount,
     this.recurrenceEndDate,
     this.courseDurationDays,
+    this.anchorDay,
     this.doseTimes = const [],
     this.isDone = false,
     this.category,
@@ -73,6 +74,11 @@ class ReminderEntry {
 
   /// Course only.
   final int? courseDurationDays;
+
+  /// Monthly recurring only: the day of the month the series started on when
+  /// it is the 29th-31st, so a short month does not move it for good (31 Jan,
+  /// 28 Feb, 31 Mar). Null = the day of [dueAt].
+  final int? anchorDay;
 
   /// Course only: the daily dose times as "HH:mm" (e.g. 08:00 and 20:00),
   /// each one a phone notification on every day of the course. Empty means
@@ -114,11 +120,40 @@ class ReminderEntry {
       occurrenceCount: occurrenceCount ?? this.occurrenceCount,
       recurrenceEndDate: recurrenceEndDate,
       courseDurationDays: courseDurationDays,
+      anchorDay: anchorDay,
       doseTimes: doseTimes,
       isDone: isDone ?? this.isDone,
       category: category ?? this.category,
       subtype: clearSubtype ? null : subtype ?? this.subtype,
     );
+  }
+}
+
+/// Writes [row] with its optional columns ([anchorColumns], then
+/// [categoryColumns]) and, when the database answers «column missing»
+/// (42703 / PGRST204: the SQL was not run yet), tries again without them, the
+/// monthly anchor day first, so the reminder is saved rather than lost. Any
+/// other error goes up. Only a missing column is retried, never a refusal.
+@visibleForTesting
+Future<void> upsertWithColumnFallback(
+  Future<void> Function(Map<String, Object?> values) upsert, {
+  required Map<String, Object?> row,
+  required Map<String, Object?> categoryColumns,
+  required Map<String, Object?> anchorColumns,
+}) async {
+  final attempts = <Map<String, Object?>>[
+    {...row, ...categoryColumns, ...anchorColumns},
+    if (anchorColumns.isNotEmpty) {...row, ...categoryColumns},
+    if (categoryColumns.isNotEmpty) row,
+  ];
+  for (var i = 0; i < attempts.length; i++) {
+    try {
+      await upsert(attempts[i]);
+      return;
+    } on PostgrestException catch (error) {
+      final missingColumn = error.code == '42703' || error.code == 'PGRST204';
+      if (!missingColumn || i == attempts.length - 1) rethrow;
+    }
   }
 }
 
@@ -237,8 +272,20 @@ class RemindersRepository {
   /// [loadReminders] without those of pets in Ricordi: what Home, the
   /// calendar and the reminders list show (docs/product/17_ricordi_animali.md
   /// §4). Nothing is deleted: bringing the pet back shows them again.
+  ///
+  /// Throws a [ReminderSyncException] when the server could not be reached and
+  /// there is no copy kept from an earlier run either: an empty answer there
+  /// would read as «nothing to do» (collaudo 22/12) when it is «could not read».
   Future<List<ReminderEntry>> loadActiveReminders() async {
     final reminders = await loadReminders();
+    final ownerId = CurrentUser.get()?.id;
+    if (ownerId != null &&
+        _resolveClient() != null &&
+        ownerId != _hydratedOwnerId &&
+        ownerId != _restoredOwnerId &&
+        reminders.isEmpty) {
+      throw ReminderSyncException(appL10n.remindersSyncErrorBody);
+    }
     return remindersOfActivePets(reminders, PetDemoStore.instance.list(includeMemorial: true));
   }
 
@@ -313,16 +360,14 @@ class RemindersRepository {
         if (reminder.category != null) 'category': reminder.category!.key,
         if (reminder.subtype != null) 'subtype': reminder.subtype,
       };
-      try {
-        await client.from('reminders').upsert({...row, ...categoryColumns});
-      } on PostgrestException catch (error) {
-        // The category columns are not on the table yet (SQL not run): save the
-        // reminder without them rather than losing it. 42703 = undefined column,
-        // PGRST204 = column not in the schema cache.
-        final missingColumn = error.code == '42703' || error.code == 'PGRST204';
-        if (!missingColumn || categoryColumns.isEmpty) rethrow;
-        await client.from('reminders').upsert(row);
-      }
+      await upsertWithColumnFallback(
+        (values) async => await client.from('reminders').upsert(values),
+        row: row,
+        categoryColumns: categoryColumns,
+        anchorColumns: {
+          if (reminder.anchorDay != null) 'interval_anchor_day': reminder.anchorDay,
+        },
+      );
     } catch (error) {
       _restore(reminder.id, previous);
       if (error is ReminderSyncException) rethrow;
@@ -384,6 +429,7 @@ class RemindersRepository {
       recurrenceEndDate:
           _wallClock(DateTime.tryParse((row['recurrence_end_date'] ?? '').toString())),
       courseDurationDays: row['course_duration_days'] as int?,
+      anchorDay: row['interval_anchor_day'] as int?,
       doseTimes: [
         for (final time in (row['dose_times'] as List<dynamic>?) ?? const [])
           time.toString(),

@@ -17,6 +17,7 @@ Future<void> openReminderCreate(
   BuildContext context, {
   required List<PetProfile> pets,
   RemindersRepository? repository,
+  DateTime? initialDay,
 }) async {
   if (pets.isEmpty) {
     ScaffoldMessenger.of(context)
@@ -28,13 +29,18 @@ Future<void> openReminderCreate(
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       builder: (_) =>
-          ReminderCreatePage(petName: pet.name, petId: pet.id, repository: repository),
+          ReminderCreatePage(
+              petName: pet.name, petId: pet.id, repository: repository, initialDay: initialDay),
     ),
   );
 }
 
 class ReminderCreatePage extends StatefulWidget {
-  const ReminderCreatePage({super.key, this.petName = '', this.petId, this.repository});
+  const ReminderCreatePage(
+      {super.key, this.petName = '', this.petId, this.repository, this.initialDay});
+
+  /// The day the calendar had chosen, proposed as the reminder's day.
+  final DateTime? initialDay;
 
   final String petName;
 
@@ -83,6 +89,7 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
         petName: widget.petName,
         petId: widget.petId,
         initial: null,
+        initialDay: widget.initialDay,
         onSave: _save,
         onCancel: () => Navigator.of(context).pop(),
       ),

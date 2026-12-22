@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, time
 
 from pydantic import BaseModel
 
@@ -55,5 +55,14 @@ class CreateReminderService:
         # forward by itself, neither goes through here.
         if data.due_date < first_allowed_day():
             raise ValidationError("reminder_date_in_past: la data del promemoria è già passata.")
-        reminder = Reminder(**{**data.model_dump(), "title": title})
+        # A reminder made through this route is a one-off event: the app reads `kind` and
+        # `due_at` and skips a row without them (it would never show). Date-only = midnight.
+        reminder = Reminder(
+            **{
+                **data.model_dump(),
+                "title": title,
+                "kind": "spot",
+                "due_at": datetime.combine(data.due_date, time.min),
+            }
+        )
         return CreateReminderOutput(reminder=self._repository.save(reminder))

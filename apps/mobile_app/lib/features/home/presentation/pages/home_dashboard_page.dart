@@ -64,7 +64,7 @@ class HomeDashboardPage extends StatefulWidget {
   State<HomeDashboardPage> createState() => _HomeDashboardPageState();
 }
 
-class _HomeDashboardPageState extends State<HomeDashboardPage> {
+class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindingObserver {
   late final RemindersRepository _remindersRepository =
       widget.remindersRepository ?? RemindersRepository();
   late final PetNewsRepository _petNewsRepository =
@@ -83,9 +83,42 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
   /// count for the limit per animal).
   static const _chatsWait = Duration(seconds: 4);
 
+  /// Fires just after the next local midnight, so «oggi», the count and the strip move on
+  /// to the new day with the app left open (collaudo 22/12: they stayed on yesterday).
+  Timer? _midnight;
+
+  void _armMidnight() {
+    _midnight?.cancel();
+    final now = widget.clock();
+    final nextMidnight = DateTime(now.year, now.month, now.day + 1);
+    // A second of margin, so the clock is surely past midnight when it fires.
+    _midnight = Timer(nextMidnight.difference(now) + const Duration(seconds: 1), () {
+      if (!mounted) return;
+      setState(() {});
+      _armMidnight();
+    });
+  }
+
+  /// Back in the foreground the day may have changed (screen off across midnight).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !mounted) return;
+    setState(() {});
+    _armMidnight();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _armMidnight();
     unawaited(_loadPets());
     _petNewsFuture = _loadPetNews();
     // Fire-and-forget: LayoutSettingsStore is a ChangeNotifier, so once the
@@ -292,10 +325,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     final String? todayLine;
     if (today == null) {
       todayLine = null;
-    } else if (today.todayOpen.isEmpty && today.doneToday > 0) {
+    } else if (today.toDoCount == 0 && today.doneToday > 0) {
       todayLine = l10n.homeTodayAllDone;
     } else {
-      todayLine = l10n.homeTodayLine(today.todayOpen.length);
+      todayLine = l10n.homeTodayLine(today.toDoCount);
     }
 
     return SizedBox.expand(
@@ -310,7 +343,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               children: [
                 HomeHeaderBand(
                   date: formatAppWeekdayDayMonth(now),
-                  greeting: l10n.homeGreeting,
+                  greeting: now.hour >= 18 ? l10n.homeGreetingEvening : l10n.homeGreeting,
                   name: ownerName,
                   todayLine: todayLine,
                   compact: compact,
@@ -354,6 +387,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                                   MaterialPageRoute<void>(
                                       builder: (_) =>
                                           const RemindersListPage()),
+                                ),
+                                onOpenDay: (day) => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                      builder: (_) => RemindersListPage(initialDay: day)),
                                 ),
                               ),
                             ],

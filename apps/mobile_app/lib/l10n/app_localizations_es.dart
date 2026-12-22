@@ -1858,8 +1858,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Actividades puntuales y recurrentes para todos los animales.';
 
   @override
-  String homeAgendaSummary(int count) {
-    return '$count actividades en los próximos 10 días';
+  String homeAgendaSummary(int count, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actividades en los próximos $days días',
+      one: '1 actividad en los próximos $days días',
+      zero: 'Ninguna actividad en los próximos $days días',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1893,6 +1900,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeNowTitle => 'Ahora';
+
+  @override
+  String get homeOverdueLabel => 'Atrasado';
+
+  @override
+  String get homeGreetingEvening => 'Buenas tardes';
+
+  @override
+  String get remindersSavingLabel => 'Guardando…';
 
   @override
   String get homeNowDone => 'Hecho';

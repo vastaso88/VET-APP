@@ -41,6 +41,21 @@ List<String> appShortWeekdaysMondayFirst() {
   return [...symbols.sublist(1), symbols.first];
 }
 
+/// Column headers of a calendar, Monday first: one capital letter ("L M M G V S D"),
+/// two in the languages where one letter makes days alike (French, German,
+/// Spanish: "Lu Ma Me Je Ve Sa Di") so each column is told apart.
+List<String> appWeekdayHeaderLabels() {
+  final language = appIntlLocale.split(RegExp('[_-]')).first;
+  final letters = language == 'fr' || language == 'de' || language == 'es' ? 2 : 1;
+  String head(String name) {
+    final chars = name.runes.where((r) => String.fromCharCode(r).trim().isNotEmpty && String.fromCharCode(r) != '.').take(letters);
+    final text = String.fromCharCodes(chars);
+    return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+  }
+
+  return [for (final name in appShortWeekdaysMondayFirst()) head(name)];
+}
+
 /// "lunedì" … "domenica", Monday first.
 List<String> appLongWeekdaysMondayFirst() {
   final symbols = appDateFormat('EEEE').dateSymbols.WEEKDAYS; // Sunday first

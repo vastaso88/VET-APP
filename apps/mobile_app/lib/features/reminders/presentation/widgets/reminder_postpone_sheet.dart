@@ -12,6 +12,7 @@ import '../../../notifications/domain/notification_plan.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/clock_time.dart';
 import '../../domain/reminder_postponement.dart';
+import 'clock_time_picker.dart';
 
 /// "Quando vuoi che te lo ricordi?": asks for the moment [reminder] is postponed
 /// to. Null when closed without choosing; otherwise always after [now].
@@ -92,7 +93,7 @@ class _PostponeSheetState extends State<_PostponeSheet> {
     );
     if (day == null || !mounted) return;
     final inAnHour = now.add(const Duration(hours: 1));
-    final time = await showTimePicker(
+    final time = await showClockTimePicker(
       context: context,
       initialTime: isSameDay(day, inAnHour)
           ? TimeOfDay.fromDateTime(inAnHour)

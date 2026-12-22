@@ -4176,12 +4176,12 @@
     }
   },
   "ui:homeAgendaSummary": {
-    "source": "6cf6cc8c69d58ee3363532df654657063b8cb1f5b533aafcca0679f1554adfda",
+    "source": "b3b07cfddc3464cf5fea039835780649908072e232defa6977f0b172832e3cde",
     "targets": {
-      "en": "25069829080bcaaba9e95e244a5992f0267b4138158e6c0fb070d148e1683064",
-      "es": "87ef3a0a64836b997f712784043135ecc3500a05fee6165a4a058a1e559ca048",
-      "de": "a1d1422a5fa7290e741b4af6043076a2b9e4bc3cd7524cabac346c27925a1694",
-      "fr": "6bee78235e03ac235767a4be53087e4e87fbb65d5838b7bd5fb05eb852460fae"
+      "en": "b6a5b07da2c4a51cdc10350782dcfc570469709b73b6233ebd2efa9f9ef097db",
+      "es": "7b473c5b6f526e0adcb355cc24f27bbf5a25168d2a9b99d25648134cbdd0bd84",
+      "de": "d6744de1f57efd30d80fefbe91359c45b7419984f2c0e5f83207822bd55631b6",
+      "fr": "4aacc8188377919855f2a0736785232439a9bca2c316804a96b9cbffa44aa68e"
     }
   },
   "ui:homeNewsTitle": {
@@ -21831,6 +21831,33 @@
       "es": "010f097122fe96421d2eae93b91dae5bb946fdf5a684291235b9cae89334278e",
       "de": "f6ba7ef5fb7ab74cb69f2f1317314293d4b178b05f2ee8ddabd655f751b6a0c7",
       "fr": "e08cd58672e6b6e08c13cab45206ddaa0d71bbfd10f3bad2b36fe088970d1e7e"
+    }
+  },
+  "ui:homeOverdueLabel": {
+    "source": "0dd4aea79c2fbd318aa9c577288b37633dbe4166b4e8c8819e97d034c64d7775",
+    "targets": {
+      "en": "0dc8d18267a856f8e6f944c00a34ebcace8ea7aa8e7979773aad6865b4f4cf75",
+      "es": "06f64dd8b293491c76021cb5d8bef5377caf6ec16e963d6502104a1217013a71",
+      "de": "d76b594b2cf7182a0f672bac467133c034adba584cf8cedea3d73efcfb402915",
+      "fr": "e84dd6f3e23f520f9b2e619fdae92aa8c5c8e52b260c7b0801e62a2bb2a27172"
+    }
+  },
+  "ui:homeGreetingEvening": {
+    "source": "bc9d07bbc7e958095464ca4c378737e3bba2ddadebaaea653a82625a5d3af5bd",
+    "targets": {
+      "en": "4cafd746dc17569e41a946acdf31734474684e4a0b7c7f43a313d5863579eb48",
+      "es": "958f223a567c4bdea3f20840cb1886b8aff83bccc9f3e1129a43eef1ad84f837",
+      "de": "08fbff9389927ab9e3dbfb1e47af68d96b89fcda80134650811f8d64c461fe0c",
+      "fr": "5eaa1c4c6de532fbcf8cb0b799a14d38ca02cd2e17ef630c8099d4b749032808"
+    }
+  },
+  "ui:remindersSavingLabel": {
+    "source": "425cc2bda08e415a43fc8bef7f04a668894ee8f0a2262987721d38efed6f7300",
+    "targets": {
+      "en": "4e65400e023b52a32ff8464e0df26b7428dae0c6d38c272e2a4529fc9c37c5b6",
+      "es": "37e0a72f228050ec64464cdc62e85b3187ba0406547a0ea953f707c7c56d2c5e",
+      "de": "29ad59b073c620df9a40a6165a57942a41c1431e2c5f842d9f1cc94176523675",
+      "fr": "2593f8e3e6148cce731bb4d5b55276ca1b59257ed299afd4ae86514ee45c84bf"
     }
   }
 }
