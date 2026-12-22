@@ -34,7 +34,7 @@
             <button id="reset" data-icon="reset" title="Ripristina modello di partenza"></button>
           </div>
           <div class="tools display">
-            <button id="vector" data-icon="download" title="Esporta figura SVG"></button>
+            <button id="vector" data-icon="download" title="Esporta SVG in posa neutra"></button>
             <button id="guides" data-icon="grid" title="Mostra assi" aria-pressed="false"></button>
             <button id="expand" data-icon="expand" title="Espandi anteprima"></button>
           </div>
@@ -45,6 +45,26 @@
             <button id="plus" data-icon="plus" title="Ingrandisci"></button>
           </div>
         </div>
+        <section id="player" aria-label="Animazione">
+          <div class="transport">
+            <button id="previous" data-icon="previous" title="Fotogramma precedente"></button>
+            <button id="play" class="primary" title="Riproduci"></button>
+            <button id="next" data-icon="next" title="Fotogramma successivo"></button>
+          </div>
+          <select id="clip" aria-label="Animazione"></select>
+          <select id="speed" aria-label="Velocità">
+            <option value=".25">0,25×</option>
+            <option value=".5">0,5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1,5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="loop" data-icon="loop" aria-pressed="true" title="Ripeti in ciclo"></button>
+          <div class="track">
+            <input id="timeline" type="range" min="0" step=".001" value="0" aria-label="Tempo in secondi">
+            <span id="elapsed"></span>
+          </div>
+        </section>
         <div class="row models">
           <h2>Modelli di partenza</h2>
           <div class="species" role="group" aria-label="Specie">
@@ -64,6 +84,7 @@
           <button data-tab="face" data-icon="face">Muso</button>
           <button data-tab="coat" data-icon="layers">Mantello</button>
           <button data-tab="marks" data-icon="spots">Macchie</button>
+          <button data-tab="rig" data-icon="rig">Rig</button>
         </div>
         <div id="fields"></div>
       </section>

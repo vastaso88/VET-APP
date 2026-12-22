@@ -52,6 +52,156 @@ def check_canine_bounds(page: Page) -> None:
     print("Canine limits", result)
 
 
+def moving_bounds(page: Page) -> None:
+    result = page.evaluate("""async () => {
+    const {render} = await import('#lab/render');
+    const {bindRig} = await import('#lab/rig');
+    const {sample} = await import('#lab/motion');
+    const {cats,dogs} = JSON.parse(document.getElementById('catalog').textContent);
+    const tmp = document.createElement('div');
+    tmp.style = 'position:fixed;top:0;width:512px;height:512px';
+    document.body.append(tmp);
+    let count=0, minTop=512, minRight=512, maxTailY=0;
+    const frames = [0,.38,.82,1.42,1.93,2.63,3.96,4.78,5.57,6.45,7.88,8.35,10.8];
+    for(const pets of [cats,dogs]) for(const pet of pets)
+    for(const {head} of pets) for(const {ears} of pets) for(const height of [90,110]) {
+      const model = {...pet,head,ears,fur:'long',proportions:{height,width:110,head:110}};
+      tmp.innerHTML = render(model,'test');
+      const svg = tmp.firstChild, frame = svg.viewBox.baseVal;
+      const apply = bindRig(svg,model);
+      const nodes = [...tmp.querySelectorAll('[data-part^="ear."],[data-part="tail.base"]')]
+        .map(n => n.querySelector('clipPath + path'));
+      const paws = tmp.querySelectorAll('[data-part^="paw."]');
+      const rest = nodes[0].getAttribute('d');
+      for(const t of frames) {
+        apply(sample('idle',t,model.species));
+        const inv = svg.getCTM().inverse();
+        for(const [i,node] of nodes.entries()) {
+          const box = node.getBBox(), matrix = inv.multiply(node.getCTM());
+          for(const x of [box.x,box.x+box.width]) for(const y of [box.y,box.y+box.height]){
+            const pt = new DOMPoint(x,y).matrixTransform(matrix);
+            minTop = Math.min(pt.y-frame.y,minTop);
+            minRight = Math.min(frame.x+frame.width-pt.x,minRight);
+            if(i===0) maxTailY = Math.max(pt.y,maxTailY);
+          }
+        }
+        for(const paw of paws) {
+          if(Math.abs(inv.multiply(paw.getCTM()).f-464) > .001) throw Error('Paw contact lost');
+        }
+        const mask = nodes[0].previousElementSibling.firstChild;
+        if(mask.getAttribute('d')!==nodes[0].getAttribute('d')) throw Error('Tail mask drift');
+        count++;
+      }
+      if(rest!==nodes[0].getAttribute('d')) throw Error('Loop seam');
+    }
+    tmp.remove();
+    return {count,minTop,minRight,maxTailY};
+ }""")
+    print("Sampled animation bounds", result)
+    assert result["count"] == 1404
+    assert min(result["minTop"], result["minRight"]) > 0
+    assert result["maxTailY"] <= 464
+
+
+def motion(page: Page) -> None:
+    def seek(seconds: float) -> None:
+        page.locator("#timeline").evaluate(
+            "(el,t) => {el.value=t; el.dispatchEvent(new Event('input'))}", seconds
+        )
+
+    assert page.get_attribute("#play", "aria-label") == "Riproduci"
+    assert page.input_value("#timeline") == "0"
+    page.select_option("#clip", "tilt")
+    seek(0.72)
+    head = page.locator('#figure [data-part="head"]')
+    tilted = head.get_attribute("transform") or ""
+    assert "rotate(13 " in tilted
+    page.click("#next")
+    assert abs(float(page.input_value("#timeline")) - 0.753) < 0.001
+    page.click("#previous")
+    assert tilted == head.get_attribute("transform")
+    page.click('[data-tab="rig"]')
+    for key in ["bones", "anchors", "pivots"]:
+        page.check(f'[data-inspect="{key}"]')
+    assert page.locator("#figure [data-overlay] circle").count() >= 20
+    page.uncheck('[data-inspect="tail"]')
+    assert page.locator('#figure [data-part="tail.base"]').is_hidden()
+    page.check('[data-inspect="tail"]')
+    page.screenshot(path=OUT / "rig.png", full_page=True)
+    page.click("#compare")
+    page.select_option("[data-slot='2']", label="Gatto · Slanciato")
+    transforms = page.locator('.study [data-part="head"]').evaluate_all(
+        'els=>els.map(e=>e.getAttribute("transform"))'
+    )
+    assert transforms[:2] == [tilted, tilted]
+    assert "rotate(10 " in transforms[2]
+    assert page.locator(".sizes [data-overlay]").count() == 0
+    page.screenshot(path=OUT / "rig-confronto.png", full_page=True)
+    page.click("#edit")
+    page.click('[data-action="restore"]')
+    assert page.locator("[data-overlay]").count() == 0
+    page.click("#expand")
+    page.select_option("#clip", "blink")
+    assert page.get_attribute("#loop", "aria-pressed") == "false"
+    page.select_option("#speed", ".5")
+    page.click("#play")
+    page.wait_for_function("document.querySelector('#timeline').value === '0.18'")
+    assert page.get_attribute("#play", "aria-label") == "Riproduci"
+    page.keyboard.press("Escape")
+    assert page.locator("#canvas > #player").count() == 1
+    page.select_option("#clip", "idle")
+    assert page.get_attribute("#loop", "aria-pressed") == "true"
+    page.select_option("#speed", "2")
+    seek(10.77)
+    page.click("#play")
+    page.wait_for_function("document.querySelector('#timeline').valueAsNumber < 2")
+    page.click("#play")
+    assert float(page.input_value("#timeline")) < 2
+
+    # Exercise real-time playback separately from reduced-motion snapshots.
+    page.emulate_media(reduced_motion="no-preference")
+    page.reload()
+    page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0.1")
+    page.click("#files")
+    paused = page.input_value("#timeline")
+    page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    assert paused == page.input_value("#timeline")
+    page.click("#close")
+    page.wait_for_function("(t) => document.querySelector('#timeline').value !== t", arg=paused)
+    page.select_option("#clip", "listen")
+    page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0.1")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_selector('#play[aria-label="Riproduci"]')
+    # Advance a deterministic clock across a simulated 60-second tab suspension.
+    times = page.evaluate("""() => {
+      const byId = id => document.getElementById(id);
+      let tick;
+      window.requestAnimationFrame = fn => { tick = fn; return 1; };
+      window.cancelAnimationFrame = () => { tick = null; };
+      function hidden(value) {
+        Object.defineProperty(document,'hidden',{value,configurable:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+      const elapsed = () => byId('timeline').valueAsNumber;
+      byId('clip').value = 'breathe';
+      byId('clip').dispatchEvent(new Event('change'));
+      byId('speed').value = '.5';
+      byId('play').click();
+      tick(0);
+      tick(600);
+      const before = elapsed();
+      hidden(true);
+      if (tick) throw Error('Background clock still scheduled');
+      hidden(false);
+      tick(60600);
+      const resumed = elapsed();
+      tick(61000);
+      return [before,resumed,elapsed()];
+    }""")
+    assert times == [0.3, 0.3, 0.5]
+    page.reload()
+
+
 def dogs(page: Page) -> None:
     click = page.click
     page.screenshot(path=OUT / "editor-cani.png", full_page=True)
@@ -278,7 +428,7 @@ def compare(page: Page) -> None:
 def responsive(page: Page) -> None:
     for width in [320, 339, 390, 430, 768, 1024]:
         page.set_viewport_size({"width": width, "height": 844})
-        for tab in ["body", "face", "coat", "marks"]:
+        for tab in ["body", "face", "coat", "marks", "rig"]:
             page.locator(f'[data-tab="{tab}"]').evaluate("el=>el.click()")
             assert page.evaluate("document.body.scrollWidth <= innerWidth"), (width, tab)
         page.click("#compare")
@@ -289,7 +439,7 @@ def responsive(page: Page) -> None:
 def main() -> None:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        page = browser.new_page(viewport={"width": 1440, "height": 920})
+        page = browser.new_page(reduced_motion="reduce", viewport={"width": 1440, "height": 920})
         page.set_default_timeout(4000)
         errors: list[str] = []
         page.on("pageerror", lambda exc: errors.append(str(exc)[:160]))
@@ -304,6 +454,8 @@ def main() -> None:
         page.evaluate("document.fonts.ready")
         assert page.evaluate("document.fonts.check('600 30px Fraunces')")
         check_canine_bounds(page)
+        moving_bounds(page)
+        motion(page)
         dogs(page)
         page.click('#canvas [data-species="cat"]')
         editor(page)
@@ -319,6 +471,9 @@ def main() -> None:
         page.click('#canvas [data-species="cat"]')
         page.click('[data-base="2"]')
         assert (page.get_attribute("#figure", "aria-label") or "").startswith("Robusto")
+        page.select_option("#clip", "listen")
+        page.click("#play")
+        page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0")
         assert not errors, errors[:4]
         browser.close()
         print("OK • dog + cat, JSON, storage, drag, undo/redo, anatomy, themes and sizes")

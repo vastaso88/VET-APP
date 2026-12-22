@@ -1,3 +1,4 @@
+import {createPlayer} from '#lab/player';
 import {resolve, dogSchema, clamp, randomPet, markKey, resize} from '#lab/spec';
 import {render} from '#lab/render';
 import {controls, names, availableMarks} from '#lab/controls';
@@ -24,6 +25,8 @@ for (const el of document.querySelectorAll('[data-icon]')) {
   el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon));
   if (el.title) el.setAttribute('aria-label', el.title);
 }
+
+const player = createPlayer();
 
 function announce(text) {
   clearTimeout(toastTimer);
@@ -73,6 +76,7 @@ function draw() {
   const {pet} = session.state;
   $('figure').setAttribute('aria-label', description(pet));
   $('figure').innerHTML = render(pet,'main',{guides:$('guides').ariaPressed === 'true'});
+  if (!$('workbench').hidden) player.mount($('figure'),[pet]);
   $('portrait').innerHTML = portrait(pet,'inset',112);
   if (tab === 'marks') {
     for (const el of $('figure').querySelectorAll('[data-mark]')) {
@@ -90,7 +94,7 @@ function refresh() {
   for (const el of $('tabs').children) el.ariaPressed = String(el.dataset.tab === tab);
   const focus = document.activeElement;
   const focusIndex = [...$('fields').querySelectorAll('button,input')].indexOf(focus);
-  $('fields').innerHTML = controls(pet, tab, side, selected);
+  $('fields').innerHTML = tab === 'rig' ? player.fields() : controls(pet, tab, side, selected);
   if (focusIndex >= 0) $('fields').querySelectorAll('button,input')[focusIndex]?.focus({preventScroll:true});
   draw();
 }
@@ -175,6 +179,7 @@ $('fields').onclick = e => {
   if (data.field) selectField(data.field,data.key);
   if (data.markKey) { selected = data.markKey; refresh(); }
   switch (data.action) {
+    case 'restore': player.setOption('restore'); refresh(); break;
     case 'defaults': change(pet => { delete pet.proportions; pet.schemaVersion = 1; }); break;
     case 'add': modal('Aggiungi macchia',availableMarks(session.state.pet)); break;
     case 'remove': change(pet => { pet.coat.marks = pet.coat.marks.filter(m => markKey(m) !== selected); }); break;
@@ -226,7 +231,8 @@ $('fields').oninput = e => {
   draw();
 };
 $('fields').onchange = e => {
-  if (e.target.id === 'notch') change(pet => { pet.ears[side].notch = e.target.checked; });
+  if (e.target.dataset.inspect) player.setOption(e.target.dataset.inspect,e.target.checked);
+  else if (e.target.id === 'notch') change(pet => { pet.ears[side].notch = e.target.checked; });
   else end();
 };
 $('figure').onpointerdown = e => {
@@ -246,10 +252,12 @@ $('figure').onpointerdown = e => {
     }
     return;
   }
-  const matrix = mark.parentElement.getScreenCTM();
-  drag = {id:e.pointerId, x:e.clientX, y:e.clientY,
-    dx:Number(mark.dataset.width)*Math.abs(matrix.a)/100,
-    dy:Number(mark.dataset.height)*Math.abs(matrix.d)/100};
+  player.pause();
+  const inverse = mark.parentElement.getScreenCTM().inverse();
+  // Paw marks are authored in a reflected parent, with x positive screen-right.
+  const mirror = inverse.a < 0 ? -1 : 1;
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, inverse,
+    dx:Number(mark.dataset.width)*mirror/100, dy:Number(mark.dataset.height)/100};
   selected = mark.dataset.mark;
   tab = 'marks';
   $('figure').setPointerCapture(e.pointerId);
@@ -265,9 +273,9 @@ $('figure').onpointermove = e => {
   }
   if (e.pointerId !== drag?.id) return;
   const previous = chosen(transaction.pet), current = chosen(session.state.pet);
+  const delta = new DOMPoint(e.clientX-drag.x,e.clientY-drag.y,0,0).matrixTransform(drag.inverse);
   for (const axis of ['x','y']) {
-    const delta = (axis === 'x' ? e.clientX : e.clientY) - drag[axis];
-    current[axis] = clamp(previous[axis] + Math.round(delta / drag['d'+axis]),-10,10);
+    current[axis] = clamp(previous[axis] + Math.round(delta[axis] / drag['d'+axis]),-10,10);
     updateSlider($('fields').querySelector(`[data-range="${axis}"]`),current[axis]);
   }
   draw();
@@ -295,6 +303,8 @@ $('guides').onclick = () => {
 $('expand').onclick = () => {
   const full = $('stage').classList.toggle('expanded');
   magnify(100);
+  if (full) $('stage').append($('player'));
+  else $('stage').after($('player'));
   $('expand').innerHTML = icon(full ? 'close' : 'expand');
   $('expand').setAttribute('aria-label',full ? 'Riduci anteprima' : 'Espandi anteprima');
 };
@@ -408,6 +418,7 @@ function compare() {
     if (i >= builtins.length) return species + ' ' + (i-builtins.length+1);
     return species + ' · ' + names[item.body];
   });
+  const displayed = [];
   $('board').innerHTML = session.slots.map((slot,i) => {
     const index = options[slot] ? slot : i;
     const pet = structuredClone(options[index]);
@@ -416,6 +427,7 @@ function compare() {
       if (pet.species === 'dog') pet.ears.left.tone = pet.ears.right.tone = 'ink';
       Object.assign(pet.tail,{tone:'ink',tip:'solid'});
     }
+    displayed.push(pet);
     const picker = labels.map((label,j) =>
       `<option value="${j}" ${index === j ? 'selected' : ''}>${label}</option>`).join('');
     const sizes = [30.6,36,40,48,52,72,112].map((size,j) =>
@@ -423,6 +435,7 @@ function compare() {
     return `<article><select aria-label="Avatar ${i+1}" data-slot="${i}" ${$('hide').checked ? 'hidden' : ''}>${picker}</select>
       <div class="study">${render(pet,'study'+i)}</div><div class="sizes">${sizes}</div></article>`;
   }).join('');
+  player.mount($('board'),displayed);
 }
 $('board').onchange = e => { session.slots[e.target.dataset.slot] = Number(e.target.value); compare(); };
 $('uniform').onchange = $('hide').onchange = compare;
@@ -432,8 +445,14 @@ function view(comparing) {
   $('workbench').hidden = comparing;
   $('comparison').hidden = !comparing;
   $('save').hidden = comparing;
-  if (comparing) compare();
-  else $('board').replaceChildren();
+  if (comparing) {
+    $('board').before($('player'));
+    compare();
+  } else {
+    $('board').replaceChildren();
+    $('stage').after($('player'));
+    draw();
+  }
 }
 $('edit').onclick = () => view(false);
 $('compare').onclick = () => view(true);
