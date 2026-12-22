@@ -161,6 +161,8 @@ NOT_PERSONAL_TABLES: dict[str, str] = {
     "radar_place_overrides": "moderation of public places by the team",
     "events": "public events catalogue",
     "pet_news_snapshots": "cache of public headlines, no user data",
+    "external_fetch_state": "pauses, robots.txt and blocks of the sites we read, no user data",
+    "external_request_log": "metadata of the backend's own requests to sites, no user data",
     "admin_ingestion_schedules": "team-only ingestion schedule",
     "llm_usage": "aggregate model usage, no owner column",
     "llm_usage_daily": "aggregate model usage, no owner column",

@@ -3,6 +3,7 @@ esterni"): a host whose robots.txt forbids the paths we would use is out
 for good, for the backend and for the offline importers alike.
 """
 
+from datetime import date
 from urllib.parse import urlsplit
 
 # host -> why (neutral, shown in errors and in the importers' stop list)
@@ -23,4 +24,29 @@ def forbidden_reason(url_or_host: str) -> str | None:
     for forbidden, reason in FORBIDDEN_HOSTS.items():
         if host == forbidden or host.endswith("." + forbidden):
             return reason
+    return None
+
+
+# -- Temporary stops (a 403, a 429 or a challenge): kept apart from the permanent bans above.
+# host -> (why, first day on which the one retry may be made). Without a day (None) nothing
+# retries by itself: the host is out until a person removes the line.
+PAUSED_HOSTS: dict[str, tuple[str, date | None]] = {
+    # 403 on 23/12/2026; the retry is made by hand by Normativa, under the same name.
+    "garanteprivacy.it": ("riprova manuale di Normativa dal 23/01/2027", None),
+}
+
+
+def paused_reason(url_or_host: str, today: date) -> str | None:
+    """Why `url_or_host` may not be contacted on `today`, or None. Subdomains count."""
+    text = url_or_host.strip().lower()
+    host = urlsplit(text).hostname if "://" in text else text.split(":", 1)[0]
+    if not host:
+        return None
+    for paused, (reason, retry_from) in PAUSED_HOSTS.items():
+        if not (host == paused or host.endswith("." + paused)):
+            continue
+        if retry_from is None:
+            return f"{reason}; nessuna richiesta finché la riga non viene tolta"
+        if today < retry_from:
+            return f"{reason}; nessuna richiesta prima del {retry_from:%d/%m/%Y}"
     return None

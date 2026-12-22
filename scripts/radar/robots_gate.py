@@ -6,13 +6,17 @@ forbids, the address is not read. This module reads robots.txt once per host
 and per run (with the same pauses, log and stop as every other request, see
 request_log.py) and answers, for each address, whether it may be read.
 
-Rules follow RFC 9309:
+The rules are the shared ones (packages/infrastructure/web), the same as the news, the
+legislative watch and Cercafonti; only the pauses, the log and the stops are here.
+They follow RFC 9309:
 - the group of our product token (e.g. `QuokkaImport`) if there is one,
   otherwise the `*` group (several groups with the same name are merged);
 - the longest matching rule wins, `Allow` on a tie; `*` and `$` work;
 - robots.txt answering 404 or another 4xx means no rules (RFC 9309
   §2.3.1.3), except 403 and 429, which stop the host for good like any
-  other request; 5xx or no answer means "do not read this run".
+  other request; 5xx or no answer means "do not read this run";
+- a block or challenge page served as robots.txt stops the host; an ambiguous file
+  means "do not read this run".
 
 `Content-Signal` lines in our group (`ai-train=no`, `ai-input=no`) count as
 a refusal: the project reads them as an express reservation.
@@ -23,10 +27,9 @@ a host is added to a script: this module does not replace that step.
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -39,6 +42,9 @@ from request_log import (
     HostTurns,
     log_request,
 )
+
+from packages.infrastructure.web.refusals import product_token, read_robots, signal_refusal
+from packages.infrastructure.web.robots9309 import Robots9309
 
 MAX_ROBOTS_BYTES = 500_000
 _REFUSED_SIGNALS = ("ai-train", "ai-input")
@@ -53,80 +59,23 @@ class RobotsRefusedError(Exception):
 
 
 @dataclass(frozen=True)
-class _Rule:
-    allow: bool
-    pattern: str
-
-    def matches(self, path: str) -> bool:
-        regex = "".join(
-            ".*"
-            if char == "*"
-            else "$"
-            if char == "$" and index == len(self.pattern) - 1
-            else re.escape(char)
-            for index, char in enumerate(self.pattern)
-        )
-        return re.match(regex, path) is not None
-
-
-@dataclass(frozen=True)
 class RobotsRules:
-    rules: tuple[_Rule, ...] = ()
-    signals: tuple[str, ...] = field(default=())
+    """The rules of one robots.txt for our product token."""
+
+    parser: Robots9309
+    token: str
 
     def allows(self, path: str) -> bool:
-        best: _Rule | None = None
-        for rule in self.rules:
-            if not rule.matches(path):
-                continue
-            longer = best is None or len(rule.pattern) > len(best.pattern)
-            tie_allow = best is not None and len(rule.pattern) == len(best.pattern) and rule.allow
-            if longer or tie_allow:
-                best = rule
-        return best is None or best.allow
+        return self.parser.allows_path(self.token, path)
 
     def signal_refusal(self) -> str | None:
-        for signal in self.signals:
-            for part in signal.split(","):
-                key, _, value = part.strip().lower().partition("=")
-                if key.strip() in _REFUSED_SIGNALS and value.strip() == "no":
-                    return f"Content-Signal {key.strip()}=no"
-        return None
-
-
-def product_token(user_agent: str) -> str:
-    """`QuokkaImport/1.0 (+...)` -> `quokkaimport` (RFC 9309 §2.2.1)."""
-    return re.split(r"[/\s]", user_agent.strip(), maxsplit=1)[0].lower()
+        refusal = signal_refusal(self.parser.signals_for(self.token), _REFUSED_SIGNALS)
+        return f"Content-Signal {refusal}" if refusal else None
 
 
 def parse_robots(text: str, token: str) -> RobotsRules:
     """The rules that apply to `token` (lower case): its own groups, or `*`."""
-    groups: dict[str, list[tuple[str, str]]] = {}
-    agents: list[str] = []
-    in_rules = False
-    for raw_line in text.splitlines():
-        line = raw_line.split("#", 1)[0].strip()
-        if ":" not in line:
-            continue
-        key, _, value = line.partition(":")
-        key, value = key.strip().lower(), value.strip()
-        if key == "user-agent":
-            if in_rules:
-                agents, in_rules = [], False
-            agents.append(value.lower())
-        elif key in ("allow", "disallow", "content-signal") and agents:
-            in_rules = True
-            for agent in agents:
-                groups.setdefault(agent, []).append((key, value))
-    lines = groups.get(token) or groups.get("*") or []
-    return RobotsRules(
-        rules=tuple(
-            _Rule(allow=key == "allow", pattern=value)
-            for key, value in lines
-            if key in ("allow", "disallow") and value
-        ),
-        signals=tuple(value for key, value in lines if key == "content-signal"),
-    )
+    return RobotsRules(Robots9309(text, exact_token=True), token)
 
 
 Fetch = Callable[[str], tuple[int, str]]
@@ -173,14 +122,23 @@ class RobotsGate:
         self._sleep(turns.seconds_to_wait(host))
         status, text = self._fetch(f"{origin}/robots.txt")
         turns.record(host)
-        if status in STOP_STATUSES:
-            turns.stop(host, f"HTTP {status} su robots.txt")
-            raise HostStoppedError(host, f"HTTP {status} su robots.txt")
-        if 200 <= status < 300:
-            return parse_robots(text, self._token)
-        if 400 <= status < 500:
-            return RobotsRules()
-        return f"robots.txt non leggibile (esito {status}): niente letture in questo giro"
+        reading = read_robots(
+            status,
+            text,
+            exact_token=True,
+            block_statuses=STOP_STATUSES,
+            follows_redirects=True,
+        )
+        if reading.kind in ("blocked", "challenge"):
+            reason = f"HTTP {status} su robots.txt" if reading.kind == "blocked" else reading.reason
+            turns.stop(host, reason)
+            raise HostStoppedError(host, reason)
+        if reading.info is None:
+            return (
+                f"robots.txt non leggibile (esito {status}, {reading.reason}): "
+                "niente letture in questo giro"
+            )
+        return RobotsRules(reading.info.allowed_parser, self._token)
 
     def _fetch_robots(self, url: str) -> tuple[int, str]:
         started = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
@@ -193,6 +151,8 @@ class RobotsGate:
                 text = response.read(MAX_ROBOTS_BYTES).decode("utf-8", errors="replace")
         except HTTPError as exc:
             status = outcome = exc.code
+            if exc.fp is not None:  # a verification page says so in its body
+                text = exc.read(20_000).decode("utf-8", errors="replace")
         except (URLError, TimeoutError, OSError) as exc:
             outcome = f"errore {type(exc).__name__}"
         finally:

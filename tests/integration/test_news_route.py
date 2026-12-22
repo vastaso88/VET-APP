@@ -13,7 +13,7 @@ class _Reader:
     def has_feeds(self, country: str) -> bool:
         return country == "IT"
 
-    def read_all(self, country: str) -> list[RawNewsEntry]:
+    def read_next(self, country: str) -> list[RawNewsEntry]:
         return [RawNewsEntry(title="Il cane corre", source="Fonte", url="https://ex.test/1")]
 
 
@@ -23,7 +23,9 @@ def test_news_is_public_and_shaped_for_the_app() -> None:
         InMemoryPetNewsCacheRepository(), _Reader(), ttl=timedelta(hours=1)
     )
     try:
-        response = TestClient(app).get("/news", params={"category": ["Cane", "Gatto"], "limit": 3})
+        client = TestClient(app)
+        client.get("/news")  # empty copy: the feed is read after this answer
+        response = client.get("/news", params={"category": ["Cane", "Gatto"], "limit": 3})
     finally:
         container._pet_news_service = None
 
@@ -51,6 +53,7 @@ def test_a_country_without_feeds_is_told_and_never_gets_the_italian_headlines() 
     )
     try:
         client = TestClient(app)
+        client.get("/news")
         assert client.get("/news", params={"country": "it"}).json()["categories"]["Cane"]
         body = client.get("/news", params={"country": "fr"}).json()
     finally:

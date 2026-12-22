@@ -31,7 +31,15 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-from scripts.sources.robots9309 import Robots9309
+from packages.infrastructure.web.refusals import (
+    CHALLENGE,
+    EXPRESS_BAN,
+    RETRY_AFTER_DAYS,
+    RobotsInfo,
+    page_reserves_mining,
+    read_robots,
+    tdmrep_reserves,
+)
 
 USER_AGENT = (
     "QuokkaCercafonti/0.1 (lettura rispettosa di fonti pubbliche; una richiesta alla volta)"
@@ -43,8 +51,6 @@ MIN_PAUSE_SECONDS = 30.0
 JITTER_SECONDS = 15.0
 GLOBAL_PAUSE_SECONDS = 5.0
 _GLOBAL_KEY = "*"
-# A blocked site gets one more try after this many days; a second block is final.
-RETRY_AFTER_DAYS = 30
 FINAL_MARK = "definitivo"
 # Option of a final stop: the whole domain, i.e. the host and every «*.host» (Orchestratore,
 # 13 Dec 2026: terms whose express ban covers the linked sites, e.g. apple.com). Blocks and
@@ -53,38 +59,6 @@ DOMAIN_MARK = "tutto il dominio: sì"
 # Machine-readable reservation of text and data mining (TDMRep, W3C CG) and «noai»: an
 # express ban, never retried (doc 20 §23.13, 10 Dec 2026).
 TDMREP_PATH = "/.well-known/tdmrep.json"
-_META_TAG = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
-_META_ATTR = re.compile(r"""([a-z-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", re.IGNORECASE)
-_NOAI = re.compile(r"\bnoai\b", re.IGNORECASE)
-
-
-def page_reserves_mining(headers: dict[str, str], html: str) -> bool:
-    """Express reservation in a page: `tdm-reservation: 1` or «noai» (header or meta).
-
-    Meta attributes are read in any order, anywhere in the page's first 200 kB.
-    """
-    if headers.get("tdm-reservation", "").strip() == "1":
-        return True
-    if _NOAI.search(headers.get("x-robots-tag", "")):
-        return True
-    for tag in _META_TAG.findall(html):
-        attrs = {m[0].lower(): (m[1] or m[2] or m[3]) for m in _META_ATTR.findall(tag)}
-        name = attrs.get("name", "").strip().lower()
-        content = attrs.get("content", "")
-        if name == "tdm-reservation" and content.strip() == "1":
-            return True
-        if (name == "robots" or name.endswith("bot")) and _NOAI.search(content):
-            return True
-    return False
-
-
-# A block page that says programs are not allowed is an express ban: no retry.
-EXPRESS_BAN = re.compile(
-    r"programmi non (?:sono )?ammessi|accesso automatico (?:non (?:è )?consentito|vietato)"
-    r"|automated (?:access|requests?|queries) (?:is |are )?(?:not (?:permitted|allowed)|prohibited)"
-    r"|bots? (?:are |is )?not (?:permitted|allowed)|scraping is (?:not permitted|prohibited)",
-    re.IGNORECASE,
-)
 
 
 def _ban_note(text: str) -> str:
@@ -95,15 +69,6 @@ MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
 ROBOTS_CACHE_SECONDS = 24 * 3600
 DEFAULT_MAX_REQUESTS = 150
-
-CHALLENGE = re.compile(
-    r"just a moment|captcha|are you human|verify you are|access denied|request unsuccessful"
-    r"|enable javascript and cookies|incapsula|attention required|cf-chl|checking your browser"
-    r"|pardon our interruption|bot detection"
-    # Firewall pages that answer 200 (F5 and similar; a government site, 9 Dec 2026).
-    r"|request rejected|the requested url was rejected",
-    re.IGNORECASE,
-)
 
 
 class Blocked(Exception):
@@ -129,16 +94,6 @@ class Page:
     title: str = ""
     fingerprint: str = ""
     full_text: str = ""  # anche menu e piè di pagina: serve a leggere la riga di licenza
-
-
-@dataclass
-class RobotsInfo:
-    allowed_parser: Robots9309
-    crawl_delay: float = 0.0
-    ai_train_no: bool = False
-    ai_input_no: bool = False
-    signal_line: str = ""
-    present: bool = True
 
 
 def now_iso() -> str:
@@ -492,19 +447,7 @@ class Fetcher:
                 self._stop_host(host, f"tdmrep.json {status}" + _ban_note(text))
                 raise Blocked(host, f"tdmrep.json risponde {status}")
             self._robots_store(key, status, text)
-        if status != 200:
-            return False
-        try:
-            rules = json.loads(text)
-        except ValueError:
-            return False
-        for rule in rules if isinstance(rules, list) else [rules]:
-            if not isinstance(rule, dict) or str(rule.get("tdm-reservation", "0")).strip() != "1":
-                continue
-            location = str(rule.get("location", "/*")) or "/*"
-            if re.match("^" + re.escape(location).replace(r"\*", ".*"), path):
-                return True
-        return False
+        return status == 200 and tdmrep_reserves(text, path)
 
     def robots(self, host: str, scheme: str = "https") -> RobotsInfo:
         if reason := self.is_stopped(host):
@@ -522,28 +465,16 @@ class Fetcher:
                 self._stop_host(host, f"robots.txt {status}")
                 raise Blocked(host, f"robots.txt risponde {status}")
             self._robots_store(host, status, text)
-        is_file = status == 200 and not re.search(r"<html|<!doctype", text[:300], re.IGNORECASE)
-        # A block page served in place of robots.txt is a block, never «no robots.txt»
-        # (a government site, 9 Dec 2026). A real file names its robots, so a line such as
-        # «Disallow: /captcha» does not trip it.
-        names_robots = re.search(r"(?im)^\s*user-agent\s*:", text)
-        if status == 200 and not names_robots and CHALLENGE.search(text[:3000]):
+        reading = read_robots(status, text)
+        if reading.kind == "challenge":
             self._stop_host(host, "robots.txt: pagina di blocco o di verifica" + _ban_note(text))
             raise Blocked(host, "robots.txt risponde con una pagina di blocco: l'host resta fuori")
-        parser = Robots9309(text if is_file else "")
-        info = RobotsInfo(parser)
-        if is_file:
-            if parser.ambiguous:  # file ambiguo o illeggibile: stop (doc 20 §23.1)
-                self._stop_host(host, f"robots.txt ambiguo: {parser.reason}")
-                raise Blocked(host, f"robots.txt ambiguo ({parser.reason}): l'host resta fuori")
-            delays = re.findall(r"(?im)^\s*crawl-delay:\s*(\d+(?:\.\d+)?)", text)
-            info.crawl_delay = float(delays[0]) if delays else 0.0
-            signals = re.findall(r"(?im)^\s*content-signal:\s*(.+)$", text)
-            info.signal_line = signals[0].strip() if signals else ""
-            info.ai_train_no = bool(re.search(r"ai-train\s*=\s*no", " ".join(signals), re.I))
-            info.ai_input_no = bool(re.search(r"ai-input\s*=\s*no", " ".join(signals), re.I))
-        else:  # nessun robots.txt (404 e simili): nessun divieto dichiarato
-            info.present = False
+        if reading.kind == "ambiguous":
+            self._stop_host(host, f"robots.txt ambiguo: {reading.reason}")
+            raise Blocked(host, f"robots.txt ambiguo ({reading.reason}): l'host resta fuori")
+        if reading.info is None:  # a refusal kept in the cache: still a refusal
+            raise Blocked(host, reading.reason)
+        info = reading.info
         self._robots[host] = info
         return info
 

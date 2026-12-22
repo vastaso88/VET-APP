@@ -14,15 +14,13 @@ class PetNewsCacheRepository(Protocol):
 
 
 class PetNewsFeedReader(Protocol):
-    """Reads every enabled feed of a country (ISO 3166-1 alpha-2) and returns their
-    entries. Raises `PetNewsUnavailableError` when not a single feed could be read."""
+    """Reads the feeds of a country (ISO 3166-1 alpha-2) one external request at a time."""
 
     def has_feeds(self, country: str) -> bool:
         """Whether there is a feed for that country at all (a disabled one counts)."""
         ...
 
-    def read_all(self, country: str) -> list[RawNewsEntry]: ...
-
-
-class PetNewsUnavailableError(RuntimeError):
-    """No feed answered."""
+    def read_next(self, country: str) -> list[RawNewsEntry]:
+        """At most one external request, if one is due and allowed now. The entries of
+        the feed it read, or nothing."""
+        ...

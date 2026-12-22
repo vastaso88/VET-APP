@@ -12,12 +12,28 @@ li unisce a quelli già in cache senza duplicati e tiene uno **snapshot condivis
 tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo da lì.
 
 - **Cache**: Supabase (sopravvive ai riavvii serverless), TTL 120 minuti
-  (`NEWS_CACHE_TTL_MINUTES`, 10–720). Il refresh avviene alla lettura, solo se la copia è
-  scaduta. Se i feed non rispondono (o non restituiscono nulla di utile) si serve l'ultima
-  copia valida (`"stale": true`) e non si riprova per 5 minuti per istanza.
+  (`NEWS_CACHE_TTL_MINUTES`, 10–720). `GET /news` risponde sempre dalla copia salvata, senza
+  leggere nessun feed (`"stale": true` se la copia è più vecchia del TTL).
+- **Lettura un passo per volta** (dal 2026-12-22, `packages/infrastructure/news/feed_reader.py`):
+  dopo la risposta il server fa al massimo **una** richiesta esterna, la prossima in coda
+  (`robots.txt` di un sito, il suo `/.well-known/tdmrep.json`, oppure un feed). Almeno 30 s più
+  un'attesa casuale fino a 15 verso lo stesso sito, 5 s tra due richieste qualsiasi, mai due
+  insieme (prenotazione atomica nel database). Tutto il passo ha un tetto di 5 secondi
+  (la richiesta esterna al massimo 4): se l'host tiene aperta la risposta fino alla fine del
+  compito, è il massimo che l'utente aspetta in più. Nessun job pianificato: con poco traffico i
+  titoli si aggiornano più lentamente.
+- **`robots.txt`** (RFC 9309, vince la regola più specifica) letto una volta al giorno per sito
+  e sempre dopo un 403 o 429. Un divieto del percorso, `Content-Signal: ai-input=no`, `noai` o
+  una riserva TDM spengono il feed per sempre.
+- **403, 429, pagina di verifica**: il sito si ferma, una sola riprova dopo 30 giorni; se blocca
+  ancora, fuori per sempre. Un timeout o un errore del server non spengono niente: si riprova al
+  giro successivo (dopo il TTL).
+- **Stato e registro**: tabelle interne `external_fetch_state` ed `external_request_log` (data,
+  sito, percorso, esito, nome usato; mai contenuti). Senza le tabelle non parte nessuna richiesta
+  e `GET /news` risponde dalla copia salvata.
 - **Cosa si salva**: titolo, nome della testata, link, data. Niente testo dell'articolo,
   niente immagini (diritti delle foto): la card apre l'articolo sul sito originale.
-- **Spegnere un feed senza deploy**: variabile `NEWS_DISABLED_FEEDS=oipa,dogalize`
+- **Spegnere un feed senza deploy**: variabile `NEWS_DISABLED_FEEDS=oipa,petsblog`
   (chiavi in `packages/infrastructure/news/feeds.py`). Utile se un editore chiede di
   smettere.
 - **Filtri**: fuori tema se non nomina un animale da compagnia; scartati i titoli con
@@ -39,12 +55,14 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 ### Feed attivi (tutti controllati il 2026-10-21: RSS valido, `robots.txt` non li vieta)
 | Chiave | Fonte | Feed | Natura | Frequenza lettura |
 |---|---|---|---|---|
-| petsblog | Petsblog | `petsblog.it/feed` | magazine cani/gatti | ogni ≤2 h (alla lettura) |
+| petsblog | Petsblog | `petsblog.it/feed` | magazine cani/gatti | ogni 2 h circa (dopo la risposta) |
 | amoreaquattrozampe | Amoreaquattrozampe | `amoreaquattrozampe.it/feed/` | magazine animali | idem |
 | veterinari-it | Veterinari.it | `veterinari.it/feed` | community veterinaria | idem |
-| dogalize | Dogalize | `dogalize.com/feed/` | magazine cani | idem |
-| izsve | IZS delle Venezie | `izsvenezie.it/feed/` | istituto pubblico sanità animale | idem |
 | oipa | OIPA Italia | `oipa.org/italia/feed/` | associazione protezione animali | idem |
+
+Spento il 2026-12-23: **Dogalize** (`dogalize.com`): i suoi termini vietano l'uso automatizzato; resta spento finché il proprietario non decide (domanda 35). Anche i suoi titoli già salvati non vengono mostrati.
+
+Tolto il 2026-12-22: **IZS delle Venezie** (`izsvenezie.it`): testi CC BY-NC (solo uso non commerciale) e l'app è commerciale (parere di Normativa; doc 20 §2.2, catalogo fonti doc 15). Anche i suoi titoli già salvati non vengono più mostrati.
 
 Tolto il 2026-12-10: **FNOVI** (`fnovi.it/rss.xml`, federazione degli ordini dei veterinari). Il suo feed parla ai veterinari come professionisti (elenchi di esperti, ECM, elezioni), non ai proprietari. Per lo stesso motivo il servizio scarta, anche dalla copia già salvata, i titoli professionali delle altre fonti (`is_professional` in `packages/core/domain/pet_news/relevance.py`).
 
@@ -55,11 +73,20 @@ Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizi
 - ogni notizia ha un tono (`positive`, `institutional`, `neutral`, campo `tone` di `/news`): il server ordina ogni categoria per tono prima del taglio (prima le positive, poi le istituzionali, poi le altre) e l'app nuova fa lo stesso tra le notizie che riceve; una storia di maltrattamento che finisce bene senza animali uccisi («salvato e adottato») è positiva;
 - con `NEWS_TONE_COUNTS=true` il servizio scrive a ogni aggiornamento quante notizie delle ultime 24 ore contano i feed per tono, solo numeri (sul gemello, per una settimana): si legge una riga al giorno, le righe non vanno sommate.
 
-Termini: nessuno dei siti dichiara nel feed una licenza restrittiva; i feed sono pubblicati
-per la ripresa dei titoli. Usiamo il minimo (titolo + link + nome fonte, riconoscibile) con
-un'identificazione chiara (`User-Agent: QuokkaNews/1.0`). I termini d'uso completi dei
-singoli siti non sono stati letti uno per uno: **rischio residuo basso e gestibile**
-(`NEWS_DISABLED_FEEDS` + eventuale richiesta di rimozione). Non sono incluse ANSA (la
+### Termini (lettura del 22-23/12/2026)
+| Sito | Termini | Stato |
+|---|---|---|
+| Petsblog | letti: nessun divieto di strumenti automatici; chiedono di citare la fonte e limitano i collegamenti alle singole pagine (domanda al proprietario aperta) | acceso |
+| Amoreaquattrozampe | letti: come Petsblog | acceso |
+| Dogalize | letti: vietano l'uso automatizzato | spento (domanda 35) |
+| Commissione europea (vigilanza normativa) | letti: contenuti dell'UE con licenza CC BY 4.0, con credito | letta |
+| Veterinari.it | **non letti** (indirizzo non trovato) | acceso |
+| OIPA Italia | **non letti** (nessuna pagina di termini trovata) | acceso |
+| Garante Privacy (vigilanza) | non letti | **fermo**: riprova a mano di Normativa dal 23/01/2027 |
+
+Prossimo controllo dei termini entro il **23/03/2027**. Usiamo il minimo (titolo, collegamento,
+data, nome della testata) con un nome riconoscibile (`User-Agent: QuokkaNews/1.0`). Un sito che
+chiede di smettere si spegne con `NEWS_DISABLED_FEEDS`. Non sono incluse ANSA (la
 categoria animali non ha un feed dedicato), LifeGate (`/feed/` vietato dal robots.txt),
 LAV/ENPA (il feed risponde HTML), greenMe (feed generalista).
 
@@ -135,5 +162,8 @@ Prima di `approve` aprire il link e verificare date e luogo; con un link social 
 ## 3. SQL da eseguire (in `scripts/setup/supabase_schema.sql`, idempotente)
 - `pet_news_snapshots` (cache notizie), `event_submissions` (coda moderazione): RLS attiva,
   senza policy → solo service role. Nessuna funzione SECURITY DEFINER nuova.
+- `external_fetch_state`, `external_request_log` (stato e registro delle letture dei feed): RLS
+  attiva, solo service role; due funzioni (`external_fetch_claim`, `external_fetch_release`)
+  eseguibili solo dal service role.
 - Segreti per il workflow `events-import.yml`: gli stessi `RADAR_SUPABASE_URL` e
   `RADAR_SUPABASE_SERVICE_ROLE_KEY` già usati dal radar.

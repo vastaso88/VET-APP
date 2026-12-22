@@ -10,6 +10,14 @@ that goes against it (checked 2026-10-21).
 
 FNOVI (the federation of the veterinarians' orders) was removed on 2026-12-10: its feed is
 written for veterinarians as professionals (lists of experts, ECM, elections), not for owners.
+
+IZS delle Venezie (izsve) was removed on 2026-12-22 (Normativa's opinion): its texts are
+CC BY-NC (non-commercial only) and the app is commercial (doc 20 §2.2, catalogue doc 15).
+
+Dogalize (dogalize) was switched off on 2026-12-23 (Normativa): its terms forbid automated use.
+It stays off until the owner decides (question 35).
+
+Any other feed can be switched off without a release with NEWS_DISABLED_FEEDS.
 """
 
 from __future__ import annotations
@@ -41,10 +49,6 @@ FEEDS: tuple[NewsFeed, ...] = (
     ),
     NewsFeed(
         "veterinari-it", "Veterinari.it", "https://www.veterinari.it/feed", "veterinaria", "IT"
-    ),
-    NewsFeed("dogalize", "Dogalize", "https://www.dogalize.com/feed/", "cani", "IT"),
-    NewsFeed(
-        "izsve", "IZS delle Venezie", "https://www.izsvenezie.it/feed/", "sanità animale", "IT"
     ),
     NewsFeed(
         "oipa", "OIPA Italia", "https://www.oipa.org/italia/feed/", "protezione animali", "IT"

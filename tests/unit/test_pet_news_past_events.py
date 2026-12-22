@@ -10,7 +10,6 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from packages.core.application.ports.pet_news import PetNewsUnavailableError
 from packages.core.application.services.get_pet_news import GetPetNewsService, classify_entries
 from packages.core.domain.pet_news.event_dates import (
     event_ends_on,
@@ -100,9 +99,7 @@ class _Reader:
     def has_feeds(self, country: str) -> bool:
         return country == "IT"
 
-    def read_all(self, country: str) -> list[RawNewsEntry]:
-        if not self.entries:
-            raise PetNewsUnavailableError("down")
+    def read_next(self, country: str) -> list[RawNewsEntry]:
         return self.entries
 
 
@@ -117,6 +114,7 @@ def _raw(title: str, summary: str = "") -> RawNewsEntry:
 
 
 def _titles(service: GetPetNewsService) -> list[str]:
+    service.refresh_step()
     result = service.get(limit=30)
     return sorted({item.title for items in result.categories.values() for item in items})
 

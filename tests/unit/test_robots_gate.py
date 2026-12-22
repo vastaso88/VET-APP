@@ -118,3 +118,37 @@ def test_a_blocked_robots_txt_stops_the_host(tmp_path: Path, status: int) -> Non
 
 def test_product_token() -> None:
     assert _gate_module().product_token("QuokkaEvents/1.0 (public feeds)") == "quokkaevents"
+
+
+@pytest.mark.parametrize(
+    ("status", "text"),
+    [
+        (200, "<html><title>Just a moment...</title></html>"),
+        (503, "<html>checking your browser</html>"),
+    ],
+)
+def test_a_verification_page_as_robots_txt_stops_the_host(
+    tmp_path: Path, status: int, text: str
+) -> None:
+    module = _gate_module()
+    gate, _ = _gate(tmp_path, status, text)
+    with pytest.raises(module.HostStoppedError):
+        gate.check("https://site.example.org/feed.ics")
+
+
+@pytest.mark.parametrize(("status", "text"), [(301, ""), (0, ""), (200, "Disallow: /x\n")])
+def test_an_unreadable_or_ambiguous_robots_txt_means_not_this_run(
+    tmp_path: Path, status: int, text: str
+) -> None:
+    module = _gate_module()
+    gate, _ = _gate(tmp_path, status, text)
+    with pytest.raises(module.RobotsRefusedError):
+        gate.check("https://site.example.org/feed.ics")
+
+
+def test_a_401_means_no_rules_and_the_gate_uses_the_shared_engine(tmp_path: Path) -> None:
+    from packages.infrastructure.web.robots9309 import Robots9309
+
+    gate, _ = _gate(tmp_path, 401)
+    gate.check("https://site.example.org/feed.ics")
+    assert isinstance(_gate_module().parse_robots("", "quokkaimport").parser, Robots9309)

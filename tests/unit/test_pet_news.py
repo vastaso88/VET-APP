@@ -2,12 +2,10 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from packages.core.application.ports.pet_news import PetNewsUnavailableError
 from packages.core.application.services.get_pet_news import GetPetNewsService, classify_entries
 from packages.core.domain.pet_news.models import PetNewsEntry, PetNewsSnapshot, RawNewsEntry
 from packages.core.domain.pet_news.relevance import categories_for
-from packages.infrastructure.news.feed_reader import HttpPetNewsFeedReader
-from packages.infrastructure.news.feeds import FEEDS, NewsFeed
+from packages.infrastructure.news.feeds import FEEDS
 from packages.infrastructure.news.rss import FeedError, parse_feed
 from packages.infrastructure.persistence.in_memory_pet_news import InMemoryPetNewsCacheRepository
 
@@ -103,8 +101,29 @@ def test_owner_news_with_similar_words_is_kept(title: str, expected: list[str]) 
     assert categories_for(title) == expected
 
 
-def test_every_feed_is_meant_for_owners_fnovi_is_not_read() -> None:
-    assert "fnovi" not in {feed.key for feed in FEEDS}
+def test_every_feed_is_meant_for_owners_fnovi_and_izsve_are_not_read() -> None:
+    assert not {"fnovi", "izsve"} & {feed.key for feed in FEEDS}
+    assert not any("izsvenezie" in feed.url for feed in FEEDS)
+
+
+def test_saved_headlines_of_a_removed_feed_are_not_served() -> None:
+    service, cache = _service(_Reader(), _Clock())
+    cache.put(
+        PetNewsSnapshot(
+            key="it",
+            fetched_at=NOW,
+            items=[
+                PetNewsEntry(
+                    category="Cane",
+                    title="Il cane e il caldo",
+                    source="IZS delle Venezie",
+                    url="https://ex.test/old",
+                    published_at=NOW,
+                )
+            ],
+        )
+    )
+    assert service.get(categories=["Cane"]).categories["Cane"] == []
 
 
 def test_a_saved_professional_headline_is_not_served_again() -> None:
@@ -146,7 +165,7 @@ def test_a_saved_professional_headline_is_not_served_again() -> None:
     assert [i.title for i in served.categories["Generale"]] == ["Animali domestici in vacanza"]
 
     clock.now = NOW + timedelta(hours=3)
-    service.get()
+    service.refresh_step()
     saved = cache.get("it")
     assert saved is not None
     assert all(item.source != "FNOVI" for item in saved.items)
@@ -161,10 +180,10 @@ class _Reader:
     def has_feeds(self, country: str) -> bool:
         return country == "IT"
 
-    def read_all(self, country: str) -> list[RawNewsEntry]:
+    def read_next(self, country: str) -> list[RawNewsEntry]:
         self.calls += 1
         if self.fail:
-            raise PetNewsUnavailableError("down")
+            raise OSError("state store down")
         return self.entries
 
 
@@ -192,66 +211,42 @@ def _service(
     return GetPetNewsService(cache, reader, ttl=timedelta(hours=2), clock=clock), cache
 
 
-def test_refreshes_when_empty_then_serves_cache_until_ttl() -> None:
+def test_get_never_reads_the_feeds_only_the_step_does() -> None:
     clock, reader = _Clock(), _Reader([_raw("Il cane corre"), _raw("Il gatto dorme")])
     service, _ = _service(reader, clock)
 
+    assert service.get(categories=["Cane"]).categories == {}
+    assert reader.calls == 0
+    service.refresh_step()
     first = service.get(categories=["Cane", "Gatto"], limit=5)
     assert [i.title for i in first.categories["Cane"]] == ["Il cane corre"]
     assert not first.stale
-    service.get()
-    assert reader.calls == 1
 
     clock.now = NOW + timedelta(hours=3)
-    service.get()
-    assert reader.calls == 2
+    assert service.get().stale
+    assert reader.calls == 1
 
 
-def test_serves_last_snapshot_when_feeds_fail_and_backs_off() -> None:
+def test_a_failed_step_keeps_the_last_copy_and_never_raises() -> None:
     clock, reader = _Clock(), _Reader([_raw("Il cane corre")])
     service, _ = _service(reader, clock)
-    service.get()
+    service.refresh_step()
 
     clock.now = NOW + timedelta(hours=3)
     reader.fail = True
+    service.refresh_step()
     result = service.get(categories=["Cane"])
     assert result.stale
     assert [i.title for i in result.categories["Cane"]] == ["Il cane corre"]
-    service.get()
-    assert reader.calls == 2  # the second failure is not retried within the back-off
 
 
-def test_no_snapshot_and_no_feed_gives_an_empty_answer() -> None:
-    result = _service(_Reader(fail=True), _Clock())[0].get(categories=["Cane"])
-    assert result.categories == {}
-    assert result.updated_at is None
-
-
-def test_first_failed_read_with_no_copy_is_repeated_within_seconds_not_minutes() -> None:
-    # The first request after a cold start found the feeds down: the Home must not
-    # stay without headlines for the five minutes meant for a copy that exists.
-    clock, reader = _Clock(), _Reader([_raw("Il cane corre")], fail=True)
-    service, _ = _service(reader, clock)
-
-    assert service.get(categories=["Cane"]).categories == {}
-    assert reader.calls == 1
-    clock.now = NOW + timedelta(seconds=5)
-    service.get()
-    assert reader.calls == 1  # still inside the short pause: no request storm
-
-    reader.fail = False
-    clock.now = NOW + timedelta(seconds=25)
-    result = service.get(categories=["Cane"])
-    assert reader.calls == 2
-    assert [i.title for i in result.categories["Cane"]] == ["Il cane corre"]
-
-
-def test_useless_refresh_keeps_old_snapshot() -> None:
+def test_useless_step_keeps_old_snapshot() -> None:
     clock, reader = _Clock(), _Reader([_raw("Il cane corre")])
     service, _ = _service(reader, clock)
-    service.get()
+    service.refresh_step()
     clock.now = NOW + timedelta(hours=3)
     reader.entries = [_raw("Borsa in rialzo")]
+    service.refresh_step()
     result = service.get(categories=["Cane"])
     assert result.stale
     assert len(result.categories["Cane"]) == 1
@@ -282,59 +277,16 @@ def test_merge_dedups_and_expires() -> None:
             ],
         )
     )
+    service.refresh_step()
     titles = [i.title for i in service.get(categories=["Cane"]).categories["Cane"]]
     assert titles == ["Il cane corre!"]
-
-
-def test_feed_reader_tolerates_a_broken_feed() -> None:
-    feeds = (
-        NewsFeed("ok", "Ok", "https://ok.test/f", "t", "IT"),
-        NewsFeed("bad", "Bad", "https://bad.test/f", "t", "IT"),
-    )
-
-    def fetch(url: str) -> bytes:
-        if "bad" in url:
-            raise OSError("boom")
-        return RSS
-
-    entries = HttpPetNewsFeedReader(fetch=fetch, feeds=feeds).read_all("IT")
-    assert [e.source for e in entries] == ["Ok"]
-
-    def always_down(_url: str) -> bytes:
-        raise OSError("down")
-
-    with pytest.raises(PetNewsUnavailableError):
-        HttpPetNewsFeedReader(fetch=always_down, feeds=feeds).read_all("IT")
-    with pytest.raises(PetNewsUnavailableError):
-        HttpPetNewsFeedReader(
-            fetch=fetch, disabled_feed_keys=frozenset({"ok", "bad"}), feeds=feeds
-        ).read_all("IT")
-
-
-def test_a_feed_is_read_only_for_its_own_country() -> None:
-    asked: list[str] = []
-
-    def fetch(url: str) -> bytes:
-        asked.append(url)
-        return RSS
-
-    reader = HttpPetNewsFeedReader(
-        fetch=fetch,
-        feeds=(
-            NewsFeed("it", "It", "https://it.test/f", "t", "IT"),
-            NewsFeed("fr", "Fr", "https://fr.test/f", "t", "FR"),
-        ),
-    )
-
-    assert [e.source for e in reader.read_all("FR")] == ["Fr"]
-    assert asked == ["https://fr.test/f"]
-    assert (reader.has_feeds("IT"), reader.has_feeds("DE")) == (True, False)
 
 
 def test_a_country_without_feeds_has_no_news_and_nothing_is_read_for_it() -> None:
     reader = _Reader([_raw("Il cane corre")])
     service, cache = _service(reader, _Clock())
 
+    service.refresh_step("fr")
     answer = service.get(categories=["Cane"], country="fr")
 
     assert (answer.categories, answer.country_has_news, answer.stale) == ({}, False, False)
@@ -346,6 +298,7 @@ def test_every_feed_of_today_is_italian_and_without_a_country_they_are_the_ones_
     assert {feed.country for feed in FEEDS} == {"IT"}
     service, cache = _service(_Reader([_raw("Il cane corre")]), _Clock())
 
+    service.refresh_step()
     answer = service.get(categories=["Cane"])
 
     assert answer.country_has_news

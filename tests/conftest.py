@@ -23,6 +23,16 @@ def clear_container_state() -> None:
     reset_container()
 
 
+@pytest.fixture(autouse=True)
+def no_request_to_real_sites(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The news route reads a feed after its answer: in the tests no such request leaves."""
+
+    def refused(*args: object, **kwargs: object) -> None:
+        raise OSError("tests never contact real sites")
+
+    monkeypatch.setattr("packages.infrastructure.web.http._urllib_get", refused)
+
+
 class _EveryoneIsAdult(InMemoryAccountAgeRepository):
     """Stand-in for tests of features that are for adults only (Mercatino, paid
     plans): an owner with no declaration reads as a declared adult, while an

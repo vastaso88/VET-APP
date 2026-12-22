@@ -9,7 +9,6 @@ from datetime import date, datetime, timedelta
 from packages.core.application.ports.pet_news import (
     PetNewsCacheRepository,
     PetNewsFeedReader,
-    PetNewsUnavailableError,
 )
 from packages.core.domain.common.entity import utc_now
 from packages.core.domain.pet_news.event_dates import event_ends_on, italian_date
@@ -35,20 +34,18 @@ from packages.core.domain.pet_news.relevance import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_COUNTRY = "IT"
-# After a failed read of the feeds, do not try again for this long: a dead
-# source must not make every request wait for its timeout.
-_RETRY_AFTER_FAILURE = timedelta(minutes=5)
-# With no copy at all to serve (the first request after a cold start, or after the
-# cache was emptied) a failed read is repeated much sooner: five minutes of empty
-# answers is five minutes of an empty "Curiosità" section on the Home.
-_RETRY_AFTER_FAILURE_NO_COPY = timedelta(seconds=20)
+# The whole background step (claim, request, writes): a user may be waiting for it.
+STEP_BUDGET_SECONDS = 5.0
+# A headline of a feed we stopped reading is not served from an older copy either.
+_REMOVED_SOURCES = frozenset({"IZS delle Venezie", "Dogalize"})
 
 
 @dataclass(frozen=True)
 class PetNewsResult:
     categories: dict[str, list[PetNewsEntry]]
     updated_at: datetime | None
-    # True when the feeds could not be read and an older copy is served.
+    # True when the copy served is older than it should be (the feeds are read after the
+    # answer, one request at a time).
     stale: bool
     # False: there is no feed of that country. The news of another one are never a fallback.
     country_has_news: bool = True
@@ -108,9 +105,9 @@ def tone_counts(raw_entries: list[RawNewsEntry], *, since: datetime) -> dict[str
 
 
 class GetPetNewsService:
-    """Serves the headlines of one country from a shared cache, refreshing it
-    from the feeds when it is older than `ttl`. If the feeds do not answer, the
-    last good snapshot keeps being served."""
+    """Serves the headlines of one country from a shared cache: `get` never reads a feed.
+    `refresh_step`, run after the answer, makes at most one external request and merges
+    what a feed returned into the cache."""
 
     def __init__(
         self,
@@ -120,14 +117,14 @@ class GetPetNewsService:
         ttl: timedelta,
         clock: Callable[[], datetime] = utc_now,
         count_tones: bool = False,
+        step_budget_seconds: float = STEP_BUDGET_SECONDS,
     ) -> None:
         self._cache = cache
         self._reader = reader
         self._ttl = ttl
         self._clock = clock
         self._count_tones = count_tones
-        self._lock = threading.Lock()
-        self._last_failure: dict[str, datetime] = {}
+        self._step_budget = step_budget_seconds
 
     def get(
         self,
@@ -142,61 +139,63 @@ class GetPetNewsService:
                 categories={}, updated_at=None, stale=False, country_has_news=False
             )
         wanted = [c for c in (categories or NEWS_CATEGORIES) if c in NEWS_CATEGORIES]
-        snapshot, stale = self._current(country)
+        now = self._clock()
+        # the key of the snapshot ("it" since before there were countries)
+        snapshot = self._load(country.lower())
+        stale = snapshot is not None and now - snapshot.fetched_at >= self._ttl
         if snapshot is not None:
             # collaudo 14/12/2026: «Mercatini di Natale – Padova – 11/13 dicembre» after the 13th.
             # Read on every request: a day passes while the snapshot lasts.
-            snapshot = _without_past_events(snapshot, italian_date(self._clock()))
+            snapshot = _without_past_events(snapshot, italian_date(now))
         return PetNewsResult(
             categories={c: snapshot.for_category(c, limit) for c in wanted} if snapshot else {},
             updated_at=snapshot.fetched_at if snapshot else None,
             stale=stale,
         )
 
-    def _current(self, country: str) -> tuple[PetNewsSnapshot | None, bool]:
-        now = self._clock()
-        key = country.lower()  # of the snapshot ("it" since before there were countries)
-        snapshot = self._load(key)
-        if snapshot is not None and now - snapshot.fetched_at < self._ttl:
-            return snapshot, False
-        failed_at = self._last_failure.get(key)
-        pause = _RETRY_AFTER_FAILURE if snapshot is not None else _RETRY_AFTER_FAILURE_NO_COPY
-        if failed_at is not None and now - failed_at < pause:
-            return snapshot, snapshot is not None
+    def refresh_step(self, country: str = DEFAULT_COUNTRY) -> None:
+        """One step of the reading of the feeds, never longer than the budget for the
+        caller. What has not finished by then is left behind: the claim on the request
+        expires by itself, so the following steps are not blocked."""
+        worker = threading.Thread(target=self._step, args=(country,), daemon=True)
+        worker.start()
+        worker.join(self._step_budget)
+        if worker.is_alive():
+            logger.warning("pet_news refresh step over its time budget: left behind")
 
-        with self._lock:
-            # Another request may have refreshed it while this one waited.
-            snapshot = self._load(key) or snapshot
-            if snapshot is not None and now - snapshot.fetched_at < self._ttl:
-                return snapshot, False
-            try:
-                raw_entries = self._reader.read_all(country)
-                if self._count_tones:
-                    counts = tone_counts(raw_entries, since=now - timedelta(hours=24))
-                    # numbers only: no headline, no link
-                    logger.info(
-                        "pet_news headlines of the last 24 h by tone (%s): %s",
-                        key,
-                        " ".join(f"{tone}={n}" for tone, n in counts.items()),
-                    )
-                fresh = classify_entries(raw_entries)
-                if not fresh:
-                    raise PetNewsUnavailableError("i feed non hanno restituito notizie utili")
-            except PetNewsUnavailableError as exc:
-                logger.warning("pet_news refresh failed (%s): serving the last snapshot", exc)
-                self._last_failure[key] = now
-                return snapshot, snapshot is not None
-            self._last_failure.pop(key, None)
-            rebuilt = PetNewsSnapshot(
-                key=key,
-                fetched_at=now,
-                items=merge_entries(fresh, snapshot.items if snapshot else [], now=now),
+    def _step(self, country: str) -> None:
+        """It never raises: if the state of the requests cannot be read, no request leaves
+        and the cache is served as it is."""
+        country = country.strip().upper()
+        if not self._reader.has_feeds(country):
+            return
+        key = country.lower()
+        try:
+            raw_entries = self._reader.read_next(country)
+            if not raw_entries:
+                return
+            now = self._clock()
+            if self._count_tones:
+                counts = tone_counts(raw_entries, since=now - timedelta(hours=24))
+                # numbers only: no headline, no link
+                logger.info(
+                    "pet_news headlines of the last 24 h by tone (%s): %s",
+                    key,
+                    " ".join(f"{tone}={n}" for tone, n in counts.items()),
+                )
+            fresh = classify_entries(raw_entries)
+            if not fresh:
+                return
+            snapshot = self._load(key)
+            self._cache.put(
+                PetNewsSnapshot(
+                    key=key,
+                    fetched_at=now,
+                    items=merge_entries(fresh, snapshot.items if snapshot else [], now=now),
+                )
             )
-            try:
-                self._cache.put(rebuilt)
-            except Exception:  # noqa: BLE001 - a cache outage must not hide good headlines
-                logger.exception("pet_news snapshot could not be saved")
-            return rebuilt, False
+        except Exception as exc:  # noqa: BLE001 - runs after the answer: log the type only
+            logger.warning("pet_news refresh step failed: %s", type(exc).__name__)
 
     def _load(self, key: str) -> PetNewsSnapshot | None:
         try:
@@ -229,7 +228,8 @@ def _without_professional_news(snapshot: PetNewsSnapshot) -> PetNewsSnapshot:
     items = [
         item
         for item in snapshot.items
-        if not is_professional(f"{item.title} {item.source}")
+        if item.source not in _REMOVED_SOURCES
+        and not is_professional(f"{item.title} {item.source}")
         and not (item.category == "Generale" and is_food_or_farming(item.title))
         # a raw account of cruelty saved before the tones (owner, 13/12/2026)
         and tone_for(item.title, "", item.source) != CRUDE

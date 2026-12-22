@@ -220,6 +220,7 @@ BUILD_HOOKS = [
     "_build_event_catalog_repository",
     "_build_event_submission_repository",
     "_build_evidence_retriever",
+    "_build_fetch_state_store",
     "_build_image_analyzer",
     "_build_inner_auth_provider",
     "_build_listing_photo_vault",
@@ -533,7 +534,10 @@ def test_calling_every_factory_builds_only_the_lazy_collaborators_and_no_public_
 
     # Every factory builds its lazy collaborators too (the notices build the deletion service;
     # the session revoker has its own admin client).
-    assert (fake_supabase.service, fake_supabase.public) == (41, 1)
+    assert (fake_supabase.service, fake_supabase.public) == (
+        42,
+        1,
+    )  # the 42nd: the state of the sites the news come from
     assert type(container._event_catalog_repository).__name__ == "SupabaseEventCatalogRepository"
     submissions = type(container._event_submission_repository).__name__
     assert submissions == "SupabaseEventSubmissionRepository"

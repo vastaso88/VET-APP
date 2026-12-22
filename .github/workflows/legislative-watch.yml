@@ -9,6 +9,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  actions: read
 
 concurrency:
   group: legislative-watch
@@ -27,26 +28,52 @@ jobs:
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
       - name: Install dependencies
         run: uv sync
+      # The text of the pages is not in the repository. For a source whose licence allows it
+      # (never the others) it travels from one run to the next as an artifact, to build
+      # the diff. Without it the counts still work.
+      - name: Fetch the text of the previous run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=legislative-watch-text&per_page=1" \
+            --jq '.artifacts[0] | select(.expired == false) | .workflow_run.id')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name legislative-watch-text --dir "$RUNNER_TEMP/previous"
+          fi
       - name: Run legislative watch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run python -m packages.infrastructure.compliance.legislative_watch
-      - name: Publish updated snapshots and reports via pull request
+        run: >-
+          uv run python -m packages.infrastructure.compliance.legislative_watch
+          --out "$RUNNER_TEMP/legislative-watch" --previous "$RUNNER_TEMP/previous"
+      - name: Keep the licensed text, its diff and the register of requests
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: legislative-watch-text
+          path: ${{ runner.temp }}/legislative-watch
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Publish the state and the reports via pull request
+        # also when a source was not read: a new block must reach the state file
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
-          git add -- docs/compliance/legislative-watch/snapshots docs/compliance/legislative-watch/reports
+          git add -- docs/compliance/legislative-watch/state.json docs/compliance/legislative-watch/reports
           if git diff --cached --quiet; then
             echo "No legislative watch updates to publish."
             exit 0
           fi
 
-          # Never include changes outside the generated snapshot/report files.
+          # Never include changes outside the state and report files (no third-party text).
           while IFS= read -r -d '' path; do
             case "$path" in
-              docs/compliance/legislative-watch/snapshots/*.txt|docs/compliance/legislative-watch/reports/*.md) ;;
+              docs/compliance/legislative-watch/state.json|docs/compliance/legislative-watch/reports/*.md) ;;
               *) echo "::error::Unexpected staged path: $path"; exit 1 ;;
             esac
           done < <(git diff --cached --name-only -z)
@@ -55,16 +82,33 @@ jobs:
           git switch -c "$branch"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: update legislative watch snapshots"
+          git commit -m "chore: update legislative watch state"
           commit=$(git rev-parse HEAD)
           git push origin "HEAD:refs/heads/$branch"
 
           pr=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
-            --title "chore: update legislative watch snapshots" \
-            --body "Automatic updates limited to legislative watch snapshots and reports. No application changes.")
+            --title "chore: update legislative watch state" \
+            --body "Automatic updates limited to the legislative watch state and reports. No application changes.")
           echo "Legislative watch pull request: $pr"
 
           # Preserve automatic publication, but respect all branch rules.
           # If merge is blocked, leave the PR open and fail visibly; never bypass protection.
           gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash \
             --match-head-commit "$commit" --delete-branch
+      # Same scheme as the Radar import: date and link of the run, never the error text.
+      - name: Open or update the issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Lavoro automatico fallito: ${GITHUB_WORKFLOW}"
+          body="Esecuzione del $(date -u +%Y-%m-%d) fallita: ${RUN_URL}"
+          number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,title --jq '.[] | "\(.number)\t\(.title)"' \
+            | awk -F'\t' -v t="$title" '$2 == t { print $1; exit }')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi
