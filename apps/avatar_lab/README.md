@@ -1,6 +1,6 @@
 # Quokka · Avatar Lab
 
-Laboratorio indipendente per animare e personalizzare cani e gatti. Usare il checkout di `feature/pet-avatars` e
+Laboratorio indipendente per animare e personalizzare cani, gatti, conigli e roditori. Usare il checkout di `feature/pet-avatars` e
 soltanto dati sintetici. Da `apps/avatar_lab`, con Node.js 22+ e Python 3.12:
 
 ```sh
@@ -13,25 +13,29 @@ Aprire la radice del server locale sulla porta 4173. Dopo ogni modifica ai
 sorgenti ripetere `node build.js` e ricaricare. Nessun pacchetto npm, login,
 API o database. La build legge gli esempi, i font con le rispettive licenze
 e il marchio dal repository. Produce `.local/index.html` autonomo (anche
-offline in browser moderni con import map) e dodici SVG, figura e testa per ogni
+offline in browser moderni con import map) e ventiquattro SVG, figura e testa per ogni
 modello. Genera anche lo schema v1 del cane in `.local/dog.schema.json`.
-Per le tinte personalizzate genera `.local/cat.v3.schema.json` e
-`.local/dog.v3.schema.json`. Il file HTML nella radice di questa directory è il template.
+Per il formato v3 genera in `.local/` gli schemi per cat, dog, rabbit e rodent. Il file HTML nella radice di questa directory è il template.
 
-- Scegliere Cane o Gatto accanto ai modelli. Il laboratorio si apre sul cane.
-  Cambiare specie conserva le due bozze e le rispettive cronologie nella pagina.
+- Scegliere Cane, Gatto, Coniglio o Roditore accanto ai modelli. Il laboratorio
+  si apre sul cane. Usare `/#rabbit` o `/#rodent` per partire direttamente
+  dalle nuove specie. Anche `.local/piccoli.html` si apre sul coniglio.
+  Ogni gruppo conserva la propria bozza con la relativa cronologia.
+- Per il coniglio provare Nano, Ariete e Testa di leone. Per i roditori
+  scegliere fra Criceto, Cavia e Topo. Il cambio in Corpo adatta coda,
+  muso e orecchie del roditore. La cavia ha la coda nascosta.
 - Selezionare un modello, poi Corpo, Muso, Mantello o Macchie. Con zoom al 100%
-  toccare anche un occhio o un orecchio. I lati sono quelli dell'animale. Per il cane
+  toccare anche un occhio o un orecchio. I lati sono quelli dell'animale. Per cane, coniglio e roditore
   si può colorare ogni orecchio separatamente.
 - In **Mantello**, scegliere fra dieci campioni o aprire **Personalizza**.
   Macchie, petto e lista condividono una tinta, anche automatica. Per una
-  coda diversa impostarne il colore dopo la base. Le orecchie del cane si
+  coda diversa impostarne il colore dopo la base. Le orecchie si
   trovano in **Muso**. Cambiare tinta aggiorna anche il ritratto.
 - Trascinare un segno o usare le frecce della tastiera su un cursore.
   Ctrl/Cmd+Z annulla, Maiusc+Ctrl/Cmd+Z ripete. Il pulsante circolare
   ripristina il modello. Ingrandire e trascinare lo sfondo per i dettagli.
 - La freccia verso il basso esporta la figura SVG in posa neutra. JSON esporta la bozza
-  dell'editor e accetta un singolo cane o gatto. Salva aggiunge una copia nel browser.
+  dell'editor e accetta una singola ricetta di uno dei quattro gruppi. Salva aggiunge una copia nel browser.
   Con la cartella si riapre o elimina. Con file locali la persistenza dipende
   dal browser, quindi conservare il JSON per lo scambio e l'archiviazione.
 - In Confronto scegliere tre ricette, anche di specie diverse, incluse le copie salvate,
@@ -49,6 +53,9 @@ Per le tinte personalizzate genera `.local/cat.v3.schema.json` e
 - Il menu conserva **In azione**, il ciclo fisso di 18 secondi. La vista segue
   l'animale, con terreno scorrevole durante il passo e la corsa. Fermare il salto
   a 1,37 s, il gioco a 1,80 s o la pulizia del gatto a 3,18 s.
+- Per conigli e roditori provare **Annusa**, **Rosicchia** ed **Esplora**.
+  In Pulizia le zampe passano davanti al muso. In Confronto i gesti
+  corrispondenti delle altre specie condividono la stessa timeline.
 - Con un gatto nella scena, l'altoparlante abilita le fusa sintetiche durante
   la fase delle coccole nel ciclo **In azione** e nella clip Fusa. L'audio è facoltativo,
   parte spento e si ferma durante la pausa.
@@ -83,4 +90,5 @@ Il test usa un profilo temporaneo isolato e scrive le tavole PNG in `.local/`.
 Vedere [disegno ed editor](../../docs/design/avatars/09_laboratorio.md),
 [gesti da seduto](../../docs/design/avatars/10_animazioni.md),
 [pose e azioni a corpo intero](../../docs/design/avatars/11_movimento.md) e
-[comportamento e colori](../../docs/design/avatars/12_comportamento_e_colori.md).
+[comportamento e colori](../../docs/design/avatars/12_comportamento_e_colori.md),
+[conigli e roditori](../../docs/design/avatars/13_conigli_e_roditori.md).

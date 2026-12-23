@@ -6,6 +6,8 @@ Base verificata [Francesco, c2d0f200](https://github.com/vastaso88/VET-APP/tree/
 
 Il primo traguardo è far riconoscere a una persona il proprio gatto tra altri gatti simili, anche quando il ritratto è piccolo e il nome è coperto. Il secondo è conservare quella somiglianza mentre si muove. Un gatto bianco con una macchia sull'occhio destro deve restare quel gatto in ogni posa, anche quando si gira.
 
+**Conigli e roditori.** Il [capitolo 13](13_conigli_e_roditori.md) raccoglie i sei nuovi modelli, gli appoggi dei saltelli, i gesti del muso, le ricette v3 e le prove del laboratorio.
+
 **Aggiornamento · Milestone 4 e 5.** Il laboratorio include corsa, salto, pulizia del pelo e modalità Auto con tre temperamenti. [12 · Comportamento e colori](12_comportamento_e_colori.md) descrive le azioni, la scelta spontanea, le tinte personalizzate e la compatibilità delle ricette.
 
 **Movimento a corpo intero.** Il [laboratorio](../../../apps/avatar_lab/README.md) include sette pose, camminata, rotolamento, fusa del gatto, coccole del cane e gioco con la pallina. [11 · Movimento](11_movimento.md) documenta la Milestone 3 e le azioni già disponibili della Milestone 4.
