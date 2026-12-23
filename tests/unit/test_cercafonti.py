@@ -983,3 +983,16 @@ def test_a_server_error_on_robots_with_a_challenge_page_still_stops_the_host(
     with pytest.raises(F.Blocked, match="sfida"):
         fetcher.get("https://a.example.org/p")
     assert fetcher.is_stopped("a.example.org")
+
+
+def test_other_programs_still_follow_a_redirect_to_another_host(tmp_path: Path) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://doi.example.org/robots.txt": (404, ""),
+        "https://doi.example.org/10.1/x": (302, "", "text/html", "https://pub.example.com/x"),
+        "https://pub.example.com/robots.txt": (404, ""),
+        "https://pub.example.com/x": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    assert fetcher.get("https://doi.example.org/10.1/x").url == "https://pub.example.com/x"
+    with pytest.raises(F.Blocked, match="altro host"):
+        fetcher.get("https://doi.example.org/10.1/x", same_host=True)

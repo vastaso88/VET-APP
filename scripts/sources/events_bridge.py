@@ -170,8 +170,11 @@ def read_event_page(
     if pages_tonight(data_dir, host, today) >= limit:
         return f"STOP: al massimo {limit} pagine a notte per questo host", None
     try:
-        page = fetcher.get(url)  # robots.txt, Content-Signal, tdmrep, ritmo, registro, stop
+        # robots.txt, Content-Signal, tdmrep, ritmo, registro, stop; mai su un altro host
+        page = fetcher.get(url, same_host=True)
     except Blocked as err:
+        if err.reason.startswith("reindirizzato su un altro host"):
+            return f"STOP: {err.reason}", None
         if "riserva" not in err.reason and "tdmrep" not in err.reason:
             raise
         # The Fetcher already stops the host for an express TDM reservation or «noai».
@@ -179,6 +182,8 @@ def read_event_page(
         return f"STOP: tdm-reservation ({err.reason}) (l'host esce)", None
     with (data_dir / LOG_FILE).open("a", encoding="utf-8") as log:
         log.write(json.dumps({"data": today.isoformat(), "host": bare(host), "url": url}) + "\n")
+    if bare(urlparse(page.url).hostname or "") != bare(host):  # seconda difesa
+        return "STOP: la pagina arriva da un altro host: non ammesso", None
     raw = page.body.decode("utf-8", "replace")
     if save_html is not None:  # solo per trovare i collegamenti ai calendari dei Paesi
         save_html.write_text(raw, "utf-8")

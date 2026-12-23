@@ -218,6 +218,11 @@ def pdf_text(body: bytes) -> str:
     return re.sub(r"\n\s*\n+", "\n", text).strip()
 
 
+def _same_server(host: str) -> str:
+    """«www.x», «X» e «x:443» sono lo stesso server."""
+    return host.lower().split(":")[0].removeprefix("www.")
+
+
 def fingerprint_of(text: str) -> str:
     """Impronta del testo normalizzato (maiuscole, spazi e punteggiatura non contano)."""
     norm = re.sub(r"\W+", " ", text.lower()).strip()
@@ -472,9 +477,19 @@ class Fetcher:
         self._robots[host] = info
         return info
 
-    def get(self, url: str, accept: str = "text/html,application/pdf;q=0.9,*/*;q=0.5") -> Page:
-        """Una pagina, nel rispetto di tutte le regole. Solleva Blocked o CapReached."""
+    def get(
+        self,
+        url: str,
+        accept: str = "text/html,application/pdf;q=0.9,*/*;q=0.5",
+        same_host: bool = False,
+    ) -> Page:
+        """Una pagina, nel rispetto di tutte le regole. Solleva Blocked o CapReached.
+
+        Con `same_host=True` (ponte degli eventi) un reindirizzamento verso un altro host
+        («www.» a parte) ferma la lettura PRIMA della richiesta al nuovo host.
+        """
         current = url
+        first = _same_server(urllib.parse.urlsplit(url).hostname or "")
         for _ in range(MAX_REDIRECTS + 1):
             parts = urllib.parse.urlsplit(current)
             host = parts.netloc.lower()
@@ -495,6 +510,11 @@ class Fetcher:
             head = body[:6000].decode("utf-8", "ignore")
             if status in (301, 302, 303, 307, 308) and location:
                 current = urllib.parse.urljoin(current, location)
+                target = urllib.parse.urlsplit(current).hostname or ""
+                if same_host and _same_server(target) != first:
+                    raise Blocked(
+                        target, f"reindirizzato su un altro host: non ammesso ({current})"
+                    )
                 continue
             if status in (401, 403, 429) or (status >= 500 and CHALLENGE.search(head)):
                 self._stop_host(host, f"risposta {status}" + _ban_note(head))

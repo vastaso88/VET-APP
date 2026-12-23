@@ -182,3 +182,42 @@ def test_nothing_is_requested_for_a_host_that_is_not_admitted(tmp_path: Path) ->
     fetcher, opener, _ = make(tmp_path, {})
     outcome, text = B.read_event_page(fetcher, tmp_path, "https://x.example.org/cal", TODAY)
     assert outcome.startswith("STOP") and text is None and opener.seen == []
+
+
+def test_a_redirect_to_another_host_stops_before_any_request_to_it(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/cal": (301, "", "text/html", "https://b.example.com/cal"),
+        "https://b.example.com/robots.txt": (404, ""),
+        "https://b.example.com/cal": (200, "<p>Show 2027</p>", "text/html"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert outcome.startswith("STOP: reindirizzato su un altro host") and text is None
+    assert not any("b.example.com" in url for url, _ in opener.seen)  # nemmeno robots.txt
+    assert not fetcher.is_stopped("a.example.org")  # non è un blocco dell'host
+
+
+def test_a_redirect_from_www_to_the_bare_host_is_the_same_host(tmp_path: Path) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    table: dict[str, tuple[Any, ...]] = {
+        "https://www.a.example.org/robots.txt": (404, ""),
+        "https://www.a.example.org/cal": (301, "", "text/html", "https://a.example.org/cal"),
+        "https://a.example.org/robots.txt": (404, ""),
+        "https://a.example.org/cal": (200, "<p>Show 2027</p>", "text/html"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://www.a.example.org/cal", TODAY)
+    assert outcome == "OK" and "Show 2027" in (text or "")
+
+
+def test_a_page_from_another_host_is_never_read_with_the_first_host_row(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, {"a.example.org": _entry()})
+    fetcher, _, _ = make(tmp_path, {})
+    other = F.Page("https://b.example.com/cal", 200, "text/html", b"<p>Show 2027</p>")
+    fetcher.get = lambda url, accept="", same_host=False: other  # type: ignore[method-assign]
+    outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
+    assert "altro host" in outcome and text is None
