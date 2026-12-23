@@ -98,6 +98,38 @@ def test_without_permission_for_links_there_is_no_source_url() -> None:
     assert any("source_url" in p for p in problems)
 
 
+def test_home_only_link_accepts_the_home_of_the_host() -> None:
+    entry = _entry(collegamento_solo_home=True, _host="www.a.example.org")
+    for url in ("https://www.a.example.org/", "https://a.example.org/", "http://a.example.org/"):
+        assert B.validate_event({"slug": "x", "title": "T", "source_url": url}, entry) == []
+
+
+def test_home_only_link_rejects_an_inner_page() -> None:
+    entry = _entry(collegamento_solo_home=True, _host="www.a.example.org")
+    for url in (
+        "https://www.a.example.org/shows/2027",
+        "https://www.a.example.org",  # senza «/»
+        "https://www.a.example.org/?id=3",
+        "https://www.a.example.org/#calendario",
+        "https://altro.example.org/",
+        "ftp://www.a.example.org/",
+    ):
+        problems = B.validate_event({"slug": "x", "title": "T", "source_url": url}, entry)
+        assert any("solo alla home" in p for p in problems), url
+
+
+def test_without_the_home_only_field_inner_pages_stay_allowed(tmp_path: Path) -> None:
+    inner = {"slug": "x", "title": "T", "source_url": "https://www.a.example.org/shows/2027"}
+    assert B.validate_event(inner, _entry()) == []
+    assert B.validate_event(inner, _entry(collegamento_solo_home=False)) == []
+    _write(tmp_path, {}, {"a.example.org": _entry(collegamento_solo_home=True)})
+    report = B.validate_events(
+        [inner, {**inner, "slug": "home", "source_url": "https://a.example.org/"}],
+        B.load_hosts(tmp_path),
+    )
+    assert "solo alla home" in report["x"][0] and report["home"] == []
+
+
 def test_validate_events_finds_the_host_from_the_source_url(tmp_path: Path) -> None:
     _write(tmp_path, {"a.example.org": _entry()})
     events = [

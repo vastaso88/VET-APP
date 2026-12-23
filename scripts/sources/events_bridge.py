@@ -15,6 +15,10 @@ ogni giro rilegge `robots.txt` (il Fetcher) e i segnali `tdm-reservation` e `Con
 pagina chiede un accesso con credenziali; si scrivono solo i `campi` ammessi; senza
 `collegamento` non c'è l'indirizzo dell'evento; con `"uso": "ritirato"` gli eventi dell'ente si
 tolgono entro 24 ore. Mai `WebFetch` né il browser: solo il Fetcher del progetto.
+
+Campo facoltativo `collegamento_solo_home` (booleano) in tutti e due i file: con `true` il
+`source_url` di un evento può essere solo la home dell'host (schema + host + «/»), mai una
+pagina interna; senza il campo (o con `false`) vale il controllo di sempre.
 """
 
 from __future__ import annotations
@@ -191,6 +195,18 @@ def read_event_page(
     return "OK", page.text if len(page.text) > 1500 else (page.full_text or page.text)
 
 
+def is_home(url: str, host: str | None = None) -> bool:
+    """Vero solo per «schema://host/»: niente percorso, query, frammento o credenziali."""
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return False
+    if parts.path != "/" or parts.params or parts.query or parts.fragment:
+        return False
+    if parts.username or parts.password or url.endswith(("?", "#")):
+        return False
+    return host is None or bare(parts.hostname) == bare(host)
+
+
 def validate_event(event: dict[str, Any], entry: dict[str, Any]) -> list[str]:
     """Perché un evento curato non rispetta i campi ammessi dell'ente."""
     allowed = set(TECHNICAL_FIELDS)
@@ -202,6 +218,14 @@ def validate_event(event: dict[str, Any], entry: dict[str, Any]) -> list[str]:
         problems.append(f"campi non ammessi per questo host: {', '.join(extra)}")
     if not entry.get("collegamento", True) and "source_url" in event:
         problems.append("l'ente non permette il collegamento: niente source_url")
+    if (
+        entry.get("collegamento_solo_home") is True
+        and "source_url" in event
+        and not is_home(str(event["source_url"]), entry.get("_host"))
+    ):
+        problems.append(
+            "l'ente ammette il collegamento solo alla home: source_url = schema://host/"
+        )
     if len(str(event.get("description", ""))) > MAX_DESCRIPTION:
         problems.append(f"description oltre {MAX_DESCRIPTION} caratteri: parole nostre, brevi")
     return problems
