@@ -101,13 +101,14 @@ jobs:
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
             --plain-name 'capture real Canvas pages at 390x824 in light and dark'
       - name: Capture secondary Roberto pages without distribution
+        id: secondary_roberto
         if: always()
         continue-on-error: true
         run: |
           cp test/visual_reference/secondary_capture.dart.txt test/home/secondary_visual_capture_test.dart
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
-          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light \
+          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light --dart-define=MAP_TILE_CACHE=off \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
       - name: Checkout Francesco read-only visual baseline
         if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
@@ -131,6 +132,7 @@ jobs:
             --plain-name 'capture Francesco real pages at 390x824'
           cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
       - name: Capture secondary Francesco pages without distribution
+        id: secondary_francesco
         if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
         continue-on-error: true
         working-directory: francesco-baseline/apps/mobile_app
@@ -139,7 +141,7 @@ jobs:
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
           set +e
-          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=francesco \
+          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=francesco --dart-define=MAP_TILE_CACHE=off \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
           result=$?
           cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
@@ -173,6 +175,19 @@ jobs:
             base64 "$png"
             echo "::endgroup::"
           done
+
+      # Continue long enough to upload diagnostic images, but do not report
+      # the visual job green when either actual secondary capture suite failed.
+      - name: Require successful secondary capture tests
+        if: always()
+        env:
+          ROBERTO_CAPTURE: ${{ steps.secondary_roberto.outcome }}
+          FRANCESCO_CAPTURE: ${{ steps.secondary_francesco.outcome }}
+        run: |
+          test "$ROBERTO_CAPTURE" = success
+          if [ "$FRANCESCO_CAPTURE" != skipped ]; then
+            test "$FRANCESCO_CAPTURE" = success
+          fi
 
   quality:
     runs-on: ubuntu-latest

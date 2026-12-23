@@ -111,6 +111,9 @@ import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 
 import 'package:vet_app_mobile/app/splash/splash_page.dart';
 import 'package:vet_app_mobile/features/dog_walks/domain/walk_session.dart';
+import 'package:vet_app_mobile/features/dog_walks/data/dog_walks_repository.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_result_view.dart';
+import 'package:vet_app_mobile/shared/auth/current_owner.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/pages/walk_detail_page.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_earned_dialog.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_gallery_dialog.dart';
@@ -243,6 +246,17 @@ class _Reminders extends RemindersRepository {
   }
 }
 
+class _FixtureTravelCards implements TravelCardsRepository {
+  @override
+  Future<List<TravelCard>> fetchAll() async => [
+    TravelCard(id:'canvas-fr-cat',country:'FR',species:TravelSpecies.cat,
+      title:'Scheda dimostrativa',checkedOn:DateTime(2026,12,22),
+      officialUrl:'https://example.com/canvas-fixture',visibility:TravelCardVisibility.fresh,
+      blocks:const [TravelBlock(kind:'documenti',sentences:[
+        TravelSentence(text:'Dati sintetici per verifica grafica, non regole di viaggio.')
+      ])]),
+  ];
+}
 class _NoTravelCards implements TravelCardsRepository {
   @override
   Future<List<TravelCard>> fetchAll() async => const [];
@@ -387,7 +401,7 @@ void main(){
   const monza=Coordinates(latitude:45.58,longitude:9.27);
   const park=RadarPlace(id:'park',type:RadarPlaceType.dogPark,name:'Area verde',
     location:monza,distanceMeters:600,city:'Monza',addressLabel:'Monza');
-  final walk=WalkSession(id:'walk-demo',ownerId:'owner',petId:nina.id,
+  final walk=WalkSession(id:'walk-demo',ownerId:resolveCurrentOwnerId(),petId:nina.id,
     status:WalkStatus.completed,startedAt:DateTime(2026,12,21,17,20),
     endedAt:DateTime(2026,12,21,17,52),distanceMeters:2400,durationSeconds:1920,
     route:[RoutePoint(coordinates:monza,recordedAt:visualDate),
@@ -512,6 +526,10 @@ void main(){
         ('welcome',()=>const AuthPlaceholderPage(),null),
         ('terms',()=>const ConsentGatePage(),null),
         ('upload',()=>MedicalRecordUploadPage(petName:milo.name,petId:milo.id,initialCategory:RecordCategory.exam),null),
+        ('travelinfo',()=>TravelGuidePage(repository:_FixtureTravelCards()),null),
+        if(prefix=='light') ('switch',()=>homeState([game,brush]),0),
+        ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3),1),
+        ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
   ];
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
@@ -525,6 +543,10 @@ void main(){
       ChatDemoStore.instance.reset();
       _seedPets(id == 'empty' ? [] : [milo,nina,neve]);
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
+      if (id == 'dogmonitor' || id == 'fav') {
+        // restoreWalk is explicitly local-only; never write a fixture to Supabase.
+        DogWalksRepository().restoreWalk(walk.copyWith(isFavorite:true));
+      }
       final repository=RemindersRepository();
       for(final reminder in [game,brush,upcoming]){
         await repository.saveReminder(reminder);
@@ -573,7 +595,40 @@ void main(){
       }
       if (['badge','badges','place','rules','under'].contains(id)) {
         for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
-        expect(find.byType(Dialog),findsWidgets);
+        if (id == 'place') {
+          expect(find.byType(BottomSheet),findsOneWidget);
+        } else {
+          expect(find.byType(Dialog),findsWidgets);
+        }
+      }
+      if (id == 'switch') {
+        await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
+        expect(find.byType(PopupMenuItem<String>),findsWidgets);
+      }
+      if (id == 'travelinfo') {
+        await _tap(tester,find.text(appL10n.aroundWorldCountryHint));
+        await tester.enterText(find.byType(TextField).last,'Francia');
+        await tester.pump(const Duration(milliseconds:300));
+        await _tap(tester,find.text('Francia'));
+        await _tap(tester,find.text(milo.name));
+        await _tap(tester,find.text(appL10n.aroundWorldShow));
+        final result=find.byType(TravelResultView);
+        if(result.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(result,160,scrollable:find.byType(Scrollable).first);
+        }
+        await tester.ensureVisible(result);
+        await tester.pump();
+        expect(result,findsOneWidget);
+      }
+      if (id == 'dogmonitor' || id == 'fav') {
+        final stateFinder=find.byKey(ValueKey(id=='dogmonitor'?'activity-chart':'favorite-${walk.id}'));
+        final scrollables=find.byType(Scrollable);
+        if(stateFinder.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(stateFinder,140,scrollable:scrollables.last);
+        }
+        await tester.ensureVisible(stateFinder);
+        await tester.pump();
+        expect(stateFinder,findsOneWidget);
       }
       if (id == 'tut2' || id == 'tut3') {
         await _tap(tester, find.text('Avanti'));
