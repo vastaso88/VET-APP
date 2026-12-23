@@ -1,38 +1,39 @@
-# Test Android MULTILANG con Firebase App Distribution
+# Test Android con Firebase App Distribution
 
 ## Cosa fa il workflow
 
 Il workflow `CI` conserva i controlli su push e pull request. Un avvio manuale
-con `distribute_firebase` attivo, selezionando la branch `MULTILANG`, esegue i
-controlli Flutter, backend e portale admin e solo dopo crea un APK release firmato,
+con `distribute_firebase` attivo e una delle branch `main`, `roberto` o `Francesco`, esegue i
+controlli Flutter (flavor del ramo), backend, SQL e portale admin e solo dopo crea un APK release firmato,
 lo salva tra gli artifact e lo distribuisce al gruppo Firebase configurato.
-I push non distribuiscono build. Un avvio su `main` non distribuisce build.
+I push non distribuiscono build. Solo le tre branch autorizzate possono avviare la distribuzione manuale.
 Non modifica `main`, non distribuisce il backend e non aggiorna database.
 
 ## Stato e prima attivazione
 
-Le modifiche locali devono essere committate e pubblicate su `MULTILANG` prima
+Le modifiche locali devono essere committate e pubblicate sul ramo scelto prima
 che GitHub possa compilarle. Il workflow non legge i file sul tuo computer.
 
 GitHub richiede che un workflow con `workflow_dispatch` sia presente anche sulla
 branch predefinita per abilitarne l'avvio manuale. Se `main` non contiene ancora
 questo trigger, serve una modifica separata e approvata del solo workflow su
 `main`, senza mergiare il codice multilingua. Poi da Actions si seleziona
-`MULTILANG`: il codice compilato resta quello di questa branch. Non e stato
-eseguito alcun merge automatico per aggirare questo requisito.
+il ramo da compilare: il codice resta quello della branch selezionata. Il vecchio ramo `MULTILANG` non e piu usato.
 
 ## Configurazione GitHub
 
 Configurare l'environment `firebase-testing`, preferibilmente con approvazione
-prima della distribuzione e limitazione alla branch `MULTILANG` se disponibili
-nel piano GitHub. Non sono necessarie installazioni amministrative sul PC.
+prima della distribuzione e limitazione **alle sole tre branch `main`, `roberto`, `Francesco`** se disponibili
+nel piano GitHub. Se l'environment e ancora vincolato a `MULTILANG`, il responsabile autorizzato deve aggiornare l'allowlist, senza rimuovere i controlli di approvazione. Non sono necessarie installazioni amministrative sul PC.
 Usare accessi gia autorizzati; non assegnare ruoli Owner/Editor per questo flusso.
 
 Variables dell'environment:
 
 | Nome | Valore |
 | --- | --- |
-| `FIREBASE_ANDROID_APP_ID` | App ID Firebase Android, formato `1:numero:android:identificatore`; non il package name |
+| `FIREBASE_ANDROID_APP_ID` | App ID Firebase Android per `main` / `com.vetapp.vetapp` (formato `1:numero:android:identificatore`) |
+| `FIREBASE_ANDROID_APP_ID_ROBERTO` | App ID Firebase Android per `roberto` / `com.vetapp.vetapp.roberto` |
+| `FIREBASE_ANDROID_APP_ID_FRANCESCO` | App ID Firebase Android per `Francesco` / `com.vetapp.vetapp.francesco` |
 | `FIREBASE_TESTER_GROUPS` | Alias del gruppo gia esistente, ad esempio `internal-testers`; piu alias separati da virgola senza spazi |
 | `TEST_API_BASE_URL` | URL HTTPS del backend scelto per i test, raggiungibile dal telefono |
 | `TEST_SUPABASE_URL` | URL HTTPS del progetto di autenticazione scelto per i test |
@@ -61,22 +62,17 @@ Il workflow non crea ne modifica risorse Supabase.
 
 ## Firma e compatibilita con App Tester
 
-Il package attuale e `com.vetapp.vetapp`: deve coincidere con l'app Android
-registrata su Firebase. Usare la stessa chiave dell'APK gia installato per
+Il package deve coincidere con l'app Android registrata su Firebase per il ramo scelto: `com.vetapp.vetapp`, `com.vetapp.vetapp.roberto` oppure `com.vetapp.vetapp.francesco`. Il flavor viene scelto automaticamente, senza fallback tra app. Usare la stessa chiave dell'APK gia installato per
 aggiornarlo senza disinstallazione. Non utilizzare una nuova chiave debug
 generata ogni volta dal runner GitHub.
 
 Con una firma diversa Android rifiuta l'aggiornamento. Non disinstallare alla
-cieca: la disinstallazione puo cancellare i dati locali. Questo workflow non
-introduce un package separato, quindi l'APK di test sostituisce l'installazione
-esistente se firma e version code sono compatibili; non si installa a fianco.
-Un package separato richiederebbe una distinta app Firebase e verifiche sui deep
-link, fuori dallo scopo di questa configurazione.
+cieca: la disinstallazione puo cancellare i dati locali. I tre flavor si installano a fianco grazie ai package distinti. Un aggiornamento dello stesso flavor richiede firma e version code compatibili. Il limite sul deep link di recupero password e descritto in [android_flavors.md](android_flavors.md).
 
 ## Avvio manuale
 
 1. In GitHub aprire `vastaso88/VET-APP` → Actions → CI → Run workflow.
-2. Selezionare `MULTILANG`.
+2. Selezionare `main`, `roberto` o `Francesco` per ottenere la rispettiva app.
 3. Attivare `distribute_firebase`.
 4. Inserire `build_number`, intero superiore al version code dell'ultima build
    installata/distribuita. GitHub non controlla quel numero su Firebase: va scelto
@@ -93,9 +89,7 @@ La CLI Firebase e fissata a `15.33.0` per rendere la distribuzione ripetibile.
 ## Ambiente e verifica multilingua
 
 Una branch separata NON isola i dati. Verificare che URL backend e progetto di
-autenticazione siano coerenti. Preferire un ambiente di test; se si sceglie
-produzione, usare account e animali fittizi e considerare che le operazioni
-modificano i dati reali di quell'ambiente. Il workflow non sceglie produzione
+autenticazione siano coerenti. Usare l'ambiente di test separato previsto nelle regole di collaudo; non eseguire test attivi sulla produzione. Il workflow non sceglie produzione
 come default e rifiuta URL mancanti, HTTP, localhost e indirizzi IP privati.
 
 Il backend raggiunto dall'APK deve includere gli aggiornamenti multilingua:
