@@ -11,6 +11,16 @@ FORBIDDEN_HOSTS: dict[str, str] = {
     "overpass-api.de": "il suo robots.txt vieta /api/ ai programmi",
     # Letto il 22/12/2026: vieta a tutti i programmi /api/ e i download dei dataset.
     "opendata.comune.bologna.it": "il suo robots.txt vieta /api/ e i download ai programmi",
+    # Termini letti da Mappe il 23/12/2026.
+    **dict.fromkeys(
+        (
+            "royalkennelclub.com",
+            "thekennelclub.org.uk",
+            "crufts.org.uk",
+            "westminsterkennelclub.org",
+        ),
+        "termini: vietano scraping o mezzi automatici",
+    ),
 }
 
 

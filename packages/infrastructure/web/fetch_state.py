@@ -15,6 +15,8 @@ from typing import Any, Protocol
 from packages.core.domain.common.entity import utc_now
 
 GLOBAL_KEY = "global"
+PRUNE_KEY = "prune"
+LOG_RETENTION_DAYS = 90
 
 
 class FetchStateUnavailableError(RuntimeError):
@@ -47,6 +49,14 @@ class FetchStateStore(Protocol):
 
     def log(self, *, host: str, path: str, outcome: str, agent: str) -> None: ...
 
+    def claim_prune(self) -> bool:
+        """True once a day, for one caller only: whoever gets it cleans the register."""
+        ...
+
+    def prune_log(self, max_rows: int) -> int:
+        """Deletes at most `max_rows` lines older than LOG_RETENTION_DAYS."""
+        ...
+
 
 class InMemoryFetchStateStore:
     def __init__(self, clock: Callable[[], datetime] = utc_now) -> None:
@@ -55,6 +65,7 @@ class InMemoryFetchStateStore:
         self.rows: dict[str, StateRow] = {}
         self.holder: str | None = None
         self.requests: list[dict[str, str]] = []
+        self.logged_at: list[datetime] = []  # one for each of `requests`
 
     def load(self) -> dict[str, StateRow]:
         with self._lock:
@@ -92,4 +103,23 @@ class InMemoryFetchStateStore:
             self._row(key).data = dict(data)
 
     def log(self, *, host: str, path: str, outcome: str, agent: str) -> None:
-        self.requests.append({"host": host, "path": path, "outcome": outcome, "agent": agent})
+        with self._lock:
+            self.requests.append({"host": host, "path": path, "outcome": outcome, "agent": agent})
+            self.logged_at.append(self._clock())
+
+    def claim_prune(self) -> bool:
+        with self._lock:
+            now = self._clock()
+            row = self._row(PRUNE_KEY)
+            if row.next_at is not None and row.next_at > now:
+                return False
+            row.next_at = now + timedelta(days=1)
+            return True
+
+    def prune_log(self, max_rows: int) -> int:
+        with self._lock:
+            limit = self._clock() - timedelta(days=LOG_RETENTION_DAYS)
+            old = [i for i, at in enumerate(self.logged_at) if at < limit][:max_rows]
+            for i in reversed(old):
+                del self.requests[i], self.logged_at[i]
+            return len(old)

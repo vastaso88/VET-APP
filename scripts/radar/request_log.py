@@ -23,15 +23,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from scripts.requests.turno import Turns
 
 LOG_NAME = "requests.log"
-TURNS_NAME = "ultima_richiesta.json"
 STOPPED_NAME = "host_fermati.json"
 MIN_GAP_SECONDS = 30.0
 JITTER_SECONDS = 15.0
-# CLAUDE.md: at least 5 s between any two requests, whatever the host.
-ANY_HOST_GAP_SECONDS = 5.0
-_ANY_HOST_KEY = "*"
 # Answers that mean "stop": the host stays out until a person decides.
 STOP_STATUSES = frozenset({403, 429})
 
@@ -84,8 +81,8 @@ class HostStoppedError(Exception):
 
 
 class HostTurns:
-    """Minimum gap between two requests to one host, kept on disk so that a
-    rerun of the same command respects it too, and the list of stopped hosts."""
+    """The stopped hosts of one folder, and the turn before each request: the turn is the
+    one shared by every program on this computer (scripts/requests/turno.py)."""
 
     def __init__(
         self,
@@ -94,11 +91,9 @@ class HostTurns:
         clock: Callable[[], float] = time.time,
         jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS),
     ) -> None:
-        self._turns_path = local_dir / TURNS_NAME
         self._stopped_path = local_dir / STOPPED_NAME
         self._gap = max(MIN_GAP_SECONDS, gap_seconds)
-        self._clock = clock
-        self._jitter = jitter
+        self._turns = Turns(clock=clock, jitter=jitter)
 
     def _read(self, path: Path) -> dict[str, object]:
         if not path.exists():
@@ -130,25 +125,17 @@ class HostTurns:
         stopped[host] = f"{datetime.now(UTC).isoformat(timespec='seconds')} {reason}"
         self._write(self._stopped_path, stopped)
 
+    def reserve(self, host: str) -> float:
+        """Books the turn (atomically, across programs) and says how long to wait before
+        the request. Call it once, right before sending. A stopped host gets no turn."""
+        if reason := self.stopped_reason(host):
+            raise HostStoppedError(host, reason)
+        return self._turns.reserve(host, self._gap)
+
     def seconds_to_wait(self, host: str) -> float:
-        """The longer of the two pauses: this host's (30 s plus the random
-        wait) and the one between any two requests (5 s)."""
-        turns = self._read(self._turns_path)
-        now = self._clock()
-        waits = [0.0]
-        last = turns.get(host)
-        if isinstance(last, int | float):
-            waits.append(float(last) + self._gap - now)
-        last_any = turns.get(_ANY_HOST_KEY)
-        if isinstance(last_any, int | float):
-            waits.append(float(last_any) + ANY_HOST_GAP_SECONDS - now)
-        return max(waits)
+        """How long the turn is from now, without booking it."""
+        return self._turns.seconds_to_wait(host, self._gap)
 
     def record(self, host: str) -> None:
-        """Called when a request to `host` ends (the gap counts from there,
-        plus this turn's random wait)."""
-        turns = self._read(self._turns_path)
-        now = self._clock()
-        turns[host] = now + max(0.0, self._jitter())
-        turns[_ANY_HOST_KEY] = now
-        self._write(self._turns_path, turns)
+        """Called when a request to `host` ends (the pauses count from there)."""
+        self._turns.done(host)

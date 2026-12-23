@@ -73,7 +73,7 @@ def download(
     turns = HostTurns(local_dir)
     if reason := turns.stopped_reason(host):
         raise HostStoppedError(host, reason)
-    time.sleep(turns.seconds_to_wait(host))
+    time.sleep(turns.reserve(host))
     started = now_iso()
     outcome: object = "errore"
     try:

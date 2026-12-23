@@ -23,10 +23,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -40,6 +39,8 @@ from packages.infrastructure.web.refusals import (
     read_robots,
     tdmrep_reserves,
 )
+from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from scripts.requests.turno import JITTER_SECONDS, TurnBusyError, Turns
 
 USER_AGENT = (
     "QuokkaCercafonti/0.1 (lettura rispettosa di fonti pubbliche; una richiesta alla volta)"
@@ -48,9 +49,6 @@ ROBOT_NAME = "QuokkaCercafonti"
 # A human pace (owner, 10 Dec 2026): at least 30 s between two requests to the same site,
 # plus a random wait of up to 15 s, and at least 5 s between any two requests at all.
 MIN_PAUSE_SECONDS = 30.0
-JITTER_SECONDS = 15.0
-GLOBAL_PAUSE_SECONDS = 5.0
-_GLOBAL_KEY = "*"
 FINAL_MARK = "definitivo"
 # Option of a final stop: the whole domain, i.e. the host and every «*.host» (Orchestratore,
 # 13 Dec 2026: terms whose express ban covers the linked sites, e.g. apple.com). Blocks and
@@ -230,7 +228,6 @@ class Fetcher:
     opener: urllib.request.OpenerDirector | None = None
     requests_made: int = 0
     last_headers: dict[str, str] = field(default_factory=dict)  # intestazioni dell'ultima risposta
-    _last: dict[str, float] = field(default_factory=dict)
     _robots: dict[str, RobotsInfo] = field(default_factory=dict)
     _stopped: dict[str, str] = field(default_factory=dict)
 
@@ -240,11 +237,7 @@ class Fetcher:
             self.opener = urllib.request.build_opener(_NoRedirect)
         self.log_path = self.data_dir / "registro_richieste.jsonl"
         self.stop_path = self.data_dir / "host_fermati.json"
-        self.last_path = self.data_dir / "ultima_richiesta.json"
-        if self.last_path.exists():  # la pausa vale anche tra un comando e il successivo
-            self._last = {
-                k: float(v) for k, v in json.loads(self.last_path.read_text("utf-8")).items()
-            }
+        self.turns = Turns(clock=self.clock, sleep=self.sleep, jitter=self.jitter)
         self.robots_path = self.data_dir / "robots_cache.json"
         if self.stop_path.exists():
             self._stopped = json.loads(self.stop_path.read_text("utf-8"))
@@ -276,13 +269,6 @@ class Fetcher:
         tmp.write_text(json.dumps(current, ensure_ascii=False, indent=1), "utf-8")
         tmp.replace(path)
 
-    def _save_last(self, host: str) -> None:
-        """Registra l'istante di fine richiesta, senza mai riportare indietro un turno prenotato."""
-        key = host.removeprefix("www.")
-        with self._slot_lock(host):
-            current = float(self._disk_last().get(key, -1e9))
-            self._merge_file(self.last_path, {key: max(current, self._last[key])})
-
     def _stop_host(self, host: str, reason: str) -> None:
         """Stops this host only (owner, 10 Dec 2026: no longer the whole domain).
 
@@ -299,7 +285,13 @@ class Fetcher:
         «www.x» and «x» are the same server. A stop older than RETRY_AFTER_DAYS that is not
         final lets one more try through (owner, 10 Dec 2026). A final stop marked DOMAIN_MARK
         also stops every subdomain of its host.
+
+        First of all the lists of the repository (packages/shared/config/external_hosts.py):
+        the hosts out for good and the paused ones.
         """
+        today = datetime.fromtimestamp(self.clock(), UTC).date()
+        if listed := forbidden_reason(host) or paused_reason(host, today):
+            return listed
         if self.stop_path.exists():
             try:
                 self._stopped.update(json.loads(self.stop_path.read_text("utf-8")))
@@ -329,56 +321,13 @@ class Fetcher:
         return age_days >= RETRY_AFTER_DAYS
 
     # -- una richiesta ---------------------------------------------------------------------
-    @contextmanager
-    def _slot_lock(self, host: str) -> Iterator[None]:
-        lock = self.last_path.with_suffix(".lock")
-        for _ in range(400):
-            try:
-                handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                break
-            except FileExistsError:
-                try:
-                    if time.time() - lock.stat().st_mtime > 20:  # lock di un comando morto
-                        lock.unlink(missing_ok=True)
-                except FileNotFoundError:
-                    pass
-                time.sleep(0.05)
-        else:
-            raise Blocked(host, "prenotazione del turno non riuscita")
-        try:
-            yield
-        finally:
-            os.close(handle)
-            lock.unlink(missing_ok=True)
-
-    def _disk_last(self) -> dict[str, Any]:
-        if self.last_path.exists():
-            try:
-                data: dict[str, Any] = json.loads(self.last_path.read_text("utf-8"))
-                return data
-            except json.JSONDecodeError:
-                return {}
-        return {}
-
     def _pause(self, host: str, delay: float) -> None:
-        """Prenota il prossimo turno sull'host in modo atomico tra tutti i comandi in corso.
-
-        Senza prenotazione due comandi che partono insieme leggerebbero lo stesso «ultimo
-        turno» e colpirebbero l'host nello stesso istante: il turno si scrive PRIMA di aspettare.
-        """
-        gap = max(MIN_PAUSE_SECONDS, delay) + max(0.0, self.jitter())
-        host = host.removeprefix("www.")  # «www.x» e «x» sono lo stesso server
-        with self._slot_lock(host):
-            disk = self._disk_last()
-            last = max(self._last.get(host, -1e9), float(disk.get(host, -1e9)))
-            last_any = max(self._last.get(_GLOBAL_KEY, -1e9), float(disk.get(_GLOBAL_KEY, -1e9)))
-            now = self.clock()
-            slot = max(now, last + gap, last_any + GLOBAL_PAUSE_SECONDS)
-            self._last[host] = slot
-            self._last[_GLOBAL_KEY] = slot
-            self._merge_file(self.last_path, {host: slot, _GLOBAL_KEY: slot})
-        if slot > now:
-            self.sleep(slot - now)
+        """Il turno condiviso da tutti i programmi del computer (scripts/requests/turno.py),
+        prenotato prima di aspettare."""
+        try:
+            self.turns.wait(host, max(MIN_PAUSE_SECONDS, delay))
+        except TurnBusyError as err:
+            raise Blocked(host, str(err)) from err
 
     def _raw_get(
         self, url: str, host: str, delay: float, accept: str
@@ -408,12 +357,10 @@ class Fetcher:
             location = err.headers.get("Location", "") if err.headers else ""
             body = err.read(20_000) if err.fp else b""
         except Exception as err:  # rete, timeout: una sola prova, nessuna riprova
-            self._last[host.removeprefix("www.")] = self.clock()
-            self._save_last(host)
+            self.turns.done(host)
             self._log(url, f"errore {type(err).__name__}", started=started)
             raise Blocked(host, f"errore di rete {type(err).__name__}") from err
-        self._last[host.removeprefix("www.")] = self.clock()
-        self._save_last(host)
+        self.turns.done(host)
         self._log(url, status, started=started)
         return status, ctype, body, location
 

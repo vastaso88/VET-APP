@@ -91,17 +91,19 @@ class ContentWiring(ContainerState):
         """One per process: it remembers when nothing was due for the feeds."""
         if self._pet_news_service is None:
             ttl = timedelta(minutes=self.settings.news_cache_ttl_minutes)
+            reader = HttpPetNewsFeedReader(
+                self._build_fetch_state_store(),
+                ttl=ttl,
+                disabled_feed_keys=frozenset(
+                    key.strip()
+                    for key in self.settings.news_disabled_feeds.split(",")
+                    if key.strip()
+                ),
+            )
             self._pet_news_service = GetPetNewsService(
                 self._build_pet_news_cache(),
-                HttpPetNewsFeedReader(
-                    self._build_fetch_state_store(),
-                    ttl=ttl,
-                    disabled_feed_keys=frozenset(
-                        key.strip()
-                        for key in self.settings.news_disabled_feeds.split(",")
-                        if key.strip()
-                    ),
-                ),
+                reader,
+                housekeeping=reader.prune_register,
                 ttl=ttl,
                 count_tones=self.settings.news_tone_counts,
             )

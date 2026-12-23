@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -36,6 +37,8 @@ logger = logging.getLogger(__name__)
 DEFAULT_COUNTRY = "IT"
 # The whole background step (claim, request, writes): a user may be waiting for it.
 STEP_BUDGET_SECONDS = 5.0
+# Housekeeping starts only if at least this much of the budget is left (or half of it).
+_HOUSEKEEPING_MARGIN_SECONDS = 1.0
 # A headline of a feed we stopped reading is not served from an older copy either.
 _REMOVED_SOURCES = frozenset({"IZS delle Venezie", "Dogalize"})
 
@@ -118,6 +121,7 @@ class GetPetNewsService:
         clock: Callable[[], datetime] = utc_now,
         count_tones: bool = False,
         step_budget_seconds: float = STEP_BUDGET_SECONDS,
+        housekeeping: Callable[[], None] | None = None,
     ) -> None:
         self._cache = cache
         self._reader = reader
@@ -125,6 +129,7 @@ class GetPetNewsService:
         self._clock = clock
         self._count_tones = count_tones
         self._step_budget = step_budget_seconds
+        self._housekeeping = housekeeping
 
     def get(
         self,
@@ -164,6 +169,18 @@ class GetPetNewsService:
             logger.warning("pet_news refresh step over its time budget: left behind")
 
     def _step(self, country: str) -> None:
+        started = time.monotonic()
+        self._read_step(country)
+        left = self._step_budget - (time.monotonic() - started)
+        needed = min(_HOUSEKEEPING_MARGIN_SECONDS, self._step_budget / 2)
+        if self._housekeeping is None or left < needed:
+            return
+        try:
+            self._housekeeping()
+        except Exception as exc:  # noqa: BLE001 - runs after the answer: log the type only
+            logger.warning("pet_news housekeeping failed: %s", type(exc).__name__)
+
+    def _read_step(self, country: str) -> None:
         """It never raises: if the state of the requests cannot be read, no request leaves
         and the cache is served as it is."""
         country = country.strip().upper()

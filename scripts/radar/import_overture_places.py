@@ -114,7 +114,7 @@ def latest_release() -> str:
     host = urlsplit(STAC_CATALOG_URL).netloc
     turns = HostTurns(LOCAL_DIR)
     _refuse_stopped(host)
-    time.sleep(turns.seconds_to_wait(host))
+    time.sleep(turns.reserve(host))
     started = now_iso()
     outcome: object
     catalog = Request(STAC_CATALOG_URL, headers={"User-Agent": USER_AGENT})
@@ -163,7 +163,7 @@ def _paced_request(url: str, target: Path | None = None) -> bytes:
     turns = HostTurns(LOCAL_DIR)
     if reason := turns.stopped_reason(host):
         raise HostStoppedError(host, reason)
-    time.sleep(turns.seconds_to_wait(host))
+    time.sleep(turns.reserve(host))
     started = now_iso()
     outcome: object = "errore"
     size = 0

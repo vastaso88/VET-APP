@@ -1,0 +1,215 @@
+"""Il turno UNICO di chi legge siti esterni da questo computer (CLAUDE.md, «Richieste a siti
+esterni»): almeno 5 secondi tra due richieste qualsiasi, almeno 30 più un'attesa casuale fino a
+15 tra due richieste allo stesso host, qualunque programma, sessione o copia di lavoro le faccia.
+Il server di produzione non passa di qui: ha il suo turno nel database.
+
+A mano, prima di ogni richiesta (aspetta il turno, lo registra ed esce):
+
+    python -m scripts.requests.turno --host www.example.org
+    python -m scripts.requests.turno --host www.example.org --fine   # a risposta arrivata
+
+Lo stato sta in `.local/requests/` della copia principale del repository (anche quando il
+programma gira in una copia di lavoro separata). Solo libreria standard, Windows e Linux.
+Per un host fuori o fermo (external_hosts.py) il turno non si dà: il comando esce con errore.
+Il blocco è del sistema operativo: se chi lo tiene muore, si libera da sé; chi aspetta
+rinuncia dopo LOCK_WAIT_SECONDS, senza fare la richiesta.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+
+GLOBAL_GAP_SECONDS = 5.0
+MIN_HOST_GAP_SECONDS = 30.0
+JITTER_SECONDS = 15.0
+LOCK_WAIT_SECONDS = 30.0
+# Un orario più avanti di così è un errore (orologio spostato): non blocca tutti.
+_MAX_AHEAD_SECONDS = 3600.0
+_ANY = "*"
+_ENV = "QUOKKA_TURN_DIR"
+
+
+class TurnBusyError(RuntimeError):
+    """Il turno non si è potuto prendere: la richiesta non si fa."""
+
+
+class HostRefusedError(RuntimeError):
+    """L'host è in una delle liste del repository (packages/shared/config/external_hosts.py):
+    nessun turno, nessuna richiesta, robots.txt compreso."""
+
+
+def main_checkout(root: Path) -> Path:
+    """La copia principale, anche se `root` è una copia di lavoro (`git worktree`)."""
+    pointer = root / ".git"
+    if pointer.is_file():
+        text = pointer.read_text(encoding="utf-8").strip()
+        if text.startswith("gitdir:"):
+            gitdir = Path(text.removeprefix("gitdir:").strip())
+            if gitdir.parent.name == "worktrees" and gitdir.parent.parent.name == ".git":
+                return gitdir.parent.parent.parent
+    return root
+
+
+def turns_dir() -> Path:
+    if override := os.environ.get(_ENV):
+        return Path(override)
+    return main_checkout(Path(__file__).resolve().parents[2]) / ".local" / "requests"
+
+
+def host_of(url_or_host: str) -> str:
+    """«www.x» e «x» sono lo stesso server."""
+    text = url_or_host.strip().lower()
+    netloc = urlsplit(text).netloc if "://" in text else text.split("/", 1)[0]
+    return netloc.removeprefix("www.")
+
+
+def _try_lock(handle: int) -> bool:
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            os.lseek(handle, 0, os.SEEK_SET)
+            msvcrt.locking(handle, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+def _unlock(handle: int) -> None:
+    if sys.platform == "win32":
+        import msvcrt
+
+        os.lseek(handle, 0, os.SEEK_SET)
+        msvcrt.locking(handle, msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+@dataclass
+class Turns:
+    folder: Path = field(default_factory=turns_dir)
+    clock: Callable[[], float] = time.time
+    sleep: Callable[[float], None] = time.sleep
+    jitter: Callable[[], float] = lambda: random.uniform(0.0, JITTER_SECONDS)  # noqa: E731
+    lock_wait: float = LOCK_WAIT_SECONDS
+
+    @contextmanager
+    def _locked(self) -> Iterator[dict[str, dict[str, float]]]:
+        """Lettura e scrittura dello stato, da un programma alla volta."""
+        self.folder.mkdir(parents=True, exist_ok=True)
+        handle = os.open(self.folder / "turno.lock", os.O_CREAT | os.O_RDWR)
+        try:
+            deadline = time.monotonic() + self.lock_wait
+            while not _try_lock(handle):
+                if time.monotonic() >= deadline:
+                    raise TurnBusyError("turno occupato: nessuna richiesta")
+                time.sleep(0.02)
+            try:
+                path = self.folder / "turno.json"
+                try:
+                    state = json.loads(path.read_text(encoding="utf-8"))
+                except (FileNotFoundError, json.JSONDecodeError):
+                    state = {}
+                before = json.dumps(state, sort_keys=True)
+                yield state
+                if json.dumps(state, sort_keys=True) != before:
+                    partial = path.with_suffix(".tmp")
+                    partial.write_text(json.dumps(state, indent=1), encoding="utf-8")
+                    partial.replace(path)
+            finally:
+                _unlock(handle)
+        finally:
+            os.close(handle)
+
+    def _free_at(self, state: dict[str, dict[str, float]], host: str, min_gap: float) -> float:
+        now = self.clock()
+        free = now
+        for key, gap in ((_ANY, GLOBAL_GAP_SECONDS), (host, max(MIN_HOST_GAP_SECONDS, min_gap))):
+            entry = state.get(key)
+            if entry and entry["last"] - now <= _MAX_AHEAD_SECONDS:
+                free = max(free, entry["last"] + gap + entry.get("extra", 0.0))
+        return free
+
+    def _book(self, state: dict[str, dict[str, float]], host: str, at: float) -> None:
+        """`at` non riporta mai indietro un turno prenotato da altri."""
+        for key, extra in ((_ANY, 0.0), (host, max(0.0, self.jitter()))):
+            last = state.get(key, {}).get("last", at)
+            if last - at > _MAX_AHEAD_SECONDS:
+                last = at
+            state[key] = {"last": max(at, last), "extra": extra}
+
+    def seconds_to_wait(self, host: str, min_gap: float = MIN_HOST_GAP_SECONDS) -> float:
+        """Solo per guardare: chi fa una richiesta usa `reserve` o `wait`."""
+        with self._locked() as state:
+            return self._free_at(state, host_of(host), min_gap) - self.clock()
+
+    def reserve(self, host: str, min_gap: float = MIN_HOST_GAP_SECONDS) -> float:
+        """Prenota il turno (in modo atomico, prima di aspettare) e dice quanto aspettare."""
+        key = host_of(host)
+        today = datetime.fromtimestamp(self.clock(), UTC).date()
+        if listed := forbidden_reason(key) or paused_reason(key, today):
+            raise HostRefusedError(f"{key}: {listed}")
+        with self._locked() as state:
+            now = self.clock()
+            slot = self._free_at(state, key, min_gap)
+            self._book(state, key, slot)
+        return max(0.0, slot - now)
+
+    def wait(self, host: str, min_gap: float = MIN_HOST_GAP_SECONDS) -> float:
+        seconds = self.reserve(host, min_gap)
+        if seconds > 0:
+            self.sleep(seconds)
+        return seconds
+
+    def done(self, host: str) -> None:
+        """La richiesta è finita: le pause contano da adesso."""
+        with self._locked() as state:
+            self._book(state, host_of(host), self.clock())
+
+
+def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Turno condiviso delle richieste a siti esterni.")
+    parser.add_argument("--host", required=True, help="host o indirizzo che si sta per leggere")
+    parser.add_argument(
+        "--min-gap", type=float, default=MIN_HOST_GAP_SECONDS, help="Crawl-delay, se più alto"
+    )
+    parser.add_argument("--fine", action="store_true", help="la richiesta è finita: segna l'ora")
+    args = parser.parse_args(argv)
+    turns = turns or Turns()
+    host = host_of(args.host)
+    if not host:
+        parser.error("host vuoto")
+    try:
+        if args.fine:
+            turns.done(host)
+            print(f"[turno] {host}: richiesta finita")
+        else:
+            waited = turns.wait(host, args.min_gap)
+            print(f"[turno] {host}: tocca a te (atteso {waited:.0f} s)")
+    except (TurnBusyError, HostRefusedError) as exc:
+        print(f"[turno] {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,4 +1,5 @@
 import os
+import uuid
 from datetime import UTC, date, datetime
 
 import pytest
@@ -21,6 +22,15 @@ os.environ["LLM_PROVIDER"] = "echo"
 def clear_container_state() -> None:
     reset_settings()
     reset_container()
+
+
+@pytest.fixture(autouse=True)
+def turns_of_their_own(
+    monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    """A test (with its fake clock) never books the real turn of this computer."""
+    folder = tmp_path_factory.getbasetemp() / "turns" / uuid.uuid4().hex
+    monkeypatch.setenv("QUOKKA_TURN_DIR", str(folder))
 
 
 @pytest.fixture(autouse=True)

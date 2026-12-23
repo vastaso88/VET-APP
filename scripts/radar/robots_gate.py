@@ -104,6 +104,9 @@ class RobotsGate:
         if the host is stopped (or robots.txt answered 403/429)."""
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
+        # the lists of the repository and the local stops, before anything, at every address
+        if reason := HostTurns(self._local_dir).stopped_reason(parts.hostname or ""):
+            raise HostStoppedError(parts.hostname or "", reason)
         if origin not in self._rules:
             self._rules[origin] = self._load(origin, parts.netloc)
         rules = self._rules[origin]
@@ -119,7 +122,7 @@ class RobotsGate:
         turns = HostTurns(self._local_dir)
         if reason := turns.stopped_reason(host):
             raise HostStoppedError(host, reason)
-        self._sleep(turns.seconds_to_wait(host))
+        self._sleep(turns.reserve(host))
         status, text = self._fetch(f"{origin}/robots.txt")
         turns.record(host)
         reading = read_robots(

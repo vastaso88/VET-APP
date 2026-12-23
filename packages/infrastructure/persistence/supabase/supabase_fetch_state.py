@@ -91,3 +91,15 @@ class SupabaseFetchStateStore(FetchStateStore):
         self._client.table("external_request_log").insert(
             {"host": host, "path": path, "outcome": outcome, "agent": agent}
         ).execute()
+
+    def claim_prune(self) -> bool:
+        with _applied_sql():
+            response = self._client.rpc("external_request_log_prune_claim", {}).execute()
+        return response.data is True
+
+    def prune_log(self, max_rows: int) -> int:
+        with _applied_sql():
+            response = self._client.rpc(
+                "external_request_log_prune", {"p_max_rows": max_rows}
+            ).execute()
+        return response.data if isinstance(response.data, int) else 0

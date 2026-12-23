@@ -62,6 +62,10 @@ _IDLE = timedelta(seconds=60)
 # Tables missing (SQL not run yet): how long this instance stops trying.
 _UNAVAILABLE_PAUSE = timedelta(minutes=10)
 _MAX_ENTRIES_PER_FEED = 40
+# Cleaning of the register: rows per round, and when this instance asks again.
+_PRUNE_MAX_ROWS = 5000
+_PRUNE_ASK_AGAIN = timedelta(hours=1)  # the store grants it once a day
+_PRUNE_AFTER_ERROR = timedelta(days=1)
 _MAX_REDIRECTS = 3
 _TDMREP_PATH = "/.well-known/tdmrep.json"
 
@@ -111,6 +115,7 @@ class HttpPetNewsFeedReader:
         self._step_seconds = step_seconds
         self._idle_until: dict[str, datetime] = {}
         self._unavailable_until: datetime | None = None
+        self._prune_after: datetime | None = None
 
     def has_feeds(self, country: str) -> bool:
         return bool(feeds_of(country, self._feeds))
@@ -129,6 +134,28 @@ class HttpPetNewsFeedReader:
                 int(_UNAVAILABLE_PAUSE.total_seconds() // 60),
             )
             return []
+
+    def prune_register(self) -> None:
+        """Once a day, across all instances: drops the lines of the register older than
+        90 days, a block at a time. An error is raised and not tried again before tomorrow;
+        it never stops the reading of the feeds."""
+        now = self._clock()
+        if (self._unavailable_until and now < self._unavailable_until) or (
+            self._prune_after and now < self._prune_after
+        ):
+            return
+        # set before trying: whatever happens, not asked again at every request
+        self._prune_after = now + _PRUNE_AFTER_ERROR
+        try:
+            if self._state.claim_prune():
+                self._state.prune_log(_PRUNE_MAX_ROWS)
+            else:
+                self._prune_after = now + _PRUNE_ASK_AGAIN
+        except FetchStateUnavailableError:
+            logger.warning(
+                "pet_news: the cleaning of the request register is not there (SQL not run?): "
+                "skipped until tomorrow"
+            )
 
     def _next(self, country: str) -> list[RawNewsEntry]:
         started = time.monotonic()
