@@ -861,8 +861,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       const QuokkaHeadRound(size: 82),
                       const SizedBox(height: 14),
                       Text(context.l10n.appTitle, style: AppTextStyles.display.copyWith(fontSize: 33)),
-                      const SizedBox(height: 6),
-                      Text(context.l10n.canvasHelp, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
                       const SizedBox(height: 20),
                     ])),
                     _Row(
