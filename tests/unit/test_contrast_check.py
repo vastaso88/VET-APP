@@ -36,3 +36,12 @@ def test_the_two_themes_name_the_same_colours() -> None:
 def test_the_ratio_formula_matches_the_known_extremes() -> None:
     assert round(contrast_check.contrast("000000", "FFFFFF"), 1) == 21.0
     assert round(contrast_check.contrast("777777", "777777"), 1) == 1.0
+
+
+def test_canvas_presets_are_read_without_changing_the_default() -> None:
+    assert contrast_check.parse_tokens()["background"] == "F6F1EA"
+    assert contrast_check.parse_tokens(preset="coral")["background"] == "F5F3EF"
+    assert contrast_check.parse_tokens(preset="blue")["primary"] == "3354EE"
+    assert contrast_check.parse_tokens(preset="citrus", dark=True)["primary"] == "C8F251"
+    assert contrast_check.parse_tokens(preset="iris", dark=True)["background"] == "2D2239"
+    assert contrast_check.parse_tokens(preset="not-a-preset") == contrast_check.parse_tokens()
