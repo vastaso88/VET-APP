@@ -140,3 +140,78 @@ def test_terms_purpose_checks_the_page_after_a_redirect(tmp_path: Path) -> None:
         fetcher.get(f"https://{host}/terms", purpose="termini")
     assert f"https://{host}/scheda" not in [u for u, _ in opener.seen]
     assert fetcher.get(f"https://{host}/legal", purpose="termini").status == 200
+
+
+def _night_table(host: str, pages: int) -> dict[str, tuple[Any, ...]]:
+    table: dict[str, tuple[Any, ...]] = {f"https://{host}/robots.txt": (404, "")}
+    for n in range(1, pages + 1):
+        table[f"https://{host}/scheda{n}"] = PAGE
+    table[f"https://{host}/terms"] = PAGE
+    return table
+
+
+def test_the_sixth_content_page_of_the_night_is_refused_without_a_request(tmp_path: Path) -> None:
+    _hosts(
+        tmp_path,
+        {"a.example.org": {"uso": "fatti", "strada": "B1"}, "b.example.org": {"uso": "fatti"}},
+    )
+    fetcher, opener, _ = make(
+        tmp_path, {**_night_table("a.example.org", 6), **_night_table("b.example.org", 1)}
+    )
+    for n in range(1, 6):
+        assert fetcher.get(f"https://a.example.org/scheda{n}", purpose=FB.PURPOSE).status == 200
+    seen = len(opener.seen)
+    with pytest.raises(F.CapReached, match="5 pagine di contenuto stanotte"):
+        fetcher.get("https://www.a.example.org/scheda6", purpose=FB.PURPOSE)
+    assert len(opener.seen) == seen  # nessuna richiesta
+    # un altro host non è toccato; termini e robots non contano
+    assert fetcher.get("https://b.example.org/scheda1", purpose=FB.PURPOSE).status == 200
+    assert fetcher.get("https://a.example.org/terms", purpose="termini").status == 200
+    rows = [json.loads(x) for x in fetcher.log_path.read_text("utf-8").splitlines()]
+    assert {r["scopo"] for r in rows} == {"robots", FB.PURPOSE, "termini"}
+    assert fetcher.content_pages_tonight("a.example.org") == 5
+
+
+def test_the_row_limit_wins_over_the_default(tmp_path: Path) -> None:
+    _hosts(tmp_path, {"a.example.org": {"uso": "fatti", "max_pagine_notte": 2}})
+    fetcher, _, _ = make(tmp_path, _night_table("a.example.org", 3))
+    for n in (1, 2):
+        fetcher.get(f"https://a.example.org/scheda{n}", purpose=FB.PURPOSE)
+    with pytest.raises(F.CapReached, match="al massimo 2"):
+        fetcher.get("https://a.example.org/scheda3", purpose=FB.PURPOSE)
+
+
+def test_the_night_is_cut_at_noon(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    tz = datetime.now().astimezone().tzinfo
+    at = lambda s: datetime.fromisoformat(s).replace(tzinfo=tz)  # noqa: E731
+    assert F.night_of(at("2026-12-23T22:00")) == F.night_of(at("2026-12-24T06:00"))
+    assert F.night_of(at("2026-12-24T11:59")) == F.night_of(at("2026-12-23T12:00"))
+    assert F.night_of(at("2026-12-24T12:00")) != F.night_of(at("2026-12-24T11:59"))
+    fetcher, _, _ = make(tmp_path, {})
+    rows = [
+        ("2026-12-23T11:00", FB.PURPOSE, 200),  # notte prima
+        ("2026-12-23T22:00", FB.PURPOSE, 200),
+        ("2026-12-24T05:59", FB.PURPOSE, 404),  # anche un errore conta
+        ("2026-12-24T03:00", FB.PURPOSE, 301),  # un reindirizzamento no
+        ("2026-12-24T04:00", "robots", 200),  # robots no
+        ("2026-12-24T12:01", FB.PURPOSE, 200),  # notte dopo
+    ]
+    fetcher.log_path.write_text(
+        "".join(
+            json.dumps(
+                {
+                    "quando": at(q).isoformat(),
+                    "indirizzo": "https://www.a.example.org/p",
+                    "scopo": sc,
+                    "esito": e,
+                }
+            )
+            + "\n"
+            for q, sc, e in rows
+        ),
+        "utf-8",
+    )
+    assert fetcher.content_pages_tonight("a.example.org", at("2026-12-24T06:30")) == 2
+    assert fetcher.content_pages_tonight("b.example.org", at("2026-12-24T06:30")) == 0

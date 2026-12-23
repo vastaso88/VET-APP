@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -133,7 +133,24 @@ class Blocked(Exception):
 
 
 class CapReached(Exception):
-    """Tetto di richieste del giro raggiunto."""
+    """Tetto di richieste del giro raggiunto (o pagine di contenuto per host in una notte)."""
+
+
+# Pagine di contenuto per i fatti B: al massimo `max_pagine_notte` della riga dell'host
+# (5 se manca) in una notte (doc 20 §23.13 condizione 5). Il conto si fa sul registro delle
+# richieste, quindi vale per ogni programma che usa il Fetcher con la stessa cartella dei dati.
+MAX_CONTENT_PAGES_PER_NIGHT = 5
+REDIRECTS = (301, 302, 303, 307, 308)  # un reindirizzamento non è una pagina letta
+# Confine della «notte»: ora locale, taglio alle 12:00. Una notte va dalle 12:00 di un giorno
+# alle 11:59 del giorno dopo e prende la data del giorno in cui comincia: un giro dalle 22 alle
+# 6 è una notte sola.
+NIGHT_CUT_HOUR = 12
+
+
+def night_of(moment: datetime) -> date:
+    """La notte (data del giorno in cui comincia) a cui appartiene un istante."""
+    local = moment.astimezone() if moment.tzinfo else moment
+    return (local - timedelta(hours=NIGHT_CUT_HOUR)).date()
 
 
 @dataclass
@@ -334,18 +351,46 @@ class Fetcher:
             self._stopped = json.loads(self.stop_path.read_text("utf-8"))
 
     # -- registro -------------------------------------------------------------------------
-    def _log(self, url: str, esito: object, nota: str = "", started: str = "") -> None:
-        """`quando` è l'istante di PARTENZA della richiesta (la distanza di 10 s si misura lì)."""
+    def _log(
+        self, url: str, esito: object, nota: str = "", started: str = "", purpose: str = ""
+    ) -> None:
+        """`quando` è l'istante di PARTENZA della richiesta (la distanza di 10 s si misura lì).
+        `scopo` dice a che cosa serviva la richiesta (PURPOSES): serve al conto per notte."""
         row = {
             "quando": started or now_iso(),
             "nome": USER_AGENT,
             "indirizzo": url,
+            "scopo": purpose or "?",
             "esito": esito,
         }
         if nota:
             row["nota"] = nota
         with self.log_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    def content_pages_tonight(self, host: str, now: datetime | None = None) -> int:
+        """Pagine di contenuto per i fatti B già chieste a `host` («www.» a parte) nella notte
+        di `now`, dal registro delle richieste. Contano le richieste con scopo «fatti_b» che
+        non sono un reindirizzamento (anche un errore conta: la richiesta è partita); robots,
+        tdmrep e termini non contano."""
+        if not self.log_path.exists():
+            return 0
+        night = night_of(now or datetime.now().astimezone())
+        target = facts_b.bare(host)
+        count = 0
+        for line in self.log_path.read_text("utf-8").splitlines():
+            try:
+                row = json.loads(line)
+                if row.get("scopo") != facts_b.PURPOSE or row.get("esito") in REDIRECTS:
+                    continue
+                url_host = urllib.parse.urlsplit(str(row.get("indirizzo", ""))).hostname or ""
+                if facts_b.bare(url_host) != target:
+                    continue
+                if night_of(datetime.fromisoformat(str(row["quando"]))) == night:
+                    count += 1
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue  # riga illeggibile: non si conta
+        return count
 
     def _merge_file(self, path: Path, mine: dict[str, Any]) -> None:
         """Più comandi possono girare insieme: si fonde con il file, non lo si riscrive."""
@@ -447,6 +492,7 @@ class Fetcher:
         delay: float,
         accept: str,
         server_error_limit: int = SERVER_ERRORS_PER_ROUND,
+        purpose: str = "",
     ) -> tuple[int, str, bytes, str]:
         if reason := forbidden_path_reason(url):
             raise Blocked(host, reason)
@@ -478,12 +524,12 @@ class Fetcher:
             body = err.read(20_000) if err.fp else b""
         except Exception as err:  # rete, timeout: una sola prova, nessuna riprova
             self.turns.done(host)
-            self._log(url, f"errore {type(err).__name__}", started=started)
+            self._log(url, f"errore {type(err).__name__}", started=started, purpose=purpose)
             raise Blocked(host, f"errore di rete {type(err).__name__}") from err
         self.turns.done(host)
         head = body[:6000].decode("utf-8", "ignore")
         note = self._count_server_error(host, status, head, server_error_limit)
-        self._log(url, status, note, started=started)
+        self._log(url, status, note, started=started, purpose=purpose)
         return status, ctype, body, location
 
     def _robots_cached(self, host: str) -> tuple[int, str] | None:
@@ -508,7 +554,7 @@ class Fetcher:
             status, text = cached
         else:
             url = f"{scheme}://{host}{TDMREP_PATH}"
-            status, _, body, _ = self._raw_get(url, host, 0.0, "application/json")
+            status, _, body, _ = self._raw_get(url, host, 0.0, "application/json", purpose="robots")
             text = body.decode("utf-8", "replace")
             # 401/403 on a missing file are common (static hosting answers 403 for any
             # unknown path): the file counts as absent. Only «too many requests» stops.
@@ -530,7 +576,7 @@ class Fetcher:
             url = f"{scheme}://{host}/robots.txt"
             # un 5xx su robots.txt: nessuna lettura di questo host per il resto del giro
             # (RFC 9309 e packages/infrastructure/web/robots9309.py), non un fermo di 30 giorni
-            status, _, body, _ = self._raw_get(url, host, 0.0, "text/plain", 1)
+            status, _, body, _ = self._raw_get(url, host, 0.0, "text/plain", 1, "robots")
             text = body.decode("utf-8", "replace")
             if status >= 500 and CHALLENGE.search(text[:6000]):
                 self._stop_host(host, f"robots.txt {status}" + _ban_note(text))
@@ -589,11 +635,19 @@ class Fetcher:
             if reason := self.is_stopped(host):
                 raise Blocked(host, f"host fermato: {reason}")
             if purpose == facts_b.PURPOSE:
-                ok, why = facts_b.admission(
-                    host, facts_b.load_hosts(self.data_dir), self.is_stopped
-                )
+                rows = facts_b.load_hosts(self.data_dir)
+                ok, why = facts_b.admission(host, rows, self.is_stopped)
                 if not ok:
                     raise Blocked(host, f"lettura per i fatti B rifiutata: {why}")
+                entry = rows.get(facts_b.bare(host), {})
+                limit = int(entry.get("max_pagine_notte", MAX_CONTENT_PAGES_PER_NIGHT))
+                done = self.content_pages_tonight(host)
+                if done >= limit:  # prima della richiesta, anche dopo un reindirizzamento
+                    raise CapReached(
+                        f"{facts_b.bare(host)}: già {done} pagine di contenuto stanotte (taglio "
+                        f"alle {NIGHT_CUT_HOUR}:00), al massimo {limit} per host "
+                        "(doc 20 §23.13 condizione 5)"
+                    )
             if purpose == "termini" and (why_not := terms_page_reason(current, self.data_dir)):
                 raise Blocked(
                     host, why_not
@@ -607,7 +661,9 @@ class Fetcher:
                 raise Blocked(host, f"Content-Signal ai-input=no ({info.signal_line})")
             if self.check_tdmrep and self._tdmrep_reserved(host, parts.scheme, parts.path or "/"):
                 raise Blocked(host, "tdmrep.json riserva l'estrazione di testi e dati")
-            status, ctype, body, location = self._raw_get(current, host, info.crawl_delay, accept)
+            status, ctype, body, location = self._raw_get(
+                current, host, info.crawl_delay, accept, purpose=purpose
+            )
             head = body[:6000].decode("utf-8", "ignore")
             if status in (301, 302, 303, 307, 308) and location:
                 current = urllib.parse.urljoin(current, location)
