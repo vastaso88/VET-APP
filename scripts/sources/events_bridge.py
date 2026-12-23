@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from packages.core.domain.events.rules import EVENTS_BRIDGE_HOSTS, EVENTS_BRIDGE_LAST_DAY
 from scripts.sources import product_notes
 from scripts.sources.fetcher import Blocked, Fetcher
 
@@ -38,7 +39,7 @@ BRIDGE_FILE = "host_ponte.json"
 VF_FILE = "host_eventi_vf.json"
 EXCLUDED_FILE = "host_eventi_esclusi.json"  # lo scrive il programma: segnali, accessi, blocchi
 LOG_FILE = "registro_eventi.jsonl"
-BRIDGE_LAST_DAY = date(2027, 3, 31)
+BRIDGE_LAST_DAY = EVENTS_BRIDGE_LAST_DAY  # one date for the reader, eventi-valida and the import
 DEFAULT_MAX_PAGES = 5
 DEFAULT_RECHECK_DAYS = 90
 
@@ -237,9 +238,13 @@ def validate_event(event: dict[str, Any], entry: dict[str, Any]) -> list[str]:
 
 
 def validate_events(
-    events: list[dict[str, Any]], hosts: dict[str, dict[str, Any]]
+    events: list[dict[str, Any]],
+    hosts: dict[str, dict[str, Any]],
+    today: date | None = None,
 ) -> dict[str, list[str]]:
-    """Per slug: i problemi (vuoto se va bene). L'host viene dal `source_url`."""
+    """Per slug: i problemi (vuoto se va bene). L'host viene dal `source_url`.
+    Con `today`, un evento di un host del ponte scaduto (sua «scade_il» o fine del ponte)
+    va tolto, come per l'import."""
     out: dict[str, list[str]] = {}
     for event in events:
         slug = str(event.get("slug", "?"))
@@ -251,7 +256,23 @@ def validate_events(
             out[slug] = [f"uso «{entry.get('uso')}»: da togliere"]
         else:
             out[slug] = validate_event(event, entry)
+            if today is not None and entry.get("_file") == "ponte":
+                expires = entry.get("scade_il")
+                limit = min(date.fromisoformat(expires), BRIDGE_LAST_DAY) if expires else None
+                if limit is None or today > limit:
+                    when = limit.isoformat() if limit else "senza «scade_il»"
+                    out[slug].append(f"ponte scaduto ({when}): l'evento va tolto entro 24 ore")
     return out
+
+
+def unregistered_bridge_hosts(hosts: dict[str, dict[str, Any]]) -> list[str]:
+    """Host del ponte con «uso: fatti» che il repository non conosce (EVENTS_BRIDGE_HOSTS):
+    il controllo automatico della fine del ponte non li vedrebbe."""
+    return sorted(
+        h
+        for h, e in hosts.items()
+        if e.get("_file") == "ponte" and e.get("uso") == "fatti" and h not in EVENTS_BRIDGE_HOSTS
+    )
 
 
 def withdrawn_hosts(hosts: dict[str, dict[str, Any]]) -> list[str]:

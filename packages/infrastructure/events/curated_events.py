@@ -25,6 +25,7 @@ from packages.core.domain.events.regions import COUNTRIES, DEFAULT_COUNTRY, regi
 from packages.core.domain.events.rules import (
     BLOCKED_SOURCE_DOMAINS,
     EVENT_TYPES,
+    bridge_expired,
     contains_personal_data,
     is_valid_subdivision,
 )
@@ -183,6 +184,8 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
         raise CuratedEventError(f"status sconosciuto: {status!r}")
 
     _validate_source_url(source_url)
+    if expired := bridge_expired(source_url, reference_day):
+        raise CuratedEventError(expired)
 
     # No "country" means Italy: files written before the column existed keep
     # working unchanged.

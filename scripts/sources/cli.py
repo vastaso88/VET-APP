@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -227,7 +228,10 @@ def main(argv: list[str]) -> None:
             print(text[: int(_opt(rest, "--max") or 6000)])
     elif cmd == "eventi-valida":  # eventi-valida <file curato.json>: campi ammessi e collegamento
         events = json.loads(Path(rest[0]).read_text("utf-8"))["events"]
-        report = events_bridge.validate_events(events, events_bridge.load_hosts(DATA))
+        hosts = events_bridge.load_hosts(DATA)
+        report = events_bridge.validate_events(events, hosts, today=date.today())
+        for host in events_bridge.unregistered_bridge_hosts(hosts):
+            print(f"ATTENZIONE {host}: host del ponte assente da EVENTS_BRIDGE_HOSTS (rules.py)")
         for slug, problems in report.items():
             print(slug, "OK" if not problems else "; ".join(problems))
     elif cmd == "eventi-ritirati":  # host da cui togliere gli eventi entro 24 ore
