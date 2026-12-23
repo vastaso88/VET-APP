@@ -18,6 +18,7 @@ class LegalTextPage extends StatefulWidget {
     required this.consentKey,
     required this.title,
     this.shareable = false,
+    this.loadText,
   });
 
   final String consentKey;
@@ -26,6 +27,9 @@ class LegalTextPage extends StatefulWidget {
   /// Adds a share/download action and the "in preparazione" notice while the
   /// catalog still holds only the short consent sentence, not the full text.
   final bool shareable;
+
+  /// Read-only text loader; production uses the existing public catalog.
+  final Future<String?> Function(String consentKey)? loadText;
 
   /// Below this length the catalog entry is the short consent-checkbox
   /// sentence, not a full legal document.
@@ -36,8 +40,8 @@ class LegalTextPage extends StatefulWidget {
 }
 
 class _LegalTextPageState extends State<LegalTextPage> {
-  final _dataSource = LegalTextsRemoteDataSource();
-  late final Future<String?> _text = _dataSource.fetchText(widget.consentKey);
+  late final Future<String?> _text =
+      (widget.loadText ?? LegalTextsRemoteDataSource().fetchText)(widget.consentKey);
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +105,7 @@ class _LegalTextPageState extends State<LegalTextPage> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
-                Text(text, style: AppTextStyles.body),
+                SelectableText(text, style: AppTextStyles.body.copyWith(height: 1.55)),
               ],
             ),
           );

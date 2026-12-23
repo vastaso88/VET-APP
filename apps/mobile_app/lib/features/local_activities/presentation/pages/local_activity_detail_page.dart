@@ -20,6 +20,12 @@ class LocalActivityDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateLabel = localActivityDateRangeLabel(activity);
     final isEvent = activity.kind == LocalActivityKind.event;
+    final start = activity.startsAt;
+    final end = activity.endsAt;
+    final timeLabel = start == null ? null : [
+      TimeOfDay.fromDateTime(start).format(context),
+      if (end != null) TimeOfDay.fromDateTime(end).format(context),
+    ].join(' – ');
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: localActivityKindLabel(activity.kind)),
@@ -32,19 +38,36 @@ class LocalActivityDetailPage extends StatelessWidget {
             AppSpacing.xxxl,
           ),
           children: [
-            AppCard(
-              canvasStyle: CanvasCardStyle.mint,
-              child: Column(
-                crossAxisAlignment: isEvent ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                children: [
-                  ExcludeSemantics(child: Icon(isEvent ? Icons.event_available_rounded : Icons.groups_rounded,
-                    size: isEvent ? 64 : 44, color: AppColors.primary)),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(activity.title, style: AppTextStyles.title,
-                    textAlign: isEvent ? TextAlign.center : TextAlign.start),
-                ],
+            if (isEvent) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Center(
+                child: Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle),
+                  child: ExcludeSemantics(child: Icon(Icons.event_available_rounded,
+                    size: 64, color: AppColors.primary)),
+                ),
               ),
-            ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(activity.title, style: AppTextStyles.display, textAlign: TextAlign.center),
+              if (dateLabel != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(dateLabel, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
+              ],
+            ] else
+              AppCard(
+                canvasStyle: CanvasCardStyle.mint,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ExcludeSemantics(child: Icon(Icons.groups_rounded,
+                      size: 44, color: AppColors.primary)),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(activity.title, style: AppTextStyles.title),
+                  ],
+                ),
+              ),
             const SizedBox(height: AppSpacing.lg),
             if (activity.category != null || distanceMeters != null) Wrap(
               spacing: AppSpacing.sm,
@@ -61,8 +84,9 @@ class LocalActivityDetailPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            if (dateLabel != null) ...[
-              _DetailLine(icon: Icons.schedule_rounded, label: dateLabel),
+            if (timeLabel != null || (!isEvent && dateLabel != null)) ...[
+              _DetailLine(icon: Icons.schedule_rounded,
+                label: isEvent ? timeLabel! : [if (dateLabel != null) dateLabel, if (timeLabel != null) timeLabel].join(' · ')),
               const SizedBox(height: AppSpacing.sm),
             ],
             if (activity.addressLabel != null)

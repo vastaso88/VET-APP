@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -51,6 +52,16 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pet_memories_pag
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_gallery_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/gallery_folders_page.dart';
 import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
+import 'package:vet_app_mobile/features/events/data/events_repository.dart';
+import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
+import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_photo_repository.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/photo_timeline_view.dart';
+import 'package:vet_app_mobile/features/auth/data/auth_repository_factory.dart';
+import 'package:vet_app_mobile/shared/auth/auth_credentials.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/legal_text_page.dart';
+import 'package:vet_app_mobile/features/billing/domain/subscription_status.dart';
+import 'package:vet_app_mobile/features/billing/presentation/trial_countdown_dialog.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_page.dart';
@@ -398,6 +409,41 @@ class _ReportOptions extends RadarContributionsRepository {
     enabled:true,missingPlaceTypes:[RadarPlaceType.dogPark,RadarPlaceType.veterinary,RadarPlaceType.shop]);
 }
 
+class _FixtureEvents extends EventsRepository {
+  @override
+  Future<EventsLoadResult> loadEvents({required DateTime from,required DateTime to,String? country}) async =>
+    EventsLoadResult(events:[
+      for(final (id,title,city,day,month,type) in [
+        ('e1','Una giornata al parco','Monza',27,12,'pet_fair'),
+        ('e2','Storie di gatti','Milano',9,1,'cat_show'),
+        ('e3','Camminata insieme','Monza',10,1,'group_walk'),
+        ('e4','Giardini condivisi','Como',17,1,'other'),
+      ])
+        EventEntry(id:id,title:title,eventType:type,level:EventLevel.local,
+          startsOn:DateTime(month==12?2026:2027,month,day),
+          endsOn:DateTime(month==12?2026:2027,month,day),
+          city:city,region:'Lombardia'),
+    ]);
+}
+
+class _FixturePhotoObjects implements PetPhotoObjectStore {
+  _FixturePhotoObjects(this.bytes);
+  final Uint8List bytes;
+  @override
+  Future<Uint8List> download(String path) async => bytes;
+  @override
+  Future<void> upload(String path,Uint8List bytes,{required String contentType}) async =>
+    throw StateError('visual fixture is read-only');
+  @override
+  Future<void> remove(List<String> paths) async => throw StateError('visual fixture is read-only');
+}
+
+const _legalFixture = 'ANTEPRIMA GRAFICA — testo sintetico, non informativa legale.\n\n'
+    'Finalità e contatti\n'
+    'Questo contenuto serve unicamente a verificare la leggibilità del documento e la gerarchia dei paragrafi.\n\n'
+    'Le tue scelte\n'
+    'La pagina reale carica il testo ufficiale dal catalogo pubblico dei consensi.';
+
 // One real widget test per screen. No production service or distribution.
 // The runner copies this file to each pinned checkout; production code stays intact.
 void main(){
@@ -405,6 +451,11 @@ void main(){
   final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023').copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
   final nina=_pet('nina','Nina',species:'Cane',birthDateLabel:'2021');
   final neve=_pet('neve','Neve',isMemorial:true,birthDateLabel:'2013');
+  final tank=_pet('canvas-tank','Vasca grande',species:'Pesce',breed:'Acquario').copyWith(
+    habitat:const HabitatDetails(lengthCm:75,widthCm:30,heightCm:40,volumeLiters:90,temperatureLabel:'25 °C',notes:'Illuminazione 8 ore'),
+    aquariumStock:const [FishStock(species:'Pesci',maleCount:3,femaleCount:3),FishStock(species:'Invertebrati',maleCount:2)]);
+  const photoPath='canvas-fixture/nina/sample.png';
+  final photoPet=nina.copyWith(photoPath:photoPath);
   final visualDate=DateTime(2026,12,22,12,30);
   final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
   final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
@@ -431,6 +482,18 @@ void main(){
     description:'Due ciotole con base antiscivolo.',category:ListingCategory.feeding,
     condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat,ListingSpecies.dog],
     location:monza,cityLabel:'Monza',createdAt:visualDate,updatedAt:visualDate);
+  final marketListings=[
+    for(final (id,title,category,price,lat) in [
+      ('a','Ciotola doppia',ListingCategory.feeding,800,45.591),
+      ('b','Set di giochi',ListingCategory.toys,500,45.598),
+      ('c','Guinzaglio',ListingCategory.leashesCollars,1200,45.601),
+      ('d','Spazzola',ListingCategory.hygieneGrooming,600,45.616),
+    ])
+      MarketplaceListing(id:id,ownerId:'canvas-seller',title:title,category:category,
+        condition:ListingCondition.good,priceCents:price,species:const [ListingSpecies.cat,ListingSpecies.dog],
+        location:Coordinates(latitude:lat,longitude:9.27),cityLabel:'Monza',country:'IT',
+        createdAt:visualDate,updatedAt:visualDate),
+  ];
   Widget radar()=>RadarMapPage(center:monza,radiusKm:2,items:[
     RadarMapItem(category:RadarCategory.dogPark,location:monza,label:park.name,onTap:(){}),
   ]);
@@ -475,12 +538,12 @@ void main(){
         ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:MedicalRecordsRepository()),null),
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('near',()=>const LocalEventsPage(),null),
-        ('events',()=>EventsPage(now:()=>visualDate),null),
+        ('events',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null),
         ('news',()=>const NewsFeedPage(),null),
         ('travel',()=>TravelGuidePage(repository:_NoTravelCards()),null),
         ('folders',()=>const GalleryFoldersPage(),null),
         ('gallery',()=>PetGalleryPage(pet:milo),null),
-        ('market',()=>const MarketplacePage(),null),
+        ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza),null),
         ('sources',()=>const DataSourcesPage(),null),
         ('account',()=>const ProfileEditPage(),null),
         ('email',()=>const ChangeEmailPage(),null),
@@ -553,10 +616,15 @@ void main(){
         ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
         ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
+        ('habitat',()=>PetDetailPage(pet:tank),1),
+        ('timeline',()=>PetGalleryPage(pet:photoPet),null),
+        ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null),
+        ('legal',()=>LegalTextPage(consentKey:AccountConsentKeys.privacyPolicy,title:appL10n.settingsPrivacyPolicyFullTitle,loadText:(_)async=>_legalFixture),null),
+        ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {});
       if (id == 'marketage' || id == 'under') {
         AgeStore.useForTest(_MinorAge());
         addTearDown(AgeStore.restoreDefault);
@@ -564,7 +632,27 @@ void main(){
       AppLocaleHolder.current=const Locale('it');
       PetDemoStore.instance.reset();
       ChatDemoStore.instance.reset();
-      _seedPets(id == 'empty' ? [] : [milo,nina,neve]);
+      _seedPets(id == 'empty' ? [] : id=='habitat' ? [tank] :
+        id=='timeline' || id=='photo' ? [photoPet] : [milo,nina,neve]);
+      if(id=='timeline' || id=='photo') {
+        // Use the bundled brand sample as deterministic media, never a customer photo.
+        // Prime the real memory cache through its read-only object-store seam.
+        await tester.runAsync(() async {
+          final bytes=await File('assets/brand/quokka_head.png').readAsBytes();
+          final repository=PetPhotoRepository(objects:_FixturePhotoObjects(bytes));
+          expect(await repository.loadThumbnail(photoPath),isNotNull);
+          expect(await repository.loadBytes(photoPath),isNotNull);
+        });
+        addTearDown(PetPhotoRepository.resetMemoryForTests);
+      }
+      if(id=='trial') {
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final auth=const AuthRepositoryFactory().create();
+        await tester.runAsync(() => auth.signInWithPassword(const AuthEmailPasswordCredentials(
+          email:'demo@vetapp.local',password:'VETAPP'),rememberMe:false).timeout(const Duration(seconds:15)));
+        expect(auth.currentContext.user?.id,'user_demo');
+        addTearDown(() async { await auth.signOut().timeout(const Duration(seconds:15)); });
+      }
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       if (id == 'dogmonitor' || id == 'fav') {
         // restoreWalk is explicitly local-only; never write a fixture to Supabase.
@@ -580,7 +668,7 @@ void main(){
         // Recover a synthetic walk; no GPS, camera, permission prompts or backend.
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
         final controller=ActiveWalkController.instance;
-        final started=DateTime.now().subtract(const Duration(minutes:52,seconds:18));
+        final started=DateTime.now().subtract(const Duration(minutes:32,seconds:18));
         // Native channel calls and repository cleanup must leave the fake
         // widget-test clock (as in the active walk camera suite's setUp).
         await tester.runAsync(() => controller.recoverInterrupted(WalkSession(
@@ -656,6 +744,38 @@ void main(){
           for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
           expect(find.byType(BottomSheet),findsOneWidget);
         }
+      }
+      if (id == 'trial') {
+        unawaited(showTrialCountdownIfDue(tester.element(find.byType(HomeDashboardPage)),
+          SubscriptionStatus(trialEndsAt:DateTime.now().add(const Duration(days:7,hours:12)),
+            plan:null,isDeveloper:false,hasAccess:true)));
+        for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+        expect(find.text(appL10n.billingTrialDialogTitle(8)),findsOneWidget);
+        expect(prefix=='light'?find.byType(BottomSheet):find.byType(AlertDialog),findsOneWidget);
+      }
+      if (id == 'habitat') {
+        expect(find.text(tank.name),findsWidgets);
+        expect(find.textContaining('90'),findsWidgets);
+      }
+      if (id == 'timeline') {
+        expect(find.byType(PhotoTimelineView),findsOneWidget);
+        expect(find.descendant(of:find.byType(PhotoTimelineView),matching:find.byType(Image)),findsWidgets);
+      }
+      if (id == 'photo') {
+        expect(find.byType(PetPhotoViewerPage),findsOneWidget);
+        expect(find.descendant(of:find.byType(PetPhotoViewerPage),matching:find.byType(Image)),findsOneWidget);
+      }
+      if(id=='legal') {
+        expect(find.byType(LegalTextPage),findsOneWidget);
+        expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget);
+      }
+      if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
+      if(id=='market') {
+        final first=find.text('Ciotola doppia');
+        if(first.evaluate().isEmpty) await tester.scrollUntilVisible(first,160,scrollable:find.byType(Scrollable).first);
+        await tester.ensureVisible(first);
+        await tester.pump();
+        expect(first,findsOneWidget);
       }
       if (id == 'switch') {
         await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));

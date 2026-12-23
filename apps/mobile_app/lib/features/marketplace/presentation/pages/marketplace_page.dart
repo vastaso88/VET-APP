@@ -13,7 +13,6 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../../shared/widgets/pill_row.dart';
-import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/reference_location.dart';
@@ -37,6 +36,7 @@ import 'marketplace_map_page.dart';
 import 'my_listings_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// The user's position for distances: the Località preference (its mode
 /// decides between current position and residence), or null when neither
@@ -213,7 +213,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     final limited = !BillingDemoStore.instance.hasAccess;
     final canCreate = !limited && _restriction == null;
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.background,
       appBar: PageHeader(
         title: context.l10n.marketplacePageTitle,
         actions: [
@@ -353,12 +353,26 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       text: context.l10n.marketplaceEmptyFiltered,
                     )
                   else
-                    ...matches.map(
-                      (match) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: _ListingRow(match: match, onTap: () => _openListing(match)),
-                      ),
-                    ),
+                    LayoutBuilder(builder: (context, constraints) {
+                      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                      final columns = constraints.maxWidth >= 320 && scale <= 1.35 ? 2 : 1;
+                      final width = (constraints.maxWidth - (columns - 1) * AppSpacing.md) / columns;
+                      return Wrap(
+                        spacing: AppSpacing.md,
+                        runSpacing: AppSpacing.md,
+                        children: [
+                          for (var index = 0; index < matches.length; index++)
+                            SizedBox(
+                              width: width,
+                              child: _ListingRow(
+                                match: matches[index],
+                                onTap: () => _openListing(matches[index]),
+                                mint: index.isOdd,
+                              ),
+                            ),
+                        ],
+                      );
+                    }),
                 ],
               ),
             );
@@ -377,10 +391,11 @@ class _MarketplaceViewData {
 }
 
 class _ListingRow extends StatelessWidget {
-  const _ListingRow({required this.match, required this.onTap});
+  const _ListingRow({required this.match, required this.onTap, required this.mint});
 
   final ListingMatch match;
   final VoidCallback onTap;
+  final bool mint;
 
   @override
   Widget build(BuildContext context) {
@@ -391,27 +406,42 @@ class _ListingRow extends StatelessWidget {
       listingDistanceLabel(match.distanceMeters),
       if (listingPlaceLabel(listing) case final place?) place,
     ];
-    return DashboardListRow(
-      title: listing.title,
-      subtitle: details.join(' · '),
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-        child: SizedBox(
-          width: 52,
-          height: 52,
-          child: listing.photoUrls.isNotEmpty
-              ? ListingPhoto(url: listing.photoUrls.first)
-              : ColoredBox(
-                  color: AppColors.warning.withValues(alpha: 0.14),
-                  child: Icon(
-                    listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
-                    color: AppColors.warning,
-                  ),
-                ),
-        ),
-      ),
-      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+    return AppCard(
+      canvasStyle: mint ? CanvasCardStyle.mint : CanvasCardStyle.standard,
+      padding: const EdgeInsets.all(AppSpacing.md),
       onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.medium),
+                child: SizedBox(
+                  width: 52,
+                  height: 52,
+                  child: listing.photoUrls.isNotEmpty
+                      ? ListingPhoto(url: listing.photoUrls.first)
+                      : ColoredBox(
+                          color: AppColors.secondarySoft,
+                          child: Icon(
+                            listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
+                            color: AppColors.primary,
+                          ),
+                        ),
+                ),
+              ),
+              const Spacer(),
+              Icon(Icons.arrow_outward_rounded, color: AppColors.primary, size: 18),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpacing.xs),
+          Text(details.join(' · '), style: AppTextStyles.bodySmall),
+        ],
+      ),
     );
   }
 }

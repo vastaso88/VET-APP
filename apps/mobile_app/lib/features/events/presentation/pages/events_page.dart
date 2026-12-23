@@ -276,8 +276,8 @@ class _EventsPageState extends State<EventsPage> {
                       textAlign: TextAlign.center,
                     ),
                   ] else
-                    for (final event in visible) ...[
-                      _EventCard(event: event, launcher: widget.launcher),
+                    for (var index = 0; index < visible.length; index++) ...[
+                      _EventCard(event: visible[index], launcher: widget.launcher, featured: index == 0),
                       const SizedBox(height: AppSpacing.md),
                     ],
                   const SizedBox(height: AppSpacing.sm),
@@ -416,10 +416,11 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event, required this.launcher});
+  const _EventCard({required this.event, required this.launcher, required this.featured});
 
   final EventEntry event;
   final EventLinkLauncher launcher;
+  final bool featured;
 
   @override
   Widget build(BuildContext context) {
@@ -434,37 +435,45 @@ class _EventCard extends StatelessWidget {
     ];
 
     return AppCard(
-      canvasStyle: CanvasCardStyle.mint,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      canvasStyle: featured ? CanvasCardStyle.mint : CanvasCardStyle.row,
+      padding: const EdgeInsets.all(AppSpacing.md),
       onTap: url == null ? null : () => launcher(url),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  eventDateRangeLabel(event.startsOn, event.endsOn),
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: (featured ? AppTextStyles.title : AppTextStyles.body).copyWith(
+                        fontWeight: FontWeight.w700,
+                        decoration: cancelled ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      eventDateRangeLabel(event.startsOn, event.endsOn),
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
+                    ),
+                    if (cancelled || postponed) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      _Pill(
+                        label: cancelled ? context.l10n.eventsStatusCancelled : context.l10n.eventsStatusPostponed,
+                        danger: true,
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (cancelled || postponed) _Pill(
-                  label: cancelled
-                      ? context.l10n.eventsStatusCancelled
-                      : context.l10n.eventsStatusPostponed,
-                  danger: true,
-                ),
+              const SizedBox(width: AppSpacing.sm),
+              ExcludeSemantics(child: Icon(Icons.event_available_rounded,
+                size: featured ? 48 : 32, color: AppColors.primary)),
             ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            event.title,
-            style: AppTextStyles.title.copyWith(
-              decoration: cancelled ? TextDecoration.lineThrough : null,
-            ),
           ),
           if (place.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
