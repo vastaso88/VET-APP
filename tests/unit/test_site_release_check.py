@@ -1102,3 +1102,48 @@ def test_the_env_example_documents_the_per_language_names(build: ModuleType) -> 
     for lang in build.LANGS[1:]:
         for name in sorted(build._PER_LANGUAGE):
             assert f"QUOKKA_SITE_{name}_{lang.upper()}=" in example
+
+
+# --- Anchors without accents, and the security address in the privacy notice ---------------------
+
+
+def test_heading_anchors_have_no_accents() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "mdlite_under_test", _BUILD_PATH.parent / "mdlite.py"
+    )
+    assert spec and spec.loader
+    mdlite = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mdlite)
+
+    assert mdlite.slug("4. Wer die Daten erhält") == "4-wer-die-daten-erhalt"
+    assert mdlite.slug("3. Perché trattiamo i dati") == "3-perche-trattiamo-i-dati"
+    assert mdlite.slug("5. Transferts hors de l'UE/EEE") == "5-transferts-hors-de-l-ue-eee"
+    assert mdlite.slug("Größe und Maß") == "grosse-und-mass"
+    assert mdlite.slug("¿Qué datos? — ñandú") == "que-datos-nandu"
+    assert mdlite.slug("???") == "sezione"
+
+
+def test_the_privacy_notice_shows_the_contact_address_as_the_security_address_in_every_language(
+    build: ModuleType,
+) -> None:
+    spec = importlib.util.spec_from_file_location("site_build_real", _BUILD_PATH)
+    assert spec and spec.loader
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    for lang in real.LANGS:
+        lang_mod = real._load_lang(lang)
+        page = next(p for p in lang_mod.PAGES if p["slug"] == "privacy")
+        text, _ = real._legal_source(page, lang)
+        assert "[EMAIL_SICUREZZA]" not in text, lang
+        assert f"(mailto:{lang_mod.CONTACT_EMAIL})" in text, lang
+
+
+def test_a_substitution_does_not_change_the_fingerprint_of_the_italian_text() -> None:
+    spec = importlib.util.spec_from_file_location("site_build_real2", _BUILD_PATH)
+    assert spec and spec.loader
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    page = next(p for p in real._load_lang("it").PAGES if p["slug"] == "privacy")
+    assert real._legal_raw(page)[0] != real._legal_raw(page, subs=False)[0]
+    plain = real._legal_raw(page, subs=False)[0]
+    assert real.italian_fingerprint("privacy") == hashlib.sha256(plain.encode()).hexdigest()[:12]

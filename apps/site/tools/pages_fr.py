@@ -7,11 +7,12 @@ Formal «vous», as in the app; the emergency notice is the app's `emergencyNoti
 
 LANG = "fr"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"
+_MAIL = f"[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})"
 
 # «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
 # contatti approved (the legal pages wait for Normativa).
 REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
-LEGAL_RELEASED: dict[str, str] = {}
+LEGAL_RELEASED: dict[str, str] = {"privacy": "cae3890bfc8b"}
 
 UI = {
     "skip": "Aller au contenu",
@@ -124,6 +125,9 @@ PAGES = [
     {
         "slug": "privacy",
         "legal": True,
+        "md": "docs/compliance/sito/fr/02_informativa_fr.md",
+        "subs": {"[EMAIL_SICUREZZA]": _MAIL},
+        "toc": True,
         # Normativa 21/12: shown at the top once the translation is released
         "translation_note": "Traduction du texte italien du [DATA]. En cas de différences, le texte italien prévaut, sauf si la loi de votre pays vous accorde une protection plus étendue. Si vous constatez une différence, écrivez-nous.",
         "translation_link": True,

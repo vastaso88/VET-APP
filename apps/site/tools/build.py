@@ -87,7 +87,7 @@ def italian_fingerprint(slug: str) -> str:
     the pointer until it is realigned (Normativa, 21/12/2026)."""
     page = next(p for p in _load_lang(BASE_LANG).PAGES if p["slug"] == slug)
     if "md" in page:
-        text = _legal_raw(page)[0]
+        text = _legal_raw(page, subs=False)[0]  # the source text, before any substitution
     elif page.get("generated"):
         text = sources_page.INTRO  # only the opening is translated, never the entries
     else:
@@ -349,15 +349,18 @@ def _legal_source(page: dict[str, Any], lang: str = BASE_LANG) -> tuple[str, int
     return _fill(text, escape=False, lang=lang), first_line
 
 
-def _legal_raw(page: dict[str, Any]) -> tuple[str, int]:
-    """The publishable part of a docs/compliance text, before filling, and its first line."""
+def _legal_raw(page: dict[str, Any], *, subs: bool = True) -> tuple[str, int]:
+    """The publishable part of a docs/compliance text, before filling, and its first line.
+    `subs=False`: also before the page's own substitutions (what the fingerprint is made of,
+    so that writing an address or a link into a page never makes a translation out of date)."""
     raw = _md_file(page).read_text(encoding="utf-8")
     # Drop the draft header (before the first rule) and the reviewer notes (last section).
     header, text = raw.split("\n---\n", 1)
     first_line = header.count("\n") + 3
     text = text.split("\n## Note per il revisore", 1)[0].rstrip().rstrip("-").rstrip()
-    for old, new in page.get("subs", {}).items():
-        text = text.replace(old, new)
+    if subs:
+        for old, new in page.get("subs", {}).items():
+            text = text.replace(old, new)
     return text, first_line
 
 

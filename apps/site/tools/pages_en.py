@@ -16,11 +16,12 @@ to the Italian text. A released page opens with its "translation_note" (Normativ
 
 LANG = "en"
 CONTACT_EMAIL = "quokkaapp26@gmail.com"  # the same as pages_it.CONTACT_EMAIL (a test checks it)
+_MAIL = f"[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})"
 
 # «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
 # contatti approved (the legal pages wait for Normativa).
 REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
-LEGAL_RELEASED: dict[str, str] = {}
+LEGAL_RELEASED: dict[str, str] = {"privacy": "cae3890bfc8b"}
 
 UI = {
     "skip": "Skip to content",
@@ -135,6 +136,9 @@ PAGES = [
     {
         "slug": "privacy",
         "legal": True,
+        "md": "docs/compliance/sito/en/02_informativa_en.md",
+        "subs": {"[EMAIL_SICUREZZA]": _MAIL},
+        "toc": True,
         # Normativa 21/12: shown at the top once the translation is released
         "translation_note": "Translation of the Italian text of [DATA]. If there are differences, the Italian text prevails, unless the law of your country gives you greater protection. If you find a difference, write to us.",
         "translation_link": True,

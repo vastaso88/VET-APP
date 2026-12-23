@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 
 # What the legal workstream leaves open: [TITOLARE], [da verificare: ...], [in attesa del codice].
 PLACEHOLDER = re.compile(r"\[(?:[A-Z][A-Z0-9_]+|(?:da|in attesa|togliere)\b[^\]]*)\]")
@@ -20,8 +21,11 @@ _CODE = re.compile(r"`([^`]+)`")
 
 
 def slug(text: str) -> str:
-    text = re.sub(r"<[^>]+>", "", text).lower()
-    text = re.sub(r"[^a-z0-9àèéìòù]+", "-", text).strip("-")
+    text = re.sub(r"<[^>]+>", "", text).lower().replace("ß", "ss")
+    # accents go away (é -> e, ä -> a): an address without accents is easier to copy and share
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
     return text or "sezione"
 
 

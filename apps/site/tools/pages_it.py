@@ -162,7 +162,7 @@ PAGES = [
         "title": "Informativa sulla privacy",
         "description": "Quali dati personali tratta Quokka, perché, con chi li condivide e quali sono i tuoi diritti.",
         "md": "docs/compliance/it/02_informativa_privacy_it.md",
-        "subs": _URLS,
+        "subs": {**_URLS, "[EMAIL_SICUREZZA]": _MAIL},
         "toc": True,
     },
     {
