@@ -49,6 +49,7 @@ def _safe_path(root: Path, relative: Path) -> Path:
     if (
         relative.is_absolute()
         or relative.drive
+        or relative.root  # "/tmp/x" on Windows: rooted but not absolute
         or any(
             part == ".." or part.startswith(".") or any(ord(char) < 32 for char in part)
             for part in relative.parts
