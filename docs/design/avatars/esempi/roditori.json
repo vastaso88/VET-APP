@@ -1,0 +1,163 @@
+[
+  {
+    "schemaVersion": 3,
+    "catalogVersion": "rodent.1",
+    "species": "rodent",
+    "body": "hamster",
+    "head": "pouch",
+    "fur": "short",
+    "ears": {
+      "right": {
+        "shape": "cup",
+        "notch": false,
+        "tone": "#926149"
+      },
+      "left": {
+        "shape": "cup",
+        "notch": false,
+        "tone": "#926149"
+      }
+    },
+    "eyes": {
+      "right": "deep_sage",
+      "left": "deep_sage"
+    },
+    "coat": {
+      "base": "#d79b5d",
+      "accent": "paper",
+      "bib": "slim",
+      "blaze": "wide",
+      "marks": [
+        {
+          "shape": "half_muzzle",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        },
+        {
+          "shape": "half_muzzle",
+          "side": "right",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "nub",
+      "tone": "#d79b5d",
+      "tip": "solid"
+    },
+    "proportions": {
+      "height": 100,
+      "width": 100,
+      "head": 100
+    }
+  },
+  {
+    "schemaVersion": 3,
+    "catalogVersion": "rodent.1",
+    "species": "rodent",
+    "body": "cavy",
+    "head": "pouch",
+    "fur": "long",
+    "ears": {
+      "right": {
+        "shape": "petal",
+        "notch": false,
+        "tone": "#593b31"
+      },
+      "left": {
+        "shape": "petal",
+        "notch": false,
+        "tone": "#593b31"
+      }
+    },
+    "eyes": {
+      "right": "deep_sage",
+      "left": "deep_sage"
+    },
+    "coat": {
+      "base": "paper",
+      "accent": "#935039",
+      "bib": "none",
+      "blaze": "none",
+      "marks": [
+        {
+          "shape": "eye_patch",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        },
+        {
+          "shape": "flank_oval",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "absent",
+      "tone": "paper",
+      "tip": "solid"
+    },
+    "proportions": {
+      "height": 100,
+      "width": 100,
+      "head": 100
+    }
+  },
+  {
+    "schemaVersion": 3,
+    "catalogVersion": "rodent.1",
+    "species": "rodent",
+    "body": "mouse",
+    "head": "fine",
+    "fur": "short",
+    "ears": {
+      "right": {
+        "shape": "disc",
+        "notch": false,
+        "tone": "#79747a"
+      },
+      "left": {
+        "shape": "disc",
+        "notch": false,
+        "tone": "#79747a"
+      }
+    },
+    "eyes": {
+      "right": "deep_sage",
+      "left": "deep_sage"
+    },
+    "coat": {
+      "base": "#79747a",
+      "accent": "#f0d7bc",
+      "bib": "slim",
+      "blaze": "thin",
+      "marks": [
+        {
+          "shape": "sock",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "thread",
+      "tone": "#cb9282",
+      "tip": "solid"
+    },
+    "proportions": {
+      "height": 100,
+      "width": 100,
+      "head": 100
+    }
+  }
+]

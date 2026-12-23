@@ -149,7 +149,7 @@ test('ACT-04 • ordered takeoff, landing and species-specific grooming',()=>{
 
 test('AUTO-01 • recent actions and consecutive bursts excluded across all temperaments',async()=>{
   const {createDirector,temperaments}=await import('#lab/director');
-  for(const species of ['dog','cat']) {
+  for(const species of ['dog','cat','rabbit','rodent']) {
     const counts=[];
     for (const index of temperaments.keys()) {
       let seed=123;

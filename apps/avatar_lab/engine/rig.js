@@ -167,9 +167,14 @@ export function inspect(svg, pet, options) {
       add('hindPaw'+id,'haunch'+id);
     }
   }
-  add('tail.base','pelvis',true);
-  add('tail.mid','tail.base',true,tailPoint(129,-38),'tail.base');
-  add('tail.tip','tail.mid',false,tailPoint(...tailEnds[pet.tail.shape]),'tail.base');
+  if (pet.tail.shape!=='absent') add('tail.base','pelvis',true);
+  if (!svg.hasAttribute('data-small')) {
+    add('tail.mid','tail.base',true,tailPoint(129,-38),'tail.base');
+    add('tail.tip','tail.mid',false,tailPoint(...tailEnds[pet.tail.shape]),'tail.base');
+  } else if (pet.tail.shape==='thread') {
+    add('tail.mid','tail.base',true,()=>[100,16],'tail.base');
+    add('tail.tip','tail.mid',false,()=>[117,-76],'tail.base');
+  }
   return ({sweep,tip}) => {
     // Read the live hierarchy only when the inspector is active.
     const inverse = svg.getCTM().inverse();

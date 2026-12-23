@@ -350,3 +350,18 @@ select { background:var(--surface); max-width:100% }
 @media (max-width:610px) {
   #stage:not(.expanded) #figure:has([data-profile]) { top:max(32px,10%) }
 }
+.species { max-width:100% }
+.species button { padding-inline:10px; gap:5px }
+@media (max-width:1180px) {
+  .models h2 { display:none }
+  .species { flex:1; justify-content:space-between }
+  .species button { flex:1; padding-inline:6px }
+}
+@media (max-width:610px) {
+  .species { width:100%; flex:auto }
+  .species .icon { display:none }
+  .species button { padding-inline:4px; font-size:13px }
+}
+@media (max-width:610px) {
+  #stage:not(.expanded) #figure:has([data-small]) { top:max(40px,10%) }
+}

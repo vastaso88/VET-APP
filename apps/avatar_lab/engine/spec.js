@@ -77,10 +77,29 @@ export function colorSchema(source) {
   schema.title='Quokka · Avatar v3 · '+species.const;
   const tone={type:'string',pattern:'^(ink|paper|#[0-9a-fA-F]{6})$'};
   coat.properties.base=tail.properties.tone=tone;
-  if (species.const==='dog') for (const side of sides) ears.properties[side].properties.tone=tone;
+  if (species.const!=='cat') for (const side of sides) ears.properties[side].properties.tone=tone;
   coat.required.push('accent');
   coat.properties.accent={type:'string',pattern:'^(auto|ink|paper|#[0-9a-fA-F]{6})$'};
   return schema;
+}
+
+export const smallParts = {
+  rabbit:{bodies:['dwarf','lop','lion'],heads:['button','full','mane'],ears:['spoon','lance','pendant']},
+  rodent:{bodies:['hamster','cavy','mouse'],heads:['pouch','fine'],ears:['cup','petal','disc']}
+};
+export const smallTails = {dwarf:'cotton',lop:'cotton',lion:'cotton',hamster:'nub',cavy:'absent',mouse:'thread'};
+export const isSmall = species => Object.hasOwn(smallParts,species);
+
+export function smallSchema(source,species) {
+  const schema=dogSchema(source);
+  const fields=schema.properties, catalog=smallParts[species];
+  fields.species.const=species;
+  fields.catalogVersion.const=species+'.1';
+  fields.body.enum=catalog.bodies;
+  fields.head.enum=catalog.heads;
+  for (const side of sides) fields.ears.properties[side].properties.shape.enum=catalog.ears;
+  fields.tail.properties.shape.enum=[...new Set(catalog.bodies.map(body=>smallTails[body]))];
+  return colorSchema(schema);
 }
 
 export function setTone(pet,field,value) {
@@ -103,13 +122,16 @@ export function setTone(pet,field,value) {
 
 export function resolve(value, schema) {
   let definition = schema;
-  if (value?.schemaVersion === 2) definition=proportionSchema(schema,2);
-  if (value?.schemaVersion === 3) definition=colorSchema(schema);
+  if (schema.properties.schemaVersion.const === 3) definition=schema;
+  else if (value?.schemaVersion === 2) definition=proportionSchema(schema,2);
+  else if (value?.schemaVersion === 3) definition=colorSchema(schema);
   const spec = readField(value, definition, 'Avatar');
   const {marks, bib} = spec.coat;
+  if (isSmall(spec.species) && spec.tail.shape!==smallTails[spec.body])
+    throw new Error('Composizione · Coda incompatibile con la corporatura');
   if (new Set(marks.map(markKey)).size !== marks.length)
     throw new Error('Composizione · Segno già presente su questo lato');
-  if (spec.fur === 'short' && (bib === 'ruff' || spec.head === 'tufted'))
+  if (spec.fur === 'short' && (bib === 'ruff' || ['tufted','mane'].includes(spec.head)))
     throw new Error('Composizione · Gorgiera e guance a ciuffi richiedono il pelo lungo');
   marks.sort((a, b) => markKey(a) < markKey(b) ? -1 : 1);
   return spec;
@@ -129,23 +151,31 @@ export function randomPet(presets, random = Math.random) {
   const pick = list => list[Math.floor(random() * list.length)];
   const pet = structuredClone(pick(presets));
   const dog = pet.species === 'dog';
-  pet.body = pick(presets).body;
+  const small=isSmall(pet.species);
+  if (!small) pet.body = pick(presets).body;
   pet.fur = pick(['long', 'short']);
-  pet.head = dog ? pick(dogParts.heads) : pick(pet.fur === 'long' ? ['round', 'tufted', 'wedge'] : ['round', 'wedge']);
+  if (small) {
+    const choices=smallParts[pet.species];
+    pet.head=pick(choices.heads.filter(h=>h!=='mane' || pet.fur==='long'));
+    const shape=pick(choices.ears);
+    for(const side of sides) Object.assign(pet.ears[side],{shape,notch:random()<.08});
+    setTone(pet,'coat.base',pick(['#b5ada4','#593b31','#dba569','#767c82','#926149','ink','paper']));
+    pet.coat.accent='auto';
+  } else pet.head = dog ? pick(dogParts.heads) : pick(pet.fur === 'long' ? ['round', 'tufted', 'wedge'] : ['round', 'wedge']);
   pet.coat.bib = pick(pet.fur === 'long' ? ['ruff', 'slim', 'none'] : ['slim', 'none']);
-  pet.coat.base = pick(['paper', 'ink']);
+  if (!small) pet.coat.base = pick(['paper', 'ink']);
   pet.coat.blaze = pick(['none', 'thin', 'wide']);
   pet.coat.marks = [];
   const dogEar = dog && pick(dogParts.ears);
   for (const side of sides) {
     pet.eyes[side] = pick(['sage', 'deep_sage']);
-    pet.ears[side] = dog
+    if (!small) pet.ears[side] = dog
       ? {shape: dogEar, notch: random() < .08, tone: pick([pet.coat.base, 'ink'])}
       : {shape: pick(['round', 'high', 'short']), notch: random() < .15};
     for (const shape of shapes) {
       if (random() < .3) pet.coat.marks.push({shape, side, x: pick([-6,0,6]), y: 0, scale: pick([90,100,110])});
     }
   }
-  pet.tail = structuredClone(pick(presets).tail);
+  if (!small) pet.tail = structuredClone(pick(presets).tail);
   return pet;
 }

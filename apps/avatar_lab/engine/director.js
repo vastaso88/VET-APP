@@ -22,7 +22,7 @@ export function createDirector(random=Math.random) {
     for (const [key,frequencies] of Object.entries(weights)) {
       if (recent.includes(key) || (intense(key) && intense(recent.at(-1)))) continue;
       if (!recent.length && !['walk','run','jump','groom','play'].includes(key)) continue;
-      const favourite=species==='dog' ? 'play' : 'groom';
+      const favourite={dog:'play',cat:'groom',rabbit:'walk',rodent:'roll'}[species];
       total+=frequencies[temperament]*(key===favourite?1.5:1);
       choices.push({key,limit:total});
     }

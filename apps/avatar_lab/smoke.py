@@ -542,6 +542,67 @@ def colors(page: Page) -> None:
         page.reload()
 
 
+def small_animals(page: Page) -> None:
+    for species in ["rabbit", "rodent"]:
+        page.click(f'#canvas [data-species="{species}"]')
+        assert page.locator("#figure svg[data-small]").count() == 1
+        assert page.inner_text('[data-clip="cuddle"]') == "Rosicchia"
+        for index in range(3):
+            page.click(f'[data-base="{index}"]')
+            page.click("[data-tab=rig]")
+            page.check("[data-inspect=bones]")
+            page.check("[data-inspect=pivots]")
+            pivots = [5, 4, 6][index] if species == "rodent" else 5
+            assert page.locator("#figure [data-overlay] circle").count() == pivots
+            for key, t in [("run", 0.21), ("jump", 1.37), ("groom", 2.4), ("cuddle", 1.55)]:
+                page.select_option("#clip", key)
+                page.eval_on_selector(
+                    "#timeline", "(e,t)=>{e.value=t;e.dispatchEvent(new Event('input'))}", t
+                )
+                assert page.get_attribute("#sound", "hidden") is not None
+                assert not page.locator("#figure svg").evaluate(
+                    "svg=>/NaN|undefined|Infinity/.test(svg.outerHTML)"
+                )
+                if key == "cuddle":
+                    assert page.get_attribute("#figure [data-sprig]", "opacity") == "1"
+            page.click("[data-action=restore]")
+            if species == "rodent" and index == 1:
+                assert not page.locator('#figure [data-part="tail.base"]').count()
+                page.click("[data-tab=coat]")
+                assert not page.locator('[data-color="tail.tone"]').count()
+        page.click("[data-tab=face]")
+        page.click('[data-field="ears.right.tone"][title="Miele"]')
+        page.click("[data-tab=coat]")
+        page.click('[data-field="coat.base"][title="Fulvo"]')
+        page.click("#save")
+        page.click("#reset")
+        page.click("#library")
+        page.locator("[data-load]").first.click()
+        page.click("#files")
+        saved = json.loads(page.input_value("#json"))
+        assert saved["species"] == species and saved["coat"]["base"] == "#c56e37"
+        assert saved["ears"]["right"]["tone"] == "#dba569"
+        page.click("#close")
+        page.click("#compare")
+        page.wait_for_function("!document.getElementById('message').textContent")
+        page.locator("#board").screenshot(path=OUT / f"{species}.png")
+        page.select_option("[data-slot='1']", label="Cane · Atletico")
+        page.select_option("[data-slot='2']", label="Gatto · Robusto")
+        page.select_option("#clip", "groom")
+        assert page.locator(".study svg[data-small]").count() == 1
+        assert page.locator(".study svg[data-profile]").count() == 2
+        page.click("#edit")
+        page.click("#random")
+        page.click("#undo")
+        page.click("#auto")
+        page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0.1")
+        page.click("#play")
+        responsive(page)
+        page.set_viewport_size({"width": 1440, "height": 920})
+        page.reload()
+    page.evaluate("localStorage.clear()")
+
+
 def responsive(page: Page) -> None:
     for width in [320, 339, 390, 430, 768, 1024]:
         page.set_viewport_size({"width": width, "height": 844})
@@ -578,6 +639,7 @@ def main() -> None:
         activities(page)
         dogs(page)
         colors(page)
+        small_animals(page)
         page.click('#canvas [data-species="cat"]')
         editor(page)
         compare(page)
@@ -595,9 +657,15 @@ def main() -> None:
         page.select_option("#clip", "life")
         page.click("#play")
         page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0")
+        page.goto("about:blank")
+        page.set_content((OUT / "piccoli.html").read_text())
+        page.wait_for_selector('#canvas [data-species="rabbit"][aria-pressed="true"]')
+        page.click('#canvas [data-species="rodent"]')
+        page.click('[data-clip="cuddle"]')
+        page.wait_for_selector('#figure [data-sprig][opacity="1"]')
         assert not errors, errors[:4]
         browser.close()
-        print("OK • dog + cat, JSON, storage, drag, undo/redo, anatomy, themes and sizes")
+        print("OK • four catalogs, JSON, storage, drag, undo/redo, anatomy, themes and sizes")
 
 
 if __name__ == "__main__":

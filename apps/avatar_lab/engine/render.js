@@ -1,3 +1,5 @@
+import {isSmall} from '#lab/spec';
+import {renderSmall} from '#lab/small';
 import {sit, direction, suffix} from '#lab/anatomy';
 import * as feline from '#lab/geometry';
 import * as canine from '#lab/dog';
@@ -27,6 +29,7 @@ function muzzle(small, custom) {
 
 // A caller provides a distinct internal prefix for each instance in one DOM.
 export function render(pet, prefix, {portrait = false, size = 512, guides = false} = {}) {
+  if (isSmall(pet.species)) return renderSmall(pet,prefix,{portrait,size,guides});
   const dog = pet.species === 'dog';
   const geometry = dog ? canine : feline;
   const {skull, ear, tails, torso, foreleg, legLines, bibs, blazes} = geometry;

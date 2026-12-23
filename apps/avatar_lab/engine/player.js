@@ -5,6 +5,8 @@ import {bindProfile} from '#lab/profile';
 import {clips, sample, smooth} from '#lab/motion';
 import {bindRig, inspect, layers} from '#lab/rig';
 import {createDirector,temperaments} from '#lab/director';
+import {isSmall} from '#lab/spec';
+import {bindSmall,smallPose} from '#lab/small-motion';
 import {icon} from '#lab/icons';
 
 const $ = id => document.getElementById(id);
@@ -32,14 +34,22 @@ export function createPlayer() {
     clip.value=choice.key;
     rate=choice.rate;
   }
-  if (automatic) choose();
+
   const sound = purrControl($('sound'));
   function labels() {
     const cats = targets.filter(scene=>scene.pet.species==='cat').length;
-    const label = cats===0 ? 'Coccole' : cats===targets.length ? 'Fusa' : 'Fusa e coccole';
-    clip.querySelector('[value=cuddle]').textContent = label;
+    const count=targets.filter(scene=>isSmall(scene.pet.species)).length;
+    const mixed=count>0 && count<targets.length;
+    const label=cats===0?'Coccole':cats===targets.length?'Fusa':'Fusa e coccole';
+    const titles=mixed ? {roll:'Rotola / annusa',cuddle:'Pausa',play:'Gioco / esplorazione'} :
+      count ? {roll:'Annusa',cuddle:'Rosicchia',play:'Esplora',walk:targets.every(t=>t.pet.species==='rabbit')?'Saltelli':'Passo'} :
+      {cuddle:label};
+    for (const name of ['roll','cuddle','play','walk','tail_flick'])
+      clip.querySelector('[value='+name+']').textContent=titles[name] ?? (actions[name]??clips[name]).label;
+    if (targets.every(t=>t.pet.body==='cavy')) clip.querySelector('[value=tail_flick]').textContent='Nasino';
     for (const key of $('shortcuts').children) {
-      if (key.dataset.clip==='cuddle') key.textContent=cats?'Fusa':'Coccole';
+      if (key.dataset.clip==='cuddle') key.textContent=count?(mixed?'Pausa':'Rosicchia'):cats?'Fusa':'Coccole';
+      if (key.dataset.clip==='roll') key.textContent=count?(mixed?'Gesto':'Annusa'):'Rotola';
       key.ariaPressed = String(key.id==='auto' ? automatic : clip.value===key.dataset.clip);
     }
     loop.disabled=automatic;
@@ -56,20 +66,20 @@ export function createPlayer() {
       scene.svg = fresh;
     }
     scene.active = active;
-    scene.apply = (active ? bindProfile : bindRig)(scene.svg,scene.pet);
+    scene.apply = (isSmall(scene.pet.species) ? bindSmall : active ? bindProfile : bindRig)(scene.svg,scene.pet);
     scene.overlay = inspect(scene.svg,scene.pet,options);
   }
   function paint() {
     for (const scene of targets) {
       const species = scene.pet.species;
       bind(scene);
-      const pose = (scene.active ? action : sample)(clip.value,time,species);
+      const pose = isSmall(species) ? smallPose(scene.pet,clip.value,time) : (scene.active ? action : sample)(clip.value,time,species);
       if (transition) {
-        const previous = transition[species];
+        const previous = transition[species] ?? pose;
         const weight = 1-smooth(transition.elapsed/transition.duration);
         for (const key of new Set([...Object.keys(pose),...Object.keys(previous)])) {
           if (key==='ball') continue;
-          if (key==='phase') pose.phase = pose.phase ?? previous.phase;
+          if (key==='phase' || key==='cycle') pose[key] ??= previous[key];
           else pose[key] = (previous[key]??0)*weight+(pose[key]??0)*(1-weight);
         }
       }
@@ -141,8 +151,7 @@ export function createPlayer() {
     labels();
     transition = null;
     if (playing && !reduced.matches && time > 0 && targets[0]?.active === (clip.value in actions)) {
-      const pose = targets[0].pose;
-      transition = {elapsed:0, duration:targets[0].active ? .38 : .16, dog:pose, cat:pose};
+      transition = {elapsed:0, duration:targets[0].active ? .38 : .16};
       for (const target of targets) transition[target.pet.species] = target.pose;
     }
     time = 0;
@@ -190,10 +199,12 @@ export function createPlayer() {
   }
   function mount(container,pets) {
     const drawings = container.querySelectorAll('#figure > svg, .study > svg');
+    const initial=!targets.length;
     targets = pets.map((pet,i) => {
       const svg = drawings[i];
       return {svg,pet,original:svg.cloneNode(true)};
     });
+    if (initial && automatic) { choose(); timeline.max=duration(); }
     labels();
     paint();
     observer.disconnect();

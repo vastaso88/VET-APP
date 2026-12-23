@@ -1,10 +1,15 @@
-import {standard, sides, shapes, markKey, dogParts} from '#lab/spec';
+import {standard, sides, shapes, markKey, dogParts, smallParts, isSmall} from '#lab/spec';
 import {tails, heads} from '#lab/geometry';
 import * as dogArt from '#lab/dog';
 import {furColor, markColor} from '#lab/materials';
 import {icon} from '#lab/icons';
 
-export const names = {dog:'Cane', cat:'Gatto',
+export const names = {
+  rabbit:'Coniglio', rodent:'Roditore', dwarf:'Nano', lop:'Ariete', lion:'Testa di leone',
+  hamster:'Criceto', cavy:'Cavia', mouse:'Topo', button:'Corto', full:'Pieno', mane:'Criniera',
+  pouch:'Guance piene', fine:'Affusolato', spoon:'Corte', lance:'Lunghe', pendant:'Pendenti',
+  cup:'A coppa', petal:'Ripiegate', disc:'Tonde',
+  dog:'Cane', cat:'Gatto',
   athletic: 'Atletico', low: 'Compatto', powerful: 'Massiccio',
   tapered: 'Allungato', broad: 'Largo', shepherd: 'A cuneo',
   drop: 'Pendulo', upright: 'Eretto', folded: 'Piegato',
@@ -30,15 +35,15 @@ function sample(field, key) {
   function art(view, d) {
     return `<svg class="sample" aria-hidden="true" viewBox="${view}"><path fill="currentColor" d="${d}"/></svg>`;
   }
-  if (field === 'body') return art('0 0 80 68', silhouettes[key] ?? dogSilhouettes[key]);
+  if (field === 'body' && (silhouettes[key] || dogSilhouettes[key])) return art('0 0 80 68', silhouettes[key] ?? dogSilhouettes[key]);
   if (field === 'tail.shape') return art('-15 -175 220 225', (tails[key] ?? dogArt.tails[key]).path);
-  if (field === 'head') return art('-122 -95 244 190', heads[key] ?? dogArt.heads[key]);
+  if (field === 'head' && (heads[key] || dogArt.heads[key])) return art('-122 -95 244 190', heads[key] ?? dogArt.heads[key]);
   if (field === 'fur') return icon(key);
   if (['paper', 'ink', 'sage', 'deep_sage'].includes(key)) return `<i class="${key}"></i>`;
   return '';
 }
 function choice(title, field, keys, selected, labels = {}) {
-  const visual = ['body', 'tail.shape', 'head'].includes(field);
+  const visual = ['body','tail.shape','head'].includes(field) && !!sample(field,keys[0]);
   const items = keys.map(key =>
     `<button data-field="${field}" data-key="${key}" aria-pressed="${selected === key}">
       ${sample(field,key)}${labels[key] ?? names[key]}</button>`).join('');
@@ -76,22 +81,24 @@ function sidePicker(side, animal) {
 export function controls(pet, tab, side, selected) {
   const {coat, tail, species} = pet;
   const dog = species === 'dog';
+  const parts=isSmall(species) ? smallParts[species] : dog ? dogParts : null;
   const animal = names[species].toLowerCase();
   if (tab === 'body') {
     const {height, width, head} = pet.proportions ?? standard;
-    return choice('Corporatura', 'body', dog ? dogParts.bodies : Object.keys(silhouettes), pet.body) +
+    const build=choice(species==='rodent'?'Tipo di roditore':'Corporatura','body',parts?.bodies ?? Object.keys(silhouettes),pet.body);
+    return build +
       choice('Pelo', 'fur', ['short','long'], pet.fur) +
       `<fieldset><legend>Proporzioni</legend><button data-action="defaults" title="Ripristina proporzioni">${icon('reset')}</button>
       ${slider('Altezza','height',height)}${slider('Larghezza','width',width)}${slider('Testa','head',head)}</fieldset>` +
-      choice('Forma della coda', 'tail.shape', dog ? dogParts.tails : Object.keys(tails), tail.shape);
+      (isSmall(species) ? '' : choice('Forma della coda', 'tail.shape', dog ? dogParts.tails : Object.keys(tails), tail.shape));
   }
   if (tab === 'face') {
-    return choice('Forma del muso', 'head', dog ? dogParts.heads : Object.keys(heads), pet.head) +
+    return choice('Forma del muso', 'head', parts?.heads ?? Object.keys(heads), pet.head) +
       sidePicker(side, animal) +
-      choice('Orecchio', 'ears.'+side+'.shape', dog ? dogParts.ears : ['high','round','short'], pet.ears[side].shape,
+      choice('Orecchio', 'ears.'+side+'.shape', parts?.ears ?? ['high','round','short'], pet.ears[side].shape,
         {high:'Alto', round:'Arrotondato'}) +
       `<label><input type="checkbox" id="notch" ${pet.ears[side].notch ? 'checked' : ''}> Tacca sul bordo</label>` +
-      (dog ? palette('Colore dell’orecchio', 'ears.'+side+'.tone', pet.ears[side].tone) : '') +
+      (parts ? palette('Colore dell’orecchio', 'ears.'+side+'.tone', pet.ears[side].tone) : '') +
       choice('Iride', 'eyes.'+side, ['sage','deep_sage'], pet.eyes[side]) +
       '<button class="outline" data-action="both">Applica a entrambi i lati…</button>';
   }
@@ -100,8 +107,8 @@ export function controls(pet, tab, side, selected) {
       palette('Macchie, petto e lista', 'coat.accent', coat.accent ?? 'auto', markColor(coat)) +
       choice('Petto', 'coat.bib', ['none','slim','ruff'], coat.bib) +
       choice('Lista frontale', 'coat.blaze', ['none','thin','wide'], coat.blaze) +
-      palette('Colore della coda', 'tail.tone', tail.tone) +
-      choice('Punta della coda', 'tail.tip', ['solid','contrast'], tail.tip);
+      (tail.shape==='absent' ? '' : palette('Colore della coda', 'tail.tone', tail.tone) +
+      choice('Punta della coda', 'tail.tip', ['solid','contrast'], tail.tip));
   }
   const mark = coat.marks.find(m => markKey(m) === selected);
   const list = coat.marks.map(m =>

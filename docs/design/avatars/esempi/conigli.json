@@ -1,0 +1,163 @@
+[
+  {
+    "schemaVersion": 3,
+    "catalogVersion": "rabbit.1",
+    "species": "rabbit",
+    "body": "dwarf",
+    "head": "button",
+    "fur": "short",
+    "ears": {
+      "right": {
+        "shape": "spoon",
+        "notch": false,
+        "tone": "#926149"
+      },
+      "left": {
+        "shape": "spoon",
+        "notch": false,
+        "tone": "#926149"
+      }
+    },
+    "eyes": {
+      "right": "deep_sage",
+      "left": "deep_sage"
+    },
+    "coat": {
+      "base": "#b57c52",
+      "accent": "paper",
+      "bib": "slim",
+      "blaze": "thin",
+      "marks": [
+        {
+          "shape": "sock",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        },
+        {
+          "shape": "sock",
+          "side": "right",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "cotton",
+      "tone": "paper",
+      "tip": "solid"
+    },
+    "proportions": {
+      "height": 100,
+      "width": 100,
+      "head": 100
+    }
+  },
+  {
+    "schemaVersion": 3,
+    "catalogVersion": "rabbit.1",
+    "species": "rabbit",
+    "body": "lop",
+    "head": "full",
+    "fur": "short",
+    "ears": {
+      "right": {
+        "shape": "pendant",
+        "notch": false,
+        "tone": "#59463c"
+      },
+      "left": {
+        "shape": "pendant",
+        "notch": false,
+        "tone": "#59463c"
+      }
+    },
+    "eyes": {
+      "right": "deep_sage",
+      "left": "deep_sage"
+    },
+    "coat": {
+      "base": "paper",
+      "accent": "#59463c",
+      "bib": "none",
+      "blaze": "none",
+      "marks": [
+        {
+          "shape": "eye_patch",
+          "side": "right",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        },
+        {
+          "shape": "flank_oval",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "cotton",
+      "tone": "paper",
+      "tip": "solid"
+    },
+    "proportions": {
+      "height": 100,
+      "width": 100,
+      "head": 100
+    }
+  },
+  {
+    "schemaVersion": 3,
+    "catalogVersion": "rabbit.1",
+    "species": "rabbit",
+    "body": "lion",
+    "head": "mane",
+    "fur": "long",
+    "ears": {
+      "right": {
+        "shape": "lance",
+        "notch": false,
+        "tone": "#777c84"
+      },
+      "left": {
+        "shape": "lance",
+        "notch": false,
+        "tone": "#777c84"
+      }
+    },
+    "eyes": {
+      "right": "deep_sage",
+      "left": "deep_sage"
+    },
+    "coat": {
+      "base": "#777c84",
+      "accent": "#f3d9b2",
+      "bib": "ruff",
+      "blaze": "wide",
+      "marks": [
+        {
+          "shape": "sock",
+          "side": "left",
+          "x": 0,
+          "y": 0,
+          "scale": 100
+        }
+      ]
+    },
+    "tail": {
+      "shape": "cotton",
+      "tone": "paper",
+      "tip": "solid"
+    },
+    "proportions": {
+      "height": 100,
+      "width": 100,
+      "head": 100
+    }
+  }
+]

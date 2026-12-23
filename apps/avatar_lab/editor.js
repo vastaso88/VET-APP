@@ -1,19 +1,20 @@
 import {createPlayer} from '#lab/player';
-import {resolve, dogSchema, clamp, randomPet, markKey, resize, setTone} from '#lab/spec';
+import {resolve, dogSchema, smallSchema, isSmall, smallTails, clamp, randomPet, markKey, resize, setTone} from '#lab/spec';
 import {render} from '#lab/render';
 import {controls, names, availableMarks} from '#lab/controls';
 import {icon} from '#lab/icons';
 
 const $ = id => document.getElementById(id);
-const {cats, dogs, schema} = JSON.parse($('catalog').textContent);
-const canine = dogSchema(schema);
-const validate = spec => resolve(spec, spec?.species === 'dog' ? canine : schema);
+const {cats, dogs, rabbits, rodents, schema} = JSON.parse($('catalog').textContent);
+const schemas = new Map([['cat',schema],['dog',dogSchema(schema)],
+  ['rabbit',smallSchema(schema,'rabbit')],['rodent',smallSchema(schema,'rodent')]]);
+const validate = spec => resolve(spec, schemas.get(spec?.species) ?? schema);
 
 function workspace(recipes) {
   const presets = recipes.map(validate);
   return {presets, state:{pet:presets[0], base:0}, historyBack:[], historyForward:[], slots:[0,1,2]};
 }
-const sessions = {cat:workspace(cats), dog:workspace(dogs)};
+const sessions = {cat:workspace(cats), dog:workspace(dogs), rabbit:workspace(rabbits), rodent:workspace(rodents)};
 let session;
 let tab = 'body', side = 'right', selected, zoom = 100;
 let transaction, drag, toastTimer, pan;
@@ -65,7 +66,7 @@ function switchSpecies(species) {
     <span>${names[pet.body]}<small>Pelo ${names[pet.fur].toLowerCase()}</small></span>${icon('check')}</button>`).join('');
   const [body, face] = $('tabs').children;
   body.innerHTML = icon(species) + 'Corpo';
-  face.innerHTML = icon(species === 'dog' ? 'dogFace' : 'face') + 'Muso';
+  face.innerHTML = icon(species === 'cat' ? 'face' : species+'Face') + 'Muso';
   refresh();
   if ($('workbench').hidden) compare();
 }
@@ -162,11 +163,23 @@ function selectField(field, value) {
   const keys = field.split('.');
   const last = keys.pop();
   keys.reduce((obj,k) => obj[k],pet)[last] = value;
-  if (pet.fur === 'short' && (pet.head === 'tufted' || pet.coat.bib === 'ruff')) {
+  if (field==='body' && isSmall(pet.species)) {
+    const model=session.presets.find(item=>item.body===value);
+    if (value===session.state.pet.body) return;
+    pet.tail.shape=smallTails[value];
+    if (pet.species==='rodent') {
+      pet.head=model.head;
+      pet.tail.tone=model.tail.tone;
+      for(const side of ['left','right']) pet.ears[side].shape=model.ears[side].shape;
+    }
+  }
+  if (pet.fur === 'short' && (['tufted','mane'].includes(pet.head) || pet.coat.bib === 'ruff')) {
     if (field === 'fur') {
+      if (pet.head === 'mane') pet.head='full';
       if (pet.head === 'tufted') pet.head = 'round';
       if (pet.coat.bib === 'ruff') pet.coat.bib = 'slim';
-      const notice = pet.species === 'dog' ? 'Con il pelo corto la gorgiera diventerà un petto sottile.' :
+      const notice = isSmall(pet.species) ? 'Con il pelo corto verranno rimossi la criniera o il collare di pelo, se presenti.' :
+        pet.species === 'dog' ? 'Con il pelo corto la gorgiera diventerà un petto sottile.' :
         'Il pelo corto sostituirà i ciuffi con un muso rotondo e la gorgiera con un petto sottile, se presenti.';
       confirmChange(notice, () => setPet(pet));
     } else {
@@ -390,7 +403,7 @@ function download(text, type, extension) {
 $('vector').onclick = () => download(render(session.state.pet, 'quokka'), 'image/svg+xml', 'svg');
 $('files').onclick = () => {
   modal('Configurazione JSON', `
-    <p>Esporta la bozza dell’editor oppure importa un cane (dog.1) o un gatto (cat.1).</p>
+    <p>Esporta la bozza dell’editor oppure importa un cane, un gatto, un coniglio o un roditore.</p>
     <button class="primary" id="download">${icon('download')}Esporta JSON</button>
     <label class="outline">Importa da file<input id="file" type="file" accept=".json,application/json"></label>
     <textarea id="json" aria-label="Configurazione JSON" maxlength="16384" spellcheck="false"></textarea>
@@ -418,12 +431,12 @@ $('files').onclick = () => {
 function compare() {
   let saved = [];
   try { saved = readSaved(); } catch { announce('Archivio locale non disponibile.'); }
-  const other = session.state.pet.species === 'dog' ? sessions.cat : sessions.dog;
-  const builtins = [...session.presets,session.state.pet,...other.presets,other.state.pet];
+  const groups = [session,...Object.values(sessions).filter(group=>group!==session)];
+  const builtins = groups.flatMap(group=>[...group.presets,group.state.pet]);
   const options = [...builtins,...saved];
   const labels = options.map((item, i) => {
     const species = names[item.species];
-    if (i === session.presets.length || i === builtins.length-1) return 'Bozza · ' + species;
+    if (i<builtins.length && i%(session.presets.length+1)===session.presets.length) return 'Bozza · ' + species;
     if (i >= builtins.length) return species + ' ' + (i-builtins.length+1);
     return species + ' · ' + names[item.body];
   });
@@ -433,7 +446,7 @@ function compare() {
     const pet = structuredClone(options[index]);
     if ($('uniform').checked) {
       pet.coat = {base:'ink',bib:'none',blaze:'none',marks:[]};
-      if (pet.species === 'dog') pet.ears.left.tone = pet.ears.right.tone = 'ink';
+      if (pet.species !== 'cat') pet.ears.left.tone = pet.ears.right.tone = 'ink';
       Object.assign(pet.tail,{tone:'ink',tip:'solid'});
     }
     displayed.push(pet);
@@ -465,4 +478,5 @@ function view(comparing) {
 }
 $('edit').onclick = () => view(false);
 $('compare').onclick = () => view(true);
-switchSpecies('dog');
+const initial=location.hash.slice(1) || document.body.dataset.initial;
+switchSpecies(schemas.has(initial) ? initial : 'dog');
