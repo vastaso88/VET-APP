@@ -13,6 +13,7 @@ I reindirizzamenti si seguono a mano (al massimo 3) e ogni nuovo host passa dal 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import random
@@ -99,6 +100,7 @@ class Page:
     title: str = ""
     fingerprint: str = ""
     full_text: str = ""  # anche menu e piè di pagina: serve a leggere la riga di licenza
+    note: str = ""  # perché il testo è vuoto (per esempio un PDF senza testo estraibile)
 
 
 def now_iso() -> str:
@@ -199,8 +201,12 @@ def decode_body(body: bytes, ctype: str) -> str:
         return body.decode("utf-8", "replace")
 
 
-def pdf_text(body: bytes) -> str:
-    """Testo di un PDF con `pdftotext` (se manca, testo vuoto: la fonte non viene letta)."""
+def _tidy(text: str) -> str:
+    text = re.sub(r"[ \t ]+", " ", text)
+    return re.sub(r"\n\s*\n+", "\n", text).strip()
+
+
+def _pdftotext(body: bytes) -> str:
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "documento.pdf"
         source.write_bytes(body)
@@ -212,10 +218,35 @@ def pdf_text(body: bytes) -> str:
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired):
-            return ""
-    text = proc.stdout.decode("utf-8", "replace")
-    text = re.sub(r"[ \t ]+", " ", text)
-    return re.sub(r"\n\s*\n+", "\n", text).strip()
+            return ""  # programma assente (PATH di Windows) o troppo lento
+    return _tidy(proc.stdout.decode("utf-8", "replace"))
+
+
+def _pypdf_text(body: bytes) -> str:
+    try:
+        from pypdf import PdfReader
+
+        reader = PdfReader(io.BytesIO(body))
+        return _tidy("\n".join(page.extract_text() or "" for page in reader.pages))
+    except Exception:  # file rotto o troncato: nessun testo
+        return ""
+
+
+def pdf_text(body: bytes) -> str:
+    """Testo di un PDF: `pdftotext`, e se manca o non dà nulla `pypdf` (dipendenza del progetto).
+
+    Vuoto solo se nessuno dei due trova testo: il motivo lo dà `pdf_empty_reason`.
+    """
+    return _pdftotext(body) or _pypdf_text(body)
+
+
+def pdf_empty_reason(body: bytes) -> str:
+    """Perché un PDF non ha dato testo, per il registro e per chi legge."""
+    if not body.lstrip().startswith(b"%PDF"):
+        return "il file non è un PDF"
+    if len(body) >= MAX_BYTES:
+        return f"PDF troncato a {MAX_BYTES // 1_000_000} MB: testo non estraibile"
+    return "PDF senza testo estraibile (forse solo immagini)"
 
 
 def _same_server(host: str) -> str:
@@ -540,6 +571,8 @@ class Fetcher:
                 elif "pdf" in ctype.lower():
                     page.text = page.full_text = pdf_text(body)
                     page.fingerprint = fingerprint_of(page.text) if page.text else ""
+                    if not page.text:
+                        page.note = pdf_empty_reason(body)
                 else:
                     page.fingerprint = hashlib.sha256(body).hexdigest()[:24]
             return page

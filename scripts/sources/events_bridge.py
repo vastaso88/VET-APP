@@ -198,7 +198,10 @@ def read_event_page(
     if page.status != 200:
         return f"STOP: risposta {page.status}", None
     # alcune pagine hanno il corpo dentro elementi che l'estrattore scarta come «cornice»
-    return "OK", page.text if len(page.text) > 1500 else (page.full_text or page.text)
+    text = page.text if len(page.text) > 1500 else (page.full_text or page.text)
+    if not text.strip():  # mai un «OK» con un testo vuoto
+        return f"STOP: testo vuoto ({page.note or 'nessun testo nella pagina'})", None
+    return "OK", text
 
 
 def is_home(url: str, host: str | None = None) -> bool:
