@@ -10,13 +10,6 @@ on:
         description: 'Distribuisci APK firmata ai tester Firebase dopo i controlli'
         type: boolean
         default: false
-      android_flavor:
-        description: 'App Android: auto = flavor del ramo; prod = app Quokka principale'
-        type: choice
-        options:
-          - auto
-          - prod
-        default: auto
       build_number:
         description: 'Version code Android superiore a quello gia installato'
         type: string
@@ -67,7 +60,13 @@ jobs:
             apps/mobile_app/android/gradle/wrapper/gradle-wrapper.properties
       - name: Compile Android native localization
         # Debug build, never distributed: the Gradle signing guard still needs the flag.
-        run: flutter build apk --debug --flavor prod --android-project-arg=allowDebugSigning=true
+        run: |
+          case "${GITHUB_BASE_REF:-$GITHUB_REF_NAME}" in
+            roberto) flavor=roberto ;;
+            Francesco) flavor=francesco ;;
+            *) flavor=prod ;;
+          esac
+          flutter build apk --debug --flavor "$flavor" --android-project-arg=allowDebugSigning=true
 
   quality:
     runs-on: ubuntu-latest
@@ -158,8 +157,6 @@ jobs:
           python-version: '3.12'
       - name: Resolve Android flavor and Firebase destination
         id: target
-        env:
-          ANDROID_FLAVOR_INPUT: ${{ inputs.android_flavor }}
         run: |
           set -euo pipefail
           case "$GITHUB_REF_NAME" in
@@ -167,11 +164,6 @@ jobs:
             roberto) flavor=roberto ;;
             Francesco) flavor=francesco ;;
             *) echo 'Unapproved tester branch' >&2; exit 1 ;;
-          esac
-          case "$ANDROID_FLAVOR_INPUT" in
-            auto) ;;
-            prod) flavor=prod ;;
-            *) echo 'Invalid Android flavor' >&2; exit 1 ;;
           esac
           echo "flavor=$flavor" >> "$GITHUB_OUTPUT"
           echo "Building $GITHUB_REF_NAME ($flavor) at $GITHUB_SHA"
