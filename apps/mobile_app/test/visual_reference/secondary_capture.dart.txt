@@ -631,7 +631,8 @@ void main(){
         await _tap(tester,find.text(appL10n.aroundWorldCountryHint));
         await tester.enterText(find.byType(TextField).last,'Francia');
         await tester.pump(const Duration(milliseconds:300));
-        await _tap(tester,find.descendant(of:find.byType(BottomSheet),matching:find.text('Francia')).first);
+        await _tap(tester,find.descendant(of:find.byType(BottomSheet),matching:find.widgetWithText(ListTile,'Francia')).first);
+        expect(find.byType(BottomSheet),findsNothing,reason:'Country selection must close the sheet before tapping the form');
         await _tap(tester,find.text(milo.name));
         await _tap(tester,find.text(appL10n.aroundWorldShow));
         final result=find.byType(TravelResultView);
@@ -651,6 +652,11 @@ void main(){
         await tester.ensureVisible(stateFinder);
         await tester.pump();
         expect(stateFinder,findsOneWidget);
+        if(id=='fav') {
+          final heading=find.text(appL10n.petsDetailWalksFavorites);
+          if(heading.evaluate().isNotEmpty) await tester.ensureVisible(heading);
+          await tester.pump();
+        }
       }
       if (id == 'tut2' || id == 'tut3') {
         await _tap(tester, find.text('Avanti'));
