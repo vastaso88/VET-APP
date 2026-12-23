@@ -17,7 +17,7 @@ L'app Android ha un product flavor nella dimensione `track`, così più build co
 
 Il workflow `CI` è previsto su `main`, `roberto` e `Francesco`. La distribuzione Firebase è **solo manuale**, dopo i controlli CI e tramite l'ambiente GitHub `firebase-testing` con firma release persistente e configurazione di test. Non è una pubblicazione Play Store.
 
-In GitHub Actions → CI → Run workflow, scegliere il ramo, attivare `distribute_firebase`, inserire un `build_number` maggiore della versione installata e le note. Il workflow seleziona obbligatoriamente il flavor del ramo (non è possibile sovrascrivere l'app di un altro ramo):
+In GitHub Actions → CI → Run workflow, scegliere il ramo, attivare `distribute_firebase` e scrivere le note; il version code è automatico (numero della run). Guida operativa: [android_app_tester_ci.md](android_app_tester_ci.md). Il workflow seleziona obbligatoriamente il flavor del ramo (non è possibile sovrascrivere l'app di un altro ramo):
 
 | Ramo | Flavor | Variabile Firebase App ID |
 |---|---|---|
@@ -25,7 +25,7 @@ In GitHub Actions → CI → Run workflow, scegliere il ramo, attivare `distribu
 | `roberto` | `roberto` | `FIREBASE_ANDROID_APP_ID_ROBERTO` |
 | `Francesco` | `francesco` | `FIREBASE_ANDROID_APP_ID_FRANCESCO` |
 
-I tre APK possono convivere grazie agli application ID distinti. I valori per i due flavor dedicati devono corrispondere alle rispettive app Android registrate in Firebase; in assenza della configurazione il workflow si ferma prima della distribuzione. La scelta del ramo e il commit sono registrati nelle note di rilascio, e il nome dell'artifact contiene ramo, flavor e version code. Le build firmate e l'upload effettivo restano da verificare sull'ambiente configurato.
+I tre APK possono convivere grazie agli application ID distinti. I valori per i due flavor dedicati devono corrispondere alle rispettive app Android registrate in Firebase; in assenza della configurazione il workflow si ferma prima della distribuzione. La scelta del ramo e il commit sono registrati nelle note di rilascio, e il nome dell'artifact contiene ramo, flavor e version code. Prima dell'invio il workflow controlla package, version code e certificato dell'APK.
 
 ## Prima di installare o distribuire un APK (obbligatorio)
 
