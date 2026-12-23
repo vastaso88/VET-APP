@@ -33,7 +33,7 @@ I dati della società sono nel file `.local/site/owner.env` di questo computer, 
 
 Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è ancora valido (`npx firebase-tools login:list`). Se non lo è, il nuovo accesso lo fai tu (`npx firebase-tools login`), io non inserisco password.
 
-1. **Date.** Aggiungi in `.local/site/owner.env` due righe, nel formato GG/MM/AAAA delle date di lettura nella pagina delle fonti (per esempio con il 20/12/2026):
+1. **Date.** Entrambe sono **il giorno stesso della pubblicazione**, mai prima (risposta del proprietario, domanda 4, 22/12/2026). Aggiungi in `.local/site/owner.env` due righe, nel formato GG/MM/AAAA delle date di lettura nella pagina delle fonti (per esempio con il 20/12/2026):
    - `QUOKKA_SITE_DATA=20/12/2026`: data dei testi legali (informativa e, quando uscirà, assistenza). Cambia solo quando cambia il loro testo.
    - `QUOKKA_SITE_DATA_FONTI=20/12/2026`: data dell'elenco «Fonti e licenze». Cambia ogni volta che l'elenco cambia (una fonte nuova o tolta), senza toccare la data dell'informativa.
 2. **Build di rilascio**, dalla cartella del progetto, sullo stesso commit che porta le note della chat in produzione (la pagina delle fonti si genera dalle note, deve combaciare):
