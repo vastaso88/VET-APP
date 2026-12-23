@@ -7,6 +7,7 @@ import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/features/local_activities/domain/local_activity.dart';
 import 'package:vet_app_mobile/features/local_activities/presentation/pages/local_activity_detail_page.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/marketplace/data/listing_radius_store.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
@@ -14,7 +15,11 @@ import 'package:vet_app_mobile/l10n/l10n.dart';
 const center = Coordinates(latitude: 45.58, longitude: 9.27);
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({'vet_app.short_notice.marketplace': true}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'vet_app.short_notice.marketplace': true});
+    // Reset the singleton's cached loading future between light and dark tests.
+    ListingRadiusStore.instance.resetForTest();
+  });
   for (final dark in [false, true]) {
     testWidgets('marketplace and event details remain scrollable at 320px with large text (dark=$dark)', (tester) async {
       tester.view.physicalSize = const Size(320, 568);
@@ -45,13 +50,7 @@ void main() {
         repository: MarketplaceRepository.inMemory([listing]),
         referenceLoader: () async => center,
       )));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      // The local radius/preferences load uses platform channels; allow the real
-      // microtask queue to complete just as the visual capture harness does.
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.byType(Scrollable), findsWidgets, reason: 'Marketplace data must load into a scrollable list');
       final target = find.text(listing.title);
       await tester.scrollUntilVisible(target, 180, scrollable: find.byType(Scrollable).first);
