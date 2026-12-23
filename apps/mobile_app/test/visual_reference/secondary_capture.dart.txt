@@ -93,6 +93,22 @@ import 'package:vet_app_mobile/features/marketplace/presentation/pages/listing_d
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 
+import 'package:vet_app_mobile/features/pets/presentation/pages/memorial_choose_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/memorial_move_page.dart';
+import 'package:vet_app_mobile/features/pets/data/memorial_moments.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_format.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/pet_conditions_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/pet_condition_form_page.dart';
+import 'package:vet_app_mobile/features/events/presentation/pages/submit_event_page.dart';
+import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/emergency_notice_gate_page.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_completion_sheet.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_postpone_sheet.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_country_sheet.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_picker.dart';
+import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
+
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
 
@@ -319,6 +335,10 @@ void main(){
     noticeGate: (_) async => true,
     clock: () => visualDate,
   );
+  Widget chatState(PetProfile pet, String id, {List<ChatMessage> messages = const []}) =>
+      ChatConversationDetailPage(conversationId:id,serverConfigured:false,
+        initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty ? pet.name : 'Il gioco serale',
+          petName:pet.name,petId:pet.id,statusLabel:'',messages:messages));
   final routes=<(String,Widget Function(),int?)>[
         ('quiet',()=>homeState([]),0),
         ('done',()=>homeState([game.copyWith(isDone:true),brush.copyWith(isDone:true)]),0),
@@ -370,6 +390,32 @@ void main(){
         ('location',()=>const SettingsPage(),3),
         ('privacy',()=>const SettingsPage(),3),
         ('help',()=>const SettingsPage(),3),
+        ('tut1',()=>const TutorialPage(),null),
+        ('tut2',()=>const TutorialPage(),null),
+        ('tut3',()=>const TutorialPage(),null),
+        ('conditions',()=>PetConditionsPage(pet:milo),null),
+        ('condition',()=>PetConditionFormPage(pet:milo),null),
+        ('choosemem',()=>const MemorialChoosePage(),null),
+        ('move',()=>MemorialMovePage(pet:milo,today:visualDate,loadMoments:(_)async=>const MemorialMoments()),null),
+        ('movecheck',()=>MemorialMovePage(pet:milo,today:visualDate,loadMoments:(_)async=>const MemorialMoments()),null),
+        ('complete',()=>ReminderDetailPage(reminder:game),null),
+        ('postpone',()=>ReminderDetailPage(reminder:game),null),
+        ('country',()=>TravelGuidePage(repository:_NoTravelCards()),null),
+        ('chatpick',()=>homeState([game,brush]),0),
+        ('newchat',()=>chatState(milo,'canvas-empty'),null),
+        ('chat',()=>chatState(milo,'canvas-milo',messages:const [
+          ChatMessage(id:'a1',author:ChatMessageAuthor.user,text:'Milo corre per casa appena spengo la luce.',timeLabel:'21:15'),
+          ChatMessage(id:'a2',author:ChatMessageAuthor.assistant,text:'A che ora giocate di solito? E cosa fa Milo subito prima di iniziare a correre?',timeLabel:'21:15',aiGenerated:true),
+          ChatMessage(id:'a3',author:ChatMessageAuthor.user,text:'Ieri abbiamo giocato prima di cena.',timeLabel:'21:16'),
+          ChatMessage(id:'a4',author:ChatMessageAuthor.assistant,text:'Ti va di annotare cosa succede dopo il gioco?',timeLabel:'21:16',aiGenerated:true),
+        ]),null),
+        ('ninachat',()=>chatState(nina,'canvas-nina',messages:const [
+          ChatMessage(id:'b1',author:ChatMessageAuthor.user,text:'Durante la passeggiata si ferma spesso.',timeLabel:'17:20'),
+          ChatMessage(id:'b2',author:ChatMessageAuthor.assistant,text:'Sceglie sempre gli stessi posti? Raccontami cosa fa quando si ferma.',timeLabel:'17:20',aiGenerated:true),
+        ]),null),
+        ('notice',()=>const EmergencyNoticeGatePage(),null),
+        ('paywall',()=>const PaywallPage(),null),
+        ('submit',()=>SubmitEventPage(now:()=>visualDate),null),
         ('guide',()=>PetDetailPage(pet:milo,initialTab:3),1),
         ('editrem',()=>ReminderEditPage(reminder:game),null),
         ('restore',()=>RestoreAccountPage(status:DeletionStatus(pending:true,graceDays:30,purgeAfter:DateTime(2026,12,29))),null),
@@ -425,6 +471,33 @@ void main(){
         'privacy': prefix == 'light' ? 'Privacy e consensi' : 'Permessi e consensi',
         'help': prefix == 'light' ? 'Aiuto e informazioni' : 'Assistenza',
       };
+      // Only open real flows; no confirmation, save, payment or chat send.
+      if (id == 'tut2' || id == 'tut3') {
+        await _tap(tester, find.text('Avanti'));
+        if (id == 'tut3') await _tap(tester, find.text('Avanti'));
+      }
+      if (id == 'movecheck') {
+        // With a full birth date the next step only opens reminder choices.
+        expect(parsePetBirthdayLabel(milo.birthDateLabel), isNotNull);
+        await _tap(tester, find.text('Continua'));
+      }
+      if (id == 'complete') {
+        unawaited(askToCompleteReminder(tester.element(find.byType(ReminderDetailPage)),game,
+          now:()=>visualDate,alertsCanRing:(_)async=>true));
+      }
+      if (id == 'postpone') {
+        unawaited(askPostponeMoment(tester.element(find.byType(ReminderDetailPage)),game,
+          now:()=>visualDate,alertsCanRing:(_)async=>true));
+      }
+      if (id == 'country') {
+        unawaited(showTravelCountrySheet(tester.element(find.byType(TravelGuidePage))));
+      }
+      if (id == 'chatpick') {
+        unawaited(showPetPicker(tester.element(find.byType(HomeDashboardPage)),[milo,nina]));
+      }
+      if (['complete','postpone','country','chatpick'].contains(id)) {
+        for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+      }
       if (id == 'measure' || id == 'guide') {
         final finder = find.byKey(const ValueKey('monitoring-add'));
         await _tap(tester, finder);

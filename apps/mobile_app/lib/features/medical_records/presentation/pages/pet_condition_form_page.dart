@@ -258,7 +258,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
     final hasFile = _pickedFile != null || _attachmentId != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: _editing ? l10n.medCatCondition : l10n.medNewCondition,
         actions: [

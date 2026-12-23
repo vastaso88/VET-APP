@@ -5,6 +5,10 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
+import '../../../../design_system/atoms/animal_figure.dart';
+import '../../../../design_system/canvas/canvas_portrait.dart';
 
 class _TutorialSlide {
   const _TutorialSlide({required this.icon, required this.title, required this.description});
@@ -64,19 +68,18 @@ class _TutorialPageState extends State<TutorialPage> {
     final slides = _slidesFor(context.l10n);
     final isLast = _index == slides.length - 1;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(context.l10n.commonSkip),
-                ),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
+              child: Row(children: [
+                const QuokkaHeadRound(size: 48),
+                const Spacer(),
+                TextButton(onPressed: () => Navigator.of(context).pop(),
+                  child: Text(context.l10n.commonSkip)),
+              ]),
             ),
             Expanded(
               child: PageView(
@@ -91,17 +94,17 @@ class _TutorialPageState extends State<TutorialPage> {
                 for (var i = 0; i < slides.length; i++)
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: i == _index ? 20 : 8,
+                    width: 22,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: i == _index ? AppColors.primary : AppColors.borderStrong,
+                      color: i == _index ? AppColors.primary : AppColors.secondaryMid,
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                   ),
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, 18, AppSpacing.page, 24),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -131,30 +134,24 @@ class _SlideView extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 96,
-                height: 96,
+                height: 190,
+                decoration: BoxDecoration(color: AppColors.secondarySoft,
+                  borderRadius: BorderRadius.circular(24)),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadii.xxl),
-                ),
-                child: Icon(slide.icon, size: 44, color: AppColors.secondaryStrong),
+                child: switch (slide.icon) {
+                  Icons.pets_rounded => const CanvasPortrait(figure: AnimalFigure.cat, size: 150),
+                  Icons.chat_bubble_outline_rounded => const CanvasArtwork(CanvasArt.chat, size: 150),
+                  _ => const CanvasArtwork(CanvasArt.calendar, size: 150),
+                },
               ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                slide.title,
-                style: AppTextStyles.title.copyWith(fontSize: 22),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                slide.description,
-                style: AppTextStyles.body,
-                textAlign: TextAlign.center,
-              ),
+              const SizedBox(height: 24),
+              Text(slide.title, style: AppTextStyles.display.copyWith(fontSize: 33)),
+              const SizedBox(height: 14),
+              Text(slide.description, style: AppTextStyles.body),
             ],
           ),
         ),

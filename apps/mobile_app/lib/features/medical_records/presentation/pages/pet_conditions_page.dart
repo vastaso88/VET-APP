@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -67,16 +68,8 @@ class _PetConditionsPageState extends State<PetConditionsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: l10n.medCatCondition),
-      // A pet in Ricordi: read only (the form opens without saving).
-      floatingActionButton: widget.pet.isMemorial
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _openForm,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.medAddAction),
-            ),
       body: SafeArea(
         child: FutureBuilder<List<PetConditionEntry>>(
           future: _future,
@@ -99,13 +92,24 @@ class _PetConditionsPageState extends State<PetConditionsPage> {
 
             final conditions = snapshot.data ?? const <PetConditionEntry>[];
             if (conditions.isEmpty) {
-              return CenteredPageState(
-                child: EmptyState.icon(
-                  icon: conditionIcon,
-                  title: l10n.medEmptyConditionTitle,
-                  text: l10n.medEmptyConditionBody(widget.pet.name),
-                  // No button here: the "Aggiungi" button floating over the page is the one.
-                ),
+              return ListView(
+                padding: const EdgeInsets.all(AppSpacing.page),
+                children: [
+                  Text(widget.pet.name, style: AppTextStyles.bodySmall),
+                  const SizedBox(height: 28),
+                  const Center(child: CanvasArtwork(CanvasArt.med, size: 105)),
+                  const SizedBox(height: 20),
+                  Text(l10n.medEmptyConditionTitle, textAlign: TextAlign.center,
+                    style: AppTextStyles.heading),
+                  const SizedBox(height: 12),
+                  Text(l10n.medEmptyConditionBody(widget.pet.name),
+                    textAlign: TextAlign.center, style: AppTextStyles.body),
+                  if (!widget.pet.isMemorial) ...[
+                    const SizedBox(height: 24),
+                    FilledButton.icon(onPressed: _openForm, icon: const Icon(Icons.add_rounded),
+                      label: Text(l10n.medAddAction)),
+                  ],
+                ],
               );
             }
 
@@ -122,6 +126,10 @@ class _PetConditionsPageState extends State<PetConditionsPage> {
                   style: AppTextStyles.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.md),
+                if (!widget.pet.isMemorial) ...[
+                  FilledButton.icon(onPressed: _openForm, icon: const Icon(Icons.add_rounded), label: Text(l10n.medAddAction)),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 for (final condition in conditions) ...[
                   _ConditionRow(
                     condition: condition,
