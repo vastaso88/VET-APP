@@ -27,6 +27,7 @@ UI = {
     "nav_label": "Site pages",
     "toc_label": "Contents of this page",
     "lang_label": "Language",
+    "italian_text_link": "Read the Italian text",
     "draft_banner": (
         "<strong>DRAFT.</strong> This text is not final yet and has not been checked by a "
         "lawyer. The highlighted details in square brackets are still to be filled in."
@@ -135,7 +136,8 @@ PAGES = [
         "slug": "privacy",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Translation of the Italian text of [DATA]. If you find a difference, write to us.",
+        "translation_note": "Translation of the Italian text of [DATA]. If there are differences, the Italian text prevails, unless the law of your country gives you greater protection. If you find a difference, write to us.",
+        "translation_link": True,
         "card": "What data we process, why, and what your rights are.",
         "nav": "Privacy",
         "footer": "docs",
@@ -146,7 +148,8 @@ PAGES = [
         "slug": "termini",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Courtesy translation of the Italian text. In case of differences the Italian text prevails, unless the law of your country gives you greater protection. [da verificare: con un legale del paese prima di aprirlo (Normativa)]",
+        "translation_note": "Translation of the Italian text of [DATA]. If there are differences, the Italian text prevails, unless the law of your country gives you greater protection. If you find a difference, write to us.",
+        "translation_link": True,
         "card": "The rules for using Quokka.",
         "footer": "docs",
         "title": "Terms of service",

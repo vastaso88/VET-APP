@@ -18,6 +18,7 @@ UI = {
     "nav_label": "Seiten der Website",
     "toc_label": "Inhalt dieser Seite",
     "lang_label": "Sprache",
+    "italian_text_link": "Den italienischen Text lesen",
     "draft_banner": (
         "<strong>ENTWURF.</strong> Dieser Text ist noch nicht endgültig und wurde nicht "
         "anwaltlich geprüft. Die hervorgehobenen Angaben in eckigen Klammern fehlen noch."
@@ -124,7 +125,8 @@ PAGES = [
         "slug": "privacy",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Wenn Sie einen Unterschied finden, schreiben Sie uns.",
+        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Bei Abweichungen gilt der italienische Text, es sei denn, das Recht Ihres Landes gewährt Ihnen einen weitergehenden Schutz. Wenn Ihnen ein Unterschied auffällt, schreiben Sie uns.",
+        "translation_link": True,
         "card": "Welche Daten wir verarbeiten, warum und welche Rechte Sie haben.",
         "nav": "Datenschutz",
         "footer": "docs",
@@ -135,7 +137,8 @@ PAGES = [
         "slug": "termini",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Unverbindliche Übersetzung des italienischen Textes. Bei Abweichungen gilt der italienische Text, es sei denn, das Recht Ihres Landes gewährt Ihnen einen weitergehenden Schutz. [da verificare: con un legale del paese prima di aprirlo (Normativa)]",
+        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Bei Abweichungen gilt der italienische Text, es sei denn, das Recht Ihres Landes gewährt Ihnen einen weitergehenden Schutz. Wenn Ihnen ein Unterschied auffällt, schreiben Sie uns.",
+        "translation_link": True,
         "card": "Die Regeln für die Nutzung von Quokka.",
         "footer": "docs",
         "title": "Nutzungsbedingungen",
@@ -145,7 +148,7 @@ PAGES = [
         "slug": "cancellazione-account",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Wenn Sie einen Unterschied finden, schreiben Sie uns.",
+        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Wenn Ihnen ein Unterschied auffällt, schreiben Sie uns.",
         "card": "Wie Sie Ihr Konto und Ihre Daten löschen, mit oder ohne App.",
         "footer": "docs",
         "title": "Konto löschen",
@@ -155,7 +158,7 @@ PAGES = [
         "slug": "avviso-ia",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Wenn Sie einen Unterschied finden, schreiben Sie uns.",
+        "translation_note": "Übersetzung des italienischen Textes vom [DATA]. Wenn Ihnen ein Unterschied auffällt, schreiben Sie uns.",
         "card": "Der Chat nutzt eine künstliche Intelligenz: Er ist kein Tierarzt.",
         "footer": "docs",
         "footer_label": "Hinweise: künstliche Intelligenz und Tierarzt",

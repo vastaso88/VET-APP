@@ -18,6 +18,7 @@ UI = {
     "nav_label": "Páginas del sitio",
     "toc_label": "Índice de la página",
     "lang_label": "Idioma",
+    "italian_text_link": "Leer el texto italiano",
     "draft_banner": (
         "<strong>BORRADOR.</strong> Este texto aún no es definitivo y no lo ha revisado un "
         "abogado. Los datos entre corchetes, resaltados, aún están por completar."
@@ -124,7 +125,8 @@ PAGES = [
         "slug": "privacy",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
+        "translation_note": "Traducción del texto italiano del [DATA]. En caso de diferencias, prevalece el texto italiano, salvo que la ley de tu país te dé una protección mayor. Si encuentras una diferencia, escríbenos.",
+        "translation_link": True,
         "card": "Qué datos tratamos, por qué y cuáles son tus derechos.",
         "nav": "Privacidad",
         "footer": "docs",
@@ -135,7 +137,8 @@ PAGES = [
         "slug": "termini",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción de cortesía del texto italiano. En caso de diferencias prevalece el texto italiano, salvo que la ley de tu país te ofrezca una protección mayor. [da verificare: con un legale del paese prima di aprirlo (Normativa)]",
+        "translation_note": "Traducción del texto italiano del [DATA]. En caso de diferencias, prevalece el texto italiano, salvo que la ley de tu país te dé una protección mayor. Si encuentras una diferencia, escríbenos.",
+        "translation_link": True,
         "card": "Las reglas para usar Quokka.",
         "footer": "docs",
         "title": "Condiciones de uso",
@@ -145,7 +148,7 @@ PAGES = [
         "slug": "cancellazione-account",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
+        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras una diferencia, escríbenos.",
         "card": "Cómo eliminar la cuenta y tus datos, con o sin la aplicación.",
         "footer": "docs",
         "title": "Eliminación de la cuenta",
@@ -155,7 +158,7 @@ PAGES = [
         "slug": "avviso-ia",
         "legal": True,
         # Normativa 21/12: shown at the top once the translation is released
-        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras alguna diferencia, escríbenos.",
+        "translation_note": "Traducción del texto italiano del [DATA]. Si encuentras una diferencia, escríbenos.",
         "card": "El chat usa una inteligencia artificial: no es veterinario.",
         "footer": "docs",
         "footer_label": "Avisos: inteligencia artificial y veterinario",

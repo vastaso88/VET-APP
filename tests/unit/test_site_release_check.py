@@ -879,3 +879,51 @@ def test_each_translation_has_the_italian_pages_and_shared_words(
     assert "{title}" in other.UI["pointer"] and 'href="{url}" hreflang="it"' in other.UI["pointer"]
     # nothing goes public before review (reviewers) and release (Normativa)
     assert isinstance(other.REVIEWED, frozenset) and isinstance(other.LEGAL_RELEASED, dict)
+
+
+_PREVAILS = {"en": "prevails", "es": "prevalece", "de": "gilt der italienische", "fr": "prévaut"}
+_LONG_NOTE_SLUGS = {"privacy", "termini"}
+_SHORT_NOTE_SLUGS = {"cancellazione-account", "avviso-ia"}
+
+
+@pytest.mark.parametrize("lang", ["en", "es", "de", "fr"])
+def test_legal_translation_notes_are_the_two_versions_the_owner_and_normativa_agreed(
+    build: ModuleType, lang: str
+) -> None:
+    lang_mod = build._load_lang(lang)
+    pages = {p["slug"]: p for p in lang_mod.PAGES if p.get("legal")}
+    assert _LONG_NOTE_SLUGS | _SHORT_NOTE_SLUGS <= set(pages)
+    for slug in _LONG_NOTE_SLUGS:
+        note = pages[slug]["translation_note"]
+        assert _PREVAILS[lang] in note and "[DATA]" in note, (lang, slug)
+        assert pages[slug].get("translation_link") is True, (lang, slug)
+    for slug in _SHORT_NOTE_SLUGS:
+        note = pages[slug]["translation_note"]  # the owner decided «prevale» for these two only
+        assert _PREVAILS[lang] not in note and "[DATA]" in note, (lang, slug)
+        assert not pages[slug].get("translation_link"), (lang, slug)
+    for page in pages.values():
+        assert "[da verificare" not in page.get("translation_note", ""), (lang, page["slug"])
+    assert lang_mod.UI["italian_text_link"]
+
+
+def test_the_long_note_links_to_the_italian_text_and_the_short_one_does_not(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fingerprint = hashlib.sha256(b"<h1>P</h1>").hexdigest()[:12]
+    en = _en(reviewed={""}, released={"privacy": fingerprint})
+    en.UI = {**_EN_UI, "italian_text_link": "Read the Italian text"}
+    privacy = next(p for p in en.PAGES if p["slug"] == "privacy")
+    privacy["translation_link"] = True
+
+    page = _two_languages(build, tmp_path, monkeypatch, en) / "en" / "privacy" / "index.html"
+    html = page.read_text(encoding="utf-8")
+    assert (
+        'Translation of the Italian text. <a href="/it/privacy/" hreflang="it" lang="it">' in html
+    )
+    assert "Read the Italian text</a></p>" in html
+
+    del privacy["translation_link"]
+    page = (
+        _two_languages(build, tmp_path / "again", monkeypatch, en) / "en" / "privacy" / "index.html"
+    )
+    assert "Read the Italian text" not in page.read_text(encoding="utf-8")

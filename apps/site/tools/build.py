@@ -545,6 +545,11 @@ def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str])
     if lang_mod.LANG != BASE_LANG and page.get("legal") and not pointer:
         # a released legal translation opens with Normativa's note on the Italian text
         note = _fill(page["translation_note"], escape=True)
+        if page.get("translation_link"):
+            # the Italian text prevails there: whoever reads must be able to open it in one click
+            label = html.escape(lang_mod.UI["italian_text_link"])
+            href = f"/{BASE_LANG}/{page['slug']}/"
+            note += f' <a href="{href}" hreflang="{BASE_LANG}" lang="{BASE_LANG}">{label}</a>'
         body = body.replace("</h1>", f'</h1>\n<p class="notice" role="note">{note}</p>', 1)
     if DRAFT and page.get("draft") and "md" not in page:
         body = body.replace(
