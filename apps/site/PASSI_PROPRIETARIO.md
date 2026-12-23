@@ -36,6 +36,7 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
 1. **Date.** Entrambe sono **il giorno stesso della pubblicazione**, mai prima (risposta del proprietario, domanda 4, 22/12/2026). Aggiungi in `.local/site/owner.env` due righe, nel formato GG/MM/AAAA delle date di lettura nella pagina delle fonti (per esempio con il 20/12/2026):
    - `QUOKKA_SITE_DATA=20/12/2026`: data dei testi legali (informativa e, quando uscirà, assistenza). Cambia solo quando cambia il loro testo.
    - `QUOKKA_SITE_DATA_FONTI=20/12/2026`: data dell'elenco «Fonti e licenze». Cambia ogni volta che l'elenco cambia (una fonte nuova o tolta), senza toccare la data dell'informativa.
+   - Per le pagine tradotte, la stessa data dell'informativa scritta nella lingua della pagina, una riga per lingua (esempio con il 23/12/2026): `QUOKKA_SITE_DATA_EN=23 December 2026`, `QUOKKA_SITE_DATA_ES=23 de diciembre de 2026`, `QUOKKA_SITE_DATA_DE=23. Dezember 2026`, `QUOKKA_SITE_DATA_FR=23 décembre 2026`. Senza la riga di una lingua, quella lingua non esce: non si usa mai la data italiana. Le quattro righe del DPO (`QUOKKA_SITE_DPO_O_NON_DESIGNATO_<LINGUA>`) sono già in `owner.env`.
 2. **Build di rilascio**, dalla cartella del progetto, sullo stesso commit che porta le note della chat in produzione (la pagina delle fonti si genera dalle note, deve combaciare):
 
    ```bash
