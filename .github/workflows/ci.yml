@@ -100,8 +100,34 @@ jobs:
           flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
             --plain-name 'capture real Canvas pages at 390x824 in light and dark'
-      - name: Assemble side-by-side comparison without editing either capture
-        run: node test/visual_reference/compare_canvas.mjs --compare
+      - name: Checkout Francesco read-only visual baseline
+        if: github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: '93bb5222898d814693ab02e8107c30eea2c060db'
+          path: francesco-baseline
+          persist-credentials: false
+      - name: Capture actual Francesco Flutter screens (light)
+        if: github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        working-directory: francesco-baseline/apps/mobile_app
+        run: |
+          cp "$GITHUB_WORKSPACE/apps/mobile_app/test/visual_reference/francesco_capture.dart.txt" test/home/francesco_visual_capture_test.dart
+          flutter pub get
+          flutter gen-l10n
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          test -f "$material_font"
+          flutter test test/home/francesco_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
+            --plain-name 'capture Francesco real pages at 390x824'
+          cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
+      - name: Assemble visual comparison without editing captures
+        run: |
+          if [ -f build/canvas-qa/francesco-home.png ]; then
+            node test/visual_reference/compare_canvas.mjs --compare --francesco
+          else
+            node test/visual_reference/compare_canvas.mjs --compare
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
