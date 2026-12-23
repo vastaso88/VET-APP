@@ -52,14 +52,34 @@ def _class(source: str, name: str) -> str:
     return source[start : following if following != -1 else len(source)]
 
 
-def parse_tokens(path: Path = TOKENS, *, dark: bool = False) -> dict[str, str]:
-    """The colours of one theme, as RRGGBB: the fixed ``static const name =
-    Color(0xAARRGGBB);`` lines of ``AppColors`` and the ``name: Color(...)``
-    entries of ``AppPalette.light`` (or ``AppPalette.dark``)."""
+def _palette_argb(expression: str, preset: str) -> tuple[str, str]:
+    """Resolve the literal or Canvas preset conditional used by one Dart Color."""
+    tail = expression.strip().removesuffix(",").strip()
+    choices: dict[str, str] = {}
+    conditional = re.compile(r"_canvasPreset\s*==\s*'(\w+)'\s*\?\s*(0x[0-9A-Fa-f]{8})\s*:\s*")
+    while (match := conditional.match(tail)) is not None:
+        choices[match.group(1)] = match.group(2)
+        tail = tail[match.end() :]
+    literal = choices.get(preset, tail)
+    color = re.fullmatch(r"0x([0-9A-Fa-f]{2})([0-9A-Fa-f]{6})", literal)
+    if color is None or re.fullmatch(r"0x[0-9A-Fa-f]{8}", tail) is None:
+        raise ValueError(f"Unsupported AppPalette color expression: {expression}")
+    return color.group(1), color.group(2)
+
+
+def parse_tokens(path: Path = TOKENS, *, dark: bool = False, preset: str = "") -> dict[str, str]:
+    """Read the selected theme as RRGGBB, including compile-time Canvas presets.
+
+    An empty or unknown preset uses the same fallback as Dart. The standard
+    builds do not define QUOKKA_PALETTE, so the existing WCAG tests still
+    evaluate the actual shipped default palette, not the experimental choices.
+    """
     source = path.read_text(encoding="utf-8")
     fixed = re.findall(rf"static const (\w+) = {_COLOR};", _class(source, "AppColors"))
     block = _block(source, f"static const {'dark' if dark else 'light'} = AppPalette._(")
-    return {**_opaque(fixed), **_opaque(re.findall(rf"(\w+): {_COLOR},", block))}
+    entries = re.findall(r"(?m)^\s*(\w+):\s*Color\(\s*([^)]*?)\s*\),", block)
+    colors = [(name, *_palette_argb(expression, preset)) for name, expression in entries]
+    return {**_opaque(fixed), **_opaque(colors)}
 
 
 def parse_shown_on_dark(class_name: str, path: Path = TOKENS) -> dict[str, str]:
