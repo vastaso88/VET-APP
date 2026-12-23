@@ -152,7 +152,7 @@ Dall'app puoi già: modificare o togliere telefono e foto dal profilo, revocare 
 
 **Limiti alla cancellazione.** Se una conversazione del Mercatino è stata segnalata e la segnalazione è aperta o è stata accolta, quando elimini l'account quella conversazione, senza i tuoi dati di account, può restare fino a 6 mesi dopo la decisione, perché serve a difendere diritti (art. 17(3)(e) GDPR); puoi sempre chiedere una copia dei tuoi messaggi (art. 15).
 
-**Reclamo.** Puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).
+**Reclamo.** Puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it) o all'autorità di protezione dei dati del tuo paese.
 
 ## 9. Minori
 
