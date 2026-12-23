@@ -560,7 +560,7 @@ values
         0.900,
         0.880,
         0.970,
-        'allow_manual_docs',
+        'curated_only',
         'Mai letto da un programma (Fetcher, WebFetch, browser, sotto-agenti): i termini di merck.com, sito USA, vietano robot, scraper e strumenti automatici «for any purpose»; quelli dei siti MSD nazionali non sono stati letti. Nome e collegamento solo come rimando per il lettore, mai come fonte di un fatto.'
     ),
     (

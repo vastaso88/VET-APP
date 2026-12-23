@@ -27,6 +27,7 @@ def test_registry_seed_never_ingests_hosts_whose_terms_forbid_programs() -> None
     merck = domains["merckvetmanual.com"]
     assert merck["discovery_only"] is True
     assert merck["allowed_for_direct_ingest"] is False
+    assert merck["evidence_policy"] == "curated_only"
 
 
 def test_registry_seed_catalog_carries_the_ethology_welfare_and_duty_bodies() -> None:

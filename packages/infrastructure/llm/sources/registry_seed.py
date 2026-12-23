@@ -161,7 +161,7 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         authority_score=0.900,
         direct_source_score=0.880,
         veterinary_relevance_score=0.970,
-        evidence_policy="allow_manual_docs",
+        evidence_policy="curated_only",
         notes=(
             "Mai letto da un programma (Fetcher, WebFetch, browser, sotto-agenti): i termini di "
             "merck.com, sito USA, vietano robot, scraper e strumenti automatici «for any purpose»; "
