@@ -2,14 +2,21 @@ name: CI
 
 on:
   push:
-    branches: ["main", "MULTILANG", "Francesco"]
+    branches: ["main", "roberto", "Francesco"]
   pull_request:
   workflow_dispatch:
     inputs:
       distribute_firebase:
-        description: 'Distribuisci MULTILANG ai tester Firebase dopo i controlli'
+        description: 'Distribuisci APK firmata ai tester Firebase dopo i controlli'
         type: boolean
         default: false
+      android_flavor:
+        description: 'App Android: auto = flavor del ramo; prod = app Quokka principale'
+        type: choice
+        options:
+          - auto
+          - prod
+        default: auto
       build_number:
         description: 'Version code Android superiore a quello gia installato'
         type: string
@@ -17,7 +24,7 @@ on:
       release_notes:
         description: 'Note per i tester'
         type: string
-        default: 'Test multilingua IT / EN / ES'
+        default: 'Build di test QUOKKA'
 
 permissions:
   contents: read
@@ -131,28 +138,49 @@ jobs:
           done
 
   firebase_distribution:
-    name: MULTILANG APK to Firebase testers
+    name: Android APK to Firebase testers
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.distribute_firebase && github.ref == 'refs/heads/MULTILANG'
+      inputs.distribute_firebase &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/roberto' ||
+      github.ref == 'refs/heads/Francesco')
     needs: [flutter, quality, admin_portal, sql_pglite]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: firebase-testing
     concurrency:
-      group: firebase-multilang
+      group: firebase-android
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
+      - name: Resolve Android flavor and Firebase destination
+        id: target
+        env:
+          ANDROID_FLAVOR_INPUT: ${{ inputs.android_flavor }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_REF_NAME" in
+            main) flavor=prod ;;
+            roberto) flavor=roberto ;;
+            Francesco) flavor=francesco ;;
+            *) echo 'Unapproved tester branch' >&2; exit 1 ;;
+          esac
+          case "$ANDROID_FLAVOR_INPUT" in
+            auto) ;;
+            prod) flavor=prod ;;
+            *) echo 'Invalid Android flavor' >&2; exit 1 ;;
+          esac
+          echo "flavor=$flavor" >> "$GITHUB_OUTPUT"
+          echo "Building $GITHUB_REF_NAME ($flavor) at $GITHUB_SHA"
       - name: Validate configuration and prepare private build files
         env:
           API_BASE_URL: ${{ vars.TEST_API_BASE_URL }}
           SUPABASE_URL: ${{ vars.TEST_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
-          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+          FIREBASE_ANDROID_APP_ID: ${{ steps.target.outputs.flavor == 'roberto' && vars.FIREBASE_ANDROID_APP_ID_ROBERTO || steps.target.outputs.flavor == 'francesco' && vars.FIREBASE_ANDROID_APP_ID_FRANCESCO || steps.target.outputs.flavor == 'prod' && vars.FIREBASE_ANDROID_APP_ID || '' }}
           FIREBASE_TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -174,6 +202,7 @@ jobs:
       - name: Build APK with persistent signing key
         working-directory: apps/mobile_app
         env:
+          ANDROID_FLAVOR: ${{ steps.target.outputs.flavor }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/vetapp-distribution/signing.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -182,12 +211,12 @@ jobs:
         run: |
           flutter pub get
           flutter gen-l10n
-          flutter build apk --release --flavor prod --build-number="$ANDROID_BUILD_NUMBER" \
+          flutter build apk --release --flavor "$ANDROID_FLAVOR" --build-number="$ANDROID_BUILD_NUMBER" \
             --dart-define-from-file="$RUNNER_TEMP/vetapp-distribution/dart-defines.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: vetapp-multilang-release-${{ inputs.build_number }}
-          path: apps/mobile_app/build/app/outputs/flutter-apk/app-prod-release.apk
+          name: quokka-${{ github.ref_name }}-${{ steps.target.outputs.flavor }}-release-${{ inputs.build_number }}
+          path: apps/mobile_app/build/app/outputs/flutter-apk/app-${{ steps.target.outputs.flavor }}-release.apk
           if-no-files-found: error
           retention-days: 7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -195,12 +224,13 @@ jobs:
           node-version: '24'
       - name: Upload and notify Firebase tester group
         env:
+          ANDROID_FLAVOR: ${{ steps.target.outputs.flavor }}
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/vetapp-distribution/firebase-service-account.json
-          FIREBASE_ANDROID_APP_ID: ${{ vars.FIREBASE_ANDROID_APP_ID }}
+          FIREBASE_ANDROID_APP_ID: ${{ steps.target.outputs.flavor == 'roberto' && vars.FIREBASE_ANDROID_APP_ID_ROBERTO || steps.target.outputs.flavor == 'francesco' && vars.FIREBASE_ANDROID_APP_ID_FRANCESCO || steps.target.outputs.flavor == 'prod' && vars.FIREBASE_ANDROID_APP_ID || '' }}
           FIREBASE_TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
         run: |
           npx --yes --package firebase-tools@15.33.0 firebase appdistribution:distribute \
-            apps/mobile_app/build/app/outputs/flutter-apk/app-prod-release.apk \
+            "apps/mobile_app/build/app/outputs/flutter-apk/app-$ANDROID_FLAVOR-release.apk" \
             --app "$FIREBASE_ANDROID_APP_ID" \
             --groups "$FIREBASE_TESTER_GROUPS" \
             --release-notes-file "$RUNNER_TEMP/vetapp-distribution/release-notes.txt" \
