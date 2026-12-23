@@ -55,6 +55,8 @@ jobs:
           path: apps/mobile_app/build/canvas-qa/*.png
           if-no-files-found: error
           retention-days: 7
+      - name: Check Canvas navigation and accessibility regressions
+        run: flutter test test/home/home_dashboard_test.dart test/billing/cancel_subscription_test.dart test/reminders/reminders_pages_split_test.dart
       - run: flutter test
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:

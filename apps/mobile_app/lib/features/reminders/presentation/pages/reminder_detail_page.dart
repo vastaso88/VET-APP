@@ -191,9 +191,9 @@ class _SummaryCard extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24)),
       child: Column(
         children: [
-          const CanvasArtwork(CanvasArt.calendar, size: 96),
+          const CanvasArtwork(CanvasArt.calendar, size: 64),
           const SizedBox(height: 8),
-          Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 30)),
+          Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 26)),
           const SizedBox(height: 8),
           Text(body, textAlign: TextAlign.center, style: AppTextStyles.body),
           const SizedBox(height: 8),
@@ -227,13 +227,6 @@ class _FormPanel extends StatelessWidget {
         children: [
           Text(title, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.xl),
-          ...items.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _ReadValue(label: item.label, value: item.value),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
           Row(
             children: [
               Expanded(
@@ -245,6 +238,13 @@ class _FormPanel extends StatelessWidget {
                   child: OutlinedButton(
                       onPressed: onCancel, child: Text(context.l10n.commonBack))),
             ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          ...items.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: _ReadValue(label: item.label, value: item.value),
+            ),
           ),
         ],
       ),

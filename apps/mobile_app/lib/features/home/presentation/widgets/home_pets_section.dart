@@ -136,7 +136,7 @@ class _PetCard extends StatelessWidget {
   const _PetCard({super.key, required this.pet, required this.width, required this.onTap});
 
   /// The card's padding on each side.
-  static const _inset = 6.0;
+  static const _inset = 4.0;
 
   final PetProfile pet;
   final double width;

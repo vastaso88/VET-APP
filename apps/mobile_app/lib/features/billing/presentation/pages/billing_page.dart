@@ -129,11 +129,11 @@ class _BillingPageState extends State<BillingPage> {
           ),
           children: [
             _CurrentPlanCard(store: _store),
+            const CancelSubscriptionSection(),
             if (_store.currentUsage case final usage?) ...[
               const SizedBox(height: AppSpacing.md),
               UsageMeterCard(meter: usage),
             ],
-            const CancelSubscriptionSection(),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: StoreSubscriptionSection(),
@@ -172,11 +172,11 @@ class _BillingPageState extends State<BillingPage> {
                   const SizedBox(height: AppSpacing.md),
                 ],
                 _CurrentPlanCard(store: _store),
+                const CancelSubscriptionSection(),
                 if (_store.currentUsage case final usage?) ...[
                   const SizedBox(height: AppSpacing.md),
                   UsageMeterCard(meter: usage),
                 ],
-                const CancelSubscriptionSection(),
                 const SizedBox(height: AppSpacing.xl),
                 if (_store.isTestPeriod) ...[
                   const IncludedInAllPlansCard(),
@@ -380,6 +380,7 @@ class _CurrentPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final plan = store.currentPlan;
     final renewal = store.renewalDate;
+    final compact = MediaQuery.sizeOf(context).width < 360;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -408,12 +409,12 @@ class _CurrentPlanCard extends StatelessWidget {
                           (store.isOnTrial
                               ? context.l10n.billingTrialPlanName
                               : context.l10n.billingNoPlanName),
-                      style: AppTextStyles.display.copyWith(fontSize: 33, color: AppColors.text),
+                      style: AppTextStyles.display.copyWith(fontSize: compact ? 22 : 33, color: AppColors.text),
                     ),
                   ],
                 ),
               ),
-              const CanvasArtwork(CanvasArt.award, size: 76),
+              CanvasArtwork(CanvasArt.award, size: compact ? 40 : 76),
             ],
           ),
           if (renewal != null) ...[
