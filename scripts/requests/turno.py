@@ -140,8 +140,11 @@ class Turns:
         finally:
             os.close(handle)
 
-    def _free_at(self, state: dict[str, dict[str, float]], host: str, min_gap: float) -> float:
-        now = self.clock()
+    def _free_at(
+        self, state: dict[str, dict[str, float]], host: str, min_gap: float, now: float
+    ) -> float:
+        """`now` comes from the caller: the clock is read once per turn, or a free turn
+        would ask for a tiny wait."""
         free = now
         for key, gap in ((_ANY, GLOBAL_GAP_SECONDS), (host, max(MIN_HOST_GAP_SECONDS, min_gap))):
             entry = state.get(key)
@@ -160,7 +163,8 @@ class Turns:
     def seconds_to_wait(self, host: str, min_gap: float = MIN_HOST_GAP_SECONDS) -> float:
         """Solo per guardare: chi fa una richiesta usa `reserve` o `wait`."""
         with self._locked() as state:
-            return self._free_at(state, host_of(host), min_gap) - self.clock()
+            now = self.clock()
+            return self._free_at(state, host_of(host), min_gap, now) - now
 
     def reserve(self, host: str, min_gap: float = MIN_HOST_GAP_SECONDS) -> float:
         """Prenota il turno (in modo atomico, prima di aspettare) e dice quanto aspettare."""
@@ -170,7 +174,7 @@ class Turns:
             raise HostRefusedError(f"{key}: {listed}")
         with self._locked() as state:
             now = self.clock()
-            slot = self._free_at(state, key, min_gap)
+            slot = self._free_at(state, key, min_gap, now)
             self._book(state, key, slot)
         return max(0.0, slot - now)
 

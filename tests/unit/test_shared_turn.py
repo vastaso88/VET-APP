@@ -173,3 +173,20 @@ def test_the_radar_programs_leave_the_paused_hosts_alone(tmp_path: Path) -> None
 
     reason = HostTurns(tmp_path).stopped_reason("www.garanteprivacy.it")
     assert reason is not None and reason.startswith("fermato:")
+
+
+class Ticking:
+    """A clock that moves at every reading, as a real one does."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        self.now += 0.001
+        return self.now
+
+
+def test_a_free_turn_means_no_wait_even_with_a_clock_that_moves(tmp_path: Path) -> None:
+    turns = turno.Turns(tmp_path, clock=Ticking(), jitter=lambda: 0.0)
+    assert turns.seconds_to_wait("a.example.org") == 0
+    assert turns.reserve("a.example.org") == 0

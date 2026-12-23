@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import importlib
 import io
+import itertools
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 from urllib import error
@@ -249,10 +251,10 @@ class _Answer:
         return None
 
 
-def _http_source(tmp_path: Path, opener: Any, waits: list[float]) -> Any:
+def _http_source(tmp_path: Path, opener: Any, waits: list[float], clock: Any = time.time) -> Any:
     return px.HttpRangeSource(
         "https://build.example.org/20261210.pmtiles",
-        turns=px.HostTurns(tmp_path, jitter=lambda: 0.0),
+        turns=px.HostTurns(tmp_path, clock=clock, jitter=lambda: 0.0),
         log_path=tmp_path / "requests.log",
         max_requests=3,
         opener=opener,
@@ -318,3 +320,13 @@ def test_the_command_keeps_the_big_file_out_of_the_repository(tmp_path: Path) ->
         px.main(["--source", "http://build.example.org/x.pmtiles", "--bbox", "6,35,18,47"])
     with pytest.raises(SystemExit):
         px.main(common)  # no --out and no --dry-run
+
+
+def test_the_first_request_waits_exactly_zero_with_a_clock_that_moves(tmp_path: Path) -> None:
+    ticks = itertools.count(1000.0, 0.001)
+    waits: list[float] = []
+    source = _http_source(
+        tmp_path, lambda _req, timeout: _Answer(206, b"x" * 100), waits, lambda: next(ticks)
+    )
+    source.read(0, 100)
+    assert waits == [0]
