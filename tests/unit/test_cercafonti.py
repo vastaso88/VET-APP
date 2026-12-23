@@ -907,3 +907,79 @@ def test_independent_sources_count_families_not_copies(tmp_path: Path) -> None:
     assert info["fonti"] == 4 and info["indipendenti"] == 3
     fam2 = I.families(store, pages, manual={"legge-austriaca": "codice-inghilterra"})
     assert I.topic_independence(store, fam2)["ARG-S01-T01-001"]["indipendenti"] == 2
+
+
+def test_three_server_errors_in_a_row_keep_the_host_out_for_the_rest_of_the_round(
+    tmp_path: Path,
+) -> None:
+    base = "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC{}/fullTextXML"
+    table: dict[str, tuple[Any, ...]] = {
+        "https://www.ebi.ac.uk/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        **{base.format(n): (500, "Internal Server Error") for n in range(1, 9)},
+        "https://other.example.org/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        "https://other.example.org/p": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    for n in (1, 2, 3):
+        assert fetcher.get(base.format(n)).status == 500
+    with pytest.raises(F.Blocked, match="resto del giro"):
+        fetcher.get(base.format(4))
+    sent = [url for url, _ in opener.seen if "fullTextXML" in url]
+    assert sent == [base.format(n) for n in (1, 2, 3)]  # la quarta non parte
+    rows = [json.loads(x) for x in fetcher.log_path.read_text("utf-8").splitlines()]
+    assert "resto del giro" in rows[-1].get("nota", "") and rows[-1]["esito"] == 500
+    assert not fetcher.is_stopped("www.ebi.ac.uk")  # nessun fermo di 30 giorni
+    assert fetcher.get("https://other.example.org/p").status == 200  # gli altri host no
+    # il giro dopo (un Fetcher nuovo) riparte da zero
+    again, opener2, _ = make(tmp_path, table)
+    assert again.get(base.format(5)).status == 500
+    assert any("PMC5" in url for url, _ in opener2.seen)
+
+
+def test_a_good_answer_resets_the_count_of_server_errors(tmp_path: Path) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (200, ROBOTS_OPEN, "text/plain"),
+        "https://a.example.org/e1": (503, ""),
+        "https://a.example.org/e2": (502, ""),
+        "https://a.example.org/ok": (200, "<html><body>ok</body></html>"),
+        "https://a.example.org/e3": (500, ""),
+        "https://a.example.org/e4": (500, ""),
+        "https://a.example.org/after": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    for path in ("e1", "e2", "ok", "e3", "e4"):
+        fetcher.get(f"https://a.example.org/{path}")
+    assert fetcher.get("https://a.example.org/after").status == 200
+
+
+def test_a_server_error_on_robots_keeps_the_host_out_for_this_round_only(
+    tmp_path: Path,
+) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (503, "Service Unavailable", "text/plain"),
+        "https://a.example.org/p": (200, "<html><body>ok</body></html>"),
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="resto del giro"):
+        fetcher.get("https://a.example.org/p")
+    with pytest.raises(F.Blocked, match="resto del giro"):
+        fetcher.get("https://a.example.org/p")
+    assert [url for url, _ in opener.seen] == ["https://a.example.org/robots.txt"]
+    rows = [json.loads(x) for x in fetcher.log_path.read_text("utf-8").splitlines()]
+    assert rows[-1]["esito"] == 503 and "RFC 9309" in rows[-1]["nota"]
+    assert not fetcher.is_stopped("a.example.org")  # nessun fermo di 30 giorni
+    table["https://a.example.org/robots.txt"] = (200, ROBOTS_OPEN, "text/plain")
+    again, _, _ = make(tmp_path, table)  # il giro dopo riparte da zero
+    assert again.get("https://a.example.org/p").status == 200
+
+
+def test_a_server_error_on_robots_with_a_challenge_page_still_stops_the_host(
+    tmp_path: Path,
+) -> None:
+    table: dict[str, tuple[Any, ...]] = {
+        "https://a.example.org/robots.txt": (503, "<html><title>Just a moment...</title></html>"),
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="sfida"):
+        fetcher.get("https://a.example.org/p")
+    assert fetcher.is_stopped("a.example.org")

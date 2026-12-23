@@ -65,6 +65,9 @@ def _ban_note(text: str) -> str:
 
 MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
+# Dopo tanti errori 5xx di fila verso lo stesso host, l'host resta fuori per il resto del giro
+# (l'istanza del Fetcher). Non è un fermo di 30 giorni: il giro dopo riparte da zero.
+SERVER_ERRORS_PER_ROUND = 3
 ROBOTS_CACHE_SECONDS = 24 * 3600
 DEFAULT_MAX_REQUESTS = 150
 
@@ -230,6 +233,8 @@ class Fetcher:
     last_headers: dict[str, str] = field(default_factory=dict)  # intestazioni dell'ultima risposta
     _robots: dict[str, RobotsInfo] = field(default_factory=dict)
     _stopped: dict[str, str] = field(default_factory=dict)
+    _server_errors: dict[str, int] = field(default_factory=dict)  # 5xx di fila, per host
+    _out_this_round: dict[str, str] = field(default_factory=dict)  # host fuori per il giro
 
     def __post_init__(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
@@ -329,9 +334,36 @@ class Fetcher:
         except TurnBusyError as err:
             raise Blocked(host, str(err)) from err
 
+    def _count_server_error(self, host: str, status: int, head: str, limit: int) -> str:
+        """Conta i 5xx di fila per host; al `limit`-esimo l'host esce per il resto del giro.
+
+        Restituisce la nota da scrivere nel registro (vuota se non succede nulla). Un 5xx con
+        una pagina di sfida non si conta: lì chi chiama ferma l'host subito.
+        """
+        key = host.removeprefix("www.")
+        if status < 500:
+            self._server_errors.pop(key, None)
+            return ""
+        if CHALLENGE.search(head):
+            return ""
+        self._server_errors[key] = self._server_errors.get(key, 0) + 1
+        if self._server_errors[key] < limit:
+            return ""
+        why = f"{limit} errori 5xx di fila" if limit > 1 else f"robots.txt {status} (RFC 9309)"
+        note = f"{why}: host fuori per il resto del giro (non è un fermo di 30 giorni)"
+        self._out_this_round[key] = note
+        return note
+
     def _raw_get(
-        self, url: str, host: str, delay: float, accept: str
+        self,
+        url: str,
+        host: str,
+        delay: float,
+        accept: str,
+        server_error_limit: int = SERVER_ERRORS_PER_ROUND,
     ) -> tuple[int, str, bytes, str]:
+        if reason := self._out_this_round.get(host.removeprefix("www.")):
+            raise Blocked(host, reason)
         if self.requests_made >= self.max_requests:
             raise CapReached(f"tetto di {self.max_requests} richieste raggiunto")
         self._pause(host, delay)
@@ -361,7 +393,9 @@ class Fetcher:
             self._log(url, f"errore {type(err).__name__}", started=started)
             raise Blocked(host, f"errore di rete {type(err).__name__}") from err
         self.turns.done(host)
-        self._log(url, status, started=started)
+        head = body[:6000].decode("utf-8", "ignore")
+        note = self._count_server_error(host, status, head, server_error_limit)
+        self._log(url, status, note, started=started)
         return status, ctype, body, location
 
     def _robots_cached(self, host: str) -> tuple[int, str] | None:
@@ -406,9 +440,16 @@ class Fetcher:
             status, text = cached
         else:
             url = f"{scheme}://{host}/robots.txt"
-            status, _, body, _ = self._raw_get(url, host, 0.0, "text/plain")
+            # un 5xx su robots.txt: nessuna lettura di questo host per il resto del giro
+            # (RFC 9309 e packages/infrastructure/web/robots9309.py), non un fermo di 30 giorni
+            status, _, body, _ = self._raw_get(url, host, 0.0, "text/plain", 1)
             text = body.decode("utf-8", "replace")
-            if status in (401, 403) or status == 429 or status >= 500:
+            if status >= 500 and CHALLENGE.search(text[:6000]):
+                self._stop_host(host, f"robots.txt {status}" + _ban_note(text))
+                raise Blocked(host, f"robots.txt risponde {status} con una pagina di sfida")
+            if status >= 500:
+                raise Blocked(host, self._out_this_round[host.removeprefix("www.")])
+            if status in (401, 403) or status == 429:
                 self._stop_host(host, f"robots.txt {status}")
                 raise Blocked(host, f"robots.txt risponde {status}")
             self._robots_store(host, status, text)
