@@ -31,8 +31,18 @@ BANNED = [
     "crufts.org.uk",
     "westminsterkennelclub.org",
 ]
-HOSTS = [*BANNED, *(f"www.{host}" for host in BANNED)]
-REASON = "termini: vietano scraping o mezzi automatici"
+MERCK = ["merckvetmanual.com", "merck.com"]
+KENNELS = ["akc.org", "rsce.es"]
+REASONS = {
+    **dict.fromkeys(KENNELS, "termini: vietano i mezzi automatici, 2/12/2026 (Normativa)"),
+    **dict.fromkeys(BANNED, "termini: vietano scraping o mezzi automatici"),
+    **dict.fromkeys(MERCK, "termini: vietano robot, scraper e programmi automatici, 23/12/2026"),
+}
+HOSTS = [*REASONS, *(f"www.{host}" for host in REASONS)]
+
+
+def _reason(host: str) -> str:
+    return REASONS[host.removeprefix("www.")]
 
 
 def _never(*args: Any, **kwargs: Any) -> Any:
@@ -46,9 +56,9 @@ class _Opener:
 @pytest.mark.parametrize("host", HOSTS)
 def test_cercafonti_sends_nothing(host: str, tmp_path: Path) -> None:
     reader = cercafonti.Fetcher(tmp_path, opener=_Opener(), sleep=_never)  # type: ignore[arg-type]
-    assert forbidden_reason(host) == REASON
+    assert forbidden_reason(host) == _reason(host)
     for ask in (lambda: reader.get(f"https://{host}/page"), lambda: reader.robots(host)):
-        with pytest.raises(cercafonti.Blocked, match="vietano scraping"):
+        with pytest.raises(cercafonti.Blocked, match="termini: vietano"):
             ask()
     assert reader.requests_made == 0
 
@@ -60,7 +70,7 @@ def test_the_news_send_nothing(host: str) -> None:
     reader = HttpPetNewsFeedReader(store, transport=_never, feeds=(feed,))
     assert reader.read_next("IT") == []
     [row] = store.requests
-    assert row["outcome"].startswith("saltato") and REASON in row["outcome"]
+    assert row["outcome"].startswith("saltato") and _reason(host) in row["outcome"]
 
 
 @pytest.mark.parametrize("host", HOSTS)
@@ -76,7 +86,7 @@ def test_the_legislative_watch_sends_nothing(host: str, tmp_path: Path) -> None:
 @pytest.mark.parametrize("host", HOSTS)
 def test_the_radar_scripts_and_the_shared_turn_send_nothing(host: str, tmp_path: Path) -> None:
     turns = request_log.HostTurns(tmp_path)
-    with pytest.raises(request_log.HostStoppedError, match="vietano scraping"):
+    with pytest.raises(request_log.HostStoppedError, match="termini: vietano"):
         turns.reserve(host)
     gate = robots_gate.RobotsGate(tmp_path, "QuokkaImport/1.0", fetch=_never, sleep=_never)
     with pytest.raises(request_log.HostStoppedError):
@@ -94,7 +104,7 @@ def test_a_paused_host_gets_no_turn_either() -> None:
 
 
 def test_there_is_one_list_only() -> None:
-    assert set(BANNED) <= set(FORBIDDEN_HOSTS)
+    assert set(REASONS) <= set(FORBIDDEN_HOSTS)
     definitions = [
         path.relative_to(ROOT).as_posix()
         for folder in ("apps/api", "packages", "scripts")
@@ -102,3 +112,40 @@ def test_there_is_one_list_only() -> None:
         if re.search(r"(?m)^(FORBIDDEN_HOSTS|PAUSED_HOSTS)\b[^=\n]*=", path.read_text("utf-8"))
     ]
     assert definitions == ["packages/shared/config/external_hosts.py"]
+
+
+@pytest.mark.parametrize("url", ["https://www.merck.com/terms-of-use/", "https://merck.com/"])
+def test_a_redirect_towards_a_forbidden_host_is_not_followed(url: str, tmp_path: Path) -> None:
+    import io
+    import urllib.error
+    from email.message import Message
+
+    asked: list[str] = []
+
+    class Redirecting:
+        def open(self, request: Any, timeout: float = 0) -> Any:
+            asked.append(request.full_url)
+            headers = Message()
+            headers["Location"] = url
+            status = 404 if request.full_url.endswith("robots.txt") else 301
+            raise urllib.error.HTTPError(request.full_url, status, "x", headers, io.BytesIO(b""))
+
+    reader = cercafonti.Fetcher(
+        tmp_path,
+        opener=Redirecting(),  # type: ignore[arg-type]
+        sleep=lambda _s: None,
+        check_tdmrep=False,
+    )
+    with pytest.raises(cercafonti.Blocked, match="termini: vietano"):
+        reader.get("https://start.example.org/page")
+    assert all("merck" not in sent for sent in asked)
+
+
+def test_the_source_registry_cites_merck_for_people_only() -> None:
+    from packages.infrastructure.llm.sources.registry_seed import INITIAL_DOMAINS
+
+    [merck] = [d for d in INITIAL_DOMAINS if d.host == "merckvetmanual.com"]
+    assert merck.discovery_only and not merck.allowed_for_direct_ingest
+    for domain in INITIAL_DOMAINS:
+        if forbidden_reason(domain.host):
+            assert not domain.allowed_for_direct_ingest, domain.host

@@ -21,6 +21,14 @@ FORBIDDEN_HOSTS: dict[str, str] = {
         ),
         "termini: vietano scraping o mezzi automatici",
     ),
+    # The source registry may still cite Merck for people («discovery only»): no program reads it.
+    **dict.fromkeys(
+        ("merckvetmanual.com", "merck.com"),
+        "termini: vietano robot, scraper e programmi automatici, 23/12/2026",
+    ),
+    **dict.fromkeys(
+        ("akc.org", "rsce.es"), "termini: vietano i mezzi automatici, 2/12/2026 (Normativa)"
+    ),
 }
 
 
@@ -51,6 +59,24 @@ PAUSED_HOSTS: dict[str, tuple[str, date | None]] = {
         None,
     ),
 }
+
+
+# The one retry made by hand (python -m scripts.requests.turno --riprova-manuale): the first
+# day it is allowed and the name it is made under, the same that got blocked. It opens one
+# request only; the line in PAUSED_HOSTS is removed (or moved to FORBIDDEN_HOSTS) by hand.
+MANUAL_RETRY: dict[str, tuple[date, str]] = {
+    "garanteprivacy.it": (date(2027, 1, 23), "QuokkaNormativa/0.1"),
+    "dati.comune.milano.it": (date(2027, 1, 22), "QuokkaImport/1.0"),
+}
+
+
+def paused_entry(url_or_host: str) -> str | None:
+    """The host of PAUSED_HOSTS that covers `url_or_host` (itself or a parent), or None."""
+    text = url_or_host.strip().lower()
+    host = urlsplit(text).hostname if "://" in text else text.split(":", 1)[0]
+    if not host:
+        return None
+    return next((p for p in PAUSED_HOSTS if host == p or host.endswith("." + p)), None)
 
 
 def paused_reason(url_or_host: str, today: date) -> str | None:

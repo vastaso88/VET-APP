@@ -30,7 +30,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from packages.shared.config.external_hosts import (
+    MANUAL_RETRY,
+    forbidden_reason,
+    paused_entry,
+    paused_reason,
+)
 
 GLOBAL_GAP_SECONDS = 5.0
 MIN_HOST_GAP_SECONDS = 30.0
@@ -40,6 +45,8 @@ LOCK_WAIT_SECONDS = 30.0
 _MAX_AHEAD_SECONDS = 3600.0
 _ANY = "*"
 _ENV = "QUOKKA_TURN_DIR"
+REGISTER_NAME = "registro.jsonl"
+MANUAL_NOTE = "riprova manuale"
 
 
 class TurnBusyError(RuntimeError):
@@ -184,6 +191,56 @@ class Turns:
             self.sleep(seconds)
         return seconds
 
+    def manual_retry(self, host: str) -> tuple[str, float]:
+        """The one retry by hand of a paused host: returns the name to use and the seconds
+        waited. Only for a host of PAUSED_HOSTS (never a forbidden one), only from its day,
+        only once; written in the register before the request. The line in the list stays."""
+        key = host_of(host)
+        if listed := forbidden_reason(key):
+            raise HostRefusedError(f"{key}: fuori per sempre ({listed}): nessuna riprova")
+        entry = paused_entry(key)
+        today = datetime.fromtimestamp(self.clock(), UTC).date()
+        if entry is None or paused_reason(key, today) is None:
+            raise HostRefusedError(
+                f"{key}: non è fermo, la riprova manuale non serve: usa il comando senza "
+                "--riprova-manuale"
+            )
+        if entry not in MANUAL_RETRY:
+            raise HostRefusedError(f"{key}: nel codice non c'è una data per la riprova manuale")
+        first_day, name = MANUAL_RETRY[entry]
+        if today < first_day:
+            raise HostRefusedError(
+                f"{key}: la riprova manuale è permessa dal {first_day:%d/%m/%Y}, non prima"
+            )
+        register = self.folder / REGISTER_NAME
+        with self._locked() as state:
+            used = f"riprova:{entry}"
+            written = register.read_text(encoding="utf-8") if register.exists() else ""
+            already = any(
+                row.get("nota") == MANUAL_NOTE and row.get("host") == entry
+                for row in map(json.loads, written.splitlines())
+            )
+            if used in state or already:
+                raise HostRefusedError(
+                    f"{key}: la riprova manuale è già stata fatta, è una sola. Togli la riga "
+                    "da PAUSED_HOSTS o sposta l'host in FORBIDDEN_HOSTS (vedi la guida)"
+                )
+            now = self.clock()
+            slot = self._free_at(state, key, MIN_HOST_GAP_SECONDS, now)
+            self._book(state, key, slot)
+            state[used] = {"last": slot}
+            row = {
+                "data": datetime.fromtimestamp(slot, UTC).isoformat(timespec="seconds"),
+                "nome": name,
+                "host": entry,
+                "nota": MANUAL_NOTE,
+            }
+            with register.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        if slot > now:
+            self.sleep(slot - now)
+        return name, max(0.0, slot - now)
+
     def done(self, host: str) -> None:
         """La richiesta è finita: le pause contano da adesso."""
         with self._locked() as state:
@@ -196,7 +253,13 @@ def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
     parser.add_argument(
         "--min-gap", type=float, default=MIN_HOST_GAP_SECONDS, help="Crawl-delay, se più alto"
     )
-    parser.add_argument("--fine", action="store_true", help="la richiesta è finita: segna l'ora")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--fine", action="store_true", help="la richiesta è finita: segna l'ora")
+    action.add_argument(
+        "--riprova-manuale",
+        action="store_true",
+        help="la sola riprova a mano di un host in pausa, dal giorno previsto",
+    )
     args = parser.parse_args(argv)
     turns = turns or Turns()
     host = host_of(args.host)
@@ -206,6 +269,12 @@ def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
         if args.fine:
             turns.done(host)
             print(f"[turno] {host}: richiesta finita")
+        elif args.riprova_manuale:
+            name, waited = turns.manual_retry(host)
+            print(
+                f"[turno] {host}: riprova manuale (atteso {waited:.0f} s). Una sola richiesta, "
+                f"robots.txt, con il nome {name}. La riga in PAUSED_HOSTS resta."
+            )
         else:
             waited = turns.wait(host, args.min_gap)
             print(f"[turno] {host}: tocca a te (atteso {waited:.0f} s)")

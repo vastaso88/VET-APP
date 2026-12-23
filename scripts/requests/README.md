@@ -20,6 +20,11 @@ delle richieste, stop su 403, 429 e sfide.
 Gli host fuori per sempre o fermi (`packages/shared/config/external_hosts.py`) non hanno turno:
 il comando esce con errore, e così i programmi.
 
+**La riprova a mano** di un host in pausa (`MANUAL_RETRY` nello stesso file dice dal quale giorno
+e con quale nome): `python -m scripts.requests.turno --host <host> --riprova-manuale`. Una volta
+sola, una richiesta sola (`robots.txt`), scritta in `.local/requests/registro.jsonl`. Il codice non
+toglie la riga: la toglie una persona, oppure sposta l'host in `FORBIDDEN_HOSTS`.
+
 Stato in `.local/requests/` della copia principale (non va su git). I programmi del progetto
 usano già `scripts/requests/turno.py`. Restano fuori: il server di produzione (turno nel
 database) e i lavori di GitHub Actions (girano su macchine a parte).
