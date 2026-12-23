@@ -4841,4 +4841,13 @@
   "canvasLoginSubtitle": "Accedi per ritrovare i tuoi animali."
 ,
   "canvasDiscover": "Da scoprire"
+,
+  "canvasIdentity": "Identità",
+  "canvasHealth": "Salute",
+  "canvasAlertSummary": "Promemoria e avvisi",
+  "canvasAppearance": "Aspetto e unità",
+  "canvasAppearanceSummary": "Calendario, chat, misure",
+  "canvasLocation": "Posizione",
+  "canvasPrivacy": "Privacy e consensi",
+  "canvasHelp": "Aiuto e informazioni"
 }

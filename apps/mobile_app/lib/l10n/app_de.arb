@@ -4675,4 +4675,13 @@
   "canvasLoginSubtitle": "Melde dich an, um deine Tiere wiederzufinden."
 ,
   "canvasDiscover": "Zu entdecken"
+,
+  "canvasIdentity": "Identität",
+  "canvasHealth": "Gesundheit",
+  "canvasAlertSummary": "Erinnerungen und Hinweise",
+  "canvasAppearance": "Darstellung und Einheiten",
+  "canvasAppearanceSummary": "Kalender, Chat, Messwerte",
+  "canvasLocation": "Standort",
+  "canvasPrivacy": "Datenschutz und Einwilligungen",
+  "canvasHelp": "Hilfe und Informationen"
 }

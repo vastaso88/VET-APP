@@ -14,6 +14,7 @@ class PetsScaffold extends StatelessWidget {
     this.actions,
     this.onBack,
     this.badge,
+    this.background,
   });
 
   final String title;
@@ -24,10 +25,12 @@ class PetsScaffold extends StatelessWidget {
 
   /// Beside the back arrow: the [PetRingAvatar] of the pet the page is about.
   final Widget? badge;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: background,
       appBar: PageHeader(
         title: title,
         subtitle: subtitle,

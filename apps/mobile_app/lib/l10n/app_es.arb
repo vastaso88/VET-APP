@@ -4675,4 +4675,13 @@
   "canvasLoginSubtitle": "Inicia sesión para encontrar a tus animales."
 ,
   "canvasDiscover": "Por descubrir"
+,
+  "canvasIdentity": "Identidad",
+  "canvasHealth": "Salud",
+  "canvasAlertSummary": "Recordatorios y avisos",
+  "canvasAppearance": "Aspecto y unidades",
+  "canvasAppearanceSummary": "Calendario, chat, medidas",
+  "canvasLocation": "Ubicación",
+  "canvasPrivacy": "Privacidad y consentimiento",
+  "canvasHelp": "Ayuda e información"
 }

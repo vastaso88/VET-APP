@@ -4675,4 +4675,13 @@
   "canvasLoginSubtitle": "Sign in to find your pets."
 ,
   "canvasDiscover": "Discover"
+,
+  "canvasIdentity": "Identity",
+  "canvasHealth": "Health",
+  "canvasAlertSummary": "Reminders and alerts",
+  "canvasAppearance": "Appearance and units",
+  "canvasAppearanceSummary": "Calendar, chat, measurements",
+  "canvasLocation": "Location",
+  "canvasPrivacy": "Privacy and consent",
+  "canvasHelp": "Help and information"
 }

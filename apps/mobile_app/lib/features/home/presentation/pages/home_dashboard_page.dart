@@ -22,6 +22,7 @@ import '../../../pets/domain/pet_value_labels.dart';
 import '../../../pets/presentation/pet_create_refused_message.dart';
 import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
@@ -336,7 +337,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.pets_rounded, color: AppColors.primary, size: 20),
+                        if (selectedPet == null) Icon(Icons.pets_rounded, color: AppColors.primary, size: 20) else SpeciesFigure(species: selectedPet.species, breed: selectedPet.breed, size: 30, showBackground: false),
                         const SizedBox(width: 6),
                         Flexible(child: Text(selectedPet?.name ?? localizedSpeciesLabel('Tutti'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                         Icon(Icons.expand_more_rounded, color: AppColors.primary, size: 18),

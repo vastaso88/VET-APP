@@ -92,6 +92,7 @@ class _SetNewPasswordPageState extends State<SetNewPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
+      compactForm: true,
       title: context.l10n.authSetPasswordTitle,
       subtitle: context.l10n.authSetPasswordSubtitle,
       child: Form(

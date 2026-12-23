@@ -68,6 +68,15 @@ import 'package:vet_app_mobile/features/auth/presentation/pages/recover_account_
 import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 
+import 'package:vet_app_mobile/features/account/presentation/pages/export_data_page.dart';
+import 'package:vet_app_mobile/features/language/presentation/pages/language_picker_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/set_new_password_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/plan_intro_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/add_first_pet_prompt_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/notification_permission_page.dart';
+import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_choices_page.dart';
+
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
 
@@ -321,6 +330,19 @@ void main(){
         ('register',()=>RegisterPage(initialBirthDate:DateTime(1990,1,1)),null),
         ('recover',()=>const RecoverAccountPage(),null),
         ('reset',()=>const ResetPasswordPage(),null),
+        ('newpass',()=>const SetNewPasswordPage(),null),
+        ('closed',()=>const UnderageNoticePage(),null),
+        ('choices',()=>const ConsentChoicesPage(isAdult:true),null),
+        ('intro',()=>const PlanIntroPage(),null),
+        ('firstpet',()=>const AddFirstPetPromptPage(),null),
+        ('permission',()=>const NotificationPermissionPage(),null),
+        ('language',()=>LanguagePickerPage(onChosen:() {}),null),
+        ('export',()=>const ExportDataPage(),null),
+        ('layout',()=>const SettingsPage(),3),
+        ('alerts',()=>const SettingsPage(),3),
+        ('location',()=>const SettingsPage(),3),
+        ('privacy',()=>const SettingsPage(),3),
+        ('help',()=>const SettingsPage(),3),
   ];
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
@@ -352,6 +374,20 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
+      final sections = {
+        'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
+        'alerts': 'Notifiche',
+        'location': prefix == 'light' ? 'Posizione' : 'Località',
+        'privacy': prefix == 'light' ? 'Privacy e consensi' : 'Permessi e consensi',
+        'help': prefix == 'light' ? 'Aiuto e informazioni' : 'Assistenza',
+      };
+      if (sections.containsKey(id)) {
+        final finder = find.text(sections[id]!).first;
+        if (finder.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(finder, 180, scrollable: find.byType(Scrollable).first);
+        }
+        await _tap(tester, finder);
+      }
       expect(tester.takeException(),isNull);
       final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
       await tester.runAsync(()async{

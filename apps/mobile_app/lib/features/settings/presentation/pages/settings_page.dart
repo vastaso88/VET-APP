@@ -603,14 +603,7 @@ class _SettingsPageState extends State<SettingsPage> {
             final layout = LayoutSettingsStore.instance.settings;
             final location = LocationPreferenceStore.instance.preference;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                PageHeader.top,
-                AppSpacing.page,
-                AppSpacing.xxxl,
-              ),
-              children: [
+            final entries = <Widget>[
                 PageHeader(
                   title: context.l10n.settingsTitle,
                   root: true,
@@ -650,10 +643,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 Text(context.l10n.canvasPreferences,style:AppTextStyles.heading),
                 const SizedBox(height: 8),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'notifiche',
                   expanded: _openSection == 'notifiche',
                   onToggle: _toggleSection,
                   title: context.l10n.settingsSectionPushNotifications,
+                  subtitle: context.l10n.canvasAlertSummary,
                   children: [
                     _ToggleRow(
                       icon: Icons.notifications_active_outlined,
@@ -666,15 +661,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     if (!kIsWeb) const _NotificationCategoryToggles(),
                   ],
                 ),
-                LanguageSettingsSection(
-                  expanded: _openSection == LanguageSettingsSection.sectionId,
-                  onToggle: _toggleSection,
-                ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'layout',
                   expanded: _openSection == 'layout',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionLayout,
+                  title: context.l10n.canvasAppearance,
+                  subtitle: context.l10n.canvasAppearanceSummary,
                   children: [
                     _StepperRow(
                       icon: Icons.view_week_outlined,
@@ -737,27 +730,12 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 CollapsibleSection(
-                  sectionId: 'foto_e_video',
-                  expanded: _openSection == 'foto_e_video',
-                  onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionPhotosVideos,
-                  children: [
-                    _ToggleRow(
-                      icon: Icons.photo_library_outlined,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsGallerySaveTitle,
-                      subtitle: context.l10n.settingsGallerySaveSubtitle,
-                      value: GallerySaveSettingsStore.instance.enabled,
-                      onChanged: (value) =>
-                          unawaited(GallerySaveSettingsStore.instance.setEnabled(value)),
-                    ),
-                  ],
-                ),
-                CollapsibleSection(
+                  detail: true,
                   sectionId: 'localita',
                   expanded: _openSection == 'localita',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionLocation,
+                  title: context.l10n.canvasLocation,
+                  subtitle: location.homeLabel == null ? null : _shortPlaceLabel(location.homeLabel!),
                   children: [
                     Text(
                       context.l10n.settingsLocationIntro,
@@ -806,11 +784,17 @@ class _SettingsPageState extends State<SettingsPage> {
                     ],
                   ],
                 ),
+                LanguageSettingsSection(
+                  detail: true,
+                  expanded: _openSection == LanguageSettingsSection.sectionId,
+                  onToggle: _toggleSection,
+                ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'permessi',
                   expanded: _openSection == 'permessi',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionPermissions,
+                  title: context.l10n.canvasPrivacy,
                   children: [
                     ..._buildConsentRows(),
                     _Row(
@@ -823,10 +807,29 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 CollapsibleSection(
+                  detail: true,
+                  sectionId: 'foto_e_video',
+                  expanded: _openSection == 'foto_e_video',
+                  onToggle: _toggleSection,
+                  title: context.l10n.settingsSectionPhotosVideos,
+                  children: [
+                    _ToggleRow(
+                      icon: Icons.photo_library_outlined,
+                      iconColor: AppColors.secondaryStrong,
+                      title: context.l10n.settingsGallerySaveTitle,
+                      subtitle: context.l10n.settingsGallerySaveSubtitle,
+                      value: GallerySaveSettingsStore.instance.enabled,
+                      onChanged: (value) =>
+                          unawaited(GallerySaveSettingsStore.instance.setEnabled(value)),
+                    ),
+                  ],
+                ),
+                CollapsibleSection(
+                  detail: true,
                   sectionId: 'assistenza',
                   expanded: _openSection == 'assistenza',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionSupport,
+                  title: context.l10n.canvasHelp,
                   children: [
                     _Row(
                       icon: Icons.help_outline_rounded,
@@ -853,6 +856,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'info',
                   expanded: _openSection == 'info',
                   onToggle: _toggleSection,
@@ -882,6 +886,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'account',
                   expanded: _openSection == 'account',
                   onToggle: _toggleSection,
@@ -936,7 +941,20 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ],
                 ),
-              ],
+            ];
+            final selected = entries.where((entry) =>
+                entry is CollapsibleSection && entry.sectionId == _openSection ||
+                entry is LanguageSettingsSection && _openSection == LanguageSettingsSection.sectionId).toList();
+            return PopScope(
+              canPop: selected.isEmpty,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop && _openSection != null) _toggleSection(_openSection!);
+              },
+              child: ListView(
+                key: ValueKey(_openSection),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, PageHeader.top, AppSpacing.page, AppSpacing.xxxl),
+                children: selected.isEmpty ? entries : selected,
+              ),
             );
           },
         ),

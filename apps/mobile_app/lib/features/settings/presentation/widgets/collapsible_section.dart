@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// A settings section with a tappable header (title + chevron) that shows or
 /// hides its body. Controlled by the parent, which keeps a single "open
@@ -20,11 +21,15 @@ class CollapsibleSection extends StatefulWidget {
     required this.children,
     required this.expanded,
     required this.onToggle,
+    this.subtitle,
+    this.detail = false,
   });
 
   /// Stable id, handed back to [onToggle] (e.g. 'abbonamento', 'localita').
   final String sectionId;
   final String title;
+  final String? subtitle;
+  final bool detail;
   final List<Widget> children;
   final bool expanded;
   final ValueChanged<String> onToggle;
@@ -39,13 +44,13 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
   @override
   void initState() {
     super.initState();
-    if (widget.expanded) _scrollIntoViewSoon();
+    if (widget.expanded && !widget.detail) _scrollIntoViewSoon();
   }
 
   @override
   void didUpdateWidget(CollapsibleSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.expanded && !oldWidget.expanded) _scrollIntoViewSoon();
+    if (widget.expanded && !oldWidget.expanded && !widget.detail) _scrollIntoViewSoon();
   }
 
   /// Waits for the previously open section to finish collapsing, otherwise the
@@ -66,6 +71,14 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.detail && widget.expanded) return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PageHeader(title: widget.title, showBack: true, onBack: () => widget.onToggle(widget.sectionId), padding: EdgeInsets.zero),
+        const SizedBox(height: 16),
+        ...widget.children,
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -95,10 +108,13 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
                   ),
                   const SizedBox(width:13),
                   Expanded(
-                    child: Text(
-                      widget.title,
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text),
-                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(widget.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text)),
+                      if (widget.subtitle != null) ...[
+                        const SizedBox(height: 4),
+                        Text(widget.subtitle!, style: AppTextStyles.bodySmall),
+                      ],
+                    ]),
                   ),
                   AnimatedRotation(
                     turns: widget.expanded ? 0.25 : 0,

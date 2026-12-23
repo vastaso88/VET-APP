@@ -145,10 +145,9 @@ class _PetDataPageState extends State<PetDataPage> {
     final pet = _pet;
     final t = context.l10n;
     return PetsScaffold(
+      background: AppColors.surface,
       title: t.petsDataTitle,
-      subtitle: pet.name,
       onBack: () => Navigator.of(context).maybePop(),
-      badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
       // A pet in Ricordi: the profile is shown as it was, never edited
       // (docs/product/17_ricordi_animali.md).
       actions: [
@@ -163,11 +162,33 @@ class _PetDataPageState extends State<PetDataPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PetSection(title: t.petsDataSectionIdentity, children: _identityRows(context, pet)),
+            AppCard(
+              canvasStyle: CanvasCardStyle.mint,
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(pet.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(pet.speciesDisplayLabel, style: AppTextStyles.bodySmall),
+                  Text(pet.breedLabel, style: AppTextStyles.bodySmall),
+                  if (!pet.isMemorial) TextButton(
+                    onPressed: _edit,
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Flexible(child: Text(t.commonEdit)), const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded, size: 16),
+                    ]),
+                  ),
+                ])),
+                PetRingAvatar(pet: pet, size: 92, showRing: false),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            PetSection(flat: true, title: t.canvasIdentity, children: [
+              ..._identityRows(context, pet),
+              ..._documentRows(context, pet),
+            ]),
             const SizedBox(height: AppSpacing.md),
-            PetSection(title: t.petsDataSectionPhysical, children: _physicalRows(context, pet)),
-            const SizedBox(height: AppSpacing.md),
-            PetSection(title: t.petsDataSectionDocuments, children: _documentRows(context, pet)),
+            PetSection(flat: true, title: t.canvasHealth, children: _physicalRows(context, pet)),
             const SizedBox(height: AppSpacing.lg),
           ],
         ),
@@ -182,21 +203,13 @@ class _PetDataPageState extends State<PetDataPage> {
     final t = context.l10n;
     final fish = pet.species == 'Pesce';
     return [
-      PetInfoRow(label: t.petsFormNameLabel, value: pet.name),
-      PetInfoRow(label: t.petsFormSpeciesLabel, value: pet.speciesDisplayLabel),
-      PetInfoRow(
-        label: pet.isAquarium
-            ? t.petsFormAquariumPopulation
-            : petBreedFieldLabel(t, pet.species),
-        value: pet.breedLabel,
-      ),
       if (!fish)
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormSexLabel,
           value: _orNotProvided(context, localizedSexLabel(pet.sex)),
         ),
       if (!pet.isAquarium)
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormBirthDateLabel,
           value: _orNotProvided(context, petBirthDateDisplayLabel(pet.birthDateLabel)),
         ),
@@ -210,7 +223,7 @@ class _PetDataPageState extends State<PetDataPage> {
     final activity = pet.activityLevel;
     return [
       if (speciesHasSize(pet.species))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormDogSizeLabelShort,
           value: _orNotProvided(
             context,
@@ -218,7 +231,7 @@ class _PetDataPageState extends State<PetDataPage> {
           ),
         ),
       if (speciesHasWeight(pet.species))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsDataWeightLabel,
           value: _orNotProvided(
             context,
@@ -231,7 +244,7 @@ class _PetDataPageState extends State<PetDataPage> {
         ),
       // Corporatura exists only for species with a published guide.
       if (supportsBodyCondition(pet))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormBodyConditionLabel,
           value: _orNotProvided(
             context,
@@ -239,7 +252,7 @@ class _PetDataPageState extends State<PetDataPage> {
           ),
         ),
       if (speciesHasActivity(pet.species, breed: pet.breed))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormActivityLabel,
           value: _orNotProvided(
             context,
@@ -247,7 +260,7 @@ class _PetDataPageState extends State<PetDataPage> {
           ),
         ),
       if (speciesHasCoatColor(pet.species))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: speciesHasCoat(pet.species, breed: pet.breed) ? t.petsFormCoatColorLabel : t.petsFormColorLabel,
           value: _orNotProvided(context, pet.coatColor),
         ),
@@ -260,16 +273,16 @@ class _PetDataPageState extends State<PetDataPage> {
     return [
       if (speciesHasMicrochip(pet.species, breed: pet.breed))
         chip.isNotEmpty
-            ? PetInfoRow(label: t.petsFormMicrochipLabel, value: formatMicrochip(chip))
+            ? PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: formatMicrochip(chip))
             // No "mandatory, add it" nudge for a pet that passed away.
             : pet.isMemorial
-            ? PetInfoRow(label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided)
+            ? PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided)
             : _MissingMicrochipRow(
                 dog: pet.species == 'Cane',
                 onAdd: _edit,
               ),
       if (speciesHasNeutering(pet.species, breed: pet.breed))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormSterilized,
           value: switch (pet.isSterilized) {
             true => t.commonYes,
@@ -293,7 +306,7 @@ class _MissingMicrochipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.l10n;
     if (!dog) {
-      return PetInfoRow(label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided);
+      return PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided);
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
