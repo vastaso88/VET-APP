@@ -3,8 +3,10 @@ esterni"): a host whose robots.txt forbids the paths we would use is out
 for good, for the backend and for the offline importers alike.
 """
 
+import posixpath
+import re
 from datetime import date
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 # host -> why (neutral, shown in errors and in the importers' stop list)
 FORBIDDEN_HOSTS: dict[str, str] = {
@@ -22,9 +24,13 @@ FORBIDDEN_HOSTS: dict[str, str] = {
         "termini: vietano scraping o mezzi automatici",
     ),
     # The source registry may still cite Merck for people («discovery only»): no program reads it.
-    **dict.fromkeys(
-        ("merckvetmanual.com", "merck.com"),
-        "termini: vietano robot, scraper e programmi automatici, 23/12/2026",
+    "merckvetmanual.com": (
+        "termini di merck.com (sito USA): vietano robot, scraper e programmi automatici, 23/12/2026"
+    ),
+    "merck.com": "termini: vietano robot, scraper e programmi automatici, 23/12/2026",
+    # Not an express ban that was read: the terms of the national sites are still unread.
+    "msdvetmanual.com": (
+        "gruppo (c): fuori finché non si leggono i termini del Paese (Normativa, 23/12/2026)"
     ),
     **dict.fromkeys(
         ("akc.org", "rsce.es"), "termini: vietano i mezzi automatici, 2/12/2026 (Normativa)"
@@ -41,6 +47,39 @@ def forbidden_reason(url_or_host: str) -> str | None:
         return None
     for forbidden, reason in FORBIDDEN_HOSTS.items():
         if host == forbidden or host.endswith("." + forbidden):
+            return reason
+    return None
+
+
+# -- Some addresses of a host that is otherwise read: host -> (beginnings of the path, why).
+# Checked by every reader that knows the address, with subdomains as above.
+FORBIDDEN_PATHS: dict[str, tuple[tuple[str, ...], str]] = {
+    # PMC terms: articles are downloaded only through its own services, never from the site
+    # by a program. robots.txt and the pages of the terms and tools stay readable.
+    "pmc.ncbi.nlm.nih.gov": (
+        ("/articles/",),
+        "termini di PMC: nessun programma legge le pagine d'articolo del sito, 23/12/2026",
+    ),
+    # The old address of the same articles (it redirects to the host above).
+    "www.ncbi.nlm.nih.gov": (
+        ("/pmc/articles/",),
+        "termini di PMC: nessun programma legge le pagine d'articolo del sito, 23/12/2026",
+    ),
+}
+
+
+def forbidden_path_reason(url: str) -> str | None:
+    """Why this address may not be asked although its host may, or None. Takes a URL, with
+    or without scheme; a bare host name has no path and is never refused here."""
+    text = url.strip()
+    parts = urlsplit(text if "://" in text else f"https://{text}")
+    host = parts.hostname or ""
+    # as a server would read it: decoded, without doubled slashes or dot segments
+    path = re.sub(r"/{2,}", "/", unquote(parts.path)).lower()
+    if path:
+        path = posixpath.normpath(path) + ("/" if path.endswith("/") else "")
+    for listed, (prefixes, reason) in FORBIDDEN_PATHS.items():
+        if (host == listed or host.endswith("." + listed)) and path.startswith(prefixes):
             return reason
     return None
 

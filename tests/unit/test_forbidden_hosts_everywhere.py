@@ -31,12 +31,16 @@ BANNED = [
     "crufts.org.uk",
     "westminsterkennelclub.org",
 ]
-MERCK = ["merckvetmanual.com", "merck.com"]
+MERCK = ["merckvetmanual.com", "merck.com", "msdvetmanual.com"]
 KENNELS = ["akc.org", "rsce.es"]
 REASONS = {
     **dict.fromkeys(KENNELS, "termini: vietano i mezzi automatici, 2/12/2026 (Normativa)"),
     **dict.fromkeys(BANNED, "termini: vietano scraping o mezzi automatici"),
-    **dict.fromkeys(MERCK, "termini: vietano robot, scraper e programmi automatici, 23/12/2026"),
+    "merckvetmanual.com": "termini di merck.com (sito USA): vietano robot, scraper e programmi "
+    "automatici, 23/12/2026",
+    "merck.com": "termini: vietano robot, scraper e programmi automatici, 23/12/2026",
+    "msdvetmanual.com": "gruppo (c): fuori finché non si leggono i termini del Paese "
+    "(Normativa, 23/12/2026)",
 }
 HOSTS = [*REASONS, *(f"www.{host}" for host in REASONS)]
 
@@ -58,7 +62,7 @@ def test_cercafonti_sends_nothing(host: str, tmp_path: Path) -> None:
     reader = cercafonti.Fetcher(tmp_path, opener=_Opener(), sleep=_never)  # type: ignore[arg-type]
     assert forbidden_reason(host) == _reason(host)
     for ask in (lambda: reader.get(f"https://{host}/page"), lambda: reader.robots(host)):
-        with pytest.raises(cercafonti.Blocked, match="termini: vietano"):
+        with pytest.raises(cercafonti.Blocked, match="termini|gruppo"):
             ask()
     assert reader.requests_made == 0
 
@@ -86,7 +90,7 @@ def test_the_legislative_watch_sends_nothing(host: str, tmp_path: Path) -> None:
 @pytest.mark.parametrize("host", HOSTS)
 def test_the_radar_scripts_and_the_shared_turn_send_nothing(host: str, tmp_path: Path) -> None:
     turns = request_log.HostTurns(tmp_path)
-    with pytest.raises(request_log.HostStoppedError, match="termini: vietano"):
+    with pytest.raises(request_log.HostStoppedError, match="termini|gruppo"):
         turns.reserve(host)
     gate = robots_gate.RobotsGate(tmp_path, "QuokkaImport/1.0", fetch=_never, sleep=_never)
     with pytest.raises(request_log.HostStoppedError):
@@ -136,7 +140,7 @@ def test_a_redirect_towards_a_forbidden_host_is_not_followed(url: str, tmp_path:
         sleep=lambda _s: None,
         check_tdmrep=False,
     )
-    with pytest.raises(cercafonti.Blocked, match="termini: vietano"):
+    with pytest.raises(cercafonti.Blocked, match="termini"):
         reader.get("https://start.example.org/page")
     assert all("merck" not in sent for sent in asked)
 
@@ -149,3 +153,8 @@ def test_the_source_registry_cites_merck_for_people_only() -> None:
     for domain in INITIAL_DOMAINS:
         if forbidden_reason(domain.host):
             assert not domain.allowed_for_direct_ingest, domain.host
+
+
+def test_msd_is_out_without_saying_a_ban_that_was_not_read() -> None:
+    reason = FORBIDDEN_HOSTS["msdvetmanual.com"]
+    assert "vietano" not in reason and "non si leggono i termini" in reason

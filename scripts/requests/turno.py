@@ -32,6 +32,7 @@ from urllib.parse import urlsplit
 
 from packages.shared.config.external_hosts import (
     MANUAL_RETRY,
+    forbidden_path_reason,
     forbidden_reason,
     paused_entry,
     paused_reason,
@@ -177,7 +178,8 @@ class Turns:
         """Prenota il turno (in modo atomico, prima di aspettare) e dice quanto aspettare."""
         key = host_of(host)
         today = datetime.fromtimestamp(self.clock(), UTC).date()
-        if listed := forbidden_reason(key) or paused_reason(key, today):
+        refused = forbidden_reason(key) or forbidden_path_reason(host)
+        if listed := refused or paused_reason(key, today):
             raise HostRefusedError(f"{key}: {listed}")
         with self._locked() as state:
             now = self.clock()
@@ -249,7 +251,11 @@ class Turns:
 
 def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
     parser = argparse.ArgumentParser(description="Turno condiviso delle richieste a siti esterni.")
-    parser.add_argument("--host", required=True, help="host o indirizzo che si sta per leggere")
+    parser.add_argument(
+        "--host",
+        required=True,
+        help="meglio l'indirizzo intero: certi percorsi sono vietati anche se l'host no",
+    )
     parser.add_argument(
         "--min-gap", type=float, default=MIN_HOST_GAP_SECONDS, help="Crawl-delay, se più alto"
     )
@@ -276,7 +282,7 @@ def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
                 f"robots.txt, con il nome {name}. La riga in PAUSED_HOSTS resta."
             )
         else:
-            waited = turns.wait(host, args.min_gap)
+            waited = turns.wait(args.host, args.min_gap)
             print(f"[turno] {host}: tocca a te (atteso {waited:.0f} s)")
     except (TurnBusyError, HostRefusedError) as exc:
         print(f"[turno] {exc}", file=sys.stderr)

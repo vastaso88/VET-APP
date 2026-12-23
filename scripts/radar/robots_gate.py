@@ -45,6 +45,7 @@ from request_log import (
 
 from packages.infrastructure.web.refusals import product_token, read_robots, signal_refusal
 from packages.infrastructure.web.robots9309 import Robots9309
+from packages.shared.config.external_hosts import forbidden_path_reason
 
 MAX_ROBOTS_BYTES = 500_000
 _REFUSED_SIGNALS = ("ai-train", "ai-input")
@@ -102,6 +103,8 @@ class RobotsGate:
     def check(self, url: str) -> None:
         """Raises RobotsRefusedError if `url` may not be read, HostStoppedError
         if the host is stopped (or robots.txt answered 403/429)."""
+        if refused := forbidden_path_reason(url):
+            raise RobotsRefusedError(url, refused)
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         # the lists of the repository and the local stops, before anything, at every address

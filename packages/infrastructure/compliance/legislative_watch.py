@@ -46,7 +46,11 @@ from packages.infrastructure.web.refusals import (
     read_robots,
     tdmrep_reserves,
 )
-from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from packages.shared.config.external_hosts import (
+    forbidden_path_reason,
+    forbidden_reason,
+    paused_reason,
+)
 
 USER_AGENT = "QuokkaLegislativeWatch/1.0 (+https://quokkapet.net)"
 ROBOT_NAME = "QuokkaLegislativeWatch"
@@ -186,6 +190,9 @@ class PoliteSession:
         }
 
     def get(self, url: str, accept: str) -> Response:
+        if refused := forbidden_reason(url) or forbidden_path_reason(url):
+            self.skip(url, refused)
+            raise _Unreadable(refused)
         host = _bare(url)
         now = self.monotonic()
         wait = 0.0
@@ -368,7 +375,11 @@ def run(
             days=RETRY_AFTER_DAYS
         )
         content, title = None, ""
-        listed = forbidden_reason(source.url) or paused_reason(source.url, now.date())
+        listed = (
+            forbidden_reason(source.url)
+            or forbidden_path_reason(source.url)
+            or paused_reason(source.url, now.date())
+        )
         if listed:  # before anything, robots.txt included: one line in the register
             session.skip(source.url, listed)
         elif not (block.get("final") or resting):

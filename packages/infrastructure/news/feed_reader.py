@@ -38,7 +38,11 @@ from packages.infrastructure.web.refusals import (
     read_robots,
     tdmrep_reserves,
 )
-from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from packages.shared.config.external_hosts import (
+    forbidden_path_reason,
+    forbidden_reason,
+    paused_reason,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -207,7 +211,11 @@ class HttpPetNewsFeedReader:
             last_ok = _when(feed_data.get("last_ok_at"))
             if feed_data.get("off") or host_data.get("final"):
                 continue
-            listed = forbidden_reason(url) or paused_reason(url, now.date())
+            listed = (
+                forbidden_reason(url)
+                or forbidden_path_reason(url)
+                or paused_reason(url, now.date())
+            )
             if listed:  # before anything, robots.txt included; noted once
                 if feed_data.get("skipped") != listed:
                     self._state.save(f"feed:{feed.key}", {**feed_data, "skipped": listed})

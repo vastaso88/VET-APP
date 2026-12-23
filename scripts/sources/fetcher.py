@@ -39,7 +39,11 @@ from packages.infrastructure.web.refusals import (
     read_robots,
     tdmrep_reserves,
 )
-from packages.shared.config.external_hosts import forbidden_reason, paused_reason
+from packages.shared.config.external_hosts import (
+    forbidden_path_reason,
+    forbidden_reason,
+    paused_reason,
+)
 from scripts.requests.turno import JITTER_SECONDS, TurnBusyError, Turns
 
 USER_AGENT = (
@@ -362,6 +366,8 @@ class Fetcher:
         accept: str,
         server_error_limit: int = SERVER_ERRORS_PER_ROUND,
     ) -> tuple[int, str, bytes, str]:
+        if reason := forbidden_path_reason(url):
+            raise Blocked(host, reason)
         if reason := self._out_this_round.get(host.removeprefix("www.")):
             raise Blocked(host, reason)
         if self.requests_made >= self.max_requests:
@@ -476,6 +482,8 @@ class Fetcher:
                 raise Blocked(host or current, "indirizzo non valido")
             if reason := self.is_stopped(host):
                 raise Blocked(host, f"host fermato: {reason}")
+            if reason := forbidden_path_reason(current):  # before its robots.txt too
+                raise Blocked(host, reason)
             info = self.robots(host, parts.scheme)
             if not info.allowed_parser.can_fetch(ROBOT_NAME, current):
                 raise Blocked(host, "robots.txt non permette questa pagina ai programmi")
