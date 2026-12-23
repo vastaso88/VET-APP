@@ -10,12 +10,22 @@ L'app Android ha un product flavor nella dimensione `track`, così più build co
 
 `prod` mantiene l'id storico ed è quello del futuro Play Store. Il flavor non si chiama `main` perché collide con il source set `main`.
 
-> **Dalla build 40 (decisione del proprietario, 2026-11-16) si costruisce e si distribuisce solo `prod`.**
-> I flavor `francesco` e `roberto` restano nel codice e le loro app già installate non si toccano, ma non
-> vengono più costruiti né distribuiti.
-> **Eccezione (proprietario, 2026-11-23):** per vedere il lavoro in corso sul suo telefono si costruisce il
-> flavor `francesco` dal ramo Francesco, sull'app Firebase «VetApp Francesco». L'app parla con il server di
-> produzione.
+> **Decisione storica, 2026-11-16 (build 40):** si distribuiva soltanto `prod`.
+> Dal 2026-11-23 era inoltre prevista una build `francesco` su richiesta del proprietario.
+
+## Build App Tester dei rami mantenuti (#134)
+
+Il workflow `CI` è previsto su `main`, `roberto` e `Francesco`. La distribuzione Firebase è **solo manuale**, dopo i controlli CI e tramite l'ambiente GitHub `firebase-testing` con firma release persistente e configurazione di test. Non è una pubblicazione Play Store.
+
+In GitHub Actions → CI → Run workflow, scegliere il ramo, attivare `distribute_firebase`, inserire un `build_number` maggiore della versione installata e le note. `android_flavor=auto` seleziona il flavor del ramo:
+
+| Ramo | Flavor | Variabile Firebase App ID |
+|---|---|---|
+| `main` | `prod` | `FIREBASE_ANDROID_APP_ID` |
+| `roberto` | `roberto` | `FIREBASE_ANDROID_APP_ID_ROBERTO` |
+| `Francesco` | `francesco` | `FIREBASE_ANDROID_APP_ID_FRANCESCO` |
+
+I tre APK possono convivere grazie agli application ID distinti. I valori per i due flavor dedicati devono corrispondere alle rispettive app Android registrate in Firebase; in assenza della configurazione il workflow si ferma prima della distribuzione. L'opzione esplicita `android_flavor=prod` consente di costruire l'app principale da ognuno dei tre rami usando la configurazione storica: aggiorna **la stessa** app sul telefono e non crea una quarta app. La scelta del ramo e il commit sono registrati nelle note di rilascio, e il nome dell'artifact contiene ramo, flavor e version code. Le build firmate e l'upload effettivo restano da verificare sull'ambiente configurato.
 
 ## Prima di installare o distribuire un APK (obbligatorio)
 
@@ -56,7 +66,7 @@ L'APK esce in `build/app/outputs/flutter-apk/app-<flavor>-debug.apk`. Il web non
 
 Il link dell'email di recupero è `vetapp://auth-callback` (`kPasswordRecoveryRedirect`) e lo schema è registrato nel manifest comune: con più app installate Android mostra la scelta dell'app e, se si sceglie quella sbagliata, il recupero non si completa. Per averlo per-app servirebbero uno schema per flavor (manifestPlaceholders + define Dart) e gli URL aggiunti nei Redirect URLs di Supabase Auth.
 
-## Per il workflow del collaboratore (ramo MULTILANG)
+## Riferimento storico: build locale del collaboratore (ex ramo MULTILANG)
 
 Nel passo di build dell'APK:
 
