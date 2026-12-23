@@ -4,7 +4,6 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
-import '../../../../shared/widgets/app_card.dart';
 
 enum DashboardTone {
   neutral,
@@ -265,7 +264,16 @@ class DashboardListRow extends StatelessWidget {
       ),
     );
 
-    return AppCard(padding: EdgeInsets.zero, onTap: onTap, child: row);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+          child: row,
+        ),
+      ),
+    );
   }
 }
 
@@ -295,7 +303,7 @@ class DashboardSectionHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: AppTextStyles.title.copyWith(
+                style: AppTextStyles.heading.copyWith(
                   color: AppColors.text,
                 ),
               ),

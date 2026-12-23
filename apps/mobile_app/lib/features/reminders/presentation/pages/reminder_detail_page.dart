@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../../design_system/tokens/app_colors.dart';
 import '../../../../../design_system/tokens/app_radii.dart';
@@ -184,36 +185,19 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+    return Container(
+      padding: const EdgeInsets.all(18),
       width: double.infinity,
-      child: Row(
+      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24)),
+      child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.secondarySoft,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Icon(icon, color: AppColors.secondaryStrong),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.title),
-                const SizedBox(height: AppSpacing.sm),
-                Text(body,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodySmall),
-              ],
-            ),
-          ),
+          const CanvasArtwork(CanvasArt.calendar, size: 96),
+          const SizedBox(height: 8),
+          Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 30)),
+          const SizedBox(height: 8),
+          Text(body, textAlign: TextAlign.center, style: AppTextStyles.body),
+          const SizedBox(height: 8),
+          Icon(icon, color: AppColors.primary),
         ],
       ),
     );

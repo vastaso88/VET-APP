@@ -44,10 +44,9 @@ class HomeHeaderBand extends StatelessWidget {
                 if (trailing != null) trailing! else const QuokkaHeadRound(size: mascotSize),
               ]),
               const SizedBox(height: AppSpacing.sm),
-              Row(children:[
+              Wrap(spacing: 4, runSpacing: 2, children:[
                 Text(greeting, style: AppTextStyles.bodySmall),
-                const SizedBox(width: 4),
-                Expanded(child: Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall.copyWith(fontWeight:FontWeight.w700))),
+                Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall.copyWith(fontWeight:FontWeight.w700)),
               ]),
               if (line != null) Padding(padding: const EdgeInsets.only(top: 4),
                 child: Text(line, key: const ValueKey('home-header-today'), style: AppTextStyles.bodySmall)),

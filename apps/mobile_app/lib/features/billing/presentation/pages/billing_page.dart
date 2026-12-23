@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../widgets/billing_account_panel.dart';
 import 'package:flutter/services.dart';
@@ -383,8 +384,9 @@ class _CurrentPlanCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(AppRadii.large),
+        color: AppColors.secondarySoft,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.borderStrong),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -398,7 +400,7 @@ class _CurrentPlanCard extends StatelessWidget {
                     Text(
                       context.l10n.billingCurrentPlanLabel,
                       style: AppTextStyles.caption
-                          .copyWith(color: AppColors.onPrimary.withValues(alpha: 0.7)),
+                          .copyWith(color: AppColors.secondaryText),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -406,16 +408,12 @@ class _CurrentPlanCard extends StatelessWidget {
                           (store.isOnTrial
                               ? context.l10n.billingTrialPlanName
                               : context.l10n.billingNoPlanName),
-                      style: AppTextStyles.title.copyWith(color: AppColors.onPrimary),
+                      style: AppTextStyles.display.copyWith(fontSize: 33, color: AppColors.text),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                plan == null ? Icons.spa_outlined : Icons.workspace_premium_outlined,
-                color: AppColors.onPrimary,
-                size: 32,
-              ),
+              const CanvasArtwork(CanvasArt.award, size: 76),
             ],
           ),
           if (renewal != null) ...[
@@ -429,7 +427,7 @@ class _CurrentPlanCard extends StatelessWidget {
                 ),
               ),
               style: AppTextStyles.bodySmall
-                  .copyWith(color: AppColors.onPrimary.withValues(alpha: 0.85)),
+                  .copyWith(color: AppColors.secondaryText),
             ),
           ],
         ],

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 
 /// Two-tone illustrations from the mobile Canvas atlas.
-enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat }
+enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush }
 
 class CanvasArtwork extends StatelessWidget {
   const CanvasArtwork(this.art, {super.key, this.size = 76});
@@ -72,6 +72,30 @@ class _Art extends CustomPainter {
         path(Path()..moveTo(30,52)..lineTo(16,92)..lineTo(39,85)..lineTo(47,98)..lineTo(57,60)..moveTo(64,49)..lineTo(85,90)..lineTo(64,85)..lineTo(55,96)..lineTo(47,55)..close(),teal);
         circle(50,39,33,sage);circle(50,39,26,mid);
         path(Path()..moveTo(50,18)..lineTo(56,32)..lineTo(72,32)..lineTo(60,43)..lineTo(64,59)..lineTo(50,50)..lineTo(36,59)..lineTo(40,43)..lineTo(28,32)..lineTo(44,32)..close(),teal);
+      case CanvasArt.med:
+        line(Path()..moveTo(33,26)..lineTo(33,15)..lineTo(67,15)..lineTo(67,26),ink,7);
+        rect(7,25,86,63,13,teal);
+        line(Path()..moveTo(34,56)..lineTo(66,56)..moveTo(50,40)..lineTo(50,72),paper,11);
+      case CanvasArt.scale:
+        rect(10,12,80,76,21,teal);rect(16,16,68,64,16,sage);
+        path(Path()..moveTo(26,29)..quadraticBezierTo(50,11,74,29)..lineTo(64,47)..quadraticBezierTo(49,40,36,47)..close(),paper);
+        line(Path()..moveTo(50,43)..lineTo(58,27),ink,4);circle(50,43,4,ink);
+        line(Path()..moveTo(30,59)..lineTo(30,69)..moveTo(70,59)..lineTo(70,69),mid,7);
+      case CanvasArt.walk:
+        line(Path()..moveTo(56,75)..cubicTo(59,107,3,83,16,56)..cubicTo(26,38,61,82,76,51),sage,6);
+        canvas.save();canvas.translate(67,35);canvas.rotate(0.42);canvas.translate(-67,-35);
+        rect(49,4,37,55,17,teal);rect(58,12,19,30,9,paper);
+        line(Path()..moveTo(68,58)..lineTo(68,70),teal,6);canvas.restore();
+        circle(54,73,9,teal);circle(54,73,4,paper);
+      case CanvasArt.ball:
+        circle(43,51,33,teal);
+        line(Path()..moveTo(23,25)..quadraticBezierTo(61,48,66,74)..moveTo(12,43)..quadraticBezierTo(38,22,62,26)..moveTo(12,60)..quadraticBezierTo(42,36,73,42)..moveTo(22,75)..quadraticBezierTo(45,57,75,56),mid,5);
+        line(Path()..moveTo(52,83)..cubicTo(76,89,65,67,81,72)..quadraticBezierTo(95,78,93,68),ink,4);
+      case CanvasArt.brush:
+        canvas.save();canvas.translate(50,50);canvas.rotate(0.56);canvas.translate(-50,-50);
+        rect(40,39,18,59,9,teal);rect(24,7,52,58,18,teal);rect(29,12,42,45,13,mid);
+        for(final x in [37.0,50.0,63.0]) {for(final y in [23.0,34.0,45.0]) {circle(x,y,3,teal);}}
+        canvas.restore();
       case CanvasArt.chat:
         rect(6,16,88,59,18,teal);
         path(Path()..moveTo(17,66)..lineTo(17,92)..lineTo(43,71)..close(),teal);

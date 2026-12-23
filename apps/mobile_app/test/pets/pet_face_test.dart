@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
+import 'package:vet_app_mobile/design_system/canvas/canvas_portrait.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_gallery_page.dart';
@@ -64,7 +65,7 @@ void main() {
       await pump(tester, _pet);
       expect(ringOf(tester).border, Border.all(color: _pet.identityColor, width: 3));
       expect(
-        tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon)).figure,
+        tester.widget<CanvasPortrait>(find.byType(CanvasPortrait)).figure,
         AnimalFigure.dog,
       );
       expect(find.byType(Text), findsNothing, reason: 'no initial, let alone two');

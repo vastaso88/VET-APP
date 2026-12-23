@@ -658,10 +658,11 @@ class _ReminderTile extends StatelessWidget {
     final palette = DashboardPrimitivePalette.colorsFor(presentation.tone);
     final iconSize = (compact ? 40.0 : 52.0) * appScaleOf(context);
 
-    return AppCard(
-      padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
-      width: double.infinity,
-      onTap: onTap,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(onTap: onTap, child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
       child: Row(
         children: [
           Container(
@@ -713,10 +714,11 @@ class _ReminderTile extends StatelessWidget {
               tooltip: context.l10n.remindersDoneTooltip,
               onPressed: onMarkDone,
               icon: const Icon(Icons.check_circle_outline, size: 22),
+              style: IconButton.styleFrom(backgroundColor: AppColors.secondarySoft, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
               color: AppColors.successStrong,
             ),
         ],
       ),
-    );
+    )));
   }
 }

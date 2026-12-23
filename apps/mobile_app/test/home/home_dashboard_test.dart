@@ -13,6 +13,8 @@ import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_demo_store.dart';
 import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
@@ -274,6 +276,9 @@ void main() {
         await capture('$name-home', _home());
         await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards())));
         await capture('$name-pets', _app(const PetsListPage()));
+        await capture('$name-profile', _app(PetDetailPage(pet: _lilla)));
+        await capture('$name-settings', _app(const SettingsPage()));
+        await capture('$name-login', _app(const LoginPage()));
       }
       AppColors.use(AppPalette.light);
     });
@@ -293,7 +298,7 @@ void main() {
   });
 
   group('sections', () {
-    testWidgets('Canvas: heading, calendar, next reminder, chat, animal profiles, news',
+    testWidgets('Canvas: heading, calendar, next reminder, chat, news, animal profiles',
         (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
@@ -306,9 +311,9 @@ void main() {
           'Il tuo calendario',
           'Adesso',
           'Chiedi a Quokka',
-          'I tuoi animali',
           'Curiosità per i tuoi animali',
           'Scopri altre notizie',
+          'I tuoi animali',
         ])
           tester.getTopLeft(find.text(text)).dy,
       ];

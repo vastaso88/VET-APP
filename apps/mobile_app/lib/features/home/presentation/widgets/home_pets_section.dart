@@ -304,7 +304,8 @@ class _WholeWordsLine extends StatelessWidget {
       if (painter.width > widest) widest = painter.width;
       painter.dispose();
     }
-    final scale = widest > maxWidth ? (maxWidth / widest).clamp(0.75, 1.0) : 1.0;
+    // Leave room for fractional glyph rounding in the actual paragraph.
+    final scale = widest > maxWidth - 2 ? ((maxWidth - 2) / widest).clamp(0.75, 1.0) : 1.0;
     return Text(
       text,
       maxLines: 2,

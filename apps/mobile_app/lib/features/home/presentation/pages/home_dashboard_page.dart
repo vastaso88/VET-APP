@@ -352,7 +352,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         if (!_petsChecked || allPets.isNotEmpty) ...[
                           HomeCalendarSection(
-                            today: today, failed: failed, now: now,
+                            today: today, failed: failed, now: now, showSchedule: false,
                             onRetry: _retryReminders,
                             onOpenReminders: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
@@ -377,14 +377,22 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                           ),
                           sectionGap,
                         ],
-                        _petsPanel(context),
-                        sectionGap,
+                        if (today != null && allPets.isNotEmpty) ...[
+                          HomeAgendaRows(
+                            today: today,
+                            onOpenReminder: (reminder) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: reminder))),
+                            onOpenAll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
+                          ),
+                          sectionGap,
+                        ],
+                        if (allPets.isEmpty) ...[_petsPanel(context), sectionGap],
                         HomeNewsSection(
                           news: _petNewsFuture, onRetry: _retryPetNews,
                           onOpen: _openNews,
                           onMore: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(builder: (_) => const NewsFeedPage())),
                         ),
+                        if (allPets.isNotEmpty) ...[sectionGap, _petsPanel(context)],
                       ]),
                     ),
                   ),

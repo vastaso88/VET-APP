@@ -47,7 +47,6 @@ jobs:
       - name: Feature names follow the shared glossary
         run: python ../../scripts/i18n/glossary.py check
       - run: flutter analyze
-      - run: flutter test
       - name: Capture actual Canvas screens (light and dark)
         run: flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true --plain-name 'capture real Canvas pages at 390x824 in light and dark'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -56,6 +55,7 @@ jobs:
           path: apps/mobile_app/build/canvas-qa/*.png
           if-no-files-found: error
           retention-days: 7
+      - run: flutter test
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
