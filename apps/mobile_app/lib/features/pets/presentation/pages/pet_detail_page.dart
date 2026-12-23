@@ -120,7 +120,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
     final pet = _pet ?? widget.pet ?? PetDemoStore.instance.list().firstOrNull;
 
     return PetsScaffold(
-      title: context.l10n.petsDetailTitleFallback,
+      title: pet==null ? context.l10n.petsDetailTitleFallback : '',
       onBack: () => Navigator.of(context).maybePop(),
       actions: [
         OutlineIconButton(
@@ -290,20 +290,16 @@ class _PetDetailContentState extends State<_PetDetailContent>
         ),
         Container(
           key: const ValueKey('canvas-pet-identity'),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.secondarySoft,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.borderStrong),
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(widget.pet.name, style: AppTextStyles.heading),
+              Text(widget.pet.name, style: AppTextStyles.display.copyWith(fontSize:36)),
               const SizedBox(height: 4),
               Text(petHeaderSubtitle(widget.pet), style: AppTextStyles.bodySmall),
+              const SizedBox(height:4),
             ])),
             const SizedBox(width: 12),
-            PetRingAvatar(pet: widget.pet, size: 82),
+            PetRingAvatar(pet: widget.pet, size: 100, showRing:false),
           ]),
         ),
         const SizedBox(height: 8),

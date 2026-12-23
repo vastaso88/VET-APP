@@ -14,7 +14,7 @@ double petRingAvatarExtent(BuildContext context, double size) => size * appScale
 /// The pet's face in a ring of its own colour, the same on every page: its
 /// photo or, without one, the flat figure of its species.
 class PetRingAvatar extends StatelessWidget {
-  PetRingAvatar({super.key, required PetProfile pet, this.size = 48})
+  PetRingAvatar({super.key, required PetProfile pet, this.size = 48, this.showRing = true})
       : species = pet.species,
         breed = pet.breed,
         photoBytes = pet.photoBytes,
@@ -30,6 +30,7 @@ class PetRingAvatar extends StatelessWidget {
     this.photoPath,
     required this.color,
     this.size = 48,
+    this.showRing = true,
   });
 
   /// In the header of a page about one animal.
@@ -48,13 +49,14 @@ class PetRingAvatar extends StatelessWidget {
   /// The pet's identity colour.
   final Color color;
   final double size;
+  final bool showRing;
 
   static const _ring = 3.0;
 
   @override
   Widget build(BuildContext context) {
     final extent = petRingAvatarExtent(context, size);
-    final inner = extent - 2 * _ring;
+    final inner = showRing ? extent - 2 * _ring : extent;
     final figure = SpeciesFigure(species: species, breed: breed, size: inner);
 
     final photo = photoBytes;
@@ -68,6 +70,9 @@ class PetRingAvatar extends StatelessWidget {
       face = figure;
     }
 
+    if (!showRing) {
+      return ExcludeSemantics(child: SizedBox.square(dimension:extent,child:photo!=null || path!=null ? ClipOval(child:face) : face));
+    }
     return ExcludeSemantics(
       child: Container(
         width: extent,

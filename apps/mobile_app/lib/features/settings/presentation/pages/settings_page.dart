@@ -591,7 +591,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final user = CurrentUser.get();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([

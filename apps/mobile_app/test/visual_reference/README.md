@@ -1,0 +1,3 @@
+# Canvas reference QA
+Reference: the original downloaded Quokka_Canvas.html (22 December), 116 declared screen variants. The only source substitution is linking bundled font files instead of embedded font data. Run the Chromium capture against this HTML and the Flutter widget capture independently. The gallery embeds both real PNGs, not mock reconstructions.
+Current scope: home, pets, pet profile, activities, settings, login, and adaptive dark theme screenshots. The light reference does not establish a dark reference. Dynamic data, real device status bars and some functional controls may differ. The other screen variants have not been verified. This is a review gate, not a distribution workflow.

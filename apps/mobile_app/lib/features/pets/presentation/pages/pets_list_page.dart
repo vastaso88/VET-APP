@@ -74,8 +74,8 @@ class _PetsListPageState extends State<PetsListPage> {
           tooltip: context.l10n.petsListEmptyOnlyMemoriesAction,
           onPressed: () => _openCreate(context),
           icon: const Icon(Icons.add_rounded),
-          color: AppColors.onPrimary,
-          style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+          color: AppColors.primary,
+          style: IconButton.styleFrom(backgroundColor: AppColors.secondarySoft, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
         ),
       ],
       body: _PetsListContent(
@@ -185,7 +185,7 @@ class _PetsListContent extends StatelessWidget {
                       );
                     }
                     final pet = pets[index];
-                    return _PetRow(pet: pet, onTap: () => onOpenPet(pet));
+                    return _PetRow(pet: pet, warm: index.isOdd, onTap: () => onOpenPet(pet));
                   },
                 ),
         ),
@@ -283,30 +283,31 @@ class MemoriesListRow extends StatelessWidget {
 }
 
 class _PetRow extends StatelessWidget {
-  const _PetRow({required this.pet, required this.onTap});
+  const _PetRow({required this.pet, required this.onTap, required this.warm});
 
   final PetProfile pet;
   final VoidCallback onTap;
+  final bool warm;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.secondarySoft,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: BorderSide(color: AppColors.borderStrong)),
+      color: warm ? AppColors.background : AppColors.secondarySoft,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('canvas-pet-card-${pet.id}'),
         onTap: onTap,
         child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(pet.name, style: AppTextStyles.heading),
+            Text(pet.name, style: AppTextStyles.body.copyWith(fontSize:18,fontWeight:FontWeight.w700,color:AppColors.text)),
             const SizedBox(height: 4),
             Text('${pet.speciesDisplayLabel} · ${pet.breedLabel}', style: AppTextStyles.bodySmall),
             const SizedBox(height: 10),
             Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
           ])),
           const SizedBox(width: 12),
-          PetRingAvatar(pet: pet, size: 88),
+          PetRingAvatar(pet: pet, size: 98, showRing:false),
         ])),
       ),
     );
@@ -336,9 +337,8 @@ class _SpeciesChip extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : AppColors.surface,
+              color: selected ? AppColors.primary : AppColors.secondarySoft,
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
             ),
             child: Text(
               label,

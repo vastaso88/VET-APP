@@ -99,8 +99,11 @@ class HomeCalendarSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DashboardSectionHeader(title: context.l10n.homeAgendaTitle, subtitle: subtitle),
-        const SizedBox(height: AppSpacing.md),
+        if (today == null) ...[
+          DashboardSectionHeader(title: context.l10n.homeAgendaTitle, subtitle: subtitle),
+          const SizedBox(height: AppSpacing.md),
+        ] else
+          Semantics(label: [context.l10n.homeAgendaTitle, if(subtitle!=null) subtitle].join(', '), child: const SizedBox.shrink()),
         child,
       ],
     );
@@ -114,13 +117,10 @@ class HomeCalendarSection extends StatelessWidget {
     return _section(
       context,
       subtitle: _summaryLine(context, reminders, today),
-      child: HomeCard(
+      child: Material(
         key: const ValueKey('home-calendar'),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        // The whole calendar is the entry point into the full reminders view:
-        // no separate "Vedi tutti" link.
-        onTap: onOpenReminders,
-        child: Column(
+        color: AppColors.surface,
+        child: InkWell(onTap:onOpenReminders,child:Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _WeekStrip(
@@ -135,7 +135,7 @@ class HomeCalendarSection extends StatelessWidget {
               _TodayPanel(reminders: data.todayOpen),
             ],
           ],
-        ),
+        )),
       ),
     );
   }

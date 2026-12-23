@@ -87,8 +87,8 @@ class AppTheme {
       useMaterial3: true,
       brightness: p.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: p.background,
-      canvasColor: p.background,
+      scaffoldBackgroundColor: p.surface,
+      canvasColor: p.surface,
       dividerColor: p.border,
       // Flutter shrinks the touch area of chips and icon buttons on desktop platforms,
       // and the web app on a computer counts as one: always 48 px to touch, whatever
@@ -102,14 +102,14 @@ class AppTheme {
     final mainButton = FilledButton.styleFrom(
       backgroundColor: p.primary,
       foregroundColor: p.onPrimary,
-      minimumSize: const Size.fromHeight(52),
+      minimumSize: const Size.fromHeight(53),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xl,
         vertical: AppSpacing.md,
       ),
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.large),
+        borderRadius: BorderRadius.circular(17),
       ),
       textStyle: AppTextStyles.button,
     );

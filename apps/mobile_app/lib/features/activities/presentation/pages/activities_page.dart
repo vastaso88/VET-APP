@@ -25,7 +25,7 @@ class ActivitiesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -37,12 +37,11 @@ class ActivitiesPage extends StatelessWidget {
           children: [
             PageHeader(
               title: context.l10n.activitiesTitle,
-              subtitle: context.l10n.activitiesSubtitle,
               root: true,
               showBack: false,
               padding: EdgeInsets.zero,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 7),
             CanvasFeature(
               key: const ValueKey('canvas-activity-nearby'),
               art: CanvasArt.pin,
@@ -59,9 +58,18 @@ class ActivitiesPage extends StatelessWidget {
                 CanvasFeature(key: const ValueKey('canvas-activity-marketplace'), art: CanvasArt.bag, compact: true, warm: true, title: context.l10n.activitiesMarketplaceTitle, subtitle: context.l10n.activitiesMarketplaceSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('marketplace'))),
               ];
               final twoColumns = constraints.maxWidth >= 280 && MediaQuery.textScalerOf(context).scale(16) <= 23;
-              final width = twoColumns ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
-              return Wrap(spacing: 12, runSpacing: 12, children: [
-                for (final tile in items) SizedBox(width: width, child: tile),
+              if (!twoColumns) {
+                return Column(children: [
+                  for (final tile in items) Padding(padding:const EdgeInsets.only(bottom:12), child:tile),
+                ]);
+              }
+              return Column(children: [
+                for (var i=0;i<items.length;i+=2) ...[
+                  IntrinsicHeight(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                    Expanded(child:items[i]), const SizedBox(width:12), Expanded(child:items[i+1]),
+                  ])),
+                  if(i+2<items.length) const SizedBox(height:12),
+                ],
               ]);
             }),
             const SizedBox(height: 12),

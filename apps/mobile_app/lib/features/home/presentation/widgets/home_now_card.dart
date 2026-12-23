@@ -7,6 +7,7 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../application/home_today.dart';
 
@@ -21,6 +22,7 @@ class HomeNowCard extends StatelessWidget {
     required this.doneToday,
     required this.totalToday,
     required this.onDone,
+    this.beforeReminder,
   });
 
   final ReminderEntry reminder;
@@ -29,6 +31,7 @@ class HomeNowCard extends StatelessWidget {
   final int doneToday;
   final int totalToday;
   final VoidCallback onDone;
+  final Widget? beforeReminder;
 
   /// Side of the animal's picture.
   static const _faceSize = 48.0;
@@ -48,31 +51,47 @@ class HomeNowCard extends StatelessWidget {
     final ink = AppColors.text;
     return Container(
       key: const ValueKey('home-now'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.borderStrong)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          if (totalToday > 0) ...[
-            HomeTodayProgressRing(done: doneToday, total: totalToday, colour: AppColors.primary),
-            const SizedBox(width: 14),
-          ],
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children:[
-            Semantics(header: true, child: Text(l10n.homeNowTitle, style: AppTextStyles.bodySmall)),
-            const SizedBox(height: 4),
-            Text(reminder.title, key: const ValueKey('home-now-title'), style: AppTextStyles.heading.copyWith(color: ink)),
-            const SizedBox(height: 4),
-            Text('${_when(context)} · ${pet.name}', key: const ValueKey('home-now-when'), style: AppTextStyles.bodySmall),
-          ])),
-          const SizedBox(width: 8),
-          PetRingAvatar(pet: pet, size: _faceSize),
-        ]),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const ValueKey('home-now-done'),
-          onPressed: onDone,
-          icon: const Icon(Icons.check_rounded),
-          label: Text(l10n.homeNowDone),
+      decoration: BoxDecoration(color: AppColors.surface),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[
+        if (totalToday > 0) Container(
+          decoration:BoxDecoration(color:AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
+          padding:const EdgeInsets.fromLTRB(12,4,4,4),
+          child:Row(children:[
+            HomeTodayProgressRing(done:doneToday,total:totalToday,colour:AppColors.primary),
+            const SizedBox(width:12),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(l10n.remindersTitle,style:AppTextStyles.bodySmall),
+              const SizedBox(height:3),
+              Text(l10n.homeTodayLine(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
+            ])),
+            SpeciesFigure(species:pet.species,breed:pet.breed,size:90),
+          ]),
         ),
+        if(beforeReminder!=null) ...[
+          const SizedBox(height:9),
+          beforeReminder!,
+          const SizedBox(height:12),
+        ],
+        Padding(
+          padding:const EdgeInsets.symmetric(vertical:6),
+          child:Text(l10n.homeNowTitle,style:AppTextStyles.heading),
+        ),
+        Row(children:[
+          PetRingAvatar(pet:pet,size:_faceSize),
+          const SizedBox(width:12),
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(reminder.title,key:const ValueKey('home-now-title'),style:AppTextStyles.body.copyWith(color:ink,fontWeight:FontWeight.w700)),
+            Text('${_when(context)} · ${pet.name}',key:const ValueKey('home-now-when'),style:AppTextStyles.bodySmall),
+          ])),
+          const SizedBox(width:8),
+          FilledButton(
+            key:const ValueKey('home-now-done'),
+            onPressed:onDone,
+            style:FilledButton.styleFrom(minimumSize:const Size(48,48),padding:const EdgeInsets.all(12),
+              shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15))),
+            child:Icon(Icons.check_rounded,semanticLabel:l10n.homeNowDone),
+          ),
+        ]),
       ]),
     );
   }
@@ -92,7 +111,7 @@ class HomeTodayProgressRing extends StatelessWidget {
   final int total;
   final Color colour;
 
-  static const size = 72.0;
+  static const size = 78.0;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +138,7 @@ class HomeTodayProgressRing extends StatelessWidget {
                   maxLines: 1,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: colour,
-                    fontSize: 16,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     height: 1,
                   ),

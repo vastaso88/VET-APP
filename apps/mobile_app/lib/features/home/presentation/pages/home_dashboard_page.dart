@@ -278,7 +278,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     // A short phone gets a little less air, so the calendar is reached sooner.
     final compact = MediaQuery.sizeOf(context).width <= 375;
     final sectionGap = SizedBox(
-        height: compact ? AppSpacing.lg + AppSpacing.xs : AppSpacing.xl);
+        height: compact ? AppSpacing.sm : AppSpacing.md);
 
     final now = widget.clock();
     final allPets = PetDemoStore.instance.list();
@@ -307,7 +307,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
 
     return SizedBox.expand(
       child: ColoredBox(
-        color: AppColors.background,
+        color: AppColors.surface,
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -334,7 +334,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 140, minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.borderStrong)),
+                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(Icons.pets_rounded, color: AppColors.primary, size: 20),
                         const SizedBox(width: 6),
@@ -362,10 +362,18 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                         if (next != null && nextPet != null) ...[
                           HomeNowCard(reminder: next, pet: nextPet, now: now,
                             doneToday: today!.doneToday, totalToday: today.totalToday,
+                            beforeReminder: HomeAskQuokkaBand(
+                              subtitle: selectedPet != null
+                                  ? l10n.chatComposerHint(selectedPet.name)
+                                  : allPets.length == 1
+                                      ? l10n.chatComposerHint(allPets.single.name)
+                                      : l10n.remindersChoosePet,
+                              opening: _openingChat,
+                              onTap: () => unawaited(_askQuokka()),
+                            ),
                             onDone: () => unawaited(_markDone(next))),
                           sectionGap,
-                        ],
-                        if (allPets.isNotEmpty) ...[
+                        ] else if (allPets.isNotEmpty) ...[
                           HomeAskQuokkaBand(
                             subtitle: selectedPet != null
                                 ? l10n.chatComposerHint(selectedPet.name)
@@ -413,7 +421,6 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       decoration: BoxDecoration(
         color: AppColors.secondarySoft,
         borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.borderStrong),
       ),
       child: HomePetsSection(
         pets: store.list(),

@@ -170,31 +170,13 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
             const SizedBox(height: AppSpacing.xs),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Checkbox(
-                  value: _rememberMe,
-                  onChanged: (value) =>
-                      setState(() => _rememberMe = value ?? true),
-                ),
-                Flexible(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _rememberMe = !_rememberMe),
-                    child: Text(context.l10n.authRememberMe),
-                  ),
-                ),
-              ],
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.authRememberMe),
+              value: _rememberMe,
+              onChanged:(value)=>setState(()=>_rememberMe=value),
             ),
             const SizedBox(height: AppSpacing.sm),
-            AuthFooterLink(
-              label: context.l10n.authForgotPasswordLink,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                    builder: (_) => const ResetPasswordPage()),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -209,6 +191,11 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            SizedBox(width:double.infinity,child:OutlinedButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ResetPasswordPage())),
+              child: Text(context.l10n.authForgotPasswordLink),
+            )),
+            const SizedBox(height:AppSpacing.md),
             AuthFooterLink(
               label: context.l10n.authNoAccountRegisterLink,
               onTap: () => Navigator.of(context).push(

@@ -38,14 +38,14 @@ class AuthScreenScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (ctx, viewport) => SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
+              AppSpacing.page,
+              AppSpacing.sm,
+              AppSpacing.page,
               AppSpacing.xxl,
             ),
             child: ConstrainedBox(
@@ -64,12 +64,12 @@ class AuthScreenScaffold extends StatelessWidget {
                             ? () => Navigator.of(context).pop()
                             : null,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: 18),
                       Center(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const QuokkaHeadTile(size: 90),
+                            const QuokkaHeadTile(size: 82),
                             const SizedBox(height: 18),
                             Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 33)),
                             const SizedBox(height: 10),
@@ -77,7 +77,7 @@ class AuthScreenScaffold extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       child,
 
                     ],

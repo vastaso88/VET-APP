@@ -70,26 +70,41 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: AppColors.secondarySoft,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17), side: BorderSide(color: AppColors.borderStrong)),
-          clipBehavior: Clip.antiAlias,
+          color: AppColors.surface,
+          shape: Border(bottom: BorderSide(color: AppColors.border)),
           child: InkWell(
             onTap: () => widget.onToggle(widget.sectionId),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
                 children: [
+                  Container(
+                    width:44,height:44,
+                    decoration: BoxDecoration(color:AppColors.primarySoft,borderRadius:BorderRadius.circular(16)),
+                    child:Icon(switch(widget.sectionId) {
+                      'notifiche' => Icons.notifications_none_rounded,
+                      'layout' => Icons.grid_view_rounded,
+                      'foto_e_video' => Icons.photo_library_outlined,
+                      'localita' => Icons.location_on_outlined,
+                      'permessi' => Icons.lock_outline,
+                      'assistenza' => Icons.help_outline_rounded,
+                      'info' => Icons.info_outline,
+                      'account' => Icons.person_outline,
+                      _ => Icons.language_rounded,
+                    }, color:AppColors.primary,size:22),
+                  ),
+                  const SizedBox(width:13),
                   Expanded(
                     child: Text(
-                      widget.title.toUpperCase(),
+                      widget.title,
                       style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text),
                     ),
                   ),
                   AnimatedRotation(
-                    turns: widget.expanded ? 0.5 : 0,
+                    turns: widget.expanded ? 0.25 : 0,
                     duration: _animation,
                     child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
+                      Icons.chevron_right_rounded,
                       color: AppColors.mutedText,
                       size: 20,
                     ),
@@ -99,7 +114,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 0),
         AnimatedCrossFade(
           duration: _animation,
           crossFadeState: widget.expanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,

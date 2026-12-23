@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
@@ -157,7 +158,7 @@ void _seedPets(List<PetProfile> pets) {
   store.debugFetchRows = (_) async => [for (final pet in pets) store.petToRow(pet, 'owner')];
 }
 
-Widget _app(Widget page, {Locale locale = const Locale('it')}) => MaterialApp(
+Widget _app(Widget page, {Locale locale = const Locale('it'), int? visualTab, bool visualFrame=false}) => MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppColors.isDark ? AppTheme.dark() : AppTheme.light(),
       locale: locale,
@@ -174,7 +175,15 @@ Widget _app(Widget page, {Locale locale = const Locale('it')}) => MaterialApp(
           child: child!,
         );
       },
-      home: page,
+      home: !visualFrame ? page : Scaffold(
+        body:Padding(padding:const EdgeInsets.only(top:39),child:page),
+        bottomNavigationBar:visualTab==null?null:Builder(builder:(context)=>ShellBottomBar(width:390,selectedIndex:visualTab,onDestinationSelected:(_){},destinations:[
+          NavigationDestination(icon:const Icon(Icons.home_outlined),selectedIcon:const Icon(Icons.home_rounded),label:context.l10n.shellTabHome),
+          NavigationDestination(icon:const Icon(Icons.pets_outlined),selectedIcon:const Icon(Icons.pets_rounded),label:context.l10n.shellTabPets),
+          NavigationDestination(icon:const Icon(Icons.explore_outlined),selectedIcon:const Icon(Icons.explore_rounded),label:context.l10n.shellTabActivities),
+          NavigationDestination(icon:const Icon(Icons.settings_outlined),selectedIcon:const Icon(Icons.settings_rounded),label:context.l10n.shellTabSettings),
+        ])),
+      ),
     );
 
 Widget _home({
@@ -183,16 +192,20 @@ Widget _home({
   Future<bool> Function(BuildContext)? noticeGate,
   ValueChanged<PetNewsItem>? onOpenNews,
   Locale locale = const Locale('it'),
+  DateTime? visualDate,
+  bool visualFrame=false,
 }) =>
     _app(
       locale: locale,
+      visualFrame: visualFrame,
+      visualTab: visualFrame?0:null,
       Scaffold(
         body: HomeDashboardPage(
           petNewsRepository: news ?? _NewsRepository(_news),
           remindersRepository: reminders ?? _Reminders(() async => _draftReminders),
           noticeGate: noticeGate ?? (_) async => true,
           onOpenNews: onOpenNews,
-          clock: () => _now,
+          clock: () => visualDate??_now,
         ),
       ),
     );
@@ -264,7 +277,11 @@ void main() {
               ..addFont(Future.value(bytes.buffer.asByteData(bytes.offsetInBytes, bytes.lengthInBytes))))
             .load();
       });
-      _seedPets([_lilla, _ciuffo]);
+      final milo = _pet('milo','Milo',breed:'Gatto europeo');
+      final nina = _pet('nina','Nina',species:'Cane');
+      final visualDate=DateTime(2026,12,22,12,30);
+      _seedPets([milo,nina]);
+      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       Future<void> capture(String name, Widget page) async {
         const key = ValueKey('canvas-render');
         await tester.pumpWidget(RepaintBoundary(key: key, child: page));
@@ -287,12 +304,16 @@ void main() {
       }
       for (final (name, palette) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
         AppColors.use(palette);
-        await capture('$name-home', _home());
-        await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards())));
-        await capture('$name-pets', _app(const PetsListPage()));
-        await capture('$name-profile', _app(PetDetailPage(pet: _lilla)));
-        await capture('$name-settings', _app(const SettingsPage()));
-        await capture('$name-login', _app(const LoginPage()));
+        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,reminders:_Reminders(() async=>[
+          _reminder('m1','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true),
+          _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
+          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)),
+        ])));
+        await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards()), visualFrame:true,visualTab:2));
+        await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
+        await capture('$name-profile', _app(PetDetailPage(pet: milo),visualFrame:true,visualTab:1));
+        await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
+        await capture('$name-login', _app(const LoginPage(),visualFrame:true));
       }
       AppColors.use(AppPalette.light);
     });
@@ -321,15 +342,14 @@ void main() {
 
       final tops = [
         for (final text in [
-          'Buongiorno',
-          'Il tuo calendario',
-          'Adesso',
+          'Oggi',
           'Chiedi a Quokka',
+          'Adesso',
           'Curiosità per i tuoi animali',
           'Scopri altre notizie',
           'I tuoi animali',
         ])
-          tester.getTopLeft(find.text(text)).dy,
+          tester.getTopLeft(find.text(text).first).dy,
       ];
       expect(tops, List.of(tops)..sort());
       expect(tops.toSet(), hasLength(tops.length));
@@ -376,14 +396,14 @@ void main() {
 
       final header = find.byKey(const ValueKey('home-header'));
       expect(find.descendant(of: header, matching: find.text('Mercoledì 25 novembre')), findsOneWidget);
-      expect(find.descendant(of: header, matching: find.text('Buongiorno')), findsOneWidget);
+      expect(find.descendant(of: header, matching: find.byWidgetPredicate((w)=>w is Semantics && (w.properties.label??'').startsWith('Buongiorno'))), findsOneWidget);
       expect(
-        find.descendant(of: header, matching: find.text('Oggi: 2 cose da fare')),
+        find.descendant(of: header, matching: find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi: 2 cose da fare')),
         findsOneWidget,
       );
       final band = tester.widget<Container>(header);
       final decoration = band.decoration! as BoxDecoration;
-      expect(decoration.color, AppColors.background);
+      expect(decoration.color, AppColors.surface);
       expect(decoration.borderRadius, isNull);
       // The band spans the whole width; the quokka is there, but not read out.
       expect(tester.getSize(header).width, _tall.width);
@@ -395,7 +415,7 @@ void main() {
       _seedPets([_lilla]);
       await tester.pumpWidget(_home(reminders: _Reminders(() async => const [])));
       await _load(tester);
-      expect(find.text('Oggi niente in calendario'), findsOneWidget);
+      expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi niente in calendario'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_home(
@@ -404,7 +424,7 @@ void main() {
         ]),
       ));
       await _load(tester);
-      expect(find.text('Oggi: tutto fatto'), findsOneWidget);
+      expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi: tutto fatto'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_home(reminders: _Reminders(() async => throw Exception('offline'))));
@@ -443,7 +463,7 @@ void main() {
       );
       expect(((ring.decoration! as BoxDecoration).border! as Border).top.color, AppIdentityColors.amber);
       expect(tester.widget<Container>(card).decoration, isA<BoxDecoration>());
-      expect((tester.widget<Container>(card).decoration! as BoxDecoration).color, AppColors.secondarySoft);
+      expect((tester.widget<Container>(card).decoration! as BoxDecoration).color, AppColors.surface);
       expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
           greaterThanOrEqualTo(48));
     });
@@ -769,23 +789,9 @@ void main() {
       await tester.pumpWidget(_home());
       await _load(tester);
 
-      final round = find.byType(QuokkaHeadRound);
-      expect(round, findsOneWidget);
-      final circle = tester.widget<Container>(
-        find.descendant(of: round, matching: find.byType(Container)).first,
-      );
-      final decoration = circle.decoration! as BoxDecoration;
-      expect(decoration.color, AppColors.brandDeep);
-      expect(decoration.shape, BoxShape.circle);
-      expect((decoration.border! as Border).top.color, AppColors.brandPaper);
+      expect(find.descendant(of:find.byType(HomeAskQuokkaBand),matching:find.byIcon(Icons.chat_bubble_outline_rounded)),findsOneWidget);
+      expect(find.byType(QuokkaHeadRound),findsNothing);
 
-      final image = tester.widget<Image>(find.descendant(of: round, matching: find.byType(Image)));
-      expect((image.image as AssetImage).assetName, 'assets/brand/quokka_head_paper.png');
-      expect(image.color, isNull, reason: 'never recoloured');
-      expect(
-        find.descendant(of: round, matching: find.byType(ColorFiltered)),
-        findsNothing,
-      );
     });
 
     testWidgets('one animal: a tap opens a new chat with it, with no question', (tester) async {
@@ -793,8 +799,8 @@ void main() {
       _seedPets([_lilla]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.text('Scrivi una domanda su Lilla'), findsOneWidget);
-      expect(find.text('Per quale animale?'), findsNothing);
+      expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Scrivi una domanda su Lilla'), findsOneWidget);
+      expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Per quale animale?'), findsNothing);
 
       await _tap(tester, find.byKey(const ValueKey('home-ask-quokka')));
 
@@ -812,7 +818,7 @@ void main() {
       _seedPets([_lilla, _pet('lilla-2', 'Lilla', species: 'Cane')]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.text('Per quale animale?'), findsOneWidget);
+      expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Per quale animale?'), findsOneWidget);
 
       await _tap(tester, find.byKey(const ValueKey('home-ask-quokka')));
       expect(find.byType(SimpleDialog), findsOneWidget);

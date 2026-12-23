@@ -85,6 +85,13 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
+      - name: Render original Canvas in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/canvas-browser" playwright@1.51.1
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/canvas-browser/node_modules/.bin/playwright" install chromium
+          fi
+          node test/visual_reference/compare_canvas.mjs
       - name: Capture actual Canvas screens (light and dark)
         run: |
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
@@ -93,10 +100,13 @@ jobs:
           flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
             --plain-name 'capture real Canvas pages at 390x824 in light and dark'
+      - name: Assemble side-by-side comparison without editing either capture
+        run: node test/visual_reference/compare_canvas.mjs --compare
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: quokka-canvas-visual-${{ github.sha }}
-          path: apps/mobile_app/build/canvas-qa/*.png
+          path: apps/mobile_app/build/canvas-qa/
           if-no-files-found: error
           retention-days: 7
       - name: Visual QA transport for Roberto review
