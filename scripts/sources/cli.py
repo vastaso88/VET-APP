@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from scripts.requests.turno import main_checkout
 from scripts.sources import (
     events_bridge,
     independence,
@@ -46,7 +47,21 @@ from scripts.sources.fetcher import PURPOSES, Blocked, CapReached, Fetcher
 from scripts.sources.store import SourceError, Store, slug
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / ".local" / "cercafonti"
+DATA_ENV = "QUOKKA_CERCAFONTI_DIR"
+
+
+def data_dir(root: Path = ROOT) -> Path:
+    """La cartella dati del Cercafonti: sempre quella del checkout principale, anche da una copia
+    di lavoro (`git worktree`), come il turno condiviso; `QUOKKA_CERCAFONTI_DIR` la sostituisce.
+
+    Così registro delle richieste, cache dei robots e host fermati restano uno solo.
+    """
+    if override := os.environ.get(DATA_ENV):
+        return Path(override)
+    return main_checkout(root) / ".local" / "cercafonti"
+
+
+DATA = data_dir()
 
 
 def probe(urls: list[str], save: bool, act: bool = False, *, purpose: str) -> None:
@@ -202,7 +217,7 @@ def main(argv: list[str]) -> None:
     ):  # nota-prodotto <schede.json>: note per la chat, prodotti non farmaci
         fetcher = Fetcher(DATA, max_requests=_max_requests())
         hosts = product_notes.load_hosts(DATA / "host_prodotti.json")
-        out_dir = ROOT / ".local" / "consegne" / "note_prodotti"
+        out_dir = DATA.parent / "consegne" / "note_prodotti"
         for spec in json.loads(Path(rest[0]).read_text("utf-8")):
             try:
                 outcome, _ = product_notes.make_note(fetcher, spec, hosts, out_dir)
