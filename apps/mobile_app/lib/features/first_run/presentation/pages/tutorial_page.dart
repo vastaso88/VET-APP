@@ -66,7 +66,6 @@ class _TutorialPageState extends State<TutorialPage> {
   @override
   Widget build(BuildContext context) {
     final slides = _slidesFor(context.l10n);
-    final isLast = _index == slides.length - 1;
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -76,41 +75,34 @@ class _TutorialPageState extends State<TutorialPage> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
               child: Row(children: [
                 const QuokkaHeadRound(size: 48),
-                const Spacer(),
-                TextButton(onPressed: () => Navigator.of(context).pop(),
-                  child: Text(context.l10n.commonSkip)),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(context.l10n.commonSkip, textAlign: TextAlign.end),
+                    ),
+                  ),
+                ),
               ]),
             ),
             Expanded(
               child: PageView(
                 controller: _controller,
                 onPageChanged: (value) => setState(() => _index = value),
-                children: [for (final slide in slides) _SlideView(slide: slide)],
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < slides.length; i++)
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: 22,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: i == _index ? AppColors.primary : AppColors.secondaryMid,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                children: [
+                  for (var index = 0; index < slides.length; index++)
+                    _SlideView(
+                      slide: slides[index],
+                      index: index,
+                      count: slides.length,
+                      nextLabel: index == slides.length - 1
+                          ? context.l10n.firstRunTutorialStart
+                          : context.l10n.commonNext,
+                      onNext: _next,
                     ),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.page, 18, AppSpacing.page, 24),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _next,
-                  child: Text(isLast ? context.l10n.firstRunTutorialStart : context.l10n.commonNext),
-                ),
+                ],
               ),
             ),
           ],
@@ -121,21 +113,31 @@ class _TutorialPageState extends State<TutorialPage> {
 }
 
 class _SlideView extends StatelessWidget {
-  const _SlideView({required this.slide});
+  const _SlideView({
+    required this.slide,
+    required this.index,
+    required this.count,
+    required this.nextLabel,
+    required this.onNext,
+  });
 
   final _TutorialSlide slide;
+  final int index;
+  final int count;
+  final String nextLabel;
+  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
     // Scrolls instead of overflowing on a small phone or a large system text scale.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 52, AppSpacing.page, 24),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          constraints: BoxConstraints(minHeight: (constraints.maxHeight - 76).clamp(0.0, double.infinity).toDouble()),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
                 height: 190,
@@ -152,6 +154,29 @@ class _SlideView extends StatelessWidget {
               Text(slide.title, style: AppTextStyles.display.copyWith(fontSize: 33)),
               const SizedBox(height: 14),
               Text(slide.description, style: AppTextStyles.body),
+              const SizedBox(height: 26),
+              Row(
+                children: [
+                  for (var i = 0; i < count; i++)
+                    Container(
+                      margin: const EdgeInsets.only(right: 8),
+                      width: 22,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: i == index ? AppColors.primary : AppColors.secondaryMid,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: onNext,
+                  child: Text(nextLabel, textAlign: TextAlign.center),
+                ),
+              ),
             ],
           ),
         ),

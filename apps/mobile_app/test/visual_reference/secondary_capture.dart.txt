@@ -109,6 +109,33 @@ import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_picker.dart';
 import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 
+import 'package:vet_app_mobile/app/splash/splash_page.dart';
+import 'package:vet_app_mobile/features/dog_walks/domain/walk_session.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/pages/walk_detail_page.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_earned_dialog.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_gallery_dialog.dart';
+import 'package:vet_app_mobile/features/local_activities/domain/local_activity.dart';
+import 'package:vet_app_mobile/features/local_activities/presentation/pages/local_activity_detail_page.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/listing_filters.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/listing_content.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_map_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/widgets/listing_content_dialog.dart';
+import 'package:vet_app_mobile/features/age/domain/age_status.dart';
+import 'package:vet_app_mobile/features/age/data/age_store.dart';
+import 'package:vet_app_mobile/features/age/data/account_age_remote_data_source.dart';
+import 'package:vet_app_mobile/features/age/presentation/widgets/marketplace_age_gate.dart';
+import 'package:vet_app_mobile/features/age/presentation/age_flow.dart';
+import 'package:vet_app_mobile/shared/types/result.dart';
+import 'package:vet_app_mobile/features/nearby_places/domain/radar_place.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/radar_place_sheet.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/pages/radar_map_page.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/radar_category.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar_map.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/pages/report_missing_place_page.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/radar_contributions.dart';
+import 'package:vet_app_mobile/features/nearby_places/data/radar_contributions_repository.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/location_picker_page.dart';
+
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
 
@@ -318,6 +345,24 @@ Finder _newsDots() => find.descendant(
     );
 
 
+// Only deterministic, synthetic responses; no production writes.
+class _MinorAge implements AccountAgeRemoteDataSource {
+  @override
+  Future<Result<AgeStatus>> fetch() async => const Success(AgeStatus(
+    band:AgeBand.minor,marketplaceAllowed:false,guardianRequired:true,
+    guardianConfirmed:false,paidPlanAllowed:false));
+  @override
+  Future<Result<AgeStatus>> declare(DateTime birthDate) async => throw StateError('capture is read only');
+  @override
+  Future<Result<AgeStatus>> confirmGuardian() async => throw StateError('capture is read only');
+}
+
+class _ReportOptions extends RadarContributionsRepository {
+  @override
+  Future<RadarReportOptions> loadOptions() async => const RadarReportOptions(
+    enabled:true,missingPlaceTypes:[RadarPlaceType.dogPark,RadarPlaceType.veterinary,RadarPlaceType.shop]);
+}
+
 // One real widget test per screen. No production service or distribution.
 // The runner copies this file to each pinned checkout; production code stays intact.
 void main(){
@@ -339,7 +384,41 @@ void main(){
       ChatConversationDetailPage(conversationId:id,serverConfigured:false,
         initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty ? pet.name : 'Il gioco serale',
           petName:pet.name,petId:pet.id,statusLabel:'',messages:messages));
+  const monza=Coordinates(latitude:45.58,longitude:9.27);
+  const park=RadarPlace(id:'park',type:RadarPlaceType.dogPark,name:'Area verde',
+    location:monza,distanceMeters:600,city:'Monza',addressLabel:'Monza');
+  final walk=WalkSession(id:'walk-demo',ownerId:'owner',petId:nina.id,
+    status:WalkStatus.completed,startedAt:DateTime(2026,12,21,17,20),
+    endedAt:DateTime(2026,12,21,17,52),distanceMeters:2400,durationSeconds:1920,
+    route:[RoutePoint(coordinates:monza,recordedAt:visualDate),
+      RoutePoint(coordinates:const Coordinates(latitude:45.585,longitude:9.28),recordedAt:visualDate.add(const Duration(minutes:12)))]);
+  final listing=MarketplaceListing(id:'canvas-map-listing',ownerId:'seller',title:'Ciotola doppia',
+    description:'Due ciotole con base antiscivolo.',category:ListingCategory.feeding,
+    condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat,ListingSpecies.dog],
+    location:monza,cityLabel:'Monza',createdAt:visualDate,updatedAt:visualDate);
+  Widget radar()=>RadarMapPage(center:monza,radiusKm:2,items:[
+    RadarMapItem(category:RadarCategory.dogPark,location:monza,label:park.name,onTap:(){}),
+  ]);
   final routes=<(String,Widget Function(),int?)>[
+        ('badge',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('badges',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('outing',()=>WalkDetailPage(walk:walk,petName:nina.name,photosLoader:(_)async=>const []),null),
+        ('event',()=>LocalActivityDetailPage(activity:LocalActivity(id:'demo-event',kind:LocalActivityKind.event,
+          title:'Una giornata al parco',location:monza,addressLabel:'Monza · Ingresso principale',
+          startsAt:DateTime(2026,12,27,10),endsAt:DateTime(2026,12,27,16),
+          description:'Anteprima con dati sintetici per la verifica grafica.')),null),
+        ('service',()=>LocalActivityDetailPage(activity:const LocalActivity(id:'demo-service',kind:LocalActivityKind.service,
+          title:'Passeggiata di gruppo',location:monza,addressLabel:'Ingresso del parco',
+          description:'Ogni domenica · 10:30'),distanceMeters:600),null),
+        ('radar',radar,null),
+        ('place',radar,null),
+        ('report',()=>ReportMissingPlacePage(contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){}),initialPosition:monza),null),
+        ('marketmap',()=>MarketplaceMapPage(matches:[ListingMatch(listing,1200)],reference:monza,radiusKm:5),null),
+        ('marketage',()=>const MarketplaceAgeGate(child:MarketplacePage()),null),
+        ('rules',()=>const CreateListingPage(currentOwnerId:'owner'),null),
+        ('pickloc',()=>const LocationPickerPage(initialPosition:monza),null),
+        ('under',()=>const BillingPage(),null),
+        ('splash',()=>SplashPage(restoreSignedIn:()=>Completer<bool>().future),null),
         ('quiet',()=>homeState([]),0),
         ('done',()=>homeState([game.copyWith(isDone:true),brush.copyWith(isDone:true)]),0),
         ('multi',()=>homeState([game,brush,_reminder('n1','Passeggiata',nina,visualDate)]),0),
@@ -437,6 +516,10 @@ void main(){
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
       SharedPreferences.setMockInitialValues({});
+      if (id == 'marketage' || id == 'under') {
+        AgeStore.useForTest(_MinorAge());
+        addTearDown(AgeStore.restoreDefault);
+      }
       AppLocaleHolder.current=const Locale('it');
       PetDemoStore.instance.reset();
       ChatDemoStore.instance.reset();
@@ -472,6 +555,26 @@ void main(){
         'help': prefix == 'light' ? 'Aiuto e informazioni' : 'Assistenza',
       };
       // Only open real flows; no confirmation, save, payment or chat send.
+      if (id == 'badge') {
+        unawaited(showBadgeEarnedDialog(tester.element(find.byType(PetDetailPage)),['first_walk_pet_${nina.id}']));
+      }
+      if (id == 'badges') {
+        unawaited(showBadgeGalleryDialog(tester.element(find.byType(PetDetailPage)),petId:nina.id,walksForPet:[walk]));
+      }
+      if (id == 'place') {
+        unawaited(showRadarPlaceSheet(tester.element(find.byType(RadarMapPage)),park));
+      }
+      if (id == 'rules') {
+        unawaited(confirmListingContent(tester.element(find.byType(CreateListingPage)),
+          const ListingConfirmationRequiredException(notices:[ListingContentNotice.food],words:{ListingContentNotice.food:['crocchette']})));
+      }
+      if (id == 'under') {
+        unawaited(ensureCanChoosePaidPlan(tester.element(find.byType(BillingPage))));
+      }
+      if (['badge','badges','place','rules','under'].contains(id)) {
+        for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+        expect(find.byType(Dialog),findsWidgets);
+      }
       if (id == 'tut2' || id == 'tut3') {
         await _tap(tester, find.text('Avanti'));
         if (id == 'tut3') await _tap(tester, find.text('Avanti'));
