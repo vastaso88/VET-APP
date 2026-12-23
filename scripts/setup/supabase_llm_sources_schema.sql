@@ -522,7 +522,7 @@ values
         0.920,
         0.850,
         'allow_auto_ingest',
-        'Preferibile per full text open access.'
+        'Mai pagine d''articolo da programma: i testi solo dai servizi PMC (Cloud Service, Europe PMC), con la licenza di ciascun articolo (Normativa, 23/12/2026).'
     ),
     (
         'wsava.org',
@@ -561,7 +561,7 @@ values
         0.880,
         0.970,
         'allow_manual_docs',
-        'Solo citazione a mano: i termini vietano i programmi automatici (23/12/2026).'
+        'Mai letto da un programma (Fetcher, WebFetch, browser, sotto-agenti): i termini di merck.com, sito USA, vietano robot, scraper e strumenti automatici «for any purpose»; quelli dei siti MSD nazionali non sono stati letti. Nome e collegamento solo come rimando per il lettore, mai come fonte di un fatto.'
     ),
     (
         'avmajournals.avma.org',

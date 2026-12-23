@@ -117,7 +117,10 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         direct_source_score=0.920,
         veterinary_relevance_score=0.850,
         evidence_policy="allow_auto_ingest",
-        notes="Preferibile per full text open access.",
+        notes=(
+            "Mai pagine d'articolo da programma: i testi solo dai servizi PMC (Cloud Service, "
+            "Europe PMC), con la licenza di ciascun articolo (Normativa, 23/12/2026)."
+        ),
     ),
     DomainSeed(
         host="wsava.org",
@@ -150,16 +153,21 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         display_name="Merck Veterinary Manual",
         base_url="https://www.merckvetmanual.com",
         source_kind="knowledge_base",
-        # The merck.com terms (linked from merckvetmanual.com) expressly forbid robots,
-        # scrapers and automated programs for any purpose (read on 23/12/2026): discovery
-        # only, never fetched by a program.
+        # The terms of merck.com (the US site) forbid robots, scrapers and manual or
+        # automated tools for any purpose (read on 23/12/2026); the national MSD terms
+        # were not read. Discovery only, never fetched by any program.
         discovery_only=True,
         allowed_for_direct_ingest=False,
         authority_score=0.900,
         direct_source_score=0.880,
         veterinary_relevance_score=0.970,
         evidence_policy="allow_manual_docs",
-        notes="Solo citazione a mano: i termini vietano i programmi automatici (23/12/2026).",
+        notes=(
+            "Mai letto da un programma (Fetcher, WebFetch, browser, sotto-agenti): i termini di "
+            "merck.com, sito USA, vietano robot, scraper e strumenti automatici «for any purpose»; "
+            "quelli dei siti MSD nazionali non sono stati letti. Nome e collegamento solo come "
+            "rimando per il lettore, mai come fonte di un fatto."
+        ),
     ),
     DomainSeed(
         host="ooir.org",
