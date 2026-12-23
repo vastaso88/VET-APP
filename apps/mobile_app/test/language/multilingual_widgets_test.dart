@@ -47,8 +47,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_app(const LoginPage()));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(appL10n.authLoginButton));
-    await tester.tap(find.text(appL10n.authLoginButton));
+    await tester.ensureVisible(find.widgetWithText(ElevatedButton, appL10n.authLoginButton));
+    await tester.tap(find.widgetWithText(ElevatedButton, appL10n.authLoginButton));
     await tester.pumpAndSettle();
     expect(find.text(appL10n.authEmailRequired), findsOneWidget);
     await LanguageStore.instance.choose(languageVariantById('es')!);

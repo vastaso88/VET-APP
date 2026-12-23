@@ -111,7 +111,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
                   const SizedBox(width:13),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(widget.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text)),
+                      Text(widget.detail ? widget.title : widget.title.toUpperCase(), style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text)),
                       if (widget.subtitle != null) ...[
                         const SizedBox(height: 4),
                         Text(widget.subtitle!, style: AppTextStyles.bodySmall),

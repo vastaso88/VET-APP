@@ -25,7 +25,7 @@ void main() {
       home: SettingsPage(),
     ));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('LAYOUT'));
+    await tester.tap(find.text('Aspetto e unità'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));

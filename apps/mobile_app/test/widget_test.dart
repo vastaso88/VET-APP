@@ -34,7 +34,7 @@ void main() {
 
     // No animal yet: the invitation; the calendar waits for one (Home, 9 Dec).
     expect(find.text('I tuoi animali'), findsOneWidget);
-    expect(find.text('Curiosità per i tuoi animali'), findsOneWidget);
+    expect(find.text('Da scoprire'), findsOneWidget);
     expect(find.textContaining('Verifica sessione'), findsNothing);
     expect(find.textContaining('Bentornato.'), findsNothing);
   });

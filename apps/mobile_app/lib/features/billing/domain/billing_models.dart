@@ -80,8 +80,9 @@ class PlanFeature {
   final int perWeek;
   final int perMonth;
 
-  String get label {
-    final l10n = appL10n;
+  String get label => labelFor(appL10n);
+
+  String labelFor(AppLocalizations l10n) {
     return switch (id) {
       PlanFeatureId.includedPets => l10n.billingIncludedPets,
       PlanFeatureId.includedAssistant => l10n.billingIncludedAssistant,

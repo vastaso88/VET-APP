@@ -87,7 +87,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: p.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: p.surface,
+      scaffoldBackgroundColor: p.brightness == Brightness.dark ? p.background : p.surface,
       canvasColor: p.surface,
       dividerColor: p.border,
       // Flutter shrinks the touch area of chips and icon buttons on desktop platforms,
@@ -179,7 +179,7 @@ class AppTheme {
         hoverElevation: 0,
         highlightElevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.large),
+          borderRadius: BorderRadius.circular(17),
         ),
         extendedTextStyle: AppTextStyles.button,
       ),

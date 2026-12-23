@@ -200,7 +200,7 @@ void main() {
     await tester.pump();
     expect(AppColors.isDark, isFalse);
     expect(probe(), AppPalette.light.surfaceElevated);
-    expect(page(), AppPalette.light.background);
+    expect(page(), AppPalette.light.surface);
   });
 
   testWidgets('in the dark theme the shared pieces paint no light ground', (tester) async {

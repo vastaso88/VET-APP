@@ -78,6 +78,15 @@ import 'package:vet_app_mobile/features/first_run/presentation/pages/notificatio
 import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
 import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_choices_page.dart';
 
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_info_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversations_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversation_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/create_listing_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_gate_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/medical_record_upload_page.dart';
+
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
 
@@ -355,6 +364,14 @@ void main(){
         ('location',()=>const SettingsPage(),3),
         ('privacy',()=>const SettingsPage(),3),
         ('help',()=>const SettingsPage(),3),
+        ('marketinfo',()=>const MarketplaceInfoPage(),null),
+        ('mine',()=>const MyListingsPage(currentOwnerId:'owner'),null),
+        ('inbox',()=>const MarketplaceConversationsPage(),null),
+        ('message',()=>const MarketplaceConversationPage(listingId:'canvas-listing',listingTitle:'Ciotola doppia'),null),
+        ('post',()=>const CreateListingPage(currentOwnerId:'owner'),null),
+        ('welcome',()=>const AuthPlaceholderPage(),null),
+        ('terms',()=>const ConsentGatePage(),null),
+        ('upload',()=>MedicalRecordUploadPage(petName:milo.name,petId:milo.id,initialCategory:RecordCategory.exam),null),
   ];
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
@@ -398,7 +415,7 @@ void main(){
         await _tap(tester, finder);
       }
       if (sections.containsKey(id)) {
-        final finder = find.text(sections[id]!);
+        final finder = find.text(prefix == 'francesco' ? sections[id]!.toUpperCase() : sections[id]!);
         if (finder.evaluate().isEmpty) {
           await tester.scrollUntilVisible(finder, 180, scrollable: find.byType(Scrollable).first);
         }

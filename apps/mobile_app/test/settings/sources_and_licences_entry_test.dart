@@ -19,7 +19,7 @@ Future<void> _openInfo(WidgetTester tester, {required bool show}) async {
     home: SettingsPage(showSourcesAndLicences: show),
   ));
   await tester.pump(const Duration(milliseconds: 300));
-  await tester.tap(find.text('INFO'));
+  await tester.tap(find.text('Info'));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   await tester.pump(const Duration(seconds: 1));

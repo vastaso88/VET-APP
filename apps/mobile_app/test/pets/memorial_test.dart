@@ -283,12 +283,13 @@ void main() {
       await tester.pumpWidget(_app(const PetsListPage()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Rex'), findsOneWidget);
+      final rexCard = find.byKey(const ValueKey('canvas-pet-card-new'));
+      expect(find.descendant(of: rexCard, matching: find.text('Rex')), findsOneWidget);
       expect(find.text('Briciola'), findsNothing);
       expect(find.byKey(const ValueKey('memories-row')), findsOneWidget);
       expect(find.text('Gli animali che hanno condiviso la tua strada'), findsOneWidget);
       expect(find.byTooltip('Ricordi'), findsNothing);
-      final rexY = tester.getTopLeft(find.text('Rex')).dy;
+      final rexY = tester.getTopLeft(rexCard).dy;
       final rowY = tester.getTopLeft(find.byKey(const ValueKey('memories-row'))).dy;
       expect(rowY, greaterThan(rexY));
     });

@@ -75,7 +75,22 @@ class AuthScreenScaffold extends StatelessWidget {
                         ],
                         const SizedBox(height: 18),
                       ] else ...[
-                      if(pageTitle!=null) Row(children:[if(allowBack && Navigator.of(context).canPop()) IconButton(onPressed:()=>Navigator.of(context).maybePop(),icon:const Icon(Icons.arrow_back_rounded)),Expanded(child:Text(pageTitle!,style:AppTextStyles.display)),const Flexible(child:LanguageSelector())]) else _BrandRow(
+                      if (pageTitle != null) LayoutBuilder(builder: (context, constraints) {
+                        final header = Row(children: [
+                          if (allowBack && Navigator.of(context).canPop())
+                            IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                          Expanded(child: Text(pageTitle!, style: AppTextStyles.display)),
+                          if (constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
+                            const Flexible(child: LanguageSelector()),
+                        ]);
+                        if (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23) {
+                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            header, const SizedBox(height: 8),
+                            const Align(alignment: Alignment.centerRight, child: LanguageSelector()),
+                          ]);
+                        }
+                        return header;
+                      }) else _BrandRow(
                         onBack: allowBack && Navigator.of(context).canPop()
                             ? () => Navigator.of(context).pop()
                             : null,

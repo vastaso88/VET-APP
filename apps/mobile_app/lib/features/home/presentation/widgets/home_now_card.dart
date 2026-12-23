@@ -96,7 +96,7 @@ class HomeNowCard extends StatelessWidget {
             key:const ValueKey('home-now-done'),
             onPressed:onDone,
             style:FilledButton.styleFrom(minimumSize:const Size(48,48),padding:const EdgeInsets.all(12),
-              backgroundColor:AppColors.secondarySoft,foregroundColor:AppColors.brandDeep,
+              backgroundColor:AppColors.secondarySoft,foregroundColor:AppColors.text,
               shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15))),
             child:Icon(Icons.check_rounded,semanticLabel:l10n.homeNowDone),
           ),

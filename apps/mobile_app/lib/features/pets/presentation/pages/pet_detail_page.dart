@@ -32,6 +32,8 @@ import '../../../dog_walks/presentation/widgets/walk_mini_map.dart';
 import '../../../medical_records/data/medical_records_repository.dart';
 import '../../../medical_records/presentation/pet_medical_records_tab.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
+import '../../../monitoring/domain/weight_units.dart';
+import '../../domain/pet_details.dart';
 import '../../../monitoring/presentation/pages/monitoring_tab.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
@@ -297,7 +299,12 @@ class _PetDetailContentState extends State<_PetDetailContent>
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.pet.name, style: AppTextStyles.display.copyWith(fontSize:36)),
               const SizedBox(height: 4),
-              Text(petHeaderSubtitle(widget.pet,canvas:true), style: AppTextStyles.bodySmall),
+              Text([
+                petHeaderSubtitle(widget.pet, canvas: true),
+                if (speciesHasWeight(widget.pet.species) && widget.pet.weightLabel.trim().isNotEmpty)
+                  weightLabelIn(widget.pet.weightLabel, UnitSettingsStore.instance.system,
+                    alwaysKg: isAlwaysWeighedInKg(widget.pet.species, widget.pet.breed)),
+              ].where((part) => part.isNotEmpty).join(' · '), style: AppTextStyles.bodySmall),
               const SizedBox(height:4),
               TextButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDataPage(petId:widget.pet.id,initialPet:widget.pet))),style:TextButton.styleFrom(padding:EdgeInsets.zero,alignment:Alignment.centerLeft,minimumSize:const Size(0,40)),child:Row(mainAxisSize:MainAxisSize.min,children:[Text(context.l10n.petsDataTitle,style:AppTextStyles.bodySmall.copyWith(color:AppColors.primary,fontWeight:FontWeight.w700)),Icon(Icons.arrow_forward_rounded,size:16,color:AppColors.primary)])),
             ])),
