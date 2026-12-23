@@ -162,7 +162,22 @@ def motion(page: Page) -> None:
     page.emulate_media(reduced_motion="no-preference")
     page.reload()
     page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0.1")
-    assert page.input_value("#clip") == "life"
+    assert page.get_attribute("#auto", "aria-pressed") == "true"
+    assert page.is_disabled("#loop")
+    recent: list[str] = []
+    for _ in range(5):
+        current = page.input_value("#clip")
+        assert current not in recent[-3:] and current != "life"
+        recent.append(current)
+        page.eval_on_selector(
+            "#timeline", "t=>{t.value=t.max-.06;t.dispatchEvent(new Event('input'))}"
+        )
+        page.click("#play")
+        page.wait_for_function("key=>document.querySelector('#clip').value!==key", arg=current)
+    page.click("[data-tab=rig]")
+    page.click("[data-mood='2']")
+    page.click("[data-action=call]")
+    assert page.input_value("#clip") == "watch"
     page.click("#files")
     paused = page.input_value("#timeline")
     page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
@@ -170,6 +185,8 @@ def motion(page: Page) -> None:
     page.click("#close")
     page.wait_for_function("(t) => document.querySelector('#timeline').value !== t", arg=paused)
     page.select_option("#clip", "listen")
+    assert page.get_attribute("#auto", "aria-pressed") == "false"
+    assert page.is_enabled("#loop")
     page.wait_for_function("document.querySelector('#timeline').valueAsNumber > 0.1")
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_selector('#play[aria-label="Riproduci"]')

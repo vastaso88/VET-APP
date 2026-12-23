@@ -321,3 +321,8 @@ select { background:var(--surface); max-width:100% }
 @media (max-width:370px) {
   #player #shortcuts button { font-size:11px }
 }
+#player #auto[aria-pressed=true] { color:var(--on); background:var(--accent) }
+#player #shortcuts button { min-width:max-content; padding-inline:4px }
+@media (max-width:610px) {
+  #player #shortcuts button { padding-inline:2px }
+}

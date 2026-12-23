@@ -1,8 +1,9 @@
 import {neutral} from '#lab/motion';
-import {restPose, mix, wave, ramp, hold} from '#lab/posture';
+import {restPose, mix, wave, hold} from '#lab/posture';
 
 export const actions = {
   life:{label:'In azione',duration:18},
+  watch:{label:'In ascolto',duration:3.2},
   run:{label:'Corsa',duration:4},
   jump:{label:'Salto',duration:3},
   groom:{label:'Pulizia',duration:5.6},
@@ -112,6 +113,17 @@ export function action(key,t,species) {
   const dog=species==='dog';
   if (key==='rest') return restPose(t);
   const p={...neutral,fore:0,rear:0,sleep:0,bow:0,sit:0};
+  if (key==='watch') {
+    p.left=hold(t,0,.15,.38,.84);
+    p.right=.83*hold(t,.13,.31,1.05,1.42);
+    p.gazeX=.74*hold(t,.1,.24,1.91,2.18);
+    p.gazeY=-.69*hold(t,.15,.37,1.42,2);
+    p.tilt=(dog?.96:.61)*hold(t,.28,.84,1.69,2.34);
+    p.breath=hold(t,0,1.38,1.45,3.2);
+    p.blink=hold(t,2.18,2.27,2.32,2.44);
+    p.sweep=hold(t,.47,.86,2.26,2.95)*(dog?.53+.47*wave(1.7*t):.45);
+    p.tip=hold(t,.72,1.23,1.48,2.84)*wave(t-.19);
+  }
   if (key==='run') run(p,t,dog);
   if (key==='jump') jump(p,t,dog);
   if (key==='groom') groom(p,t,dog);

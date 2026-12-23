@@ -146,3 +146,31 @@ test('ACT-04 • ordered takeoff, landing and species-specific grooming',()=>{
     assert.ok(Math.hypot(...legs[3].points.at(-1).map((v,i)=>v-head[i]))<100);
   }
 });
+
+test('AUTO-01 • recent actions and consecutive bursts excluded across all temperaments',async()=>{
+  const {createDirector,temperaments}=await import('#lab/director');
+  for(const species of ['dog','cat']) {
+    const counts=[];
+    for (const index of temperaments.keys()) {
+      let seed=123;
+      const next=createDirector(()=>((seed=seed*16807%2147483647)/2147483647));
+      const history=[];
+      let bursts=0;
+      for(let i=0;i<1000;i++) {
+        const {key,rate}=next(species,index);
+        assert.ok(key in actions && key!=='life' && !history.slice(-3).includes(key));
+        assert.ok(rate>=.7 && rate<=1.22);
+        if (['jump','run'].includes(key)) {
+          assert.ok(!['jump','run'].includes(history.at(-1)));
+          bursts++;
+        }
+        history.push(key);
+      }
+      assert.equal(new Set(history).size,10);
+      counts.push(bursts);
+      assert.equal(next(species,index,true).key,'watch');
+      assert.notEqual(next(species,index).key,'watch');
+    }
+    assert.ok(counts[0]<counts[1] && counts[1]<counts[2]);
+  }
+});

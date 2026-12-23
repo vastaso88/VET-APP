@@ -4,6 +4,7 @@ import {poses} from '#lab/posture';
 import {bindProfile} from '#lab/profile';
 import {clips, sample, smooth} from '#lab/motion';
 import {bindRig, inspect, layers} from '#lab/rig';
+import {createDirector,temperaments} from '#lab/director';
 import {icon} from '#lab/icons';
 
 const $ = id => document.getElementById(id);
@@ -23,7 +24,15 @@ export function createPlayer() {
     for (const [key,{label}] of Object.entries(group)) section.append(new Option(label,key));
     clip.add(section);
   }
-  clip.value = reduced.matches ? 'idle' : 'life';
+  const nextAction=createDirector();
+  let temperament=1, automatic=playing, rate=1;
+  clip.value='idle';
+  function choose(called=false) {
+    const choice=nextAction(targets[0]?.pet.species ?? 'dog',temperament,called);
+    clip.value=choice.key;
+    rate=choice.rate;
+  }
+  if (automatic) choose();
   const sound = purrControl($('sound'));
   function labels() {
     const cats = targets.filter(scene=>scene.pet.species==='cat').length;
@@ -31,8 +40,10 @@ export function createPlayer() {
     clip.querySelector('[value=cuddle]').textContent = label;
     for (const key of $('shortcuts').children) {
       if (key.dataset.clip==='cuddle') key.textContent=cats?'Fusa':'Coccole';
-      key.ariaPressed = String(clip.value===key.dataset.clip);
+      key.ariaPressed = String(key.id==='auto' ? automatic : clip.value===key.dataset.clip);
     }
+    loop.disabled=automatic;
+    loop.ariaPressed=String(!automatic && clip.value!=='blink' && repeat);
     $('sound').hidden = !cats || !['cuddle','life'].includes(clip.value);
   }
   const duration = () => (actions[clip.value] ?? clips[clip.value]).duration;
@@ -80,8 +91,13 @@ export function createPlayer() {
       transition.elapsed += dt;
       if (transition.elapsed >= transition.duration) transition = null;
     } else {
-      time += dt;
+      time += dt*rate;
       if (time >= duration()) {
+        if (automatic) {
+          choose();
+          startClip();
+          return;
+        }
         if (loop.ariaPressed === 'true') time %= duration();
         else { time = duration(); pause(); }
       }
@@ -121,7 +137,7 @@ export function createPlayer() {
     repeat = loop.ariaPressed !== 'true';
     loop.ariaPressed = String(repeat);
   };
-  clip.onchange = () => {
+  function startClip() {
     labels();
     transition = null;
     if (playing && !reduced.matches && time > 0 && targets[0]?.active === (clip.value in actions)) {
@@ -131,17 +147,32 @@ export function createPlayer() {
     }
     time = 0;
     timeline.max = duration();
-    // An isolated blink is a single demonstration, not a continuous rapid flash.
-    loop.ariaPressed = String(clip.value !== 'blink' && repeat);
     paint();
-    sync();
+    update();
+  }
+  clip.onchange = () => {
+    automatic=false;
+    rate=1;
+    startClip();
+  };
+  function spontaneous(called=false) {
+    automatic=true;
+    playing=true;
+    choose(called);
+    startClip();
+  }
+  $('auto').onclick = () => {
+    if (!automatic) return spontaneous();
+    automatic=false;
+    rate=1;
+    labels();
   };
   $('shortcuts').onclick = e => {
     const key=e.target.closest('button')?.dataset.clip;
     if (!key) return;
     clip.value=key;
+    playing=true;
     clip.onchange();
-    if (!playing) { playing=true; update(); }
   };
   reduced.onchange = e => { if (e.matches) pause(); };
   document.addEventListener('visibilitychange',sync);
@@ -175,7 +206,11 @@ export function createPlayer() {
         label+'</label>').join('')+'</div></fieldset>';
     const stills = Object.entries(poses).map(([key,{label}])=>
       '<button class="outline" data-pose="'+key+'">'+label+'</button>').join('');
-    return '<fieldset><legend>Vai alla posa</legend><div class="stills">'+stills+'</div></fieldset>'+
+    const moods=temperaments.map((name,i)=>
+      '<button data-mood="'+i+'" aria-pressed="'+(temperament===i)+'">'+name+'</button>').join('');
+    return '<fieldset><legend>Movimento spontaneo</legend><div class="choices">'+moods+'</div></fieldset>'+
+      '<button class="outline" data-action="call">Richiama l’animale</button>'+
+      '<fieldset><legend>Vai alla posa</legend><div class="stills">'+stills+'</div></fieldset>'+
       group('Guide',guides) +
       '<p>I perni sono in terracotta, gli ancoraggi in verde. Un passo vale 1/30 di secondo.</p>' +
       group('Livelli visibili',Object.fromEntries(Object.entries(layers).map(([k,[name]]) => [k,name]))) +
@@ -193,5 +228,9 @@ export function createPlayer() {
     clip.onchange();
     seek(poses[key].time);
   }
-  return {mount, pause, fields, setOption, showPose};
+  function setMood(index) {
+    temperament=index;
+    if (!automatic) spontaneous();
+  }
+  return {mount, pause, fields, setOption, showPose, setMood, call:()=>spontaneous(true)};
 }
