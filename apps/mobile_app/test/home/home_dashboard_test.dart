@@ -313,7 +313,7 @@ void main() {
       }
       for (final (name, palette) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
         AppColors.use(palette);
-        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,news:_NewsRepository([_story('Gatto','Giochi di caccia in casa'),_story('Cane','Passeggiate nella natura')]),reminders:_Reminders(() async=>[
+        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,news:_NewsRepository({'Gatto':[_story('Gatto','Giochi di caccia in casa')], 'Cane':[_story('Cane','Passeggiate nella natura')]}),reminders:_Reminders(() async=>[
           _reminder('m1','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true),
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
           _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
