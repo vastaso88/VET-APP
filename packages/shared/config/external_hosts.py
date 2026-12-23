@@ -6,6 +6,7 @@ for good, for the backend and for the offline importers alike.
 import posixpath
 import re
 from datetime import date
+from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 # host -> why (neutral, shown in errors and in the importers' stop list)
@@ -102,10 +103,19 @@ PAUSED_HOSTS: dict[str, tuple[str, date | None]] = {
 
 # The one retry made by hand (python -m scripts.requests.turno --riprova-manuale): the first
 # day it is allowed and the name it is made under, the same that got blocked. It opens one
-# request only; the line in PAUSED_HOSTS is removed (or moved to FORBIDDEN_HOSTS) by hand.
-MANUAL_RETRY: dict[str, tuple[date, str]] = {
-    "garanteprivacy.it": (date(2027, 1, 23), "QuokkaNormativa/0.1"),
-    "dati.comune.milano.it": (date(2027, 1, 22), "QuokkaImport/1.0"),
+# request (robots.txt); where the block was on a page, `follow_up_allowed` opens one more,
+# within 15 minutes. The line in PAUSED_HOSTS is removed (or moved to FORBIDDEN_HOSTS) by hand.
+class ManualRetry(NamedTuple):
+    first_day: date
+    name: str
+    follow_up_allowed: bool = False
+
+
+MANUAL_RETRY: dict[str, ManualRetry] = {
+    # robots.txt answered 200 on 22/12/2026, the 403 came from a page (Normativa, 23/12)
+    "garanteprivacy.it": ManualRetry(date(2027, 1, 23), "QuokkaNormativa/0.1", True),
+    # the block was on robots.txt itself: nothing else to try
+    "dati.comune.milano.it": ManualRetry(date(2027, 1, 22), "QuokkaImport/1.0"),
 }
 
 

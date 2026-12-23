@@ -48,6 +48,9 @@ _ANY = "*"
 _ENV = "QUOKKA_TURN_DIR"
 REGISTER_NAME = "registro.jsonl"
 MANUAL_NOTE = "riprova manuale"
+FOLLOW_UP_NOTE = "riprova manuale: seguito"
+OUTCOME_NOTE = "riprova manuale: esito"
+FOLLOW_UP_SECONDS = 15 * 60.0
 
 
 class TurnBusyError(RuntimeError):
@@ -209,20 +212,14 @@ class Turns:
             )
         if entry not in MANUAL_RETRY:
             raise HostRefusedError(f"{key}: nel codice non c'è una data per la riprova manuale")
-        first_day, name = MANUAL_RETRY[entry]
+        first_day, name, _ = MANUAL_RETRY[entry]
         if today < first_day:
             raise HostRefusedError(
                 f"{key}: la riprova manuale è permessa dal {first_day:%d/%m/%Y}, non prima"
             )
-        register = self.folder / REGISTER_NAME
         with self._locked() as state:
             used = f"riprova:{entry}"
-            written = register.read_text(encoding="utf-8") if register.exists() else ""
-            already = any(
-                row.get("nota") == MANUAL_NOTE and row.get("host") == entry
-                for row in map(json.loads, written.splitlines())
-            )
-            if used in state or already:
+            if used in state or self._rows(entry, MANUAL_NOTE):
                 raise HostRefusedError(
                     f"{key}: la riprova manuale è già stata fatta, è una sola. Togli la riga "
                     "da PAUSED_HOSTS o sposta l'host in FORBIDDEN_HOSTS (vedi la guida)"
@@ -231,17 +228,93 @@ class Turns:
             slot = self._free_at(state, key, MIN_HOST_GAP_SECONDS, now)
             self._book(state, key, slot)
             state[used] = {"last": slot}
-            row = {
-                "data": datetime.fromtimestamp(slot, UTC).isoformat(timespec="seconds"),
-                "nome": name,
-                "host": entry,
-                "nota": MANUAL_NOTE,
-            }
-            with register.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+            self._write_row(slot, name, entry, MANUAL_NOTE)
         if slot > now:
             self.sleep(slot - now)
         return name, max(0.0, slot - now)
+
+    def manual_follow_up(self, url: str) -> tuple[str, float]:
+        """The second request of the same retry, for the hosts that allow it: after a first
+        one that answered 200 with no verification page, within 15 minutes, once. It does
+        not use up another retry."""
+        text = url.strip()
+        parts = urlsplit(text)
+        key = host_of(text)
+        if parts.scheme != "https" or not key:
+            raise HostRefusedError(f"{url}: serve l'indirizzo intero della pagina, con https://")
+        if listed := forbidden_reason(key) or forbidden_path_reason(text):
+            raise HostRefusedError(f"{key}: fuori per sempre ({listed}): nessuna riprova")
+        entry = paused_entry(key)
+        if entry is None or entry not in MANUAL_RETRY:
+            raise HostRefusedError(f"{key}: non ha una riprova manuale in corso")
+        plan = MANUAL_RETRY[entry]
+        if not plan.follow_up_allowed:
+            raise HostRefusedError(
+                f"{key}: per questo sito la riprova è solo robots.txt, niente seguito"
+            )
+        if key != entry:
+            raise HostRefusedError(f"{key}: il seguito va sullo stesso sito del primo passo")
+        with self._locked() as state:
+            first = self._rows(entry, MANUAL_NOTE)
+            if not first:
+                raise HostRefusedError(
+                    f"{key}: prima va fatto il primo passo (--riprova-manuale, robots.txt)"
+                )
+            used = f"seguito:{entry}"
+            if used in state or self._rows(entry, FOLLOW_UP_NOTE):
+                raise HostRefusedError(f"{key}: il seguito è già stato fatto, è uno solo")
+            outcomes = self._rows(entry, OUTCOME_NOTE)
+            if not outcomes or outcomes[-1]["codice"] != 200 or outcomes[-1]["verifica"]:
+                raise HostRefusedError(
+                    f"{key}: il primo passo non risulta riuscito (200 senza pagina di "
+                    "verifica): niente seguito"
+                )
+            now = self.clock()
+            slot = self._free_at(state, key, MIN_HOST_GAP_SECONDS, now)
+            began = datetime.fromisoformat(str(first[0]["data"])).timestamp()
+            if slot - began > FOLLOW_UP_SECONDS:
+                raise HostRefusedError(
+                    f"{key}: sono passati più di 15 minuti dal primo passo: niente seguito"
+                )
+            self._book(state, key, slot)
+            state[used] = {"last": slot}
+            self._write_row(slot, plan.name, entry, FOLLOW_UP_NOTE, indirizzo=text)
+        if slot > now:
+            self.sleep(slot - now)
+        return plan.name, max(0.0, slot - now)
+
+    def manual_outcome(self, host: str, code: int | str, challenged: bool, **more: str) -> None:
+        """What the site answered to a step of the retry: metadata only."""
+        entry = paused_entry(host_of(host))
+        if entry is None or entry not in MANUAL_RETRY:
+            return
+        with self._locked():
+            self._write_row(
+                self.clock(),
+                MANUAL_RETRY[entry].name,
+                entry,
+                OUTCOME_NOTE,
+                codice=code,
+                verifica=challenged,
+                **more,
+            )
+
+    def _rows(self, entry: str, note: str) -> list[dict[str, object]]:
+        register = self.folder / REGISTER_NAME
+        written = register.read_text(encoding="utf-8") if register.exists() else ""
+        rows = map(json.loads, written.splitlines())
+        return [row for row in rows if row.get("host") == entry and row.get("nota") == note]
+
+    def _write_row(self, at: float, name: str, entry: str, note: str, **more: object) -> None:
+        row = {
+            "data": datetime.fromtimestamp(at, UTC).isoformat(timespec="seconds"),
+            "nome": name,
+            "host": entry,
+            "nota": note,
+            **more,
+        }
+        with (self.folder / REGISTER_NAME).open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     def done(self, host: str) -> None:
         """La richiesta è finita: le pause contano da adesso."""
@@ -266,7 +339,16 @@ def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
         action="store_true",
         help="la sola riprova a mano di un host in pausa, dal giorno previsto",
     )
+    parser.add_argument(
+        "--seguito",
+        metavar="URL",
+        help="con --riprova-manuale: la seconda richiesta, dove il sito la ammette",
+    )
     args = parser.parse_args(argv)
+    if args.seguito and not args.riprova_manuale:
+        parser.error("--seguito vale solo con --riprova-manuale")
+    if args.seguito and host_of(args.seguito) != host_of(args.host):
+        parser.error("--seguito deve essere un indirizzo dello stesso sito di --host")
     turns = turns or Turns()
     host = host_of(args.host)
     if not host:
@@ -275,6 +357,12 @@ def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
         if args.fine:
             turns.done(host)
             print(f"[turno] {host}: richiesta finita")
+        elif args.seguito:
+            name, waited = turns.manual_follow_up(args.seguito)
+            print(
+                f"[turno] {host}: seguito della riprova (atteso {waited:.0f} s). Una sola "
+                f"richiesta a quell'indirizzo, con il nome {name}."
+            )
         elif args.riprova_manuale:
             name, waited = turns.manual_retry(host)
             print(

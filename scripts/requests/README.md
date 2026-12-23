@@ -26,7 +26,9 @@ dell'host il comando non può controllare il percorso.
 
 **La riprova a mano** di un host in pausa (`MANUAL_RETRY` nello stesso file dice dal quale giorno
 e con quale nome): `python -m scripts.requests.turno --host <host> --riprova-manuale`. Una volta
-sola, una richiesta sola (`robots.txt`), scritta in `.local/requests/registro.jsonl`. Il codice non
+sola, scritta in `.local/requests/registro.jsonl`. La richiesta la fa
+`python -m scripts.requests.riprova --host <host>` (robots.txt); solo dove `follow_up_allowed`
+(Garante) segue, entro 15 minuti, `--seguito <indirizzo>`. Il codice non
 toglie la riga: la toglie una persona, oppure sposta l'host in `FORBIDDEN_HOSTS`.
 
 Stato in `.local/requests/` della copia principale (non va su git). I programmi del progetto
