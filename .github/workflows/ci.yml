@@ -86,7 +86,13 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - name: Capture actual Canvas screens (light and dark)
-        run: flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true --plain-name 'capture real Canvas pages at 390x824 in light and dark'
+        run: |
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          test -f "$material_font"
+          flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
+            --plain-name 'capture real Canvas pages at 390x824 in light and dark'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: quokka-canvas-visual-${{ github.sha }}

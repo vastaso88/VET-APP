@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
@@ -157,6 +158,7 @@ void _seedPets(List<PetProfile> pets) {
 }
 
 Widget _app(Widget page, {Locale locale = const Locale('it')}) => MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: AppColors.isDark ? AppTheme.dark() : AppTheme.light(),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -252,12 +254,24 @@ void main() {
   if (const bool.fromEnvironment('QUOKKA_VISUAL_CAPTURE')) {
     testWidgets('capture real Canvas pages at 390x824 in light and dark', (tester) async {
       _size(tester, const Size(390, 824));
-      await tester.runAsync(loadBundledAppFonts);
+      await tester.runAsync(() async {
+        await loadBundledAppFonts();
+        // Widget tests otherwise use an empty replacement glyph for Material icons.
+        const fontPath = String.fromEnvironment('QUOKKA_VISUAL_MATERIAL_FONT');
+        expect(fontPath, isNotEmpty);
+        final bytes = await File(fontPath).readAsBytes();
+        await (FontLoader('MaterialIcons')
+              ..addFont(Future.value(bytes.buffer.asByteData(bytes.offsetInBytes, bytes.lengthInBytes))))
+            .load();
+      });
       _seedPets([_lilla, _ciuffo]);
       Future<void> capture(String name, Widget page) async {
         const key = ValueKey('canvas-render');
         await tester.pumpWidget(RepaintBoundary(key: key, child: page));
         await _load(tester);
+        // Allow asynchronous asset decoding before taking the real widget image.
+        await tester.runAsync(() async => Future<void>.delayed(const Duration(milliseconds: 150)));
+        await tester.pump();
         expect(tester.takeException(), isNull);
         final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
         await tester.runAsync(() async {
