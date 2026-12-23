@@ -108,7 +108,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
     final l10n = context.l10n;
     final category = widget.category;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: category.tileLabel(l10n)),
       floatingActionButton: _readOnly
           ? null
@@ -229,6 +229,7 @@ class _EntryRow extends StatelessWidget {
         : null;
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.row,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,

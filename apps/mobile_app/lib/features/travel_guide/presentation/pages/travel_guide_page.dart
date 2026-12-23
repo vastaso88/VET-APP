@@ -167,7 +167,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final l10n = context.l10n;
     final canReport = (AgeStore.instance.status.supportContactEmail ?? '').isNotEmpty;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: l10n.aroundWorldTitle),
       body: SafeArea(
         child: ListView(

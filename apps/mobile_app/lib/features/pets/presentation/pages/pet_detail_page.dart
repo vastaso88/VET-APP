@@ -299,7 +299,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
               const SizedBox(height: 4),
               Text(petHeaderSubtitle(widget.pet,canvas:true), style: AppTextStyles.bodySmall),
               const SizedBox(height:4),
-              TextButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDataPage(petId:widget.pet.id,initialPet:widget.pet))),style:TextButton.styleFrom(padding:EdgeInsets.zero,alignment:Alignment.centerLeft),child:Row(mainAxisSize:MainAxisSize.min,children:[Text(context.l10n.petsDataTitle,style:AppTextStyles.bodySmall.copyWith(color:AppColors.primary,fontWeight:FontWeight.w700)),Icon(Icons.arrow_forward_rounded,size:16,color:AppColors.primary)])),
+              TextButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDataPage(petId:widget.pet.id,initialPet:widget.pet))),style:TextButton.styleFrom(padding:EdgeInsets.zero,alignment:Alignment.centerLeft,minimumSize:const Size(0,40)),child:Row(mainAxisSize:MainAxisSize.min,children:[Text(context.l10n.petsDataTitle,style:AppTextStyles.bodySmall.copyWith(color:AppColors.primary,fontWeight:FontWeight.w700)),Icon(Icons.arrow_forward_rounded,size:16,color:AppColors.primary)])),
             ])),
             const SizedBox(width: 12),
             PetRingAvatar(pet: widget.pet, size: 100, showRing:false),
@@ -643,7 +643,7 @@ class _RemindersTabState extends State<_RemindersTab> {
                 return ListView(children:[
                   Row(children:[
                     Expanded(child:Text(context.l10n.remindersTodayCapitalized,style:AppTextStyles.heading)),
-                    TextButton(onPressed:_openCreate,child:Text(context.l10n.petsDetailRemindersNew)),
+                    TextButton.icon(onPressed:_openCreate,icon:const Icon(Icons.add,size:16),label:Text(context.l10n.commonAdd)),
                   ]),
                   for(final r in today) _ReminderRow(reminder:r,repository:widget.repository,onTap:()=>_openDetail(r)),
                   if(upcoming.isNotEmpty)...[
@@ -653,7 +653,7 @@ class _RemindersTabState extends State<_RemindersTab> {
                     for(final r in upcoming) _ReminderRow(reminder:r,repository:widget.repository,onTap:()=>_openDetail(r)),
                   ],
                   const SizedBox(height:10),
-                  FilledButton.tonalIcon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),icon:const Icon(Icons.calendar_today_outlined),label:Text(context.l10n.commonOpenCalendar)),
+                  FilledButton.tonalIcon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),style:FilledButton.styleFrom(backgroundColor:AppColors.primarySoft,foregroundColor:AppColors.primary),icon:const Icon(Icons.calendar_today_outlined),label:Text(context.l10n.commonOpenCalendar)),
                 ]);
               },
             ),
@@ -1379,8 +1379,8 @@ class _CompactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      canvasStyle: CanvasCardStyle.row,
+      padding: const EdgeInsets.symmetric(vertical: 13),
       onTap: onTap,
       child: Row(
         children: [
@@ -1395,21 +1395,13 @@ class _CompactRow extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
+                  style: AppTextStyles.body.copyWith(
                     color: AppColors.text,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (subtitle.isNotEmpty)
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption,
-                  ),
-                // Under the title: beside it, it took the place of its words.
-                if (trailingText != null && trailingText!.isNotEmpty)
-                  Text(trailingText!, style: AppTextStyles.caption),
+                if (subtitle.isNotEmpty || (trailingText?.isNotEmpty ?? false))
+                  Text([if(subtitle.isNotEmpty)subtitle,if(trailingText?.isNotEmpty??false)trailingText!].join(' · '),maxLines:2,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall),
               ],
             ),
           ),

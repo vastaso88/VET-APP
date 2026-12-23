@@ -10,7 +10,7 @@ import '../../domain/pet_details.dart';
 /// name of a species. An animal without a drawing gets the neutral paw.
 class SpeciesFigure extends StatelessWidget {
   /// On its own pale round ground, [size] wide.
-  const SpeciesFigure({super.key, required this.species, this.breed, required this.size})
+  const SpeciesFigure({super.key, required this.species, this.breed, required this.size,this.showBackground=true})
       : color = null;
 
   /// Only the figure, in one colour: inside a pill, next to its text.
@@ -19,7 +19,7 @@ class SpeciesFigure extends StatelessWidget {
     required this.species,
     required this.size,
     required Color this.color,
-  }) : breed = null;
+  }) : breed = null, showBackground=false;
 
   /// The stored species ("Cane", "Piccoli mammiferi"...), or a news category.
   final String species;
@@ -27,6 +27,7 @@ class SpeciesFigure extends StatelessWidget {
 
   /// Side of the (already scaled) square the figure fills.
   final double size;
+  final bool showBackground;
 
   final Color? color;
 
@@ -67,8 +68,8 @@ class SpeciesFigure extends StatelessWidget {
     if (figure == AnimalFigure.cat || figure == AnimalFigure.dog || figure == AnimalFigure.rabbit) {
       return Container(
         width: size, height: size, alignment: Alignment.center,
-        decoration: BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle),
-        child: CanvasPortrait(figure: figure, size: size * 0.9),
+        decoration: showBackground ? BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle) : null,
+        child: CanvasPortrait(figure: figure, size: size * (showBackground ? 0.9 : 1)),
       );
     }
     final (:ground, :ink) = colorsOf(figure);
@@ -76,7 +77,7 @@ class SpeciesFigure extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: ground, shape: BoxShape.circle),
+      decoration: showBackground ? BoxDecoration(color: ground, shape: BoxShape.circle) : null,
       child: AnimalFigureIcon(
         figure,
         size: size * 0.7,

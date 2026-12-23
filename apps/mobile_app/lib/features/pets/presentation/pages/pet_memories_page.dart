@@ -100,12 +100,13 @@ class _MemoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      canvasStyle: CanvasCardStyle.paper,
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              PetRingAvatar(pet: pet, size: 48),
+              PetRingAvatar(pet: pet, size: 72,showRing:false),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

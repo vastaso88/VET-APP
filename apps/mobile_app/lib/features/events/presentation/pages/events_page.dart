@@ -189,7 +189,7 @@ class _EventsPageState extends State<EventsPage> {
     final today = dayOnly(widget.now());
     if (_followToday(today)) _future = _load();
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: context.l10n.eventsTitle,
         actions: [
@@ -434,6 +434,7 @@ class _EventCard extends StatelessWidget {
     ];
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       padding: const EdgeInsets.all(AppSpacing.lg),
       onTap: url == null ? null : () => launcher(url),
       child: Column(

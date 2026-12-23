@@ -213,7 +213,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
     final limited = !BillingDemoStore.instance.hasAccess;
     final canCreate = !limited && _restriction == null;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: context.l10n.marketplacePageTitle,
         actions: [

@@ -220,6 +220,7 @@ class _FormPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       padding: const EdgeInsets.all(AppSpacing.xl),
       width: double.infinity,
       child: Column(

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
@@ -366,10 +367,10 @@ class _TodayPanel extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onOpenReminder!(reminder),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 48),
+                    constraints: const BoxConstraints(minHeight: 60),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-                    child: _TodayRow(reminder: reminder),
+                    child: _TodayRow(reminder: reminder,detailed:true),
                   ),
                 ),
               ),
@@ -394,13 +395,15 @@ class _TodayPanel extends StatelessWidget {
 }
 
 class _TodayRow extends StatelessWidget {
-  const _TodayRow({required this.reminder});
+  const _TodayRow({required this.reminder,this.detailed=false});
 
   final ReminderEntry reminder;
+  final bool detailed;
 
   @override
   Widget build(BuildContext context) {
     final time = homeTimeLabel(reminder);
+    if(detailed) return Row(children:[CanvasArtwork(switch(reminder.effectiveCategory.key){'grooming'=>CanvasArt.brush,'other'=>CanvasArt.ball,_=>CanvasArt.med},size:42),const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(reminder.title,style:AppTextStyles.body.copyWith(fontWeight:FontWeight.w700,color:AppColors.text)),Text([if(time.isNotEmpty)time,if(reminder.petName.trim().isNotEmpty)reminder.petName.trim()].join(' · '),style:AppTextStyles.bodySmall)])),Icon(Icons.chevron_right_rounded,size:18,color:AppColors.primary)]);
     final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, color: AppColors.text);
     return LayoutBuilder(
       builder: (context, constraints) => Row(

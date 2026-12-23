@@ -64,7 +64,7 @@ class _GalleryFoldersPageState extends State<GalleryFoldersPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.petsMediaGalleryTitle, showBack: true),
       body: SafeArea(
         top: false,
@@ -175,6 +175,7 @@ class _FolderCard extends StatelessWidget {
     final scale = appScaleOf(context);
     final side = petRingAvatarExtent(context, _faceSize) + 2 * _faceEdge;
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       onTap: () => onOpen(pet),
       padding: EdgeInsets.zero,
       child: Stack(

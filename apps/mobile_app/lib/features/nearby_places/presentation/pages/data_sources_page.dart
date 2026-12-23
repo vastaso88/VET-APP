@@ -33,7 +33,7 @@ class _DataSourcesPageState extends State<DataSourcesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.placesSourcesTitle),
       body: SafeArea(
         child: FutureBuilder<RadarSourcesInfo>(
@@ -87,6 +87,7 @@ class _SourceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imported = this.imported;
     return AppCard(
+      canvasStyle: CanvasCardStyle.paper,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

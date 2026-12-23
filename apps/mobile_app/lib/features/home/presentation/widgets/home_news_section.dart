@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -36,7 +35,7 @@ class HomeNewsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children:[
-          Expanded(child:Text(context.l10n.homeNewsTitle,style:AppTextStyles.heading)),
+          Expanded(child:Text(context.l10n.canvasDiscover,style:AppTextStyles.heading)),
           TextButton(key:const ValueKey('home-news-more'),onPressed:onMore,child:Text(context.l10n.petNewsTitle)),
         ]),
         const SizedBox(height:8),
@@ -84,7 +83,7 @@ class HomeNewsCarousel extends StatefulWidget {
   final ValueChanged<PetNewsItem> onOpen;
 
   /// Width of a card when the page has room for it.
-  static const cardWidth = 280.0;
+  static const cardWidth = 350.0;
 
   /// Room between two cards.
   static const gap = AppSpacing.md;
@@ -93,7 +92,7 @@ class HomeNewsCarousel extends StatefulWidget {
   /// fit at the text size in use.
   static double heightOf(BuildContext context) {
     final text = MediaQuery.textScalerOf(context);
-    return math.max(94.0, 24 + text.scale(17) * 1.25 * 3 + text.scale(14) * 1.35 * 3);
+    return math.max(85.0, 20 + text.scale(17) * 1.25 * 2 + text.scale(14) * 1.35 * 2);
   }
 
   @override
@@ -135,7 +134,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
         LayoutBuilder(
           builder: (context, constraints) {
             final available = constraints.maxWidth;
-            final card = math.min(HomeNewsCarousel.cardWidth, available * 0.84);
+            final card = math.min(HomeNewsCarousel.cardWidth, available * 0.92);
             final fraction = ((card + HomeNewsCarousel.gap) / available).clamp(0.05, 1.0);
             return SizedBox(
               height: height,
@@ -209,8 +208,6 @@ class HomeNewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final figure = SpeciesFigure.figureFor(item.species);
-    final (:ground, :ink) = SpeciesFigure.colorsOf(figure);
     final source = newsSourceLine(item);
     return MergeSemantics(child:Semantics(link:true,child:Material(
       color:AppColors.primarySoft,
@@ -224,7 +221,7 @@ class HomeNewsCard extends StatelessWidget {
         ])),
         const SizedBox(width:8),
         Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-          Container(key:const ValueKey('home-news-tint'),color:ground,child:AnimalFigureIcon(figure,size:54,color:ink,accent:AppColors.warningStrong)),
+          Container(key:const ValueKey('home-news-tint'),child:SpeciesFigure(species:item.species,size:65,showBackground:false)),
           Icon(Icons.open_in_new_rounded,size:15,color:AppColors.primary),
         ]),
       ]))),

@@ -357,7 +357,7 @@ void main() {
           'Oggi',
           'Chiedi a Quokka',
           'In programma',
-          'Curiosità per i tuoi animali',
+          'Da scoprire',
           'Notizie',
           'I tuoi animali',
         ])
@@ -552,7 +552,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('home-today')),
-          matching: find.text('Farmaco · Lilla'),
+          matching: find.text('Farmaco'),
         ),
         findsOneWidget,
       );
@@ -1021,11 +1021,11 @@ void main() {
 
       final panel = find.byKey(const ValueKey('home-today'));
       final first = find.descendant(of: find.byKey(const ValueKey('home-now')), matching: find.text('Spazzolata'));
-      final second = find.descendant(of: panel, matching: find.text('Visita di controllo · Ciuffo'));
+      final second = find.descendant(of: panel, matching: find.text('Visita di controllo'));
       expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
       expect(find.descendant(of: find.byKey(const ValueKey('home-now')), matching: find.text('11:00 · Lilla')), findsOneWidget);
-      expect(find.descendant(of: panel, matching: find.text('17:30')), findsOneWidget);
-      expect(find.text('Antiparassitario · Lilla'), findsNothing, reason: 'that is tomorrow');
+      expect(find.descendant(of: panel, matching: find.text('17:30 · Ciuffo')), findsOneWidget);
+      expect(find.text('Antiparassitario'), findsNothing, reason: 'that is tomorrow');
     });
 
     testWidgets('a day without activities today says so', (tester) async {
@@ -1063,12 +1063,12 @@ void main() {
       _seedPets([_lilla, _ciuffo]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.text('Visita di controllo · Ciuffo'), findsOneWidget);
+      expect(find.text('Visita di controllo'), findsOneWidget);
 
       await PetDemoStore.instance.upsert(_ciuffo.copyWith(isMemorial: true));
       await _load(tester);
 
-      expect(find.text('Visita di controllo · Ciuffo'), findsNothing);
+      expect(find.text('Visita di controllo'), findsNothing);
       expect(mark(tester, 25), 'L');
     });
 
@@ -1099,16 +1099,9 @@ void main() {
       );
       expect(card, findsOneWidget);
 
-      final figure = tester.widget<AnimalFigureIcon>(
-        find.descendant(of: card, matching: find.byType(AnimalFigureIcon)),
-      );
-      expect(figure.figure, AnimalFigure.cat);
-      final (:ground, :ink) = SpeciesFigure.colorsOf(AnimalFigure.cat);
-      expect(figure.color, ink);
-      final tint = tester.widget<Container>(
-        find.descendant(of: card, matching: find.byKey(const ValueKey('home-news-tint'))),
-      );
-      expect(tint.color, ground);
+      final figure = tester.widget<SpeciesFigure>(find.descendant(of:card,matching:find.byType(SpeciesFigure)));
+      expect(SpeciesFigure.figureFor(figure.species),AnimalFigure.cat);
+      expect(figure.showBackground,isFalse);
 
       expect(find.descendant(of: card, matching: find.text('Gatto')), findsOneWidget);
       final source = tester.widget<Text>(

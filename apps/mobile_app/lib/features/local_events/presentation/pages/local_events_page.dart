@@ -422,7 +422,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.localEventsTitle),
       body: SafeArea(
         child: FutureBuilder<_LocalEventsViewData?>(

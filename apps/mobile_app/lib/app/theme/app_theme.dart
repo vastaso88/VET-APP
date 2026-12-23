@@ -9,7 +9,7 @@ import 'slide_page_transitions_builder.dart';
 
 /// The edge of every field, whatever its state.
 OutlineInputBorder _fieldBorder(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadii.medium),
+      borderRadius: BorderRadius.circular(15),
       borderSide: BorderSide(color: color, width: width),
     );
 
@@ -188,9 +188,9 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           foregroundColor: p.primary,
           side: BorderSide(color: p.borderStrong),
-          backgroundColor: p.surfaceElevated,
+          backgroundColor: p.primarySoft,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.large),
+            borderRadius: BorderRadius.circular(17),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,

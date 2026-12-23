@@ -21923,4 +21923,14 @@
       "fr": "976a403a9f176a4d2d24d53676ce351c9b7863838a9b43de156b45ee713e05fb"
     }
   }
+,
+  "ui:canvasDiscover": {
+    "source": "5644d6044adbfcda3d946c3aeb4d2b65a5f330b38517faa039af1d05510bcd19",
+    "targets": {
+      "en": "b22f790b1fd2ecd35e9bfd7527771fce23854ac6e826be0bfa01fd006084b9cf",
+      "es": "5b2d0dcc7a67478522794f1808fbecf9d23322daa40bf92cd1bfb1cb3d0e41c0",
+      "de": "c29631e9ddb89e8cd4f875bf1cc644b4ec0c0bf88757bf0e915924d078f89409",
+      "fr": "f9b057bc7d7938c0ec2369f878ac534656c6c68ecf856d552c1dff42dccbc5bd"
+    }
+  }
 }

@@ -100,6 +100,14 @@ jobs:
           flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
             --plain-name 'capture real Canvas pages at 390x824 in light and dark'
+      - name: Capture secondary Roberto pages without distribution
+        continue-on-error: true
+        run: |
+          cp test/visual_reference/secondary_capture.dart.txt test/home/secondary_visual_capture_test.dart
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
       - name: Checkout Francesco read-only visual baseline
         if: github.event_name == 'pull_request' && github.base_ref == 'roberto'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -121,18 +129,35 @@ jobs:
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
             --plain-name 'capture Francesco real pages at 390x824'
           cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
-      - name: Assemble visual comparison without editing captures
+      - name: Capture secondary Francesco pages without distribution
+        if: github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        continue-on-error: true
+        working-directory: francesco-baseline/apps/mobile_app
         run: |
-          if [ -f build/canvas-qa/francesco-home.png ]; then
-            node test/visual_reference/compare_canvas.mjs --compare --francesco
-          else
-            node test/visual_reference/compare_canvas.mjs --compare
-          fi
+          cp "$GITHUB_WORKSPACE/apps/mobile_app/test/visual_reference/secondary_capture.dart.txt" test/home/secondary_visual_capture_test.dart
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          set +e
+          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=francesco \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
+          result=$?
+          cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
+          exit "$result"
+      - name: Assemble standalone comparison with column switches
+        if: always()
+        run: node test/visual_reference/compare_canvas.mjs --compare
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: quokka-canvas-visual-${{ github.sha }}
           path: apps/mobile_app/build/canvas-qa/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: quokka-confronto-html-${{ github.sha }}
+          path: apps/mobile_app/build/canvas-qa/Quokka_confronto_3_colonne.html
           if-no-files-found: error
           retention-days: 7
       - name: Visual QA transport for Roberto review
@@ -141,7 +166,8 @@ jobs:
         # archive remains the canonical QA artifact; log chunks allow reviewers
         # without an artifact-download session to inspect exactly those PNGs.
         run: |
-          for png in build/canvas-qa/*.png; do
+          for png in build/canvas-qa/{reference,light,francesco}-{home,activities,pets,profile,settings,login,data,agenda,register,news}.png; do
+            [ -f "$png" ] || continue
             echo "::group::Canvas PNG $(basename "$png")"
             base64 "$png"
             echo "::endgroup::"

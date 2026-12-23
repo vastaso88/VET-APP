@@ -24,6 +24,8 @@ class HomeNowCard extends StatelessWidget {
     required this.totalToday,
     required this.onDone,
     this.beforeReminder,
+    this.showPetIdentity=true,
+    this.onOpenCalendar,
   });
 
   final ReminderEntry reminder;
@@ -33,6 +35,8 @@ class HomeNowCard extends StatelessWidget {
   final int totalToday;
   final VoidCallback onDone;
   final Widget? beforeReminder;
+  final bool showPetIdentity;
+  final VoidCallback? onOpenCalendar;
 
   /// Side of the animal's picture.
   static const _faceSize = 48.0;
@@ -66,7 +70,7 @@ class HomeNowCard extends StatelessWidget {
               Text(l10n.canvasTasksLeft(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
             ])),
             SizedBox(width:104,height:100,child:Stack(alignment:Alignment.center,children:[
-              Positioned(right:4,bottom:3,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:90)),
+              Positioned(right:4,bottom:3,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:90,showBackground:false)),
               Positioned(bottom:0,right:0,child:CanvasArtwork(CanvasArt.ball,size:38)),
             ])),
           ]),
@@ -78,10 +82,10 @@ class HomeNowCard extends StatelessWidget {
         ],
         Padding(
           padding:const EdgeInsets.symmetric(vertical:6),
-          child:Text(l10n.canvasAgenda,style:AppTextStyles.heading),
+          child:Row(children:[Expanded(child:Text(l10n.canvasAgenda,style:AppTextStyles.heading)),if(onOpenCalendar!=null)TextButton(onPressed:onOpenCalendar,child:Text(l10n.remindersViewCalendar))]),
         ),
-        Row(children:[
-          PetRingAvatar(pet:pet,size:_faceSize),
+        Container(decoration:BoxDecoration(border:Border(bottom:BorderSide(color:AppColors.border))),padding:const EdgeInsets.only(bottom:13),child:Row(children:[
+          if(showPetIdentity) PetRingAvatar(pet:pet,size:_faceSize) else CanvasArtwork(switch(reminder.effectiveCategory.key){'grooming'=>CanvasArt.brush,'other'=>CanvasArt.ball,_=>CanvasArt.med},size:_faceSize),
           const SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(reminder.title,key:const ValueKey('home-now-title'),style:AppTextStyles.body.copyWith(color:ink,fontWeight:FontWeight.w700)),
@@ -96,7 +100,7 @@ class HomeNowCard extends StatelessWidget {
               shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15))),
             child:Icon(Icons.check_rounded,semanticLabel:l10n.homeNowDone),
           ),
-        ]),
+        ])),
       ]),
     );
   }

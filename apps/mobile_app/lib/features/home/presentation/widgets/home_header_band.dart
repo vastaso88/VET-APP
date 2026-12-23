@@ -29,7 +29,7 @@ class HomeHeaderBand extends StatelessWidget {
         key: const ValueKey('home-header'),
         width: double.infinity,
         decoration: BoxDecoration(color: ground),
-        padding: EdgeInsets.fromLTRB(20, compact ? 8 : 9, 20, 6),
+        padding: EdgeInsets.fromLTRB(20, compact ? 8 : 19, 20, 6),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),

@@ -362,6 +362,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                         if (next != null && nextPet != null) ...[
                           HomeNowCard(reminder: next, pet: nextPet, now: now,
                             doneToday: today!.doneToday, totalToday: today.totalToday,
+                            showPetIdentity: selectedPet==null && allPets.length>1,
+                            onOpenCalendar:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),
                             beforeReminder: HomeAskQuokkaBand(
                               subtitle: selectedPet != null
                                   ? l10n.chatComposerHint(selectedPet.name)

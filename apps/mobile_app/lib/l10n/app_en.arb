@@ -4673,4 +4673,6 @@
   "canvasManage": "Manage",
   "canvasPreferences": "Preferences",
   "canvasLoginSubtitle": "Sign in to find your pets."
+,
+  "canvasDiscover": "Discover"
 }

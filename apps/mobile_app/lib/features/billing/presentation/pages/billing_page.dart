@@ -144,7 +144,7 @@ class _BillingPageState extends State<BillingPage> {
       );
     }
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.billingTitle),
       body: SafeArea(
         child: ListenableBuilder(
@@ -334,6 +334,7 @@ class _TestPeriodLimits extends StatelessWidget {
   Widget build(BuildContext context) {
     if (features.isEmpty) return const SizedBox.shrink();
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       width: double.infinity,
       child: PlanFeatureList(features: features),
     );
@@ -519,6 +520,7 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      canvasStyle: CanvasCardStyle.paper,
       selected: isCurrent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
