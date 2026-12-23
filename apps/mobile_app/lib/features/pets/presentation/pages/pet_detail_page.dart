@@ -120,12 +120,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
     final pet = _pet ?? widget.pet ?? PetDemoStore.instance.list().firstOrNull;
 
     return PetsScaffold(
-      title: pet?.name ?? context.l10n.petsDetailTitleFallback,
-      subtitle: pet == null ? null : petHeaderSubtitle(pet),
+      title: context.l10n.petsDetailTitleFallback,
       onBack: () => Navigator.of(context).maybePop(),
-      badge: pet == null
-          ? null
-          : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
       actions: [
         OutlineIconButton(
           tooltip: context.l10n.petsDetailGalleryTooltip,
@@ -292,6 +288,25 @@ class _PetDetailContentState extends State<_PetDetailContent>
                 )
               : const SizedBox.shrink(),
         ),
+        Container(
+          key: const ValueKey('canvas-pet-identity'),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.secondarySoft,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.borderStrong),
+          ),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(widget.pet.name, style: AppTextStyles.heading),
+              const SizedBox(height: 4),
+              Text(petHeaderSubtitle(widget.pet), style: AppTextStyles.bodySmall),
+            ])),
+            const SizedBox(width: 12),
+            PetRingAvatar(pet: widget.pet, size: 82),
+          ]),
+        ),
+        const SizedBox(height: 8),
         PetDataSummaryRow(pet: widget.pet),
         const SizedBox(height: AppSpacing.sm),
         if (habitat != null && !habitat.isEmpty) ...[

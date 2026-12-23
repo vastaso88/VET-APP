@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -32,9 +31,9 @@ class HomeAskQuokkaBand extends StatelessWidget {
         // and the petrol stays a small share of the first screen (the owner
         // on the aesthetics round, 9 Dec). The quokka's petrol disc is the accent.
         child: Material(
-          color: AppColors.surface,
+          color: AppColors.primarySoft,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.large),
+            borderRadius: BorderRadius.circular(24),
             side: BorderSide(color: AppColors.borderStrong),
           ),
           clipBehavior: Clip.antiAlias,
@@ -60,7 +59,7 @@ class HomeAskQuokkaBand extends StatelessWidget {
                           Text(
                             context.l10n.homeAskQuokka,
                             style: AppTextStyles.title.copyWith(
-                              fontSize: 18,
+                              fontSize: 23,
                               height: 1.25,
                               color: AppColors.text,
                             ),
@@ -82,7 +81,7 @@ class HomeAskQuokkaBand extends StatelessWidget {
                     if (opening)
                       PetLoader.small(color: AppColors.primary)
                     else
-                      Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+                      Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
                   ],
                 ),
               ),

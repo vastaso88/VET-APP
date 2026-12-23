@@ -9,6 +9,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/shell/home_shell_page.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../design_system/canvas/canvas_feature.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -627,37 +629,23 @@ class _SettingsPageState extends State<SettingsPage> {
                   subtitle: user?.email ?? context.l10n.settingsNoActiveSession,
                   onTap: _openProfile,
                 ),
-                CollapsibleSection(
-                  sectionId: 'abbonamento',
-                  expanded: _openSection == 'abbonamento',
-                  onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionSubscription,
-                  children: [
-                    ListenableBuilder(
-                      listenable: BillingDemoStore.instance,
-                      builder: (context, _) => _Row(
-                        icon: Icons.workspace_premium_outlined,
-                        iconColor: AppColors.secondaryStrong,
-                        title: context.l10n.settingsSubscriptionAndPayments,
-                        trailingText: BillingDemoStore.instance.isTestPeriod
-                            ? context.l10n.billingTestPeriodShort(
-                                BillingDemoStore
-                                        .instance.currentPlan?.displayName ??
-                                    '',
-                              )
-                            : BillingDemoStore.instance.isOnTrial
-                                ? context.l10n.settingsTrialExpiresOn(
-                                    _numericDate(
-                                        BillingDemoStore.instance.trialEndsAt!),
-                                  )
-                                : BillingDemoStore
-                                        .instance.currentPlan?.displayName ??
-                                    context.l10n.billingNoPlanName,
-                        onTap: _openBilling,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                ListenableBuilder(
+                  listenable: BillingDemoStore.instance,
+                  builder: (context, _) => CanvasFeature(
+                    key: const ValueKey('canvas-settings-plan'),
+                    art: CanvasArt.award,
+                    warm: true,
+                    title: context.l10n.settingsSubscriptionAndPayments,
+                    subtitle: BillingDemoStore.instance.isTestPeriod
+                        ? context.l10n.billingTestPeriodShort(BillingDemoStore.instance.currentPlan?.displayName ?? '')
+                        : BillingDemoStore.instance.isOnTrial
+                            ? context.l10n.settingsTrialExpiresOn(_numericDate(BillingDemoStore.instance.trialEndsAt!))
+                            : BillingDemoStore.instance.currentPlan?.displayName ?? context.l10n.billingNoPlanName,
+                    onTap: _openBilling,
+                  ),
                 ),
+                const SizedBox(height: 14),
                 CollapsibleSection(
                   sectionId: 'notifiche',
                   expanded: _openSection == 'notifiche',
@@ -1007,14 +995,14 @@ class _IconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadii.medium),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Icon(icon, size: 18, color: color),
+      child: Icon(icon, size: 21, color: color),
     );
   }
 }

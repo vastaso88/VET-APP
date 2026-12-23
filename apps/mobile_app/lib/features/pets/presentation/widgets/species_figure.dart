@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/animal_figure.dart';
+import '../../../../design_system/canvas/canvas_portrait.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../domain/pet_details.dart';
 
@@ -63,6 +64,13 @@ class SpeciesFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final figure = figureFor(species, breed);
     if (color case final color?) return AnimalFigureIcon(figure, size: size, color: color);
+    if (figure == AnimalFigure.cat || figure == AnimalFigure.dog || figure == AnimalFigure.rabbit) {
+      return Container(
+        width: size, height: size, alignment: Alignment.center,
+        decoration: BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle),
+        child: CanvasPortrait(figure: figure, size: size * 0.9),
+      );
+    }
     final (:ground, :ink) = colorsOf(figure);
     return Container(
       width: size,

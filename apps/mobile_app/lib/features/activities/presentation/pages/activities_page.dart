@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../design_system/canvas/canvas_feature.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -41,46 +43,28 @@ class ActivitiesPage extends StatelessWidget {
               padding: EdgeInsets.zero,
             ),
             const SizedBox(height: AppSpacing.md),
-            _ActivityRow(
-              icon: Icons.newspaper_outlined,
-              iconTone: AppColors.primary,
-              title: context.l10n.petNewsTitle,
-              subtitle: context.l10n.activitiesNewsSubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('news_feed')),
-            ),
-            _ActivityRow(
-              icon: Icons.map_outlined,
-              iconTone: AppColors.info,
+            CanvasFeature(
+              key: const ValueKey('canvas-activity-nearby'),
+              art: CanvasArt.pin,
               title: context.l10n.activitiesNearbyTitle,
               subtitle: context.l10n.activitiesNearbySubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('local_events')),
+              onTap: () => Navigator.of(context).push(restorableRoute<void>('local_events')),
             ),
-            _ActivityRow(
-              icon: Icons.event_outlined,
-              iconTone: AppColors.secondaryStrong,
-              title: context.l10n.activitiesEventsTitle,
-              subtitle: context.l10n.activitiesEventsSubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('events')),
-            ),
-            _ActivityRow(
-              icon: Icons.photo_library_outlined,
-              iconTone: AppColors.info,
-              title: context.l10n.activitiesGalleryTitle,
-              subtitle: context.l10n.activitiesGallerySubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('gallery_folders')),
-            ),
-            _ActivityRow(
-              icon: Icons.storefront_outlined,
-              iconTone: AppColors.warning,
-              title: context.l10n.activitiesMarketplaceTitle,
-              subtitle: context.l10n.activitiesMarketplaceSubtitle,
-              onTap: () => Navigator.of(context)
-                  .push(restorableRoute<void>('marketplace')),
-            ),
+            const SizedBox(height: 12),
+            LayoutBuilder(builder: (context, constraints) {
+              final items = [
+                CanvasFeature(key: const ValueKey('canvas-activity-events'), art: CanvasArt.calendar, compact: true, warm: true, title: context.l10n.activitiesEventsTitle, subtitle: context.l10n.activitiesEventsSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('events'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-news'), art: CanvasArt.news, compact: true, warm: false, title: context.l10n.petNewsTitle, subtitle: context.l10n.activitiesNewsSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('news_feed'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-gallery'), art: CanvasArt.gallery, compact: true, warm: false, title: context.l10n.activitiesGalleryTitle, subtitle: context.l10n.activitiesGallerySubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('gallery_folders'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-marketplace'), art: CanvasArt.bag, compact: true, warm: true, title: context.l10n.activitiesMarketplaceTitle, subtitle: context.l10n.activitiesMarketplaceSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('marketplace'))),
+              ];
+              final twoColumns = constraints.maxWidth >= 280 && MediaQuery.textScalerOf(context).scale(16) <= 23;
+              final width = twoColumns ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
+              return Wrap(spacing: 12, runSpacing: 12, children: [
+                for (final tile in items) SizedBox(width: width, child: tile),
+              ]);
+            }),
+            const SizedBox(height: 12),
             _AroundWorldRow(repository: travelCardsRepository),
             // Frozen (owner, 2026-11-16): the code stays, nothing reaches it.
             if (_petFriendEnabled)
@@ -138,9 +122,9 @@ class _AroundWorldRowState extends State<_AroundWorldRow> {
       future: _available,
       builder: (context, snapshot) {
         if (snapshot.data != true) return const SizedBox.shrink();
-        return _ActivityRow(
-          icon: Icons.public,
-          iconTone: AppColors.primary,
+        return CanvasFeature(
+          art: CanvasArt.plane,
+          warm: true,
           title: context.l10n.aroundWorldTitle,
           subtitle: context.l10n.aroundWorldActivitySubtitle,
           onTap: () => Navigator.of(context).push(

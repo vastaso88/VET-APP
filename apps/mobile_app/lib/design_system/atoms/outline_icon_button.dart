@@ -30,6 +30,7 @@ class OutlineIconButton extends StatelessWidget {
         foregroundColor: AppColors.primary,
         backgroundColor: AppColors.surfaceElevated,
         side: BorderSide(color: AppColors.borderStrong),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         // 40 px visible, 48 px to touch.
         tapTargetSize: MaterialTapTargetSize.padded,
       );

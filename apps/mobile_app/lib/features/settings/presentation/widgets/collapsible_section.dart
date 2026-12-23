@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 
 /// A settings section with a tappable header (title + chevron) that shows or
@@ -71,17 +70,19 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: Colors.transparent,
+          color: AppColors.secondarySoft,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17), side: BorderSide(color: AppColors.borderStrong)),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => widget.onToggle(widget.sectionId),
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xl, bottom: AppSpacing.xs),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       widget.title.toUpperCase(),
-                      style: AppTextStyles.caption.copyWith(letterSpacing: 0.8),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text),
                     ),
                   ),
                   AnimatedRotation(
@@ -98,6 +99,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
             ),
           ),
         ),
+        const SizedBox(height: 8),
         AnimatedCrossFade(
           duration: _animation,
           crossFadeState: widget.expanded ? CrossFadeState.showFirst : CrossFadeState.showSecond,

@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
+import 'package:vet_app_mobile/design_system/canvas/canvas_feature.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
 import 'package:vet_app_mobile/features/billing/domain/billing_models.dart';
@@ -107,14 +108,9 @@ void main() {
             await tester.pumpWidget(_app(locale));
             await tester.pump(const Duration(milliseconds: 300));
             final title = find.text(l10n.settingsSubscriptionAndPayments);
-            if (title.evaluate().isEmpty) {
-              await tester.tap(find.text(l10n.settingsSectionSubscription.toUpperCase()));
-              await tester.pump();
-              await tester.pump(const Duration(seconds: 1));
-            }
             expect(title, findsOneWidget, reason: '${size.key} x$scale');
             _expectNoWordBroken(tester, title);
-            final row = find.ancestor(of: title, matching: find.byType(OverflowBar));
+            final row = find.ancestor(of: title, matching: find.byType(CanvasFeature));
             final trailing = find.descendant(of: row, matching: find.byType(Text)).last;
             _expectNoWordBroken(tester, trailing);
             expect(tester.takeException(), isNull, reason: '${size.key} x$scale');

@@ -18,6 +18,7 @@ import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
+import '../../../pets/domain/pet_value_labels.dart';
 import '../../../pets/presentation/pet_create_refused_message.dart';
 import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
@@ -75,6 +76,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
   /// False until the first read of the animals has ended, well or badly: before
   /// that an empty list does not mean "no animal".
   bool _petsChecked = false;
+
+  String? _selectedPetId;
 
   bool _asking = false;
   bool _openingChat = false;
@@ -192,9 +195,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     _asking = true;
     try {
       final pets = PetDemoStore.instance.list();
+      final selected = pets.where((p) => p.id == _selectedPetId).firstOrNull;
       if (pets.isEmpty) return;
-      final pet =
-          pets.length == 1 ? pets.single : await showPetPicker(context, pets);
+      final pet = selected ??
+          (pets.length == 1 ? pets.single : await showPetPicker(context, pets));
       if (pet == null || !mounted) return;
       setState(() => _openingChat = true);
       try {
@@ -277,13 +281,16 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         height: compact ? AppSpacing.lg + AppSpacing.xs : AppSpacing.xl);
 
     final now = widget.clock();
+    final allPets = PetDemoStore.instance.list();
+    final selectedPet = allPets.where((pet) => pet.id == _selectedPetId).firstOrNull;
     final loaded = reminders.data;
+    final scoped = selectedPet == null ? loaded : loaded?.where((r) => petOfReminder([selectedPet], r) != null).toList();
     // An animal moved to Ricordi while this page was open: its activities go
     // at once, without waiting for the reminders to be read again.
-    final today = loaded == null
+    final today = scoped == null
         ? null
         : HomeToday.from(
-            loaded, PetDemoStore.instance.list(includeMemorial: true), now);
+            scoped, PetDemoStore.instance.list(includeMemorial: true), now);
     final failed = loaded == null && reminders.hasError;
     final next = today?.next;
     final nextPet =
@@ -310,66 +317,75 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
               children: [
                 HomeHeaderBand(
                   date: formatAppWeekdayDayMonth(now),
+                  title: l10n.remindersTodayCapitalized,
                   greeting: l10n.homeGreeting,
                   name: ownerName,
                   todayLine: todayLine,
                   compact: compact,
+                  trailing: allPets.isEmpty ? null : PopupMenuButton<String>(
+                    key: const ValueKey('canvas-home-family-picker'),
+                    tooltip: l10n.remindersChoosePet,
+                    initialValue: selectedPet?.id ?? '',
+                    onSelected: (value) => setState(() => _selectedPetId = value.isEmpty ? null : value),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: '', child: Text(localizedSpeciesLabel('Tutti'))),
+                      for (final pet in allPets) PopupMenuItem(value: pet.id, child: Text(pet.name)),
+                    ],
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 140, minHeight: 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.borderStrong)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.pets_rounded, color: AppColors.primary, size: 20),
+                        const SizedBox(width: 6),
+                        Flexible(child: Text(selectedPet?.name ?? localizedSpeciesLabel('Tutti'), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        Icon(Icons.expand_more_rounded, color: AppColors.primary, size: 18),
+                      ]),
+                    ),
+                  ),
                 ),
-                // The cards rise over the band's rounded bottom.
-                Transform.translate(
-                  offset: const Offset(0, -HomeHeaderBand.overlap),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _petsAndChat(context),
-                            if (next != null && nextPet != null) ...[
-                              sectionGap,
-                              HomeNowCard(
-                                reminder: next,
-                                pet: nextPet,
-                                now: now,
-                                doneToday: today!.doneToday,
-                                totalToday: today.totalToday,
-                                onDone: () => unawaited(_markDone(next)),
-                              ),
-                            ],
-                            // Reminders are about an animal: with none yet, a
-                            // calendar of empty weeks is only a frame (col-est-artdirector).
-                            if (!_petsChecked ||
-                                PetDemoStore.instance.list().isNotEmpty) ...[
-                              sectionGap,
-                              HomeCalendarSection(
-                                today: today,
-                                failed: failed,
-                                now: now,
-                                onRetry: _retryReminders,
-                                onOpenReminders: () =>
-                                    Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const RemindersListPage()),
-                                ),
-                              ),
-                            ],
-                            sectionGap,
-                            HomeNewsSection(
-                              news: _petNewsFuture,
-                              onRetry: _retryPetNews,
-                              onOpen: _openNews,
-                              onMore: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                    builder: (_) => const NewsFeedPage()),
-                              ),
-                            ),
-                          ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        if (!_petsChecked || allPets.isNotEmpty) ...[
+                          HomeCalendarSection(
+                            today: today, failed: failed, now: now,
+                            onRetry: _retryReminders,
+                            onOpenReminders: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
+                          ),
+                          sectionGap,
+                        ],
+                        if (next != null && nextPet != null) ...[
+                          HomeNowCard(reminder: next, pet: nextPet, now: now,
+                            doneToday: today!.doneToday, totalToday: today.totalToday,
+                            onDone: () => unawaited(_markDone(next))),
+                          sectionGap,
+                        ],
+                        if (allPets.isNotEmpty) ...[
+                          HomeAskQuokkaBand(
+                            subtitle: selectedPet != null
+                                ? l10n.chatComposerHint(selectedPet.name)
+                                : allPets.length == 1
+                                    ? l10n.chatComposerHint(allPets.single.name)
+                                    : l10n.remindersChoosePet,
+                            opening: _openingChat,
+                            onTap: () => unawaited(_askQuokka()),
+                          ),
+                          sectionGap,
+                        ],
+                        _petsPanel(context),
+                        sectionGap,
+                        HomeNewsSection(
+                          news: _petNewsFuture, onRetry: _retryPetNews,
+                          onOpen: _openNews,
+                          onMore: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const NewsFeedPage())),
                         ),
-                      ),
+                      ]),
                     ),
                   ),
                 ),
@@ -381,50 +397,25 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     );
   }
 
-  Widget _petsAndChat(BuildContext context) {
+  Widget _petsPanel(BuildContext context) {
     final store = PetDemoStore.instance;
-    final pets = store.list();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A raised card over the header band: the one shadow on Home.
-        Container(
-          key: const ValueKey('home-pets-card'),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.xl),
-            border: Border.all(color: AppColors.borderStrong),
-            boxShadow: [
-              BoxShadow(
-                  color: AppColors.shadowStrong,
-                  blurRadius: 24,
-                  offset: const Offset(0, 10)),
-            ],
-          ),
-          child: HomePetsSection(
-            pets: pets,
-            loading: !_petsChecked,
-            failed: store.lastHydrationFailed,
-            onlyMemories: store.memorialPets().isNotEmpty,
-            onOpenPet: (pet) => unawaited(_openPet(pet)),
-            onAdd: () => unawaited(_addPet()),
-            onRetry: _retryPets,
-          ),
-        ),
-        // A chat is always about an animal: without one there is nothing to open.
-        if (pets.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          HomeAskQuokkaBand(
-            // With one animal there is nothing to choose: the chat opens straight on it.
-            subtitle: pets.length == 1
-                ? context.l10n.chatComposerHint(pets.single.name)
-                : context.l10n.remindersChoosePet,
-            opening: _openingChat,
-            onTap: () => unawaited(_askQuokka()),
-          ),
-        ],
-      ],
+    return Container(
+      key: const ValueKey('home-pets-card'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.secondarySoft,
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        border: Border.all(color: AppColors.borderStrong),
+      ),
+      child: HomePetsSection(
+        pets: store.list(),
+        loading: !_petsChecked,
+        failed: store.lastHydrationFailed,
+        onlyMemories: store.memorialPets().isNotEmpty,
+        onOpenPet: (pet) => unawaited(_openPet(pet)),
+        onAdd: () => unawaited(_addPet()),
+        onRetry: _retryPets,
+      ),
     );
   }
 }

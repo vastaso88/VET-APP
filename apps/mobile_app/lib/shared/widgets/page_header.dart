@@ -105,7 +105,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _build(BuildContext context, double width, bool back) {
     final style =
-        root ? AppTextStyles.display.copyWith(fontSize: 28) : AppTextStyles.heading;
+        root ? AppTextStyles.display.copyWith(fontSize: 33) : AppTextStyles.display.copyWith(fontSize: 28);
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;

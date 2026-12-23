@@ -48,6 +48,14 @@ jobs:
         run: python ../../scripts/i18n/glossary.py check
       - run: flutter analyze
       - run: flutter test
+      - name: Capture actual Canvas screens (light and dark)
+        run: flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true --plain-name 'capture real Canvas pages at 390x824 in light and dark'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quokka-canvas-visual-${{ github.sha }}
+          path: apps/mobile_app/build/canvas-qa/*.png
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
@@ -205,6 +213,27 @@ jobs:
           flutter gen-l10n
           flutter build apk --release --flavor "$ANDROID_FLAVOR" --build-number="$ANDROID_BUILD_NUMBER" \
             --dart-define-from-file="$RUNNER_TEMP/vetapp-distribution/dart-defines.json"
+      - name: Verify the signed package before Firebase upload
+        working-directory: apps/mobile_app
+        env:
+          ANDROID_FLAVOR: ${{ steps.target.outputs.flavor }}
+          EXPECTED_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          case "$ANDROID_FLAVOR" in
+            prod) expected=com.vetapp.vetapp ;;
+            roberto) expected=com.vetapp.vetapp.roberto ;;
+            francesco) expected=com.vetapp.vetapp.francesco ;;
+            *) exit 1 ;;
+          esac
+          apk="build/app/outputs/flutter-apk/app-$ANDROID_FLAVOR-release.apk"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$tools/apksigner" verify --print-certs "$apk"
+          badging="$("$tools/aapt" dump badging "$apk")"
+          [[ "$badging" == *"name='$expected'"* ]]
+          [[ "$badging" == *"versionCode='$EXPECTED_NUMBER'"* ]]
+          sha256sum "$apk"
+          echo "Verified $expected at $GITHUB_SHA"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: quokka-${{ github.ref_name }}-${{ steps.target.outputs.flavor }}-release-${{ inputs.build_number }}

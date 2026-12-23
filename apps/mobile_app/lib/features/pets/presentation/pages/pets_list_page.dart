@@ -176,7 +176,7 @@ class _PetsListContent extends StatelessWidget {
                 )
               : ListView.separated(
                   itemCount: pets.length + (memorialCount > 0 ? 1 : 0),
-                  separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == pets.length) {
                       return Padding(
@@ -291,40 +291,23 @@ class _PetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.secondarySoft,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: BorderSide(color: AppColors.borderStrong)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: ValueKey('canvas-pet-card-${pet.id}'),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Row(
-            children: [
-              PetRingAvatar(pet: pet, size: 52),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pet.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.title.copyWith(fontSize: 17),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
-            ],
-          ),
-        ),
+        child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(pet.name, style: AppTextStyles.heading),
+            const SizedBox(height: 4),
+            Text('${pet.speciesDisplayLabel} · ${pet.breedLabel}', style: AppTextStyles.bodySmall),
+            const SizedBox(height: 10),
+            Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
+          ])),
+          const SizedBox(width: 12),
+          PetRingAvatar(pet: pet, size: 88),
+        ])),
       ),
     );
   }

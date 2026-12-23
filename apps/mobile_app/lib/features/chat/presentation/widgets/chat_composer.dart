@@ -229,8 +229,8 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
         AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(23),
         border: Border.all(color: AppColors.borderStrong),
         boxShadow: [
           BoxShadow(

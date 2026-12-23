@@ -241,7 +241,7 @@ class HomeDayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final markSize = DayMark.sizeOf(context);
     final ink = isToday
-        ? AppColors.surface
+        ? (AppColors.isDark ? AppColors.onPrimary : AppColors.surface)
         : isPast
             ? AppColors.mutedText
             : AppColors.text;
@@ -254,12 +254,12 @@ class HomeDayChip extends StatelessWidget {
           : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         margin: const EdgeInsets.symmetric(horizontal: 1),
         decoration: isToday
             ? BoxDecoration(
                 color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppRadii.medium),
+                borderRadius: BorderRadius.circular(22),
               )
             : null,
         child: Column(
@@ -272,7 +272,7 @@ class HomeDayChip extends StatelessWidget {
                 style: AppTextStyles.bodySmall.copyWith(
                   fontSize: 13,
                   height: 1.3,
-                  color: isToday ? AppColors.surface : null,
+                  color: isToday ? (AppColors.isDark ? AppColors.onPrimary : AppColors.surface) : null,
                 ),
               ),
             Text(
