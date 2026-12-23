@@ -1,7 +1,9 @@
 """Calendari di eventi: il «ponte» e il V-F (doc 20 §23.12, decisione del proprietario 2/12/2026).
 
-Il programma legge da un calendario SOLO i fatti (nome, date, città e Paese, sede, organizzatore,
-collegamento), host per host, e solo se l'host è scritto dalla Normativa in uno di due file:
+Il programma legge da un calendario SOLO i fatti, host per host, e solo se l'host è scritto dalla
+Normativa in uno di due file. Campi: nome, date, città e Paese, sede, collegamento; l'organizzatore
+SOLO per il V-F, mai per il ponte (decisione del proprietario del 2/12, campi allineati dalla
+Normativa il 23/12: il codice lo toglie al ponte anche se il file lo elencasse):
 
 - `host_ponte.json`: federazioni con una clausola «non riprodurre»; scade al più tardi il
   31/3/2027, poi l'host torna R da solo;
@@ -52,6 +54,8 @@ FIELD_MAP: dict[str, tuple[str, ...]] = {
     "organizzatore": ("organizer_name",),
     "collegamento": ("source_url",),
 }
+# campi che il ponte non ammette mai, anche se `host_ponte.json` li elencasse
+BRIDGE_NEVER = frozenset({"organizzatore"})
 # campi tecnici del file curato: non vengono dal sito (o sono nostri)
 TECHNICAL_FIELDS = frozenset(
     {
@@ -220,6 +224,8 @@ def validate_event(event: dict[str, Any], entry: dict[str, Any]) -> list[str]:
     """Perché un evento curato non rispetta i campi ammessi dell'ente."""
     allowed = set(TECHNICAL_FIELDS)
     for field in entry.get("campi", []):
+        if field in BRIDGE_NEVER and entry.get("_file") == "ponte":
+            continue  # l'organizzatore solo per il V-F
         allowed.update(FIELD_MAP.get(field, ()))
     problems: list[str] = []
     extra = sorted(set(event) - allowed)

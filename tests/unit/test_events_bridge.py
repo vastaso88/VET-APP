@@ -295,3 +295,28 @@ def test_a_pdf_without_text_is_a_stop_with_the_reason_never_an_empty_ok(
     assert outcome.startswith("STOP: testo vuoto") and "senza testo" in outcome and text is None
     assert "troncato" in F.pdf_empty_reason(b"%PDF-1.4" + b"0" * F.MAX_BYTES)
     assert F.pdf_empty_reason(b"<html>") == "il file non è un PDF"
+
+
+def test_the_bridge_never_admits_the_organizer_but_the_vf_does(tmp_path: Path) -> None:
+    five = ["nome", "date", "citta_paese", "sede", "collegamento"]
+    _write(
+        tmp_path,
+        {
+            "ponte.example.org": _entry(campi=five),
+            "ponte6.example.org": _entry(campi=[*five, "organizzatore"]),  # file sbagliato
+        },
+        {
+            "vf.example.org": _entry(
+                classe="vf", letto_il="2026-12-01", campi=[*five, "organizzatore"]
+            )
+        },
+    )
+    event = {"slug": "s", "title": "Show", "organizer_name": "Club"}
+    events = [
+        {**event, "slug": h, "source_url": f"https://{h}/cal"}
+        for h in ("ponte.example.org", "ponte6.example.org", "vf.example.org")
+    ]
+    report = B.validate_events(events, B.load_hosts(tmp_path))
+    assert "organizer_name" in report["ponte.example.org"][0]
+    assert "organizer_name" in report["ponte6.example.org"][0]
+    assert report["vf.example.org"] == []
