@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -49,8 +48,9 @@ Future<MeasurementDraft?> showMeasurementSheet(
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: AppColors.surface,
+    showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.large)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) =>
         MeasurementSheet(pet: pet, system: system, initial: initial, now: now),
@@ -209,7 +209,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Form(
           key: _formKey,
           child: Column(
@@ -223,7 +223,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                       widget.initial == null
                           ? l10n.monitoringSheetTitleNew
                           : l10n.monitoringSheetTitleEdit,
-                      style: AppTextStyles.title,
+                      style: AppTextStyles.heading,
                     ),
                   ),
                   TextButton(
@@ -231,19 +231,6 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                     child: Text(l10n.commonClose),
                   ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              AppField(
-                label: l10n.monitoringFieldDate,
-                child: TypedDateField(
-                  controller: _dateController,
-                  validator: _validateDate,
-                  onPick: _pickDate,
-                  pickIcon: Icon(Icons.calendar_today_outlined,
-                      size: 18, color: AppColors.primary),
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                  decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
-                ),
               ),
               const SizedBox(height: AppSpacing.md),
               AppField(
@@ -267,6 +254,19 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                       WeightUnit.lb => l10n.monitoringFieldWeightHintLb,
                       WeightUnit.g || WeightUnit.oz => l10n.petsFormWeightHintG,
                     }),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppField(
+                label: l10n.monitoringFieldDate,
+                child: TypedDateField(
+                  controller: _dateController,
+                  validator: _validateDate,
+                  onPick: _pickDate,
+                  pickIcon: Icon(Icons.calendar_today_outlined,
+                      size: 18, color: AppColors.primary),
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                  decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -293,10 +293,11 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
               const SizedBox(height: AppSpacing.sm),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: FilledButton.icon(
                   key: const ValueKey('measurement-save'),
                   onPressed: _save,
-                  child: Text(l10n.commonSave),
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(l10n.commonSave),
                 ),
               ),
             ],

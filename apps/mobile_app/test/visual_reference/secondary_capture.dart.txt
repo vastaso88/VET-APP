@@ -87,6 +87,12 @@ import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder
 import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_gate_page.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pages/medical_record_upload_page.dart';
 
+import 'package:vet_app_mobile/features/account/presentation/pages/restore_account_page.dart';
+import 'package:vet_app_mobile/features/account/data/account_deletion_remote_data_source.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/listing_detail_page.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
+import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
+
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
 
@@ -364,6 +370,15 @@ void main(){
         ('location',()=>const SettingsPage(),3),
         ('privacy',()=>const SettingsPage(),3),
         ('help',()=>const SettingsPage(),3),
+        ('guide',()=>PetDetailPage(pet:milo,initialTab:3),1),
+        ('editrem',()=>ReminderEditPage(reminder:game),null),
+        ('restore',()=>RestoreAccountPage(status:DeletionStatus(pending:true,graceDays:30,purgeAfter:DateTime(2026,12,29))),null),
+        ('listing',()=>ListingDetailPage(currentOwnerId:'owner',distanceMeters:1200,
+          listing:MarketplaceListing(id:'canvas-listing',ownerId:'seller',title:'Ciotola doppia',
+            description:'Due ciotole con base antiscivolo.',category:ListingCategory.feeding,
+            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat,ListingSpecies.dog],
+            location:const Coordinates(latitude:45.58,longitude:9.27),cityLabel:'Monza',
+            createdAt:visualDate,updatedAt:visualDate)),null),
         ('marketinfo',()=>const MarketplaceInfoPage(),null),
         ('mine',()=>const MyListingsPage(currentOwnerId:'owner'),null),
         ('inbox',()=>const MarketplaceConversationsPage(),null),
@@ -410,9 +425,12 @@ void main(){
         'privacy': prefix == 'light' ? 'Privacy e consensi' : 'Permessi e consensi',
         'help': prefix == 'light' ? 'Aiuto e informazioni' : 'Assistenza',
       };
-      if (id == 'measure') {
+      if (id == 'measure' || id == 'guide') {
         final finder = find.byKey(const ValueKey('monitoring-add'));
         await _tap(tester, finder);
+        if (id == 'guide') {
+          await _tap(tester, find.byKey(const ValueKey('bcs-picker-open')));
+        }
       }
       if (sections.containsKey(id)) {
         final finder = find.text(prefix == 'francesco' ? sections[id]!.toUpperCase() : sections[id]!);

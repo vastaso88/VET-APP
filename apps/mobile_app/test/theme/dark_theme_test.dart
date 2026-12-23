@@ -171,7 +171,7 @@ void main() {
     // Built while the dark palette is in use, the light theme is still light.
     AppColors.use(AppPalette.dark);
     expect(AppTheme.light().textTheme.displayLarge!.color, AppPalette.light.text);
-    expect(AppTheme.light().scaffoldBackgroundColor, AppPalette.light.background);
+    expect(AppTheme.light().scaffoldBackgroundColor, AppPalette.light.surface);
   });
 
   testWidgets('the app follows the phone: dark at the start, light after a switch', (tester) async {
