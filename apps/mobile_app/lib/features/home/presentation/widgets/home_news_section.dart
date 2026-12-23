@@ -92,7 +92,7 @@ class HomeNewsCarousel extends StatefulWidget {
   /// fit at the text size in use.
   static double heightOf(BuildContext context) {
     final text = MediaQuery.textScalerOf(context);
-    return math.max(85.0, 20 + text.scale(17) * 1.25 * 2 + text.scale(14) * 1.35 * 2);
+    return math.max(118.0, 28 + text.scale(17) * 1.25 * 3 + text.scale(14) * 1.35 * 3);
   }
 
   @override
