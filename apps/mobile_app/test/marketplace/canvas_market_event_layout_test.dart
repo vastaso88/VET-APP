@@ -48,6 +48,11 @@ void main() {
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
+      // The local radius/preferences load uses platform channels; allow the real
+      // microtask queue to complete just as the visual capture harness does.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.pump();
+      expect(find.byType(Scrollable), findsWidgets, reason: 'Marketplace data must load into a scrollable list');
       final target = find.text(listing.title);
       await tester.scrollUntilVisible(target, 180, scrollable: find.byType(Scrollable).first);
       expect(target, findsOneWidget);
