@@ -218,7 +218,7 @@ def test_a_page_from_another_host_is_never_read_with_the_first_host_row(
     _write(tmp_path, {"a.example.org": _entry()})
     fetcher, _, _ = make(tmp_path, {})
     other = F.Page("https://b.example.com/cal", 200, "text/html", b"<p>Show 2027</p>")
-    fetcher.get = lambda url, accept="", same_host=False: other  # type: ignore[method-assign]
+    fetcher.get = lambda url, accept="", same_host=False, purpose="": other  # type: ignore[method-assign]
     outcome, text = B.read_event_page(fetcher, tmp_path, "https://a.example.org/cal", TODAY)
     assert "altro host" in outcome and text is None
 

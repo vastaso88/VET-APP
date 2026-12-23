@@ -46,6 +46,7 @@ from packages.shared.config.external_hosts import (
     paused_reason,
 )
 from scripts.requests.turno import JITTER_SECONDS, TurnBusyError, Turns
+from scripts.sources import facts_b
 
 USER_AGENT = (
     "QuokkaCercafonti/0.1 (lettura rispettosa di fonti pubbliche; una richiesta alla volta)"
@@ -513,12 +514,19 @@ class Fetcher:
         url: str,
         accept: str = "text/html,application/pdf;q=0.9,*/*;q=0.5",
         same_host: bool = False,
+        purpose: str = "",
     ) -> Page:
         """Una pagina, nel rispetto di tutte le regole. Solleva Blocked o CapReached.
 
         Con `same_host=True` (ponte degli eventi) un reindirizzamento verso un altro host
         («www.» a parte) ferma la lettura PRIMA della richiesta al nuovo host.
+
+        Con `purpose="fatti_b"` (lettura di contenuto per i fatti B) l'host deve avere già una
+        riga ammessa in `host_fatti.json`, anche dopo un reindirizzamento: se no nessuna
+        richiesta, nemmeno robots.txt.
         """
+        if purpose not in ("", facts_b.PURPOSE):  # un nome sbagliato non deve aprire nulla
+            raise ValueError(f"purpose sconosciuto: {purpose!r}")
         current = url
         first = _same_server(urllib.parse.urlsplit(url).hostname or "")
         for _ in range(MAX_REDIRECTS + 1):
@@ -528,6 +536,12 @@ class Fetcher:
                 raise Blocked(host or current, "indirizzo non valido")
             if reason := self.is_stopped(host):
                 raise Blocked(host, f"host fermato: {reason}")
+            if purpose == facts_b.PURPOSE:
+                ok, why = facts_b.admission(
+                    host, facts_b.load_hosts(self.data_dir), self.is_stopped
+                )
+                if not ok:
+                    raise Blocked(host, f"lettura per i fatti B rifiutata: {why}")
             if reason := forbidden_path_reason(current):  # before its robots.txt too
                 raise Blocked(host, reason)
             info = self.robots(host, parts.scheme)
