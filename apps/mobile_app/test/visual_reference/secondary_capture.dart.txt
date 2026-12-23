@@ -581,13 +581,17 @@ void main(){
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
         final controller=ActiveWalkController.instance;
         final started=DateTime.now().subtract(const Duration(minutes:52,seconds:18));
-        await controller.recoverInterrupted(WalkSession(
+        // Native channel calls and repository cleanup must leave the fake
+        // widget-test clock (as in the active walk camera suite's setUp).
+        await tester.runAsync(() => controller.recoverInterrupted(WalkSession(
           id:'canvas-$id',ownerId:walk.ownerId,petId:nina.id,startedAt:started,
           status:WalkStatus.inProgress,distanceMeters:2400,
           route:[for(var i=0;i<walk.route.length;i++)
             RoutePoint(coordinates:walk.route[i].coordinates,recordedAt:started.add(Duration(minutes:i*12)))],
-        ),positionStream:const Stream<GpsFix>.empty());
-        addTearDown(() async { if(controller.isActive) await controller.stop(); });
+        ),positionStream:const Stream<GpsFix>.empty()).timeout(const Duration(seconds:15)));
+        addTearDown(() async {
+          if(controller.isActive) await controller.stop().timeout(const Duration(seconds:15));
+        });
         expect(controller.isActive,isTrue);
       }
       final repository=RemindersRepository();
@@ -684,8 +688,15 @@ void main(){
         expect(stateFinder,findsOneWidget);
         if(id=='fav') {
           final heading=find.text(appL10n.petsDetailWalksFavorites);
-          if(heading.evaluate().isNotEmpty) await tester.ensureVisible(heading);
+          // The lazy list may have built the card but clipped its header.
+          // Move back inside the actual inner list to reveal the heading.
+          await tester.drag(stateFinder,const Offset(0,65));
+          await tester.pump(const Duration(milliseconds:300));
+          expect(heading,findsOneWidget);
+          await tester.ensureVisible(heading);
           await tester.pump();
+          final viewport=tester.getRect(find.ancestor(of:heading,matching:find.byType(Scrollable)).first);
+          expect(viewport.contains(tester.getCenter(heading)),isTrue,reason:'Favorite heading must be in the scroll viewport');
         }
       }
       if (id == 'tut2' || id == 'tut3') {
@@ -750,7 +761,9 @@ void main(){
         }finally{image.dispose();}
       });
       await tester.pumpWidget(const SizedBox());
-      if (id == 'live' || id == 'control') await ActiveWalkController.instance.stop();
+      if (id == 'live' || id == 'control') {
+        await tester.runAsync(() => ActiveWalkController.instance.stop().timeout(const Duration(seconds:15)));
+      }
       PetDemoStore.instance..debugOwnerId=null..debugFetchRows=null..reset();
       ChatDemoStore.instance.reset();
     });

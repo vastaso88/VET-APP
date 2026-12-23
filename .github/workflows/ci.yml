@@ -108,7 +108,7 @@ jobs:
           cp test/visual_reference/secondary_capture.dart.txt test/home/secondary_visual_capture_test.dart
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
-          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light --dart-define=MAP_TILE_CACHE=off \
+          timeout --signal=TERM --kill-after=20s 360s flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light --dart-define=MAP_TILE_CACHE=off \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
       - name: Checkout Francesco read-only visual baseline
         if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
@@ -141,7 +141,7 @@ jobs:
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
           set +e
-          flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=francesco --dart-define=MAP_TILE_CACHE=off \
+          timeout --signal=TERM --kill-after=20s 360s flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=francesco --dart-define=MAP_TILE_CACHE=off \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
           result=$?
           cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
