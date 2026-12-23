@@ -137,7 +137,10 @@ export function bindProfile(svg,pet) {
   const model=structure(pet);
   const {faceScale,dog}=model;
   const head=parts.head, tail=parts['tail.base'];
-  attr(svg,'viewBox','-44 -26 600 510');
+  const extra=Math.max(0,model.height+faceScale*145-245);
+  attr(svg,'viewBox',[-44,-26-extra,600,510+extra].join(' '));
+  const wash=add(parts.muzzle,'g',{'pointer-events':'none'});
+  add(wash,'path',{d:'M-8 0 Q0 -3 8 0 L6 18 Q2 25 -6 20Z',fill:c.nose,stroke:c.ink,'stroke-width':1.4});
   attr(svg,'data-profile','');
   const guides=svg.lastElementChild.localName==='path';
   svg.replaceChildren();
@@ -164,6 +167,7 @@ export function bindProfile(svg,pet) {
       legs.push(bindLeg(frame,pet,model,front,near,marks,prefix+'-limb'+legs.length));
     }
   }
+  const nearArm=frame.querySelector('[data-part="shoulder.L"]');
   const trunk=bindTrunk(frame,pet,model,marks,prefix+'-profile');
   frame.append(frame.querySelector('[data-part="haunch.L"]'),frame.querySelector('[data-part="shoulder.L"]'),head);
   for (const key of ['eye.L','eye.R','muzzle']) {
@@ -182,18 +186,23 @@ export function bindProfile(svg,pet) {
       move(toy,[x,y],'rotate('+angle+')');
     }
     const mid=(a[0]+b[0])/2;
-    const {pant=0,walk=0,phase=0}=pose;
+    const {pant=0,walk=0,phase=0,run=0,groom=0,lick=0}=pose;
+    if (groom>.15 && frame.lastChild!==nearArm) frame.append(nearArm);
+    if (groom<=.15 && frame.lastChild!==head) frame.append(head);
+    attr(wash,'display',lick?'inline':'none');
+    if (lick) attr(wash,'transform','translate(0 '+(dog?30:14)+') scale(1 '+lick+')');
     attr(tongue,'display',pant>0?'inline':'none');
     if (pant) attr(tongue,'transform','translate(0 30) scale(1 '+pant+') translate(0 -30)');
-    attr(trail,'opacity',walk*.46);
+    attr(trail,'opacity',(walk+run)*.46);
     // The ground travels at the same speed as the paws in contact.
-    if (walk) move(trail,[(phase%1)*stride,0]);
+    if (walk || run) move(trail,[(phase*(1+run)%1)*stride,0]);
     move(root,[mid,ground]);
     move(chest,a);
     move(pelvis,b);
     move(neck,[mix(a[0],h[0],.48),mix(a[1],h[1],.48)]);
     attr(shadow,'cx',mid-8);
-    attr(shadow,'rx',Math.abs(b[0]-a[0])*.5+81+pose.fore*33);
+    attr(shadow,'rx',Math.abs(b[0]-a[0])*.5+81+pose.fore*33-body.altitude*.48);
+    attr(shadow,'opacity',.16-body.altitude*.00085);
     move(tail,[b[0]+8,b[1]-12],'rotate('+tailAngle+') scale('+(dog ? .8 : .93)+')');
     move(head,h,'rotate('+angle+') scale('+(faceScale*.97)+' '+faceScale+')');
     trunk(body,pose);

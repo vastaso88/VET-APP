@@ -3,6 +3,9 @@ import {restPose, mix, wave, ramp, hold} from '#lab/posture';
 
 export const actions = {
   life:{label:'In azione',duration:18},
+  run:{label:'Corsa',duration:4},
+  jump:{label:'Salto',duration:3},
+  groom:{label:'Pulizia',duration:5.6},
   walk:{label:'Camminata',duration:4},
   roll:{label:'Rotolamento',duration:6},
   cuddle:{label:'Fusa',duration:5},
@@ -22,6 +25,52 @@ function walk(p,t,dog,weight,rate) {
   p.sweep+=weight*(.5+.44*wave(t*(dog?1.5:1)));
   p.tip+=weight*.59*wave(t*(dog?1.5:1)-.16);
   p.blink=Math.max(p.blink,weight*hold(t%4,1.58,1.66,1.69,1.8));
+}
+
+function run(p,t,dog) {
+  const phase=t*(dog?2:2.25);
+  p.run=1;
+  p.phase=phase;
+  p.gazeX=-.93;
+  p.tilt=.28*wave(phase-.22);
+  p.left=.56+.32*wave(phase-.32);
+  p.right=.5+.4*wave(phase-.25);
+  p.sweep=.39+.29*wave(phase-.14);
+  p.tip=.52*wave(phase-.22);
+  p.pant=dog ? .55+.17*wave(phase-.18) : 0;
+  p.blink=hold(t,2.1,2.16,2.19,2.28);
+}
+
+function jump(p,t,dog) {
+  // The hind legs push off last. The forelegs break the landing first.
+  const u=Math.min(1,Math.max(0,(t-.98)/.78));
+  p.flight=4*u*(1-u);
+  p.spring=hold(t,.7,.98,1.05,1.39);
+  p.land=hold(t,1.34,1.71,1.78,2.08);
+  p.fore=.68*hold(t,.19,.64,.69,.97)+.74*hold(t,1.76,1.97,2.03,2.49);
+  p.rear=.74*hold(t,.24,.68,.75,1.01)+.59*hold(t,1.86,2.11,2.17,2.58);
+  p.gazeY=-.98*hold(t,0,.32,.98,1.39)+.78*hold(t,1.4,1.66,1.95,2.25);
+  p.tilt=-.48*p.spring+.37*p.land;
+  p.blink=hold(t,1.83,1.93,2,2.16);
+  p.left=p.right=.57*hold(t,.61,.89,1.39,1.81);
+  p.tip=.7*hold(t,.42,.71,.83,1.22)-.56*p.flight;
+  p.sweep=.74*hold(t,.27,.68,.77,1.17)+(dog ? .7 : .45)*hold(t,1.63,2.09,2.23,2.91);
+}
+
+function groom(p,t,dog) {
+  p.sit=hold(t,0,.72,4.76,5.55);
+  p.groom=hold(t,.62,1.36,4.13,4.93);
+  const licking=hold(t,1.33,1.54,dog?3.87:2.68,dog?4.1:2.91);
+  p.lick=licking*(.5-.5*Math.cos(2*Math.PI*(t-1.42)*(dog?1.86:2.25)));
+  p.wipe=dog ? 0 : hold(t,2.77,3.16,3.24,3.57)+.91*hold(t,3.52,3.86,3.92,4.28);
+  p.blink=Math.max(hold(t,1.54,1.74,2.42,2.77),hold(t,2.83,3.07,4.09,4.44));
+  p.gazeY=p.groom;
+  p.tilt=-.42*p.groom+.24*p.lick-.23*p.wipe;
+  p.left=.6*p.wipe;
+  p.right=.48*hold(t,4.18,4.34,4.46,4.75);
+  p.breath=.53*hold(t,1.6,2.27,2.35,3.16);
+  p.sweep=.4*hold(t,.63,1.25,1.32,2.03);
+  p.tip=.6*hold(t,3.53,4.27,4.39,5.22);
 }
 
 function roll(p,t,dog) {
@@ -63,6 +112,9 @@ export function action(key,t,species) {
   const dog=species==='dog';
   if (key==='rest') return restPose(t);
   const p={...neutral,fore:0,rear:0,sleep:0,bow:0,sit:0};
+  if (key==='run') run(p,t,dog);
+  if (key==='jump') jump(p,t,dog);
+  if (key==='groom') groom(p,t,dog);
   if (key==='walk') walk(p,t,dog,1,1.25);
   if (key==='roll') {
     settle(p,t);

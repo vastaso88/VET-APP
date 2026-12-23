@@ -104,3 +104,45 @@ test('ACT-03 • quiet purr loop with bounded samples and no abrupt edges',()=>{
   assert.ok(samples.every(v=>Number.isFinite(v) && Math.abs(v)<1));
   assert.ok(samples.some(v=>Math.abs(v)>.2));
 });
+
+test('RUN-01 • gallop includes suspension and matches the ground in stance',()=>{
+  for (const pet of pets) {
+    const model=structure(pet);
+    const frame=t=>skeleton(model,action('run',t,pet.species));
+    const speed=model.stride*2*(model.dog?2:2.25);
+    let flight=0, contacts=0;
+    for(let i=0;i<480;i++){
+      const legs=frame(i/120).legs;
+      const next=frame((i+1)/120).legs;
+      let airborne=true;
+      for(const [j,leg] of legs.entries()){
+        const [x,y]=leg.points.at(-1), [u,v]=next[j].points.at(-1);
+        const floor=ground-(leg.near?0:6)-13*model.size;
+        if(y===floor) {
+          airborne=false;
+          contacts++;
+          if (v===floor) assert.ok(Math.abs((u-x)*120-speed)<1e-6);
+        }
+      }
+      if(airborne) flight++;
+    }
+    assert.ok(contacts>0 && flight>0);
+  }
+});
+
+test('ACT-04 • ordered takeoff, landing and species-specific grooming',()=>{
+  for (const pet of pets) {
+    const model=structure(pet);
+    const frame=t=>skeleton(model,action('jump',t,pet.species));
+    const planted=t=>frame(t).legs.filter(l=>
+      l.points.at(-1)[1]===ground-(l.near?0:6)-13*model.size).map(l=>l.front);
+    assert.deepEqual(planted(.95),[false,false]);
+    assert.deepEqual(planted(1.37),[]);
+    assert.deepEqual(planted(1.79),[true,true]);
+    assert.equal(frame(1.37).altitude,model.dog?88:100);
+    const wash=action('groom',3.18,pet.species);
+    assert.equal(wash.wipe,model.dog?0:1);
+    const {head,legs}=skeleton(model,wash);
+    assert.ok(Math.hypot(...legs[3].points.at(-1).map((v,i)=>v-head[i]))<100);
+  }
+});
