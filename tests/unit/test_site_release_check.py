@@ -6,6 +6,8 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -39,6 +41,11 @@ def build(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     monkeypatch.setattr(module, "DRAFT", True)  # main() flips it; restored after the test
     monkeypatch.setattr(module, "OUT_DIR", None)
     monkeypatch.setattr(module, "_VALUES", {})
+    # The sources of these tests are not in a git repository: the guard has its own tests.
+    monkeypatch.setattr(
+        module, "real_uncommitted_sources", module.uncommitted_sources, raising=False
+    )
+    monkeypatch.setattr(module, "uncommitted_sources", list)
     return module
 
 
@@ -927,3 +934,102 @@ def test_the_long_note_links_to_the_italian_text_and_the_short_one_does_not(
         _two_languages(build, tmp_path / "again", monkeypatch, en) / "en" / "privacy" / "index.html"
     )
     assert "Read the Italian text" not in page.read_text(encoding="utf-8")
+
+
+# --- A public page is built from committed text only -----------------------------------------
+
+_GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
+
+
+def _committed_repo(build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A real temporary repository holding one committed legal text; the build reads it."""
+    page = _legal(tmp_path, "Testo definitivo.")
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _lang_code: _lang([page]))
+    monkeypatch.setattr(build, "uncommitted_sources", build.real_uncommitted_sources)
+    subprocess.run([*_GIT, "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run([*_GIT, "add", "privacy.md"], cwd=tmp_path, check=True)
+    subprocess.run([*_GIT, "commit", "-q", "-m", "text"], cwd=tmp_path, check=True)
+    return tmp_path / "privacy.md"
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_release_from_committed_text_goes_out(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _committed_repo(build, tmp_path, monkeypatch)
+
+    assert build.main(["--release"]) == 0
+    assert (tmp_path / "site" / "it" / "privacy" / "index.html").is_file()
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_release_stops_naming_the_source_with_changes_not_committed(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    text = _committed_repo(build, tmp_path, monkeypatch)
+    text.write_text(text.read_text(encoding="utf-8") + "\nUna riga ancora in lavorazione.\n")
+
+    assert build.main(["--release"]) == 1
+
+    err = capsys.readouterr().err
+    assert "committed text only" in err
+    assert "privacy.md: changes not committed" in err
+    assert not (tmp_path / "site").exists()
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_draft_only_warns_about_the_source_with_changes_not_committed(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    text = _committed_repo(build, tmp_path, monkeypatch)
+    text.write_text(text.read_text(encoding="utf-8") + "\nUna riga in lavorazione.\n")
+
+    assert build.main([]) == 0
+
+    assert "privacy.md: changes not committed" in capsys.readouterr().err
+    assert (tmp_path / "site" / "it" / "privacy" / "index.html").is_file()
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_a_source_never_committed_counts_as_not_committed(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _committed_repo(build, tmp_path, monkeypatch)
+    subprocess.run([*_GIT, "rm", "-q", "--cached", "privacy.md"], cwd=tmp_path, check=True)
+
+    assert build.main(["--release"]) == 1
+
+
+def test_a_release_stops_when_git_is_missing_but_a_draft_does_not(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = _legal(tmp_path, "Testo definitivo.")
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _lang_code: _lang([page]))
+    monkeypatch.setattr(build, "uncommitted_sources", build.real_uncommitted_sources)
+
+    def no_git(*_args: Any, **_kwargs: Any) -> None:
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr(build.subprocess, "run", no_git)
+
+    assert build.main(["--release"]) == 1
+    assert build.main([]) == 0
+
+
+def test_a_corrected_copy_outside_the_repository_is_not_checked(
+    build: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = _legal(tmp_path, "Testo definitivo.")
+    monkeypatch.setattr(build, "LANGS", ["it"])
+    monkeypatch.setattr(build, "_load_lang", lambda _lang_code: _lang([page]))
+    monkeypatch.setitem(build._MD_FROM, "privacy.md", tmp_path / "copy.md")
+
+    assert build._source_files() == []

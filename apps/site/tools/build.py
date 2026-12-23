@@ -27,6 +27,7 @@ import importlib
 import os
 import re
 import shutil
+import subprocess
 import sys
 from collections.abc import Mapping
 from pathlib import Path
@@ -464,6 +465,56 @@ def ready_slugs(
     return known - set(held), held
 
 
+# The file «Fonti e licenze» is generated from (see sources_page.load_works).
+_SOURCES_DATA = "packages/core/application/services/chat_sources.py"
+
+
+def _source_files() -> list[str]:
+    """Repository paths (relative, with «/») of the files the published pages are read from:
+    every legal text and the data of the generated page. A text read from another file
+    (--md-from) is not one of them: it is outside the repository by design."""
+    files: set[str] = set()
+    for lang in LANGS:
+        for page in _load_lang(lang).PAGES:
+            if "md" in page and str(page["md"]) not in _MD_FROM:
+                try:
+                    inside = (REPO_DIR / str(page["md"])).resolve().relative_to(REPO_DIR.resolve())
+                except ValueError:
+                    continue  # a file outside the repository cannot be committed here
+                files.add(inside.as_posix())
+            if page.get("generated") == "sources":
+                files.add(_SOURCES_DATA)
+    return sorted(files)
+
+
+def uncommitted_sources() -> list[str]:
+    """One message per source file with changes not committed (`git status --porcelain`), or
+    one message saying git could not tell (empty = every source is as committed).
+
+    A public page must be made from committed text only: a copy someone is still editing
+    would go out before anyone approved it."""
+    files = _source_files()
+    if not files:
+        return []
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(REPO_DIR), "status", "--porcelain", "--", *files],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as error:
+        return [f"git is not available ({error.__class__.__name__}): cannot check the sources"]
+    if done.returncode != 0:
+        reason = (done.stderr.strip().splitlines() or ["unknown error"])[0]
+        return [f"git could not check the sources: {reason}"]
+    return [
+        f"{line[3:].strip()}: changes not committed ({line[:2].strip() or '?'})"
+        for line in done.stdout.splitlines()
+        if line.strip()
+    ]
+
+
 def _open_names(problems: list[str]) -> list[str]:
     """Names of the [UPPER_CASE] placeholders among the problems, without repeats."""
     names = []
@@ -727,6 +778,15 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
     OUT_DIR = args.out
     published: dict[str, set[str]] = {}
     if release:
+        dirty = uncommitted_sources()
+        if dirty:
+            print(
+                "Release blocked: a public page is built from committed text only. "
+                "Commit (or discard) these first:",
+                file=sys.stderr,
+            )
+            print("\n".join(dirty), file=sys.stderr)
+            return 1
         values, errors = values_from_environ(environ)
         if errors:
             print("Release blocked: unusable environment variable(s):", file=sys.stderr)
@@ -770,6 +830,9 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
         # (a draft, or a page now held back) must never be uploaded with it.
         if OUT_DIR is not None and OUT_DIR.resolve() != SITE_DIR.resolve() and OUT_DIR.exists():
             shutil.rmtree(OUT_DIR)
+    if not release:
+        for line in uncommitted_sources():
+            print(f"Warning (a release would stop): {line}", file=sys.stderr)
     for lang in LANGS[1:]:
         for line in stale_translations(_load_lang(lang)):
             print(line)
