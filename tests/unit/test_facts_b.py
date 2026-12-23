@@ -215,3 +215,28 @@ def test_the_night_is_cut_at_noon(tmp_path: Path) -> None:
     )
     assert fetcher.content_pages_tonight("a.example.org", at("2026-12-24T06:30")) == 2
     assert fetcher.content_pages_tonight("b.example.org", at("2026-12-24T06:30")) == 0
+
+
+def test_old_rows_without_purpose_count_as_content_except_robots_and_legal(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    _hosts(tmp_path, {"a.example.org": {"uso": "fatti", "max_pagine_notte": 3}})
+    fetcher, opener, _ = make(tmp_path, _night_table("a.example.org", 1))
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    old = [
+        {"indirizzo": "https://www.a.example.org/scheda-x", "esito": 200},  # senza scopo: conta
+        {"indirizzo": "https://a.example.org/scheda-y", "scopo": "?", "esito": 200},  # «?»: conta
+        {"indirizzo": "https://a.example.org/robots.txt", "esito": 200},  # no
+        {"indirizzo": "https://a.example.org/.well-known/tdmrep.json", "esito": 404},  # no
+        {"indirizzo": "https://a.example.org/terms-and-conditions", "esito": 200},  # no
+        {"indirizzo": "https://a.example.org/scheda-z", "scopo": "termini", "esito": 200},  # no
+        {"indirizzo": "https://a.example.org/scheda-w", "esito": 302},  # reindirizzamento: no
+        {"indirizzo": "https://a.example.org/scheda-v", "esito": 200},  # senza scopo: conta
+    ]
+    fetcher.log_path.write_text(
+        "".join(json.dumps({"quando": now, **row}) + "\n" for row in old), "utf-8"
+    )
+    assert fetcher.content_pages_tonight("a.example.org") == 3
+    with pytest.raises(F.CapReached, match="già 3 pagine"):
+        fetcher.get("https://a.example.org/scheda1", purpose=FB.PURPOSE)
+    assert opener.seen == []  # nessuna richiesta, nemmeno robots.txt

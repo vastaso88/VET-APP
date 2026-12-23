@@ -147,6 +147,21 @@ REDIRECTS = (301, 302, 303, 307, 308)  # un reindirizzamento non è una pagina l
 NIGHT_CUT_HOUR = 12
 
 
+def _counts_as_content(row: dict[str, Any]) -> bool:
+    """Una riga del registro conta come pagina di contenuto? Sì con scopo «fatti_b». Le righe
+    senza scopo (registro di prima del 23/12) o con «?»: sì, per prudenza (Orchestratore, 23/12),
+    tranne quando il percorso è robots.txt, tdmrep o una pagina legale (LEGAL_PATH)."""
+    purpose = row.get("scopo")
+    if purpose == facts_b.PURPOSE:
+        return True
+    if purpose not in (None, "", "?"):
+        return False
+    path = urllib.parse.unquote(urllib.parse.urlsplit(str(row.get("indirizzo", ""))).path)
+    if path.rstrip("/").lower() in ("/robots.txt", TDMREP_PATH):
+        return False
+    return not LEGAL_PATH.search(path)
+
+
 def night_of(moment: datetime) -> date:
     """La notte (data del giorno in cui comincia) a cui appartiene un istante."""
     local = moment.astimezone() if moment.tzinfo else moment
@@ -372,7 +387,8 @@ class Fetcher:
         """Pagine di contenuto per i fatti B già chieste a `host` («www.» a parte) nella notte
         di `now`, dal registro delle richieste. Contano le richieste con scopo «fatti_b» che
         non sono un reindirizzamento (anche un errore conta: la richiesta è partita); robots,
-        tdmrep e termini non contano."""
+        tdmrep e termini non contano. Le righe vecchie senza scopo (o con «?») contano come
+        contenuto, tranne robots.txt, tdmrep e pagine legali: vedi `_counts_as_content`."""
         if not self.log_path.exists():
             return 0
         night = night_of(now or datetime.now().astimezone())
@@ -381,7 +397,7 @@ class Fetcher:
         for line in self.log_path.read_text("utf-8").splitlines():
             try:
                 row = json.loads(line)
-                if row.get("scopo") != facts_b.PURPOSE or row.get("esito") in REDIRECTS:
+                if not _counts_as_content(row) or row.get("esito") in REDIRECTS:
                     continue
                 url_host = urllib.parse.urlsplit(str(row.get("indirizzo", ""))).hostname or ""
                 if facts_b.bare(url_host) != target:
