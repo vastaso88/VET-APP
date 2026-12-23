@@ -258,6 +258,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
               ),
               const SizedBox(height: AppSpacing.md),
               AppField(
+                key: const ValueKey('measurement-date'),
                 label: l10n.monitoringFieldDate,
                 child: TypedDateField(
                   controller: _dateController,

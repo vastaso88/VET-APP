@@ -313,12 +313,13 @@ void main() {
     expect(find.text('Inserisci un peso valido, maggiore di zero.'),
         findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).first, '15102026');
+    await tester.enterText(find.byKey(const ValueKey('measurement-weight')), '5,2');
+    await tester.enterText(find.byKey(const ValueKey('measurement-date')), '15102026');
     await tester.tap(find.byKey(const ValueKey('measurement-save')));
     await tester.pump();
     expect(find.text('La data non può essere nel futuro.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextFormField).first, '01012026');
+    await tester.enterText(find.byKey(const ValueKey('measurement-date')), '01012026');
     await tester.tap(find.byKey(const ValueKey('measurement-save')));
     await tester.pump();
     expect(find.text('La data è precedente alla nascita di Micio.'),

@@ -1366,7 +1366,7 @@ class _ChoicePill extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.pill),
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: filled ? 10 : AppSpacing.md, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 border: filled ? null : Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
