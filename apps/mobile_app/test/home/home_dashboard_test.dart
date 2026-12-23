@@ -35,6 +35,7 @@ import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dar
 import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
@@ -312,16 +313,16 @@ void main() {
       }
       for (final (name, palette) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
         AppColors.use(palette);
-        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,reminders:_Reminders(() async=>[
+        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,news:_NewsRepository([_story('Gatto','Giochi di caccia in casa'),_story('Cane','Passeggiate nella natura')]),reminders:_Reminders(() async=>[
           _reminder('m1','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true),
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
-          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)),
+          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
         ])));
         await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards()), visualFrame:true,visualTab:2));
         await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
         await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersRepository:_Reminders(() async=>[
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
-          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)),
+          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
           _reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9)),
         ])),visualFrame:true,visualTab:1));
         await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));

@@ -167,7 +167,7 @@ jobs:
         # archive remains the canonical QA artifact; log chunks allow reviewers
         # without an artifact-download session to inspect exactly those PNGs.
         run: |
-          for png in build/canvas-qa/{reference,light,francesco}-{home,activities,pets,profile,settings,login,data,agenda,register,news}.png; do
+          for png in build/canvas-qa/{reference,light,francesco}-{home,activities,pets,profile,settings,login,data,agenda,register,news,layout,alerts,privacy,location,help,measure}.png; do
             [ -f "$png" ] || continue
             echo "::group::Canvas PNG $(basename "$png")"
             base64 "$png"

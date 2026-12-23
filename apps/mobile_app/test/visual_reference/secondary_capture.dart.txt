@@ -35,6 +35,7 @@ import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dar
 import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
@@ -295,9 +296,19 @@ void main(){
   final neve=_pet('neve','Neve',isMemorial:true,birthDateLabel:'2013');
   final visualDate=DateTime(2026,12,22,12,30);
   final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
-  final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21));
+  final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
   final upcoming=_reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9));
+  Widget homeState(List<ReminderEntry> reminders) => HomeDashboardPage(
+    petNewsRepository: _NewsRepository(_news),
+    remindersRepository: _Reminders(() async => reminders),
+    noticeGate: (_) async => true,
+    clock: () => visualDate,
+  );
   final routes=<(String,Widget Function(),int?)>[
+        ('quiet',()=>homeState([]),0),
+        ('done',()=>homeState([game.copyWith(isDone:true),brush.copyWith(isDone:true)]),0),
+        ('multi',()=>homeState([game,brush,_reminder('n1','Passeggiata',nina,visualDate)]),0),
+        ('empty',()=>homeState([]),0),
         ('agenda',()=>const RemindersListPage(),null),
         ('reminder',()=>ReminderDetailPage(reminder:game),null),
         ('brush',()=>ReminderDetailPage(reminder:brush),null),
@@ -351,7 +362,7 @@ void main(){
       AppLocaleHolder.current=const Locale('it');
       PetDemoStore.instance.reset();
       ChatDemoStore.instance.reset();
-      _seedPets([milo,nina,neve]);
+      _seedPets(id == 'empty' ? [] : [milo,nina,neve]);
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       final repository=RemindersRepository();
       for(final reminder in [game,brush,upcoming]){
@@ -387,11 +398,11 @@ void main(){
         await _tap(tester, finder);
       }
       if (sections.containsKey(id)) {
-        final finder = find.text(sections[id]!).first;
+        final finder = find.text(sections[id]!);
         if (finder.evaluate().isEmpty) {
           await tester.scrollUntilVisible(finder, 180, scrollable: find.byType(Scrollable).first);
         }
-        await _tap(tester, finder);
+        await _tap(tester, finder.first);
       }
       expect(tester.takeException(),isNull);
       final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
