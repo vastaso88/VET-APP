@@ -290,7 +290,7 @@ Finder _newsDots() => find.descendant(
 // The runner copies this file to each pinned checkout; production code stays intact.
 void main(){
   const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
-  final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'2023');
+  final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023').copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
   final nina=_pet('nina','Nina',species:'Cane',birthDateLabel:'2021');
   final neve=_pet('neve','Neve',isMemorial:true,birthDateLabel:'2013');
   final visualDate=DateTime(2026,12,22,12,30);
@@ -310,6 +310,7 @@ void main(){
         ('memorial',()=>PetMemorialPage(pet:neve),null),
         ('chats',()=>PetDetailPage(pet:milo,initialTab:1),1),
         ('monitor',()=>PetDetailPage(pet:milo,initialTab:3),1),
+        ('measure',()=>PetDetailPage(pet:milo,initialTab:3),1),
         ('records',()=>PetDetailPage(pet:milo,initialTab:2),1),
         ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:MedicalRecordsRepository()),null),
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
@@ -381,6 +382,10 @@ void main(){
         'privacy': prefix == 'light' ? 'Privacy e consensi' : 'Permessi e consensi',
         'help': prefix == 'light' ? 'Aiuto e informazioni' : 'Assistenza',
       };
+      if (id == 'measure') {
+        final finder = find.byKey(const ValueKey('monitoring-add'));
+        await _tap(tester, finder);
+      }
       if (sections.containsKey(id)) {
         final finder = find.text(sections[id]!).first;
         if (finder.evaluate().isEmpty) {

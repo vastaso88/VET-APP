@@ -213,6 +213,19 @@ class _PetDataPageState extends State<PetDataPage> {
           label: t.petsFormBirthDateLabel,
           value: _orNotProvided(context, petBirthDateDisplayLabel(pet.birthDateLabel)),
         ),
+      if (speciesHasSize(pet.species))
+        PetInfoRow(flat: true, 
+          label: t.petsFormDogSizeLabelShort,
+          value: _orNotProvided(
+            context,
+            (pet.dogSizeCategory ?? '').isEmpty ? null : localizedDogSizeLabel(pet.dogSizeCategory!),
+          ),
+        ),
+      if (speciesHasCoatColor(pet.species))
+        PetInfoRow(flat: true, 
+          label: speciesHasCoat(pet.species, breed: pet.breed) ? t.petsFormCoatColorLabel : t.petsFormColorLabel,
+          value: _orNotProvided(context, pet.coatColor),
+        ),
     ];
   }
 
@@ -222,14 +235,6 @@ class _PetDataPageState extends State<PetDataPage> {
     final bodyCondition = _measuredCondition ?? BodyCondition.fromCode(pet.bodyCondition);
     final activity = pet.activityLevel;
     return [
-      if (speciesHasSize(pet.species))
-        PetInfoRow(flat: true, 
-          label: t.petsFormDogSizeLabelShort,
-          value: _orNotProvided(
-            context,
-            (pet.dogSizeCategory ?? '').isEmpty ? null : localizedDogSizeLabel(pet.dogSizeCategory!),
-          ),
-        ),
       if (speciesHasWeight(pet.species))
         PetInfoRow(flat: true, 
           label: t.petsDataWeightLabel,
@@ -259,11 +264,7 @@ class _PetDataPageState extends State<PetDataPage> {
             activity == null ? null : localizedActivityLevelLabel(activity),
           ),
         ),
-      if (speciesHasCoatColor(pet.species))
-        PetInfoRow(flat: true, 
-          label: speciesHasCoat(pet.species, breed: pet.breed) ? t.petsFormCoatColorLabel : t.petsFormColorLabel,
-          value: _orNotProvided(context, pet.coatColor),
-        ),
+
     ];
   }
 

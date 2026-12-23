@@ -65,12 +65,14 @@ class PetInfoRow extends StatelessWidget {
     );
     // Large text: one under the other, the words stay whole.
     final stacked = MediaQuery.textScalerOf(context).scale(14) > 20;
-    if (flat) return Container(
+    if (flat) {
+      return Container(
       constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
       child: stacked ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [labelText, valueText]) : Row(children: [Expanded(child: labelText), const SizedBox(width: 12), Expanded(child: valueText)]),
-    );
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: stacked

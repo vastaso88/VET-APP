@@ -74,9 +74,8 @@ void main() {
     await tester.pumpWidget(_app(PetDataPage(petId: pet.id, initialPet: pet)));
 
     for (final text in [
-      'Anagrafica',
-      'Caratteristiche fisiche',
-      'Documenti',
+      'Identità',
+      'Salute',
       'Maschio',
       '14 mag 2020',
       'Grande',

@@ -71,14 +71,16 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.detail && widget.expanded) return Column(
+    if (widget.detail && widget.expanded) {
+      return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PageHeader(title: widget.title, showBack: true, onBack: () => widget.onToggle(widget.sectionId), padding: EdgeInsets.zero),
         const SizedBox(height: 16),
         ...widget.children,
       ],
-    );
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
