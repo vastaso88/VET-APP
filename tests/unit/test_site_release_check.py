@@ -1033,3 +1033,72 @@ def test_a_corrected_copy_outside_the_repository_is_not_checked(
     monkeypatch.setitem(build._MD_FROM, "privacy.md", tmp_path / "copy.md")
 
     assert build._source_files() == []
+
+
+# --- Facts a translated page writes in its own language ----------------------------------------
+
+
+def test_a_translated_page_takes_date_and_dpo_only_in_its_own_language(
+    build: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        build,
+        "_VALUES",
+        {
+            "DATA": "23 dicembre 2026",
+            "DPO_O_NON_DESIGNATO": "non designato",
+            "DATA_EN": "23 December 2026",
+            "DPO_O_NON_DESIGNATO_EN": "not designated",
+            "TITOLARE": "Esempio S.r.l.",
+        },
+    )
+    text = "[DATA] / [DPO_O_NON_DESIGNATO] / [TITOLARE]"
+
+    assert build._fill(text, escape=False) == "23 dicembre 2026 / non designato / Esempio S.r.l."
+    assert build._fill(text, escape=False, lang="en") == (
+        "23 December 2026 / not designated / Esempio S.r.l."
+    )
+    # no value in that language: the marker stays open, the Italian word is never used
+    assert (
+        build._fill(text, escape=False, lang="fr")
+        == "[DATA] / [DPO_O_NON_DESIGNATO] / Esempio S.r.l."
+    )
+
+
+def test_a_translation_without_its_own_date_blocks_the_release_and_names_the_variable(
+    build: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    italian = _partial_lang([])
+    english = _en(reviewed={"", "privacy", "cookie"})
+    english.UI = {**_EN_UI, "footer_owner": "Owner: [TITOLARE]. Updated [DATA]."}
+    modules = {"it": italian, "en": english}
+    monkeypatch.setattr(build, "LANGS", ["it", "en"])
+    monkeypatch.setattr(build, "_load_lang", lambda code: modules[code])
+    (tmp_path / "site" / "assets").mkdir(parents=True)
+    italian.UI = {**_PLAY_UI, "footer_owner": "Titolare: [TITOLARE]. Aggiornato [DATA]."}
+    env = {"QUOKKA_SITE_TITOLARE": "Esempio S.r.l.", "QUOKKA_SITE_DATA": "23 dicembre 2026"}
+
+    assert build.main(["--release", "--out", str(tmp_path / "dist")], env) == 1
+    err = capsys.readouterr().err
+    assert "pages_en.py UI[footer_owner]" in err and "[DATA]" in err
+    assert "QUOKKA_SITE_DATA_EN" in err
+
+    assert (
+        build.main(
+            ["--release", "--out", str(tmp_path / "dist")],
+            {**env, "QUOKKA_SITE_DATA_EN": "23 December 2026"},
+        )
+        == 0
+    )
+    footer = (tmp_path / "dist" / "en" / "index.html").read_text(encoding="utf-8")
+    assert "Updated 23 December 2026." in footer
+
+
+def test_the_env_example_documents_the_per_language_names(build: ModuleType) -> None:
+    example = (_BUILD_PATH.parents[1] / ".env.example").read_text(encoding="utf-8")
+    for lang in build.LANGS[1:]:
+        for name in sorted(build._PER_LANGUAGE):
+            assert f"QUOKKA_SITE_{name}_{lang.upper()}=" in example

@@ -165,14 +165,28 @@ def read_env_file(path: Path) -> dict[str, str]:
     return found
 
 
-def _fill(text: str, *, escape: bool) -> str:
+# Facts a translated page writes in its own language (a date, «not designated»): for a
+# language other than the Italian one they come only from QUOKKA_SITE_<NAME>_<LANG> (for
+# example QUOKKA_SITE_DATA_EN), never from the Italian value, so a page never goes out
+# with an Italian word in an English sentence. Without the value the marker stays open.
+_PER_LANGUAGE = frozenset({"DATA", "DPO_O_NON_DESIGNATO"})
+
+
+def _fill(text: str, *, escape: bool, lang: str = BASE_LANG) -> str:
     """Replace every [NAME] that has an environment value.
 
     In a publication build an optional placeholder (see _OPTIONAL) that has no value
     disappears; in a draft it stays visible so the owner can see where it goes.
     """
+    suffix = f"_{lang.upper()}"
     for name, value in _VALUES.items():
-        text = text.replace(f"[{name}]", html.escape(value) if escape else value)
+        target = name
+        if lang != BASE_LANG:
+            if name in _PER_LANGUAGE:
+                continue
+            if name.endswith(suffix) and name[: -len(suffix)] in _PER_LANGUAGE:
+                target = name[: -len(suffix)]
+        text = text.replace(f"[{target}]", html.escape(value) if escape else value)
     if not DRAFT:
         text = _OPTIONAL.sub("", text)
     return text
@@ -245,7 +259,7 @@ def _footer(lang_mod: ModuleType, path: str, published: set[str]) -> str:
         )
         if links and heading:
             columns.append(f'<nav aria-label="{heading}"><h2>{heading}</h2><ul>{links}</ul></nav>')
-    owner = _fill(T["footer_owner"], escape=True).strip()
+    owner = _fill(T["footer_owner"], escape=True, lang=lang_mod.LANG).strip()
     if DRAFT:
         owner = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", owner)
     about = f"<div><h2>Quokka</h2><p>{T['footer_about']}</p></div>" if T.get("footer_about") else ""
@@ -329,10 +343,10 @@ def _md_file(page: dict[str, Any]) -> Path:
     return _MD_FROM.get(str(page["md"]), REPO_DIR / str(page["md"]))
 
 
-def _legal_source(page: dict[str, Any]) -> tuple[str, int]:
+def _legal_source(page: dict[str, Any], lang: str = BASE_LANG) -> tuple[str, int]:
     """The publishable part of a docs/compliance text, filled, and the file line it starts on."""
     text, first_line = _legal_raw(page)
-    return _fill(text, escape=False), first_line
+    return _fill(text, escape=False, lang=lang), first_line
 
 
 def _legal_raw(page: dict[str, Any]) -> tuple[str, int]:
@@ -391,17 +405,20 @@ def page_problems(lang_mod: ModuleType, page: dict[str, Any]) -> list[str]:
         return []
     problems: list[str] = _translation_problems(lang_mod, page)
     if "md" in page:
-        text, first_line = _legal_source(page)
+        text, first_line = _legal_source(page, lang_mod.LANG)
         label = str(_MD_FROM.get(page["md"], page["md"]))
         problems += _open_markers(label, text, first_line)
     label = f"pages_{lang_mod.LANG}.py [{page['slug'] or 'home'}]"
     if lang_mod.LANG != BASE_LANG and page.get("legal") and not page.get("translation_note"):
         problems.append(f"{label}: nota di traduzione mancante (Normativa)")
     for key in ("title", "description", "intro", "body", "card", "translation_note"):
-        problems += _open_markers(f"{label} {key}", _fill(page.get(key, ""), escape=True))
+        problems += _open_markers(
+            f"{label} {key}", _fill(page.get(key, ""), escape=True, lang=lang_mod.LANG)
+        )
     if page.get("generated"):
         problems += _open_markers(
-            f"{label} generated", _fill(_generated_body(lang_mod, page), escape=True)
+            f"{label} generated",
+            _fill(_generated_body(lang_mod, page), escape=True, lang=lang_mod.LANG),
         )
     return problems
 
@@ -412,7 +429,7 @@ def ui_problems(lang_mod: ModuleType) -> list[str]:
     for key, value in lang_mod.UI.items():
         if key not in _DRAFT_ONLY_UI:
             problems += _open_markers(
-                f"pages_{lang_mod.LANG}.py UI[{key}]", _fill(value, escape=True)
+                f"pages_{lang_mod.LANG}.py UI[{key}]", _fill(value, escape=True, lang=lang_mod.LANG)
             )
     return problems
 
@@ -427,7 +444,7 @@ def _internal_links(lang_mod: ModuleType, page: dict[str, Any]) -> set[str]:
     """Slugs of the other pages this page links to (/it/privacy/ -> "privacy")."""
     text = page.get("body", "") + page.get("intro", "")
     if "md" in page:
-        text += _legal_source(page)[0]
+        text += _legal_source(page, lang_mod.LANG)[0]
     return set(re.findall(rf"/{lang_mod.LANG}/([a-z0-9-]+)/", text))
 
 
@@ -527,7 +544,7 @@ def _open_names(problems: list[str]) -> list[str]:
 
 def _legal_body(lang_mod: ModuleType, page: dict[str, Any]) -> str:
     """Take the publishable part of a docs/compliance text and lay it out."""
-    text, _ = _legal_source(page)
+    text, _ = _legal_source(page, lang_mod.LANG)
     lines = text.strip().splitlines()
     if lines and lines[0].startswith("# "):
         lines = lines[1:]  # the page's own h1 is written by the template
@@ -582,11 +599,11 @@ def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str])
     elif "md" in page:
         body = _legal_body(lang_mod, page)
     elif page.get("generated"):
-        body = _fill(_generated_body(lang_mod, page), escape=True)
+        body = _fill(_generated_body(lang_mod, page), escape=True, lang=lang_mod.LANG)
         if DRAFT:
             body = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", body)
     else:
-        body = _fill(page["body"], escape=True)
+        body = _fill(page["body"], escape=True, lang=lang_mod.LANG)
         if DRAFT:  # open points stand out in the draft, as in the legal texts
             body = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", body)
     body = body.replace("<!--CARDS-->", _cards(lang_mod, published))
@@ -595,7 +612,7 @@ def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str])
     body = body.replace("<!--PLANS-->", plans)
     if lang_mod.LANG != BASE_LANG and page.get("legal") and not pointer:
         # a released legal translation opens with Normativa's note on the Italian text
-        note = _fill(page["translation_note"], escape=True)
+        note = _fill(page["translation_note"], escape=True, lang=lang_mod.LANG)
         if page.get("translation_link"):
             # the Italian text prevails there: whoever reads must be able to open it in one click
             label = html.escape(lang_mod.UI["italian_text_link"])
@@ -824,6 +841,13 @@ def main(argv: list[str] | None = None, environ: Mapping[str, str] | None = None
                     f"never in the repository. Open names: {', '.join(names)}.",
                     file=sys.stderr,
                 )
+                if _PER_LANGUAGE & set(names):
+                    print(
+                        "In a translated page these are written in its language: "
+                        f"{ENV_PREFIX}<NAME>_<LANGUAGE>, for example {ENV_PREFIX}DATA_"
+                        f"{LANGS[1].upper()} (languages: {', '.join(LANGS[1:])}).",
+                        file=sys.stderr,
+                    )
             return 1
         DRAFT = False
         # A release folder holds exactly this build: a page left by an earlier build
