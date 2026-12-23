@@ -53,7 +53,9 @@ BLOCKED_SOURCE_DOMAINS = (
 # «fatti» in the Normativa's local file (`host_ponte.json`); `eventi-valida` says when the two
 # differ. A host that obtains a permission leaves this list.
 EVENTS_BRIDGE_LAST_DAY = date(2027, 3, 31)
-EVENTS_BRIDGE_HOSTS = frozenset({"dogsaustralia.org.au", "cfa.org", "show.enci.it"})
+# show.enci.it left on 23/12/2026: its list of shows is filled by JavaScript, so the road is
+# closed (doc 20 section 23.12); the ENCI portal (www.enci.it) was never a bridge host.
+EVENTS_BRIDGE_HOSTS = frozenset({"dogsaustralia.org.au", "cfa.org"})
 
 
 def bridge_host_of(url: str) -> str | None:
