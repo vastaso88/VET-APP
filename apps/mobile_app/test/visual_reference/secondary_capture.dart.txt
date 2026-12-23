@@ -73,6 +73,7 @@ import 'package:vet_app_mobile/features/auth/presentation/pages/reset_password_p
 import 'package:vet_app_mobile/features/nearby_places/presentation/pages/data_sources_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_memorial_page.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pages/record_category_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/record_file_actions.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/change_email_page.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/change_password_page.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/delete_account_page.dart';
@@ -339,9 +340,9 @@ Widget _home({
       ),
     );
 
-void _size(WidgetTester tester, Size size, {double text = 1}) {
+void _size(WidgetTester tester, Size size, {double text = 1, double devicePixelRatio = 1}) {
   tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
+  tester.view.devicePixelRatio = devicePixelRatio;
   tester.platformDispatcher.textScaleFactorTestValue = text;
   addTearDown(() {
     tester.view.resetPhysicalSize();
@@ -497,6 +498,7 @@ void main(){
   Widget radar()=>RadarMapPage(center:monza,radiusKm:2,items:[
     RadarMapItem(category:RadarCategory.dogPark,location:monza,label:park.name,onTap:(){}),
   ]);
+  late Uint8List documentBytes;
   final routes=<(String,Widget Function(),int?)>[
         ('badge',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('badges',()=>PetDetailPage(pet:nina,initialTab:4),1),
@@ -616,6 +618,8 @@ void main(){
         ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
         ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
+        ('compact',()=>homeState([game,brush,upcoming]),0),
+        ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null),
         ('habitat',()=>PetDetailPage(pet:tank),1),
         ('timeline',()=>PetGalleryPage(pet:photoPet),null),
         ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null),
@@ -686,7 +690,33 @@ void main(){
       for(final reminder in [game,brush,upcoming]){
         await repository.saveReminder(reminder);
       }
-      _size(tester,const Size(390,824));
+      final captureRatio = id=='compact' ? 390.0/360.0 : 1.0;
+      _size(tester,const Size(390,824),devicePixelRatio:captureRatio);
+      if(id=='document') {
+        // A clearly synthetic image attachment, shown by the actual record
+        // viewer. No real records, medical recommendations or backend reads.
+        documentBytes=(await tester.runAsync(() async {
+          final recorder=ui.PictureRecorder();
+          final canvas=Canvas(recorder);
+          canvas.drawRect(const Rect.fromLTWH(0,0,640,880),Paint()..color=const Color(0xFFFFFFFF));
+          void label(String text,double top,double size) {
+            final paragraph=(ui.ParagraphBuilder(ui.ParagraphStyle(fontSize:size))
+              ..pushStyle(ui.TextStyle(color:const Color(0xFF253544)))
+              ..addText(text)).build()..layout(const ui.ParagraphConstraints(width:520));
+            canvas.drawParagraph(paragraph,Offset(60,top));
+          }
+          label('DOCUMENTO DI TEST',60,32);
+          label('Anteprima grafica — dati sintetici',126,20);
+          for(var i=0;i<8;i++) {
+            canvas.drawRect(Rect.fromLTWH(60,210+i*62,480-i%3*70,12),Paint()..color=const Color(0xFFE0E7EA));
+          }
+          label('Nessun dato clinico reale',770,18);
+          final picture=recorder.endRecording();
+          final image=await picture.toImage(640,880);
+          try {final data=(await image.toByteData(format:ui.ImageByteFormat.png))!;return data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes);}
+          finally {image.dispose();picture.dispose();}
+        }))!;
+      }
       await tester.runAsync(()async{
         await loadBundledAppFonts();
         const fontPath=String.fromEnvironment('QUOKKA_VISUAL_MATERIAL_FONT');
@@ -752,6 +782,15 @@ void main(){
         for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
         expect(find.text(appL10n.billingTrialDialogTitle(8)),findsOneWidget);
         expect(prefix=='light'?find.byType(BottomSheet):find.byType(AlertDialog),findsOneWidget);
+      }
+      if (id == 'compact') {
+        expect(find.byType(HomeDashboardPage),findsOneWidget);
+        expect(MediaQuery.sizeOf(tester.element(find.byType(HomeDashboardPage))).width,closeTo(360,0.01));
+      }
+      if (id == 'document') {
+        expect(find.byType(RecordImageViewer),findsOneWidget);
+        expect(find.text('Documento di prova'),findsOneWidget);
+        expect(find.descendant(of:find.byType(RecordImageViewer),matching:find.byType(Image)),findsOneWidget);
       }
       if (id == 'habitat') {
         expect(find.text(tank.name),findsWidgets);
@@ -866,7 +905,7 @@ void main(){
       expect(tester.takeException(),isNull);
       final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
       await tester.runAsync(()async{
-        final image=await boundary.toImage(pixelRatio:1);
+        final image=await boundary.toImage(pixelRatio:captureRatio);
         try{
           final rgba=(await image.toByteData(format:ui.ImageByteFormat.rawRgba))!;
           final first=rgba.getUint32(0);
