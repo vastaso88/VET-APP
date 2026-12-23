@@ -77,6 +77,8 @@ import 'package:vet_app_mobile/features/first_run/presentation/pages/add_first_p
 import 'package:vet_app_mobile/features/first_run/presentation/pages/notification_permission_page.dart';
 import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
 import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_choices_page.dart';
+import 'package:vet_app_mobile/features/account_consents/data/account_consents_remote_data_source.dart';
+import 'package:vet_app_mobile/features/account_consents/domain/account_consent_models.dart';
 
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_info_page.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
@@ -360,6 +362,20 @@ Finder _newsDots() => find.descendant(
 
 
 // Only deterministic, synthetic responses; no production writes.
+class _FixtureConsents implements AccountConsentsRemoteDataSource {
+  @override
+  Future<Result<AccountConsentsSnapshot>> fetch() async => const Success(AccountConsentsSnapshot(
+    decisions:{},
+    catalog:{
+      AccountConsentKeys.marketingEmail:ConsentCatalogEntry(version:'canvas-fixture',text:'Testo dimostrativo del consenso email.'),
+      AccountConsentKeys.diagnostics:ConsentCatalogEntry(version:'canvas-fixture',text:'Testo dimostrativo del consenso diagnostica.'),
+    },
+  ));
+  @override
+  Future<Result<AccountConsentsSnapshot>> setConsent({
+    required String consentKey,required bool granted,String? shownVersion,
+  }) async => throw StateError('capture is read only');
+}
 class _MinorAge implements AccountAgeRemoteDataSource {
   @override
   Future<Result<AgeStatus>> fetch() async => const Success(AgeStatus(
@@ -472,7 +488,7 @@ void main(){
         ('reset',()=>const ResetPasswordPage(),null),
         ('newpass',()=>const SetNewPasswordPage(),null),
         ('closed',()=>const UnderageNoticePage(),null),
-        ('choices',()=>const ConsentChoicesPage(isAdult:true),null),
+        ('choices',()=>ConsentChoicesPage(isAdult:true,dataSource:_FixtureConsents(),diagnosticsAvailable:true),null),
         ('intro',()=>const PlanIntroPage(),null),
         ('firstpet',()=>const AddFirstPetPromptPage(),null),
         ('permission',()=>const NotificationPermissionPage(),null),
@@ -546,6 +562,12 @@ void main(){
       if (id == 'dogmonitor' || id == 'fav') {
         // restoreWalk is explicitly local-only; never write a fixture to Supabase.
         DogWalksRepository().restoreWalk(walk.copyWith(isFavorite:true));
+        if (id == 'fav') {
+          // Record walks are intentionally omitted from the favorites section.
+          DogWalksRepository().restoreWalk(WalkSession(id:'canvas-record',ownerId:walk.ownerId,
+            petId:nina.id,status:WalkStatus.completed,startedAt:visualDate.subtract(const Duration(days:2)),
+            endedAt:visualDate.subtract(const Duration(days:2,hours:-1)),distanceMeters:4800,durationSeconds:3600));
+        }
       }
       final repository=RemindersRepository();
       for(final reminder in [game,brush,upcoming]){
@@ -609,7 +631,7 @@ void main(){
         await _tap(tester,find.text(appL10n.aroundWorldCountryHint));
         await tester.enterText(find.byType(TextField).last,'Francia');
         await tester.pump(const Duration(milliseconds:300));
-        await _tap(tester,find.text('Francia'));
+        await _tap(tester,find.descendant(of:find.byType(BottomSheet),matching:find.text('Francia')).first);
         await _tap(tester,find.text(milo.name));
         await _tap(tester,find.text(appL10n.aroundWorldShow));
         final result=find.byType(TravelResultView);
@@ -670,11 +692,22 @@ void main(){
         }
         await _tap(tester, finder.first);
       }
+      if (id == 'choices') {
+        expect(find.byType(ConsentChoicesPage),findsOneWidget);
+        expect(find.byKey(const ValueKey('consent-choices-save')),findsOneWidget);
+      }
       expect(tester.takeException(),isNull);
       final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
       await tester.runAsync(()async{
         final image=await boundary.toImage(pixelRatio:1);
         try{
+          final rgba=(await image.toByteData(format:ui.ImageByteFormat.rawRgba))!;
+          final first=rgba.getUint32(0);
+          var nonUniform=false;
+          for(var i=4;i<rgba.lengthInBytes;i+=4) {
+            if(rgba.getUint32(i)!=first) {nonUniform=true;break;}
+          }
+          expect(nonUniform,isTrue,reason:'Blank capture: $prefix-$id');
           final data=(await image.toByteData(format:ui.ImageByteFormat.png))!;
           final folder=Directory('build/canvas-qa')..createSync(recursive:true);
           File('${folder.path}/$prefix-$id.png').writeAsBytesSync(data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
