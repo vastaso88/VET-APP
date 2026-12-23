@@ -31,10 +31,10 @@ void main() {
           find.descendant(of: find.byType(AppCard), matching: find.byType(Material)).first,
         );
 
-    testWidgets('white and round; a visible edge only when it opens something', (tester) async {
+    testWidgets('warm surface and rounded; a visible edge only when it opens something', (tester) async {
       await tester.pumpWidget(_app(const AppCard(child: Text('letta'))));
       var shape = of(tester).shape! as RoundedRectangleBorder;
-      expect(of(tester).color, AppColors.surfaceElevated);
+      expect(of(tester).color, AppColors.surface);
       expect(shape.borderRadius, BorderRadius.circular(AppRadii.large));
       expect(shape.side.color, AppColors.border);
       expect(of(tester).elevation, 0);

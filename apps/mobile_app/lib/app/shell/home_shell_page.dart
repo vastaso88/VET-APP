@@ -344,7 +344,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
             ValueListenableBuilder<int>(
               valueListenable: _homePages.depth,
               builder: (context, depth, _) => _StatusBarStrip(
-                petrol: _currentIndex == 0 && depth <= 1,
+                petrol: false,
               ),
             ),
             Expanded(

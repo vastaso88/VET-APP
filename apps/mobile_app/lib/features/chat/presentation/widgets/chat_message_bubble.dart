@@ -42,8 +42,8 @@ class ChatMessageBubble extends StatelessWidget {
       fontSize: (AppTextStyles.bodySmall.fontSize ?? 14) * textSize.scale,
     );
     final isUser = message.author == ChatMessageAuthor.user;
-    final backgroundColor = isUser ? AppColors.primary : AppColors.surface;
-    final foregroundColor = isUser ? AppColors.onPrimary : AppColors.text;
+    final backgroundColor = isUser ? AppColors.primarySoft : AppColors.surface;
+    final foregroundColor = AppColors.text;
     final showAiDisclosure = !isUser && message.aiGenerated;
 
     final sender = isUser ? context.l10n.chatSenderYou : context.l10n.chatSenderAssistant;
@@ -62,7 +62,9 @@ class ChatMessageBubble extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
                 color: backgroundColor,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
+                borderRadius: isUser
+                    ? const BorderRadius.only(topLeft: Radius.circular(21), topRight: Radius.circular(21), bottomLeft: Radius.circular(21), bottomRight: Radius.circular(4))
+                    : BorderRadius.circular(16),
                 border: isUser ? null : Border.all(color: AppColors.border),
               ),
               child: Column(
@@ -107,14 +109,14 @@ class ChatMessageBubble extends StatelessWidget {
                         Text(
                           message.timeLabel,
                           style: AppTextStyles.caption.copyWith(
-                            color: AppColors.onPrimary.withValues(alpha: 0.72),
+                            color: AppColors.mutedText,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Icon(
                           message.isRead ? Icons.done_all_rounded : Icons.done_rounded,
                           size: 14,
-                          color: AppColors.onPrimary.withValues(alpha: 0.8),
+                          color: AppColors.primary,
                         ),
                       ],
                     ),

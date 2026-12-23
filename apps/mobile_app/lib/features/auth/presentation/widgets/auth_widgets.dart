@@ -8,7 +8,6 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/quokka_logo.dart';
 import '../../../language/presentation/widgets/language_selector.dart';
 import '../../../../shared/widgets/app_field.dart';
-import '../../../../shared/widgets/app_card.dart';
 
 const _kAuthContentMaxWidth = 520.0;
 
@@ -66,24 +65,21 @@ class AuthScreenScaffold extends StatelessWidget {
                             : null,
                       ),
                       const SizedBox(height: AppSpacing.xl),
-                      AppCard(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.xl),
+                      Center(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const QuokkaHeadTile(size: 64),
-                            const SizedBox(height: AppSpacing.md),
-                            Text(title,
-                                style: AppTextStyles.display
-                                    .copyWith(fontSize: 28)),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(subtitle, style: AppTextStyles.body),
-                            const SizedBox(height: AppSpacing.xl),
-                            child,
+                            const QuokkaHeadTile(size: 90),
+                            const SizedBox(height: 18),
+                            Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 33)),
+                            const SizedBox(height: 10),
+                            Text(subtitle, textAlign: TextAlign.center, style: AppTextStyles.body),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 24),
+                      child,
+
                     ],
                   ),
                 ),

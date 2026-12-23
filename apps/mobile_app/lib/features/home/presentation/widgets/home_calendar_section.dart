@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
@@ -49,6 +48,7 @@ class HomeCalendarSection extends StatelessWidget {
     required this.now,
     required this.onRetry,
     required this.onOpenReminders,
+    this.showSchedule = true,
   });
 
   /// What there is, once read; null while nothing has been read yet (the
@@ -61,6 +61,7 @@ class HomeCalendarSection extends StatelessWidget {
   final DateTime now;
   final VoidCallback onRetry;
   final VoidCallback onOpenReminders;
+  final bool showSchedule;
 
   @override
   Widget build(BuildContext context) {
@@ -129,8 +130,10 @@ class HomeCalendarSection extends StatelessWidget {
               weekStartDay: layout.weekStartDay,
               today: today,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _TodayPanel(reminders: data.todayOpen),
+            if (showSchedule) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _TodayPanel(reminders: data.todayOpen),
+            ],
           ],
         ),
       ),
@@ -241,7 +244,7 @@ class HomeDayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final markSize = DayMark.sizeOf(context);
     final ink = isToday
-        ? AppColors.surface
+        ? (AppColors.isDark ? AppColors.onPrimary : AppColors.surface)
         : isPast
             ? AppColors.mutedText
             : AppColors.text;
@@ -254,12 +257,12 @@ class HomeDayChip extends StatelessWidget {
           : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         margin: const EdgeInsets.symmetric(horizontal: 1),
         decoration: isToday
             ? BoxDecoration(
                 color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppRadii.medium),
+                borderRadius: BorderRadius.circular(22),
               )
             : null,
         child: Column(
@@ -272,7 +275,7 @@ class HomeDayChip extends StatelessWidget {
                 style: AppTextStyles.bodySmall.copyWith(
                   fontSize: 13,
                   height: 1.3,
-                  color: isToday ? AppColors.surface : null,
+                  color: isToday ? (AppColors.isDark ? AppColors.onPrimary : AppColors.surface) : null,
                 ),
               ),
             Text(
@@ -299,11 +302,24 @@ class HomeDayChip extends StatelessWidget {
   }
 }
 
+/// The atlas agenda is separate from the calendar strip on the daily page.
+class HomeAgendaRows extends StatelessWidget {
+  const HomeAgendaRows({super.key, required this.today, required this.onOpenReminder, required this.onOpenAll});
+  final HomeToday today;
+  final ValueChanged<ReminderEntry> onOpenReminder;
+  final VoidCallback onOpenAll;
+
+  @override
+  Widget build(BuildContext context) => _TodayPanel(reminders: today.todayOpen, onOpenReminder: onOpenReminder, onOpenAll: onOpenAll);
+}
+
 /// "Oggi" and its activities, the ones with a time in order of time.
 class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({required this.reminders});
+  const _TodayPanel({required this.reminders, this.onOpenReminder, this.onOpenAll});
 
   final List<ReminderEntry> reminders;
+  final ValueChanged<ReminderEntry>? onOpenReminder;
+  final VoidCallback? onOpenAll;
 
   /// More than these open with the calendar.
   static const _shown = 5;
@@ -318,8 +334,8 @@ class _TodayPanel extends StatelessWidget {
       key: const ValueKey('home-today'),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.secondarySoft,
-        borderRadius: BorderRadius.circular(AppRadii.medium),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -341,9 +357,25 @@ class _TodayPanel extends StatelessWidget {
           ],
           for (final reminder in ordered.take(_shown)) ...[
             const SizedBox(height: AppSpacing.xs),
-            _TodayRow(reminder: reminder),
+            if (onOpenReminder == null)
+              _TodayRow(reminder: reminder)
+            else
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => onOpenReminder!(reminder),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+                    child: _TodayRow(reminder: reminder),
+                  ),
+                ),
+              ),
           ],
-          if (extra > 0) ...[
+          if (extra > 0 && onOpenAll != null)
+            TextButton(onPressed: onOpenAll, child: Text('+$extra'))
+          else if (extra > 0) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
               '+$extra',

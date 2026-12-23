@@ -133,13 +133,14 @@ class AppTheme {
         centerTitle: false,
         iconTheme: IconThemeData(color: p.secondaryText),
         actionsIconTheme: IconThemeData(color: p.secondaryText),
-        titleTextStyle: title,
+        titleTextStyle: title.copyWith(fontSize: 24),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: p.surfaceElevated,
+        backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: p.secondarySoft,
+        indicatorColor: p.secondaryMid,
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       dividerTheme: DividerThemeData(
         color: p.border,
@@ -225,6 +226,11 @@ class AppTheme {
         errorBorder: _fieldBorder(p.danger, 2),
         focusedErrorBorder: _fieldBorder(p.danger, 2),
       ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surface,
+        modalBackgroundColor: p.surface,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      ),
       cardTheme: CardThemeData(
         color: p.surface,
         elevation: 0,
@@ -233,7 +239,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.xl),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: p.border),
         ),
       ),

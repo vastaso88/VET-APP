@@ -359,7 +359,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
               children: [
                 Expanded(child: tiles[i]),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(child: tiles[i + 1]),
+                Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink()),
               ],
             ),
           ),
@@ -396,42 +396,38 @@ class _CategoryTile extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       onTap: onTap,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 52,
+            height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.secondarySoft,
               borderRadius: BorderRadius.circular(AppRadii.medium),
             ),
-            child: Icon(icon, size: 20, color: AppColors.secondaryStrong),
+            child: Icon(icon, size: 28, color: AppColors.secondaryStrong),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
+          const SizedBox(height: AppSpacing.sm),
+          Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
+                  style: AppTextStyles.body.copyWith(
                     color: AppColors.text,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   countText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.caption,
                 ),
               ],
             ),
-          ),
         ],
       ),
     );

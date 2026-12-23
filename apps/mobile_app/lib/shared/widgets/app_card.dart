@@ -56,7 +56,7 @@ class AppCard extends StatelessWidget {
       width: selected ? 2 : 1,
     );
     final card = Material(
-      color: AppColors.surfaceElevated,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.large),
         side: dashed ? BorderSide.none : side,

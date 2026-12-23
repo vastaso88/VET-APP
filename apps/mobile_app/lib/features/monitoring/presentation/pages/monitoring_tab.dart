@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -435,14 +436,15 @@ class _CurrentWeightCard extends StatelessWidget {
       child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.monitoringCurrentWeight,
-                    style: AppTextStyles.caption),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg),
-                  key: const ValueKey('current-weight'),
-                  style: AppTextStyles.display,
-                ),
+                Row(children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l10n.monitoringCurrentWeight, style: AppTextStyles.caption),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg), key: const ValueKey('current-weight'), style: AppTextStyles.display),
+                  ])),
+                  const SizedBox(width: 8),
+                  const CanvasArtwork(CanvasArt.scale, size: 76),
+                ]),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.monitoringMeasuredOn(

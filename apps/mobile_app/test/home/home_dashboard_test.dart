@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
@@ -11,6 +14,8 @@ import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_demo_store.dart';
 import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
@@ -23,6 +28,8 @@ import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
+import '../design_system/real_fonts.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
@@ -151,7 +158,8 @@ void _seedPets(List<PetProfile> pets) {
 }
 
 Widget _app(Widget page, {Locale locale = const Locale('it')}) => MaterialApp(
-      theme: AppTheme.light(),
+      debugShowCheckedModeBanner: false,
+      theme: AppColors.isDark ? AppTheme.dark() : AppTheme.light(),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -243,8 +251,68 @@ void main() {
     ChatDemoStore.instance.reset();
   });
 
+  if (const bool.fromEnvironment('QUOKKA_VISUAL_CAPTURE')) {
+    testWidgets('capture real Canvas pages at 390x824 in light and dark', (tester) async {
+      _size(tester, const Size(390, 824));
+      await tester.runAsync(() async {
+        await loadBundledAppFonts();
+        // Widget tests otherwise use an empty replacement glyph for Material icons.
+        const fontPath = String.fromEnvironment('QUOKKA_VISUAL_MATERIAL_FONT');
+        expect(fontPath, isNotEmpty);
+        final bytes = await File(fontPath).readAsBytes();
+        await (FontLoader('MaterialIcons')
+              ..addFont(Future.value(bytes.buffer.asByteData(bytes.offsetInBytes, bytes.lengthInBytes))))
+            .load();
+      });
+      _seedPets([_lilla, _ciuffo]);
+      Future<void> capture(String name, Widget page) async {
+        const key = ValueKey('canvas-render');
+        await tester.pumpWidget(RepaintBoundary(key: key, child: page));
+        await _load(tester);
+        // Allow asynchronous asset decoding before taking the real widget image.
+        await tester.runAsync(() async => Future<void>.delayed(const Duration(milliseconds: 150)));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1);
+          try {
+            final data = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+            final folder = Directory('build/canvas-qa')..createSync(recursive: true);
+            File('${folder.path}/$name.png').writeAsBytesSync(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+          } finally {
+            image.dispose();
+          }
+        });
+      }
+      for (final (name, palette) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
+        AppColors.use(palette);
+        await capture('$name-home', _home());
+        await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards())));
+        await capture('$name-pets', _app(const PetsListPage()));
+        await capture('$name-profile', _app(PetDetailPage(pet: _lilla)));
+        await capture('$name-settings', _app(const SettingsPage()));
+        await capture('$name-login', _app(const LoginPage()));
+      }
+      AppColors.use(AppPalette.light);
+    });
+  }
+
+  testWidgets('Canvas family selector scopes agenda to the chosen animal', (tester) async {
+    _size(tester, _tall);
+    _seedPets([_lilla, _ciuffo]);
+    await tester.pumpWidget(_home());
+    await _load(tester);
+    await _tap(tester, find.byKey(const ValueKey('canvas-home-family-picker')));
+    await _tap(tester, find.descendant(of: find.byType(PopupMenuItem<String>), matching: find.text('Ciuffo')));
+    final card = find.byKey(const ValueKey('home-now'));
+    expect(find.descendant(of: card, matching: find.text('Visita di controllo')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('Spazzolata')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   group('sections', () {
-    testWidgets('header, animals, Chiedi a Quokka, Adesso, calendar, news: in this order',
+    testWidgets('Canvas: heading, calendar, next reminder, chat, news, animal profiles',
         (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
@@ -254,12 +322,12 @@ void main() {
       final tops = [
         for (final text in [
           'Buongiorno',
-          'I tuoi animali',
-          'Chiedi a Quokka',
-          'Adesso',
           'Il tuo calendario',
+          'Adesso',
+          'Chiedi a Quokka',
           'Curiosità per i tuoi animali',
           'Scopri altre notizie',
+          'I tuoi animali',
         ])
           tester.getTopLeft(find.text(text)).dy,
       ];
@@ -315,16 +383,11 @@ void main() {
       );
       final band = tester.widget<Container>(header);
       final decoration = band.decoration! as BoxDecoration;
-      expect(decoration.color, AppColors.brandDeep);
-      expect(
-        decoration.borderRadius,
-        const BorderRadius.vertical(bottom: Radius.circular(36)),
-      );
+      expect(decoration.color, AppColors.background);
+      expect(decoration.borderRadius, isNull);
       // The band spans the whole width; the quokka is there, but not read out.
       expect(tester.getSize(header).width, _tall.width);
-      final logo = find.descendant(of: header, matching: find.byType(QuokkaLogo));
-      expect(logo, findsOneWidget);
-      expect(tester.getSize(logo).width, 72);
+      expect(find.byKey(const ValueKey('canvas-home-family-picker')), findsOneWidget);
     });
 
     testWidgets('nothing today, all done, or not read: what the line says', (tester) async {
@@ -349,15 +412,15 @@ void main() {
       expect(find.byKey(const ValueKey('home-header-today')), findsNothing);
     });
 
-    testWidgets('the cards rise over the band\'s rounded bottom', (tester) async {
+    testWidgets('the calendar starts below the neutral daily masthead', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla]);
       await tester.pumpWidget(_home());
       await _load(tester);
 
       final bandBottom = tester.getBottomLeft(find.byKey(const ValueKey('home-header'))).dy;
-      final cardTop = tester.getTopLeft(find.byKey(const ValueKey('home-pets-card'))).dy;
-      expect(bandBottom - cardTop, 36);
+      final calendarTop = tester.getTopLeft(find.byType(HomeCalendarSection)).dy;
+      expect(calendarTop, greaterThanOrEqualTo(bandBottom));
     });
   });
 
@@ -380,7 +443,7 @@ void main() {
       );
       expect(((ring.decoration! as BoxDecoration).border! as Border).top.color, AppIdentityColors.amber);
       expect(tester.widget<Container>(card).decoration, isA<BoxDecoration>());
-      expect((tester.widget<Container>(card).decoration! as BoxDecoration).color, AppColors.primary);
+      expect((tester.widget<Container>(card).decoration! as BoxDecoration).color, AppColors.secondarySoft);
       expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
           greaterThanOrEqualTo(48));
     });

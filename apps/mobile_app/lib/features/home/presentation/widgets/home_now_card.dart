@@ -3,8 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
-import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/domain/pet_models.dart';
@@ -47,88 +45,35 @@ class HomeNowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ink = AppColors.onPrimary;
+    final ink = AppColors.text;
     return Container(
       key: const ValueKey('home-now'),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.homeNowTitle,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: ink,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ),
-              ),
-              if (totalToday > 0)
-                HomeTodayProgressRing(done: doneToday, total: totalToday, colour: ink),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              // A paper disc behind the ring keeps the animal's colour apart
-              // from the accent ground.
-              Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-                child: PetRingAvatar(pet: pet, size: _faceSize),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      reminder.title,
-                      key: const ValueKey('home-now-title'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.title.copyWith(fontSize: 19, color: ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${_when(context)} · ${pet.name}',
-                      key: const ValueKey('home-now-when'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall.copyWith(color: ink),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          FilledButton.icon(
-            key: const ValueKey('home-now-done'),
-            onPressed: onDone,
-            style: FilledButton.styleFrom(
-              backgroundColor: ink,
-              foregroundColor: AppColors.primary,
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.medium)),
-              textStyle: AppTextStyles.button.copyWith(fontSize: 17),
-            ),
-            icon: const Icon(Icons.check_rounded),
-            label: Text(l10n.homeNowDone),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.borderStrong)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          if (totalToday > 0) ...[
+            HomeTodayProgressRing(done: doneToday, total: totalToday, colour: AppColors.primary),
+            const SizedBox(width: 14),
+          ],
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,children:[
+            Semantics(header: true, child: Text(l10n.homeNowTitle, style: AppTextStyles.bodySmall)),
+            const SizedBox(height: 4),
+            Text(reminder.title, key: const ValueKey('home-now-title'), style: AppTextStyles.heading.copyWith(color: ink)),
+            const SizedBox(height: 4),
+            Text('${_when(context)} · ${pet.name}', key: const ValueKey('home-now-when'), style: AppTextStyles.bodySmall),
+          ])),
+          const SizedBox(width: 8),
+          PetRingAvatar(pet: pet, size: _faceSize),
+        ]),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const ValueKey('home-now-done'),
+          onPressed: onDone,
+          icon: const Icon(Icons.check_rounded),
+          label: Text(l10n.homeNowDone),
+        ),
+      ]),
     );
   }
 }
@@ -147,7 +92,7 @@ class HomeTodayProgressRing extends StatelessWidget {
   final int total;
   final Color colour;
 
-  static const size = 44.0;
+  static const size = 72.0;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +119,7 @@ class HomeTodayProgressRing extends StatelessWidget {
                   maxLines: 1,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: colour,
-                    fontSize: 13,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     height: 1,
                   ),
@@ -196,7 +141,7 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 4.0;
+    const stroke = 7.0;
     final rect = Offset.zero & size;
     final arc = rect.deflate(stroke / 2);
     final track = Paint()

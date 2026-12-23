@@ -47,6 +47,8 @@ jobs:
       - name: Feature names follow the shared glossary
         run: python ../../scripts/i18n/glossary.py check
       - run: flutter analyze
+      - name: Check Canvas navigation and accessibility regressions
+        run: flutter test test/home/home_dashboard_test.dart test/billing/cancel_subscription_test.dart test/reminders/reminders_pages_split_test.dart
       - run: flutter test
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
@@ -67,6 +69,47 @@ jobs:
             *) flavor=prod ;;
           esac
           flutter build apk --debug --flavor "$flavor" --android-project-arg=allowDebugSigning=true
+
+  canvas_visual:
+    name: Canvas visual QA
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile_app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.47.6'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Capture actual Canvas screens (light and dark)
+        run: |
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          test -f "$material_font"
+          flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
+            --plain-name 'capture real Canvas pages at 390x824 in light and dark'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quokka-canvas-visual-${{ github.sha }}
+          path: apps/mobile_app/build/canvas-qa/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Visual QA transport for Roberto review
+        if: github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        # Only synthetic widget captures, never customer data or secrets. The
+        # archive remains the canonical QA artifact; log chunks allow reviewers
+        # without an artifact-download session to inspect exactly those PNGs.
+        run: |
+          for png in build/canvas-qa/*.png; do
+            echo "::group::Canvas PNG $(basename "$png")"
+            base64 "$png"
+            echo "::endgroup::"
+          done
 
   quality:
     runs-on: ubuntu-latest
@@ -143,7 +186,7 @@ jobs:
       inputs.distribute_firebase &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/roberto' ||
       github.ref == 'refs/heads/Francesco')
-    needs: [flutter, quality, admin_portal, sql_pglite]
+    needs: [flutter, canvas_visual, quality, admin_portal, sql_pglite]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: firebase-testing
@@ -205,6 +248,27 @@ jobs:
           flutter gen-l10n
           flutter build apk --release --flavor "$ANDROID_FLAVOR" --build-number="$ANDROID_BUILD_NUMBER" \
             --dart-define-from-file="$RUNNER_TEMP/vetapp-distribution/dart-defines.json"
+      - name: Verify the signed package before Firebase upload
+        working-directory: apps/mobile_app
+        env:
+          ANDROID_FLAVOR: ${{ steps.target.outputs.flavor }}
+          EXPECTED_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          case "$ANDROID_FLAVOR" in
+            prod) expected=com.vetapp.vetapp ;;
+            roberto) expected=com.vetapp.vetapp.roberto ;;
+            francesco) expected=com.vetapp.vetapp.francesco ;;
+            *) exit 1 ;;
+          esac
+          apk="build/app/outputs/flutter-apk/app-$ANDROID_FLAVOR-release.apk"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$tools/apksigner" verify --print-certs "$apk"
+          badging="$("$tools/aapt" dump badging "$apk")"
+          [[ "$badging" == *"name='$expected'"* ]]
+          [[ "$badging" == *"versionCode='$EXPECTED_NUMBER'"* ]]
+          sha256sum "$apk"
+          echo "Verified $expected at $GITHUB_SHA"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: quokka-${{ github.ref_name }}-${{ steps.target.outputs.flavor }}-release-${{ inputs.build_number }}
