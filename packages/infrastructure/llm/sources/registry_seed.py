@@ -128,12 +128,12 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://wsava.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.950,
         direct_source_score=0.980,
         veterinary_relevance_score=0.980,
-        evidence_policy="allow_manual_docs",
-        notes="Guideline e position statement di alto valore pratico.",
+        evidence_policy="curated_only",
+        notes=("Solo con permesso (doc 20 §19, riga 29): mai il testo (Normativa, 23/12/2026)."),
     ),
     DomainSeed(
         host="aaha.org",
@@ -141,12 +141,15 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://www.aaha.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.930,
         direct_source_score=0.960,
         veterinary_relevance_score=0.960,
-        evidence_policy="allow_manual_docs",
-        notes="Fonte utile per guideline e standard clinici companion animals.",
+        evidence_policy="curated_only",
+        notes=(
+            "CC BY-NC-ND con PDF «© AAHA»: vale la lettura più restrittiva, mai il testo "
+            "(Normativa, 23/12/2026)."
+        ),
     ),
     DomainSeed(
         host="merckvetmanual.com",
@@ -214,12 +217,15 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://avmajournals.avma.org",
         source_kind="journal",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.960,
         direct_source_score=0.980,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="Fonte diretta primaria per articoli JAVMA e altri journal AVMA.",
+        evidence_policy="curated_only",
+        notes=(
+            "Classe c (doc 20 §19, riga 33): gli articoli aperti passano uno per uno dalla "
+            "strada A, non dal permesso all’host (Normativa, 23/12/2026)."
+        ),
     ),
     # Repositioning (docs/product/11 §4, 2.4): the bodies whose positions
     # on behaviour, welfare and owners' duties the chat prefers. Official
@@ -258,13 +264,15 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://icatcare.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.920,
         direct_source_score=0.950,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="ISFM guidelines (feline environmental needs, cat friendly care) and owner "
-        "information on cat behaviour and welfare.",
+        evidence_policy="curated_only",
+        notes=(
+            "Solo fatti con parole nostre e il collegamento (V-F/B2 nel file di ammissione), mai "
+            "il testo (Normativa, 23/12/2026)."
+        ),
     ),
     DomainSeed(
         host="fve.org",
@@ -272,13 +280,12 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://fve.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.930,
         direct_source_score=0.950,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="Federation of Veterinarians of Europe: position papers (responsible pet "
-        "ownership, identification, welfare).",
+        evidence_policy="curated_only",
+        notes=("Testi con diritti riservati (doc 20 §8.1): mai il testo (Normativa, 23/12/2026)."),
     ),
     DomainSeed(
         host="fecava.org",
@@ -286,13 +293,12 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://www.fecava.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.920,
         direct_source_score=0.950,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="Federation of European Companion Animal Veterinary Associations: position "
-        "papers and owner leaflets (breeding, welfare, responsible ownership).",
+        evidence_policy="curated_only",
+        notes=("Testi con diritti riservati (doc 20 §8.1): mai il testo (Normativa, 23/12/2026)."),
     ),
     DomainSeed(
         host="rspca.org.uk",
@@ -300,13 +306,15 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://www.rspca.org.uk",
         source_kind="other",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.880,
         direct_source_score=0.900,
         veterinary_relevance_score=0.850,
-        evidence_policy="allow_manual_docs",
-        notes="Welfare charity: the five welfare needs and species care guidance for "
-        "owners (owner-facing, not peer-reviewed).",
+        evidence_policy="curated_only",
+        notes=(
+            "Solo fatti con parole nostre e il collegamento (V-F/B2 nel file di ammissione), mai "
+            "il testo (Normativa, 23/12/2026)."
+        ),
     ),
     DomainSeed(
         host="salute.gov.it",
@@ -328,13 +336,15 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://www.fnovi.it",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.930,
         direct_source_score=0.930,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="Federazione Nazionale Ordini Veterinari Italiani: positions of the "
-        "profession, owner information.",
+        evidence_policy="curated_only",
+        notes=(
+            "Nessuna licenza per il testo: solo l’elenco delle lettere di permesso (Normativa, "
+            "23/12/2026)."
+        ),
     ),
     DomainSeed(
         host="eur-lex.europa.eu",

@@ -530,12 +530,12 @@ values
         'https://wsava.org',
         'association',
         false,
-        true,
+        false,
         0.950,
         0.980,
         0.980,
-        'allow_manual_docs',
-        'Guideline e position statement di alto valore pratico.'
+        'curated_only',
+        'Solo con permesso (doc 20 §19, riga 29): mai il testo (Normativa, 23/12/2026).'
     ),
     (
         'aaha.org',
@@ -543,12 +543,12 @@ values
         'https://www.aaha.org',
         'association',
         false,
-        true,
+        false,
         0.930,
         0.960,
         0.960,
-        'allow_manual_docs',
-        'Fonte utile per guideline e standard clinici companion animals.'
+        'curated_only',
+        'CC BY-NC-ND con PDF «© AAHA»: vale la lettura più restrittiva, mai il testo (Normativa, 23/12/2026).'
     ),
     (
         'merckvetmanual.com',
@@ -569,12 +569,12 @@ values
         'https://avmajournals.avma.org',
         'journal',
         false,
-        true,
+        false,
         0.960,
         0.980,
         0.950,
-        'allow_manual_docs',
-        'Fonte diretta primaria per articoli JAVMA e altri journal AVMA.'
+        'curated_only',
+        'Classe c (doc 20 §19, riga 33): gli articoli aperti passano uno per uno dalla strada A, non dal permesso all’host (Normativa, 23/12/2026).'
     )
 on conflict (host) do update
 set
@@ -1020,3 +1020,23 @@ set allowed_for_direct_ingest = false,
     updated_at = now()
 where host in ('esvce.org', 'avsab.org')
   and (allowed_for_direct_ingest or evidence_policy <> 'curated_only');
+
+-- Otto host senza permesso sul testo (basi decise da Normativa, 23/12/2026). Idempotente.
+update ai.trusted_source_domains d
+set allowed_for_direct_ingest = false,
+    evidence_policy = 'curated_only',
+    notes = v.note,
+    updated_at = now()
+from (values
+    ('icatcare.org', 'Solo fatti con parole nostre e il collegamento (V-F/B2 nel file di ammissione), mai il testo (Normativa, 23/12/2026).'),
+    ('rspca.org.uk', 'Solo fatti con parole nostre e il collegamento (V-F/B2 nel file di ammissione), mai il testo (Normativa, 23/12/2026).'),
+    ('fve.org', 'Testi con diritti riservati (doc 20 §8.1): mai il testo (Normativa, 23/12/2026).'),
+    ('fecava.org', 'Testi con diritti riservati (doc 20 §8.1): mai il testo (Normativa, 23/12/2026).'),
+    ('wsava.org', 'Solo con permesso (doc 20 §19, riga 29): mai il testo (Normativa, 23/12/2026).'),
+    ('aaha.org', 'CC BY-NC-ND con PDF «© AAHA»: vale la lettura più restrittiva, mai il testo (Normativa, 23/12/2026).'),
+    ('fnovi.it', 'Nessuna licenza per il testo: solo l’elenco delle lettere di permesso (Normativa, 23/12/2026).'),
+    ('avmajournals.avma.org', 'Classe c (doc 20 §19, riga 33): gli articoli aperti passano uno per uno dalla strada A, non dal permesso all’host (Normativa, 23/12/2026).')
+) as v(host, note)
+where d.host = v.host
+  and (d.allowed_for_direct_ingest or d.evidence_policy <> 'curated_only'
+       or d.notes is distinct from v.note);
