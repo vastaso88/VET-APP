@@ -39,7 +39,7 @@ def _register(folder: Path) -> list[dict[str, str]]:
 
 
 CASES = [
-    ("www.garanteprivacy.it", "garanteprivacy.it", datetime(2027, 1, 23, tzinfo=UTC)),
+    ("www.garanteprivacy.it", "www.garanteprivacy.it", datetime(2027, 1, 23, tzinfo=UTC)),
     ("dati.comune.milano.it", "dati.comune.milano.it", datetime(2027, 1, 22, tzinfo=UTC)),
 ]
 
@@ -63,11 +63,10 @@ def test_refused_before_the_day_then_once_and_written_in_the_register(
         "host": entry,
         "nota": "riprova manuale",
     }
-    for again in (host, f"https://www.{entry}/robots.txt"):
-        with pytest.raises(turno.HostRefusedError, match="già stata fatta"):
-            turns.manual_retry(turno.host_of(again))
+    with pytest.raises(turno.HostRefusedError, match="già stata fatta"):
+        turns.manual_retry(host)
     # the line stays: an ordinary turn is still refused
-    assert entry in PAUSED_HOSTS
+    assert external_hosts.paused_entry(entry) in PAUSED_HOSTS
     with pytest.raises(turno.HostRefusedError):
         turns.reserve(host)
     # and the memory of the retry holds even if one of the two files is lost
@@ -79,10 +78,10 @@ def test_refused_before_the_day_then_once_and_written_in_the_register(
 def test_the_retry_keeps_the_shared_turn(tmp_path: Path) -> None:
     turns, clock = _turns(tmp_path, datetime(2027, 2, 1, tzinfo=UTC))
     turns.reserve("other.example.org")
-    _, waited = turns.manual_retry("garanteprivacy.it")
+    _, waited = turns.manual_retry("www.garanteprivacy.it")
     assert waited == 5 and clock.slept == [5]
-    turns.done("garanteprivacy.it")
-    assert turns.seconds_to_wait("garanteprivacy.it") == 30
+    turns.done("www.garanteprivacy.it")
+    assert turns.seconds_to_wait("www.garanteprivacy.it") == 30
 
 
 @pytest.mark.parametrize("host", ["overpass-api.de", "www.crufts.org.uk"])
@@ -120,12 +119,32 @@ def test_the_command_says_which_name_to_use(
 
 
 def test_every_manual_retry_is_of_a_paused_host_that_never_restarts_alone() -> None:
-    assert set(MANUAL_RETRY) == set(PAUSED_HOSTS)
-    assert all(PAUSED_HOSTS[host][1] is None for host in MANUAL_RETRY)
+    paused = {host: external_hosts.paused_entry(host) for host in MANUAL_RETRY}
+    assert set(paused.values()) == set(PAUSED_HOSTS)
+    assert all(PAUSED_HOSTS[str(entry)][1] is None for entry in paused.values())
+
+
+@pytest.mark.parametrize(
+    "typed",
+    [
+        "garanteprivacy.it",
+        "www.dati.comune.milano.it",
+        "WWW.garanteprivacy.it",
+        "www.garanteprivacy.it.",
+        "altro.garanteprivacy.it",
+        "https://www.garanteprivacy.it",
+    ],
+)
+def test_another_spelling_is_refused_and_uses_up_nothing(typed: str, tmp_path: Path) -> None:
+    turns, _ = _turns(tmp_path, datetime(2027, 2, 1, tzinfo=UTC))
+    with pytest.raises(turno.HostRefusedError):
+        turns.manual_retry(typed)
+    assert not (tmp_path / "registro.jsonl").exists()
+    assert not (tmp_path / "turno.json").exists()
 
 
 def test_a_free_retry_waits_exactly_zero_with_a_clock_that_moves(tmp_path: Path) -> None:
     ticks = itertools.count(datetime(2027, 2, 1, tzinfo=UTC).timestamp(), 0.001)
     turns = turno.Turns(tmp_path, clock=lambda: next(ticks), jitter=lambda: 0.0)
-    _, waited = turns.manual_retry("garanteprivacy.it")
+    _, waited = turns.manual_retry("www.garanteprivacy.it")
     assert waited == 0

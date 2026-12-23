@@ -111,9 +111,11 @@ class ManualRetry(NamedTuple):
     follow_up_allowed: bool = False
 
 
+# The keys are the exact host names that were blocked: the retry accepts no other spelling.
+# (PAUSED_HOSTS above still covers every subdomain.)
 MANUAL_RETRY: dict[str, ManualRetry] = {
     # robots.txt answered 200 on 22/12/2026, the 403 came from a page (Normativa, 23/12)
-    "garanteprivacy.it": ManualRetry(date(2027, 1, 23), "QuokkaNormativa/0.1", True),
+    "www.garanteprivacy.it": ManualRetry(date(2027, 1, 23), "QuokkaNormativa/0.1", True),
     # the block was on robots.txt itself: nothing else to try
     "dati.comune.milano.it": ManualRetry(date(2027, 1, 22), "QuokkaImport/1.0"),
 }

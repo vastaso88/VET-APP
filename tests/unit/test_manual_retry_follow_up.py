@@ -100,7 +100,7 @@ def test_the_two_steps_in_order_with_the_turn_the_register_and_no_text(
         "riprova manuale: seguito",
         "riprova manuale: esito",
     ]
-    assert {row["host"] for row in rows} == {"garanteprivacy.it"}
+    assert {row["host"] for row in rows} == {HOST}
     assert rows[-1]["intestazione"] == "QuokkaNormativa/0.1" and rows[-1]["codice"] == 200
     out = capsys.readouterr().out
     assert "Codice di risposta: 200" in out and "Tipo di contenuto: text/html" in out
@@ -237,5 +237,5 @@ def test_the_script_does_not_follow_redirects() -> None:
 
 def test_only_the_garante_has_a_follow_up() -> None:
     assert [h for h, plan in external_hosts.MANUAL_RETRY.items() if plan.follow_up_allowed] == [
-        "garanteprivacy.it"
+        HOST
     ]

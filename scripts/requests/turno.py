@@ -34,7 +34,6 @@ from packages.shared.config.external_hosts import (
     MANUAL_RETRY,
     forbidden_path_reason,
     forbidden_reason,
-    paused_entry,
     paused_reason,
 )
 
@@ -196,26 +195,35 @@ class Turns:
             self.sleep(seconds)
         return seconds
 
-    def manual_retry(self, host: str) -> tuple[str, float]:
-        """The one retry by hand of a paused host: returns the name to use and the seconds
-        waited. Only for a host of PAUSED_HOSTS (never a forbidden one), only from its day,
-        only once; written in the register before the request. The line in the list stays."""
+    def _retry_host(self, host: str) -> str:
+        """The exact host of a manual retry, checked before anything is used up."""
         key = host_of(host)
         if listed := forbidden_reason(key):
             raise HostRefusedError(f"{key}: fuori per sempre ({listed}): nessuna riprova")
-        entry = paused_entry(key)
         today = datetime.fromtimestamp(self.clock(), UTC).date()
-        if entry is None or paused_reason(key, today) is None:
+        if paused_reason(key, today) is None:
             raise HostRefusedError(
                 f"{key}: non è fermo, la riprova manuale non serve: usa il comando senza "
                 "--riprova-manuale"
             )
-        if entry not in MANUAL_RETRY:
-            raise HostRefusedError(f"{key}: nel codice non c'è una data per la riprova manuale")
-        first_day, name, _ = MANUAL_RETRY[entry]
-        if today < first_day:
+        if host not in MANUAL_RETRY:
+            exact = ", ".join(MANUAL_RETRY)
             raise HostRefusedError(
-                f"{key}: la riprova manuale è permessa dal {first_day:%d/%m/%Y}, non prima"
+                f"«{host}» non è un nome ammesso per la riprova: scrivilo esattamente così: "
+                f"{exact}. Niente di consumato"
+            )
+        return host
+
+    def manual_retry(self, host: str) -> tuple[str, float]:
+        """The one retry by hand of a paused host: returns the name to use and the seconds
+        waited. Only for a host of MANUAL_RETRY written exactly, only from its day, only
+        once; written in the register before the request. The line in the list stays."""
+        entry = self._retry_host(host)
+        key = host_of(entry)
+        first_day, name, _ = MANUAL_RETRY[entry]
+        if datetime.fromtimestamp(self.clock(), UTC).date() < first_day:
+            raise HostRefusedError(
+                f"{entry}: la riprova manuale è permessa dal {first_day:%d/%m/%Y}, non prima"
             )
         with self._locked() as state:
             used = f"riprova:{entry}"
@@ -240,20 +248,18 @@ class Turns:
         text = url.strip()
         parts = urlsplit(text)
         key = host_of(text)
+        entry = parts.netloc.lower()
         if parts.scheme != "https" or not key:
             raise HostRefusedError(f"{url}: serve l'indirizzo intero della pagina, con https://")
         if listed := forbidden_reason(key) or forbidden_path_reason(text):
             raise HostRefusedError(f"{key}: fuori per sempre ({listed}): nessuna riprova")
-        entry = paused_entry(key)
-        if entry is None or entry not in MANUAL_RETRY:
-            raise HostRefusedError(f"{key}: non ha una riprova manuale in corso")
+        if entry not in MANUAL_RETRY:
+            raise HostRefusedError(f"{entry}: non ha una riprova manuale in corso")
         plan = MANUAL_RETRY[entry]
         if not plan.follow_up_allowed:
             raise HostRefusedError(
                 f"{key}: per questo sito la riprova è solo robots.txt, niente seguito"
             )
-        if key != entry:
-            raise HostRefusedError(f"{key}: il seguito va sullo stesso sito del primo passo")
         with self._locked() as state:
             first = self._rows(entry, MANUAL_NOTE)
             if not first:
@@ -285,8 +291,8 @@ class Turns:
 
     def manual_outcome(self, host: str, code: int | str, challenged: bool, **more: str) -> None:
         """What the site answered to a step of the retry: metadata only."""
-        entry = paused_entry(host_of(host))
-        if entry is None or entry not in MANUAL_RETRY:
+        entry = host
+        if entry not in MANUAL_RETRY:
             return
         with self._locked():
             self._write_row(
@@ -298,6 +304,11 @@ class Turns:
                 verifica=challenged,
                 **more,
             )
+
+    def register(self, name: str, host: str, note: str, **more: object) -> None:
+        """One line of metadata in the register of the manual requests."""
+        with self._locked():
+            self._write_row(self.clock(), name, host, note, **more)
 
     def _rows(self, entry: str, note: str) -> list[dict[str, object]]:
         register = self.folder / REGISTER_NAME
@@ -364,7 +375,7 @@ def main(argv: list[str] | None = None, turns: Turns | None = None) -> int:
                 f"richiesta a quell'indirizzo, con il nome {name}."
             )
         elif args.riprova_manuale:
-            name, waited = turns.manual_retry(host)
+            name, waited = turns.manual_retry(args.host)
             print(
                 f"[turno] {host}: riprova manuale (atteso {waited:.0f} s). Una sola richiesta, "
                 f"robots.txt, con il nome {name}. La riga in PAUSED_HOSTS resta."

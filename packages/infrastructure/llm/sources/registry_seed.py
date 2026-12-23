@@ -230,13 +230,13 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://esvce.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.930,
         direct_source_score=0.960,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="European Society of Veterinary Clinical Ethology: position statements "
-        "(dominance, punishment, behavioural medicine).",
+        evidence_policy="curated_only",
+        # Normativa, 23/12/2026: class B1, facts only in our words; the text stays R.
+        notes="Classe B1: solo fatti con parole nostre e il collegamento, mai il testo.",
     ),
     DomainSeed(
         host="avsab.org",
@@ -244,13 +244,13 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         base_url="https://avsab.org",
         source_kind="association",
         discovery_only=False,
-        allowed_for_direct_ingest=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.930,
         direct_source_score=0.960,
         veterinary_relevance_score=0.950,
-        evidence_policy="allow_manual_docs",
-        notes="American Veterinary Society of Animal Behavior: position statements on "
-        "humane training, puppy socialization, dominance.",
+        evidence_policy="curated_only",
+        # Normativa, 23/12/2026: class B1, facts only in our words; the text stays R.
+        notes="Classe B1: solo fatti con parole nostre e il collegamento, mai il testo.",
     ),
     DomainSeed(
         host="icatcare.org",

@@ -1008,3 +1008,15 @@ revoke all on function public.admin_scientific_catalog(integer)
     from public, anon, authenticated;
 grant execute on function public.admin_scientific_catalog(integer)
     to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Classe B1 (Normativa, 23/12/2026): di questi siti si usano solo i fatti, con parole nostre
+-- e il collegamento; il testo resta R. Le righe scritte dal seed vanno allineate. Idempotente.
+-- ---------------------------------------------------------------------------
+update ai.trusted_source_domains
+set allowed_for_direct_ingest = false,
+    evidence_policy = 'curated_only',
+    notes = 'Classe B1: solo fatti con parole nostre e il collegamento, mai il testo.',
+    updated_at = now()
+where host in ('esvce.org', 'avsab.org')
+  and (allowed_for_direct_ingest or evidence_policy <> 'curated_only');
