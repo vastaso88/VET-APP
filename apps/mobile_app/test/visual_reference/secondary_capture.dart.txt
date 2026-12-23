@@ -114,6 +114,11 @@ import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 import 'package:vet_app_mobile/app/splash/splash_page.dart';
 import 'package:vet_app_mobile/features/dog_walks/domain/walk_session.dart';
 import 'package:vet_app_mobile/features/dog_walks/data/dog_walks_repository.dart';
+import 'package:vet_app_mobile/features/dog_walks/data/active_walk_controller.dart';
+import 'package:vet_app_mobile/features/dog_walks/domain/gps_fix.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/pages/active_walk_page.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/walk_control_sheet.dart';
+import 'package:vet_app_mobile/shared/config/app_runtime_config_loader.dart';
 import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_result_view.dart';
 import 'package:vet_app_mobile/shared/auth/current_owner.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/pages/walk_detail_page.dart';
@@ -546,6 +551,8 @@ void main(){
         if(prefix=='light') ('switch',()=>homeState([game,brush]),0),
         ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3),1),
         ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
+        ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
   ];
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
@@ -568,6 +575,20 @@ void main(){
             petId:nina.id,status:WalkStatus.completed,startedAt:visualDate.subtract(const Duration(days:2)),
             endedAt:visualDate.subtract(const Duration(days:2,hours:-1)),distanceMeters:4800,durationSeconds:3600));
         }
+      }
+      if (id == 'live' || id == 'control') {
+        // Recover a synthetic walk; no GPS, camera, permission prompts or backend.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final controller=ActiveWalkController.instance;
+        final started=DateTime.now().subtract(const Duration(minutes:52,seconds:18));
+        await controller.recoverInterrupted(WalkSession(
+          id:'canvas-$id',ownerId:walk.ownerId,petId:nina.id,startedAt:started,
+          status:WalkStatus.inProgress,distanceMeters:2400,
+          route:[for(var i=0;i<walk.route.length;i++)
+            RoutePoint(coordinates:walk.route[i].coordinates,recordedAt:started.add(Duration(minutes:i*12)))],
+        ),positionStream:const Stream<GpsFix>.empty());
+        addTearDown(() async { if(controller.isActive) await controller.stop(); });
+        expect(controller.isActive,isTrue);
       }
       final repository=RemindersRepository();
       for(final reminder in [game,brush,upcoming]){
@@ -621,6 +642,15 @@ void main(){
           expect(find.byType(BottomSheet),findsOneWidget);
         } else {
           expect(find.byType(Dialog),findsWidgets);
+        }
+      }
+      if (id == 'live' || id == 'control') {
+        expect(find.byType(ActiveWalkPage),findsOneWidget);
+        expect(ActiveWalkController.instance.isActive,isTrue);
+        if(id=='control') {
+          unawaited(showWalkControlSheet(tester.element(find.byType(ActiveWalkPage)),pet:nina));
+          for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+          expect(find.byType(BottomSheet),findsOneWidget);
         }
       }
       if (id == 'switch') {
@@ -720,6 +750,7 @@ void main(){
         }finally{image.dispose();}
       });
       await tester.pumpWidget(const SizedBox());
+      if (id == 'live' || id == 'control') await ActiveWalkController.instance.stop();
       PetDemoStore.instance..debugOwnerId=null..debugFetchRows=null..reset();
       ChatDemoStore.instance.reset();
     });

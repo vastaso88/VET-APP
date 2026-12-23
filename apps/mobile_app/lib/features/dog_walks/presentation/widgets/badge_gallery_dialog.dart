@@ -5,6 +5,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/page_header.dart';
 import '../../domain/badges.dart';
 import '../../domain/walk_session.dart';
 
@@ -26,13 +27,7 @@ class _BadgeCatalogEntry {
   final String Function(AppLocalizations l10n) description;
 }
 
-/// All 13 badges evaluateBadges can award (badges.dart): the owner's
-/// requested 12 (Prima passeggiata, 1/5/10/50 km, 30 min, 1 ora, 7 giorni
-/// di fila, alba, notte, 10/50 uscite) plus 100 km and 30 uscite, kept from
-/// the catalog that shipped before this gallery existed - dropping them
-/// would have made a pet that already earned one lose it from view, since
-/// badges are recomputed from walk history rather than stored on their own
-/// (2026-09-29).
+/// All current badge thresholds from evaluateBadges; exact pet-specific matching.
 final List<_BadgeCatalogEntry> _walkBadgeCatalog = [
   _BadgeCatalogEntry(
     idPrefix: firstWalkBadgePrefix,
@@ -76,7 +71,9 @@ final List<_BadgeCatalogEntry> _walkBadgeCatalog = [
     description: (l10n) => l10n.walksBadgeDescNight,
   ),
   _walkCountEntry(10, Icons.looks_one_rounded),
+  _walkCountEntry(30, Icons.looks_3_rounded),
   _walkCountEntry(50, Icons.military_tech_rounded),
+  _walkCountEntry(100, Icons.emoji_events_rounded),
 ];
 
 _BadgeCatalogEntry _kmEntry(int km, IconData icon) => _BadgeCatalogEntry(
@@ -93,7 +90,7 @@ _BadgeCatalogEntry _walkCountEntry(int count, IconData icon) => _BadgeCatalogEnt
       description: (l10n) => l10n.walksBadgeDescWalkCount('$count'),
     );
 
-/// Almost-full-screen gallery of every badge, greyed out until earned
+/// Full-screen gallery of every badge, with explicit locked status
 /// (owner request, 2026-09-29) - reuses evaluateBadges (badges.dart) rather
 /// than any separate persisted "earned" state, since a badge is entirely a
 /// function of [walksForPet]'s stored distance/duration/startedAt fields.
@@ -107,40 +104,38 @@ Future<void> showBadgeGalleryDialog(
   return showDialog<void>(
     context: context,
     builder: (context) {
-      final size = MediaQuery.sizeOf(context);
-      return Dialog(
-        insetPadding:
-            EdgeInsets.symmetric(horizontal: 12, vertical: size.height * 0.05),
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.xl)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+      return Dialog.fullscreen(
+        backgroundColor: AppColors.background,
+        child: SafeArea(
           child: Column(
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text(context.l10n.walksBadgeGalleryTitle, style: AppTextStyles.title)),
-                  IconButton(
-                    tooltip: context.l10n.commonClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
+              PageHeader(title: context.l10n.walksBadgeGalleryTitle, showBack: true),
               Expanded(
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: AppSpacing.md,
-                    crossAxisSpacing: AppSpacing.md,
-                    childAspectRatio: 0.7,
-                  ),
-                  itemCount: _walkBadgeCatalog.length,
-                  itemBuilder: (context, index) {
-                    final entry = _walkBadgeCatalog[index];
-                    final isEarned = earned.contains('${entry.idPrefix}$petId');
-                    return _BadgeTile(entry: entry, earned: isEarned);
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final available = constraints.maxWidth - 2 * AppSpacing.page;
+                    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                    final columns = available >= 320 && scale <= 1.35 ? 2 : 1;
+                    final width = (available - (columns - 1) * AppSpacing.md) / columns;
+                    return ListView(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      children: [
+                        Wrap(
+                          spacing: AppSpacing.md,
+                          runSpacing: AppSpacing.md,
+                          children: [
+                            for (final entry in _walkBadgeCatalog)
+                              SizedBox(
+                                width: width,
+                                child: _BadgeTile(
+                                  entry: entry,
+                                  earned: earned.contains('${entry.idPrefix}$petId'),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    );
                   },
                 ),
               ),
@@ -160,16 +155,11 @@ class _BadgeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Earned: full-color gold circle + white icon + a matching border, so
-    // it reads as "won" at a glance. Not earned: desaturated grey and
-    // dimmed further with Opacity - the previous version only changed a
-    // couple of mid-tone colors, which didn't read as a clear on/off state
-    // (owner report, 2026-09-30: "non si capisce bene").
     final tile = Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: earned ? AppColors.surfaceElevated : AppColors.surface,
-        border: Border.all(color: earned ? AppColors.warning : AppColors.border, width: earned ? 2 : 1),
+        color: earned ? AppColors.secondarySoft : AppColors.surface,
+        border: Border.all(color: earned ? AppColors.primary : AppColors.border, width: earned ? 2 : 1),
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
       child: Column(
@@ -180,12 +170,12 @@ class _BadgeTile extends StatelessWidget {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: earned ? AppColors.warning : AppColors.border,
+              color: earned ? AppColors.primary : AppColors.border,
               shape: BoxShape.circle,
             ),
             child: Icon(
-              entry.icon,
-              color: earned ? AppColors.onPrimary : AppColors.mutedText,
+              earned ? entry.icon : Icons.lock_outline_rounded,
+              color: earned ? AppColors.onPrimary : AppColors.secondaryText,
               size: 24,
             ),
           ),
@@ -194,23 +184,20 @@ class _BadgeTile extends StatelessWidget {
             entry.name(context.l10n),
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySmall.copyWith(
-              color: earned ? AppColors.text : AppColors.mutedText,
+              color: AppColors.text,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 2),
-          Expanded(
-            child: Text(
-              entry.description(context.l10n),
-              textAlign: TextAlign.center,
-              style: AppTextStyles.caption
-                  .copyWith(color: earned ? AppColors.secondaryText : AppColors.mutedText),
-            ),
+          Text(
+            entry.description(context.l10n),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
           ),
         ],
       ),
     );
 
-    return earned ? tile : Opacity(opacity: 0.45, child: tile);
+    return Semantics(checked: earned, child: tile);
   }
 }

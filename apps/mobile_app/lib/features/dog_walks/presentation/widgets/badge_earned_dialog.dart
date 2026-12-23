@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../walk_labels.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// Celebrates newly-unlocked badges right after a walk ends. This is the
 /// in-app "animation on achievement" the user asked for; push
@@ -18,7 +18,8 @@ Future<void> showBadgeEarnedDialog(
     barrierDismissible: true,
     barrierLabel: context.l10n.walksBadgeEarnedBarrier,
     barrierColor: AppColors.scrim,
-    transitionDuration: const Duration(milliseconds: 300),
+    transitionDuration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero : const Duration(milliseconds: 300),
     pageBuilder: (context, _, __) =>
         _BadgeEarnedDialog(badgeIds: earnedBadgeIds),
     transitionBuilder: (context, animation, _, child) {
@@ -39,44 +40,43 @@ class _BadgeEarnedDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.xl)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return Dialog.fullscreen(
+      backgroundColor: AppColors.background,
+      child: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.page),
           children: [
-            TweenAnimationBuilder<double>(
+            PageHeader(
+              title: context.l10n.walksBadgeEarnedTitle(badgeIds.length),
+              showBack: true,
+              padding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Center(child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 500),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero : const Duration(milliseconds: 500),
               curve: Curves.elasticOut,
               builder: (context, value, child) =>
                   Transform.scale(scale: value, child: child),
               child: Container(
-                width: 72,
-                height: 72,
+                width: 112,
+                height: 112,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                     color: AppColors.secondarySoft, shape: BoxShape.circle),
                 child: Icon(Icons.emoji_events_rounded,
-                    size: 36, color: AppColors.warning),
+                    size: 56, color: AppColors.primary),
               ),
-            ),
+            )),
             const SizedBox(height: AppSpacing.lg),
-            Text(
-              context.l10n.walksBadgeEarnedTitle(badgeIds.length),
-              style: AppTextStyles.title,
-              textAlign: TextAlign.center,
-            ),
             const SizedBox(height: AppSpacing.md),
             for (final badgeId in badgeIds)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
                   badgeLabel(badgeId),
-                  style: AppTextStyles.body.copyWith(
+                  style: AppTextStyles.heading.copyWith(
                       color: AppColors.text, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 ),

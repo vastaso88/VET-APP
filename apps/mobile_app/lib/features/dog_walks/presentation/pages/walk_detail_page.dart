@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart' as latlong;
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/data/pet_demo_store.dart';
@@ -111,26 +112,37 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
         badge: pet == null ? null : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: _WalkDetailMap(
-                segments: segments,
-                markers: markers,
-                pins: _pins,
-                photosById: _photosById,
-                onOpenPhoto: _openPhoto,
-              ),
-            ),
-            Padding(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth - 2 * AppSpacing.page;
+            final mapHeight = (constraints.maxHeight * 0.44).clamp(200.0, 340.0).toDouble();
+            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final columns = scale > 1.5 ? 1 : (width >= 640 ? 4 : 2);
+            final statWidth = (width - (columns - 1) * AppSpacing.sm) / columns;
+            return ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
-              child: Column(
-                children: [
-                  Text(walkDateLabel(walk.startedAt), style: AppTextStyles.caption),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
+              children: [
+                Text(walkDateLabel(walk.startedAt), style: AppTextStyles.bodySmall),
+                const SizedBox(height: AppSpacing.md),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.large),
+                  child: SizedBox(
+                    height: mapHeight,
+                    child: _WalkDetailMap(
+                      segments: segments,
+                      markers: markers,
+                      pins: _pins,
+                      photosById: _photosById,
+                      onOpenPhoto: _openPhoto,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final stat in [
                       _StatColumn(
                         label: context.l10n.walksStatDistance,
                         value: walkDistanceLabel(walk.distanceMeters),
@@ -146,12 +158,13 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                         ),
                       if (_pins.isNotEmpty)
                         _StatColumn(label: context.l10n.walksStatPhotos, value: '${_pins.length}'),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+                    ])
+                      SizedBox(width: statWidth, child: stat),
+                  ],
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -166,12 +179,21 @@ class _StatColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(value, style: AppTextStyles.heading),
-        const SizedBox(height: 2),
-        Text(label, style: AppTextStyles.caption),
-      ],
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadii.large),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: AppTextStyles.heading),
+          const SizedBox(height: AppSpacing.xs),
+          Text(label, style: AppTextStyles.caption),
+        ],
+      ),
     );
   }
 }
