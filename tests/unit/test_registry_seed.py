@@ -21,6 +21,14 @@ def test_registry_seed_catalog_marks_ranking_sites_as_discovery_only() -> None:
     assert domains["avmajournals.avma.org"]["allowed_for_direct_ingest"] is True
 
 
+def test_registry_seed_never_ingests_hosts_whose_terms_forbid_programs() -> None:
+    domains = {row["host"]: row for row in build_initial_seed_catalog()["domains"]}
+
+    merck = domains["merckvetmanual.com"]
+    assert merck["discovery_only"] is True
+    assert merck["allowed_for_direct_ingest"] is False
+
+
 def test_registry_seed_catalog_carries_the_ethology_welfare_and_duty_bodies() -> None:
     # Repositioning (docs/product/11 §4, 2.4): the positions the chat prefers
     # on behaviour, welfare and owners' duties come from official domains.

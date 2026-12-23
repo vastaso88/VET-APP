@@ -555,13 +555,13 @@ values
         'Merck Veterinary Manual',
         'https://www.merckvetmanual.com',
         'knowledge_base',
-        false,
         true,
+        false,
         0.900,
         0.880,
         0.970,
         'allow_manual_docs',
-        'Knowledge base secondaria, non sostituisce guideline o review.'
+        'Solo citazione a mano: i termini vietano i programmi automatici (23/12/2026).'
     ),
     (
         'avmajournals.avma.org',

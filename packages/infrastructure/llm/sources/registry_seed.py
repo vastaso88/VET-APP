@@ -150,13 +150,16 @@ INITIAL_DOMAINS: tuple[DomainSeed, ...] = (
         display_name="Merck Veterinary Manual",
         base_url="https://www.merckvetmanual.com",
         source_kind="knowledge_base",
-        discovery_only=False,
-        allowed_for_direct_ingest=True,
+        # The merck.com terms (linked from merckvetmanual.com) expressly forbid robots,
+        # scrapers and automated programs for any purpose (read on 23/12/2026): discovery
+        # only, never fetched by a program.
+        discovery_only=True,
+        allowed_for_direct_ingest=False,
         authority_score=0.900,
         direct_source_score=0.880,
         veterinary_relevance_score=0.970,
         evidence_policy="allow_manual_docs",
-        notes="Knowledge base secondaria, non sostituisce guideline o review.",
+        notes="Solo citazione a mano: i termini vietano i programmi automatici (23/12/2026).",
     ),
     DomainSeed(
         host="ooir.org",
