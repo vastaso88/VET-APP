@@ -12,6 +12,8 @@ function readField(value, schema, field) {
     if (value !== schema.const) fail('Versione o specie non supportata');
   } else if (schema.enum) {
     if (!schema.enum.includes(value)) fail('Scelta sconosciuta');
+  } else if (schema.type === 'string' && schema.pattern) {
+    if (typeof value !== 'string' || !new RegExp(schema.pattern).test(value)) fail('Colore non valido');
   } else if (schema.type === 'object') {
     if (!value || Array.isArray(value) || typeof value !== 'object') fail('Oggetto atteso');
     const out = {};
@@ -61,13 +63,48 @@ export function dogSchema(source) {
   return schema;
 }
 
+function proportionSchema(source,version) {
+  const percent = {type:'integer', minimum:90, maximum:110};
+  const proportions = {type:'object', additionalProperties:false, required:Object.keys(standard),
+    properties:{height:percent,width:percent,head:percent}};
+  return {...source, required:[...source.required,'proportions'],
+    properties:{...source.properties, schemaVersion:{const:version}, proportions}};
+}
+
+export function colorSchema(source) {
+  const schema=proportionSchema(structuredClone(source),3);
+  const {species,coat,ears,tail}=schema.properties;
+  schema.title='Quokka · Avatar v3 · '+species.const;
+  const tone={type:'string',pattern:'^(ink|paper|#[0-9a-fA-F]{6})$'};
+  coat.properties.base=tail.properties.tone=tone;
+  if (species.const==='dog') for (const side of sides) ears.properties[side].properties.tone=tone;
+  coat.required.push('accent');
+  coat.properties.accent={type:'string',pattern:'^(auto|ink|paper|#[0-9a-fA-F]{6})$'};
+  return schema;
+}
+
+export function setTone(pet,field,value) {
+  if (value.startsWith('#') || field==='coat.accent') {
+    pet.schemaVersion=3;
+    pet.proportions ??= {...standard};
+    pet.coat.accent ??= 'auto';
+  }
+  if (field==='coat.base' && pet.schemaVersion===3) {
+    // Preserve independently coloured parts. Legacy two-colour recipes keep
+    // their original editing behaviour until the first custom colour.
+    for (const part of [pet.tail,...Object.values(pet.ears)]) {
+      if (part.tone===pet.coat.base) part.tone=value;
+    }
+  }
+  const keys=field.split('.');
+  const last=keys.pop();
+  keys.reduce((obj,k)=>obj[k],pet)[last]=value;
+}
+
 export function resolve(value, schema) {
   let definition = schema;
-  if (value?.schemaVersion === 2) {
-    const percent = {type: 'integer', minimum: 90, maximum: 110};
-    const proportions = {type: 'object', properties: {height: percent, width: percent, head: percent}};
-    definition = {...schema, properties: {...schema.properties, schemaVersion: {const: 2}, proportions}};
-  }
+  if (value?.schemaVersion === 2) definition=proportionSchema(schema,2);
+  if (value?.schemaVersion === 3) definition=colorSchema(schema);
   const spec = readField(value, definition, 'Avatar');
   const {marks, bib} = spec.coat;
   if (new Set(marks.map(markKey)).size !== marks.length)
@@ -80,6 +117,7 @@ export function resolve(value, schema) {
 
 export function resize(spec, key, value) {
   spec.proportions = {...standard, ...spec.proportions, [key]: value};
+  if (spec.schemaVersion===3) return;
   spec.schemaVersion = 2;
   if (Object.values(spec.proportions).every(v => v === 100)) {
     delete spec.proportions;

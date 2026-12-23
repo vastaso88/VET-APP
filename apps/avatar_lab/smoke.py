@@ -497,6 +497,51 @@ def compare(page: Page) -> None:
     page.click("#close")
 
 
+def colors(page: Page) -> None:
+    for species in ["cat", "dog"]:
+        page.click(f'#canvas [data-species="{species}"]')
+        page.click('[data-tab="coat"]')
+        page.click('[data-field="coat.base"][title="Fulvo"]')
+        page.eval_on_selector(
+            '[data-color="coat.accent"]',
+            """input=>{
+            input.value='#f2dcbc';
+            input.dispatchEvent(new Event('change',{bubbles:true}));
+        }""",
+        )
+        page.click('[data-field="tail.tone"][title="Cacao"]')
+        page.click("#undo")
+        page.click("#redo")
+        page.click('[data-tab="body"]')
+        page.press('[data-range="width"]', "ArrowRight")
+        page.click('[data-action="defaults"]')
+        page.click("#files")
+        data = json.loads(page.input_value("#json"))
+        assert data["schemaVersion"] == 3 and data["proportions"]["width"] == 100
+        assert data["coat"]["base"] == "#c56e37" and data["coat"]["accent"] == "#f2dcbc"
+        assert data["tail"]["tone"] == "#593b31"
+        page.click("#close")
+        page.click("#save")
+        page.click("#reset")
+        page.click("#library")
+        page.click("[data-load]")
+        page.click("[data-tab=coat]")
+        for key, t in [("run", 0.22), ("jump", 1.37), ("groom", 3.18)]:
+            page.click(f'[data-clip="{key}"]')
+            page.eval_on_selector(
+                "#timeline", "(e,t)=>{e.value=t;e.dispatchEvent(new Event('input'))}", t
+            )
+            assert page.locator('#figure [fill="#c56e37"]').count() > 0
+            assert page.locator('#figure [fill="#f2dcbc"]').count() > 0
+            assert page.locator('#portrait [fill="#c56e37"]').count() > 0
+            assert page.locator('#figure [fill="#593b31"]').count() > 0
+            assert page.get_attribute("#auto", "aria-pressed") == "false"
+            if key == "groom":
+                page.screenshot(path=OUT / f"colore-{species}.png", full_page=True)
+        page.evaluate("localStorage.clear()")
+        page.reload()
+
+
 def responsive(page: Page) -> None:
     for width in [320, 339, 390, 430, 768, 1024]:
         page.set_viewport_size({"width": width, "height": 844})
@@ -532,6 +577,7 @@ def main() -> None:
         motion(page)
         activities(page)
         dogs(page)
+        colors(page)
         page.click('#canvas [data-species="cat"]')
         editor(page)
         compare(page)

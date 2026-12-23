@@ -1,6 +1,6 @@
 import {sit, suffix, direction} from '#lab/anatomy';
 import {sides} from '#lab/spec';
-import {colors} from '#lab/materials';
+import {colors, markColor, isDark} from '#lab/materials';
 import {tailCurve, tailEnds, tailPoint} from '#lab/tail';
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -31,7 +31,7 @@ function bindEye(parts, side, prefix, pet) {
   const focus = element(gaze,'g');
   focus.append(pupil,shine);
   const patch = pet.coat.marks.some(m => m.shape === 'eye_patch' && m.side === side);
-  const dark = (pet.coat.base === 'ink') !== patch;
+  const dark = isDark(patch ? markColor(pet.coat) : pet.coat.base);
   const crease = element(lid,'g',{fill:'none','stroke-linecap':'round'});
   const d = dog ? 'M-14 2 Q1 9 17 0' : 'M-17 2 Q0 9 18 -4';
   element(crease,'path',{d,stroke:dark ? colors.sage : colors.ink,'stroke-width':3.5});

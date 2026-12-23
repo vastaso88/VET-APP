@@ -1,4 +1,4 @@
-import {colors as c, inverse} from '#lab/materials';
+import {colors as c, markColor, isDark, farColor, furColor} from '#lab/materials';
 import {bindFeatures} from '#lab/rig';
 import {structure, skeleton, ground, mix} from '#lab/posture';
 
@@ -18,7 +18,7 @@ function skin(parent,id,tone) {
   const base = add(parent,'path',{fill:tone});
   const paint = add(parent,'g',{'clip-path':'url(#'+id+')'});
   const edge = add(parent,'path',{fill:'none','pointer-events':'none','stroke-width':1.4,
-    'stroke-linejoin':'round',stroke:tone===c.ink ? c.sage : c.inside,opacity:tone===c.ink ? .24 : .74});
+    'stroke-linejoin':'round',stroke:isDark(tone) ? c.sage : c.inside,opacity:isDark(tone) ? .24 : .74});
   return {paint, draw(d) { for (const node of [silhouette,base,edge]) attr(node,'d',d); }};
 }
 
@@ -48,7 +48,7 @@ function limbPath(points,radii) {
 function bindLeg(root,pet,model,front,near,marks,id) {
   const side=near?'.L':'.R', joint=front?'shoulder':'haunch';
   const base=pet.coat.base, {size}=model;
-  const tone=near ? c[base] : base==='paper'? c.sage : c.line;
+  const tone=near ? furColor(base) : farColor(base);
   const group=part(root,joint+side);
   const pivot=part(group,front?'elbow'+side:'knee'+side);
   const hock=!front && part(group,'hock'+side);
@@ -85,14 +85,14 @@ function bindLeg(root,pet,model,front,near,marks,id) {
 
 function bindTrunk(root,pet,model,marks,id) {
   const torso=part(root,'torso');
-  const coat=skin(torso,id,c[pet.coat.base]);
+  const coat=skin(torso,id,furColor(pet.coat.base));
   const {radius:r,long}=model;
   const bib=pet.coat.bib;
   const chest=part(coat.paint,'collar');
   if (bib!=='none') {
     const width=bib==='slim'?.57:.95;
     attr(chest,'transform','scale('+width+' 1)');
-    add(chest,'path',{fill:inverse(pet.coat.base),d:bib==='ruff'?
+    add(chest,'path',{fill:markColor(pet.coat),d:bib==='ruff'?
       'M-94 -96 L31 -89 Q36 -36 8 -4 L21 -9 L-1 27 L8 24 L-24 72 L-150 83Z':
       'M-100 -96 L29 -81 Q36 -21 -27 73 L-170 99Z'});
   }
@@ -195,7 +195,7 @@ export function bindProfile(svg,pet) {
     if (pant) attr(tongue,'transform','translate(0 30) scale(1 '+pant+') translate(0 -30)');
     attr(trail,'opacity',(walk+run)*.46);
     // The ground travels at the same speed as the paws in contact.
-    if (walk || run) move(trail,[(phase*(1+run)%1)*stride,0]);
+    if (walk || run) move(trail,[(phase*(run ? 2 : 1)%1)*stride,0]);
     move(root,[mid,ground]);
     move(chest,a);
     move(pelvis,b);

@@ -1,5 +1,5 @@
 import {createPlayer} from '#lab/player';
-import {resolve, dogSchema, clamp, randomPet, markKey, resize} from '#lab/spec';
+import {resolve, dogSchema, clamp, randomPet, markKey, resize, setTone} from '#lab/spec';
 import {render} from '#lab/render';
 import {controls, names, availableMarks} from '#lab/controls';
 import {icon} from '#lab/icons';
@@ -48,7 +48,7 @@ function confirmChange(text, action, preview = '') {
 }
 
 function description(pet) {
-  return `${names[pet.body]}, pelo ${names[pet.fur].toLowerCase()}, mantello ${names[pet.coat.base].toLowerCase()}`;
+  return `${names[pet.body]}, pelo ${names[pet.fur].toLowerCase()}, mantello ${(names[pet.coat.base] ?? pet.coat.base).toLowerCase()}`;
 }
 function portrait(pet, id, size) {
   return `<span class="ring" style="--diameter:${size}px">${render(pet,id,{portrait:true,size})}</span>`;
@@ -140,6 +140,10 @@ $('tabs').onclick = e => {
 const chosen = (pet, id = selected) => pet.coat.marks.find(m => markKey(m) === id);
 
 function selectField(field, value) {
+  if (field==='coat.base' || field==='coat.accent' || field.endsWith('.tone')) {
+    change(pet=>setTone(pet,field,value));
+    return;
+  }
   if (field === 'side') {
     if (tab === 'marks') {
       const current = chosen(session.state.pet);
@@ -183,7 +187,7 @@ $('fields').onclick = e => {
   switch (data.action) {
     case 'call': player.call(); break;
     case 'restore': player.setOption('restore'); refresh(); break;
-    case 'defaults': change(pet => { delete pet.proportions; pet.schemaVersion = 1; }); break;
+    case 'defaults': change(pet => { for (const k of ['height','width','head']) resize(pet,k,100); }); break;
     case 'add': modal('Aggiungi macchia',availableMarks(session.state.pet)); break;
     case 'remove': change(pet => { pet.coat.marks = pet.coat.marks.filter(m => markKey(m) !== selected); }); break;
     case 'center': change(pet => Object.assign(chosen(pet), {x:0,y:0})); break;
@@ -234,7 +238,8 @@ $('fields').oninput = e => {
   draw();
 };
 $('fields').onchange = e => {
-  if (e.target.dataset.inspect) player.setOption(e.target.dataset.inspect,e.target.checked);
+  if (e.target.dataset.color) selectField(e.target.dataset.color,e.target.value);
+  else if (e.target.dataset.inspect) player.setOption(e.target.dataset.inspect,e.target.checked);
   else if (e.target.id === 'notch') change(pet => { pet.ears[side].notch = e.target.checked; });
   else end();
 };

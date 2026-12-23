@@ -1,6 +1,7 @@
 import {standard, sides, shapes, markKey, dogParts} from '#lab/spec';
 import {tails, heads} from '#lab/geometry';
 import * as dogArt from '#lab/dog';
+import {furColor, markColor} from '#lab/materials';
 import {icon} from '#lab/icons';
 
 export const names = {dog:'Cane', cat:'Gatto',
@@ -43,6 +44,25 @@ function choice(title, field, keys, selected, labels = {}) {
       ${sample(field,key)}${labels[key] ?? names[key]}</button>`).join('');
   return `<fieldset><legend>${title}</legend><div class="choices ${visual ? 'visual' : ''}">${items}</div></fieldset>`;
 }
+const swatches = {
+  ink:'Petrolio', paper:'Carta', '#29282b':'Nero', '#767c82':'Cenere', '#b5ada4':'Tortora',
+  '#593b31':'Cacao', '#926149':'Castagna', '#c56e37':'Fulvo', '#dba569':'Miele', '#f3d9b2':'Crema'
+};
+
+function palette(title,field,tone,actual=furColor(tone)) {
+  const sample=Object.keys(swatches).find(key=>key===tone.toLowerCase());
+  const label=sample ? swatches[sample] : tone==='auto' ? 'Automatico' : tone.toUpperCase();
+  const buttons=Object.entries(swatches).map(([key,name])=>
+    `<button title="${name}" aria-label="${name}" data-field="${field}" data-key="${key}"
+      aria-pressed="${key===sample}"><i style="background:${furColor(key)}"></i></button>`).join('');
+  const auto=field==='coat.accent' ?
+    `<button data-field="${field}" data-key="auto" aria-pressed="${tone==='auto'}">Automatico</button>` : '';
+  return `<fieldset class="palette"><legend>${title}</legend><small>${label}</small>
+    <div class="tones">${buttons}</div>
+    <div class="picker">${auto}<label><input type="color" data-color="${field}" value="${actual}"
+      aria-label="${title} personalizzato">Personalizza</label></div></fieldset>`;
+}
+
 function slider(label, id, n, min = 90, max = 110, suffix = '%') {
   return `<label class="slider">${label}
     <input type="range" min="${min}" max="${max}" value="${n}" data-range="${id}" aria-label="${label}">
@@ -71,17 +91,17 @@ export function controls(pet, tab, side, selected) {
       choice('Orecchio', 'ears.'+side+'.shape', dog ? dogParts.ears : ['high','round','short'], pet.ears[side].shape,
         {high:'Alto', round:'Arrotondato'}) +
       `<label><input type="checkbox" id="notch" ${pet.ears[side].notch ? 'checked' : ''}> Tacca sul bordo</label>` +
-      (dog ? choice('Colore dell’orecchio', 'ears.'+side+'.tone', ['ink','paper'], pet.ears[side].tone) : '') +
+      (dog ? palette('Colore dell’orecchio', 'ears.'+side+'.tone', pet.ears[side].tone) : '') +
       choice('Iride', 'eyes.'+side, ['sage','deep_sage'], pet.eyes[side]) +
       '<button class="outline" data-action="both">Applica a entrambi i lati…</button>';
   }
   if (tab === 'coat') {
-    return choice('Colore di base', 'coat.base', ['ink','paper'], coat.base) +
+    return palette('Colore di base', 'coat.base', coat.base) +
+      palette('Macchie, petto e lista', 'coat.accent', coat.accent ?? 'auto', markColor(coat)) +
       choice('Petto', 'coat.bib', ['none','slim','ruff'], coat.bib) +
       choice('Lista frontale', 'coat.blaze', ['none','thin','wide'], coat.blaze) +
-      choice('Colore della coda', 'tail.tone', ['ink','paper'], tail.tone) +
-      choice('Punta della coda', 'tail.tip', ['solid','contrast'], tail.tip) +
-      '<p>Petto, lista e macchie usano il tono opposto alla base.</p>';
+      palette('Colore della coda', 'tail.tone', tail.tone) +
+      choice('Punta della coda', 'tail.tip', ['solid','contrast'], tail.tip);
   }
   const mark = coat.marks.find(m => markKey(m) === selected);
   const list = coat.marks.map(m =>

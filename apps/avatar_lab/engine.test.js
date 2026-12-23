@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {resolve, dogSchema, randomPet, resize, sides, shapes, markKey} from '#lab/spec';
+import {resolve, dogSchema, randomPet, resize, setTone, sides, shapes, markKey} from '#lab/spec';
 import {render} from '#lab/render';
 import {sit} from '#lab/anatomy';
 import {regions} from '#lab/geometry';
@@ -150,5 +150,39 @@ test('dog.1 • local markings, ears and ground contacts across seeded variants 
       const chain = ['root','pelvis','chest','shoulder'+side,'paw'+side];
       assert.equal(chain.reduce((y,id) => y+anchors[id][1],0),464);
     }
+  }
+});
+
+test('DAT-04 • custom colours survive resize and JSON, invalid paint is rejected',()=>{
+  for (const [recipes,source] of [[cats,schema],[dogs,canine]]) {
+    const original=structuredClone(source);
+    for (const recipe of recipes) {
+      const pet=structuredClone(recipe);
+      resize(pet,'width',104);
+      setTone(pet,'coat.base','#c56e37');
+      assert.equal(pet.schemaVersion,3);
+      assert.equal(pet.coat.accent,'auto');
+      assert.equal(pet.proportions.width,104);
+      setTone(pet,'coat.accent','#ffeEDd');
+      setTone(pet,'tail.tone','#453128');
+      if (pet.species==='dog') setTone(pet,'ears.left.tone','#a40507');
+      resize(pet,'width',100);
+      const restored=resolve(JSON.parse(JSON.stringify(pet)),source);
+      assert.deepEqual(restored,pet);
+      const art=render(restored,'color');
+      assert.match(art,/#c56e37/);
+      assert.match(art,/#453128/);
+      assert.doesNotMatch(art,/NaN|undefined|Infinity/);
+      if (pet.species==='dog') assert.match(art,/#a40507/);
+      for(const field of ['coat.base','coat.accent','tail.tone']) {
+        for(const invalid of ['#abc','red','url(#a)','#123456" />','#00000000']) {
+          const bad=structuredClone(pet);
+          setTone(bad,field,invalid);
+          assert.throws(()=>resolve(bad,source),/Colore/);
+        }
+      }
+      assert.throws(()=>resolve({...pet,schemaVersion:2},source));
+    }
+    assert.deepEqual(source,original);
   }
 });

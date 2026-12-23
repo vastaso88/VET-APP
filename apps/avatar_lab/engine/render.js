@@ -1,7 +1,7 @@
 import {sit, direction, suffix} from '#lab/anatomy';
 import * as feline from '#lab/geometry';
 import * as canine from '#lab/dog';
-import {colors as c, inverse, path, line, surface} from '#lab/materials';
+import {colors as c, inverse, markColor, isDark, furColor, path, line, surface} from '#lab/materials';
 import {sides, markKey} from '#lab/spec';
 
 const pair = draw => sides.map(side => draw(side, suffix(side), direction(side))).join('');
@@ -15,10 +15,11 @@ function eye(tone, small, d) {
     (small ? '' : `<circle cx="${-1-3*d}" cy="-4" r="2.1" fill="${c.paper}"/>`);
 }
 
-function muzzle(small) {
+function muzzle(small, custom) {
   const mouth = 'M0 5 V11 Q-6 18 -15 14 M0 11 Q6 18 15 14';
   return (small ? '' : line(mouth, c.inside, 2.4)) +
-    path('M-9 -2 Q0 -5 9 -2 Q10 0 2 6 Q0 8 -2 6 Q-10 0 -9 -2Z', c.nose) +
+    path('M-9 -2 Q0 -5 9 -2 Q10 0 2 6 Q0 8 -2 6 Q-10 0 -9 -2Z', c.nose,
+      custom ? `stroke="${c.ink}" stroke-width="${small ? 3 : 1.6}"` : '') +
     (small ? '' : pair((_, id, d) => group('whiskers' + id, `scale(${d} 1)`,
       line('M32 1 Q68 -7 104 0 M34 7 Q73 7 96 20 M35 13 Q60 17 75 29', c.inside, 1.6) +
       line('M16 3 h.2 M24 1 h.2 M21 9 h.2', c.deep_sage, 3))));
@@ -33,7 +34,7 @@ export function render(pet, prefix, {portrait = false, size = 512, guides = fals
   const {hip, rise, stance, paw, headScale, anchors} = rig;
   const {base, bib, blaze, marks} = pet.coat;
   const long = pet.fur === 'long', small = portrait && size <= 52;
-  const opposite = inverse(base), patches = feline.regions(rig);
+  const opposite = markColor(pet.coat), patches = feline.regions(rig);
   if (dog) {
     patches.eye_patch.y = -4;
     patches.half_muzzle.y = rig.nose + 4;
@@ -64,7 +65,7 @@ export function render(pet, prefix, {portrait = false, size = 512, guides = fals
       const {inner, outer, crease} = ear(part);
       const tone = part.tone ?? base;
       const detail = crease ? line(crease,c.inside,2.4) :
-        path(inner, tone === 'ink' ? c.inside : c.sage);
+        path(inner, isDark(tone) ? c.inside : c.sage);
       return joint('ear' + id, group('auricle' + id, `scale(${d} 1)`,
         skin('ear' + id, outer, small ? '' : detail, tone)));
     });
@@ -73,7 +74,7 @@ export function render(pet, prefix, {portrait = false, size = 512, guides = fals
       joint('eye' + id, group('lid' + id, `scale(${d} 1)`, drawEye(pet.eyes[side], small, d))));
     return ears(false) + skin('skull', skull(pet.head, long),
       (blaze === 'none' ? '' : path(blazes[blaze], opposite)) + spots('head')) +
-      ears(true) + eyes + joint('muzzle', dog ? canine.muzzle(small,pet.head) : muzzle(small));
+      ears(true) + eyes + joint('muzzle', dog ? canine.muzzle(small,pet.head) : muzzle(small,pet.schemaVersion===3));
   }
 
   function body() {
@@ -86,7 +87,7 @@ export function render(pet, prefix, {portrait = false, size = 512, guides = fals
         skin('leg' + id, foreleg(rig, long), spots('paw', side) + contours, base, legLines(rig, long)))));
     });
     const back = pair((_, id, d) => joint('haunch' + id, joint('hindPaw' + id,
-      group('toes' + id, `scale(${d} 1)`, path(`M${-paw} -27 Q${paw} -33 ${paw} -9 Q${paw} 0 ${paw*.56} 0 H${-paw}Z`, c[base]) +
+      group('toes' + id, `scale(${d} 1)`, path(`M${-paw} -27 Q${paw} -33 ${paw} -9 Q${paw} 0 ${paw*.56} 0 H${-paw}Z`, furColor(base)) +
         line(`M${paw*.57} -1 q1 -6 -3 -9`, c.inside, 1.8)))));
     const gap = stance - paw*.79;
     const separation = path(`M0 ${dog ? -44 : -63} Q${gap*.5} -23 ${gap+2} 0 H${-gap-2} Q${-gap*.5} -23 0 ${dog ? -44 : -63}Z`, c.ground, 'opacity=".47"');
