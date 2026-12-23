@@ -20,7 +20,11 @@ def _hosts(tmp_path: Path, rows: dict[str, Any]) -> None:
 
 
 def _table(host: str) -> dict[str, tuple[Any, ...]]:
-    return {f"https://{host}/robots.txt": (404, ""), f"https://{host}/scheda": PAGE}
+    return {
+        f"https://{host}/robots.txt": (404, ""),
+        f"https://{host}/scheda": PAGE,
+        f"https://{host}/terms": PAGE,
+    }
 
 
 def test_a_host_without_a_row_is_refused_before_any_request(tmp_path: Path) -> None:
@@ -68,7 +72,7 @@ def test_robots_signals_and_terms_pages_do_not_need_the_row(tmp_path: Path) -> N
     _hosts(tmp_path, {})
     fetcher, _, _ = make(tmp_path, _table("nuovo.example.org"))
     assert fetcher.robots("nuovo.example.org").present is False
-    page = fetcher.get("https://nuovo.example.org/scheda", purpose="termini")  # non fatti_b
+    page = fetcher.get("https://nuovo.example.org/terms", purpose="termini")  # non fatti_b
     assert page.status == 200
 
 
@@ -90,3 +94,49 @@ def test_an_unknown_purpose_never_opens_anything(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         fetcher.get("https://a.example.org/scheda", purpose="fatti-b")
     assert opener.seen == []
+
+
+def test_terms_purpose_reads_legal_pages_only(tmp_path: Path) -> None:
+    _hosts(tmp_path, {})
+    host = "t.example.org"
+    for path in ("terms", "about/Privacy-Policy", "note-legali", "Impressum", "licence"):
+        assert F.terms_page_reason(f"https://{host}/{path}", tmp_path) is None, path
+    fetcher, opener, _ = make(tmp_path, _table(host))
+    assert fetcher.get(f"https://{host}/terms", purpose="termini").status == 200
+    seen = len(opener.seen)
+    with pytest.raises(F.Blocked, match="scopo giusto"):
+        fetcher.get(f"https://{host}/scheda", purpose="termini")
+    assert len(opener.seen) == seen  # nessuna richiesta per la pagina di contenuto
+
+
+def test_terms_purpose_accepts_the_terms_url_of_the_row(tmp_path: Path) -> None:
+    _hosts(
+        tmp_path,
+        {"www.e.example.org": {"uso": "fatti", "termini_url": "https://e.example.org/esvce"}},
+    )
+    table = {
+        "https://www.e.example.org/robots.txt": (404, ""),
+        "https://www.e.example.org/esvce/": PAGE,
+        "https://www.e.example.org/altro": PAGE,
+    }
+    fetcher, _, _ = make(tmp_path, table)
+    assert fetcher.get("https://www.e.example.org/esvce/", purpose="termini").status == 200
+    with pytest.raises(F.Blocked, match="scopo giusto"):
+        fetcher.get("https://www.e.example.org/altro", purpose="termini")
+
+
+def test_terms_purpose_checks_the_page_after_a_redirect(tmp_path: Path) -> None:
+    _hosts(tmp_path, {})
+    host = "r.example.org"
+    table = {
+        f"https://{host}/robots.txt": (404, ""),
+        f"https://{host}/terms": (301, "", "text/html", f"https://{host}/scheda"),
+        f"https://{host}/legal": (301, "", "text/html", f"https://{host}/copyright-notice"),
+        f"https://{host}/copyright-notice": PAGE,
+        f"https://{host}/scheda": PAGE,
+    }
+    fetcher, opener, _ = make(tmp_path, table)
+    with pytest.raises(F.Blocked, match="scopo giusto"):
+        fetcher.get(f"https://{host}/terms", purpose="termini")
+    assert f"https://{host}/scheda" not in [u for u, _ in opener.seen]
+    assert fetcher.get(f"https://{host}/legal", purpose="termini").status == 200

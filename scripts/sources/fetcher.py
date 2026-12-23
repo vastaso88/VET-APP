@@ -81,6 +81,41 @@ PURPOSES: dict[str, str] = {
     facts_b.PURPOSE: "contenuto per i fatti B: serve la riga ammessa in host_fatti.json",
 }
 
+# Con purpose="termini" si leggono solo pagine legali: una parola da pagina legale nel percorso,
+# oppure il `termini_url` della riga dell'host in host_fatti.json (proposta della Normativa
+# approvata dall'Orchestratore, 23/12). Così lo scopo «termini» non apre il contenuto.
+LEGAL_PATH = re.compile(
+    r"terms|termini|conditions|condizioni|privacy|legal|copyright|licen|cookie|imprint|impressum"
+    r"|mentions|aviso|disclaimer|note[-_]?legali",
+    re.I,
+)
+TERMS_ONLY = (
+    "con lo scopo «termini» si leggono solo pagine legali (una parola legale nel percorso o il "
+    "termini_url della riga dell'host): per il contenuto usa lo scopo giusto "
+    "(fatti_b, fonte_verde, eventi, prodotti); robots.txt e tdmrep vanno con «robots»"
+)
+
+
+def _url_key(url: str) -> str:
+    parts = urllib.parse.urlsplit(url.strip())
+    host = facts_b.bare(parts.hostname or "")
+    path = urllib.parse.unquote(parts.path).rstrip("/").lower()
+    return f"{host}{path}?{parts.query}" if parts.query else f"{host}{path}"
+
+
+def terms_page_reason(url: str, data_dir: Path) -> str | None:
+    """None se `url` è una pagina legale da leggere con lo scopo «termini», se no il motivo."""
+    parts = urllib.parse.urlsplit(url)
+    if LEGAL_PATH.search(urllib.parse.unquote(parts.path)):
+        return None
+    row = facts_b.load_hosts(data_dir).get(facts_b.bare(parts.hostname or ""), {})
+    listed = row.get("termini_url") or ""
+    for candidate in [listed] if isinstance(listed, str) else list(listed):
+        if candidate and _url_key(str(candidate)) == _url_key(url):
+            return None
+    return TERMS_ONLY
+
+
 # Dopo tanti errori 5xx di fila verso lo stesso host, l'host resta fuori per il resto del giro
 # (l'istanza del Fetcher). Non è un fermo di 30 giorni: il giro dopo riparte da zero.
 SERVER_ERRORS_PER_ROUND = 3
@@ -538,6 +573,9 @@ class Fetcher:
         Con `purpose="fatti_b"` (lettura di contenuto per i fatti B) l'host deve avere già una
         riga ammessa in `host_fatti.json`, anche dopo un reindirizzamento: se no nessuna
         richiesta, nemmeno robots.txt.
+
+        Con `purpose="termini"` l'indirizzo (anche dopo un reindirizzamento) deve essere una
+        pagina legale: parola legale nel percorso o `termini_url` della riga dell'host.
         """
         if purpose not in PURPOSES:  # un nome sbagliato non deve aprire nulla
             raise ValueError(f"purpose sconosciuto: {purpose!r} (ammessi: {', '.join(PURPOSES)})")
@@ -556,6 +594,10 @@ class Fetcher:
                 )
                 if not ok:
                     raise Blocked(host, f"lettura per i fatti B rifiutata: {why}")
+            if purpose == "termini" and (why_not := terms_page_reason(current, self.data_dir)):
+                raise Blocked(
+                    host, why_not
+                )  # anche dopo un reindirizzamento, prima della richiesta
             if reason := forbidden_path_reason(current):  # before its robots.txt too
                 raise Blocked(host, reason)
             info = self.robots(host, parts.scheme)
