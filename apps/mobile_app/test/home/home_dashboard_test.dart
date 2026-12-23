@@ -141,6 +141,9 @@ class _Reminders extends RemindersRepository {
   int reads = 0;
 
   @override
+  Future<List<ReminderEntry>> loadReminders() => load();
+
+  @override
   Future<List<ReminderEntry>> loadActiveReminders() {
     reads++;
     return load();
@@ -787,7 +790,7 @@ void main() {
 
       fail = false;
       await _tap(tester, find.byKey(const ValueKey('home-calendar-retry')));
-      expect(find.text('Spazzolata · Lilla'), findsOneWidget);
+      expect(find.descendant(of:find.byKey(const ValueKey('home-now')),matching:find.text('Spazzolata')), findsOneWidget);
     });
   });
 

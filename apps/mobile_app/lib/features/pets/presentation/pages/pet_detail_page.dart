@@ -611,15 +611,6 @@ class _RemindersTabState extends State<_RemindersTab> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: _openCreate,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(context.l10n.petsDetailRemindersNew),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
         // Shown only while the phone does not let reminders ring.
         const NotificationsOffBanner(),
         Expanded(
@@ -640,22 +631,30 @@ class _RemindersTabState extends State<_RemindersTab> {
                     .toList(growable: false);
 
                 if (reminders.isEmpty) {
-                  return _PetEmptyTab(
-                    pet: widget.pet,
-                    text: context.l10n.petsDetailRemindersEmpty(widget.pet.name),
-                  );
+                  return Column(children:[
+                    SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:_openCreate,icon:const Icon(Icons.add_rounded),label:Text(context.l10n.petsDetailRemindersNew))),
+                    Expanded(child:_PetEmptyTab(pet:widget.pet,text:context.l10n.petsDetailRemindersEmpty(widget.pet.name))),
+                  ]);
                 }
-
-                return ListView.separated(
-                  itemCount: reminders.length,
-                  separatorBuilder: (_, __) =>
-                      const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (_, index) => _ReminderRow(
-                    reminder: reminders[index],
-                    repository: widget.repository,
-                    onTap: () => _openDetail(reminders[index]),
-                  ),
-                );
+                final now=DateTime.now();
+                final tomorrow=DateTime(now.year,now.month,now.day+1);
+                final upcoming=reminders.where((r)=>!r.dueAt.isBefore(tomorrow)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
+                final today=reminders.where((r)=>r.dueAt.isBefore(tomorrow)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
+                return ListView(children:[
+                  Row(children:[
+                    Expanded(child:Text(context.l10n.remindersTodayCapitalized,style:AppTextStyles.heading)),
+                    TextButton(onPressed:_openCreate,child:Text(context.l10n.petsDetailRemindersNew)),
+                  ]),
+                  for(final r in today) _ReminderRow(reminder:r,repository:widget.repository,onTap:()=>_openDetail(r)),
+                  if(upcoming.isNotEmpty)...[
+                    const SizedBox(height:18),
+                    Text(context.l10n.sharedComingSoon,style:AppTextStyles.heading),
+                    const SizedBox(height:8),
+                    for(final r in upcoming) _ReminderRow(reminder:r,repository:widget.repository,onTap:()=>_openDetail(r)),
+                  ],
+                  const SizedBox(height:10),
+                  FilledButton.tonalIcon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),icon:const Icon(Icons.calendar_today_outlined),label:Text(context.l10n.commonOpenCalendar)),
+                ]);
               },
             ),
           ),
