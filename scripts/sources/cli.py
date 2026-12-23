@@ -1,6 +1,7 @@
 """Comandi a mano del Cercafonti (stesse regole del giro notturno: tutto passa da `Fetcher`).
 
-  python -m scripts.sources.cli probe [--save] [--atto] <url> ...  legge e riassume (--atto: legge)
+  python -m scripts.sources.cli probe --scopo S [--save] [--atto] <url> ...  legge e riassume
+      (--scopo: robots | termini | fonte_verde | eventi | prodotti | fatti_b; --atto: legge)
   python -m scripts.sources.cli robots <host> [<host> ...] legge solo i robots.txt
   python -m scripts.sources.cli add <file.json>           aggiunge fonti (lista di schede)
   python -m scripts.sources.cli coverage                  fonti in uso per casella
@@ -41,18 +42,18 @@ from scripts.sources import (
     product_notes,
     second_read,
 )
-from scripts.sources.fetcher import Blocked, CapReached, Fetcher
+from scripts.sources.fetcher import PURPOSES, Blocked, CapReached, Fetcher
 from scripts.sources.store import SourceError, Store, slug
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / ".local" / "cercafonti"
 
 
-def probe(urls: list[str], save: bool, act: bool = False) -> None:
+def probe(urls: list[str], save: bool, act: bool = False, *, purpose: str) -> None:
     fetcher = Fetcher(DATA)
     for url in urls:
         try:
-            page = fetcher.get(url)
+            page = fetcher.get(url, purpose=purpose)
         except (Blocked, CapReached) as err:
             print(
                 json.dumps({"url": url, "esito": "fermato", "motivo": str(err)}, ensure_ascii=False)
@@ -174,7 +175,11 @@ def main(argv: list[str]) -> None:
     cmd, rest = argv[1], argv[2:]
     if cmd == "probe":
         save = "--save" in rest
-        probe([r for r in rest if not r.startswith("--")], save, act="--atto" in rest)
+        scope = _opt(rest, "--scopo")
+        if not scope:
+            raise SystemExit("probe: serve --scopo (" + " | ".join(PURPOSES) + ")")
+        urls = [r for r in rest if not r.startswith("--") and r != scope]
+        probe(urls, save, act="--atto" in rest, purpose=scope)
     elif cmd == "robots":
         robots(rest)
     elif cmd == "add":

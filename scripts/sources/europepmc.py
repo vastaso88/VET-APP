@@ -72,7 +72,7 @@ def parse(payload: dict[str, Any]) -> list[Article]:
 
 
 def search(fetcher: Fetcher, query: str, size: int = 25) -> list[Article]:
-    page = fetcher.get(search_url(query, size), accept="application/json")
+    page = fetcher.get(search_url(query, size), accept="application/json", purpose="fonte_verde")
     if page.status != 200:
         return []
     return parse(json.loads(page.body.decode("utf-8", "replace")))

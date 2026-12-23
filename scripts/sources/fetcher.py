@@ -71,6 +71,16 @@ def _ban_note(text: str) -> str:
 
 MAX_BYTES = 6_000_000
 MAX_REDIRECTS = 3
+# A che cosa serve una lettura: `Fetcher.get(url, purpose=...)` lo dichiara SEMPRE.
+PURPOSES: dict[str, str] = {
+    "robots": "robots.txt e segnali (tdmrep, Content-Signal) letti come pagina",
+    "termini": "pagine di termini, note legali, copyright e licenze",
+    "fonte_verde": "contenuto con licenza aperta o atto ufficiale; anche API Europe PMC e Crossref",
+    "eventi": "calendari del ponte degli eventi (host_ponte.json, host_eventi_vf.json)",
+    "prodotti": "pagine prodotto dei produttori, classe V-F (host_prodotti.json)",
+    facts_b.PURPOSE: "contenuto per i fatti B: serve la riga ammessa in host_fatti.json",
+}
+
 # Dopo tanti errori 5xx di fila verso lo stesso host, l'host resta fuori per il resto del giro
 # (l'istanza del Fetcher). Non è un fermo di 30 giorni: il giro dopo riparte da zero.
 SERVER_ERRORS_PER_ROUND = 3
@@ -514,9 +524,13 @@ class Fetcher:
         url: str,
         accept: str = "text/html,application/pdf;q=0.9,*/*;q=0.5",
         same_host: bool = False,
-        purpose: str = "",
+        *,
+        purpose: str,
     ) -> Page:
         """Una pagina, nel rispetto di tutte le regole. Solleva Blocked o CapReached.
+
+        `purpose` è obbligatorio: ogni lettura dichiara a che cosa serve (vedi PURPOSES). Uno
+        scopo che non è nell'elenco solleva ValueError prima di qualsiasi richiesta.
 
         Con `same_host=True` (ponte degli eventi) un reindirizzamento verso un altro host
         («www.» a parte) ferma la lettura PRIMA della richiesta al nuovo host.
@@ -525,8 +539,8 @@ class Fetcher:
         riga ammessa in `host_fatti.json`, anche dopo un reindirizzamento: se no nessuna
         richiesta, nemmeno robots.txt.
         """
-        if purpose not in ("", facts_b.PURPOSE):  # un nome sbagliato non deve aprire nulla
-            raise ValueError(f"purpose sconosciuto: {purpose!r}")
+        if purpose not in PURPOSES:  # un nome sbagliato non deve aprire nulla
+            raise ValueError(f"purpose sconosciuto: {purpose!r} (ammessi: {', '.join(PURPOSES)})")
         current = url
         first = _same_server(urllib.parse.urlsplit(url).hostname or "")
         for _ in range(MAX_REDIRECTS + 1):

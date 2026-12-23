@@ -172,7 +172,7 @@ def read_event_page(
         return f"STOP: al massimo {limit} pagine a notte per questo host", None
     try:
         # robots.txt, Content-Signal, tdmrep, ritmo, registro, stop; mai su un altro host
-        page = fetcher.get(url, same_host=True)
+        page = fetcher.get(url, same_host=True, purpose="eventi")
     except Blocked as err:
         if err.reason.startswith("reindirizzato su un altro host"):
             return f"STOP: {err.reason}", None

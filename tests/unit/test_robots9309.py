@@ -93,7 +93,7 @@ def test_fetcher_stops_the_host_on_an_ambiguous_robots_file(tmp_path: Path) -> N
         tmp_path, {"https://a.example.org/robots.txt": (200, "Disallow: /\n", "text/plain")}
     )
     with pytest.raises(F.Blocked, match="ambiguo"):
-        fetcher.get("https://a.example.org/p")
+        fetcher.get("https://a.example.org/p", purpose="fonte_verde")
     assert fetcher.is_stopped("a.example.org")
     assert [url for url, _ in opener.seen] == ["https://a.example.org/robots.txt"]
 
@@ -107,9 +107,9 @@ def test_fetcher_reads_the_api_but_not_the_pages_of_a_portal(tmp_path: Path) -> 
         "https://data.example.au/data/api/3/x": (200, "{}", "application/json"),
     }
     fetcher, _, _ = make(tmp_path, table)
-    assert fetcher.get("https://data.example.au/data/api/3/x").status == 200
+    assert fetcher.get("https://data.example.au/data/api/3/x", purpose="fonte_verde").status == 200
     with pytest.raises(F.Blocked, match="robots.txt non permette"):
-        fetcher.get("https://data.example.au/data/dataset/x")
+        fetcher.get("https://data.example.au/data/dataset/x", purpose="fonte_verde")
 
 
 def test_gouv_fr_is_an_umbrella_suffix_and_data_gouv_fr_is_its_own_host(tmp_path: Path) -> None:
@@ -125,7 +125,7 @@ def test_gouv_fr_is_an_umbrella_suffix_and_data_gouv_fr_is_its_own_host(tmp_path
     }
     blocked, _, _ = make(tmp_path, table)
     with pytest.raises(F.Blocked):
-        blocked.get("https://www.legifrance.gouv.fr/p")
+        blocked.get("https://www.legifrance.gouv.fr/p", purpose="fonte_verde")
     other, _, _ = make(tmp_path, {})
     assert other.is_stopped("www.legifrance.gouv.fr")  # Légifrance resta fermo
     assert other.is_stopped("www.data.gouv.fr") is None  # data.gouv.fr è un host a sé
@@ -135,6 +135,6 @@ def test_gouv_fr_is_an_umbrella_suffix_and_data_gouv_fr_is_its_own_host(tmp_path
     }
     second, _, _ = make(tmp_path, table2)
     with pytest.raises(F.Blocked):
-        second.get("https://www.data.gouv.fr/p")
+        second.get("https://www.data.gouv.fr/p", purpose="fonte_verde")
     # Owner, 10 Dec 2026: a second agency blocked the same day no longer stops the suffix.
     assert second.is_stopped("www.cnil.gouv.fr") is None

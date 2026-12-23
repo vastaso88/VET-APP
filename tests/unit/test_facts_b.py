@@ -68,7 +68,8 @@ def test_robots_signals_and_terms_pages_do_not_need_the_row(tmp_path: Path) -> N
     _hosts(tmp_path, {})
     fetcher, _, _ = make(tmp_path, _table("nuovo.example.org"))
     assert fetcher.robots("nuovo.example.org").present is False
-    assert fetcher.get("https://nuovo.example.org/scheda").status == 200  # senza purpose
+    page = fetcher.get("https://nuovo.example.org/scheda", purpose="termini")  # non fatti_b
+    assert page.status == 200
 
 
 def test_a_redirect_to_a_host_without_a_row_is_refused_too(tmp_path: Path) -> None:

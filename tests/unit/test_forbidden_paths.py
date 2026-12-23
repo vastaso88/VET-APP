@@ -74,7 +74,7 @@ def test_every_reader_refuses_the_article(url: str, tmp_path: Path) -> None:
 
     reader = cercafonti.Fetcher(tmp_path / "f", opener=Opener(), sleep=_never)  # type: ignore[arg-type]
     with pytest.raises(cercafonti.Blocked, match="PMC"):
-        reader.get(url)
+        reader.get(url, purpose="fonte_verde")
     assert reader.requests_made == 0
 
     store = InMemoryFetchStateStore()
@@ -118,7 +118,7 @@ def test_robots_and_the_terms_of_pmc_are_still_read(tmp_path: Path) -> None:
     )
     # the terms page is asked; where it sends us, an article, is not
     with pytest.raises(cercafonti.Blocked, match="PMC"):
-        reader.get(f"{PMC}/about/copyright/")
+        reader.get(f"{PMC}/about/copyright/", purpose="fonte_verde")
     assert asked == [f"{PMC}/robots.txt", f"{PMC}/about/copyright/"]
 
     gate = robots_gate.RobotsGate(

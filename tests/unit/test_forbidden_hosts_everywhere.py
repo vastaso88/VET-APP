@@ -61,7 +61,10 @@ class _Opener:
 def test_cercafonti_sends_nothing(host: str, tmp_path: Path) -> None:
     reader = cercafonti.Fetcher(tmp_path, opener=_Opener(), sleep=_never)  # type: ignore[arg-type]
     assert forbidden_reason(host) == _reason(host)
-    for ask in (lambda: reader.get(f"https://{host}/page"), lambda: reader.robots(host)):
+    for ask in (
+        lambda: reader.get(f"https://{host}/page", purpose="fonte_verde"),
+        lambda: reader.robots(host),
+    ):
         with pytest.raises(cercafonti.Blocked, match="termini|gruppo"):
             ask()
     assert reader.requests_made == 0
@@ -141,7 +144,7 @@ def test_a_redirect_towards_a_forbidden_host_is_not_followed(url: str, tmp_path:
         check_tdmrep=False,
     )
     with pytest.raises(cercafonti.Blocked, match="termini"):
-        reader.get("https://start.example.org/page")
+        reader.get("https://start.example.org/page", purpose="fonte_verde")
     assert all("merck" not in sent for sent in asked)
 
 
