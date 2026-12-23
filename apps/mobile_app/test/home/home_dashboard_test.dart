@@ -51,6 +51,7 @@ PetProfile _pet(
   String name, {
   String species = 'Gatto',
   String breed = '',
+  String birthDateLabel = '',
   Color identityColor = AppIdentityColors.amber,
   bool isMemorial = false,
 }) =>
@@ -59,7 +60,7 @@ PetProfile _pet(
       name: name,
       species: species,
       breed: breed,
-      birthDateLabel: '',
+      birthDateLabel: birthDateLabel,
       sex: 'Sconosciuto',
       weightLabel: '',
       medicalNote: '',
@@ -277,8 +278,8 @@ void main() {
               ..addFont(Future.value(bytes.buffer.asByteData(bytes.offsetInBytes, bytes.lengthInBytes))))
             .load();
       });
-      final milo = _pet('milo','Milo',breed:'Gatto europeo');
-      final nina = _pet('nina','Nina',species:'Cane');
+      final milo = _pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'2023');
+      final nina = _pet('nina','Nina',species:'Cane',birthDateLabel:'2021');
       final visualDate=DateTime(2026,12,22,12,30);
       _seedPets([milo,nina]);
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
@@ -315,7 +316,11 @@ void main() {
         ])));
         await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards()), visualFrame:true,visualTab:2));
         await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
-        await capture('$name-profile', _app(PetDetailPage(pet: milo),visualFrame:true,visualTab:1));
+        await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersRepository:_Reminders(() async=>[
+          _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
+          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)),
+          _reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9)),
+        ])),visualFrame:true,visualTab:1));
         await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
         await capture('$name-login', _app(const LoginPage(),visualFrame:true));
       }
@@ -350,7 +355,7 @@ void main() {
           'Chiedi a Quokka',
           'In programma',
           'Curiosità per i tuoi animali',
-          'Scopri altre notizie',
+          'Notizie',
           'I tuoi animali',
         ])
           tester.getTopLeft(find.text(text).first).dy,
@@ -1115,7 +1120,7 @@ void main() {
       );
       final title = tester.widget<Text>(find.text('Il gatto anziano che cambia abitudini'));
       expect(title.maxLines, 3);
-      expect(title.style?.fontFamily, AppTextStyles.serif);
+      expect(title.style?.fontFamily, AppTextStyles.sans);
     });
 
     testWidgets('on a wide page the last dot lights when the row reaches its end', (tester) async {

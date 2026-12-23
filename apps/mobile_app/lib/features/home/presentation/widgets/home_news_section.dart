@@ -9,12 +9,10 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart' show petNewsCategoryLabel;
 import '../../../pets/presentation/widgets/species_figure.dart';
-import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
 
 /// "Curiosità per i tuoi animali": the four stories, as cards swiped sideways.
@@ -37,11 +35,11 @@ class HomeNewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DashboardSectionHeader(
-          title: context.l10n.homeNewsTitle,
-          subtitle: context.l10n.homeNewsSubtitle,
-        ),
-        const SizedBox(height: AppSpacing.md),
+        Row(children:[
+          Expanded(child:Text(context.l10n.homeNewsTitle,style:AppTextStyles.heading)),
+          TextButton(key:const ValueKey('home-news-more'),onPressed:onMore,child:Text(context.l10n.petNewsTitle)),
+        ]),
+        const SizedBox(height:8),
         FutureBuilder<List<PetNewsItem>>(
           future: news,
           builder: (context, snapshot) {
@@ -69,21 +67,7 @@ class HomeNewsSection extends StatelessWidget {
               );
             }
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                HomeNewsCarousel(items: items, onOpen: onOpen),
-                const SizedBox(height: AppSpacing.md),
-                OutlinedButton(
-                  key: const ValueKey('home-news-more'),
-                  onPressed: onMore,
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppColors.secondary),
-                  ),
-                  child: Text(context.l10n.homeNewsMore, textAlign: TextAlign.center),
-                ),
-              ],
-            );
+            return HomeNewsCarousel(items: items, onOpen: onOpen);
           },
         ),
       ],
@@ -109,14 +93,7 @@ class HomeNewsCarousel extends StatefulWidget {
   /// fit at the text size in use.
   static double heightOf(BuildContext context) {
     final text = MediaQuery.textScalerOf(context);
-    return HomeNewsCard.tintHeight +
-        2 * AppSpacing.md +
-        text.scale(13) * 1.3 +
-        AppSpacing.xs +
-        text.scale(17) * 1.25 * 3 +
-        AppSpacing.sm +
-        text.scale(13) * 1.35 * 2 +
-        AppSpacing.sm;
+    return math.max(94.0, 24 + text.scale(17) * 1.25 * 3 + text.scale(14) * 1.35 * 3);
   }
 
   @override
@@ -235,78 +212,23 @@ class HomeNewsCard extends StatelessWidget {
     final figure = SpeciesFigure.figureFor(item.species);
     final (:ground, :ink) = SpeciesFigure.colorsOf(figure);
     final source = newsSourceLine(item);
-    return MergeSemantics(
-      child: Semantics(
-        link: true,
-        child: AppCard(
-          onTap: onTap,
-          padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                key: const ValueKey('home-news-tint'),
-                height: tintHeight,
-                color: ground,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Row(
-                  children: [
-                    AnimalFigureIcon(
-                      figure,
-                      size: 56,
-                      color: ink,
-                      accent: AppColors.warningStrong,
-                    ),
-                    const Spacer(),
-                    Icon(Icons.open_in_new_rounded, size: 20, color: ink),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        petNewsCategoryLabel(context, item.species),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontSize: 13,
-                          height: 1.3,
-                          fontWeight: FontWeight.w700,
-                          color: ink,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.title.copyWith(fontSize: 17, height: 1.25),
-                        ),
-                      ),
-                      if (source.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          source,
-                          key: const ValueKey('home-news-source'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.35),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return MergeSemantics(child:Semantics(link:true,child:Material(
+      color:AppColors.primarySoft,
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
+      clipBehavior:Clip.antiAlias,
+      child:InkWell(onTap:onTap,child:Padding(padding:const EdgeInsets.all(14),child:Row(children:[
+        Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Flexible(child:Text(item.title,maxLines:3,overflow:TextOverflow.ellipsis,style:AppTextStyles.body.copyWith(fontSize:17,fontWeight:FontWeight.w700,color:AppColors.text))),
+          Text(petNewsCategoryLabel(context,item.species),maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.caption),
+          if(source.isNotEmpty) Flexible(child:Text(source,key:const ValueKey('home-news-source'),maxLines:2,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall)),
+        ])),
+        const SizedBox(width:8),
+        Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+          Container(key:const ValueKey('home-news-tint'),color:ground,child:AnimalFigureIcon(figure,size:54,color:ink,accent:AppColors.warningStrong)),
+          Icon(Icons.open_in_new_rounded,size:15,color:AppColors.primary),
+        ]),
+      ]))),
+    )));
   }
 }
 

@@ -11,7 +11,6 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/pill_row.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
-import '../../../dog_walks/domain/walk_eligibility.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_format.dart';
