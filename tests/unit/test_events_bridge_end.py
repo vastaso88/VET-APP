@@ -132,3 +132,10 @@ def test_eventi_valida_names_bridge_hosts_the_repository_does_not_know(tmp_path:
     )
     assert B.unregistered_bridge_hosts(hosts) == ["nuovo.example.org"]
     assert B.BRIDGE_LAST_DAY == LAST
+
+
+def test_show_enci_is_a_bridge_host_but_the_enci_portal_is_not() -> None:
+    from packages.core.domain.events.rules import bridge_host_of
+
+    assert bridge_host_of("https://show.enci.it/it-it/evento/1") == "show.enci.it"
+    assert bridge_host_of("https://www.enci.it/calendario") is None
