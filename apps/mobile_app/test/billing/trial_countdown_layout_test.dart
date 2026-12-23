@@ -51,6 +51,10 @@ void main() {
     expect(find.text(appL10n.billingTrialDialogTitle(8)), findsOneWidget);
     expect(find.text(appL10n.billingTrialDialogSeePlans), findsOneWidget);
     final later = find.text(appL10n.billingTrialDialogLater);
+    // ListView builds the off-screen secondary action lazily at 2x text.
+    final scrollable = find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(later, 100, scrollable: scrollable);
+    expect(later, findsOneWidget);
     await tester.ensureVisible(later);
     await tester.tap(later);
     await tester.pumpAndSettle();
