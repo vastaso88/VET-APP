@@ -286,6 +286,10 @@ void main() {
         const key = ValueKey('canvas-render');
         await tester.pumpWidget(RepaintBoundary(key: key, child: page));
         await _load(tester);
+        if(name.endsWith('-home')) {
+          await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
+          await _tap(tester,find.descendant(of:find.byType(PopupMenuItem<String>),matching:find.text('Milo')));
+        }
         // Allow asynchronous asset decoding before taking the real widget image.
         await tester.runAsync(() async => Future<void>.delayed(const Duration(milliseconds: 150)));
         await tester.pump();
@@ -344,7 +348,7 @@ void main() {
         for (final text in [
           'Oggi',
           'Chiedi a Quokka',
-          'Adesso',
+          'In programma',
           'Curiosità per i tuoi animali',
           'Scopri altre notizie',
           'I tuoi animali',
@@ -511,7 +515,7 @@ void main() {
       ));
       await _load(tester);
       expect(find.byKey(const ValueKey('home-now')), findsNothing);
-      expect(find.text('Adesso'), findsNothing);
+      expect(find.text('In programma'), findsNothing);
     });
 
     testWidgets('today only a running course: no card, not the activity of tomorrow '
@@ -1008,11 +1012,10 @@ void main() {
       await _load(tester);
 
       final panel = find.byKey(const ValueKey('home-today'));
-      expect(find.descendant(of: panel, matching: find.text('Oggi')), findsOneWidget);
-      final first = find.descendant(of: panel, matching: find.text('Spazzolata · Lilla'));
+      final first = find.descendant(of: find.byKey(const ValueKey('home-now')), matching: find.text('Spazzolata'));
       final second = find.descendant(of: panel, matching: find.text('Visita di controllo · Ciuffo'));
       expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
-      expect(find.descendant(of: panel, matching: find.text('11:00')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('home-now')), matching: find.text('11:00 · Lilla')), findsOneWidget);
       expect(find.descendant(of: panel, matching: find.text('17:30')), findsOneWidget);
       expect(find.text('Antiparassitario · Lilla'), findsNothing, reason: 'that is tomorrow');
     });

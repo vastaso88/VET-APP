@@ -4653,5 +4653,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "canvasTasksLeft": "{count, plural, =0{Tout est fait} other{{count} à faire}}",
+  "@canvasTasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "canvasAgenda": "À venir",
+  "canvasExploreMap": "Explorer la carte",
+  "canvasNewsForYou": "Lectures pour vous",
+  "canvasMarket": "Marché",
+  "canvasUsedItems": "Articles d’occasion",
+  "canvasShortcuts": "Raccourcis",
+  "canvasOpenProfile": "Ouvrir le profil",
+  "canvasYourPlan": "Votre forfait",
+  "canvasManage": "Gérer",
+  "canvasPreferences": "Préférences",
+  "canvasLoginSubtitle": "Connectez-vous pour retrouver vos animaux."
 }

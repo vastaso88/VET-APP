@@ -99,7 +99,7 @@ class HomeCalendarSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (today == null) ...[
+        if (today == null || LayoutSettingsStore.instance.settings.weeksShown > 1) ...[
           DashboardSectionHeader(title: context.l10n.homeAgendaTitle, subtitle: subtitle),
           const SizedBox(height: AppSpacing.md),
         ] else
@@ -257,7 +257,7 @@ class HomeDayChip extends StatelessWidget {
           : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         margin: const EdgeInsets.symmetric(horizontal: 1),
         decoration: isToday
             ? BoxDecoration(
@@ -304,13 +304,14 @@ class HomeDayChip extends StatelessWidget {
 
 /// The atlas agenda is separate from the calendar strip on the daily page.
 class HomeAgendaRows extends StatelessWidget {
-  const HomeAgendaRows({super.key, required this.today, required this.onOpenReminder, required this.onOpenAll});
+  const HomeAgendaRows({super.key, required this.today, required this.onOpenReminder, required this.onOpenAll, this.excludeReminderId});
   final HomeToday today;
   final ValueChanged<ReminderEntry> onOpenReminder;
   final VoidCallback onOpenAll;
+  final String? excludeReminderId;
 
   @override
-  Widget build(BuildContext context) => _TodayPanel(reminders: today.todayOpen, onOpenReminder: onOpenReminder, onOpenAll: onOpenAll);
+  Widget build(BuildContext context) => _TodayPanel(reminders: today.todayOpen.where((r)=>r.id!=excludeReminderId).toList(), onOpenReminder: onOpenReminder, onOpenAll: onOpenAll);
 }
 
 /// "Oggi" and its activities, the ones with a time in order of time.
@@ -332,7 +333,7 @@ class _TodayPanel extends StatelessWidget {
 
     return Container(
       key: const ValueKey('home-today'),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -340,7 +341,7 @@ class _TodayPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          if (onOpenReminder == null || ordered.isEmpty) Text(
             context.l10n.remindersTodayCapitalized,
             style: AppTextStyles.bodySmall.copyWith(
               fontSize: 13,

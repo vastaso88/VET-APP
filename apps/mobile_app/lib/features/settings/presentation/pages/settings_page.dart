@@ -636,7 +636,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     key: const ValueKey('canvas-settings-plan'),
                     art: CanvasArt.award,
                     warm: true,
-                    title: context.l10n.settingsSubscriptionAndPayments,
+                    title: context.l10n.canvasYourPlan,
+                    actionLabel: context.l10n.canvasManage,
                     subtitle: BillingDemoStore.instance.isTestPeriod
                         ? context.l10n.billingTestPeriodShort(BillingDemoStore.instance.currentPlan?.displayName ?? '')
                         : BillingDemoStore.instance.isOnTrial
@@ -645,7 +646,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: _openBilling,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 20),
+                Text(context.l10n.canvasPreferences,style:AppTextStyles.heading),
+                const SizedBox(height: 8),
                 CollapsibleSection(
                   sectionId: 'notifiche',
                   expanded: _openSection == 'notifiche',

@@ -39,10 +39,10 @@ class CanvasFeature extends StatelessWidget {
       clipBehavior:Clip.antiAlias,
       child:InkWell(onTap:onTap, child:Padding(padding:EdgeInsets.all(compact?15:16),
         child:(compact || MediaQuery.sizeOf(context).width < 300 || MediaQuery.textScalerOf(context).scale(16) > 20)?ConstrainedBox(
-            constraints:const BoxConstraints(minHeight: 85),
+            constraints:const BoxConstraints(minHeight: 100),
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
               Row(mainAxisAlignment:MainAxisAlignment.spaceBetween, children:[illustration,Icon(Icons.arrow_outward_rounded,size:17,color:AppColors.primary)]),
-              const SizedBox(height:5),text,
+              const SizedBox(height:6),text,
             ]),
           ):Row(children:[
             Expanded(child:text),const SizedBox(width:8),illustration,

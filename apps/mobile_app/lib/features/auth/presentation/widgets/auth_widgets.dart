@@ -28,12 +28,14 @@ class AuthScreenScaffold extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.allowBack = true,
+    this.pageTitle,
   });
 
   final String title;
   final String subtitle;
   final Widget child;
   final bool allowBack;
+  final String? pageTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -59,12 +61,12 @@ class AuthScreenScaffold extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _BrandRow(
+                      if(pageTitle!=null) Row(children:[if(allowBack && Navigator.of(context).canPop()) IconButton(onPressed:()=>Navigator.of(context).maybePop(),icon:const Icon(Icons.arrow_back_rounded)),Expanded(child:Text(pageTitle!,style:AppTextStyles.display)),const Flexible(child:LanguageSelector())]) else _BrandRow(
                         onBack: allowBack && Navigator.of(context).canPop()
                             ? () => Navigator.of(context).pop()
                             : null,
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 32),
                       Center(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,

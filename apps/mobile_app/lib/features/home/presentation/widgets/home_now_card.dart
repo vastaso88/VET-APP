@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/domain/pet_models.dart';
@@ -62,9 +63,12 @@ class HomeNowCard extends StatelessWidget {
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(l10n.remindersTitle,style:AppTextStyles.bodySmall),
               const SizedBox(height:3),
-              Text(l10n.homeTodayLine(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
+              Text(l10n.canvasTasksLeft(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
             ])),
-            SpeciesFigure(species:pet.species,breed:pet.breed,size:90),
+            SizedBox(width:104,height:100,child:Stack(alignment:Alignment.center,children:[
+              Positioned(right:4,bottom:3,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:90)),
+              Positioned(bottom:0,right:0,child:CanvasArtwork(CanvasArt.ball,size:38)),
+            ])),
           ]),
         ),
         if(beforeReminder!=null) ...[
@@ -74,7 +78,7 @@ class HomeNowCard extends StatelessWidget {
         ],
         Padding(
           padding:const EdgeInsets.symmetric(vertical:6),
-          child:Text(l10n.homeNowTitle,style:AppTextStyles.heading),
+          child:Text(l10n.canvasAgenda,style:AppTextStyles.heading),
         ),
         Row(children:[
           PetRingAvatar(pet:pet,size:_faceSize),
@@ -88,6 +92,7 @@ class HomeNowCard extends StatelessWidget {
             key:const ValueKey('home-now-done'),
             onPressed:onDone,
             style:FilledButton.styleFrom(minimumSize:const Size(48,48),padding:const EdgeInsets.all(12),
+              backgroundColor:AppColors.secondarySoft,foregroundColor:AppColors.brandDeep,
               shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(15))),
             child:Icon(Icons.check_rounded,semanticLabel:l10n.homeNowDone),
           ),

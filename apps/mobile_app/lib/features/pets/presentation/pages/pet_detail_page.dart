@@ -182,11 +182,11 @@ class _PetDetailPageState extends State<PetDetailPage> {
 /// missing is simply left out: no breed (or the bare "Altro") and no readable
 /// birth date leave just the species. An aquarium shows its population
 /// instead of a breed and has no age.
-String petHeaderSubtitle(PetProfile pet, {DateTime? now}) {
+String petHeaderSubtitle(PetProfile pet, {DateTime? now, bool canvas=false}) {
   final breed = pet.breed.trim();
   final age = pet.isAquarium ? null : petAgeLabel(pet.birthDateLabel, now: now);
   final parts = <String>[
-    pet.speciesDisplayLabel,
+    if (!canvas || breed.isEmpty || breed == 'Altro') pet.speciesDisplayLabel,
     if (pet.isAquarium)
       pet.breedLabel
     else if (breed.isNotEmpty && breed != 'Altro')
@@ -295,15 +295,15 @@ class _PetDetailContentState extends State<_PetDetailContent>
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.pet.name, style: AppTextStyles.display.copyWith(fontSize:36)),
               const SizedBox(height: 4),
-              Text(petHeaderSubtitle(widget.pet), style: AppTextStyles.bodySmall),
+              Text(petHeaderSubtitle(widget.pet,canvas:true), style: AppTextStyles.bodySmall),
               const SizedBox(height:4),
+              TextButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDataPage(petId:widget.pet.id,initialPet:widget.pet))),style:TextButton.styleFrom(padding:EdgeInsets.zero,alignment:Alignment.centerLeft),child:Row(mainAxisSize:MainAxisSize.min,children:[Text(context.l10n.petsDataTitle,style:AppTextStyles.bodySmall.copyWith(color:AppColors.primary,fontWeight:FontWeight.w700)),Icon(Icons.arrow_forward_rounded,size:16,color:AppColors.primary)])),
             ])),
             const SizedBox(width: 12),
             PetRingAvatar(pet: widget.pet, size: 100, showRing:false),
           ]),
         ),
         const SizedBox(height: 8),
-        PetDataSummaryRow(pet: widget.pet),
         const SizedBox(height: AppSpacing.sm),
         if (habitat != null && !habitat.isEmpty) ...[
           _HabitatSummaryRow(pet: widget.pet, habitat: habitat),

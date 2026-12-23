@@ -4653,5 +4653,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "canvasTasksLeft": "{count, plural, =0{Alles erledigt} other{{count} offen}}",
+  "@canvasTasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "canvasAgenda": "Geplant",
+  "canvasExploreMap": "Karte erkunden",
+  "canvasNewsForYou": "Lesetipps für dich",
+  "canvasMarket": "Marktplatz",
+  "canvasUsedItems": "Gebrauchte Artikel",
+  "canvasShortcuts": "Kurzbefehle",
+  "canvasOpenProfile": "Profil öffnen",
+  "canvasYourPlan": "Dein Tarif",
+  "canvasManage": "Verwalten",
+  "canvasPreferences": "Einstellungen",
+  "canvasLoginSubtitle": "Melde dich an, um deine Tiere wiederzufinden."
 }

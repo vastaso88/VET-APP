@@ -388,6 +388,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                         if (today != null && allPets.isNotEmpty) ...[
                           HomeAgendaRows(
                             today: today,
+                            excludeReminderId: next?.id,
                             onOpenReminder: (reminder) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: reminder))),
                             onOpenAll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
                           ),

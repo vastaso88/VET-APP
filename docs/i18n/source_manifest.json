@@ -21814,5 +21814,113 @@
       "de": "d36273be77b519192770b34df150c891d763bf94b69323e484d74edf692a9eb8",
       "fr": "2a3abf0dbf4c85fe471e5d7dabc02db85d2d8c2924d608c9a6c7320f2facec08"
     }
+  },
+  "ui:canvasTasksLeft": {
+    "source": "79398b4815c23fe6d194e6fb7955db602ebf85761088b3c15eae17f3f3251641",
+    "targets": {
+      "en": "7ea129edbd69c60b32716e6922be150c41a765c3385188802d00411c4501843e",
+      "es": "f59ad17b412fa69b464972ebb1ea8f12b5dfd88c0acfdbd8f54c220a435818a6",
+      "de": "5d21c634c4974c5f27062ed71b2fc09749d96a6b9a0756bb9fcfc3c524062335",
+      "fr": "588a6d0f5bfa3cd263fb9e0c2e7e2c54341382ce9eb153df03ffa8c37ed944b3"
+    }
+  },
+  "ui:canvasAgenda": {
+    "source": "eec1c20bc2415c2fffc802b097e776ba950a5999c54acfcf11ccba765bd62bb0",
+    "targets": {
+      "en": "c8e947cdd109ee80d30df2d6eb9eaa9ac0acf84a7497682ed91cdbaf04a463d8",
+      "es": "879d2d88d4899fd9b1c31b4840b7b4611e924c3fc82a266be51daaecbf8fc8f1",
+      "de": "d0319c5851ae3f0c357e4d2713243ed3095d8da1b1131d9706f755e2f2f4e064",
+      "fr": "c84dbc385ed071ddd5677f983d1c151339b28d37bb1aed9db4d937b953012429"
+    }
+  },
+  "ui:canvasExploreMap": {
+    "source": "f69f3f0478d729fa96f12f0a80569086afdae81454be03e5c39a8d65c73a5da3",
+    "targets": {
+      "en": "19ba40c527d41f3e15fd919ad8e98f0c034499ff8cc66aac71ca6f23a17b5aa7",
+      "es": "7e3a25a8ea0bc1a75b0b9a5eb477682d9a11b3c0eb898b2492d755a911516abf",
+      "de": "0a21fcd789f40adfe6a5de48f5525c9eb92f7b7a3fa029ce8b91246d89aa10ba",
+      "fr": "ebf17bdef6bb52c308b54091dbf8d6b7e994144384e8ae1dbca0ff5a30829233"
+    }
+  },
+  "ui:canvasNewsForYou": {
+    "source": "749f3e05d8464cb06f2601a0955c5013384280d32550d4869ffc9b43e4cb7412",
+    "targets": {
+      "en": "b573a43b9d112cf34d09ceb94af6da3cb65c8357316e08a3dc023f93ba12b75e",
+      "es": "2057ffc55ec6aef5922060b7ead98f609f4b128c6bc937fcea07e1e4090b9aeb",
+      "de": "c031309b508b2d5edf5483711fe7b53ba16ba34f3b1917b6fee01073be4fad66",
+      "fr": "0e6653a9b13f6df3718699f33849df9656dee1974b557b453907358a8d52adee"
+    }
+  },
+  "ui:canvasMarket": {
+    "source": "57b055deb57813540041025fae18a6f692895318538a3ad1263bfdff2d6631a7",
+    "targets": {
+      "en": "4ea7f352ca412a4d6d51480aa8ce52d1d89a8c318fb206bb2b742c17469372ab",
+      "es": "50376e4fa3dd671c6ac211f35a2dd2f2e84d9e4f95cb3c7573a276831a657dbe",
+      "de": "17c6b2c504bdc334384fd3722ea6264c9ca2609fdc45be0897566c1467f887aa",
+      "fr": "208433aeefb78a22800689a70c748a7b618ad1961ea9bd5ae5f5e593cd090362"
+    }
+  },
+  "ui:canvasUsedItems": {
+    "source": "d1214842a29ca4df0f7ec69ee49dd937168fc9c35015c0beb49ba26b6b32d93c",
+    "targets": {
+      "en": "79a488124522fc1168a638187147cea96e0a60cdc02eab5e1719e976d7ec2dba",
+      "es": "abf887263514bbd30ba28d2ee4144def107e8f98b64c708522dad8db41e7aaa6",
+      "de": "cce10e1a9089b82c114e858eda2d98073225b83d8749522a79691de9d5dc3668",
+      "fr": "56f293dee504944cadee24c1975d1069eacd37b32c970c0a27650449dbbac6ba"
+    }
+  },
+  "ui:canvasShortcuts": {
+    "source": "1514315259e09790375bef748eb8615664ad5fe6c5062443f2f2fdb242d528cf",
+    "targets": {
+      "en": "88b55003dab2384a28dca36b1a6bdc4b525fb9486450ef2f5c43d8fe8cf98784",
+      "es": "9b904d0af7e5f77b6f065e0d0ccb61685b703d038d28b64b6f44c199b5ad87e1",
+      "de": "7ef1eb2fce1a824848ac1e78c6c78f0ce67719fb2f3d9a53edff132954134e29",
+      "fr": "062d467307ef99ba92f15251371fedb30aeb4d721e8b61c2e885efe8a8bb148e"
+    }
+  },
+  "ui:canvasOpenProfile": {
+    "source": "acd4943fa5f4a601d8e81dad3a40a242fa3cf7b960a89502737bf9431b75b80d",
+    "targets": {
+      "en": "c2e2bcc69739cfb762ac256f51319b6111e12821ee28c28ffb091d02f8a78784",
+      "es": "73c2448da7672d289c69a2fd661f824aab55ee3f8c33428d0f73931591b878f0",
+      "de": "b40cc1338938f86de7d588430d99bd01517965dd5b1e563d48234332628e98c2",
+      "fr": "4cce0ae3e1a16ab94ec31ddd80164bb792be4bd0f65d77b44362799b6a84ae94"
+    }
+  },
+  "ui:canvasYourPlan": {
+    "source": "44f9a9b717fcb2abbbf6881e9991c04796fad92e006c75864678af384bfb70c0",
+    "targets": {
+      "en": "212d5edc3dcf20d1d095e83f9c6a5bfea8b10569d9f6955ed5809f9cef26b868",
+      "es": "67336dbe95f3790026577ccf344699670772827c74aa3f7c8010c40c058f107e",
+      "de": "462f7a1257b5e6dee1d234780c6fae71d98dc3b37121090381aab7925750066a",
+      "fr": "9f65249615b15a708d56b50c6e5c1c2352cb3610097c5e579c4ff3fbda788d6c"
+    }
+  },
+  "ui:canvasManage": {
+    "source": "42032d11d31cb49dff1f208012b7a91a5c7013161c5e2b38352a23aaf3e7b346",
+    "targets": {
+      "en": "b5d526a2f73dbfab7c17a27b429ddf63ad0b4b170b02a2d3810ef1d573171ea2",
+      "es": "4a04c470ebcfc7283116a141d3907f0f8d9555dc8117adb098a8ffbfcf0cb1f5",
+      "de": "38673205024a36cc75995dd953842759366f3de4f3453dbf18ded97d2fa8bae0",
+      "fr": "ce06e68ad07f46d7d95f5de0e57c462fc073b0a31042c92a738b4c650a4198dc"
+    }
+  },
+  "ui:canvasPreferences": {
+    "source": "8d364294200db44281783c406fef9031e69e332d4bf36e2b4a6e9e226d02b9d7",
+    "targets": {
+      "en": "83adb5c50b2303db120a9d72e9932c777468945a7738c11b94bfe03f3d64d2ff",
+      "es": "086a6b63549c1c961c8b20fc698a6f071d28dd4a63907e652e8d206f14eb0d82",
+      "de": "e94e0e45ef8f0aaa8c73fb40d6f88dcb030914432a56dc55a857e6b1284a1300",
+      "fr": "78611f3a37b53fd1be75d96159d69dbe826bcde20aa2faaf2bcba067c12f2f8b"
+    }
+  },
+  "ui:canvasLoginSubtitle": {
+    "source": "f7ac950fd12b67b495992d6ddc59f75c0262b4254d5c4014ae407dead4cf96aa",
+    "targets": {
+      "en": "d20cf3a2c62d8e07e6d7e8dcf8e925bfaf58c0113e63fabb0f5754d765cd493b",
+      "es": "86713b9323962a354ef0860a79a6a6953115ab1084791fcedcc0a8b6423c039a",
+      "de": "eff3cec5ceb1000f4f36fb4bb1011111d5bccb473f875c5effeb55938a332d55",
+      "fr": "976a403a9f176a4d2d24d53676ce351c9b7863838a9b43de156b45ee713e05fb"
+    }
   }
 }

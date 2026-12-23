@@ -47,15 +47,16 @@ class ActivitiesPage extends StatelessWidget {
               art: CanvasArt.pin,
               title: context.l10n.activitiesNearbyTitle,
               subtitle: context.l10n.activitiesNearbySubtitle,
+              actionLabel: context.l10n.canvasExploreMap,
               onTap: () => Navigator.of(context).push(restorableRoute<void>('local_events')),
             ),
             const SizedBox(height: 12),
             LayoutBuilder(builder: (context, constraints) {
               final items = [
-                CanvasFeature(key: const ValueKey('canvas-activity-events'), art: CanvasArt.calendar, compact: true, warm: true, title: context.l10n.activitiesEventsTitle, subtitle: context.l10n.activitiesEventsSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('events'))),
-                CanvasFeature(key: const ValueKey('canvas-activity-news'), art: CanvasArt.news, compact: true, warm: false, title: context.l10n.petNewsTitle, subtitle: context.l10n.activitiesNewsSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('news_feed'))),
-                CanvasFeature(key: const ValueKey('canvas-activity-gallery'), art: CanvasArt.gallery, compact: true, warm: false, title: context.l10n.activitiesGalleryTitle, subtitle: context.l10n.activitiesGallerySubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('gallery_folders'))),
-                CanvasFeature(key: const ValueKey('canvas-activity-marketplace'), art: CanvasArt.bag, compact: true, warm: true, title: context.l10n.activitiesMarketplaceTitle, subtitle: context.l10n.activitiesMarketplaceSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('marketplace'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-events'), art: CanvasArt.calendar, compact: true, warm: true, title: context.l10n.activitiesEventsTitle, subtitle: context.l10n.eventsWindowDefault(30), onTap: () => Navigator.of(context).push(restorableRoute<void>('events'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-news'), art: CanvasArt.news, compact: true, warm: false, title: context.l10n.petNewsTitle, subtitle: context.l10n.canvasNewsForYou, onTap: () => Navigator.of(context).push(restorableRoute<void>('news_feed'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-gallery'), art: CanvasArt.gallery, compact: true, warm: false, title: context.l10n.activitiesGalleryTitle, subtitle: context.l10n.settingsSectionPhotosVideos, onTap: () => Navigator.of(context).push(restorableRoute<void>('gallery_folders'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-marketplace'), art: CanvasArt.bag, compact: true, warm: true, title: context.l10n.canvasMarket, subtitle: context.l10n.canvasUsedItems, onTap: () => Navigator.of(context).push(restorableRoute<void>('marketplace'))),
               ];
               final twoColumns = constraints.maxWidth >= 280 && MediaQuery.textScalerOf(context).scale(16) <= 23;
               if (!twoColumns) {
