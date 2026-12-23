@@ -200,22 +200,118 @@ class AppPalette {
   /// Warm paper, sage and petrol.
   static const light = AppPalette._(
     brightness: Brightness.light,
-    background: Color(0xFFF6F1EA),
-    backgroundDeep: Color(0xFFEDE6DC),
-    surface: Color(0xFFFCFAF7),
-    surfaceElevated: Color(0xFFFFFFFF),
-    border: Color(0xFFE6DDD2),
-    borderStrong: Color(0xFF648A78),
-    text: Color(0xFF213134),
-    secondaryText: Color(0xFF52645F),
-    mutedText: Color(0xFF5E6E6B),
-    secondary: Color(0xFF6E9482),
-    secondarySoft: Color(0xFFE4EDE7),
-    secondaryMid: Color(0xFFCADBD0),
-    secondaryStrong: Color(0xFF35604F),
-    primary: Color(0xFF2E686A),
-    primarySoft: Color(0xFFDCEBEA),
-    onPrimary: Color(0xFFF9F6F0),
+    background: Color(
+      _canvasPreset == 'coral' ? 0xFFF5F3EF :
+      _canvasPreset == 'blue' ? 0xFFEFF0F7 :
+      _canvasPreset == 'citrus' ? 0xFFF2F4E6 :
+      _canvasPreset == 'iris' ? 0xFFF3EFF8 :
+      0xFFF6F1EA,
+    ),
+    backgroundDeep: Color(
+      _canvasPreset == 'coral' ? 0xFFEBEBE7 :
+      _canvasPreset == 'blue' ? 0xFFE5E7EF :
+      _canvasPreset == 'citrus' ? 0xFFE9EBDD :
+      _canvasPreset == 'iris' ? 0xFFEAE6F0 :
+      0xFFEDE6DC,
+    ),
+    surface: Color(
+      _canvasPreset == 'coral' ? 0xFFFFFBF6 :
+      _canvasPreset == 'blue' ? 0xFFF8F9FF :
+      _canvasPreset == 'citrus' ? 0xFFFBFCEF :
+      _canvasPreset == 'iris' ? 0xFFFBF8FF :
+      0xFFFCFAF7,
+    ),
+    surfaceElevated: Color(
+      _canvasPreset == 'coral' ? 0xFFF4F2EE :
+      _canvasPreset == 'blue' ? 0xFFEEEFF6 :
+      _canvasPreset == 'citrus' ? 0xFFF1F3E5 :
+      _canvasPreset == 'iris' ? 0xFFF2EEF7 :
+      0xFFFFFFFF,
+    ),
+    border: Color(
+      _canvasPreset == 'coral' ? 0xFFDBDEDB :
+      _canvasPreset == 'blue' ? 0xFFD7D9E3 :
+      _canvasPreset == 'citrus' ? 0xFFDCDECF :
+      _canvasPreset == 'iris' ? 0xFFDDD7E4 :
+      0xFFE6DDD2,
+    ),
+    borderStrong: Color(
+      _canvasPreset == 'coral' ? 0xFF748B8D :
+      _canvasPreset == 'blue' ? 0xFF777D93 :
+      _canvasPreset == 'citrus' ? 0xFF818775 :
+      _canvasPreset == 'iris' ? 0xFF877A96 :
+      0xFF648A78,
+    ),
+    text: Color(
+      _canvasPreset == 'coral' ? 0xFF103A41 :
+      _canvasPreset == 'blue' ? 0xFF192445 :
+      _canvasPreset == 'citrus' ? 0xFF29331C :
+      _canvasPreset == 'iris' ? 0xFF331F4A :
+      0xFF213134,
+    ),
+    secondaryText: Color(
+      _canvasPreset == 'coral' ? 0xFF406165 :
+      _canvasPreset == 'blue' ? 0xFF464F6A :
+      _canvasPreset == 'citrus' ? 0xFF535B46 :
+      _canvasPreset == 'iris' ? 0xFF5B4A6E :
+      0xFF52645F,
+    ),
+    mutedText: Color(
+      _canvasPreset == 'coral' ? 0xFF4E6C70 :
+      _canvasPreset == 'blue' ? 0xFF535B75 :
+      _canvasPreset == 'citrus' ? 0xFF606753 :
+      _canvasPreset == 'iris' ? 0xFF675779 :
+      0xFF5E6E6B,
+    ),
+    secondary: Color(
+      _canvasPreset == 'coral' ? 0xFF406165 :
+      _canvasPreset == 'blue' ? 0xFF464F6A :
+      _canvasPreset == 'citrus' ? 0xFF535B46 :
+      _canvasPreset == 'iris' ? 0xFF5B4A6E :
+      0xFF6E9482,
+    ),
+    secondarySoft: Color(
+      _canvasPreset == 'coral' ? 0xFFEBEBE7 :
+      _canvasPreset == 'blue' ? 0xFFE5E7EF :
+      _canvasPreset == 'citrus' ? 0xFFE9EBDD :
+      _canvasPreset == 'iris' ? 0xFFEAE6F0 :
+      0xFFE4EDE7,
+    ),
+    secondaryMid: Color(
+      _canvasPreset == 'coral' ? 0xFFDADDDA :
+      _canvasPreset == 'blue' ? 0xFFD5D8E2 :
+      _canvasPreset == 'citrus' ? 0xFFDADDCE :
+      _canvasPreset == 'iris' ? 0xFFDCD6E3 :
+      0xFFCADBD0,
+    ),
+    secondaryStrong: Color(
+      _canvasPreset == 'coral' ? 0xFF103A41 :
+      _canvasPreset == 'blue' ? 0xFF192445 :
+      _canvasPreset == 'citrus' ? 0xFF29331C :
+      _canvasPreset == 'iris' ? 0xFF331F4A :
+      0xFF35604F,
+    ),
+    primary: Color(
+      _canvasPreset == 'coral' ? 0xFFFF5333 :
+      _canvasPreset == 'blue' ? 0xFF3354EE :
+      _canvasPreset == 'citrus' ? 0xFF779200 :
+      _canvasPreset == 'iris' ? 0xFF8750DC :
+      0xFF2E686A,
+    ),
+    primarySoft: Color(
+      _canvasPreset == 'coral' ? 0xFFFFE8E0 :
+      _canvasPreset == 'blue' ? 0xFFE1E6FD :
+      _canvasPreset == 'citrus' ? 0xFFECF0D4 :
+      _canvasPreset == 'iris' ? 0xFFEEE5FB :
+      0xFFDCEBEA,
+    ),
+    onPrimary: Color(
+      _canvasPreset == 'coral' ? 0xFF000000 :
+      _canvasPreset == 'blue' ? 0xFFFFFFFF :
+      _canvasPreset == 'citrus' ? 0xFF000000 :
+      _canvasPreset == 'iris' ? 0xFFFFFFFF :
+      0xFFF9F6F0,
+    ),
     onInverse: Color(0xFFFFFFFF),
     success: Color(0xFF4A8F73),
     successStrong: Color(0xFF2F6F55),
@@ -239,22 +335,118 @@ class AppPalette {
   /// roles, light ink on dark grounds, the accent a light petrol with dark ink.
   static const dark = AppPalette._(
     brightness: Brightness.dark,
-    background: Color(0xFF152022),
-    backgroundDeep: Color(0xFF101A1C),
-    surface: Color(0xFF1C292B),
-    surfaceElevated: Color(0xFF243335),
-    border: Color(0xFF34474A),
-    borderStrong: Color(0xFF728A88),
-    text: Color(0xFFF1ECE4),
-    secondaryText: Color(0xFFC3CDC8),
-    mutedText: Color(0xFFA5B3AE),
-    secondary: Color(0xFF8FB5A3),
-    secondarySoft: Color(0xFF263A34),
-    secondaryMid: Color(0xFF3A554C),
-    secondaryStrong: Color(0xFFB5D3C4),
-    primary: Color(0xFF7CC0BE),
-    primarySoft: Color(0xFF23403F),
-    onPrimary: Color(0xFF10282A),
+    background: Color(
+      _canvasPreset == 'coral' ? 0xFF1B2F33 :
+      _canvasPreset == 'blue' ? 0xFF19223A :
+      _canvasPreset == 'citrus' ? 0xFF242C22 :
+      _canvasPreset == 'iris' ? 0xFF2D2239 :
+      0xFF152022,
+    ),
+    backgroundDeep: Color(
+      _canvasPreset == 'coral' ? 0xFF25393B :
+      _canvasPreset == 'blue' ? 0xFF232C43 :
+      _canvasPreset == 'citrus' ? 0xFF2D352B :
+      _canvasPreset == 'iris' ? 0xFF362C43 :
+      0xFF101A1C,
+    ),
+    surface: Color(
+      _canvasPreset == 'coral' ? 0xFF11272B :
+      _canvasPreset == 'blue' ? 0xFF101932 :
+      _canvasPreset == 'citrus' ? 0xFF1B231A :
+      _canvasPreset == 'iris' ? 0xFF241931 :
+      0xFF1C292B,
+    ),
+    surfaceElevated: Color(
+      _canvasPreset == 'coral' ? 0xFF1C3034 :
+      _canvasPreset == 'blue' ? 0xFF1A233B :
+      _canvasPreset == 'citrus' ? 0xFF252D23 :
+      _canvasPreset == 'iris' ? 0xFF2E233A :
+      0xFF243335,
+    ),
+    border: Color(
+      _canvasPreset == 'coral' ? 0xFF354648 :
+      _canvasPreset == 'blue' ? 0xFF323A51 :
+      _canvasPreset == 'citrus' ? 0xFF3B4339 :
+      _canvasPreset == 'iris' ? 0xFF443A50 :
+      0xFF34474A,
+    ),
+    borderStrong: Color(
+      _canvasPreset == 'coral' ? 0xFF9B9E99 :
+      _canvasPreset == 'blue' ? 0xFF9498A9 :
+      _canvasPreset == 'citrus' ? 0xFF989D91 :
+      _canvasPreset == 'iris' ? 0xFFA198A8 :
+      0xFF728A88,
+    ),
+    text: Color(
+      _canvasPreset == 'coral' ? 0xFFFFF5E9 :
+      _canvasPreset == 'blue' ? 0xFFF3F4FF :
+      _canvasPreset == 'citrus' ? 0xFFF3F6E7 :
+      _canvasPreset == 'iris' ? 0xFFFCF4FF :
+      0xFFF1ECE4,
+    ),
+    secondaryText: Color(
+      _canvasPreset == 'coral' ? 0xFFCFCCC3 :
+      _canvasPreset == 'blue' ? 0xFFC6C8D6 :
+      _canvasPreset == 'citrus' ? 0xFFC8CCBE :
+      _canvasPreset == 'iris' ? 0xFFD1C8D6 :
+      0xFFC3CDC8,
+    ),
+    mutedText: Color(
+      _canvasPreset == 'coral' ? 0xFFC1BFB8 :
+      _canvasPreset == 'blue' ? 0xFFB8BBCA :
+      _canvasPreset == 'citrus' ? 0xFFBBBFB2 :
+      _canvasPreset == 'iris' ? 0xFFC4BBC9 :
+      0xFFA5B3AE,
+    ),
+    secondary: Color(
+      _canvasPreset == 'coral' ? 0xFFCFCCC3 :
+      _canvasPreset == 'blue' ? 0xFFC6C8D6 :
+      _canvasPreset == 'citrus' ? 0xFFC8CCBE :
+      _canvasPreset == 'iris' ? 0xFFD1C8D6 :
+      0xFF8FB5A3,
+    ),
+    secondarySoft: Color(
+      _canvasPreset == 'coral' ? 0xFF25393B :
+      _canvasPreset == 'blue' ? 0xFF232C43 :
+      _canvasPreset == 'citrus' ? 0xFF2D352B :
+      _canvasPreset == 'iris' ? 0xFF362C43 :
+      0xFF263A34,
+    ),
+    secondaryMid: Color(
+      _canvasPreset == 'coral' ? 0xFF364749 :
+      _canvasPreset == 'blue' ? 0xFF333B52 :
+      _canvasPreset == 'citrus' ? 0xFF3D443A :
+      _canvasPreset == 'iris' ? 0xFF463B51 :
+      0xFF3A554C,
+    ),
+    secondaryStrong: Color(
+      _canvasPreset == 'coral' ? 0xFFFFF5E9 :
+      _canvasPreset == 'blue' ? 0xFFF3F4FF :
+      _canvasPreset == 'citrus' ? 0xFFF3F6E7 :
+      _canvasPreset == 'iris' ? 0xFFFCF4FF :
+      0xFFB5D3C4,
+    ),
+    primary: Color(
+      _canvasPreset == 'coral' ? 0xFFFF7957 :
+      _canvasPreset == 'blue' ? 0xFF829EFF :
+      _canvasPreset == 'citrus' ? 0xFFC8F251 :
+      _canvasPreset == 'iris' ? 0xFFC594FF :
+      0xFF7CC0BE,
+    ),
+    primarySoft: Color(
+      _canvasPreset == 'coral' ? 0xFF2C3030 :
+      _canvasPreset == 'blue' ? 0xFF1D284A :
+      _canvasPreset == 'citrus' ? 0xFF2F3B20 :
+      _canvasPreset == 'iris' ? 0xFF372749 :
+      0xFF23403F,
+    ),
+    onPrimary: Color(
+      _canvasPreset == 'coral' ? 0xFF000000 :
+      _canvasPreset == 'blue' ? 0xFF000000 :
+      _canvasPreset == 'citrus' ? 0xFF000000 :
+      _canvasPreset == 'iris' ? 0xFF000000 :
+      0xFF10282A,
+    ),
     onInverse: Color(0xFF10282A),
     success: Color(0xFF6CC39C),
     successStrong: Color(0xFFA8DCC2),
@@ -349,3 +541,10 @@ class AppIdentityColors {
   static const tintTeal = Color(0xFFE1EEEE);
   static const tintViolet = Color(0xFFF1E7F3);
 }
+
+// Canvas v2 | Roberto / ChatGPT / ui-231226-30cdc43
+// Build with --dart-define=QUOKKA_PALETTE=coral (blue, citrus, iris).
+// Keep const palettes for map consumers and preserve the original fallback.
+// Surface/ink/accent follow Canvas; supporting tones are sRGB blends.
+// Status and media tokens stay independent. Remove the define to revert.
+const String _canvasPreset = String.fromEnvironment('QUOKKA_PALETTE');
