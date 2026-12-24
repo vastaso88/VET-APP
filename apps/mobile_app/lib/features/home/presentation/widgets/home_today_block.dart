@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/island/quokka_face.dart';
+import '../../../../design_system/responsive.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -137,30 +138,33 @@ class _Head extends StatelessWidget {
   static const faceSide = 80.0;
 
   @override
-  Widget build(BuildContext context) => Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Material(
-            color: AppColors.sea,
-            borderRadius: BorderRadius.circular(AppRadii.large),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 88),
-                padding: const EdgeInsets.fromLTRB(20, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: children,
-                ),
+  Widget build(BuildContext context) {
+    final air = isLowPhone(context) ? 10.0 : AppSpacing.md;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Material(
+          color: AppColors.sea,
+          borderRadius: BorderRadius.circular(AppRadii.large),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 88),
+              padding: EdgeInsets.fromLTRB(20, air, AppSpacing.lg, air),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: children,
               ),
             ),
           ),
-          Positioned(right: 13, top: -_rise, child: IgnorePointer(child: face)),
-        ],
-      );
+        ),
+        Positioned(right: 13, top: -_rise, child: IgnorePointer(child: face)),
+      ],
+    );
+  }
 }
 
 class _NextHead extends StatelessWidget {
@@ -477,7 +481,7 @@ class _Row extends StatelessWidget {
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(AppRadii.medium),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 50),
+                  constraints: BoxConstraints(minHeight: isLowPhone(context) ? 48 : 50),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: words,

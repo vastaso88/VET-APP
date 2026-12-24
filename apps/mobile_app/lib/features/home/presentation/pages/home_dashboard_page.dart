@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../design_system/responsive.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
@@ -391,7 +392,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                               onOpenReminder: (reminder) =>
                                   _push(ReminderDetailPage(reminder: reminder)),
                             ),
-                            const SizedBox(height: AppSpacing.md),
+                            SizedBox(height: isLowPhone(context) ? AppSpacing.sm : AppSpacing.md),
                           ],
                           // A chat is always about an animal: without one there
                           // is nothing to open.
