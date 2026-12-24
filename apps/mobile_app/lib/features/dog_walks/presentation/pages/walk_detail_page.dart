@@ -178,6 +178,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                       for (final pin in _pins)
                         if (_photosById[pin.photoId] case final photo?)
                           SizedBox(
+                            key: ValueKey('walk-photo-preview-${pin.photoId}'),
                             width: statWidth,
                             child: _WalkPhotoPreview(
                               photo: photo,
