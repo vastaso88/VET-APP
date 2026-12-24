@@ -4114,10 +4114,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localEventsNoLocationBody =>
-      'Pour vous montrer ce qu\'il y a autour de vous, votre position est nécessaire. Autorisez l\'accès à la position ou indiquez votre domicile dans Paramètres → Localisation.';
-
-  @override
-  String get localEventsOpenSettings => 'Ouvrir les Paramètres';
+      'Pour vous montrer ce qu\'il y a autour de vous, votre position est nécessaire. Autorisez l\'accès à la position ou choisissez une adresse.';
 
   @override
   String localEventsSearchingRadius(String radius) {
@@ -4886,20 +4883,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Je ne trouve pas cette adresse. Vérifiez les informations et réessayez.';
 
   @override
-  String get settingsHomeAddressOrType => 'Ou saisissez l\'adresse :';
+  String get settingsHomeAddressUnavailable =>
+      'La recherche ne marche pas pour l\'instant. Réessayez bientôt.';
 
   @override
-  String get settingsHomeAddressStreet => 'Adresse';
+  String get settingsHomeAddressOrType => 'Ou écrivez, la ville suffit :';
 
   @override
-  String get settingsHomeAddressStreetRequired => 'Saisissez l\'adresse';
+  String get settingsHomeAddressStreet => 'Adresse (facultatif)';
 
   @override
-  String get settingsHomeAddressPostalCode => 'Code postal';
-
-  @override
-  String get settingsHomeAddressPostalCodeRequired =>
-      'Saisissez le code postal';
+  String get settingsHomeAddressPostalCode => 'Code postal (facultatif)';
 
   @override
   String get settingsHomeAddressCity => 'Ville';

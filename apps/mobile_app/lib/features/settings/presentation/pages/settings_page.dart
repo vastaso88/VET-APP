@@ -7,7 +7,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/app_router.dart';
-import '../../../../app/shell/home_shell_page.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -32,6 +31,7 @@ import '../../../location/data/device_location_service.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../location/data/location_repository.dart';
 import '../../../location/domain/coordinates.dart';
+import '../../../location/presentation/home_address_dialog.dart';
 import '../../../notifications/application/notification_scheduler.dart';
 import '../../../notifications/data/notification_preferences_store.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
@@ -95,16 +95,6 @@ class _SettingsPageState extends State<SettingsPage> {
     unawaited(_loadAppVersion());
     unawaited(_loadNotificationPermission());
     unawaited(BillingDemoStore.instance.syncFromBackend());
-    if (HomeShellNavigation.consumeLocationScroll()) {
-      _openSection = 'localita';
-    }
-    HomeShellNavigation.locationScrollRequests.addListener(_scrollToLocation);
-  }
-
-  @override
-  void dispose() {
-    HomeShellNavigation.locationScrollRequests.removeListener(_scrollToLocation);
-    super.dispose();
   }
 
   /// Accordion: at most one section is open, and all start closed.
@@ -136,14 +126,6 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     ));
-  }
-
-  /// From "Scegli un indirizzo": open Località; the section scrolls itself
-  /// into view when it expands.
-  void _scrollToLocation() {
-    if (!mounted) return;
-    HomeShellNavigation.consumeLocationScroll();
-    setState(() => _openSection = 'localita');
   }
 
   Future<void> _loadNotificationPermission() async {
@@ -262,21 +244,6 @@ class _SettingsPageState extends State<SettingsPage> {
 
   String _formatCoordinates(Coordinates coordinates) =>
       '${coordinates.latitude.toStringAsFixed(3)}, ${coordinates.longitude.toStringAsFixed(3)}';
-
-  Future<void> _showSetHomeLocationDialog(UserLocationPreference preference) async {
-    final result = await showDialog<GeocodedAddress>(
-      context: context,
-      builder: (_) => const _HomeAddressDialog(),
-    );
-    if (result == null) return;
-    _updateLocation(preference.copyWith(
-      home: result.coordinates,
-      homeLabel: result.displayLabel,
-      homeCountryCode: result.countryCode,
-      homeCity: result.city,
-      homeSavedAt: DateTime.now().toUtc(),
-    ));
-  }
 
   Future<void> _loadConsents() async {
     setState(() {
@@ -826,7 +793,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               location.homeLabel ?? _formatCoordinates(location.home!))
                           : context.l10n.settingsLocationHomeNotSet,
                       trailingText: location.home != null ? context.l10n.commonEdit : context.l10n.settingsLocationSet,
-                      onTap: () => _showSetHomeLocationDialog(location),
+                      onTap: () => setHomeResidence(context),
                     ),
                     if (_locationError != null) ...[
                       const SizedBox(height: AppSpacing.sm),
@@ -1407,173 +1374,6 @@ class _ChoicePill extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _HomeAddressDialog extends StatefulWidget {
-  // ignore: unused_element_parameter
-  const _HomeAddressDialog({this.geocoder});
-
-  /// Injectable for widget tests (not yet exercised); defaults to the real
-  /// Nominatim lookup, same pattern as CreateListingPage's locationSampler.
-  final AddressGeocoder? geocoder;
-
-  @override
-  State<_HomeAddressDialog> createState() => _HomeAddressDialogState();
-}
-
-class _HomeAddressDialogState extends State<_HomeAddressDialog> {
-  late final AddressGeocoder _geocoder = widget.geocoder ?? NominatimAddressGeocoder();
-  final _formKey = GlobalKey<FormState>();
-  final _streetController = TextEditingController();
-  final _postalCodeController = TextEditingController();
-  final _cityController = TextEditingController();
-  final _countryController = TextEditingController(text: appHomeCountryDefault());
-
-  bool _submitting = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _streetController.dispose();
-    _postalCodeController.dispose();
-    _cityController.dispose();
-    _countryController.dispose();
-    super.dispose();
-  }
-
-  String? _required(String? value, String message) =>
-      (value == null || value.trim().isEmpty) ? message : null;
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-
-    final result = await _geocoder.geocode(
-      street: _streetController.text.trim(),
-      postalCode: _postalCodeController.text.trim(),
-      city: _cityController.text.trim(),
-      country: _countryController.text.trim(),
-    );
-    if (!mounted) return;
-
-    if (result == null) {
-      setState(() {
-        _submitting = false;
-        _error = context.l10n.settingsHomeAddressNotFound;
-      });
-      return;
-    }
-    Navigator.of(context).pop(result);
-  }
-
-  Future<void> _pickOnMap() async {
-    final current = LocationPreferenceStore.instance.preference;
-    final result = await Navigator.of(context).push<GeocodedAddress>(
-      MaterialPageRoute(
-        builder: (_) => LocationPickerPage(
-          initialPosition: current.home ??
-              current.current ??
-              Coordinates(
-                latitude: appRegionalFormat().mapLatitude,
-                longitude: appRegionalFormat().mapLongitude,
-              ),
-        ),
-      ),
-    );
-    if (result == null || !mounted) return;
-    Navigator.of(context).pop(result);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final format = appRegionalFormat();
-    final postalCodeField = AppField(
-      label: context.l10n.settingsHomeAddressPostalCode,
-      child: TextFormField(
-        controller: _postalCodeController,
-        keyboardType: format.postalCodeNumeric ? TextInputType.number : TextInputType.text,
-        textCapitalization: TextCapitalization.characters,
-        decoration: InputDecoration(
-          hintText: context.l10n.commonExample(format.postalCodeExample),
-        ),
-        validator: (value) => _required(value, context.l10n.settingsHomeAddressPostalCodeRequired),
-      ),
-    );
-    final cityField = AppField(
-      label: context.l10n.settingsHomeAddressCity,
-      child: TextFormField(
-        controller: _cityController,
-        validator: (value) => _required(value, context.l10n.settingsHomeAddressCityRequired),
-      ),
-    );
-    return AlertDialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
-      title: Text(context.l10n.settingsLocationHomeTitle, style: AppTextStyles.title.copyWith(fontSize: 17)),
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _submitting ? null : _pickOnMap,
-                icon: const Icon(Icons.map_outlined, size: 18),
-                label: Text(context.l10n.settingsLocationPickerTitle),
-                style: OutlinedButton.styleFrom(minimumSize: Size.zero),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(context.l10n.settingsHomeAddressOrType, style: AppTextStyles.bodySmall),
-              const SizedBox(height: AppSpacing.sm),
-              AppField(
-                label: context.l10n.settingsHomeAddressStreet,
-                child: TextFormField(
-                  controller: _streetController,
-                  validator: (value) =>
-                      _required(value, context.l10n.settingsHomeAddressStreetRequired),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              // Germany/France/Spain/Italy/... write "10115 Berlin"; UK, US and
-              // Australia write the city first and the code last.
-              ...(format.postalCodeBeforeCity
-                  ? [postalCodeField, const SizedBox(height: AppSpacing.md), cityField]
-                  : [cityField, const SizedBox(height: AppSpacing.md), postalCodeField]),
-              const SizedBox(height: AppSpacing.md),
-              AppField(
-                label: context.l10n.settingsHomeAddressCountry,
-                child: TextFormField(
-                  controller: _countryController,
-                  validator: (value) =>
-                      _required(value, context.l10n.settingsHomeAddressCountryRequired),
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(_error!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
-              ],
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-          child: Text(context.l10n.commonCancel),
-        ),
-        TextButton(
-          onPressed: _submitting ? null : _submit,
-          child: Text(
-            _submitting ? context.l10n.settingsHomeAddressSearching : context.l10n.commonSave,
-          ),
-        ),
-      ],
     );
   }
 }

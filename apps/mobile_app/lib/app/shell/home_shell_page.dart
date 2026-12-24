@@ -769,27 +769,6 @@ class HomeShellNavigation {
   /// Switches to [tab] and shows its root page. A new request object each
   /// time, so asking for the same tab twice still notifies.
   static void goToTab(int tab) => _requests.value = _TabRequest(tab);
-
-  static bool _pendingLocationScroll = false;
-  static final ValueNotifier<int> _locationScrollRequests = ValueNotifier<int>(0);
-
-  /// Opens the Impostazioni tab already scrolled to the Località section.
-  static void showSettingsLocation() {
-    _pendingLocationScroll = true;
-    _locationScrollRequests.value++;
-    goToTab(settingsTab);
-  }
-
-  /// True once per [showSettingsLocation] request, for a Settings page built
-  /// after the request was made.
-  static bool consumeLocationScroll() {
-    final pending = _pendingLocationScroll;
-    _pendingLocationScroll = false;
-    return pending;
-  }
-
-  /// Fires on each [showSettingsLocation], for a Settings page already built.
-  static ValueListenable<int> get locationScrollRequests => _locationScrollRequests;
 }
 
 class _TabRequest {

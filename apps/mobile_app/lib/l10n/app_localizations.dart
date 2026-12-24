@@ -6797,14 +6797,8 @@ abstract class AppLocalizations {
   /// No description provided for @localEventsNoLocationBody.
   ///
   /// In it, this message translates to:
-  /// **'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.'**
+  /// **'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure scegli un indirizzo.'**
   String get localEventsNoLocationBody;
-
-  /// No description provided for @localEventsOpenSettings.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri Impostazioni'**
-  String get localEventsOpenSettings;
 
   /// No description provided for @localEventsSearchingRadius.
   ///
@@ -8096,35 +8090,29 @@ abstract class AppLocalizations {
   /// **'Non trovo questo indirizzo. Controlla i dati e riprova.'**
   String get settingsHomeAddressNotFound;
 
+  /// No description provided for @settingsHomeAddressUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora non riesco a cercare. Riprova tra poco.'**
+  String get settingsHomeAddressUnavailable;
+
   /// No description provided for @settingsHomeAddressOrType.
   ///
   /// In it, this message translates to:
-  /// **'Oppure scrivi l\'indirizzo:'**
+  /// **'Oppure scrivi, basta la città:'**
   String get settingsHomeAddressOrType;
 
   /// No description provided for @settingsHomeAddressStreet.
   ///
   /// In it, this message translates to:
-  /// **'Indirizzo'**
+  /// **'Indirizzo (facoltativo)'**
   String get settingsHomeAddressStreet;
-
-  /// No description provided for @settingsHomeAddressStreetRequired.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci l\'indirizzo'**
-  String get settingsHomeAddressStreetRequired;
 
   /// No description provided for @settingsHomeAddressPostalCode.
   ///
   /// In it, this message translates to:
-  /// **'CAP'**
+  /// **'CAP (facoltativo)'**
   String get settingsHomeAddressPostalCode;
-
-  /// No description provided for @settingsHomeAddressPostalCodeRequired.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci il CAP'**
-  String get settingsHomeAddressPostalCodeRequired;
 
   /// No description provided for @settingsHomeAddressCity.
   ///
