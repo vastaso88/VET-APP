@@ -28,6 +28,7 @@ from packages.core.domain.pet_news.relevance import (
     TONE_ORDER,
     categories_for,
     is_food_or_farming,
+    is_for_all_animals,
     is_professional,
     tone_for,
 )
@@ -230,7 +231,24 @@ class GetPetNewsService:
 
     def _read_copy(self, key: str) -> PetNewsSnapshot | None:
         snapshot = self._cache.get(key)
-        return _without_professional_news(snapshot) if snapshot is not None else None
+        if snapshot is None:
+            return None
+        return _with_general_news(_without_professional_news(snapshot))
+
+
+def _with_general_news(snapshot: PetNewsSnapshot) -> PetNewsSnapshot:
+    """A copy saved before stories for every animal went to «Generale» too: they are added
+    there, each next to the entry it comes from (the order, newest first, holds)."""
+    general = {item.dedup_key for item in snapshot.items if item.category == "Generale"}
+    items: list[PetNewsEntry] = []
+    for item in snapshot.items:
+        items.append(item)
+        if item.dedup_key not in general and is_for_all_animals(item.title):
+            general.add(item.dedup_key)
+            items.append(item.model_copy(update={"category": "Generale"}))
+    if len(items) == len(snapshot.items):
+        return snapshot
+    return snapshot.model_copy(update={"items": items})
 
 
 def _without_past_events(snapshot: PetNewsSnapshot, today: date) -> PetNewsSnapshot:
