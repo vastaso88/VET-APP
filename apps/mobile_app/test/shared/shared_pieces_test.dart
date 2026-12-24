@@ -31,25 +31,25 @@ void main() {
           find.descendant(of: find.byType(AppCard), matching: find.byType(Material)).first,
         );
 
-    testWidgets('white and round; a visible edge only when it opens something', (tester) async {
+    testWidgets('a round block of its own colour; an edge only when it is chosen', (tester) async {
       await tester.pumpWidget(_app(const AppCard(child: Text('letta'))));
       var shape = of(tester).shape! as RoundedRectangleBorder;
-      expect(of(tester).color, AppColors.surfaceElevated);
+      expect(of(tester).color, AppColors.card);
       expect(shape.borderRadius, BorderRadius.circular(AppRadii.large));
-      expect(shape.side.color, AppColors.border);
+      expect(shape.side, BorderSide.none);
       expect(of(tester).elevation, 0);
 
       var taps = 0;
       await tester.pumpWidget(_app(AppCard(onTap: () => taps++, child: const Text('toccata'))));
       shape = of(tester).shape! as RoundedRectangleBorder;
-      expect(shape.side.color, AppColors.borderStrong);
+      expect(shape.side, BorderSide.none);
       await tester.tap(find.text('toccata'));
       expect(taps, 1);
 
       await tester.pumpWidget(_app(const AppCard(selected: true, child: Text('scelta'))));
       shape = of(tester).shape! as RoundedRectangleBorder;
       expect(shape.side.color, AppColors.primary);
-      expect(shape.side.width, 2);
+      expect(shape.side.width, 2.5);
     });
   });
 

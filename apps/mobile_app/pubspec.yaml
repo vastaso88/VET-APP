@@ -51,6 +51,9 @@ dependencies:
   archive: ^4.0.9
   sentry_flutter: 9.30.1
   printing: ^5.14.3
+  # Reads the drawings of the island (SVG path data in code) into Flutter paths.
+  # Already in the app through printing; BSD-3-Clause.
+  path_parsing: ^1.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

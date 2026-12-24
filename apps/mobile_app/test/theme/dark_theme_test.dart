@@ -63,6 +63,7 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/features/home/presentation/widgets/home_header_band.dart': "Home's petrol header band",
     'lib/app/shell/home_shell_page.dart': "status bar strip over Home's header band",
     'lib/shared/widgets/pet_loader.dart': 'petrol animal on a light disc over a dark ground',
+    'lib/design_system/island/quokka_face.dart': 'the quokka keeps its two colours',
   },
   // What is drawn on the map tiles, which stay light in both themes.
   r'AppColors\.map\b': {

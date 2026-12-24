@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'scene_palettes.dart';
+
+export 'scene_palettes.dart' show AppSceneColors, IslandScene, SceneInk, ScenePalette;
+
 /// Every colour of the app lives here and nowhere else (a test fails when a
 /// page writes `Color(0x...)` or `Colors.white` itself), arranged by the 60/30/10
 /// rule of colour:
@@ -24,14 +28,22 @@ import 'package:flutter/material.dart';
 /// the same in both themes.
 class AppColors {
   static AppPalette _palette = AppPalette.light;
+  static ScenePalette? _scene;
 
   /// The palette in use. Set by the app from the phone's setting
   /// (lib/app/app.dart); every widget is rebuilt when it changes.
   static AppPalette get palette => _palette;
 
-  static bool get isDark => identical(_palette, AppPalette.dark);
+  static bool get isDark => _palette.brightness == Brightness.dark;
 
-  static void use(AppPalette palette) => _palette = palette;
+  /// The landscape of the season in use (the neutral island when none was set).
+  static ScenePalette get scene =>
+      _scene ??= ScenePalette.of(IslandScene.base, dark: isDark);
+
+  static void use(AppPalette palette, {ScenePalette? scene}) {
+    _scene = scene;
+    _palette = scene == null ? palette : palette.inScene(scene);
+  }
 
   static AppPalette paletteFor(Brightness brightness) =>
       brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
@@ -63,6 +75,30 @@ class AppColors {
   static Color get text => _palette.text;
   static Color get secondaryText => _palette.secondaryText;
   static Color get mutedText => _palette.mutedText;
+
+  /// The ground of a block that is only a container ([AppCard]): between the
+  /// page and the quiet fill of the controls, told apart by colour, not by a line.
+  static Color get card => _palette.card;
+
+  // --- the island: these follow the season (scene_palettes.dart) ------------
+  /// The one block that matters on a page (what comes next); its text is [ink].
+  static Color get sea => _palette.sea;
+
+  /// The ground under the plans, marks and dots.
+  static Color get seaDeep => _palette.seaDeep;
+
+  /// Sky of the headers, and the text on it.
+  static Color get sky => _palette.sky;
+  static Color get onSky => _palette.onSky;
+
+  /// Today, the current tab, the sun. Its text is [ink]. Never changes with the season.
+  static Color get sun => _palette.sun;
+
+  /// Text and marks on [sea], [sun] and the grounds of the animals, in both themes.
+  static const ink = Color(0xFF0E3B47);
+
+  /// Text and marks on a fill of [ink] (the command inside the accent block).
+  static const onInk = Color(0xFFFFFCF5);
 
   // --- 30% secondary: sage -------------------------------------------------
   static Color get secondary => _palette.secondary;
@@ -159,6 +195,12 @@ class AppPalette {
     required this.shadow,
     required this.shadowSoft,
     required this.shadowStrong,
+    required this.card,
+    required this.sea,
+    required this.seaDeep,
+    required this.sky,
+    required this.onSky,
+    required this.sun,
   });
 
   final Brightness brightness;
@@ -195,26 +237,78 @@ class AppPalette {
   final Color shadow;
   final Color shadowSoft;
   final Color shadowStrong;
+  final Color card;
+  final Color sea;
+  final Color seaDeep;
+  final Color sky;
+  final Color onSky;
+  final Color sun;
 
-  /// Warm paper, sage and petrol.
+  /// The same palette with the colours that travel with the scene of the season
+  /// (scene_palettes.dart): the quiet fills, the accent block, sky and deep sea.
+  /// Text, petrol, status colours and the yellow of today never change.
+  AppPalette inScene(ScenePalette scene) => AppPalette._(
+        brightness: brightness,
+        background: background,
+        backgroundDeep: backgroundDeep,
+        surface: surface,
+        surfaceElevated: surfaceElevated,
+        border: border,
+        borderStrong: borderStrong,
+        text: text,
+        secondaryText: secondaryText,
+        mutedText: mutedText,
+        secondary: secondary,
+        secondarySoft: scene.quiet,
+        secondaryMid: secondaryMid,
+        secondaryStrong: secondaryStrong,
+        primary: primary,
+        primarySoft: primarySoft,
+        onPrimary: onPrimary,
+        onInverse: onInverse,
+        success: success,
+        successStrong: successStrong,
+        successSoft: successSoft,
+        warning: warning,
+        warningStrong: warningStrong,
+        warningSoft: warningSoft,
+        onWarning: onWarning,
+        danger: danger,
+        dangerStrong: dangerStrong,
+        dangerSoft: dangerSoft,
+        info: info,
+        infoStrong: infoStrong,
+        infoSoft: infoSoft,
+        shadow: shadow,
+        shadowSoft: shadowSoft,
+        shadowStrong: shadowStrong,
+        card: Color.lerp(background, scene.quiet, 0.55)!,
+        sea: scene.accent,
+        seaDeep: scene.deep,
+        sky: scene.sky,
+        onSky: scene.onSky,
+        sun: sun,
+      );
+
+  /// «Isola» by day: warm paper, wet sand, sea and petrol (the neutral scene).
   static const light = AppPalette._(
     brightness: Brightness.light,
-    background: Color(0xFFF6F1EA),
-    backgroundDeep: Color(0xFFEDE6DC),
-    surface: Color(0xFFFCFAF7),
+    background: Color(0xFFFFFCF5),
+    backgroundDeep: Color(0xFFF7F0E1),
+    surface: Color(0xFFFFFCF5),
     surfaceElevated: Color(0xFFFFFFFF),
-    border: Color(0xFFE6DDD2),
-    borderStrong: Color(0xFF648A78),
-    text: Color(0xFF213134),
-    secondaryText: Color(0xFF52645F),
-    mutedText: Color(0xFF5E6E6B),
-    secondary: Color(0xFF6E9482),
-    secondarySoft: Color(0xFFE4EDE7),
-    secondaryMid: Color(0xFFCADBD0),
-    secondaryStrong: Color(0xFF35604F),
-    primary: Color(0xFF2E686A),
-    primarySoft: Color(0xFFDCEBEA),
-    onPrimary: Color(0xFFF9F6F0),
+    border: Color(0xFFE6DDC8),
+    borderStrong: Color(0xFF4F7480),
+    text: Color(0xFF0E3B47),
+    secondaryText: Color(0xFF44626B),
+    mutedText: Color(0xFF44626B),
+    secondary: Color(0xFF0A7C80),
+    secondarySoft: Color(0xFFEFE4CB),
+    secondaryMid: Color(0xFFDCCDA8),
+    secondaryStrong: Color(0xFF0B5466),
+    primary: Color(0xFF0E3B47),
+    primarySoft: Color(0xFFCDEFEC),
+    onPrimary: Color(0xFFFFFCF5),
     onInverse: Color(0xFFFFFFFF),
     success: Color(0xFF4A8F73),
     successStrong: Color(0xFF2F6F55),
@@ -222,8 +316,8 @@ class AppPalette {
     warning: Color(0xFFB8791C),
     warningStrong: Color(0xFF7A5416),
     warningSoft: Color(0xFFF8EBD4),
-    onWarning: Color(0xFF213134),
-    danger: Color(0xFFB73E34),
+    onWarning: Color(0xFF0E3B47),
+    danger: Color(0xFFB32A1A),
     dangerStrong: Color(0xFF8E2F27),
     dangerSoft: Color(0xFFF8E3DE),
     info: Color(0xFF5C8194),
@@ -232,37 +326,43 @@ class AppPalette {
     shadow: Color(0x1A6D5E4C),
     shadowSoft: Color(0x0F6D5E4C),
     shadowStrong: Color(0x266D5E4C),
+    card: Color(0xFFF7F0E1),
+    sea: Color(0xFF1FBFCF),
+    seaDeep: Color(0xFF0A9AAD),
+    sky: Color(0xFFCFF3F4),
+    onSky: Color(0xFF0E3B47),
+    sun: Color(0xFFFFC531),
   );
 
-  /// Deep petrol night (art director's table, rapporto giro 1 §7): the same
-  /// roles, light ink on dark grounds, the accent a light petrol with dark ink.
+  /// «Isola» at night: the same roles on deep petrol. The accent of what is chosen
+  /// is paper with petrol ink.
   static const dark = AppPalette._(
     brightness: Brightness.dark,
-    background: Color(0xFF152022),
-    backgroundDeep: Color(0xFF101A1C),
-    surface: Color(0xFF1C292B),
-    surfaceElevated: Color(0xFF243335),
-    border: Color(0xFF34474A),
-    borderStrong: Color(0xFF728A88),
-    text: Color(0xFFF1ECE4),
-    secondaryText: Color(0xFFC3CDC8),
-    mutedText: Color(0xFFA5B3AE),
-    secondary: Color(0xFF8FB5A3),
-    secondarySoft: Color(0xFF263A34),
-    secondaryMid: Color(0xFF3A554C),
-    secondaryStrong: Color(0xFFB5D3C4),
-    primary: Color(0xFF7CC0BE),
-    primarySoft: Color(0xFF23403F),
-    onPrimary: Color(0xFF10282A),
-    onInverse: Color(0xFF10282A),
+    background: Color(0xFF06222B),
+    backgroundDeep: Color(0xFF041A21),
+    surface: Color(0xFF0B2C37),
+    surfaceElevated: Color(0xFF0F3642),
+    border: Color(0xFF1D4956),
+    borderStrong: Color(0xFF8FB0B8),
+    text: Color(0xFFF5F1E6),
+    secondaryText: Color(0xFFA9C4CB),
+    mutedText: Color(0xFFA9C4CB),
+    secondary: Color(0xFF4FD8E3),
+    secondarySoft: Color(0xFF165263),
+    secondaryMid: Color(0xFF2A6B7D),
+    secondaryStrong: Color(0xFFBFE6EA),
+    primary: Color(0xFFF5F1E6),
+    primarySoft: Color(0xFF124652),
+    onPrimary: Color(0xFF0E3B47),
+    onInverse: Color(0xFF0E3B47),
     success: Color(0xFF6CC39C),
     successStrong: Color(0xFFA8DCC2),
     successSoft: Color(0xFF1C3A2E),
     warning: Color(0xFFE0A04A),
     warningStrong: Color(0xFFEFC98A),
     warningSoft: Color(0xFF3D2E17),
-    onWarning: Color(0xFF10282A),
-    danger: Color(0xFFEE8E84),
+    onWarning: Color(0xFF0E3B47),
+    danger: Color(0xFFFF8E7E),
     dangerStrong: Color(0xFFF2B0A8),
     dangerSoft: Color(0xFF43241F),
     info: Color(0xFF8DB4C8),
@@ -271,6 +371,12 @@ class AppPalette {
     shadow: Color(0x40000000),
     shadowSoft: Color(0x26000000),
     shadowStrong: Color(0x59000000),
+    card: Color(0xFF0E3A47),
+    sea: Color(0xFF1FBFCF),
+    seaDeep: Color(0xFF0A5A73),
+    sky: Color(0xFF314961),
+    onSky: Color(0xFFF5F1E6),
+    sun: Color(0xFFFFE7A3),
   );
 }
 
@@ -295,17 +401,17 @@ class AppCategoryColors {
   /// Dark-theme value of each category colour: the smallest lift of its
   /// lightness that reaches 3 to 1 on every dark ground (icons, WCAG 1.4.11).
   static final onDark = <Color, Color>{
-    veterinary: Color(0xFFE25850),
-    shop: Color(0xFFB87800),
-    dogPark: Color(0xFF43992D),
-    shelter: Color(0xFF7481D1),
-    association: Color(0xFFD7660C),
-    grooming: Color(0xFF9C77BD),
-    hotel: Color(0xFF278CD0),
-    school: Color(0xFF8C8A0C),
-    petSitting: Color(0xFFEA458D),
-    breeder: Color(0xFFA97D6E),
-    other: Color(0xFF6C8B9A),
+    veterinary: Color(0xFFE87D77),
+    shop: Color(0xFFD78C00),
+    dogPark: Color(0xFF4DB134),
+    shelter: Color(0xFF8E99DA),
+    association: Color(0xFFF27C1D),
+    grooming: Color(0xFFAE90C9),
+    hotel: Color(0xFF4EA4DE),
+    school: Color(0xFFA4A20E),
+    petSitting: Color(0xFFEF73A9),
+    breeder: Color(0xFFB89488),
+    other: Color(0xFF87A0AC),
   };
 
   /// [color] as drawn on the app's grounds in the theme in use.
@@ -331,10 +437,14 @@ class AppIdentityColors {
   /// Dark-theme value of the identity colours below 3 to 1 on a dark ground:
   /// the smallest lift of lightness, same hue. The others are kept.
   static final onDark = <Color, Color>{
-    blue: Color(0xFF6184D8),
-    terracotta: Color(0xFFC76E56),
-    violet: Color(0xFF9F71D9),
-    coral: Color(0xFFCF637D),
+    green: Color(0xFF35B174),
+    amber: Color(0xFFD98C3D),
+    blue: Color(0xFF7E9BDF),
+    terracotta: Color(0xFFD28A76),
+    teal: Color(0xFF42ABAB),
+    violet: Color(0xFFB18CE0),
+    coral: Color(0xFFD98498),
+    olive: Color(0xFF90A648),
   };
 
   /// [color] (a pet's stored colour) as drawn in the theme in use.

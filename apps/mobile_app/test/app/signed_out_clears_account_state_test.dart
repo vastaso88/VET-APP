@@ -40,6 +40,7 @@ void main() {
       'RouteRestoration.instance.forget()',
       'ReminderPostponementStore.instance.clear()',
       'forgetExactAlarmAsk()',
+      'FestiveBackgroundsStore.instance.clear()',
       // The answer at the first chat, the AI provider's notice included.
       'ChatNotice.clear()',
       'ShortNoticeStore.instance.clear()',

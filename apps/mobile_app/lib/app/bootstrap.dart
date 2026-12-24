@@ -35,6 +35,7 @@ import '../features/reminders/data/reminders_repository.dart';
 import '../features/account_consents/application/chat_notice.dart';
 import '../features/account_consents/data/signup_consents.dart';
 import '../features/age/data/age_store.dart';
+import '../features/settings/data/festive_backgrounds_store.dart';
 import '../features/settings/data/layout_settings_store.dart';
 import '../features/settings/data/unit_settings_store.dart';
 import '../features/marketplace/data/marketplace_unread_store.dart';
@@ -58,6 +59,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   // Saved (or suggested) language; also loads the date symbols for it.
   await LanguageStore.instance.ensureLoaded();
   unawaited(LayoutSettingsStore.instance.ensureLoaded());
+  // Before the first frame: the opening page is already on the scene of the day.
+  await FestiveBackgroundsStore.instance.ensureLoaded();
 
   // The app has no landscape layouts anywhere; rotating breaks several
   // pages (Home's week-strip, the walk map). The Android manifest also
@@ -142,6 +145,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // What was postponed ("Rimanda"); its notifications go with all the others
           // (NotificationScheduler clears them when the account signs out).
           unawaited(ReminderPostponementStore.instance.clear());
+          unawaited(FestiveBackgroundsStore.instance.clear());
           unawaited(forgetExactAlarmAsk());
           unawaited(const ActiveWalkRecoveryStore().clear());
           unawaited(syncPetsToHomeWidget(const []));

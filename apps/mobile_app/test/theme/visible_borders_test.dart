@@ -43,9 +43,11 @@ void main() {
     }
   });
 
-  testWidgets('a pill that is not chosen, an outlined button, a segment', (tester) async {
+  // A pill or a segment that is not chosen has no line in the «Isola» style: its
+  // text says what it is (WCAG 1.4.11 asks for a line only when nothing else does),
+  // and that text is checked in scene_palettes_test.dart.
+  testWidgets('an outlined button, a switch, a menu', (tester) async {
     final theme = AppTheme.light();
-    visible(theme.chipTheme.side!.color, fill: theme.chipTheme.backgroundColor!);
     final outlined = theme.outlinedButtonTheme.style!;
     visible(outlined.side!.resolve({})!.color, fill: outlined.backgroundColor!.resolve({})!);
     // What Material gives to segments, switches and menus.

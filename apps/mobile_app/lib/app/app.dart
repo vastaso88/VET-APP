@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../design_system/app_text_scaler.dart';
 import '../design_system/responsive.dart';
+import '../design_system/tokens/app_colors.dart';
 import '../features/language/data/language_store.dart';
 import '../l10n/date_formats.dart';
 import '../l10n/l10n.dart';
@@ -61,8 +62,9 @@ class _VetAppState extends State<VetApp> {
     return PhonePalette(builder: (context) => MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      // The theme in use is on the scene of the season too.
+      theme: AppColors.isDark ? AppTheme.light() : AppTheme.of(AppColors.palette),
+      darkTheme: AppColors.isDark ? AppTheme.of(AppColors.palette) : AppTheme.dark(),
       themeMode: ThemeMode.system,
       // The colours read through AppColors switch at once: the theme too.
       themeAnimationDuration: Duration.zero,
