@@ -421,6 +421,26 @@ class AppCategoryColors {
   static Color shown(Color color) => AppColors.isDark ? onDark[color] ?? color : color;
 }
 
+/// The grounds of the full-width bands (the activities, the animals). Bright by
+/// day with [AppColors.ink] on them; in the dark theme they go down towards the
+/// same hue, deep, and the text is paper.
+abstract final class AppBandColors {
+  static const coral = Color(0xFFFF9A8A);
+  static const lagoon = Color(0xFF2CC5D2);
+  static const leaf = Color(0xFF8ED6A0);
+  static const sunny = Color(0xFFFFC531);
+
+  /// The bands of the animals, in the order of the list.
+  static const animals = [coral, lagoon, leaf, sunny];
+
+  static Color shown(Color band) => AppColors.isDark
+      ? HSLColor.fromColor(band).withSaturation(0.42).withLightness(0.27).toColor()
+      : band;
+
+  /// Text and marks on a band.
+  static Color get on => AppColors.isDark ? AppColors.onInk : AppColors.ink;
+}
+
 /// The colour a pet gets for itself (avatar ring, calendar dots) and the pale
 /// tint of its card. Picked per animal, not part of the app's own palette.
 /// The stored value is always one of the constants; [shown] gives the colour

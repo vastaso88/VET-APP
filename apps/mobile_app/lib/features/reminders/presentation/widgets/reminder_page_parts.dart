@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../../design_system/tokens/app_colors.dart';
 import '../../../../../design_system/tokens/app_radii.dart';
-import '../../../../../design_system/tokens/app_spacing.dart';
 import '../../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
@@ -19,8 +18,8 @@ class ReminderPageShell extends StatelessWidget {
   const ReminderPageShell({
     super.key,
     required this.title,
-    required this.subtitle,
     required this.child,
+    this.header,
     this.actions = const [],
     this.petName,
     this.petId,
@@ -28,7 +27,9 @@ class ReminderPageShell extends StatelessWidget {
   });
 
   final String title;
-  final String subtitle;
+
+  /// In place of the usual one (the calendar has the month in it).
+  final PageHeader? header;
   final List<Widget> actions;
   final Widget child;
   final bool showNotificationsBanner;
@@ -45,36 +46,24 @@ class ReminderPageShell extends StatelessWidget {
     final byId = petId == null ? null : PetDemoStore.instance.byId(petId!);
     final pet = byId ??
         (petName == null || petName!.isEmpty ? null : PetDemoStore.instance.byName(petName!));
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            PageHeader.top,
-            AppSpacing.page,
-            AppSpacing.xl,
+    return IslandPage(
+      header: header ??
+          PageHeader(
+            title: title,
+            actions: actions,
+            showBack: true,
+            badge: pet == null
+                ? null
+                : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PageHeader(
-                padding: EdgeInsets.zero,
-                title: title,
-                subtitle: subtitle,
-                actions: actions,
-                showBack: true,
-                badge: pet == null
-                    ? null
-                    : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              // Only on the reminders screens that list or edit them, where a
-              // reminder that cannot ring matters.
-              if (showNotificationsBanner) const NotificationsOffBanner(),
-              child,
-            ],
-          ),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Only on the reminders screens that list or edit them, where a
+          // reminder that cannot ring matters.
+          if (showNotificationsBanner) const NotificationsOffBanner(),
+          child,
+        ],
       ),
     );
   }

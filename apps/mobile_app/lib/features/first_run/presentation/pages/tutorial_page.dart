@@ -1,32 +1,38 @@
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../../design_system/island/island_landscape.dart';
+import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 class _TutorialSlide {
-  const _TutorialSlide({required this.icon, required this.title, required this.description});
+  const _TutorialSlide({required this.mood, required this.title, required this.description});
 
-  final IconData icon;
+  final QuokkaMood mood;
   final String title;
   final String description;
 }
 
 List<_TutorialSlide> _slidesFor(AppLocalizations l10n) => [
       _TutorialSlide(
-        icon: Icons.pets_rounded,
+        mood: QuokkaMood.smile,
         title: l10n.firstRunTutorialPetsTitle,
         description: l10n.firstRunTutorialPetsBody,
       ),
       _TutorialSlide(
-        icon: Icons.chat_bubble_outline_rounded,
+        mood: QuokkaMood.curious,
         title: l10n.firstRunTutorialAssistantTitle,
         description: l10n.firstRunTutorialAssistantBody,
       ),
       _TutorialSlide(
-        icon: Icons.event_available_outlined,
+        mood: QuokkaMood.happy,
         title: l10n.firstRunTutorialRemindersTitle,
         description: l10n.firstRunTutorialRemindersBody,
       ),
@@ -65,19 +71,11 @@ class _TutorialPageState extends State<TutorialPage> {
     final isLast = _index == slides.length - 1;
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: PageHeader.overlay,
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(context.l10n.commonSkip),
-                ),
-              ),
-            ),
+            _Island(mood: slides[_index].mood, onSkip: () => Navigator.of(context).pop()),
             Expanded(
               child: PageView(
                 controller: _controller,
@@ -100,8 +98,9 @@ class _TutorialPageState extends State<TutorialPage> {
                   ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.all(AppSpacing.xl),
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -133,20 +132,9 @@ class _SlideView extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 96,
-                height: 96,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadii.xxl),
-                ),
-                child: Icon(slide.icon, size: 44, color: AppColors.secondaryStrong),
-              ),
-              const SizedBox(height: AppSpacing.xl),
               Text(
                 slide.title,
-                style: AppTextStyles.title.copyWith(fontSize: 22),
+                style: AppTextStyles.display.copyWith(fontSize: 26),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -158,6 +146,71 @@ class _SlideView extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The quokka in the sea of the season, over the words of every step.
+class _Island extends StatelessWidget {
+  const _Island({required this.mood, required this.onSkip});
+
+  final QuokkaMood mood;
+  final VoidCallback onSkip;
+
+  @override
+  Widget build(BuildContext context) {
+    // The words come first: large text or a low screen leave less to the picture.
+    final text = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final height =
+        (MediaQuery.sizeOf(context).height * 0.52 / math.max(1, text * 0.87)).clamp(190.0, 442.0);
+    final face = math.min(232.0, height * 0.5);
+    return SizedBox(
+      height: height,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IslandLandscape(
+              height: height,
+              horizon: height * 0.45,
+              shoreScale: 0.55,
+              sun: Offset(250, height * 0.27),
+              sunRadius: math.min(44, height * 0.1),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 16,
+            child: Center(
+              child: QuokkaFace(
+                mood: mood,
+                hat: QuokkaHat.of(AppColors.scene.scene),
+                width: face,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: IslandWave(color: AppColors.background),
+          ),
+          Align(
+            alignment: Alignment.topRight,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xs),
+                child: TextButton(
+                  onPressed: onSkip,
+                  style: TextButton.styleFrom(foregroundColor: AppColors.onSky),
+                  child: Text(context.l10n.commonSkip),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

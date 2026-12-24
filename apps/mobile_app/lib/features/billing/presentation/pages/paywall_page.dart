@@ -27,6 +27,7 @@ import '../widgets/cancel_subscription_section.dart';
 import '../widgets/plan_feature_list.dart';
 import '../widgets/store_subscription_section.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// Blocking screen shown when the free trial has ended and no plan has
 /// been chosen (packages/core/domain/subscription/models.py:
@@ -98,26 +99,17 @@ class _PaywallPageState extends State<PaywallPage> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: ListenableBuilder(
-            listenable: _store,
-            builder: (context, _) => ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.xl,
-                AppSpacing.xl,
-                AppSpacing.xxxl,
-              ),
-              children: [
-                Text(
-                  context.l10n.billingPaywallTitle,
-                  style: AppTextStyles.display.copyWith(fontSize: 26),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                const IncludedInAllPlansCard(),
-                const SizedBox(height: AppSpacing.xl),
+      child: IslandPage(
+        header: PageHeader(
+          title: context.l10n.billingPaywallTitle,
+          showBack: false,
+          ground: HeaderGround.island,
+        ),
+        child: ListenableBuilder(
+          listenable: _store,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
                 const BillingAccountPanel(),
                 const CancelSubscriptionSection(),
                 StoreSubscriptionSection(
@@ -134,7 +126,9 @@ class _PaywallPageState extends State<PaywallPage> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                 ],
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.xl),
+                const IncludedInAllPlansCard(),
+                const SizedBox(height: AppSpacing.xl),
                 _DataActionRow(
                   icon: Icons.storefront_outlined,
                   label: context.l10n.billingPaywallBrowseMarketplace,
@@ -173,8 +167,7 @@ class _PaywallPageState extends State<PaywallPage> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 const _EmergencyNote(),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -201,16 +194,12 @@ class _DataActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = this.color ?? AppColors.text;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: AppCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.border)),
-          ),
-          child: Row(
+        child: Row(
             children: [
               Icon(icon, size: 20, color: color),
               const SizedBox(width: AppSpacing.md),
@@ -221,8 +210,7 @@ class _DataActionRow extends StatelessWidget {
                 ),
               ),
               Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
-            ],
-          ),
+          ],
         ),
       ),
     );

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
+import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_demo_store.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_seed_data.dart';
@@ -14,6 +17,45 @@ import 'package:vet_app_mobile/l10n/l10n.dart';
 void main() {
   const line = "Risponde un'IA e può sbagliare. Non sostituisce il veterinario e non gestisce "
       'le urgenze: nel dubbio, chiamalo. Non scrivere dati sulla tua salute.';
+
+  testWidgets('with the keyboard open, on the narrowest phone, it is still 12 or more',
+      (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568)
+      ..viewInsets = const FakeViewPadding(bottom: 253);
+    addTearDown(tester.view.reset);
+    ChatDemoStore.instance.reset();
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          return MediaQuery(
+            data: mq.copyWith(
+              textScaler: AppTextScaler(
+                system: mq.textScaler,
+                appFactor: (mq.size.width / referenceScreenWidth).clamp(0.85, 1.35),
+              ),
+            ),
+            child: child!,
+          );
+        },
+        home: ChatConversationDetailPage(
+          conversationId: ChatSeedData.detail.id,
+          initialConversation: ChatSeedData.detail,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final text = tester.renderObject<RenderParagraph>(find.text(line));
+    expect(text.textScaler.scale(text.text.style!.fontSize!), greaterThanOrEqualTo(12));
+    expect(text.didExceedMaxLines, isFalse);
+    expect(tester.getBottomLeft(find.byType(ChatFixedLine)).dy, lessThanOrEqualTo(568 - 253));
+    expect(tester.getTopLeft(find.byType(ChatFixedLine)).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(ChatComposer)).dy));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the fixed line sits under the writing field', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 1400));

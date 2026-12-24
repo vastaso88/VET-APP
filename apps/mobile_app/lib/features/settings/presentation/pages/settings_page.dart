@@ -47,6 +47,7 @@ import '../../../../app/launch/restorable_pages.dart';
 import '../../../../shared/crash/crash_reporting.dart';
 import '../../../../shared/permissions/permission_explainer.dart';
 import '../../../account/presentation/widgets/profile_avatar.dart';
+import '../../data/festive_backgrounds_store.dart';
 import '../../data/gallery_save_settings_store.dart';
 import '../../data/layout_settings_store.dart';
 import '../../data/unit_settings_store.dart';
@@ -477,7 +478,7 @@ class _SettingsPageState extends State<SettingsPage> {
       return [
         _Row(
           icon: Icons.hourglass_empty_rounded,
-          iconColor: AppColors.mutedText,
+          iconColor: AppColors.text,
           title: context.l10n.commonLoading,
         ),
       ];
@@ -510,7 +511,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (marketingConsentOffered(AgeStore.instance.status.band))
       _ToggleRow(
         icon: Icons.mail_outline_rounded,
-        iconColor: AppColors.secondaryStrong,
+        iconColor: AppColors.text,
         title: context.l10n.settingsConsentMarketingEmail,
         value: _isOn(consents, AccountConsentKeys.marketingEmail),
         subtitle: _confirmNote(consents, AccountConsentKeys.marketingEmail),
@@ -521,7 +522,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (analyticsToolExists)
       _ToggleRow(
         icon: Icons.insights_outlined,
-        iconColor: AppColors.info,
+        iconColor: AppColors.text,
         title: context.l10n.settingsConsentAnalytics,
         value: _isOn(consents, AccountConsentKeys.analytics),
         subtitle: _confirmNote(consents, AccountConsentKeys.analytics),
@@ -532,7 +533,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (CrashReporting.instance.isAvailable)
         _ToggleRow(
           icon: Icons.bug_report_outlined,
-          iconColor: AppColors.warning,
+          iconColor: AppColors.text,
           title: context.l10n.settingsConsentDiagnostics,
           value: _isOn(consents, AccountConsentKeys.diagnostics),
         subtitle: _confirmNote(consents, AccountConsentKeys.diagnostics),
@@ -561,7 +562,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
     return _Row(
       icon: icon,
-      iconColor: AppColors.mutedText,
+      iconColor: AppColors.text,
       title: title,
       subtitle: accepted
           ? context.l10n.settingsConsentAccepted(
@@ -587,44 +588,42 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     final user = CurrentUser.get();
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: ListenableBuilder(
+    return ListenableBuilder(
           listenable: Listenable.merge([
             LayoutSettingsStore.instance,
             LocationPreferenceStore.instance,
             GallerySaveSettingsStore.instance,
+            FestiveBackgroundsStore.instance,
           ]),
           builder: (context, _) {
             final layout = LayoutSettingsStore.instance.settings;
             final location = LocationPreferenceStore.instance.preference;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                PageHeader.top,
-                AppSpacing.page,
-                AppSpacing.xxxl,
+            return IslandPage(
+              header: PageHeader(
+                title: CurrentUser.fullName(fallback: context.l10n.settingsGuestName),
+                subtitle: user?.email ?? context.l10n.settingsNoActiveSession,
+                root: true,
+                showBack: false,
+                ground: HeaderGround.island,
               ),
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xxxl),
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PageHeader(
-                  title: context.l10n.settingsTitle,
-                  root: true,
-                  showBack: false,
-                  padding: EdgeInsets.zero,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _Row(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: _Row(
                   leading: ProfileAvatar(
                     letter: CurrentUser.firstName(fallback: context.l10n.settingsGuestInitial)
                         .substring(0, 1)
                         .toUpperCase(),
                     avatarPath: user?.avatarPath,
                   ),
-                  title: CurrentUser.fullName(fallback: context.l10n.settingsGuestName),
-                  subtitle: user?.email ?? context.l10n.settingsNoActiveSession,
+                  title: context.l10n.settingsAccountProfile,
                   onTap: _openProfile,
+                ),
                 ),
                 CollapsibleSection(
                   sectionId: 'abbonamento',
@@ -636,7 +635,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       listenable: BillingDemoStore.instance,
                       builder: (context, _) => _Row(
                         icon: Icons.workspace_premium_outlined,
-                        iconColor: AppColors.secondaryStrong,
+                        iconColor: AppColors.text,
                         title: context.l10n.settingsSubscriptionAndPayments,
                         trailingText: BillingDemoStore.instance.isTestPeriod
                             ? context.l10n.billingTestPeriodShort(
@@ -665,7 +664,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _ToggleRow(
                       icon: Icons.notifications_active_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsNotificationsToggle,
                       value: _notifications,
                       onChanged: (value) => unawaited(_setNotifications(value)),
@@ -686,7 +685,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _StepperRow(
                       icon: Icons.view_week_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLayoutWeeksTitle,
                       value: layout.weeksShown,
                       minValue: 1,
@@ -695,7 +694,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _ChoiceRow(
                       icon: Icons.calendar_view_week_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLayoutWeekStartTitle,
                       leftLabel: _capitalized(appLongWeekdaysMondayFirst()[0]),
                       rightLabel: _capitalized(appLongWeekdaysMondayFirst()[6]),
@@ -707,7 +706,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _OptionsRow<ChatTextSize>(
                       icon: Icons.text_fields_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLayoutChatTextSizeTitle,
                       options: [
                         for (final size in ChatTextSize.values) (value: size, label: size.label),
@@ -722,11 +721,19 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
+                    _ToggleRow(
+                      icon: Icons.celebration_outlined,
+                      iconColor: AppColors.text,
+                      title: context.l10n.settingsFestiveBackgrounds,
+                      value: FestiveBackgroundsStore.instance.enabled,
+                      onChanged: (value) =>
+                          unawaited(FestiveBackgroundsStore.instance.update(enabled: value)),
+                    ),
                     ListenableBuilder(
                       listenable: UnitSettingsStore.instance,
                       builder: (context, _) => _OptionsRow<UnitSystem>(
                         icon: Icons.straighten_rounded,
-                        iconColor: AppColors.info,
+                        iconColor: AppColors.text,
                         title: context.l10n.settingsLayoutUnitsTitle,
                         options: [
                           for (final system in UnitSystem.values)
@@ -751,7 +758,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _ToggleRow(
                       icon: Icons.photo_library_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsGallerySaveTitle,
                       subtitle: context.l10n.settingsGallerySaveSubtitle,
                       value: GallerySaveSettingsStore.instance.enabled,
@@ -773,7 +780,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: AppSpacing.sm),
                     _ChoiceRow(
                       icon: Icons.my_location_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLocationReferenceTitle,
                       leftLabel: context.l10n.settingsLocationModeCurrent,
                       rightLabel: context.l10n.settingsLocationModeHome,
@@ -785,7 +792,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.gps_fixed_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLocationCurrentTitle,
                       subtitle: _capturingLocation
                           ? context.l10n.settingsLocationDetecting
@@ -797,7 +804,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.home_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsLocationHomeTitle,
                       subtitle: location.home != null
                           ? _shortPlaceLabel(
@@ -822,7 +829,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ..._buildConsentRows(),
                     _Row(
                       icon: Icons.description_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsPrivacyPolicyFullTitle,
                       onTap: _openFullPrivacyPolicy,
                     ),
@@ -836,13 +843,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _Row(
                       icon: Icons.help_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsHelpCenterTitle,
                       onTap: _openHelpCenter,
                     ),
                     _Row(
                       icon: Icons.mail_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsContactUs,
                       // The address comes from the backend (SUPPORT_CONTACT_EMAIL):
                       // none is shown until it is known, rather than a hardcoded
@@ -852,7 +859,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.star_outline_rounded,
-                      iconColor: AppColors.warning,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsRateApp,
                       onTap: _rateApp,
                     ),
@@ -866,7 +873,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _Row(
                       icon: Icons.dataset_outlined,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsDataSourcesTitle,
                       subtitle: context.l10n.settingsDataSourcesSubtitle,
                       onTap: _openDataSources,
@@ -874,13 +881,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     if (widget.showSourcesAndLicences)
                       _Row(
                         icon: Icons.menu_book_outlined,
-                        iconColor: AppColors.info,
+                        iconColor: AppColors.text,
                         title: context.l10n.settingsSourcesLicencesTitle,
                         onTap: _openSourcesAndLicences,
                       ),
                     _Row(
                       icon: Icons.info_outline_rounded,
-                      iconColor: AppColors.mutedText,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAppVersion,
                       trailingText: _appVersion.isEmpty ? null : _appVersion,
                     ),
@@ -894,25 +901,25 @@ class _SettingsPageState extends State<SettingsPage> {
                   children: [
                     _Row(
                       icon: Icons.person_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountProfile,
                       onTap: _openProfile,
                     ),
                     _Row(
                       icon: Icons.alternate_email_rounded,
-                      iconColor: AppColors.info,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountChangeEmail,
                       onTap: () => _openPage(const ChangeEmailPage()),
                     ),
                     _Row(
                       icon: Icons.lock_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountChangePassword,
                       onTap: () => _openPage(const ChangePasswordPage()),
                     ),
                     _Row(
                       icon: Icons.support_agent_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountSupport,
                       onTap: () => unawaited(_contactSupport()),
                     ),
@@ -925,7 +932,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     _Row(
                       icon: Icons.download_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.text,
                       title: context.l10n.settingsAccountExport,
                       subtitle: context.l10n.settingsAccountExportSubtitle,
                       onTap: () => _openPage(const ExportDataPage()),
@@ -941,10 +948,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
               ],
+              ),
             );
           },
-        ),
-      ),
     );
   }
 }
@@ -1001,16 +1007,7 @@ class _IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-      ),
-      child: Icon(icon, size: 18, color: color),
-    );
+    return SizedBox(width: 28, child: Icon(icon, size: 24, color: color));
   }
 }
 
@@ -1064,9 +1061,6 @@ class _Row extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.border)),
-          ),
           child: Row(
             children: [
               if (effectiveLeading != null) ...[
@@ -1123,9 +1117,6 @@ class _ToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Row(
         children: [
           _IconBadge(icon: icon, color: iconColor),
@@ -1167,21 +1158,21 @@ class _NotificationCategoryToggles extends StatelessWidget {
           children: [
             _ToggleRow(
               icon: Icons.event_available_outlined,
-              iconColor: AppColors.success,
+              iconColor: AppColors.text,
               title: context.l10n.notificationsCategoryReminders,
               value: preferences.reminders,
               onChanged: (value) => unawaited(store.update(preferences.copyWith(reminders: value))),
             ),
             _ToggleRow(
               icon: Icons.medication_outlined,
-              iconColor: AppColors.info,
+              iconColor: AppColors.text,
               title: context.l10n.notificationsCategoryMedicines,
               value: preferences.medicines,
               onChanged: (value) => unawaited(store.update(preferences.copyWith(medicines: value))),
             ),
             _ToggleRow(
               icon: Icons.cake_outlined,
-              iconColor: AppColors.secondaryStrong,
+              iconColor: AppColors.text,
               title: context.l10n.notificationsCategoryBirthdays,
               value: preferences.birthdays,
               onChanged: (value) => unawaited(store.update(preferences.copyWith(birthdays: value))),
@@ -1216,9 +1207,6 @@ class _StepperRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Row(
         children: [
           _IconBadge(icon: icon, color: iconColor),
@@ -1278,9 +1266,6 @@ class _ChoiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Row(
         children: [
           _IconBadge(icon: icon, color: iconColor),
@@ -1328,9 +1313,6 @@ class _OptionsRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

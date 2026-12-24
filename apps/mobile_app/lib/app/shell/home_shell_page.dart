@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/tokens/app_colors.dart';
+import '../../shared/widgets/page_header.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
 import '../../features/age/presentation/age_flow.dart';
 import '../../features/billing/data/billing_demo_store.dart';
@@ -18,7 +19,6 @@ import '../../features/dog_walks/domain/walk_session.dart';
 import '../../features/dog_walks/presentation/walk_labels.dart';
 import '../../features/dog_walks/presentation/widgets/walk_control_sheet.dart';
 import '../../features/home/presentation/pages/home_dashboard_page.dart';
-import '../../features/home/presentation/widgets/home_header_band.dart';
 import '../../features/pets/data/pet_demo_store.dart';
 import '../../features/pets/pets.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
@@ -53,16 +53,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
     (_) => GlobalKey<NavigatorState>(),
   );
 
-  /// How many pages are open in the Home tab: on its first page alone the
-  /// status bar takes the sky of Home's header (see [_StatusBarStrip]).
-  final _homePages = _PageDepthObserver();
-
   late final List<_ShellTabNavigator> _pages = [
     _ShellTabNavigator(
       tab: 0,
       navigatorKey: _navigatorKeys[0],
       rootPage: const HomeDashboardPage(),
-      observers: [_homePages],
     ),
     _ShellTabNavigator(
         tab: 1, navigatorKey: _navigatorKeys[1], rootPage: const PetsListPage()),
@@ -170,7 +165,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();
-    _homePages.dispose();
     HomeWidgetActionStore.instance.shellGone();
     super.dispose();
   }
@@ -339,14 +333,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
         body: Column(
           children: [
             // The room of the phone's status bar, painted by the shell: the
-            // pages below get the same space as with a SafeArea, and Home's
-            // first page can carry its sky up to the top edge.
-            ValueListenableBuilder<int>(
-              valueListenable: _homePages.depth,
-              builder: (context, depth, _) => _StatusBarStrip(
-                sky: _currentIndex == 0 && depth <= 1,
-              ),
-            ),
+            // pages below get the same space as with a SafeArea, and carry
+            // their sky up to the top edge.
+            const _StatusBarStrip(),
             Expanded(
               // The shell's own Scaffold already shrinks this body above the keyboard, but
               // this MediaQuery is read from the context ABOVE that Scaffold: the keyboard's
@@ -554,76 +543,26 @@ class _HomeShellPageState extends State<HomeShellPage> {
       ];
 }
 
-/// The strip behind the phone's status bar: the page's own ground, or the
-/// sky of Home's header on Home's first page on a phone (on a wide screen
-/// Home sits in a framed card, away from the top edge). Its icons are set to
-/// stand out from it.
+/// The strip behind the phone's status bar: the sky of the headers on a phone, the
+/// page's own ground on a wide screen (Home sits in a framed card there, away from
+/// the top edge). Its icons are set to stand out from it.
 class _StatusBarStrip extends StatelessWidget {
-  const _StatusBarStrip({required this.sky});
-
-  final bool sky;
+  const _StatusBarStrip();
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.paddingOf(context).top;
     if (height <= 0) return const SizedBox.shrink();
-    final onSky = sky && MediaQuery.sizeOf(context).width < 900;
-    final lightIcons = onSky ? HomeHeaderBand.groundIsDark : AppColors.isDark;
+    final onSky = MediaQuery.sizeOf(context).width < 900;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: lightIcons
-          ? const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarBrightness: Brightness.dark,
-              statusBarIconBrightness: Brightness.light,
-            )
-          : const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarBrightness: Brightness.light,
-              statusBarIconBrightness: Brightness.dark,
-            ),
+      value: onSky ? PageHeader.overlay : PageHeader.overlayOn(AppColors.background),
       child: ColoredBox(
         key: const ValueKey('shell-status-bar'),
-        color: onSky ? HomeHeaderBand.ground : AppColors.background,
+        color: onSky ? AppColors.sky : AppColors.background,
         child: SizedBox(height: height, width: double.infinity),
       ),
     );
   }
-}
-
-/// Counts the pages (not dialogs or sheets) open in one tab's navigator. The
-/// count changes after the frame in which the navigator moved, never while it
-/// is being built.
-class _PageDepthObserver extends NavigatorObserver {
-  final ValueNotifier<int> depth = ValueNotifier<int>(0);
-  int _pages = 0;
-  bool _scheduled = false;
-  bool _disposed = false;
-
-  void _change(Route<dynamic> route, int by) {
-    if (route is! PageRoute) return;
-    _pages += by;
-    if (_scheduled) return;
-    _scheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _scheduled = false;
-      if (!_disposed) depth.value = _pages;
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
-  void dispose() {
-    _disposed = true;
-    depth.dispose();
-  }
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, 1);
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _change(route, -1);
 }
 
 class _ShellTabNavigator extends StatelessWidget {
@@ -631,13 +570,11 @@ class _ShellTabNavigator extends StatelessWidget {
     required this.tab,
     required this.navigatorKey,
     required this.rootPage,
-    this.observers = const [],
   });
 
   final int tab;
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget rootPage;
-  final List<NavigatorObserver> observers;
 
   @override
   Widget build(BuildContext context) {
@@ -647,7 +584,6 @@ class _ShellTabNavigator extends StatelessWidget {
       index: tab,
       child: Navigator(
         key: navigatorKey,
-        observers: observers,
         onGenerateRoute: (_) {
           return MaterialPageRoute<void>(
             builder: (_) => rootPage,

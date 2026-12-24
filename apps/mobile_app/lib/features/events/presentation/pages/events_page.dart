@@ -19,6 +19,7 @@ import 'submit_event_page.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
 import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../../shared/widgets/info_button.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -281,10 +282,11 @@ class _EventsPageState extends State<EventsPage> {
                           ? eventsEmptyMessage(_filter, today)
                           : context.l10n.eventsNoneInCountry,
                     ),
-                    Text(
-                      _scopeNote(context, result.abroadRadiusKm),
-                      style: AppTextStyles.caption,
-                      textAlign: TextAlign.center,
+                    Center(
+                      child: InfoButton(
+                        about: context.l10n.eventsTitle,
+                        text: _scopeNote(context, result.abroadRadiusKm),
+                      ),
                     ),
                   ] else
                     for (final event in visible) ...[

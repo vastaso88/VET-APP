@@ -119,6 +119,7 @@ class _StoreSubscriptionSectionState extends State<StoreSubscriptionSection> {
                 cycle: _store.billingCycle,
                 onCycleChanged: _store.setBillingCycle,
                 priceFor: (tier) => _billing.priceFor(tier, _store.billingCycle),
+                yearlySavingFor: _billing.yearlySavingFor,
                 featuresFor: _store.limitFeaturesFor,
                 current: verified,
                 storeName: defaultTargetPlatform == TargetPlatform.iOS ? 'Apple' : 'Google',

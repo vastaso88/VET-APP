@@ -32,13 +32,13 @@ void main() {
       body: LanguageSettingsSection(expanded: false, onToggle: (_) {}),
     )));
     await tester.pumpAndSettle();
-    expect(find.text('🇮🇹 LINGUA · ITALIANO'), findsOneWidget);
+    expect(find.text('🇮🇹 Lingua · Italiano'), findsOneWidget);
     await LanguageStore.instance.choose(languageVariantById('es')!);
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(LanguageSettingsSection));
     expect(
         find.text(
-            '🇪🇸 ${context.l10n.languageSectionTitle.toUpperCase()} · ESPAÑOL'),
+            '🇪🇸 ${context.l10n.languageSectionTitle} · Español'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });

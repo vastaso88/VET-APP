@@ -5,15 +5,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/atoms/outline_icon_button.dart';
+import '../../design_system/island/island_landscape.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/tokens/app_text_styles.dart';
 import '../../l10n/l10n.dart';
 
-/// The one header of the app's pages: the arrow in an outlined circle, the title
-/// big next to it, at most a couple of round commands on the right. Either the
-/// `appBar` of a Scaffold or the first thing of a page that scrolls as a whole
-/// ([padding] none there). The title is never shortened for lack of room: when it
+/// What stands behind a [PageHeader].
+enum HeaderGround {
+  /// The sky of the season, closed by a wave of the page's colour.
+  sky,
+
+  /// The same sky down to the sea, with the sun on the horizon and the two shores:
+  /// the main pages.
+  island,
+}
+
+/// The one header of the app's pages: the arrow in a circle, the title big next to
+/// it, at most a couple of round commands on the right, on the sky of the season.
+/// Either the `appBar` of a Scaffold or the first thing of an [IslandPage]. The title is never shortened for lack of room: when it
 /// does not fit beside the arrow it goes below, across the full width, and no word
 /// of it is broken.
 class PageHeader extends StatelessWidget implements PreferredSizeWidget {
@@ -26,7 +36,11 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.showBack,
     this.onBack,
     this.root = false,
-    this.padding = defaultPadding,
+    this.ground = HeaderGround.sky,
+    this.below,
+    this.face,
+    this.portrait,
+    this.waveColor,
   });
 
   final String title;
@@ -47,17 +61,42 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// A page of the bar at the bottom: a bigger title, at the same height on all.
   final bool root;
 
-  final EdgeInsetsGeometry padding;
+  final HeaderGround ground;
 
-  /// Room over the header, the same on the pages that scroll as a whole.
+  /// A second line across the full width, under the title (the month with its arrows).
+  final Widget? below;
+
+  /// In the water, cut by the wave (only with [HeaderGround.island]).
+  final Widget? face;
+
+  /// The animal the page is about, large in front of the sun, beside a larger title
+  /// (with [HeaderGround.island]; [portraitSize] wide). In place of [badge].
+  final Widget? portrait;
+
+  static const portraitSize = 112.0;
+  static const _portraitCentre = 304.0;
+
+  /// What comes under the header; the page's background when null.
+  final Color? waveColor;
+
+  /// Room over the header, the same on every page.
   static const top = AppSpacing.sm;
 
-  static const defaultPadding = EdgeInsets.fromLTRB(
-    AppSpacing.page,
-    top,
-    AppSpacing.page,
-    AppSpacing.md,
-  );
+  static const _wave = 22.0;
+  static const _sea = 58.0;
+
+  /// The phone's status bar over the sky.
+  static SystemUiOverlayStyle get overlay => overlayOn(AppColors.sky);
+
+  /// Status bar icons that stand out from [ground].
+  static SystemUiOverlayStyle overlayOn(Color ground) {
+    final dark = ThemeData.estimateBrightnessForColor(ground) == Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    );
+  }
 
   static const _command = 48.0;
 
@@ -73,44 +112,86 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final back = showBack ??
         (onBack != null || (ModalRoute.of(context)?.impliesAppBarDismissal ?? false));
+    final island = ground == HeaderGround.island;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Icons in the phone's status bar that stand out from the page: dark
-      // over the light theme, light over the dark one.
-      value: AppColors.isDark
-          ? const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarBrightness: Brightness.dark,
-              statusBarIconBrightness: Brightness.light,
-            )
-          : const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarBrightness: Brightness.light,
-              statusBarIconBrightness: Brightness.dark,
+      value: overlay,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: island
+                ? LayoutBuilder(
+                    builder: (context, box) => IslandLandscape(
+                      height: box.maxHeight,
+                      horizon: math.max(0, box.maxHeight - _sea),
+                      shoreScale: 0.28,
+                      // Under the title there is only sky.
+                      leftShore: false,
+                      sun: Offset(portrait == null ? 330 : _portraitCentre, math.max(0, box.maxHeight - _sea)),
+                      sunRadius: portrait == null ? 30 : 66,
+                    ),
+                  )
+                : ColoredBox(color: AppColors.sky),
+          ),
+          if (island && face != null) Positioned(left: 56, bottom: 0, child: face!),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: IslandWave(color: waveColor ?? AppColors.background, height: _wave),
+          ),
+          if (portrait != null)
+            // Centred on the sun of the landscape, that is drawn 390 wide.
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, box) => Stack(
+                  children: [
+                    Positioned(
+                      left: box.maxWidth * _portraitCentre / islandDesignWidth - portraitSize / 2,
+                      bottom: 16,
+                      width: portraitSize,
+                      height: portraitSize,
+                      child: FittedBox(child: portrait),
+                    ),
+                  ],
+                ),
+              ),
             ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: padding,
-          // The title is measured: again when the app's own font arrives.
-          child: ListenableBuilder(
-            listenable: PaintingBinding.instance.systemFonts,
-            builder: (context, _) => LayoutBuilder(
-              builder: (context, constraints) => _build(context, constraints.maxWidth, back),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                root ? AppSpacing.xl : AppSpacing.page,
+                top,
+                AppSpacing.page,
+                island ? _sea + AppSpacing.sm : _wave,
+              ),
+              // The title is measured: again when the app's own font arrives.
+              child: ListenableBuilder(
+                listenable: PaintingBinding.instance.systemFonts,
+                builder: (context, _) => LayoutBuilder(
+                  builder: (context, constraints) => _build(context, constraints.maxWidth, back),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _build(BuildContext context, double width, bool back) {
     final style =
-        root ? AppTextStyles.display.copyWith(fontSize: 28) : AppTextStyles.heading;
+        (root || portrait != null
+                ? AppTextStyles.display.copyWith(fontSize: portrait != null ? 34 : 30)
+                : AppTextStyles.heading)
+            .copyWith(color: AppColors.onSky);
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;
     if (badge != null) beside -= _command + AppSpacing.sm;
-    final inRow = _fits(context, style, scaler, beside);
+    final inRow = portrait == null && _fits(context, style, scaler, beside);
+    // Beside the animal, never under it.
+    if (portrait != null) width -= portraitSize + AppSpacing.xxxl;
 
     final hasRow = inRow || back || badge != null || actions.isNotEmpty;
     final titleText = Semantics(
@@ -155,15 +236,26 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
           ),
         if (!inRow) ...[
           if (hasRow) const SizedBox(height: AppSpacing.sm),
-          titleText,
+          _narrowed(width, titleText),
         ],
         if (subtitle != null && subtitle!.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          Text(subtitle!, style: AppTextStyles.bodySmall),
+          _narrowed(
+            width,
+            Text(subtitle!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSky)),
+          ),
         ],
+        if (below != null) below!,
       ],
     );
   }
+
+  Widget _narrowed(double width, Widget child) => portrait == null
+      ? child
+      : Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(width: width, child: child),
+        );
 
   double _widestWord(BuildContext context, TextStyle style, TextScaler scaler) => title
       .split(RegExp(r'\s+'))
@@ -199,5 +291,61 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     final fits = !painter.didExceedMaxLines;
     painter.dispose();
     return fits;
+  }
+}
+
+/// A page that scrolls as a whole, header included: the sky stays behind the
+/// phone's status bar while the rest goes under it.
+class IslandPage extends StatelessWidget {
+  const IslandPage({
+    super.key,
+    required this.header,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(
+        AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xxxl),
+    this.bottomBar,
+  });
+
+  final PageHeader header;
+  final Widget child;
+  final EdgeInsets padding;
+  final Widget? bottomBar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      bottomNavigationBar: bottomBar,
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: PageHeader.overlay,
+        child: Builder(
+          builder: (context) => Column(
+            children: [
+              ColoredBox(
+                color: AppColors.sky,
+                child: SizedBox(
+                  height: MediaQuery.paddingOf(context).top,
+                  width: double.infinity,
+                ),
+              ),
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: SingleChildScrollView(
+                    child: SafeArea(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [header, Padding(padding: padding, child: child)],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/ai_disclosure_badge.dart';
+import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -42,7 +43,7 @@ class ChatMessageBubble extends StatelessWidget {
       fontSize: (AppTextStyles.bodySmall.fontSize ?? 14) * textSize.scale,
     );
     final isUser = message.author == ChatMessageAuthor.user;
-    final backgroundColor = isUser ? AppColors.primary : AppColors.surface;
+    final backgroundColor = isUser ? AppColors.primary : AppColors.secondarySoft;
     final foregroundColor = isUser ? AppColors.onPrimary : AppColors.text;
     final showAiDisclosure = !isUser && message.aiGenerated;
 
@@ -50,7 +51,15 @@ class ChatMessageBubble extends StatelessWidget {
     final bubble = Row(
       mainAxisAlignment:
           isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (isUser)
+          // Room on the other side: whose turn it is shows without reading.
+          const SizedBox(width: AppSpacing.xxxl)
+        else if (MediaQuery.sizeOf(context).width >= 350) ...[
+          const _QuokkaSpeaks(),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Flexible(
           // The reader says who is speaking before the text.
           child: Semantics(
@@ -62,8 +71,10 @@ class ChatMessageBubble extends StatelessWidget {
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
                 color: backgroundColor,
-                borderRadius: BorderRadius.circular(AppRadii.xl),
-                border: isUser ? null : Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(AppRadii.xl).copyWith(
+                  topLeft: isUser ? null : _corner,
+                  bottomRight: isUser ? _corner : null,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,6 +148,23 @@ class ChatMessageBubble extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The corner towards who speaks.
+const _corner = Radius.circular(8);
+
+/// The quokka beside its answers: a picture, the sender is said by the bubble.
+class _QuokkaSpeaks extends StatelessWidget {
+  const _QuokkaSpeaks();
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+        child: CircleAvatar(
+          radius: 20,
+          backgroundColor: AppBandColors.lagoon,
+          child: QuokkaFace(width: 28),
+        ),
+      );
 }
 
 /// The server's daily-limit message (`user_limit_reached`): a calm notice

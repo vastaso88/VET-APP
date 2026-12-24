@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/phone_palette.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/settings/data/festive_backgrounds_store.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:vet_app_mobile/l10n/app_localizations.dart';
 
 /// Reads the scene in build() under a const parent.
 class _Probe extends StatelessWidget {
@@ -45,6 +48,34 @@ void main() {
     await store.update(enabled: true);
     await tester.pump();
     expect(find.text('christmas'), findsOneWidget);
+  });
+
+  testWidgets('in Settings, on from the start; turned off, it stays off', (tester) async {
+    await initializeDateFormatting('it');
+    tester.view
+      ..physicalSize = const Size(900, 6000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('it'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SettingsPage(),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Layout'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final row = find.ancestor(
+      of: find.text('Sfondi delle feste'),
+      matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_ToggleRow'),
+    );
+    final toggle = find.descendant(of: row, matching: find.byType(Switch));
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(store.enabled, isFalse);
+    expect(tester.widget<Switch>(toggle).value, isFalse);
   });
 
   testWidgets('with the app left open the scene moves on at midnight', (tester) async {

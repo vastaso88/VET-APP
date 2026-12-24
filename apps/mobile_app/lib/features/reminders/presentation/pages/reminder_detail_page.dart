@@ -85,7 +85,6 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     if (reminder == null) {
       return ReminderPageShell(
         title: context.l10n.remindersNotFoundTitle,
-        subtitle: context.l10n.remindersNotFoundSubtitle,
         child: EmptyState.icon(
           icon: Icons.search_off_rounded,
           title: context.l10n.remindersNotFoundPanelTitle,
@@ -103,7 +102,6 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
 
     return ReminderPageShell(
       title: context.l10n.remindersDetailTitle,
-      subtitle: context.l10n.remindersDetailSubtitle,
       actions: [
         OutlineIconButton(
           tooltip: context.l10n.commonEdit,
@@ -118,9 +116,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
         children: [
           _SummaryCard(
             title: reminder.title,
-            body: reminder.note.isEmpty
-                ? context.l10n.remindersNoNote
-                : reminder.note,
+            body: reminder.note,
             icon: presentation.icon,
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -206,11 +202,13 @@ class _SummaryCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.title),
-                const SizedBox(height: AppSpacing.sm),
-                Text(body,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodySmall),
+                if (body.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(body,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodySmall),
+                ],
               ],
             ),
           ),

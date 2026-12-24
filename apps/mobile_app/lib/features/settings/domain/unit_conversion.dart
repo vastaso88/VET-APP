@@ -107,8 +107,6 @@ String formatVolumeIn(int liters, UnitSystem system) {
   return '${formatDecimal(litersToDisplay(liters.toDouble(), system))} US gal';
 }
 
-String volumeUnitName(UnitSystem system) => system.usesUsGallons ? 'US gal' : appL10n.settingsUnitLitersName;
-
 double cmToDisplay(int cm, UnitSystem system) =>
     system.usesInches ? cm / _cmPerInch : cm.toDouble();
 

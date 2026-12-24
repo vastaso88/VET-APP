@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/shared/widgets/info_button.dart';
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
 import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/events/domain/event_filter.dart';
@@ -111,6 +112,8 @@ void main() {
       expect(find.text('Event a'), findsNothing);
       expect(find.text('Event b'), findsNothing);
       expect(find.text('No events in the next 30 days'), findsOneWidget);
+      await tester.tap(find.byType(InfoButton)); // Behind the «i».
+      await tester.pumpAndSettle();
       expect(find.textContaining('only show events from your country'), findsOneWidget);
     });
 
@@ -119,11 +122,15 @@ void main() {
       await useLanguageVariant('it');
       await pump(tester, _FakeRepository([_event('b', 'GB')], abroadRadiusKm: 30));
       expect(find.text('Event b'), findsNothing);
+      await tester.tap(find.byType(InfoButton)); // Behind the «i».
+      await tester.pumpAndSettle();
       expect(find.textContaining('oltre confine entro 30 km'), findsOneWidget);
 
       UnitSettingsStore.instance.applyLocaleDefault(UnitSystem.uk);
       await tester.pumpWidget(const SizedBox());
       await pump(tester, _FakeRepository(const [], abroadRadiusKm: 30));
+      await tester.tap(find.byType(InfoButton)); // Behind the «i».
+      await tester.pumpAndSettle();
       expect(find.textContaining('19 mi'), findsOneWidget);
     });
 

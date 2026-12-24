@@ -319,16 +319,6 @@ class RemindersRepository {
     _localReminders.addAll(_seedReminders);
   }
 
-  Future<ReminderEntry?> loadReminderById(String id) async {
-    final reminders = await loadReminders();
-    for (final reminder in reminders) {
-      if (reminder.id == id) {
-        return reminder;
-      }
-    }
-    return null;
-  }
-
   /// Applies the change locally at once, so lists and the calendar update
   /// before the server answers. If the server refuses it, the previous state
   /// comes back and a [ReminderSyncException] says so.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -15,12 +16,22 @@ import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
+import 'package:vet_app_mobile/features/billing/domain/billing_models.dart';
 import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
+import 'package:vet_app_mobile/features/billing/presentation/widgets/store_plan_offers.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_seed_data.dart';
+import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/plan_intro_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/local_events/presentation/pages/local_events_page.dart';
+import 'package:vet_app_mobile/features/location/data/device_location_service.dart';
+import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
+import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
+import 'package:vet_app_mobile/features/nearby_places/data/radar_places_repository.dart';
+import 'package:vet_app_mobile/features/nearby_places/domain/radar_place.dart';
 import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
@@ -33,6 +44,8 @@ import 'package:vet_app_mobile/features/settings/presentation/pages/settings_pag
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
+import 'package:vet_app_mobile/shared/types/result.dart';
+import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 
 import '../design_system/real_fonts.dart';
 
@@ -91,6 +104,102 @@ List<ReminderEntry> _remindersOn(DateTime day) {
     _reminder('d', 'Vaccino', _luna, at(6, 10)),
     _reminder('e', 'Toelettatura', _dante, at(4, 11)),
   ];
+}
+
+/// The answers of the sample chat carry the label every real answer has.
+ChatConversationDetail _chat() {
+  final sample = ChatSeedData.detailForSummary(ChatSeedData.conversations.first);
+  return ChatConversationDetail(
+    id: 'photo',
+    title: sample.title.replaceAll('Moka', 'Luna'),
+    petName: 'Luna',
+    petId: 'luna',
+    statusLabel: sample.statusLabel,
+    messages: [
+      for (final message in sample.messages)
+        ChatMessage(
+          id: message.id,
+          author: message.author,
+          text: message.text,
+          timeLabel: message.timeLabel,
+          aiGenerated: message.author == ChatMessageAuthor.assistant,
+        ),
+    ],
+  );
+}
+
+/// The offers with the prices of the store, that a test has not.
+class _Plans extends StatefulWidget {
+  const _Plans();
+
+  @override
+  State<_Plans> createState() => _PlansState();
+}
+
+class _PlansState extends State<_Plans> {
+  static const _prices = {
+    PlanTier.plus: '34,95 €',
+    PlanTier.pro: '69,95 €',
+    PlanTier.ultra: '119,95 €',
+  };
+  var _cycle = BillingCycle.yearly;
+
+  @override
+  Widget build(BuildContext context) => IslandPage(
+        header: PageHeader(title: context.l10n.billingTitle, showBack: true),
+        child: StorePlanOffers(
+          cycle: _cycle,
+          onCycleChanged: (cycle) => setState(() => _cycle = cycle),
+          priceFor: (tier) => _prices[tier],
+          yearlySavingFor: (_) => 16,
+          featuresFor: BillingDemoStore.instance.limitFeaturesFor,
+          current: null,
+          storeName: 'Google Play',
+          busy: false,
+          onBuy: (_) {},
+        ),
+      );
+}
+
+class _Radar extends RadarPlacesRepository {
+  @override
+  Future<RadarSourcesInfo> loadSources() async =>
+      const RadarSourcesInfo(sources: [], supportContactEmail: 'aiuto@example.com');
+
+  @override
+  Future<Result<RadarPlacesResult>> loadNearby({
+    required Coordinates center,
+    required double radiusKm,
+  }) async =>
+      Result.success(const RadarPlacesResult(
+        places: [
+          RadarPlace(
+            id: 'clinic',
+            type: RadarPlaceType.veterinary,
+            name: 'Clinica Esempio',
+            location: Coordinates(latitude: 45.465, longitude: 9.19),
+            distanceMeters: 800,
+            addressLabel: 'Via Esempio 10, Milano',
+          ),
+          RadarPlace(
+            id: 'park',
+            type: RadarPlaceType.dogPark,
+            name: 'Area cani',
+            location: Coordinates(latitude: 45.47, longitude: 9.2),
+            distanceMeters: 1500,
+            species: ['dog'],
+          ),
+        ],
+        searchRadiusKm: 50,
+        isStale: false,
+      ));
+}
+
+class _NoGps implements LocationSampler {
+  const _NoGps();
+
+  @override
+  Future<DeviceLocationResult> requestCurrentPosition() => Completer<DeviceLocationResult>().future;
 }
 
 class _News implements PetNewsRepository {
@@ -153,7 +262,7 @@ class _Phone extends StatelessWidget {
       body: Column(
         children: [
           ColoredBox(
-            color: sky ? AppColors.sky : AppColors.background,
+            color: AppColors.sky,
             child: SizedBox(height: MediaQuery.paddingOf(context).top, width: double.infinity),
           ),
           Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
@@ -209,17 +318,21 @@ final _pages = <String, _Page>{
   ),
   'calendario': _page((_) => RemindersListPage(initialDay: DateTime.now()), tab: 0),
   'giorno_vuoto': _page(
-      (_) => RemindersListPage(initialDay: DateTime.now().add(const Duration(days: 1))),
+      (_) => RemindersListPage(initialDay: DateTime.now().add(const Duration(days: 5))),
       tab: 0),
   'promemoria': _page((_) => const RemindersListPage(), tab: 0),
   'nuovo_impegno': _page((_) => const ReminderCreatePage(petName: 'Luna', petId: 'luna')),
-  'piani': _page((_) => const PaywallPage(), bare: true),
+  'piani': _page((_) => const _Plans(), bare: true),
+  'piani_fine_prova': _page((_) => const PaywallPage(), bare: true),
   'animale': _page((_) => PetDetailPage(pet: _luna), tab: 1),
   'chat': _page((_) => ChatConversationDetailPage(
-        conversationId: ChatSeedData.conversations.first.id,
-        initialConversation: ChatSeedData.detailForSummary(ChatSeedData.conversations.first),
+        conversationId: 'photo',
+        initialConversation: _chat(),
         noticeGate: (_) async => true,
       )),
+  'vicino_a_me': _page(
+      (_) => LocalEventsPage(radarPlacesRepository: _Radar(), locationSampler: const _NoGps()),
+      tab: 2),
   'attivita': _page((_) => ActivitiesPage(travelCardsRepository: _NoTravelCards()), tab: 2),
   'animali': _page((_) => const PetsListPage(), tab: 1),
   'impostazioni': _page((_) => const SettingsPage(), tab: 3),
@@ -252,6 +365,17 @@ void main() {
         testWidgets('$name $season ${dark ? 'sera' : 'chiaro'}', (tester) async {
           SharedPreferences.setMockInitialValues({});
           AppLocaleHolder.current = Locale(_lang);
+          await tester.runAsync(() => LocationPreferenceStore.instance.update(
+                const UserLocationPreference(
+                  mode: LocationMode.homeResidence,
+                  home: Coordinates(latitude: 45.4642, longitude: 9.1900),
+                ),
+              ));
+          // The map keeps its tiles in the phone's cache folder.
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            (_) async => _folder,
+          );
           final pets = PetDemoStore.instance..reset();
           pets
             ..debugOwnerId = (() => 'owner')

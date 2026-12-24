@@ -40,8 +40,8 @@ class RadarChip extends StatelessWidget {
       selected: selected,
       showCheckmark: false,
       selectedColor: AppColors.primary,
-      backgroundColor: AppColors.surface,
-      side: BorderSide(color: selected ? AppColors.primary : AppColors.borderStrong),
+      backgroundColor: AppColors.secondarySoft,
+      side: BorderSide.none,
       onSelected: (_) => onTap(),
     );
   }

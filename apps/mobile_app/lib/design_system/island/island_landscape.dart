@@ -526,19 +526,21 @@ class _WavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final x = size.width / islandDesignWidth;
+    // The curve is 30 high: a lower strip flattens it, it never runs over.
+    final y = math.min(1.0, size.height / 30);
     final path = second
         ? (Path()
-          ..moveTo(0, 12)
-          ..cubicTo(70 * x, 30, 130 * x, 0, 205 * x, 14)
-          ..cubicTo(280 * x, 28, 330 * x, 30, 390 * x, 10))
+          ..moveTo(0, 12 * y)
+          ..cubicTo(70 * x, 30 * y, 130 * x, 0, 205 * x, 14 * y)
+          ..cubicTo(280 * x, 28 * y, 330 * x, 30 * y, 390 * x, 10 * y))
         : (Path()
-          ..moveTo(0, 18)
-          ..cubicTo(50 * x, 2, 104 * x, 30, 170 * x, 16)
-          ..cubicTo(236 * x, 2, 300 * x, 0, 390 * x, 14));
+          ..moveTo(0, 18 * y)
+          ..cubicTo(50 * x, 2 * y, 104 * x, 30 * y, 170 * x, 16 * y)
+          ..cubicTo(236 * x, 2 * y, 300 * x, 0, 390 * x, 14 * y));
     // One more pixel below, or a hairline of the ground above shows through.
     path
-      ..lineTo(size.width, math.max(size.height, 30) + 1)
-      ..lineTo(0, math.max(size.height, 30) + 1)
+      ..lineTo(size.width, size.height + 1)
+      ..lineTo(0, size.height + 1)
       ..close();
     canvas.drawPath(path, Paint()..color = color);
   }

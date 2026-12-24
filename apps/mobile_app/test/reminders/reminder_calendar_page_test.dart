@@ -98,9 +98,11 @@ void main() {
 
     // Calendar view, on that day: its reminder is listed under the grid, with the animal.
     expect(find.text('Controllo di fine anno'), findsOneWidget);
-    expect(find.text('Moka'), findsWidgets);
+    expect(find.textContaining('Moka · '), findsWidgets);
 
     // The "Oggi" button leaves that month.
+    await tester.ensureVisible(find.byKey(const ValueKey('reminders-month-today')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('reminders-month-today')));
     await tester.pumpAndSettle();
     expect(find.text('Controllo di fine anno'), findsNothing);

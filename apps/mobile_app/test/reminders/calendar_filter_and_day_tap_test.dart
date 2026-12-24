@@ -274,7 +274,7 @@ void main() {
         (tester) async {
       await pumpMonth(tester, [_lilla]);
       expect(find.byType(PetFilterBar), findsNothing);
-      expect(find.text(formatAppWeekdayDayMonth(busy)), findsOneWidget);
+      expect(find.text(formatAppWeekdayDayMonth(busy).toUpperCase()), findsOneWidget);
       expect(find.text('Controllo'), findsOneWidget);
       expect(find.textContaining('00:00'), findsNothing);
       expect(find.textContaining('09:00'), findsNothing);
@@ -306,8 +306,8 @@ void main() {
       await pumpMonth(tester, [_lilla], day: DateTime(gone.year, gone.month, 14));
       await _tap(tester, cell(gone));
       expect(find.byType(ReminderCreatePage), findsNothing);
-      expect(find.text(formatAppWeekdayDayMonth(gone)), findsOneWidget);
-      expect(find.text('Nessuna attività in questo giorno.'), findsOneWidget);
+      expect(find.text(formatAppWeekdayDayMonth(gone).toUpperCase()), findsOneWidget);
+      expect(find.text('Giornata libera'), findsOneWidget);
       expect(find.byKey(const ValueKey('reminders-day-add')), findsNothing);
     });
   });
