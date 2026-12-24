@@ -6,7 +6,7 @@ import io
 
 import pytest
 from fastapi.testclient import TestClient
-from pdf_samples import JPEG_PAGE_SCAN, blank_pdf, scanned_pdf, text_pdf
+from pdf_samples import JPEG_PAGE_SCAN, blank_pdf, scanned_pdf, text_pdf, undecodable_pdf
 from pypdf import PdfReader
 
 from apps.api.main import app
@@ -225,6 +225,18 @@ def test_a_password_protected_or_corrupt_pdf_is_rejected() -> None:
     for broken in (blank_pdf(1, password="segreto"), b"%PDF-1.4\nnot really a pdf at all"):
         with pytest.raises(ValidationError, match="pdf_unreadable"):
             service.execute(_upload(broken))
+
+    assert storage.saved == {}
+
+
+# BrotliDecode and JBIG2Decode need optional tools the deployment does not have; the third name
+# stands for any filter the library does not know.
+@pytest.mark.parametrize("filter_name", ["BrotliDecode", "JBIG2Decode", "NotAFilter"])
+def test_a_pdf_compressed_in_an_unsupported_way_is_rejected(filter_name: str) -> None:
+    service, storage, _, _ = _service()
+
+    with pytest.raises(ValidationError, match="pdf_unreadable"):
+        service.execute(_upload(undecodable_pdf(filter_name)))
 
     assert storage.saved == {}
 
