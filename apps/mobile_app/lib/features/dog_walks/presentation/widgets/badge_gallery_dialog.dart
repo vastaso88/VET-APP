@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../walk_labels.dart';
+
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -99,7 +103,10 @@ Future<void> showBadgeGalleryDialog(
   required String petId,
   required List<WalkSession> walksForPet,
 }) {
-  final earned = evaluateBadges(walksForPet).toSet();
+  final completed = walksForPet.where((walk) => walk.petId == petId && walk.status == WalkStatus.completed).toList()
+    ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  final earned = evaluateBadges(completed).toSet();
+  final recent = _latestUnlock(completed, earned);
 
   return showDialog<void>(
     context: context,
@@ -120,20 +127,36 @@ Future<void> showBadgeGalleryDialog(
                     return ListView(
                       padding: const EdgeInsets.all(AppSpacing.page),
                       children: [
-                        Wrap(
-                          spacing: AppSpacing.md,
-                          runSpacing: AppSpacing.md,
-                          children: [
-                            for (final entry in _walkBadgeCatalog)
-                              SizedBox(
-                                width: width,
-                                child: _BadgeTile(
-                                  entry: entry,
-                                  earned: earned.contains('${entry.idPrefix}$petId'),
-                                ),
-                              ),
-                          ],
-                        ),
+                        if (recent != null) ...[
+                          _LatestBadgeCard(
+                            entries: _walkBadgeCatalog.where((entry) =>
+                                recent.$1.contains('${entry.idPrefix}$petId')).toList(),
+                            date: recent.$2,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
+                        for (var start = 0; start < _walkBadgeCatalog.length; start += columns) ...[
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var column = 0; column < columns; column++) ...[
+                                  if (column > 0) const SizedBox(width: AppSpacing.md),
+                                  SizedBox(
+                                    width: width,
+                                    child: start + column < _walkBadgeCatalog.length
+                                        ? _BadgeTile(
+                                            entry: _walkBadgeCatalog[start + column],
+                                            earned: earned.contains('${_walkBadgeCatalog[start + column].idPrefix}$petId'),
+                                          )
+                                        : null,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
                       ],
                     );
                   },
@@ -145,6 +168,57 @@ Future<void> showBadgeGalleryDialog(
       );
     },
   );
+}
+
+/// All unlocked badges are computed from completed walk history, never from
+/// fabricated dates or a second badge store. Binary search the earliest prefix
+/// containing every currently earned badge to find the newest unlock.
+(Set<String>, DateTime)? _latestUnlock(List<WalkSession> ordered, Set<String> all) {
+  if (ordered.isEmpty || all.isEmpty) return null;
+  var low = 1;
+  var high = ordered.length;
+  while (low < high) {
+    final mid = (low + high) ~/ 2;
+    final partial = evaluateBadges(ordered.take(mid).toList()).toSet();
+    if (partial.containsAll(all)) {
+      high = mid;
+    } else {
+      low = mid + 1;
+    }
+  }
+  final before = evaluateBadges(ordered.take(low - 1).toList()).toSet();
+  return (all.difference(before), ordered[low - 1].startedAt);
+}
+
+class _LatestBadgeCard extends StatelessWidget {
+  const _LatestBadgeCard({required this.entries, required this.date});
+
+  final List<_BadgeCatalogEntry> entries;
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final entry in entries)
+                  Text(entry.name(context.l10n), style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.xs),
+                Text(walkDateLabel(date), style: AppTextStyles.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 64)),
+        ],
+      ),
+    );
+  }
 }
 
 class _BadgeTile extends StatelessWidget {
@@ -164,6 +238,7 @@ class _BadgeTile extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             width: 48,
