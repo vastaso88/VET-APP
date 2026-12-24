@@ -429,6 +429,8 @@ void main() {
       await tester.pumpWidget(_home(reminders: _Reminders(() async => const [])));
       await _load(tester);
       expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi niente in calendario'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-day-free')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-day-completed')), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_home(
@@ -438,11 +440,15 @@ void main() {
       ));
       await _load(tester);
       expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi: tutto fatto'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-day-completed')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-now-progress')), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_home(reminders: _Reminders(() async => throw Exception('offline'))));
       await _load(tester);
       expect(find.byKey(const ValueKey('home-header-today')), findsNothing);
+      expect(find.byKey(const ValueKey('home-day-free')), findsNothing);
+      expect(find.byKey(const ValueKey('home-day-completed')), findsNothing);
     });
 
     testWidgets('the calendar starts below the neutral daily masthead', (tester) async {
