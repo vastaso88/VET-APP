@@ -875,6 +875,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.dataset_outlined,
                       iconColor: AppColors.text,
                       title: context.l10n.settingsDataSourcesTitle,
+                      subtitle: context.l10n.settingsDataSourcesSubtitle,
                       onTap: _openDataSources,
                     ),
                     if (widget.showSourcesAndLicences)

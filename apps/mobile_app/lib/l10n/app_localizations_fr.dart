@@ -4828,7 +4828,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsSourcesLicencesTitle => 'Sources et licences';
 
   @override
-  String get settingsDataSourcesTitle => 'Sources des lieux';
+  String get settingsDataSourcesTitle => 'Sources des données';
+
+  @override
+  String get settingsDataSourcesSubtitle => 'D\'où viennent les lieux du radar';
 
   @override
   String get settingsAppVersion => 'Version de l\'application';
