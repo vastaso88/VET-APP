@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
+import 'package:vet_app_mobile/design_system/island/island_scene_calendar.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
@@ -340,11 +341,21 @@ final _pages = <String, _Page>{
   'primo_avvio_piani': _page((_) => const PlanIntroPage(), bare: true),
 };
 
+/// Days, never scenes: what is photographed is what the calendar gives.
 final _scenes = {
-  'neutra': (IslandScene.base, DateTime(2026, 9, 24, 15, 40)),
-  'inverno': (IslandScene.winter, DateTime(2027, 1, 20, 15, 40)),
-  'natale': (IslandScene.christmas, DateTime(2026, 12, 24, 15, 40)),
-  'capodanno': (IslandScene.newYear, DateTime(2026, 12, 31, 21, 40)),
+  'primavera': ('IT', DateTime(2027, 4, 15, 15, 40)),
+  'estate': ('IT', DateTime(2027, 7, 15, 15, 40)),
+  'autunno': ('IT', DateTime(2027, 10, 14, 15, 40)),
+  'inverno': ('IT', DateTime(2027, 1, 21, 15, 40)),
+  'natale': ('IT', DateTime(2026, 12, 24, 15, 40)),
+  'capodanno': ('IT', DateTime(2026, 12, 31, 21, 40)),
+  'pasqua': ('IT', DateTime(2027, 3, 28, 15, 40)),
+  'halloween': ('IT', DateTime(2027, 10, 31, 15, 40)),
+  'estate_australia': ('AU', DateTime(2027, 1, 21, 15, 40)),
+  'natale_australia': ('AU', DateTime(2026, 12, 24, 15, 40)),
+  'capodanno_australia': ('AU', DateTime(2026, 12, 31, 21, 40)),
+  'pasqua_australia': ('AU', DateTime(2027, 3, 28, 15, 40)),
+  'halloween_australia': ('AU', DateTime(2027, 10, 31, 15, 40)),
 };
 
 void main() {
@@ -359,7 +370,7 @@ void main() {
   });
 
   for (final MapEntry(key: name, value: page) in _pages.entries) {
-    for (final MapEntry(key: season, value: (scene, now)) in _scenes.entries) {
+    for (final MapEntry(key: season, value: (country, now)) in _scenes.entries) {
       if (_only.isNotEmpty && !_only.split(',').contains(season)) continue;
       for (final dark in [false, true]) {
         testWidgets('$name $season ${dark ? 'sera' : 'chiaro'}', (tester) async {
@@ -386,6 +397,7 @@ void main() {
             await tester.runAsync(() => RemindersRepository().saveReminder(reminder));
           }
           final palette = dark ? AppPalette.dark : AppPalette.light;
+          final scene = islandSceneFor(now, countryCode: country);
           AppColors.use(palette, scene: ScenePalette.of(scene, dark: dark));
           addTearDown(() => AppColors.use(AppPalette.light));
 

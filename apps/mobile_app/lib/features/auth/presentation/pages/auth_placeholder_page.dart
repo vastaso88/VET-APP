@@ -79,9 +79,9 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
                 bottom: false,
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    // The tall New Year hat needs room under the language button.
+                    // A tall hat needs room under the language button.
                     final hat = QuokkaHat.of(scene);
-                    final hatRoom = hat == QuokkaHat.party ? 0.24 : 0.0;
+                    final hatRoom = hat != null && hat.isTall ? 0.24 : 0.0;
                     // A short phone keeps everything in sight: the head gives way.
                     final head = math.min(
                       266 * math.min(box.maxWidth, _maxWidth) / islandDesignWidth,
@@ -198,14 +198,19 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
 class _Shore extends StatelessWidget {
   const _Shore({required this.height});
 
+  static const _horizon = 62.0 + _crown;
+
   final double height;
+
+  /// The top of the cherry tree, over the strip: petrol on petrol for the rest.
+  static const _crown = 10.0;
 
   @override
   Widget build(BuildContext context) => IslandLandscape(
-        height: height,
-        horizon: 62,
+        height: height + _crown,
+        horizon: _horizon,
         shoreScale: 0.62,
-        sun: AppColors.scene.scene == IslandScene.base ? const Offset(292, 62) : null,
+        sun: AppColors.scene.scene == IslandScene.base ? const Offset(292, _horizon) : null,
         sunRadius: 22,
         sky: AppColors.brandDeep,
         far: AppColors.brandFar,

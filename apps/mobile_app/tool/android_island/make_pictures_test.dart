@@ -125,7 +125,8 @@ void main() {
           ('on_sky', scene.onSky),
           ('sun', scene[SceneInk.sun]),
           ('halo', scene[SceneInk.halo]),
-          ('crater', scene[SceneInk.crater]),
+          // Only the moon has craters: by day the name must exist, its colour is never used.
+          ('crater', scene[scene.night ? SceneInk.crater : SceneInk.halo]),
         ]) {
           colors.writeln('    <color name="isola_${what}_$name">${hex(color)}</color>');
         }

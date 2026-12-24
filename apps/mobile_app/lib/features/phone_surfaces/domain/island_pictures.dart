@@ -9,7 +9,20 @@ import '../../pets/domain/pet_details.dart';
 /// The scenes with their pictures. A scene that is not here yet shows the
 /// neutral island ([pictureSceneOf]), so a new one can come first and its
 /// pictures later. A test compares this list with the files.
-const pictureScenes = {'base', 'winter', 'christmas', 'christmas_in_summer', 'new_year'};
+const pictureScenes = {
+  'base',
+  'spring',
+  'autumn',
+  'winter',
+  'christmas',
+  'christmas_in_summer',
+  'new_year',
+  'new_year_in_summer',
+  'easter',
+  'easter_in_autumn',
+  'halloween',
+  'halloween_in_spring',
+};
 
 /// The name of [value] in the resources: small letters and underscores only.
 String resourceName(Enum value) =>

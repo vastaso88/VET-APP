@@ -38,7 +38,8 @@ List<Rect> _letters(WidgetTester tester) => [
             MatrixUtils.transformRect(text.getTransformTo(null), line.toRect()),
     ];
 
-/// No flake and no star on a word: at 2 px it looks like a stain on the letters.
+/// No flake, star, petal, leaf or bat on a word: at 2 px it looks like a stain
+/// on the letters.
 void main() {
   setUpAll(loadBundledAppFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -47,7 +48,14 @@ void main() {
     AppColors.use(AppPalette.light);
   });
 
-  for (final scene in const [IslandScene.christmas, IslandScene.newYear]) {
+  for (final scene in const [
+    IslandScene.christmas,
+    IslandScene.newYear,
+    IslandScene.spring,
+    IslandScene.autumn,
+    IslandScene.halloween,
+    IslandScene.halloweenInSpring,
+  ]) {
     for (final width in const [320.0, 360.0, 411.0]) {
       testWidgets('Home, ${scene.name}, $width wide', (tester) async {
         AppColors.use(AppPalette.light, scene: ScenePalette.of(scene, dark: false));

@@ -2,62 +2,109 @@ import '../tokens/scene_palettes.dart';
 
 /// Which landscape the app shows on a day: a table on the phone, no network, no
 /// position. A short holiday wins over a long one, a holiday over the season;
-/// a day that is in no row gets the neutral island, so no date is without one.
+/// the four seasons cover the whole year, so no date is without a landscape.
 ///
 /// Only the date of the phone and the country the owner chose in the app are
 /// read. The result stays on the phone: it is not sent, counted or logged.
 IslandScene islandSceneFor(DateTime day, {required String countryCode, bool holidays = true}) {
   final southern = _southern.contains(countryCode.toUpperCase());
-  final today = _dayOfYear(day.month, day.day);
   _Row? best;
   for (final row in _calendar) {
     if (row.holiday && !holidays) continue;
     // The seasons of the south are the same table moved by six months.
-    final shift = southern && !row.holiday ? 6 : 0;
-    if (!row.includes(today, shift)) continue;
+    if (!row.includes(day, southern && !row.holiday ? 6 : 0)) continue;
     if (best == null || row.rank > best.rank) best = row;
   }
-  return switch (best?.scene) {
-    null => IslandScene.base,
-    // In the south the holiday sits on the season of the place.
-    IslandScene.christmas when southern => IslandScene.christmasInSummer,
-    final scene => scene,
-  };
+  final scene = best?.scene ?? IslandScene.base;
+  return southern ? _inTheSouth(scene) : scene;
+}
+
+/// In the south a holiday sits on the season of the place.
+IslandScene _inTheSouth(IslandScene scene) => switch (scene) {
+      IslandScene.christmas => IslandScene.christmasInSummer,
+      IslandScene.newYear => IslandScene.newYearInSummer,
+      IslandScene.easter => IslandScene.easterInAutumn,
+      IslandScene.halloween => IslandScene.halloweenInSpring,
+      _ => scene,
+    };
+
+/// Easter Sunday of the western calendar (Gauss's rule as Meeus wrote it, good
+/// for every year).
+DateTime easterSunday(int year) {
+  final a = year % 19, b = year ~/ 100, c = year % 100;
+  final moon = (19 * a + b - b ~/ 4 - (b - (b + 8) ~/ 25 + 1) ~/ 3 + 15) % 30;
+  final weekday = (32 + 2 * (b % 4) + 2 * (c ~/ 4) - moon - c % 4) % 7;
+  final late = (a + 11 * moon + 22 * weekday) ~/ 451;
+  final at = moon + weekday - 7 * late + 114;
+  return DateTime(year, at ~/ 31, at % 31 + 1);
 }
 
 /// Countries whose December is summer.
 const _southern = {'AR', 'AU', 'BO', 'BR', 'CL', 'NZ', 'PE', 'PY', 'UY', 'ZA'};
 
-/// The rows to come (spring, autumn, Easter, Halloween) go here, with their
-/// palette in scene_palettes.dart and their drawing in island_landscape.dart.
-const _calendar = [
-  _Row(IslandScene.winter, (12, 1), (2, 29), rank: 0),
-  _Row(IslandScene.christmas, (12, 8), (1, 6), rank: 1, holiday: true),
-  _Row(IslandScene.newYear, (12, 31), (1, 1), rank: 2, holiday: true),
+/// A new row goes here, with its palette in scene_palettes.dart and its drawing
+/// in island_landscape.dart. The neutral island is the summer.
+const _calendar = <_Row>[
+  _Days(IslandScene.spring, (3, 1), (5, 31), rank: 0),
+  _Days(IslandScene.base, (6, 1), (8, 31), rank: 0),
+  _Days(IslandScene.autumn, (9, 1), (11, 30), rank: 0),
+  _Days(IslandScene.winter, (12, 1), (2, 29), rank: 0),
+  _Days(IslandScene.christmas, (12, 8), (1, 6), rank: 1, holiday: true),
+  _Days(IslandScene.newYear, (12, 31), (1, 1), rank: 2, holiday: true),
+  _Days(IslandScene.halloween, (10, 25), (10, 31), rank: 2, holiday: true),
+  _AroundEaster(IslandScene.easter, before: 3, after: 1, rank: 2),
 ];
 
 /// Month and day in one number that keeps their order.
 int _dayOfYear(int month, int day) => month * 100 + day;
 
-class _Row {
-  const _Row(this.scene, this.from, this.to, {required this.rank, this.holiday = false});
+sealed class _Row {
+  const _Row(this.scene, {required this.rank, required this.holiday});
 
   final IslandScene scene;
-
-  /// First and last day, as (month, day); across New Year when [to] comes first.
-  final (int, int) from;
-  final (int, int) to;
 
   /// The higher one wins: season 0, long holiday 1, short holiday 2.
   final int rank;
 
   final bool holiday;
 
-  bool includes(int today, int monthsLater) {
+  bool includes(DateTime day, int monthsLater);
+}
+
+/// The same days every year.
+class _Days extends _Row {
+  const _Days(super.scene, this.from, this.to, {required super.rank, super.holiday = false});
+
+  /// First and last day, as (month, day); across New Year when [to] comes first.
+  final (int, int) from;
+  final (int, int) to;
+
+  @override
+  bool includes(DateTime day, int monthsLater) {
     int moved((int, int) day) => _dayOfYear((day.$1 - 1 + monthsLater) % 12 + 1, day.$2);
+    final today = _dayOfYear(day.month, day.day);
     final first = moved(from);
-    // February closes on the 29th: moved to August it closes on the 31st.
+    // A season closes with its month, however long: moved, it closes on the 31st.
     final last = monthsLater == 0 || to.$2 < 28 ? moved(to) : moved((to.$1, 31));
     return first <= last ? today >= first && today <= last : today >= first || today <= last;
+  }
+}
+
+/// From some days before Easter Sunday to some days after: Thursday to Monday.
+class _AroundEaster extends _Row {
+  const _AroundEaster(super.scene, {required this.before, required this.after, required super.rank})
+      : super(holiday: true);
+
+  final int before;
+  final int after;
+
+  @override
+  bool includes(DateTime day, int monthsLater) {
+    // Days of the calendar, never hours: the clocks change in these weeks.
+    final sunday = easterSunday(day.year);
+    final first = DateTime(sunday.year, sunday.month, sunday.day - before);
+    final last = DateTime(sunday.year, sunday.month, sunday.day + after);
+    final today = _dayOfYear(day.month, day.day);
+    return today >= _dayOfYear(first.month, first.day) && today <= _dayOfYear(last.month, last.day);
   }
 }
