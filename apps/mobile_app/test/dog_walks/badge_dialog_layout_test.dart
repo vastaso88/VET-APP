@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/design_system/canvas/canvas_artwork.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:vet_app_mobile/features/dog_walks/domain/walk_session.dart';
 import 'package:vet_app_mobile/shared/widgets/app_card.dart';
@@ -49,7 +50,9 @@ void main() {
       await tester.tap(find.text('earned'));
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsOneWidget);
-      expect(find.byIcon(Icons.emoji_events_rounded), findsOneWidget);
+      expect(find.byType(CanvasArtwork), findsOneWidget);
+      expect(find.text(appL10n.walksBadgeNameFirstWalk), findsOneWidget);
+      expect(find.text(appL10n.walksBadgeDescFirstWalk), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.byTooltip(appL10n.commonBack));
       await tester.pumpAndSettle();
