@@ -26,13 +26,13 @@ class AuthScreenScaffold extends StatelessWidget {
   const AuthScreenScaffold({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.child,
     this.allowBack = true,
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget child;
   final bool allowBack;
 
@@ -77,8 +77,10 @@ class AuthScreenScaffold extends StatelessWidget {
                             Text(title,
                                 style: AppTextStyles.display
                                     .copyWith(fontSize: 28)),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(subtitle, style: AppTextStyles.body),
+                            if (subtitle != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(subtitle!, style: AppTextStyles.body),
+                            ],
                             const SizedBox(height: AppSpacing.xl),
                             child,
                           ],
@@ -175,7 +177,7 @@ class AuthInputField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.hintText,
+    this.hintText,
     this.keyboardType,
     this.obscureText = false,
     this.autofillHints,
@@ -185,7 +187,7 @@ class AuthInputField extends StatefulWidget {
 
   final TextEditingController controller;
   final String label;
-  final String hintText;
+  final String? hintText;
   final TextInputType? keyboardType;
   final bool obscureText;
   final List<String>? autofillHints;

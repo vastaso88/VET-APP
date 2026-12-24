@@ -195,7 +195,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
             AuthInputField(
               controller: _firstName,
               label: l10n.accountProfileFirstName,
-              hintText: '',
               autofillHints: const [AutofillHints.givenName],
               validator: (value) =>
                   (value ?? '').trim().isEmpty ? l10n.accountProfileFirstNameRequired : null,
@@ -204,7 +203,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
             AuthInputField(
               controller: _lastName,
               label: l10n.accountProfileLastName,
-              hintText: '',
               autofillHints: const [AutofillHints.familyName],
               validator: (value) =>
                   (value ?? '').trim().isEmpty ? l10n.accountProfileLastNameRequired : null,

@@ -82,10 +82,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languagePickerTitle => 'Wählen Sie Ihre Sprache';
 
   @override
-  String get languagePickerSubtitle =>
-      'Sie können sie jederzeit in den Einstellungen ändern.';
-
-  @override
   String get languageSectionTitle => 'Sprache';
 
   @override
@@ -119,14 +115,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authLoginTitle => 'Willkommen zurück.';
 
   @override
-  String get authLoginSubtitle =>
-      'Melden Sie sich an, um Ihre Tiere, Erinnerungen und Dokumente wiederzufinden.';
-
-  @override
   String get authEmailLabel => 'E-Mail';
-
-  @override
-  String get authEmailHint => 'name@domain.de';
 
   @override
   String get authEmailRequired => 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
@@ -210,23 +199,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authRegisterTitle => 'Erstellen Sie Ihr Profil.';
 
   @override
-  String get authRegisterSubtitle =>
-      'Nur wenige Angaben, um Ihre Tiere besser zu verstehen und zu betreuen.';
-
-  @override
   String get authNameLabel => 'Name';
-
-  @override
-  String get authNameHint => 'Ihr Name';
 
   @override
   String get authNameRequired => 'Bitte geben Sie Ihren Namen ein.';
 
   @override
   String get authConfirmPasswordLabel => 'Passwort bestätigen';
-
-  @override
-  String get authConfirmPasswordHint => 'Passwort wiederholen';
 
   @override
   String get authPasswordsMismatch => 'Die Passwörter stimmen nicht überein.';
@@ -265,8 +244,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authResetTitle => 'Zugang wiederherstellen.';
 
   @override
-  String get authResetSubtitle =>
-      'Geben Sie Ihre E-Mail-Adresse ein: Wir senden Ihnen einen Link zum Zurücksetzen des Passworts.';
+  String get authResetSubtitle => 'Wir senden Ihnen einen Link per E-Mail.';
 
   @override
   String get authResetSendButton => 'Link senden';
@@ -286,10 +264,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authSetPasswordTitle => 'Neues Passwort festlegen.';
-
-  @override
-  String get authSetPasswordSubtitle =>
-      'Wählen Sie ein neues Passwort für Ihr Konto.';
 
   @override
   String get authNewPasswordLabel => 'Neues Passwort';
@@ -319,15 +293,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authHubTitle => 'Quokka: Ihr Tier verstehen';
 
   @override
-  String get authHubSubtitle =>
-      'Melden Sie sich in Ihrem Konto an oder erstellen Sie in wenigen Sekunden ein neues.';
-
-  @override
   String get authHubCreateAccount => 'Neues Konto';
-
-  @override
-  String get authHubPrivacyNote =>
-      'Ihre Daten bleiben privat und werden nur zur Verwaltung des Profils Ihres Tieres verwendet.';
 
   @override
   String get authDeviceLimitNotice =>
@@ -698,8 +664,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firstRunAddPetTitle => 'Fügen Sie Ihr erstes Tier hinzu';
 
   @override
-  String get firstRunAddPetBody =>
-      'Das dauert nur ein paar Minuten: Name, Tierart und ein paar Details. Sie können es auch später unter Tiere tun.';
+  String get firstRunAddPetBody => 'Das dauert nur zwei Minuten.';
 
   @override
   String get firstRunAddPetNow => 'Jetzt hinzufügen';
@@ -712,7 +677,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstRunNotificationsBody =>
-      'Aktivieren Sie Benachrichtigungen für fällige Impfungen, Medikamente und Termine. Jederzeit in den Einstellungen änderbar.';
+      'Wir erinnern Sie an Impfungen, Medikamente und Termine.';
 
   @override
   String get firstRunNotificationsEnable => 'Benachrichtigungen aktivieren';
@@ -724,22 +689,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firstRunTutorialPetsTitle => 'Ein Profil für jedes Tier';
 
   @override
-  String get firstRunTutorialPetsBody =>
-      'Art, Rasse, Gewicht, Gewohnheiten und Dokumente: alles, was Sie brauchen, um es kennenzulernen, immer griffbereit.';
+  String get firstRunTutorialPetsBody => 'Alles über Ihr Tier an einem Ort.';
 
   @override
   String get firstRunTutorialAssistantTitle => 'Verstehen Sie Ihr Tier';
 
   @override
   String get firstRunTutorialAssistantBody =>
-      'Fragen Sie, warum es tut, was es tut, wie Sie den Alltag gestalten und wann ein Tierarzt nötig ist: Antworten in einfachen Worten, passend zur Tierart.';
+      'Fragen Sie, warum es das tut und wie Sie ihm helfen.';
 
   @override
   String get firstRunTutorialRemindersTitle => 'Keine vergessenen Termine mehr';
 
   @override
   String get firstRunTutorialRemindersBody =>
-      'Impfungen, Medikamente und Tierarztbesuche: Legen Sie eine Erinnerung fest, und Quokka benachrichtigt Sie zur richtigen Zeit.';
+      'Quokka benachrichtigt Sie zur richtigen Zeit.';
 
   @override
   String get firstRunTutorialStart => 'Los geht\'s';
@@ -1965,9 +1929,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shellTabSettings => 'Einstellungen';
 
   @override
-  String get shellRailFooter => 'Verstehen, jeden Tag';
-
-  @override
   String get shellInterruptedWalkTitle => 'Spaziergang unterbrochen';
 
   @override
@@ -1992,50 +1953,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get splashMessageWalks =>
-      'Zeichnen Sie Ihre Spaziergänge mit Ihrem Hund auf!';
-
-  @override
-  String get splashMessageVet =>
-      'Warum macht es das? Fragen Sie den Assistenten, jederzeit';
-
-  @override
-  String get splashMessageReminders =>
-      'Nie wieder einen Termin vergessen: Erinnerungen und Kalender';
-
-  @override
-  String get splashMessageRecords => 'Halten Sie Befunde immer griffbereit';
-
-  @override
-  String get splashMessageNearby =>
-      'Entdecken Sie tierfreundliche Angebote in Ihrer Nähe';
-
-  @override
-  String get splashMessageNews => 'Verfolgen Sie Neuigkeiten aus der Tierwelt';
-
-  @override
-  String get splashMessageProfiles =>
-      'Ein Profil für jeden Freund auf vier Pfoten (oder mit Flossen!)';
-
-  @override
-  String get splashMessageHealthBook =>
-      'Befunde und Impfungen immer dabei, ohne lose Zettel';
-
-  @override
-  String get splashMessageUnderstand =>
-      'Ihr Tier zu verstehen ist der erste Schritt zu einer guten Beziehung';
-
-  @override
-  String get splashMessageDuties =>
-      'Mikrochip, Leine, Reisen: Ihre Pflichten einfach erklärt';
-
-  @override
-  String get splashMessageVaccines =>
-      'Impfungen, Entwurmung, Tierarztbesuche: Wir erinnern Sie daran';
-
-  @override
-  String get splashMessageSpecies =>
-      'Hund, Katze, Kaninchen, Papagei oder Goldfisch: Hier ist Platz für alle';
+  String get splashMessageUnderstand => 'Verstehen heißt lieb haben.';
 
   @override
   String get sharedGuestName => 'Gast';
@@ -7857,7 +7775,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authRecoverSteps =>
-      'Wenn die Wartezeit noch nicht abgelaufen ist, melden Sie sich mit derselben E-Mail-Adresse des gelöschten Kontos an: Falls Sie das Passwort vergessen haben, setzen Sie es mit dem Link zurück, den wir Ihnen per E-Mail schicken. Nach der Anmeldung können Sie die Löschung abbrechen.';
+      'Melden Sie sich an und brechen Sie die Löschung ab, wenn die Wartezeit noch nicht abgelaufen ist.';
 
   @override
   String get authRecoverLogin => 'Mit derselben E-Mail anmelden';

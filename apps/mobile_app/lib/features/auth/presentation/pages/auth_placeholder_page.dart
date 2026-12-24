@@ -28,7 +28,6 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
     return AuthScreenScaffold(
       title: context.l10n.authHubTitle,
       allowBack: false,
-      subtitle: context.l10n.authHubSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -80,11 +79,6 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
               ),
               child: Text(context.l10n.authHubRecoverAccount, style: AppTextStyles.caption),
             ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            context.l10n.authHubPrivacyNote,
-            style: AppTextStyles.caption,
           ),
         ],
       ),
