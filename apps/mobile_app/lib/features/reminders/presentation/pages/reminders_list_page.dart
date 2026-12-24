@@ -95,7 +95,9 @@ class _RemindersListPageState extends State<RemindersListPage> {
     // more read for the "Riprova" retry button, which also re-attempts
     // ensureHydrated() since a failed hydration leaves _hydratedOwnerId
     // unset.
-    setState(() => _remindersFuture = null);
+    setState(() {
+      _remindersFuture = null;
+    });
     await _repository.loadReminders();
   }
 
