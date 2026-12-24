@@ -2850,14 +2850,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'male':
-          'Se $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-      'female':
-          'Se $name era iscritta all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-      'other':
-          'Se il microchip di $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'male':
+            'Se $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+        'female':
+            'Se $name era iscritta all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+        'other':
+            'Se il microchip di $name era iscritto all\'anagrafe degli animali d\'affezione, di solito il decesso va comunicato: il tuo veterinario o l\'ufficio della tua ASL o del Comune ti dicono come e entro quando.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -2883,10 +2886,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'female': 'Spostata per errore? Riporta tra gli animali',
-      'other': 'Spostato per errore? Riporta tra gli animali',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'female': 'Spostata per errore? Riporta tra gli animali',
+        'other': 'Spostato per errore? Riporta tra gli animali',
+      },
+    );
     return '$_temp0';
   }
 
@@ -4055,25 +4061,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsInviteBody =>
-      'Se conosci una fiera, un raduno o un corso per chi ha un animale e non lo trovi qui, segnalalo. Controlliamo data e luogo sulla pagina dell\'organizzatore e, se tutto torna, lo pubblichiamo.';
-
-  @override
-  String get eventsInviteOrganizerTitle => 'Organizzi un evento?';
-
-  @override
-  String get eventsInviteOrganizerBody =>
-      'Segnalalo qui: servono il nome, il tipo, le date, la città e il link alla pagina dell\'evento sul tuo sito. Solo informazioni sull\'evento, nessun dato personale. Lo controlliamo sulla tua pagina e, se tutto torna, lo pubblichiamo.';
-
-  @override
-  String get eventsInviteEmptyBody =>
-      'Ne conosci uno? Segnalalo: lo aggiungiamo dopo averlo controllato.';
+      'Segnalalo: lo controlliamo e lo pubblichiamo.';
 
   @override
   String get eventsCalendarsTitle => 'Dove trovare gli eventi';
-
-  @override
-  String get eventsCalendarsIntro =>
-      'I calendari ufficiali degli enti cinofili e felini. Si aprono nel browser, fuori dall\'app.';
 
   @override
   String get eventsCalendarsHomeOnly => 'Sito principale';

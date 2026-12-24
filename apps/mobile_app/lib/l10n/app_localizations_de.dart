@@ -2864,10 +2864,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other':
-          'Wenn der Mikrochip von $name in einem Heimtierregister eingetragen war, muss der Tod in der Regel gemeldet werden: Ihre Tierärztin bzw. Ihr Tierarzt oder die Stelle, die in Ihrem Land das Register führt (in Italien die ASL oder die Gemeinde), sagt Ihnen, wie und bis wann.',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other':
+            'Wenn der Mikrochip von $name in einem Heimtierregister eingetragen war, muss der Tod in der Regel gemeldet werden: Ihre Tierärztin bzw. Ihr Tierarzt oder die Stelle, die in Ihrem Land das Register führt (in Italien die ASL oder die Gemeinde), sagt Ihnen, wie und bis wann.',
+      },
+    );
     return '$_temp0';
   }
 
@@ -2893,9 +2896,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(sex, {
-      'other': 'Versehentlich verschoben? Zurück zu den Tieren',
-    });
+    String _temp0 = intl.Intl.selectLogic(
+      sex,
+      {
+        'other': 'Versehentlich verschoben? Zurück zu den Tieren',
+      },
+    );
     return '$_temp0';
   }
 
@@ -4070,26 +4076,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventsInviteBody =>
-      'Kennen Sie eine Messe, ein Treffen oder einen Kurs für Tierhalter, die hier fehlen? Dann melden Sie die Veranstaltung. Wir prüfen Datum und Ort auf der Seite des Veranstalters und veröffentlichen sie, wenn alles stimmt.';
-
-  @override
-  String get eventsInviteOrganizerTitle =>
-      'Organisieren Sie eine Veranstaltung?';
-
-  @override
-  String get eventsInviteOrganizerBody =>
-      'Melden Sie sie hier: Wir brauchen den Namen, die Art, die Termine, die Stadt und den Link zur Veranstaltungsseite auf Ihrer Website. Nur Angaben zur Veranstaltung, keine personenbezogenen Daten. Wir prüfen sie auf Ihrer Seite und veröffentlichen sie, wenn alles stimmt.';
-
-  @override
-  String get eventsInviteEmptyBody =>
-      'Kennen Sie eine? Melden Sie sie: Wir nehmen sie auf, nachdem wir sie geprüft haben.';
+      'Melden Sie sie uns: Wir prüfen und veröffentlichen sie.';
 
   @override
   String get eventsCalendarsTitle => 'Wo Sie Veranstaltungen finden';
-
-  @override
-  String get eventsCalendarsIntro =>
-      'Die offiziellen Kalender der Hunde- und Katzenverbände. Sie öffnen sich im Browser, außerhalb der App.';
 
   @override
   String get eventsCalendarsHomeOnly => 'Startseite';

@@ -299,19 +299,12 @@ class _EventsPageState extends State<EventsPage> {
                     textAlign: visible.isEmpty ? TextAlign.center : TextAlign.start,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  if (visible.isEmpty) ...[
-                    // The three empty sentences above stay as they are; this one adds the
-                    // way to fill the gap.
-                    Text(
-                      context.l10n.eventsInviteEmptyBody,
-                      style: AppTextStyles.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    Align(child: _SuggestButton(onPressed: _openSuggest)),
-                  ] else
+                  if (visible.isEmpty)
+                    Align(child: _SuggestButton(onPressed: _openSuggest))
+                  else
                     _InviteCard(onSuggest: _openSuggest),
                   const SizedBox(height: AppSpacing.lg),
-                  OfficialCalendarsCard(onOpen: widget.calendarLauncher),
+                  OfficialCalendarsCard(onOpen: widget.calendarLauncher, today: today),
                 ],
               ),
             );
@@ -337,9 +330,8 @@ class _SuggestButton extends StatelessWidget {
   }
 }
 
-/// Under the list: «Manca un evento?» for every owner, then the same door for
-/// whoever organises one. Both lead to the form; the promise («se tutto
-/// torna») is what the moderation queue keeps.
+/// Under the list: «Manca un evento?», one sentence and the button, for owners
+/// and organisers alike. What the form needs is said in the form.
 class _InviteCard extends StatelessWidget {
   const _InviteCard({required this.onSuggest});
 
@@ -356,13 +348,6 @@ class _InviteCard extends StatelessWidget {
           Text(l10n.eventsInviteTitle, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.eventsInviteBody, style: AppTextStyles.bodySmall),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.eventsInviteOrganizerTitle,
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.eventsInviteOrganizerBody, style: AppTextStyles.bodySmall),
           const SizedBox(height: AppSpacing.sm),
           _SuggestButton(onPressed: onSuggest),
         ],

@@ -33,6 +33,7 @@ class OfficialCalendar {
     this.shows = OfficialCalendarShows.dogs,
     this.homeOnly = false,
     this.scope,
+    this.yearInPath,
   });
 
   /// The club's name, as it writes it: shown as the link, not translated.
@@ -54,8 +55,20 @@ class OfficialCalendar {
 
   final OfficialCalendarScope? scope;
 
+  /// The year written in [url], for a club with one calendar page per year
+  /// (VDH). Once that year has passed the link would show old shows: it is
+  /// hidden until someone opens next year's page by hand and puts it here.
+  final int? yearInPath;
+
   Uri get uri => Uri.parse(url);
+
+  bool isCurrentOn(DateTime today) => yearInPath == null || today.year <= yearInPath!;
 }
+
+/// The calendars to show on [today]: the ones without a year, and those whose
+/// year has not passed. No request to any site: the date decides.
+List<OfficialCalendar> currentCalendars(List<OfficialCalendar> calendars, DateTime today) =>
+    [for (final calendar in calendars) if (calendar.isCurrentOn(today)) calendar];
 
 const officialCalendars = <OfficialCalendar>[
   // Only the portal's calendar: the single shows live on show.enci.it, another
@@ -75,12 +88,13 @@ const officialCalendars = <OfficialCalendar>[
   ),
   // The address that was read (one page per year). The 2027 page has the same
   // pattern but was never opened: it replaces this one only after a person
-  // has opened it.
+  // has opened it. Hidden from 1/1/2027 until then ([yearInPath]).
   OfficialCalendar(
     name: 'VDH',
     countryCode: 'DE',
     url: 'https://www.vdh.de/ausstellungen/karte/jahr/2026/',
     termsReadOn: '02/12/2026',
+    yearInPath: 2026,
   ),
   // Not ecat.cfa.org: another host, terms not read.
   OfficialCalendar(

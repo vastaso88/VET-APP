@@ -98,7 +98,9 @@ final _pages = <String, Widget Function()>{
   'around the world': () => TravelGuidePage(repository: _NoTravelCards()),
   'events': () => EventsPage(repository: _OneEvent(), launcher: (_) async {}),
   'events official calendars': () => Scaffold(
-        body: SingleChildScrollView(child: OfficialCalendarsCard(onOpen: (_) async {})),
+        body: SingleChildScrollView(
+          child: OfficialCalendarsCard(onOpen: (_) async {}, today: DateTime(2026, 12, 24)),
+        ),
       ),
   'language section': () => Scaffold(
         body: SingleChildScrollView(

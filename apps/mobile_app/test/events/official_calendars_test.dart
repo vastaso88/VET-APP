@@ -29,6 +29,19 @@ void main() {
     );
   });
 
+  test('a calendar with a year in its address is hidden once that year has passed', () {
+    final vdh = officialCalendars.singleWhere((c) => c.name == 'VDH');
+    expect(vdh.url, contains('/jahr/${vdh.yearInPath}/'), reason: 'the year is the one in the path');
+
+    expect(currentCalendars(officialCalendars, DateTime(2026, 12, 31)), contains(vdh));
+    final in2027 = currentCalendars(officialCalendars, DateTime(2027, 1, 1));
+    expect(in2027, isNot(contains(vdh)));
+    expect(in2027, hasLength(officialCalendars.length - 1));
+    for (final calendar in officialCalendars.where((c) => c.yearInPath == null)) {
+      expect(RegExp(r'/20\d\d/').hasMatch(calendar.url), isFalse, reason: calendar.url);
+    }
+  });
+
   test('no tracking, no PDF, no host whose terms were not read', () {
     const excludedHosts = [
       'show.enci.it',
@@ -59,7 +72,10 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
-            child: OfficialCalendarsCard(onOpen: (url) async => opened.add(url)),
+            child: OfficialCalendarsCard(
+              onOpen: (url) async => opened.add(url),
+              today: DateTime(2026, 12, 24),
+            ),
           ),
         ),
       ),

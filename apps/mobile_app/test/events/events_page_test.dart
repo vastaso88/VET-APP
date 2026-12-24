@@ -8,6 +8,7 @@ import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/events/presentation/event_labels.dart';
 import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
+import 'package:vet_app_mobile/shared/widgets/app_card.dart';
 import 'package:vet_app_mobile/shared/widgets/min_tap_target.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
@@ -76,7 +77,7 @@ void main() {
     await initializeDateFormatting('it_IT');
   });
 
-  testWidgets('under a list: the invitation to suggest an event, for owners and organisers',
+  testWidgets('under a list: one short invitation to suggest an event',
       (tester) async {
     await _pump(
       tester,
@@ -87,19 +88,19 @@ void main() {
 
     await tester.scrollUntilVisible(find.byKey(const ValueKey('events-invite')), 200);
     expect(find.text(context.l10n.eventsInviteTitle), findsOneWidget);
-    expect(find.text(context.l10n.eventsInviteOrganizerTitle), findsOneWidget);
-    expect(find.text(context.l10n.eventsInviteEmptyBody), findsNothing);
+    expect(find.text(context.l10n.eventsInviteBody), findsOneWidget);
     expect(find.text(context.l10n.eventsSuggestAction), findsOneWidget);
   });
 
-  testWidgets('an empty list keeps its sentence and adds one to suggest an event',
+  testWidgets('an empty list keeps its sentence and the button, no invitation card',
       (tester) async {
     await _pump(tester, _FakeRepository((_, __) async => const EventsLoadResult(events: [])));
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(EventsPage));
 
     expect(find.text('Nessun evento nei prossimi 30 giorni'), findsOneWidget);
-    expect(find.text(context.l10n.eventsInviteEmptyBody), findsOneWidget);
+    expect(find.text(context.l10n.eventsSuggestAction), findsOneWidget);
+    expect(find.text(context.l10n.eventsInviteTitle), findsNothing);
     expect(find.byKey(const ValueKey('events-invite')), findsNothing);
   });
 
@@ -283,7 +284,12 @@ void main() {
     await tester.pump();
 
     expect(launched, isEmpty);
-    expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
+    // The card's own icon: the official calendars below have theirs.
+    final card = find.ancestor(of: find.text('Petsfestival'), matching: find.byType(AppCard));
+    expect(
+      find.descendant(of: card, matching: find.byIcon(Icons.open_in_new_rounded)),
+      findsNothing,
+    );
   });
 
   testWidgets('a cancelled event is labelled as such', (tester) async {

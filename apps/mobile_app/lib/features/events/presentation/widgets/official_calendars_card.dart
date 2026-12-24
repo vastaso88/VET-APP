@@ -16,10 +16,14 @@ class OfficialCalendarsCard extends StatelessWidget {
   const OfficialCalendarsCard({
     super.key,
     required this.onOpen,
+    required this.today,
     this.calendars = officialCalendars,
   });
 
   final Future<void> Function(Uri url) onOpen;
+
+  /// A calendar whose address names a year that has passed is not shown.
+  final DateTime today;
   final List<OfficialCalendar> calendars;
 
   @override
@@ -32,9 +36,7 @@ class OfficialCalendarsCard extends StatelessWidget {
         children: [
           Text(l10n.eventsCalendarsTitle, style: AppTextStyles.title),
           const SizedBox(height: AppSpacing.xs),
-          Text(l10n.eventsCalendarsIntro, style: AppTextStyles.bodySmall),
-          const SizedBox(height: AppSpacing.sm),
-          for (final calendar in calendars)
+          for (final calendar in currentCalendars(calendars, today))
             _CalendarLink(calendar: calendar, onOpen: onOpen),
         ],
       ),

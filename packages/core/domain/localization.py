@@ -575,25 +575,19 @@ _MESSAGES: dict[str, dict[SupportedLocale, str]] = {
     # Pre-check of "Segnala un evento" (precheck_submission): the link the moderator could
     # never approve, said at once.
     "event_link_not_official": {
-        "it": (
-            "Link: serve la pagina dell'evento sul sito dell'organizzatore. "
-            "Social network, Eventbrite e Meetup non vanno bene."
-        ),
-        "en": (
-            "Link: we need the event page on the organizer's own website. "
-            "Social networks, Eventbrite and Meetup are not accepted."
-        ),
+        "it": "Serve la pagina dell'evento sul sito dell'organizzatore, non un social o Eventbrite.",
+        "en": "We need the event page on the organizer's website, not social media or Eventbrite.",
         "es": (
-            "Enlace: hace falta la página del evento en el sitio web del organizador. "
-            "No valen las redes sociales, Eventbrite ni Meetup."
+            "Hace falta la página del evento en el sitio del organizador, "
+            "no una red social ni Eventbrite."
         ),
         "de": (
-            "Link: Nötig ist die Veranstaltungsseite auf der Website des Veranstalters. "
-            "Soziale Netzwerke, Eventbrite und Meetup sind nicht zulässig."
+            "Nötig ist die Veranstaltungsseite auf der Website des Veranstalters, "
+            "nicht Social Media oder Eventbrite."
         ),
         "fr": (
-            "Lien : il faut la page de l'événement sur le site de l'organisateur. "
-            "Les réseaux sociaux, Eventbrite et Meetup ne sont pas acceptés."
+            "Il faut la page de l'événement sur le site de l'organisateur, "
+            "pas un réseau social ni Eventbrite."
         ),
     },
     "event_submission_limit": {
