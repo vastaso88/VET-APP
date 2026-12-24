@@ -65,6 +65,9 @@ _DAY = timedelta(hours=24)
 _IDLE = timedelta(seconds=60)
 # Tables missing (SQL not run yet): how long this instance stops trying.
 _UNAVAILABLE_PAUSE = timedelta(minutes=10)
+# A feed read but not (yet) saved in the shared copy: when it is read again. Not at the next
+# step, or a database in trouble would make us ask the same site every 30 seconds.
+_UNSAVED_WAIT = timedelta(minutes=15)
 _MAX_ENTRIES_PER_FEED = 40
 # Cleaning of the register: rows per round, and when this instance asks again.
 _PRUNE_MAX_ROWS = 5000
@@ -120,6 +123,8 @@ class HttpPetNewsFeedReader:
         self._idle_until: dict[str, datetime] = {}
         self._unavailable_until: datetime | None = None
         self._prune_after: datetime | None = None
+        # name of the feed -> the row that says it was read, written by `mark_saved`
+        self._unsaved: dict[str, tuple[str, dict[str, Any]]] = {}
 
     def has_feeds(self, country: str) -> bool:
         return bool(feeds_of(country, self._feeds))
@@ -138,6 +143,12 @@ class HttpPetNewsFeedReader:
                 int(_UNAVAILABLE_PAUSE.total_seconds() // 60),
             )
             return []
+
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        for name in {entry.source for entry in entries}:
+            row = self._unsaved.pop(name, None)
+            if row is not None:
+                self._state.save(*row)
 
     def prune_register(self) -> None:
         """Once a day, across all instances: drops the lines of the register older than
@@ -384,10 +395,13 @@ class HttpPetNewsFeedReader:
                 self._log(step.url, "errore: non è un feed")
                 self._failed(step)
             return []
-        read_at = self._clock().isoformat()
-        self._state.save(
-            key, {**step.feed_data, "last_ok_at": read_at, "hops": 0, "retry_after": None}
+        now = self._clock()
+        read = {**step.feed_data, "hops": 0}
+        self._unsaved[step.feed.name] = (
+            key,
+            {**read, "last_ok_at": now.isoformat(), "retry_after": None},
         )
+        self._state.save(key, {**read, "retry_after": (now + _UNSAVED_WAIT).isoformat()})
         if step.host_data.get("blocked_at"):  # the one retry worked; the count stays
             self._save_host(step, blocked_at=None)
         return [

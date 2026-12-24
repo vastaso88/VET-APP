@@ -186,6 +186,9 @@ class _Reader:
             raise OSError("state store down")
         return self.entries
 
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        return None
+
 
 def _raw(title: str, hours_ago: int = 1) -> RawNewsEntry:
     return RawNewsEntry(

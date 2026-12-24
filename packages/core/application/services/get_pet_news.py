@@ -200,26 +200,31 @@ class GetPetNewsService:
                     key,
                     " ".join(f"{tone}={n}" for tone, n in counts.items()),
                 )
-            fresh = classify_entries(raw_entries)
-            if not fresh:
-                return
-            snapshot = self._load(key)
-            self._cache.put(
-                PetNewsSnapshot(
-                    key=key,
-                    fetched_at=now,
-                    items=merge_entries(fresh, snapshot.items if snapshot else [], now=now),
+            if fresh := classify_entries(raw_entries):
+                # Not `_load`: a copy that cannot be read now is not an empty one, and writing
+                # over it would lose the headlines of every other feed.
+                snapshot = self._read_copy(key)
+                self._cache.put(
+                    PetNewsSnapshot(
+                        key=key,
+                        fetched_at=now,
+                        items=merge_entries(fresh, snapshot.items if snapshot else [], now=now),
+                    )
                 )
-            )
+            self._reader.mark_saved(raw_entries)
         except Exception as exc:  # noqa: BLE001 - runs after the answer: log the type only
             logger.warning("pet_news refresh step failed: %s", type(exc).__name__)
 
     def _load(self, key: str) -> PetNewsSnapshot | None:
+        """The copy to serve: when it cannot be read, the answer has no headlines."""
         try:
-            snapshot = self._cache.get(key)
+            return self._read_copy(key)
         except Exception:  # noqa: BLE001 - treat an unreadable cache as an empty one
             logger.exception("pet_news snapshot could not be read")
             return None
+
+    def _read_copy(self, key: str) -> PetNewsSnapshot | None:
+        snapshot = self._cache.get(key)
         return _without_professional_news(snapshot) if snapshot is not None else None
 
 

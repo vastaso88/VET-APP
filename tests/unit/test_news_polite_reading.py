@@ -103,7 +103,10 @@ class World:
     def steps(self, count: int, *, every: float = 31) -> list[str]:
         titles = []
         for _ in range(count):
-            titles += [entry.title for entry in self.reader().read_next("IT")]
+            reader = self.reader()
+            entries = reader.read_next("IT")
+            reader.mark_saved(entries)
+            titles += [entry.title for entry in entries]
             self.clock.pass_(seconds=every)
         return titles
 
