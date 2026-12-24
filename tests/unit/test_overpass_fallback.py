@@ -1,5 +1,6 @@
 import io
 import json
+import re
 from typing import Any
 from urllib import error, parse
 
@@ -12,6 +13,7 @@ from packages.infrastructure.radar_places import overpass_places_source
 from packages.infrastructure.radar_places.overpass_places_source import (
     OverpassRadarPlacesSource,
 )
+from packages.shared.config import external_hosts
 from packages.shared.config.settings import Settings
 from packages.shared.errors.base import ProviderError
 
@@ -130,7 +132,7 @@ def test_dog_parks_are_kept_without_a_name_and_species_are_read_from_tags(
 
 @pytest.mark.parametrize("status", [403, 429])
 def test_a_block_stops_the_round_without_retry_or_other_server(
-    monkeypatch: pytest.MonkeyPatch, status: int
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, status: int
 ) -> None:
     called: list[str] = []
     waits: list[float] = []
@@ -150,10 +152,13 @@ def test_a_block_stops_the_round_without_retry_or_other_server(
     monkeypatch.setattr(overpass_places_source, "_stopped_hosts", set())
     source = OverpassRadarPlacesSource(_settings())
 
-    with pytest.raises(ProviderError, match=str(status)):
+    with caplog.at_level("WARNING"), pytest.raises(ProviderError, match=str(status)):
         source.fetch_places(_REQUEST)
     assert called == ["https://main.example/api/interpreter"]
     assert waits == []
+    # the list the warning sends a person to is there
+    named = re.search(r"add it to ([A-Z_]+)", caplog.text)
+    assert named and isinstance(getattr(external_hosts, named[1]), dict)
 
     # The stopped host is not asked again by this process; the mirror is,
     # in a later round, only because it never refused.
