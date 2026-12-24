@@ -40,7 +40,14 @@ IT/EN/ES. Modifiche in `app_fr.arb`:
 | `marketplaceCategoryKennelsCarriers` | Paniers, couchages et caisses de transport | Paniers et transport | chip categoria del dettaglio annuncio: 99 px di overflow a 360×1,3 → 0 |
 | `firstRunTrialCardTitle` | Essai gratuit · 10 jours | 10 jours gratuits | titolo card prova (Row senza `Expanded`): 32–40 px → 0 |
 | `petsFormSpeciesHint` | Sélectionnez une espèce | Choisir une espèce | menu specie: 26 px → 7,4 px (resta il difetto strutturale) |
-| `authConfirmPasswordLabel` | Confirmer le mot de passe | Confirmation | etichetta troncata in registrazione e nuova password; il segnaposto "Saisissez-le à nouveau" chiarisce il campo |
+| `authConfirmPasswordLabel` | Confirmer le mot de passe | Confirmation | etichetta troncata in registrazione e nuova password |
+
+Aggiornamento del 24 dicembre 2026: con le pagine nuove `authConfirmPasswordLabel` è tornata
+«Confirmer le mot de passe» (il segnaposto che chiariva «Confirmation» non c'è più):
+l'etichetta sta sopra il campo e va a capo, quindi non si tronca. La registrazione in francese
+passa `language_qa_test.dart` a 320×568 senza overflow. `petsFormSpeciesHint` non
+esiste più; `firstRunTrialCardTitle` è «14 jours gratuits» e `marketplaceCategoryKennelsCarriers`
+è «Paniers, lits et caisses de transport».
 
 ## Altre note di layout
 - Tipografia: spazio non separabile (U+00A0) prima di `? ! : ; %` e nelle virgolette « »,

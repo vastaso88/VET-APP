@@ -2494,7 +2494,7 @@
   "localEventsNoLocationTitle": "Configurar una ubicación",
   "localEventsNoLocationBody": "Necesitamos tu ubicación para mostrar qué hay cerca. Permite el acceso o indica tu residencia en Ajustes → Ubicación.",
   "localEventsOpenSettings": "Abrir Ajustes",
-  "localEventsSearchingRadius": "Buscando en {radius}… Puede tardar un minuto.",
+  "localEventsSearchingRadius": "Buscando en un radio de {radius}… Puede tardar un minuto.",
   "@localEventsSearchingRadius": {
     "placeholders": {
       "radius": {

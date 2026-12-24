@@ -1563,7 +1563,7 @@
       }
     }
   },
-  "memorialReadOnlyNote": "{name}'s memory is read-only.",
+  "memorialReadOnlyNote": "{name}'s memories are read-only.",
   "@memorialReadOnlyNote": {
     "placeholders": {
       "name": {
@@ -2750,7 +2750,7 @@
       }
     }
   },
-  "remindersNothingThisDay": "Free day",
+  "remindersNothingThisDay": "A free day",
   "remindersTodayCapitalized": "Today",
   "remindersEditTitle": "Edit reminder",
   "remindersDosePickerHelp": "Dose time",
@@ -2777,7 +2777,7 @@
   "remindersCourseDuration": "Course duration",
   "remindersDoseTimes": "Dose times",
   "remindersAddDoseTime": "Add time",
-  "remindersNoDoseTimesNote": "Reminder at 9:00.",
+  "remindersNoDoseTimesNote": "Alert at 9:00 am.",
   "remindersFormNote": "Note",
   "@remindersFormTitleHintWithPet": {
     "placeholders": {
@@ -2884,7 +2884,7 @@
   "settingsLayoutChatTextSizeTitle": "Chat text size",
   "settingsLayoutChatTextSizePreview": "This is how chat messages will look.",
   "settingsLayoutUnitsTitle": "Measurement unit",
-  "settingsFestiveBackgrounds": "Holiday backgrounds",
+  "settingsFestiveBackgrounds": "Festive backgrounds",
   "settingsSectionPhotosVideos": "Photos and videos",
   "settingsGallerySaveTitle": "Save photos to the gallery",
   "settingsGallerySaveSubtitle": "Copies photos and videos to the \"Quokka\" album.",
@@ -3530,7 +3530,7 @@
     }
   },
   "petsWizardStep1Title": "What kind of pet is it?",
-  "petsWizardStep2Title": "What is its name?",
+  "petsWizardStep2Title": "What's your pet's name?",
   "petsWizardStep3Title": "General information",
   "petsWizardStep4Title": "Final details",
   "petsWizardPureBred": "Purebred",
@@ -4547,7 +4547,7 @@
   "storeBillingPaymentIssue": "Payment problem: update your payment method in the store",
   "storeBillingTrialDaysLeft": "Free trial: {days} days left",
   "storeBillingPricesFromStore": "Prices, currency and taxes are those shown by the store for your country. The subscription renews automatically until you cancel it in the store.",
-  "storeBillingYearlySaving": "Save {percent}% on the monthly price",
+  "storeBillingYearlySaving": "Save {percent}% compared with monthly",
   "@storeBillingYearlySaving": {
     "placeholders": {
       "percent": {

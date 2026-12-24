@@ -2756,7 +2756,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialReadOnlyNote(String name) {
-    return 'Die Erinnerungen an $name können Sie nur ansehen.';
+    return 'Das Andenken an $name können Sie nur ansehen.';
   }
 
   @override
@@ -3843,7 +3843,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventsSuggestIntro =>
-      'Wir prüfen es, bevor wir es veröffentlichen.';
+      'Wir prüfen die Veranstaltung, bevor wir sie veröffentlichen.';
 
   @override
   String get eventsSuggestPrivacy =>
@@ -4488,7 +4488,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersAddDoseTime => 'Uhrzeit hinzufügen';
 
   @override
-  String get remindersNoDoseTimesNote => 'Erinnerung um 9:00 Uhr.';
+  String get remindersNoDoseTimesNote => 'Benachrichtigung um 9:00 Uhr.';
 
   @override
   String get remindersFormNote => 'Notiz';
@@ -4695,7 +4695,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLayoutUnitsTitle => 'Maßeinheiten';
 
   @override
-  String get settingsFestiveBackgrounds => 'Hintergründe zu Feiertagen';
+  String get settingsFestiveBackgrounds => 'Festliche Hintergründe';
 
   @override
   String get settingsSectionPhotosVideos => 'Fotos und Videos';
@@ -5832,7 +5832,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsWizardStep1Title => 'Welches Tier ist es?';
 
   @override
-  String get petsWizardStep2Title => 'Wie heißt es?';
+  String get petsWizardStep2Title => 'Wie heißt Ihr Tier?';
 
   @override
   String get petsWizardStep3Title => 'Allgemeine Angaben';

@@ -4072,7 +4072,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String localEventsSearchingRadius(String radius) {
-    return 'Buscando en $radius… Puede tardar un minuto.';
+    return 'Buscando en un radio de $radius… Puede tardar un minuto.';
   }
 
   @override
