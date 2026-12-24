@@ -16,6 +16,7 @@ import '../../domain/event_filter.dart';
 import '../event_labels.dart';
 import 'submit_event_page.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
 import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/page_header.dart';
@@ -277,6 +278,19 @@ class _EventsPageState extends State<EventsPage> {
                     ),
                   ] else
                     for (var index = 0; index < visible.length; index++) ...[
+                      if (index == 0 ||
+                          visible[index - 1].startsOn.month != visible[index].startsOn.month ||
+                          visible[index - 1].startsOn.year != visible[index].startsOn.year)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              formatAppDate(visible[index].startsOn, 'MMMM y'),
+                              style: AppTextStyles.title,
+                            ),
+                          ),
+                        ),
                       _EventCard(event: visible[index], launcher: widget.launcher, featured: index == 0),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -354,12 +368,12 @@ class _FilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Wrap(
       // The pills' own 48 px to touch already keep the rows apart.
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _FilterChip(icon: Icons.event_outlined, label: dateLabel, active: datesActive, onTap: onPickDates),
-        _FilterChip(icon: Icons.place_outlined, label: regionLabel, active: regionActive, onTap: onPickRegion),
-        _FilterChip(icon: Icons.category_outlined, label: typeLabel, active: typeActive, onTap: onPickType),
+        _FilterChip(label: dateLabel, active: datesActive, onTap: onPickDates),
+        _FilterChip(label: regionLabel, active: regionActive, onTap: onPickRegion),
+        _FilterChip(label: typeLabel, active: typeActive, onTap: onPickType),
         if (onReset != null)
           TextButton(onPressed: onReset, child: Text(context.l10n.eventsReset)),
       ],
@@ -368,9 +382,7 @@ class _FilterBar extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.icon, required this.label, required this.active, required this.onTap});
-
-  final IconData icon;
+  const _FilterChip({required this.label, required this.active, required this.onTap});
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -387,7 +399,7 @@ class _FilterChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.pill),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadii.pill),
               border: Border.all(color: active ? AppColors.primary : AppColors.borderStrong),
@@ -395,12 +407,10 @@ class _FilterChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     label,
-                    style: AppTextStyles.bodySmall
+                    style: AppTextStyles.caption
                         .copyWith(color: foreground, fontWeight: FontWeight.w600),
                   ),
                 ),
