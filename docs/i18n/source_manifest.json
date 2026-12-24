@@ -10071,12 +10071,12 @@
     }
   },
   "ui:settingsSectionLayout": {
-    "source": "5b941e474763df1c30910e6f12b6b884ae98434cb021f86146f7ad7e919e8e86",
+    "source": "46a9579e1253a6624742eb077c05b63d9b512f15197e04fda9484ab6858412bf",
     "targets": {
-      "en": "54800340a0eeab23c2ae0e9b2ccdd815c056f466d534207a4215ffde58d2c3a0",
-      "es": "4cf528e33b17f18a6476bf9d551a66045b9b638098c89be8088f77b32373114f",
-      "de": "54800340a0eeab23c2ae0e9b2ccdd815c056f466d534207a4215ffde58d2c3a0",
-      "fr": "72ae2aa74325d11b5adc525586dacfdd34dec9eba648b4806b39b80825567ea7"
+      "en": "b69fc1f8128958fc9b6586394b54c7743d6f7c4da7a580ae2699baee65a110cb",
+      "es": "8cce38d74f35095d7e215261f17de4bb25dacb5e1a3bd143e089dfe0a33690a5",
+      "de": "5aabddbafe9b1cb8c16a04f34f97f4644d29d6cb6894e6e4c0d868053c76d771",
+      "fr": "9d07b980dba982a3b6cb5daee96b0134b1102d7ea5c72d820d6aaac5b835b0b6"
     }
   },
   "ui:settingsLayoutWeeksTitle": {
@@ -21552,6 +21552,42 @@
       "es": "ec4e0e3a7245448be5addf6a86a60423ea2ac142b806cc479570a924b246ed80",
       "de": "c8a67037820e9cc0c3aee2c65158440b1f38d43769e623abc0e2ab709ee28731",
       "fr": "04c47de2027891f3ffca26eb6636b8cc5a829b42bec3518510075fde8681d8ef"
+    }
+  },
+  "ui:settingsThemeTitle": {
+    "source": "e81d4f049abed2ccd5e100ca6c465a1ee102d62afc7e7f0a68151ccc34c354dd",
+    "targets": {
+      "en": "888560be416ca9289b54433e87974cfa0c97bf427c125829f7daef26c38562aa",
+      "es": "4ecb66f56c0084a56f26f0e4263a92099b4f4bb937dee15ce9486a2fef44c022",
+      "de": "28273887a8e4c0b1bd90265f97557b0ba7d70ff83832943b5edd2f8c32ba552f",
+      "fr": "ed3ff85885d7fed08a6e0192872d8c141a8d27dac866ae6b5b57e773e2afe9a9"
+    }
+  },
+  "ui:settingsThemePhone": {
+    "source": "997dece85d9f01cbd841f58679dafc23910f32c9bcdee87964fae3a078a0ca73",
+    "targets": {
+      "en": "e88ea49b10fa195b739241686f051e17b6ba5cf5d14be2043ee62adebbb627d6",
+      "es": "b55bbd5bec0bfd5aa485d0602449449acfe275480bd43693ebd794ed5c6b9f33",
+      "de": "fdfe311bd43b6fc9013c75ed7a5d421354bb6145afe14d02b66628f6e9563518",
+      "fr": "7e1f1204680ab8381ddb4b3c08fff375a8c0148958fe4329f39aac0de8f19825"
+    }
+  },
+  "ui:settingsThemeLight": {
+    "source": "8d0bbff4a0c97bfcbce2a28bdf13d637b282574e667eb0899f594654740055da",
+    "targets": {
+      "en": "0b46afa96380156b3a65feffe7bef3ce6c78f6e0db4d90d298b0092107217ee1",
+      "es": "df078a5f63bf9ac358ebceb0b40fcc15e72e84c79d1d68b7b9b9f397e74afacf",
+      "de": "9cea0e90630d542e2dbe847f896cb349458be8ca1eaaa41bb4d71cc68d524e0d",
+      "fr": "83af78a062cd840096270e3467c87423c450a15a933cc1e3a7739ab7ab608cb9"
+    }
+  },
+  "ui:settingsThemeDark": {
+    "source": "f5290b5a5f9bc8bb25a9bef25f632ed89531818ae1afb154ba3547ca7544dcf0",
+    "targets": {
+      "en": "9f4f496135e0915ce055f5cef99068de0af20ad960f6df86a194907b662924f4",
+      "es": "f37b0f885f51bbeb14bb760193a84e762bb5866625f0504452b2f631d9b58f44",
+      "de": "f096a39decc5d43b9472148c8b138207dd22f379bd2a61ada53635c067505b45",
+      "fr": "2dcdde08168b66820bceda4b0a8d1742298095a62c431ecc441c8c375986f181"
     }
   }
 }

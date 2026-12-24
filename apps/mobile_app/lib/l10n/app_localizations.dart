@@ -7733,8 +7733,32 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionLayout.
   ///
   /// In it, this message translates to:
-  /// **'Layout'**
+  /// **'Aspetto'**
   String get settingsSectionLayout;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemePhone.
+  ///
+  /// In it, this message translates to:
+  /// **'Come il telefono'**
+  String get settingsThemePhone;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeDark;
 
   /// No description provided for @settingsLayoutWeeksTitle.
   ///

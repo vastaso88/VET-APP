@@ -4686,7 +4686,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsNotificationsToggle => 'Notifications';
 
   @override
-  String get settingsSectionLayout => 'Affichage';
+  String get settingsSectionLayout => 'Apparence';
+
+  @override
+  String get settingsThemeTitle => 'Thème';
+
+  @override
+  String get settingsThemePhone => 'Comme le téléphone';
+
+  @override
+  String get settingsThemeLight => 'Clair';
+
+  @override
+  String get settingsThemeDark => 'Sombre';
 
   @override
   String get settingsLayoutWeeksTitle => 'Semaines affichées sur l\'accueil';

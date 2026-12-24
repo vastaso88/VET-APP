@@ -50,6 +50,7 @@ import '../../../account/presentation/widgets/profile_avatar.dart';
 import '../../data/festive_backgrounds_store.dart';
 import '../../data/gallery_save_settings_store.dart';
 import '../../data/layout_settings_store.dart';
+import '../../data/theme_choice_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
@@ -594,6 +595,7 @@ class _SettingsPageState extends State<SettingsPage> {
             LocationPreferenceStore.instance,
             GallerySaveSettingsStore.instance,
             FestiveBackgroundsStore.instance,
+            ThemeChoiceStore.instance,
           ]),
           builder: (context, _) {
             final layout = LayoutSettingsStore.instance.settings;
@@ -683,6 +685,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   onToggle: _toggleSection,
                   title: context.l10n.settingsSectionLayout,
                   children: [
+                    _OptionsRow<ThemeMode>(
+                      icon: Icons.brightness_6_outlined,
+                      iconColor: AppColors.text,
+                      title: context.l10n.settingsThemeTitle,
+                      options: [
+                        (value: ThemeMode.system, label: context.l10n.settingsThemePhone),
+                        (value: ThemeMode.light, label: context.l10n.settingsThemeLight),
+                        (value: ThemeMode.dark, label: context.l10n.settingsThemeDark),
+                      ],
+                      selected: ThemeChoiceStore.instance.mode,
+                      onSelected: (mode) =>
+                          unawaited(ThemeChoiceStore.instance.update(mode)),
+                    ),
                     _StepperRow(
                       icon: Icons.view_week_outlined,
                       iconColor: AppColors.text,
