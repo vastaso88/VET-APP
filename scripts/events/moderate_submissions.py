@@ -5,7 +5,8 @@
     ... moderate_submissions.py reject <id> --note "motivo"
 
 `list` shows what waits in the queue; a suggestion whose city and dates match an event
-we already hold (FCI, VDH, the bridge, curated files) is marked «già presente», with the
+we already hold (the `events` table: FCI, VDH, the bridge; and the curated files not yet
+imported) is marked «già presente», with the
 event it looks like: a hint, check it before approving a second copy. Before `approve`,
 open the link of the
 suggestion and check date and place on the organizer's own page: the flag
@@ -42,6 +43,7 @@ from packages.core.domain.events.submission import EventSubmission  # noqa: E402
 from packages.infrastructure.events.curated_events import (  # noqa: E402
     CuratedEventError,
     curated_event_to_row,
+    load_curated_events,
 )
 from packages.infrastructure.events.submission_events import (  # noqa: E402
     SUBMISSION_LICENSE,
@@ -103,8 +105,22 @@ def main() -> int:
         raise
 
 
+# The hand-curated files (VDH, the bridge, ...), as `import_curated.py` reads them: an event
+# written there but not imported yet is already held too.
+_CURATED_DIRECTORIES = (
+    Path(__file__).resolve().parents[2] / "data" / "events" / "curated",
+    Path(__file__).resolve().parent / "curated",
+)
+
+
+def _curated_rows() -> list[dict[str, Any]]:
+    events, _ = load_curated_events(list(_CURATED_DIRECTORIES))
+    return [curated_event_to_row(event, now_iso=now_iso()) for event in events]
+
+
 def _held_events(client: Client, submission: EventSubmission) -> list[dict[str, Any]]:
-    """The rows of `events` whose dates overlap the suggestion's, in its country."""
+    """The rows of `events` whose dates overlap the suggestion's, in its country, and the
+    curated files' events (the same event once, by slug)."""
     response = (
         client.table("events")
         .select(held_event_columns())
@@ -113,7 +129,9 @@ def _held_events(client: Client, submission: EventSubmission) -> list[dict[str, 
         .gte("ends_on", submission.starts_on.isoformat())
         .execute()
     )
-    return list(response.data or [])
+    rows = {row.get("slug"): row for row in _curated_rows()}
+    rows.update({row.get("slug"): row for row in response.data or []})
+    return list(rows.values())
 
 
 def _already_present_lines(client: Client, submission: EventSubmission) -> list[str]:

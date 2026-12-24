@@ -243,6 +243,23 @@ def test_the_precheck_is_the_approval_rule_and_lets_the_moderator_fix_the_rest(
     precheck_submission(build_submission(**_fields(), today=TODAY), today=TODAY)
 
 
+def test_a_bridge_host_after_the_bridge_is_left_to_the_moderator() -> None:
+    after = date(2027, 4, 2)
+    submission = build_submission(
+        **_fields(
+            source_url="https://cfa.org/shows-events/",
+            starts_on=date(2027, 5, 1),
+            ends_on=date(2027, 5, 1),
+        ),
+        today=after,
+    )
+
+    with pytest.raises(CuratedEventError) as refused:
+        submission_to_curated(submission, today=after)
+    assert not isinstance(refused.value, UnusableSourceError)
+    precheck_submission(submission, today=after)  # not the "social network" sentence
+
+
 @pytest.mark.parametrize(
     ("host", "blocked"),
     [

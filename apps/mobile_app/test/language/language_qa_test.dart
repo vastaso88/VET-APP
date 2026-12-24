@@ -22,6 +22,10 @@ import 'package:vet_app_mobile/features/age/presentation/pages/closed_account_pa
 import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/register_page.dart';
 import 'package:vet_app_mobile/features/billing/presentation/pages/billing_page.dart';
+import 'package:vet_app_mobile/features/events/data/events_repository.dart';
+import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
+import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
+import 'package:vet_app_mobile/features/events/presentation/widgets/official_calendars_card.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/add_first_pet_prompt_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/plan_intro_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
@@ -92,6 +96,10 @@ final _pages = <String, Widget Function()>{
   'marketplace conversation': () =>
       const MarketplaceConversationPage(listingId: 'ad', listingTitle: 'Ad'),
   'around the world': () => TravelGuidePage(repository: _NoTravelCards()),
+  'events': () => EventsPage(repository: _OneEvent(), launcher: (_) async {}),
+  'events official calendars': () => Scaffold(
+        body: SingleChildScrollView(child: OfficialCalendarsCard(onOpen: (_) async {})),
+      ),
   'language section': () => Scaffold(
         body: SingleChildScrollView(
           child: LanguageSettingsSection(expanded: true, onToggle: (_) {}),
@@ -102,6 +110,28 @@ final _pages = <String, Widget Function()>{
 class _NoTravelCards implements TravelCardsRepository {
   @override
   Future<List<TravelCard>> fetchAll() async => const [];
+}
+
+class _OneEvent extends EventsRepository {
+  @override
+  Future<EventsLoadResult> loadEvents({
+    required DateTime from,
+    required DateTime to,
+    String? country,
+  }) async {
+    final day = DateTime(from.year, from.month, from.day + 3);
+    return EventsLoadResult(events: [
+      EventEntry(
+        id: 'a',
+        title: 'Expo',
+        eventType: 'dog_show',
+        level: EventLevel.national,
+        startsOn: day,
+        endsOn: day,
+        city: 'Cremona',
+      ),
+    ]);
+  }
 }
 
 /// Overflows found by this very test and not fixed here (layout belongs to

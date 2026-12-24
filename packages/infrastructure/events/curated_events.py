@@ -63,9 +63,10 @@ class CuratedEventError(ValueError):
 
 
 class UnusableSourceError(CuratedEventError):
-    """The link is not one the project may publish: a social network or an aggregator
-    (`BLOCKED_SOURCE_DOMAINS`), or a bridge host after the bridge ended. The pre-check of
-    "Segnala un evento" tells the user at once (`precheck_submission`)."""
+    """The link is a social network or an aggregator (`BLOCKED_SOURCE_DOMAINS`), never an
+    organizer's own page. The pre-check of "Segnala un evento" tells the user at once
+    (`precheck_submission`). A bridge host after the bridge is a plain `CuratedEventError`:
+    it may well be the organizer's own site, so the moderator decides, not the user's form."""
 
 
 def is_blocked_source_host(host: str) -> bool:
@@ -205,7 +206,7 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
 
     _validate_source_url(source_url)
     if expired := bridge_expired(source_url, reference_day):
-        raise UnusableSourceError(expired)
+        raise CuratedEventError(expired)
 
     # No "country" means Italy: files written before the column existed keep
     # working unchanged.

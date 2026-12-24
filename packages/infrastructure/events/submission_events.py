@@ -78,7 +78,7 @@ def submission_to_curated(
 def precheck_submission(submission: EventSubmission, *, today: date | None = None) -> None:
     """The pre-check of "Segnala un evento": the same validation the moderator's approval runs
     (`submission_to_curated`), at once. A link the project can never publish (a social network,
-    Eventbrite, Meetup, a bridge host after the bridge) is refused now, in the language of the
+    Eventbrite, Meetup) is refused now, in the language of the
     request, instead of waiting in the queue for a refusal nobody tells the author about. Any
     other refusal stays with the moderator, who can fix it (`--slug`, `--source-url`): the user
     could not, and `build_submission` has already checked what the user typed."""
