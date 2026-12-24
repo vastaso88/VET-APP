@@ -46,14 +46,6 @@ String formatKilometersIn(double kilometers, UnitSystem system) {
   return '${formatDecimal(kilometers * 1000 / _metersPerMile, digits: kilometers < 10 ? 1 : 0)} mi';
 }
 
-/// Average speed from a distance and a duration: "5,2 km/h" or "3,2 mph".
-String formatSpeedIn(double meters, int seconds, UnitSystem system) {
-  if (seconds <= 0) return system.usesMiles ? '0 mph' : '0 km/h';
-  final metersPerHour = meters / seconds * 3600;
-  if (!system.usesMiles) return '${formatDecimal(metersPerHour / 1000)} km/h';
-  return '${formatDecimal(metersPerHour / _metersPerMile)} mph';
-}
-
 double kgToDisplay(double kg, UnitSystem system) => system.usesPounds ? kg / _kgPerPound : kg;
 
 double displayToKg(double value, UnitSystem system) =>

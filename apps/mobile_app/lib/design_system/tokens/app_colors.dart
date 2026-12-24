@@ -105,7 +105,6 @@ class AppColors {
   static const onMediaMuted = Color(0xB3FFFFFF);
   static const onMediaSoft = Color(0x61FFFFFF);
   static const onMediaFaint = Color(0x3DFFFFFF);
-  static const onMediaClear = Color(0x00FFFFFF);
   static const mediaBackground = Color(0xFF000000);
   static const scrim = Color(0x8A000000);
   static const scrimSoft = Color(0x59000000);

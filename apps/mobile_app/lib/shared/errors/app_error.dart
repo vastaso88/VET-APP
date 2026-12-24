@@ -12,11 +12,3 @@ abstract class AppError implements Exception {
   @override
   String toString() => '$code: $message';
 }
-
-final class AppUnexpectedError extends AppError {
-  const AppUnexpectedError({
-    super.code = 'unexpected_error',
-    super.message = 'Unexpected error',
-    super.details,
-  });
-}
