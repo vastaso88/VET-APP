@@ -39,8 +39,8 @@ REASONS = {
     "merckvetmanual.com": "termini di merck.com (sito USA): vietano robot, scraper e programmi "
     "automatici, 23/12/2026",
     "merck.com": "termini: vietano robot, scraper e programmi automatici, 23/12/2026",
-    "msdvetmanual.com": "termini del sito MSD italiano, a cui rimanda: vietano i programmi, "
-    "24/12/2026 (Normativa)",
+    "msdvetmanual.com": "il manuale rimanda ai siti MSD dei Paesi; i termini del sito "
+    "italiano vietano i programmi, 24/12/2026 (Normativa)",
 }
 HOSTS = [*REASONS, *(f"www.{host}" for host in REASONS)]
 
@@ -161,4 +161,4 @@ def test_the_source_registry_cites_merck_for_people_only() -> None:
 def test_msd_names_the_terms_that_were_read() -> None:
     # The manual has no terms of its own: the reason must say whose terms forbid programs.
     reason = FORBIDDEN_HOSTS["msdvetmanual.com"]
-    assert "sito MSD italiano, a cui rimanda" in reason and "24/12/2026" in reason
+    assert "termini del sito italiano vietano" in reason and "24/12/2026" in reason
