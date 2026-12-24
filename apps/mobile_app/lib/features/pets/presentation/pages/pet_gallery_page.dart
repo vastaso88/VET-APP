@@ -453,6 +453,9 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
       appBar: AppBar(
         backgroundColor: AppColors.mediaBackground,
         foregroundColor: AppColors.onMedia,
+        // Black media surfaces need explicit ink instead of the page theme.
+        iconTheme: const IconThemeData(color: AppColors.onMedia),
+        actionsIconTheme: const IconThemeData(color: AppColors.onMedia),
         elevation: 0,
       ),
       body: FutureBuilder<Uint8List?>(
@@ -568,6 +571,9 @@ class _VideoViewerPageState extends State<_VideoViewerPage> {
       appBar: AppBar(
         backgroundColor: AppColors.mediaBackground,
         foregroundColor: AppColors.onMedia,
+        // Black media surfaces need explicit ink instead of the page theme.
+        iconTheme: const IconThemeData(color: AppColors.onMedia),
+        actionsIconTheme: const IconThemeData(color: AppColors.onMedia),
         elevation: 0,
       ),
       body: _failed
