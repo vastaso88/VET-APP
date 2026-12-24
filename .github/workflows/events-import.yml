@@ -47,11 +47,11 @@ jobs:
       - name: Install dependencies
         run: uv sync
       - name: Import curated events
-        run: uv run python scripts/events/import_curated.py
+        run: uv run python scripts/events/import_curated.py --allow-production
       # robots.txt first, the project's pauses, a log line per request and a
       # stop on 403/429 (scripts/events/import_feeds.py); today no source.
       - name: Import public calendars
-        run: uv run python scripts/events/import_feeds.py
+        run: uv run python scripts/events/import_feeds.py --allow-production
       # The request log (time, name, address, outcome; no content) is kept,
       # as the project rule on external sites asks.
       - name: Keep the request log

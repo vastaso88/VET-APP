@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "radar"))
 
 from common import (  # type: ignore[import-not-found]  # noqa: E402
+    add_allow_production,
     build_client,
     explain_certificate_error,
     now_iso,
@@ -76,6 +77,7 @@ def main() -> int:
         default=DEFAULT_GAZETTEER,
         help="directory of the town tables <COUNTRY>.tsv (default: scripts/events/gazetteer)",
     )
+    add_allow_production(parser)
     args = parser.parse_args()
 
     directories: list[Path] = args.path or DEFAULT_DIRECTORIES
@@ -117,7 +119,7 @@ def main() -> int:
         print("Nessun evento da importare: la tabella resta com'è.")
         return 0
 
-    client = build_client()
+    client = build_client(allow_production=args.allow_production)
     imported_at = now_iso()
     rows = with_the_same_columns(
         [curated_event_to_row(event, now_iso=imported_at) for event in events]

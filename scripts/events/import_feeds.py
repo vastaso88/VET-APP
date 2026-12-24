@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "radar"))
 
 from common import (  # type: ignore[import-not-found]  # noqa: E402
     ROOT_DIR,
+    add_allow_production,
     build_client,
     explain_certificate_error,
     now_iso,
@@ -146,6 +147,7 @@ def main() -> int:
     parser.add_argument(
         "--cache-dir", type=Path, help="folder for the request log and pauses (.local/events)"
     )
+    add_allow_production(parser)
     args = parser.parse_args()
     local_dir = args.cache_dir or LOCAL_DIR
     gate = RobotsGate(local_dir, USER_AGENT)
@@ -190,7 +192,7 @@ def main() -> int:
     if args.dry_run or not rows:
         print("--dry-run: nessuna scrittura." if args.dry_run else "Nessun evento da scrivere.")
         return _exit_code(failed_sources, stopped_sources, len(sources))
-    client = build_client()
+    client = build_client(allow_production=args.allow_production)
     try:
         client.table("events").upsert(rows, on_conflict="slug").execute()
     except Exception as exc:

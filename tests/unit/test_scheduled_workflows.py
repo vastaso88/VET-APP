@@ -68,3 +68,13 @@ def test_the_apk_check_reads_tools_that_write_a_lot(
     )
     assert result.returncode == code, result.stdout + result.stderr
     assert f"package={PACKAGE} versionCode={version} cert={CERT}" in result.stdout
+
+
+def test_the_scheduled_events_import_may_write_to_production() -> None:
+    """Without the flag `build_client` refuses the production project and nothing is written."""
+    for script in ("import_curated.py", "import_feeds.py"):
+        workflow = (WORKFLOWS / "events-import.yml").read_text(encoding="utf-8")
+        source = (WORKFLOWS.parents[1] / "scripts/events" / script).read_text(encoding="utf-8")
+        assert f"scripts/events/{script} --allow-production\n" in workflow
+        assert "add_allow_production(parser)" in source
+        assert "build_client(allow_production=args.allow_production)" in source
