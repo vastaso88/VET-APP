@@ -134,9 +134,14 @@ class _PhonePaletteState extends State<PhonePalette>
   }
 
   void _depart() {
-    _departure = null;
     SceneArrival.instance.forget();
-    _refresh();
+    // Right after a frame, when the page can be taken as it is on the screen.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _departure = null;
+        _refresh();
+      })
+      ..scheduleFrame();
   }
 
   void _armMidnight() {

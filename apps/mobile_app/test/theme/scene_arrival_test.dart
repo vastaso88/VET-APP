@@ -62,7 +62,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 599));
     expect(find.text('christmas'), findsOneWidget);
 
+    // One frame to take the picture of the page, one for the new scene.
     await tester.pump(const Duration(milliseconds: 2));
+    await tester.pump();
     expect(find.text('winter'), findsOneWidget);
     expect(fading, findsOneWidget);
     expect(arrival.motion.value, 0);
@@ -100,6 +102,7 @@ void main() {
     await tester.pumpWidget(app());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 601));
+    await tester.pump();
     expect(find.text('winter'), findsOneWidget);
     await tester.pump();
     for (var i = 0; i < 5; i++) {
@@ -118,6 +121,7 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
     expect(find.text('christmas'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
     expect(find.text('winter'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
@@ -133,9 +137,37 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 601));
     await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    expect(arrival.motion.value, inExclusiveRange(0, 1));
     await tester.pumpWidget(const SizedBox());
     expect(arrival.motion.value, 1);
+  });
+
+  testWidgets('in the real page: it fades though the page was changing in that moment',
+      (tester) async {
+    await store.rememberScene('christmas');
+    late StateSetter change;
+    await tester.pumpWidget(app(
+      page: MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(builder: (context, setState) {
+            change = setState;
+            return const _Island();
+          }),
+        ),
+      ),
+    ));
+    await tester.pump();
+    change(() {});
+    await tester.pump(const Duration(milliseconds: 601));
+    await tester.pump();
+    expect(find.text('winter'), findsOneWidget);
+    expect(fading, findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(fading, findsNothing);
   });
 
   testWidgets('a scene that no longer has that name counts as none', (tester) async {

@@ -642,7 +642,7 @@ const _petals = [
 ];
 
 const _leaves = [
-  _SkyMark.leaf(80, 158, SceneInk.orange, 30), _SkyMark.leaf(318, 112, SceneInk.hill, 20),
+  _SkyMark.leaf(80, 158, SceneInk.orange, 30), _SkyMark.leaf(344, 100, SceneInk.hill, 20),
   _SkyMark.leaf(311, 186, SceneInk.yellow, 50), _SkyMark.leaf(40, 112, SceneInk.yellowDark, 15),
   _SkyMark.leaf(360, 134, SceneInk.orange, 40),
 ];
