@@ -11,7 +11,6 @@ from packages.core.application.ports.conversation_repository import Conversation
 from packages.core.application.ports.dog_walk_repository import DogWalkRepository
 from packages.core.application.ports.listing_report_repository import ListingReportRepository
 from packages.core.application.ports.llm_usage_repository import LlmUsageRepository
-from packages.core.application.ports.local_activity_repository import LocalActivityRepository
 from packages.core.application.ports.marketplace_listing_repository import (
     MarketplaceListingRepository,
 )
@@ -45,7 +44,6 @@ from packages.core.domain.feedback.models import ChatResponseReport, ChatRespons
 from packages.core.domain.geo.bounding_box import GeoBox
 from packages.core.domain.geo.models import UserLocation
 from packages.core.domain.llm_usage.models import LlmUsageEvent, ModelDailyUsage
-from packages.core.domain.local_activity.models import LocalActivity
 from packages.core.domain.marketplace.models import (
     ListingCategory,
     ListingReport,
@@ -640,18 +638,6 @@ class InMemoryChatAttachmentRepository(ChatAttachmentRepository):
 
     def delete(self, attachment_id: str) -> None:
         self._items.pop(attachment_id, None)
-
-
-class InMemoryLocalActivityRepository(LocalActivityRepository):
-    def __init__(self, seed: list[LocalActivity] | None = None) -> None:
-        self._items: list[LocalActivity] = list(seed or [])
-
-    def save(self, activity: LocalActivity) -> LocalActivity:
-        self._items.append(activity)
-        return activity
-
-    def list_active(self) -> list[LocalActivity]:
-        return [item for item in self._items if item.status == "active"]
 
 
 class InMemoryLlmUsageRepository(LlmUsageRepository):
