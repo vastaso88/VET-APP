@@ -7088,6 +7088,12 @@ abstract class AppLocalizations {
   /// **'Generale'**
   String get petNewsCategoryGeneral;
 
+  /// No description provided for @petNewsForAllAnimals.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tutti gli animali'**
+  String get petNewsForAllAnimals;
+
   /// No description provided for @activitiesTitle.
   ///
   /// In it, this message translates to:

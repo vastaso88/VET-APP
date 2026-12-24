@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../shared/config/app_runtime_config_loader.dart';
 import '../../language/data/language_store.dart';
+import '../domain/for_all_animals.dart';
 import '../domain/pet_news_edition.dart';
 import 'pet_news_disk_cache.dart';
 import '../domain/pet_news_item.dart';
@@ -193,20 +194,20 @@ class BackendPetNewsRepository implements PetNewsRepository {
     }
   }
 
-  /// The headlines of [body]; null when it cannot be read or is the answer of another
+  /// The headlines of [body], those for every animal under «Generale» too; null when it cannot be read or is the answer of another
   /// country. A server that does not name the country (it knows only one) means Italy.
   Map<String, List<PetNewsItem>>? _parse(String body, String country) {
     try {
       final json = jsonDecode(body) as Map<String, dynamic>;
       if ((json['country'] ?? 'IT') != country) return null;
       final categories = json['categories'] as Map<String, dynamic>? ?? const {};
-      return {
+      return withGeneralStories({
         for (final entry in categories.entries)
           entry.key: [
             for (final raw in entry.value as List<dynamic>)
               if (_toNewsItem(entry.key, raw as Map<String, dynamic>) case final item?) item,
           ],
-      };
+      });
     } catch (_) {
       return null;
     }

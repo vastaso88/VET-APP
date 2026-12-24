@@ -708,6 +708,20 @@ void main() {
       expect(_newsDots(), findsNWidgets(3));
     });
 
+    testWidgets('news: only on other species, and nothing in general: shown with their name',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_home(
+        news: _NewsRepository({
+          'Pesce': [_story('Pesce', 'Un acquario in salotto')],
+        }),
+      ));
+      await _load(tester);
+      expect(find.byType(HomeNewsCard), findsOneWidget);
+      expect(find.text('Pesce'), findsOneWidget);
+    });
+
     testWidgets('the calendar cannot be read: it says so and "Riprova" asks again', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);

@@ -13,6 +13,7 @@ import '../../../chat/data/chat_demo_store.dart';
 import '../../../chat/presentation/start_chat.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
+import '../../../pet_news/domain/for_all_animals.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart';
 import '../../../pets/data/pet_demo_store.dart';
@@ -144,9 +145,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
   /// Always exactly 4 cards when the fetched data allows it: the 3rd slot
   /// is always the cross-species "Generale" story (a fixed, recognizable
   /// "regulatory story" position — not part of the recency ordering), the
-  /// other 3 come from up to 3 owned species, falling back to "Generale"
-  /// for any slot beyond how many species the owner actually has. The 3
-  /// non-generic slots are sorted newest-first by the feed's own pubDate.
+  /// other 3 come from up to 3 owned species (see [homeNewsCategories]),
+  /// falling back to "Generale" for any slot beyond how many of them have
+  /// stories. The 3 non-generic slots are sorted newest-first by the feed's own pubDate.
   ///
   /// Each distinct category is fetched once with a pool bigger than the
   /// single card it needs, so a duplicate-title drop — or two slots both
@@ -178,28 +179,33 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
           .ensureHydrated()
           .timeout(const Duration(seconds: 4));
     } catch (_) {}
-    final owned =
-        PetDemoStore.instance.list().map((pet) => pet.species).toSet().toList();
+    final owned = {for (final pet in PetDemoStore.instance.list()) pet.species};
 
-    final nonGenericCategories = <String>[
-      for (var i = 0; i < 3; i++) i < owned.length ? owned[i] : 'Generale',
-    ];
-
-    final categoriesToFetch =
-        {...nonGenericCategories, 'Generale'}.toList(growable: false);
+    // Every category comes from the one answer the repository keeps.
+    final categories = {...owned, ...allPetNewsCategories}.toList(growable: false);
     final results = await fetchManyWithLimit(
-      categoriesToFetch
-          .map((c) => () => _petNewsRepository.fetchForSpecies(c,
-              limit: petNewsPoolLimitPerCategory))
-          .toList(),
+      [
+        for (final category in categories)
+          () => _petNewsRepository.fetchForSpecies(category, limit: petNewsPoolLimitPerCategory),
+      ],
+      batchSize: categories.length,
     );
-    final poolByCategory = <String, List<PetNewsItem>>{
-      for (var i = 0; i < categoriesToFetch.length; i++)
-        categoriesToFetch[i]: List<PetNewsItem>.of(results[i]),
+    final everyPool = <String, List<PetNewsItem>>{
+      for (final (i, category) in categories.indexed) category: results[i],
     };
+    final ownPools = {
+      for (final category in {...owned, petNewsGeneralCategory}) category: everyPool[category]!,
+    };
+    // Nothing on these animals nor in general: the stories of the others, each with its name.
+    final poolByCategory =
+        ownPools.values.any((items) => items.isNotEmpty) ? ownPools : everyPool;
 
     return selectHomeNewsSlots(
-      nonGenericCategories: nonGenericCategories,
+      nonGenericCategories: homeNewsCategories(
+        owned: owned.toList(),
+        poolByCategory: poolByCategory,
+        today: widget.clock(),
+      ),
       poolByCategory: poolByCategory,
     );
   }
@@ -458,15 +464,25 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
   }
 }
 
-/// Newest first; an item with no parsed `pubDate` sorts as oldest rather
-/// than guessing a date for it.
-int _compareNewsByRecency(PetNewsItem a, PetNewsItem b) {
-  final aDate = a.publishedAt;
-  final bDate = b.publishedAt;
-  if (aDate == null && bDate == null) return 0;
-  if (aDate == null) return 1;
-  if (bDate == null) return -1;
-  return bDate.compareTo(aDate);
+/// The three categories of the Home's own slots: the species the owner lives with, those that
+/// have stories first; with more than three, a different three each day. «Generale» for the rest.
+List<String> homeNewsCategories({
+  required List<String> owned,
+  required Map<String, List<PetNewsItem>> poolByCategory,
+  required DateTime today,
+}) {
+  bool hasStories(String species) => poolByCategory[species]?.isNotEmpty ?? false;
+  final told = owned.where(hasStories).toList();
+  final first = told.length > 3
+      ? DateTime.utc(today.year, today.month, today.day).millisecondsSinceEpoch ~/
+          Duration.millisecondsPerDay %
+          told.length
+      : 0;
+  return [
+    ...told.skip(first),
+    ...told.take(first),
+    for (var i = 0; i < 3; i++) petNewsGeneralCategory,
+  ].take(3).toList();
 }
 
 /// Picks Home's fixed 4-card news selection from already-fetched pools: 3
@@ -479,7 +495,7 @@ int _compareNewsByRecency(PetNewsItem a, PetNewsItem b) {
 /// invariant never has to race a slow "Generale" fetch).
 ///
 /// [nonGenericCategories] is the 3-entry list (owned species, padded with
-/// "Generale" if the owner has fewer than 3) that decides which pools feed
+/// "Generale" if fewer than 3 have stories) that decides which pools feed
 /// the non-generic slots; [poolByCategory] must contain an entry for every
 /// value in it plus `'Generale'`. Pools don't need to be pre-sorted.
 List<PetNewsItem> selectHomeNewsSlots({
@@ -489,10 +505,10 @@ List<PetNewsItem> selectHomeNewsSlots({
   // Newest first, the positive stories before the others (owner, 13/12/2026).
   final sortedPoolByCategory = <String, List<PetNewsItem>>{
     for (final entry in poolByCategory.entries)
-      entry.key: positiveFirst(List<PetNewsItem>.of(entry.value)..sort(_compareNewsByRecency)),
+      entry.key: positiveFirst(List<PetNewsItem>.of(entry.value)..sort(comparePetNewsByRecency)),
   };
   final allItemsNewestFirst = positiveFirst(
-    poolByCategory.values.expand((items) => items).toList()..sort(_compareNewsByRecency),
+    poolByCategory.values.expand((items) => items).toList()..sort(comparePetNewsByRecency),
   );
 
   final usedTitles = <String>{};
@@ -521,7 +537,7 @@ List<PetNewsItem> selectHomeNewsSlots({
     final item = takeFromCategory(category) ?? takeFromAnyCategory();
     if (item != null) nonGeneric.add(item);
   }
-  nonGeneric.sort(_compareNewsByRecency);
+  nonGeneric.sort(comparePetNewsByRecency);
 
   final result = List<PetNewsItem>.of(nonGeneric);
   if (generic != null) {
