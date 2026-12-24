@@ -76,6 +76,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonContinue => 'Continuar';
 
   @override
+  String commonExample(String value) {
+    return 'Ej. $value';
+  }
+
+  @override
   String get commonShare => 'Compartir';
 
   @override
@@ -2125,7 +2130,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get petsFormNameLabel => 'Nombre';
 
   @override
-  String get petsFormNameHint => 'Moka';
+  String get petsFormNameHint => 'Ej. Moka';
 
   @override
   String get petsFormNameError => 'Introduce el nombre de la mascota.';

@@ -262,7 +262,6 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                   filled: false,
                   isCollapsed: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  hintStyle: TextStyle(color: AppColors.mutedText),
                 ),
               ),
             ),

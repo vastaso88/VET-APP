@@ -22,6 +22,14 @@
   "commonNo": "No",
   "commonLoading": "Caricamento…",
   "commonContinue": "Continua",
+  "commonExample": "Es. {value}",
+  "@commonExample": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "commonShare": "Condividi",
   "commonMoreInfo": "Maggiori informazioni",
   "languagePickerTitle": "Scegli la tua lingua",
@@ -1218,7 +1226,7 @@
   "petsIdentityColorCoral": "Corallo",
   "petsIdentityColorOlive": "Verde oliva",
   "petsFormNameLabel": "Nome",
-  "petsFormNameHint": "Moka",
+  "petsFormNameHint": "Es. Moka",
   "petsFormNameError": "Inserisci il nome del pet.",
   "petsFormSpeciesLabel": "Tipo di animale",
   "petsFormSpeciesError": "Seleziona il tipo di animale.",

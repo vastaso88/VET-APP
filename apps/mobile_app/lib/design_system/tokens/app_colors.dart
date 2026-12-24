@@ -481,3 +481,16 @@ class AppIdentityColors {
   static const tintTeal = Color(0xFFE1EEEE);
   static const tintViolet = Color(0xFFF1E7F3);
 }
+
+/// The example inside an empty field («Es. 10,5»), always drawn in italics too:
+/// far from [AppPalette.text], which is what the owner has written, and still at
+/// least 4.5 to 1 on the field (test/theme/field_hint_test.dart).
+class AppHintColors {
+  static const light = Color(0xFF5F777F);
+  static const dark = Color(0xFF8CA8B0);
+
+  static Color of(Brightness brightness) => brightness == Brightness.dark ? dark : light;
+
+  /// In the theme in use.
+  static Color get current => AppColors.isDark ? dark : light;
+}

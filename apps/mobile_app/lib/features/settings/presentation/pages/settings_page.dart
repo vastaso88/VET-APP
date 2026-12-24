@@ -1484,7 +1484,7 @@ class _HomeAddressDialogState extends State<_HomeAddressDialog> {
         keyboardType: format.postalCodeNumeric ? TextInputType.number : TextInputType.text,
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
-          hintText: format.postalCodeExample,
+          hintText: context.l10n.commonExample(format.postalCodeExample),
         ),
         validator: (value) => _required(value, context.l10n.settingsHomeAddressPostalCodeRequired),
       ),

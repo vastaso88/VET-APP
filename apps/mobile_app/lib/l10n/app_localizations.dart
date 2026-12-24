@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'Continua'**
   String get commonContinue;
 
+  /// No description provided for @commonExample.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. {value}'**
+  String commonExample(String value);
+
   /// No description provided for @commonShare.
   ///
   /// In it, this message translates to:
@@ -3611,7 +3617,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormNameHint.
   ///
   /// In it, this message translates to:
-  /// **'Moka'**
+  /// **'Es. Moka'**
   String get petsFormNameHint;
 
   /// No description provided for @petsFormNameError.
