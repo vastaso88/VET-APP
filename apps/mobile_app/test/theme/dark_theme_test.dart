@@ -60,8 +60,7 @@ const _fixedColours = <String, Map<String, String>>{
   r'AppColors\.brand(Deep|Paper)\b': {
     'lib/app/splash/splash_page.dart': 'opening screen, same as the native splash',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',
-    'lib/features/home/presentation/widgets/home_header_band.dart': "Home's petrol header band",
-    'lib/app/shell/home_shell_page.dart': "status bar strip over Home's header band",
+    'lib/features/home/presentation/widgets/home_ask_quokka_band.dart': 'paper on the petrol pill',
     'lib/shared/widgets/pet_loader.dart': 'petrol animal on a light disc over a dark ground',
     'lib/design_system/island/quokka_face.dart': 'the quokka keeps its two colours',
   },

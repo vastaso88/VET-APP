@@ -5760,12 +5760,12 @@
     }
   },
   "ui:petsListEmptySubtitle": {
-    "source": "4d5e2569adb824c563bfcb67b902d0b24417e979027f1c60d541f70f8e952566",
+    "source": "cc6f5d646606ae8bf81525dfee46d73148fc28c3c721ea42414acebe0189dc4d",
     "targets": {
-      "en": "881018b1c55a62e8b7e74a846d1b3d59ad9453fc9b2b7cb54c1b0ef60b807952",
-      "es": "7e7967f46a258d395135b537bee2c86d47461d5223b3386331fa214cf35f4c18",
-      "de": "de088115516080eb12aec88ee76d65cd23d97dd9b5bbcfa246aacb7dbdd02ec3",
-      "fr": "6f94f08e0ff27e43b8302135700d5c0ac558ea60c45f0ea02ee1cfb9458ee55a"
+      "en": "5f5f9b3b7ced20167539227627bf1a451dfab4e858c7ae6c109f26314a4aae3e",
+      "es": "2129f8027f5540f43e33d19f094f1d04abdbd1cd0d5a9ebdc37dadc4094d42c7",
+      "de": "bb79b2d24ca6655d43813e77cf151b747b1b933cb61fbb5ba018fb7234f2bbb0",
+      "fr": "f053faae42a4e9d9450dd25631f8cfbce9bfc9e2e62b12347241e5f46a95b689"
     }
   },
   "ui:petsListEmptyAction": {
@@ -21462,6 +21462,24 @@
       "es": "33c170116ec7e8091611d4de67a5c551f927d941d20076880f0e3dbeb8672fec",
       "de": "226a43ab4c344aa1f2ab83b6214ce62cde829fcc1734006a9961fc8e62f8cf47",
       "fr": "90f961a033ed8db652357869406edf4f699bed86d131165b65e08e2d392f939d"
+    }
+  },
+  "ui:homeNextTitle": {
+    "source": "51e64fc2d3fe3d563b7e3fbb006533b377c5c95401b3b8fd4b9d2058df53bd28",
+    "targets": {
+      "en": "9a8bb238dc855a1c76baa30a147707c5b5b7694f779cc96228b3da99468efec8",
+      "es": "5aecb1133c234107021c6f882c6753e6eefd25f004b92a46e47de466a7082017",
+      "de": "972a6c6c62b1efef4fed53088cbb13cdfc626fdfd9942474e13ed5f1516af7e1",
+      "fr": "c84dbc385ed071ddd5677f983d1c151339b28d37bb1aed9db4d937b953012429"
+    }
+  },
+  "ui:homeTodayDoneOf": {
+    "source": "72a313ea689c3bc109b454f4b2daa8a95c56d93bdf62fc7a7118dfc48b5261b8",
+    "targets": {
+      "en": "72543425dccf6c6adb9052c9b2e7bb85edfbc724f713bc7d6da881310573cede",
+      "es": "96798605ba33e239f6cc058638cda1b5a50a0cecc7408825e490a646495d3f58",
+      "de": "1077f4e86fb14f0657c0ad2a16bbde4d5b529a8b9658bc53c15a2b4d0237efd7",
+      "fr": "4849025bf0dcb473655c17d9c85ddb19135252efa660101ea18f68288139f179"
     }
   }
 }

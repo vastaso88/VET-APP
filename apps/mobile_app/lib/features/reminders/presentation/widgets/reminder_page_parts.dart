@@ -93,46 +93,67 @@ class ReminderKindChip extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) {
-    return MinTapTarget(
-      onTap: onTap,
-      child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.pill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+  Widget build(BuildContext context) => ReminderChoicePill(
+        label: label,
+        selected: selected,
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
+        leading: icon == null
+            ? null
+            : Icon(icon, size: 18, color: selected ? AppColors.onPrimary : AppColors.text),
+      );
+}
+
+/// A pill of a row of choices: a fill, no line; the chosen one is solid.
+class ReminderChoicePill extends StatelessWidget {
+  const ReminderChoicePill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.leading,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  /// A face or an icon before the name.
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) => MinTapTarget(
+        onTap: onTap,
+        child: Semantics(
+          selected: selected,
+          child: Material(
+            color: selected ? AppColors.primary : AppColors.secondarySoft,
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.borderStrong),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon,
-                    size: 15,
-                    color: selected ? AppColors.onPrimary : AppColors.text),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: AppTextStyles.caption.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                  fontWeight: FontWeight.w700,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(leading == null ? 15 : 7, 5, 14, 5),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (leading != null) ...[leading!, const SizedBox(width: 7)],
+                      Text(
+                        label,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: selected ? AppColors.onPrimary : AppColors.text,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-    );
-  }
+      );
 }
 
 /// Shows a reminder refusal even when the page that caused it has closed.

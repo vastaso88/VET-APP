@@ -1019,21 +1019,7 @@
   "medicalUploadSaveLocalOnly": "Enregistrer uniquement sur le téléphone",
   "homeGreeting": "Bonjour",
   "homeAskQuokka": "Demandez à Quokka",
-  "homeAgendaTitle": "Votre calendrier",
-  "homeAgendaLoadingSubtitle": "Pipettes et cures, pour tous les animaux.",
-  "homeAgendaSummary": "{count, plural, =0{Aucune activité dans les {days} prochains jours} =1{1 activité dans les {days} prochains jours} other{{count} activités dans les {days} prochains jours}}",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Le saviez-vous pour vos animaux",
-  "homeNewsSubtitle": "Des actualités du monde des animaux, choisies pour vous.",
   "homeNewsUnavailable": "Actualités indisponibles pour le moment. Réessayez plus tard.",
   "homeNewsMore": "Découvrir d'autres actualités",
   "homeTodayLine": "{count, plural, =0{Rien au calendrier aujourd'hui} =1{Aujourd'hui : 1 chose à faire} other{Aujourd'hui : {count} choses à faire}}",
@@ -1045,6 +1031,18 @@
     }
   },
   "homeTodayAllDone": "Aujourd'hui : tout est fait",
+  "homeNextTitle": "À venir",
+  "homeTodayDoneOf": "{done} sur {total} faites",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Maintenant",
   "homeOverdueLabel": "En retard",
   "homeGreetingEvening": "Bonsoir",
@@ -1449,7 +1447,7 @@
   "petsListTitle": "Animaux",
   "petsListErrorDefault": "Je n'arrive pas à charger les profils d'animaux pour le moment.",
   "petsListEmptyTitle": "Aucun animal pour l'instant",
-  "petsListEmptySubtitle": "Créez le premier profil : plus il est complet, meilleures sont mes réponses.",
+  "petsListEmptySubtitle": "Créez le premier profil.",
   "petsListEmptyAction": "Ajouter un animal",
   "petsListFilterEmpty": "Aucun animal pour ce filtre.",
   "petsMemoriesRemoveTitle": "Supprimer définitivement le souvenir de {name} ?",

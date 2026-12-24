@@ -3116,35 +3116,11 @@ abstract class AppLocalizations {
   /// **'Chiedi a Quokka'**
   String get homeAskQuokka;
 
-  /// No description provided for @homeAgendaTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Il tuo calendario'**
-  String get homeAgendaTitle;
-
-  /// No description provided for @homeAgendaLoadingSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Spot e cicli, per tutti gli animali.'**
-  String get homeAgendaLoadingSubtitle;
-
-  /// No description provided for @homeAgendaSummary.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =0{Nessuna attività nei prossimi {days} giorni} =1{1 attività nei prossimi {days} giorni} other{{count} attività nei prossimi {days} giorni}}'**
-  String homeAgendaSummary(int count, int days);
-
   /// No description provided for @homeNewsTitle.
   ///
   /// In it, this message translates to:
   /// **'Curiosità per i tuoi animali'**
   String get homeNewsTitle;
-
-  /// No description provided for @homeNewsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Notizie dal mondo dei pet selezionate per te.'**
-  String get homeNewsSubtitle;
 
   /// No description provided for @homeNewsUnavailable.
   ///
@@ -3169,6 +3145,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Oggi: tutto fatto'**
   String get homeTodayAllDone;
+
+  /// No description provided for @homeNextTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo'**
+  String get homeNextTitle;
+
+  /// No description provided for @homeTodayDoneOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} fatte'**
+  String homeTodayDoneOf(int done, int total);
 
   /// No description provided for @homeNowTitle.
   ///
@@ -4421,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsListEmptySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Crea il primo profilo: più è completo, meglio rispondo.'**
+  /// **'Crea il primo profilo.'**
   String get petsListEmptySubtitle;
 
   /// No description provided for @petsListEmptyAction.

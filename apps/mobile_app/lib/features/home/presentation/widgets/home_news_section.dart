@@ -37,10 +37,7 @@ class HomeNewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DashboardSectionHeader(
-          title: context.l10n.homeNewsTitle,
-          subtitle: context.l10n.homeNewsSubtitle,
-        ),
+        DashboardSectionHeader(title: context.l10n.homeNewsTitle),
         const SizedBox(height: AppSpacing.md),
         FutureBuilder<List<PetNewsItem>>(
           future: news,

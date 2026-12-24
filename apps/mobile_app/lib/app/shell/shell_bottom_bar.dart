@@ -47,13 +47,13 @@ class ShellBottomBar extends StatelessWidget {
       builder: (context, _) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: _largestScale(context),
         child: ColoredBox(
-          color: AppColors.surfaceElevated,
+          color: AppColors.background,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: _edge),
             child: NavigationBar(
               height: 76,
-              backgroundColor: AppColors.surfaceElevated,
-              indicatorColor: AppColors.secondarySoft,
+              backgroundColor: AppColors.background,
+              indicatorColor: AppColors.sun,
               selectedIndex: selectedIndex,
               onDestinationSelected: onDestinationSelected,
               destinations: destinations,

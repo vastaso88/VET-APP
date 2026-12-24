@@ -37,12 +37,13 @@ enum ChatTextSize {
 
 class LayoutSettings {
   const LayoutSettings({
-    this.weeksShown = 2,
+    this.weeksShown = 1,
     this.weekStartDay = WeekStartDay.monday,
     this.chatTextSize = ChatTextSize.large,
   });
 
-  /// How many weeks the Home agenda's week-strip shows at once, 1-4.
+  /// How many weeks Home's strip of days shows at once, 1-4. One unless chosen
+  /// otherwise: under the island there is this week, then today.
   final int weeksShown;
   final WeekStartDay weekStartDay;
   final ChatTextSize chatTextSize;

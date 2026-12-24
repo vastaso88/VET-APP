@@ -1019,21 +1019,7 @@
   "medicalUploadSaveLocalOnly": "Nur auf dem Handy speichern",
   "homeGreeting": "Guten Morgen",
   "homeAskQuokka": "Fragen Sie Quokka",
-  "homeAgendaTitle": "Ihr Kalender",
-  "homeAgendaLoadingSubtitle": "Einmalige und wiederkehrende, für alle Tiere.",
-  "homeAgendaSummary": "{count, plural, =0{Keine Aktivitäten in den nächsten {days} Tagen} =1{1 Aktivität in den nächsten {days} Tagen} other{{count} Aktivitäten in den nächsten {days} Tagen}}",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Wissenswertes für Ihre Tiere",
-  "homeNewsSubtitle": "Für Sie ausgewählte Neuigkeiten aus der Tierwelt.",
   "homeNewsUnavailable": "Wissenswertes ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
   "homeNewsMore": "Weitere Neuigkeiten entdecken",
   "homeTodayLine": "{count, plural, =0{Heute steht nichts im Kalender} =1{Heute: 1 Sache zu erledigen} other{Heute: {count} Sachen zu erledigen}}",
@@ -1045,6 +1031,18 @@
     }
   },
   "homeTodayAllDone": "Heute: alles erledigt",
+  "homeNextTitle": "Als Nächstes",
+  "homeTodayDoneOf": "{done} von {total} erledigt",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Jetzt",
   "homeOverdueLabel": "Überfällig",
   "homeGreetingEvening": "Guten Abend",
@@ -1449,7 +1447,7 @@
   "petsListTitle": "Tiere",
   "petsListErrorDefault": "Die Tierprofile können im Moment nicht geladen werden.",
   "petsListEmptyTitle": "Noch keine Tiere",
-  "petsListEmptySubtitle": "Legen Sie das erste Profil an: Je vollständiger es ist, desto besser meine Antworten.",
+  "petsListEmptySubtitle": "Erstellen Sie das erste Profil.",
   "petsListEmptyAction": "Tier anlegen",
   "petsListFilterEmpty": "Keine Tiere für diesen Filter.",
   "petsMemoriesRemoveTitle": "Das Andenken an {name} für immer löschen?",

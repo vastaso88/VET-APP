@@ -148,10 +148,11 @@ void main() {
       await tester.pumpWidget(_app(Scaffold(
         body: SingleChildScrollView(
           child: HomeCalendarSection(
-            today: HomeToday.from(loaded, const [_pet], now),
+            todayOf: (_) => HomeToday.from(loaded, const [_pet], now),
             failed: false,
             now: now,
             onRetry: () {},
+            onDone: (_) {},
             onOpenReminders: (_) {},
           ),
         ),

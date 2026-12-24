@@ -8,6 +8,35 @@ import 'svg_path.dart';
 /// The width the drawings were made for.
 const islandDesignWidth = 390.0;
 
+/// The way of the sun over Home: half an oval on the horizon, from 6:00 (left)
+/// to 22:00 (right). What is gone is a full line, what is to come is dotted.
+class IslandDayArc {
+  const IslandDayArc({required this.radiusX, required this.radiusY, required this.at});
+
+  /// 6:00 is 0, 22:00 is 1; earlier and later hours stay at the two ends.
+  static double fractionOf(int minuteOfDay) => ((minuteOfDay - 6 * 60) / (16 * 60)).clamp(0.0, 1.0);
+
+  final double radiusX;
+  final double radiusY;
+
+  /// Where the sun is now, 0 to 1.
+  final double at;
+
+  /// The point of the arc at [fraction], from its centre on the horizon.
+  Offset point(double fraction) => Offset(
+      -radiusX * math.cos(math.pi * fraction), -radiusY * math.sin(math.pi * fraction));
+
+  @override
+  bool operator ==(Object other) =>
+      other is IslandDayArc &&
+      other.radiusX == radiusX &&
+      other.radiusY == radiusY &&
+      other.at == at;
+
+  @override
+  int get hashCode => Object.hash(radiusX, radiusY, at);
+}
+
 /// The landscape of the season: sky, sun or moon, far hills, water and the two
 /// shores. A still picture (it is painted again only when the scene, the theme
 /// or the size changes) that says nothing to a screen reader.
@@ -22,6 +51,7 @@ class IslandLandscape extends StatelessWidget {
     this.shoreScale = 1,
     this.sun,
     this.sunRadius = 26,
+    this.dayArc,
     this.decorated = false,
     this.leftShore = true,
     this.sky,
@@ -40,6 +70,9 @@ class IslandLandscape extends StatelessWidget {
   /// that of the drawing (390).
   final Offset? sun;
   final double sunRadius;
+
+  /// The way of the sun, centred on the horizon; it places the sun by itself.
+  final IslandDayArc? dayArc;
 
   /// Clouds, snow and stars, as on Home.
   final bool decorated;
@@ -65,6 +98,7 @@ class IslandLandscape extends StatelessWidget {
                 shoreScale: shoreScale,
                 sun: sun,
                 sunRadius: sunRadius,
+                dayArc: dayArc,
                 decorated: decorated,
                 leftShore: leftShore,
                 sky: sky,
@@ -99,6 +133,7 @@ class _LandscapePainter extends CustomPainter {
     required this.shoreScale,
     required this.sun,
     required this.sunRadius,
+    required this.dayArc,
     required this.decorated,
     required this.leftShore,
     required this.sky,
@@ -109,6 +144,7 @@ class _LandscapePainter extends CustomPainter {
   final double shoreScale;
   final Offset? sun;
   final double sunRadius;
+  final IslandDayArc? dayArc;
   final bool decorated;
   final bool leftShore;
   final Color? sky;
@@ -136,6 +172,11 @@ class _LandscapePainter extends CustomPainter {
       });
     }
     pen.at(0, horizon, wide, shoreScale, () => _far(pen));
+    if (dayArc case final arc?) {
+      final centre = Offset(size.width / 2, horizon);
+      _arc(canvas, arc, centre);
+      paintIslandSun(canvas, scene, centre + arc.point(arc.at), sunRadius);
+    }
     if (sun case final sun?) paintIslandSun(canvas, scene, Offset(sun.dx * wide, sun.dy), sunRadius);
     canvas.drawRect(
       Rect.fromLTRB(0, horizon, size.width, size.height),
@@ -148,6 +189,21 @@ class _LandscapePainter extends CustomPainter {
     canvas.restore();
   }
 
+  void _arc(Canvas canvas, IslandDayArc arc, Offset centre) {
+    final oval =
+        Rect.fromCenter(center: centre, width: 2 * arc.radiusX, height: 2 * arc.radiusY);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = scene.onSky;
+    canvas.drawArc(oval, math.pi, math.pi * arc.at, false, line);
+    final dot = Paint()..color = scene.onSky;
+    final metric = (Path()..addArc(oval, math.pi, math.pi)).computeMetrics().first;
+    for (var at = metric.length * arc.at + 8; at < metric.length; at += 10) {
+      canvas.drawCircle(metric.getTangentForOffset(at)!.position, 1.6, dot);
+    }
+  }
+
   @override
   bool shouldRepaint(_LandscapePainter old) =>
       !identical(old.scene, scene) ||
@@ -155,6 +211,7 @@ class _LandscapePainter extends CustomPainter {
       old.shoreScale != shoreScale ||
       old.sun != sun ||
       old.sunRadius != sunRadius ||
+      old.dayArc != dayArc ||
       old.decorated != decorated ||
       old.leftShore != leftShore ||
       old.sky != sky;

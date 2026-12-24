@@ -1019,21 +1019,7 @@
   "medicalUploadSaveLocalOnly": "Save on phone only",
   "homeGreeting": "Good morning",
   "homeAskQuokka": "Ask Quokka",
-  "homeAgendaTitle": "Your calendar",
-  "homeAgendaLoadingSubtitle": "One-off and recurring activities for all pets.",
-  "homeAgendaSummary": "{count, plural, =0{No activities in the next {days} days} =1{1 activity in the next {days} days} other{{count} activities in the next {days} days}}",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Stories for your pets",
-  "homeNewsSubtitle": "Pet news selected for you.",
   "homeNewsUnavailable": "Stories are unavailable right now. Try again later.",
   "homeNewsMore": "Discover more news",
   "homeTodayLine": "{count, plural, =0{Nothing on the calendar today} =1{Today: 1 thing to do} other{Today: {count} things to do}}",
@@ -1045,6 +1031,18 @@
     }
   },
   "homeTodayAllDone": "Today: all done",
+  "homeNextTitle": "Next",
+  "homeTodayDoneOf": "{done} of {total} done",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Now",
   "homeOverdueLabel": "Overdue",
   "homeGreetingEvening": "Good evening",
@@ -1449,7 +1447,7 @@
   "petsListTitle": "Pets",
   "petsListErrorDefault": "Pet profiles cannot be loaded right now.",
   "petsListEmptyTitle": "No pets yet",
-  "petsListEmptySubtitle": "Create the first profile: the more complete it is, the better my answers.",
+  "petsListEmptySubtitle": "Create the first profile.",
   "petsListEmptyAction": "Create pet",
   "petsListFilterEmpty": "No pets match this filter.",
   "petsMemoriesRemoveTitle": "Delete {name}'s memory forever?",

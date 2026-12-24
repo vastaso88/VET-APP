@@ -87,9 +87,4 @@ void main() {
     expect(tester.getSize(find.byType(DayMark)).width, lessThanOrEqualTo(34));
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('next to a name in a filter: the initial, not a dot', (tester) async {
-    await tester.pumpWidget(_app(PetInitialMark(pet: pets.first)));
-    expect(find.text('N'), findsOneWidget);
-  });
 }

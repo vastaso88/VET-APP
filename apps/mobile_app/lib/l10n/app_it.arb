@@ -1019,21 +1019,7 @@
   "medicalUploadSaveLocalOnly": "Salva solo sul telefono",
   "homeGreeting": "Buongiorno",
   "homeAskQuokka": "Chiedi a Quokka",
-  "homeAgendaTitle": "Il tuo calendario",
-  "homeAgendaLoadingSubtitle": "Spot e cicli, per tutti gli animali.",
-  "homeAgendaSummary": "{count, plural, =0{Nessuna attività nei prossimi {days} giorni} =1{1 attività nei prossimi {days} giorni} other{{count} attività nei prossimi {days} giorni}}",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Curiosità per i tuoi animali",
-  "homeNewsSubtitle": "Notizie dal mondo dei pet selezionate per te.",
   "homeNewsUnavailable": "Curiosità non disponibili al momento. Riprova più tardi.",
   "homeNewsMore": "Scopri altre notizie",
   "homeTodayLine": "{count, plural, =0{Oggi niente in calendario} =1{Oggi: 1 cosa da fare} other{Oggi: {count} cose da fare}}",
@@ -1045,6 +1031,18 @@
     }
   },
   "homeTodayAllDone": "Oggi: tutto fatto",
+  "homeNextTitle": "Prossimo",
+  "homeTodayDoneOf": "{done} di {total} fatte",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Adesso",
   "homeOverdueLabel": "In ritardo",
   "homeGreetingEvening": "Buonasera",
@@ -1449,7 +1447,7 @@
   "petsListTitle": "Animali",
   "petsListErrorDefault": "Al momento non riesco a caricare i profili pet.",
   "petsListEmptyTitle": "Nessun pet ancora",
-  "petsListEmptySubtitle": "Crea il primo profilo: più è completo, meglio rispondo.",
+  "petsListEmptySubtitle": "Crea il primo profilo.",
   "petsListEmptyAction": "Crea pet",
   "petsListFilterEmpty": "Nessun pet per questo filtro.",
   "petsMemoriesRemoveTitle": "Eliminare per sempre il ricordo di {name}?",

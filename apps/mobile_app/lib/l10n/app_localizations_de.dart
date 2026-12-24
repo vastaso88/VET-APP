@@ -1819,30 +1819,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeAskQuokka => 'Fragen Sie Quokka';
 
   @override
-  String get homeAgendaTitle => 'Ihr Kalender';
-
-  @override
-  String get homeAgendaLoadingSubtitle =>
-      'Einmalige und wiederkehrende, für alle Tiere.';
-
-  @override
-  String homeAgendaSummary(int count, int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Aktivitäten in den nächsten $days Tagen',
-      one: '1 Aktivität in den nächsten $days Tagen',
-      zero: 'Keine Aktivitäten in den nächsten $days Tagen',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get homeNewsTitle => 'Wissenswertes für Ihre Tiere';
-
-  @override
-  String get homeNewsSubtitle =>
-      'Für Sie ausgewählte Neuigkeiten aus der Tierwelt.';
 
   @override
   String get homeNewsUnavailable =>
@@ -1865,6 +1842,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeTodayAllDone => 'Heute: alles erledigt';
+
+  @override
+  String get homeNextTitle => 'Als Nächstes';
+
+  @override
+  String homeTodayDoneOf(int done, int total) {
+    return '$done von $total erledigt';
+  }
 
   @override
   String get homeNowTitle => 'Jetzt';
@@ -2599,8 +2584,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsListEmptyTitle => 'Noch keine Tiere';
 
   @override
-  String get petsListEmptySubtitle =>
-      'Legen Sie das erste Profil an: Je vollständiger es ist, desto besser meine Antworten.';
+  String get petsListEmptySubtitle => 'Erstellen Sie das erste Profil.';
 
   @override
   String get petsListEmptyAction => 'Tier anlegen';

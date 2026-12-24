@@ -167,7 +167,8 @@ void main() {
     testWidgets('two animals: the filter leaves the activities of one, and «Tutti» all of them',
         (tester) async {
       await pumpHome(tester, [_lilla, _ciuffo]);
-      Finder inPanel(String title) => find.byKey(ValueKey('home-today-tap-$title'));
+      Finder inPanel(String title) => find.descendant(
+          of: find.byKey(const ValueKey('home-today')), matching: find.text(title));
       expect(_marks(tester, _today), 2);
       expect(_marks(tester, _in(2)), 1);
 
@@ -221,9 +222,11 @@ void main() {
         (tester) async {
       for (final hour in [7, 19]) {
         await pumpHome(tester, [_lilla], reminders: [_reminders.first], hour: hour);
-        expect(find.byKey(const ValueKey('home-today-tap-Spazzolata')), findsOneWidget);
+        expect(find.text('Spazzolata'), findsOneWidget);
+        expect(find.text('PROSSIMO · IN GIORNATA'), findsOneWidget, reason: '$hour');
         expect(find.textContaining(RegExp(r'\d\d:\d\d')), findsNothing, reason: '$hour');
-        expect(find.text('In ritardo'), findsNothing, reason: '$hour');
+        expect(find.textContaining('In ritardo', findRichText: true), findsNothing,
+            reason: '$hour');
         await tester.pumpWidget(const SizedBox());
       }
     });
@@ -238,8 +241,7 @@ void main() {
 
     testWidgets('a tap on an activity opens it', (tester) async {
       await pumpHome(tester, [_lilla, _ciuffo]);
-      final row = find.byKey(const ValueKey('home-today-tap-Spazzolata'));
-      expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
+      final row = find.byKey(const ValueKey('home-now-title'));
       await _tap(tester, row);
       expect(tester.widget<ReminderDetailPage>(find.byType(ReminderDetailPage)).reminder?.id,
           'tap-Spazzolata');

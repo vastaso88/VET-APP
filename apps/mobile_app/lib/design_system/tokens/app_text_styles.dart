@@ -72,7 +72,7 @@ class AppTextStyles {
       );
 
   /// The small capitals over a block («PROSSIMO · 18:30», the groups of a list).
-  /// Write the text already in capitals ([islandCapitals]).
+  /// Write the text already in capitals (toUpperCase, as the drawings do).
   static TextStyle get label => TextStyle(
         fontFamily: sans,
         fontSize: 14,

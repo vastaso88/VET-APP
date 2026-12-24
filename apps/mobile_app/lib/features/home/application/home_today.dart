@@ -9,14 +9,14 @@ import '../../reminders/domain/reminder_calendar.dart';
 import '../../reminders/domain/reminder_completion.dart';
 
 /// What Home says about today, read once from the reminders and shared by the
-/// header line, the «Adesso» card and the calendar, so the three never
+/// header, the strip of days and the block of today, so the three never
 /// disagree.
 class HomeToday {
   const HomeToday._({
     required this.open,
     required this.todayOpen,
     required this.overdue,
-    required this.doneToday,
+    required this.todayDone,
     required this.next,
   });
 
@@ -41,15 +41,15 @@ class HomeToday {
         if (occurrenceDay(reminder).isBefore(today) && isAwaitingConfirmation(reminder, now))
           reminder,
     ];
-    final doneToday = [
+    final todayDone = [
       for (final reminder in active)
         if (reminder.isDone && reminderActiveOnDay(reminder, today)) reminder,
-    ].length;
+    ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
     return HomeToday._(
       open: open,
       todayOpen: todayOpen,
       overdue: overdue,
-      doneToday: doneToday,
+      todayDone: todayDone,
       next: _nextFor(
         todayOpen,
         open,
@@ -72,12 +72,14 @@ class HomeToday {
   /// How many things Home counts for today: today's open ones and the overdue.
   int get toDoCount => todayOpen.length + overdue.length;
 
-  /// Today's reminders already closed. A repeating reminder that was done moves
+  /// Today's reminders already closed, by time. A repeating reminder that was done moves
   /// on to its next date, so it is no longer counted here: the number is the
   /// best the stored reminders can tell.
-  final int doneToday;
+  final List<ReminderEntry> todayDone;
 
-  /// What «Adesso» shows; null when there is nothing (the card is not shown).
+  int get doneToday => todayDone.length;
+
+  /// What heads the block of today; null when there is nothing to do next.
   final ReminderEntry? next;
 
   /// Today's reminders, done and still open.

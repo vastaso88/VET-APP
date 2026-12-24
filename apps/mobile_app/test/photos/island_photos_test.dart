@@ -1,0 +1,331 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
+import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
+import 'package:vet_app_mobile/design_system/responsive.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
+import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
+import 'package:vet_app_mobile/features/chat/data/chat_seed_data.dart';
+import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/plan_intro_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
+import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
+import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
+import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
+import 'package:vet_app_mobile/l10n/l10n.dart';
+
+import '../design_system/real_fonts.dart';
+
+/// Photographs of the real pages in every scene, light and dark, to put beside
+/// the drawings of the Isola style. Not a check: without a folder it is skipped.
+///
+///     ISOLA_PHOTOS=C:/somewhere flutter test test/photos --name home
+///
+/// ISOLA_WIDTH (390), ISOLA_LANG (it) and ISOLA_TEXT (1.0) try a narrow phone,
+/// another language and a larger text.
+final _folder = Platform.environment['ISOLA_PHOTOS'] ?? '';
+final _width = double.parse(Platform.environment['ISOLA_WIDTH'] ?? '390');
+final _height = double.parse(Platform.environment['ISOLA_HEIGHT'] ?? '844');
+final _lang = Platform.environment['ISOLA_LANG'] ?? 'it';
+final _text = double.parse(Platform.environment['ISOLA_TEXT'] ?? '1');
+final _only = Platform.environment['ISOLA_SCENES'] ?? '';
+
+PetProfile _pet(String id, String name, String species, String breed, Color colour) => PetProfile(
+      id: id,
+      name: name,
+      species: species,
+      breed: breed,
+      birthDateLabel: '12 mar 2020',
+      sex: 'Femmina',
+      weightLabel: '4,2 kg',
+      medicalNote: '',
+      healthBadge: '',
+      nextVisitLabel: '',
+      avatarEmoji: name[0],
+      accentColor: PetDemoStore.optionForSpecies(species).accentColor,
+      identityColor: colour,
+    );
+
+final _luna = _pet('luna', 'Luna', 'Gatto', 'Europeo', AppIdentityColors.coral);
+final _dante = _pet('dante', 'Dante', 'Cane', 'Barboncino', AppIdentityColors.teal);
+final _kiwi = _pet('kiwi', 'Kiwi', 'Uccelli', 'Pappagallo cenerino', AppIdentityColors.green);
+
+ReminderEntry _reminder(String id, String title, PetProfile pet, DateTime due,
+        {bool done = false}) =>
+    ReminderEntry(
+      id: id,
+      petName: pet.name,
+      petId: pet.id,
+      title: title,
+      kind: EventKind.spot,
+      dueAt: due,
+    ).copyWith(isDone: done);
+
+List<ReminderEntry> _remindersOn(DateTime day) {
+  DateTime at(int days, [int hour = 0, int minute = 0]) =>
+      DateTime(day.year, day.month, day.day + days, hour, minute);
+  return [
+    _reminder('a', 'Antiparassitario', _luna, at(0, 18, 30)),
+    _reminder('b', 'Passeggiata al parco', _dante, at(0, 20)),
+    _reminder('c', 'Pesata', _kiwi, at(0, 9), done: true),
+    _reminder('d', 'Vaccino', _luna, at(6, 10)),
+    _reminder('e', 'Toelettatura', _dante, at(4, 11)),
+  ];
+}
+
+class _News implements PetNewsRepository {
+  @override
+  Future<List<PetNewsItem>> fetchForSpecies(String species, {int limit = 2}) async => [
+        PetNewsItem(
+          species: species,
+          title: 'Il gatto anziano che cambia abitudini',
+          extract: 'Fonte di esempio',
+          sourceUrl: 'https://example.com/$species',
+          publishedAt: DateTime(2026, 12, 20),
+        ),
+      ];
+}
+
+class _Reminders extends RemindersRepository {
+  _Reminders(this.day);
+
+  final DateTime day;
+
+  @override
+  Future<List<ReminderEntry>> loadActiveReminders() async => _remindersOn(day);
+}
+
+class _NoTravelCards implements TravelCardsRepository {
+  @override
+  Future<List<TravelCard>> fetchAll() async => const [];
+}
+
+Future<void> _loadFonts() async {
+  final root = Platform.environment['FLUTTER_ROOT'];
+  for (final (family, pattern) in [
+    ('Roboto', RegExp(r'[/\\]roboto-(regular|medium|bold)\.ttf$', caseSensitive: false)),
+    ('MaterialIcons', RegExp(r'materialicons-regular\.otf$', caseSensitive: false)),
+  ]) {
+    final loader = FontLoader(family);
+    for (final entity in Directory('$root/bin/cache/artifacts/material_fonts').listSync()) {
+      if (entity is File && pattern.hasMatch(entity.path)) {
+        loader.addFont(Future.value(ByteData.sublistView(entity.readAsBytesSync())));
+      }
+    }
+    await loader.load();
+  }
+  await loadBundledAppFonts();
+}
+
+/// A page as the shell shows it: the strip of the status bar and the bar below.
+class _Phone extends StatelessWidget {
+  const _Phone({required this.child, required this.tab, required this.sky});
+
+  final Widget child;
+  final int? tab;
+  final bool sky;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tab = this.tab;
+    return Scaffold(
+      body: Column(
+        children: [
+          ColoredBox(
+            color: sky ? AppColors.sky : AppColors.background,
+            child: SizedBox(height: MediaQuery.paddingOf(context).top, width: double.infinity),
+          ),
+          Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
+        ],
+      ),
+      bottomNavigationBar: tab == null
+          ? null
+          : ShellBottomBar(
+              width: MediaQuery.sizeOf(context).width,
+              selectedIndex: tab,
+              onDestinationSelected: (_) {},
+              destinations: [
+                for (final (icon, selected, label) in [
+                  (Icons.home_outlined, Icons.home_rounded, l10n.shellTabHome),
+                  (Icons.pets_outlined, Icons.pets_rounded, l10n.shellTabPets),
+                  (Icons.explore_outlined, Icons.explore_rounded, l10n.shellTabActivities),
+                  (Icons.settings_outlined, Icons.settings_rounded, l10n.shellTabSettings),
+                ])
+                  NavigationDestination(
+                      icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+              ],
+            ),
+    );
+  }
+}
+
+typedef _Page = ({
+  Widget Function(DateTime now) build,
+  int? tab,
+  bool sky,
+  bool bare,
+  Future<void> Function(WidgetTester tester)? then,
+});
+
+_Page _page(Widget Function(DateTime now) build,
+        {int? tab,
+        bool sky = false,
+        bool bare = false,
+        Future<void> Function(WidgetTester tester)? then}) =>
+    (build: build, tab: tab, sky: sky, bare: bare, then: then);
+
+final _pages = <String, _Page>{
+  'accesso': _page((_) => const LoginPage(), bare: true),
+  'home': _page(
+    (now) => HomeDashboardPage(
+      petNewsRepository: _News(),
+      remindersRepository: _Reminders(now),
+      clock: () => now,
+    ),
+    tab: 0,
+    sky: true,
+  ),
+  'calendario': _page((_) => RemindersListPage(initialDay: DateTime.now()), tab: 0),
+  'giorno_vuoto': _page(
+      (_) => RemindersListPage(initialDay: DateTime.now().add(const Duration(days: 1))),
+      tab: 0),
+  'promemoria': _page((_) => const RemindersListPage(), tab: 0),
+  'nuovo_impegno': _page((_) => const ReminderCreatePage(petName: 'Luna', petId: 'luna')),
+  'piani': _page((_) => const PaywallPage(), bare: true),
+  'animale': _page((_) => PetDetailPage(pet: _luna), tab: 1),
+  'chat': _page((_) => ChatConversationDetailPage(
+        conversationId: ChatSeedData.conversations.first.id,
+        initialConversation: ChatSeedData.detailForSummary(ChatSeedData.conversations.first),
+        noticeGate: (_) async => true,
+      )),
+  'attivita': _page((_) => ActivitiesPage(travelCardsRepository: _NoTravelCards()), tab: 2),
+  'animali': _page((_) => const PetsListPage(), tab: 1),
+  'impostazioni': _page((_) => const SettingsPage(), tab: 3),
+  'primo_avvio': _page((_) => const TutorialPage(), bare: true),
+  'primo_avvio_piani': _page((_) => const PlanIntroPage(), bare: true),
+};
+
+final _scenes = {
+  'neutra': (IslandScene.base, DateTime(2026, 9, 24, 15, 40)),
+  'inverno': (IslandScene.winter, DateTime(2027, 1, 20, 15, 40)),
+  'natale': (IslandScene.christmas, DateTime(2026, 12, 24, 15, 40)),
+  'capodanno': (IslandScene.newYear, DateTime(2026, 12, 31, 21, 40)),
+};
+
+void main() {
+  if (_folder.isEmpty) {
+    test('photographs', () {}, skip: 'Set ISOLA_PHOTOS to a folder to take them.');
+    return;
+  }
+
+  setUpAll(() async {
+    await _loadFonts();
+    await initializeDateFormatting(_lang);
+  });
+
+  for (final MapEntry(key: name, value: page) in _pages.entries) {
+    for (final MapEntry(key: season, value: (scene, now)) in _scenes.entries) {
+      if (_only.isNotEmpty && !_only.split(',').contains(season)) continue;
+      for (final dark in [false, true]) {
+        testWidgets('$name $season ${dark ? 'sera' : 'chiaro'}', (tester) async {
+          SharedPreferences.setMockInitialValues({});
+          AppLocaleHolder.current = Locale(_lang);
+          final pets = PetDemoStore.instance..reset();
+          pets
+            ..debugOwnerId = (() => 'owner')
+            ..debugFetchRows = ((_) async =>
+                [for (final pet in [_luna, _dante, _kiwi]) pets.petToRow(pet, 'owner')]);
+          await tester.runAsync(pets.ensureHydrated);
+          for (final reminder in _remindersOn(DateTime.now())) {
+            await tester.runAsync(() => RemindersRepository().saveReminder(reminder));
+          }
+          final palette = dark ? AppPalette.dark : AppPalette.light;
+          AppColors.use(palette, scene: ScenePalette.of(scene, dark: dark));
+          addTearDown(() => AppColors.use(AppPalette.light));
+
+          tester.view
+            ..physicalSize = Size(_width * 2, _height * 2)
+            ..devicePixelRatio = 2
+            ..padding = const FakeViewPadding(top: 92);
+          tester.platformDispatcher.textScaleFactorTestValue = _text;
+          tester.platformDispatcher.platformBrightnessTestValue =
+              dark ? Brightness.dark : Brightness.light;
+          addTearDown(() {
+            tester.view.reset();
+            tester.platformDispatcher
+              ..clearTextScaleFactorTestValue()
+              ..clearPlatformBrightnessTestValue();
+          });
+
+          final frame = GlobalKey();
+          await tester.pumpWidget(RepaintBoundary(
+            key: frame,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.of(AppColors.palette),
+              locale: Locale(_lang),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              builder: (context, child) {
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(
+                    textScaler: AppTextScaler(
+                      system: mq.textScaler,
+                      appFactor: (mq.size.width / referenceScreenWidth).clamp(0.85, 1.35),
+                    ),
+                  ),
+                  child: child!,
+                );
+              },
+              home: page.bare
+                  ? page.build(now)
+                  : _Phone(tab: page.tab, sky: page.sky, child: page.build(now)),
+            ),
+          ));
+          // The images of the page are decoded outside the test's own clock.
+          for (var i = 0; i < 6; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await page.then?.call(tester);
+
+          final boundary = frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          await tester.runAsync(() async {
+            final image = await boundary.toImage(pixelRatio: 2);
+            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+            final suffix = [
+              if (_width != 390) '${_width.round()}',
+              if (_lang != 'it') _lang,
+              if (_text != 1) 'testo$_text',
+            ].map((part) => '_$part').join();
+            await File('$_folder/${name}_${season}_${dark ? 'sera' : 'chiaro'}$suffix.png')
+                .writeAsBytes(bytes!.buffer.asUint8List());
+          });
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 1));
+        });
+      }
+    }
+  }
+}

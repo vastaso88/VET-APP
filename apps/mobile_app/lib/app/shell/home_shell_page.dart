@@ -54,7 +54,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   );
 
   /// How many pages are open in the Home tab: on its first page alone the
-  /// status bar takes the petrol of Home's header (see [_StatusBarStrip]).
+  /// status bar takes the sky of Home's header (see [_StatusBarStrip]).
   final _homePages = _PageDepthObserver();
 
   late final List<_ShellTabNavigator> _pages = [
@@ -340,11 +340,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
           children: [
             // The room of the phone's status bar, painted by the shell: the
             // pages below get the same space as with a SafeArea, and Home's
-            // first page can carry its petrol header up to the top edge.
+            // first page can carry its sky up to the top edge.
             ValueListenableBuilder<int>(
               valueListenable: _homePages.depth,
               builder: (context, depth, _) => _StatusBarStrip(
-                petrol: _currentIndex == 0 && depth <= 1,
+                sky: _currentIndex == 0 && depth <= 1,
               ),
             ),
             Expanded(
@@ -555,20 +555,20 @@ class _HomeShellPageState extends State<HomeShellPage> {
 }
 
 /// The strip behind the phone's status bar: the page's own ground, or the
-/// petrol of Home's header on Home's first page on a phone (on a wide screen
+/// sky of Home's header on Home's first page on a phone (on a wide screen
 /// Home sits in a framed card, away from the top edge). Its icons are set to
 /// stand out from it.
 class _StatusBarStrip extends StatelessWidget {
-  const _StatusBarStrip({required this.petrol});
+  const _StatusBarStrip({required this.sky});
 
-  final bool petrol;
+  final bool sky;
 
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.paddingOf(context).top;
     if (height <= 0) return const SizedBox.shrink();
-    final onPetrol = petrol && MediaQuery.sizeOf(context).width < 900;
-    final lightIcons = onPetrol || AppColors.isDark;
+    final onSky = sky && MediaQuery.sizeOf(context).width < 900;
+    final lightIcons = onSky ? HomeHeaderBand.groundIsDark : AppColors.isDark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: lightIcons
           ? const SystemUiOverlayStyle(
@@ -583,7 +583,7 @@ class _StatusBarStrip extends StatelessWidget {
             ),
       child: ColoredBox(
         key: const ValueKey('shell-status-bar'),
-        color: onPetrol ? HomeHeaderBand.ground : AppColors.background,
+        color: onSky ? HomeHeaderBand.ground : AppColors.background,
         child: SizedBox(height: height, width: double.infinity),
       ),
     );

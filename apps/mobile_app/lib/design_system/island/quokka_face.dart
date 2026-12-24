@@ -7,7 +7,17 @@ import 'svg_path.dart';
 enum QuokkaMood { smile, happy, curious, thinking, reassuring, surprised, attentive }
 
 /// What the quokka wears on a holiday, laid over the head, never part of it.
-enum QuokkaHat { santa, party }
+enum QuokkaHat {
+  santa,
+  party;
+
+  /// The hat of a scene; none on ordinary days.
+  static QuokkaHat? of(IslandScene scene) => switch (scene) {
+        IslandScene.christmas || IslandScene.christmasInSummer => santa,
+        IslandScene.newYear => party,
+        IslandScene.base || IslandScene.winter => null,
+      };
+}
 
 /// The quokka's head, drawn from the official shapes. Its two colours never
 /// change: paper head, petrol marks, in every theme and season. It always sits
