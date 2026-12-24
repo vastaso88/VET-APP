@@ -12,6 +12,7 @@ from packages.core.application.services.list_events import ListEventsService
 from packages.core.application.services.list_travel_cards import ListTravelCardsService
 from packages.core.application.services.submit_event import SubmitEventService
 from packages.core.domain.travel.cards import load_travel_cards
+from packages.infrastructure.events.submission_events import precheck_submission
 from packages.infrastructure.news.feed_reader import HttpPetNewsFeedReader
 from packages.infrastructure.persistence.in_memory_event_catalog import (
     InMemoryEventCatalogRepository,
@@ -53,7 +54,7 @@ class ContentWiring(ContainerState):
         return InMemoryEventCatalogRepository()
 
     def submit_event_service(self) -> SubmitEventService:
-        return SubmitEventService(self.event_submission_repository())
+        return SubmitEventService(self.event_submission_repository(), precheck_submission)
 
     def event_submission_repository(self) -> EventSubmissionRepository:
         """One per process (the in-memory double must keep its queue)."""

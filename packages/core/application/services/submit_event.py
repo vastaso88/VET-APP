@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import date, timedelta
 
 from pydantic import BaseModel
@@ -40,15 +41,25 @@ class SubmitEventInput(BaseModel):
     venue_name: str | None = None
 
 
+# The pre-check at submission: raises `ValidationError` for a suggestion the moderator could
+# never approve. The rules live with the publishing rules, outside the core
+# (`packages/infrastructure/events/submission_events.precheck_submission`); the container passes
+# them, so the route and the moderator apply the same ones.
+SubmissionPrecheck = Callable[[EventSubmission], None]
+
+
 class SubmitEventService:
     """Puts a user's suggestion in the moderation queue. Nothing reaches the
     public list from here."""
 
-    def __init__(self, repository: EventSubmissionRepository) -> None:
+    def __init__(self, repository: EventSubmissionRepository, precheck: SubmissionPrecheck) -> None:
         self._repository = repository
+        self._precheck = precheck
 
     def execute(self, data: SubmitEventInput) -> EventSubmission:
         submission = build_submission(**data.model_dump())
+        # Before the daily limit: a refused link does not use up one of the three suggestions.
+        self._precheck(submission)
         since = utc_now() - timedelta(days=1)
         if self._repository.count_since(data.owner_id, since) >= MAX_SUBMISSIONS_PER_DAY:
             raise SubmissionLimitReachedError(MAX_SUBMISSIONS_PER_DAY)

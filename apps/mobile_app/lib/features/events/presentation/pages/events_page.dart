@@ -14,6 +14,7 @@ import '../../data/events_repository.dart';
 import '../../domain/event_entry.dart';
 import '../../domain/event_filter.dart';
 import '../event_labels.dart';
+import '../widgets/official_calendars_card.dart';
 import 'submit_event_page.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
@@ -29,6 +30,12 @@ Future<void> _launchExternal(Uri url) async {
   await launchUrl(url, webOnlyWindowName: '_blank');
 }
 
+/// The clubs' calendars open in the browser, outside the app: the app never
+/// loads those sites itself.
+Future<void> _launchOutsideTheApp(Uri url) async {
+  await launchUrl(url, mode: LaunchMode.externalApplication, webOnlyWindowName: '_blank');
+}
+
 /// Sezione "Eventi": elenco di eventi per animali, senza mappa: quelli del
 /// paese, gli internazionali e quelli appena oltre confine.
 /// Si apre sulla finestra "prossimi 30 giorni"; date, regione e tipo sono
@@ -41,12 +48,16 @@ class EventsPage extends StatefulWidget {
     super.key,
     this.repository,
     this.launcher = _launchExternal,
+    this.calendarLauncher = _launchOutsideTheApp,
     this.now = DateTime.now,
   });
 
   /// Iniettabili per i test (nessun backend, nessun browser, data fissa).
   final EventsRepository? repository;
   final EventLinkLauncher launcher;
+
+  /// Opens a club's calendar of «Dove trovare gli eventi».
+  final EventLinkLauncher calendarLauncher;
   final DateTime Function() now;
 
   @override
@@ -288,19 +299,73 @@ class _EventsPageState extends State<EventsPage> {
                     textAlign: visible.isEmpty ? TextAlign.center : TextAlign.start,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Align(
-                    alignment: visible.isEmpty ? Alignment.center : Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _openSuggest,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                      label: Text(context.l10n.eventsSuggestAction),
+                  if (visible.isEmpty) ...[
+                    // The three empty sentences above stay as they are; this one adds the
+                    // way to fill the gap.
+                    Text(
+                      context.l10n.eventsInviteEmptyBody,
+                      style: AppTextStyles.bodySmall,
+                      textAlign: TextAlign.center,
                     ),
-                  ),
+                    Align(child: _SuggestButton(onPressed: _openSuggest)),
+                  ] else
+                    _InviteCard(onSuggest: _openSuggest),
+                  const SizedBox(height: AppSpacing.lg),
+                  OfficialCalendarsCard(onOpen: widget.calendarLauncher),
                 ],
               ),
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _SuggestButton extends StatelessWidget {
+  const _SuggestButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add_circle_outline_rounded),
+      label: Text(context.l10n.eventsSuggestAction),
+    );
+  }
+}
+
+/// Under the list: «Manca un evento?» for every owner, then the same door for
+/// whoever organises one. Both lead to the form; the promise («se tutto
+/// torna») is what the moderation queue keeps.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({required this.onSuggest});
+
+  final VoidCallback onSuggest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('events-invite'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.eventsInviteTitle, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.eventsInviteBody, style: AppTextStyles.bodySmall),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.eventsInviteOrganizerTitle,
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(l10n.eventsInviteOrganizerBody, style: AppTextStyles.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          _SuggestButton(onPressed: onSuggest),
+        ],
       ),
     );
   }

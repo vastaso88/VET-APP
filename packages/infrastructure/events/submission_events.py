@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime
 from typing import Any
 
 from packages.core.domain.events.submission import EventSubmission
-from packages.infrastructure.events.curated_events import CuratedEvent, validate_curated_event
+from packages.core.domain.localized_errors import LocalizedValidationError
+from packages.infrastructure.events.curated_events import (
+    CuratedEvent,
+    CuratedEventError,
+    UnusableSourceError,
+    validate_curated_event,
+)
 
 SUBMISSION_SOURCE_KEY = "user_submission"
 SUBMISSION_LICENSE = (
@@ -66,3 +73,56 @@ def submission_to_curated(
         "status": "published",
     }
     return validate_curated_event(raw, today=checked_on)
+
+
+def precheck_submission(submission: EventSubmission, *, today: date | None = None) -> None:
+    """The pre-check of "Segnala un evento": the same validation the moderator's approval runs
+    (`submission_to_curated`), at once. A link the project can never publish (a social network,
+    Eventbrite, Meetup, a bridge host after the bridge) is refused now, in the language of the
+    request, instead of waiting in the queue for a refusal nobody tells the author about. Any
+    other refusal stays with the moderator, who can fix it (`--slug`, `--source-url`): the user
+    could not, and `build_submission` has already checked what the user typed."""
+    try:
+        submission_to_curated(submission, today=today)
+    except UnusableSourceError as exc:
+        raise LocalizedValidationError("event_link_not_official") from exc
+    except CuratedEventError:
+        return
+
+
+# One overlap of dates in the same place is enough to look twice: a two-day show suggested by
+# its second day is still the same show.
+_HELD_EVENT_FIELDS = ("slug", "title", "source", "city", "country", "starts_on", "ends_on")
+
+
+def held_event_columns() -> str:
+    """The columns of `events` that `already_present` reads (for the moderation script)."""
+    return ",".join(_HELD_EVENT_FIELDS)
+
+
+def already_present(
+    submission: EventSubmission, held: Iterable[Mapping[str, Any]]
+) -> list[Mapping[str, Any]]:
+    """The events we already hold (rows of `events`: FCI, VDH, the bridge, curated files,
+    earlier suggestions) that look like this suggestion: same country, same city (letters
+    only, accents and case aside: "Reggio nell'Emilia" is "reggio-nell-emilia") and dates
+    that overlap. A hint for the moderator ("già presente"), never a refusal: the same city
+    may host two shows on one weekend. Rows without a city or with unreadable dates are
+    skipped; a city written in another language (Milan, Milano) is not recognised."""
+    city = slugify(submission.city)
+    if not city:
+        return []
+    matches: list[Mapping[str, Any]] = []
+    for row in held:
+        if (row.get("country") or "").upper() != submission.country:
+            continue
+        if slugify(str(row.get("city") or "")) != city:
+            continue
+        try:
+            starts_on = date.fromisoformat(str(row.get("starts_on"))[:10])
+            ends_on = date.fromisoformat(str(row.get("ends_on") or row.get("starts_on"))[:10])
+        except ValueError:
+            continue
+        if starts_on <= submission.ends_on and submission.starts_on <= ends_on:
+            matches.append(row)
+    return matches

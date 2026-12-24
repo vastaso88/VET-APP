@@ -4,7 +4,10 @@
     ... moderate_submissions.py approve <id> --link-checked
     ... moderate_submissions.py reject <id> --note "motivo"
 
-`list` shows what waits in the queue. Before `approve`, open the link of the
+`list` shows what waits in the queue; a suggestion whose city and dates match an event
+we already hold (FCI, VDH, the bridge, curated files) is marked «già presente», with the
+event it looks like: a hint, check it before approving a second copy. Before `approve`,
+open the link of the
 suggestion and check date and place on the organizer's own page: the flag
 `--link-checked` is how you say you did. A link to a social network or an
 aggregator is refused by the project rules; pass the organizer's page with
@@ -22,7 +25,7 @@ import argparse
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from supabase import Client
@@ -43,6 +46,8 @@ from packages.infrastructure.events.curated_events import (  # noqa: E402
 from packages.infrastructure.events.submission_events import (  # noqa: E402
     SUBMISSION_LICENSE,
     SUBMISSION_SOURCE_KEY,
+    already_present,
+    held_event_columns,
     submission_to_curated,
 )
 from packages.infrastructure.persistence.supabase.supabase_event_submissions import (  # noqa: E402
@@ -80,7 +85,7 @@ def main() -> int:
     repository = SupabaseEventSubmissionRepository(client)
     try:
         if args.command == "list":
-            return _list(repository)
+            return _list(client, repository)
         submission = repository.get(args.id)
         if submission is None or submission.status != "pending":
             print("Nessuna segnalazione in attesa con questo id.", file=sys.stderr)
@@ -98,7 +103,28 @@ def main() -> int:
         raise
 
 
-def _list(repository: SupabaseEventSubmissionRepository) -> int:
+def _held_events(client: Client, submission: EventSubmission) -> list[dict[str, Any]]:
+    """The rows of `events` whose dates overlap the suggestion's, in its country."""
+    response = (
+        client.table("events")
+        .select(held_event_columns())
+        .eq("country", submission.country)
+        .lte("starts_on", submission.ends_on.isoformat())
+        .gte("ends_on", submission.starts_on.isoformat())
+        .execute()
+    )
+    return list(response.data or [])
+
+
+def _already_present_lines(client: Client, submission: EventSubmission) -> list[str]:
+    return [
+        f"  GIÀ PRESENTE? {row.get('title')} ({row.get('source')}, {row.get('slug')}), "
+        f"{row.get('starts_on')} -> {row.get('ends_on')}, {row.get('city')}"
+        for row in already_present(submission, _held_events(client, submission))
+    ]
+
+
+def _list(client: Client, repository: SupabaseEventSubmissionRepository) -> int:
     pending = repository.list_pending()
     if not pending:
         print("Nessuna segnalazione in attesa.")
@@ -110,6 +136,8 @@ def _list(repository: SupabaseEventSubmissionRepository) -> int:
             f"  {item.starts_on} -> {item.ends_on}, {place}, {item.country}"
             f"{', ' + item.venue_name if item.venue_name else ''}\n  {item.source_url}"
         )
+        for line in _already_present_lines(client, item):
+            print(line)
     print(f"\n{len(pending)} in attesa.")
     return 0
 
@@ -120,6 +148,8 @@ def _approve(
     submission: EventSubmission,
     args: argparse.Namespace,
 ) -> int:
+    for line in _already_present_lines(client, submission):
+        print(line, file=sys.stderr)
     if not args.link_checked:
         print(
             f"Apri {submission.source_url} e controlla data e luogo sul sito "

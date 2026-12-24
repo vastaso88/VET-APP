@@ -76,6 +76,61 @@ void main() {
     await initializeDateFormatting('it_IT');
   });
 
+  testWidgets('under a list: the invitation to suggest an event, for owners and organisers',
+      (tester) async {
+    await _pump(
+      tester,
+      _FakeRepository((_, __) async => EventsLoadResult(events: [_event('a', 'Petsfestival')])),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(EventsPage));
+
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('events-invite')), 200);
+    expect(find.text(context.l10n.eventsInviteTitle), findsOneWidget);
+    expect(find.text(context.l10n.eventsInviteOrganizerTitle), findsOneWidget);
+    expect(find.text(context.l10n.eventsInviteEmptyBody), findsNothing);
+    expect(find.text(context.l10n.eventsSuggestAction), findsOneWidget);
+  });
+
+  testWidgets('an empty list keeps its sentence and adds one to suggest an event',
+      (tester) async {
+    await _pump(tester, _FakeRepository((_, __) async => const EventsLoadResult(events: [])));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(EventsPage));
+
+    expect(find.text('Nessun evento nei prossimi 30 giorni'), findsOneWidget);
+    expect(find.text(context.l10n.eventsInviteEmptyBody), findsOneWidget);
+    expect(find.byKey(const ValueKey('events-invite')), findsNothing);
+  });
+
+  testWidgets('the official calendars open with their own launcher, not the cards\'',
+      (tester) async {
+    final cards = <Uri>[];
+    final calendars = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: EventsPage(
+          repository: _FakeRepository((_, __) async => const EventsLoadResult(events: [])),
+          now: () => DateTime(2026, 10, 4, 15),
+          launcher: (url) async => cards.add(url),
+          calendarLauncher: (url) async => calendars.add(url),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('ENCI'), 200);
+    await tester.ensureVisible(find.text('ENCI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ENCI'));
+    await tester.pump();
+
+    expect(calendars, [
+      Uri.parse('https://www.enci.it/manifestazioni-ed-eventi/calendario-esposizioni'),
+    ]);
+    expect(cards, isEmpty);
+  });
+
   testWidgets('with no event the notes and the way to suggest one are all centred',
       (tester) async {
     await _pump(tester, _FakeRepository((_, __) async => const EventsLoadResult(events: [])));

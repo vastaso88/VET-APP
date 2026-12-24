@@ -71,3 +71,21 @@ def test_a_country_longer_than_its_code_is_refused_before_the_service() -> None:
     response = TestClient(app).post("/events/submissions", json=_body(country="Francia"))
 
     assert response.status_code == 422
+
+
+def test_a_social_link_is_refused_at_once_in_the_language_of_the_app() -> None:
+    client = TestClient(app)
+    repository = get_container().event_submission_repository()
+    before = len(repository.list_pending())
+
+    response = client.post(
+        "/events/submissions",
+        json=_body(source_url="https://www.facebook.com/events/123"),
+        headers={"Accept-Language": "en"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["code"] == "event_link_not_official"
+    assert "Eventbrite" in response.json()["message"]
+    assert "organizer" in response.json()["message"]
+    assert len(repository.list_pending()) == before

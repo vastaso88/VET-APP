@@ -2842,13 +2842,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other':
-            'Si el microchip de $name estaba inscrito en un registro de animales de compañía, normalmente hay que comunicar el fallecimiento: tu veterinario o el organismo que lleva el registro en tu país (en Italia, la ASL o el ayuntamiento) te dirán cómo y en qué plazo.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other':
+          'Si el microchip de $name estaba inscrito en un registro de animales de compañía, normalmente hay que comunicar el fallecimiento: tu veterinario o el organismo que lleva el registro en tu país (en Italia, la ASL o el ayuntamiento) te dirán cómo y en qué plazo.',
+    });
     return '$_temp0';
   }
 
@@ -2874,13 +2871,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'female': '¿La has movido por error? Devolver a Animales',
-        'other': '¿Lo has movido por error? Devolver a Animales',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'female': '¿La has movido por error? Devolver a Animales',
+      'other': '¿Lo has movido por error? Devolver a Animales',
+    });
     return '$_temp0';
   }
 
@@ -4043,6 +4037,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get eventsSuggestError =>
       'No pude enviar la sugerencia. Inténtalo más tarde.';
+
+  @override
+  String get eventsInviteTitle => '¿Falta un evento?';
+
+  @override
+  String get eventsInviteBody =>
+      'Si conoces una feria, una concentración o un curso para quien tiene un animal y no lo encuentras aquí, sugiérelo. Comprobamos la fecha y el lugar en la página del organizador y, si todo cuadra, lo publicamos.';
+
+  @override
+  String get eventsInviteOrganizerTitle => '¿Organizas un evento?';
+
+  @override
+  String get eventsInviteOrganizerBody =>
+      'Sugiérelo aquí: hacen falta el nombre, el tipo, las fechas, la ciudad y el enlace a la página del evento en tu sitio web. Solo información sobre el evento, ningún dato personal. Lo comprobamos en tu página y, si todo cuadra, lo publicamos.';
+
+  @override
+  String get eventsInviteEmptyBody =>
+      '¿Conoces alguno? Sugiérelo: lo añadimos después de comprobarlo.';
+
+  @override
+  String get eventsCalendarsTitle => 'Dónde encontrar eventos';
+
+  @override
+  String get eventsCalendarsIntro =>
+      'Los calendarios oficiales de las entidades caninas y felinas. Se abren en el navegador, fuera de la app.';
+
+  @override
+  String get eventsCalendarsHomeOnly => 'Página principal';
 
   @override
   String get eventsLoadError =>

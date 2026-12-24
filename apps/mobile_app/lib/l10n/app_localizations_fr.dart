@@ -2864,13 +2864,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialPageChipNote(String name, String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'other':
-            'Si la puce de $name était enregistrée dans un fichier des animaux de compagnie, le décès doit en général être déclaré : votre vétérinaire ou l\'organisme qui tient le fichier dans votre pays (en Italie, l\'ASL ou la commune) vous dira comment et dans quel délai.',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'other':
+          'Si la puce de $name était enregistrée dans un fichier des animaux de compagnie, le décès doit en général être déclaré : votre vétérinaire ou l\'organisme qui tient le fichier dans votre pays (en Italie, l\'ASL ou la commune) vous dira comment et dans quel délai.',
+    });
     return '$_temp0';
   }
 
@@ -2896,13 +2893,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialRestoreShortcut(String sex) {
-    String _temp0 = intl.Intl.selectLogic(
-      sex,
-      {
-        'female': 'Déplacée par erreur ? Remettre dans Animaux',
-        'other': 'Déplacé par erreur ? Remettre dans Animaux',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(sex, {
+      'female': 'Déplacée par erreur ? Remettre dans Animaux',
+      'other': 'Déplacé par erreur ? Remettre dans Animaux',
+    });
     return '$_temp0';
   }
 
@@ -4074,6 +4068,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get eventsSuggestError =>
       'Je n\'ai pas pu envoyer le signalement. Réessayez plus tard.';
+
+  @override
+  String get eventsInviteTitle => 'Il manque un événement ?';
+
+  @override
+  String get eventsInviteBody =>
+      'Si vous connaissez un salon, un rassemblement ou un cours pour les personnes qui ont un animal et que vous ne le trouvez pas ici, signalez-le. Nous vérifions la date et le lieu sur la page de l\'organisateur et, si tout concorde, nous le publions.';
+
+  @override
+  String get eventsInviteOrganizerTitle => 'Vous organisez un événement ?';
+
+  @override
+  String get eventsInviteOrganizerBody =>
+      'Signalez-le ici : il faut le nom, le type, les dates, la ville et le lien vers la page de l\'événement sur votre site. Uniquement des informations sur l\'événement, aucune donnée personnelle. Nous le vérifions sur votre page et, si tout concorde, nous le publions.';
+
+  @override
+  String get eventsInviteEmptyBody =>
+      'Vous en connaissez un ? Signalez-le : nous l\'ajoutons après l\'avoir vérifié.';
+
+  @override
+  String get eventsCalendarsTitle => 'Où trouver des événements';
+
+  @override
+  String get eventsCalendarsIntro =>
+      'Les calendriers officiels des organismes canins et félins. Ils s\'ouvrent dans le navigateur, en dehors de l\'application.';
+
+  @override
+  String get eventsCalendarsHomeOnly => 'Page d\'accueil';
 
   @override
   String get eventsLoadError =>

@@ -66,7 +66,7 @@ import 'app_localizations_it.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -89,11 +89,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +101,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('es'),
     Locale('fr'),
-    Locale('it')
+    Locale('it'),
   ];
 
   /// No description provided for @petsConsentFullText.
@@ -6649,6 +6649,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non sono riuscito a inviare la segnalazione. Riprova più tardi.'**
   String get eventsSuggestError;
+
+  /// No description provided for @eventsInviteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Manca un evento?'**
+  String get eventsInviteTitle;
+
+  /// No description provided for @eventsInviteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Se conosci una fiera, un raduno o un corso per chi ha un animale e non lo trovi qui, segnalalo. Controlliamo data e luogo sulla pagina dell\'organizzatore e, se tutto torna, lo pubblichiamo.'**
+  String get eventsInviteBody;
+
+  /// No description provided for @eventsInviteOrganizerTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Organizzi un evento?'**
+  String get eventsInviteOrganizerTitle;
+
+  /// No description provided for @eventsInviteOrganizerBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnalalo qui: servono il nome, il tipo, le date, la città e il link alla pagina dell\'evento sul tuo sito. Solo informazioni sull\'evento, nessun dato personale. Lo controlliamo sulla tua pagina e, se tutto torna, lo pubblichiamo.'**
+  String get eventsInviteOrganizerBody;
+
+  /// No description provided for @eventsInviteEmptyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ne conosci uno? Segnalalo: lo aggiungiamo dopo averlo controllato.'**
+  String get eventsInviteEmptyBody;
+
+  /// No description provided for @eventsCalendarsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove trovare gli eventi'**
+  String get eventsCalendarsTitle;
+
+  /// No description provided for @eventsCalendarsIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'I calendari ufficiali degli enti cinofili e felini. Si aprono nel browser, fuori dall\'app.'**
+  String get eventsCalendarsIntro;
+
+  /// No description provided for @eventsCalendarsHomeOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Sito principale'**
+  String get eventsCalendarsHomeOnly;
 
   /// No description provided for @eventsLoadError.
   ///
@@ -13608,8 +13656,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }
