@@ -120,6 +120,10 @@ class AppTheme {
       textStyle: AppTextStyles.button,
     );
 
+    final dark = p.brightness == Brightness.dark;
+    final noticeGround = dark ? p.surfaceElevated : p.text;
+    final noticeText = dark ? p.text : p.background;
+
     return base.copyWith(
       // Apple's own slide (with its swipe back) stays on Apple devices.
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -284,6 +288,19 @@ class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xxl)),
         ),
         dragHandleColor: p.borderStrong,
+      ),
+      // Off the edges, above the bar of the tabs. It can still lie over a page's
+      // own button at the bottom: the cross (or a swipe) takes it away at once.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true,
+        // Dark in both themes: the sun yellow of «Annulla» reads on it.
+        backgroundColor: noticeGround,
+        contentTextStyle: bodySmall.copyWith(color: noticeText),
+        actionTextColor: p.sun,
+        closeIconColor: noticeText,
+        insetPadding: const EdgeInsets.all(AppSpacing.md),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.background,

@@ -1203,7 +1203,7 @@
       }
     }
   },
-  "petsEditFormTitle": "Profile draft",
+  "petsEditFormTitle": "Profile",
   "petsEditSubmit": "Save changes",
   "petsEditUnsyncedSnack": "Changes saved on this phone but not on the server. Open the profile and tap Retry.",
   "petsEditDeleteTitle": "Remove this profile?",
@@ -2394,6 +2394,10 @@
   "eventsPickRegionTitle": "Region",
   "eventsPickTypeTitle": "Event type",
   "eventsPickDatesHelp": "Choose a period",
+  "eventsPeriodToday": "Today",
+  "eventsPeriodWeekend": "This weekend",
+  "eventsPeriodMonth": "This month",
+  "eventsPeriodCustom": "Choose the dates",
   "eventsPickDatesSave": "Apply",
   "eventsStatusCancelled": "Cancelled",
   "eventsStatusPostponed": "Postponed",
@@ -2737,6 +2741,7 @@
   },
   "remindersTitle": "Reminders",
   "remindersChoosePet": "Which animal is it for?",
+  "remindersChoosePetForNew": "New reminder: for whom?",
   "remindersNeedPetFirst": "Add an animal first: every reminder belongs to one of them.",
   "remindersLoadingTitle": "Loading reminders",
   "remindersSyncErrorTitle": "Reminder synchronization failed.",
@@ -2925,7 +2930,7 @@
   "settingsConsentPrivacy": "Privacy policy",
   "settingsConsentMarketingEmail": "Marketing emails: news and tips from Quokka",
   "settingsConsentAnalytics": "Usage analytics",
-  "settingsConsentAccepted": "Accepted v{version} on {date}",
+  "settingsConsentAccepted": "Accepted {version} on {date}",
   "@settingsConsentAccepted": {
     "placeholders": {
       "version": {

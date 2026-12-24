@@ -56,4 +56,16 @@ void main() {
       expect(field.suffixStyle!.color, isNot(field.hintStyle!.color));
     });
   }
+
+  test('a short notice floats off the bottom edge and reads in both themes', () {
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final notice = theme.snackBarTheme;
+      expect(notice.behavior, SnackBarBehavior.floating);
+      // One touch frees the button it may lie over.
+      expect(notice.showCloseIcon, isTrue);
+      final ground = notice.backgroundColor!;
+      expect(_contrast(notice.contentTextStyle!.color!, ground), greaterThanOrEqualTo(4.5));
+      expect(_contrast(notice.actionTextColor!, ground), greaterThanOrEqualTo(4.5));
+    }
+  });
 }

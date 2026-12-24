@@ -34,6 +34,7 @@ class ChatComposer extends StatefulWidget {
     this.allowEmptySend = false,
     this.draftKey,
     this.controller,
+    this.oneRow = false,
   });
 
   final String hintText;
@@ -68,6 +69,9 @@ class ChatComposer extends StatefulWidget {
   /// The text of the field, when the page writes in it too (the example
   /// questions of an empty chat); the page then disposes it.
   final TextEditingController? controller;
+
+  /// The field and its buttons on one row also with the keyboard closed.
+  final bool oneRow;
 
   static String get listeningText => appL10n.chatListeningText;
   static String get transcribingText => appL10n.chatTranscribingText;
@@ -224,7 +228,7 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
 
     // Keyboard open: the room under the list is short, so the field and its buttons share
     // one row (the field still grows as the owner writes).
-    final compact = ChatCompactScope.of(context);
+    final compact = widget.oneRow || ChatCompactScope.of(context);
 
     final addButton = _ComposerIconButton(
                 icon: Icons.add_rounded,

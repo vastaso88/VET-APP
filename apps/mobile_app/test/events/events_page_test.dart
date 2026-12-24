@@ -105,6 +105,30 @@ void main() {
     expect(find.byKey(const ValueKey('events-invite')), findsNothing);
   });
 
+  testWidgets('the period in two taps: today, this weekend, this month or the calendar',
+      (tester) async {
+    final repository = _FakeRepository((_, __) async => const EventsLoadResult(events: []));
+    await _pump(tester, repository);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Prossimi 30 giorni'));
+    await tester.pumpAndSettle();
+    for (final choice in ['Oggi', 'Questo fine settimana', 'Questo mese', 'Scegli le date']) {
+      expect(find.text(choice), findsOneWidget);
+    }
+    await tester.tap(find.text('Questo mese'));
+    await tester.pumpAndSettle();
+    // The chip says it, and only those days are asked for.
+    expect(find.text('Questo mese'), findsOneWidget);
+    expect(repository.calls.last, (DateTime(2026, 10, 4), DateTime(2026, 10, 31)));
+
+    await tester.tap(find.text('Questo mese'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scegli le date'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DateRangePickerDialog), findsOneWidget);
+  });
+
   testWidgets('the official calendars open with their own launcher, not the cards\'',
       (tester) async {
     final cards = <Uri>[];

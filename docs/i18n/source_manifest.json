@@ -4446,12 +4446,12 @@
     }
   },
   "ui:petsEditFormTitle": {
-    "source": "e3cf251df21242ddefcdac7abb4087b4bf2ed04fb2dce95e733f4c685b5c6b6c",
+    "source": "749679ba63de58d7ddae8849b8d41e67943d6c305a951f90011c6f5569e35ae5",
     "targets": {
-      "en": "d47229fb1a7faa7bf8bb395130f3174798397eaf88d59227fc5c79af7f426f7f",
-      "es": "860dddde27b738226b039faaf72f091e3ffba265a67e6fe49afb69000abac86e",
-      "de": "f363f7ab906c6519a8d5721719a0cfc8623b9e718d2a857759e119b737eba9b2",
-      "fr": "c79e019e0faad4385a8354b302794e4e7ef934b5ab72acaf78aa99f643e81a2a"
+      "en": "96ad4bd0f7baa40ec66761916d27b27c4a580c612e562d2e80648e68afe2fff7",
+      "es": "2201b206ad2a4c561cefc35a84ead3a5ce7f3147dcd4348a550324148a480de7",
+      "de": "d1bebceb4c8ca1aeab919a691e9928a0f235741cd53a22410d7298cb0d46f9e0",
+      "fr": "d1bebceb4c8ca1aeab919a691e9928a0f235741cd53a22410d7298cb0d46f9e0"
     }
   },
   "ui:petsEditSubmit": {
@@ -10350,12 +10350,12 @@
     }
   },
   "ui:settingsConsentAccepted": {
-    "source": "442d82c224ea4e296d90807fb9177be6ef44c04ea1f76716d841e025030d36d7",
+    "source": "a91811e4fb4171a3ac9d08e8aa69ccd38b1c3bb717db7983deeeef061aa74070",
     "targets": {
-      "en": "6fdb6b3d440b64f79d16d895995cf268e25a64b3373693df94d3f33befd75c99",
-      "es": "2f8adee99581afa9aac66b3eb310533b9cc46d1a549c962969c527441d8bc5c1",
-      "de": "4a6a44e56d5a4568832dfef3a124310eefccb580712462a26d72484d24913d49",
-      "fr": "bd08b01acb98e354f0c19e2d50f22c1c07e82d49cbc9df5596846fa974ec972d"
+      "en": "a67f67e62d61e24f9f1db2ba81ff05270fc7138fb3a8ed40983438171fb6f439",
+      "es": "d4d95d74a5c3736ad6fdb62beedd9b130b673f651cb118f0c336ccd6bb8f65ae",
+      "de": "6fc89998a5771fe6866a67ddc76fdab990444c3a0ba3d5b2d7598355d5998d22",
+      "fr": "a5cdedc55fdc9df14d4b64b9031ee4dd8785361f9023b38741e6181f6b1b82a4"
     }
   },
   "ui:settingsConsentToConfirm": {
@@ -21597,6 +21597,51 @@
       "es": "f8f77e0f5af37146dced24dd446c3dde724b97ad107a1021af0954105f8d3e0e",
       "de": "f9f0ff00de632b34948aea36347e231671b492262dd2f63c6f8e06424ea6705c",
       "fr": "6472d5cf866b62c1f5f95e3ab41607d17979a41502dc4f42ecad10d5db6ca1e1"
+    }
+  },
+  "ui:eventsPeriodToday": {
+    "source": "56236cac18abff701677beca494ceeb4e0844866aa2892f60ebf19a2e52718e8",
+    "targets": {
+      "en": "5397d8be1e29249b78a1dad485a7dfc8cf9cbf685f8f7084a1dea271ab8dcd67",
+      "es": "9992e21b78c60aee4cb26aae375b6fda1ea4ff800e9e0769741ec6cf039ce30b",
+      "de": "45abc7b67e111709a41f4e9218709d33d881904b08997631b8106bf23892d304",
+      "fr": "bb918eb8349311d90c984102cc4b81c71935a7a6cb602973b202f149aa900214"
+    }
+  },
+  "ui:eventsPeriodWeekend": {
+    "source": "f447c604de14a42ab9a78268f8323255202181cc43937533f6eeaa2f0a0b0d89",
+    "targets": {
+      "en": "6188253b9365b32177593ecc8c573a845a5322e9c49aae298aab5f3aaf9b3297",
+      "es": "47c872a4bce38b9c7571fa131d7afad86dbdfafedfef0d446f73507490106185",
+      "de": "cf6d42ac1cff4902a9e5626f32419363442255895552ed825a2e836b7f62e067",
+      "fr": "338fe36739a1dc5338188170801e93aa6a4ebd051defb7685ea2b7328b24bad3"
+    }
+  },
+  "ui:eventsPeriodMonth": {
+    "source": "e4451d798f5263d762e1400d9c9cbb77e6568be49238c9376a096786df60a204",
+    "targets": {
+      "en": "8ea48fc41f56dd7aa6bdbffb308af02a07024d4474ce0537aaa4ea245113d5ed",
+      "es": "a4f1fa4a6375e9910e24af1900c7453dff8423a751fcf42087221d0cf899b807",
+      "de": "9f503a66ecc39bc53b35e60622b11f5c6ddfcd5c925aba04d581f966c984dcf5",
+      "fr": "e14a2468b7ea4e085a803c2965828d0abf75998d6d69445acfd202cb533bd958"
+    }
+  },
+  "ui:eventsPeriodCustom": {
+    "source": "ecb3f2f52ad155189bf69e2d544b2c2b099665b0102d022ec242883f6d4bd72e",
+    "targets": {
+      "en": "c6f574d583eedb7dff2344a98303eaa1eb41d1739e3fea17576093df33a7db41",
+      "es": "e3ded718c2904946c218d2b9b0d2ff503c866143e5a32b3b9d46e8071a623138",
+      "de": "c0ffd4c4d10f282fbee877ee2f51aae8e093c45dc68e6756dd1280f80cc3bd67",
+      "fr": "5bf7e19ebbb2a9174c5cb6fac8f2f763f0c2c45d1fd3b9faa81499be29b2fd7d"
+    }
+  },
+  "ui:remindersChoosePetForNew": {
+    "source": "971d4e7b5a7a0b845d280604b011bfb7e7f003355398d777a30ca120273c951a",
+    "targets": {
+      "en": "e6b222177208717f0068c7f09148f6c436db41000fe9238bd9eae2587bf9e4bb",
+      "es": "7b814c216e37478e2e3c1422011976d28ba8601cb29611c8cf114304b015fc41",
+      "de": "d0fc9dbda3c9b5f7fdc21c5fb39f2f6ec34e50f756c65357ccf866a61b58395a",
+      "fr": "94fe93b54f07bae8499649d8f3e17a4a0ec56d2cbf856e3c5e8e290216423b39"
     }
   }
 }

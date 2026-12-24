@@ -4,6 +4,26 @@ import 'event_entry.dart';
 /// Finestra predefinita della sezione: da oggi ai prossimi 30 giorni.
 const int defaultEventWindowDays = 30;
 
+/// The periods offered at one tap, and the dates picked in the calendar.
+enum EventPeriod { next30Days, today, weekend, month, custom }
+
+/// First and last day (included) of [period] seen from [today]; null for the
+/// dates picked by hand. The weekend is the one under way on Saturday and
+/// Sunday, the coming one on the other days; the month goes to its last day.
+({DateTime from, DateTime to})? eventPeriodDays(EventPeriod period, DateTime today) {
+  final day = dayOnly(today);
+  DateTime plus(int days) => DateTime(day.year, day.month, day.day + days);
+  return switch (period) {
+    EventPeriod.next30Days => (from: day, to: plus(defaultEventWindowDays)),
+    EventPeriod.today => (from: day, to: day),
+    EventPeriod.weekend => day.weekday == DateTime.sunday
+        ? (from: day, to: day)
+        : (from: plus(DateTime.saturday - day.weekday), to: plus(DateTime.sunday - day.weekday)),
+    EventPeriod.month => (from: day, to: DateTime(day.year, day.month + 1, 0)),
+    EventPeriod.custom => null,
+  };
+}
+
 /// Filtri scelti dall'utente. `from`/`to` sono giorni inclusi. Regione e tipo
 /// sono opzionali (null = tutti).
 class EventFilter {

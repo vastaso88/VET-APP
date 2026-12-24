@@ -333,6 +333,9 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
         final failed = _store.lastUserMessage(widget.conversationId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // With «Riprova» it would stay over the writing field until touched.
+            persist: false,
+            duration: const Duration(seconds: 10),
             content: Text(error.message),
             action: isLimitReached
                 ? null
@@ -415,6 +418,9 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
         final edited = _store.lastUserMessage(widget.conversationId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            // With «Riprova» it would stay over the writing field until touched.
+            persist: false,
+            duration: const Duration(seconds: 10),
             content: Text(error.message),
             action: canRetry
                 ? SnackBarAction(
@@ -700,6 +706,8 @@ class _SuccessConversationView extends StatelessWidget {
                         // after an upgrade or the reset.
                         if (!closedByLimit) UsageNudge(refreshKey: conversation.messages.length),
                         ChatComposer(
+                          // Once there is something to read, the reading gets the room.
+                          oneRow: conversation.messages.isNotEmpty,
                           hintText: context.l10n.chatComposerHint(conversation.petName),
                           petName: conversation.petName,
                           petId: conversation.petId,

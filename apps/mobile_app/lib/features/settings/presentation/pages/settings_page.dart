@@ -57,9 +57,7 @@ import '../../../auth/presentation/pages/legal_text_page.dart';
 import '../../../auth/data/legal_site_pages.dart';
 import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
-import 'location_picker_page.dart';
 import '../../../../l10n/regional_defaults.dart';
-import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -594,36 +592,32 @@ class _SettingsPageState extends State<SettingsPage> {
                   onTap: _openProfile,
                 ),
                 ),
-                CollapsibleSection(
-                  sectionId: 'abbonamento',
-                  expanded: _openSection == 'abbonamento',
-                  onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionSubscription,
-                  children: [
-                    ListenableBuilder(
-                      listenable: BillingDemoStore.instance,
-                      builder: (context, _) => _Row(
-                        icon: Icons.workspace_premium_outlined,
-                        iconColor: AppColors.text,
-                        title: context.l10n.settingsSubscriptionAndPayments,
-                        trailingText: BillingDemoStore.instance.isTestPeriod
-                            ? context.l10n.billingTestPeriodShort(
-                                BillingDemoStore
-                                        .instance.currentPlan?.displayName ??
-                                    '',
-                              )
-                            : BillingDemoStore.instance.isOnTrial
-                                ? context.l10n.settingsTrialExpiresOn(
-                                    _numericDate(
-                                        BillingDemoStore.instance.trialEndsAt!),
-                                  )
-                                : BillingDemoStore
-                                        .instance.currentPlan?.displayName ??
-                                    context.l10n.billingNoPlanName,
-                        onTap: _openBilling,
-                      ),
+                // One tap: the page itself, not a section with one row in it.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: ListenableBuilder(
+                    listenable: BillingDemoStore.instance,
+                    builder: (context, _) => _Row(
+                      icon: Icons.workspace_premium_outlined,
+                      iconColor: AppColors.text,
+                      title: context.l10n.settingsSubscriptionAndPayments,
+                      trailingText: BillingDemoStore.instance.isTestPeriod
+                          ? context.l10n.billingTestPeriodShort(
+                              BillingDemoStore
+                                      .instance.currentPlan?.displayName ??
+                                  '',
+                            )
+                          : BillingDemoStore.instance.isOnTrial
+                              ? context.l10n.settingsTrialExpiresOn(
+                                  _numericDate(
+                                      BillingDemoStore.instance.trialEndsAt!),
+                                )
+                              : BillingDemoStore
+                                      .instance.currentPlan?.displayName ??
+                                  context.l10n.billingNoPlanName,
+                      onTap: _openBilling,
                     ),
-                  ],
+                  ),
                 ),
                 CollapsibleSection(
                   sectionId: 'notifiche',

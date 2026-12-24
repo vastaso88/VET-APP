@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsEditFormTitle.
   ///
   /// In it, this message translates to:
-  /// **'Bozza profilo'**
+  /// **'Profilo'**
   String get petsEditFormTitle;
 
   /// No description provided for @petsEditSubmit.
@@ -6308,6 +6308,30 @@ abstract class AppLocalizations {
   /// **'Scegli il periodo'**
   String get eventsPickDatesHelp;
 
+  /// No description provided for @eventsPeriodToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get eventsPeriodToday;
+
+  /// No description provided for @eventsPeriodWeekend.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo fine settimana'**
+  String get eventsPeriodWeekend;
+
+  /// No description provided for @eventsPeriodMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese'**
+  String get eventsPeriodMonth;
+
+  /// No description provided for @eventsPeriodCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli le date'**
+  String get eventsPeriodCustom;
+
   /// No description provided for @eventsPickDatesSave.
   ///
   /// In it, this message translates to:
@@ -7166,6 +7190,12 @@ abstract class AppLocalizations {
   /// **'Per quale animale?'**
   String get remindersChoosePet;
 
+  /// No description provided for @remindersChoosePetForNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo promemoria: per chi?'**
+  String get remindersChoosePetForNew;
+
   /// No description provided for @remindersNeedPetFirst.
   ///
   /// In it, this message translates to:
@@ -7967,7 +7997,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsConsentAccepted.
   ///
   /// In it, this message translates to:
-  /// **'Accettati v{version} il {date}'**
+  /// **'Accettati {version} il {date}'**
   String settingsConsentAccepted(String version, String date);
 
   /// No description provided for @settingsConsentToConfirm.

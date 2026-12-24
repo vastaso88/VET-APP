@@ -25,7 +25,13 @@ Future<void> openReminderCreate(
         .showSnackBar(SnackBar(content: Text(context.l10n.remindersNeedPetFirst)));
     return;
   }
-  final pet = pets.length == 1 ? pets.single : await showPetPicker(context, pets);
+  final pet = pets.length == 1
+      ? pets.single
+      : await showPetPicker(
+          context,
+          pets,
+          title: context.l10n.remindersChoosePetForNew,
+        );
   if (pet == null || !context.mounted) return;
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(

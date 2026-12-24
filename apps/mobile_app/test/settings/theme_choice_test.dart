@@ -108,4 +108,19 @@ void main() {
     expect(store.mode, ThemeMode.dark);
     expect(AppColors.isDark, isTrue);
   });
+
+  testWidgets('Abbonamento e pagamenti is there without opening a section', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('it'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SettingsPage(),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Abbonamento e pagamenti').hitTestable(), findsOneWidget);
+  });
 }

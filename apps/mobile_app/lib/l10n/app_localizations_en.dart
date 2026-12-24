@@ -2065,7 +2065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get petsEditFormTitle => 'Profile draft';
+  String get petsEditFormTitle => 'Profile';
 
   @override
   String get petsEditSubmit => 'Save changes';
@@ -3799,6 +3799,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsPickDatesHelp => 'Choose a period';
 
   @override
+  String get eventsPeriodToday => 'Today';
+
+  @override
+  String get eventsPeriodWeekend => 'This weekend';
+
+  @override
+  String get eventsPeriodMonth => 'This month';
+
+  @override
+  String get eventsPeriodCustom => 'Choose the dates';
+
+  @override
   String get eventsPickDatesSave => 'Apply';
 
   @override
@@ -4320,6 +4332,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersChoosePet => 'Which animal is it for?';
 
   @override
+  String get remindersChoosePetForNew => 'New reminder: for whom?';
+
+  @override
   String get remindersNeedPetFirst =>
       'Add an animal first: every reminder belongs to one of them.';
 
@@ -4760,7 +4775,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsConsentAccepted(String version, String date) {
-    return 'Accepted v$version on $date';
+    return 'Accepted $version on $date';
   }
 
   @override
