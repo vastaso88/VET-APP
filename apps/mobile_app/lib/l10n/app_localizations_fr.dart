@@ -294,10 +294,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La politique de confidentialité complète est en cours de finalisation et sera bientôt disponible ici, avec la possibilité de la télécharger. En attendant, en bref : une partie de vos données (questions et texte des documents joints) est envoyée à des fournisseurs d\'intelligence artificielle qui traitent les données aux États-Unis. Vous pouvez demander l\'accès, la rectification, la suppression ou une copie de vos données depuis Paramètres → Nous contacter, les télécharger depuis Paramètres → Compte → Télécharger mes données ou supprimer votre compte. Vous pouvez aussi déposer une réclamation auprès de l\'autorité de protection des données de votre pays (en Italie, le Garante).';
 
   @override
-  String get authHubTitle => 'Quokka : comprendre votre animal';
+  String get authHubTitle => 'Comprendre votre animal';
 
   @override
-  String get authHubCreateAccount => 'Nouveau compte';
+  String get authHubCreateAccount => 'Créer un compte';
 
   @override
   String get authDeviceLimitNotice =>

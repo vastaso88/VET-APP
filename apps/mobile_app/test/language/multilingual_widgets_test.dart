@@ -84,7 +84,10 @@ void main() {
         expect(
             find.descendant(
                 of: find.byType(LanguageSelector),
-                matching: find.text(LanguageStore.instance.variant.flag)),
+                // On the petrol of the access pages a globe and the name, no flag.
+                matching: find.text(entry.key == 'settings'
+                    ? LanguageStore.instance.variant.flag
+                    : LanguageStore.instance.variant.nativeName.split(' (').first)),
             findsOneWidget);
         await tester.tap(find.byType(LanguageSelector));
         await tester.pumpAndSettle();

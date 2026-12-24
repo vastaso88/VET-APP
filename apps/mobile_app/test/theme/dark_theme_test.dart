@@ -58,6 +58,9 @@ const _fixedColours = <String, Map<String, String>>{
   },
   // The brand ground: the quokka is always paper on petrol.
   r'AppColors\.brand(Deep|Paper)\b': {
+    'lib/features/auth/presentation/pages/auth_placeholder_page.dart': 'first page, on the petrol of the splash',
+    'lib/features/auth/presentation/widgets/auth_widgets.dart': 'the same petrol over the access forms',
+    'lib/features/language/presentation/widgets/language_selector.dart': 'paper on that petrol',
     'lib/app/splash/splash_page.dart': 'opening screen, same as the native splash',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',
     'lib/features/home/presentation/widgets/home_ask_quokka_band.dart': 'paper on the petrol pill',

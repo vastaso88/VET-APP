@@ -55,6 +55,7 @@ class IslandLandscape extends StatelessWidget {
     this.decorated = false,
     this.leftShore = true,
     this.sky,
+    this.far,
     this.scene,
   });
 
@@ -82,6 +83,9 @@ class IslandLandscape extends StatelessWidget {
   /// In place of the scene's sky (the petrol of the opening page).
   final Color? sky;
 
+  /// In place of the far island of the neutral scene, when [sky] is dark.
+  final Color? far;
+
   /// The scene in use when null.
   final ScenePalette? scene;
 
@@ -102,6 +106,7 @@ class IslandLandscape extends StatelessWidget {
                 decorated: decorated,
                 leftShore: leftShore,
                 sky: sky,
+                far: far,
               ),
             ),
           ),
@@ -137,6 +142,7 @@ class _LandscapePainter extends CustomPainter {
     required this.decorated,
     required this.leftShore,
     required this.sky,
+    required this.far,
   });
 
   final ScenePalette scene;
@@ -148,6 +154,7 @@ class _LandscapePainter extends CustomPainter {
   final bool decorated;
   final bool leftShore;
   final Color? sky;
+  final Color? far;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -171,7 +178,7 @@ class _LandscapePainter extends CustomPainter {
         _skyDecor(pen);
       });
     }
-    pen.at(0, horizon, wide, shoreScale, () => _far(pen));
+    pen.at(0, horizon, wide, shoreScale, () => _far(pen, far));
     if (dayArc case final arc?) {
       final centre = Offset(size.width / 2, horizon);
       _arc(canvas, arc, centre);
@@ -214,7 +221,8 @@ class _LandscapePainter extends CustomPainter {
       old.dayArc != dayArc ||
       old.decorated != decorated ||
       old.leftShore != leftShore ||
-      old.sky != sky;
+      old.sky != sky ||
+      old.far != far;
 }
 
 class _BankPainter extends CustomPainter {
@@ -378,10 +386,11 @@ void _skyDecor(_Pen pen) {
   }
 }
 
-void _far(_Pen pen) {
+void _far(_Pen pen, Color? far) {
   switch (pen.scene.scene) {
     case IslandScene.base || IslandScene.christmasInSummer:
-      pen.fill('M150 0 C164 -9 196 -11 214 0 Z', SceneInk.far);
+      pen.canvas.drawPath(svgPath('M150 0 C164 -9 196 -11 214 0 Z'),
+          Paint()..color = far ?? pen.scene[SceneInk.far]);
     case IslandScene.winter || IslandScene.christmas:
       pen.hollow(44, 48, 12, SceneInk.farther);
       pen.hollow(28, 30, 6, SceneInk.far);

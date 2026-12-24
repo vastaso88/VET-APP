@@ -13,6 +13,7 @@ import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_seed_data.dart';
@@ -195,7 +196,8 @@ _Page _page(Widget Function(DateTime now) build,
     (build: build, tab: tab, sky: sky, bare: bare, then: then);
 
 final _pages = <String, _Page>{
-  'accesso': _page((_) => const LoginPage(), bare: true),
+  'accesso': _page((_) => const AuthPlaceholderPage(), bare: true),
+  'accesso_modulo': _page((_) => const LoginPage(), bare: true),
   'home': _page(
     (now) => HomeDashboardPage(
       petNewsRepository: _News(),

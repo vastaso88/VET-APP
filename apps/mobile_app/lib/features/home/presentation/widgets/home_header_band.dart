@@ -75,6 +75,7 @@ class HomeHeaderBand extends StatelessWidget {
   static const _height = 278.0;
   static const _dayTop = 64.0;
   static const _dateWidth = 200.0;
+  static const _numberWidth = 116.0;
 
   /// More would cover one another.
   static const _shownEvents = 5;
@@ -228,16 +229,19 @@ class HomeHeaderBand extends StatelessWidget {
     }
     return [
       for (var i = 0; i < shown.length; i++)
-        _event(context, shown[i], at[i], Offset(centre, _horizon) + arc.point(at[i]), ink),
+        _event(context, shown[i], at[i], Offset(centre, _horizon) + arc.point(at[i]),
+            centre, ink),
     ];
   }
 
-  Widget _event(BuildContext context, HomeArcEvent event, double at, Offset point, Color ink) {
+  Widget _event(BuildContext context, HomeArcEvent event, double at, Offset point,
+      double centre, Color ink) {
     final side = event.nextTime == null ? 34.0 : 40.0;
     final time = event.nextTime;
-    // Beside the face, towards the middle; at the top of the arc there is only
-    // the date below, and the block of today says the time anyway.
-    final showTime = time != null && (at < 0.32 || at > 0.68);
+    // Beside the face, towards the middle, when the number of the day leaves it
+    // room: the block of today says the time anyway.
+    final room = (point.dx - centre).abs() - side / 2 - _numberWidth / 2;
+    final showTime = time != null && room >= 42;
     return Positioned(
       left: point.dx - side / 2,
       top: point.dy - side / 2,

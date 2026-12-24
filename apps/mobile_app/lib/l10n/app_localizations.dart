@@ -641,13 +641,13 @@ abstract class AppLocalizations {
   /// No description provided for @authHubTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quokka: capire il tuo animale'**
+  /// **'Capire il tuo animale'**
   String get authHubTitle;
 
   /// No description provided for @authHubCreateAccount.
   ///
   /// In it, this message translates to:
-  /// **'Nuovo account'**
+  /// **'Crea account'**
   String get authHubCreateAccount;
 
   /// No description provided for @authDeviceLimitNotice.
