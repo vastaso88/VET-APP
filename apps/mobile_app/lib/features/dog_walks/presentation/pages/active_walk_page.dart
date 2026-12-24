@@ -679,9 +679,24 @@ class _WalkMap extends StatelessWidget {
       center = _defaultFallbackCenter;
     }
 
+    final routePoints = [
+      for (final point in route)
+        latlong.LatLng(point.coordinates.latitude, point.coordinates.longitude),
+    ];
+    // When reopening an existing walk, start with the actual route in view.
+    // The map's centre-on-me action still returns to the current GPS fix;
+    // subsequent tracking does not force the camera to refit.
+    final initialFit = routePoints.length > 1 &&
+            routePoints.any((point) =>
+              point.latitude != center.latitude || point.longitude != center.longitude)
+        ? CameraFit.bounds(
+            bounds: LatLngBounds.fromPoints(routePoints),
+            padding: const EdgeInsets.all(48),
+          )
+        : null;
     return FlutterMap(
       mapController: mapController,
-      options: MapOptions(initialCenter: center, initialZoom: 16),
+      options: MapOptions(initialCenter: center, initialZoom: 16, initialCameraFit: initialFit),
       children: [
         buildWalkTileLayer(),
         PolylineLayer(
