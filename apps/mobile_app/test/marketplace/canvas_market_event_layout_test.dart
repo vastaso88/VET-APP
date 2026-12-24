@@ -4,6 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
+import 'package:vet_app_mobile/features/events/data/events_repository.dart';
+import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
+import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
+import 'package:vet_app_mobile/l10n/date_formats.dart';
 import 'package:vet_app_mobile/features/local_activities/domain/local_activity.dart';
 import 'package:vet_app_mobile/features/local_activities/presentation/pages/local_activity_detail_page.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
@@ -13,6 +17,15 @@ import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketpla
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 const center = Coordinates(latitude: 45.58, longitude: 9.27);
+
+class _Events extends EventsRepository {
+  _Events(this.entries);
+  final List<EventEntry> entries;
+  @override
+  Future<EventsLoadResult> loadEvents({
+    required DateTime from, required DateTime to, String? country,
+  }) async => EventsLoadResult(events: entries);
+}
 
 void main() {
   setUp(() {
@@ -68,6 +81,27 @@ void main() {
       await tester.scrollUntilVisible(find.text('Ingresso principale'), 160,
         scrollable: find.byType(Scrollable).first);
       expect(find.text('Ingresso principale'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final firstDate = DateTime(2026, 12, 27);
+      final nextDate = DateTime(2027, 1, 9);
+      await tester.pumpWidget(app(EventsPage(
+        now: () => DateTime(2026, 12, 24),
+        repository: _Events([
+          EventEntry(id: 'dec', title: 'Evento dicembre', eventType: 'pet_fair',
+            level: EventLevel.local, startsOn: firstDate, endsOn: firstDate),
+          EventEntry(id: 'jan', title: 'Evento gennaio', eventType: 'group_walk',
+            level: EventLevel.local, startsOn: nextDate, endsOn: nextDate),
+        ]),
+      )));
+      await tester.pumpAndSettle();
+      final firstHeading = find.text(formatAppDate(firstDate, 'MMMM y'));
+      await tester.scrollUntilVisible(firstHeading, 120,
+        scrollable: find.byType(Scrollable).first);
+      expect(firstHeading, findsOneWidget);
+      final secondHeading = find.text(formatAppDate(nextDate, 'MMMM y'));
+      await tester.scrollUntilVisible(secondHeading, 160,
+        scrollable: find.byType(Scrollable).first);
+      expect(secondHeading, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
