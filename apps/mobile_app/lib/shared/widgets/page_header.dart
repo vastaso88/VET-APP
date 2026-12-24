@@ -127,7 +127,8 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
                       // Under the title there is only sky.
                       leftShore: false,
                       sun: Offset(portrait == null ? 330 : _portraitCentre, math.max(0, box.maxHeight - _sea)),
-                      sunRadius: portrait == null ? 30 : 66,
+                      // Low on the sea under a second line, never behind its words.
+                      sunRadius: portrait != null ? 66 : (below == null ? 30 : 13),
                     ),
                   )
                 : ColoredBox(color: AppColors.sky),
@@ -304,15 +305,30 @@ class IslandPage extends StatelessWidget {
     this.padding = const EdgeInsets.fromLTRB(
         AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xxxl),
     this.bottomBar,
-  });
+  })  : sliver = null,
+        pinHeader = false;
+
+  /// The content is a [sliver] (something in it stays in sight while the rest
+  /// scrolls); with [pinHeader] the header stays too, unless the screen is low.
+  const IslandPage.sliver({
+    super.key,
+    required this.header,
+    required Widget this.sliver,
+    this.pinHeader = false,
+  })  : child = const SizedBox.shrink(),
+        padding = EdgeInsets.zero,
+        bottomBar = null;
 
   final PageHeader header;
   final Widget child;
+  final Widget? sliver;
+  final bool pinHeader;
   final EdgeInsets padding;
   final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
+    final pinned = pinHeader && MediaQuery.sizeOf(context).height >= 480;
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: bottomBar,
@@ -328,18 +344,33 @@ class IslandPage extends StatelessWidget {
                   width: double.infinity,
                 ),
               ),
+              if (pinned) SafeArea(top: false, bottom: false, child: header),
               Expanded(
+                key: const ValueKey('page-scroll'),
                 child: MediaQuery.removePadding(
                   context: context,
                   removeTop: true,
-                  child: SingleChildScrollView(
-                    child: SafeArea(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [header, Padding(padding: padding, child: child)],
-                      ),
-                    ),
-                  ),
+                  child: sliver == null
+                      ? SingleChildScrollView(
+                          child: SafeArea(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [header, Padding(padding: padding, child: child)],
+                            ),
+                          ),
+                        )
+                      : SafeArea(
+                          bottom: false,
+                          child: CustomScrollView(
+                            slivers: [
+                              if (!pinned) SliverToBoxAdapter(child: header),
+                              KeyedSubtree(key: const ValueKey('page-sliver'), child: sliver!),
+                              SliverToBoxAdapter(
+                                child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
+                              ),
+                            ],
+                          ),
+                        ),
                 ),
               ),
             ],

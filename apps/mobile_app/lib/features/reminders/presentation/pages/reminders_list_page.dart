@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -13,6 +14,7 @@ import '../../../../../l10n/date_formats.dart';
 import '../../../../../shared/date/calendar_days.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
+import '../../../notifications/presentation/notifications_off_banner.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
@@ -154,6 +156,17 @@ class _RemindersListPageState extends State<RemindersListPage> {
     await _reload();
   }
 
+  /// A part of the page, under the notice that the phone's notifications are off.
+  Widget _block(Widget child, {double bottom = AppSpacing.xxxl}) => SliverPadding(
+        padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, bottom),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [const NotificationsOffBanner(), child],
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final calendar = _viewMode == _ViewMode.calendar;
@@ -162,8 +175,9 @@ class _RemindersListPageState extends State<RemindersListPage> {
       onPressed: _openCreate,
       icon: Icons.add_rounded,
     );
-    return ReminderPageShell(
-          title: context.l10n.remindersTitle,
+    return IslandPage.sliver(
+          // The month and its arrows stay in sight while the days scroll.
+          pinHeader: calendar,
           header: PageHeader(
             title: context.l10n.remindersTitle,
             showBack: true,
@@ -188,23 +202,22 @@ class _RemindersListPageState extends State<RemindersListPage> {
                   )
                 : null,
           ),
-          showNotificationsBanner: true,
-          child: ValueListenableBuilder<int>(
+          sliver: ValueListenableBuilder<int>(
             valueListenable: RemindersRepository.changes,
             builder: (context, tick, _) => FutureBuilder<List<ReminderEntry>>(
               future: _remindersFor(tick),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                  return Padding(
+                  return _block(Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
                     child: Center(
                       child: PetLoader(label: context.l10n.remindersLoadingTitle),
                     ),
-                  );
+                  ));
                 }
 
                 if (snapshot.hasError) {
-                  return EmptyState.icon(
+                  return _block(EmptyState.icon(
                     icon: Icons.wifi_off_outlined,
                     title: context.l10n.remindersSyncErrorTitle,
                     text: context.l10n.remindersSyncErrorBody,
@@ -213,20 +226,20 @@ class _RemindersListPageState extends State<RemindersListPage> {
                       onPressed: () => unawaited(_reload()),
                       child: Text(context.l10n.commonRetry),
                     ),
-                  );
+                  ));
                 }
 
                 final all = openReminders(snapshot.data ?? const <ReminderEntry>[]);
 
                 // The calendar is useful with nothing in it too: a free day, a plus.
                 if (all.isEmpty && !calendar) {
-                  return EmptyState.icon(
+                  return _block(EmptyState.icon(
                     icon: Icons.event_note_outlined,
                     title: context.l10n.remindersEmptyLabel,
                     text: context.l10n.remindersEmptyBody,
                     padding: EdgeInsets.zero,
                     // No button here: the "+" in the header is the one way to add.
-                  );
+                  ));
                 }
 
                 final pets = PetDemoStore.instance.list();
@@ -238,7 +251,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                     .toList()
                   ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
-                return Column(
+                final choices = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _ViewModeToggle(
@@ -258,9 +271,12 @@ class _RemindersListPageState extends State<RemindersListPage> {
                         onSelect: (petId) => setState(() => _petFilter = petId),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.lg),
-                    if (_viewMode == _ViewMode.calendar)
-                      _MonthCalendarView(
+                  ],
+                );
+                if (calendar) {
+                  return SliverMainAxisGroup(slivers: [
+                    _block(choices, bottom: AppSpacing.lg),
+                    _MonthCalendarView(
                         reminders: filtered,
                         pets: filterPet == null ? pets : [filterPet],
                         revealDay: _revealDay,
@@ -274,8 +290,15 @@ class _RemindersListPageState extends State<RemindersListPage> {
                         onAdd: (day) => _openCreate(day: day),
                         onOpenReminder: _openDetail,
                         onMarkDone: _markDone,
-                      )
-                    else if (filtered.isEmpty)
+                      ),
+                  ]);
+                }
+                return _block(Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    choices,
+                    const SizedBox(height: AppSpacing.lg),
+                    if (filtered.isEmpty)
                       EmptyState.icon(
                         icon: Icons.filter_alt_off_outlined,
                         text: context.l10n.remindersNoMatchForFilters,
@@ -298,7 +321,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                         },
                       ),
                   ],
-                );
+                ));
               },
             ),
           ),
@@ -465,6 +488,8 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
   }
 
   final _dayKey = GlobalKey();
+  final _lettersKey = GlobalKey();
+  final _weekKey = GlobalKey();
 
   @override
   void initState() {
@@ -485,14 +510,22 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
       final section = _dayKey.currentContext;
       if (!mounted || section == null) return;
       widget.onDayRevealed();
-      // A day with more than the screen holds is shown from its first line.
-      final tall = section.size!.height > MediaQuery.sizeOf(context).height / 2;
-      unawaited(Scrollable.ensureVisible(
-        section,
+      final position = Scrollable.of(section).position;
+      final page = position.context.notificationContext!.findRenderObject()! as RenderBox;
+      final letters = _lettersKey.currentContext!.size!.height;
+      final box = section.findRenderObject()! as RenderBox;
+      final top = box.localToGlobal(Offset.zero, ancestor: page).dy;
+      final week = _weekKey.currentContext?.findRenderObject() as RenderBox?;
+      // Under the letters of the days the chosen week stays too, however long
+      // the list of the day is.
+      final first = week?.localToGlobal(Offset.zero, ancestor: page).dy ?? top;
+      final past = top + box.size.height - page.size.height;
+      final move = math.min(math.max(past, 0.0), first - letters);
+      if (move == 0) return;
+      unawaited(position.animateTo(
+        (position.pixels + move).clamp(position.minScrollExtent, position.maxScrollExtent),
         duration: const Duration(milliseconds: 250),
-        alignmentPolicy: tall
-            ? ScrollPositionAlignmentPolicy.explicit
-            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        curve: Curves.ease,
       ));
     });
   }
@@ -544,27 +577,46 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             .toList()
           ..sort((a, b) => a.dueAt.compareTo(b.dueAt)));
 
-    return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              for (final label in labels)
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      label,
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.mutedText),
+    return SliverMainAxisGroup(slivers: [
+      // The letters stay over their columns while the weeks scroll.
+      PinnedHeaderSliver(
+        child: ColoredBox(
+          key: _lettersKey,
+          color: AppColors.background,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.xs),
+            child: Row(
+              key: const ValueKey('reminders-weekdays'),
+              children: [
+                for (final label in labels)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+        ),
+      ),
+      SliverPadding(
+        padding:
+            const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.xxxl),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           for (var week = 0; week < totalWeeks; week++) ...[
             if (week != 0) const SizedBox(height: 2),
             Row(
+              key: selectedDay != null &&
+                      calendarDaysBetween(gridStart, selectedDay) ~/ 7 == week &&
+                      !selectedDay.isBefore(gridStart)
+                  ? _weekKey
+                  : null,
               children: [
                 for (var i = 0; i < 7; i++) ...[
                   Builder(
@@ -650,7 +702,10 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
               ],
             ),
         ],
-    );
+          ),
+        ),
+      ),
+    ]);
   }
 
   String _selectedDayLabel(DateTime day) {

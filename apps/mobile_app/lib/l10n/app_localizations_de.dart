@@ -4828,10 +4828,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSourcesLicencesTitle => 'Quellen und Lizenzen';
 
   @override
-  String get settingsDataSourcesTitle => 'Datenquellen';
-
-  @override
-  String get settingsDataSourcesSubtitle => 'Woher die Orte im Radar stammen';
+  String get settingsDataSourcesTitle => 'Quellen der Orte';
 
   @override
   String get settingsAppVersion => 'App-Version';

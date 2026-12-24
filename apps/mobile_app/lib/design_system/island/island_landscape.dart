@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
@@ -70,6 +71,7 @@ class IslandLandscape extends StatelessWidget {
     this.sunRadius = 26,
     this.dayArc,
     this.decorated = false,
+    this.words = const [],
     this.leftShore = true,
     this.sky,
     this.far,
@@ -94,6 +96,29 @@ class IslandLandscape extends StatelessWidget {
 
   /// Clouds, snow and stars, as on Home.
   final bool decorated;
+
+  /// Where something is written on the landscape: no flake and no star falls
+  /// there, for they would look like stains on the letters.
+  final List<Rect> words;
+
+  /// The flakes, or the stars, that [decorated] draws on a landscape [width] wide.
+  @visibleForTesting
+  static List<Rect> specks(
+    IslandScene scene, {
+    required double width,
+    required double horizon,
+    double shoreScale = 1,
+    List<Rect> words = const [],
+  }) {
+    final wide = width / islandDesignWidth;
+    return [
+      for (final (x, y, radius) in _specks[scene] ?? const <(double, double, double)>[])
+        Rect.fromCircle(
+          center: Offset(x * wide, horizon + (y - 262) * shoreScale),
+          radius: radius * shoreScale,
+        ),
+    ].where((speck) => !words.any(speck.inflate(3).overlaps)).toList();
+  }
 
   final bool leftShore;
 
@@ -121,6 +146,7 @@ class IslandLandscape extends StatelessWidget {
                 sunRadius: sunRadius,
                 dayArc: dayArc,
                 decorated: decorated,
+                words: words,
                 leftShore: leftShore,
                 sky: sky,
                 far: far,
@@ -157,6 +183,7 @@ class _LandscapePainter extends CustomPainter {
     required this.sunRadius,
     required this.dayArc,
     required this.decorated,
+    required this.words,
     required this.leftShore,
     required this.sky,
     required this.far,
@@ -169,6 +196,7 @@ class _LandscapePainter extends CustomPainter {
   final double sunRadius;
   final IslandDayArc? dayArc;
   final bool decorated;
+  final List<Rect> words;
   final bool leftShore;
   final Color? sky;
   final Color? far;
@@ -194,6 +222,14 @@ class _LandscapePainter extends CustomPainter {
         canvas.translate(0, -262);
         _skyDecor(pen);
       });
+      final speck = Paint()
+        ..color = scene.scene == IslandScene.newYear
+            ? scene[SceneInk.star].withValues(alpha: .85)
+            : scene[SceneInk.flake].withValues(alpha: .95);
+      for (final at in IslandLandscape.specks(scene.scene,
+          width: size.width, horizon: horizon, shoreScale: shoreScale, words: words)) {
+        canvas.drawOval(at, speck);
+      }
     }
     pen.at(0, horizon, wide, shoreScale, () => _far(pen, far));
     if (dayArc case final arc?) {
@@ -237,6 +273,7 @@ class _LandscapePainter extends CustomPainter {
       old.sunRadius != sunRadius ||
       old.dayArc != dayArc ||
       old.decorated != decorated ||
+      !listEquals(old.words, words) ||
       old.leftShore != leftShore ||
       old.sky != sky ||
       old.far != far;
@@ -382,24 +419,26 @@ class _Pen {
 
 const _hillPath = 'M0 -74 C30 -84 86 -76 100 0 H0 Z';
 
+/// Flakes and stars: x, y (the horizon is at 262) and radius.
+const _specks = <IslandScene, List<(double, double, double)>>{
+  IslandScene.christmas: [
+        (30, 110, 2.6), (84, 92, 2), (100, 128, 2.4), (20, 190, 2.2), (92, 196, 2),
+        (306, 66, 2.4), (346, 96, 2), (372, 62, 2.6), (308, 214, 2.2), (372, 204, 2.4),
+        (150, 98, 2), (226, 86, 2.2), (60, 92, 2), (332, 130, 1.8), (90, 226, 2), (300, 240, 2),
+  ],
+  IslandScene.newYear: [
+        (30, 100, 1.6), (92, 84, 1.2), (150, 100, 1.4), (338, 62, 1.6), (306, 112, 1.1),
+        (214, 84, 1.2), (96, 132, 1), (372, 96, 1.3), (20, 150, 1.2), (118, 212, 1.2),
+        (300, 226, 1.1),
+  ],
+};
+
 void _skyDecor(_Pen pen) {
   switch (pen.scene.scene) {
     case IslandScene.base || IslandScene.christmasInSummer:
       pen.fill('M18 112h30a8 8 0 0 0 0 -16h-4a11 11 0 0 0 -21 3a7 7 0 0 0 -5 13z', SceneInk.cloud);
-    case IslandScene.winter:
+    case IslandScene.winter || IslandScene.christmas || IslandScene.newYear:
       break;
-    case IslandScene.christmas:
-      pen.dots(const [
-        (30, 110, 2.6), (84, 92, 2), (100, 128, 2.4), (20, 190, 2.2), (92, 196, 2),
-        (306, 66, 2.4), (346, 96, 2), (372, 62, 2.6), (308, 214, 2.2), (372, 204, 2.4),
-        (150, 98, 2), (226, 86, 2.2), (60, 92, 2), (332, 130, 1.8), (90, 226, 2), (300, 240, 2),
-      ], SceneInk.flake, .95);
-    case IslandScene.newYear:
-      pen.dots(const [
-        (30, 100, 1.6), (92, 84, 1.2), (150, 100, 1.4), (338, 62, 1.6), (306, 112, 1.1),
-        (214, 84, 1.2), (96, 132, 1), (372, 96, 1.3), (20, 150, 1.2), (118, 212, 1.2),
-        (300, 226, 1.1),
-      ], SceneInk.star, .85);
   }
 }
 

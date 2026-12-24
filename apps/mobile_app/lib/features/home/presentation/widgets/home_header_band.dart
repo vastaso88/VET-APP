@@ -129,6 +129,8 @@ class HomeHeaderBand extends StatelessWidget {
             final scale = _scaleFor(width);
             final arc = _arcFor(width, now);
             final sun = sunAt(width, now);
+            final faces = _faces(arc, width / 2, sun);
+            final line = MediaQuery.textScalerOf(context).scale(16) * 1.6;
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -140,9 +142,16 @@ class HomeHeaderBand extends StatelessWidget {
                     dayArc: arc,
                     sunRadius: _sunRadius * scale,
                     decorated: true,
+                    words: [
+                      Rect.fromLTWH(0, 0, width, 8 + line),
+                      Rect.fromLTRB((width - _dateWidth * scale) / 2, _dayTop,
+                          (width + _dateWidth * scale) / 2, _dayBottom),
+                      for (final face in faces)
+                        if (face.time case final time?) time,
+                    ],
                   ),
                 ),
-                ..._events(context, arc, width / 2, sun, ink),
+                for (final face in faces) _event(face, ink),
                 Positioned(
                   left: 9 * scale,
                   top: _horizon - 56 * scale,
@@ -258,8 +267,10 @@ class HomeHeaderBand extends StatelessWidget {
     );
   }
 
-  List<Widget> _events(
-      BuildContext context, IslandDayArc arc, double centre, Rect sun, Color ink) {
+  /// The animals on the arc: where each one stands, and where its time is
+  /// written (when there is room for it).
+  List<({HomeArcEvent event, double at, Offset point, Rect? time})> _faces(
+      IslandDayArc arc, double centre, Rect sun) {
     final shown = events.take(_shownEvents).toList();
     if (shown.isEmpty) return const [];
     // Clear of the two shores, and never one over the other.
@@ -275,21 +286,27 @@ class HomeHeaderBand extends StatelessWidget {
     }
     return [
       for (var i = 0; i < shown.length; i++)
-        _event(context, shown[i], at[i], Offset(centre, _horizon) + arc.point(at[i]),
-            centre, sun, ink),
+        _face(shown[i], at[i], Offset(centre, _horizon) + arc.point(at[i]), centre, sun),
     ];
   }
 
-  Widget _event(BuildContext context, HomeArcEvent event, double at, Offset point,
-      double centre, Rect sun, Color ink) {
-    final side = event.nextTime == null ? 34.0 : 40.0;
-    final time = event.nextTime;
+  static double _sideOf(HomeArcEvent event) => event.nextTime == null ? 34.0 : 40.0;
+
+  static ({HomeArcEvent event, double at, Offset point, Rect? time}) _face(
+      HomeArcEvent event, double at, Offset point, double centre, Rect sun) {
+    final side = _sideOf(event);
     // Beside the face, towards the middle, when the number of the day and the sun
     // leave it room: the block of today says the time anyway.
     final room = (point.dx - centre).abs() - side / 2 - _numberWidth / 2;
     final beside = Rect.fromLTWH(
         at < 0.5 ? point.dx + side / 2 : point.dx - side / 2 - 46, point.dy - 10, 46, 20);
-    final showTime = time != null && room >= 42 && !beside.overlaps(sun);
+    final shown = event.nextTime != null && room >= 42 && !beside.overlaps(sun);
+    return (event: event, at: at, point: point, time: shown ? beside : null);
+  }
+
+  Widget _event(({HomeArcEvent event, double at, Offset point, Rect? time}) face, Color ink) {
+    final (:event, :at, :point, :time) = face;
+    final side = _sideOf(event);
     return Positioned(
       left: point.dx - side / 2,
       top: point.dy - side / 2,
@@ -318,7 +335,7 @@ class HomeHeaderBand extends StatelessWidget {
                       child: Icon(Icons.check_rounded, size: 13, color: ground),
                     ),
                   ),
-                if (showTime)
+                if (time != null)
                   Positioned(
                     left: at < 0.5 ? side + 4 : null,
                     right: at < 0.5 ? null : side + 4,
@@ -326,7 +343,7 @@ class HomeHeaderBand extends StatelessWidget {
                     height: side,
                     child: Center(
                       child: Text(
-                        time,
+                        event.nextTime!,
                         softWrap: false,
                         style: AppTextStyles.bodySmall
                             .copyWith(fontSize: 14, fontWeight: FontWeight.w800, color: ink),

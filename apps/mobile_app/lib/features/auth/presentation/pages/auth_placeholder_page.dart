@@ -66,23 +66,26 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
         backgroundColor: AppColors.brandDeep,
         body: Stack(
           children: [
-            if (scene == IslandScene.christmas) const _Flakes(),
             const Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               child: _Shore(height: _shore),
             ),
+            if (scene == IslandScene.christmas) const _Flakes(),
             Positioned.fill(
               bottom: _shore,
               child: SafeArea(
                 bottom: false,
                 child: LayoutBuilder(
                   builder: (context, box) {
+                    // The tall New Year hat needs room under the language button.
+                    final hat = QuokkaHat.of(scene);
+                    final hatRoom = hat == QuokkaHat.party ? 0.24 : 0.0;
                     // A short phone keeps everything in sight: the head gives way.
                     final head = math.min(
                       266 * math.min(box.maxWidth, _maxWidth) / islandDesignWidth,
-                      [110.0, box.maxHeight * 0.35, (box.maxHeight - _words) / 1.24]
+                      [110.0, box.maxHeight * 0.35, (box.maxHeight - _words) / (1.24 + hatRoom)]
                           .reduce(math.max),
                     );
                     return SingleChildScrollView(
@@ -99,10 +102,11 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
                                     alignment: AlignmentDirectional.centerEnd,
                                     child: LanguageSelector.onPetrol(),
                                   ),
+                                  SizedBox(height: head * hatRoom),
                                   Semantics(
                                     label: l10n.appTitle,
                                     image: true,
-                                    child: QuokkaFace(hat: QuokkaHat.of(scene), width: head),
+                                    child: QuokkaFace(hat: hat, width: head),
                                   ),
                                   SizedBox(height: head * 0.07),
                                   QuokkaWordmark.onDark(width: math.max(head * 0.97, 150)),
@@ -208,24 +212,32 @@ class _Shore extends StatelessWidget {
       );
 }
 
-/// A few still flakes over the shore, at Christmas.
+/// A few still flakes, at Christmas: down the two margins and over the shore,
+/// where nothing is written.
 class _Flakes extends StatelessWidget {
   const _Flakes();
 
-  /// From the left, as a share of the width, and from the bottom.
-  static const _at = [(0.05, 172.0), (0.95, 164.0), (0.18, 134.0), (0.81, 132.0), (0.08, 94.0)];
+  /// From the left edge (from the right one when negative) and from the bottom.
+  static const _margins = [(12.0, 330.0), (7.0, 214.0), (17.0, 128.0), (-9.0, 268.0), (-16.0, 150.0)];
+
+  /// Over the shore: share of the width, and from the bottom.
+  static const _overShore = [(0.36, 74.0), (0.52, 82.0), (0.67, 70.0)];
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: Stack(
-          children: [
-            for (final (x, bottom) in _at)
-              Positioned(
-                left: MediaQuery.sizeOf(context).width * x,
-                bottom: bottom,
-                child: const CircleAvatar(radius: 2, backgroundColor: AppColors.brandPaper),
-              ),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    const flake = CircleAvatar(
+        key: ValueKey('auth-flake'), radius: 2, backgroundColor: AppColors.brandPaper);
+    final width = MediaQuery.sizeOf(context).width;
+    return ExcludeSemantics(
+      child: Stack(
+        children: [
+          for (final (x, bottom) in _margins)
+            Positioned(
+                left: x < 0 ? null : x, right: x < 0 ? -x : null, bottom: bottom, child: flake),
+          for (final (x, bottom) in _overShore)
+            Positioned(left: width * x, bottom: bottom, child: flake),
+        ],
+      ),
+    );
+  }
 }

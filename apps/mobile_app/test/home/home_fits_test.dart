@@ -109,7 +109,7 @@ void main() {
     expect(find.text('Dante'), findsWidgets, reason: 'the filter of the animals is there');
     expect(find.byKey(const ValueKey('home-today-2')), findsOneWidget);
     final ask = tester.getRect(find.byKey(const ValueKey('home-ask-quokka')));
-    expect(ask.bottom, lessThanOrEqualTo(height));
+    expect(ask.bottom, lessThanOrEqualTo(height - 8), reason: 'whole, clear of the bar');
     expect(ask.height, greaterThanOrEqualTo(48));
     expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
         greaterThanOrEqualTo(48));

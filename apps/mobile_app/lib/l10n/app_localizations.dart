@@ -8003,14 +8003,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDataSourcesTitle.
   ///
   /// In it, this message translates to:
-  /// **'Fonti dati'**
+  /// **'Fonti dei luoghi'**
   String get settingsDataSourcesTitle;
-
-  /// No description provided for @settingsDataSourcesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Da dove arrivano i luoghi del radar'**
-  String get settingsDataSourcesSubtitle;
 
   /// No description provided for @settingsAppVersion.
   ///

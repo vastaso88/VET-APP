@@ -10,7 +10,6 @@ import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../../app/router/app_router.dart';
-import '../../../notifications/presentation/notifications_off_banner.dart';
 import '../../data/reminders_repository.dart';
 import '../../../../shared/widgets/page_header.dart';
 
@@ -19,20 +18,15 @@ class ReminderPageShell extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
-    this.header,
     this.actions = const [],
     this.petName,
     this.petId,
-    this.showNotificationsBanner = false,
   });
 
   final String title;
 
-  /// In place of the usual one (the calendar has the month in it).
-  final PageHeader? header;
   final List<Widget> actions;
   final Widget child;
-  final bool showNotificationsBanner;
 
   /// When set (and a matching pet exists), the header shows that pet's own
   /// avatar.
@@ -47,8 +41,7 @@ class ReminderPageShell extends StatelessWidget {
     final pet = byId ??
         (petName == null || petName!.isEmpty ? null : PetDemoStore.instance.byName(petName!));
     return IslandPage(
-      header: header ??
-          PageHeader(
+      header: PageHeader(
             title: title,
             actions: actions,
             showBack: true,
@@ -56,15 +49,7 @@ class ReminderPageShell extends StatelessWidget {
                 ? null
                 : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
           ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Only on the reminders screens that list or edit them, where a
-          // reminder that cannot ring matters.
-          if (showNotificationsBanner) const NotificationsOffBanner(),
-          child,
-        ],
-      ),
+      child: child,
     );
   }
 }
