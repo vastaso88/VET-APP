@@ -78,20 +78,12 @@ class Settings(BaseSettings):
 
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_name: str = Field(default="Vet App", alias="APP_NAME")
-    api_host: str = Field(default="127.0.0.1", alias="API_HOST")
-    api_port: int = Field(default=8000, alias="API_PORT")
     persistence_backend: str = Field(default="in_memory", alias="PERSISTENCE_BACKEND")
     auth_backend: str = Field(default="bootstrap", alias="AUTH_BACKEND")
     evidence_backend: str = Field(default="in_memory", alias="EVIDENCE_BACKEND")
-    database_url: str = Field(default="", alias="DATABASE_URL")
     supabase_url: str = Field(default="", alias="SUPABASE_URL")
     supabase_anon_key: str = Field(default="", alias="SUPABASE_ANON_KEY")
     supabase_service_role_key: str = Field(default="", alias="SUPABASE_SERVICE_ROLE_KEY")
-    supabase_db_host: str = Field(default="", alias="SUPABASE_DB_HOST")
-    supabase_db_port: int = Field(default=5432, alias="SUPABASE_DB_PORT")
-    supabase_db_name: str = Field(default="postgres", alias="SUPABASE_DB_NAME")
-    supabase_db_user: str = Field(default="", alias="SUPABASE_DB_USER")
-    supabase_db_password: str = Field(default="", alias="SUPABASE_DB_PASSWORD")
     bootstrap_user_id: str = Field(default="demo-user", alias="BOOTSTRAP_USER_ID")
     bootstrap_user_email: str = Field(default="demo@vetapp.local", alias="BOOTSTRAP_USER_EMAIL")
     # Accounts with unlimited access, bypassing the trial/plan gate entirely
@@ -495,9 +487,7 @@ class Settings(BaseSettings):
     # Multilingual architecture (spec v3 §31) — Beta ships Italian-only, but
     # the core engine reads these instead of hardcoding "it"/"Italian", so
     # adding a locale later is a config change, not a core-engine rewrite.
-    locale: str = Field(default="it-IT", alias="LOCALE")
     response_language: str = Field(default="it", alias="RESPONSE_LANGUAGE")
-    retrieval_languages: StringList = Field(default=["en", "it"], alias="RETRIEVAL_LANGUAGES")
 
     def reporter_pseudonym_secret(self) -> str:
         """The dedicated salt when configured; otherwise the Supabase
