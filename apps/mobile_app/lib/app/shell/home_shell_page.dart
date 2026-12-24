@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../design_system/tokens/app_colors.dart';
 import '../../shared/widgets/page_header.dart';
+import '../../shared/widgets/unsaved_guard.dart';
 import '../../features/activities/presentation/pages/activities_page.dart';
 import '../../features/age/presentation/age_flow.dart';
 import '../../features/billing/data/billing_demo_store.dart';
@@ -460,7 +461,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Future<void> _handleSystemBack() async {
     final activeNavigator = _navigatorKeys[_currentIndex].currentState;
     if (activeNavigator != null && activeNavigator.canPop()) {
-      activeNavigator.pop();
+      // Not pop(): a page with something written asks first, and the steps of
+      // a new animal go back one at a time.
+      await activeNavigator.maybePop();
       return;
     }
 
@@ -495,12 +498,20 @@ class _HomeShellPageState extends State<HomeShellPage> {
     _handleDestinationSelected(request.tab);
   }
 
-  void _handleDestinationSelected(int value) {
+  Future<void> _handleDestinationSelected(int value) async {
     // Always reset the tapped tab's own navigation stack to its root page,
     // whether it's already selected (re-tap resets it) or we're switching
     // into it from elsewhere (so stale nested navigation, e.g. a pet detail
     // page left open, never lingers behind the bottom nav / rail button).
-    _navigatorKeys[value].currentState?.popUntil((route) => route.isFirst);
+    // Not over something written and not saved: coming back finds it as it
+    // was, and a re-tap asks first (col-est-navigazione, 24 Dec).
+    final navigator = _navigatorKeys[value].currentState;
+    if (!UnsavedGuard.dirtyIn(navigator)) {
+      navigator?.popUntil((route) => route.isFirst);
+    } else if (value == _currentIndex) {
+      if (!await UnsavedGuard.confirmIn(navigator) || !mounted) return;
+      navigator?.popUntil((route) => route.isFirst);
+    }
     setState(() {
       _currentIndex = value;
     });

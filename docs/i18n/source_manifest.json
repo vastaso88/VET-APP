@@ -21589,5 +21589,32 @@
       "de": "f096a39decc5d43b9472148c8b138207dd22f379bd2a61ada53635c067505b45",
       "fr": "2dcdde08168b66820bceda4b0a8d1742298095a62c431ecc441c8c375986f181"
     }
+  },
+  "ui:unsavedLeaveTitle": {
+    "source": "a886cfa2721a38c7f9193b64eb0bcf058b39c2cd4deee6d72353930d7e24e5e7",
+    "targets": {
+      "en": "976d46fafa17a314d802410716d1541bf7b88c6b24fe6ca61abb30535c54d89f",
+      "es": "b7765b9e01fc99703a86905eca453cda0523f0e58814f52f0fdb0ab0eb95f7f2",
+      "de": "e86a79a3ef4cc4ee8b10c090aaae361d40b62fd8a59b01e28a8a0cb3ab55ff65",
+      "fr": "b3e853a07d678d9903c5a0949a4a54c5525ed178820fe5c75009d3bce201c882"
+    }
+  },
+  "ui:unsavedLeave": {
+    "source": "efd9e135bac1978856fc54be96b71ed540ab232c9f82be975375e56f0e4cf0e6",
+    "targets": {
+      "en": "9477f663422698ae61e917c83393fdae640b565c6aab759204c1f6353e9d448c",
+      "es": "9330239a9ffdc41791bea440bfb2f375b242d3bc92f6d76079f0e551cdbe3315",
+      "de": "241fdbbb7110ef3c8a3f39e63acd0b0ac8ddf8bcf1c688b93f5ce023bf1c79fa",
+      "fr": "f046f17091a8c8547ca7165e1d708b309e3cdeacaa5f6c4bdb3f75a1279af3af"
+    }
+  },
+  "ui:unsavedStay": {
+    "source": "4b2cfee32c054a4243a094badde8a1a936addc6bf346731db527e02683a57d6c",
+    "targets": {
+      "en": "8af0f271ec97d782d6c436fb1977eb9d1437e0e87e1a0281c00222fd953b3003",
+      "es": "49b31c5c4bb4738037cffd355da932dda95280857247480b42076ff47e0e1ae6",
+      "de": "cbe5517d74954b05daf2da3a04296afc027d555b8fbb90b578f5b962f080cd67",
+      "fr": "077ceb86a31321964adb8fd457cef21887df8a08538599b1e502c01d4ae10d60"
+    }
   }
 }

@@ -30,6 +30,9 @@
       }
     }
   },
+  "unsavedLeaveTitle": "Quitter sans enregistrer ?",
+  "unsavedLeave": "Quitter",
+  "unsavedStay": "Rester",
   "commonShare": "Partager",
   "commonMoreInfo": "Plus d'informations",
   "languagePickerTitle": "Choisissez votre langue",

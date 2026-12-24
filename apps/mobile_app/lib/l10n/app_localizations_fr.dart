@@ -81,6 +81,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get unsavedLeaveTitle => 'Quitter sans enregistrer ?';
+
+  @override
+  String get unsavedLeave => 'Quitter';
+
+  @override
+  String get unsavedStay => 'Rester';
+
+  @override
   String get commonShare => 'Partager';
 
   @override

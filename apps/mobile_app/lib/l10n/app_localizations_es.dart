@@ -81,6 +81,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get unsavedLeaveTitle => '¿Salir sin guardar?';
+
+  @override
+  String get unsavedLeave => 'Salir';
+
+  @override
+  String get unsavedStay => 'Quedarme';
+
+  @override
   String get commonShare => 'Compartir';
 
   @override

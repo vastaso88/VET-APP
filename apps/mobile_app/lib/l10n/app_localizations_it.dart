@@ -81,6 +81,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get unsavedLeaveTitle => 'Uscire senza salvare?';
+
+  @override
+  String get unsavedLeave => 'Esci';
+
+  @override
+  String get unsavedStay => 'Resta';
+
+  @override
   String get commonShare => 'Condividi';
 
   @override

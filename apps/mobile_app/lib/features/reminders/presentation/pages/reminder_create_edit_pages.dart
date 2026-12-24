@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
@@ -78,7 +79,7 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
 
   @override
   Widget build(BuildContext context) {
-    return ReminderPageShell(
+    final page = ReminderPageShell(
       title: widget.petName.isEmpty
           ? context.l10n.remindersCreateTitle
           : context.l10n.remindersCreateTitleForPet(widget.petName),
@@ -90,9 +91,10 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
         initial: null,
         initialDay: widget.initialDay,
         onSave: _save,
-        onCancel: () => Navigator.of(context).pop(),
+        onCancel: () => Navigator.of(context).maybePop(),
       ),
     );
+    return UnsavedGuard(child: page);
   }
 }
 
@@ -126,7 +128,7 @@ class _ReminderEditPageState extends State<ReminderEditPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ReminderPageShell(
+    final page = ReminderPageShell(
       title: context.l10n.remindersEditTitle,
       petName: widget.reminder?.petName,
       petId: widget.reminder?.petId,
@@ -134,8 +136,9 @@ class _ReminderEditPageState extends State<ReminderEditPage> {
         petName: widget.reminder?.petName ?? '',
         initial: widget.reminder,
         onSave: _save,
-        onCancel: () => Navigator.of(context).pop(),
+        onCancel: () => Navigator.of(context).maybePop(),
       ),
     );
+    return UnsavedGuard(child: page);
   }
 }

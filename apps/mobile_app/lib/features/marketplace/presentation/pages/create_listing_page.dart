@@ -27,6 +27,7 @@ import '../widgets/listing_content_dialog.dart';
 import '../widgets/listing_photo.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 
 /// Where the listing's (approximated) position comes from.
 enum _LocationChoice { keep, current, home }
@@ -103,6 +104,18 @@ class _CreateListingPageState extends State<CreateListingPage> {
 
   bool get _isEditing => widget.existing != null;
 
+  late final Object _atStart;
+
+  /// What the owner writes or picks (the zone fills in by itself).
+  Object get _written => (
+        _titleController.text.trim(),
+        _descriptionController.text.trim(),
+        _priceController.text.trim(),
+        (_category, _condition, _isGift),
+        _species.map((species) => species.name).join(','),
+        _photos.map(identityHashCode).join(','),
+      );
+
   @override
   void initState() {
     super.initState();
@@ -120,6 +133,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
       _species.addAll(existing.species);
       _photos.addAll(existing.photoUrls.map(_DraftPhoto.existing));
     }
+    _atStart = _written;
     _initLocation();
   }
 
@@ -422,7 +436,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
         title: _isEditing ? context.l10n.marketplaceEditListing : context.l10n.marketplaceNewListing,
@@ -617,6 +631,7 @@ class _CreateListingPageState extends State<CreateListingPage> {
         ),
       ),
     );
+    return UnsavedGuard(isDirty: () => _written != _atStart, child: page);
   }
 }
 

@@ -242,6 +242,24 @@ abstract class AppLocalizations {
   /// **'Es. {value}'**
   String commonExample(String value);
 
+  /// No description provided for @unsavedLeaveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscire senza salvare?'**
+  String get unsavedLeaveTitle;
+
+  /// No description provided for @unsavedLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci'**
+  String get unsavedLeave;
+
+  /// No description provided for @unsavedStay.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta'**
+  String get unsavedStay;
+
   /// No description provided for @commonShare.
   ///
   /// In it, this message translates to:
