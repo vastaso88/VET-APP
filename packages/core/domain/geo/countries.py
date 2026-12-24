@@ -53,11 +53,6 @@ class RadarCountry:
     bounds: tuple[GeoBounds, ...]
     regions: tuple[OsmRegion, ...]
 
-    @property
-    def nominatim_code(self) -> str:
-        """Value of Nominatim's `countrycodes` parameter."""
-        return self.code.lower()
-
     def contains(self, point: Coordinates) -> bool:
         return any(bounds.contains(point) for bounds in self.bounds)
 

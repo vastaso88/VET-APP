@@ -28,13 +28,6 @@ def body_condition_code(score: int | None) -> str | None:
     return BODY_CONDITIONS[score - 1]
 
 
-def body_condition_score(code: str | None) -> int | None:
-    """Level (1..5) of a profile code; None when missing or unknown."""
-    if code not in BODY_CONDITIONS:
-        return None
-    return BODY_CONDITIONS.index(code) + 1
-
-
 def body_condition_prompt_label(code: str | None) -> str | None:
     """The wording the chat model reads, None for a missing or unknown code."""
     return _PROMPT_LABEL.get(code or "")

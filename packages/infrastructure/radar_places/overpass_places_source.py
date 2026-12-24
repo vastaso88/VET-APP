@@ -332,16 +332,6 @@ def _build_overpass_query(
     return f"[out:json][timeout:{timeout_seconds}];\n(\n{statements}\n);\nout center tags qt;"
 
 
-def build_overpass_area_query(*, iso_3166_2: str, timeout_seconds: int) -> str:
-    """Every pet place inside one administrative area (an Italian region,
-    e.g. "IT-25"), for the offline importer."""
-    statements = "\n".join(f"  nwr(area.a){selector};" for selector in OSM_SELECTORS)
-    return (
-        f'[out:json][timeout:{timeout_seconds}];\narea["ISO3166-2"="{iso_3166_2}"]->.a;\n'
-        f"(\n{statements}\n);\nout center tags qt;"
-    )
-
-
 def _read_details(tags: dict[str, str]) -> dict[str, str]:
     details = {key: tags[key].strip() for key in _DETAIL_TAGS if tags.get(key, "").strip()}
     # Animals a practice states it treats (veterinary:treats:rabbit=yes):
