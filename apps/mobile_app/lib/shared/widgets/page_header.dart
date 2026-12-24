@@ -75,6 +75,8 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   static const portraitSize = 112.0;
   static const _portraitCentre = 304.0;
+  static const _sunCentre = 330.0;
+  static const _sunRadius = 30.0;
 
   /// What comes under the header; the page's background when null.
   final Color? waveColor;
@@ -119,16 +121,23 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Positioned.fill(
             child: island
-                ? LayoutBuilder(
-                    builder: (context, box) => IslandLandscape(
-                      height: box.maxHeight,
-                      horizon: math.max(0, box.maxHeight - _sea),
-                      shoreScale: 0.28,
-                      // Under the title there is only sky.
-                      leftShore: false,
-                      sun: Offset(portrait == null ? 330 : _portraitCentre, math.max(0, box.maxHeight - _sea)),
-                      // Low on the sea under a second line, never behind its words.
-                      sunRadius: portrait != null ? 66 : (below == null ? 30 : 13),
+                ? ListenableBuilder(
+                    listenable: PaintingBinding.instance.systemFonts,
+                    builder: (context, _) => LayoutBuilder(
+                      builder: (context, box) {
+                        final sets = _wordsReachTheMoon(context, box.maxWidth, back);
+                        return IslandLandscape(
+                          height: box.maxHeight,
+                          horizon: math.max(0, box.maxHeight - _sea),
+                          shoreScale: 0.28,
+                          // Under the title there is only sky.
+                          leftShore: false,
+                          sun: Offset(portrait == null ? _sunCentre : _portraitCentre,
+                              math.max(0, box.maxHeight - _sea) + (sets ? _sunRadius - 8 : 0)),
+                          // Low on the sea under a second line, never behind its words.
+                          sunRadius: portrait != null ? 66 : (below == null ? _sunRadius : 13),
+                        );
+                      },
                     ),
                   )
                 : ColoredBox(color: AppColors.sky),
@@ -180,13 +189,34 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  TextStyle get _titleStyle => (root || portrait != null
+          ? AppTextStyles.display.copyWith(fontSize: portrait != null ? 34 : 30)
+          : AppTextStyles.heading)
+      .copyWith(color: AppColors.onSky);
+
+  static TextScaler _titleScaler(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
+
+  /// By night the letters are pale, and cannot be read on the moon: with a title
+  /// or an e-mail long enough to reach it, only its top stands over the sea.
+  bool _wordsReachTheMoon(BuildContext context, double width, bool back) {
+    if (!AppColors.scene.night || portrait != null || below != null) return false;
+    double end(String text, TextStyle style, TextScaler scaler) => TextPainter.computeWidth(
+          text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        );
+    final start = (root ? AppSpacing.xl : AppSpacing.page) + (back ? _command + AppSpacing.sm : 0);
+    final longest = math.max(
+      end(title, _titleStyle, _titleScaler(context)),
+      end(subtitle ?? '', AppTextStyles.bodySmall, MediaQuery.textScalerOf(context)),
+    );
+    return start + longest > _sunCentre * width / islandDesignWidth - _sunRadius - 4;
+  }
+
   Widget _build(BuildContext context, double width, bool back) {
-    final style =
-        (root || portrait != null
-                ? AppTextStyles.display.copyWith(fontSize: portrait != null ? 34 : 30)
-                : AppTextStyles.heading)
-            .copyWith(color: AppColors.onSky);
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
+    final style = _titleStyle;
+    final scaler = _titleScaler(context);
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;
     if (badge != null) beside -= _command + AppSpacing.sm;

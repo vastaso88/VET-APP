@@ -170,6 +170,36 @@ void main() {
     expect(fading, findsNothing);
   });
 
+  testWidgets('back from the background on another day: it fades then, not out of sight',
+      (tester) async {
+    var now = DateTime(2027, 1, 6, 23, 50);
+    await tester.pumpWidget(PhonePalette(clock: () => now, builder: (_) => const _Island()));
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    now = DateTime(2027, 1, 7, 8);
+    await tester.pump(const Duration(minutes: 11));
+    expect(AppColors.scene.scene, IslandScene.christmas);
+    for (final state in const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    expect(find.text('winter'), findsOneWidget);
+    expect(fading, findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(fading, findsNothing);
+  });
+
   testWidgets('a scene that no longer has that name counts as none', (tester) async {
     await store.rememberScene('someOldScene');
     await tester.pumpWidget(app());
