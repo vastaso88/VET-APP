@@ -57,7 +57,8 @@ void main() {
     await _pump(tester, (_) async => [_photo('during', _start.add(const Duration(minutes: 4)))]);
 
     expect(find.byKey(const ValueKey('walk-photo-pin-during')), findsOneWidget);
-    expect(find.text('Foto'), findsOneWidget);
+    expect(find.text('Foto'), findsNWidgets(2)); // count and thumbnail section
+    expect(find.byKey(const ValueKey('walk-photo-preview-during')), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
   });
 
@@ -73,6 +74,8 @@ void main() {
     expect(find.byKey(const ValueKey('walk-photo-pin-a')), findsOneWidget);
     expect(find.byKey(const ValueKey('walk-photo-pin-b')), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
+    expect(find.byKey(const ValueKey('walk-photo-preview-a')), findsOneWidget);
+    expect(find.byKey(const ValueKey('walk-photo-preview-b')), findsOneWidget);
   });
 
   testWidgets('photos outside the walk, undated, or videos get no pin', (tester) async {
@@ -126,6 +129,19 @@ void main() {
       tester.widget<PetPhotoViewerPage>(find.byType(PetPhotoViewerPage)).storagePath,
       'owner/pet-1/during.jpg',
     );
+  });
+
+  testWidgets('tapping a thumbnail opens the same photo viewer', (tester) async {
+    await _pump(tester, (_) async => [_photo('during', _start.add(const Duration(minutes: 4)))]);
+    final preview = find.byKey(const ValueKey('walk-photo-preview-during'));
+    await tester.scrollUntilVisible(preview, 150,
+      scrollable: find.byType(Scrollable).first);
+    await tester.tap(preview);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(PetPhotoViewerPage), findsOneWidget);
+    expect(tester.widget<PetPhotoViewerPage>(find.byType(PetPhotoViewerPage)).storagePath,
+      'owner/pet-1/during.jpg');
   });
 
   testWidgets('the history thumbnail shows a dot for each photo place', (tester) async {
