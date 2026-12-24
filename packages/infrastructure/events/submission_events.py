@@ -5,12 +5,14 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+from packages.core.domain.events.rules import EVENTS_BRIDGE_LAST_DAY, bridge_host_of
 from packages.core.domain.events.submission import EventSubmission
 from packages.core.domain.localized_errors import LocalizedValidationError
 from packages.infrastructure.events.curated_events import (
+    BridgeEndedError,
     CuratedEvent,
     CuratedEventError,
     UnusableSourceError,
@@ -72,7 +74,17 @@ def submission_to_curated(
         "verified_on": checked_on.isoformat(),
         "status": "published",
     }
-    return validate_curated_event(raw, today=checked_on)
+    try:
+        return validate_curated_event(raw, today=checked_on)
+    except BridgeEndedError as exc:
+        # nothing to take down here: the event was never in a file or in the table
+        raise BridgeEndedError(
+            f"il collegamento è su {bridge_host_of(raw['source_url'])}, un calendario che il "
+            f"progetto non usa più dal {EVENTS_BRIDGE_LAST_DAY + timedelta(days=1):%d/%m/%Y} senza "
+            "un permesso scritto. Non c'è nulla da togliere: usa la pagina dell'organizzatore su "
+            "un altro sito (--source-url), oppure chiedi a Normativa se questa segnalazione si "
+            "può pubblicare"
+        ) from exc
 
 
 def precheck_submission(submission: EventSubmission, *, today: date | None = None) -> None:
