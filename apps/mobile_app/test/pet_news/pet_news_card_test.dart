@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/widgets/pet_news_card.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart';
 
 void main() {
-  testWidgets('a story says it opens outside the app and shows three lines of title',
+  testWidgets('a story opens the native summary and retains the original source',
       (tester) async {
     final handle = tester.ensureSemantics();
     const title = 'Esempio: il gatto anziano che cambia abitudini e come accompagnarlo in casa';
@@ -27,9 +28,14 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.open_in_new_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
     expect(tester.widget<Text>(find.text(title)).maxLines, 3);
     expect(tester.getSemantics(find.text(title)), isSemantics(isLink: true));
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
+    expect(find.byType(PetNewsArticlePage), findsOneWidget);
+    expect(find.text('Fonte di esempio'), findsOneWidget);
+    expect(find.byIcon(Icons.open_in_new), findsOneWidget);
     expect(tester.takeException(), isNull);
     handle.dispose();
   });

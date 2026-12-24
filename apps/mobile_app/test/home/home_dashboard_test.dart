@@ -1112,7 +1112,7 @@ void main() {
       expect(source.data, startsWith('Fonte di esempio'));
       expect(source.data, contains('25'));
       expect(
-        find.descendant(of: card, matching: find.byIcon(Icons.open_in_new_rounded)),
+        find.descendant(of: card, matching: find.byIcon(Icons.chevron_right_rounded)),
         findsOneWidget,
       );
       final title = tester.widget<Text>(find.text('Il gatto anziano che cambia abitudini'));
