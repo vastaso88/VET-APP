@@ -114,6 +114,8 @@ def _words(*alternatives: str) -> re.Pattern[str]:
     return re.compile(r"\b(?:" + "|".join(alternatives) + r")\b")
 
 
+_ANY_FISH = CategoryRule("Pesce", _words("pesce", "pesci"), needs=_CURIOUS)
+
 RULES: tuple[CategoryRule, ...] = (
     CategoryRule(
         "Cane",
@@ -229,7 +231,7 @@ RULES: tuple[CategoryRule, ...] = (
             r"carp[ae] koi",
         ),
     ),
-    CategoryRule("Pesce", _words("pesce", "pesci"), needs=_CURIOUS),
+    _ANY_FISH,
     CategoryRule("Altro", _words("pony", r"asinell[oi]", r"puledr[oi]")),
     CategoryRule(
         "Altro",
@@ -673,21 +675,27 @@ def categories_for(title: str, summary: str = "", *, pet_source: bool = False) -
     An entry that names a species goes to that species' section(s); one that holds for every
     animal, or is only about companion animals in general, goes (also) to "Generale".
     [pet_source]: it comes from a magazine on animals kept at home, where a species word needs
-    no other word next to it."""
+    no other word next to it. Not under a title on a dog or a cat, where the other animal is
+    often food or prey («Il gatto può mangiare il pesce?»)."""
     text = _plain(f"{title} {summary}")
     if is_blocked(text):
         return []
 
+    of_dog_or_cat = bool(_species_named(_plain(title)) & {"Cane", "Gatto"})
     on_the_table = _ON_THE_TABLE.search(text) is not None or is_food_or_farming(text)
     context = _NOTHING
-    if _PET_CONTEXT.search(text) or (pet_source and not on_the_table):
+    if _PET_CONTEXT.search(text) or (pet_source and not on_the_table and not of_dog_or_cat):
         context = _KEPT
     elif _CURIOSITY.search(text) and not on_the_table:
         context = _CURIOUS
     # a category can have more than one rule
     matched = list(
         dict.fromkeys(
-            rule.category for rule in RULES if context >= rule.needs and rule.anchors.search(text)
+            rule.category
+            for rule in RULES
+            if context >= rule.needs
+            and rule.anchors.search(text)
+            and not (of_dog_or_cat and rule is _ANY_FISH)
         )
     )
     if is_for_all_animals(title, summary) or (

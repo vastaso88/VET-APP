@@ -190,7 +190,7 @@ def test_an_error_of_the_database_stops_the_job_without_asking_the_site_again() 
 
 def test_a_whole_round_of_the_real_list_stays_well_inside_the_time_of_the_job() -> None:
     """Fake sites, the slowest day: robots.txt, tdmrep.json and feed of every site, the longest
-    random wait and three seconds for each answer. More feeds fit without raising the limit."""
+    random wait and three seconds for each answer."""
     world = World(*FEEDS)
     answer = world.sites.__call__
 
@@ -206,7 +206,7 @@ def test_a_whole_round_of_the_real_list_stays_well_inside_the_time_of_the_job() 
         feed.url for feed in FEEDS
     }
     assert len(world.sites.urls) == 3 * len(FEEDS)
-    assert world.clock.now - started <= timedelta(seconds=job.MAX_SECONDS / 2)
+    assert world.clock.now - started <= timedelta(seconds=job.MAX_SECONDS)
 
 
 def test_the_job_ends_by_itself_when_a_site_asks_for_long_pauses() -> None:

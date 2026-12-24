@@ -133,6 +133,21 @@ def test_a_pet_magazine_needs_no_other_word(title: str, expected: list[str]) -> 
 
 
 @pytest.mark.parametrize(
+    ("title", "summary", "expected"),
+    [
+        ("Il gatto può mangiare il pesce crudo?", "Lo dice il veterinario", "Gatto"),
+        ("Crocchette al coniglio per cani sensibili", "", "Cane"),
+        ("Il gatto ha portato a casa un uccellino", "", "Gatto"),
+        ("Il cane può mangiare il pesce?", "Uno studio", "Cane"),
+    ],
+)
+def test_food_and_prey_of_a_dog_or_a_cat_are_not_their_own_story(
+    title: str, summary: str, expected: str
+) -> None:
+    assert categories_for(title, summary, pet_source=True) == [expected]
+
+
+@pytest.mark.parametrize(
     "title",
     ["Coniglio in tavola a Pasqua", "Cavie da laboratorio", "Acquari: 20% di sconto solo oggi"],
 )

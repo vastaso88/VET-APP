@@ -99,6 +99,11 @@ PAUSED_HOSTS: dict[str, tuple[str, date | None]] = {
         "HTTP 403 su robots.txt il 22/12/2026; riprova manuale dal 22/01/2027",
         None,
     ),
+    # 403 on robots.txt on 24/12/2026 (search for news sources: Kodami).
+    "www.fanpage.it": (
+        "HTTP 403 su robots.txt il 24/12/2026; riprova manuale dal 23/01/2027",
+        None,
+    ),
 }
 
 

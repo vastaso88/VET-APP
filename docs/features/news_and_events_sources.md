@@ -86,7 +86,7 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 | petfamily | Pet Family | `petfamily.it/feed/` | rivista su tutti gli animali di casa | idem |
 | rivistanatura | La Rivista della Natura | `rivistanatura.com/feed/` | natura: uccelli, rettili, vita marina | idem |
 
-Le ultime tre: `robots.txt`, `tdmrep.json`, termini e feed controllati il 2026-12-25.
+Le ultime tre: `robots.txt`, `tdmrep.json` e feed controllati il 2026-12-25 (termini: tabella sotto).
 
 Spento il 2026-12-23: **Dogalize** (`dogalize.com`): i suoi termini vietano l'uso automatizzato; resta spento finché il proprietario non decide (domanda 35). Anche i suoi titoli già salvati non vengono mostrati.
 
@@ -110,9 +110,9 @@ Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizi
 | Commissione europea (vigilanza normativa) | letti: contenuti dell'UE con licenza CC BY 4.0, con credito | letta |
 | Veterinari.it | **non letti** (indirizzo non trovato) | acceso |
 | OIPA Italia | **non letti** (nessuna pagina di termini trovata) | acceso |
-| DaniReef | nessuna pagina di termini nell'elenco delle pagine del sito (`page-sitemap.xml`, 25/12/2026): solo «©»; feed RSS dichiarato | acceso |
+| DaniReef | **non letti**: nessuna pagina di termini nell'elenco delle pagine del sito (`page-sitemap.xml`, 25/12/2026): solo «©»; feed RSS dichiarato | acceso |
 | Pet Family | letti il 25/12/2026: parlano solo dell'uso dei dati di chi scrive alla rivista; in fondo «tutti i diritti riservati»; nessun divieto di programmi, IA o estrazione | acceso |
-| La Rivista della Natura | nessuna pagina di termini nell'elenco delle pagine; gli articoli dicono che si possono riprodurre citando la fonte con il collegamento all'originale (letto nei risultati di ricerca il 25/12/2026) | acceso |
+| La Rivista della Natura | nessuna pagina di termini nell'elenco delle pagine; note legali (`/imprint/`) lette il 25/12/2026: titolare e «©», nessun divieto; gli articoli dicono che si possono riprodurre citando la fonte con il collegamento all'originale (letto nei risultati di ricerca il 25/12/2026) | acceso |
 | Garante Privacy (vigilanza) | non letti | **fermo**: riprova a mano di Normativa dal 23/01/2027 |
 
 Prossimo controllo dei termini entro il **23/03/2027**. Usiamo il minimo (titolo, collegamento,
@@ -131,11 +131,11 @@ LAV/ENPA (il feed risponde HTML), greenMe (feed generalista).
 | Equestrian Insights | cavalli | articoli con «riproduzione vietata»: serve il parere di Normativa; quasi solo gare |
 | Everyeye, sezione animali | generale | `ai-train=no` nel `robots.txt` |
 | Kodami (`fanpage.it`) | tutte le specie | 403 sul `robots.txt`: fermo, una riprova dal 23/01/2027 |
-| Velvet Pets, Parlamento europeo | generale | 403 su `tdmrep.json`: fermati nel giro, senza leggere altro |
+| Velvet Pets, Parlamento europeo | generale | 403 su `tdmrep.json`: per le nostre regole vale «file assente», ma ci siamo fermati per prudenza; si possono valutare di nuovo |
 | animalieanimali.it | generale | il dominio rimanda a un altro sito |
 | Acquario di Genova, L'Isola dei Tesori | pesci, tutte | nessun RSS trovato; il secondo è un negozio |
-| Cavallo Magazine, my-personaltrainer (non contattati) | cavalli, esotici | gli editori riservano l'estrazione di testi e dati o vietano la raccolta per l'IA |
-| WWF Italia, laRegione (non contattati) | fauna, generale | WWF: solo uso personale e non commerciale; laRegione: recupero automatico solo con permesso |
+| Cavallo Magazine, my-personaltrainer (non contattati, termini **non letti**) | cavalli, esotici | solo da risultati di ricerca, da confermare: riserva sull'estrazione di dati in un sito dello stesso gruppo del primo; divieto di raccolta per l'IA nel secondo |
+| WWF Italia, laRegione (non contattati, termini **non letti**) | fauna, generale | solo da risultati di ricerca, da confermare: uso personale e non commerciale il primo; recupero automatico con permesso il secondo |
 
 **Rettili e anfibi**: nessuna fonte italiana dedicata, lecita e aggiornata trovata; per ora solo ciò
 che scrivono le riviste generali. Per uccelli, piccoli mammiferi e cavalli le notizie restano poche.
