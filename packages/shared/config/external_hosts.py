@@ -29,9 +29,9 @@ FORBIDDEN_HOSTS: dict[str, str] = {
         "termini di merck.com (sito USA): vietano robot, scraper e programmi automatici, 23/12/2026"
     ),
     "merck.com": "termini: vietano robot, scraper e programmi automatici, 23/12/2026",
-    # Not an express ban that was read: the terms of the national sites are still unread.
+    # No terms of its own: it refers to the terms of the country's MSD site.
     "msdvetmanual.com": (
-        "gruppo (c): fuori finché non si leggono i termini del Paese (Normativa, 23/12/2026)"
+        "termini del sito MSD italiano, a cui rimanda: vietano i programmi, 24/12/2026 (Normativa)"
     ),
     **dict.fromkeys(
         ("akc.org", "rsce.es"), "termini: vietano i mezzi automatici, 2/12/2026 (Normativa)"
