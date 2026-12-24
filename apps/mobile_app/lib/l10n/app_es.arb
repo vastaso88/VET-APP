@@ -2807,6 +2807,8 @@
   "remindersFieldNextDue": "Próximo vencimiento",
   "remindersFieldStartDate": "Fecha de inicio",
   "remindersFieldTime": "Hora",
+  "remindersAllDay": "Todo el día",
+  "remindersAddTime": "Añadir hora",
   "remindersRepeats": "Se repite",
   "remindersCustomNumberHint": "Número",
   "remindersRecurrenceEndLabel": "Fin de la repetición",
@@ -3018,6 +3020,14 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReminderTodayAllDayBody": "{petName} · hoy",
+  "@notificationsReminderTodayAllDayBody": {
+    "placeholders": {
+      "petName": {
         "type": "String"
       }
     }

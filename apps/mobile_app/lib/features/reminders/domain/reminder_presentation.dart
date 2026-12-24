@@ -48,7 +48,7 @@ class ReminderPresentation {
           icon: reminder.effectiveCategory.icon,
           kindLabel: appL10n.remindersKindEvent,
           isSingleEvent: true,
-          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder.dueAt),
+          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder),
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.recurring:
@@ -58,7 +58,7 @@ class ReminderPresentation {
             _intervalLabel(reminder),
             _recurrenceEndLabel(reminder),
           ),
-          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder.dueAt),
+          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder),
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.course:
@@ -98,10 +98,10 @@ class ReminderPresentation {
     );
   }
 
-  /// "Domani · 15:30"; date-only reminders (midnight) keep just the day.
-  static String _withTime(String dayLabel, DateTime dueAt) {
-    if (dueAt.hour == 0 && dueAt.minute == 0) return dayLabel;
-    return '$dayLabel · ${formatDisplayTime(dueAt.hour, dueAt.minute)}';
+  /// "Domani · 15:30"; an all-day reminder keeps just the day.
+  static String _withTime(String dayLabel, ReminderEntry reminder) {
+    if (reminder.isAllDay) return dayLabel;
+    return '$dayLabel · ${formatDisplayTime(reminder.dueAt.hour, reminder.dueAt.minute)}';
   }
 
   static DashboardTone _urgencyTone(DateTime dueAt, DateTime startOfToday) {

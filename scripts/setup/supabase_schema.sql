@@ -331,6 +331,9 @@ alter table public.reminders add column if not exists is_done boolean not null d
 -- Daily dose times ("08:00", "20:00") of a medicine course, one phone
 -- notification each per day (apps/mobile_app/lib/features/notifications/).
 alter table public.reminders add column if not exists dose_times text[];
+-- No time chosen («Tutto il giorno»): due_at is then midnight. Null = saved before this
+-- column (scripts/setup/reminder_all_day.sql).
+alter table public.reminders add column if not exists all_day boolean;
 -- Monthly series started on the 29th-31st: that day, so a short month does not
 -- move the series for good (scripts/setup/reminder_anchor_day.sql).
 alter table public.reminders add column if not exists interval_anchor_day smallint;

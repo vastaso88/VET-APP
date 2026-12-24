@@ -14,6 +14,7 @@ import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
+import '../../../reminders/presentation/widgets/pet_filter_bar.dart';
 import '../../../settings/data/layout_settings_store.dart';
 import '../../application/home_today.dart';
 import 'home_dashboard_primitives.dart';
@@ -29,13 +30,14 @@ List<DateTime> homeCalendarDays(
   return List.generate(weeksShown * 7, (i) => addCalendarDays(weekStart, i));
 }
 
-/// "Dicembre 2026" (or "Dicembre 2026 – Gennaio 2027" when the strip crosses
-/// a month), in the app language through intl, first letter capitalised.
+/// "Dicembre" (or "Dicembre – Gennaio 2027" when the strip crosses a month), in
+/// the app language through intl, first letter capitalised. The year only when
+/// it is not [today]'s.
 @visibleForTesting
-String homeCalendarMonthLabel(List<DateTime> days) {
+String homeCalendarMonthLabel(List<DateTime> days, {required DateTime today}) {
   appDateFormat('d'); // Loads the locale's data when nothing did yet.
   String one(DateTime d) {
-    final text = DateFormat.yMMMM(appIntlLocale).format(d);
+    final text = (d.year == today.year ? DateFormat.LLLL : DateFormat.yMMMM)(appIntlLocale).format(d);
     return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
   }
 
@@ -53,11 +55,12 @@ DateTime _startOfWeek(DateTime day, WeekStartDay weekStartDay) {
 }
 
 /// "Il tuo calendario": the coming days, whose day each activity is, and what
-/// there is today. The whole card opens the reminders.
+/// there is today, for all the animals or one. The whole card opens the
+/// reminders, an activity opens itself.
 ///
 /// The reminders are read once by Home ([HomeToday]) and shared with the header
 /// and «Adesso»: this section never reads them on its own.
-class HomeCalendarSection extends StatelessWidget {
+class HomeCalendarSection extends StatefulWidget {
   const HomeCalendarSection({
     super.key,
     required this.today,
@@ -66,6 +69,8 @@ class HomeCalendarSection extends StatelessWidget {
     required this.onRetry,
     required this.onOpenReminders,
     this.onOpenDay,
+    this.onAddOnDay,
+    this.onOpenReminder,
   });
 
   /// What there is, once read; null while nothing has been read yet (the
@@ -77,22 +82,41 @@ class HomeCalendarSection extends StatelessWidget {
 
   final DateTime now;
   final VoidCallback onRetry;
-  final VoidCallback onOpenReminders;
 
-  /// A tap on a day of the strip: Promemoria in calendar view on that day.
-  final ValueChanged<DateTime>? onOpenDay;
+  /// The animal is the one the calendar is filtered on, null for all, here and
+  /// below.
+  final ValueChanged<PetProfile?> onOpenReminders;
+
+  /// A tap on a day that has something (or is gone): Promemoria in calendar view
+  /// on that day.
+  final void Function(DateTime day, PetProfile? pet)? onOpenDay;
+
+  /// A tap on an empty day, from today on: a new reminder on that day.
+  final void Function(DateTime day, PetProfile? pet)? onAddOnDay;
+
+  final ValueChanged<ReminderEntry>? onOpenReminder;
+
+  @override
+  State<HomeCalendarSection> createState() => _HomeCalendarSectionState();
+}
+
+class _HomeCalendarSectionState extends State<HomeCalendarSection> {
+  /// The id of the animal shown; null for all.
+  String? _petFilter;
+
+  DateTime get now => widget.now;
 
   @override
   Widget build(BuildContext context) {
-    final today = this.today;
-    if (today == null && failed) {
+    final today = widget.today;
+    if (today == null && widget.failed) {
       return _section(
         context,
         child: HomeSectionNotice(
           text: Text(context.l10n.remindersSyncErrorTitle, style: AppTextStyles.bodySmall),
           action: TextButton.icon(
             key: const ValueKey('home-calendar-retry'),
-            onPressed: onRetry,
+            onPressed: widget.onRetry,
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: Text(context.l10n.commonRetry),
           ),
@@ -127,8 +151,13 @@ class HomeCalendarSection extends StatelessWidget {
 
   Widget _calendar(BuildContext context, LayoutSettings layout, HomeToday data) {
     final today = DateTime(now.year, now.month, now.day);
-    final pets = PetDemoStore.instance.list();
-    final reminders = data.open;
+    final allPets = PetDemoStore.instance.list();
+    final pet = filteredPet(allPets, _petFilter);
+    final pets = pet == null ? allPets : [pet];
+    List<ReminderEntry> shown(List<ReminderEntry> all) => pet == null
+        ? all
+        : [for (final reminder in all) if (reminderIsOfPet(reminder, pet)) reminder];
+    final reminders = shown(data.open);
 
     return _section(
       context,
@@ -138,23 +167,33 @@ class HomeCalendarSection extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         // The whole calendar is the entry point into the full reminders view:
         // no separate "Vedi tutti" link.
-        onTap: onOpenReminders,
+        onTap: () => widget.onOpenReminders(pet),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (showsPetFilter(allPets))
+              PetFilterBar(
+                pets: allPets,
+                selected: pet?.id,
+                onSelect: (id) => setState(() => _petFilter = id),
+              ),
             _WeekStrip(
               reminders: reminders,
               pets: pets,
               weeksShown: layout.weeksShown,
               weekStartDay: layout.weekStartDay,
               today: today,
-              onOpenDay: onOpenDay,
+              onTapDay: (day, {required empty}) {
+                final open = empty && !day.isBefore(today) ? widget.onAddOnDay : widget.onOpenDay;
+                open?.call(day, pet);
+              },
             ),
             const SizedBox(height: AppSpacing.sm),
             _TodayPanel(
-              reminders: data.todayOpen,
-              overdue: data.overdue,
+              reminders: shown(data.todayOpen),
+              overdue: shown(data.overdue),
               birthdays: petsWithBirthdayOn(pets, today),
+              onOpenReminder: widget.onOpenReminder,
             ),
           ],
         ),
@@ -186,10 +225,11 @@ class _WeekStrip extends StatelessWidget {
     required this.weeksShown,
     required this.weekStartDay,
     required this.today,
-    this.onOpenDay,
+    required this.onTapDay,
   });
 
-  final ValueChanged<DateTime>? onOpenDay;
+  /// `empty`: nothing falls on that day.
+  final void Function(DateTime day, {required bool empty}) onTapDay;
   final List<ReminderEntry> reminders;
   final List<PetProfile> pets;
   final int weeksShown;
@@ -219,7 +259,7 @@ class _WeekStrip extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Text(
-              homeCalendarMonthLabel(days),
+              homeCalendarMonthLabel(days, today: today),
               key: const ValueKey('home-calendar-month'),
               style: AppTextStyles.bodySmall.copyWith(
                 fontSize: 13,
@@ -235,22 +275,27 @@ class _WeekStrip extends StatelessWidget {
             children: [
               for (var i = 0; i < 7; i++)
                 Expanded(
-                  child: HomeDayChip(
-                    day: days[week * 7 + i],
-                    // The letters head the columns once; today is always in
-                    // the first week, so its block has letter and number.
-                    label: week == 0 ? labels[i] : '',
-                    isToday: isSameDay(days[week * 7 + i], today),
-                    isPast: days[week * 7 + i].isBefore(today),
-                    markers: activityMarkersForDay(reminders, pets, days[week * 7 + i]),
-                    band: courseBandColorOnDay(reminders, pets, days[week * 7 + i]),
-                    onTap: onOpenDay == null ? null : () => onOpenDay!(days[week * 7 + i]),
-                  ),
+                  // The letters head the columns once; today is always in
+                  // the first week, so its block has letter and number.
+                  child: _chip(days[week * 7 + i], week == 0 ? labels[i] : ''),
                 ),
             ],
           ),
         ],
       ],
+    );
+  }
+
+  Widget _chip(DateTime day, String label) {
+    final markers = activityMarkersForDay(reminders, pets, day);
+    return HomeDayChip(
+      day: day,
+      label: label,
+      isToday: isSameDay(day, today),
+      isPast: day.isBefore(today),
+      markers: markers,
+      band: courseBandColorOnDay(reminders, pets, day),
+      onTap: () => onTapDay(day, empty: markers.isEmpty),
     );
   }
 }
@@ -276,7 +321,7 @@ class HomeDayChip extends StatelessWidget {
   /// The colour of a course running that day (a band under the mark).
   final Color? band;
 
-  /// Opens that day in the reminders calendar.
+  /// Opens that day, or a new reminder on it.
   final VoidCallback? onTap;
 
   final DateTime day;
@@ -365,7 +410,14 @@ class HomeDayChip extends StatelessWidget {
 
 /// "Oggi" and its activities, the ones with a time in order of time.
 class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({required this.reminders, required this.overdue, this.birthdays = const []});
+  const _TodayPanel({
+    required this.reminders,
+    required this.overdue,
+    this.birthdays = const [],
+    this.onOpenReminder,
+  });
+
+  final ValueChanged<ReminderEntry>? onOpenReminder;
 
   /// Animals whose birthday is today (no «Fatto»).
   final List<PetProfile> birthdays;
@@ -383,9 +435,10 @@ class _TodayPanel extends StatelessWidget {
     final ordered = List<ReminderEntry>.of(reminders)
       ..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
     final rows = [
-      for (final pet in birthdays) (reminder: _birthdayAsReminder(context, pet), late: false),
-      for (final reminder in overdue) (reminder: reminder, late: true),
-      for (final reminder in ordered) (reminder: reminder, late: false),
+      for (final pet in birthdays)
+        (reminder: _birthdayAsReminder(context, pet), late: false, birthday: true),
+      for (final reminder in overdue) (reminder: reminder, late: true, birthday: false),
+      for (final reminder in ordered) (reminder: reminder, late: false, birthday: false),
     ];
     final extra = math.max(0, rows.length - _shown);
 
@@ -416,7 +469,13 @@ class _TodayPanel extends StatelessWidget {
           ],
           for (final row in rows.take(_shown)) ...[
             const SizedBox(height: AppSpacing.xs),
-            _TodayRow(reminder: row.reminder, late: row.late),
+            _TodayRow(
+              reminder: row.reminder,
+              late: row.late,
+              onTap: row.birthday || onOpenReminder == null
+                  ? null
+                  : () => onOpenReminder!(row.reminder),
+            ),
           ],
           if (extra > 0) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -445,7 +504,10 @@ ReminderEntry _birthdayAsReminder(BuildContext context, PetProfile pet) => Remin
     );
 
 class _TodayRow extends StatelessWidget {
-  const _TodayRow({required this.reminder, this.late = false});
+  const _TodayRow({required this.reminder, this.late = false, this.onTap});
+
+  /// Opens the activity; null for a birthday, which has no page.
+  final VoidCallback? onTap;
 
   final ReminderEntry reminder;
 
@@ -458,7 +520,7 @@ class _TodayRow extends StatelessWidget {
     final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, color: AppColors.text);
     final timeStyle =
         late ? style.copyWith(color: AppColors.dangerStrong, fontWeight: FontWeight.w700) : style;
-    return LayoutBuilder(
+    final row = LayoutBuilder(
       builder: (context, constraints) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -485,6 +547,21 @@ class _TodayRow extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: ValueKey('home-today-${reminder.id}'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadii.medium),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: row),
+          ),
+        ),
+      ),
+    );
   }
 }
-

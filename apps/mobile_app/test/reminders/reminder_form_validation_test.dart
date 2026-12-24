@@ -80,22 +80,96 @@ void main() {
     expect(saved.single.title, 'Vaccino');
   });
 
-  testWidgets('today at an hour already gone is refused, later today is not', (tester) async {
-    // The default time of a new reminder is 09:00: only a run after it, and not near
-    // it, can show the refusal; a run well before it shows the acceptance.
-    final hour = DateTime.now().hour;
-    if (hour >= 8 && hour <= 9) return; // too close to 09:00 to tell either way
+  testWidgets('today at an hour already gone is refused, today without a time is not',
+      (tester) async {
+    final now = DateTime.now();
+    if (now.hour == 0 && now.minute < 5) return; // no hour of today has gone yet
     await pumpNew(tester);
 
     await tester.enterText(_titleField, 'Controllo');
+    // The clock opens at 09:00 for another day, whatever the hour is now...
+    await tester.enterText(_dateField, formatDateForInput(_daysFromToday(3)));
+    await tester.tap(find.byKey(const ValueKey('reminder-time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(of: find.byType(Dialog), matching: find.byType(TextField));
+    await tester.enterText(fields.first, '0');
+    await tester.enterText(fields.last, '01');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('00:01'), findsOneWidget);
+    // ...then the day becomes today, where 00:01 has gone.
     await tester.enterText(_dateField, formatDateForInput(_daysFromToday(0)));
     await _save(tester);
+    expect(saved, isEmpty);
+    expect(find.text('Quest\'ora è già passata: scegli un orario più tardi.'), findsOneWidget);
 
-    if (hour > 9) {
-      expect(saved, isEmpty);
-      expect(find.text('Quest\'ora è già passata: scegli un orario più tardi.'), findsOneWidget);
-    } else {
-      expect(saved, hasLength(1));
+    await tester.tap(find.byKey(const ValueKey('reminder-all-day')));
+    await tester.pump();
+    await _save(tester);
+    expect(saved.single.isAllDay, isTrue);
+    expect(saved.single.dueAt, _daysFromToday(0));
+  });
+
+  testWidgets('a new reminder is all day until a time is added, and the time can be removed',
+      (tester) async {
+    await pumpNew(tester);
+    await tester.binding.setSurfaceSize(const Size(800, 2200)); // room for the clock
+    await tester.pump();
+    expect(find.text('Tutto il giorno'), findsOneWidget);
+    expect(find.text('Aggiungi ora'), findsOneWidget);
+    expect(find.text('09:00'), findsNothing);
+
+    await tester.enterText(_titleField, 'Toelettatura');
+    await _save(tester);
+    expect(saved.last.allDay, isTrue);
+    expect(saved.last.dueAt, _daysFromToday(1));
+
+    await tester.tap(find.byKey(const ValueKey('reminder-time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK')); // the proposed 09:00
+    await tester.pumpAndSettle();
+    expect(find.text('09:00'), findsOneWidget);
+    expect(find.text('Aggiungi ora'), findsNothing);
+    await _save(tester);
+    expect(saved.last.allDay, isFalse);
+    expect(saved.last.dueAt, _daysFromToday(1).add(const Duration(hours: 9)));
+
+    await tester.tap(find.byKey(const ValueKey('reminder-all-day')));
+    await tester.pump();
+    expect(find.text('09:00'), findsNothing);
+    await _save(tester);
+    expect(saved.last.allDay, isTrue);
+    expect(saved.last.dueAt, _daysFromToday(1));
+  });
+
+  testWidgets('editing: a saved time stays, an all-day one shows no time', (tester) async {
+    for (final (hour, shown) in [(15, '15:00'), (0, 'Aggiungi ora')]) {
+      saved = [];
+      await tester.binding.setSurfaceSize(const Size(420, 2200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final day = _daysFromToday(5);
+      final entry = ReminderEntry(
+        id: 'edit-$hour',
+        petName: 'Moka',
+        title: 'Visita',
+        kind: EventKind.spot,
+        dueAt: DateTime(day.year, day.month, day.day, hour), // saved before the field existed
+      );
+      await tester.pumpWidget(_app(ReminderForm(
+          key: ValueKey(hour),
+          petName: 'Moka',
+          initial: entry,
+          onSave: saved.add,
+          onCancel: () {})));
+      await tester.pump();
+      expect(find.text(shown), findsOneWidget);
+      expect(find.text('00:00'), findsNothing);
+      expect(find.text('09:00'), findsNothing);
+      await _save(tester);
+      expect(saved.single.dueAt, entry.dueAt);
+      expect(saved.single.allDay, hour == 0);
     }
   });
 

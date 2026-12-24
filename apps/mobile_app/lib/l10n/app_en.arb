@@ -2807,6 +2807,8 @@
   "remindersFieldNextDue": "Next due date",
   "remindersFieldStartDate": "Start date",
   "remindersFieldTime": "Time",
+  "remindersAllDay": "All day",
+  "remindersAddTime": "Add a time",
   "remindersRepeats": "Repeats",
   "remindersCustomNumberHint": "Number",
   "remindersRecurrenceEndLabel": "Recurrence ends",
@@ -3018,6 +3020,14 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReminderTodayAllDayBody": "{petName} · today",
+  "@notificationsReminderTodayAllDayBody": {
+    "placeholders": {
+      "petName": {
         "type": "String"
       }
     }

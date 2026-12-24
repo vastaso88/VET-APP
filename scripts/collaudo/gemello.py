@@ -66,6 +66,8 @@ ORDINE_SCHEMA: tuple[str, ...] = (
     "scripts/setup/reminder_title_not_blank.sql",
     # F7: the day a monthly series started on (29th-31st), so it never sticks on the 28th.
     "scripts/setup/reminder_anchor_day.sql",
+    # A reminder may have no time («Tutto il giorno»).
+    "scripts/setup/reminder_all_day.sql",
     # F42: the country of a suggested event, the coordinates of an event.
     "scripts/setup/events_abroad.sql",
     # A deactivated account (deletion asked) writes nothing straight into the database.

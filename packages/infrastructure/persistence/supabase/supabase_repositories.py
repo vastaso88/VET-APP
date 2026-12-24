@@ -73,7 +73,10 @@ from packages.core.domain.radar_reports.models import (
 )
 from packages.core.domain.reminders.models import Reminder
 from packages.core.domain.subscription.models import Subscription
-from packages.infrastructure.persistence.supabase.missing_table import is_missing_function
+from packages.infrastructure.persistence.supabase.missing_table import (
+    is_missing_column,
+    is_missing_function,
+)
 
 if TYPE_CHECKING:
     from supabase import Client
@@ -270,7 +273,17 @@ class SupabaseReminderRepository(ReminderRepository):
             # key takes the default, an explicit null is refused (a reminder created through
             # the API, which has no kind, would not save).
             payload.pop("kind", None)
-        self._client.table(self._table).upsert(payload).execute()
+        if payload.get("all_day") is None:
+            payload.pop("all_day", None)
+        try:
+            self._client.table(self._table).upsert(payload).execute()
+        except Exception as error:
+            # scripts/setup/reminder_all_day.sql not run yet: saved without the column. A
+            # reminder without a time is still told apart: it is at midnight in due_at.
+            if "all_day" not in payload or not is_missing_column(error):
+                raise
+            payload.pop("all_day")
+            self._client.table(self._table).upsert(payload).execute()
         return reminder
 
     def list_by_owner(self, owner_id: str) -> list[Reminder]:

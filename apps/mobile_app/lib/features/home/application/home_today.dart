@@ -114,18 +114,18 @@ ReminderEntry? _nextFor(
   final limit = now.add(const Duration(hours: 24));
   for (final reminder in open) {
     if (!eligible(reminder)) continue;
-    final due = reminderTime(reminder.dueAt);
+    final due = reminderTime(reminder);
     if (!due.isAfter(now) || due.isAfter(limit)) continue;
-    if (best == null || due.isBefore(reminderTime(best.dueAt))) best = reminder;
+    if (best == null || due.isBefore(reminderTime(best))) best = reminder;
   }
   return best;
 }
 
-/// Minute of the day «Adesso» orders today's reminders by: a date-only one
+/// Minute of the day «Adesso» orders today's reminders by: an all-day one
 /// counts from 09:00, like its notification.
 int _nowOrder(ReminderEntry reminder) {
   if (reminder.doseTimes.isNotEmpty) return homeMinuteOfDay(reminder);
-  final due = reminderTime(reminder.dueAt);
+  final due = reminderTime(reminder);
   return due.hour * 60 + due.minute;
 }
 
@@ -135,15 +135,15 @@ int homeMinuteOfDay(ReminderEntry reminder) {
     final first = parseClockTime(reminder.doseTimes.first);
     if (first != null) return first.hour * 60 + first.minute;
   }
+  if (reminder.isAllDay) return 0;
   return reminder.dueAt.hour * 60 + reminder.dueAt.minute;
 }
 
 /// "11:00", the dose times of a course, or nothing for an all-day activity.
 String homeTimeLabel(ReminderEntry reminder) {
   if (reminder.doseTimes.isNotEmpty) return formatDoseTimesForDisplay(reminder.doseTimes);
-  final due = reminder.dueAt;
-  if (due.hour == 0 && due.minute == 0) return '';
-  return formatDisplayTime(due.hour, due.minute);
+  if (reminder.isAllDay) return '';
+  return formatDisplayTime(reminder.dueAt.hour, reminder.dueAt.minute);
 }
 
 /// Whether [reminder] falls on the day after [now] (for «Domani, 08:00»).

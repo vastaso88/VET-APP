@@ -50,4 +50,26 @@ void main() {
         row: _row, categoryColumns: const {}, anchorColumns: const {});
     expect(calls, 1);
   });
+
+  test('only the missing column the database names is left out', () async {
+    for (final missing in ['all_day', 'interval_anchor_day', 'category']) {
+      final sent = <Map<String, Object?>>[];
+      await upsertWithColumnFallback((values) async {
+        sent.add(values);
+        if (values.containsKey(missing)) {
+          throw PostgrestException(
+              message: "Could not find the '$missing' column of 'reminders' in the schema cache",
+              code: 'PGRST204');
+        }
+      },
+          row: _row,
+          categoryColumns: _category,
+          anchorColumns: _anchor,
+          allDayColumns: const {'all_day': true});
+
+      expect(sent, hasLength(2), reason: missing);
+      expect(sent.last,
+          {..._row, ..._category, ..._anchor, 'all_day': true}..remove(missing));
+    }
+  });
 }

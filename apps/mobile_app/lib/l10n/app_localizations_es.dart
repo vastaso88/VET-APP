@@ -4618,6 +4618,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersFieldTime => 'Hora';
 
   @override
+  String get remindersAllDay => 'Todo el día';
+
+  @override
+  String get remindersAddTime => 'Añadir hora';
+
+  @override
   String get remindersRepeats => 'Se repite';
 
   @override
@@ -5093,6 +5099,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String notificationsReminderTodayBody(String petName, String time) {
     return '$petName · hoy a las $time';
+  }
+
+  @override
+  String notificationsReminderTodayAllDayBody(String petName) {
+    return '$petName · hoy';
   }
 
   @override

@@ -140,8 +140,8 @@ const kMemoryPayloadPrefix = 'memory:';
 /// evening (doc 17 §5.1).
 const kMemoryNotificationHour = 10;
 
-/// Time used for a reminder saved before a time could be picked (midnight),
-/// a course without dose times, and birthdays.
+/// When an all-day reminder rings (never shown as its time), like a course
+/// without dose times, and birthdays.
 const kDefaultNotificationHour = 9;
 
 /// The evening before a visit or vaccine, "Domani: ..." arrives at this hour.
@@ -223,10 +223,11 @@ List<PlannedNotification> planNotifications({
     ..sort((a, b) => a.at.compareTo(b.at));
 }
 
-/// The reminder's own time, or [kDefaultNotificationHour] when it was saved
-/// date-only (midnight).
-DateTime reminderTime(DateTime dueAt) {
-  if (dueAt.hour == 0 && dueAt.minute == 0) {
+/// When [reminder] rings on its day: its own time, or [kDefaultNotificationHour]
+/// when it is all day.
+DateTime reminderTime(ReminderEntry reminder) {
+  final dueAt = reminder.dueAt;
+  if (reminder.isAllDay) {
     return DateTime(dueAt.year, dueAt.month, dueAt.day, kDefaultNotificationHour);
   }
   return dueAt;
@@ -235,7 +236,7 @@ DateTime reminderTime(DateTime dueAt) {
 /// Occurrences of a spot or recurring reminder up to [until]: the due date
 /// itself, then every interval after it, until the series ends.
 List<DateTime> reminderOccurrences(ReminderEntry reminder, DateTime until) {
-  final first = reminderTime(reminder.dueAt);
+  final first = reminderTime(reminder);
   final step = reminder.intervalValue ?? 0;
   if (reminder.kind != EventKind.recurring || reminder.intervalUnit == null || step <= 0) {
     return first.isAfter(until) ? const [] : [first];
@@ -294,7 +295,9 @@ Iterable<PlannedNotification> _eventNotifications(
     yield PlannedNotification(
       at: at,
       title: reminder.title,
-      body: l10n.notificationsReminderTodayBody(reminder.petName, time),
+      body: reminder.isAllDay
+          ? l10n.notificationsReminderTodayAllDayBody(reminder.petName)
+          : l10n.notificationsReminderTodayBody(reminder.petName, time),
       category: NotificationCategory.reminders,
       payload: '$kReminderPayloadPrefix${reminder.id}',
       petId: petId,
@@ -302,7 +305,9 @@ Iterable<PlannedNotification> _eventNotifications(
     yield PlannedNotification(
       at: DateTime(at.year, at.month, at.day - 1, kDayBeforeHour),
       title: l10n.notificationsReminderTomorrowTitle(reminder.title),
-      body: l10n.notificationsReminderTomorrowBody(reminder.petName, time),
+      body: reminder.isAllDay
+          ? reminder.petName
+          : l10n.notificationsReminderTomorrowBody(reminder.petName, time),
       category: NotificationCategory.reminders,
       petId: petId,
     );
@@ -338,7 +343,7 @@ Iterable<PlannedNotification> _courseNotifications(
   String? petId,
 ) sync* {
   final l10n = appL10n;
-  final start = reminderTime(course.dueAt);
+  final start = reminderTime(course);
   final days = course.courseDurationDays ?? 1;
   final times = course.doseTimes.map(parseClockTime).whereType<({int hour, int minute})>().toList();
   if (times.isEmpty) times.add((hour: start.hour, minute: start.minute));

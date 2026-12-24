@@ -21931,5 +21931,32 @@
       "de": "df5313daa3d924c683d82c0651cb55850e3e00aec3f5fa922bce1aaccb218cfc",
       "fr": "78bd4e36aea29676d19586336a951d189d00a5cb8be63a672daa55ca8479f218"
     }
+  },
+  "ui:remindersAllDay": {
+    "source": "a7a737333bd090f6cf0c00908d643bb71376fe4365f66fa46b8322813d3c5708",
+    "targets": {
+      "en": "41499c3401e96768867688891dea326d845827bdfda522f588ca9599714c1773",
+      "es": "552f130cfb7a2b8baa8c1e9d214c2cd8bf726510e7915dd2359aa4be0c039e62",
+      "de": "4efd1eb1ea606d18b6520f0b09b90c98e6f49dc3a6eaf7019752a52c3e344b3e",
+      "fr": "470b5d08102e6da4f9abaa33165c58c1d7795ae9a97b51164128c66affe5c65c"
+    }
+  },
+  "ui:remindersAddTime": {
+    "source": "ebca6e4a254a139a1086649d8e1f33d77f5a8815a100b30764fa34f70f35d7b1",
+    "targets": {
+      "en": "b3ac36484cddd2e1aca055689a30ee86d80218f9ca96cfee194b62c20608d3da",
+      "es": "b8150223e43eed58a30a65cdebc3f6f4aa2d220177594ae1e4cb5156b07f3591",
+      "de": "ee6ba181b82ab0c62e047a3e36e3529baff16ae5de8d2899a996b5ba38545b4b",
+      "fr": "597139f6e2ae221e35effa9ac21d5ddbe7673864a6cdbb0f020c9c76cb5b1e79"
+    }
+  },
+  "ui:notificationsReminderTodayAllDayBody": {
+    "source": "2f664a474b682b57c28847209229fe9f19991428609f6ba79c8408d1db2bc622",
+    "targets": {
+      "en": "371f35731c1fbbde4ad84cbe1483f4949065a89c2e40a6e1b4577e18c18a1c41",
+      "es": "fcdb8d2e27faaec0b6406017f833919e0760aae8e8b15e6b66966770e3db9f19",
+      "de": "6e1c1b5e29309d8d02822dc5a89379d89769f6ce147951b3f288baa56bc329a6",
+      "fr": "5a51aae162c85117f4c45a7d7f556773905fdba7ea6d1915cd69038ee5d09d5c"
+    }
   }
 }

@@ -23,13 +23,13 @@ DateTime occurrenceDay(ReminderEntry reminder) {
 }
 
 /// The moment from which the reminder is "reached": its time for a one-off or
-/// repeating reminder (date-only ones count from 09:00, like their
+/// repeating reminder (all-day ones count from 09:00, like their
 /// notification), the midnight after the last day for a course.
 DateTime completionDueAt(ReminderEntry reminder) {
   if (reminder.kind == EventKind.course) {
     return addCalendarDays(occurrenceDay(reminder), 1);
   }
-  return reminderTime(reminder.dueAt);
+  return reminderTime(reminder);
 }
 
 /// Whether [reminder] is still open: not completed, not closed by "Non fatto".
@@ -133,7 +133,11 @@ ReminderEntry advanceReminder(ReminderEntry reminder, DateTime now) {
         ? (current.occurrenceCount ?? 1) - 1
         : null;
     current = current.copyWith(dueAt: next, occurrenceCount: remaining);
-    if (current.dueAt.isAfter(now)) return current;
+    // An all-day one lasts until its day ends: today's is still to come.
+    final ahead = current.isAllDay
+        ? !dayOnly(current.dueAt).isBefore(dayOnly(now))
+        : current.dueAt.isAfter(now);
+    if (ahead) return current;
   }
   return current.copyWith(isDone: true);
 }

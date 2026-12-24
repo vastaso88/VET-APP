@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 import pytest
 
@@ -150,3 +150,33 @@ def test_a_reminder_made_through_the_api_is_readable_by_the_app() -> None:
 
     assert reminder.kind == "spot"
     assert reminder.due_at == datetime(2026, 12, 1, 0, 0)
+
+
+def test_a_reminder_without_a_time_is_all_day_and_sits_at_midnight() -> None:
+    service, reminders = _service()
+
+    _create(service, "Toelettatura", date(2026, 12, 1))
+
+    (stored,) = reminders.list_by_owner("user-1")
+    assert stored.all_day is True
+    assert stored.due_at == datetime(2026, 12, 1, 0, 0)
+    assert stored.due_date == date(2026, 12, 1)
+
+
+@pytest.mark.parametrize("chosen", [time(15, 30), time(0, 0)])
+def test_a_reminder_with_a_time_keeps_it_midnight_included(chosen: time) -> None:
+    service, reminders = _service()
+
+    service.execute(
+        CreateReminderInput(
+            owner_id="user-1",
+            pet_id="pet-1",
+            title="Visita",
+            due_date=date(2026, 12, 1),
+            due_time=chosen,
+        )
+    )
+
+    (stored,) = reminders.list_by_owner("user-1")
+    assert stored.all_day is False
+    assert stored.due_at == datetime.combine(date(2026, 12, 1), chosen)

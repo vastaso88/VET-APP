@@ -80,7 +80,7 @@ void main() {
     await tester.pump();
     expect(_typing(), isTrue);
 
-    await tester.tap(find.text('09:00'));
+    await tester.tap(find.text('Aggiungi ora'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
