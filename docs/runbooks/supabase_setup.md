@@ -25,7 +25,7 @@ Secret handling rules:
 - `SUPABASE_ANON_KEY` is client-safe, but still keep it out of the repo-local `.env.example`
 - when `AUTH_BACKEND=supabase`, `BOOTSTRAP_USER_ID` and `BOOTSTRAP_USER_EMAIL` are ignored
 
-`.env.example` holds names with empty values only. It does not list the variables above: the full list, with defaults, is `packages/shared/config/settings.py`.
+`.env.example` holds names and safe defaults, never real values. It does not list the variables above: the full list, with defaults, is `packages/shared/config/settings.py`.
 
 ## Current bootstrap mode
 - `PERSISTENCE_BACKEND=supabase` enables Supabase repositories
