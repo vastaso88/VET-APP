@@ -169,6 +169,21 @@ void main() {
             showBack: false,
             ground: HeaderGround.island,
           ),
+          // The title of Settings is the owner's whole name, over their e-mail.
+          for (var length = 12; length <= 26; length++)
+            PageHeader(
+              title: 'Massimiliano Bartolomei-Rossi'.substring(0, length),
+              subtitle: '${'massimiliano.bartolomei.rossi'.substring(0, length)}@posta.example.com',
+              root: true,
+              showBack: false,
+              ground: HeaderGround.island,
+            ),
+          for (final language in const ['de', 'en', 'es', 'fr'])
+            for (final title in [
+              lookupAppLocalizations(Locale(language)).billingPaywallTitle,
+              lookupAppLocalizations(Locale(language)).firstRunWelcomeTitle,
+            ])
+              PageHeader(title: title, showBack: false, ground: HeaderGround.island),
         ]) {
           await tester.pumpWidget(app(Scaffold(key: ObjectKey(header), appBar: header)));
           await tester.pump();
