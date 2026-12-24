@@ -118,7 +118,7 @@
   "billingErrorStatus": "I couldn't check your subscription. Try again.",
   "billingErrorSelectPlan": "I couldn't save your chosen plan. Try again.",
   "billingIncludedPets": "Your pets' profiles",
-  "billingIncludedAssistant": "Assistant to understand your pet: behavior, daily care, health, duties",
+  "billingIncludedAssistant": "Assistant to understand your pet",
   "billingIncludedChatMedia": "PDFs and voice dictation in chat",
   "billingIncludedReminders": "Reminders",
   "billingIncludedNearbyServices": "Nearby pet services",
@@ -151,7 +151,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{One device at a time (phone, tablet or computer)} other{Up to {count} devices}}",
+  "billingLimitDevices": "{count, plural, =1{1 device at a time} other{Up to {count} devices}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -188,7 +188,6 @@
     }
   },
   "billingPaymentHistory": "Payment history",
-  "billingPaymentHistoryComingSoon": "Your invoices and receipts will be available here.",
   "billingComparePlans": "Compare plans",
   "billingPaymentMethodsSection": "Payment methods",
   "billingInvoicingSection": "Billing",
@@ -250,7 +249,6 @@
   "billingExpiryMonthLabel": "Month",
   "billingExpiryYearLabel": "Year",
   "billingPaywallTitle": "Your free trial has ended.",
-  "billingPaywallSubtitle": "Choose how to continue with Quokka. You can change plan anytime in Settings.",
   "billingPaywallDataTitle": "Your data",
   "billingPaywallDataBody": "Even without a plan you can download your data or delete your account.",
   "billingPaywallEmergencyTitle": "If your pet is in danger",
@@ -289,7 +287,7 @@
     }
   },
   "billingActionNeedsPlan": "This needs a plan. Choose one in Settings → Subscription and payments.",
-  "marketplaceLimitedNotice": "You are only seeing the item, price and photos. With a plan you also see the description and details, and you can post listings. You can report a listing even without a plan.",
+  "marketplaceLimitedNotice": "With a plan you see the details and can post listings.",
   "marketplaceLimitedSeePlans": "See plans",
   "eventsNeedsPlan": "Events are part of the plans. Choose a plan to see them.",
   "billingPaywallBrowseMarketplace": "Browse the second-hand marketplace listings",
@@ -755,14 +753,13 @@
   "marketplacePageTitle": "Second-hand marketplace",
   "marketplaceMapAction": "Map",
   "marketplaceNewListing": "New listing",
-  "marketplaceIntro": "Buy, sell and give away pet items with other owners.",
   "marketplaceRules": "The marketplace only has items for animals. Animals cannot be sold, given away or swapped here, in any country.",
   "marketplaceNoAnimalsMessage": "Only items for animals are sold on the marketplace, not animals.",
   "marketplaceNoContactsMessage": "Do not put phone numbers, emails, websites or social profiles in the listing.",
   "marketplaceNoMedicinesMessage": "Listing not published: the text names a medicine or a product with active ingredients (for example a flea and tick collar or pipette, or a medicated shampoo), which are not allowed on the marketplace.",
   "marketplaceBackendUnavailable": "The marketplace can't be reached right now. Try again in a moment.",
   "marketplaceEmptyFiltered": "No listings match these filters yet.",
-  "marketplaceNeedsLocation": "The marketplace only shows listings near you. Set your location in Settings → Location to see them.",
+  "marketplaceNeedsLocation": "Set your location to see listings near you.",
   "marketplaceSetLocationAction": "Set your location",
   "marketplaceDistanceOther": "Other",
   "marketplaceDistanceOtherValue": "Other: {distance}",
@@ -905,7 +902,6 @@
   "marketplaceConditionLabel": "Condition",
   "marketplaceSpeciesLabel": "For which pets",
   "marketplaceSpeciesRequired": "Specify the pets it is for, or choose \"All species\"",
-  "marketplaceGiftSubtitle": "Give it to someone who needs it",
   "marketplaceFieldPrice": "Price ({currency})",
   "@marketplaceFieldPrice": {
     "placeholders": {
@@ -2200,7 +2196,7 @@
       }
     }
   },
-  "placesRatingPrompt": "How is this dog park? Tap a star to rate it.",
+  "placesRatingPrompt": "Rate this dog park.",
   "placesExpiryToday": "Expires today if nobody confirms it.",
   "placesExpiryDays": "{days, plural, =1{Expires in 1 day if nobody confirms it.} other{Expires in {days} days if nobody confirms it.}}",
   "@placesExpiryDays": {
@@ -2329,7 +2325,7 @@
   "placesReportNameLabel": "Name on the sign",
   "placesReportNameHelper": "Name only: no phone numbers, addresses or people's names.",
   "placesReportWhere": "Where is it?",
-  "placesReportMapHint": "Move the map until the marker is on the place. The address is derived from the position.",
+  "placesReportMapHint": "Move the map to the place.",
   "placesReportSubmit": "Send report",
   "placesReportFootnote": "The report is visible to everyone as awaiting confirmation. Other users must confirm it. It is automatically deleted if nobody confirms it within {days} days. You can withdraw it anytime from its card. Your name is not shown.",
   "@placesReportFootnote": {
@@ -2515,7 +2511,7 @@
   "localEventsNoLocationTitle": "Set a location",
   "localEventsNoLocationBody": "Your location is needed to show what is nearby. Allow location access or enter your home address in Settings → Location.",
   "localEventsOpenSettings": "Open Settings",
-  "localEventsSearchingRadius": "Finding services within {radius}. The first search in an area may take up to a minute.",
+  "localEventsSearchingRadius": "Searching within {radius}… It may take a minute.",
   "@localEventsSearchingRadius": {
     "placeholders": {
       "radius": {
@@ -2646,20 +2642,13 @@
   "petNewsCategoryOther": "Other",
   "petNewsCategoryGeneral": "General",
   "activitiesTitle": "Activities",
-  "activitiesSubtitle": "Everything around life with your pets.",
-  "activitiesNewsSubtitle": "Stories and updates about pets.",
   "activitiesNearbyTitle": "Near me",
-  "activitiesNearbySubtitle": "Nearby veterinarians, shops and dog parks.",
   "activitiesEventsTitle": "Events",
-  "activitiesEventsSubtitle": "Fairs, shows and pet initiatives in your country.",
   "activitiesGalleryTitle": "Gallery",
-  "activitiesGallerySubtitle": "Collect photos and memories of your pets.",
   "activitiesMarketplaceTitle": "Second-hand marketplace",
-  "activitiesMarketplaceSubtitle": "Buy, sell and exchange pet items.",
   "activitiesPetFriendTitle": "Pet friend",
-  "activitiesPetFriendSubtitle": "Meetups and companionship for pets and owners.",
   "activitiesComingSoonBadge": "Coming soon",
-  "activitiesPetFriendDescription": "Meet other owners and organize outings for pets with similar temperaments.",
+  "activitiesPetFriendDescription": "Soon you'll be able to organize outings with other owners.",
   "@remindersRelativeInDays": {
     "placeholders": {
       "days": {
@@ -2949,7 +2938,6 @@
   "settingsPrivacyPolicyFullSubtitle": "Read, download or share the text",
   "settingsSectionSupport": "Support",
   "settingsHelpCenterTitle": "Help center",
-  "settingsHelpCenterComingSoon": "Frequently asked questions and quick guides will soon be available here.",
   "settingsContactUs": "Contact us",
   "settingsContactUnavailable": "Support contact details are unavailable right now. Try again later.",
   "settingsContactWriteTo": "Write to {email} with any questions.",
@@ -4317,7 +4305,7 @@
   "marketplaceMessagesTitle": "Marketplace messages",
   "marketplaceMessagesOpen": "{count, plural, =0{Messages} =1{Messages: 1 unread} other{Messages: {count} unread}}",
   "marketplaceMessagesWriteToSeller": "Message the seller",
-  "marketplaceMessagesEmpty": "No conversations yet. When you message a seller, or someone writes to you about one of your listings, you'll find it here.",
+  "marketplaceMessagesEmpty": "No conversations yet.",
   "marketplaceMessagesLoadFailed": "Messages could not be loaded. Please try again shortly.",
   "marketplaceMessagesRoleBuyer": "With the seller",
   "marketplaceMessagesRoleSeller": "With a buyer",
@@ -4373,7 +4361,7 @@
   "placesCompetenceEvidenceWebsite": "On the practice's website",
   "placesCompetenceEvidenceSign": "On its sign",
   "placesCompetenceEvidenceOther": "Elsewhere",
-  "placesCompetenceClaimNote": "We show it only after checking the practice's own public page.",
+  "placesCompetenceClaimNote": "We show it after checking their own page.",
   "placesCompetenceClaimSend": "Send",
   "placesCompetenceClaimSent": "Thanks: we will check it before showing it.",
   "placesBackendNamePerson": "Enter the facility's name, not a person's name.",
@@ -4493,7 +4481,6 @@
   "consentGateContinue": "Accept and continue",
   "consentGateFailed": "We couldn't record your acceptance. Please try again in a moment.",
   "aroundWorldTitle": "Around the world",
-  "aroundWorldActivitySubtitle": "Rules, vaccines and protection for traveling with your pet.",
   "aroundWorldNotice": "General information on the rules for traveling with your pet. Rules change and every country decides for itself: before you leave, always check with the veterinary authorities of the country you leave from and the one you go to, and with the transport company. Quokka does not guarantee that the information is complete or up to date and does not encourage moving or importing animals: assess the trip with your vet, thinking first of all of your pet's well-being.",
   "aroundWorldFromLabel": "Where you are leaving from",
   "aroundWorldToLabel": "Where you are going",

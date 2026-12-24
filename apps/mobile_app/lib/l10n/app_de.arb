@@ -118,7 +118,7 @@
   "billingErrorStatus": "Ihr Abo konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
   "billingErrorSelectPlan": "Der gewählte Tarif konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
   "billingIncludedPets": "Profile Ihrer Tiere",
-  "billingIncludedAssistant": "Assistent, um Ihr Tier zu verstehen: Verhalten, Haltung, Gesundheit, Pflichten",
+  "billingIncludedAssistant": "Assistent, um Ihr Tier zu verstehen",
   "billingIncludedChatMedia": "PDFs und Sprachdiktat im Chat",
   "billingIncludedReminders": "Erinnerungen",
   "billingIncludedNearbyServices": "Tierservices in der Nähe",
@@ -151,7 +151,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{Jeweils ein Gerät (Handy, Tablet oder Computer)} other{Bis zu {count} Geräte}}",
+  "billingLimitDevices": "{count, plural, =1{Jeweils 1 Gerät} other{Bis zu {count} Geräte}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -188,7 +188,6 @@
     }
   },
   "billingPaymentHistory": "Zahlungsverlauf",
-  "billingPaymentHistoryComingSoon": "Ihre Rechnungen und Belege können Sie hier einsehen.",
   "billingComparePlans": "Tarife vergleichen",
   "billingPaymentMethodsSection": "Zahlungsmethoden",
   "billingInvoicingSection": "Abrechnung",
@@ -250,7 +249,6 @@
   "billingExpiryMonthLabel": "Monat",
   "billingExpiryYearLabel": "Jahr",
   "billingPaywallTitle": "Ihre kostenlose Testphase ist beendet.",
-  "billingPaywallSubtitle": "Wählen Sie, wie es mit Quokka weitergeht. Den Tarif können Sie jederzeit in den Einstellungen ändern.",
   "billingPaywallDataTitle": "Ihre Daten",
   "billingPaywallDataBody": "Auch ohne Tarif können Sie Ihre Daten herunterladen oder Ihr Konto löschen.",
   "billingPaywallEmergencyTitle": "Wenn Ihr Tier in Gefahr ist",
@@ -289,7 +287,7 @@
     }
   },
   "billingActionNeedsPlan": "Dafür brauchen Sie einen Tarif. Wählen Sie einen unter Einstellungen → Abo und Zahlungen.",
-  "marketplaceLimitedNotice": "Sie sehen nur Artikel, Preis und Fotos. Mit einem Tarif sehen Sie auch die Beschreibung und die Details und können Anzeigen einstellen. Sie können eine Anzeige auch ohne Tarif melden.",
+  "marketplaceLimitedNotice": "Mit einem Tarif sehen Sie die Details und können Anzeigen einstellen.",
   "marketplaceLimitedSeePlans": "Tarife ansehen",
   "eventsNeedsPlan": "Veranstaltungen sind Teil der Tarife. Wählen Sie einen Tarif, um sie zu sehen.",
   "billingPaywallBrowseMarketplace": "Anzeigen im Gebrauchtmarkt ansehen",
@@ -755,14 +753,13 @@
   "marketplacePageTitle": "Gebrauchtmarkt",
   "marketplaceMapAction": "Karte",
   "marketplaceNewListing": "Neue Anzeige",
-  "marketplaceIntro": "Kaufen, verkaufen und verschenken Sie Tierbedarf mit anderen Tierhaltern.",
   "marketplaceRules": "Der Gebrauchtmarkt bietet nur Artikel für Tiere. Tiere dürfen hier in keinem Land verkauft, verschenkt oder getauscht werden.",
   "marketplaceNoAnimalsMessage": "Auf dem Gebrauchtmarkt werden nur Artikel für Tiere verkauft, keine Tiere.",
   "marketplaceNoContactsMessage": "Geben Sie in der Anzeige keine Telefonnummern, E-Mail-Adressen, Websites oder Social-Media-Profile an.",
   "marketplaceNoMedicinesMessage": "Anzeige nicht veröffentlicht: Der Text nennt ein Arzneimittel oder ein Produkt mit Wirkstoffen (zum Beispiel ein Halsband oder eine Pipette gegen Parasiten oder ein medizinisches Shampoo), die auf dem Gebrauchtmarkt nicht erlaubt sind.",
   "marketplaceBackendUnavailable": "Der Gebrauchtmarkt ist gerade nicht erreichbar. Versuchen Sie es gleich noch einmal.",
   "marketplaceEmptyFiltered": "Derzeit keine Anzeigen mit diesen Filtern.",
-  "marketplaceNeedsLocation": "Der Gebrauchtmarkt zeigt nur Anzeigen in Ihrer Nähe. Legen Sie Ihren Standort unter Einstellungen → Standort fest, um sie zu sehen.",
+  "marketplaceNeedsLocation": "Legen Sie Ihren Standort fest, um Anzeigen in Ihrer Nähe zu sehen.",
   "marketplaceSetLocationAction": "Standort festlegen",
   "marketplaceDistanceOther": "Andere",
   "marketplaceDistanceOtherValue": "Andere: {distance}",
@@ -905,7 +902,6 @@
   "marketplaceConditionLabel": "Zustand",
   "marketplaceSpeciesLabel": "Für welche Tiere",
   "marketplaceSpeciesRequired": "Geben Sie an, für welche Tiere es ist, oder wählen Sie „Alle Tierarten“",
-  "marketplaceGiftSubtitle": "Sie schenken es jemandem, der es braucht",
   "marketplaceFieldPrice": "Preis ({currency})",
   "@marketplaceFieldPrice": {
     "placeholders": {
@@ -2200,7 +2196,7 @@
       }
     }
   },
-  "placesRatingPrompt": "Wie ist dieser Hundeauslauf? Tippen Sie auf einen Stern, um zu bewerten.",
+  "placesRatingPrompt": "Bewerten Sie diesen Hundeauslauf.",
   "placesExpiryToday": "Läuft heute ab, wenn niemand bestätigt.",
   "placesExpiryDays": "{days, plural, =1{Läuft in {days} Tag ab, wenn niemand bestätigt.} other{Läuft in {days} Tagen ab, wenn niemand bestätigt.}}",
   "@placesExpiryDays": {
@@ -2329,7 +2325,7 @@
   "placesReportNameLabel": "Name auf dem Schild",
   "placesReportNameHelper": "Nur der Name: keine Telefonnummern, Adressen oder Personennamen.",
   "placesReportWhere": "Wo befindet es sich?",
-  "placesReportMapHint": "Verschieben Sie die Karte, bis der Marker auf dem Ort liegt. Die Adresse wird aus der Position ermittelt.",
+  "placesReportMapHint": "Verschieben Sie die Karte auf den Ort.",
   "placesReportSubmit": "Meldung senden",
   "placesReportFootnote": "Die Meldung ist für alle als „wartet auf Bestätigung“ sichtbar und wird endgültig, sobald andere Nutzer sie bestätigen. Wenn sie innerhalb von {days} Tagen niemand bestätigt, wird sie automatisch gelöscht. Sie können sie jederzeit in ihrem Eintrag zurückziehen. Ihr Name wird nicht angezeigt.",
   "@placesReportFootnote": {
@@ -2515,7 +2511,7 @@
   "localEventsNoLocationTitle": "Standort festlegen",
   "localEventsNoLocationBody": "Um Ihnen zu zeigen, was in der Nähe ist, brauchen wir Ihren Standort. Erlauben Sie den Standortzugriff oder geben Sie Ihre Wohnadresse unter Einstellungen → Standort an.",
   "localEventsOpenSettings": "Einstellungen öffnen",
-  "localEventsSearchingRadius": "Ich suche Services im Umkreis von {radius}. Beim ersten Mal in einer Gegend kann es bis zu einer Minute dauern.",
+  "localEventsSearchingRadius": "Suche im Umkreis von {radius}… Das kann eine Minute dauern.",
   "@localEventsSearchingRadius": {
     "placeholders": {
       "radius": {
@@ -2646,20 +2642,13 @@
   "petNewsCategoryOther": "Sonstiges",
   "petNewsCategoryGeneral": "Allgemein",
   "activitiesTitle": "Aktivitäten",
-  "activitiesSubtitle": "Alles rund ums Leben mit Ihren Tieren.",
-  "activitiesNewsSubtitle": "Wissenswertes und Aktuelles über Haustiere.",
   "activitiesNearbyTitle": "In meiner Nähe",
-  "activitiesNearbySubtitle": "Tierärzte, Geschäfte und Hundeauslaufplätze in Ihrer Nähe.",
   "activitiesEventsTitle": "Veranstaltungen",
-  "activitiesEventsSubtitle": "Messen, Ausstellungen und Aktionen für Tiere in Ihrem Land.",
   "activitiesGalleryTitle": "Galerie",
-  "activitiesGallerySubtitle": "Sammeln Sie Fotos und Erinnerungen Ihrer Tiere.",
   "activitiesMarketplaceTitle": "Gebrauchtmarkt",
-  "activitiesMarketplaceSubtitle": "Kaufen, verkaufen und tauschen Sie Tierzubehör.",
   "activitiesPetFriendTitle": "Pet Friend",
-  "activitiesPetFriendSubtitle": "Treffen und Gesellschaft für Tiere und Besitzer.",
   "activitiesComingSoonBadge": "Demnächst",
-  "activitiesPetFriendDescription": "Lernen Sie andere Tierbesitzer kennen und planen Sie Ausflüge für Tiere mit ähnlichem Wesen.",
+  "activitiesPetFriendDescription": "Bald können Sie Ausflüge mit anderen Tierbesitzern planen.",
   "@remindersRelativeInDays": {
     "placeholders": {
       "days": {
@@ -2949,7 +2938,6 @@
   "settingsPrivacyPolicyFullSubtitle": "Text lesen, herunterladen oder teilen",
   "settingsSectionSupport": "Hilfe",
   "settingsHelpCenterTitle": "Hilfe-Center",
-  "settingsHelpCenterComingSoon": "Häufige Fragen und Kurzanleitungen finden Sie bald direkt hier.",
   "settingsContactUs": "Kontakt",
   "settingsContactUnavailable": "Der Kontakt zum Support ist im Moment nicht verfügbar. Bitte versuchen Sie es später erneut.",
   "settingsContactWriteTo": "Schreiben Sie bei Fragen an {email}.",
@@ -4317,7 +4305,7 @@
   "marketplaceMessagesTitle": "Nachrichten im Gebrauchtmarkt",
   "marketplaceMessagesOpen": "{count, plural, =0{Nachrichten} =1{Nachrichten: 1 ungelesen} other{Nachrichten: {count} ungelesen}}",
   "marketplaceMessagesWriteToSeller": "Nachricht schreiben",
-  "marketplaceMessagesEmpty": "Keine Unterhaltungen. Wenn Sie wegen einer Anzeige schreiben oder jemand Ihnen wegen Ihrer Anzeige schreibt, finden Sie das hier.",
+  "marketplaceMessagesEmpty": "Keine Unterhaltungen.",
   "marketplaceMessagesLoadFailed": "Die Nachrichten konnten nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
   "marketplaceMessagesRoleBuyer": "Mit der anbietenden Person",
   "marketplaceMessagesRoleSeller": "Mit einer interessierten Person",
@@ -4373,7 +4361,7 @@
   "placesCompetenceEvidenceWebsite": "Auf der Website der Praxis",
   "placesCompetenceEvidenceSign": "Auf dem Schild",
   "placesCompetenceEvidenceOther": "Anderswo",
-  "placesCompetenceClaimNote": "Wir zeigen es erst, nachdem wir die öffentliche Seite der Praxis geprüft haben.",
+  "placesCompetenceClaimNote": "Wir zeigen es, nachdem wir die Seite der Praxis geprüft haben.",
   "placesCompetenceClaimSend": "Senden",
   "placesCompetenceClaimSent": "Danke: Wir prüfen es, bevor wir es anzeigen.",
   "placesBackendNamePerson": "Geben Sie den Namen der Einrichtung an, nicht den einer Person.",
@@ -4493,7 +4481,6 @@
   "consentGateContinue": "Akzeptieren und fortfahren",
   "consentGateFailed": "Wir konnten Ihre Zustimmung nicht speichern. Bitte versuchen Sie es gleich noch einmal.",
   "aroundWorldTitle": "Around the world",
-  "aroundWorldActivitySubtitle": "Regeln, Impfungen und Schutz für Reisen mit Ihrem Tier.",
   "aroundWorldNotice": "Allgemeine Informationen zu den Regeln für Reisen mit Ihrem Tier. Die Regeln ändern sich und jedes Land entscheidet selbst: Prüfen Sie vor der Abreise immer bei den Veterinärbehörden des Herkunfts- und des Ziellandes und beim Transportunternehmen. Quokka übernimmt keine Gewähr für Vollständigkeit oder Aktualität und ermutigt weder dazu, Tiere zu verbringen noch sie einzuführen: Besprechen Sie die Reise mit Ihrer Tierärztin oder Ihrem Tierarzt und denken Sie zuallererst an das Wohl Ihres Tieres.",
   "aroundWorldFromLabel": "Wo Sie abreisen",
   "aroundWorldToLabel": "Wohin Sie reisen",

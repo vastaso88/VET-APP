@@ -411,7 +411,6 @@ class _SettingsPageState extends State<SettingsPage> {
         builder: (_) => ComingSoonPage(
           title: context.l10n.settingsHelpCenterTitle,
           icon: Icons.help_outline_rounded,
-          description: context.l10n.settingsHelpCenterComingSoon,
         ),
       ),
     );

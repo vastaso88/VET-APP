@@ -755,7 +755,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingIncludedAssistant.
   ///
   /// In it, this message translates to:
-  /// **'Assistente per capire il tuo animale: comportamento, gestione, salute, doveri'**
+  /// **'Assistente per capire il tuo animale'**
   String get billingIncludedAssistant;
 
   /// No description provided for @billingIncludedChatMedia.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @billingLimitDevices.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{Un dispositivo alla volta (telefono, tablet o computer)} other{Fino a {count} dispositivi}}'**
+  /// **'{count, plural, =1{1 dispositivo alla volta} other{Fino a {count} dispositivi}}'**
   String billingLimitDevices(int count);
 
   /// No description provided for @billingPricePerMonth.
@@ -859,12 +859,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cronologia pagamenti'**
   String get billingPaymentHistory;
-
-  /// No description provided for @billingPaymentHistoryComingSoon.
-  ///
-  /// In it, this message translates to:
-  /// **'Le tue fatture e ricevute saranno consultabili qui.'**
-  String get billingPaymentHistoryComingSoon;
 
   /// No description provided for @billingComparePlans.
   ///
@@ -1022,12 +1016,6 @@ abstract class AppLocalizations {
   /// **'La tua prova gratuita è terminata.'**
   String get billingPaywallTitle;
 
-  /// No description provided for @billingPaywallSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli come continuare con Quokka. Puoi cambiare piano quando vuoi da Impostazioni.'**
-  String get billingPaywallSubtitle;
-
   /// No description provided for @billingPaywallDataTitle.
   ///
   /// In it, this message translates to:
@@ -1097,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceLimitedNotice.
   ///
   /// In it, this message translates to:
-  /// **'Stai vedendo solo oggetto, prezzo e foto. Con un piano vedi anche la descrizione e i dettagli e puoi pubblicare annunci. Puoi segnalare un annuncio anche senza piano.'**
+  /// **'Con un piano vedi i dettagli e pubblichi.'**
   String get marketplaceLimitedNotice;
 
   /// No description provided for @marketplaceLimitedSeePlans.
@@ -2378,12 +2366,6 @@ abstract class AppLocalizations {
   /// **'Nuovo annuncio'**
   String get marketplaceNewListing;
 
-  /// No description provided for @marketplaceIntro.
-  ///
-  /// In it, this message translates to:
-  /// **'Compra, vendi e regala articoli per animali con altri proprietari.'**
-  String get marketplaceIntro;
-
   /// No description provided for @marketplaceRules.
   ///
   /// In it, this message translates to:
@@ -2423,7 +2405,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceNeedsLocation.
   ///
   /// In it, this message translates to:
-  /// **'Il Mercatino mostra solo gli annunci vicino a te. Imposta la tua posizione in Impostazioni → Località per vederli.'**
+  /// **'Imposta la posizione per vedere gli annunci vicini.'**
   String get marketplaceNeedsLocation;
 
   /// No description provided for @marketplaceSetLocationAction.
@@ -2743,12 +2725,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Indica per quali animali è, oppure \"Tutte le specie\"'**
   String get marketplaceSpeciesRequired;
-
-  /// No description provided for @marketplaceGiftSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Lo regali a chi ne ha bisogno'**
-  String get marketplaceGiftSubtitle;
 
   /// No description provided for @marketplaceFieldPrice.
   ///
@@ -5705,7 +5681,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesRatingPrompt.
   ///
   /// In it, this message translates to:
-  /// **'Com\'è quest\'area cani? Tocca una stella per dare il tuo voto.'**
+  /// **'Dai un voto a quest\'area cani.'**
   String get placesRatingPrompt;
 
   /// No description provided for @placesExpiryToday.
@@ -6089,7 +6065,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesReportMapHint.
   ///
   /// In it, this message translates to:
-  /// **'Sposta la mappa finché il segnaposto è sul luogo. L\'indirizzo viene ricavato dalla posizione.'**
+  /// **'Sposta la mappa sul luogo.'**
   String get placesReportMapHint;
 
   /// No description provided for @placesReportSubmit.
@@ -6869,7 +6845,7 @@ abstract class AppLocalizations {
   /// No description provided for @localEventsSearchingRadius.
   ///
   /// In it, this message translates to:
-  /// **'Cerco i servizi entro {radius}. La prima volta in una zona può richiedere fino a un minuto.'**
+  /// **'Cerco entro {radius}… Può volerci un minuto.'**
   String localEventsSearchingRadius(String radius);
 
   /// No description provided for @localEventsSearchingNearby.
@@ -7178,29 +7154,11 @@ abstract class AppLocalizations {
   /// **'Attività'**
   String get activitiesTitle;
 
-  /// No description provided for @activitiesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto quello che ruota attorno alla vita con i tuoi animali.'**
-  String get activitiesSubtitle;
-
-  /// No description provided for @activitiesNewsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Curiosità e attualità sugli animali domestici.'**
-  String get activitiesNewsSubtitle;
-
   /// No description provided for @activitiesNearbyTitle.
   ///
   /// In it, this message translates to:
   /// **'Vicino a me'**
   String get activitiesNearbyTitle;
-
-  /// No description provided for @activitiesNearbySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Veterinari, negozi e aree cani vicino a te.'**
-  String get activitiesNearbySubtitle;
 
   /// No description provided for @activitiesEventsTitle.
   ///
@@ -7208,23 +7166,11 @@ abstract class AppLocalizations {
   /// **'Eventi'**
   String get activitiesEventsTitle;
 
-  /// No description provided for @activitiesEventsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Fiere, esposizioni e iniziative per animali in tutta Italia.'**
-  String get activitiesEventsSubtitle;
-
   /// No description provided for @activitiesGalleryTitle.
   ///
   /// In it, this message translates to:
   /// **'Galleria'**
   String get activitiesGalleryTitle;
-
-  /// No description provided for @activitiesGallerySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Raccogli foto e ricordi dei tuoi animali.'**
-  String get activitiesGallerySubtitle;
 
   /// No description provided for @activitiesMarketplaceTitle.
   ///
@@ -7232,23 +7178,11 @@ abstract class AppLocalizations {
   /// **'Mercatino dell\'usato'**
   String get activitiesMarketplaceTitle;
 
-  /// No description provided for @activitiesMarketplaceSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Compra, vendi e scambia articoli per animali.'**
-  String get activitiesMarketplaceSubtitle;
-
   /// No description provided for @activitiesPetFriendTitle.
   ///
   /// In it, this message translates to:
   /// **'Pet friend'**
   String get activitiesPetFriendTitle;
-
-  /// No description provided for @activitiesPetFriendSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Incontri e compagnia tra animali e proprietari.'**
-  String get activitiesPetFriendSubtitle;
 
   /// No description provided for @activitiesComingSoonBadge.
   ///
@@ -7259,7 +7193,7 @@ abstract class AppLocalizations {
   /// No description provided for @activitiesPetFriendDescription.
   ///
   /// In it, this message translates to:
-  /// **'Incontra altri proprietari e organizza uscite tra animali con affinità simili.'**
+  /// **'Presto potrai organizzare uscite con altri proprietari.'**
   String get activitiesPetFriendDescription;
 
   /// No description provided for @remindersTitle.
@@ -8107,12 +8041,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Centro assistenza'**
   String get settingsHelpCenterTitle;
-
-  /// No description provided for @settingsHelpCenterComingSoon.
-  ///
-  /// In it, this message translates to:
-  /// **'Domande frequenti e guide rapide, presto disponibili direttamente qui.'**
-  String get settingsHelpCenterComingSoon;
 
   /// No description provided for @settingsContactUs.
   ///
@@ -12023,7 +11951,7 @@ abstract class AppLocalizations {
   /// No description provided for @marketplaceMessagesEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna conversazione. Quando scrivi a un venditore, o qualcuno ti scrive per un tuo annuncio, la trovi qui.'**
+  /// **'Nessuna conversazione.'**
   String get marketplaceMessagesEmpty;
 
   /// No description provided for @marketplaceMessagesLoadFailed.
@@ -12359,7 +12287,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesCompetenceClaimNote.
   ///
   /// In it, this message translates to:
-  /// **'La mostriamo solo dopo aver controllato la pagina pubblica della struttura.'**
+  /// **'La mostriamo dopo un controllo sulla loro pagina.'**
   String get placesCompetenceClaimNote;
 
   /// No description provided for @placesCompetenceClaimSend.
@@ -12931,12 +12859,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Around the world'**
   String get aroundWorldTitle;
-
-  /// No description provided for @aroundWorldActivitySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Regole, vaccini e protezioni per spostarti con il tuo animale.'**
-  String get aroundWorldActivitySubtitle;
 
   /// No description provided for @aroundWorldNotice.
   ///

@@ -361,8 +361,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billingIncludedPets => 'Your pets\' profiles';
 
   @override
-  String get billingIncludedAssistant =>
-      'Assistant to understand your pet: behavior, daily care, health, duties';
+  String get billingIncludedAssistant => 'Assistant to understand your pet';
 
   @override
   String get billingIncludedChatMedia => 'PDFs and voice dictation in chat';
@@ -412,7 +411,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Up to $count devices',
-      one: 'One device at a time (phone, tablet or computer)',
+      one: '1 device at a time',
     );
     return '$_temp0';
   }
@@ -448,10 +447,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billingPaymentHistory => 'Payment history';
-
-  @override
-  String get billingPaymentHistoryComingSoon =>
-      'Your invoices and receipts will be available here.';
 
   @override
   String get billingComparePlans => 'Compare plans';
@@ -544,10 +539,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billingPaywallTitle => 'Your free trial has ended.';
 
   @override
-  String get billingPaywallSubtitle =>
-      'Choose how to continue with Quokka. You can change plan anytime in Settings.';
-
-  @override
   String get billingPaywallDataTitle => 'Your data';
 
   @override
@@ -592,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketplaceLimitedNotice =>
-      'You are only seeing the item, price and photos. With a plan you also see the description and details, and you can post listings. You can report a listing even without a plan.';
+      'With a plan you see the details and can post listings.';
 
   @override
   String get marketplaceLimitedSeePlans => 'See plans';
@@ -1366,10 +1357,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplaceNewListing => 'New listing';
 
   @override
-  String get marketplaceIntro =>
-      'Buy, sell and give away pet items with other owners.';
-
-  @override
   String get marketplaceRules =>
       'The marketplace only has items for animals. Animals cannot be sold, given away or swapped here, in any country.';
 
@@ -1394,7 +1381,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketplaceNeedsLocation =>
-      'The marketplace only shows listings near you. Set your location in Settings → Location to see them.';
+      'Set your location to see listings near you.';
 
   @override
   String get marketplaceSetLocationAction => 'Set your location';
@@ -1585,9 +1572,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get marketplaceSpeciesRequired =>
       'Specify the pets it is for, or choose \"All species\"';
-
-  @override
-  String get marketplaceGiftSubtitle => 'Give it to someone who needs it';
 
   @override
   String marketplaceFieldPrice(String currency) {
@@ -3458,8 +3442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placesRatingPrompt =>
-      'How is this dog park? Tap a star to rate it.';
+  String get placesRatingPrompt => 'Rate this dog park.';
 
   @override
   String get placesExpiryToday => 'Expires today if nobody confirms it.';
@@ -3688,8 +3671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesReportWhere => 'Where is it?';
 
   @override
-  String get placesReportMapHint =>
-      'Move the map until the marker is on the place. The address is derived from the position.';
+  String get placesReportMapHint => 'Move the map to the place.';
 
   @override
   String get placesReportSubmit => 'Send report';
@@ -4134,7 +4116,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String localEventsSearchingRadius(String radius) {
-    return 'Finding services within $radius. The first search in an area may take up to a minute.';
+    return 'Searching within $radius… It may take a minute.';
   }
 
   @override
@@ -4359,52 +4341,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activitiesTitle => 'Activities';
 
   @override
-  String get activitiesSubtitle => 'Everything around life with your pets.';
-
-  @override
-  String get activitiesNewsSubtitle => 'Stories and updates about pets.';
-
-  @override
   String get activitiesNearbyTitle => 'Near me';
-
-  @override
-  String get activitiesNearbySubtitle =>
-      'Nearby veterinarians, shops and dog parks.';
 
   @override
   String get activitiesEventsTitle => 'Events';
 
   @override
-  String get activitiesEventsSubtitle =>
-      'Fairs, shows and pet initiatives in your country.';
-
-  @override
   String get activitiesGalleryTitle => 'Gallery';
-
-  @override
-  String get activitiesGallerySubtitle =>
-      'Collect photos and memories of your pets.';
 
   @override
   String get activitiesMarketplaceTitle => 'Second-hand marketplace';
 
   @override
-  String get activitiesMarketplaceSubtitle =>
-      'Buy, sell and exchange pet items.';
-
-  @override
   String get activitiesPetFriendTitle => 'Pet friend';
-
-  @override
-  String get activitiesPetFriendSubtitle =>
-      'Meetups and companionship for pets and owners.';
 
   @override
   String get activitiesComingSoonBadge => 'Coming soon';
 
   @override
   String get activitiesPetFriendDescription =>
-      'Meet other owners and organize outings for pets with similar temperaments.';
+      'Soon you\'ll be able to organize outings with other owners.';
 
   @override
   String get remindersTitle => 'Reminders';
@@ -4868,10 +4824,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsHelpCenterTitle => 'Help center';
-
-  @override
-  String get settingsHelpCenterComingSoon =>
-      'Frequently asked questions and quick guides will soon be available here.';
 
   @override
   String get settingsContactUs => 'Contact us';
@@ -7226,8 +7178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketplaceMessagesWriteToSeller => 'Message the seller';
 
   @override
-  String get marketplaceMessagesEmpty =>
-      'No conversations yet. When you message a seller, or someone writes to you about one of your listings, you\'ll find it here.';
+  String get marketplaceMessagesEmpty => 'No conversations yet.';
 
   @override
   String get marketplaceMessagesLoadFailed =>
@@ -7426,7 +7377,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placesCompetenceClaimNote =>
-      'We show it only after checking the practice\'s own public page.';
+      'We show it after checking their own page.';
 
   @override
   String get placesCompetenceClaimSend => 'Send';
@@ -7782,10 +7733,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aroundWorldTitle => 'Around the world';
-
-  @override
-  String get aroundWorldActivitySubtitle =>
-      'Rules, vaccines and protection for traveling with your pet.';
 
   @override
   String get aroundWorldNotice =>

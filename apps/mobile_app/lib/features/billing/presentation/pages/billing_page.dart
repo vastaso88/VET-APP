@@ -94,7 +94,6 @@ class _BillingPageState extends State<BillingPage> {
         builder: (_) => ComingSoonPage(
           title: context.l10n.billingPaymentHistory,
           icon: Icons.receipt_long_outlined,
-          description: context.l10n.billingPaymentHistoryComingSoon,
         ),
       ),
     );

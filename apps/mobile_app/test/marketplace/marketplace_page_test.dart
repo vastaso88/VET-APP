@@ -256,7 +256,7 @@ void main() {
 
     expect(find.text('Pallina vicina'), findsNothing);
     expect(find.text('Gioco lontano'), findsNothing);
-    expect(find.textContaining('Imposta la tua posizione'), findsOneWidget);
+    expect(find.text('Imposta la posizione per vedere gli annunci vicini.'), findsOneWidget);
     // Nothing to measure from: the distances are not there, rather than pale.
     expect(find.widgetWithText(ChoiceChip, '10 km'), findsNothing);
 

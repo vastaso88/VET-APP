@@ -363,8 +363,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get billingIncludedPets => 'Perfiles de tus mascotas';
 
   @override
-  String get billingIncludedAssistant =>
-      'Asistente para entender a tu animal: comportamiento, manejo, salud, deberes';
+  String get billingIncludedAssistant => 'Asistente para entender a tu animal';
 
   @override
   String get billingIncludedChatMedia => 'PDF y dictado por voz en el chat';
@@ -415,7 +414,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Hasta $count dispositivos',
-      one: 'Un dispositivo a la vez (teléfono, tableta u ordenador)',
+      one: '1 dispositivo a la vez',
     );
     return '$_temp0';
   }
@@ -451,10 +450,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get billingPaymentHistory => 'Historial de pagos';
-
-  @override
-  String get billingPaymentHistoryComingSoon =>
-      'Aquí podrás consultar tus facturas y recibos.';
 
   @override
   String get billingComparePlans => 'Comparar planes';
@@ -547,10 +542,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get billingPaywallTitle => 'Tu prueba gratuita ha terminado.';
 
   @override
-  String get billingPaywallSubtitle =>
-      'Elige cómo continuar con Quokka. Puedes cambiar de plan cuando quieras en Ajustes.';
-
-  @override
   String get billingPaywallDataTitle => 'Tus datos';
 
   @override
@@ -595,7 +586,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get marketplaceLimitedNotice =>
-      'Solo ves el artículo, el precio y las fotos. Con un plan ves también la descripción y los detalles, y puedes publicar anuncios. Puedes denunciar un anuncio aunque no tengas un plan.';
+      'Con un plan ves los detalles y publicas anuncios.';
 
   @override
   String get marketplaceLimitedSeePlans => 'Ver los planes';
@@ -1369,10 +1360,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marketplaceNewListing => 'Nuevo anuncio';
 
   @override
-  String get marketplaceIntro =>
-      'Compra, vende y regala artículos para mascotas con otros propietarios.';
-
-  @override
   String get marketplaceRules =>
       'El mercadillo solo tiene objetos para animales. No se pueden vender, regalar ni intercambiar animales, en ningún país.';
 
@@ -1398,7 +1385,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get marketplaceNeedsLocation =>
-      'El mercadillo solo muestra anuncios cerca de ti. Indica tu ubicación en Ajustes → Ubicación para verlos.';
+      'Indica tu ubicación para ver los anuncios cercanos.';
 
   @override
   String get marketplaceSetLocationAction => 'Indicar mi ubicación';
@@ -1589,9 +1576,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get marketplaceSpeciesRequired =>
       'Indica para qué mascotas es, o elige \"Todas las especies\"';
-
-  @override
-  String get marketplaceGiftSubtitle => 'Regálalo a quien lo necesite';
 
   @override
   String marketplaceFieldPrice(String currency) {
@@ -3473,8 +3457,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get placesRatingPrompt =>
-      '¿Qué tal es este parque canino? Toca una estrella para valorarlo.';
+  String get placesRatingPrompt => 'Valora este parque canino.';
 
   @override
   String get placesExpiryToday => 'Caduca hoy si nadie lo confirma.';
@@ -3703,8 +3686,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get placesReportWhere => '¿Dónde está?';
 
   @override
-  String get placesReportMapHint =>
-      'Mueve el mapa hasta que el marcador esté sobre el lugar. La dirección se obtiene de la posición.';
+  String get placesReportMapHint => 'Mueve el mapa hasta el lugar.';
 
   @override
   String get placesReportSubmit => 'Enviar informe';
@@ -4153,7 +4135,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String localEventsSearchingRadius(String radius) {
-    return 'Buscando servicios en $radius. La primera búsqueda en una zona puede tardar hasta un minuto.';
+    return 'Buscando en $radius… Puede tardar un minuto.';
   }
 
   @override
@@ -4378,54 +4360,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activitiesTitle => 'Actividades';
 
   @override
-  String get activitiesSubtitle =>
-      'Todo lo relacionado con la vida con tus mascotas.';
-
-  @override
-  String get activitiesNewsSubtitle =>
-      'Curiosidades y actualidad sobre animales domésticos.';
-
-  @override
   String get activitiesNearbyTitle => 'Cerca de mí';
-
-  @override
-  String get activitiesNearbySubtitle =>
-      'Veterinarios, tiendas y parques caninos cerca de ti.';
 
   @override
   String get activitiesEventsTitle => 'Eventos';
 
   @override
-  String get activitiesEventsSubtitle =>
-      'Ferias, exposiciones e iniciativas para animales en tu país.';
-
-  @override
   String get activitiesGalleryTitle => 'Galería';
-
-  @override
-  String get activitiesGallerySubtitle =>
-      'Reúne fotos y recuerdos de tus animales.';
 
   @override
   String get activitiesMarketplaceTitle => 'Mercadillo de segunda mano';
 
   @override
-  String get activitiesMarketplaceSubtitle =>
-      'Compra, vende e intercambia artículos para animales.';
-
-  @override
   String get activitiesPetFriendTitle => 'Pet friend';
-
-  @override
-  String get activitiesPetFriendSubtitle =>
-      'Encuentros y compañía entre animales y responsables.';
 
   @override
   String get activitiesComingSoonBadge => 'Próximamente';
 
   @override
   String get activitiesPetFriendDescription =>
-      'Conoce a otros responsables y organiza salidas entre animales con afinidades similares.';
+      'Pronto podrás organizar salidas con otros responsables.';
 
   @override
   String get remindersTitle => 'Recordatorios';
@@ -4896,10 +4850,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsHelpCenterTitle => 'Centro de ayuda';
-
-  @override
-  String get settingsHelpCenterComingSoon =>
-      'Preguntas frecuentes y guías rápidas, próximamente disponibles aquí.';
 
   @override
   String get settingsContactUs => 'Contáctanos';
@@ -7269,8 +7219,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marketplaceMessagesWriteToSeller => 'Escribir al vendedor';
 
   @override
-  String get marketplaceMessagesEmpty =>
-      'Ninguna conversación. Cuando escribas a un vendedor, o alguien te escriba por uno de tus anuncios, la encontrarás aquí.';
+  String get marketplaceMessagesEmpty => 'Ninguna conversación.';
 
   @override
   String get marketplaceMessagesLoadFailed =>
@@ -7469,7 +7418,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get placesCompetenceClaimNote =>
-      'Solo lo mostramos después de comprobar la página pública del centro.';
+      'Lo mostramos después de comprobar su página.';
 
   @override
   String get placesCompetenceClaimSend => 'Enviar';
@@ -7827,10 +7776,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldTitle => 'Around the world';
-
-  @override
-  String get aroundWorldActivitySubtitle =>
-      'Normas, vacunas y protecciones para viajar con tu mascota.';
 
   @override
   String get aroundWorldNotice =>

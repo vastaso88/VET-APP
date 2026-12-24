@@ -266,11 +266,6 @@ class _MarketplacePageState extends State<MarketplacePage> {
                 ),
                 children: [
                   Text(
-                    context.l10n.marketplaceIntro,
-                    style: AppTextStyles.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
                     context.l10n.marketplaceRules,
                     key: const ValueKey('marketplace-rules'),
                     style: AppTextStyles.caption,

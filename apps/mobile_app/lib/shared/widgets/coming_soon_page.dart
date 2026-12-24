@@ -10,13 +10,15 @@ class ComingSoonPage extends StatelessWidget {
   const ComingSoonPage({
     super.key,
     required this.title,
-    required this.description,
     required this.icon,
+    this.description,
   });
 
   final String title;
-  final String description;
   final IconData icon;
+
+  /// Only when it says something the title does not.
+  final String? description;
 
   @override
   Widget build(BuildContext context) {

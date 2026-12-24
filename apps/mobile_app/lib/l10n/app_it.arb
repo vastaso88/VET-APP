@@ -118,7 +118,7 @@
   "billingErrorStatus": "Non sono riuscito a verificare il tuo abbonamento. Riprova.",
   "billingErrorSelectPlan": "Non sono riuscito a salvare il piano scelto. Riprova.",
   "billingIncludedPets": "Profili dei tuoi animali",
-  "billingIncludedAssistant": "Assistente per capire il tuo animale: comportamento, gestione, salute, doveri",
+  "billingIncludedAssistant": "Assistente per capire il tuo animale",
   "billingIncludedChatMedia": "PDF e dettatura vocale nella chat",
   "billingIncludedReminders": "Promemoria",
   "billingIncludedNearbyServices": "Servizi per animali nei dintorni",
@@ -151,7 +151,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{Un dispositivo alla volta (telefono, tablet o computer)} other{Fino a {count} dispositivi}}",
+  "billingLimitDevices": "{count, plural, =1{1 dispositivo alla volta} other{Fino a {count} dispositivi}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -188,7 +188,6 @@
     }
   },
   "billingPaymentHistory": "Cronologia pagamenti",
-  "billingPaymentHistoryComingSoon": "Le tue fatture e ricevute saranno consultabili qui.",
   "billingComparePlans": "Confronta i piani",
   "billingPaymentMethodsSection": "Metodi di pagamento",
   "billingInvoicingSection": "Fatturazione",
@@ -250,7 +249,6 @@
   "billingExpiryMonthLabel": "Mese",
   "billingExpiryYearLabel": "Anno",
   "billingPaywallTitle": "La tua prova gratuita è terminata.",
-  "billingPaywallSubtitle": "Scegli come continuare con Quokka. Puoi cambiare piano quando vuoi da Impostazioni.",
   "billingPaywallDataTitle": "I tuoi dati",
   "billingPaywallDataBody": "Anche senza un piano puoi scaricare i tuoi dati o eliminare l'account.",
   "billingPaywallEmergencyTitle": "Se il tuo animale è in pericolo",
@@ -289,7 +287,7 @@
     }
   },
   "billingActionNeedsPlan": "Per farlo serve un piano. Scegline uno da Impostazioni → Abbonamento e pagamenti.",
-  "marketplaceLimitedNotice": "Stai vedendo solo oggetto, prezzo e foto. Con un piano vedi anche la descrizione e i dettagli e puoi pubblicare annunci. Puoi segnalare un annuncio anche senza piano.",
+  "marketplaceLimitedNotice": "Con un piano vedi i dettagli e pubblichi.",
   "marketplaceLimitedSeePlans": "Vedi i piani",
   "eventsNeedsPlan": "Gli eventi sono compresi nei piani. Scegli un piano per vederli.",
   "billingPaywallBrowseMarketplace": "Sfoglia gli annunci del Mercatino",
@@ -755,14 +753,13 @@
   "marketplacePageTitle": "Mercatino dell'usato",
   "marketplaceMapAction": "Mappa",
   "marketplaceNewListing": "Nuovo annuncio",
-  "marketplaceIntro": "Compra, vendi e regala articoli per animali con altri proprietari.",
   "marketplaceRules": "Sul Mercatino si trovano solo oggetti per animali. Gli animali non si possono vendere, regalare né scambiare, in nessun paese.",
   "marketplaceNoAnimalsMessage": "Sul Mercatino si vendono solo oggetti per animali, non animali.",
   "marketplaceNoContactsMessage": "Nell'annuncio non inserire telefoni, email, siti web o profili social.",
   "marketplaceNoMedicinesMessage": "Annuncio non pubblicato: il testo nomina un farmaco o un prodotto con principi attivi (per esempio un collare o una pipetta antiparassitari, o uno shampoo medicato), che non sono ammessi nel Mercatino.",
   "marketplaceBackendUnavailable": "Il Mercatino non è raggiungibile in questo momento. Riprova tra poco.",
   "marketplaceEmptyFiltered": "Nessun annuncio con questi filtri per ora.",
-  "marketplaceNeedsLocation": "Il Mercatino mostra solo gli annunci vicino a te. Imposta la tua posizione in Impostazioni → Località per vederli.",
+  "marketplaceNeedsLocation": "Imposta la posizione per vedere gli annunci vicini.",
   "marketplaceSetLocationAction": "Imposta la posizione",
   "marketplaceDistanceOther": "Altro",
   "marketplaceDistanceOtherValue": "Altro: {distance}",
@@ -905,7 +902,6 @@
   "marketplaceConditionLabel": "Condizione",
   "marketplaceSpeciesLabel": "Per quali animali",
   "marketplaceSpeciesRequired": "Indica per quali animali è, oppure \"Tutte le specie\"",
-  "marketplaceGiftSubtitle": "Lo regali a chi ne ha bisogno",
   "marketplaceFieldPrice": "Prezzo in {currency}",
   "@marketplaceFieldPrice": {
     "placeholders": {
@@ -2200,7 +2196,7 @@
       }
     }
   },
-  "placesRatingPrompt": "Com'è quest'area cani? Tocca una stella per dare il tuo voto.",
+  "placesRatingPrompt": "Dai un voto a quest'area cani.",
   "placesExpiryToday": "Scade oggi se nessuno conferma.",
   "placesExpiryDays": "{days, plural, =1{Scade tra 1 giorno se nessuno conferma.} other{Scade tra {days} giorni se nessuno conferma.}}",
   "@placesExpiryDays": {
@@ -2329,7 +2325,7 @@
   "placesReportNameLabel": "Nome sull'insegna",
   "placesReportNameHelper": "Solo il nome: niente telefoni, indirizzi o nomi di persone.",
   "placesReportWhere": "Dove si trova?",
-  "placesReportMapHint": "Sposta la mappa finché il segnaposto è sul luogo. L'indirizzo viene ricavato dalla posizione.",
+  "placesReportMapHint": "Sposta la mappa sul luogo.",
   "placesReportSubmit": "Invia segnalazione",
   "placesReportFootnote": "La segnalazione sarà visibile a tutti come \"in attesa di conferma\" e diventerà definitiva quando altri utenti la confermano. Se entro {days} giorni nessuno la conferma, viene cancellata in automatico. Puoi ritirarla in ogni momento dalla sua scheda. Il tuo nome non compare.",
   "@placesReportFootnote": {
@@ -2515,7 +2511,7 @@
   "localEventsNoLocationTitle": "Imposta una località",
   "localEventsNoLocationBody": "Per mostrarti cosa c'è attorno a te serve la tua posizione. Consenti l'accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.",
   "localEventsOpenSettings": "Apri Impostazioni",
-  "localEventsSearchingRadius": "Cerco i servizi entro {radius}. La prima volta in una zona può richiedere fino a un minuto.",
+  "localEventsSearchingRadius": "Cerco entro {radius}… Può volerci un minuto.",
   "@localEventsSearchingRadius": {
     "placeholders": {
       "radius": {
@@ -2646,20 +2642,13 @@
   "petNewsCategoryOther": "Altro",
   "petNewsCategoryGeneral": "Generale",
   "activitiesTitle": "Attività",
-  "activitiesSubtitle": "Tutto quello che ruota attorno alla vita con i tuoi animali.",
-  "activitiesNewsSubtitle": "Curiosità e attualità sugli animali domestici.",
   "activitiesNearbyTitle": "Vicino a me",
-  "activitiesNearbySubtitle": "Veterinari, negozi e aree cani vicino a te.",
   "activitiesEventsTitle": "Eventi",
-  "activitiesEventsSubtitle": "Fiere, esposizioni e iniziative per animali in tutta Italia.",
   "activitiesGalleryTitle": "Galleria",
-  "activitiesGallerySubtitle": "Raccogli foto e ricordi dei tuoi animali.",
   "activitiesMarketplaceTitle": "Mercatino dell'usato",
-  "activitiesMarketplaceSubtitle": "Compra, vendi e scambia articoli per animali.",
   "activitiesPetFriendTitle": "Pet friend",
-  "activitiesPetFriendSubtitle": "Incontri e compagnia tra animali e proprietari.",
   "activitiesComingSoonBadge": "In arrivo",
-  "activitiesPetFriendDescription": "Incontra altri proprietari e organizza uscite tra animali con affinità simili.",
+  "activitiesPetFriendDescription": "Presto potrai organizzare uscite con altri proprietari.",
   "@remindersRelativeInDays": {
     "placeholders": {
       "days": {
@@ -2949,7 +2938,6 @@
   "settingsPrivacyPolicyFullSubtitle": "Leggi, scarica o condividi il testo",
   "settingsSectionSupport": "Assistenza",
   "settingsHelpCenterTitle": "Centro assistenza",
-  "settingsHelpCenterComingSoon": "Domande frequenti e guide rapide, presto disponibili direttamente qui.",
   "settingsContactUs": "Contattaci",
   "settingsContactUnavailable": "Il contatto dell'assistenza non è disponibile in questo momento. Riprova più tardi.",
   "settingsContactWriteTo": "Scrivi a {email} per qualsiasi domanda.",
@@ -4324,7 +4312,7 @@
     }
   },
   "marketplaceMessagesWriteToSeller": "Scrivi al venditore",
-  "marketplaceMessagesEmpty": "Nessuna conversazione. Quando scrivi a un venditore, o qualcuno ti scrive per un tuo annuncio, la trovi qui.",
+  "marketplaceMessagesEmpty": "Nessuna conversazione.",
   "marketplaceMessagesLoadFailed": "Non riesco a caricare i messaggi. Riprova tra poco.",
   "marketplaceMessagesRoleBuyer": "Con il venditore",
   "marketplaceMessagesRoleSeller": "Con un acquirente",
@@ -4432,7 +4420,7 @@
   "placesCompetenceEvidenceWebsite": "Sul sito della struttura",
   "placesCompetenceEvidenceSign": "Sull'insegna",
   "placesCompetenceEvidenceOther": "Altrove",
-  "placesCompetenceClaimNote": "La mostriamo solo dopo aver controllato la pagina pubblica della struttura.",
+  "placesCompetenceClaimNote": "La mostriamo dopo un controllo sulla loro pagina.",
   "placesCompetenceClaimSend": "Invia",
   "placesCompetenceClaimSent": "Grazie: la controlliamo prima di mostrarla.",
   "placesBackendNamePerson": "Scrivi il nome della struttura, non quello di una persona.",
@@ -4604,7 +4592,6 @@
   "consentGateContinue": "Accetta e continua",
   "consentGateFailed": "Non siamo riusciti a registrare la tua accettazione. Riprova tra poco.",
   "aroundWorldTitle": "Around the world",
-  "aroundWorldActivitySubtitle": "Regole, vaccini e protezioni per spostarti con il tuo animale.",
   "aroundWorldNotice": "Informazioni generali sulle regole per viaggiare con il tuo animale. Le regole cambiano e ogni paese decide per sé: prima di partire controlla sempre con le autorità veterinarie del paese di partenza e di arrivo e con la compagnia di trasporto. Quokka non garantisce che siano complete o aggiornate e non incoraggia a spostare né a importare animali: valuta il viaggio con il tuo veterinario, pensando prima di tutto al benessere del tuo animale.",
   "aroundWorldFromLabel": "Da dove parti",
   "aroundWorldToLabel": "Dove vai",

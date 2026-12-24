@@ -115,8 +115,6 @@ class _PaywallPageState extends State<PaywallPage> {
                   context.l10n.billingPaywallTitle,
                   style: AppTextStyles.display.copyWith(fontSize: 26),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(context.l10n.billingPaywallSubtitle, style: AppTextStyles.body),
                 const SizedBox(height: AppSpacing.lg),
                 const IncludedInAllPlansCard(),
                 const SizedBox(height: AppSpacing.xl),
