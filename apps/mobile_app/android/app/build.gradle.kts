@@ -51,6 +51,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["mainActivityCategory"] = "android.intent.category.LAUNCHER"
     }
 
     signingConfigs {
@@ -84,6 +85,10 @@ android {
             dimension = "track"
             applicationIdSuffix = ".francesco"
             resValue("string", "app_name", "Quokka Francesco")
+            // Its launcher entries are the aliases with the icon of the holidays
+            // (src/francesco/AndroidManifest.xml). INFO is what Android looks for first when
+            // asked how to open an app: always the activity, whichever alias is on.
+            manifestPlaceholders["mainActivityCategory"] = "android.intent.category.INFO"
         }
         create("roberto") {
             dimension = "track"

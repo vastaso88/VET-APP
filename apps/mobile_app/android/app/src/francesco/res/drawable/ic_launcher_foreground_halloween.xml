@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon of the holidays (SeasonalIcon.kt): the head of every day, as it is,
+     with something of the season behind and on it. The badge is the one of
+     ic_launcher_foreground.xml. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:pathData="M14,82C34,72 74,72 94,82V96H14Z"
+                android:fillColor="#7B45B0" />
+            <path
+                android:pathData="M30,73.1q2,-6 6,-6"
+                android:strokeColor="#3E9A4A"
+                android:strokeWidth="3"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M24,77a6,4.3 0 1,0 12,0a6,4.3 0 1,0 -12,0z"
+                android:fillColor="#FF8A1F" />
+            <path
+                android:pathData="M27.4,77a2.6,4.3 0 1,0 5.2,0a2.6,4.3 0 1,0 -5.2,0z"
+                android:strokeColor="#E06A10"
+                android:strokeWidth="1.2"
+                android:strokeLineCap="round" />
+        </vector>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_art" />
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:translateX="54"
+                android:translateY="23.4876"
+                android:scaleX="0.2576"
+                android:scaleY="0.2576">
+                <group
+                    android:rotation="14"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M26,74C34,44 44,20 66,8C62,22 70,46 78,74Z"
+                        android:fillColor="#FF8A1F" />
+                    <path
+                        android:pathData="M28,64H76L78,76H26Z"
+                        android:fillColor="#2E1452" />
+                    <path
+                        android:pathData="M4,80C24,68 80,68 98,80C96,88 84,92 50,92C16,92 6,88 4,80Z"
+                        android:fillColor="#FF8A1F" />
+                </group>
+            </group>
+        </vector>
+    </item>
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:pathData="M70,70m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0"
+                android:fillColor="#FFFFFF" />
+            <path
+                android:pathData="M70,70m-8.5,0a8.5,8.5 0,1 1,17 0a8.5,8.5 0,1 1,-17 0"
+                android:fillColor="#2F7DD1" />
+        </vector>
+    </item>
+</layer-list>

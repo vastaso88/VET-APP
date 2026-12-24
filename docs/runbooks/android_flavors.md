@@ -57,10 +57,22 @@ L'APK esce in `build/app/outputs/flutter-apk/app-<flavor>-debug.apk`. Il web non
 ## Cosa cambia per flavor
 
 - `applicationId` (suffisso) e `resValue` `app_name` in `android/app/build.gradle.kts`; il manifest usa `android:label="@string/app_name"`.
-- Il titolo del widget Passeggiate (`dog_walks_widget_title`) punta ad `@string/app_name`. La notifica della passeggiata mostra il nome dell'app nell'intestazione di sistema.
+- I due widget si chiamano «Passeggiate» e «Oggi» in tutti i flavor (l'elenco dei widget del telefono li raggruppa sotto il nome dell'app). La notifica della passeggiata mostra il nome dell'app nell'intestazione di sistema.
 - Icona adattiva (sfondo Petrolio `#0E3B47` + testa Carta, generata dal logo vettoriale approvato) in `android/app/src/main/res/` (`mipmap-anydpi-v26`, `drawable/ic_launcher_art.xml`). Il punto colorato dei flavor sta in `android/app/src/{francesco,roberto}/res/drawable/ic_launcher_foreground.xml` (sovrascrive quello di `main`). Splash nativo: `drawable/launch_background.xml` (Android < 12) e `values-v31/styles.xml` + `drawable/splash_icon.xml` (Android 12+), colore in `values/brand_colors.xml`. Icona di stato delle notifiche: `drawable/ic_stat_quokka.xml`.
 - I `ContentProvider` (image_picker, open_filex, share, androidx-startup) e il permesso `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` usano `${applicationId}`: sono già separati per flavor. Il package Kotlin (`namespace`) resta `com.vetapp.vetapp` per tutti.
 - Dati, sessione e notifiche sono separati per app (id diverso). Lo stesso account Supabase si può usare in tutte e tre.
+
+## Icona delle feste (solo `francesco`, in prova)
+
+- In `src/francesco/AndroidManifest.xml` ci sono quattro `activity-alias` (`IconEveryDay`, `IconChristmas`, `IconEaster`, `IconHalloween`) che aprono `MainActivity`; uno solo è acceso, di partenza quello di tutti i giorni. In questo flavor `MainActivity` non ha la voce LAUNCHER (`mainActivityCategory` in `build.gradle.kts`): widget, notifiche e collegamenti la aprono per nome, quindi non dipendono dall'icona.
+- `SeasonalIcon.kt` cambia icona in `MainActivity.onStop`, cioè solo quando l'app esce dallo schermo; prima accende la nuova, poi spegne le altre. Pasqua e Halloween partono da sole quando il calendario delle scene avrà `easter…` e `halloween…`.
+- `flutter run --flavor francesco` e `flutter install` non trovano la voce di avvio (lo strumento non guarda gli alias): si usa `flutter build apk --flavor francesco`, poi `adb install` e `adb shell am start -n com.vetapp.vetapp.francesco/com.vetapp.vetapp.MainActivity`. In alternativa `flutter run --flavor roberto`.
+- Al primo aggiornamento alcuni launcher tolgono la scorciatoia dalla schermata Home (l'app resta nell'elenco): va rimessa a mano una volta.
+- `prod` e `roberto` non hanno alias: manifest e icona restano quelli di prima.
+
+## Immagini dei widget e delle notifiche
+
+I paesaggi (`drawable-nodpi`, `drawable-night-nodpi`, `isola_scenes.xml`, `isola_button_*.xml`) sono prodotti dai disegni dell'app. Dopo aver aggiunto o cambiato una scena, da `apps/mobile_app`: `flutter test tool/android_island/make_pictures_test.dart`, poi aggiungere il nome della scena a `pictureScenes` (`lib/features/phone_surfaces/domain/island_pictures.dart`). Finché manca, widget e notifiche usano l'isola neutra.
 
 ## Limite noto: link di recupero password
 

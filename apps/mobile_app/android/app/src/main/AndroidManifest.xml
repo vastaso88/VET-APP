@@ -93,9 +93,11 @@
               android:name="flutter_deeplinking_enabled"
               android:value="false"
               />
+            <!-- LAUNCHER, except in the francesco flavor (build.gradle.kts): there the
+                 icon belongs to the aliases of src/francesco/AndroidManifest.xml. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="${mainActivityCategory}"/>
             </intent-filter>
             <!-- Delivers the "Passeggiate" home-screen widget's tap-a-pet click
                  to this Activity instead of a fresh one (see walk_home_widget.dart
