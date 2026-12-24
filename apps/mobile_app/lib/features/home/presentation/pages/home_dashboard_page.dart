@@ -6,6 +6,8 @@ import '../../../pet_news/presentation/pages/pet_news_article_page.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
@@ -377,6 +379,15 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                             onDone: () => unawaited(_markDone(next))),
                           sectionGap,
                         ] else if (allPets.isNotEmpty) ...[
+                          if (today != null && today.todayOpen.isEmpty) ...[
+                            _HomeDayStateCard(
+                              today: today,
+                              onOpenCalendar: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => const RemindersListPage()),
+                              ),
+                            ),
+                            sectionGap,
+                          ],
                           HomeAskQuokkaBand(
                             subtitle: selectedPet != null
                                 ? l10n.chatComposerHint(selectedPet.name)
@@ -513,4 +524,49 @@ List<PetNewsItem> selectHomeNewsSlots({
     result.insert(result.length >= 2 ? 2 : result.length, generic);
   }
   return result;
+}
+
+/// A real calendar state, shown when there is no eligible upcoming reminder.
+/// An unloaded or failed repository must never look like a free day.
+class _HomeDayStateCard extends StatelessWidget {
+  const _HomeDayStateCard({required this.today, required this.onOpenCalendar});
+
+  final HomeToday today;
+  final VoidCallback onOpenCalendar;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final done = today.doneToday > 0;
+    return Container(
+      key: ValueKey(done ? 'home-day-completed' : 'home-day-free'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.secondarySoft,
+        borderRadius: BorderRadius.circular(AppRadii.large),
+      ),
+      child: Row(
+        children: [
+          if (done)
+            HomeTodayProgressRing(done: today.doneToday, total: today.totalToday,
+              colour: AppColors.primary),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(done ? t.canvasTasksLeft(0) : t.homeTodayLine(0),
+                  style: AppTextStyles.heading),
+                TextButton(
+                  onPressed: onOpenCalendar,
+                  child: Text(t.remindersViewCalendar),
+                ),
+              ],
+            ),
+          ),
+          if (!done)
+            const ExcludeSemantics(child: CanvasArtwork(CanvasArt.ball, size: 60)),
+        ],
+      ),
+    );
+  }
 }
