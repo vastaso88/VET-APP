@@ -1023,3 +1023,36 @@ def test_a_hand_run_probe_stops_at_a_redirect_to_another_host(
     C.probe(["https://doi.example.org/terms"], save=False, purpose="termini")
     assert calls == [{"same_host": True, "purpose": "termini"}]
     assert "altro host" in capsys.readouterr().out
+
+
+def test_probe_writes_the_whole_text_only_outside_the_repository(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from scripts.sources import cli as C  # noqa: PLC0415
+
+    long_text = "Termini. " * 200
+    page = SimpleNamespace(
+        url="https://legal.example.org/terms",
+        status=200,
+        content_type="text/html",
+        title="Termini",
+        text=long_text,
+        full_text=long_text,
+        fingerprint="x",
+    )
+
+    class Stub:
+        def __init__(self, *_: object) -> None: ...
+
+        def get(self, url: str, **kwargs: Any) -> Any:
+            return page
+
+    monkeypatch.setattr(C, "Fetcher", Stub)
+    out_dir = tmp_path / "testi"
+    C.probe([page.url], save=False, purpose="termini", text_dir=out_dir)
+    row = json.loads(capsys.readouterr().out)
+    assert Path(row["testo"]).read_text("utf-8") == long_text
+    with pytest.raises(SystemExit, match="fuori dal repository"):
+        C.text_dir_outside_repo(str(Path(C.__file__).resolve().parents[2] / "tmp_testi"))

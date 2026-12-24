@@ -1,6 +1,8 @@
 """Comandi a mano del Cercafonti (stesse regole del giro notturno: tutto passa da `Fetcher`).
 
-  python -m scripts.sources.cli probe --scopo S [--save] [--atto] <url> ...  legge e riassume
+  python -m scripts.sources.cli probe --scopo S [--save] [--atto] [--testo DIR] <url> ...
+      legge e riassume (--testo DIR: testo intero in DIR, fuori dal repository;
+      da cancellare a parere scritto)
       (--scopo: robots | termini | fonte_verde | eventi | prodotti | fatti_b; --atto: legge)
   python -m scripts.sources.cli robots <host> [<host> ...] legge solo i robots.txt
   python -m scripts.sources.cli add <file.json>           aggiunge fonti (lista di schede)
@@ -64,7 +66,23 @@ def data_dir(root: Path = ROOT) -> Path:
 DATA = data_dir()
 
 
-def probe(urls: list[str], save: bool, act: bool = False, *, purpose: str) -> None:
+def text_dir_outside_repo(raw: str) -> Path:
+    """La cartella per il testo intero: mai dentro il repository (le copie non vanno pubblicate)."""
+    folder = Path(raw).resolve()
+    repo = main_checkout(Path(__file__).resolve().parents[2]).resolve()
+    if folder == repo or repo in folder.parents:
+        raise SystemExit(f"probe: --testo deve stare fuori dal repository ({folder})")
+    return folder
+
+
+def probe(
+    urls: list[str],
+    save: bool,
+    act: bool = False,
+    *,
+    purpose: str,
+    text_dir: Path | None = None,
+) -> None:
     fetcher = Fetcher(DATA)
     for url in urls:
         try:
@@ -91,6 +109,11 @@ def probe(urls: list[str], save: bool, act: bool = False, *, purpose: str) -> No
             "regola": verdict.motivo,
             "anteprima": page.text[:240].replace("\n", " "),
         }
+        if text_dir is not None and page.text:
+            text_dir.mkdir(parents=True, exist_ok=True)
+            target = text_dir / f"{slug(page.url[8:], 120)}.txt"
+            target.write_text(page.text, "utf-8")
+            out["testo"] = str(target)
         print(json.dumps(out, ensure_ascii=False))
         if save and page.status == 200 and verdict.classe in licenses.USABLE and page.text:
             folder = DATA / "pagine"
@@ -195,8 +218,10 @@ def main(argv: list[str]) -> None:
         scope = _opt(rest, "--scopo")
         if not scope:
             raise SystemExit("probe: serve --scopo (" + " | ".join(PURPOSES) + ")")
-        urls = [r for r in rest if not r.startswith("--") and r != scope]
-        probe(urls, save, act="--atto" in rest, purpose=scope)
+        raw_dir = _opt(rest, "--testo")
+        text_dir = text_dir_outside_repo(raw_dir) if raw_dir else None
+        urls = [r for r in rest if not r.startswith("--") and r not in (scope, raw_dir)]
+        probe(urls, save, act="--atto" in rest, purpose=scope, text_dir=text_dir)
     elif cmd == "robots":
         robots(rest)
     elif cmd == "add":
