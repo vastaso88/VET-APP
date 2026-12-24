@@ -2728,7 +2728,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memorialReadOnlyNote(String name) {
-    return '$name\'s memory is read-only.';
+    return '$name\'s memories are read-only.';
   }
 
   @override
@@ -4358,7 +4358,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get remindersNothingThisDay => 'Free day';
+  String get remindersNothingThisDay => 'A free day';
 
   @override
   String get remindersTodayCapitalized => 'Today';
@@ -4443,7 +4443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersAddDoseTime => 'Add time';
 
   @override
-  String get remindersNoDoseTimesNote => 'Reminder at 9:00.';
+  String get remindersNoDoseTimesNote => 'Alert at 9:00 am.';
 
   @override
   String get remindersFormNote => 'Note';
@@ -4648,7 +4648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLayoutUnitsTitle => 'Measurement unit';
 
   @override
-  String get settingsFestiveBackgrounds => 'Holiday backgrounds';
+  String get settingsFestiveBackgrounds => 'Festive backgrounds';
 
   @override
   String get settingsSectionPhotosVideos => 'Photos and videos';
@@ -5774,7 +5774,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petsWizardStep1Title => 'What kind of pet is it?';
 
   @override
-  String get petsWizardStep2Title => 'What is its name?';
+  String get petsWizardStep2Title => 'What\'s your pet\'s name?';
 
   @override
   String get petsWizardStep3Title => 'General information';
@@ -7827,7 +7827,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storeBillingYearlySaving(int percent) {
-    return 'Save $percent% on the monthly price';
+    return 'Save $percent% compared with monthly';
   }
 
   @override

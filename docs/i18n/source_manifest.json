@@ -8068,7 +8068,7 @@
     "targets": {
       "en": "d4323e84a1f9f3370f0efd0d1920a99d687e3c4d643784f0d7fecc38fc62f235",
       "es": "b183b412660528ae9d85f3a886ffa00501d8b4e45e21b15b6a42f5163ddf3dd4",
-      "de": "aa6e78d106cfe24c6c555dd935305bb3ac1c044dd296455ad257e79ddb0b803a",
+      "de": "6e4e36986885f726d8046bcc40cc783923b6b2445c3067153814cda8c4f3350f",
       "fr": "d289d77324d676ffa800a14b76cec4a9fa4ce7a4605caaa906ca3521b979dc0d"
     }
   },
@@ -8670,7 +8670,7 @@
     "source": "e26baf374d420edb3a6cd2851509179e8c1360ab37c72d2477a53230d33d377c",
     "targets": {
       "en": "059283a82ee2550c5e5ae014f0f242a812f8912c2fbedfcdf23a8f83a3e70b32",
-      "es": "1684e3dd679d2914746a28ea64134fe5cf4a8dfc6f4b1888d358bc5f454763ad",
+      "es": "0ed9b0e576f4fa9db9f4d0596d2386e3216c12600657bfff74e005eef8686871",
       "de": "7f95087de107e7c3a03b640b5074900985cb9a2d20c1c5c29a80160040cdeaa7",
       "fr": "9407a6b643c7cd009706b8a6577dd2eb5056f8242ad761c680b0cce2fb64f52d"
     }
@@ -9317,7 +9317,7 @@
   "ui:remindersNothingThisDay": {
     "source": "ab456d9a34ee58835a533288bccb4c38093ebdc59143b104c6725b7a163a827d",
     "targets": {
-      "en": "f44e1cc0f7cd62100f41c3e6a707851fb7f84bda7a905c8d8299d7bad6e970e9",
+      "en": "0b620329a48ebc1be99fd618b2fd2fae4a6eadd1eef00670f61af7dc45dc144a",
       "es": "80eb52574d344bb2f429b3984f1d69093c2e3aff557881fa2157e20de9865b42",
       "de": "e8b914ec144b5016532b6fe174aa5b2806325b4c7c678575138b40c778edff45",
       "fr": "7126d8d1d5e1d73bfdff560ff961e9964ba9e2d6cdc2086cc37c49bee3a2b694"
@@ -9533,10 +9533,10 @@
   "ui:remindersNoDoseTimesNote": {
     "source": "85c2bb387523d0711058a52157577022fdd053ae4da924b5f063ec876ade1adc",
     "targets": {
-      "en": "e2d5360b777553ade3064d472c735080e128283cdb36bce0429a1a9be9ad58b2",
+      "en": "d220224b7c435ead7162c63c4a1c9d4b67d948e125901dc31d36a6593151cde4",
       "es": "cbca18fb597f3fc8642258484e8d196263329333e99b8755d55fd7b5861cfaf4",
-      "de": "9dc4a0ad82c5436ff4410ae812e117cbd75d7a0868c254400ea784e49e7a4613",
-      "fr": "a0f3e71b8c5c73e3a0d0de5b3e71e1f75402c2a073df0c151e586526dd79827e"
+      "de": "c17e058f81ac0376064ecd87b2d3aa444de27bda1dda49fab5b3a1995128689b",
+      "fr": "ecd77070fb9a4e4e9929cb819dbc0afdae2fbd97947434e194f3a30a4360e262"
     }
   },
   "ui:remindersFormNote": {
@@ -12233,9 +12233,9 @@
   "ui:petsWizardStep2Title": {
     "source": "aa49c7450b6830550dc0f772576acaf3cf34aad114a0e8d51eb03fa5956e6c86",
     "targets": {
-      "en": "561217fdbe3381c9488d7207e9bce01a02462fb83b75c0a1ec0068abc31c0e08",
+      "en": "cb8d74cde03facabdc5d31c3461ae22d34e65d4cd460d81ceb9ddd8f7133a609",
       "es": "0271fbd12817adeb083c846fd61204f7ebf4f8991fc919f035a2996ccc9b780d",
-      "de": "37fed905ee7fb3bffb701fa832f6517b65942c028ec89a4227f28b25712dd38f",
+      "de": "bcbb0bb461f0cdf34e3eca6b0d8ab0f7951203dd40cab35ff31cfb2a59566558",
       "fr": "1ea0762b31a837f2fd07f757e9b6d1b52c6946c8ef8e6bef8beb34bb740dfb54"
     }
   },
@@ -16214,7 +16214,7 @@
       "en": "e1b493724eb4823abd62731056c39fa1dcc81be2ab1b838fbf9f4328dbe535fe",
       "es": "a7bb0139274db810008070c614ce3dd28ea18c74f0d5dc93f8ca3622189ba1fd",
       "de": "082483f49660a045a7a872fdfda0b9c0686d5f05130d224ba64407480ef74271",
-      "fr": "188a5d1c3ff2fdc817cf2c7e6d17a89007e12901056373ff41f2b40ddced657a"
+      "fr": "92237747bf06ac9effaf78ed067ab3686be4de67be4b6cf1ee3e6b9eae796220"
     }
   },
   "ui:marketplaceLimitedSeePlans": {
@@ -18515,9 +18515,9 @@
   "ui:memorialReadOnlyNote": {
     "source": "05ae6c67fc234148a5332780a4e6e8f2a359789a252d5300d012356bc4415f1e",
     "targets": {
-      "en": "92300c1db101ef98bfa6b7911e7d282d1828e95b20ddd746fda7a495848583c9",
+      "en": "4e39a7889106638d60d7c3c7e03bde26bba26a4eb0c6b2597bc2d1d25c9bc9c5",
       "es": "03e725a55e408ebe9d144658eb2bec2a2ae0b719b6091464875a436051de4bac",
-      "de": "4109f31b0b546d281f0f0d7d3203cd86d27a1679b3c20dd2ec01dd0e2d1b1f89",
+      "de": "a5b3bcf8f1c168cc4644305fbef44c8880231228bbf2710314ca252b07da07da",
       "fr": "61a4d6cbed95eef8ace9b19bf55b503206a68e3d7fe0e724812f76a7c5098c51"
     }
   },
@@ -21494,19 +21494,19 @@
   "ui:settingsFestiveBackgrounds": {
     "source": "87954858c8080305e53f185cb5549953d0b185f074e4db13476828996e896ac1",
     "targets": {
-      "en": "8b6f1ca55ca248ca2a745cc9715f0645c17f2fbca5101bd6317e650d9c4276b6",
+      "en": "32da0f003da1a9324b52db6b6923a4aa59cdb8729769f54951cc71151d2b6a2a",
       "es": "c0331c1fbb014796d85e9195593fdbcec2da8c51404290919077a66a031fb551",
-      "de": "463f5eaa86f48c87d384c6b164dd8fb0b385cc32811f2010fb0dcdfb42d7917d",
-      "fr": "c80c821d4d5c4429d4a1364ea5041af4119f65fcee2c2016a5efdcd6544524e6"
+      "de": "7597bae70d385bc2ca9799e18650df02b1e930ffa76474b7c787f67b63baa4bc",
+      "fr": "4ec35fbf45ad5305c442986b61fa6b6763a87ae381d148bf33bb522f463d869c"
     }
   },
   "ui:storeBillingYearlySaving": {
     "source": "00dc15cdf2679f6be2c7335ca10df32fb80d3e1128e7a9b5285ecaddbb15c489",
     "targets": {
-      "en": "5f6a4c9e0df43b726cea98d19b9106d85e6affdd3d5869b06fe17e57fd0d8edc",
+      "en": "39c9cb9956b9cc9e21fcebd2ba9ab767246280573f21a422dc8485aaee49ac5f",
       "es": "fd9ce29d297be77c6088b48297a80c70aeff7da2a60674b6ab26c705dd46ef0e",
       "de": "742f44f74ba2a0d85b0704371fd6e0f748c4bb7b8771eb3708559371d5e5a46c",
-      "fr": "439b5db12f47523771c06c799d9af13b5c3c840036a23105775ec54b9fdfb650"
+      "fr": "e1d034a38c98ec0bae6d35b93c8c91ef86399dbe8bd0e6b074bea985c430fb27"
     }
   },
   "android:today_widget_title": {

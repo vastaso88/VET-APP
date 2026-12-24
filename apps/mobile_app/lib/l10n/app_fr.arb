@@ -288,7 +288,7 @@
     }
   },
   "billingActionNeedsPlan": "Il faut une offre pour cela. Choisissez-en une dans Paramètres → Abonnement et paiements.",
-  "marketplaceLimitedNotice": "Avec une offre, vous voyez les détails et vous publiez des annonces.",
+  "marketplaceLimitedNotice": "Avec une offre, vous voyez les détails et pouvez publier des annonces.",
   "marketplaceLimitedSeePlans": "Voir les offres",
   "eventsNeedsPlan": "Les événements font partie des offres. Choisissez une offre pour les voir.",
   "billingPaywallBrowseMarketplace": "Parcourir les annonces du marché de l'occasion",
@@ -2777,7 +2777,7 @@
   "remindersCourseDuration": "Durée de la cure",
   "remindersDoseTimes": "Heures des doses",
   "remindersAddDoseTime": "Ajouter une heure",
-  "remindersNoDoseTimesNote": "Rappel à 9h00.",
+  "remindersNoDoseTimesNote": "Alerte à 9 h.",
   "remindersFormNote": "Note",
   "@remindersFormTitleHintWithPet": {
     "placeholders": {
@@ -2884,7 +2884,7 @@
   "settingsLayoutChatTextSizeTitle": "Taille du texte dans le chat",
   "settingsLayoutChatTextSizePreview": "Voici comment vous verrez les messages du chat.",
   "settingsLayoutUnitsTitle": "Unités de mesure",
-  "settingsFestiveBackgrounds": "Fonds des fêtes",
+  "settingsFestiveBackgrounds": "Arrière-plans des fêtes",
   "settingsSectionPhotosVideos": "Photos et vidéos",
   "settingsGallerySaveTitle": "Enregistrer les photos dans la galerie",
   "settingsGallerySaveSubtitle": "Copie les photos et les vidéos dans l'album « Quokka ».",
@@ -4547,7 +4547,7 @@
   "storeBillingPaymentIssue": "Problème de paiement : mettez à jour le moyen de paiement dans la boutique",
   "storeBillingTrialDaysLeft": "Essai gratuit : {days} jours restants",
   "storeBillingPricesFromStore": "Les prix, la devise et les taxes sont ceux indiqués par la boutique pour votre pays. L’abonnement se renouvelle automatiquement jusqu’à ce que vous le résiliez dans la boutique.",
-  "storeBillingYearlySaving": "Vous économisez {percent} % sur le mensuel",
+  "storeBillingYearlySaving": "Vous économisez {percent} % par rapport au mensuel",
   "@storeBillingYearlySaving": {
     "placeholders": {
       "percent": {

@@ -1563,7 +1563,7 @@
       }
     }
   },
-  "memorialReadOnlyNote": "Die Erinnerungen an {name} können Sie nur ansehen.",
+  "memorialReadOnlyNote": "Das Andenken an {name} können Sie nur ansehen.",
   "@memorialReadOnlyNote": {
     "placeholders": {
       "name": {
@@ -2396,7 +2396,7 @@
   },
   "eventsSuggestAction": "Veranstaltung melden",
   "eventsSuggestTitle": "Veranstaltung melden",
-  "eventsSuggestIntro": "Wir prüfen es, bevor wir es veröffentlichen.",
+  "eventsSuggestIntro": "Wir prüfen die Veranstaltung, bevor wir sie veröffentlichen.",
   "eventsSuggestPrivacy": "Schreiben Sie nur Angaben zur Veranstaltung: keine Namen von Personen, E-Mail-Adressen oder Telefonnummern.",
   "eventsSuggestFieldTitle": "Name der Veranstaltung",
   "eventsSuggestFieldType": "Art der Veranstaltung",
@@ -2777,7 +2777,7 @@
   "remindersCourseDuration": "Dauer der Kur",
   "remindersDoseTimes": "Uhrzeiten der Dosen",
   "remindersAddDoseTime": "Uhrzeit hinzufügen",
-  "remindersNoDoseTimesNote": "Erinnerung um 9:00 Uhr.",
+  "remindersNoDoseTimesNote": "Benachrichtigung um 9:00 Uhr.",
   "remindersFormNote": "Notiz",
   "@remindersFormTitleHintWithPet": {
     "placeholders": {
@@ -2884,7 +2884,7 @@
   "settingsLayoutChatTextSizeTitle": "Textgröße im Chat",
   "settingsLayoutChatTextSizePreview": "So sehen Sie die Chat-Nachrichten.",
   "settingsLayoutUnitsTitle": "Maßeinheiten",
-  "settingsFestiveBackgrounds": "Hintergründe zu Feiertagen",
+  "settingsFestiveBackgrounds": "Festliche Hintergründe",
   "settingsSectionPhotosVideos": "Fotos und Videos",
   "settingsGallerySaveTitle": "Fotos in der Galerie speichern",
   "settingsGallerySaveSubtitle": "Kopiert Fotos und Videos in das Album „Quokka“.",
@@ -3530,7 +3530,7 @@
     }
   },
   "petsWizardStep1Title": "Welches Tier ist es?",
-  "petsWizardStep2Title": "Wie heißt es?",
+  "petsWizardStep2Title": "Wie heißt Ihr Tier?",
   "petsWizardStep3Title": "Allgemeine Angaben",
   "petsWizardStep4Title": "Letzte Angaben",
   "petsWizardPureBred": "Reinrassig",

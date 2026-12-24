@@ -592,7 +592,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get marketplaceLimitedNotice =>
-      'Avec une offre, vous voyez les détails et vous publiez des annonces.';
+      'Avec une offre, vous voyez les détails et pouvez publier des annonces.';
 
   @override
   String get marketplaceLimitedSeePlans => 'Voir les offres';
@@ -4490,7 +4490,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remindersAddDoseTime => 'Ajouter une heure';
 
   @override
-  String get remindersNoDoseTimesNote => 'Rappel à 9h00.';
+  String get remindersNoDoseTimesNote => 'Alerte à 9 h.';
 
   @override
   String get remindersFormNote => 'Note';
@@ -4694,7 +4694,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLayoutUnitsTitle => 'Unités de mesure';
 
   @override
-  String get settingsFestiveBackgrounds => 'Fonds des fêtes';
+  String get settingsFestiveBackgrounds => 'Arrière-plans des fêtes';
 
   @override
   String get settingsSectionPhotosVideos => 'Photos et vidéos';
@@ -7903,7 +7903,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String storeBillingYearlySaving(int percent) {
-    return 'Vous économisez $percent % sur le mensuel';
+    return 'Vous économisez $percent % par rapport au mensuel';
   }
 
   @override
