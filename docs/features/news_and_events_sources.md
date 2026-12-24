@@ -1,6 +1,6 @@
 # Curiosità, fiere ed eventi: fonti, termini e come aggiungerne
 
-Ultimo controllo delle fonti: **2026-10-21**. Ambito: Italia (linea principale). Il lavoro
+Ultimo controllo delle fonti: **2026-12-25** (le tre nuove; le altre 2026-10-21). Ambito: Italia (linea principale). Il lavoro
 per paese del ramo MULTILANG (PR #25) resta separato: qui il pubblico è la chiave `it`
 (snapshot notizie) e le fonti sono dati, non codice, così un altro paese aggiunge le sue
 senza toccare il resto.
@@ -23,7 +23,7 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
   compito, è il massimo che l'utente aspetta in più. È la riserva del lavoro programmato.
 - **Lavoro programmato** (dal 2026-12-24, `.github/workflows/news-feeds.yml` con
   `scripts/news/read_feeds.py`): ogni 3 ore, al minuto 23, gli stessi passi in fila finché non
-  c'è più nulla da leggere (circa 12 richieste in 3 minuti, al massimo 10 minuti). Stesso lettore
+  c'è più nulla da leggere (con 7 feed: 21 richieste in 2-5 minuti la prima volta del giorno, poi 7 in circa un minuto; al massimo 10 minuti). Stesso lettore
   del server: stesso nome, stesse pause, stesso stato e registro, quindi mai due richieste
   insieme. Gira solo da `main`. Senza segreti o senza le tabelle di stato finisce senza richieste,
   con un avviso; diventa rosso se un sito ci rifiuta o se il database dà errore. Registro
@@ -49,7 +49,19 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
   nel repository GitHub.
 - **Filtri**: fuori tema se non nomina un animale da compagnia; scartati i titoli con
   parole da ricetta/caccia/esperimenti/gioco (stessa lista di prima, ora lato server);
-  specie ambigue (coniglio, cavia, rana, cavallo…) solo con contesto da animale domestico.
+  specie ambigue (coniglio, rana, cavallo…) solo con un contesto da animale domestico, di
+  curiosità o di salute, mai accanto al cibo; «cavia» e «api» solo con il contesto domestico.
+  Le parole senza altri significati (criceto, pappagallo, geco…) bastano da sole, e nelle riviste
+  solo di animali di casa (`pets_only` in `feeds.py`) basta qualunque specie. Fuori anche sconti e
+  codici promozionali.
+- **Notizie per tutti gli animali** (dal 2026-12-25): botti, feste, caldo, viaggi, leggi,
+  adozioni, «chi ama gli animali» vanno **anche** in «Generale», pur nominando cani e gatti
+  (`is_for_all_animals`). Decide il titolo: se nomina una sola specie resta di quella specie. Il
+  server lo applica anche alla copia già salvata; l'app fa lo stesso sui titoli che riceve
+  (`for_all_animals.dart`: le due regole vanno tenute uguali) e mostra una storia una volta sola in
+  «Tutti». Con meno di 3 notizie su una specie, sotto compaiono quelle «Per tutti gli animali».
+- **Quanto restano**: 21 giorni per cane, gatto e «Generale», 90 giorni per le altre specie, di cui
+  si scrive poco.
 
 ### Google News: NON usato (conclusione)
 - `https://news.google.com/robots.txt` (controllato il 2026-10-21) ha `User-agent: * /
@@ -70,6 +82,11 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 | amoreaquattrozampe | Amoreaquattrozampe | `amoreaquattrozampe.it/feed/` | magazine animali | idem |
 | veterinari-it | Veterinari.it | `veterinari.it/feed` | community veterinaria | idem |
 | oipa | OIPA Italia | `oipa.org/italia/feed/` | associazione protezione animali | idem |
+| danireef | DaniReef | `danireef.com/feed/` | portale di acquari (gli articoli in inglese non passano i filtri) | idem |
+| petfamily | Pet Family | `petfamily.it/feed/` | rivista su tutti gli animali di casa | idem |
+| rivistanatura | La Rivista della Natura | `rivistanatura.com/feed/` | natura: uccelli, rettili, vita marina | idem |
+
+Le ultime tre: `robots.txt`, `tdmrep.json`, termini e feed controllati il 2026-12-25.
 
 Spento il 2026-12-23: **Dogalize** (`dogalize.com`): i suoi termini vietano l'uso automatizzato; resta spento finché il proprietario non decide (domanda 35). Anche i suoi titoli già salvati non vengono mostrati.
 
@@ -93,6 +110,9 @@ Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizi
 | Commissione europea (vigilanza normativa) | letti: contenuti dell'UE con licenza CC BY 4.0, con credito | letta |
 | Veterinari.it | **non letti** (indirizzo non trovato) | acceso |
 | OIPA Italia | **non letti** (nessuna pagina di termini trovata) | acceso |
+| DaniReef | nessuna pagina di termini nell'elenco delle pagine del sito (`page-sitemap.xml`, 25/12/2026): solo «©»; feed RSS dichiarato | acceso |
+| Pet Family | letti il 25/12/2026: parlano solo dell'uso dei dati di chi scrive alla rivista; in fondo «tutti i diritti riservati»; nessun divieto di programmi, IA o estrazione | acceso |
+| La Rivista della Natura | nessuna pagina di termini nell'elenco delle pagine; gli articoli dicono che si possono riprodurre citando la fonte con il collegamento all'originale (letto nei risultati di ricerca il 25/12/2026) | acceso |
 | Garante Privacy (vigilanza) | non letti | **fermo**: riprova a mano di Normativa dal 23/01/2027 |
 
 Prossimo controllo dei termini entro il **23/03/2027**. Usiamo il minimo (titolo, collegamento,
@@ -100,6 +120,25 @@ data, nome della testata) con un nome riconoscibile (`User-Agent: QuokkaNews/1.0
 chiede di smettere si spegne con `NEWS_DISABLED_FEEDS`. Non sono incluse ANSA (la
 categoria animali non ha un feed dedicato), LifeGate (`/feed/` vietato dal robots.txt),
 LAV/ENPA (il feed risponde HTML), greenMe (feed generalista).
+
+### Fonti valutate il 24-25/12/2026 e non attive
+| Sito | Per chi | Perché no |
+|---|---|---|
+| Cavallo 2000 (`cavallo2000.it`) | cavalli | **la migliore candidata**: i termini lasciano riprodurre gli articoli citando la fonte e il sito offre RSS per tema (etologia, veterinaria), ma il 25/12 tutti rispondono «errore 500». Da riprovare |
+| AAE Onlus (`aaeonlus.org`) | conigli, piccoli animali | feed valido ma fermo al maggio 2021 |
+| Furettomania, La Collina dei Conigli | furetti, conigli e roditori | nessun feed RSS dichiarato trovato |
+| LIPU (`lipu.it`) | uccelli | nessun feed dichiarato né termini trovati; quasi solo fauna selvatica e legge sulla caccia |
+| Equestrian Insights | cavalli | articoli con «riproduzione vietata»: serve il parere di Normativa; quasi solo gare |
+| Everyeye, sezione animali | generale | `ai-train=no` nel `robots.txt` |
+| Kodami (`fanpage.it`) | tutte le specie | 403 sul `robots.txt`: fermo, una riprova dal 23/01/2027 |
+| Velvet Pets, Parlamento europeo | generale | 403 su `tdmrep.json`: fermati nel giro, senza leggere altro |
+| animalieanimali.it | generale | il dominio rimanda a un altro sito |
+| Acquario di Genova, L'Isola dei Tesori | pesci, tutte | nessun RSS trovato; il secondo è un negozio |
+| Cavallo Magazine, my-personaltrainer (non contattati) | cavalli, esotici | gli editori riservano l'estrazione di testi e dati o vietano la raccolta per l'IA |
+| WWF Italia, laRegione (non contattati) | fauna, generale | WWF: solo uso personale e non commerciale; laRegione: recupero automatico solo con permesso |
+
+**Rettili e anfibi**: nessuna fonte italiana dedicata, lecita e aggiornata trovata; per ora solo ciò
+che scrivono le riviste generali. Per uccelli, piccoli mammiferi e cavalli le notizie restano poche.
 
 Per aggiungere una fonte: una riga in `FEEDS` (`feeds.py`) con il suo paese, controllare
 robots.txt e termini, aggiungere la riga a questa tabella. Ogni feed si legge solo per

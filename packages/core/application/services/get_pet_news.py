@@ -69,7 +69,7 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
             continue
         anchor = (raw.published_at or utc_now()).date()
         ends_on = event_ends_on(title, raw.summary, anchor)
-        for category in categories_for(title, raw.summary):
+        for category in categories_for(title, raw.summary, pet_source=raw.pet_source):
             classified.append(
                 PetNewsEntry(
                     category=category,
@@ -101,7 +101,7 @@ def tone_counts(raw_entries: list[RawNewsEntry], *, since: datetime) -> dict[str
         ):
             continue
         tone = tone_for(title, raw.summary, raw.source)
-        if tone != CRUDE and not categories_for(title, raw.summary):
+        if tone != CRUDE and not categories_for(title, raw.summary, pet_source=raw.pet_source):
             continue  # off topic: never a headline, whatever its tone
         seen.add(raw.url)
         counts[tone] += 1

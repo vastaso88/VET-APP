@@ -87,6 +87,7 @@ _PET_CONTEXT = re.compile(
 # other meanings («Uno studio: i cavalli leggono le nostre emozioni»), never next to food.
 _CURIOSITY = re.compile(
     r"\b(?:studio|ricercator\w*|scienziat\w*|scopert\w*|curiosit\w*|etolog\w*|comportament\w*|"
+    r"(?:una|la|nuova) ricerca|segreti|migrazion\w*|"
     r"intelligen\w*|emozion\w*|memoria|linguaggio|salvat\w*|soccors\w*|vaccin\w*|malatti\w*|"
     r"benessere|come (?:nutrir|curar|accudir|allevar|tener)\w*|cosa mangia\w*)\b"
 )
@@ -164,7 +165,20 @@ RULES: tuple[CategoryRule, ...] = (
     ),
     CategoryRule(
         "Uccello",
-        _words("canarino", "canarini", r"ornitolog\w*", "uccello", "uccelli", r"uccellin[oi]"),
+        _words(
+            "canarino",
+            "canarini",
+            r"ornitolog\w*",
+            "uccello",
+            "uccelli",
+            r"uccellin[oi]",
+            r"colibrì",
+            r"rondin[ei]",
+            r"cicogn[ae]",
+            r"fenicotter[oi]",
+            r"guf[oi]",
+            r"civett[ae]",
+        ),
         needs=_CURIOUS,
     ),
     CategoryRule(
@@ -198,6 +212,10 @@ RULES: tuple[CategoryRule, ...] = (
             "rane",
             "salamandra",
             "salamandre",
+            r"tartarughin[ae]",
+            r"lucertol[ae]",
+            r"triton[ei]",
+            r"rosp[oi]",
         ),
         needs=_CURIOUS,
     ),
@@ -414,13 +432,23 @@ def is_professional(text: str) -> bool:
     return _PROFESSIONAL.search(text.casefold()) is not None
 
 
+# Offers and discount codes: advertising, whatever the animal (a tax discount is news).
+_ADVERT = _words(
+    r"scont[oi](?! fiscal)", r"scontat\w*", "coupon", "black friday", r"offert[ae] special[ei]"
+)
+
+
 # From the start of a word: «cotto» is not in «biscotto», «caccia» is not in «scacciare».
 _BLOCKED = re.compile(r"\b(?:" + "|".join(re.escape(word) for word in BLOCKED_KEYWORDS) + ")")
 
 
 def is_blocked(text: str) -> bool:
     plain = _plain(text)
-    return _BLOCKED.search(plain) is not None or is_professional(plain)
+    return (
+        _BLOCKED.search(plain) is not None
+        or _ADVERT.search(plain) is not None
+        or is_professional(plain)
+    )
 
 
 # The tone of a headline (owner's decision, 13/12/2026: «concentriamoci sulle notizie positive
@@ -639,21 +667,22 @@ def is_for_all_animals(title: str, summary: str = "") -> bool:
     )
 
 
-def categories_for(title: str, summary: str = "") -> list[str]:
+def categories_for(title: str, summary: str = "", *, pet_source: bool = False) -> list[str]:
     """The categories this entry belongs to, empty when it is off topic.
 
     An entry that names a species goes to that species' section(s); one that holds for every
-    animal, or is only about companion animals in general, goes (also) to "Generale"."""
+    animal, or is only about companion animals in general, goes (also) to "Generale".
+    [pet_source]: it comes from a magazine on animals kept at home, where a species word needs
+    no other word next to it."""
     text = _plain(f"{title} {summary}")
     if is_blocked(text):
         return []
 
+    on_the_table = _ON_THE_TABLE.search(text) is not None or is_food_or_farming(text)
     context = _NOTHING
-    if _PET_CONTEXT.search(text):
+    if _PET_CONTEXT.search(text) or (pet_source and not on_the_table):
         context = _KEPT
-    elif (
-        _CURIOSITY.search(text) and not _ON_THE_TABLE.search(text) and not is_food_or_farming(text)
-    ):
+    elif _CURIOSITY.search(text) and not on_the_table:
         context = _CURIOUS
     # a category can have more than one rule
     matched = list(

@@ -44,7 +44,7 @@ jobs:
     # a run by hand from another branch would use that branch's code
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # About 3 minutes of pauses; the script stops by itself after 10.
+    # At most about 5 minutes of pauses; the script stops by itself after 10.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

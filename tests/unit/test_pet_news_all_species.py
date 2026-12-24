@@ -92,6 +92,7 @@ def test_wildlife_food_hunting_and_trade_stay_out(title: str) -> None:
         # words with a blocked one inside
         ("Il coniglietto Biscotto cerca casa", ["Piccoli mammiferi"]),
         ("Caccia al tesoro con il cane", ["Cane"]),
+        ("Sconto fiscale per chi adotta un cane", ["Cane"]),
     ],
 )
 def test_good_stories_of_every_species_pass(title: str, expected: list[str]) -> None:
@@ -116,6 +117,41 @@ def test_good_stories_of_every_species_pass(title: str, expected: list[str]) -> 
 )
 def test_idioms_and_food_do_not_pass(title: str) -> None:
     assert categories_for(title) == []
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("I pericoli dell'inverno per i conigli in giardino", ["Piccoli mammiferi"]),
+        ("Cavie: che cosa mettere nel fieno", ["Piccoli mammiferi"]),
+        ("Pesci pagliaccio, una casa per due", ["Pesce"]),
+    ],
+)
+def test_a_pet_magazine_needs_no_other_word(title: str, expected: list[str]) -> None:
+    assert categories_for(title) == []
+    assert categories_for(title, pet_source=True) == expected
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["Coniglio in tavola a Pasqua", "Cavie da laboratorio", "Acquari: 20% di sconto solo oggi"],
+)
+def test_a_pet_magazine_has_its_limits_too(title: str) -> None:
+    assert categories_for(title, pet_source=True) == []
+
+
+def test_the_stories_of_the_rare_species_last_longer() -> None:
+    def expired(category: str, days: int) -> bool:
+        return PetNewsEntry(
+            category=category,
+            title="t",
+            source="Fonte",
+            url="https://example.com/1",
+            published_at=NOW - timedelta(days=days),
+        ).is_expired(NOW)
+
+    assert expired("Cane", 22) and expired("Generale", 22) and not expired("Uccello", 22)
+    assert expired("Uccello", 91)
 
 
 def test_blocked_words_are_read_from_their_start() -> None:
