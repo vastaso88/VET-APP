@@ -52,6 +52,7 @@ class HomeToday {
       todayDone: todayDone,
       next: _nextFor(
         todayOpen,
+        overdue,
         open,
         now,
         [for (final pet in petsWithMemorial) if (!pet.isMemorial) pet],
@@ -79,16 +80,19 @@ class HomeToday {
 
   int get doneToday => todayDone.length;
 
-  /// What heads the block of today; null when there is nothing to do next.
+  /// What heads the block of today; null when there is nothing to do next, or
+  /// when what is left is late: the head then counts it and its row says so.
   final ReminderEntry? next;
 
-  /// Today's reminders, done and still open.
-  int get totalToday => doneToday + todayOpen.length;
+  /// What there was to do today, done and still open: the late ones count, as in
+  /// [toDoCount], so «1 cosa da fare» never stands beside «1 di 1 fatta».
+  int get totalToday => doneToday + toDoCount;
 }
 
 /// The first open reminder of today, also when its time has already passed
-/// (it is still to be done); with nothing left today, the first one coming
-/// within 24 hours. When today still has only a running course, no card:
+/// (it is still to be done); with nothing left today and nothing late, the
+/// first one coming within 24 hours: tomorrow never covers what is late
+/// (col-est-navigazione, 24 Dec). When today still has only a running course, no card:
 /// tomorrow's activity would sit beside the header's «Oggi: 1 cosa da fare»
 /// and today's ring (col-telefono, 9 Dec).
 ///
@@ -98,6 +102,7 @@ class HomeToday {
 /// whose animal is not among [pets] (the card shows the animal).
 ReminderEntry? _nextFor(
   List<ReminderEntry> todayOpen,
+  List<ReminderEntry> overdue,
   List<ReminderEntry> open,
   DateTime now,
   List<PetProfile> pets,
@@ -111,7 +116,7 @@ ReminderEntry? _nextFor(
     if (best == null || _nowOrder(reminder) < _nowOrder(best)) best = reminder;
   }
   if (best != null) return best;
-  if (todayOpen.isNotEmpty) return null;
+  if (todayOpen.isNotEmpty || overdue.isNotEmpty) return null;
 
   final limit = now.add(const Duration(hours: 24));
   for (final reminder in open) {
