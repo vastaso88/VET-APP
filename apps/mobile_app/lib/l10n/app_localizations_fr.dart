@@ -79,6 +79,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonShare => 'Partager';
 
   @override
+  String get commonMoreInfo => 'Plus d\'informations';
+
+  @override
   String get languagePickerTitle => 'Choisissez votre langue';
 
   @override
@@ -2171,9 +2174,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormSpeciesLabel => 'Type d\'animal';
 
   @override
-  String get petsFormSpeciesHint => 'Choisir le type d\'animal';
-
-  @override
   String get petsFormSpeciesError => 'Sélectionnez le type d\'animal.';
 
   @override
@@ -2183,12 +2183,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormFishSingleTitle => 'Poisson';
 
   @override
-  String get petsFormFishSingleBody =>
-      'Un seul poisson, choisi par espèce (ex. combattant, poisson rouge)';
+  String get petsFormFishSingleBody => 'Un seul poisson.';
 
   @override
-  String get petsFormFishAquariumBody =>
-      'Un aquarium avec plusieurs espèces et plusieurs individus, mâles et femelles';
+  String get petsFormFishAquariumBody => 'Plusieurs poissons ensemble.';
 
   @override
   String get petsFormAquariumPopulation => 'Population de l\'aquarium';
@@ -2251,9 +2249,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormOtherSpeciesHint => 'Ex. nom courant ou scientifique';
 
   @override
-  String get petsFormDogSizeHint => 'Sélectionnez une taille';
-
-  @override
   String get petsFormBirthDateLabel => 'Date de naissance';
 
   @override
@@ -2303,8 +2298,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormNotesLabel => 'Notes';
 
   @override
-  String get petsFormNotesHint =>
-      'Ajoutez de courtes notes sur l\'alimentation, les traitements ou le comportement.';
+  String get petsFormNotesHint => 'Alimentation, traitements, caractère';
 
   @override
   String get petsFormSaving => 'Enregistrement en cours…';
@@ -2334,8 +2328,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormHabitatLiters => 'Litres';
 
   @override
-  String get petsFormHabitatVolumeHint =>
-      'Calculés à partir des dimensions, modifiables';
+  String get petsFormHabitatVolumeHint => 'Modifiable';
 
   @override
   String get petsFormHabitatTemperature => 'Température';
@@ -2370,10 +2363,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get petsDetailEmptyTitle => 'Aucun animal sélectionné';
-
-  @override
-  String get petsDetailEmptySubtitle =>
-      'Choisissez un profil dans la liste pour voir les détails, les chats et les comptes rendus.';
 
   @override
   String get petsDetailTabReminders => 'Rappels';
@@ -2441,10 +2430,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get petsDetailRecordsSendTitle => 'Envoyer un fichier';
-
-  @override
-  String get petsDetailRecordsSendSubtitle =>
-      'Choisissez un document à envoyer par e-mail, WhatsApp ou autre.';
 
   @override
   String get petsDetailRecordsSend => 'Envoyer';
@@ -2643,10 +2628,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsMemoriesTitle => 'Souvenirs';
 
   @override
-  String get petsMemoriesSubtitle =>
-      'Les animaux qui ont partagé votre chemin.';
-
-  @override
   String get petsMemoriesEmpty => 'Il n\'y a encore aucun souvenir ici.';
 
   @override
@@ -2658,10 +2639,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String petsMemoriesWithUsRange(String from, String to) {
     return 'Du $from au $to';
   }
-
-  @override
-  String get petsListMemoriesRowSubtitle =>
-      'Les animaux qui ont partagé votre chemin';
 
   @override
   String get petsListEmptyOnlyMemoriesTitle => 'Aucun animal dans la liste';
@@ -2687,8 +2664,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memorialMoveDateLabel => 'Date de la perte';
 
   @override
-  String get memorialMoveDateHelp =>
-      'Si vous ne vous souvenez pas du jour exact, une date approximative suffit.';
+  String get memorialMoveDateHelp => 'Une date approximative suffit.';
 
   @override
   String get memorialMoveContinue => 'Continuer';
@@ -2699,7 +2675,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memorialRemindBody =>
-      'Si vous le souhaitez, nous pouvons vous envoyer une pensée certains jours particuliers, avec ses photos. Vous pouvez changer d\'avis quand vous voulez.';
+      'Une pensée les jours particuliers, avec ses photos.';
 
   @override
   String get memorialRemindBirthday => 'Le jour de l\'anniversaire';
@@ -2811,7 +2787,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memorialReadOnlyNote(String name) {
-    return 'Ici, tout reste comme c\'était : vous pouvez regarder, télécharger et envoyer, mais pas modifier. S\'il faut changer quelque chose, remettez d\'abord $name dans Animaux.';
+    return 'Le souvenir de $name est en lecture seule.';
   }
 
   @override
@@ -2945,8 +2921,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsMediaFoldersLoading => 'Je charge les dossiers…';
 
   @override
-  String get petsMediaFoldersEmpty =>
-      'Ajoutez un animal pour créer son dossier de photos.';
+  String get petsMediaFoldersEmpty => 'Ajoutez un animal.';
 
   @override
   String get petsMediaFolderCounting => 'Je compte les photos…';
@@ -3010,10 +2985,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsMediaImportFromGallery => 'Importer depuis la galerie';
 
   @override
-  String get petsMediaImportFromGalleryHint =>
-      'Photos et vidéos, plusieurs à la fois';
-
-  @override
   String get petsMediaTakePhoto => 'Prendre une photo';
 
   @override
@@ -3030,8 +3001,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get petsMediaGalleryEmpty =>
-      'Aucune photo ni vidéo pour l\'instant. Utilisez le bouton « Ajouter » ci-dessous.';
+  String get petsMediaGalleryEmpty => 'Aucune photo ni vidéo.';
 
   @override
   String get petsMediaVideoPlaybackFailed =>
@@ -5891,9 +5861,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsFormActivityLabel => 'Activité';
 
   @override
-  String get petsFormActivityHint => 'Sélectionnez l\'activité';
-
-  @override
   String get petsFormDogSizeLabelShort => 'Taille';
 
   @override
@@ -5914,27 +5881,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsWizardStep1Title => 'Quel animal est-ce ?';
 
   @override
-  String get petsWizardStep1Subtitle =>
-      'Choisissez le type d\'animal et sa race ou son espèce';
-
-  @override
-  String get petsWizardStep2Title => 'Parlez-nous de votre animal';
-
-  @override
-  String get petsWizardStep2Subtitle => 'Comment s\'appelle-t-il ?';
+  String get petsWizardStep2Title => 'Comment s\'appelle-t-il ?';
 
   @override
   String get petsWizardStep3Title => 'Informations générales';
 
   @override
-  String get petsWizardStep3Subtitle =>
-      'Dites-nous-en un peu plus sur votre animal';
-
-  @override
   String get petsWizardStep4Title => 'Dernières informations';
-
-  @override
-  String get petsWizardStep4Subtitle => 'C\'est presque fini !';
 
   @override
   String get petsWizardPureBred => 'De race';
@@ -5995,7 +5948,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String monitoringBcsGuideIntro(String petName) {
-    return 'Le poids seul ne suffit pas à dire si un animal est maigre ou bien en chair : il faut le toucher et le regarder. Suivez les trois étapes et choisissez la description qui ressemble le plus à $petName.';
+    return 'Choisissez la description qui ressemble le plus à $petName.';
   }
 
   @override
@@ -6294,7 +6247,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String monitoringEmptyBody(String petName) {
-    return 'Enregistrez le poids de $petName pour suivre son évolution dans le temps.';
+    return 'Enregistrez le premier poids de $petName.';
   }
 
   @override
@@ -6304,10 +6257,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String monitoringBcsAsOf(String date) {
     return 'Depuis la mesure du $date';
   }
-
-  @override
-  String get monitoringBcsNone =>
-      'Touchez « Évaluer la corpulence » pour la voir ici.';
 
   @override
   String get monitoringBcsVeryThin => 'Très maigre';
@@ -6337,7 +6286,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get monitoringChartSinglePoint =>
-      'Ajoutez une autre mesure pour voir l\'évolution.';
+      'Il faut une autre mesure pour le graphique.';
 
   @override
   String monitoringChartGrowthHintReference(String petName) {
@@ -6372,7 +6321,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String monitoringGrowthPromptBody(String petName) {
-    return 'Pour comparer $petName à des chiots en bonne santé, il faut connaître son poids à l\'âge adulte : choisissez la tranche la plus probable (race, parents, vétérinaire).';
+    return 'Choisissez le poids adulte de $petName pour la comparaison.';
   }
 
   @override
@@ -6496,11 +6445,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get monitoringActivityTitle => 'Activité';
 
   @override
-  String monitoringActivitySubtitle(String petName) {
-    return 'Les promenades de $petName ces dernières semaines.';
-  }
-
-  @override
   String get monitoringActivityDistance => 'Distance';
 
   @override
@@ -6511,7 +6455,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String monitoringActivityEmpty(String petName) {
-    return 'Aucune promenade ces 3 derniers mois. Enregistrez une promenade depuis l\'onglet Promenades pour voir ici l\'activité de $petName.';
+    return 'Aucune promenade de $petName ces 3 derniers mois.';
   }
 
   @override
@@ -6628,10 +6572,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get medHistoryTitle => 'Historique';
 
   @override
-  String get medHistorySubtitle =>
-      'Tous les événements enregistrés, mois par mois.';
-
-  @override
   String get medHistoryEmpty => 'Aucun événement enregistré';
 
   @override
@@ -6665,10 +6605,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get medHistorySendAll => 'Tout l\'historique (PDF)';
-
-  @override
-  String get medHistorySendAllSubtitle =>
-      'Un PDF avec tous les événements par ordre chronologique';
 
   @override
   String petsConsentShort(String name) {
@@ -6722,10 +6658,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get medHistorySendAllDocs =>
       'Historique et tous les documents (un seul PDF)';
-
-  @override
-  String get medHistorySendAllDocsSubtitle =>
-      'Un seul PDF avec les événements, les photos et les documents, adapté à l\'e-mail et à WhatsApp';
 
   @override
   String medHistoryDocsSeparate(int count) {
@@ -6828,7 +6760,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String medEmptyVisitBody(String petName) {
-    return 'Ajoutez les visites de $petName pour retrouver les contrôles et les indications du vétérinaire au même endroit.';
+    return 'Ajoutez les visites de $petName.';
   }
 
   @override
@@ -6839,7 +6771,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String medEmptyExamBody(String petName) {
-    return 'Chargez les examens de $petName, comme les analyses de sang ou les radiographies, pour les avoir toujours à portée de main.';
+    return 'Chargez les examens de $petName.';
   }
 
   @override
@@ -6850,7 +6782,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String medEmptyVaccineBody(String petName) {
-    return 'Gardez ici les vaccins et les rappels de $petName, avec la date de chaque administration.';
+    return 'Ajoutez les vaccins de $petName.';
   }
 
   @override
@@ -6861,7 +6793,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String medEmptyTherapyBody(String petName) {
-    return 'Notez les traitements de $petName : médicaments, antiparasitaires et soins en cours ou passés.';
+    return 'Notez les traitements de $petName.';
   }
 
   @override
@@ -6872,7 +6804,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String medEmptyDocumentBody(String petName) {
-    return 'Chargez les comptes rendus, certificats et autres documents de $petName pour les partager avec le vétérinaire.';
+    return 'Chargez les documents de $petName.';
   }
 
   @override
@@ -6883,7 +6815,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String medEmptyConditionBody(String petName) {
-    return 'Notez les maladies de $petName, en cours ou déjà résolues, avec les dates et le traitement.';
+    return 'Notez les maladies de $petName.';
   }
 
   @override
@@ -6906,9 +6838,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get medFieldNotes => 'Notes';
-
-  @override
-  String get medFieldNotesHint => 'Écrivez une note facultative.';
 
   @override
   String get medFieldFile => 'Pièce jointe';

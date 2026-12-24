@@ -4,6 +4,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/info_button.dart';
 
 class PetSection extends StatelessWidget {
   const PetSection({
@@ -11,10 +12,14 @@ class PetSection extends StatelessWidget {
     required this.children,
     super.key,
     this.subtitle,
+    this.info,
   });
 
   final String title;
   final String? subtitle;
+
+  /// An explanation behind the «i» beside the title.
+  final String? info;
   final List<Widget> children;
 
   @override
@@ -23,12 +28,21 @@ class PetSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTextStyles.title),
+          if (info != null)
+            Row(
+              children: [
+                Expanded(child: Text(title, style: AppTextStyles.title)),
+                InfoButton(about: title, text: info!),
+              ],
+            )
+          else
+            Text(title, style: AppTextStyles.title),
           if (subtitle != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(subtitle!, style: AppTextStyles.bodySmall),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          // The «i» is as tall as a finger: it already leaves room under the title.
+          SizedBox(height: info != null && subtitle == null ? AppSpacing.xs : AppSpacing.lg),
           ...children,
         ],
       ),

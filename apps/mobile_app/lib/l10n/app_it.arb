@@ -23,6 +23,7 @@
   "commonLoading": "Caricamento…",
   "commonContinue": "Continua",
   "commonShare": "Condividi",
+  "commonMoreInfo": "Maggiori informazioni",
   "languagePickerTitle": "Scegli la tua lingua",
   "languageSectionTitle": "Lingua",
   "languageSectionHint": "Cambiando lingua cambiano anche le unità di misura predefinite, se non le hai già scelte tu.",
@@ -1230,12 +1231,11 @@
   "petsFormNameHint": "Moka",
   "petsFormNameError": "Inserisci il nome del pet.",
   "petsFormSpeciesLabel": "Tipo di animale",
-  "petsFormSpeciesHint": "Seleziona il tipo di animale",
   "petsFormSpeciesError": "Seleziona il tipo di animale.",
   "petsFormProfileType": "Cosa vuoi registrare?",
   "petsFormFishSingleTitle": "Pesce",
-  "petsFormFishSingleBody": "Un solo pesce, scelto per specie (es. Betta, pesce rosso)",
-  "petsFormFishAquariumBody": "Una vasca con più specie e più esemplari, maschi e femmine",
+  "petsFormFishSingleBody": "Un solo pesce.",
+  "petsFormFishAquariumBody": "Più pesci insieme.",
   "petsFormAquariumPopulation": "Popolazione dell'acquario",
   "petsFormNoSpeciesYet": "Nessuna specie aggiunta ancora.",
   "petsFormAquariumNeedsSpecies": "Aggiungi almeno una specie all'acquario.",
@@ -1255,7 +1255,6 @@
   "petsFormOtherBreedHint": "Es. incrocio di barboncino",
   "petsFormOtherSpeciesLabel": "Quale specie?",
   "petsFormOtherSpeciesHint": "Es. nome comune o scientifico",
-  "petsFormDogSizeHint": "Seleziona una taglia",
   "petsFormBirthDateLabel": "Data di nascita",
   "petsFormBirthDateHint": "gg/mm/aaaa",
   "petsFormBirthDateRequired": "Seleziona la data di nascita.",
@@ -1272,7 +1271,7 @@
   "petsFormWeightInvalid": "Inserisci un peso valido.",
   "petsFormWeightPositive": "Il peso deve essere maggiore di zero.",
   "petsFormNotesLabel": "Note",
-  "petsFormNotesHint": "Aggiungi note brevi su dieta, farmaci o comportamento.",
+  "petsFormNotesHint": "Dieta, farmaci, carattere",
   "petsFormSaving": "Salvataggio in corso…",
   "petsFormPhotoAdd": "Aggiungi foto",
   "petsFormPhotoChange": "Cambia foto",
@@ -1282,7 +1281,7 @@
   "petsFormHabitatHeight": "Altezza",
   "petsFormHabitatUsGallons": "Galloni USA",
   "petsFormHabitatLiters": "Litri",
-  "petsFormHabitatVolumeHint": "Calcolati dalle dimensioni, modificabili",
+  "petsFormHabitatVolumeHint": "Modificabile",
   "petsFormHabitatTemperature": "Temperatura",
   "petsFormHabitatTemperatureHintF": "Es. 75-79°F",
   "petsFormHabitatTemperatureHintC": "Es. 24-26°C",
@@ -1294,7 +1293,6 @@
   "petsDetailGalleryTooltip": "Galleria foto",
   "petsDetailBackToList": "Torna alla lista",
   "petsDetailEmptyTitle": "Nessun pet selezionato",
-  "petsDetailEmptySubtitle": "Scegli un profilo dalla lista per vedere dettagli, chat e referti.",
   "petsDetailTabReminders": "Promemoria",
   "petsDetailTabChat": "Chat",
   "petsDetailTabRecords": "Referti",
@@ -1352,7 +1350,6 @@
   },
   "petsDetailChatLimitOk": "Ho capito",
   "petsDetailRecordsSendTitle": "Invia file",
-  "petsDetailRecordsSendSubtitle": "Scegli un documento da inviare via email, WhatsApp e altro.",
   "petsDetailRecordsSend": "Invia",
   "petsDetailRecordsLoadError": "Non riesco a leggere i referti. Controlla la connessione e riprova.",
   "petsDetailSelectedCount": "{count, plural, =1{1 selezionato} other{{count} selezionati}}",
@@ -1473,7 +1470,6 @@
   },
   "petsMemoriesRemoveConfirm": "Elimina per sempre",
   "petsMemoriesTitle": "Ricordi",
-  "petsMemoriesSubtitle": "Gli animali che hanno condiviso la tua strada.",
   "petsMemoriesEmpty": "Qui non c'è ancora nessun ricordo.",
   "petsMemoriesWithUsUntil": "Fino al {date}",
   "@petsMemoriesWithUsUntil": {
@@ -1494,7 +1490,6 @@
       }
     }
   },
-  "petsListMemoriesRowSubtitle": "Gli animali che hanno condiviso la tua strada",
   "petsListEmptyOnlyMemoriesTitle": "Nessun animale nella lista",
   "petsListEmptyOnlyMemoriesSubtitle": "Quando vorrai, potrai aggiungere un nuovo profilo.",
   "petsListEmptyOnlyMemoriesAction": "Aggiungi un animale",
@@ -1515,10 +1510,10 @@
     }
   },
   "memorialMoveDateLabel": "Data della perdita",
-  "memorialMoveDateHelp": "Se non ricordi il giorno esatto, va bene una data indicativa.",
+  "memorialMoveDateHelp": "Va bene anche una data indicativa.",
   "memorialMoveContinue": "Continua",
   "memorialRemindTitle": "Vuoi che Quokka ti aiuti a ricordare?",
-  "memorialRemindBody": "Se ti fa piacere, possiamo mandarti un pensiero in alcuni giorni speciali, con le sue foto. Puoi cambiare idea quando vuoi.",
+  "memorialRemindBody": "Un pensiero nei giorni speciali, con le sue foto.",
   "memorialRemindBirthday": "Il giorno del compleanno",
   "memorialRemindBirthdayHelp": "Con la foto profilo e le foto dei compleanni passati.",
   "memorialRemindWalks": "Le passeggiate preferite",
@@ -1578,7 +1573,7 @@
       }
     }
   },
-  "memorialReadOnlyNote": "Qui tutto resta com'era: puoi guardare, scaricare e inviare, non modificare. Se serve cambiare qualcosa, prima riporta {name} tra gli animali.",
+  "memorialReadOnlyNote": "Il ricordo di {name} è in sola lettura.",
   "@memorialReadOnlyNote": {
     "placeholders": {
       "name": {
@@ -1716,7 +1711,7 @@
   "notificationsChannelMemoriesDescription": "Un pensiero nei giorni speciali degli animali nei Ricordi, solo se lo hai scelto.",
   "petsMediaGalleryTitle": "Galleria",
   "petsMediaFoldersLoading": "Carico le cartelle…",
-  "petsMediaFoldersEmpty": "Aggiungi un animale per creare la sua cartella di foto.",
+  "petsMediaFoldersEmpty": "Aggiungi un animale.",
   "petsMediaFolderCounting": "Conto le foto…",
   "petsMediaCountPhotos": "{count, plural, other{{count} foto}}",
   "@petsMediaCountPhotos": {
@@ -1755,7 +1750,6 @@
   "petsMediaDeleteVideoAction": "Elimina video",
   "petsMediaDeletePhotoAction": "Elimina foto",
   "petsMediaImportFromGallery": "Importa dalla galleria",
-  "petsMediaImportFromGalleryHint": "Foto e video, anche più di uno",
   "petsMediaTakePhoto": "Scatta foto",
   "petsMediaRecordVideo": "Registra video",
   "petsMediaRecordVideoLimit": "Fino a {seconds} secondi",
@@ -1774,7 +1768,7 @@
       }
     }
   },
-  "petsMediaGalleryEmpty": "Nessuna foto o video ancora. Usa il pulsante \"Aggiungi\" qui sotto.",
+  "petsMediaGalleryEmpty": "Nessuna foto o video.",
   "petsMediaVideoPlaybackFailed": "Non riesco a riprodurre questo video.",
   "petsMediaVideoLoading": "Carico il video...",
   "petsMediaCancelling": "Annullo...",
@@ -3519,7 +3513,6 @@
   "petsFormColorHint": "Es. verde, giallo",
   "petsFormBodyConditionLabel": "Corporatura",
   "petsFormActivityLabel": "Attività",
-  "petsFormActivityHint": "Seleziona attività",
   "petsFormDogSizeLabelShort": "Taglia",
   "petsWizardNext": "Prosegui",
   "petsWizardConfirm": "Conferma",
@@ -3536,13 +3529,9 @@
     }
   },
   "petsWizardStep1Title": "Che animale è?",
-  "petsWizardStep1Subtitle": "Scegli il tipo di animale e la sua razza o specie",
-  "petsWizardStep2Title": "Parlaci del tuo animale",
-  "petsWizardStep2Subtitle": "Come si chiama?",
+  "petsWizardStep2Title": "Come si chiama?",
   "petsWizardStep3Title": "Informazioni generali",
-  "petsWizardStep3Subtitle": "Dicci qualcosa in più sul tuo animale",
   "petsWizardStep4Title": "Informazioni finali",
-  "petsWizardStep4Subtitle": "Quasi finito!",
   "petsWizardPureBred": "Di razza",
   "petsWizardMixedBreed": "Meticcio",
   "petsWizardDoneTitle": "Profilo creato!",
@@ -3568,7 +3557,7 @@
   "petsDataSummarySterilized": "sterilizzato",
   "petsDetailTabMonitoring": "Monitoraggio",
   "monitoringBcsGuideTitle": "Valuta la corporatura",
-  "monitoringBcsGuideIntro": "Il peso da solo non basta a dire se un animale è magro o in carne: bisogna toccarlo e guardarlo. Segui i tre passaggi e scegli la descrizione che assomiglia di più a {petName}.",
+  "monitoringBcsGuideIntro": "Scegli la descrizione che assomiglia di più a {petName}.",
   "@monitoringBcsGuideIntro": {
     "placeholders": {
       "petName": {
@@ -3700,7 +3689,7 @@
     }
   },
   "monitoringEmptyTitle": "Nessuna misurazione ancora",
-  "monitoringEmptyBody": "Registra il peso di {petName} per seguirne l'andamento nel tempo.",
+  "monitoringEmptyBody": "Registra il primo peso di {petName}.",
   "@monitoringEmptyBody": {
     "placeholders": {
       "petName": {
@@ -3717,7 +3706,6 @@
       }
     }
   },
-  "monitoringBcsNone": "Tocca «Valuta la corporatura» per vederla qui.",
   "monitoringBcsVeryThin": "Molto magro",
   "monitoringBcsThin": "Magro",
   "monitoringBcsNormal": "Normale",
@@ -3733,7 +3721,7 @@
       }
     }
   },
-  "monitoringChartSinglePoint": "Aggiungi un'altra misurazione per vedere l'andamento.",
+  "monitoringChartSinglePoint": "Serve un'altra misura per il grafico.",
   "monitoringChartGrowthHintReference": "Il peso di {petName} in base all'età, confrontato con l'area di riferimento.",
   "@monitoringChartGrowthHintReference": {
     "placeholders": {
@@ -3769,7 +3757,7 @@
     }
   },
   "monitoringGrowthChange": "Cambia",
-  "monitoringGrowthPromptBody": "Per confrontare {petName} con cuccioli sani serve il peso che avrà da adulto: scegli la fascia più probabile (razza, genitori, veterinario).",
+  "monitoringGrowthPromptBody": "Scegli il peso da adulto di {petName} per il confronto.",
   "@monitoringGrowthPromptBody": {
     "placeholders": {
       "petName": {
@@ -3876,18 +3864,10 @@
   "monitoringSaveFailed": "Non sono riuscito a salvare la misurazione: riprova.",
   "monitoringDeleteFailed": "Non sono riuscito a eliminare la misurazione: riprova.",
   "monitoringActivityTitle": "Attività",
-  "monitoringActivitySubtitle": "Le passeggiate di {petName} nelle ultime settimane.",
-  "@monitoringActivitySubtitle": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
   "monitoringActivityDistance": "Distanza",
   "monitoringActivityTime": "Tempo",
   "monitoringActivityStatWalks": "Passeggiate",
-  "monitoringActivityEmpty": "Nessuna passeggiata negli ultimi 3 mesi. Registra una passeggiata dalla scheda Passeggiate per vedere qui l'attività di {petName}.",
+  "monitoringActivityEmpty": "Nessuna passeggiata di {petName} negli ultimi 3 mesi.",
   "@monitoringActivityEmpty": {
     "placeholders": {
       "petName": {
@@ -3947,7 +3927,6 @@
   "medAddAction": "Aggiungi",
   "medCatConditionOne": "Patologia",
   "medHistoryTitle": "Storico",
-  "medHistorySubtitle": "Tutti gli eventi registrati, mese per mese.",
   "medHistoryEmpty": "Nessun evento registrato",
   "medHistoryPrevMonth": "Mese precedente",
   "medHistoryNextMonth": "Mese successivo",
@@ -3973,7 +3952,6 @@
   },
   "medHistorySend": "Invia storico",
   "medHistorySendAll": "Tutto lo storico (PDF)",
-  "medHistorySendAllSubtitle": "Un PDF con tutti gli eventi in ordine di data",
   "petsConsentShort": "Con «Attiva» l'assistente potrà leggere la cartella clinica di {name}: voci con titolo, data, descrizione e testo dei documenti, malattie in corso, note e promemoria (terapie comprese). Quello che legge va ai nostri fornitori di intelligenza artificiale, società statunitensi che trattano i dati negli Stati Uniti, fuori dall'Unione europea, dopo che abbiamo tolto i dati personali che riconosciamo (non tutti). Lo usiamo solo per risponderti e per il riepilogo per il veterinario. Puoi spegnerlo quando vuoi con un tocco, qui o in Impostazioni: vale per le richieste successive.",
   "@petsConsentShort": {
     "placeholders": {
@@ -3996,7 +3974,6 @@
   "consentChoicesSave": "Salva le scelte",
   "consentChoicesNotNow": "Non ora",
   "medHistorySendAllDocs": "Storico e tutti i documenti (PDF unico)",
-  "medHistorySendAllDocsSubtitle": "Un solo PDF con eventi, foto e documenti, adatto a email e WhatsApp",
   "medHistoryDocsSeparate": "{count, plural, =1{1 documento non è entrato nel PDF ed è allegato} other{{count} documenti non sono entrati nel PDF e sono allegati}} a parte.",
   "@medHistoryDocsSeparate": {
     "placeholders": {
@@ -4062,7 +4039,7 @@
   "medNewDocument": "Nuovo documento",
   "medNewCondition": "Nuova patologia",
   "medEmptyVisitTitle": "Nessuna visita registrata",
-  "medEmptyVisitBody": "Aggiungi le visite di {petName} per ritrovare controlli e indicazioni del veterinario in un posto solo.",
+  "medEmptyVisitBody": "Aggiungi le visite di {petName}.",
   "@medEmptyVisitBody": {
     "placeholders": {
       "petName": {
@@ -4072,7 +4049,7 @@
   },
   "medEmptyVisitAction": "Aggiungi la prima visita",
   "medEmptyExamTitle": "Nessun esame registrato",
-  "medEmptyExamBody": "Carica gli esami di {petName}, come analisi del sangue o radiografie, per averli sempre a portata di mano.",
+  "medEmptyExamBody": "Carica gli esami di {petName}.",
   "@medEmptyExamBody": {
     "placeholders": {
       "petName": {
@@ -4082,7 +4059,7 @@
   },
   "medEmptyExamAction": "Aggiungi il primo esame",
   "medEmptyVaccineTitle": "Nessun vaccino registrato",
-  "medEmptyVaccineBody": "Tieni qui i vaccini e i richiami di {petName}, con la data di ogni somministrazione.",
+  "medEmptyVaccineBody": "Aggiungi i vaccini di {petName}.",
   "@medEmptyVaccineBody": {
     "placeholders": {
       "petName": {
@@ -4092,7 +4069,7 @@
   },
   "medEmptyVaccineAction": "Aggiungi il primo vaccino",
   "medEmptyTherapyTitle": "Nessuna terapia registrata",
-  "medEmptyTherapyBody": "Annota le terapie di {petName}: farmaci, antiparassitari e cure in corso o passate.",
+  "medEmptyTherapyBody": "Annota le terapie di {petName}.",
   "@medEmptyTherapyBody": {
     "placeholders": {
       "petName": {
@@ -4102,7 +4079,7 @@
   },
   "medEmptyTherapyAction": "Aggiungi la prima terapia",
   "medEmptyDocumentTitle": "Nessun documento caricato",
-  "medEmptyDocumentBody": "Carica referti, certificati e altri documenti di {petName} per condividerli con il veterinario.",
+  "medEmptyDocumentBody": "Carica i documenti di {petName}.",
   "@medEmptyDocumentBody": {
     "placeholders": {
       "petName": {
@@ -4112,7 +4089,7 @@
   },
   "medEmptyDocumentAction": "Aggiungi il primo documento",
   "medEmptyConditionTitle": "Nessuna patologia registrata",
-  "medEmptyConditionBody": "Annota le malattie di {petName}, in corso o già risolte, con date e terapia.",
+  "medEmptyConditionBody": "Annota le malattie di {petName}.",
   "@medEmptyConditionBody": {
     "placeholders": {
       "petName": {
@@ -4127,7 +4104,6 @@
   "medFieldTypeNone": "Non specificato",
   "medFieldEventDate": "Data",
   "medFieldNotes": "Note",
-  "medFieldNotesHint": "Scrivi una nota facoltativa.",
   "medFieldFile": "Allegato",
   "medAttachAdd": "Aggiungi file",
   "medAttachChange": "Cambia file",

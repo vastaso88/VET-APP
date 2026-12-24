@@ -316,6 +316,14 @@ class _MonitoringTabState extends State<MonitoringTab> {
     );
     final byAge = chart?.mode == WeightChartMode.byAge;
     final l10n = context.l10n;
+    // How to read the curve, behind the «i»; source and notice stay in view under it.
+    final chartInfo = [
+      if (byAge)
+        reference != null
+            ? l10n.monitoringChartGrowthHintReference(pet.name)
+            : l10n.monitoringChartGrowthHint(pet.name),
+      if (reference != null) l10n.monitoringGrowthLegend,
+    ];
 
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -339,11 +347,7 @@ class _MonitoringTabState extends State<MonitoringTab> {
             title: byAge
                 ? l10n.monitoringChartTitleGrowth
                 : l10n.monitoringChartTitleWeight,
-            subtitle: byAge
-                ? (reference != null
-                    ? l10n.monitoringChartGrowthHintReference(pet.name)
-                    : l10n.monitoringChartGrowthHint(pet.name))
-                : null,
+            info: chartInfo.isEmpty ? null : chartInfo.join('\n\n'),
             children: [
               WeightChartView(
                   key: const ValueKey('weight-chart'),
@@ -487,15 +491,15 @@ class _CurrentWeightCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   BodyConditionBar(selected: withCondition?.bodyCondition),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    withCondition == null
-                        ? l10n.monitoringBcsNone
-                        : l10n.monitoringBcsAsOf(
-                            formatAppDate(withCondition.measuredOn, 'd MMM y')),
-                    style: AppTextStyles.caption
-                        .copyWith(fontWeight: FontWeight.w500),
-                  ),
+                  if (withCondition != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.monitoringBcsAsOf(
+                          formatAppDate(withCondition.measuredOn, 'd MMM y')),
+                      style: AppTextStyles.caption
+                          .copyWith(fontWeight: FontWeight.w500),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   OutlinedButton.icon(
                     key: const ValueKey('monitoring-assess-bcs'),
@@ -633,7 +637,6 @@ class _ActivityCard extends StatelessWidget {
     final weeks = this.weeks;
     return PetSection(
       title: l10n.monitoringActivityTitle,
-      subtitle: l10n.monitoringActivitySubtitle(pet.name),
       children: [
         if (weeks == null)
           const Center(child: CircularProgressIndicator())

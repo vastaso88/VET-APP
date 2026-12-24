@@ -252,21 +252,9 @@ class MemoriesListRow extends StatelessWidget {
               Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.petsMemoriesTitle,
-                      style: AppTextStyles.body.copyWith(color: AppColors.secondaryText),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      context.l10n.petsListMemoriesRowSubtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
-                    ),
-                  ],
+                child: Text(
+                  context.l10n.petsMemoriesTitle,
+                  style: AppTextStyles.body.copyWith(color: AppColors.secondaryText),
                 ),
               ),
               Text(

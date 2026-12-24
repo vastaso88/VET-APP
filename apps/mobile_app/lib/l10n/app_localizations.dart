@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'Condividi'**
   String get commonShare;
 
+  /// No description provided for @commonMoreInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Maggiori informazioni'**
+  String get commonMoreInfo;
+
   /// No description provided for @languagePickerTitle.
   ///
   /// In it, this message translates to:
@@ -3638,12 +3644,6 @@ abstract class AppLocalizations {
   /// **'Tipo di animale'**
   String get petsFormSpeciesLabel;
 
-  /// No description provided for @petsFormSpeciesHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Seleziona il tipo di animale'**
-  String get petsFormSpeciesHint;
-
   /// No description provided for @petsFormSpeciesError.
   ///
   /// In it, this message translates to:
@@ -3665,13 +3665,13 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormFishSingleBody.
   ///
   /// In it, this message translates to:
-  /// **'Un solo pesce, scelto per specie (es. Betta, pesce rosso)'**
+  /// **'Un solo pesce.'**
   String get petsFormFishSingleBody;
 
   /// No description provided for @petsFormFishAquariumBody.
   ///
   /// In it, this message translates to:
-  /// **'Una vasca con più specie e più esemplari, maschi e femmine'**
+  /// **'Più pesci insieme.'**
   String get petsFormFishAquariumBody;
 
   /// No description provided for @petsFormAquariumPopulation.
@@ -3788,12 +3788,6 @@ abstract class AppLocalizations {
   /// **'Es. nome comune o scientifico'**
   String get petsFormOtherSpeciesHint;
 
-  /// No description provided for @petsFormDogSizeHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Seleziona una taglia'**
-  String get petsFormDogSizeHint;
-
   /// No description provided for @petsFormBirthDateLabel.
   ///
   /// In it, this message translates to:
@@ -3893,7 +3887,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormNotesHint.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi note brevi su dieta, farmaci o comportamento.'**
+  /// **'Dieta, farmaci, carattere'**
   String get petsFormNotesHint;
 
   /// No description provided for @petsFormSaving.
@@ -3953,7 +3947,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormHabitatVolumeHint.
   ///
   /// In it, this message translates to:
-  /// **'Calcolati dalle dimensioni, modificabili'**
+  /// **'Modificabile'**
   String get petsFormHabitatVolumeHint;
 
   /// No description provided for @petsFormHabitatTemperature.
@@ -4021,12 +4015,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessun pet selezionato'**
   String get petsDetailEmptyTitle;
-
-  /// No description provided for @petsDetailEmptySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli un profilo dalla lista per vedere dettagli, chat e referti.'**
-  String get petsDetailEmptySubtitle;
 
   /// No description provided for @petsDetailTabReminders.
   ///
@@ -4141,12 +4129,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Invia file'**
   String get petsDetailRecordsSendTitle;
-
-  /// No description provided for @petsDetailRecordsSendSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli un documento da inviare via email, WhatsApp e altro.'**
-  String get petsDetailRecordsSendSubtitle;
 
   /// No description provided for @petsDetailRecordsSend.
   ///
@@ -4478,12 +4460,6 @@ abstract class AppLocalizations {
   /// **'Ricordi'**
   String get petsMemoriesTitle;
 
-  /// No description provided for @petsMemoriesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Gli animali che hanno condiviso la tua strada.'**
-  String get petsMemoriesSubtitle;
-
   /// No description provided for @petsMemoriesEmpty.
   ///
   /// In it, this message translates to:
@@ -4501,12 +4477,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dal {from} al {to}'**
   String petsMemoriesWithUsRange(String from, String to);
-
-  /// No description provided for @petsListMemoriesRowSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Gli animali che hanno condiviso la tua strada'**
-  String get petsListMemoriesRowSubtitle;
 
   /// No description provided for @petsListEmptyOnlyMemoriesTitle.
   ///
@@ -4547,7 +4517,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorialMoveDateHelp.
   ///
   /// In it, this message translates to:
-  /// **'Se non ricordi il giorno esatto, va bene una data indicativa.'**
+  /// **'Va bene anche una data indicativa.'**
   String get memorialMoveDateHelp;
 
   /// No description provided for @memorialMoveContinue.
@@ -4565,7 +4535,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorialRemindBody.
   ///
   /// In it, this message translates to:
-  /// **'Se ti fa piacere, possiamo mandarti un pensiero in alcuni giorni speciali, con le sue foto. Puoi cambiare idea quando vuoi.'**
+  /// **'Un pensiero nei giorni speciali, con le sue foto.'**
   String get memorialRemindBody;
 
   /// No description provided for @memorialRemindBirthday.
@@ -4721,7 +4691,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorialReadOnlyNote.
   ///
   /// In it, this message translates to:
-  /// **'Qui tutto resta com\'era: puoi guardare, scaricare e inviare, non modificare. Se serve cambiare qualcosa, prima riporta {name} tra gli animali.'**
+  /// **'Il ricordo di {name} è in sola lettura.'**
   String memorialReadOnlyNote(String name);
 
   /// No description provided for @memorialChatReadOnly.
@@ -4895,7 +4865,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsMediaFoldersEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi un animale per creare la sua cartella di foto.'**
+  /// **'Aggiungi un animale.'**
   String get petsMediaFoldersEmpty;
 
   /// No description provided for @petsMediaFolderCounting.
@@ -4982,12 +4952,6 @@ abstract class AppLocalizations {
   /// **'Importa dalla galleria'**
   String get petsMediaImportFromGallery;
 
-  /// No description provided for @petsMediaImportFromGalleryHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Foto e video, anche più di uno'**
-  String get petsMediaImportFromGalleryHint;
-
   /// No description provided for @petsMediaTakePhoto.
   ///
   /// In it, this message translates to:
@@ -5015,7 +4979,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsMediaGalleryEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna foto o video ancora. Usa il pulsante \"Aggiungi\" qui sotto.'**
+  /// **'Nessuna foto o video.'**
   String get petsMediaGalleryEmpty;
 
   /// No description provided for @petsMediaVideoPlaybackFailed.
@@ -9746,12 +9710,6 @@ abstract class AppLocalizations {
   /// **'Attività'**
   String get petsFormActivityLabel;
 
-  /// No description provided for @petsFormActivityHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Seleziona attività'**
-  String get petsFormActivityHint;
-
   /// No description provided for @petsFormDogSizeLabelShort.
   ///
   /// In it, this message translates to:
@@ -9788,23 +9746,11 @@ abstract class AppLocalizations {
   /// **'Che animale è?'**
   String get petsWizardStep1Title;
 
-  /// No description provided for @petsWizardStep1Subtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli il tipo di animale e la sua razza o specie'**
-  String get petsWizardStep1Subtitle;
-
   /// No description provided for @petsWizardStep2Title.
   ///
   /// In it, this message translates to:
-  /// **'Parlaci del tuo animale'**
-  String get petsWizardStep2Title;
-
-  /// No description provided for @petsWizardStep2Subtitle.
-  ///
-  /// In it, this message translates to:
   /// **'Come si chiama?'**
-  String get petsWizardStep2Subtitle;
+  String get petsWizardStep2Title;
 
   /// No description provided for @petsWizardStep3Title.
   ///
@@ -9812,23 +9758,11 @@ abstract class AppLocalizations {
   /// **'Informazioni generali'**
   String get petsWizardStep3Title;
 
-  /// No description provided for @petsWizardStep3Subtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Dicci qualcosa in più sul tuo animale'**
-  String get petsWizardStep3Subtitle;
-
   /// No description provided for @petsWizardStep4Title.
   ///
   /// In it, this message translates to:
   /// **'Informazioni finali'**
   String get petsWizardStep4Title;
-
-  /// No description provided for @petsWizardStep4Subtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Quasi finito!'**
-  String get petsWizardStep4Subtitle;
 
   /// No description provided for @petsWizardPureBred.
   ///
@@ -9941,7 +9875,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringBcsGuideIntro.
   ///
   /// In it, this message translates to:
-  /// **'Il peso da solo non basta a dire se un animale è magro o in carne: bisogna toccarlo e guardarlo. Segui i tre passaggi e scegli la descrizione che assomiglia di più a {petName}.'**
+  /// **'Scegli la descrizione che assomiglia di più a {petName}.'**
   String monitoringBcsGuideIntro(String petName);
 
   /// No description provided for @monitoringBcsStepTouch.
@@ -10403,7 +10337,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringEmptyBody.
   ///
   /// In it, this message translates to:
-  /// **'Registra il peso di {petName} per seguirne l\'andamento nel tempo.'**
+  /// **'Registra il primo peso di {petName}.'**
   String monitoringEmptyBody(String petName);
 
   /// No description provided for @monitoringBcsTitle.
@@ -10417,12 +10351,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Dalla misurazione del {date}'**
   String monitoringBcsAsOf(String date);
-
-  /// No description provided for @monitoringBcsNone.
-  ///
-  /// In it, this message translates to:
-  /// **'Tocca «Valuta la corporatura» per vederla qui.'**
-  String get monitoringBcsNone;
 
   /// No description provided for @monitoringBcsVeryThin.
   ///
@@ -10475,7 +10403,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringChartSinglePoint.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi un\'altra misurazione per vedere l\'andamento.'**
+  /// **'Serve un\'altra misura per il grafico.'**
   String get monitoringChartSinglePoint;
 
   /// No description provided for @monitoringChartGrowthHintReference.
@@ -10523,7 +10451,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringGrowthPromptBody.
   ///
   /// In it, this message translates to:
-  /// **'Per confrontare {petName} con cuccioli sani serve il peso che avrà da adulto: scegli la fascia più probabile (razza, genitori, veterinario).'**
+  /// **'Scegli il peso da adulto di {petName} per il confronto.'**
   String monitoringGrowthPromptBody(String petName);
 
   /// No description provided for @monitoringGrowthPromptButton.
@@ -10706,12 +10634,6 @@ abstract class AppLocalizations {
   /// **'Attività'**
   String get monitoringActivityTitle;
 
-  /// No description provided for @monitoringActivitySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Le passeggiate di {petName} nelle ultime settimane.'**
-  String monitoringActivitySubtitle(String petName);
-
   /// No description provided for @monitoringActivityDistance.
   ///
   /// In it, this message translates to:
@@ -10733,7 +10655,7 @@ abstract class AppLocalizations {
   /// No description provided for @monitoringActivityEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna passeggiata negli ultimi 3 mesi. Registra una passeggiata dalla scheda Passeggiate per vedere qui l\'attività di {petName}.'**
+  /// **'Nessuna passeggiata di {petName} negli ultimi 3 mesi.'**
   String monitoringActivityEmpty(String petName);
 
   /// No description provided for @monitoringActivityWeekOf.
@@ -10922,12 +10844,6 @@ abstract class AppLocalizations {
   /// **'Storico'**
   String get medHistoryTitle;
 
-  /// No description provided for @medHistorySubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutti gli eventi registrati, mese per mese.'**
-  String get medHistorySubtitle;
-
   /// No description provided for @medHistoryEmpty.
   ///
   /// In it, this message translates to:
@@ -10975,12 +10891,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tutto lo storico (PDF)'**
   String get medHistorySendAll;
-
-  /// No description provided for @medHistorySendAllSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Un PDF con tutti gli eventi in ordine di data'**
-  String get medHistorySendAllSubtitle;
 
   /// No description provided for @petsConsentShort.
   ///
@@ -11071,12 +10981,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Storico e tutti i documenti (PDF unico)'**
   String get medHistorySendAllDocs;
-
-  /// No description provided for @medHistorySendAllDocsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Un solo PDF con eventi, foto e documenti, adatto a email e WhatsApp'**
-  String get medHistorySendAllDocsSubtitle;
 
   /// No description provided for @medHistoryDocsSeparate.
   ///
@@ -11243,7 +11147,7 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyVisitBody.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi le visite di {petName} per ritrovare controlli e indicazioni del veterinario in un posto solo.'**
+  /// **'Aggiungi le visite di {petName}.'**
   String medEmptyVisitBody(String petName);
 
   /// No description provided for @medEmptyVisitAction.
@@ -11261,7 +11165,7 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyExamBody.
   ///
   /// In it, this message translates to:
-  /// **'Carica gli esami di {petName}, come analisi del sangue o radiografie, per averli sempre a portata di mano.'**
+  /// **'Carica gli esami di {petName}.'**
   String medEmptyExamBody(String petName);
 
   /// No description provided for @medEmptyExamAction.
@@ -11279,7 +11183,7 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyVaccineBody.
   ///
   /// In it, this message translates to:
-  /// **'Tieni qui i vaccini e i richiami di {petName}, con la data di ogni somministrazione.'**
+  /// **'Aggiungi i vaccini di {petName}.'**
   String medEmptyVaccineBody(String petName);
 
   /// No description provided for @medEmptyVaccineAction.
@@ -11297,7 +11201,7 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyTherapyBody.
   ///
   /// In it, this message translates to:
-  /// **'Annota le terapie di {petName}: farmaci, antiparassitari e cure in corso o passate.'**
+  /// **'Annota le terapie di {petName}.'**
   String medEmptyTherapyBody(String petName);
 
   /// No description provided for @medEmptyTherapyAction.
@@ -11315,7 +11219,7 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyDocumentBody.
   ///
   /// In it, this message translates to:
-  /// **'Carica referti, certificati e altri documenti di {petName} per condividerli con il veterinario.'**
+  /// **'Carica i documenti di {petName}.'**
   String medEmptyDocumentBody(String petName);
 
   /// No description provided for @medEmptyDocumentAction.
@@ -11333,7 +11237,7 @@ abstract class AppLocalizations {
   /// No description provided for @medEmptyConditionBody.
   ///
   /// In it, this message translates to:
-  /// **'Annota le malattie di {petName}, in corso o già risolte, con date e terapia.'**
+  /// **'Annota le malattie di {petName}.'**
   String medEmptyConditionBody(String petName);
 
   /// No description provided for @medEmptyConditionAction.
@@ -11377,12 +11281,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Note'**
   String get medFieldNotes;
-
-  /// No description provided for @medFieldNotesHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Scrivi una nota facoltativa.'**
-  String get medFieldNotesHint;
 
   /// No description provided for @medFieldFile.
   ///

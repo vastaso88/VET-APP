@@ -64,7 +64,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tutto lo storico (PDF)'), findsOneWidget);
-    expect(find.text('Un PDF con tutti gli eventi in ordine di data'), findsOneWidget);
   });
 
   testWidgets('the Storico calendar closes the page, with its own send button', (tester) async {

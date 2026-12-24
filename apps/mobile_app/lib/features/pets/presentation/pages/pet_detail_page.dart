@@ -148,7 +148,6 @@ class _PetDetailPageState extends State<PetDetailPage> {
           ? CenteredPageState(
               child: EmptyState(
                 title: context.l10n.petsDetailEmptyTitle,
-                text: context.l10n.petsDetailEmptySubtitle,
                 padding: EmptyState.insidePage,
                 action: FilledButton(
                   onPressed: () => Navigator.of(context).maybePop(),
