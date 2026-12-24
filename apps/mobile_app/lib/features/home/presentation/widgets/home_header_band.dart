@@ -60,7 +60,11 @@ class HomeHeaderBand extends StatelessWidget {
     this.allDone = false,
     this.events = const [],
     this.onOpenCalendar,
+    this.covered = 0,
   });
+
+  /// How much of the drawing, at the bottom, goes on under what comes next.
+  final double covered;
 
   /// The sky; the shell paints the status bar above in the same colour.
   static Color get ground => AppColors.sky;
@@ -133,91 +137,96 @@ class HomeHeaderBand extends StatelessWidget {
       ),
       child: SizedBox(
         key: const ValueKey('home-header'),
-        height: height,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final scale = _scaleFor(width);
-            final dateWidth = _dateWidthFor(width);
-            final arc = _arcFor(width, now);
-            final sun = sunAt(width, now);
-            final faces = _faces(arc, width / 2, sun);
-            final line = MediaQuery.textScalerOf(context).scale(16) * 1.6;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: IslandLandscape(
-                    height: height,
-                    horizon: _horizon,
-                    shoreScale: scale,
-                    dayArc: arc,
-                    sunRadius: _sunRadius * scale,
-                    decorated: true,
-                    words: [
-                      Rect.fromLTWH(0, 0, width, 8 + line),
-                      Rect.fromLTRB(
-                          (width - dateWidth) / 2, _dayTop, (width + dateWidth) / 2, _dayBottom),
-                      for (final face in faces)
-                        if (face.time case final time?) time,
-                    ],
-                  ),
-                ),
-                for (final face in faces) _event(face, ink),
-                Positioned(
-                  left: 9 * scale,
-                  top: _horizon - 56 * scale,
-                  child: QuokkaFace(
-                    mood: allDone ? QuokkaMood.happy : QuokkaMood.smile,
-                    hat: QuokkaHat.of(AppColors.scene.scene),
-                    width: 64 * scale,
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  top: _horizon - 30 * scale,
-                  child: IslandFrontBank(scale: scale),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: IslandWave(
-                    color: AppColors.background,
-                    height: low ? _lowWave : 36,
-                    second: true,
-                  ),
-                ),
-                Positioned(
-                  left: 24,
-                  right: 24,
-                  top: 6,
-                  child: _greeting(ink),
-                ),
-                // Towards noon the sun passes behind the greeting: over it the
-                // letters are petrol, also when they are pale on the evening sky.
-                if (groundIsDark)
+        height: height - covered,
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          minHeight: height,
+          maxHeight: height,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final scale = _scaleFor(width);
+              final dateWidth = _dateWidthFor(width);
+              final arc = _arcFor(width, now);
+              final sun = sunAt(width, now);
+              final faces = _faces(arc, width / 2, sun);
+              final line = MediaQuery.textScalerOf(context).scale(16) * 1.6;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
                   Positioned.fill(
-                    child: ExcludeSemantics(
-                      child: ClipPath(
-                        clipper: _SunClip(
-                            Rect.fromCircle(center: sun.center, radius: _sunRadius * scale)),
-                        child: Stack(children: [
-                          Positioned(left: 24, right: 24, top: 6, child: _greeting(AppColors.ink)),
-                        ]),
-                      ),
+                    child: IslandLandscape(
+                      height: height,
+                      horizon: _horizon,
+                      shoreScale: scale,
+                      dayArc: arc,
+                      sunRadius: _sunRadius * scale,
+                      decorated: true,
+                      words: [
+                        Rect.fromLTWH(0, 0, width, 8 + line),
+                        Rect.fromLTRB(
+                            (width - dateWidth) / 2, _dayTop, (width + dateWidth) / 2, _dayBottom),
+                        for (final face in faces)
+                          if (face.time case final time?) time,
+                      ],
                     ),
                   ),
-                Positioned(
-                  left: (width - dateWidth) / 2,
-                  width: dateWidth,
-                  top: _dayTop,
-                  height: _dayBottom - _dayTop,
-                  child: _date(context, ink),
-                ),
-              ],
-            );
-          },
+                  for (final face in faces) _event(face, ink),
+                  Positioned(
+                    left: 9 * scale,
+                    top: _horizon - 56 * scale,
+                    child: QuokkaFace(
+                      mood: allDone ? QuokkaMood.happy : QuokkaMood.smile,
+                      hat: QuokkaHat.of(AppColors.scene.scene),
+                      width: 64 * scale,
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    top: _horizon - 30 * scale,
+                    child: IslandFrontBank(scale: scale),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: IslandWave(
+                      color: AppColors.background,
+                      height: low ? _lowWave : 36,
+                      second: true,
+                    ),
+                  ),
+                  Positioned(
+                    left: 24,
+                    right: 24,
+                    top: 6,
+                    child: _greeting(ink),
+                  ),
+                  // Towards noon the sun passes behind the greeting: over it the
+                  // letters are petrol, also when they are pale on the evening sky.
+                  if (groundIsDark)
+                    Positioned.fill(
+                      child: ExcludeSemantics(
+                        child: ClipPath(
+                          clipper: _SunClip(
+                              Rect.fromCircle(center: sun.center, radius: _sunRadius * scale)),
+                          child: Stack(children: [
+                            Positioned(left: 24, right: 24, top: 6, child: _greeting(AppColors.ink)),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    left: (width - dateWidth) / 2,
+                    width: dateWidth,
+                    top: _dayTop,
+                    height: _dayBottom - _dayTop,
+                    child: _date(context, ink),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

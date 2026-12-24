@@ -367,6 +367,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                   name: ownerName,
                   todayLine: todayLine,
                   allDone: allDone,
+                  // The frame of the calendar stands on the water.
+                  covered: !hasPets ? 0 : (isLowPhone(context) ? 26 : 30),
                   events: today == null ? const [] : _arcEvents(today, pets, now),
                   onOpenCalendar:
                       pets.isEmpty ? null : () => _push(const RemindersListPage()),

@@ -59,22 +59,27 @@ class ReminderKindChip extends StatelessWidget {
       {super.key, required this.label,
       required this.selected,
       required this.onTap,
-      this.icon});
+      this.leading});
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final IconData? icon;
+
+  /// What stands before the name, in the colour of the words.
+  final Widget Function(Color ink)? leading;
 
   @override
-  Widget build(BuildContext context) => ReminderChoicePill(
-        label: label,
-        selected: selected,
-        onTap: onTap,
-        leading: icon == null
-            ? null
-            : Icon(icon, size: 18, color: selected ? AppColors.onPrimary : AppColors.text),
-      );
+  Widget build(BuildContext context) {
+    final sign = leading?.call(selected ? AppColors.onPrimary : AppColors.text);
+    return ReminderChoicePill(
+      label: label,
+      selected: selected,
+      onTap: onTap,
+      leading: sign == null
+          ? null
+          : Padding(padding: const EdgeInsets.only(left: 6), child: sign),
+    );
+  }
 }
 
 /// A pill of a row of choices: a fill, no line; the chosen one is solid.

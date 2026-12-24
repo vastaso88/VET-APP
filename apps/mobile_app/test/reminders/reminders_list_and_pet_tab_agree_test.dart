@@ -159,7 +159,7 @@ void main() {
       )));
       await _settle(tester);
       final marks = find
-          .byWidgetPredicate((widget) => widget is HomeDayChip && widget.markers.isNotEmpty)
+          .byWidgetPredicate((widget) => widget is HomeDayChip && widget.shown.markers.isNotEmpty)
           .evaluate()
           .length;
       await tester.pumpWidget(const SizedBox());
