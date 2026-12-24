@@ -25,6 +25,7 @@ import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
 import '../widgets/reminder_completion_sheet.dart';
 import '../../../../shared/widgets/pill_row.dart';
+import '../widgets/kind_sign.dart';
 import '../widgets/pet_filter_bar.dart';
 import '../widgets/reminder_page_parts.dart';
 import 'reminder_create_edit_pages.dart';
@@ -347,14 +348,22 @@ class _KindFilterBar extends StatelessWidget {
         const SizedBox(width: AppSpacing.sm),
         ReminderKindChip(
           label: context.l10n.remindersFilterEvents,
-          icon: Icons.event_outlined,
+          leading: (ink) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ReminderKindSign(EventKind.spot, color: ink, size: 16, spoken: false),
+              const SizedBox(width: 3),
+              ReminderKindSign(EventKind.recurring, color: ink, size: 16, spoken: false),
+            ],
+          ),
           selected: selected == _KindFilterOption.events,
           onTap: () => onSelect(_KindFilterOption.events),
         ),
         const SizedBox(width: AppSpacing.sm),
         ReminderKindChip(
           label: context.l10n.remindersFilterCourses,
-          icon: Icons.medication_outlined,
+          leading: (ink) =>
+              ReminderKindSign(EventKind.course, color: ink, size: 16, spoken: false),
           selected: selected == _KindFilterOption.courses,
           onTap: () => onSelect(_KindFilterOption.courses),
         ),
@@ -577,6 +586,12 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             .toList()
           ..sort((a, b) => a.dueAt.compareTo(b.dueAt)));
 
+    final days = [
+      for (var week = 0; week < totalWeeks; week++)
+        ...calendarWeek(widget.reminders, pets,
+            [for (var i = 0; i < 7; i++) addCalendarDays(gridStart, week * 7 + i)]),
+    ];
+
     return SliverMainAxisGroup(slivers: [
       // The letters stay over their columns while the weeks scroll.
       PinnedHeaderSliver(
@@ -610,37 +625,26 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var week = 0; week < totalWeeks; week++) ...[
-            if (week != 0) const SizedBox(height: 2),
-            Row(
+            if (week != 0) Divider(height: 5, thickness: 1, color: AppColors.border),
+            CalendarWeekRow(
               key: selectedDay != null &&
                       calendarDaysBetween(gridStart, selectedDay) ~/ 7 == week &&
                       !selectedDay.isBefore(gridStart)
                   ? _weekKey
                   : null,
-              children: [
-                for (var i = 0; i < 7; i++) ...[
-                  Builder(
-                    builder: (context) {
-                      final day = addCalendarDays(gridStart, week * 7 + i);
-                      return Expanded(
-                        child: _MonthDayCell(
-                          day: day,
-                          inMonth: day.month == _visibleMonth.month,
-                          isToday: isSameDay(day, startOfToday),
-                          isSelected: selectedDay != null &&
-                              isSameDay(day, selectedDay),
-                          markers: activityMarkersForDay(widget.reminders, pets, day),
-                          band: courseBandColorOnDay(widget.reminders, pets, day),
-                          onTap: () => _tapDay(day),
-                        ),
-                      );
-                    },
-                  ),
-                  if (i != 6) const SizedBox(width: 2),
-                ],
+              week: days.sublist(week * 7, week * 7 + 7),
+              bottom: _MonthDayCell._air,
+              cells: [
+                for (var i = week * 7; i < week * 7 + 7; i++)
+                  _monthCell(addCalendarDays(gridStart, i), days[i], startOfToday),
               ],
             ),
           ],
+          if (ReminderKindLegend.isUseful(days))
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.md),
+              child: Center(child: ReminderKindLegend()),
+            ),
           const SizedBox(height: AppSpacing.lg),
           if (selectedDay != null)
             Column(
@@ -708,6 +712,15 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
     ]);
   }
 
+  Widget _monthCell(DateTime day, CalendarDay shown, DateTime today) => _MonthDayCell(
+        day: day,
+        inMonth: day.month == _visibleMonth.month,
+        isToday: isSameDay(day, today),
+        isSelected: _selectedDay != null && isSameDay(day, _selectedDay!),
+        shown: shown,
+        onTap: () => _tapDay(day),
+      );
+
   String _selectedDayLabel(DateTime day) {
     if (isSameDay(day, DateTime.now())) return context.l10n.remindersTodayCapitalized;
     return formatAppWeekdayDayMonth(day);
@@ -720,18 +733,19 @@ class _MonthDayCell extends StatelessWidget {
     required this.inMonth,
     required this.isToday,
     required this.isSelected,
-    required this.markers,
-    required this.band,
+    required this.shown,
     required this.onTap,
   });
 
-  final Color? band;
   final DateTime day;
   final bool inMonth;
   final bool isToday;
   final bool isSelected;
-  final List<DayMarker> markers;
+  final CalendarDay shown;
   final VoidCallback onTap;
+
+  /// Above the number and under the signs.
+  static const _air = 2.0;
 
   @override
   Widget build(BuildContext context) {
@@ -745,9 +759,7 @@ class _MonthDayCell extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: markers.isEmpty
-          ? '${day.day}'
-          : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
+      label: calendarDaySpoken(context.l10n, day, shown.markers),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -756,7 +768,7 @@ class _MonthDayCell extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.medium),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: _air),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -786,12 +798,8 @@ class _MonthDayCell extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(
-                  height: DayMark.sizeOf(context),
-                  child: markers.isEmpty ? null : DayMark(markers: markers),
-                ),
-                const SizedBox(height: 2),
-                DayBand(color: band),
+                const SizedBox(height: 1),
+                CalendarDaySigns(day: shown),
               ],
             ),
           ),
@@ -878,15 +886,20 @@ class _ReminderTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
               ),
-              if (details.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
+              const SizedBox(height: 2),
+              KindSignedLine(
+                sign: ReminderKindSign.of(
+                  reminder,
+                  petColor: pet?.identityColor ?? AppColors.secondary,
+                ),
+                style: AppTextStyles.bodySmall,
+                child: Text(
                   details,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodySmall,
                 ),
-              ],
+              ),
               if (!compact) ...[
                 const SizedBox(height: AppSpacing.sm),
                 DashboardBadge(

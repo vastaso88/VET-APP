@@ -10,6 +10,7 @@ import '../../../../../l10n/l10n.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/reminder_presentation.dart';
 import '../reminder_category_labels.dart';
+import '../widgets/kind_sign.dart';
 import '../widgets/reminder_completion_sheet.dart';
 import '../widgets/reminder_page_parts.dart';
 import 'reminder_create_edit_pages.dart';
@@ -126,7 +127,16 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               _FormItem(
                   label: context.l10n.remindersSummaryPet,
                   value: reminder.petName.isEmpty ? '—' : reminder.petName),
-              _FormItem(label: context.l10n.remindersFormKind, value: presentation.kindLabel),
+              _FormItem(
+                label: context.l10n.remindersFormKind,
+                value: presentation.kindLabel,
+                sign: ReminderKindSign(
+                  reminder.kind,
+                  color: AppColors.text,
+                  size: 16,
+                  spoken: false,
+                ),
+              ),
               _FormItem(
                   label: context.l10n.remindersFormCategory,
                   value: reminder.effectiveCategory.label(context.l10n)),
@@ -244,7 +254,7 @@ class _FormPanel extends StatelessWidget {
           ...items.map(
             (item) => Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _ReadValue(label: item.label, value: item.value),
+              child: _ReadValue(label: item.label, value: item.value, sign: item.sign),
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -270,20 +280,26 @@ class _FormItem {
   const _FormItem({
     required this.label,
     required this.value,
+    this.sign,
   });
 
   final String label;
   final String value;
+
+  /// Before the value.
+  final Widget? sign;
 }
 
 class _ReadValue extends StatelessWidget {
   const _ReadValue({
     required this.label,
     required this.value,
+    this.sign,
   });
 
   final String label;
   final String value;
+  final Widget? sign;
 
   @override
   Widget build(BuildContext context) {
@@ -292,7 +308,14 @@ class _ReadValue extends StatelessWidget {
       children: [
         Text(label, style: AppTextStyles.caption),
         const SizedBox(height: 2),
-        Text(value, style: AppTextStyles.body.copyWith(color: AppColors.text)),
+        Row(
+          children: [
+            if (sign != null) ...[sign!, const SizedBox(width: AppSpacing.sm)],
+            Flexible(
+              child: Text(value, style: AppTextStyles.body.copyWith(color: AppColors.text)),
+            ),
+          ],
+        ),
       ],
     );
   }

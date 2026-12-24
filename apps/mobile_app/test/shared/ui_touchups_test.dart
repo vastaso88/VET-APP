@@ -15,6 +15,7 @@ import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/data/unit_settings_store.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
@@ -148,9 +149,8 @@ void main() {
           Scaffold(
             body: HomeDayChip(
               day: DateTime(2026, 11, 19),
-              label: 'G',
               isToday: true,
-              markers: const [],
+              shown: const CalendarDay(markers: []),
             ),
           ),
           theme: theme,

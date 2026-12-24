@@ -41,6 +41,7 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.
 import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
@@ -56,12 +57,13 @@ import '../design_system/real_fonts.dart';
 ///     ISOLA_PHOTOS=C:/somewhere flutter test test/photos --name home
 ///
 /// ISOLA_WIDTH (390), ISOLA_LANG (it) and ISOLA_TEXT (1.0) try a narrow phone,
-/// another language and a larger text.
+/// another language and a larger text; ISOLA_WEEKS (1) the weeks of Home's calendar.
 final _folder = Platform.environment['ISOLA_PHOTOS'] ?? '';
 final _width = double.parse(Platform.environment['ISOLA_WIDTH'] ?? '390');
 final _height = double.parse(Platform.environment['ISOLA_HEIGHT'] ?? '844');
 final _lang = Platform.environment['ISOLA_LANG'] ?? 'it';
 final _text = double.parse(Platform.environment['ISOLA_TEXT'] ?? '1');
+final _weeks = int.parse(Platform.environment['ISOLA_WEEKS'] ?? '1');
 final _only = Platform.environment['ISOLA_SCENES'] ?? '';
 
 PetProfile _pet(String id, String name, String species, String breed, Color colour) => PetProfile(
@@ -85,14 +87,21 @@ final _dante = _pet('dante', 'Dante', 'Cane', 'Barboncino', AppIdentityColors.te
 final _kiwi = _pet('kiwi', 'Kiwi', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.green);
 
 ReminderEntry _reminder(String id, String title, PetProfile pet, DateTime due,
-        {bool done = false}) =>
+        {bool done = false, int? every, int? days}) =>
     ReminderEntry(
       id: id,
       petName: pet.name,
       petId: pet.id,
       title: title,
-      kind: EventKind.spot,
+      kind: every != null
+          ? EventKind.recurring
+          : days != null
+              ? EventKind.course
+              : EventKind.spot,
       dueAt: due,
+      intervalUnit: every == null ? null : IntervalUnit.days,
+      intervalValue: every,
+      courseDurationDays: days,
     ).copyWith(isDone: done);
 
 List<ReminderEntry> _remindersOn(DateTime day) {
@@ -100,10 +109,16 @@ List<ReminderEntry> _remindersOn(DateTime day) {
       DateTime(day.year, day.month, day.day + days, hour, minute);
   return [
     _reminder('a', 'Antiparassitario', _luna, at(0, 18, 30)),
-    _reminder('b', 'Passeggiata al parco', _dante, at(0, 20)),
+    _reminder('b', 'Passeggiata al parco', _dante, at(0, 20), every: 3),
     _reminder('c', 'Pesata', _kiwi, at(0, 9), done: true),
     _reminder('d', 'Vaccino', _luna, at(6, 10)),
     _reminder('e', 'Toelettatura', _dante, at(4, 11)),
+    _reminder('f', 'Antibiotico', _luna, at(1, 8), days: 7),
+    _reminder('g', 'Vitamine', _kiwi, at(1, 9), every: 7),
+    _reminder('h', 'Gocce alle orecchie', _dante, at(5, 9), days: 10),
+    _reminder('i', 'Spazzolata', _luna, at(4, 9)),
+    _reminder('l', 'Taglio unghie', _kiwi, at(4, 10)),
+    _reminder('m', 'Controllo', _dante, at(4, 16)),
   ];
 }
 
@@ -396,6 +411,8 @@ void main() {
           for (final reminder in _remindersOn(DateTime.now())) {
             await tester.runAsync(() => RemindersRepository().saveReminder(reminder));
           }
+          await tester.runAsync(() =>
+              LayoutSettingsStore.instance.update(LayoutSettings(weeksShown: _weeks)));
           final palette = dark ? AppPalette.dark : AppPalette.light;
           final scene = islandSceneFor(now, countryCode: country);
           AppColors.use(palette, scene: ScenePalette.of(scene, dark: dark));
@@ -453,6 +470,7 @@ void main() {
             final image = await boundary.toImage(pixelRatio: 2);
             final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
             final suffix = [
+              if (_weeks != 1) '${_weeks}settimane',
               if (_width != 390) '${_width.round()}',
               if (_lang != 'it') _lang,
               if (_text != 1) 'testo$_text',

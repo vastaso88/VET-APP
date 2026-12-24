@@ -19,6 +19,7 @@ import '../../domain/reminder_category.dart';
 import '../widgets/reminder_category_picker.dart';
 import '../../../../../l10n/date_formats.dart';
 import 'clock_time_picker.dart';
+import 'kind_sign.dart';
 import 'reminder_page_parts.dart';
 import '../../../../shared/widgets/app_field.dart';
 
@@ -382,7 +383,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   ),
                   ReminderKindChip(
                     key: const ValueKey('reminder-time'),
-                    icon: Icons.schedule_rounded,
+                    leading: (ink) => Icon(Icons.schedule_rounded, size: 18, color: ink),
                     label: _time == null
                         ? context.l10n.remindersAddTime
                         : formatDisplayTime(_time!.hour, _time!.minute),
@@ -552,30 +553,17 @@ class _KindSelector extends StatelessWidget {
   final EventKind value;
   final ValueChanged<EventKind> onChanged;
 
-  static const _options = <(EventKind, IconData)>[
-    (EventKind.spot, Icons.event_outlined),
-    (EventKind.recurring, Icons.autorenew_rounded),
-    (EventKind.course, Icons.medication_outlined),
-  ];
-
-  static String _label(BuildContext context, EventKind kind) => switch (kind) {
-        EventKind.spot => context.l10n.remindersKindEvent,
-        EventKind.recurring => context.l10n.remindersKindOptionRecurring,
-        EventKind.course => context.l10n.remindersKindOptionCourse,
-      };
-
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        for (var i = 0; i < _options.length; i++) ...[
-          if (i > 0) const SizedBox(width: AppSpacing.xs),
+        for (final kind in EventKind.values) ...[
+          if (kind != EventKind.values.first) const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: _KindOption(
-              icon: _options[i].$2,
-              label: _label(context, _options[i].$1),
-              selected: value == _options[i].$1,
-              onTap: () => onChanged(_options[i].$1),
+              kind: kind,
+              selected: value == kind,
+              onTap: () => onChanged(kind),
             ),
           ),
         ],
@@ -586,14 +574,12 @@ class _KindSelector extends StatelessWidget {
 
 class _KindOption extends StatelessWidget {
   const _KindOption({
-    required this.icon,
-    required this.label,
+    required this.kind,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
-  final String label;
+  final EventKind kind;
   final bool selected;
   final VoidCallback onTap;
 
@@ -612,10 +598,12 @@ class _KindOption extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon,
-                size: 18,
-                color:
-                    selected ? AppColors.onPrimary : AppColors.secondaryText),
+            ReminderKindSign(
+              kind,
+              size: 20,
+              spoken: false,
+              color: selected ? AppColors.onPrimary : AppColors.secondaryText,
+            ),
             const SizedBox(height: 4),
             // The same height for the three, whatever each name takes.
             SizedBox(
@@ -623,7 +611,7 @@ class _KindOption extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  label,
+                  reminderKindName(context.l10n, kind),
                   maxLines: 1,
                   style: AppTextStyles.caption.copyWith(
                     color: selected ? AppColors.onPrimary : AppColors.secondaryText,

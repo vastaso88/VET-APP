@@ -5,6 +5,7 @@ import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_composer.dart';
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_message_bubble.dart';
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_page_parts.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
@@ -97,23 +98,33 @@ void main() {
     });
   });
 
-  testWidgets('a home calendar day is read as one thing: "19, 2 promemoria"', (tester) async {
+  testWidgets('a home calendar day is read as one thing, with the kind and the animal of each', (tester) async {
     final handle = tester.ensureSemantics();
-    const marker = DayMarker(color: Colors.red, shape: MarkerShape.dot);
+    const markers = [
+      DayMarker(color: Colors.red, kind: EventKind.spot, petName: 'Luna'),
+      DayMarker(color: Colors.red, kind: EventKind.course, petName: 'Dante'),
+      DayMarker(color: Colors.red, kind: null, petName: 'Kiwi'),
+    ];
     await tester.pumpWidget(_app(Row(children: [
       Expanded(
         child: HomeDayChip(
           day: DateTime(2026, 11, 19),
-          label: 'G',
           isToday: false,
-          markers: const [marker, marker],
+          shown: const CalendarDay(markers: markers),
         ),
       ),
       Expanded(
-        child: HomeDayChip(day: DateTime(2026, 11, 20), label: 'V', isToday: false, markers: const []),
+        child: HomeDayChip(
+          day: DateTime(2026, 11, 20),
+          isToday: false,
+          shown: const CalendarDay(markers: []),
+        ),
       ),
     ])));
-    expect(find.bySemanticsLabel('19, 2 promemoria'), findsOneWidget);
+    final birthday =
+        lookupAppLocalizations(const Locale('it')).notificationsBirthdayTitle('Kiwi');
+    expect(find.bySemanticsLabel('19, 3 promemoria: Evento Luna, Ciclo Dante, $birthday'),
+        findsOneWidget);
     expect(find.bySemanticsLabel('20'), findsOneWidget);
     handle.dispose();
   });

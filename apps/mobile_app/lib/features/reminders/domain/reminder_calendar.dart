@@ -1,9 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../shared/date/calendar_days.dart';
 import '../../pets/domain/pet_models.dart';
 import '../../notifications/domain/notification_plan.dart' show addMonthsClamped, nextBirthday;
@@ -62,15 +59,18 @@ bool _recurringOccursOn(ReminderEntry reminder, DateTime day) {
   return false;
 }
 
-enum MarkerShape { dot, pill }
-
+/// One activity of a day of the calendar. What it is ([kind]) is told by the shape
+/// of its sign, whose it is by the [color] (widgets/kind_sign.dart); both are also
+/// said in words, in the list of the day and by the screen reader.
 class DayMarker {
-  const DayMarker({required this.color, required this.shape, this.initial = ''});
-  final Color color;
-  final MarkerShape shape;
+  const DayMarker({required this.color, required this.kind, this.petName = ''});
 
-  /// First letter of the animal's name; empty when the marker has no letter.
-  final String initial;
+  /// The colour of the animal, as stored.
+  final Color color;
+
+  /// Null for the birthday of an animal, which is not a reminder.
+  final EventKind? kind;
+  final String petName;
 }
 
 /// The animal [reminder] is about: by id, or by name for one just created on
@@ -94,9 +94,8 @@ bool reminderIsOfPet(ReminderEntry reminder, PetProfile pet) {
   return reminder.petName == pet.name;
 }
 
-/// One marker per activity of [day], with the animal's initial: what Home and
-/// the reminders calendar count. An activity whose animal is not known here
-/// still counts.
+/// One marker per activity of [day]: what Home and the reminders calendar count.
+/// An activity whose animal is not known here still counts.
 List<DayMarker> activityMarkersForDay(
   List<ReminderEntry> reminders,
   List<PetProfile> pets,
@@ -104,15 +103,20 @@ List<DayMarker> activityMarkersForDay(
 ) {
   return [
     for (final reminder in reminders)
-      if (reminderActiveOnDay(reminder, day)) _activityMarker(reminder, petOfReminder(pets, reminder)),
+      if (reminderActiveOnDay(reminder, day))
+        DayMarker(
+          color: reminderColor(reminder, pets),
+          kind: reminder.kind,
+          petName: (petOfReminder(pets, reminder)?.name ?? reminder.petName).trim(),
+        ),
     for (final pet in petsWithBirthdayOn(pets, day))
-      DayMarker(
-        color: pet.identityColor,
-        shape: MarkerShape.dot,
-        initial: pet.name.trim().isEmpty ? '' : pet.name.trim().characters.first.toUpperCase(),
-      ),
+      DayMarker(color: pet.identityColor, kind: null, petName: pet.name.trim()),
   ];
 }
+
+/// The colour of the animal [reminder] is about, as stored.
+Color reminderColor(ReminderEntry reminder, List<PetProfile> pets) =>
+    petOfReminder(pets, reminder)?.identityColor ?? AppColors.secondary;
 
 /// The animals whose birthday falls on [day] (from their first one on; those in
 /// Ricordi are left out): shown in the calendars next to the reminders, with no
@@ -131,91 +135,85 @@ bool _isBirthdayOn(PetProfile pet, DateTime day) {
   return nextBirthday(birth, day) == day;
 }
 
-DayMarker _activityMarker(ReminderEntry reminder, PetProfile? pet) {
-  final name = (pet?.name ?? reminder.petName).trim();
-  return DayMarker(
-    color: pet?.identityColor ?? AppColors.secondary,
-    shape: reminder.kind == EventKind.course ? MarkerShape.pill : MarkerShape.dot,
-    initial: name.isEmpty ? '' : name.characters.first.toUpperCase(),
-  );
+/// The part of a course that falls on one day.
+class CourseSpan {
+  const CourseSpan({required this.color, required this.starts, required this.ends});
+
+  /// The colour of the animal, as stored.
+  final Color color;
+
+  /// The course begins, or ends, on that day; otherwise it goes on from the day
+  /// before, or into the next one.
+  final bool starts;
+  final bool ends;
 }
 
-/// The colour of the course running on [day], for the continuous band under the
-/// day's number (it stays visible when the day has more activities and its mark
-/// shows only how many); null when no course runs that day.
-Color? courseBandColorOnDay(List<ReminderEntry> reminders, List<PetProfile> pets, DateTime day) {
-  for (final reminder in reminders) {
-    if (reminder.kind == EventKind.course && reminderActiveOnDay(reminder, day)) {
-      return AppIdentityColors.shown(petOfReminder(pets, reminder)?.identityColor ?? AppColors.secondary);
-    }
-  }
-  return null;
-}
+/// A day as the calendars draw it.
+class CalendarDay {
+  const CalendarDay({required this.markers, this.courses = const []});
 
-/// The band itself: full width of its day, so that neighbouring days of one
-/// course read as one continuous strip.
-class DayBand extends StatelessWidget {
-  const DayBand({super.key, required this.color});
-
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 3,
-        child: color == null ? null : ColoredBox(color: color!),
-      );
-}
-
-/// The mark of a day: one activity shows the animal's initial in a ring of its
-/// colour (round, or longer for a course), more than one how many they are.
-/// Never the colour alone: the letter, the number and the shape say it too.
-class DayMark extends StatelessWidget {
-  const DayMark({super.key, required this.markers, this.size});
-
+  /// One for each activity, courses included.
   final List<DayMarker> markers;
 
-  /// Height of the mark; by default it grows with the text it holds.
-  final double? size;
+  /// The bars of the courses, one place for each: the same course keeps its place
+  /// on all its days, so that it reads as one bar. Null where none runs. All the
+  /// days of one week have as many places.
+  final List<CourseSpan?> courses;
 
-  /// What a mark takes at the text size in use, within what a calendar column
-  /// can take at 320 px.
-  static double sizeOf(BuildContext context) =>
-      math.min(MediaQuery.textScalerOf(context).scale(12) * 1.9, 34);
+  /// The activities with a sign of their own.
+  List<DayMarker> get signs =>
+      [for (final marker in markers) if (marker.kind != EventKind.course) marker];
 
-  @override
-  Widget build(BuildContext context) {
-    final height = size ?? sizeOf(context);
-    final single = markers.length == 1 ? markers.single : null;
-    final initial = single?.initial ?? '';
-    final counted = initial.isEmpty;
-    final course = single?.shape == MarkerShape.pill && !counted;
-    return Container(
-      width: course ? height * 1.3 : height,
-      height: height,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: course ? BoxShape.rectangle : BoxShape.circle,
-        borderRadius: course ? BorderRadius.circular(height * 0.28) : null,
-        // A count is a filled badge, so it is not read as a day number (12 or 2).
-        color: counted ? AppColors.secondaryStrong : AppColors.secondarySoft,
-        border: Border.all(
-          color: counted ? AppColors.secondaryStrong : AppIdentityColors.shown(single!.color),
-          width: counted ? 1 : 2,
-        ),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          counted ? '${markers.length}' : initial,
-          maxLines: 1,
-          style: AppTextStyles.bodySmall.copyWith(
-            fontSize: 12,
-            height: 1,
-            fontWeight: FontWeight.w700,
-            color: counted ? AppColors.surface : AppColors.text,
-          ),
-        ),
-      ),
-    );
+  /// The courses that found no place: they are only counted.
+  int get coursesLeftOut =>
+      markers.length - signs.length - courses.nonNulls.length;
+}
+
+/// More courses than these on the same day are only counted.
+const _coursePlaces = 2;
+
+/// What each of [days], the days of one week in order, shows.
+List<CalendarDay> calendarWeek(
+  List<ReminderEntry> reminders,
+  List<PetProfile> pets,
+  List<DateTime> days,
+) {
+  final courses = [
+    for (final reminder in reminders)
+      if (reminder.kind == EventKind.course &&
+          days.any((day) => reminderActiveOnDay(reminder, day)))
+        reminder,
+  ]..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+  final places = <List<ReminderEntry>>[];
+  for (final course in courses) {
+    final free = places
+        .where((place) => !days.any(
+            (day) => reminderActiveOnDay(place.last, day) && reminderActiveOnDay(course, day)))
+        .firstOrNull;
+    if (free != null) {
+      free.add(course);
+    } else if (places.length < _coursePlaces) {
+      places.add([course]);
+    }
   }
+
+  CourseSpan? span(List<ReminderEntry> place, DateTime day) {
+    for (final course in place) {
+      if (!reminderActiveOnDay(course, day)) continue;
+      return CourseSpan(
+        color: reminderColor(course, pets),
+        starts: !reminderActiveOnDay(course, addCalendarDays(day, -1)),
+        ends: !reminderActiveOnDay(course, addCalendarDays(day, 1)),
+      );
+    }
+    return null;
+  }
+
+  return [
+    for (final day in days)
+      CalendarDay(
+        markers: activityMarkersForDay(reminders, pets, day),
+        courses: [for (final place in places) span(place, day)],
+      ),
+  ];
 }

@@ -35,9 +35,13 @@ PetProfile _pet(String name) => PetProfile(
 final _luna = _pet('Luna');
 
 class _Reminders extends RemindersRepository {
-  _Reminders(this.count);
+  _Reminders(this.count, {required this.mixed});
 
   final int count;
+
+  /// The three kinds in the week: the bar of a course and the key of the signs
+  /// are there too.
+  final bool mixed;
 
   @override
   Future<List<ReminderEntry>> loadActiveReminders() async => [
@@ -50,6 +54,27 @@ class _Reminders extends RemindersRepository {
             kind: EventKind.spot,
             dueAt: DateTime(2026, 12, 24, 17 + index, 30),
           ),
+        if (mixed) ...[
+          ReminderEntry(
+            id: 'course',
+            petName: _luna.name,
+            petId: _luna.id,
+            title: 'Antibiotico',
+            kind: EventKind.course,
+            dueAt: DateTime(2026, 12, 25, 8),
+            courseDurationDays: 7,
+          ),
+          ReminderEntry(
+            id: 'recurring',
+            petName: _luna.name,
+            petId: _luna.id,
+            title: 'Pesata',
+            kind: EventKind.recurring,
+            dueAt: DateTime(2026, 12, 26, 8),
+            intervalUnit: IntervalUnit.days,
+            intervalValue: 7,
+          ),
+        ],
       ];
 }
 
@@ -73,58 +98,62 @@ void main() {
     (const Size(360, 800), 2),
     (const Size(360, 780), 2),
   ]) {
-    testWidgets('Home fits on a $phone phone with $activities activities', (tester) async {
-      // Less what the shell keeps: the status bar (46) and the bar below (80).
-      final height = phone.height - 46 - 80;
-      SharedPreferences.setMockInitialValues({});
-      tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = Size(phone.width, height);
-      addTearDown(tester.view.reset);
-      final pets = PetDemoStore.instance..reset();
-      pets
-        ..debugOwnerId = (() => 'owner')
-        ..debugFetchRows = ((_) async => [
-              for (final pet in [_luna, _pet('Dante')]) pets.petToRow(pet, 'owner'),
-            ]);
-      addTearDown(() => pets
-        ..debugOwnerId = null
-        ..debugFetchRows = null
-        ..reset());
-      await pets.ensureHydrated();
+    for (final mixed in [false, true]) {
+      testWidgets('Home fits on a $phone phone with $activities activities'
+          '${mixed ? ', a course and a recurring one' : ''}', (tester) async {
+        // Less what the shell keeps: the status bar (46) and the bar below (80).
+        final height = phone.height - 46 - 80;
+        SharedPreferences.setMockInitialValues({});
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(phone.width, height);
+        addTearDown(tester.view.reset);
+        final pets = PetDemoStore.instance..reset();
+        pets
+          ..debugOwnerId = (() => 'owner')
+          ..debugFetchRows = ((_) async => [
+                for (final pet in [_luna, _pet('Dante')]) pets.petToRow(pet, 'owner'),
+              ]);
+        addTearDown(() => pets
+          ..debugOwnerId = null
+          ..debugFetchRows = null
+          ..reset());
+        await pets.ensureHydrated();
 
-      await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.light(),
-        locale: const Locale('it'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            size: phone,
-            textScaler: AppTextScaler(
-                system: TextScaler.noScaling, appFactor: phone.width / referenceScreenWidth),
+        await tester.pumpWidget(MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('it'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              size: phone,
+              textScaler: AppTextScaler(
+                  system: TextScaler.noScaling, appFactor: phone.width / referenceScreenWidth),
+            ),
+            child: child!,
           ),
-          child: child!,
-        ),
-        home: Scaffold(
-          body: HomeDashboardPage(
-            petNewsRepository: _NoNews(),
-            remindersRepository: _Reminders(activities),
-            clock: () => DateTime(2026, 12, 24, 15, 40),
+          home: Scaffold(
+            body: HomeDashboardPage(
+              petNewsRepository: _NoNews(),
+              remindersRepository: _Reminders(activities, mixed: mixed),
+              clock: () => DateTime(2026, 12, 24, 15, 40),
+            ),
           ),
-        ),
-      ));
-      for (var i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+        ));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
 
-      expect(find.text('Dante'), findsWidgets, reason: 'the filter of the animals is there');
-      expect(find.byKey(ValueKey('home-today-${activities - 1}')), findsOneWidget);
-      final ask = tester.getRect(find.byKey(const ValueKey('home-ask-quokka')));
-      expect(ask.bottom, lessThanOrEqualTo(height - 8), reason: 'whole, clear of the bar');
-      expect(ask.height, greaterThanOrEqualTo(48));
-      expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
-          greaterThanOrEqualTo(48));
-    });
+        expect(find.text('Dante'), findsWidgets, reason: 'the filter of the animals is there');
+        expect(find.byKey(ValueKey('home-today-${activities - 1}')), findsOneWidget);
+        expect(find.byKey(const ValueKey('reminder-kinds')), mixed ? findsOneWidget : findsNothing);
+        final ask = tester.getRect(find.byKey(const ValueKey('home-ask-quokka')));
+        expect(ask.bottom, lessThanOrEqualTo(height - 8), reason: 'whole, clear of the bar');
+        expect(ask.height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
+            greaterThanOrEqualTo(48));
+      });
+    }
   }
 }

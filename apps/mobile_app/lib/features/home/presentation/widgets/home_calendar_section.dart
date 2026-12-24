@@ -15,6 +15,7 @@ import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
+import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../../reminders/presentation/widgets/pet_filter_bar.dart';
 import '../../../settings/data/layout_settings_store.dart';
 import '../../application/home_today.dart';
@@ -163,6 +164,7 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
             },
           ),
           if (showsPetFilter(allPets)) ...[
+            const SizedBox(height: 6),
             PetFilterBar(
               pets: allPets,
               selected: pet?.id,
@@ -170,7 +172,7 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
             ),
           ],
           // Room for the face that rises over the block.
-          SizedBox(height: isLowPhone(context) ? 17 : 20),
+          SizedBox(height: isLowPhone(context) ? 16 : 20),
           HomeTodayBlock(
             today: data,
             pets: pets,
@@ -185,6 +187,9 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
   }
 }
 
+/// The days in their own frame: the letters of the week on a tinted head, a line
+/// between a week and the next, the key of the signs at the foot. The edge is what
+/// tells it from the page however many weeks it holds.
 class _WeekStrip extends StatelessWidget {
   const _WeekStrip({
     required this.reminders,
@@ -212,137 +217,167 @@ class _WeekStrip extends StatelessWidget {
     return [monday.last, ...monday.sublist(0, 6)];
   }
 
+  static const _edge = 1.5;
+
   @override
   Widget build(BuildContext context) {
-    final labels = weekStartDay == WeekStartDay.monday
-        ? _mondayFirstLabels()
-        : _sundayFirstLabels();
     final days = homeCalendarDays(today, weeksShown, weekStartDay);
+    final shown = [
+      for (var i = 0; i < days.length; i += 7)
+        ...calendarWeek(reminders, pets, days.sublist(i, i + 7)),
+    ];
+    return Material(
+      key: const ValueKey('home-calendar-frame'),
+      color: AppColors.surfaceElevated,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        side: BorderSide(color: AppColors.borderStrong, width: _edge),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _head(days),
+          for (var week = 0; week < weeksShown; week++) ...[
+            if (week != 0) Divider(height: 1, thickness: 1, color: AppColors.border),
+            CalendarWeekRow(
+              week: shown.sublist(week * 7, week * 7 + 7),
+              cells: [for (var i = week * 7; i < week * 7 + 7; i++) _chip(days[i], shown[i])],
+              bottom: HomeDayChip._bottom,
+            ),
+          ],
+          if (ReminderKindLegend.isUseful(shown)) ...[
+            // One week keeps the key close: Home has to stay whole on a low phone.
+            if (weeksShown > 1) Divider(height: 1, thickness: 1, color: AppColors.border),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg, weeksShown > 1 ? 6 : 0, AppSpacing.lg, weeksShown > 1 ? 8 : 5),
+              child: const ReminderKindLegend(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
+  Widget _head(List<DateTime> days) {
+    final labels =
+        weekStartDay == WeekStartDay.monday ? _mondayFirstLabels() : _sundayFirstLabels();
+    // The month is already in the sky: here when the days run into another one, or
+    // are so many that the sky is far.
     final sameMonth = days.every((day) => day.month == today.month);
-    return Column(
-      children: [
-        // The month is already in the sky; here only when the days shown run
-        // into another one.
-        if (!sameMonth)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm, bottom: AppSpacing.xs),
-              child: Text(
-                homeCalendarMonthLabel(days, today: today),
-                key: const ValueKey('home-calendar-month'),
-                style: AppTextStyles.bodySmall.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.text,
+    return ColoredBox(
+      color: AppColors.secondarySoft,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Column(
+          children: [
+            if (weeksShown > 1 || !sameMonth)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 5, AppSpacing.lg, 2),
+                child: Text(
+                  homeCalendarMonthLabel(days, today: today),
+                  key: const ValueKey('home-calendar-month'),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.display.copyWith(fontSize: 18, height: 1.2),
                 ),
               ),
+            // Each day says its own number: the letters are not read one by one.
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (final (i, label) in labels.indexed)
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          fontSize: 14,
+                          height: 1.25,
+                          fontWeight:
+                              isSameDay(days[i], today) ? FontWeight.w800 : FontWeight.w600,
+                          color: isSameDay(days[i], today)
+                              ? AppColors.text
+                              : AppColors.secondaryText,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        for (var week = 0; week < weeksShown; week++) ...[
-          if (week != 0) const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  // The letters head the columns once; today is always in
-                  // the first week, so its block has letter and number.
-                  child: _chip(days[week * 7 + i], week == 0 ? labels[i] : ''),
-                ),
-            ],
-          ),
-        ],
-      ],
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _chip(DateTime day, String label) {
-    final markers = activityMarkersForDay(reminders, pets, day);
-    return HomeDayChip(
-      day: day,
-      label: label,
-      isToday: isSameDay(day, today),
-      isPast: day.isBefore(today),
-      markers: markers,
-      band: courseBandColorOnDay(reminders, pets, day),
-      onTap: () => onTapDay(day, empty: markers.isEmpty),
-    );
-  }
+  Widget _chip(DateTime day, CalendarDay shown) => HomeDayChip(
+        day: day,
+        isToday: isSameDay(day, today),
+        isPast: day.isBefore(today),
+        shown: shown,
+        onTap: () => onTapDay(day, empty: shown.markers.isEmpty),
+      );
 }
 
-/// One day of the home calendar strip. Public only so a test can pump it.
+/// One day of the home calendar. Public only so a test can pump it.
 ///
-/// [markers] has one entry per activity; under the number, the mark of the
-/// day ([DayMark]). Today is the sun: a yellow disc with petrol numbers.
+/// Under the number, the signs of its activities ([CalendarDaySigns]). Today is
+/// the sun: a yellow disc with petrol numbers.
 @visibleForTesting
 class HomeDayChip extends StatelessWidget {
   const HomeDayChip({
     super.key,
     required this.day,
-    required this.label,
     required this.isToday,
-    required this.markers,
+    required this.shown,
     this.isPast = false,
-    this.band,
     this.onTap,
   });
-
-  /// The colour of a course running that day (a band under the mark).
-  final Color? band;
 
   /// Opens that day, or a new reminder on it.
   final VoidCallback? onTap;
 
   final DateTime day;
-  final String label;
   final bool isToday;
   final bool isPast;
-  final List<DayMarker> markers;
+
+  /// Its activities.
+  final CalendarDay shown;
+
+  /// Air under the signs.
+  static const _bottom = 4.0;
 
   @override
   Widget build(BuildContext context) {
-    final markSize = DayMark.sizeOf(context);
-    final disc = math.min(MediaQuery.textScalerOf(context).scale(35), 48.0);
+    final disc = math.min(MediaQuery.textScalerOf(context).scale(33), 48.0);
     final ink = isToday
         ? AppColors.ink
         : isPast
             ? AppColors.mutedText
             : AppColors.text;
 
-    // Spoken as "19, 2 promemoria", not as the letter, the number and the
-    // mark one by one.
+    // Spoken as "19, 2 promemoria: Evento Luna, Ciclo Dante", not as the number
+    // and the signs one by one.
     return Semantics(
-      label: markers.isEmpty
-          ? '${day.day}'
-          : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
+      label: calendarDaySpoken(context.l10n, day, shown.markers),
       excludeSemantics: true,
       button: onTap != null,
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.medium),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
+          padding: const EdgeInsets.only(top: 2, bottom: _bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (label.isNotEmpty)
-                Text(
-                  label,
-                  maxLines: 1,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 14,
-                    height: 1.3,
-                    fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
-                    color: isToday ? AppColors.text : AppColors.mutedText,
-                  ),
-                ),
               // The 1st says its month ("1 gen"), so a new month starts visibly.
               Container(
                 height: disc,
-                constraints: BoxConstraints(maxWidth: disc),
-                padding: const EdgeInsets.symmetric(horizontal: 3),
+                constraints: BoxConstraints(maxWidth: isToday ? disc : double.infinity),
+                // A large number stays clear of the next one and of the frame.
+                padding: EdgeInsets.symmetric(horizontal: isToday ? 3 : 5),
                 alignment: Alignment.center,
                 decoration:
                     isToday ? BoxDecoration(color: AppColors.sun, shape: BoxShape.circle) : null,
@@ -354,21 +389,14 @@ class HomeDayChip extends StatelessWidget {
                     style: AppTextStyles.body.copyWith(
                       color: ink,
                       fontWeight: FontWeight.w700,
-                      fontSize: 17,
+                      fontSize: day.day == 1 && !isToday ? 15 : 17,
                       height: 1.2,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 2),
-              // The animal's initial in a ring of its colour (or how many, on a
-              // busy day): told apart by the letter too, never by colour alone.
-              SizedBox(
-                height: markSize,
-                child: markers.isEmpty ? null : DayMark(markers: markers),
-              ),
-              const SizedBox(height: 2),
-              DayBand(color: band),
+              const SizedBox(height: 1),
+              CalendarDaySigns(day: shown),
             ],
           ),
         ),

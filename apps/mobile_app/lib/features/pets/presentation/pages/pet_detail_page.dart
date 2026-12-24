@@ -39,6 +39,7 @@ import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/domain/reminder_completion.dart';
 import '../../../reminders/domain/reminder_presentation.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
+import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../../reminders/presentation/widgets/reminder_menu_button.dart';
 import '../../data/pet_demo_store.dart';
 import '../../data/pet_photo_repository.dart';
@@ -671,6 +672,10 @@ class _ReminderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final presentation = ReminderPresentation.of(reminder);
     return _CompactRow(
+      sign: ReminderKindSign.of(
+        reminder,
+        petColor: reminderColor(reminder, PetDemoStore.instance.list(includeMemorial: true)),
+      ),
       onTap: onTap,
       leading: _RowIcon(icon: presentation.icon),
       title: reminder.title,
@@ -1361,8 +1366,11 @@ class _CompactRow extends StatelessWidget {
     this.trailingText,
     this.trailingAction,
     this.badgeCount = 0,
+    this.sign,
   });
 
+  /// Before the first line under the title.
+  final Widget? sign;
   final Widget leading;
   final String title;
   final String subtitle;
@@ -1370,6 +1378,10 @@ class _CompactRow extends StatelessWidget {
   final String? trailingText;
   final Widget? trailingAction;
   final int badgeCount;
+
+  Widget _signed(Widget line) => sign == null
+      ? line
+      : KindSignedLine(sign: sign!, style: AppTextStyles.caption, child: line);
 
   @override
   Widget build(BuildContext context) {
@@ -1396,15 +1408,18 @@ class _CompactRow extends StatelessWidget {
                   ),
                 ),
                 if (subtitle.isNotEmpty)
-                  Text(
+                  _signed(Text(
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.caption,
-                  ),
+                  )),
                 // Under the title: beside it, it took the place of its words.
                 if (trailingText != null && trailingText!.isNotEmpty)
-                  Text(trailingText!, style: AppTextStyles.caption),
+                  if (subtitle.isEmpty)
+                    _signed(Text(trailingText!, style: AppTextStyles.caption))
+                  else
+                    Text(trailingText!, style: AppTextStyles.caption),
               ],
             ),
           ),
