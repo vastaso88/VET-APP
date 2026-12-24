@@ -200,6 +200,7 @@ from packages.core.domain.knowledge.vector_claims import (
     without_an_unsourced_heartworm_site,
 )
 from packages.core.domain.localization import has_translation, translate
+from packages.core.domain.pet_profile.birth_label import age_for_prompt
 from packages.core.domain.pet_profile.details import describe_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails
 from packages.core.domain.pet_profile.species import normalize_species
@@ -6314,6 +6315,10 @@ class ChatOrchestrator:
             lines.append(f"{label}: {data.breed}")
         if data.age_years is not None:
             lines.append(f"Age: {data.age_years} years")
+        elif age := age_for_prompt(data.birth_date_label, data.today or datetime.now(UTC).date()):
+            # The app sends only the birth date: a dog of two years was told about its
+            # teething «at this age» (collaudo round 54).
+            lines.append(f"Age: {age}")
         if data.birth_date_label:
             lines.append(f"Born: {data.birth_date_label}")
         # Only what makes sense for this animal: an older app version may still

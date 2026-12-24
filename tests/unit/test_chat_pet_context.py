@@ -26,6 +26,7 @@ from packages.core.domain.conversation.models import ChatMessage
 from packages.core.domain.localization import translate
 from packages.core.domain.medical_record.consent_text import CURRENT_VERSION
 from packages.core.domain.medical_record.models import ClinicalEvent, MedicalRecordConsentRecord
+from packages.core.domain.pet_profile.birth_label import age_for_prompt
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails, PetProfile
 from packages.core.domain.pet_profile.weight import is_weight_relevant
 from packages.core.domain.reminders.models import Reminder
@@ -128,6 +129,33 @@ def test_prompt_carries_the_full_pet_profile() -> None:
         "Today's date: 2026-10-03",
     ):
         assert expected in prompt
+
+
+def test_prompt_says_the_age_worked_out_from_the_birth_date() -> None:
+    # Collaudo round 54: «a quest'età, con i denti che spuntano» to a dog of two years. The app
+    # stores only the birth date, so the prompt had no age at all.
+    client = RecordingLLMClient()
+
+    _orchestrator(client).answer(
+        ChatOrchestratorInput(
+            user_message="mi morde le mani quando giochiamo, cosa faccio?",
+            species="Cane",
+            pet_name="Ombra",
+            birth_date_label="26 dic 2024",
+            today=date(2026, 12, 27),
+        )
+    )
+
+    assert "Age: 2 years\nBorn: 26 dic 2024" in _prompt(client)
+
+
+def test_age_for_prompt_needs_a_full_date_in_the_past() -> None:
+    assert age_for_prompt("26 dic 2024", date(2026, 12, 24)) == "23 months"
+    assert age_for_prompt("05 Mag 2026", TODAY) == "4 months"
+    assert age_for_prompt("12 set 2026", TODAY) == "3 weeks"
+    assert age_for_prompt("29 feb 2016", TODAY) == "10 years"
+    for label in ("Feb 2022", "31 feb 2025", "04 ott 2026", "", None):
+        assert age_for_prompt(label, TODAY) is None
 
 
 def test_prompt_omits_profile_fields_the_owner_never_filled_in() -> None:
