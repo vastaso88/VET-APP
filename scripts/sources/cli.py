@@ -68,7 +68,9 @@ def probe(urls: list[str], save: bool, act: bool = False, *, purpose: str) -> No
     fetcher = Fetcher(DATA)
     for url in urls:
         try:
-            page = fetcher.get(url, purpose=purpose)
+            # A hand-run turn names its hosts: a redirect to another host stops before any
+            # request to it (Normativa, 24 Dec: a terms page moved to an unnamed host).
+            page = fetcher.get(url, same_host=True, purpose=purpose)
         except (Blocked, CapReached) as err:
             print(
                 json.dumps({"url": url, "esito": "fermato", "motivo": str(err)}, ensure_ascii=False)

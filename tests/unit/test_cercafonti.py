@@ -1003,3 +1003,23 @@ def test_other_programs_still_follow_a_redirect_to_another_host(tmp_path: Path) 
     )
     with pytest.raises(F.Blocked, match="altro host"):
         fetcher.get("https://doi.example.org/10.1/x", same_host=True, purpose="fonte_verde")
+
+
+def test_a_hand_run_probe_stops_at_a_redirect_to_another_host(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from scripts.sources import cli as C  # noqa: PLC0415
+
+    calls: list[dict[str, Any]] = []
+
+    class Stub:
+        def __init__(self, *_: object) -> None: ...
+
+        def get(self, url: str, **kwargs: Any) -> None:
+            calls.append(kwargs)
+            raise F.Blocked("pub.example.com", "reindirizzato su un altro host: non ammesso")
+
+    monkeypatch.setattr(C, "Fetcher", Stub)
+    C.probe(["https://doi.example.org/terms"], save=False, purpose="termini")
+    assert calls == [{"same_host": True, "purpose": "termini"}]
+    assert "altro host" in capsys.readouterr().out
