@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -9,6 +10,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/data/pet_photo_repository.dart';
 import '../../../pets/presentation/pages/pet_gallery_page.dart';
@@ -115,14 +117,17 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth - 2 * AppSpacing.page;
-            final mapHeight = (constraints.maxHeight * 0.44).clamp(200.0, 340.0).toDouble();
+            final mapHeight = math.min(
+              (constraints.maxHeight * 0.44).clamp(180.0, 340.0).toDouble(),
+              (width * 0.62).clamp(180.0, 340.0).toDouble(),
+            );
             final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
             final columns = scale > 1.5 ? 1 : (width >= 640 ? 4 : 2);
             final statWidth = (width - (columns - 1) * AppSpacing.sm) / columns;
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
               children: [
-                Text(walkDateLabel(walk.startedAt), style: AppTextStyles.bodySmall),
+                Text(formatAppDate(walk.startedAt, 'd MMM y · HH:mm'), style: AppTextStyles.bodySmall),
                 const SizedBox(height: AppSpacing.md),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadii.large),
@@ -162,6 +167,26 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                       SizedBox(width: statWidth, child: stat),
                   ],
                 ),
+                if (_pins.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(context.l10n.walksStatPhotos, style: AppTextStyles.heading),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final pin in _pins)
+                        if (_photosById[pin.photoId] case final photo?)
+                          SizedBox(
+                            width: statWidth,
+                            child: _WalkPhotoPreview(
+                              photo: photo,
+                              onTap: () => _openPhoto(pin),
+                            ),
+                          ),
+                    ],
+                  ),
+                ],
               ],
             );
           },
@@ -196,6 +221,54 @@ class _StatColumn extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The same owner-authorized photos as the map pins, with a second reachable
+/// entry point that does not require tapping small markers on a map.
+class _WalkPhotoPreview extends StatefulWidget {
+  const _WalkPhotoPreview({required this.photo, required this.onTap});
+  final PetPhotoEntry photo;
+  final VoidCallback onTap;
+
+  @override
+  State<_WalkPhotoPreview> createState() => _WalkPhotoPreviewState();
+}
+
+class _WalkPhotoPreviewState extends State<_WalkPhotoPreview> {
+  late Future<Uint8List?> _thumbnail =
+      PetPhotoRepository().loadThumbnail(widget.photo.storagePath);
+
+  @override
+  void didUpdateWidget(covariant _WalkPhotoPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photo.storagePath != widget.photo.storagePath) {
+      _thumbnail = PetPhotoRepository().loadThumbnail(widget.photo.storagePath);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: context.l10n.petsDetailGalleryTooltip,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadii.large),
+          child: Material(
+            color: AppColors.secondarySoft,
+            child: InkWell(
+              onTap: widget.onTap,
+              child: AspectRatio(
+                aspectRatio: 1.4,
+                child: FutureBuilder<Uint8List?>(
+                  future: _thumbnail,
+                  builder: (context, snapshot) => snapshot.data == null
+                      ? const Icon(Icons.photo_outlined)
+                      : Image.memory(snapshot.data!, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _WalkDetailMap extends StatelessWidget {
