@@ -19,6 +19,3 @@ List<String> splashMessagesFor(AppLocalizations l10n) => [
 
 /// The teasers in the app language, for code that has no BuildContext.
 List<String> get splashMessages => splashMessagesFor(appL10n);
-
-/// Species shown scrolling in the splash animation.
-const splashAnimals = <String>['🐶', '🐱', '🐰', '🐦', '🐠', '🐹', '🐢', '🦜'];

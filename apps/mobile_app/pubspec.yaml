@@ -32,7 +32,6 @@ dependencies:
   # Dictation in the chat: the recognition is the phone's (or the browser's)
   # own, the app only gets text (BSD-3-Clause).
   speech_to_text: ^7.5.0
-  crypto: ^3.0.7
   permission_handler: ^11.3.1
   home_widget: ^0.10.0
   image: 4.5.4

@@ -24,7 +24,6 @@ const _fixedColours = <String, Map<String, String>>{
   // over a photo, a scrim, a map or a fill that keeps its colour (white on white
   // would vanish in the light theme, white on a light fill in the dark one).
   r'AppColors\.(onMedia\w*|scrim\w*|mediaBackground)\b': {
-    'lib/app/splash/loading_animation.dart': 'alpha mask of the splash strip',
     'lib/app/theme/app_theme.dart': 'scrim behind dialogs',
     'lib/features/dog_walks/presentation/pages/active_walk_page.dart': 'over the map and its scrim',
     'lib/features/dog_walks/presentation/pages/walk_detail_page.dart': 'photo dots on the map',

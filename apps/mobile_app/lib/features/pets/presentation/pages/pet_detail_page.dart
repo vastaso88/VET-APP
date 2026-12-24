@@ -1454,10 +1454,6 @@ class _PetEmptyTab extends StatelessWidget {
   }
 }
 
-extension _IterableFirstOrNull<T> on Iterable<T> {
-  T? get firstOrNull => isEmpty ? null : first;
-}
-
 /// Shown while a pet change is only on this device. "Riprova" tries the
 /// server again; the pet keeps its local data either way.
 class _UnsyncedPetBanner extends StatefulWidget {

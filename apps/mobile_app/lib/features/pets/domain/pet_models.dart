@@ -69,14 +69,8 @@ class HabitatDetails {
 
   bool get hasDimensions => lengthCm != null || widthCm != null || heightCm != null;
 
-  /// e.g. "80×35×40 cm" — "?" fills in any dimension the owner left blank.
-  String get dimensionsLabel {
-    if (!hasDimensions) return '';
-    String part(int? value) => value?.toString() ?? '?';
-    return '${part(lengthCm)}×${part(widthCm)}×${part(heightCm)} cm';
-  }
-
-  /// [dimensionsLabel] in the owner's unit system (inches instead of cm).
+  /// e.g. "80×35×40 cm", in the owner's unit system (inches instead of cm);
+  /// "?" fills in any dimension the owner left blank.
   String dimensionsLabelIn(UnitSystem system) {
     if (!hasDimensions) return '';
     String part(int? value) =>

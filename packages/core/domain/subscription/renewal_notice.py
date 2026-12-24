@@ -107,9 +107,6 @@ MONTHLY = NoticeKind(
 )
 KINDS: tuple[NoticeKind, ...] = (YEARLY_30, YEARLY_7, MONTHLY)
 
-# Kept for the seven-day notice (and the tests written for it).
-SAME_PERIOD = YEARLY_7.same_period
-
 
 def _midnight(now: datetime) -> datetime:
     return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -126,11 +123,6 @@ def is_late(expires_at: datetime, now: datetime, kind: NoticeKind) -> bool:
     if kind.late_before_day is None:
         return False
     return expires_at < _midnight(now) + timedelta(days=kind.late_before_day)
-
-
-def renewal_day(now: datetime) -> tuple[datetime, datetime]:
-    """The day (UTC, from midnight to midnight) whose renewals are told seven days before."""
-    return renewal_window(now, YEARLY_7)
 
 
 def is_due(entitlement: StoreEntitlement, now: datetime, kind: NoticeKind = YEARLY_7) -> bool:

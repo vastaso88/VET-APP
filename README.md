@@ -81,18 +81,10 @@ For production-like deployments with Supabase, also configure the Supabase and L
 Configuration is centralized in `packages/shared/config/settings.py`. The bootstrap expects:
 - `ENVIRONMENT`
 - `APP_NAME`
-- `API_HOST`
-- `API_PORT`
-- `DATABASE_URL`
 - `EVIDENCE_BACKEND`
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `SUPABASE_DB_HOST`
-- `SUPABASE_DB_PORT`
-- `SUPABASE_DB_NAME`
-- `SUPABASE_DB_USER`
-- `SUPABASE_DB_PASSWORD`
 - `LLM_PROVIDER` (`anthropic` or `echo`)
 - `ANTHROPIC_API_KEY`
 - `LOG_LEVEL`

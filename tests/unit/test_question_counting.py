@@ -53,7 +53,6 @@ def _ask(
     health: bool = False,
     escalate: bool = False,
     consent_pending: bool = False,
-    anamnesis: bool = False,
 ) -> ChatOrchestratorResult:
     history = []
     if last_reply is not None:
@@ -71,7 +70,6 @@ def _ask(
             conversation_history=history,
             escalate_health=escalate,
             awaiting_medical_record_consent=consent_pending,
-            awaiting_anamnesis=anamnesis,
         )
     )
 
@@ -106,7 +104,6 @@ def test_the_answer_to_an_anamnesis_question_counts_too() -> None:
         orchestrator,
         "da due giorni, e mangia meno del solito",
         last_reply="Da quanto tempo succede? Mangia come sempre?",
-        anamnesis=True,
     )
 
     assert result.mode == LIMIT_MODE
@@ -120,7 +117,6 @@ def test_a_new_topic_after_an_anamnesis_question_counts() -> None:
         orchestrator,
         "ogni quanto va fatto il vaccino della rabbia?",
         last_reply="Da quanto tempo succede? Mangia come sempre?",
-        anamnesis=True,
     )
 
     assert result.mode == LIMIT_MODE

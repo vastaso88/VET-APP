@@ -163,18 +163,8 @@ def test_the_greeting_is_safe_whatever_the_name_holds() -> None:
     assert texts.greeting("A" * 500).count("A") == 40
 
 
-def test_dates_and_durations_read_in_italian() -> None:
+def test_dates_read_in_italian() -> None:
     assert texts.format_date(datetime(2026, 12, 16, tzinfo=UTC)) == "16 dicembre 2026"
-    # Whole years in words, months in digits.
-    assert [texts.format_duration(m) for m in (1, 7, 12, 23, 24, 36, 48)] == [
-        "1 mese",
-        "7 mesi",
-        "un anno",
-        "23 mesi",
-        "due anni",
-        "tre anni",
-        "4 anni",
-    ]
 
 
 # --------------------------------------------------------------------- the mailer

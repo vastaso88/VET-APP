@@ -20,10 +20,9 @@ const _dawnEndHour = 7; // exclusive
 const _nightStartHour = 21;
 const _nightEndHour = 5; // exclusive, wraps past midnight
 
-/// Mirrors packages/core/domain/dog_walk/models.py:evaluate_badges - same
-/// per-pet (not per-owner) aggregation. The mobile app writes walks
-/// straight to Supabase with no backend call in between, so this Dart copy
-/// is what actually runs. Every badge here is a pure function of already-
+/// Badges are counted per pet, never pooled across the owner's pets. The
+/// mobile app writes walks straight to Supabase with no backend call in
+/// between, so they are worked out here. Every badge here is a pure function of already-
 /// persisted WalkSession fields (distance/duration/startedAt) - there is no
 /// separate "earned badges" table, so "earned" state persists automatically
 /// wherever the walk history itself does (local + Supabase).

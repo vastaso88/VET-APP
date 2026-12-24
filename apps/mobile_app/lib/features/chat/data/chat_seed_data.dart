@@ -40,8 +40,6 @@ class ChatSeedData {
     ];
   }
 
-  static const emptyConversations = <ChatConversationSummary>[];
-
   static ChatConversationDetail get detail {
     final l10n = appL10n;
     return ChatConversationDetail(
