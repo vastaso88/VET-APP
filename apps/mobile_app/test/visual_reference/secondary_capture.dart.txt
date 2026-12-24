@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert' as convert; // roberto-only
+import 'package:flutter_map/flutter_map.dart'; // roberto-only
+import 'package:vet_app_mobile/shared/maps/map_tiles.dart'; // roberto-only
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_portrait_page.dart'; // roberto-only
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart'; // roberto-only
 import 'package:vet_app_mobile/features/settings/presentation/pages/sources_licences_page.dart'; // roberto-only
@@ -450,6 +453,12 @@ const _legalFixture = 'ANTEPRIMA GRAFICA — testo sintetico, non informativa le
 
 // One real widget test per screen. No production service or distribution.
 // The runner copies this file to each pinned checkout; production code stays intact.
+// Original, explicitly watermarked schematic tile: no copied or fetched map data. // roberto-only
+final _qaMapTile = MemoryImage(convert.base64Decode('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')); // roberto-only
+class _QaMapTileProvider extends TileProvider { // roberto-only
+  @override // roberto-only
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => _qaMapTile; // roberto-only
+} // roberto-only
 void main(){
   const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
   final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023').copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
@@ -635,6 +644,8 @@ void main(){
   ];
   for(final (id,make,tab) in routes){
     testWidgets('secondary $id',(tester)async{
+      setMapTileProviderForTesting(_QaMapTileProvider.new); // roberto-only
+      addTearDown(() => setMapTileProviderForTesting(null)); // roberto-only
       SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {});
       if (id == 'marketage' || id == 'under') {
         AgeStore.useForTest(_MinorAge());
