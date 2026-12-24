@@ -102,6 +102,9 @@ class _Reader:
     def read_next(self, country: str) -> list[RawNewsEntry]:
         return self.entries
 
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        return None
+
 
 def _raw(title: str, summary: str = "") -> RawNewsEntry:
     return RawNewsEntry(

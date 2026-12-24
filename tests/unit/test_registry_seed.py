@@ -127,3 +127,24 @@ def test_the_sql_names_exactly_the_same_eight_hosts_with_the_same_notes() -> Non
 
     assert set(rows) == set(TEXT_NOT_ALLOWED)
     assert rows == {host: domains[host]["notes"] for host in TEXT_NOT_ALLOWED}
+
+
+def test_the_migration_gives_an_existing_database_the_values_of_the_seed() -> None:
+    sql = (
+        ROOT / "supabase/migrations/20261224180000_source_registry_text_not_allowed.sql"
+    ).read_text(encoding="utf-8")
+    domains = {row["host"]: row for row in build_initial_seed_catalog()["domains"]}
+    closed = {
+        host: (discovery == "true", note)
+        for host, discovery, note in re.findall(
+            r"^        \('([^']+)', (true|false), '([^']+)'\)", sql, re.MULTILINE
+        )
+    }
+
+    assert set(closed) == {*TEXT_NOT_ALLOWED, "esvce.org", "avsab.org", "merckvetmanual.com"}
+    for host, (discovery_only, note) in closed.items():
+        row = domains[host]
+        assert (row["discovery_only"], row["notes"]) == (discovery_only, note), host
+        assert row["allowed_for_direct_ingest"] is False, host
+        assert row["evidence_policy"] == "curated_only", host
+    assert domains["pmc.ncbi.nlm.nih.gov"]["notes"].replace("'", "''") in sql

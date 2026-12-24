@@ -64,6 +64,9 @@ class News:
     def read_next(self, country: str) -> list[RawNewsEntry]:
         return []
 
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        return None
+
 
 def _reader(store: InMemoryFetchStateStore, clock: Clock) -> HttpPetNewsFeedReader:
     return HttpPetNewsFeedReader(store, feeds=(), clock=clock)
@@ -166,6 +169,9 @@ def test_no_time_left_no_cleaning() -> None:
         def read_next(self, country: str) -> list[RawNewsEntry]:
             time.sleep(0.15)
             return []
+
+        def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+            return None
 
     cleaned: list[int] = []
     service = GetPetNewsService(

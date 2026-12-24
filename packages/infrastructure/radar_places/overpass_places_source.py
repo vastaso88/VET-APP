@@ -96,7 +96,7 @@ _MIN_QUERY_TIMEOUT_SECONDS = 15
 # in the same round and no other server "to get through".
 _STOP_STATUSES = frozenset({403, 429})
 # Hosts that answered 403/429 since this process started: not asked again.
-# The lasting record is STOPPED_HOSTS in packages/shared/config/external_hosts.py,
+# The lasting record is PAUSED_HOSTS in packages/shared/config/external_hosts.py,
 # which a person updates after the warning in the logs.
 _stopped_hosts: set[str] = set()
 
@@ -187,7 +187,7 @@ class OverpassRadarPlacesSource:
                 _stopped_hosts.add(host)
                 _logger.warning(
                     "Overpass host %s answered 403/429: stopped, no retry and no other "
-                    "server in this round; add it to STOPPED_HOSTS",
+                    "server in this round; add it to PAUSED_HOSTS",
                     host,
                 )
                 raise

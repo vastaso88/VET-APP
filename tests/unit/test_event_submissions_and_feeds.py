@@ -257,6 +257,12 @@ def test_a_bridge_host_after_the_bridge_is_left_to_the_moderator() -> None:
     with pytest.raises(CuratedEventError) as refused:
         submission_to_curated(submission, today=after)
     assert not isinstance(refused.value, UnusableSourceError)
+    # the moderator reads what to do with a suggestion, not the words for the curated files
+    message = str(refused.value)
+    assert "cfa.org" in message and "--source-url" in message and "Normativa" in message
+    assert "tabella" not in message and "file" not in message
+    organizer = "https://club.example.com/mostra"
+    assert submission_to_curated(submission, today=after, source_url=organizer)
     precheck_submission(submission, today=after)  # not the "social network" sentence
 
 

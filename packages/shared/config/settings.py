@@ -590,6 +590,10 @@ class Settings(BaseSettings):
         return tuple(url.strip() for url in urls if url.strip())
 
     @property
+    def disabled_news_feed_keys(self) -> frozenset[str]:
+        return frozenset(key.strip() for key in self.news_disabled_feeds.split(",") if key.strip())
+
+    @property
     def overpass_urls(self) -> tuple[str, ...]:
         """The Overpass servers to use, main one first: empty by default, and
         a server on a forbidden host (packages/shared/config/external_hosts.py)

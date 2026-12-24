@@ -16,6 +16,9 @@ class _Reader:
     def read_next(self, country: str) -> list[RawNewsEntry]:
         return [RawNewsEntry(title="Il cane corre", source="Fonte", url="https://ex.test/1")]
 
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        return None
+
 
 def test_news_is_public_and_shaped_for_the_app() -> None:
     container = get_container()

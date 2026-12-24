@@ -3,7 +3,8 @@
 Each call of `read_next` makes at most ONE external request, the next one due: the
 robots.txt of a site, its tdmrep.json, or a feed. The queue, the pauses, the robots.txt of
 the day and the blocks live in the state store, so they hold across restarts and instances.
-No job: the calls come after the answer to the owners' own requests for the news."""
+Two callers: the scheduled job (scripts/news/read_feeds.py, every 3 hours) and, in reserve,
+the server after its answer to a request for the news."""
 
 from __future__ import annotations
 
@@ -65,6 +66,9 @@ _DAY = timedelta(hours=24)
 _IDLE = timedelta(seconds=60)
 # Tables missing (SQL not run yet): how long this instance stops trying.
 _UNAVAILABLE_PAUSE = timedelta(minutes=10)
+# A feed read but not (yet) saved in the shared copy: when it is read again. Not at the next
+# step, or a database in trouble would make us ask the same site every 30 seconds.
+_UNSAVED_WAIT = timedelta(minutes=15)
 _MAX_ENTRIES_PER_FEED = 40
 # Cleaning of the register: rows per round, and when this instance asks again.
 _PRUNE_MAX_ROWS = 5000
@@ -101,6 +105,9 @@ class HttpPetNewsFeedReader:
         *,
         transport: Transport | None = None,  # None: the real network
         disabled_feed_keys: frozenset[str] = frozenset(),
+        # NEWS_DISABLED_FEEDS is a variable of the server. The server notes it in the state;
+        # with this on (the job) the note is obeyed and never written.
+        obey_noted_switches: bool = False,
         feeds: Sequence[NewsFeed] = FEEDS,
         ttl: timedelta = timedelta(hours=2),
         clock: Callable[[], datetime] = utc_now,
@@ -111,6 +118,7 @@ class HttpPetNewsFeedReader:
         self._state = state
         self._transport = transport
         self._disabled = disabled_feed_keys
+        self._obey_noted_switches = obey_noted_switches
         self._feeds = feeds
         self._ttl = ttl
         self._clock = clock
@@ -120,6 +128,8 @@ class HttpPetNewsFeedReader:
         self._idle_until: dict[str, datetime] = {}
         self._unavailable_until: datetime | None = None
         self._prune_after: datetime | None = None
+        # name of the feed -> the row that says it was read, written by `mark_saved`
+        self._unsaved: dict[str, tuple[str, dict[str, Any]]] = {}
 
     def has_feeds(self, country: str) -> bool:
         return bool(feeds_of(country, self._feeds))
@@ -138,6 +148,26 @@ class HttpPetNewsFeedReader:
                 int(_UNAVAILABLE_PAUSE.total_seconds() // 60),
             )
             return []
+
+    def seconds_to_next(self, country: str) -> float | None:
+        """How long before the next request of the queue may leave; None: nothing is due.
+        For the job: unlike `read_next` it raises when the state cannot be used."""
+        now = self._clock()
+        if self._unavailable_until and now < self._unavailable_until:
+            raise FetchStateUnavailableError
+        rows = self._state.load()
+        due = self._due(country, rows, now)
+        if not due:
+            return None
+        sites = (rows.get(f"host:{step.host}", StateRow()).next_at or now for step in due)
+        ready = max(rows.get(GLOBAL_KEY, StateRow()).next_at or now, min(sites))
+        return max(0.0, (ready - now).total_seconds())
+
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        for name in {entry.source for entry in entries}:
+            row = self._unsaved.pop(name, None)
+            if row is not None:
+                self._state.save(*row)
 
     def prune_register(self) -> None:
         """Once a day, across all instances: drops the lines of the register older than
@@ -202,9 +232,15 @@ class HttpPetNewsFeedReader:
         """The next request of every feed that wants one, the longest unread first."""
         steps: list[tuple[str, _Step]] = []
         for feed in feeds_of(country, self._feeds):
-            if feed.key in self._disabled:
-                continue
             feed_data = rows.get(f"feed:{feed.key}", StateRow()).data
+            disabled, noted = feed.key in self._disabled, bool(feed_data.get("disabled"))
+            if self._obey_noted_switches:
+                disabled = disabled or noted
+            elif disabled != noted:
+                feed_data = {**feed_data, "disabled": disabled}
+                self._state.save(f"feed:{feed.key}", feed_data)
+            if disabled:
+                continue
             url = str(feed_data.get("url") or feed.url)
             host = _host_of(url)
             host_data = rows.get(f"host:{host}", StateRow()).data
@@ -384,10 +420,13 @@ class HttpPetNewsFeedReader:
                 self._log(step.url, "errore: non è un feed")
                 self._failed(step)
             return []
-        read_at = self._clock().isoformat()
-        self._state.save(
-            key, {**step.feed_data, "last_ok_at": read_at, "hops": 0, "retry_after": None}
+        now = self._clock()
+        read = {**step.feed_data, "hops": 0}
+        self._unsaved[step.feed.name] = (
+            key,
+            {**read, "last_ok_at": now.isoformat(), "retry_after": None},
         )
+        self._state.save(key, {**read, "retry_after": (now + _UNSAVED_WAIT).isoformat()})
         if step.host_data.get("blocked_at"):  # the one retry worked; the count stays
             self._save_host(step, blocked_at=None)
         return [

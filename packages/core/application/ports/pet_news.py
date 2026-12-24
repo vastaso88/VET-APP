@@ -22,5 +22,11 @@ class PetNewsFeedReader(Protocol):
 
     def read_next(self, country: str) -> list[RawNewsEntry]:
         """At most one external request, if one is due and allowed now. The entries of
-        the feed it read, or nothing."""
+        the feed it read, or nothing. The feed counts as read only after `mark_saved`:
+        without it, it is read again some minutes later."""
+        ...
+
+    def mark_saved(self, entries: list[RawNewsEntry]) -> None:
+        """What was worth keeping of these entries, just returned by `read_next`, is in
+        the shared copy."""
         ...

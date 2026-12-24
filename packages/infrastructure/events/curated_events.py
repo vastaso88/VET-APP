@@ -69,6 +69,11 @@ class UnusableSourceError(CuratedEventError):
     it may well be the organizer's own site, so the moderator decides, not the user's form."""
 
 
+class BridgeEndedError(CuratedEventError):
+    """The link is on a bridge host and the bridge is over. The message is for the curated
+    files (the event must leave them); `submission_to_curated` says it in its own words."""
+
+
 def is_blocked_source_host(host: str) -> bool:
     """Whether [host] belongs to a blocked domain, matched on whole labels: `x.com` refuses
     `x.com` and `www.x.com`, not `box.com`; an entry ending with a dot (`eventbrite.`) is a
@@ -206,7 +211,7 @@ def validate_curated_event(raw: object, *, today: date | None = None) -> Curated
 
     _validate_source_url(source_url)
     if expired := bridge_expired(source_url, reference_day):
-        raise CuratedEventError(expired)
+        raise BridgeEndedError(expired)
 
     # No "country" means Italy: files written before the column existed keep
     # working unchanged.
