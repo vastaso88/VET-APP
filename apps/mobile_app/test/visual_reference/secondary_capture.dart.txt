@@ -522,7 +522,10 @@ void main(){
   final routes=<(String,Widget Function(),int?)>[
         ('badge',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('badges',()=>PetDetailPage(pet:nina,initialTab:4),1),
-        ('outing',()=>WalkDetailPage(walk:walk,petName:nina.name,photosLoader:(_)async=>const []),null),
+        ('outing',()=>WalkDetailPage(walk:walk,petName:nina.name,photosLoader:(_)async=>[
+          PetPhotoEntry(id:'canvas-walk-photo',petId:nina.id,storagePath:photoPath,
+            createdAt:walkStart.add(const Duration(minutes:6)),takenAt:walkStart.add(const Duration(minutes:5)),isProfile:false),
+        ]),null),
         ('event',()=>LocalActivityDetailPage(activity:LocalActivity(id:'demo-event',kind:LocalActivityKind.event,
           title:'Una giornata al parco',location:monza,addressLabel:'Monza · Ingresso principale',
           startsAt:DateTime(2026,12,27,10),endsAt:DateTime(2026,12,27,16),
@@ -664,7 +667,7 @@ void main(){
       ChatDemoStore.instance.reset();
       _seedPets(id == 'empty' ? [] : id=='habitat' ? [tank] :
         id=='timeline' || id=='photo' ? [photoPet] : [milo,nina,neve]);
-      if(id=='timeline' || id=='photo') {
+      if(id=='timeline' || id=='photo' || id=='outing') {
         // Use the bundled brand sample as deterministic media, never a customer photo.
         // Prime the real memory cache through its read-only object-store seam.
         await tester.runAsync(() async {
