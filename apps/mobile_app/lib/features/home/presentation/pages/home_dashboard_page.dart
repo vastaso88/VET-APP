@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
 import '../../../account_consents/application/chat_notice.dart';
@@ -31,13 +29,13 @@ import '../widgets/home_ask_quokka_band.dart';
 import '../widgets/home_calendar_section.dart';
 import '../widgets/home_header_band.dart';
 import '../widgets/home_news_section.dart';
-import '../widgets/home_now_card.dart';
 import '../widgets/home_pets_section.dart';
 
 export '../widgets/home_calendar_section.dart'
     show HomeCalendarSection, HomeDayChip, homeCalendarDays;
 
-/// Home: the owner's animals, the way into the chat, the calendar, the stories.
+/// Home: today on the island, the calendar, the way into the chat, the owner's
+/// animals, the stories.
 class HomeDashboardPage extends StatefulWidget {
   const HomeDashboardPage({
     super.key,
@@ -83,8 +81,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
   /// count for the limit per animal).
   static const _chatsWait = Duration(seconds: 4);
 
-  /// Fires just after the next local midnight, so «oggi», the count and the strip move on
-  /// to the new day with the app left open (collaudo 22/12: they stayed on yesterday).
+  /// Every ten minutes the sun moves on its way; and just after the next local midnight
+  /// «oggi», the count and the strip move on to the new day with the app left open
+  /// (collaudo 22/12: they stayed on yesterday).
   Timer? _midnight;
 
   void _armMidnight() {
@@ -92,7 +91,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     final now = widget.clock();
     final nextMidnight = DateTime(now.year, now.month, now.day + 1);
     // A second of margin, so the clock is surely past midnight when it fires.
-    _midnight = Timer(nextMidnight.difference(now) + const Duration(seconds: 1), () {
+    final untilMidnight = nextMidnight.difference(now) + const Duration(seconds: 1);
+    const step = Duration(minutes: 10);
+    _midnight = Timer(untilMidnight < step ? untilMidnight : step, () {
       if (!mounted) return;
       setState(() {});
       _armMidnight();
@@ -260,8 +261,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     launchUrl(Uri.parse(item.sourceUrl), webOnlyWindowName: '_blank');
   }
 
-  /// One read of the reminders per change of them, shared by the header line,
-  /// «Adesso» and the calendar. A rebuild for any other reason (layout, pets)
+  /// One read of the reminders per change of them, shared by the header
+  /// and the calendar. A rebuild for any other reason (layout, pets)
   /// keeps the same Future, so nothing goes back to the loader on its own.
   /// Home stays alive under the bottom-nav IndexedStack: re-reading on every
   /// tick of [RemindersRepository.changes] keeps it in step with a reminder
@@ -282,7 +283,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     });
   }
 
-  /// "Fatto?" for the reminder of «Adesso»: the same question, and the same
+  /// "Fatto?" for an activity of today: the same question, and the same
   /// path, as the reminders list. Its answer saves the reminder, which ticks
   /// [RemindersRepository.changes] and reads them again.
   Future<void> _markDone(ReminderEntry reminder) async {
@@ -316,19 +317,28 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     final loaded = reminders.data;
     // An animal moved to Ricordi while this page was open: its activities go
     // at once, without waiting for the reminders to be read again.
-    final today = loaded == null
-        ? null
-        : HomeToday.from(
-            loaded, PetDemoStore.instance.list(includeMemorial: true), now);
+    HomeToday Function(PetProfile? pet)? todayOf;
+    if (loaded != null) {
+      todayOf = (pet) => HomeToday.from(
+            pet == null
+                ? loaded
+                : [for (final reminder in loaded) if (reminderIsOfPet(reminder, pet)) reminder],
+            PetDemoStore.instance.list(includeMemorial: true),
+            now,
+          );
+    }
+    final today = todayOf?.call(null);
     final failed = loaded == null && reminders.hasError;
-    final next = today?.next;
-    final nextPet =
-        next == null ? null : petOfReminder(PetDemoStore.instance.list(), next);
+    final pets = PetDemoStore.instance.list();
 
+    // Reminders are about an animal: with none yet, a calendar of empty weeks is
+    // only a frame (col-est-artdirector), and the first thing is to add one.
+    final hasPets = !_petsChecked || pets.isNotEmpty;
+    final allDone = today != null && today.toDoCount == 0 && today.doneToday > 0;
     final String? todayLine;
-    if (today == null) {
+    if (today == null || !hasPets) {
       todayLine = null;
-    } else if (today.toDoCount == 0 && today.doneToday > 0) {
+    } else if (allDone) {
       todayLine = l10n.homeTodayAllDone;
     } else {
       todayLine = l10n.homeTodayLine(today.toDoCount);
@@ -345,71 +355,73 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 HomeHeaderBand(
-                  date: formatAppWeekdayDayMonth(now),
+                  now: now,
                   greeting: now.hour >= 18 ? l10n.homeGreetingEvening : l10n.homeGreeting,
                   name: ownerName,
                   todayLine: todayLine,
-                  compact: compact,
+                  allDone: allDone,
+                  events: today == null ? const [] : _arcEvents(today, pets, now),
+                  onOpenCalendar:
+                      pets.isEmpty ? null : () => _push(const RemindersListPage()),
                 ),
-                // The cards rise over the band's rounded bottom.
-                Transform.translate(
-                  offset: const Offset(0, -HomeHeaderBand.overlap),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _petsAndChat(context),
-                            if (next != null && nextPet != null) ...[
-                              sectionGap,
-                              HomeNowCard(
-                                reminder: next,
-                                pet: nextPet,
-                                now: now,
-                                doneToday: today!.doneToday,
-                                totalToday: today.totalToday,
-                                onDone: () => unawaited(_markDone(next)),
-                              ),
-                            ],
-                            // Reminders are about an animal: with none yet, a
-                            // calendar of empty weeks is only a frame (col-est-artdirector).
-                            if (!_petsChecked ||
-                                PetDemoStore.instance.list().isNotEmpty) ...[
-                              sectionGap,
-                              HomeCalendarSection(
-                                today: today,
-                                failed: failed,
-                                now: now,
-                                onRetry: _retryReminders,
-                                onOpenReminders: (pet) =>
-                                    _push(RemindersListPage(initialPetId: pet?.id)),
-                                onOpenDay: (day, pet) => _push(RemindersListPage(
-                                    initialDay: day, initialPetId: pet?.id)),
-                                onAddOnDay: (day, pet) => unawaited(openReminderCreate(
-                                  context,
-                                  pets: pet == null ? PetDemoStore.instance.list() : [pet],
-                                  initialDay: day,
-                                )),
-                                onOpenReminder: (reminder) =>
-                                    _push(ReminderDetailPage(reminder: reminder)),
-                              ),
-                            ],
-                            sectionGap,
-                            HomeNewsSection(
-                              news: _petNewsFuture,
-                              onRetry: _retryPetNews,
-                              onOpen: _openNews,
-                              onMore: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                    builder: (_) => const NewsFeedPage()),
-                              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 0),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (hasPets) ...[
+                            HomeCalendarSection(
+                              todayOf: todayOf,
+                              failed: failed,
+                              now: now,
+                              onRetry: _retryReminders,
+                              onDone: (reminder) => unawaited(_markDone(reminder)),
+                              onOpenReminders: (pet) =>
+                                  _push(RemindersListPage(initialPetId: pet?.id)),
+                              onOpenDay: (day, pet) => _push(
+                                  RemindersListPage(initialDay: day, initialPetId: pet?.id)),
+                              onAddOnDay: (day, pet) => unawaited(openReminderCreate(
+                                context,
+                                pets: pet == null ? PetDemoStore.instance.list() : [pet],
+                                initialDay: day,
+                              )),
+                              onOpenReminder: (reminder) =>
+                                  _push(ReminderDetailPage(reminder: reminder)),
                             ),
+                            const SizedBox(height: AppSpacing.md),
                           ],
-                        ),
+                          // A chat is always about an animal: without one there
+                          // is nothing to open.
+                          if (pets.isNotEmpty) ...[
+                            HomeAskQuokkaBand(
+                              opening: _openingChat,
+                              onTap: () => unawaited(_askQuokka()),
+                            ),
+                            sectionGap,
+                          ],
+                          HomePetsSection(
+                            key: const ValueKey('home-pets-card'),
+                            pets: pets,
+                            loading: !_petsChecked,
+                            failed: PetDemoStore.instance.lastHydrationFailed,
+                            onlyMemories: PetDemoStore.instance.memorialPets().isNotEmpty,
+                            onOpenPet: (pet) => unawaited(_openPet(pet)),
+                            onAdd: () => unawaited(_addPet()),
+                            onRetry: _retryPets,
+                          ),
+                          sectionGap,
+                          HomeNewsSection(
+                            news: _petNewsFuture,
+                            onRetry: _retryPetNews,
+                            onOpen: _openNews,
+                            onMore: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const NewsFeedPage()),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -422,51 +434,26 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     );
   }
 
-  Widget _petsAndChat(BuildContext context) {
-    final store = PetDemoStore.instance;
-    final pets = store.list();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // A raised card over the header band: the one shadow on Home.
-        Container(
-          key: const ValueKey('home-pets-card'),
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.xl),
-            border: Border.all(color: AppColors.borderStrong),
-            boxShadow: [
-              BoxShadow(
-                  color: AppColors.shadowStrong,
-                  blurRadius: 24,
-                  offset: const Offset(0, 10)),
-            ],
-          ),
-          child: HomePetsSection(
-            pets: pets,
-            loading: !_petsChecked,
-            failed: store.lastHydrationFailed,
-            onlyMemories: store.memorialPets().isNotEmpty,
-            onOpenPet: (pet) => unawaited(_openPet(pet)),
-            onAdd: () => unawaited(_addPet()),
-            onRetry: _retryPets,
-          ),
-        ),
-        // A chat is always about an animal: without one there is nothing to open.
-        if (pets.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          HomeAskQuokkaBand(
-            // With one animal there is nothing to choose: the chat opens straight on it.
-            subtitle: pets.length == 1
-                ? context.l10n.chatComposerHint(pets.single.name)
-                : context.l10n.remindersChoosePet,
-            opening: _openingChat,
-            onTap: () => unawaited(_askQuokka()),
-          ),
-        ],
-      ],
-    );
+  /// Today's activities that have a time, for the way of the sun: what is still
+  /// to be done and what is done, in order of time.
+  List<HomeArcEvent> _arcEvents(HomeToday today, List<PetProfile> pets, DateTime now) {
+    final next = today.next;
+    HomeArcEvent? event(ReminderEntry reminder, {required bool done}) {
+      final pet = petOfReminder(pets, reminder);
+      if (pet == null || homeTimeLabel(reminder).isEmpty) return null;
+      return HomeArcEvent(
+        pet: pet,
+        minute: homeMinuteOfDay(reminder),
+        done: done,
+        nextTime: reminder.id == next?.id && !done ? homeTimeLabel(reminder).split(' ').first : null,
+      );
+    }
+
+    return [
+      for (final reminder in today.todayDone) event(reminder, done: true),
+      for (final reminder in today.todayOpen) event(reminder, done: false),
+    ].nonNulls.toList()
+      ..sort((a, b) => a.minute.compareTo(b.minute));
   }
 }
 

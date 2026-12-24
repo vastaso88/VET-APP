@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/language_store.dart';
 import '../../domain/app_language.dart';
@@ -14,7 +15,12 @@ import '../pages/language_picker_page.dart';
 /// phone choosing English) it asks which, instead of guessing UK, US or
 /// Australia.
 class LanguageSelector extends StatelessWidget {
-  const LanguageSelector({super.key});
+  const LanguageSelector({super.key}) : _onPetrol = false;
+
+  /// Paper on the petrol of the opening pages: no ground and no flag, a globe.
+  const LanguageSelector.onPetrol({super.key}) : _onPetrol = true;
+
+  final bool _onPetrol;
 
   Future<void> _select(BuildContext context, LanguageStore store, String code) async {
     final known = store.knownVariantForLanguage(code);
@@ -41,6 +47,31 @@ class LanguageSelector extends StatelessWidget {
     );
     if (picked != null) await store.choose(picked);
   }
+
+  Widget _paper(String name) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.language_rounded, size: 18, color: AppColors.brandPaper),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall
+                      .copyWith(color: AppColors.brandPaper, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 2),
+              const Icon(Icons.expand_more_rounded, size: 20, color: AppColors.brandPaper),
+            ],
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -71,13 +102,13 @@ class LanguageSelector extends StatelessWidget {
               ),
             ),
         ],
-        child: Container(
+        child: _onPetrol
+            ? _paper(store.variant.nativeName.split(' (').first)
+            : Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
+            color: AppColors.secondarySoft,
             borderRadius: BorderRadius.circular(24),
-            border:
-                Border.all(color: AppColors.borderStrong),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

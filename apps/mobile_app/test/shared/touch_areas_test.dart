@@ -30,25 +30,36 @@ void main() {
   });
   tearDown(() => ChatDemoStore.instance.reset());
 
-  testWidgets('a filter of Animali answers 5 px under its drawn edge', (tester) async {
+  testWidgets('a filter of Animali answers just under its drawn edge', (tester) async {
+    // The filters are there with animals of two species.
+    final pets = PetDemoStore.instance
+      ..debugOwnerId = (() => 'owner')
+      ..debugFetchRows = (_) async => [
+            for (final (id, species) in [('1', 'Gatto'), ('2', 'Cane')])
+              {'id': id, 'name': 'Pet $id', 'species': species, 'breed': ''},
+          ];
+    addTearDown(() => pets
+      ..debugOwnerId = null
+      ..debugFetchRows = null
+      ..reset());
+    await tester.runAsync(pets.ensureHydrated);
     await tester.pumpWidget(_app(const PetsListPage()));
     await tester.pump();
 
     final pill = find.ancestor(of: find.text('Gatto'), matching: find.byType(InkWell)).first;
     final target = find.ancestor(of: find.text('Gatto'), matching: find.byType(MinTapTarget));
     expect(tester.getSize(target).height, 48);
-    expect(tester.getSize(pill).height, lessThan(44), reason: 'the pill keeps its look');
+    expect(tester.getSize(pill).height, lessThan(48), reason: 'the pill keeps its look');
 
-    Color? ground() {
-      final box = tester.widget<Container>(
-        find.ancestor(of: find.text('Gatto'), matching: find.byType(Container)).first,
-      );
-      return (box.decoration! as BoxDecoration).color;
-    }
+    Color? ground() => tester
+        .widget<Material>(
+          find.ancestor(of: find.text('Gatto'), matching: find.byType(Material)).first,
+        )
+        .color;
 
     final before = ground();
     final rect = tester.getRect(pill);
-    await tester.tapAt(Offset(rect.center.dx, rect.bottom + 5));
+    await tester.tapAt(Offset(rect.center.dx, rect.bottom + 1));
     await tester.pump();
     expect(ground(), isNot(before), reason: 'now it is the chosen one');
   });

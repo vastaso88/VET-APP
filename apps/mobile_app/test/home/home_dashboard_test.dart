@@ -28,13 +28,15 @@ import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_page_parts.dart';
 import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
-import 'package:vet_app_mobile/shared/widgets/quokka_logo.dart';
+import 'package:vet_app_mobile/design_system/island/island_landscape.dart';
+import 'package:vet_app_mobile/design_system/island/quokka_face.dart';
 
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
@@ -220,6 +222,15 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 const _tall = Size(390, 2400);
 
+/// What the date in the sky says aloud: the whole date and the line of today.
+String _spokenDate(WidgetTester tester) => tester
+    .widget<Semantics>(find.byKey(const ValueKey('home-header-date')))
+    .properties
+    .label!;
+
+/// A row of the block of today.
+Finder _row(String id) => find.byKey(ValueKey('home-today-$id'));
+
 /// One dot per story under the news cards (the cards themselves are built
 /// only as they come into view).
 Finder _newsDots() => find.descendant(
@@ -246,7 +257,7 @@ void main() {
   });
 
   group('sections', () {
-    testWidgets('header, animals, Chiedi a Quokka, Adesso, calendar, news: in this order',
+    testWidgets('the island, today, Chiedi a Quokka, animals, news: in this order',
         (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
@@ -255,11 +266,11 @@ void main() {
 
       final tops = [
         for (final text in [
-          'Buongiorno',
-          'I tuoi animali',
+          'Buongiorno, Ospite',
+          'Novembre 2026',
+          'ADESSO · 11:00',
           'Chiedi a Quokka',
-          'Adesso',
-          'Il tuo calendario',
+          'I tuoi animali',
           'Curiosità per i tuoi animali',
           'Scopri altre notizie',
         ])
@@ -269,7 +280,7 @@ void main() {
       expect(tops.toSet(), hasLength(tops.length));
     });
 
-    testWidgets('the reminders are read once for the header, Adesso and the calendar',
+    testWidgets('the reminders are read once for the header and the calendar',
         (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
@@ -277,7 +288,7 @@ void main() {
       await tester.pumpWidget(_home(reminders: reminders));
       await _load(tester);
 
-      expect(find.byKey(const ValueKey('home-header-today')), findsOneWidget);
+      expect(_spokenDate(tester), contains('Oggi: 2 cose da fare'));
       expect(find.byKey(const ValueKey('home-now')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-calendar')), findsOneWidget);
       expect(reminders.reads, 1);
@@ -302,31 +313,34 @@ void main() {
   });
 
   group('header', () {
-    testWidgets('the date, the greeting, the name and one line about today', (tester) async {
+    testWidgets('the landscape with the date in it, the greeting and the quokka', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
       await tester.pumpWidget(_home());
       await _load(tester);
 
       final header = find.byKey(const ValueKey('home-header'));
-      expect(find.descendant(of: header, matching: find.text('Mercoledì 25 novembre')), findsOneWidget);
-      expect(find.descendant(of: header, matching: find.text('Buongiorno')), findsOneWidget);
-      expect(
-        find.descendant(of: header, matching: find.text('Oggi: 2 cose da fare')),
-        findsOneWidget,
-      );
-      final band = tester.widget<Container>(header);
-      final decoration = band.decoration! as BoxDecoration;
-      expect(decoration.color, AppColors.brandDeep);
-      expect(
-        decoration.borderRadius,
-        const BorderRadius.vertical(bottom: Radius.circular(36)),
-      );
-      // The band spans the whole width; the quokka is there, but not read out.
+      for (final text in ['Buongiorno, Ospite', 'MERCOLEDÌ', '25', 'Novembre 2026']) {
+        expect(find.descendant(of: header, matching: find.text(text)), findsOneWidget);
+      }
+      // Aloud, the date is one thing, with the line about today.
+      expect(_spokenDate(tester), 'Mercoledì 25 novembre. Oggi: 2 cose da fare');
+      expect(find.descendant(of: header, matching: find.byType(IslandLandscape)), findsOneWidget);
       expect(tester.getSize(header).width, _tall.width);
-      final logo = find.descendant(of: header, matching: find.byType(QuokkaLogo));
-      expect(logo, findsOneWidget);
-      expect(tester.getSize(logo).width, 72);
+      final face = find.descendant(of: header, matching: find.byType(QuokkaFace));
+      expect(tester.widget<QuokkaFace>(face).mood, QuokkaMood.smile);
+      expect(tester.getSize(face).width, 64);
+      // Today's two activities stand on the way of the sun.
+      expect(find.descendant(of: header, matching: find.byType(PetRingAvatar)), findsNWidgets(2));
+    });
+
+    testWidgets('a tap on the date opens the reminders', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_home());
+      await _load(tester);
+      await _tap(tester, find.byKey(const ValueKey('home-header-date')));
+      expect(find.byType(RemindersListPage), findsOneWidget);
     });
 
     testWidgets('nothing today, all done, or not read: what the line says', (tester) async {
@@ -344,22 +358,13 @@ void main() {
       ));
       await _load(tester);
       expect(find.text('Oggi: tutto fatto'), findsOneWidget);
+      expect(tester.widget<QuokkaFace>(find.byType(QuokkaFace).first).mood, QuokkaMood.happy);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_home(reminders: _Reminders(() async => throw Exception('offline'))));
       await _load(tester);
       expect(find.byKey(const ValueKey('home-header-today')), findsNothing);
-    });
-
-    testWidgets('the cards rise over the band\'s rounded bottom', (tester) async {
-      _size(tester, _tall);
-      _seedPets([_lilla]);
-      await tester.pumpWidget(_home());
-      await _load(tester);
-
-      final bandBottom = tester.getBottomLeft(find.byKey(const ValueKey('home-header'))).dy;
-      final cardTop = tester.getTopLeft(find.byKey(const ValueKey('home-pets-card'))).dy;
-      expect(bandBottom - cardTop, 36);
+      expect(_spokenDate(tester), 'Mercoledì 25 novembre');
     });
   });
 
@@ -374,20 +379,23 @@ void main() {
       final card = find.byKey(const ValueKey('home-now'));
       // 11:00 has passed at 12:30, but it is still to be done.
       expect(find.descendant(of: card, matching: find.text('Spazzolata')), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('11:00 · Lilla')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('ADESSO · 11:00')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Lilla')), findsOneWidget);
       final avatar = find.descendant(of: card, matching: find.byType(PetRingAvatar));
       expect(avatar, findsOneWidget);
       final ring = tester.widget<Container>(
         find.descendant(of: avatar, matching: find.byType(Container)).first,
       );
       expect(((ring.decoration! as BoxDecoration).border! as Border).top.color, AppIdentityColors.amber);
-      expect(tester.widget<Container>(card).decoration, isA<BoxDecoration>());
-      expect((tester.widget<Container>(card).decoration! as BoxDecoration).color, AppColors.primary);
+      final ground = tester.widget<Material>(
+        find.descendant(of: card, matching: find.byType(Material)).first,
+      );
+      expect(ground.color, AppColors.sea);
       expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
           greaterThanOrEqualTo(48));
     });
 
-    testWidgets('a done one gives way to the next; the ring says how much is done',
+    testWidgets('a done one gives way to the next; the discs say how much is done',
         (tester) async {
       final handle = tester.ensureSemantics();
       _size(tester, _tall);
@@ -403,8 +411,14 @@ void main() {
 
       final card = find.byKey(const ValueKey('home-now'));
       expect(find.descendant(of: card, matching: find.text('Visita di controllo')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('PROSSIMO · 17:30')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text('Spazzolata')), findsNothing);
-      expect(find.bySemanticsLabel('1 attività fatta su 3 oggi'), findsOneWidget);
+      // The done one is the last row, with its tick.
+      expect(find.descendant(of: _row('2'), matching: find.text('Spazzolata')), findsOneWidget);
+      expect(tester.getTopLeft(_row('2')).dy, greaterThan(tester.getTopLeft(_row('6')).dy));
+      final progress = tester.widget<Semantics>(find.byKey(const ValueKey('home-now-progress')));
+      expect(progress.properties.label, '1 attività fatta su 3 oggi');
+      expect(find.text('1 di 3 fatte'), findsOneWidget);
       handle.dispose();
     });
 
@@ -419,7 +433,7 @@ void main() {
       await _load(tester);
       final card = find.byKey(const ValueKey('home-now'));
       expect(find.descendant(of: card, matching: find.text('Antiparassitario')), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('Domani, 09:00 · Lilla')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('PROSSIMO · DOMANI, 09:00')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-now-progress')), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
@@ -430,7 +444,7 @@ void main() {
       ));
       await _load(tester);
       expect(find.byKey(const ValueKey('home-now')), findsNothing);
-      expect(find.text('Adesso'), findsNothing);
+      expect(find.text('Oggi niente in calendario'), findsOneWidget);
     });
 
     testWidgets('today only a running course: no card, not the activity of tomorrow '
@@ -456,13 +470,9 @@ void main() {
 
       expect(find.byKey(const ValueKey('home-now')), findsNothing);
       expect(find.text('Antiparassitario'), findsNothing);
-      expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('home-today')),
-          matching: find.text('Farmaco · Lilla'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.descendant(of: _row('cure'), matching: find.text('Farmaco')), findsOneWidget);
+      // Its «Fatto» would close all the days to come: none here.
+      expect(find.bySemanticsLabel(RegExp('^Fatto.*Farmaco')), findsNothing);
     });
 
     testWidgets('"Fatto" asks "Fatto?" as the reminders list does', (tester) async {
@@ -475,6 +485,20 @@ void main() {
 
       expect(find.text('Fatto?'), findsOneWidget);
       expect(find.text('Non fatto'), findsOneWidget);
+    });
+
+    testWidgets('the circle of a row asks "Fatto?" too', (tester) async {
+      final handle = tester.ensureSemantics();
+      _size(tester, _tall);
+      _seedPets([_lilla, _ciuffo]);
+      await tester.pumpWidget(_home());
+      await _load(tester);
+
+      final circle = find.bySemanticsLabel(RegExp('Visita di controllo\$'));
+      expect(tester.getSize(circle).shortestSide, greaterThanOrEqualTo(48));
+      await _tap(tester, circle);
+      expect(find.text('Fatto?'), findsOneWidget);
+      handle.dispose();
     });
   });
 
@@ -697,43 +721,16 @@ void main() {
 
       fail = false;
       await _tap(tester, find.byKey(const ValueKey('home-calendar-retry')));
-      expect(find.text('Spazzolata · Lilla'), findsOneWidget);
+      expect(find.text('Spazzolata'), findsOneWidget);
     });
   });
 
   group('Chiedi a Quokka', () {
-    testWidgets('the quokka is the app\'s own, light on petrol, in a light frame', (tester) async {
-      _size(tester, _tall);
-      _seedPets([_lilla, _ciuffo]);
-      await tester.pumpWidget(_home());
-      await _load(tester);
-
-      final round = find.byType(QuokkaHeadRound);
-      expect(round, findsOneWidget);
-      final circle = tester.widget<Container>(
-        find.descendant(of: round, matching: find.byType(Container)).first,
-      );
-      final decoration = circle.decoration! as BoxDecoration;
-      expect(decoration.color, AppColors.brandDeep);
-      expect(decoration.shape, BoxShape.circle);
-      expect((decoration.border! as Border).top.color, AppColors.brandPaper);
-
-      final image = tester.widget<Image>(find.descendant(of: round, matching: find.byType(Image)));
-      expect((image.image as AssetImage).assetName, 'assets/brand/quokka_head_paper.png');
-      expect(image.color, isNull, reason: 'never recoloured');
-      expect(
-        find.descendant(of: round, matching: find.byType(ColorFiltered)),
-        findsNothing,
-      );
-    });
-
     testWidgets('one animal: a tap opens a new chat with it, with no question', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.text('Scrivi una domanda su Lilla'), findsOneWidget);
-      expect(find.text('Per quale animale?'), findsNothing);
 
       await _tap(tester, find.byKey(const ValueKey('home-ask-quokka')));
 
@@ -751,10 +748,10 @@ void main() {
       _seedPets([_lilla, _pet('lilla-2', 'Lilla', species: 'Cane')]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.text('Per quale animale?'), findsOneWidget);
 
       await _tap(tester, find.byKey(const ValueKey('home-ask-quokka')));
       expect(find.byType(SimpleDialog), findsOneWidget);
+      expect(find.text('Per quale animale?'), findsOneWidget);
       expect(find.byType(ChatConversationDetailPage), findsNothing);
 
       await _tap(tester, find.byKey(const ValueKey('pick-pet-lilla-2')));
@@ -896,7 +893,6 @@ void main() {
       // Two activities: how many, as in the reminders calendar.
       expect(mark(tester, 25), '2');
       expect(mark(tester, 27), isNull);
-      expect(find.text('5 attività nei prossimi 14 giorni'), findsOneWidget);
     });
 
     testWidgets('a busy day shows how many; the day says them all aloud', (tester) async {
@@ -916,7 +912,7 @@ void main() {
       expect(tester.widget<HomeDayChip>(chip(27)).markers, hasLength(5));
     });
 
-    testWidgets('today: only its number sits on a low accent pill, columns stay equally tall',
+    testWidgets('today is the sun: petrol on a yellow disc',
         (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla]);
@@ -927,16 +923,11 @@ void main() {
           .ancestor(of: find.descendant(of: chip(25), matching: find.text('25')),
               matching: find.byType(Container))
           .first);
-      expect((pill.decoration! as BoxDecoration).color, AppColors.primary);
+      expect((pill.decoration! as BoxDecoration).color, AppColors.sun);
       final number = tester.widget<Text>(find.descendant(of: chip(25), matching: find.text('25')));
-      expect(number.style?.color, AppColors.surface);
+      expect(number.style?.color, AppColors.ink);
       final other = tester.widget<Text>(find.descendant(of: chip(26), matching: find.text('26')));
-      expect(other.style?.color, isNot(AppColors.surface));
-      // The accent is the number's pill only: no taller than a plain number.
-      expect(tester.getSize(find.ancestor(
-              of: find.descendant(of: chip(25), matching: find.text('25')),
-              matching: find.byType(Container)).first).height,
-          lessThan(tester.getSize(chip(25)).height / 2));
+      expect(other.style?.color, AppColors.text);
     });
 
     testWidgets('today: its activities by time, with the animal', (tester) async {
@@ -946,13 +937,12 @@ void main() {
       await _load(tester);
 
       final panel = find.byKey(const ValueKey('home-today'));
-      expect(find.descendant(of: panel, matching: find.text('Oggi')), findsOneWidget);
-      final first = find.descendant(of: panel, matching: find.text('Spazzolata · Lilla'));
-      final second = find.descendant(of: panel, matching: find.text('Visita di controllo · Ciuffo'));
+      final first = find.descendant(of: panel, matching: find.text('Spazzolata'));
+      final second = find.descendant(of: panel, matching: find.text('Visita di controllo'));
       expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
-      expect(find.descendant(of: panel, matching: find.text('11:00')), findsOneWidget);
-      expect(find.descendant(of: panel, matching: find.text('17:30')), findsOneWidget);
-      expect(find.text('Antiparassitario · Lilla'), findsNothing, reason: 'that is tomorrow');
+      expect(find.descendant(of: panel, matching: find.text('Ciuffo · 17:30', findRichText: true)),
+          findsOneWidget);
+      expect(find.text('Antiparassitario'), findsNothing, reason: 'that is tomorrow');
     });
 
     testWidgets('a day without activities today says so', (tester) async {
@@ -960,7 +950,20 @@ void main() {
       _seedPets([_lilla]);
       await tester.pumpWidget(_home(reminders: _Reminders(() async => const [])));
       await _load(tester);
-      expect(find.text('Nessuna attività in questo giorno.'), findsOneWidget);
+      expect(find.text('Oggi niente in calendario'), findsOneWidget);
+    });
+
+    testWidgets('the filter leaves the block of today of one animal', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla, _ciuffo]);
+      await tester.pumpWidget(_home());
+      await _load(tester);
+
+      await _tap(tester, find.widgetWithText(ReminderChoicePill, 'Ciuffo'));
+      final block = find.byKey(const ValueKey('home-today'));
+      expect(find.descendant(of: block, matching: find.text('PROSSIMO · 17:30')), findsOneWidget);
+      expect(find.descendant(of: block, matching: find.text('Spazzolata')), findsNothing);
+      expect(mark(tester, 26), isNull);
     });
 
     testWidgets('the weeks and the first day follow the settings', (tester) async {
@@ -968,17 +971,17 @@ void main() {
       _seedPets([_lilla]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.byType(HomeDayChip), findsNWidgets(14));
+      expect(find.byType(HomeDayChip), findsNWidgets(7), reason: 'one week unless chosen');
       expect(
         tester.widget<HomeDayChip>(find.byType(HomeDayChip).first).day,
         DateTime(2026, 11, 23),
       );
 
       await LayoutSettingsStore.instance.update(
-        const LayoutSettings(weeksShown: 1, weekStartDay: WeekStartDay.sunday),
+        const LayoutSettings(weeksShown: 2, weekStartDay: WeekStartDay.sunday),
       );
       await _load(tester);
-      expect(find.byType(HomeDayChip), findsNWidgets(7));
+      expect(find.byType(HomeDayChip), findsNWidgets(14));
       expect(
         tester.widget<HomeDayChip>(find.byType(HomeDayChip).first).day,
         DateTime(2026, 11, 22),
@@ -990,21 +993,26 @@ void main() {
       _seedPets([_lilla, _ciuffo]);
       await tester.pumpWidget(_home());
       await _load(tester);
-      expect(find.text('Visita di controllo · Ciuffo'), findsOneWidget);
+      expect(find.text('Visita di controllo'), findsOneWidget);
 
       await PetDemoStore.instance.upsert(_ciuffo.copyWith(isMemorial: true));
       await _load(tester);
 
-      expect(find.text('Visita di controllo · Ciuffo'), findsNothing);
+      expect(find.text('Visita di controllo'), findsNothing);
       expect(mark(tester, 25), 'L');
     });
 
-    testWidgets('a tap opens the reminders', (tester) async {
+    testWidgets('the month over the strip only when it runs into another one; a tap opens the '
+        'reminders', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla]);
       await tester.pumpWidget(_home());
       await _load(tester);
+      expect(find.byKey(const ValueKey('home-calendar-month')), findsNothing);
 
+      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown: 2));
+      await _load(tester);
+      expect(find.text('Novembre – Dicembre'), findsOneWidget);
       // Outside the days, the filter and the activities, which open their own.
       await _tap(tester, find.byKey(const ValueKey('home-calendar-month')));
 
@@ -1025,24 +1033,7 @@ void main() {
       expect(find.byType(RemindersListPage), findsOneWidget);
       // Calendar view, on that day: its own reminder is listed under the grid.
       expect(find.byKey(const ValueKey('reminders-month-today')), findsOneWidget);
-      expect(find.text('Sabato 28 novembre'), findsOneWidget);
-    });
-
-    testWidgets('the summary counts as many days as the strip shows, and says one (F3)',
-        (tester) async {
-      _size(tester, _tall);
-      _seedPets([_lilla]);
-      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown: 4));
-      await tester.pumpWidget(_home(
-          reminders: _Reminders(() async => [
-                _reminder('far', 'Controllo', _lilla, DateTime(2026, 12, 15, 9)),
-              ])));
-      await _load(tester);
-      expect(find.text('1 attività nei prossimi 28 giorni'), findsOneWidget);
-
-      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown: 1));
-      await tester.pump();
-      expect(find.text('Nessuna attività nei prossimi 7 giorni'), findsOneWidget);
+      expect(find.text('SABATO 28 NOVEMBRE'), findsOneWidget);
     });
 
     testWidgets('a past reminder not done stays in Oggi as «In ritardo» until done (F9)',
@@ -1055,8 +1046,8 @@ void main() {
               ])));
       await _load(tester);
 
-      expect(find.text('In ritardo'), findsOneWidget);
-      expect(find.text('Vermifugo · Lilla'), findsOneWidget);
+      expect(find.text('Lilla · In ritardo', findRichText: true), findsOneWidget);
+      expect(find.text('Vermifugo'), findsOneWidget);
       expect(find.text('Oggi: 1 cosa da fare'), findsOneWidget);
     });
 
@@ -1257,16 +1248,16 @@ void main() {
       var now = DateTime(2026, 11, 25, 23, 59, 30);
       await tester.pumpWidget(homeAt(() => now));
       await _load(tester);
-      expect(find.text('Mercoledì 25 novembre'), findsOneWidget);
+      expect(_spokenDate(tester), startsWith('Mercoledì 25 novembre'));
 
       now = DateTime(2026, 11, 26, 0, 0, 40);
       await tester.pump(const Duration(seconds: 32));
-      expect(find.text('Giovedì 26 novembre'), findsOneWidget);
+      expect(_spokenDate(tester), startsWith('Giovedì 26 novembre'));
 
       // And the next midnight is armed again.
       now = DateTime(2026, 11, 27, 0, 0, 40);
       await tester.pump(const Duration(hours: 24));
-      expect(find.text('Venerdì 27 novembre'), findsOneWidget);
+      expect(_spokenDate(tester), startsWith('Venerdì 27 novembre'));
     });
 
     testWidgets('coming back to the foreground after midnight moves on', (tester) async {
@@ -1275,12 +1266,12 @@ void main() {
       var now = DateTime(2026, 11, 25, 22, 0);
       await tester.pumpWidget(homeAt(() => now));
       await _load(tester);
-      expect(find.text('Mercoledì 25 novembre'), findsOneWidget);
+      expect(_spokenDate(tester), startsWith('Mercoledì 25 novembre'));
 
       now = DateTime(2026, 11, 26, 7, 30);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
-      expect(find.text('Giovedì 26 novembre'), findsOneWidget);
+      expect(_spokenDate(tester), startsWith('Giovedì 26 novembre'));
     });
   });
 }

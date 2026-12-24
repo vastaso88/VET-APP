@@ -14,6 +14,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 
 import '../../../../design_system/app_text_scaler.dart';
+import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -200,15 +201,11 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
             return ChatCompactScope(
               child: Builder(builder: (context) => Column(
               children: [
-                Padding(
-                  // Keyboard open: every pixel counts for the list.
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    ChatCompactScope.of(context) ? 0 : AppSpacing.sm,
-                    AppSpacing.lg,
-                    ChatCompactScope.of(context) ? 0 : AppSpacing.sm,
-                  ),
-                  child: _Header(conversation: conversation),
+                // Keyboard open: every pixel counts for the list.
+                _Header(
+                  conversation: conversation,
+                  pet: _petOfConversation(conversation),
+                  compact: ChatCompactScope.of(context),
                 ),
                 Expanded(
                   child: AnimatedSwitcher(
@@ -479,12 +476,38 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
 class _Header extends StatelessWidget {
   const _Header({
     required this.conversation,
+    required this.pet,
+    required this.compact,
   });
 
   final ChatConversationDetail conversation;
+  final PetProfile? pet;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Stack(
+        children: [
+          Positioned.fill(child: ColoredBox(color: AppColors.sky)),
+          if (!compact)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: IslandWave(color: AppColors.background, height: 22),
+            ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              compact ? 0 : AppSpacing.xs,
+              AppSpacing.sm,
+              compact ? 0 : 22,
+            ),
+            child: _content(context),
+          ),
+        ],
+      );
+
+  Widget _content(BuildContext context) {
     // Capped at 2 lines total (title + pet name) — this header doesn't
     // scroll away, so every extra line here is a line the message list
     // below permanently loses.
@@ -495,7 +518,11 @@ class _Header extends StatelessWidget {
           onPressed: () => Navigator.of(context).maybePop(),
           icon: Icons.arrow_back_rounded,
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
+        if (pet case final pet?) ...[
+          PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,14 +531,14 @@ class _Header extends StatelessWidget {
                 _headerTitle(context, conversation),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                // Two lines of its own, the typeface of every header.
-                style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
+                style: AppTextStyles.bodySmall.copyWith(height: 1.2, color: AppColors.onSky),
               ),
               Text(
                 conversation.petName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodySmall.copyWith(height: 1.3),
+                style: AppTextStyles.title
+                    .copyWith(fontSize: 20, height: 1.15, color: AppColors.onSky),
               ),
             ],
           ),
@@ -892,9 +919,8 @@ class _ChatTypingBubbleState extends State<ChatTypingBubble> {
           vertical: AppSpacing.md,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: AppColors.secondarySoft,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

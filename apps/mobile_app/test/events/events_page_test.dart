@@ -8,6 +8,7 @@ import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/events/presentation/event_labels.dart';
 import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
+import 'package:vet_app_mobile/shared/widgets/info_button.dart';
 import 'package:vet_app_mobile/shared/widgets/app_card.dart';
 import 'package:vet_app_mobile/shared/widgets/min_tap_target.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
@@ -138,9 +139,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(EventsPage));
-    for (final note in [context.l10n.eventsCountryOnlyNote, context.l10n.eventsDisclaimer]) {
-      expect(tester.widget<Text>(find.text(note)).textAlign, TextAlign.center, reason: note);
-    }
+    final disclaimer = find.text(context.l10n.eventsDisclaimer);
+    expect(tester.widget<Text>(disclaimer).textAlign, TextAlign.center);
+    // Which events the list is made of: behind the «i», one tap away.
+    expect(find.text(context.l10n.eventsCountryOnlyNote), findsNothing);
+    await tester.tap(find.byType(InfoButton));
+    await tester.pumpAndSettle();
+    expect(find.text(context.l10n.eventsCountryOnlyNote), findsOneWidget);
+    await tester.tap(find.text(context.l10n.commonClose));
+    await tester.pumpAndSettle();
     final button = tester.getCenter(find.text(context.l10n.eventsSuggestAction));
     expect((button.dx - 400).abs(), lessThan(30), reason: 'centred on an 800 px page');
   });

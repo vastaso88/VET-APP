@@ -99,8 +99,8 @@
   "authLegalReadFullText": "Read the full text",
   "authLegalReadFullTextError": "I couldn't open the page. Try again later.",
   "authLegalPreparingNotice": "The full privacy policy is being completed and will be available here soon, with a download option. In the meantime, in short: part of your data (questions and the text of attached documents) is sent to artificial intelligence providers that process data in the United States. You can ask for access, correction, deletion or a copy of your data from Settings → Contact us, download it from Settings → Account → Download my data, or delete your account. You can also lodge a complaint with the data protection authority of your country (in Italy, the Garante).",
-  "authHubTitle": "Quokka: understand your pet",
-  "authHubCreateAccount": "New account",
+  "authHubTitle": "Understand your pet",
+  "authHubCreateAccount": "Create account",
   "authDeviceLimitNotice": "You were signed out of this device: your account was opened on another device, and your plan allows a limited number of devices. You can sign in again at any time.",
   "authErrorEmailExists": "An account already exists with this email. Try signing in.",
   "authErrorWeakPassword": "The password is too weak: use at least 6 characters, preferably with numbers or uppercase letters.",
@@ -1019,21 +1019,7 @@
   "medicalUploadSaveLocalOnly": "Save on phone only",
   "homeGreeting": "Good morning",
   "homeAskQuokka": "Ask Quokka",
-  "homeAgendaTitle": "Your calendar",
-  "homeAgendaLoadingSubtitle": "One-off and recurring activities for all pets.",
-  "homeAgendaSummary": "{count, plural, =0{No activities in the next {days} days} =1{1 activity in the next {days} days} other{{count} activities in the next {days} days}}",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Stories for your pets",
-  "homeNewsSubtitle": "Pet news selected for you.",
   "homeNewsUnavailable": "Stories are unavailable right now. Try again later.",
   "homeNewsMore": "Discover more news",
   "homeTodayLine": "{count, plural, =0{Nothing on the calendar today} =1{Today: 1 thing to do} other{Today: {count} things to do}}",
@@ -1045,6 +1031,18 @@
     }
   },
   "homeTodayAllDone": "Today: all done",
+  "homeNextTitle": "Next",
+  "homeTodayDoneOf": "{done} of {total} done",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Now",
   "homeOverdueLabel": "Overdue",
   "homeGreetingEvening": "Good evening",
@@ -1123,14 +1121,6 @@
   },
   "petsAgeYears": "{count, plural, =1{1 year} other{{count} years}}",
   "@petsAgeYears": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "petsProfilesCount": "{count, plural, =1{1 profile} other{{count} profiles}}",
-  "@petsProfilesCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1449,7 +1439,7 @@
   "petsListTitle": "Pets",
   "petsListErrorDefault": "Pet profiles cannot be loaded right now.",
   "petsListEmptyTitle": "No pets yet",
-  "petsListEmptySubtitle": "Create the first profile: the more complete it is, the better my answers.",
+  "petsListEmptySubtitle": "Create the first profile.",
   "petsListEmptyAction": "Create pet",
   "petsListFilterEmpty": "No pets match this filter.",
   "petsMemoriesRemoveTitle": "Delete {name}'s memory forever?",
@@ -2406,7 +2396,7 @@
   },
   "eventsSuggestAction": "Suggest an event",
   "eventsSuggestTitle": "Suggest an event",
-  "eventsSuggestIntro": "Do you know of a pet fair or event that is not listed here? Fill in the details: we will check it on the organizer's website before publishing it.",
+  "eventsSuggestIntro": "We check it before publishing it.",
   "eventsSuggestPrivacy": "Only write information about the event: no personal names, emails or phone numbers.",
   "eventsSuggestFieldTitle": "Event name",
   "eventsSuggestFieldType": "Event type",
@@ -2488,7 +2478,6 @@
   "localActivitiesKindService": "Service",
   "localEventsTitle": "Near me",
   "localEventsLocating": "Finding your location…",
-  "localEventsSearchingAround": "Finding what is around you. The first search in an area may take up to a minute.",
   "localEventsConsentTitle": "Use your location?",
   "localEventsConsentBody": "Quokka uses your phone's location only while you use the app to show nearby services. You can enter an address instead.",
   "localEventsConsentChooseAddress": "Choose an address",
@@ -2737,24 +2726,33 @@
     }
   },
   "remindersTitle": "Reminders",
-  "remindersSubtitle": "Vaccines, treatments and visits to keep track of.",
   "remindersChoosePet": "Which animal is it for?",
   "remindersNeedPetFirst": "Add an animal first: every reminder belongs to one of them.",
   "remindersLoadingTitle": "Loading reminders",
   "remindersSyncErrorTitle": "Reminder synchronization failed.",
   "remindersSyncErrorBody": "The demo source is still available. Try again when the network is back.",
   "remindersEmptyLabel": "No reminders",
-  "remindersEmptyBody": "Create the first vaccine or treatment reminder to stay on track.",
+  "remindersEmptyBody": "Add the first vaccine or treatment.",
   "remindersNoMatchForFilters": "No reminders match these filters.",
   "remindersFilterAll": "All",
   "remindersFilterEvents": "Events",
   "remindersFilterCourses": "Courses",
   "remindersViewList": "List",
   "remindersViewCalendar": "Calendar",
-  "remindersNothingThisDay": "No activity on this day.",
+  "remindersAddOnDay": "{day, select, other{Add on {date}}}",
+  "@remindersAddOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNothingThisDay": "Free day",
   "remindersTodayCapitalized": "Today",
   "remindersEditTitle": "Edit reminder",
-  "remindersEditSubtitle": "Update the type, date and notes.",
   "remindersDosePickerHelp": "Dose time",
   "remindersDateRequired": "Enter a date.",
   "remindersDateInvalid": "Invalid date (dd/mm/yyyy).",
@@ -2779,7 +2777,7 @@
   "remindersCourseDuration": "Course duration",
   "remindersDoseTimes": "Dose times",
   "remindersAddDoseTime": "Add time",
-  "remindersNoDoseTimesNote": "Without times, you receive one daily alert at 9:00 am.",
+  "remindersNoDoseTimesNote": "Reminder at 9:00.",
   "remindersFormNote": "Note",
   "@remindersFormTitleHintWithPet": {
     "placeholders": {
@@ -2829,15 +2827,12 @@
   "remindersNotFoundBody": "It may have been deleted or may not be synchronized yet.",
   "remindersBackToList": "Back to list",
   "remindersDetailTitle": "Reminder details",
-  "remindersDetailSubtitle": "Reminder type, date and notes.",
-  "remindersNoNote": "No notes added.",
   "remindersSummaryTitle": "Reminder summary",
   "remindersSummaryPet": "Pet",
   "remindersSummaryStatus": "Status",
   "remindersDeleteButton": "Delete reminder",
   "remindersCreateTitle": "Create reminder",
   "remindersCreateTitleForPet": "New reminder for {petName}",
-  "remindersCreateSubtitle": "Choose the type, date and details.",
   "@remindersCreateTitleForPet": {
     "placeholders": {
       "petName": {
@@ -2859,7 +2854,6 @@
       }
     }
   },
-  "settingsUnitLitersName": "Liters",
   "settingsTextSizeSmall": "Small",
   "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Large",
@@ -2890,6 +2884,7 @@
   "settingsLayoutChatTextSizeTitle": "Chat text size",
   "settingsLayoutChatTextSizePreview": "This is how chat messages will look.",
   "settingsLayoutUnitsTitle": "Measurement unit",
+  "settingsFestiveBackgrounds": "Holiday backgrounds",
   "settingsSectionPhotosVideos": "Photos and videos",
   "settingsGallerySaveTitle": "Save photos to the gallery",
   "settingsGallerySaveSubtitle": "Copies photos and videos to the \"Quokka\" album.",
@@ -2946,8 +2941,7 @@
   "settingsRateAppThanks": "Thank you for your support! ⭐",
   "settingsSectionInfo": "Info",
   "settingsSourcesLicencesTitle": "Sources and licenses",
-  "settingsDataSourcesTitle": "Data sources",
-  "settingsDataSourcesSubtitle": "Where Radar place information comes from",
+  "settingsDataSourcesTitle": "Sources of the places",
   "settingsAppVersion": "App version",
   "settingsSectionAccount": "Account",
   "settingsLogout": "Sign out",
@@ -4053,7 +4047,6 @@
       }
     }
   },
-  "medEmptyVisitAction": "Add the first visit",
   "medEmptyExamTitle": "No tests recorded",
   "medEmptyExamBody": "Upload {petName}'s tests.",
   "@medEmptyExamBody": {
@@ -4063,7 +4056,6 @@
       }
     }
   },
-  "medEmptyExamAction": "Add the first test",
   "medEmptyVaccineTitle": "No vaccines recorded",
   "medEmptyVaccineBody": "Add {petName}'s vaccines.",
   "@medEmptyVaccineBody": {
@@ -4073,7 +4065,6 @@
       }
     }
   },
-  "medEmptyVaccineAction": "Add the first vaccine",
   "medEmptyTherapyTitle": "No therapies recorded",
   "medEmptyTherapyBody": "Note down {petName}'s therapies.",
   "@medEmptyTherapyBody": {
@@ -4083,7 +4074,6 @@
       }
     }
   },
-  "medEmptyTherapyAction": "Add the first therapy",
   "medEmptyDocumentTitle": "No documents uploaded",
   "medEmptyDocumentBody": "Upload {petName}'s documents.",
   "@medEmptyDocumentBody": {
@@ -4093,7 +4083,6 @@
       }
     }
   },
-  "medEmptyDocumentAction": "Add the first document",
   "medEmptyConditionTitle": "No conditions recorded",
   "medEmptyConditionBody": "Note down {petName}'s illnesses.",
   "@medEmptyConditionBody": {
@@ -4103,7 +4092,6 @@
       }
     }
   },
-  "medEmptyConditionAction": "Add the first condition",
   "medFieldTitle": "Title",
   "medFieldCategory": "Category",
   "medFieldType": "Type",
@@ -4558,6 +4546,14 @@
   "storeBillingPaymentIssue": "Payment problem: update your payment method in the store",
   "storeBillingTrialDaysLeft": "Free trial: {days} days left",
   "storeBillingPricesFromStore": "Prices, currency and taxes are those shown by the store for your country. The subscription renews automatically until you cancel it in the store.",
+  "storeBillingYearlySaving": "Save {percent}% on the monthly price",
+  "@storeBillingYearlySaving": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "renewMonthly": "{price} per month (taxes as shown by the store for your country). The plan renews automatically every month, on {date}, until you cancel it.",
   "renewYearly": "{price} per year (taxes as shown by the store for your country). The plan renews automatically every year, on {date}, until you cancel it.",
   "renewCancelLine": "You can cancel at any time in Settings → Subscription and payments or in the store, and you keep using the plan until the end of the period you have already paid for. Payment and renewal are handled by {store}.",

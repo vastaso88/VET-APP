@@ -143,7 +143,7 @@ void main() {
     });
   }
 
-  testWidgets('today in the Home calendar: its number on a solid accent pill, in both themes', (tester) async {
+  testWidgets('today in the Home calendar: its number on the disc of the sun, in both themes', (tester) async {
     Widget chip(ThemeData theme) => _app(
           Scaffold(
             body: HomeDayChip(
@@ -161,16 +161,15 @@ void main() {
         )
         .decoration! as BoxDecoration;
 
-    // The soft fill of before was 1.3 to 1 on the card in the dark theme; the
-    // solid accent (Home redesign, owner's choice) shows today in both.
+    // Petrol on yellow: the sun of the island (24 Dec) shows today in both.
     AppColors.use(AppPalette.dark);
     await tester.pumpWidget(chip(AppTheme.dark()));
-    expect(today().color, AppPalette.dark.primary);
+    expect(today().color, AppPalette.dark.sun);
     expect(today().border, isNull);
 
     AppColors.use(AppPalette.light);
     await tester.pumpWidget(chip(AppTheme.light()));
-    expect(today().color, AppPalette.light.primary);
+    expect(today().color, AppPalette.light.sun);
     expect(today().border, isNull);
   });
 }

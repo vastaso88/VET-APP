@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/island/quokka_face.dart';
+import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
@@ -10,7 +13,6 @@ import '../../domain/billing_models.dart';
 import '../../domain/renewal_terms.dart';
 import '../../domain/store_subscription.dart';
 import 'plan_feature_list.dart';
-import '../../../../shared/widgets/app_card.dart';
 
 /// The plans the store sells, with the automatic renewal declared where the
 /// owner pays (owner decision 2026-11-25): price, period and date right above
@@ -27,6 +29,7 @@ class StorePlanOffers extends StatelessWidget {
     required this.storeName,
     required this.busy,
     required this.onBuy,
+    this.yearlySavingFor,
     this.today,
     this.email,
   });
@@ -37,6 +40,9 @@ class StorePlanOffers extends StatelessWidget {
   /// The store's own price text; null = the store does not sell that plan here.
   final String? Function(PlanTier tier) priceFor;
   final List<PlanFeature> Function(PlanTier tier) featuresFor;
+
+  /// Whole percentage saved with the year over twelve months; null = not written.
+  final int? Function(PlanTier tier)? yearlySavingFor;
 
   /// The verified store subscription of the account, if any.
   final StoreSubscription? current;
@@ -52,6 +58,8 @@ class StorePlanOffers extends StatelessWidget {
   /// The account's e-mail as the app knows it, for the line about the renewal notices;
   /// null or empty = no line. Shown only, never logged.
   final String? email;
+
+  static const _face = 92.0;
 
   @override
   Widget build(BuildContext context) {
@@ -76,25 +84,59 @@ class StorePlanOffers extends StatelessWidget {
           onSelectionChanged: (value) => onCycleChanged(value.first),
         ),
         const SizedBox(height: AppSpacing.md),
-        for (final plan in BillingDemoStore.plans)
-          if (priceFor(plan.tier) case final price?) ...[
-            _StorePlanCard(
-              key: ValueKey('store-plan-${plan.tier.name}'),
-              name: plan.displayName,
-              priceLine: cycle == BillingCycle.yearly
-                  ? l10n.storeBillingSubscribeYearly(price)
-                  : l10n.storeBillingSubscribeMonthly(price),
-              renewal: changing
-                  ? null
-                  : renewalSentence(l10n, cycle: cycle, price: price, date: date),
-              isCurrent: hasPlan && current?.plan == plan.tier.name,
-              busy: busy,
-              features: featuresFor(plan.tier),
-              email: email,
-              onBuy: () => onBuy(plan.tier),
+        // The deep sea under the plans, with the quokka that looks over the edge.
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.seaDeep,
+            borderRadius: BorderRadius.circular(AppRadii.xl),
+          ),
+          child: Stack(
+          children: [
+            Positioned(
+              right: AppSpacing.xxl,
+              top: AppSpacing.md,
+              child: QuokkaFace(
+                mood: QuokkaMood.happy,
+                hat: QuokkaHat.of(AppColors.scene.scene),
+                width: _face,
+              ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md, AppSpacing.md + _face * 0.72, AppSpacing.md, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final plan in BillingDemoStore.plans)
+                    if (priceFor(plan.tier) case final price?) ...[
+                      _StorePlanCard(
+                        key: ValueKey('store-plan-${plan.tier.name}'),
+                        name: plan.displayName,
+                        badge: plan.badge,
+                        saving: cycle == BillingCycle.yearly
+                            ? yearlySavingFor?.call(plan.tier)
+                            : null,
+                        priceLine: cycle == BillingCycle.yearly
+                            ? l10n.storeBillingSubscribeYearly(price)
+                            : l10n.storeBillingSubscribeMonthly(price),
+                        renewal: changing
+                            ? null
+                            : renewalSentence(l10n, cycle: cycle, price: price, date: date),
+                        isCurrent: hasPlan && current?.plan == plan.tier.name,
+                        busy: busy,
+                        features: featuresFor(plan.tier),
+                        email: email,
+                        onBuy: () => onBuy(plan.tier),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                ],
+              ),
+            ),
           ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
         Text(
           l10n.renewCancelLine(storeName),
           key: const ValueKey('renewal-cancel-line'),
@@ -117,10 +159,18 @@ class _StorePlanCard extends StatelessWidget {
     required this.busy,
     required this.features,
     required this.onBuy,
+    this.badge,
+    this.saving,
     this.email,
   });
 
   final String name;
+
+  /// «Consigliato».
+  final String? badge;
+
+  /// Whole percentage saved with the year; null = nothing is written.
+  final int? saving;
 
   /// «Annuale · 85,99 €»: only where [renewal] is not shown.
   final String priceLine;
@@ -136,12 +186,34 @@ class _StorePlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final renewal = isCurrent ? null : this.renewal;
-    return AppCard(
-      selected: isCurrent,
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppRadii.xl),
+        border: isCurrent ? Border.all(color: AppColors.primary, width: 2) : null,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name, style: AppTextStyles.title),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(name, style: AppTextStyles.display.copyWith(fontSize: 24)),
+              if (badge != null) _SunPill(badge!),
+            ],
+          ),
+          if (saving != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l10n.storeBillingYearlySaving(saving!),
+              key: const ValueKey('yearly-saving-line'),
+              style: AppTextStyles.bodySmall
+                  .copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
+            ),
+          ],
           if (renewal == null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(priceLine, style: AppTextStyles.body),
@@ -158,9 +230,12 @@ class _StorePlanCard extends StatelessWidget {
               Text(renewal, style: AppTextStyles.body),
               const SizedBox(height: AppSpacing.sm),
             ],
-            FilledButton(
-              onPressed: busy ? null : onBuy,
-              child: Text(context.l10n.subscribeButton, textAlign: TextAlign.center),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: busy ? null : onBuy,
+                child: Text(context.l10n.subscribeButton, textAlign: TextAlign.center),
+              ),
             ),
             if (email != null && email!.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -175,4 +250,23 @@ class _StorePlanCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SunPill extends StatelessWidget {
+  const _SunPill(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 3),
+        decoration: BoxDecoration(
+          color: AppColors.sun,
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.caption.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700),
+        ),
+      );
 }

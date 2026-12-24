@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
+import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
 import '../../../../design_system/atoms/outline_icon_button.dart';
@@ -126,6 +127,13 @@ class _PetDetailPageState extends State<PetDetailPage> {
       badge: pet == null
           ? null
           : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+      // On a small phone, or with large text, the room is for the cards below.
+      portrait: pet == null ||
+              MediaQuery.sizeOf(context).height < 740 ||
+              MediaQuery.sizeOf(context).width < 340 ||
+              MediaQuery.textScalerOf(context).scale(10) > 14
+          ? null
+          : PetRingAvatar(pet: pet, size: PageHeader.portraitSize),
       actions: [
         OutlineIconButton(
           tooltip: context.l10n.petsDetailGalleryTooltip,

@@ -309,7 +309,7 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                   foregroundColor: AppColors.onPrimary,
                   // Beige on beige was all but invisible (X05).
                   disabledForegroundColor: AppColors.secondaryText,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: const CircleBorder(),
                 ),
               ),
     ];
@@ -322,16 +322,9 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
         compact ? AppSpacing.xs : AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AppColors.borderStrong),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowSoft,
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
+        border: Border.all(color: AppColors.primary, width: compact ? 1 : 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

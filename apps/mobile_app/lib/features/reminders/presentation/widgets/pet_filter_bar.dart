@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../design_system/tokens/app_colors.dart';
-import '../../../../../design_system/tokens/app_radii.dart';
 import '../../../../../design_system/tokens/app_spacing.dart';
-import '../../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/pill_row.dart';
 import '../../../pets/domain/pet_models.dart';
-import '../../domain/reminder_calendar.dart';
+import '../../../pets/presentation/widgets/pet_avatar.dart';
 import 'reminder_page_parts.dart';
 
 /// With one animal there is nothing to choose between.
@@ -37,6 +33,7 @@ class PetFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PillRow(
+      bleeds: true,
       children: [
         ReminderKindChip(
             label: context.l10n.remindersFilterAll,
@@ -64,39 +61,14 @@ class _PetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MinTapTarget(
+    return ReminderChoicePill(
+      label: pet.name,
+      selected: selected,
       onTap: onTap,
-      child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.pill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.borderStrong),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PetInitialMark(pet: pet),
-              const SizedBox(width: 6),
-              Text(
-                pet.name,
-                style: AppTextStyles.caption.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
+      leading: SizedBox.square(
+        dimension: 32,
+        child: FittedBox(child: PetRingAvatar(pet: pet, size: 32)),
       ),
-    ),
     );
   }
 }

@@ -178,13 +178,13 @@ void main() {
 
   test('the header is at the same height on the pages that scroll as a whole', () {
     for (final path in [
+      'lib/features/pets/presentation/pages/pets_list_page.dart',
       'lib/features/activities/presentation/pages/activities_page.dart',
       'lib/features/reminders/presentation/widgets/reminder_page_parts.dart',
       'lib/features/settings/presentation/pages/settings_page.dart',
     ]) {
       final source = File(path).readAsStringSync();
-      expect(source, contains('padding: EdgeInsets.zero'), reason: path);
-      expect(source, contains('PageHeader.top'), reason: path);
+      expect(source, contains('IslandPage('), reason: path);
     }
   });
 

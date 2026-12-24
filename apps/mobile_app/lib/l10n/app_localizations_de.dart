@@ -293,10 +293,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der vollständige Text der Datenschutzerklärung wird gerade fertiggestellt und ist hier bald verfügbar, mit der Möglichkeit zum Herunterladen. Vorab in Kürze: Ein Teil Ihrer Daten (Fragen und Text der angehängten Dokumente) wird an Anbieter künstlicher Intelligenz gesendet, die Daten in den Vereinigten Staaten verarbeiten. Über Einstellungen → Kontakt können Sie Auskunft, Berichtigung, Löschung oder eine Kopie Ihrer Daten verlangen. Sie können Ihre Daten außerdem selbst herunterladen (Einstellungen → Konto → Meine Daten herunterladen) oder Ihr Konto löschen. Außerdem können Sie sich bei der Datenschutzaufsichtsbehörde Ihres Landes beschweren (in Italien: der Garante).';
 
   @override
-  String get authHubTitle => 'Quokka: Ihr Tier verstehen';
+  String get authHubTitle => 'Ihr Tier verstehen';
 
   @override
-  String get authHubCreateAccount => 'Neues Konto';
+  String get authHubCreateAccount => 'Konto erstellen';
 
   @override
   String get authDeviceLimitNotice =>
@@ -1819,30 +1819,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeAskQuokka => 'Fragen Sie Quokka';
 
   @override
-  String get homeAgendaTitle => 'Ihr Kalender';
-
-  @override
-  String get homeAgendaLoadingSubtitle =>
-      'Einmalige und wiederkehrende, für alle Tiere.';
-
-  @override
-  String homeAgendaSummary(int count, int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Aktivitäten in den nächsten $days Tagen',
-      one: '1 Aktivität in den nächsten $days Tagen',
-      zero: 'Keine Aktivitäten in den nächsten $days Tagen',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get homeNewsTitle => 'Wissenswertes für Ihre Tiere';
-
-  @override
-  String get homeNewsSubtitle =>
-      'Für Sie ausgewählte Neuigkeiten aus der Tierwelt.';
 
   @override
   String get homeNewsUnavailable =>
@@ -1865,6 +1842,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeTodayAllDone => 'Heute: alles erledigt';
+
+  @override
+  String get homeNextTitle => 'Als Nächstes';
+
+  @override
+  String homeTodayDoneOf(int done, int total) {
+    return '$done von $total erledigt';
+  }
 
   @override
   String get homeNowTitle => 'Jetzt';
@@ -1982,17 +1967,6 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$count Jahre',
       one: '$count Jahr',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String petsProfilesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Profile',
-      one: '$count Profil',
     );
     return '$_temp0';
   }
@@ -2599,8 +2573,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsListEmptyTitle => 'Noch keine Tiere';
 
   @override
-  String get petsListEmptySubtitle =>
-      'Legen Sie das erste Profil an: Je vollständiger es ist, desto besser meine Antworten.';
+  String get petsListEmptySubtitle => 'Erstellen Sie das erste Profil.';
 
   @override
   String get petsListEmptyAction => 'Tier anlegen';
@@ -3870,7 +3843,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventsSuggestIntro =>
-      'Kennen Sie eine Tiermesse oder Tierveranstaltung, die Sie hier nicht finden? Füllen Sie die Angaben aus: Wir prüfen sie auf der Website des Veranstalters, bevor wir sie veröffentlichen.';
+      'Wir prüfen es, bevor wir es veröffentlichen.';
 
   @override
   String get eventsSuggestPrivacy =>
@@ -4070,10 +4043,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get localEventsLocating => 'Ich suche Ihren Standort…';
-
-  @override
-  String get localEventsSearchingAround =>
-      'Ich suche, was in Ihrer Nähe ist. Beim ersten Mal in einer Gegend kann es bis zu einer Minute dauern.';
 
   @override
   String get localEventsConsentTitle => 'Ihren Standort verwenden?';
@@ -4380,10 +4349,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersTitle => 'Erinnerungen';
 
   @override
-  String get remindersSubtitle =>
-      'Impfungen, Behandlungen und Untersuchungen im Blick behalten.';
-
-  @override
   String get remindersChoosePet => 'Für welches Tier?';
 
   @override
@@ -4406,7 +4371,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get remindersEmptyBody =>
-      'Legen Sie die erste Erinnerung für eine Impfung oder Behandlung an und behalten Sie den Überblick.';
+      'Fügen Sie die erste Impfung oder Behandlung hinzu.';
 
   @override
   String get remindersNoMatchForFilters => 'Keine Erinnerung für diese Filter.';
@@ -4427,16 +4392,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersViewCalendar => 'Kalender';
 
   @override
-  String get remindersNothingThisDay => 'Keine Aktivitäten an diesem Tag.';
+  String remindersAddOnDay(String day, String date) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'other': 'Am $date hinzufügen',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersNothingThisDay => 'Freier Tag';
 
   @override
   String get remindersTodayCapitalized => 'Heute';
 
   @override
   String get remindersEditTitle => 'Erinnerung bearbeiten';
-
-  @override
-  String get remindersEditSubtitle => 'Art, Datum und Notizen aktualisieren.';
 
   @override
   String get remindersDosePickerHelp => 'Uhrzeit der Dosis';
@@ -4515,8 +4488,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersAddDoseTime => 'Uhrzeit hinzufügen';
 
   @override
-  String get remindersNoDoseTimesNote =>
-      'Ohne Uhrzeiten erhalten Sie einmal täglich um 9:00 Uhr eine Benachrichtigung.';
+  String get remindersNoDoseTimesNote => 'Erinnerung um 9:00 Uhr.';
 
   @override
   String get remindersFormNote => 'Notiz';
@@ -4606,12 +4578,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersDetailTitle => 'Erinnerungsdetails';
 
   @override
-  String get remindersDetailSubtitle => 'Art, Datum und Notiz der Erinnerung.';
-
-  @override
-  String get remindersNoNote => 'Keine Notiz hinzugefügt.';
-
-  @override
   String get remindersSummaryTitle => 'Übersicht der Erinnerung';
 
   @override
@@ -4630,9 +4596,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String remindersCreateTitleForPet(String petName) {
     return 'Neue Erinnerung für $petName';
   }
-
-  @override
-  String get remindersCreateSubtitle => 'Wählen Sie Art, Datum und Details.';
 
   @override
   String get settingsUnitSystemMetricLabel => 'Metrisch';
@@ -4657,9 +4620,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String settingsVolumeLiters(int liters) {
     return '$liters Liter';
   }
-
-  @override
-  String get settingsUnitLitersName => 'Liter';
 
   @override
   String get settingsTextSizeSmall => 'Klein';
@@ -4733,6 +4693,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLayoutUnitsTitle => 'Maßeinheiten';
+
+  @override
+  String get settingsFestiveBackgrounds => 'Hintergründe zu Feiertagen';
 
   @override
   String get settingsSectionPhotosVideos => 'Fotos und Videos';
@@ -4865,10 +4828,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSourcesLicencesTitle => 'Quellen und Lizenzen';
 
   @override
-  String get settingsDataSourcesTitle => 'Datenquellen';
-
-  @override
-  String get settingsDataSourcesSubtitle => 'Woher die Orte im Radar stammen';
+  String get settingsDataSourcesTitle => 'Quellen der Orte';
 
   @override
   String get settingsAppVersion => 'App-Version';
@@ -6749,18 +6709,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get medEmptyVisitAction => 'Ersten Besuch hinzufügen';
-
-  @override
   String get medEmptyExamTitle => 'Keine Untersuchung erfasst';
 
   @override
   String medEmptyExamBody(String petName) {
     return 'Laden Sie die Untersuchungen von $petName hoch.';
   }
-
-  @override
-  String get medEmptyExamAction => 'Erste Untersuchung hinzufügen';
 
   @override
   String get medEmptyVaccineTitle => 'Keine Impfung erfasst';
@@ -6771,18 +6725,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get medEmptyVaccineAction => 'Erste Impfung hinzufügen';
-
-  @override
   String get medEmptyTherapyTitle => 'Keine Therapie erfasst';
 
   @override
   String medEmptyTherapyBody(String petName) {
     return 'Notieren Sie die Therapien von $petName.';
   }
-
-  @override
-  String get medEmptyTherapyAction => 'Erste Therapie hinzufügen';
 
   @override
   String get medEmptyDocumentTitle => 'Kein Dokument hochgeladen';
@@ -6793,18 +6741,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get medEmptyDocumentAction => 'Erstes Dokument hinzufügen';
-
-  @override
   String get medEmptyConditionTitle => 'Keine Erkrankung erfasst';
 
   @override
   String medEmptyConditionBody(String petName) {
     return 'Notieren Sie die Erkrankungen von $petName.';
   }
-
-  @override
-  String get medEmptyConditionAction => 'Erste Erkrankung hinzufügen';
 
   @override
   String get medFieldTitle => 'Titel';
@@ -7949,6 +7891,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storeBillingPricesFromStore =>
       'Preise, Währung und Steuern sind die vom Store für Ihr Land angezeigten. Das Abo verlängert sich automatisch, bis Sie es im Store kündigen.';
+
+  @override
+  String storeBillingYearlySaving(int percent) {
+    return '$percent % günstiger als monatlich';
+  }
 
   @override
   String renewMonthly(String price, String date) {

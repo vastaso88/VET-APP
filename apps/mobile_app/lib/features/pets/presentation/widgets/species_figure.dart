@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/animal_figure.dart';
+import '../../../../design_system/atoms/animal_portrait.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../domain/pet_details.dart';
 
 /// The flat figure of a kind of animal: the only one the app shows for it, on
 /// every page. It stands in for a missing photo and goes next to a story or the
-/// name of a species. An animal without a drawing gets the neutral paw.
+/// name of a species. Cats, dogs and birds have a portrait in colour; the others the
+/// figure of their kind; an animal without a drawing gets the neutral paw.
 class SpeciesFigure extends StatelessWidget {
   /// On its own pale round ground, [size] wide.
   const SpeciesFigure({super.key, required this.species, this.breed, required this.size})
@@ -45,6 +47,13 @@ class SpeciesFigure extends StatelessWidget {
           AnimalFigure.paw,
       };
 
+  static AnimalPortrait? _portraitOf(AnimalFigure figure) => switch (figure) {
+        AnimalFigure.cat => AnimalPortrait.cat,
+        AnimalFigure.dog => AnimalPortrait.dog,
+        AnimalFigure.bird => AnimalPortrait.bird,
+        _ => null,
+      };
+
   /// The two colours of a figure (contrast: scripts/design/contrast_check.py).
   static ({Color ground, Color ink}) colorsOf(AnimalFigure figure) => switch (figure) {
         AnimalFigure.dog ||
@@ -63,6 +72,9 @@ class SpeciesFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final figure = figureFor(species, breed);
     if (color case final color?) return AnimalFigureIcon(figure, size: size, color: color);
+    if (_portraitOf(figure) case final portrait?) {
+      return AnimalPortraitDisc(portrait, size: size);
+    }
     final (:ground, :ink) = colorsOf(figure);
     return Container(
       width: size,

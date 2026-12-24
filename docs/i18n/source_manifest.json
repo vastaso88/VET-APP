@@ -738,21 +738,21 @@
     }
   },
   "ui:authHubTitle": {
-    "source": "eb9a8b721bda132bb16037cdd3810b80aba51b39f2416f7c8c0473a0586046c3",
+    "source": "8e908af5cd378746242e101a11df291e4e5169297879b46044ffc64859d30417",
     "targets": {
-      "en": "f457c995e279af84027fc8e876172cedf42219f547f361ea79213301ee53ea09",
-      "es": "b7c848bd337912a816b8fdb4f379f30b959905d1ac7c306f5e51327601c7040c",
-      "de": "14b654ff3a10f4f24b3e1f63b4a900aaa60bfecdf1481eba83c68b844cbc046f",
-      "fr": "294adec69bd795a6613c8ba07662887671189fe48adbebeb75fc26a20e0a8382"
+      "en": "909ea401e09c0203a44d93475aba47057ba747b265475194ce50cc6369f20851",
+      "es": "8e20b8d21ef49613be22b22cdb1e1b71c60b44f79729f774e19b5545bc6cfaa7",
+      "de": "f1481448a8e53b9cce5d2c5b68cd0b64a2b0a73db6ac90a27bb4863e73887618",
+      "fr": "9bc1e04cc68004906589e1635bac77eef23dbac2e0cb8bc3ac1a6a0435da5246"
     }
   },
   "ui:authHubCreateAccount": {
-    "source": "bcfcb997a25f7d7cd629c9cf9a1b55617fab8da9a544851db1c9839b5bf2ec03",
+    "source": "581173eeb41c8bd2d034ce8d7a8995d5cbec107468944dc42a782d87de584e77",
     "targets": {
-      "en": "32d02200d83bba075e5221a68869257c13c6e13d62821d620a129e0b431dc677",
-      "es": "64307f729f6386daaed293780112c1dd175249e14a6834e49eaae956688079f9",
-      "de": "d24c58c701971c19d1438f84fa5f833654c08f98cc998c107e4c35ed4e6a1efe",
-      "fr": "0264d48f68d21a0ccd53ac62562379c0215bd55b0d860cbdfcdb7292e894c98e"
+      "en": "e63588a861737d6737751764f997ef3770b6d33efb2d75919eba22a21ea5f09a",
+      "es": "3a1c9fae7e85f0645dc53024aaf37d27afc240363ad41f0b7164d0fe108d6d5f",
+      "de": "f0f5d387654138a945471b44bb977c7079499885e68ffe1cf5b4b241088e053c",
+      "fr": "8f9ece5c1736f0a7b2ff9c7d28f9cbb5c6ad170edf5fecabd67affa8da3f3064"
     }
   },
   "ui:authDeviceLimitNotice": {
@@ -5760,12 +5760,12 @@
     }
   },
   "ui:petsListEmptySubtitle": {
-    "source": "4d5e2569adb824c563bfcb67b902d0b24417e979027f1c60d541f70f8e952566",
+    "source": "cc6f5d646606ae8bf81525dfee46d73148fc28c3c721ea42414acebe0189dc4d",
     "targets": {
-      "en": "881018b1c55a62e8b7e74a846d1b3d59ad9453fc9b2b7cb54c1b0ef60b807952",
-      "es": "7e7967f46a258d395135b537bee2c86d47461d5223b3386331fa214cf35f4c18",
-      "de": "de088115516080eb12aec88ee76d65cd23d97dd9b5bbcfa246aacb7dbdd02ec3",
-      "fr": "6f94f08e0ff27e43b8302135700d5c0ac558ea60c45f0ea02ee1cfb9458ee55a"
+      "en": "5f5f9b3b7ced20167539227627bf1a451dfab4e858c7ae6c109f26314a4aae3e",
+      "es": "2129f8027f5540f43e33d19f094f1d04abdbd1cd0d5a9ebdc37dadc4094d42c7",
+      "de": "bb79b2d24ca6655d43813e77cf151b747b1b933cb61fbb5ba018fb7234f2bbb0",
+      "fr": "f053faae42a4e9d9450dd25631f8cfbce9bfc9e2e62b12347241e5f46a95b689"
     }
   },
   "ui:petsListEmptyAction": {
@@ -8064,12 +8064,12 @@
     }
   },
   "ui:eventsSuggestIntro": {
-    "source": "938dd35f82330cfa08b64e05d12fc124aa28c5119422273cf39cf0836d124c4f",
+    "source": "a07c9ba4d7bb13bc9c7785d7484b4df5a1e9dccc6d4936d2e26fd19f5b318109",
     "targets": {
-      "en": "d9e6c2fe0ba2d91b55ff2d630e63ec6489ec715bc796816e3a1b37950c613daa",
-      "es": "8d27143c52c564288844b3e9070c67889c7e3e04adecef40bcac0c94537d732f",
-      "de": "9cd71b720c2b5f3536c3f5064ae32b3051b77fb56602fdfd3b06258fd8d2f0b8",
-      "fr": "89dd9137ed868b1da6e4b6c15eebe8b40187cfab28e11a429bc02fea26048be7"
+      "en": "d4323e84a1f9f3370f0efd0d1920a99d687e3c4d643784f0d7fecc38fc62f235",
+      "es": "b183b412660528ae9d85f3a886ffa00501d8b4e45e21b15b6a42f5163ddf3dd4",
+      "de": "aa6e78d106cfe24c6c555dd935305bb3ac1c044dd296455ad257e79ddb0b803a",
+      "fr": "d289d77324d676ffa800a14b76cec4a9fa4ce7a4605caaa906ca3521b979dc0d"
     }
   },
   "ui:eventsSuggestPrivacy": {
@@ -9252,12 +9252,12 @@
     }
   },
   "ui:remindersEmptyBody": {
-    "source": "cbe48b960b1365c21c497fa767fd67b885171de9ee793f54802cac3c4d0907d4",
+    "source": "40ba51a8ef43783383697806a5092ed5effb284204a298bf37686aa40f767aac",
     "targets": {
-      "en": "12a2718c8ae64ae779ee91873364bb0ae3ee146d0081a4718f27eb26c5a4a069",
-      "es": "60c999bf1dad650c6b25655291951c6a59857facf56502753390e9c49518b9a6",
-      "de": "781ae51ccf34d3b3834a8ed7d6fe7fe4a82b1c7027f53766bebfaab5b46c833c",
-      "fr": "fe9466c1f2ff3abf0906f7745f535e43c745a465c523ced4dbd61876c213b4e6"
+      "en": "f3fc8c1884c66e6f1f055b95dcf847dea3f474dc3a3c9eeeb703b35fd37f3aca",
+      "es": "e0fb92396c10260bf11210ef65c730a9ace92afca2e69365b0d1c08efb6539a3",
+      "de": "f03ea301784e903dbbceab4db81ce1877a76601e86df0a06648737a3feb8022f",
+      "fr": "2b7838a884a87cf18d3bfe8d4b7c65baf3a094a43be023d964e09855e5fd366d"
     }
   },
   "ui:remindersNoMatchForFilters": {
@@ -9315,12 +9315,12 @@
     }
   },
   "ui:remindersNothingThisDay": {
-    "source": "8b3abce07059ef7ddb837a35b8e1028ceccf82e69db9396b635048e791b9701f",
+    "source": "ab456d9a34ee58835a533288bccb4c38093ebdc59143b104c6725b7a163a827d",
     "targets": {
-      "en": "cdd4ae3e820c027fdb90e2759a9d8f9e6d0f07fdb4090674fedf8a74173a89c3",
-      "es": "ea6890287ac4015e3c02b7026a2fc7725546b94e8d038a966275efcb69fc38e1",
-      "de": "1cf0da65da60541b5033ad831a4c76ae80a7d87d7514f50ec9e869760fcd1b45",
-      "fr": "898bbccdd9243f446dfa3ebca1e9694f91e31cc90caffb36d4719a20e14e63af"
+      "en": "f44e1cc0f7cd62100f41c3e6a707851fb7f84bda7a905c8d8299d7bad6e970e9",
+      "es": "80eb52574d344bb2f429b3984f1d69093c2e3aff557881fa2157e20de9865b42",
+      "de": "e8b914ec144b5016532b6fe174aa5b2806325b4c7c678575138b40c778edff45",
+      "fr": "7126d8d1d5e1d73bfdff560ff961e9964ba9e2d6cdc2086cc37c49bee3a2b694"
     }
   },
   "ui:remindersTodayCapitalized": {
@@ -9531,12 +9531,12 @@
     }
   },
   "ui:remindersNoDoseTimesNote": {
-    "source": "c33581153bb28eb75de5bfedf3c4ef3cb7a97419069a42b7f4d6a59d2fc9a3fb",
+    "source": "85c2bb387523d0711058a52157577022fdd053ae4da924b5f063ec876ade1adc",
     "targets": {
-      "en": "b8ed630f218e7bcfa9b17bcc0322d181cb0614b39622bc4677f231cb7e2e3b5d",
-      "es": "f2f2634828a92d4aeafb4e0d8fded03a7a24e77430b2640b33369c41089b5b8b",
-      "de": "e1ae824cf756b6aa6d4927a45de989d397e244c3dc311e406e987d04ae3b74c5",
-      "fr": "0fa016334e8ea315bda35f74276edfac6766b972597ec12840ca2f84989c5de5"
+      "en": "e2d5360b777553ade3064d472c735080e128283cdb36bce0429a1a9be9ad58b2",
+      "es": "cbca18fb597f3fc8642258484e8d196263329333e99b8755d55fd7b5861cfaf4",
+      "de": "9dc4a0ad82c5436ff4410ae812e117cbd75d7a0868c254400ea784e49e7a4613",
+      "fr": "a0f3e71b8c5c73e3a0d0de5b3e71e1f75402c2a073df0c151e586526dd79827e"
     }
   },
   "ui:remindersFormNote": {
@@ -10467,12 +10467,12 @@
     }
   },
   "ui:settingsDataSourcesTitle": {
-    "source": "cdd61b26568780eec749ef08175ab2eea07b1e2ef0fd7c4aeb995ce35af77ac3",
+    "source": "7d0e1411bd416943dc03ce73cc5139277334c7329aaa31b96cfab29accd68591",
     "targets": {
-      "en": "a12713b32f7e98399b465517da1152de02f15f789f44458352274cb8837427bd",
-      "es": "e262433f5bc2bd9941e60fba412180b9663d107aa003cfa27c68f01907b509c1",
-      "de": "c00fbe6f44d79ea37a44e93e9adf4b61fd22e757ba94a14598203a06f16779df",
-      "fr": "2acadd33db028bd3ca0cea771920608ccab66fed2b8a5eb3016ca64c3180bba8"
+      "en": "f57b45e11ec6bf3cd7fced3b0c66c08374a6f14f52dd486e8f2f55d4316003e0",
+      "es": "b8a95651b4aca4abeed1e0b847a7660ac457ca04952556c38519b05f67c4b1d5",
+      "de": "8d419893cc35414b7e6b96119c0035f888270dcb2c95f694a5760ba08cd91a84",
+      "fr": "67a1bd892c45edc829371306b88746e6a37f3522006cd21f53fe435901ed187b"
     }
   },
   "ui:settingsDataSourcesSubtitle": {
@@ -21462,6 +21462,51 @@
       "es": "33c170116ec7e8091611d4de67a5c551f927d941d20076880f0e3dbeb8672fec",
       "de": "226a43ab4c344aa1f2ab83b6214ce62cde829fcc1734006a9961fc8e62f8cf47",
       "fr": "90f961a033ed8db652357869406edf4f699bed86d131165b65e08e2d392f939d"
+    }
+  },
+  "ui:homeNextTitle": {
+    "source": "51e64fc2d3fe3d563b7e3fbb006533b377c5c95401b3b8fd4b9d2058df53bd28",
+    "targets": {
+      "en": "9a8bb238dc855a1c76baa30a147707c5b5b7694f779cc96228b3da99468efec8",
+      "es": "5aecb1133c234107021c6f882c6753e6eefd25f004b92a46e47de466a7082017",
+      "de": "972a6c6c62b1efef4fed53088cbb13cdfc626fdfd9942474e13ed5f1516af7e1",
+      "fr": "c84dbc385ed071ddd5677f983d1c151339b28d37bb1aed9db4d937b953012429"
+    }
+  },
+  "ui:homeTodayDoneOf": {
+    "source": "72a313ea689c3bc109b454f4b2daa8a95c56d93bdf62fc7a7118dfc48b5261b8",
+    "targets": {
+      "en": "72543425dccf6c6adb9052c9b2e7bb85edfbc724f713bc7d6da881310573cede",
+      "es": "96798605ba33e239f6cc058638cda1b5a50a0cecc7408825e490a646495d3f58",
+      "de": "1077f4e86fb14f0657c0ad2a16bbde4d5b529a8b9658bc53c15a2b4d0237efd7",
+      "fr": "4849025bf0dcb473655c17d9c85ddb19135252efa660101ea18f68288139f179"
+    }
+  },
+  "ui:remindersAddOnDay": {
+    "source": "40d3bd73b51aa0185e0f14553c9c217e7c0bb8da87ca3187dfaf9e522a9ef9a7",
+    "targets": {
+      "en": "1d7f4e838c1eab1de2e0112afdc08268cc957d11e0e554d94ed42f90fd98ad87",
+      "es": "ec2a87b869d3c0e38b84b0336c4eba838d209b669f2f90701f365f5acb35699e",
+      "de": "2f3c1cf637e8066b09f9273466f0c1cb4f7b46635cee605bb6a942a08e983c93",
+      "fr": "e84af454e8c43cb7b4e4c9f3fa7325b5fdba9cb0b96644e6861b67687708bcec"
+    }
+  },
+  "ui:settingsFestiveBackgrounds": {
+    "source": "87954858c8080305e53f185cb5549953d0b185f074e4db13476828996e896ac1",
+    "targets": {
+      "en": "8b6f1ca55ca248ca2a745cc9715f0645c17f2fbca5101bd6317e650d9c4276b6",
+      "es": "c0331c1fbb014796d85e9195593fdbcec2da8c51404290919077a66a031fb551",
+      "de": "463f5eaa86f48c87d384c6b164dd8fb0b385cc32811f2010fb0dcdfb42d7917d",
+      "fr": "c80c821d4d5c4429d4a1364ea5041af4119f65fcee2c2016a5efdcd6544524e6"
+    }
+  },
+  "ui:storeBillingYearlySaving": {
+    "source": "00dc15cdf2679f6be2c7335ca10df32fb80d3e1128e7a9b5285ecaddbb15c489",
+    "targets": {
+      "en": "5f6a4c9e0df43b726cea98d19b9106d85e6affdd3d5869b06fe17e57fd0d8edc",
+      "es": "fd9ce29d297be77c6088b48297a80c70aeff7da2a60674b6ab26c705dd46ef0e",
+      "de": "742f44f74ba2a0d85b0704371fd6e0f748c4bb7b8771eb3708559371d5e5a46c",
+      "fr": "439b5db12f47523771c06c799d9af13b5c3c840036a23105775ec54b9fdfb650"
     }
   }
 }

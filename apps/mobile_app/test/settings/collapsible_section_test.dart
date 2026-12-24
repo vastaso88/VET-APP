@@ -32,11 +32,11 @@ void main() {
     expect(find.text('body-a').hitTestable(), findsNothing);
     expect(find.text('body-b').hitTestable(), findsNothing);
 
-    await tester.tap(find.text('A'));
+    await tester.tap(find.text('a'));
     await tester.pumpAndSettle();
     expect(find.text('body-a').hitTestable(), findsOneWidget);
 
-    await tester.tap(find.text('B'));
+    await tester.tap(find.text('b'));
     await tester.pumpAndSettle();
     expect(find.text('body-b').hitTestable(), findsOneWidget);
     expect(find.text('body-a').hitTestable(), findsNothing);

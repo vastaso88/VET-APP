@@ -7,7 +7,7 @@ import 'package:vet_app_mobile/features/settings/presentation/sources_and_licenc
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 /// Settings → Info → «Fonti e licenze» (docs/compliance/20 §4.5): beside
-/// «Fonti dati», hidden until the site page is online.
+/// «Fonti dei luoghi», hidden until the site page is online.
 Future<void> _openInfo(WidgetTester tester, {required bool show}) async {
   tester.view.physicalSize = const Size(900, 6000);
   tester.view.devicePixelRatio = 1;
@@ -19,7 +19,7 @@ Future<void> _openInfo(WidgetTester tester, {required bool show}) async {
     home: SettingsPage(showSourcesAndLicences: show),
   ));
   await tester.pump(const Duration(milliseconds: 300));
-  await tester.tap(find.text('INFO'));
+  await tester.tap(find.text('Info'));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   await tester.pump(const Duration(seconds: 1));
@@ -37,18 +37,18 @@ void main() {
     );
   });
 
-  testWidgets('with the page online the entry sits under «Fonti dati»', (tester) async {
+  testWidgets('with the page online the entry sits under «Fonti dei luoghi»', (tester) async {
     await _openInfo(tester, show: true);
 
     expect(find.text('Fonti e licenze'), findsOneWidget);
-    final dataSources = tester.getTopLeft(find.text('Fonti dati')).dy;
+    final dataSources = tester.getTopLeft(find.text('Fonti dei luoghi')).dy;
     expect(tester.getTopLeft(find.text('Fonti e licenze')).dy, greaterThan(dataSources));
   });
 
   testWidgets('before the page is online there is no entry', (tester) async {
     await _openInfo(tester, show: false);
 
-    expect(find.text('Fonti dati'), findsOneWidget);
+    expect(find.text('Fonti dei luoghi'), findsOneWidget);
     expect(find.text('Fonti e licenze'), findsNothing);
   });
 

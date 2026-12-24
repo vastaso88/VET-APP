@@ -58,11 +58,14 @@ const _fixedColours = <String, Map<String, String>>{
   },
   // The brand ground: the quokka is always paper on petrol.
   r'AppColors\.brand(Deep|Paper)\b': {
+    'lib/features/auth/presentation/pages/auth_placeholder_page.dart': 'first page, on the petrol of the splash',
+    'lib/features/auth/presentation/widgets/auth_widgets.dart': 'the same petrol over the access forms',
+    'lib/features/language/presentation/widgets/language_selector.dart': 'paper on that petrol',
     'lib/app/splash/splash_page.dart': 'opening screen, same as the native splash',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',
-    'lib/features/home/presentation/widgets/home_header_band.dart': "Home's petrol header band",
-    'lib/app/shell/home_shell_page.dart': "status bar strip over Home's header band",
+    'lib/features/home/presentation/widgets/home_ask_quokka_band.dart': 'paper on the petrol pill',
     'lib/shared/widgets/pet_loader.dart': 'petrol animal on a light disc over a dark ground',
+    'lib/design_system/island/quokka_face.dart': 'the quokka keeps its two colours',
   },
   // What is drawn on the map tiles, which stay light in both themes.
   r'AppColors\.map\b': {

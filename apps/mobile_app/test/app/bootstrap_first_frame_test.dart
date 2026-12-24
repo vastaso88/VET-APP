@@ -13,6 +13,7 @@ const _localStepsBeforeFirstFrame = {
   'CrashReporting.instance.initialize', // saved consent + SDK start, no request
   'UnitSettingsStore.instance.ensureLoaded',
   'LanguageStore.instance.ensureLoaded', // device preference only
+  'FestiveBackgroundsStore.instance.ensureLoaded', // device preference only
   'SystemChrome.setPreferredOrientations',
   'Supabase.initialize', // restores the session from disk
   'RememberMeStore.read',

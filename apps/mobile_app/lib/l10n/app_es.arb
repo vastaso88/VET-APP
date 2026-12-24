@@ -99,8 +99,8 @@
   "authLegalReadFullText": "Lee el texto completo",
   "authLegalReadFullTextError": "No pude abrir la página. Inténtalo más tarde.",
   "authLegalPreparingNotice": "La política de privacidad completa se está ultimando y estará disponible aquí pronto, con opción de descarga. Mientras tanto, en resumen: una parte de tus datos (preguntas y texto de los documentos adjuntos) se envía a proveedores de inteligencia artificial que tratan los datos en Estados Unidos. Puedes pedir acceso, corrección, eliminación o una copia de tus datos desde Ajustes → Contáctanos, descargarlos desde Ajustes → Cuenta → Descargar mis datos o eliminar tu cuenta. También puedes presentar una reclamación ante la autoridad de protección de datos de tu país (en Italia, el Garante).",
-  "authHubTitle": "Quokka: entiende a tu animal",
-  "authHubCreateAccount": "Nueva cuenta",
+  "authHubTitle": "Entiende a tu animal",
+  "authHubCreateAccount": "Crear cuenta",
   "authDeviceLimitNotice": "Se ha cerrado tu sesión en este dispositivo: tu cuenta se abrió en otro dispositivo y tu plan admite un número limitado de dispositivos. Puedes volver a iniciar sesión cuando quieras.",
   "authErrorEmailExists": "Ya existe una cuenta con este correo. Intenta iniciar sesión.",
   "authErrorWeakPassword": "La contraseña es demasiado débil: usa al menos 6 caracteres, preferiblemente con números o mayúsculas.",
@@ -1019,21 +1019,7 @@
   "medicalUploadSaveLocalOnly": "Guardar solo en el teléfono",
   "homeGreeting": "Buenos días",
   "homeAskQuokka": "Pregunta a Quokka",
-  "homeAgendaTitle": "Tu calendario",
-  "homeAgendaLoadingSubtitle": "Actividades puntuales y recurrentes para todos los animales.",
-  "homeAgendaSummary": "{count, plural, =0{Ninguna actividad en los próximos {days} días} =1{1 actividad en los próximos {days} días} other{{count} actividades en los próximos {days} días}}",
-  "@homeAgendaSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "homeNewsTitle": "Curiosidades para tus animales",
-  "homeNewsSubtitle": "Noticias del mundo de las mascotas seleccionadas para ti.",
   "homeNewsUnavailable": "Las noticias no están disponibles ahora. Inténtalo más tarde.",
   "homeNewsMore": "Descubrir más noticias",
   "homeTodayLine": "{count, plural, =0{Hoy no hay nada en el calendario} =1{Hoy: 1 cosa por hacer} other{Hoy: {count} cosas por hacer}}",
@@ -1045,6 +1031,18 @@
     }
   },
   "homeTodayAllDone": "Hoy: todo hecho",
+  "homeNextTitle": "Próximo",
+  "homeTodayDoneOf": "{done} de {total} hechas",
+  "@homeTodayDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "homeNowTitle": "Ahora",
   "homeOverdueLabel": "Atrasado",
   "homeGreetingEvening": "Buenas tardes",
@@ -1123,14 +1121,6 @@
   },
   "petsAgeYears": "{count, plural, =1{1 año} other{{count} años}}",
   "@petsAgeYears": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "petsProfilesCount": "{count, plural, =1{1 perfil} other{{count} perfiles}}",
-  "@petsProfilesCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1449,7 +1439,7 @@
   "petsListTitle": "Animales",
   "petsListErrorDefault": "Ahora mismo no se pueden cargar los perfiles de mascotas.",
   "petsListEmptyTitle": "Aún no hay mascotas",
-  "petsListEmptySubtitle": "Crea el primer perfil: cuanto más completo, mejores serán mis respuestas.",
+  "petsListEmptySubtitle": "Crea el primer perfil.",
   "petsListEmptyAction": "Crear mascota",
   "petsListFilterEmpty": "Ninguna mascota coincide con este filtro.",
   "petsMemoriesRemoveTitle": "¿Eliminar para siempre el recuerdo de {name}?",
@@ -2406,7 +2396,7 @@
   },
   "eventsSuggestAction": "Sugerir un evento",
   "eventsSuggestTitle": "Sugerir un evento",
-  "eventsSuggestIntro": "¿Conoces una feria o un evento para mascotas que no aparece aquí? Completa los datos: lo comprobamos en el sitio del organizador antes de publicarlo.",
+  "eventsSuggestIntro": "Lo comprobamos antes de publicarlo.",
   "eventsSuggestPrivacy": "Escribe solo información sobre el evento: sin nombres de personas, correos ni teléfonos.",
   "eventsSuggestFieldTitle": "Nombre del evento",
   "eventsSuggestFieldType": "Tipo de evento",
@@ -2488,7 +2478,6 @@
   "localActivitiesKindService": "Servicio",
   "localEventsTitle": "Cerca de mí",
   "localEventsLocating": "Buscando tu ubicación…",
-  "localEventsSearchingAround": "Buscando qué hay cerca. La primera búsqueda en una zona puede tardar hasta un minuto.",
   "localEventsConsentTitle": "¿Usar tu ubicación?",
   "localEventsConsentBody": "Quokka usa la ubicación del teléfono solo mientras utilizas la app para mostrar servicios cercanos. También puedes indicar una dirección.",
   "localEventsConsentChooseAddress": "Elegir una dirección",
@@ -2737,24 +2726,33 @@
     }
   },
   "remindersTitle": "Recordatorios",
-  "remindersSubtitle": "Vacunas, tratamientos y visitas que debes controlar.",
   "remindersChoosePet": "¿Para qué animal?",
   "remindersNeedPetFirst": "Añade primero un animal: cada recordatorio está vinculado a uno de ellos.",
   "remindersLoadingTitle": "Cargando recordatorios",
   "remindersSyncErrorTitle": "No se pudieron sincronizar los recordatorios.",
   "remindersSyncErrorBody": "La fuente de demostración sigue disponible. Reintenta cuando vuelva la conexión.",
   "remindersEmptyLabel": "Sin recordatorios",
-  "remindersEmptyBody": "Crea el primer recordatorio de vacuna o tratamiento para llevarlo todo al día.",
+  "remindersEmptyBody": "Añade la primera vacuna o tratamiento.",
   "remindersNoMatchForFilters": "Ningún recordatorio coincide con estos filtros.",
   "remindersFilterAll": "Todos",
   "remindersFilterEvents": "Eventos",
   "remindersFilterCourses": "Ciclos",
   "remindersViewList": "Lista",
   "remindersViewCalendar": "Calendario",
-  "remindersNothingThisDay": "No hay actividades este día.",
+  "remindersAddOnDay": "{day, select, other{Añadir el {date}}}",
+  "@remindersAddOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersNothingThisDay": "Día libre",
   "remindersTodayCapitalized": "Hoy",
   "remindersEditTitle": "Editar recordatorio",
-  "remindersEditSubtitle": "Actualiza el tipo, la fecha y las notas.",
   "remindersDosePickerHelp": "Hora de la dosis",
   "remindersDateRequired": "Introduce una fecha.",
   "remindersDateInvalid": "Fecha no válida (dd/mm/aaaa).",
@@ -2779,7 +2777,7 @@
   "remindersCourseDuration": "Duración del ciclo",
   "remindersDoseTimes": "Horarios de las dosis",
   "remindersAddDoseTime": "Añadir horario",
-  "remindersNoDoseTimesNote": "Sin horarios, recibes un aviso diario a las 9:00.",
+  "remindersNoDoseTimesNote": "Aviso a las 9:00.",
   "remindersFormNote": "Nota",
   "@remindersFormTitleHintWithPet": {
     "placeholders": {
@@ -2829,15 +2827,12 @@
   "remindersNotFoundBody": "Puede que se haya eliminado o que aún no esté sincronizado.",
   "remindersBackToList": "Volver a la lista",
   "remindersDetailTitle": "Detalle del recordatorio",
-  "remindersDetailSubtitle": "Tipo, fecha y nota del recordatorio.",
-  "remindersNoNote": "No se han añadido notas.",
   "remindersSummaryTitle": "Resumen del recordatorio",
   "remindersSummaryPet": "Animal",
   "remindersSummaryStatus": "Estado",
   "remindersDeleteButton": "Eliminar recordatorio",
   "remindersCreateTitle": "Crear recordatorio",
   "remindersCreateTitleForPet": "Nuevo recordatorio para {petName}",
-  "remindersCreateSubtitle": "Elige el tipo, la fecha y los detalles.",
   "@remindersCreateTitleForPet": {
     "placeholders": {
       "petName": {
@@ -2859,7 +2854,6 @@
       }
     }
   },
-  "settingsUnitLitersName": "Litros",
   "settingsTextSizeSmall": "Pequeño",
   "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Grande",
@@ -2890,6 +2884,7 @@
   "settingsLayoutChatTextSizeTitle": "Tamaño del texto del chat",
   "settingsLayoutChatTextSizePreview": "Así se verán los mensajes del chat.",
   "settingsLayoutUnitsTitle": "Unidad de medida",
+  "settingsFestiveBackgrounds": "Fondos de las fiestas",
   "settingsSectionPhotosVideos": "Fotos y vídeos",
   "settingsGallerySaveTitle": "Guardar fotos en la galería",
   "settingsGallerySaveSubtitle": "Copia fotos y vídeos en el álbum «Quokka».",
@@ -2946,8 +2941,7 @@
   "settingsRateAppThanks": "¡Gracias por tu apoyo! ⭐",
   "settingsSectionInfo": "Información",
   "settingsSourcesLicencesTitle": "Fuentes y licencias",
-  "settingsDataSourcesTitle": "Fuentes de datos",
-  "settingsDataSourcesSubtitle": "De dónde procede la información de los lugares del radar",
+  "settingsDataSourcesTitle": "Fuentes de los lugares",
   "settingsAppVersion": "Versión de la app",
   "settingsSectionAccount": "Cuenta",
   "settingsLogout": "Cerrar sesión",
@@ -4053,7 +4047,6 @@
       }
     }
   },
-  "medEmptyVisitAction": "Añade la primera visita",
   "medEmptyExamTitle": "Ninguna prueba registrada",
   "medEmptyExamBody": "Sube las pruebas de {petName}.",
   "@medEmptyExamBody": {
@@ -4063,7 +4056,6 @@
       }
     }
   },
-  "medEmptyExamAction": "Añade la primera prueba",
   "medEmptyVaccineTitle": "Ninguna vacuna registrada",
   "medEmptyVaccineBody": "Añade las vacunas de {petName}.",
   "@medEmptyVaccineBody": {
@@ -4073,7 +4065,6 @@
       }
     }
   },
-  "medEmptyVaccineAction": "Añade la primera vacuna",
   "medEmptyTherapyTitle": "Ningún tratamiento registrado",
   "medEmptyTherapyBody": "Anota los tratamientos de {petName}.",
   "@medEmptyTherapyBody": {
@@ -4083,7 +4074,6 @@
       }
     }
   },
-  "medEmptyTherapyAction": "Añade el primer tratamiento",
   "medEmptyDocumentTitle": "Ningún documento subido",
   "medEmptyDocumentBody": "Sube los documentos de {petName}.",
   "@medEmptyDocumentBody": {
@@ -4093,7 +4083,6 @@
       }
     }
   },
-  "medEmptyDocumentAction": "Añade el primer documento",
   "medEmptyConditionTitle": "Ninguna patología registrada",
   "medEmptyConditionBody": "Anota las enfermedades de {petName}.",
   "@medEmptyConditionBody": {
@@ -4103,7 +4092,6 @@
       }
     }
   },
-  "medEmptyConditionAction": "Añade la primera patología",
   "medFieldTitle": "Título",
   "medFieldCategory": "Categoría",
   "medFieldType": "Tipo",
@@ -4558,6 +4546,14 @@
   "storeBillingPaymentIssue": "Problema de pago: actualiza el método de pago en la tienda",
   "storeBillingTrialDaysLeft": "Prueba gratuita: quedan {days} días",
   "storeBillingPricesFromStore": "Los precios, la moneda y los impuestos son los que indica la tienda para tu país. La suscripción se renueva automáticamente hasta que la canceles en la tienda.",
+  "storeBillingYearlySaving": "Ahorras un {percent}% frente al mensual",
+  "@storeBillingYearlySaving": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "renewMonthly": "{price} al mes (impuestos según la tienda de tu país). El plan se renueva automáticamente cada mes, el {date}, hasta que lo canceles.",
   "renewYearly": "{price} al año (impuestos según la tienda de tu país). El plan se renueva automáticamente cada año, el {date}, hasta que lo canceles.",
   "renewCancelLine": "Puedes cancelar cuando quieras en Ajustes → Suscripción y pagos o en la tienda, y usas el plan hasta el final del periodo ya pagado. El pago y la renovación los gestiona {store}.",

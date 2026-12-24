@@ -128,7 +128,7 @@ void main() {
   });
 
   group('MinTapTarget', () {
-    testWidgets('a filter pill answers to a tap 6 px under its drawn edge', (tester) async {
+    testWidgets('a filter pill answers to a tap at the edge of its 48 px', (tester) async {
       var taps = 0;
       await tester.pumpWidget(_app(SizedBox(
         height: 48,
@@ -139,14 +139,14 @@ void main() {
           ],
         ),
       )));
-      final chip = tester.getRect(find.byType(Container).last);
-      expect(chip.height, lessThan(40), reason: 'the pill keeps its look');
+      final chip = tester.getRect(find.byType(InkWell));
+      expect(chip.height, lessThan(48), reason: 'the pill keeps its look');
       expect(tester.getSize(find.byType(MinTapTarget)).height, 48);
 
       await tester.tapAt(chip.center);
       await tester.pump();
       expect(taps, 1);
-      await tester.tapAt(Offset(chip.center.dx, chip.bottom + 6));
+      await tester.tapAt(Offset(chip.center.dx, chip.bottom + 1));
       await tester.pump();
       expect(taps, 2, reason: 'the margin around the pill counts too');
     });

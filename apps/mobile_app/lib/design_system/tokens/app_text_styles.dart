@@ -39,16 +39,16 @@ class AppTextStyles {
   static TextStyle get body => TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.5,
-        fontWeight: FontWeight.w400,
+        height: 1.45,
+        fontWeight: FontWeight.w500,
         color: AppColors.secondaryText,
       );
 
   static TextStyle get bodySmall => TextStyle(
         fontFamily: sans,
         fontSize: 14,
-        height: 1.45,
-        fontWeight: FontWeight.w400,
+        height: 1.4,
+        fontWeight: FontWeight.w500,
         color: AppColors.secondaryText,
       );
 
@@ -67,7 +67,18 @@ class AppTextStyles {
         fontFamily: sans,
         fontSize: 16,
         height: 1.2,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.15,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0,
+      );
+
+  /// The small capitals over a block («PROSSIMO · 18:30», the groups of a list).
+  /// Write the text already in capitals (toUpperCase, as the drawings do).
+  static TextStyle get label => TextStyle(
+        fontFamily: sans,
+        fontSize: 14,
+        height: 1.3,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1.2,
+        color: AppColors.text,
       );
 }

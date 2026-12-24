@@ -20,7 +20,6 @@ import '../widgets/reminder_category_picker.dart';
 import '../../../../../l10n/date_formats.dart';
 import 'clock_time_picker.dart';
 import 'reminder_page_parts.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
 
 /// Shared create/edit form: a required kind selector (spot/recurring/
@@ -318,7 +317,7 @@ class _ReminderFormState extends State<ReminderForm> {
       // Mirrors the pet form: a date typo shows its error as soon as the
       // owner types it, not only after they hit Salva.
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: AppCard(
+      child: SizedBox(
         width: double.infinity,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,10 +507,10 @@ class _ReminderFormState extends State<ReminderForm> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                    child: FilledButton(
+                FilledButton(
                         onPressed: _saving ? null : _save,
                         child: _saving
                             ? Row(
@@ -530,12 +529,9 @@ class _ReminderFormState extends State<ReminderForm> {
                                   ),
                                 ],
                               )
-                            : Text(context.l10n.commonSave))),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: OutlinedButton(
-                      onPressed: widget.onCancel, child: Text(context.l10n.commonCancel)),
-                ),
+                            : Text(context.l10n.commonSave)),
+                const SizedBox(height: AppSpacing.sm),
+                TextButton(onPressed: widget.onCancel, child: Text(context.l10n.commonCancel)),
               ],
             ),
           ],
@@ -610,10 +606,8 @@ class _KindOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          border: Border.all(
-              color: selected ? AppColors.primary : AppColors.borderStrong),
+          color: selected ? AppColors.primary : AppColors.secondarySoft,
+          borderRadius: BorderRadius.circular(AppRadii.large),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

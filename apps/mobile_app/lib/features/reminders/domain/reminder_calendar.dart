@@ -219,26 +219,3 @@ class DayMark extends StatelessWidget {
     );
   }
 }
-
-/// The same mark next to the animal's name (a filter, a legend).
-class PetInitialMark extends StatelessWidget {
-  const PetInitialMark({super.key, required this.pet});
-
-  final PetProfile pet;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = pet.name.trim();
-    return ExcludeSemantics(
-      child: DayMark(
-        markers: [
-          DayMarker(
-            color: pet.identityColor,
-            shape: MarkerShape.dot,
-            initial: name.isEmpty ? '' : name.characters.first.toUpperCase(),
-          ),
-        ],
-      ),
-    );
-  }
-}

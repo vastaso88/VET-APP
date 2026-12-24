@@ -33,17 +33,17 @@ class AiDisclosureBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.info.withValues(alpha: 0.14),
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(AppRadii.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.auto_awesome_rounded, size: 12, color: AppColors.info),
+          Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.secondaryText),
           const SizedBox(width: AppSpacing.xs),
           Text(
             _label(context.l10n),
-            style: AppTextStyles.caption.copyWith(color: AppColors.info),
+            style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
           ),
         ],
       ),

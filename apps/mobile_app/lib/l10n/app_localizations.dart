@@ -641,13 +641,13 @@ abstract class AppLocalizations {
   /// No description provided for @authHubTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quokka: capire il tuo animale'**
+  /// **'Capire il tuo animale'**
   String get authHubTitle;
 
   /// No description provided for @authHubCreateAccount.
   ///
   /// In it, this message translates to:
-  /// **'Nuovo account'**
+  /// **'Crea account'**
   String get authHubCreateAccount;
 
   /// No description provided for @authDeviceLimitNotice.
@@ -3116,35 +3116,11 @@ abstract class AppLocalizations {
   /// **'Chiedi a Quokka'**
   String get homeAskQuokka;
 
-  /// No description provided for @homeAgendaTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Il tuo calendario'**
-  String get homeAgendaTitle;
-
-  /// No description provided for @homeAgendaLoadingSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Spot e cicli, per tutti gli animali.'**
-  String get homeAgendaLoadingSubtitle;
-
-  /// No description provided for @homeAgendaSummary.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =0{Nessuna attività nei prossimi {days} giorni} =1{1 attività nei prossimi {days} giorni} other{{count} attività nei prossimi {days} giorni}}'**
-  String homeAgendaSummary(int count, int days);
-
   /// No description provided for @homeNewsTitle.
   ///
   /// In it, this message translates to:
   /// **'Curiosità per i tuoi animali'**
   String get homeNewsTitle;
-
-  /// No description provided for @homeNewsSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Notizie dal mondo dei pet selezionate per te.'**
-  String get homeNewsSubtitle;
 
   /// No description provided for @homeNewsUnavailable.
   ///
@@ -3169,6 +3145,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Oggi: tutto fatto'**
   String get homeTodayAllDone;
+
+  /// No description provided for @homeNextTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo'**
+  String get homeNextTitle;
+
+  /// No description provided for @homeTodayDoneOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} fatte'**
+  String homeTodayDoneOf(int done, int total);
 
   /// No description provided for @homeNowTitle.
   ///
@@ -3343,12 +3331,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 anno} other{{count} anni}}'**
   String petsAgeYears(int count);
-
-  /// No description provided for @petsProfilesCount.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =1{1 profilo} other{{count} profili}}'**
-  String petsProfilesCount(int count);
 
   /// No description provided for @petsSpeciesCount.
   ///
@@ -4421,7 +4403,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsListEmptySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Crea il primo profilo: più è completo, meglio rispondo.'**
+  /// **'Crea il primo profilo.'**
   String get petsListEmptySubtitle;
 
   /// No description provided for @petsListEmptyAction.
@@ -6341,7 +6323,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventsSuggestIntro.
   ///
   /// In it, this message translates to:
-  /// **'Conosci una fiera o un evento per animali che non trovi qui? Compila i dati: lo controlliamo sul sito dell\'organizzatore prima di pubblicarlo.'**
+  /// **'Lo controlliamo prima di pubblicarlo.'**
   String get eventsSuggestIntro;
 
   /// No description provided for @eventsSuggestPrivacy.
@@ -6703,12 +6685,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cerco la tua posizione…'**
   String get localEventsLocating;
-
-  /// No description provided for @localEventsSearchingAround.
-  ///
-  /// In it, this message translates to:
-  /// **'Cerco cosa c\'è attorno a te. La prima volta in una zona può richiedere fino a un minuto.'**
-  String get localEventsSearchingAround;
 
   /// No description provided for @localEventsConsentTitle.
   ///
@@ -7166,12 +7142,6 @@ abstract class AppLocalizations {
   /// **'Promemoria'**
   String get remindersTitle;
 
-  /// No description provided for @remindersSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Vaccini, trattamenti e visite da tenere sotto controllo.'**
-  String get remindersSubtitle;
-
   /// No description provided for @remindersChoosePet.
   ///
   /// In it, this message translates to:
@@ -7211,7 +7181,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersEmptyBody.
   ///
   /// In it, this message translates to:
-  /// **'Crea il primo promemoria per vaccino o trattamento e resta in carreggiata.'**
+  /// **'Aggiungi il primo vaccino o trattamento.'**
   String get remindersEmptyBody;
 
   /// No description provided for @remindersNoMatchForFilters.
@@ -7250,10 +7220,16 @@ abstract class AppLocalizations {
   /// **'Calendario'**
   String get remindersViewCalendar;
 
+  /// No description provided for @remindersAddOnDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi {day, select, 8{l\'{date}} 11{l\'{date}} other{il {date}}}'**
+  String remindersAddOnDay(String day, String date);
+
   /// No description provided for @remindersNothingThisDay.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna attività in questo giorno.'**
+  /// **'Giornata libera'**
   String get remindersNothingThisDay;
 
   /// No description provided for @remindersTodayCapitalized.
@@ -7267,12 +7243,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Modifica promemoria'**
   String get remindersEditTitle;
-
-  /// No description provided for @remindersEditSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiorna tipo, data e note.'**
-  String get remindersEditSubtitle;
 
   /// No description provided for @remindersDosePickerHelp.
   ///
@@ -7421,7 +7391,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersNoDoseTimesNote.
   ///
   /// In it, this message translates to:
-  /// **'Senza orari ricevi un avviso al giorno, alle 9:00.'**
+  /// **'Avviso alle 9:00.'**
   String get remindersNoDoseTimesNote;
 
   /// No description provided for @remindersFormNote.
@@ -7574,18 +7544,6 @@ abstract class AppLocalizations {
   /// **'Dettaglio promemoria'**
   String get remindersDetailTitle;
 
-  /// No description provided for @remindersDetailSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Tipo, data e nota del promemoria.'**
-  String get remindersDetailSubtitle;
-
-  /// No description provided for @remindersNoNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessuna nota aggiunta.'**
-  String get remindersNoNote;
-
   /// No description provided for @remindersSummaryTitle.
   ///
   /// In it, this message translates to:
@@ -7621,12 +7579,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nuovo promemoria per {petName}'**
   String remindersCreateTitleForPet(String petName);
-
-  /// No description provided for @remindersCreateSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli il tipo, la data e i dettagli.'**
-  String get remindersCreateSubtitle;
 
   /// No description provided for @settingsUnitSystemMetricLabel.
   ///
@@ -7669,12 +7621,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{liters} litri'**
   String settingsVolumeLiters(int liters);
-
-  /// No description provided for @settingsUnitLitersName.
-  ///
-  /// In it, this message translates to:
-  /// **'litri'**
-  String get settingsUnitLitersName;
 
   /// No description provided for @settingsTextSizeSmall.
   ///
@@ -7813,6 +7759,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Unità di misura'**
   String get settingsLayoutUnitsTitle;
+
+  /// No description provided for @settingsFestiveBackgrounds.
+  ///
+  /// In it, this message translates to:
+  /// **'Sfondi delle feste'**
+  String get settingsFestiveBackgrounds;
 
   /// No description provided for @settingsSectionPhotosVideos.
   ///
@@ -8051,14 +8003,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDataSourcesTitle.
   ///
   /// In it, this message translates to:
-  /// **'Fonti dati'**
+  /// **'Fonti dei luoghi'**
   String get settingsDataSourcesTitle;
-
-  /// No description provided for @settingsDataSourcesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Da dove arrivano i luoghi del radar'**
-  String get settingsDataSourcesSubtitle;
 
   /// No description provided for @settingsAppVersion.
   ///
@@ -11144,12 +11090,6 @@ abstract class AppLocalizations {
   /// **'Aggiungi le visite di {petName}.'**
   String medEmptyVisitBody(String petName);
 
-  /// No description provided for @medEmptyVisitAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi la prima visita'**
-  String get medEmptyVisitAction;
-
   /// No description provided for @medEmptyExamTitle.
   ///
   /// In it, this message translates to:
@@ -11161,12 +11101,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Carica gli esami di {petName}.'**
   String medEmptyExamBody(String petName);
-
-  /// No description provided for @medEmptyExamAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo esame'**
-  String get medEmptyExamAction;
 
   /// No description provided for @medEmptyVaccineTitle.
   ///
@@ -11180,12 +11114,6 @@ abstract class AppLocalizations {
   /// **'Aggiungi i vaccini di {petName}.'**
   String medEmptyVaccineBody(String petName);
 
-  /// No description provided for @medEmptyVaccineAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo vaccino'**
-  String get medEmptyVaccineAction;
-
   /// No description provided for @medEmptyTherapyTitle.
   ///
   /// In it, this message translates to:
@@ -11197,12 +11125,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Annota le terapie di {petName}.'**
   String medEmptyTherapyBody(String petName);
-
-  /// No description provided for @medEmptyTherapyAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi la prima terapia'**
-  String get medEmptyTherapyAction;
 
   /// No description provided for @medEmptyDocumentTitle.
   ///
@@ -11216,12 +11138,6 @@ abstract class AppLocalizations {
   /// **'Carica i documenti di {petName}.'**
   String medEmptyDocumentBody(String petName);
 
-  /// No description provided for @medEmptyDocumentAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo documento'**
-  String get medEmptyDocumentAction;
-
   /// No description provided for @medEmptyConditionTitle.
   ///
   /// In it, this message translates to:
@@ -11233,12 +11149,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Annota le malattie di {petName}.'**
   String medEmptyConditionBody(String petName);
-
-  /// No description provided for @medEmptyConditionAction.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi la prima patologia'**
-  String get medEmptyConditionAction;
 
   /// No description provided for @medFieldTitle.
   ///
@@ -13117,6 +13027,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Prezzi, valuta e imposte sono quelli indicati dallo store per il tuo paese. L\'abbonamento si rinnova automaticamente finché non lo disdici nello store.'**
   String get storeBillingPricesFromStore;
+
+  /// No description provided for @storeBillingYearlySaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Risparmi il {percent}% sul mensile'**
+  String storeBillingYearlySaving(int percent);
 
   /// No description provided for @renewMonthly.
   ///
