@@ -1,6 +1,7 @@
 import '../../../../shared/widgets/short_notice.dart';
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 
@@ -12,6 +13,7 @@ import 'package:latlong2/latlong.dart' as latlong;
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
@@ -348,13 +350,19 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
           builder: (context, _) {
             final walk = _controller.walk;
             final activeSeconds = walk != null ? walkActiveDurationSeconds(walk) : null;
+            final prominentTimer = MediaQuery.sizeOf(context).height >= 650 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 18;
             final showSpinner = _loadingInitialPosition && (walk == null || walk.route.isEmpty);
             return Column(
               children: [
                 Expanded(
                   child: showSpinner
                       ? const Center(child: PetLoader())
-                      : Stack(
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadii.large),
+                            child: Stack(
                           children: [
                             _WalkMap(
                               walk: walk,
@@ -408,6 +416,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                               right: AppSpacing.md,
                               child: FloatingActionButton.small(
                                 heroTag: 'center-on-me',
+                                tooltip: context.l10n.settingsLocationCurrentTitle,
                                 onPressed: _currentPosition == null ? null : _centerOnMe,
                                 backgroundColor: AppColors.surface,
                                 foregroundColor: AppColors.primary,
@@ -416,6 +425,8 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                               ),
                             ),
                           ],
+                            ),
+                          ),
                         ),
                 ),
                 Padding(
@@ -423,19 +434,30 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                   child: Column(
                     children: [
                       if (walk != null)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _StatColumn(
-                              label: context.l10n.walksStatDistance,
-                              value: walkDistanceLabel(walk.distanceMeters),
-                            ),
-                            _StatColumn(
-                              label: context.l10n.walksStatDuration,
-                              value: walkElapsedLabel(activeSeconds!),
-                            ),
-                          ],
-                        ),
+                        if (prominentTimer) ...[
+                          _StatColumn(
+                            label: context.l10n.walksStatDuration,
+                            value: walkElapsedLabel(activeSeconds!),
+                            prominent: true,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          _StatColumn(
+                            label: context.l10n.walksStatDistance,
+                            value: walkDistanceLabel(walk.distanceMeters),
+                          ),
+                        ] else
+                          Row(
+                            children: [
+                              Expanded(child: _StatColumn(
+                                label: context.l10n.walksStatDistance,
+                                value: walkDistanceLabel(walk.distanceMeters),
+                              )),
+                              Expanded(child: _StatColumn(
+                                label: context.l10n.walksStatDuration,
+                                value: walkElapsedLabel(activeSeconds!),
+                              )),
+                            ],
+                          ),
                       if (_locationError != null) ...[
                         const SizedBox(height: AppSpacing.md),
                         Text(
@@ -510,18 +532,21 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
 }
 
 class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value});
+  const _StatColumn({required this.label, required this.value, this.prominent = false});
 
   final String label;
   final String value;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: AppTextStyles.heading),
+        Text(value, textAlign: TextAlign.center, style: prominent
+            ? AppTextStyles.heading.copyWith(fontSize: 36, fontFeatures: const [FontFeature.tabularFigures()])
+            : AppTextStyles.heading),
         const SizedBox(height: 2),
-        Text(label, style: AppTextStyles.caption),
+        Text(label, textAlign: TextAlign.center, style: AppTextStyles.caption),
       ],
     );
   }
