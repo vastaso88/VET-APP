@@ -72,6 +72,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
     super.initState();
     HomeShellNavigation._requests.addListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.addListener(_askAboutTappedReminder);
+    NotificationTaps.instance.pendingPostponeId.addListener(_postponeTappedReminder);
     NotificationTaps.instance.pendingMemory.addListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.addListener(_openTappedCourse);
     // Back from the background: a reminder may have fallen due meanwhile.
@@ -98,6 +99,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         // plugin on its own time: waited for, so it is asked first.
         unawaited(NotificationTaps.instance.launchRead.then((_) {
           if (!mounted) return;
+          _postponeTappedReminder();
           _askAboutTappedReminder();
           _openTappedMemory();
           _openTappedCourse();
@@ -124,6 +126,13 @@ class _HomeShellPageState extends State<HomeShellPage> {
     if (!_ready || !mounted) return;
     final id = NotificationTaps.instance.take();
     if (id != null) unawaited(ReminderCompletionPrompter.instance.promptFor(id));
+  }
+
+  /// The owner tapped «Tra 1 ora» in a reminder's notification.
+  void _postponeTappedReminder() {
+    if (!_ready || !mounted) return;
+    final id = NotificationTaps.instance.takePostpone();
+    if (id != null) unawaited(ReminderCompletionPrompter.instance.postponeOneHour(id));
   }
 
   /// The owner tapped a memory notification (Ricordi): that pet's memorial
@@ -162,6 +171,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   void dispose() {
     HomeShellNavigation._requests.removeListener(_onTabRequested);
     NotificationTaps.instance.pendingReminderId.removeListener(_askAboutTappedReminder);
+    NotificationTaps.instance.pendingPostponeId.removeListener(_postponeTappedReminder);
     NotificationTaps.instance.pendingMemory.removeListener(_openTappedMemory);
     NotificationTaps.instance.pendingCourseId.removeListener(_openTappedCourse);
     _lifecycle?.dispose();

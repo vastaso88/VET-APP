@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One animal: its figure, its name, the walk in progress under the name, and
+     its buttons. The same in the rows of the list and, while it walks, in the
+     whole of the strip. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/walks_widget_face"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerInside" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/walks_widget_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/isola_text"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- A Chronometer, so the time goes on with no updates of the widget. -->
+        <Chronometer
+            android:id="@+id/walks_widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/isola_text"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/walks_widget_walk"
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/dog_walks_widget_walk_cd"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/walks_widget_walk_circle"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+
+        <ImageView
+            android:id="@+id/walks_widget_walk_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/isola_ic_paw" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/walks_widget_reminder"
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/dog_walks_widget_reminder_cd"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/walks_widget_reminder_circle"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+
+        <ImageView
+            android:id="@+id/walks_widget_reminder_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/isola_ic_bell_add" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/walks_widget_pause"
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/dog_walks_widget_pause_cd"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/walks_widget_pause_circle"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+
+        <ImageView
+            android:id="@+id/walks_widget_pause_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/isola_ic_pause" />
+    </FrameLayout>
+</merge>

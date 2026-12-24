@@ -93,9 +93,11 @@
               android:name="flutter_deeplinking_enabled"
               android:value="false"
               />
+            <!-- LAUNCHER, except in the francesco flavor (build.gradle.kts): there the
+                 icon belongs to the aliases of src/francesco/AndroidManifest.xml. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="${mainActivityCategory}"/>
             </intent-filter>
             <!-- Delivers the "Passeggiate" home-screen widget's tap-a-pet click
                  to this Activity instead of a fresh one (see walk_home_widget.dart
@@ -120,6 +122,7 @@
              res/xml/dog_walks_widget_info.xml. -->
         <receiver
             android:name=".DogWalksWidgetProvider"
+            android:label="@string/dog_walks_widget_title"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -127,6 +130,29 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/dog_walks_widget_info" />
+        </receiver>
+        <!-- "Oggi" home-screen widget: the next reminder on the arc of the day.
+             See TodayWidgetProvider.kt and res/xml/today_widget_info.xml. -->
+        <receiver
+            android:name=".TodayWidgetProvider"
+            android:label="@string/today_widget_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_widget_info" />
+        </receiver>
+        <!-- Redraws the widgets when the day changes: an inexact alarm that never
+             wakes the phone, no permission (IslandRefresh.kt). -->
+        <receiver
+            android:name=".IslandRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
         </receiver>
         <!-- flutter_local_notifications: shows the scheduled notifications and
              reschedules them after a reboot or an app update. -->

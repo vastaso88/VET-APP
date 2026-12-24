@@ -1,15 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../../../app/router/app_router.dart';
+import '../../../l10n/l10n.dart';
 import '../../pets/data/pet_demo_store.dart';
 import '../../pets/domain/pet_models.dart';
 import '../application/reminder_completion_service.dart';
 import '../data/reminders_repository.dart';
 import '../domain/memorial_reminders.dart';
 import '../domain/reminder_completion.dart';
+import '../domain/reminder_postponement.dart';
 import 'widgets/reminder_completion_sheet.dart';
+import 'widgets/reminder_postpone_sheet.dart';
 
 /// Asks "Fatto? Registralo nello storico" on its own: for clinical reminders
 /// that have just fallen due (when the app opens or comes back) and for the
@@ -78,8 +81,32 @@ class ReminderCompletionPrompter {
   static String _questionKey(ReminderEntry reminder, DateTime? postponedUntil) =>
       '${completedRecordId(reminder)}@${postponedUntil?.toIso8601String() ?? ''}';
 
+  Future<void> _postponing = Future<void>.value();
+
+  /// «Tra 1 ora» in the notification of [reminderId]: put off at once, with no
+  /// question, as the same choice in "Rimanda" does. The questions of this run
+  /// wait for it, or the reminder just put off would be asked about.
+  Future<void> postponeOneHour(String reminderId) => _postponing = _postponeOneHour(reminderId);
+
+  Future<void> _postponeOneHour(String reminderId) async {
+    try {
+      final reminders = await _remindersToAsk();
+      final matches = reminders.where((r) => r.id == reminderId && !r.isDone);
+      if (matches.isEmpty) return;
+      final now = _now();
+      final until = postponeMoment(PostponeChoice.oneHour, now);
+      await _service.postpone(matches.first, until);
+      AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(appL10n.remindersPostponedTo(postponeMomentLabel(until, now)))),
+      );
+    } catch (_) {
+      // The reminder is still in the list, and is asked about as usual.
+    }
+  }
+
   /// Asks about the clinical reminders that fell due and were not answered.
   Future<void> checkDue() async {
+    await _postponing;
     if (_busy) return;
     _busy = true;
     try {

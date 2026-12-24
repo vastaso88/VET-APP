@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Passeggiate», 4x1: the landscape, then up to two animals (walks_widget_slot),
+     added by DogWalksWidgetProvider. Taller, the widget is walks_widget_list. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/isola_widget_background"
+    android:clipToOutline="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:id="@+id/walks_widget_side"
+        android:layout_width="52dp"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/walks_widget_picture"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/isola_side_base" />
+
+        <TextView
+            android:id="@+id/walks_widget_more"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/isola_widget_pill"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:minWidth="30dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textColor="@color/isola_text"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- In place of the landscape where the strip is narrow. -->
+    <TextView
+        android:id="@+id/walks_widget_more_plain"
+        android:layout_width="34dp"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/isola_text"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/walks_widget_empty"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="@string/dog_walks_widget_empty"
+        android:textColor="@color/isola_text"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/walks_widget_animals"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:paddingEnd="8dp"
+        android:visibility="gone" />
+</LinearLayout>

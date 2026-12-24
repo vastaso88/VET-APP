@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.speech.SpeechRecognizer
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
@@ -132,6 +133,29 @@ class MainActivity : FlutterActivity() {
   override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
     WalkWidgetBridge.attach(null)
     super.cleanUpFlutterEngine(flutterEngine)
+  }
+
+  /** Another screen (camera, picker, share) was opened for a result and the owner comes back here. */
+  private var awaitsResult = false
+
+  @Deprecated("Deprecated in Java")
+  override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+    awaitsResult = true
+    super.startActivityForResult(intent, requestCode, options)
+  }
+
+  override fun onStart() {
+    super.onStart()
+    awaitsResult = false
+  }
+
+  override fun onStop() {
+    super.onStop()
+    // The icon of the holidays changes only here, with the app off the screen: not for a screen
+    // opened over it, a phone that is just locked, or a walk still being tracked.
+    val screenOn = getSystemService(PowerManager::class.java)?.isInteractive == true
+    if (awaitsResult || isChangingConfigurations || !screenOn || WalkTrackingService.isRunning) return
+    SeasonalIcon.apply(applicationContext)
   }
 
   override fun onDestroy() {

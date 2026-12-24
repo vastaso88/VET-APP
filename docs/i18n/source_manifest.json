@@ -15750,12 +15750,12 @@
     }
   },
   "android:dog_walks_widget_title": {
-    "source": "5100c97aad58df0b3f23c93036a42479a1ee9c6258c4df0b462e7f91a5484f2c",
+    "source": "8c4a407ef8bc5845990853c6b441ff13738d3d29554e49ba167b1c2d08183829",
     "targets": {
-      "en": "5100c97aad58df0b3f23c93036a42479a1ee9c6258c4df0b462e7f91a5484f2c",
-      "es": "5100c97aad58df0b3f23c93036a42479a1ee9c6258c4df0b462e7f91a5484f2c",
-      "de": "5100c97aad58df0b3f23c93036a42479a1ee9c6258c4df0b462e7f91a5484f2c",
-      "fr": "5100c97aad58df0b3f23c93036a42479a1ee9c6258c4df0b462e7f91a5484f2c"
+      "en": "9258710a3266e635d5739acfb5f8b6a951a7cbf032adfd16445b4649b539f7f8",
+      "es": "5f8822e3c6bd71e18c214f1485551d91dc0dc50529b42527e8ff42b2d4f60feb",
+      "de": "6b9dff4fc93f75fa6e9dc0b17e38e7396c4bc7a6967bf3386b1248deadccfd1c",
+      "fr": "7d91da61fb85253bde8379ac89335e1c7b561dec1d59d09884a9ac212fcfde8a"
     }
   },
   "android:dog_walks_widget_subtitle": {
@@ -21507,6 +21507,42 @@
       "es": "fd9ce29d297be77c6088b48297a80c70aeff7da2a60674b6ab26c705dd46ef0e",
       "de": "742f44f74ba2a0d85b0704371fd6e0f748c4bb7b8771eb3708559371d5e5a46c",
       "fr": "439b5db12f47523771c06c799d9af13b5c3c840036a23105775ec54b9fdfb650"
+    }
+  },
+  "android:today_widget_title": {
+    "source": "8d5751460285003e4650964f4152a6ef987be01b3bdef54f0002782beefa29b0",
+    "targets": {
+      "en": "5397d8be1e29249b78a1dad485a7dfc8cf9cbf685f8f7084a1dea271ab8dcd67",
+      "es": "9992e21b78c60aee4cb26aae375b6fda1ea4ff800e9e0769741ec6cf039ce30b",
+      "de": "45abc7b67e111709a41f4e9218709d33d881904b08997631b8106bf23892d304",
+      "fr": "384f04c6829a1b95cf389100a1cf5765a0f9a8ba08105724fb60196ff75c3fff"
+    }
+  },
+  "android:today_widget_description": {
+    "source": "fdc4a75193226716d4ffc401e1492dac45c86b2c58d644c82e1602fa02e03c2a",
+    "targets": {
+      "en": "cc0374106dda4d40bd2ecda4ea2e1313ea19fe89d3bb49779c288ee1556306c0",
+      "es": "4fb7b81a416ac0572ab146931b384b7d5e4f1642d22e1d07eb4e8183c5348f92",
+      "de": "3f11662fce6b3f73869c7194d4b77565f6f7ecaafc0d4ec7c9a15f78538b8f8b",
+      "fr": "f5168230557880a93f874f9144a224a92328b58b3460051384e0c232d6010078"
+    }
+  },
+  "android:today_widget_nothing": {
+    "source": "0d0e972b88e5dc84558e5579a33ce7ee707543b2bd1e965fd5d8565c00c0f97e",
+    "targets": {
+      "en": "ce355ea870cdf083713f6e2303250da9ffe32165d091c3dc8f69f6c63a49fdfe",
+      "es": "f8c08b315a301afe6dbcdfdcf605cacf84dd3dcc0f7c4b20eab7e43a243f1b44",
+      "de": "ef1dd7d3b884bbe82fc2fb67230a14464f6632830e38f754d8043159eb13bd00",
+      "fr": "89859d9afc580c50e39637b947ac2c747e47d4d315bc77618f0bb4a7f0fcd07d"
+    }
+  },
+  "android:today_widget_open_app": {
+    "source": "629a8d05cac04d17f6204a720d52bd9885e253ec71c827ed30b51e909f14a5b1",
+    "targets": {
+      "en": "3491a977953dc125b64ebd3317edaea8f509d28ea89e319c1c262231bfb7f673",
+      "es": "0d5a3eeed48969f207d58041385505e61521b157a46feb79e60ef0b312d11485",
+      "de": "466bc0d9a497f45f06393b9eb43e40cde16c85545e939cda5909837e8a5ef593",
+      "fr": "06bd942fa4888f04a6b363595315b843207a2f4c2c518b1afa0be272ca1061b9"
     }
   }
 }

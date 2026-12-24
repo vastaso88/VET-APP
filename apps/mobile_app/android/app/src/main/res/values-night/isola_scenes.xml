@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tool/android_island/make_pictures_test.dart: the colours of each scene. -->
+<resources>
+    <color name="isola_accent_base">#1FBFCF</color>
+    <color name="isola_quiet_base">#165263</color>
+    <color name="isola_on_sky_base">#F5F1E6</color>
+    <color name="isola_sun_base">#FFE7A3</color>
+    <color name="isola_halo_base">#4E5F6B</color>
+    <color name="isola_crater_base">#EBCB78</color>
+    <bool name="isola_night_base">true</bool>
+    <color name="isola_accent_winter">#9AD4F7</color>
+    <color name="isola_quiet_winter">#205467</color>
+    <color name="isola_on_sky_winter">#F5F1E6</color>
+    <color name="isola_sun_winter">#FFE7A3</color>
+    <color name="isola_halo_winter">#565C69</color>
+    <color name="isola_crater_winter">#EBCB78</color>
+    <bool name="isola_night_winter">true</bool>
+    <color name="isola_accent_christmas">#FF8473</color>
+    <color name="isola_quiet_christmas">#284E5C</color>
+    <color name="isola_on_sky_christmas">#F5F1E6</color>
+    <color name="isola_sun_christmas">#FFE7A3</color>
+    <color name="isola_halo_christmas">#4A5B69</color>
+    <color name="isola_crater_christmas">#EBCB78</color>
+    <bool name="isola_night_christmas">true</bool>
+    <color name="isola_accent_christmas_in_summer">#FF8473</color>
+    <color name="isola_quiet_christmas_in_summer">#284E5C</color>
+    <color name="isola_on_sky_christmas_in_summer">#F5F1E6</color>
+    <color name="isola_sun_christmas_in_summer">#FFE7A3</color>
+    <color name="isola_halo_christmas_in_summer">#4E5F6B</color>
+    <color name="isola_crater_christmas_in_summer">#EBCB78</color>
+    <bool name="isola_night_christmas_in_summer">true</bool>
+    <color name="isola_accent_new_year">#FFD166</color>
+    <color name="isola_quiet_new_year">#28545B</color>
+    <color name="isola_on_sky_new_year">#F5F1E6</color>
+    <color name="isola_sun_new_year">#FFE7A3</color>
+    <color name="isola_halo_new_year">#2A4279</color>
+    <color name="isola_crater_new_year">#EBCB78</color>
+    <bool name="isola_night_new_year">true</bool>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2x2 (minWidth/minHeight: 70dp*n-30dp). It shows the title of a reminder, so
+     it stays on the home screen: not_keyguard keeps it off the lock screen of the
+     phones that can put widgets there. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="21600000"
+    android:initialLayout="@layout/today_widget"
+    android:previewLayout="@layout/today_widget"
+    android:resizeMode="none"
+    android:widgetCategory="home_screen|not_keyguard"
+    android:description="@string/today_widget_description">
+</appwidget-provider>

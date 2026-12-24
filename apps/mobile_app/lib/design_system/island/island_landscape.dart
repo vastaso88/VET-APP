@@ -55,6 +55,21 @@ class IslandDayArc {
   int get hashCode => Object.hash(radiusX, radiusY, at);
 }
 
+/// What of a landscape is painted. The two halves are the pictures of the
+/// phone's «Oggi» widget, which draws the way of the sun between them.
+enum IslandLayers {
+  all,
+
+  /// Sky, far hills and sun.
+  behind,
+
+  /// Water and shores, on nothing.
+  front;
+
+  bool get hasSky => this != front;
+  bool get hasShores => this != behind;
+}
+
 /// The landscape of the season: sky, sun or moon, far hills, water and the two
 /// shores. A still picture (it is painted again only when the scene, the theme
 /// or the size changes) that says nothing to a screen reader.
@@ -76,6 +91,7 @@ class IslandLandscape extends StatelessWidget {
     this.sky,
     this.far,
     this.scene,
+    this.layers = IslandLayers.all,
   });
 
   final double height;
@@ -131,6 +147,8 @@ class IslandLandscape extends StatelessWidget {
   /// The scene in use when null.
   final ScenePalette? scene;
 
+  final IslandLayers layers;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: RepaintBoundary(
@@ -150,6 +168,7 @@ class IslandLandscape extends StatelessWidget {
                 leftShore: leftShore,
                 sky: sky,
                 far: far,
+                layers: layers,
               ),
             ),
           ),
@@ -187,6 +206,7 @@ class _LandscapePainter extends CustomPainter {
     required this.leftShore,
     required this.sky,
     required this.far,
+    required this.layers,
   });
 
   final ScenePalette scene;
@@ -200,6 +220,7 @@ class _LandscapePainter extends CustomPainter {
   final bool leftShore;
   final Color? sky;
   final Color? far;
+  final IslandLayers layers;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -207,6 +228,12 @@ class _LandscapePainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
     final wide = size.width / islandDesignWidth;
     final pen = _Pen(canvas, scene);
+    if (layers.hasSky) _paintSky(canvas, size, pen, wide);
+    if (layers.hasShores) _paintShores(canvas, size, pen, wide);
+    canvas.restore();
+  }
+
+  void _paintSky(Canvas canvas, Size size, _Pen pen, double wide) {
     canvas.drawRect(Offset.zero & size, Paint()..color = sky ?? scene.sky);
 
     if (decorated) {
@@ -238,6 +265,9 @@ class _LandscapePainter extends CustomPainter {
       paintIslandSun(canvas, scene, centre + arc.point(arc.at), sunRadius);
     }
     if (sun case final sun?) paintIslandSun(canvas, scene, Offset(sun.dx * wide, sun.dy), sunRadius);
+  }
+
+  void _paintShores(Canvas canvas, Size size, _Pen pen, double wide) {
     canvas.drawRect(
       Rect.fromLTRB(0, horizon, size.width, size.height),
       Paint()..color = scene[SceneInk.water],
@@ -246,7 +276,6 @@ class _LandscapePainter extends CustomPainter {
     if (leftShore) pen.at(0, horizon, shoreScale, shoreScale, () => _left(pen));
     pen.at(size.width - islandDesignWidth * shoreScale, horizon, shoreScale, shoreScale,
         () => _right(pen));
-    canvas.restore();
   }
 
   void _arc(Canvas canvas, IslandDayArc arc, Offset centre) {
@@ -276,7 +305,8 @@ class _LandscapePainter extends CustomPainter {
       !listEquals(old.words, words) ||
       old.leftShore != leftShore ||
       old.sky != sky ||
-      old.far != far;
+      old.far != far ||
+      old.layers != layers;
 }
 
 class _BankPainter extends CustomPainter {

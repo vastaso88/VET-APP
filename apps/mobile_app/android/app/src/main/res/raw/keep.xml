@@ -3,6 +3,7 @@
      by NAME at run time (flutter_local_notifications resolves "@drawable/ic_stat_quokka"
      and our walk notification's drawable through getIdentifier), which the
      shrinker cannot see: without this file a notification can silently never show.
-     Same advice as the plugin's README / example app. -->
+     Same advice as the plugin's README / example app.
+     The colours of the scenes (isola_*) are looked up by name too (IslandScenes.kt). -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/*,@mipmap/*" />
+    tools:keep="@drawable/*,@mipmap/*,@color/isola_*,@bool/isola_*" />
