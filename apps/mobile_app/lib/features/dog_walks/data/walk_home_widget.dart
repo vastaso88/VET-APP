@@ -8,6 +8,7 @@ import 'package:home_widget/home_widget.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../pets/data/pet_demo_store.dart';
+import '../../phone_surfaces/domain/island_pictures.dart';
 import '../../settings/data/unit_settings_store.dart';
 import '../../settings/domain/unit_conversion.dart';
 import '../../pets/domain/pet_models.dart';
@@ -41,8 +42,7 @@ const _controlChannel = MethodChannel('vetapp/home_widget_control');
 /// stale the distance can get; start / pause / resume / stop bypass it.
 const activeWalkWidgetThrottle = Duration(seconds: 7);
 
-/// Cap matches the 4 pet rows laid out in
-/// android/app/src/main/res/layout/dog_walks_widget.xml - RemoteViews has no
+/// The most rows the widget shows (WalksWidgetPlan.kt) - RemoteViews has no
 /// scrollable list without a heavier RemoteViewsService adapter, so a fixed
 /// row count is the pragmatic tradeoff for a home-screen glance widget. The
 /// real total is saved too, so the widget can say "+N altri".
@@ -69,12 +69,10 @@ Future<void> syncPetsToHomeWidget(List<PetProfile> pets) async {
       {
         'id': pet.id,
         'name': pet.name,
-        'emoji': pet.avatarEmoji,
-        'species': pet.species,
         // The "Passeggiata" button is only shown for dogs.
         'isDog': isDogSpecies(pet.species),
-        // Pet identity colour as a full-opacity ARGB int (avatar circle).
-        'color': pet.identityColor.toARGB32() | 0xFF000000,
+        // The drawn figure of its kind, the one the app shows without a photo.
+        'figure': resourceName(animalFigureOf(pet.species, pet.breed)),
       },
   ]);
 

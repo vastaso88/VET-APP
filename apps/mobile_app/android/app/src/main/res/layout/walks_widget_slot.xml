@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An animal of the strip. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/walks_widget_animal"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp">
+
+        <ImageView
+            android:id="@+id/walks_widget_face"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+
+        <TextView
+            android:id="@+id/walks_widget_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:textColor="@color/isola_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/walks_widget_walk"
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/dog_walks_widget_walk_cd"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/walks_widget_walk_circle"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+
+        <ImageView
+            android:id="@+id/walks_widget_walk_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/isola_ic_paw" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/walks_widget_reminder"
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/dog_walks_widget_reminder_cd"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/walks_widget_reminder_circle"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+
+        <ImageView
+            android:id="@+id/walks_widget_reminder_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/isola_ic_bell_add" />
+    </FrameLayout>
+</LinearLayout>

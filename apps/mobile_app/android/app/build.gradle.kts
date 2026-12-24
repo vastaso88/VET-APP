@@ -147,4 +147,7 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders"
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    testImplementation("junit:junit:4.13.2")
+    // The one inside Android is only a stub in tests that run on the PC.
+    testImplementation("org.json:json:20180813")
 }

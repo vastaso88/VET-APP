@@ -41,6 +41,9 @@ void main() {
       'ReminderPostponementStore.instance.clear()',
       'forgetExactAlarmAsk()',
       'FestiveBackgroundsStore.instance.clear()',
+      // The reminders of the «Oggi» widget and the animals of «Passeggiate».
+      'PhoneSurfacesSync.instance.clear()',
+      'syncPetsToHomeWidget(const [])',
       // The answer at the first chat, the AI provider's notice included.
       'ChatNotice.clear()',
       'ShortNoticeStore.instance.clear()',

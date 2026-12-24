@@ -29,6 +29,7 @@ import '../features/notifications/application/notification_scheduler.dart';
 import '../features/notifications/domain/notification_time_zone.dart';
 import '../features/pets/data/pet_demo_store.dart';
 import '../features/pets/data/pet_photo_repository.dart';
+import '../features/phone_surfaces/data/phone_surfaces_sync.dart';
 import '../features/notifications/presentation/exact_alarm_permission.dart';
 import '../features/reminders/data/reminder_postponement_store.dart';
 import '../features/reminders/data/reminders_repository.dart';
@@ -149,6 +150,9 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           unawaited(forgetExactAlarmAsk());
           unawaited(const ActiveWalkRecoveryStore().clear());
           unawaited(syncPetsToHomeWidget(const []));
+          // After the switch of the holiday backgrounds above, whose table goes
+          // back to how a new phone starts; the «Oggi» widget is emptied.
+          unawaited(PhoneSurfacesSync.instance.clear());
           ProfilePhotoRepository.clearLocalCache();
           MarketplaceUnreadStore.instance.reset();
           unawaited(AgeStore.instance.reset());
@@ -209,8 +213,13 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   // them when the language changes.
   LanguageStore.instance
       .addListener(NotificationScheduler.instance.requestResync);
+  // They carry the landscape of their day too.
+  FestiveBackgroundsStore.instance
+      .addListener(NotificationScheduler.instance.requestResync);
 
   initWalkHomeWidgetLaunchHandling();
+  // Scenes and coming reminders for the home-screen widgets (no-op off Android).
+  PhoneSurfacesSync.instance.start();
   // Reminder, medicine and birthday notifications on the phone (no-op on web).
   unawaited(initNotificationTimeZone()
       .then((_) => NotificationScheduler.instance.start()));
