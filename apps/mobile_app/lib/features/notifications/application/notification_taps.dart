@@ -23,9 +23,21 @@ class NotificationTaps {
   /// the shell to open the course's page.
   final ValueNotifier<String?> pendingCourseId = ValueNotifier<String?>(null);
 
-  /// Called with a notification's payload; anything that does not belong to a
-  /// reminder, a medicine course or a memory is ignored.
-  void add(String? payload) {
+  /// The reminder whose «Tra 1 ora» the owner tapped in its notification,
+  /// waiting for the shell to put it off.
+  final ValueNotifier<String?> pendingPostponeId = ValueNotifier<String?>(null);
+
+  /// The «Tra 1 ora» button of a reminder's notification.
+  static const postponeAction = 'postpone_one_hour';
+
+  /// «Fatto»: the question a tap on the notification asks, like every «Fatto»
+  /// of the app (it writes the medical record when there is one to write).
+  static const doneAction = 'done';
+
+  /// Called with a notification's payload, and the button tapped in it, if any;
+  /// anything that does not belong to a reminder, a medicine course or a memory
+  /// is ignored.
+  void add(String? payload, {String? action}) {
     final memory = MemoryTap.parse(payload);
     if (memory != null) {
       pendingMemory.value = memory;
@@ -39,6 +51,10 @@ class NotificationTaps {
     if (payload == null || !payload.startsWith(kReminderPayloadPrefix)) return;
     final id = payload.substring(kReminderPayloadPrefix.length);
     if (id.isEmpty) return;
+    if (action == postponeAction) {
+      pendingPostponeId.value = id;
+      return;
+    }
     pendingReminderId.value = id;
   }
 
@@ -66,6 +82,13 @@ class NotificationTaps {
   String? takeCourse() {
     final id = pendingCourseId.value;
     pendingCourseId.value = null;
+    return id;
+  }
+
+  /// Takes the pending «Tra 1 ora» (so it is handled once).
+  String? takePostpone() {
+    final id = pendingPostponeId.value;
+    pendingPostponeId.value = null;
     return id;
   }
 

@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../design_system/island/island_scene_calendar.dart';
+import '../../../design_system/tokens/app_colors.dart';
 import '../../../l10n/l10n.dart';
+import '../../phone_surfaces/domain/island_pictures.dart';
+import '../../settings/data/festive_backgrounds_store.dart';
+import '../../territory/domain/territory.dart';
 import '../application/notification_taps.dart';
 import '../domain/notification_plan.dart';
 import '../domain/notification_time_zone.dart';
@@ -100,8 +107,7 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@drawable/ic_stat_quokka'),
       ),
-      onDidReceiveNotificationResponse: (response) =>
-          NotificationTaps.instance.add(response.payload),
+      onDidReceiveNotificationResponse: _onResponse,
     );
     // The tap that started the app (it was closed): the callback above only
     // covers taps while it runs. Best-effort: not being able to read it must
@@ -109,10 +115,29 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
     try {
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
-        NotificationTaps.instance.add(launch!.notificationResponse?.payload);
+        final response = launch!.notificationResponse;
+        if (response != null) _onResponse(response);
       }
     } catch (error) {
       debugPrint('Notification launch details unavailable: $error');
+    }
+  }
+
+  void _onResponse(NotificationResponse response) {
+    NotificationTaps.instance.add(response.payload, action: response.actionId);
+    if (response.actionId != null) unawaited(_removeAnswered(response.id));
+  }
+
+  /// A tap on a button leaves the notification in the shade: the plugin takes
+  /// away only those without a tag, and ours have the animal's.
+  Future<void> _removeAnswered(int? id) async {
+    if (id == null) return;
+    try {
+      for (final shown in await _plugin.getActiveNotifications()) {
+        if (shown.id == id) await _plugin.cancel(id: id, tag: shown.tag);
+      }
+    } catch (_) {
+      // It stays until it is swiped away.
     }
   }
 
@@ -173,7 +198,8 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
     // A memory is a quiet thought, not an alert: no pop-up over the screen.
     final gentle = notification.category == NotificationCategory.memories;
     final petId = notification.petId;
-    await _plugin.zonedSchedule(
+    final l10n = appL10n;
+    Future<void> put({required bool pictures}) => _plugin.zonedSchedule(
       id: id,
       scheduledDate: notificationInstant(notification.at),
       title: notification.title,
@@ -188,10 +214,46 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
           importance: gentle ? Importance.defaultImportance : Importance.high,
           priority: gentle ? Priority.defaultPriority : Priority.high,
           tag: petId == null ? null : notificationPetTag(petId),
+          color: AppColors.brandDeep,
+          largeIcon: pictures
+              ? DrawableResourceAndroidBitmap(facePictureOf(notification.figure))
+              : null,
+          // Opened: the landscape of the day it arrives, not of today.
+          styleInformation: pictures
+              ? BigPictureStyleInformation(
+                  // No holiday around the memory of an animal that is gone.
+                  DrawableResourceAndroidBitmap(
+                      stripPictureOf(_sceneOn(notification.at, holidays: !gentle))),
+                  summaryText: notification.body,
+                )
+              : null,
+          actions: notification.hasActions
+              ? [
+                  // Both open the app: only there is the account signed in.
+                  AndroidNotificationAction(NotificationTaps.doneAction, l10n.homeNowDone,
+                      showsUserInterface: true),
+                  AndroidNotificationAction(
+                      NotificationTaps.postponeAction, l10n.remindersPostponeOneHour,
+                      showsUserInterface: true),
+                ]
+              : null,
         ),
       ),
     );
+    try {
+      await put(pictures: true);
+    } on PlatformException catch (error) {
+      // A picture the phone does not find must never cost the reminder.
+      if (!const {'invalid_large_icon', 'invalid_big_picture'}.contains(error.code)) rethrow;
+      await put(pictures: false);
+    }
   }
+
+  static IslandScene _sceneOn(DateTime day, {required bool holidays}) => islandSceneFor(
+        day,
+        countryCode: currentTerritory().countryCode,
+        holidays: holidays && FestiveBackgroundsStore.instance.enabled,
+      );
 
   /// One Android channel per category, so the owner can also silence one
   /// kind from the phone's own settings.

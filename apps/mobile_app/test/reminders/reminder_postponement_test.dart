@@ -268,6 +268,34 @@ void main() {
       await prompter.promptFor('tapped');
       expect(asked, ['tapped']);
     });
+
+    test('«Tra 1 ora» in the notification puts it off with no question', () async {
+      final now = DateTime(2026, 10, 21, 12);
+      final service = ReminderCompletionService(now: () => now);
+      final reminder = _reminder('from-shade');
+      final asked = <String>[];
+      final prompter = ReminderCompletionPrompter(
+        repository: _FixedReminders([reminder]),
+        service: service,
+        loadPets: () async => const [],
+        now: () => now,
+        ask: (reminder) async {
+          asked.add(reminder.id);
+          return false;
+        },
+      );
+
+      // The questions of the start-up come right after, and find it put off.
+      final postponing = prompter.postponeOneHour('from-shade');
+      await prompter.checkDue();
+      await postponing;
+      expect(asked, isEmpty);
+      expect(await ReminderPostponementStore.instance.load(reminder),
+          DateTime(2026, 10, 21, 13));
+
+      await prompter.postponeOneHour('gone');
+      expect(asked, isEmpty);
+    });
   });
 }
 

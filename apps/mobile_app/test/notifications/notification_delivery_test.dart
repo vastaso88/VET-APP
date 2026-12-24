@@ -7,12 +7,15 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
 import 'package:vet_app_mobile/features/notifications/application/notification_scheduler.dart';
+import 'package:vet_app_mobile/features/notifications/application/notification_taps.dart';
 import 'package:vet_app_mobile/features/notifications/data/local_notifications_gateway.dart';
 import 'package:vet_app_mobile/features/notifications/domain/notification_plan.dart';
 import 'package:vet_app_mobile/features/notifications/presentation/reminder_notification_permission.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/settings/data/festive_backgrounds_store.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 import 'notification_test_data.dart';
@@ -24,7 +27,18 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
   int initializeCalls = 0;
   final List<int> scheduledIds = [];
   final List<String?> payloads = [];
+  final List<AndroidNotificationDetails> details = [];
   Set<int> refusedIds = {};
+  bool refusesPictures = false;
+  DidReceiveNotificationResponseCallback? onResponse;
+  List<ActiveNotification> shown = [];
+  final List<(int, String?)> cancelled = [];
+
+  @override
+  Future<List<ActiveNotification>> getActiveNotifications() async => shown;
+
+  @override
+  Future<void> cancel({required int id, String? tag}) async => cancelled.add((id, tag));
 
   @override
   Future<bool?> initialize({
@@ -33,6 +47,7 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
     DidReceiveBackgroundNotificationResponseCallback? onDidReceiveBackgroundNotificationResponse,
   }) async {
     initializeCalls++;
+    onResponse = onDidReceiveNotificationResponse;
     if (initializeFailures > 0) {
       initializeFailures--;
       throw PlatformException(code: 'invalid_icon');
@@ -61,6 +76,11 @@ class _FakePlugin extends Fake implements FlutterLocalNotificationsPlugin {
     DateTimeComponents? matchDateTimeComponents,
   }) async {
     if (refusedIds.contains(id)) throw PlatformException(code: 'exact_alarms_not_permitted');
+    final android = notificationDetails.android!;
+    if (refusesPictures && android.largeIcon != null) {
+      throw PlatformException(code: 'invalid_large_icon');
+    }
+    details.add(android);
     scheduledIds.add(id);
     payloads.add(payload);
   }
@@ -94,6 +114,89 @@ class _FakeGateway implements LocalNotificationsGateway {
 }
 
 void main() {
+  group('the look of a notification', () {
+    PlannedNotification reminder({
+      NotificationCategory category = NotificationCategory.reminders,
+      String? payload = 'reminder:r1',
+    }) =>
+        PlannedNotification(
+          at: DateTime(2026, 12, 24, 18, 30),
+          title: 'Antiparassitario',
+          body: 'Oggi alle 18:30',
+          category: category,
+          payload: payload,
+          petId: 'pet-1',
+          figure: AnimalFigure.cat,
+        );
+
+    Future<AndroidNotificationDetails> shownAs(PlannedNotification notification) async {
+      final plugin = _FakePlugin();
+      await FlutterLocalNotificationsGateway(plugin: plugin).schedule(1, notification);
+      return plugin.details.single;
+    }
+
+    String strip(AndroidNotificationDetails details) =>
+        (details.styleInformation! as BigPictureStyleInformation).bigPicture.data as String;
+
+    test('the drawn animal, the landscape of its day and, on a reminder, two buttons', () async {
+      final details = await shownAs(reminder());
+      expect(details.largeIcon!.data, 'isola_face_cat');
+      expect(strip(details), 'isola_strip_christmas');
+      expect(details.actions!.map((action) => action.title), ['Fatto', 'Tra 1 ora']);
+      expect(details.actions!.every((action) => action.showsUserInterface), isTrue);
+      expect(details.visibility, isNull, reason: 'the lock screen shows what it showed before');
+    });
+
+    test('no buttons on a medicine, a birthday or the evening before', () async {
+      for (final notification in [
+        reminder(category: NotificationCategory.medicines),
+        reminder(category: NotificationCategory.medicines, payload: 'course:r1'),
+        reminder(category: NotificationCategory.birthdays, payload: null),
+        reminder(payload: null),
+      ]) {
+        expect((await shownAs(notification)).actions, isNull);
+      }
+    });
+
+    test('no holiday on a memory, nor with the holiday backgrounds off', () async {
+      final memory = reminder(category: NotificationCategory.memories, payload: 'memory:pet-1');
+      expect(strip(await shownAs(memory)), 'isola_strip_winter');
+
+      SharedPreferences.setMockInitialValues({});
+      await FestiveBackgroundsStore.instance.update(enabled: false);
+      addTearDown(() => FestiveBackgroundsStore.instance.update(enabled: true));
+      expect(strip(await shownAs(reminder())), 'isola_strip_winter');
+    });
+
+    test('a phone that refuses the pictures still gets the reminder', () async {
+      final plugin = _FakePlugin()..refusesPictures = true;
+      await FlutterLocalNotificationsGateway(plugin: plugin).schedule(1, reminder());
+      expect(plugin.scheduledIds, [1]);
+      expect(plugin.details.single.largeIcon, isNull);
+      expect(plugin.details.single.actions, hasLength(2));
+    });
+
+    test('a tap on a button is passed on and takes the notification away', () async {
+      final plugin = _FakePlugin()
+        ..shown = [
+          const ActiveNotification(id: 7, tag: 'pet:pet-1'),
+          const ActiveNotification(id: 8, tag: 'pet:pet-1'),
+        ];
+      final gateway = FlutterLocalNotificationsGateway(plugin: plugin);
+      await gateway.ensureInitialized();
+      plugin.onResponse!(const NotificationResponse(
+        notificationResponseType: NotificationResponseType.selectedNotificationAction,
+        id: 7,
+        actionId: NotificationTaps.postponeAction,
+        payload: 'reminder:r1',
+      ));
+      await Future<void>.delayed(Duration.zero);
+      expect(NotificationTaps.instance.takePostpone(), 'r1');
+      expect(NotificationTaps.instance.take(), isNull);
+      expect(plugin.cancelled, [(7, 'pet:pet-1')]);
+    });
+  });
+
   PlannedNotification notification({String? payload}) => PlannedNotification(
         at: DateTime(2026, 10, 22, 9),
         title: 'Vaccino',

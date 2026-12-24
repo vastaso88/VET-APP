@@ -1,6 +1,8 @@
+import '../../../design_system/atoms/animal_figure.dart';
 import '../../../l10n/l10n.dart';
 import '../../pets/domain/pet_format.dart';
 import '../../pets/domain/pet_models.dart';
+import '../../phone_surfaces/domain/island_pictures.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
@@ -62,6 +64,7 @@ class PlannedNotification {
     required this.category,
     this.payload,
     this.petId,
+    this.figure = AnimalFigure.paw,
   });
 
   final DateTime at;
@@ -73,6 +76,26 @@ class PlannedNotification {
   /// notifications out of the phone's notification shade the moment it is
   /// moved to Ricordi.
   final String? petId;
+
+  /// The drawn figure next to the words (never the photo): the animal's kind.
+  final AnimalFigure figure;
+
+  /// «Fatto» and «Tra 1 ora» in the opened notification: on a reminder that is
+  /// due, or due again. Never on a medicine, where «Fatto» would close every
+  /// day still to come (see [kCoursePayloadPrefix]).
+  bool get hasActions =>
+      category == NotificationCategory.reminders &&
+      (payload?.startsWith(kReminderPayloadPrefix) ?? false);
+
+  PlannedNotification withFigure(AnimalFigure figure) => PlannedNotification(
+        at: at,
+        title: title,
+        body: body,
+        category: category,
+        payload: payload,
+        petId: petId,
+        figure: figure,
+      );
 
   /// What tapping the notification opens: `reminder:<id>` on the one that
   /// arrives when a reminder is due, or at the moment it was postponed to (it
@@ -219,8 +242,11 @@ List<PlannedNotification> planNotifications({
   // A moment the owner picked ("Rimanda") is never the one left out, however far
   // ahead: the horizon does not apply to it and the others make room under the cap.
   final kept = earliest(postponed, maxCount);
-  return [...earliest(planned, maxCount - kept.length), ...kept]
-    ..sort((a, b) => a.at.compareTo(b.at));
+  final figures = {for (final pet in pets) pet.id: animalFigureOf(pet.species, pet.breed)};
+  return [
+    for (final notification in [...earliest(planned, maxCount - kept.length), ...kept])
+      notification.withFigure(figures[notification.petId] ?? AnimalFigure.paw),
+  ]..sort((a, b) => a.at.compareTo(b.at));
 }
 
 /// When [reminder] rings on its day: its own time, or [kDefaultNotificationHour]
