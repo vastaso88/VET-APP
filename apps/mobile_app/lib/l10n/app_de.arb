@@ -2737,6 +2737,7 @@
   "remindersNoMatchForFilters": "Keine Erinnerung für diese Filter.",
   "remindersFilterAll": "Alle",
   "remindersFilterEvents": "Termine",
+  "remindersFilterRecurring": "Wiederholt",
   "remindersFilterCourses": "Kuren",
   "remindersViewList": "Liste",
   "remindersViewCalendar": "Kalender",
@@ -2775,6 +2776,14 @@
   "remindersRecurrenceEndLabel": "Ende der Wiederholung",
   "remindersOccurrenceCountHint": "Anzahl der Wiederholungen",
   "remindersLastDate": "Letztes Datum",
+  "remindersLastDateTooEarly": "Es darf nicht vor dem nächsten Termin liegen.",
+  "remindersNumberRange": "Geben Sie eine Zahl von {min} bis {max} ein.",
+  "@remindersNumberRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
   "remindersCourseDuration": "Dauer der Kur",
   "remindersDoseTimes": "Uhrzeiten der Dosen",
   "remindersAddDoseTime": "Uhrzeit hinzufügen",
@@ -2831,6 +2840,11 @@
   "remindersSummaryTitle": "Übersicht der Erinnerung",
   "remindersSummaryPet": "Tier",
   "remindersSummaryStatus": "Status",
+  "remindersSummaryWhen": "Wann",
+  "remindersStatusToDo": "Offen",
+  "remindersMarkToDo": "Als offen markieren",
+  "remindersReopened": "Wieder offen.",
+  "remindersReopenedRecordStays": "Wieder offen. Der bereits erfasste Eintrag bleibt im Verlauf.",
   "remindersDeleteButton": "Erinnerung löschen",
   "remindersCreateTitle": "Erinnerung erstellen",
   "remindersCreateTitleForPet": "Neue Erinnerung für {petName}",
@@ -4180,7 +4194,7 @@
   "reminderCatGrooming": "Tierpflege",
   "reminderCatOther": "Sonstiges",
   "remindersFormCategory": "Kategorie",
-  "remindersFormSubtype": "Art",
+  "remindersFormSubtype": "Genauer",
   "remindersDoneTitle": "Erledigt?",
   "remindersDoneRecordHint": "Im Verlauf von {pet} erfassen.",
   "@remindersDoneRecordHint": {

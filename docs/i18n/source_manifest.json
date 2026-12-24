@@ -14679,12 +14679,12 @@
     }
   },
   "ui:remindersFormSubtype": {
-    "source": "9251c7e1ffa798474fc321f9e88cd417f439bccdd01b1cb4f8f4c36627371b68",
+    "source": "f025959bfd09728bb60390d870c97a5ecd3009e2b860df9a026587fcf05b6bea",
     "targets": {
-      "en": "c44f7ab8bbd24858d1bd1ab995f21c5f52c6a671907b29ed3a4b094345f70b21",
-      "es": "8d133f2d0ee6a024b89756150faf7a6ee75f055f8a8cfed4d57b396efb591ed5",
-      "de": "37a6655bdd8f3b428edc3910272314264a2a904e078c3e282715027dd43c66eb",
-      "fr": "c44f7ab8bbd24858d1bd1ab995f21c5f52c6a671907b29ed3a4b094345f70b21"
+      "en": "c96e91fa0b6a256c74cbeadc397a6959bd2fc03f7590a4cf404939edf6439dbc",
+      "es": "a58e7dbcb8c1a682c6f19c3b74907d6fc123f268d9d6cf2fe5835edff26ce39f",
+      "de": "6b42503ed1c467e7378299fcfa18e3a83dda78b340f199f8a1b12b2af058efe2",
+      "fr": "925e85248ec7fb3531e6f925ee295a0cd2c4b8233ff0920cabe529d1279032bb"
     }
   },
   "ui:remindersDoneTitle": {
@@ -21552,6 +21552,78 @@
       "es": "f2d0f0b43a7c7afaae6f6a84ca2321aad67530f03f6ea1c51c88bb6508272ee7",
       "de": "1009642d0e232c3f319911beb1c2cb6e11470f1a123b208160fb30074c0a34e2",
       "fr": "30db2ff8859aff0ccdb0b26a65e04e027e5047f7a12e4a7c613de61d661e47d2"
+    }
+  },
+  "ui:remindersFilterRecurring": {
+    "source": "6a3efd58ccbfcd784ac0d87bfa7993ae98eb0666fb32db31da8e3f585dba8440",
+    "targets": {
+      "en": "287c69899ae04aaaa3e6a7108aa9b5b7f70f2c5e5d451552f740b5542c3d32e7",
+      "es": "984666776169a3c67998041d4766c688d1da8e0e203323944b18b203cdc59dd0",
+      "de": "69d9a7dfb53a13d48b9271707e392c3cc0494b57c02728d89a9171203efbaf41",
+      "fr": "b1fe325754091544465f7b9ba7f28d443f9b8b2e8c7fc415eaabb9e7341dd19d"
+    }
+  },
+  "ui:remindersLastDateTooEarly": {
+    "source": "9bcc801a0e3ceaafa86fb510956dea7ee0fb6aa8befca43083291c97c6569895",
+    "targets": {
+      "en": "5b78da430234823aa205316de2cd60a02e63789432abe46d67c07a265029973f",
+      "es": "0e295ceebff4cedfaf20fb1d3057184c0aa25ec7f40c2a6bca2aa7a56e6d49c5",
+      "de": "33a212b39db3d24dea8320ecec673063a41328ea136201bc70624292f47850d8",
+      "fr": "6620fec3b9bb1d4b94ba36864902b0c246a70999fa679df9f2bc79de032e2aeb"
+    }
+  },
+  "ui:remindersNumberRange": {
+    "source": "7861887fde1523e94307f3c393765d75ce20e4a2284d22bc49da2e28f8844e66",
+    "targets": {
+      "en": "1060c3ad75f8807c45c246b0d1584080d79926ec410272792fe43e449b09eb7d",
+      "es": "55eb656c3f101ae301f9cda6eced6af17ee58dbaec19dadaeef1c0d3779ac030",
+      "de": "b50290f3d403757381601174877b1f0289d17d747d04dc6783fea6dbedee61cc",
+      "fr": "8caa031b1e7c5c7cb3b3165897bf02c12f482975e8a34c6f8a0166cd7c81bf3d"
+    }
+  },
+  "ui:remindersSummaryWhen": {
+    "source": "e4fd76a0f2d044c32a85fdc5ba78b61e78bd470a9fb9fc189592782edbca1a63",
+    "targets": {
+      "en": "288f269b931db0e2cfac23bc46202a55711e4e16510a553a3047d373616f8ec2",
+      "es": "cb72f1ef1fff9cb335f9e20167a216c597b358a89003fc8ab93a9c09a353057d",
+      "de": "89dc288311fbbee40f05a5f14fc28f5d8577eebef36fb56daa4c657467ae49c1",
+      "fr": "f457ff504e01f4f0218bb44f529a2b4301f139eceff40770f6e07dc6df35b67e"
+    }
+  },
+  "ui:remindersStatusToDo": {
+    "source": "6434493c30aeb4806d11c95d9942b58ffa74e1265bc63dce691f790ad004edab",
+    "targets": {
+      "en": "9de922e57a166a5f4c0c2de77c4d3af89a04fbaac44697d3f0dd7f27f98083d3",
+      "es": "67476f2f3324334060a7858ea153aee66b9c61649cfb0975dec6f0b9dcf2a0b5",
+      "de": "49634bc7c1a3882b42b5ece3a6fa5179b131aeba06268d8c048deb656b4cc12f",
+      "fr": "24311ec290c156c3c690cba2b7d3f0b5882ad213e867ac84a6b8cca25146396e"
+    }
+  },
+  "ui:remindersMarkToDo": {
+    "source": "f660af7759d42964b9b54bdd5016731039f129bfe916716808d29c9ea8eb995a",
+    "targets": {
+      "en": "f331f381cf7c0bfe82ebc33a21b9044e5c0359d753199c6aa33e834eaef51a64",
+      "es": "177b632524260a2422476aadc01a42ce8664347b18589caa083ed3b91b0c9e7e",
+      "de": "356b6b6bb427a19d80c9a51fe0f4b83358a4c9c251ad9da9d9d534cd05c8c64c",
+      "fr": "d0d5901530f72465458764d3f60d374fb36978474b12e8fa690ad69355aaa044"
+    }
+  },
+  "ui:remindersReopened": {
+    "source": "a550d91871ffed75a7dfe6f548575de7ab153e9e14c23879444210a221043447",
+    "targets": {
+      "en": "d23762df743feffdd11212a6a5332da008961bf366af3b028c1ec8c7fd04f0d4",
+      "es": "3ba323eca58a66381effbcf68aa57ae44283396d3e2233d17eead933b6e48a1e",
+      "de": "9e26809bdcd2dbe6a93906971c7475c0c78d2c535f60886a554bbaf30c0f8e43",
+      "fr": "90318a8e1551800154493aa820e682d50aa0c17e404b4d9ffce7449540e325eb"
+    }
+  },
+  "ui:remindersReopenedRecordStays": {
+    "source": "9de270a2f7b4e646f5cf921ec8b8c182c822e332e5a44dd531400f853344d24e",
+    "targets": {
+      "en": "04c29245e3bc6c218bb4ca1fae6139df3aa4388d85c80c6d8b74a9c89b189728",
+      "es": "ae0183bb654046c0b91d08115835f3c2d51742b2b57b994321b17363338be4c9",
+      "de": "73ee3d3e1f14be8d5ecd895fd949928f89d7414b645845cf1a911c74921465fc",
+      "fr": "ba2d7ab1dc49c53a16ac76e2d5999dac92163140ea39b07d893f0d1bf9f6149e"
     }
   }
 }

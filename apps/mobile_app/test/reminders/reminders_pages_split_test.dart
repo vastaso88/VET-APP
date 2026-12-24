@@ -58,7 +58,7 @@ void main() {
     expect(find.byType(ReminderForm), findsNothing);
     expect(find.text('Vaccino di prova'), findsWidgets);
 
-    await tester.tap(find.text('Modifica').first);
+    await tester.tap(find.byTooltip('Modifica'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ReminderForm), findsOneWidget);

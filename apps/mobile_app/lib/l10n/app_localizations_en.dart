@@ -4341,6 +4341,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersFilterEvents => 'Events';
 
   @override
+  String get remindersFilterRecurring => 'Recurring';
+
+  @override
   String get remindersFilterCourses => 'Courses';
 
   @override
@@ -4435,6 +4438,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersLastDate => 'Last date';
+
+  @override
+  String get remindersLastDateTooEarly =>
+      'It cannot be before the next due date.';
+
+  @override
+  String remindersNumberRange(int min, int max) {
+    return 'Enter a number from $min to $max.';
+  }
 
   @override
   String get remindersCourseDuration => 'Course duration';
@@ -4543,6 +4555,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersSummaryStatus => 'Status';
+
+  @override
+  String get remindersSummaryWhen => 'When';
+
+  @override
+  String get remindersStatusToDo => 'To do';
+
+  @override
+  String get remindersMarkToDo => 'Mark as to do';
+
+  @override
+  String get remindersReopened => 'It\'s to do again.';
+
+  @override
+  String get remindersReopenedRecordStays =>
+      'It\'s to do again. The entry already recorded stays in the history.';
 
   @override
   String get remindersDeleteButton => 'Delete reminder';
@@ -6833,7 +6861,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersFormCategory => 'Category';
 
   @override
-  String get remindersFormSubtype => 'Type';
+  String get remindersFormSubtype => 'More precisely';
 
   @override
   String get remindersDoneTitle => 'Done?';

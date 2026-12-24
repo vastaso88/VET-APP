@@ -2737,6 +2737,7 @@
   "remindersNoMatchForFilters": "No reminders match these filters.",
   "remindersFilterAll": "All",
   "remindersFilterEvents": "Events",
+  "remindersFilterRecurring": "Recurring",
   "remindersFilterCourses": "Courses",
   "remindersViewList": "List",
   "remindersViewCalendar": "Calendar",
@@ -2775,6 +2776,14 @@
   "remindersRecurrenceEndLabel": "Recurrence ends",
   "remindersOccurrenceCountHint": "Number of times",
   "remindersLastDate": "Last date",
+  "remindersLastDateTooEarly": "It cannot be before the next due date.",
+  "remindersNumberRange": "Enter a number from {min} to {max}.",
+  "@remindersNumberRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
   "remindersCourseDuration": "Course duration",
   "remindersDoseTimes": "Dose times",
   "remindersAddDoseTime": "Add time",
@@ -2831,6 +2840,11 @@
   "remindersSummaryTitle": "Reminder summary",
   "remindersSummaryPet": "Pet",
   "remindersSummaryStatus": "Status",
+  "remindersSummaryWhen": "When",
+  "remindersStatusToDo": "To do",
+  "remindersMarkToDo": "Mark as to do",
+  "remindersReopened": "It's to do again.",
+  "remindersReopenedRecordStays": "It's to do again. The entry already recorded stays in the history.",
   "remindersDeleteButton": "Delete reminder",
   "remindersCreateTitle": "Create reminder",
   "remindersCreateTitleForPet": "New reminder for {petName}",
@@ -4180,7 +4194,7 @@
   "reminderCatGrooming": "Grooming",
   "reminderCatOther": "Other",
   "remindersFormCategory": "Category",
-  "remindersFormSubtype": "Type",
+  "remindersFormSubtype": "More precisely",
   "remindersDoneTitle": "Done?",
   "remindersDoneRecordHint": "Record it in {pet}'s history.",
   "@remindersDoneRecordHint": {

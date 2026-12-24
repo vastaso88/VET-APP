@@ -105,7 +105,9 @@ class _ReminderFormState extends State<ReminderForm> {
   late IntervalUnit _intervalUnit =
       widget.initial?.intervalUnit ?? IntervalUnit.days;
   late int _intervalValue = widget.initial?.intervalValue ?? 30;
-  bool _customInterval = false;
+  /// Of a saved reminder, when none of the ready ones is its own.
+  late bool _customInterval = widget.initial?.kind == EventKind.recurring &&
+      !_IntervalPresetChips.has(_intervalUnit, _intervalValue);
   late final _customIntervalController = TextEditingController(
       text: (widget.initial?.intervalValue ?? 30).toString());
   late int _courseDuration = widget.initial?.courseDurationDays ?? 5;
@@ -210,12 +212,15 @@ class _ReminderFormState extends State<ReminderForm> {
 
   Future<void> _pickRecurrenceEndDate() async {
     _dropFocus();
-    final initialDate = parseStrictDate(_recurrenceEndDateController.text) ?? DateTime.now();
+    // Not before the reminder itself.
+    final first = parseStrictDate(_dateController.text) ?? dayOnly(DateTime.now());
+    final typed = parseStrictDate(_recurrenceEndDateController.text) ?? first;
+    final last = addCalendarDays(first, 365 * 10);
     final picked = await showDatePicker(
       context: context,
-      initialDate: initialDate,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+      initialDate: typed.isBefore(first) ? first : (typed.isAfter(last) ? last : typed),
+      firstDate: first,
+      lastDate: last,
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) {
@@ -228,6 +233,25 @@ class _ReminderFormState extends State<ReminderForm> {
     if (raw.isEmpty) return context.l10n.remindersDateRequired;
     if (parseStrictDate(raw) == null) return appDateInputText(context.l10n.remindersDateInvalid);
     return null;
+  }
+
+  /// The last day of a recurring one: before the first it would never come up.
+  String? _validateLastDate(String? value) {
+    final invalid = _validateDate(value);
+    if (invalid != null) return invalid;
+    final first = parseStrictDate(_dateController.text.trim());
+    final last = parseStrictDate(value!.trim())!;
+    return first != null && last.isBefore(first) ? context.l10n.remindersLastDateTooEarly : null;
+  }
+
+  static const _numberMax = 999;
+
+  /// Every how many days or months, for how many times.
+  String? _validateNumber(String? value) {
+    final number = int.tryParse((value ?? '').trim());
+    return number == null || number < 1 || number > _numberMax
+        ? context.l10n.remindersNumberRange(1, _numberMax)
+        : null;
   }
 
   /// The first (or only) date of a reminder. A NEW reminder cannot start in the past:
@@ -405,17 +429,24 @@ class _ReminderFormState extends State<ReminderForm> {
                   _intervalUnit = unit;
                   _intervalValue = value;
                 }),
-                onCustom: () => setState(() => _customInterval = true),
+                onCustom: () => setState(() {
+                  _customInterval = true;
+                  // What is written is what is saved.
+                  _customIntervalController.text = '$_intervalValue';
+                }),
               ),
               if (_customInterval) ...[
                 const SizedBox(height: AppSpacing.md),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: _TextField(
+                        key: const ValueKey('reminder-interval'),
                         controller: _customIntervalController,
                         hintText: context.l10n.remindersCustomNumberHint,
                         keyboardType: TextInputType.number,
+                        validator: _validateNumber,
                         onChanged: (value) {
                           final parsed = int.tryParse(value);
                           if (parsed != null && parsed > 0) {
@@ -444,9 +475,11 @@ class _ReminderFormState extends State<ReminderForm> {
               if (_recurrenceEnd == RecurrenceEnd.afterOccurrences) ...[
                 const SizedBox(height: AppSpacing.md),
                 _TextField(
+                  key: const ValueKey('reminder-times'),
                   controller: _occurrenceCountController,
                   hintText: context.l10n.remindersOccurrenceCountHint,
                   keyboardType: TextInputType.number,
+                  validator: _validateNumber,
                   onChanged: (value) {
                     final parsed = int.tryParse(value);
                     if (parsed != null && parsed > 0) {
@@ -461,7 +494,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   label: context.l10n.remindersLastDate,
                   controller: _recurrenceEndDateController,
                   onPick: _pickRecurrenceEndDate,
-                  validator: _validateDate,
+                  validator: _validateLastDate,
                 ),
               ],
             ],
@@ -677,6 +710,12 @@ class _IntervalPresetChips extends StatelessWidget {
   final void Function(IntervalUnit unit, int value) onPreset;
   final VoidCallback onCustom;
 
+  /// Whether there is a ready choice for it.
+  static bool has(IntervalUnit unit, int value) => switch (unit) {
+        IntervalUnit.days => value == 7 || value == 30,
+        IntervalUnit.months => value == 6 || value == 12,
+      };
+
   bool _isSelected(IntervalUnit unit, int value) =>
       !isCustom && selectedUnit == unit && selectedValue == value;
 
@@ -855,6 +894,7 @@ class _DurationStepperState extends State<_DurationStepper> {
 
 class _TextField extends StatelessWidget {
   const _TextField({
+    super.key,
     required this.controller,
     this.hintText,
     this.validator,
@@ -881,6 +921,7 @@ class _TextField extends StatelessWidget {
       style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
       decoration: InputDecoration(
         hintText: hintText,
+        errorMaxLines: 3,
       ),
     );
   }

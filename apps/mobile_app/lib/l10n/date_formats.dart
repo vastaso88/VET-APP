@@ -104,9 +104,20 @@ String formatAppDayMonth(DateTime date) {
   return DateFormat.MMMMd(appIntlLocale).format(date);
 }
 
-String formatAppWeekdayDayMonth(DateTime date) {
+/// "dom 28 feb", "Sun, Feb 28", "So., 28. Feb."; with the year when [withYear].
+String formatAppShortDay(DateTime date, {bool withYear = false}) {
   appDateFormat('d'); // Loads the locale's data when nothing did yet.
-  final text = DateFormat.MMMMEEEEd(appIntlLocale).format(date);
+  return (withYear ? DateFormat.yMMMEd(appIntlLocale) : DateFormat.MMMEd(appIntlLocale))
+      .format(date);
+}
+
+/// With the year too when [withYear].
+String formatAppWeekdayDayMonth(DateTime date, {bool withYear = false}) {
+  appDateFormat('d'); // Loads the locale's data when nothing did yet.
+  final format = withYear
+      ? DateFormat.yMMMMEEEEd(appIntlLocale)
+      : DateFormat.MMMMEEEEd(appIntlLocale);
+  final text = format.format(date);
   if (text.isEmpty) return text;
   return text[0].toUpperCase() + text.substring(1);
 }

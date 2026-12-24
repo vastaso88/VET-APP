@@ -6,9 +6,15 @@ import '../../../../../design_system/tokens/app_colors.dart';
 import '../../../../../design_system/tokens/app_radii.dart';
 import '../../../../../design_system/tokens/app_spacing.dart';
 import '../../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../../app/router/app_router.dart';
+import '../../../../../l10n/date_formats.dart';
 import '../../../../../l10n/l10n.dart';
+import '../../../../../shared/date/calendar_days.dart';
+import '../../application/reminder_completion_service.dart';
 import '../../data/reminders_repository.dart';
+import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
+import '../../domain/relative_date.dart';
 import '../reminder_category_labels.dart';
 import '../widgets/kind_sign.dart';
 import '../widgets/reminder_completion_sheet.dart';
@@ -79,6 +85,49 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _reopen(ReminderEntry reminder) async {
+    final l10n = context.l10n;
+    try {
+      final recordStays = await ReminderCompletionService().reopen(reminder);
+      if (mounted) setState(() => _reminder = reminder.copyWith(isDone: false));
+      AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(
+        content: Text(recordStays ? l10n.remindersReopenedRecordStays : l10n.remindersReopened),
+      ));
+    } on ReminderSyncException catch (error) {
+      showReminderFailure(error.message);
+    }
+  }
+
+  /// «Sabato 26 dicembre · 18:30», and under it «domani»; of a course its first and
+  /// last day.
+  static String _when(BuildContext context, ReminderEntry reminder) {
+    final thisYear = DateTime.now().year;
+    final day = reminder.dueAt;
+    if (reminder.kind == EventKind.course) {
+      final last = occurrenceDay(reminder);
+      final withYear = day.year != thisYear || last.year != thisYear;
+      final first = formatAppShortDay(day, withYear: withYear);
+      return isSameDay(day, last)
+          ? first
+          : '$first – ${formatAppShortDay(last, withYear: withYear)}';
+    }
+    final allDay = context.l10n.remindersAllDay;
+    final time = reminder.isAllDay
+        ? allDay[0].toLowerCase() + allDay.substring(1)
+        : formatDisplayTime(day.hour, day.minute);
+    return '${formatAppWeekdayDayMonth(day, withYear: day.year != thisYear)} · $time\n'
+        '${relativeDayLabel(day)}';
+  }
+
+  static String _status(BuildContext context, ReminderEntry reminder) {
+    final l10n = context.l10n;
+    if (reminder.isDone) return l10n.homeNowDone;
+    if (occurrenceDay(reminder).isBefore(dayOnly(DateTime.now()))) return l10n.homeOverdueLabel;
+    return reminder.kind == EventKind.course
+        ? ReminderPresentation.of(reminder).dateLabel
+        : l10n.remindersStatusToDo;
+  }
+
   @override
   Widget build(BuildContext context) {
     final reminder = _reminder;
@@ -140,13 +189,23 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               _FormItem(
                   label: context.l10n.remindersFormCategory,
                   value: reminder.effectiveCategory.label(context.l10n)),
-              _FormItem(label: context.l10n.remindersSummaryStatus, value: presentation.dateLabel),
+              _FormItem(label: context.l10n.remindersSummaryWhen, value: _when(context, reminder)),
+              _FormItem(
+                  label: context.l10n.remindersSummaryStatus, value: _status(context, reminder)),
             ],
-            onSave: _openEdit,
-            onCancel: () => Navigator.of(context).pop(),
           ),
           const SizedBox(height: AppSpacing.md),
-          if (!reminder.isDone) ...[
+          if (reminder.isDone) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _reopen(reminder),
+                icon: const Icon(Icons.undo_rounded, size: 18),
+                label: Text(context.l10n.remindersMarkToDo),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ] else ...[
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -156,7 +215,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                   if (handled && mounted) navigator.pop();
                 },
                 icon: const Icon(Icons.check_circle_outline, size: 18),
-                label: Text(context.l10n.remindersDoneTitle),
+                label: Text(context.l10n.homeNowDone),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -232,14 +291,10 @@ class _FormPanel extends StatelessWidget {
   const _FormPanel({
     required this.title,
     required this.items,
-    required this.onSave,
-    required this.onCancel,
   });
 
   final String title;
   final List<_FormItem> items;
-  final VoidCallback onSave;
-  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -256,19 +311,6 @@ class _FormPanel extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: _ReadValue(label: item.label, value: item.value, sign: item.sign),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                    onPressed: onSave, child: Text(context.l10n.commonEdit)),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                  child: OutlinedButton(
-                      onPressed: onCancel, child: Text(context.l10n.commonBack))),
-            ],
           ),
         ],
       ),

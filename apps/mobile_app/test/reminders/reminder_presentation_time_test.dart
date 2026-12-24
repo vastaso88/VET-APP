@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/clock_time.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_presentation.dart';
+import 'package:vet_app_mobile/l10n/date_formats.dart';
 
 void main() {
   final now = DateTime(2026, 10, 7, 10);
@@ -14,9 +15,21 @@ void main() {
     expect(label, endsWith(' · 15:30'));
   });
 
-  test('a date-only reminder shows just the day', () {
+  test('a date-only reminder shows no time', () {
     final label = ReminderPresentation.of(spot(DateTime(2026, 10, 8)), now: now).dateLabel;
-    expect(label, isNot(contains('·')));
+    expect(label, isNot(contains(':')));
+  });
+
+  test('away from today the date is there too, «domani» is enough by itself', () {
+    final today = DateTime.now();
+    DateTime away(int days) => DateTime(today.year, today.month, today.day + days);
+    String label(int days) => ReminderPresentation.of(spot(away(days))).dateLabel;
+    expect(label(1), 'domani');
+    expect(label(65), '${formatAppShortDay(away(65))} · tra 65 giorni');
+    expect(label(-4), '${formatAppShortDay(away(-4))} · 4 giorni fa');
+    expect(label(340), contains('${away(340).year}'));
+    // Under its own day of the calendar the date is already in the heading.
+    expect(ReminderPresentation.of(spot(away(65)), forDay: away(65)).dateLabel, 'tra 65 giorni');
   });
 
   test('a course lists its dose times', () {

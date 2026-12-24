@@ -7208,6 +7208,12 @@ abstract class AppLocalizations {
   /// **'Eventi'**
   String get remindersFilterEvents;
 
+  /// No description provided for @remindersFilterRecurring.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricorrenti'**
+  String get remindersFilterRecurring;
+
   /// No description provided for @remindersFilterCourses.
   ///
   /// In it, this message translates to:
@@ -7375,6 +7381,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ultima data'**
   String get remindersLastDate;
+
+  /// No description provided for @remindersLastDateTooEarly.
+  ///
+  /// In it, this message translates to:
+  /// **'Non può essere prima della prossima scadenza.'**
+  String get remindersLastDateTooEarly;
+
+  /// No description provided for @remindersNumberRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un numero da {min} a {max}.'**
+  String remindersNumberRange(int min, int max);
 
   /// No description provided for @remindersCourseDuration.
   ///
@@ -7567,6 +7585,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Stato'**
   String get remindersSummaryStatus;
+
+  /// No description provided for @remindersSummaryWhen.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando'**
+  String get remindersSummaryWhen;
+
+  /// No description provided for @remindersStatusToDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Da fare'**
+  String get remindersStatusToDo;
+
+  /// No description provided for @remindersMarkToDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna da fare'**
+  String get remindersMarkToDo;
+
+  /// No description provided for @remindersReopened.
+  ///
+  /// In it, this message translates to:
+  /// **'Di nuovo da fare.'**
+  String get remindersReopened;
+
+  /// No description provided for @remindersReopenedRecordStays.
+  ///
+  /// In it, this message translates to:
+  /// **'Di nuovo da fare. Nello storico resta la voce già registrata.'**
+  String get remindersReopenedRecordStays;
 
   /// No description provided for @remindersDeleteButton.
   ///
@@ -11411,7 +11459,7 @@ abstract class AppLocalizations {
   /// No description provided for @remindersFormSubtype.
   ///
   /// In it, this message translates to:
-  /// **'Tipo'**
+  /// **'Nello specifico'**
   String get remindersFormSubtype;
 
   /// No description provided for @remindersDoneTitle.
