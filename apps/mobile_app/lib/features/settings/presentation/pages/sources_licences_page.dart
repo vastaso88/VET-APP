@@ -38,9 +38,12 @@ class SourcesLicencesPage extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: _LicenceIcon(Icons.menu_book_outlined),
                 title: Text(name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-                subtitle: Text(
-                  '$attribution\n${t.placesSourceLicense('SIL Open Font License 1.1')}',
-                  style: AppTextStyles.bodySmall,
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(attribution, style: AppTextStyles.bodySmall),
+                    Text(t.placesSourceLicense('SIL Open Font License 1.1'), style: AppTextStyles.bodySmall),
+                  ],
                 ),
               ),
               const Divider(),
