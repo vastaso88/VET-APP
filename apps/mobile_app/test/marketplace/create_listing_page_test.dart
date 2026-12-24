@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vet_app_mobile/features/home/presentation/widgets/home_dashboard_primitives.dart';
 import 'package:vet_app_mobile/features/location/data/device_location_service.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/features/marketplace/data/area_label_geocoder.dart';
@@ -106,6 +107,34 @@ void main() {
     expect(created.location, const Coordinates(latitude: 45.46, longitude: 9.19));
     expect(created.cityLabel, 'Navigli, Milano');
     // Back on the launcher route.
+    expect(find.text('apri'), findsOneWidget);
+  });
+
+  // Collaudo giro 54: two quick taps published the ad twice and closed two pages.
+  testWidgets('two quick taps on «Pubblica annuncio» publish one ad', (tester) async {
+    final repository = MarketplaceRepository.inMemory(const []);
+    await _open(
+      tester,
+      CreateListingPage(
+        locationSampler: _gps,
+        areaLabelResolver: _FakeAreaLabelResolver(),
+        repository: repository,
+        currentOwnerId: 'seller-1',
+      ),
+    );
+    await tester.enterText(fieldNamed('Titolo'), 'Guinzaglio doppio');
+    await _pickCategory(tester, 'Guinzagli, collari e pettorine');
+    await tester.tap(find.text('Cane'));
+    await tester.enterText(fieldNamed('Prezzo in €'), '12,50');
+    await _declarePrivateSeller(tester);
+    // Both before the page has a chance to redraw, as two quick taps do.
+    final publish = tester.widget<DashboardActionButton>(
+        find.widgetWithText(DashboardActionButton, 'Pubblica annuncio'));
+    publish.onPressed!();
+    publish.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(await repository.loadActiveListings(), hasLength(1));
     expect(find.text('apri'), findsOneWidget);
   });
 

@@ -64,7 +64,7 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
 
   Future<void> _send() async {
     final type = _type;
-    if (type == null) {
+    if (type == null || _sending) {
       return;
     }
     setState(() => _sending = true);

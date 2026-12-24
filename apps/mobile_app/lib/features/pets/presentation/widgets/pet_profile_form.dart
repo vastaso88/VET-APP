@@ -1300,7 +1300,8 @@ class _PetProfileFormState extends State<PetProfileForm> {
   }
 
   void _submit() async {
-    if (!_validateAndReveal()) return;
+    // Two quick taps: the button only looks off at the next frame.
+    if (_submitting || !_validateAndReveal()) return;
 
     if (_isAquariumProfile && _aquariumStock.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

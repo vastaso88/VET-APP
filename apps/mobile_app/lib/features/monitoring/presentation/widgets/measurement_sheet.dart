@@ -7,6 +7,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../pets/domain/pet_details.dart';
@@ -188,6 +189,8 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
   }
 
   Future<void> _save() async {
+    // The second of two quick taps: the sheet is already closing, or asking.
+    if (!isTopRoute(context)) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final weightKg = parseWeightInput(_weightController.text, widget.system, small: _small)!;
     if (isWeightJump(weightKg, _knownKg) && !await _confirmJump(weightKg)) return;

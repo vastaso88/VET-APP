@@ -6,6 +6,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/crash/crash_reporting.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../data/account_consents_remote_data_source.dart';
@@ -77,7 +78,7 @@ class _ConsentChoicesPageState extends State<ConsentChoicesPage> {
 
   void _leave() {
     if (!mounted) return;
-    Navigator.of(context).pop();
+    popOnce(context);
   }
 
   String _label(String key) {
@@ -90,6 +91,7 @@ class _ConsentChoicesPageState extends State<ConsentChoicesPage> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() => _saving = true);
     for (final key in _keys.where(_on.contains)) {
       final result = await _dataSource.setConsent(

@@ -37,6 +37,9 @@ class _CreateForm extends StatefulWidget {
 class _CreateFormState extends State<_CreateForm> {
   PetProfile? _lastSaved;
 
+  /// «Fine» was tapped: a second tap would also close the page below.
+  bool _finishing = false;
+
   @override
   Widget build(BuildContext context) {
     return PetProfileForm(
@@ -44,6 +47,8 @@ class _CreateFormState extends State<_CreateForm> {
       title: context.l10n.petsCreateFormTitle,
       submitLabel: context.l10n.petsCreateSubmit,
       onFinish: () async {
+        if (_finishing) return;
+        _finishing = true;
         final saved = _lastSaved;
         // Once the animal exists: may the assistant read its medical record?
         if (saved != null) await proposeMedicalRecordConsent(context, saved);

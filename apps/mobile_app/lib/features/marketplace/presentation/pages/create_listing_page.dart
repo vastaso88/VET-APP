@@ -283,7 +283,20 @@ class _CreateListingPageState extends State<CreateListingPage> {
   String? _contactDetailsError(String? value) =>
       containsContactDetails(value) ? context.l10n.marketplaceNoContactsMessage : null;
 
+  /// Set at the first tap, before any wait: two quick taps published two ads.
+  bool _publishing = false;
+
   Future<void> _submit() async {
+    if (_publishing) return;
+    _publishing = true;
+    try {
+      await _publish();
+    } finally {
+      _publishing = false;
+    }
+  }
+
+  Future<void> _publish() async {
     setState(() => _submitError = null);
     if (!_formKey.currentState!.validate()) return;
     if (!_privateSeller) {

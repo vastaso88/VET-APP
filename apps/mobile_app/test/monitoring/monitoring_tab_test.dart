@@ -282,6 +282,26 @@ void main() {
         '9,5 kg');
   });
 
+  // Collaudo giro 54: the second tap also closed the page under the sheet.
+  testWidgets('two quick taps on «Salva» save once and close only the sheet', (tester) async {
+    final pet = _pet();
+    final repository = WeightMeasurementsRepository(ownerIdResolver: () => 'o');
+    await _open(tester, pet, repository: repository);
+    await tester.tap(find.byKey(const ValueKey('monitoring-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('measurement-weight')), '13,2');
+
+    // Both before the sheet has a chance to redraw, as two quick taps do.
+    final save =
+        tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('measurement-save')));
+    save.onPressed!();
+    save.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MonitoringTab), findsOneWidget);
+    expect(await repository.load(pet.id), hasLength(1));
+  });
+
   testWidgets('typed in pounds it is stored in kilograms', (tester) async {
     await UnitSettingsStore.instance.setSystem(UnitSystem.uk);
     final pet = _pet();

@@ -26,6 +26,7 @@ class _BirthDatePromptPageState extends State<BirthDatePromptPage> {
   String? _error;
 
   Future<void> _save(DateTime date) async {
+    if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;

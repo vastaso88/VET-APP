@@ -290,6 +290,24 @@ void main() {
       expect(find.byKey(const ValueKey('marketplace-messages-safety-notice')), findsOneWidget);
     });
 
+    testWidgets('two quick taps send one message', (tester) async {
+      final backend = _Backend((request) {
+        if (request.method == 'GET') return _json({'conversation': null});
+        return _json({'conversation': _conversation(), 'message': _message('Ciao')});
+      });
+      await pump(tester, backend, listingId: 'ad-1');
+
+      await tester.enterText(find.byKey(const ValueKey('marketplace-messages-field')), 'Ciao');
+      // Both before the page has a chance to redraw, as two quick taps do.
+      final send =
+          tester.widget<IconButton>(find.byKey(const ValueKey('marketplace-messages-send')));
+      send.onPressed!();
+      send.onPressed!();
+      await _settle(tester);
+
+      expect(backend.calls.where((call) => call.startsWith('POST')), hasLength(1));
+    });
+
     testWidgets('what people write is shown as it is', (tester) async {
       const markup = '<b>grassetto</b> <a href="https://example.com">x</a>';
       final backend = _Backend((request) {

@@ -324,6 +324,24 @@ void main() {
     expect(PetDemoStore.instance.byName('Micio'), isNull);
   });
 
+  // Collaudo giro 54: two quick taps on «Conferma» made two animals.
+  testWidgets('two quick taps on «Conferma» create one animal', (tester) async {
+    await _openWizard(tester);
+    await _speciesStepMixed(tester, 'Gatto');
+    await _nameStep(tester, 'Doppio');
+    await tester.enterText(fieldNamed('Data di nascita'), '01012021');
+    await _tapNext(tester);
+
+    // Both before the page has a chance to redraw, as two quick taps do.
+    final confirm = tester.widget<ButtonStyleButton>(find.ancestor(
+        of: find.text('Conferma'), matching: find.bySubtype<ButtonStyleButton>()));
+    confirm.onPressed!();
+    confirm.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(PetDemoStore.instance.list().where((pet) => pet.name == 'Doppio'), hasLength(1));
+  });
+
   testWidgets('"Aggiungi un altro animale" restarts from an empty first step', (tester) async {
     await _openWizard(tester);
     await _speciesStepMixed(tester, 'Gatto');

@@ -94,6 +94,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
   }
 
   Future<void> _send() async {
+    if (_sending) return;
     final valid = _formKey.currentState!.validate();
     setState(() => _datesMissing = _dates == null);
     if (!valid || _dates == null) return;

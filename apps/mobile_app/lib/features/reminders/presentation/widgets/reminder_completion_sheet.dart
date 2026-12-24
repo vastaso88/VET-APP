@@ -9,6 +9,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
+import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../medical_records/data/medical_records_repository.dart';
 import '../../../notifications/presentation/exact_alarm_permission.dart';
@@ -272,7 +273,8 @@ class _CompletionSheetState extends State<_CompletionSheet> {
       setState(() => _dateError = context.l10n.remindersDateInvalid);
       return;
     }
-    Navigator.of(context).pop(
+    popOnce(
+      context,
       ReminderDone(
         category: _category,
         eventDate: date ?? widget.now(),
@@ -285,15 +287,17 @@ class _CompletionSheetState extends State<_CompletionSheet> {
 
   /// "Rimanda": closing the choice without choosing leaves this sheet as it was.
   Future<void> _postpone() async {
+    if (!isTopRoute(context)) return;
     final until = await widget.askPostpone(context);
     if (until == null || !mounted) return;
-    Navigator.of(context).pop(ReminderPostponed(until));
+    popOnce(context, ReminderPostponed(until));
   }
 
   /// «Concludi il ciclo»: a «no» to the question leaves this sheet as it was.
   Future<void> _endCourse() async {
+    if (!isTopRoute(context)) return;
     if (!await _confirmCourseEnd(context, widget.reminder, widget.now()) || !mounted) return;
-    Navigator.of(context).pop(const ReminderCourseEnded());
+    popOnce(context, const ReminderCourseEnded());
   }
 
   @override
@@ -391,7 +395,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
                   ),
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(const ReminderNotDone()),
+                      onPressed: () => popOnce(context, const ReminderNotDone()),
                       child: Text(l10n.remindersDoneNotDone),
                     ),
                   ),

@@ -1432,7 +1432,7 @@ class _HomeAddressDialogState extends State<_HomeAddressDialog> {
       (value == null || value.trim().isEmpty) ? message : null;
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_submitting || !_formKey.currentState!.validate()) return;
     setState(() {
       _submitting = true;
       _error = null;
