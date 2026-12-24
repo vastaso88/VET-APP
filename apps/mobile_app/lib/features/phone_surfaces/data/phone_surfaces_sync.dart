@@ -78,6 +78,11 @@ class PhoneSurfacesSync {
   /// is thrown away instead of being written after the widgets were emptied.
   int _session = 0;
 
+  /// From a sign-out to the next sign-in. [CurrentUser] can still name the
+  /// account that left (until the server answers, or for good when the session
+  /// expired), and the stores being emptied ask for a refresh in the meantime.
+  bool _signedOut = false;
+
   bool get _isAndroid => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// Follows the app's data. Nothing happens off Android.
@@ -104,11 +109,18 @@ class PhoneSurfacesSync {
   /// Sign-out: no reminder is left on the home screen or on the phone.
   Future<void> clear() {
     _session++;
+    _signedOut = true;
     _timer?.cancel();
     return _enqueue(() async {
       _written.remove(todayPlanKey);
       await _write({todayPlanKey: null, sceneTableKey: _scenes()});
     });
+  }
+
+  /// Someone signed in: their reminders may be shown again.
+  void signedIn() {
+    _signedOut = false;
+    requestRefresh();
   }
 
   Future<void> _enqueue(Future<void> Function() task) {
@@ -128,7 +140,7 @@ class PhoneSurfacesSync {
   Future<void> _refresh() async {
     final session = _session;
     String? plan;
-    if (_isSignedIn()) {
+    if (!_signedOut && _isSignedIn()) {
       final pets = await _loadPets();
       // Throws when the reminders could not be read: the widget then keeps what
       // it has, instead of saying that there is nothing to do.

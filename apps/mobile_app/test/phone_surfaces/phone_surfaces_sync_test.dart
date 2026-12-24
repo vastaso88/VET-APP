@@ -92,6 +92,19 @@ void main() {
     expect(phone, isNot(contains(todayPlanKey)));
   });
 
+  test('a late refresh writes nothing back, even while the account is still in memory', () async {
+    // isSignedIn stays true: an expired session, or a server that has not answered yet.
+    final surfaces = sync();
+    await surfaces.refresh();
+    await surfaces.clear();
+    await surfaces.refresh();
+    expect(phone.keys, [sceneTableKey]);
+
+    surfaces.signedIn();
+    await surfaces.refresh();
+    expect(phone, contains(todayPlanKey), reason: 'the next sign-in fills it again');
+  });
+
   test('signed out from the start: no plan, but the seasons go on', () async {
     signedIn = false;
     await sync().refresh();

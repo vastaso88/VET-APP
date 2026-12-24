@@ -164,6 +164,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
         }
         if (state.event == AuthChangeEvent.signedIn) {
           unawaited(LanguageStore.instance.syncAfterAuthentication());
+          PhoneSurfacesSync.instance.signedIn();
         }
       }, onError: (Object error) {
         // A link from an e-mail that could not be used (already used, expired, opened on another
