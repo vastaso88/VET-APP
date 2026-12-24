@@ -459,6 +459,7 @@ class _QaMapTileProvider extends TileProvider { // roberto-only
   @override // roberto-only
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => _qaMapTile; // roberto-only
 } // roberto-only
+void _qaNoop() {}
 void main(){
   const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
   final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023').copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
@@ -485,16 +486,21 @@ void main(){
           petName:pet.name,petId:pet.id,statusLabel:'',messages:messages));
   const monza=Coordinates(latitude:45.58,longitude:9.27);
   const park=RadarPlace(id:'park',type:RadarPlaceType.dogPark,name:'Area verde',
-    location:monza,distanceMeters:600,city:'Monza',addressLabel:'Monza');
+    location:Coordinates(latitude:45.5854,longitude:9.27),distanceMeters:600,city:'Monza',addressLabel:'Monza');
+  final walkStart=DateTime(2026,12,21,17,20);
+  // Synthetic route near the fixture's map center; timestamps agree with the
+  // completed walk and every vertex is rendered by the native polyline.
   final walk=WalkSession(id:'walk-demo',ownerId:resolveCurrentOwnerId(),petId:nina.id,
-    status:WalkStatus.completed,startedAt:DateTime(2026,12,21,17,20),
-    endedAt:DateTime(2026,12,21,17,52),distanceMeters:2400,durationSeconds:1920,
-    route:[RoutePoint(coordinates:monza,recordedAt:visualDate),
-      RoutePoint(coordinates:const Coordinates(latitude:45.585,longitude:9.28),recordedAt:visualDate.add(const Duration(minutes:12)))]);
-  final listing=MarketplaceListing(id:'canvas-map-listing',ownerId:'seller',title:'Ciotola doppia',
-    description:'Due ciotole con base antiscivolo.',category:ListingCategory.feeding,
-    condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat,ListingSpecies.dog],
-    location:monza,cityLabel:'Monza',createdAt:visualDate,updatedAt:visualDate);
+    status:WalkStatus.completed,startedAt:walkStart,
+    endedAt:walkStart.add(const Duration(minutes:32)),distanceMeters:2400,durationSeconds:1920,
+    route:[
+      for(final (lt,ln,minute) in [
+        (45.5800,9.2700,0),(45.5843,9.2700,7),(45.5843,9.2752,14),
+        (45.5818,9.2752,19),(45.5818,9.2794,25),(45.5787,9.2794,30),
+        (45.5787,9.2770,32),
+      ])
+        RoutePoint(coordinates:Coordinates(latitude:lt,longitude:ln),recordedAt:walkStart.add(Duration(minutes:minute))),
+    ]);
   final marketListings=[
     for(final (id,title,category,price,lat) in [
       ('a','Ciotola doppia',ListingCategory.feeding,800,45.591),
@@ -508,7 +514,9 @@ void main(){
         createdAt:visualDate,updatedAt:visualDate),
   ];
   Widget radar()=>RadarMapPage(center:monza,radiusKm:2,items:[
-    RadarMapItem(category:RadarCategory.dogPark,location:monza,label:park.name,onTap:(){}),
+    RadarMapItem(category:RadarCategory.dogPark,location:park.location,label:park.name,onTap:(){}),
+    const RadarMapItem(category:RadarCategory.veterinary,location:Coordinates(latitude:45.577,longitude:9.279),label:'Ambulatorio dimostrativo',onTap:_qaNoop),
+    const RadarMapItem(category:RadarCategory.shop,location:Coordinates(latitude:45.576,longitude:9.261),label:'Negozio dimostrativo',onTap:_qaNoop),
   ]);
   late Uint8List documentBytes;
   final routes=<(String,Widget Function(),int?)>[
@@ -525,7 +533,7 @@ void main(){
         ('radar',radar,null),
         ('place',radar,null),
         ('report',()=>ReportMissingPlacePage(contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){}),initialPosition:monza),null),
-        ('marketmap',()=>MarketplaceMapPage(matches:[ListingMatch(listing,1200)],reference:monza,radiusKm:5),null),
+        ('marketmap',()=>MarketplaceMapPage(matches:applyListingFilter(marketListings,const ListingFilter(maxDistanceKm:2.2),reference:monza),reference:monza,radiusKm:2.2),null),
         ('marketage',()=>const MarketplaceAgeGate(child:MarketplacePage()),null),
         ('rules',()=>const CreateListingPage(currentOwnerId:'owner'),null),
         ('pickloc',()=>const LocationPickerPage(initialPosition:monza),null),
@@ -698,7 +706,7 @@ void main(){
           id:'canvas-$id',ownerId:walk.ownerId,petId:nina.id,startedAt:started,
           status:WalkStatus.inProgress,distanceMeters:2400,
           route:[for(var i=0;i<walk.route.length;i++)
-            RoutePoint(coordinates:walk.route[i].coordinates,recordedAt:started.add(Duration(minutes:i*12)))],
+            RoutePoint(coordinates:walk.route[i].coordinates,recordedAt:started.add(Duration(seconds:1920*i~/(walk.route.length-1))))],
         ),positionStream:const Stream<GpsFix>.empty()).timeout(const Duration(seconds:15)));
         addTearDown(() async {
           if(controller.isActive) await controller.stop().timeout(const Duration(seconds:15));
@@ -753,6 +761,8 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
+      if(id=='outing') await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byType(WalkDetailPage))).timeout(const Duration(seconds:10))); // roberto-only
+      if(id=='outing') await tester.pump(const Duration(milliseconds:300)); // roberto-only
       final sections = {
         'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
         'alerts': 'Notifiche',
