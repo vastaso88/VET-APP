@@ -316,6 +316,13 @@ class RecordImageViewer extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.mediaBackground,
         foregroundColor: AppColors.onMedia,
+        // The global app-bar theme carries normal page ink, which is dark in
+        // light mode. Media viewers have a fixed black background in both themes.
+        titleTextStyle: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
+              color: AppColors.onMedia,
+            ),
+        iconTheme: const IconThemeData(color: AppColors.onMedia),
+        actionsIconTheme: const IconThemeData(color: AppColors.onMedia),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: InteractiveViewer(
