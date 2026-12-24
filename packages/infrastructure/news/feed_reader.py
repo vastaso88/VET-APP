@@ -3,7 +3,8 @@
 Each call of `read_next` makes at most ONE external request, the next one due: the
 robots.txt of a site, its tdmrep.json, or a feed. The queue, the pauses, the robots.txt of
 the day and the blocks live in the state store, so they hold across restarts and instances.
-No job: the calls come after the answer to the owners' own requests for the news."""
+Two callers: the scheduled job (scripts/news/read_feeds.py, every 3 hours) and, in reserve,
+the server after its answer to a request for the news."""
 
 from __future__ import annotations
 
@@ -104,6 +105,9 @@ class HttpPetNewsFeedReader:
         *,
         transport: Transport | None = None,  # None: the real network
         disabled_feed_keys: frozenset[str] = frozenset(),
+        # NEWS_DISABLED_FEEDS is a variable of the server. The server notes it in the state;
+        # with this on (the job) the note is obeyed and never written.
+        obey_noted_switches: bool = False,
         feeds: Sequence[NewsFeed] = FEEDS,
         ttl: timedelta = timedelta(hours=2),
         clock: Callable[[], datetime] = utc_now,
@@ -114,6 +118,7 @@ class HttpPetNewsFeedReader:
         self._state = state
         self._transport = transport
         self._disabled = disabled_feed_keys
+        self._obey_noted_switches = obey_noted_switches
         self._feeds = feeds
         self._ttl = ttl
         self._clock = clock
@@ -143,6 +148,20 @@ class HttpPetNewsFeedReader:
                 int(_UNAVAILABLE_PAUSE.total_seconds() // 60),
             )
             return []
+
+    def seconds_to_next(self, country: str) -> float | None:
+        """How long before the next request of the queue may leave; None: nothing is due.
+        For the job: unlike `read_next` it raises when the state cannot be used."""
+        now = self._clock()
+        if self._unavailable_until and now < self._unavailable_until:
+            raise FetchStateUnavailableError
+        rows = self._state.load()
+        due = self._due(country, rows, now)
+        if not due:
+            return None
+        sites = (rows.get(f"host:{step.host}", StateRow()).next_at or now for step in due)
+        ready = max(rows.get(GLOBAL_KEY, StateRow()).next_at or now, min(sites))
+        return max(0.0, (ready - now).total_seconds())
 
     def mark_saved(self, entries: list[RawNewsEntry]) -> None:
         for name in {entry.source for entry in entries}:
@@ -213,9 +232,15 @@ class HttpPetNewsFeedReader:
         """The next request of every feed that wants one, the longest unread first."""
         steps: list[tuple[str, _Step]] = []
         for feed in feeds_of(country, self._feeds):
-            if feed.key in self._disabled:
-                continue
             feed_data = rows.get(f"feed:{feed.key}", StateRow()).data
+            disabled, noted = feed.key in self._disabled, bool(feed_data.get("disabled"))
+            if self._obey_noted_switches:
+                disabled = disabled or noted
+            elif disabled != noted:
+                feed_data = {**feed_data, "disabled": disabled}
+                self._state.save(f"feed:{feed.key}", feed_data)
+            if disabled:
+                continue
             url = str(feed_data.get("url") or feed.url)
             host = _host_of(url)
             host_data = rows.get(f"host:{host}", StateRow()).data

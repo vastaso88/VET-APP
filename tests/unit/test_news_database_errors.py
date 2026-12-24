@@ -8,15 +8,15 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
+from test_news_polite_reading import START, A, B, World
 
 from packages.core.application.services.get_pet_news import GetPetNewsService
-from packages.core.domain.pet_news.models import PetNewsEntry, PetNewsSnapshot
+from packages.core.domain.pet_news.models import PetNewsEntry, PetNewsSnapshot, RawNewsEntry
 from packages.infrastructure.persistence.in_memory_pet_news import InMemoryPetNewsCacheRepository
 from packages.infrastructure.persistence.supabase.supabase_pet_news import (
     SupabasePetNewsCacheRepository,
 )
 from packages.infrastructure.web.http import Response
-from tests.unit.test_news_polite_reading import START, A, B, World
 
 OTHER = "Il gatto dorme"
 
@@ -131,7 +131,7 @@ def test_a_row_this_version_cannot_read_does_not_block_the_copy_for_good() -> No
 def test_the_confirmation_of_a_feed_does_not_touch_another() -> None:
     world = World(A, B)
     reader = world.reader()
-    entries = []
+    entries: list[RawNewsEntry] = []
     while not entries:
         entries = reader.read_next("IT")
         world.clock.pass_(seconds=16)

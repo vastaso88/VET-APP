@@ -95,11 +95,7 @@ class ContentWiring(ContainerState):
             reader = HttpPetNewsFeedReader(
                 self._build_fetch_state_store(),
                 ttl=ttl,
-                disabled_feed_keys=frozenset(
-                    key.strip()
-                    for key in self.settings.news_disabled_feeds.split(",")
-                    if key.strip()
-                ),
+                disabled_feed_keys=self.settings.disabled_news_feed_keys,
             )
             self._pet_news_service = GetPetNewsService(
                 self._build_pet_news_cache(),

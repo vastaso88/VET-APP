@@ -20,8 +20,17 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
   un'attesa casuale fino a 15 verso lo stesso sito, 5 s tra due richieste qualsiasi, mai due
   insieme (prenotazione atomica nel database). Tutto il passo ha un tetto di 5 secondi
   (la richiesta esterna al massimo 4): se l'host tiene aperta la risposta fino alla fine del
-  compito, è il massimo che l'utente aspetta in più. Nessun job pianificato: con poco traffico i
-  titoli si aggiornano più lentamente.
+  compito, è il massimo che l'utente aspetta in più. È la riserva del lavoro programmato.
+- **Lavoro programmato** (dal 2026-12-24, `.github/workflows/news-feeds.yml` con
+  `scripts/news/read_feeds.py`): ogni 3 ore, al minuto 23, gli stessi passi in fila finché non
+  c'è più nulla da leggere (circa 12 richieste in 3 minuti, al massimo 10 minuti). Stesso lettore
+  del server: stesso nome, stesse pause, stesso stato e registro, quindi mai due richieste
+  insieme. Gira solo da `main`. Senza segreti o senza le tabelle di stato finisce senza richieste,
+  con un avviso; diventa rosso se un sito ci rifiuta o se il database dà errore. Registro
+  pubblico su GitHub: solo numeri.
+- **Letto solo se salvato**: un feed conta come letto quando i suoi titoli sono nella copia
+  condivisa. Se il database dà errore in quel momento, la copia resta com'è e il feed si rilegge
+  dopo 15 minuti.
 - **`robots.txt`** (RFC 9309, vince la regola più specifica) letto una volta al giorno per sito
   e sempre dopo un 403 o 429. Un divieto del percorso, `Content-Signal: ai-input=no`, `noai` o
   una riserva TDM spengono il feed per sempre.
@@ -35,7 +44,9 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
   niente immagini (diritti delle foto): la card apre l'articolo sul sito originale.
 - **Spegnere un feed senza deploy**: variabile `NEWS_DISABLED_FEEDS=oipa,petsblog`
   (chiavi in `packages/infrastructure/news/feeds.py`). Utile se un editore chiede di
-  smettere.
+  smettere. Si imposta sul server (Vercel), che lo annota nello stato alla prima `GET /news`: il
+  lavoro programmato legge l'annotazione. Per fermare subito anche il lavoro: stessa variabile
+  nel repository GitHub.
 - **Filtri**: fuori tema se non nomina un animale da compagnia; scartati i titoli con
   parole da ricetta/caccia/esperimenti/gioco (stessa lista di prima, ora lato server);
   specie ambigue (coniglio, cavia, rana, cavallo…) solo con contesto da animale domestico.
@@ -55,7 +66,7 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 ### Feed attivi (tutti controllati il 2026-10-21: RSS valido, `robots.txt` non li vieta)
 | Chiave | Fonte | Feed | Natura | Frequenza lettura |
 |---|---|---|---|---|
-| petsblog | Petsblog | `petsblog.it/feed` | magazine cani/gatti | ogni 2 h circa (dopo la risposta) |
+| petsblog | Petsblog | `petsblog.it/feed` | magazine cani/gatti | ogni 2-3 h (lavoro programmato, in riserva dopo la risposta) |
 | amoreaquattrozampe | Amoreaquattrozampe | `amoreaquattrozampe.it/feed/` | magazine animali | idem |
 | veterinari-it | Veterinari.it | `veterinari.it/feed` | community veterinaria | idem |
 | oipa | OIPA Italia | `oipa.org/italia/feed/` | associazione protezione animali | idem |
@@ -165,5 +176,5 @@ Prima di `approve` aprire il link e verificare date e luogo; con un link social 
 - `external_fetch_state`, `external_request_log` (stato e registro delle letture dei feed): RLS
   attiva, solo service role; due funzioni (`external_fetch_claim`, `external_fetch_release`)
   eseguibili solo dal service role.
-- Segreti per il workflow `events-import.yml`: gli stessi `RADAR_SUPABASE_URL` e
+- Segreti per i workflow `events-import.yml` e `news-feeds.yml`: gli stessi `RADAR_SUPABASE_URL` e
   `RADAR_SUPABASE_SERVICE_ROLE_KEY` già usati dal radar.

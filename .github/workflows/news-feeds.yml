@@ -1,0 +1,65 @@
+name: News feeds
+
+# Reads the feeds behind GET /news every 3 hours (scripts/news/read_feeds.py), so
+# the headlines do not grow old when few people open the app. The reading after
+# GET /news stays, in reserve.
+#
+# GitHub runs a schedule only from the default branch: this file does nothing
+# until it is on `main`, and it reads with the code of `main`.
+#
+# The rules on external sites (CLAUDE.md, "Richieste a siti esterni") are in the
+# reader, the same of the server: name QuokkaNews/1.0, robots.txt and tdmrep.json
+# first, one request at a time with its pauses, blocks, forbidden and paused
+# hosts. State and register are in the database (external_fetch_state,
+# external_request_log), so the server and this job never ask at the same time.
+#
+# To switch a feed off: NEWS_DISABLED_FEEDS on the server (Vercel). The server
+# notes it in the state at the next GET /news and this job obeys. To stop at
+# once, also set the repository variable NEWS_DISABLED_FEEDS (same keys), or
+# disable this workflow.
+#
+# Same two repository secrets as the radar and events imports:
+#   RADAR_SUPABASE_URL                 e.g. https://<project-ref>.supabase.co
+#   RADAR_SUPABASE_SERVICE_ROLE_KEY    the project's secret (service-role) key
+# Without them, or without the tables of the state (supabase/migrations/
+# 20261222120000_external_fetch_state.sql), no request is made and the job ends
+# green with a warning. It is red when a site refuses us (exit 4) or the
+# database fails (exit 1); it opens no issue, to need no write permission.
+
+on:
+  schedule:
+    # Every 3 hours at minute 23, away from the full hour.
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-feeds
+  cancel-in-progress: false
+
+jobs:
+  read:
+    # a run by hand from another branch would use that branch's code
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # About 3 minutes of pauses; the script stops by itself after 10.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - name: Install dependencies
+        run: uv sync
+      - name: Read the feeds that are due
+        env:
+          SUPABASE_URL: ${{ secrets.RADAR_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.RADAR_SUPABASE_SERVICE_ROLE_KEY }}
+          NEWS_DISABLED_FEEDS: ${{ vars.NEWS_DISABLED_FEEDS }}
+        run: uv run python scripts/news/read_feeds.py --allow-production
