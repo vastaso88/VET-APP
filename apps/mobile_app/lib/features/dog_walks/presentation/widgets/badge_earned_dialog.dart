@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../domain/badges.dart';
+
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -65,21 +68,15 @@ class _BadgeEarnedDialog extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                     color: AppColors.secondarySoft, shape: BoxShape.circle),
-                child: Icon(Icons.emoji_events_rounded,
-                    size: 56, color: AppColors.primary),
+                child: const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 94)),
               ),
             )),
             const SizedBox(height: AppSpacing.lg),
             const SizedBox(height: AppSpacing.md),
             for (final badgeId in badgeIds)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(
-                  badgeLabel(badgeId),
-                  style: AppTextStyles.heading.copyWith(
-                      color: AppColors.text, fontWeight: FontWeight.w600),
-                  textAlign: TextAlign.center,
-                ),
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: _AchievementText(badgeId: badgeId),
               ),
             const SizedBox(height: AppSpacing.lg),
             SizedBox(
@@ -92,6 +89,45 @@ class _BadgeEarnedDialog extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AchievementText extends StatelessWidget {
+  const _AchievementText({required this.badgeId});
+  final String badgeId;
+
+  (String, String) _content(AppLocalizations t) {
+    final distance = RegExp(r'^distance_(\d+)km_pet_').firstMatch(badgeId);
+    if (distance != null) {
+      final km = distance.group(1)!;
+      return (t.walksBadgeNameKm(km), t.walksBadgeDescKm(km));
+    }
+    final count = RegExp(r'^walks_(\d+)_pet_').firstMatch(badgeId);
+    if (count != null) {
+      final walks = count.group(1)!;
+      return (t.walksBadgeNameWalkCount(walks), t.walksBadgeDescWalkCount(walks));
+    }
+    if (badgeId.startsWith(firstWalkBadgePrefix)) return (t.walksBadgeNameFirstWalk, t.walksBadgeDescFirstWalk);
+    if (badgeId.startsWith(singleWalkDuration30MinBadgePrefix)) return (t.walksBadgeName30Min, t.walksBadgeDesc30Min);
+    if (badgeId.startsWith(singleWalkDuration1HourBadgePrefix)) return (t.walksBadgeName1Hour, t.walksBadgeDesc1Hour);
+    if (badgeId.startsWith(sevenDayStreakBadgePrefix)) return (t.walksBadgeNameStreak, t.walksBadgeDescStreak);
+    if (badgeId.startsWith(dawnWalkBadgePrefix)) return (t.walksBadgeNameDawn, t.walksBadgeDescDawn);
+    if (badgeId.startsWith(nightWalkBadgePrefix)) return (t.walksBadgeNameNight, t.walksBadgeDescNight);
+    return (badgeLabel(badgeId), '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, description) = _content(context.l10n);
+    return Column(
+      children: [
+        Text(title, style: AppTextStyles.heading, textAlign: TextAlign.center),
+        if (description.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(description, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
+        ],
+      ],
     );
   }
 }
