@@ -166,6 +166,63 @@ void main() {
     expect(stored.dueAt, DateTime(2026, 10, 22, 8));
   });
 
+  group('a course under way', () {
+    ReminderEntry course(String id) => ReminderEntry(
+          id: id,
+          petName: 'Dante',
+          title: 'Antibiotico',
+          kind: EventKind.course,
+          dueAt: DateTime(2026, 10, 21, 8),
+          courseDurationDays: 4,
+          doseTimes: const ['08:00', '20:00'],
+          category: ReminderCategory.therapy,
+        );
+
+    Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<ReminderEntry> stored(String id) async =>
+        (await RemindersRepository().loadReminders()).firstWhere((r) => r.id == id);
+
+    testWidgets('«Sì, registra» records today and says the course goes on', (tester) async {
+      await RemindersRepository().saveReminder(course('sheet-cure'));
+      await _open(tester, course('sheet-cure'));
+      expect(find.text('21/10/2026'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Sì, registra'));
+
+      expect(_recordsOf('sheet-cure').single.eventDate, DateTime(2026, 10, 21));
+      expect((await stored('sheet-cure')).isDone, isFalse);
+      expect(
+          find.text('Registrato nello storico di Dante. '
+              'Il ciclo continua: i giorni che restano sono ancora in programma.'),
+          findsOneWidget);
+    });
+
+    testWidgets('«Concludi il ciclo» says how many days go, and only ends it when confirmed',
+        (tester) async {
+      await RemindersRepository().saveReminder(course('sheet-end'));
+      await _open(tester, course('sheet-end'));
+
+      await tapVisible(tester, find.text('Concludi il ciclo'));
+      expect(find.text('Dopo oggi restano 3 giorni: non suoneranno più.'), findsOneWidget);
+      await tapVisible(tester, find.text('Annulla'));
+      expect(find.text('Fatto?'), findsOneWidget);
+      expect((await stored('sheet-end')).isDone, isFalse);
+
+      await tapVisible(tester, find.text('Concludi il ciclo'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Concludi il ciclo'));
+      expect(find.text('Fatto?'), findsNothing);
+      expect(find.text('Ciclo concluso.'), findsOneWidget);
+      expect((await stored('sheet-end')).isDone, isTrue);
+      expect(_recordsOf('sheet-end'), isEmpty);
+    });
+  });
+
   testWidgets('"Rimanda" asks when, says when, creates no entry and leaves the reminder open',
       (tester) async {
     final reminder = _reminder('sheet-later', category: ReminderCategory.vaccine);

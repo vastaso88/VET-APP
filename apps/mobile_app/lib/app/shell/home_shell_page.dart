@@ -152,7 +152,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   }
 
   /// The owner tapped a medicine dose's notification: the course's page, where
-  /// the doses and «Fatto» for the whole course are (no question per dose).
+  /// its days and «Fatto» are (no question per dose).
   void _openTappedCourse() {
     if (!_ready || !mounted) return;
     final id = NotificationTaps.instance.takeCourse();

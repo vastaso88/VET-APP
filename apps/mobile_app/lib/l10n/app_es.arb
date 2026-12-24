@@ -4223,6 +4223,16 @@
       }
     }
   },
+  "remindersCourseEnd": "Terminar el tratamiento",
+  "remindersCourseEndBody": "{days, plural, =0{Las dosis de hoy que quedan ya no sonarán.} one{Después de hoy queda 1 día: ya no sonará.} other{Después de hoy quedan {days} días: ya no sonarán.}}",
+  "@remindersCourseEndBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersCourseEnded": "Tratamiento terminado.",
   "remindersDoneTooltip": "Marcar como hecho",
   "remindersPreviousMonth": "Mes anterior",
   "remindersNextMonth": "Mes siguiente",

@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import '../../../shared/date/calendar_days.dart';
 import '../../notifications/domain/notification_plan.dart';
 import '../data/reminders_repository.dart';
+import 'clock_time.dart';
 
 /// How far back an overdue reminder is still asked about on its own when the
 /// app opens. Older ones are not forgotten (the list still offers "Fatto?"),
@@ -49,6 +52,30 @@ List<ReminderEntry> openReminders(Iterable<ReminderEntry> reminders) =>
 bool keepsRunningWhenNotDone(ReminderEntry reminder, DateTime now) =>
     reminder.kind == EventKind.course && completionDueAt(reminder).isAfter(now);
 
+/// A dose given this long before its time still counts as that dose.
+const _earlyDose = Duration(hours: 1);
+
+/// Whether «Fatto» on [reminder] is about today only: a course with days, or
+/// doses of its last day, still to come. It then records the day and the course
+/// goes on; ending it early is a choice of its own («Concludi il ciclo»,
+/// collaudo giro 54: one «Fatto» on the first day took away the other three).
+bool courseGoesOn(ReminderEntry reminder, DateTime now) {
+  if (reminder.kind != EventKind.course) return false;
+  final last = occurrenceDay(reminder);
+  if (dayOnly(now).isBefore(last)) return true;
+  return reminder.doseTimes.map(parseClockTime).nonNulls.any((time) =>
+      DateTime(last.year, last.month, last.day, time.hour, time.minute)
+          .isAfter(now.add(_earlyDose)));
+}
+
+/// The days of a course still to come after today: what «Concludi il ciclo»
+/// takes away.
+int courseDaysAfterToday(ReminderEntry reminder, DateTime now) {
+  final dayBeforeStart = addCalendarDays(dayOnly(reminder.dueAt), -1);
+  final from = dayOnly(now).isBefore(dayBeforeStart) ? dayBeforeStart : dayOnly(now);
+  return math.max(0, calendarDaysBetween(from, occurrenceDay(reminder)));
+}
+
 /// A reminder that reached its time and was neither completed nor dismissed.
 bool isAwaitingConfirmation(ReminderEntry reminder, DateTime now) =>
     !reminder.isDone && !completionDueAt(reminder).isAfter(now);
@@ -74,8 +101,11 @@ bool shouldAutoPrompt(ReminderEntry reminder, DateTime now, {DateTime? snoozedUn
 /// reminder and the occurrence's day, so confirming the same occurrence twice
 /// (a retry, a second tap) updates the same record instead of adding another.
 /// It is also the link between the two: the id says which reminder made it.
-String completedRecordId(ReminderEntry reminder) {
-  final day = occurrenceDay(reminder);
+///
+/// [on] is the day recorded of a course that goes on (see [courseGoesOn]): one
+/// entry for each day.
+String completedRecordId(ReminderEntry reminder, {DateTime? on}) {
+  final day = on ?? occurrenceDay(reminder);
   final month = day.month.toString().padLeft(2, '0');
   final date = day.day.toString().padLeft(2, '0');
   return 'reminder-${reminder.id}-${day.year}$month$date';
@@ -120,8 +150,10 @@ DateTime? nextDueAfter(ReminderEntry reminder) {
 /// What a reminder becomes once its current occurrence is dealt with (done or
 /// dismissed): a repeating one moves to its next due date after [now] (past
 /// ones in between are skipped, not asked about one by one; each skipped one
-/// counts against an occurrence limit), everything else is finished.
+/// counts against an occurrence limit), a course with days still to come stays
+/// as it is, everything else is finished.
 ReminderEntry advanceReminder(ReminderEntry reminder, DateTime now) {
+  if (courseGoesOn(reminder, now)) return reminder;
   if (reminder.kind != EventKind.recurring) return reminder.copyWith(isDone: true);
 
   var current = reminder;

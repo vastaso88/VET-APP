@@ -53,6 +53,11 @@ class ReminderNotDone extends ReminderAnswer {
   const ReminderNotDone();
 }
 
+/// «Concludi il ciclo», already confirmed.
+class ReminderCourseEnded extends ReminderAnswer {
+  const ReminderCourseEnded();
+}
+
 /// The animal's name for [reminder]: the one in the pet list by id first (a
 /// reminder read back from the server or a notification may carry no name),
 /// then the name saved on the reminder. Empty when neither is known.
@@ -65,8 +70,8 @@ String reminderPetName(ReminderEntry reminder) {
 /// Asks "Fatto? Registralo nello storico" for [reminder] and carries out the
 /// answer (see [ReminderCompletionService]). Returns true when the reminder was
 /// dealt with (done or "non fatto"), false when postponed (to the moment asked
-/// for by [askPostponeMoment]), dismissed, or a course still under way was
-/// answered "non fatto" (it keeps its days).
+/// for by [askPostponeMoment]), dismissed, or about a course still under way,
+/// which keeps its days after «Fatto» as after "non fatto".
 ///
 /// Used by the reminders list and detail, the pet's Promemoria tab, the app's
 /// own question when a reminder falls due and the notification tap, so all of
@@ -88,6 +93,7 @@ Future<bool> askToCompleteReminder(
     ),
     builder: (_) => _CompletionSheet(
       reminder: reminder,
+      now: now,
       askPostpone: (sheetContext) => askPostponeMoment(
         sheetContext,
         reminder,
@@ -97,9 +103,50 @@ Future<bool> askToCompleteReminder(
     ),
   );
   if (answer == null) return false;
+  return _carryOut(answer, reminder, service: service, now: now);
+}
 
+/// «Concludi il ciclo» for the course [reminder]: asks first, saying how many
+/// days go. Returns true when the course was ended.
+Future<bool> askToConcludeCourse(
+  BuildContext context,
+  ReminderEntry reminder, {
+  ReminderCompletionService? service,
+  DateTime Function() now = DateTime.now,
+}) async {
+  if (!await _confirmCourseEnd(context, reminder, now())) return false;
+  return _carryOut(const ReminderCourseEnded(), reminder, service: service, now: now);
+}
+
+Future<bool> _confirmCourseEnd(BuildContext context, ReminderEntry course, DateTime now) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.remindersCourseEnd),
+        content: Text(dialogContext.l10n.remindersCourseEndBody(courseDaysAfterToday(course, now))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(dialogContext.l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(dialogContext.l10n.remindersCourseEnd),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+Future<bool> _carryOut(
+  ReminderAnswer answer,
+  ReminderEntry reminder, {
+  required ReminderCompletionService? service,
+  required DateTime Function() now,
+}) async {
   final completion = service ?? ReminderCompletionService();
   final l10n = appL10n;
+  final goesOn = courseGoesOn(reminder, now());
   String? message;
   var handled = true;
   try {
@@ -114,14 +161,24 @@ Future<bool> askToCompleteReminder(
           notes: answer.notes,
         );
         final petName = reminderPetName(reminder);
-        message = record == null || petName.isEmpty
-            ? l10n.remindersDoneMarked
+        final recorded = record == null || petName.isEmpty
+            ? null
             : l10n.remindersDoneRecorded(petName);
+        if (goesOn) {
+          // Nothing but the entry of the day was written, if any.
+          message = [if (recorded != null) recorded, l10n.remindersDoneCourseContinues].join(' ');
+          handled = false;
+        } else {
+          message = recorded ?? l10n.remindersDoneMarked;
+        }
       case ReminderNotDone():
         final closed = await completion.dismiss(reminder);
         // A course still under way keeps its days: nothing was closed.
         message = closed ? l10n.remindersDoneDismissed : l10n.remindersDoneCourseContinues;
         handled = closed;
+      case ReminderCourseEnded():
+        await completion.concludeCourse(reminder);
+        message = l10n.remindersCourseEnded;
       case ReminderPostponed(:final until):
         await completion.postpone(reminder, until);
         message = l10n.remindersPostponedTo(postponeMomentLabel(until, now()));
@@ -144,9 +201,14 @@ Future<bool> askToCompleteReminder(
 }
 
 class _CompletionSheet extends StatefulWidget {
-  const _CompletionSheet({required this.reminder, required this.askPostpone});
+  const _CompletionSheet({
+    required this.reminder,
+    required this.now,
+    required this.askPostpone,
+  });
 
   final ReminderEntry reminder;
+  final DateTime Function() now;
   final Future<DateTime?> Function(BuildContext context) askPostpone;
 
   @override
@@ -159,7 +221,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   String? _subtype;
   late final TextEditingController _title = TextEditingController(text: widget.reminder.title);
   late final TextEditingController _date = TextEditingController(
-    text: formatDateForInput(defaultEventDay(widget.reminder, DateTime.now())),
+    text: formatDateForInput(defaultEventDay(widget.reminder, widget.now())),
   );
   final TextEditingController _notes = TextEditingController();
   String? _dateError;
@@ -213,7 +275,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     Navigator.of(context).pop(
       ReminderDone(
         category: _category,
-        eventDate: date ?? DateTime.now(),
+        eventDate: date ?? widget.now(),
         title: _title.text.trim(),
         subtype: _subtype,
         notes: _notes.text.trim(),
@@ -226,6 +288,12 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     final until = await widget.askPostpone(context);
     if (until == null || !mounted) return;
     Navigator.of(context).pop(ReminderPostponed(until));
+  }
+
+  /// «Concludi il ciclo»: a «no» to the question leaves this sheet as it was.
+  Future<void> _endCourse() async {
+    if (!await _confirmCourseEnd(context, widget.reminder, widget.now()) || !mounted) return;
+    Navigator.of(context).pop(const ReminderCourseEnded());
   }
 
   @override
@@ -329,6 +397,15 @@ class _CompletionSheetState extends State<_CompletionSheet> {
                   ),
                 ],
               ),
+              if (courseGoesOn(reminder, widget.now()))
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: _endCourse,
+                    child: Text(l10n.remindersCourseEnd,
+                        style: TextStyle(color: AppColors.danger)),
+                  ),
+                ),
             ],
           ),
         ),

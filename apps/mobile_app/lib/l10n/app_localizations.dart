@@ -11540,6 +11540,24 @@ abstract class AppLocalizations {
   /// **'Te lo ricordo: {when}.'**
   String remindersPostponedTo(String when);
 
+  /// No description provided for @remindersCourseEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Concludi il ciclo'**
+  String get remindersCourseEnd;
+
+  /// No description provided for @remindersCourseEndBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{days, plural, =0{Le dosi di oggi che restano non suoneranno più.} one{Dopo oggi resta 1 giorno: non suonerà più.} other{Dopo oggi restano {days} giorni: non suoneranno più.}}'**
+  String remindersCourseEndBody(int days);
+
+  /// No description provided for @remindersCourseEnded.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciclo concluso.'**
+  String get remindersCourseEnded;
+
   /// No description provided for @remindersDoneTooltip.
   ///
   /// In it, this message translates to:

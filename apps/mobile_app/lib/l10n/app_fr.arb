@@ -4223,6 +4223,16 @@
       }
     }
   },
+  "remindersCourseEnd": "Terminer la cure",
+  "remindersCourseEndBody": "{days, plural, =0{Les doses restantes d'aujourd'hui ne sonneront plus.} one{Après aujourd'hui, il reste 1 jour : il ne sonnera plus.} other{Après aujourd'hui, il reste {days} jours : ils ne sonneront plus.}}",
+  "@remindersCourseEndBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersCourseEnded": "Cure terminée.",
   "remindersDoneTooltip": "Marquer comme fait",
   "remindersPreviousMonth": "Mois précédent",
   "remindersNextMonth": "Mois suivant",

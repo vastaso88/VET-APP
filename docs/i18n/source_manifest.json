@@ -21553,5 +21553,32 @@
       "de": "1009642d0e232c3f319911beb1c2cb6e11470f1a123b208160fb30074c0a34e2",
       "fr": "30db2ff8859aff0ccdb0b26a65e04e027e5047f7a12e4a7c613de61d661e47d2"
     }
+  },
+  "ui:remindersCourseEnd": {
+    "source": "b6356697bf8c6e14c99f941bbf4f876cd36bf15ac2bfe08939997db468bb4717",
+    "targets": {
+      "en": "63515ebd5404c6be7164d61b27390e02da85f5bfca5a133d13b584a84280dba3",
+      "es": "fb5e267a8ade5a7231959a2a1032e042bc11b3feff83ebc2a984af89b2537f8c",
+      "de": "344238f44bc4c7804a2c52828582722ce00ac7e166e604048d758fa35085880e",
+      "fr": "b9d0d0b846c90848bb4feb64a74abc523ddef642ab4e14c075275a50dd0f752e"
+    }
+  },
+  "ui:remindersCourseEndBody": {
+    "source": "503d1a545ba4b32589708ef06042ae4236921b8e07e60ed00d9704074c5aac1d",
+    "targets": {
+      "en": "da014dd7c9811f91b880d94d22a64d75bd2f4efe388e05f1fbde011864cad6b6",
+      "es": "38f57f6624d1b56d731336ebe82ff87d349a8f940952827406ec825f5a214422",
+      "de": "ff71baab896288cedd008c9c4e308cefa672d3119280411c0e7e42c129c2d5ef",
+      "fr": "59458835caf2d70791eedf6873ddfb2b550be6d2f64df641a75afa86dc8277b3"
+    }
+  },
+  "ui:remindersCourseEnded": {
+    "source": "a4047a11f32ea9924162f8c5b76093aaaf10d5a6260898d65c7d13942c2ff6e2",
+    "targets": {
+      "en": "ec199898cc70d7143ac11e19ac40d184df97ae652d16f56013c98755fc4843fe",
+      "es": "ac0f978450eae499f82d9a905a0dfb0a9ff335fe2638950facec1473d573f6ab",
+      "de": "6de8801e310becebf98dc3e7991d7e2bd6ea48f25d9a5c67060a2df399351a43",
+      "fr": "e53b94de8de122821bff998c8dd6a249daf11bdcb91ad639494fedbc19cdc357"
+    }
   }
 }

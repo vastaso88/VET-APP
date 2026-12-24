@@ -4223,6 +4223,16 @@
       }
     }
   },
+  "remindersCourseEnd": "Concludi il ciclo",
+  "remindersCourseEndBody": "{days, plural, =0{Le dosi di oggi che restano non suoneranno più.} one{Dopo oggi resta 1 giorno: non suonerà più.} other{Dopo oggi restano {days} giorni: non suoneranno più.}}",
+  "@remindersCourseEndBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersCourseEnded": "Ciclo concluso.",
   "remindersDoneTooltip": "Segna come fatto",
   "remindersPreviousMonth": "Mese precedente",
   "remindersNextMonth": "Mese successivo",

@@ -4223,6 +4223,16 @@
       }
     }
   },
+  "remindersCourseEnd": "End the course",
+  "remindersCourseEndBody": "{days, plural, =0{Today's remaining doses will no longer ring.} one{After today there is 1 day left: it will no longer ring.} other{After today there are {days} days left: they will no longer ring.}}",
+  "@remindersCourseEndBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersCourseEnded": "Course ended.",
   "remindersDoneTooltip": "Mark as done",
   "remindersPreviousMonth": "Previous month",
   "remindersNextMonth": "Next month",

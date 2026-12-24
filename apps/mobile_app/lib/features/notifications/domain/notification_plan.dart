@@ -81,8 +81,7 @@ class PlannedNotification {
   final AnimalFigure figure;
 
   /// «Fatto» and «Tra 1 ora» in the opened notification: on a reminder that is
-  /// due, or due again. Never on a medicine, where «Fatto» would close every
-  /// day still to come (see [kCoursePayloadPrefix]).
+  /// due, or due again. Never on a medicine: see [kCoursePayloadPrefix].
   bool get hasActions =>
       category == NotificationCategory.reminders &&
       (payload?.startsWith(kReminderPayloadPrefix) ?? false);
@@ -110,8 +109,8 @@ class PlannedNotification {
 const kReminderPayloadPrefix = 'reminder:';
 
 /// Start of the payload of a medicine dose: `course:<reminderId>`. A tap opens
-/// the course's page, never "Fatto?": «Fatto» on a course closes all of it, so
-/// one tap on the first dose must not be able to end the remaining days.
+/// the course's page, where its days are, and not "Fatto?" (which, for a course
+/// under way, is about today only).
 const kCoursePayloadPrefix = 'course:';
 
 /// The id each notification of [plan] is given on the phone: the same for the

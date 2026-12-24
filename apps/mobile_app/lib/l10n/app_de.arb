@@ -4223,6 +4223,16 @@
       }
     }
   },
+  "remindersCourseEnd": "Kur beenden",
+  "remindersCourseEndBody": "{days, plural, =0{Die restlichen Dosen von heute klingeln nicht mehr.} one{Nach heute bleibt 1 Tag: Er klingelt nicht mehr.} other{Nach heute bleiben {days} Tage: Sie klingeln nicht mehr.}}",
+  "@remindersCourseEndBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersCourseEnded": "Kur beendet.",
   "remindersDoneTooltip": "Als erledigt markieren",
   "remindersPreviousMonth": "Vorheriger Monat",
   "remindersNextMonth": "Nächster Monat",

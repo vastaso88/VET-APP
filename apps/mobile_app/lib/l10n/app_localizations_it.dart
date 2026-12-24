@@ -6956,6 +6956,24 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get remindersCourseEnd => 'Concludi il ciclo';
+
+  @override
+  String remindersCourseEndBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dopo oggi restano $days giorni: non suoneranno più.',
+      one: 'Dopo oggi resta 1 giorno: non suonerà più.',
+      zero: 'Le dosi di oggi che restano non suoneranno più.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersCourseEnded => 'Ciclo concluso.';
+
+  @override
   String get remindersDoneTooltip => 'Segna come fatto';
 
   @override

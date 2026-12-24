@@ -13,6 +13,9 @@ import '../domain/reminder_postponement.dart';
 /// * [confirmDone] - a clinical reminder writes a record (category, type, the
 ///   real date, the owner's notes); then the reminder moves on (next due date
 ///   of a repeating one, finished otherwise). A non-clinical one is only ticked.
+///   On a course with days still to come it records that day and nothing else
+///   changes: there is no other place where a single day is kept.
+/// * [concludeCourse] - "Concludi il ciclo": the owner ends a course early.
 /// * [dismiss] - "Non fatto": same moving on, no record; a course that has not
 ///   ended yet stays as it is, every day of it.
 /// * [postpone] - "Rimanda": the reminder does not change; a notification rings at
@@ -57,7 +60,7 @@ class ReminderCompletionService {
     final recordCategory = category.recordCategory;
     if (recordCategory != null) {
       record = MedicalRecordEntry(
-        id: completedRecordId(reminder),
+        id: completedRecordId(reminder, on: courseGoesOn(reminder, now) ? eventDate : null),
         petName: reminder.petName,
         // The reminder's pet by id: two pets may share a name.
         petId: reminder.petId,
@@ -100,6 +103,13 @@ class ReminderCompletionService {
     await _reminders.saveReminder(advanceReminder(reminder, now));
     await _forgetPostponement(reminder);
     return true;
+  }
+
+  /// "Concludi il ciclo": the days left go, at the owner's request. The days
+  /// already recorded stay in the Storico.
+  Future<void> concludeCourse(ReminderEntry course) async {
+    await _reminders.saveReminder(course.copyWith(isDone: true));
+    await _forgetPostponement(course);
   }
 
   /// "Rimanda": the owner is reminded at [until]. Neither the reminder's date nor
