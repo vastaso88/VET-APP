@@ -288,7 +288,7 @@
     }
   },
   "billingActionNeedsPlan": "Il faut une offre pour cela. Choisissez-en une dans Paramètres → Abonnement et paiements.",
-  "marketplaceLimitedNotice": "Avec une offre, vous voyez les détails et pouvez publier des annonces.",
+  "marketplaceLimitedNotice": "Avec une offre, vous voyez les détails et vous publiez des annonces.",
   "marketplaceLimitedSeePlans": "Voir les offres",
   "eventsNeedsPlan": "Les événements font partie des offres. Choisissez une offre pour les voir.",
   "billingPaywallBrowseMarketplace": "Parcourir les annonces du marché de l'occasion",

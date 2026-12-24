@@ -39,7 +39,7 @@ Use this as a second Vercel project only when you want the bootstrap backend onl
 4. Deploy.
 
 ## Minimum demo variables
-- `ENVIRONMENT=staging` (with `production` the backend refuses to start unless `AUTH_BACKEND` and `PERSISTENCE_BACKEND` are both `supabase`)
+- no `ENVIRONMENT` (the default is `development`): with `production` the backend refuses to start unless `AUTH_BACKEND` and `PERSISTENCE_BACKEND` are both `supabase`
 - `APP_NAME=Vet App`
 - `AUTH_BACKEND=bootstrap`
 - `PERSISTENCE_BACKEND=in_memory`

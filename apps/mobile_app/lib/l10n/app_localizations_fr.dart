@@ -592,7 +592,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get marketplaceLimitedNotice =>
-      'Avec une offre, vous voyez les détails et pouvez publier des annonces.';
+      'Avec une offre, vous voyez les détails et vous publiez des annonces.';
 
   @override
   String get marketplaceLimitedSeePlans => 'Voir les offres';

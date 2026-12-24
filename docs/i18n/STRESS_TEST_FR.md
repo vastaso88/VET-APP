@@ -43,8 +43,9 @@ IT/EN/ES. Modifiche in `app_fr.arb`:
 | `authConfirmPasswordLabel` | Confirmer le mot de passe | Confirmation | etichetta troncata in registrazione e nuova password |
 
 Aggiornamento del 24 dicembre 2026: con le pagine nuove `authConfirmPasswordLabel` è tornata
-«Confirmer le mot de passe» (il segnaposto che chiariva «Confirmation» non c'è più) e la
-registrazione in francese passa `language_qa_test.dart` senza overflow. `petsFormSpeciesHint` non
+«Confirmer le mot de passe» (il segnaposto che chiariva «Confirmation» non c'è più):
+l'etichetta sta sopra il campo e va a capo, quindi non si tronca. La registrazione in francese
+passa `language_qa_test.dart` a 320×568 senza overflow. `petsFormSpeciesHint` non
 esiste più; `firstRunTrialCardTitle` è «14 jours gratuits» e `marketplaceCategoryKennelsCarriers`
 è «Paniers, lits et caisses de transport».
 

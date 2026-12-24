@@ -11,7 +11,7 @@ Il lavoro iniziale copriva solo **dominio, servizi applicativi, schema Supabase 
 ## Decisioni tecniche
 
 - **Mappa**: `flutter_map` (^8.3.2) + tile OpenStreetMap, non `google_maps_flutter` (supporto Flutter Web incerto, serve API key/fatturazione).
-- **Geolocalizzazione**: `geolocator` (^14.0.2 — non 14.0.3+, che entra in conflitto con il vincolo `win32` di `share_plus` già in pubspec). I permessi di posizione li gestisce `geolocator` da solo; `permission_handler`, aggiunto dopo, serve ad altri permessi.
+- **Geolocalizzazione**: `geolocator` (^14.0.2 — non 14.0.3+, che entra in conflitto con il vincolo `win32` di `share_plus` già in pubspec). I permessi di posizione li gestisce `geolocator` da solo; `permission_handler`, aggiunto dopo, serve al permesso delle notifiche.
 - **Passi**: nessun package `pedometer` (solo Android/iOS, l'app è web-first). `estimate_steps` stima i passi dalla distanza GPS, dichiaratamente una stima.
 - **Coordinate nel DB**: colonne `double precision` semplici (niente PostGIS) — sufficiente alla scala attuale.
 - **Fuzzing privacy**: mai per passeggiate (private) o attività (luoghi pubblici); sempre per gli annunci del mercatino — dal 7 ottobre 2026 una griglia fissa di 0,01° (circa 1 km; `approximate_coordinates` in `packages/core/domain/geo/models.py`) al posto dello spostamento casuale per annuncio; mai la coordinata esatta persistita.
