@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
-import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
 import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
@@ -57,9 +56,26 @@ final _reminders = [
   _reminder('Vaccino', _lilla, _in(2)),
 ];
 
+/// Four days from tomorrow.
+final _course = ReminderEntry(
+  id: 'tap-Sciroppo',
+  petName: _lilla.name,
+  petId: _lilla.id,
+  title: 'Sciroppo',
+  kind: EventKind.course,
+  dueAt: _in(1),
+  allDay: true,
+  courseDurationDays: 4,
+);
+
+
 class _Reminders extends RemindersRepository {
+  _Reminders(this.reminders);
+
+  final List<ReminderEntry> reminders;
+
   @override
-  Future<List<ReminderEntry>> loadActiveReminders() async => _reminders;
+  Future<List<ReminderEntry>> loadActiveReminders() async => reminders;
 }
 
 class _NoNews implements PetNewsRepository {
@@ -127,15 +143,16 @@ void main() {
   }
 
   group('Home', () {
-    Future<void> pumpHome(WidgetTester tester, List<PetProfile> pets) async {
+    Future<void> pumpHome(WidgetTester tester, List<PetProfile> pets,
+        {List<ReminderEntry>? reminders, int hour = 12}) async {
       tall(tester);
       _seedPets(pets);
       await tester.pumpWidget(_app(Scaffold(
         body: HomeDashboardPage(
           petNewsRepository: _NoNews(),
-          remindersRepository: _Reminders(),
+          remindersRepository: _Reminders(reminders ?? _reminders),
           noticeGate: (_) async => true,
-          clock: () => _today.add(const Duration(hours: 12, minutes: 30)),
+          clock: () => DateTime(_today.year, _today.month, _today.day, hour, 30),
         ),
       )));
       await _settle(tester);
@@ -191,6 +208,32 @@ void main() {
       expect(page.initialDay, _in(2));
       expect(page.initialPetId, _lilla.id);
       expect(find.byType(ReminderCreatePage), findsNothing);
+    });
+
+    testWidgets('a day in the middle of a course is not empty', (tester) async {
+      await pumpHome(tester, [_lilla], reminders: [_course]);
+      await _tap(tester, _chip(_in(3)));
+      expect(find.byType(RemindersListPage), findsOneWidget);
+      expect(find.byType(ReminderCreatePage), findsNothing);
+    });
+
+    testWidgets('an all-day one of today shows no hour, and is not late in the evening',
+        (tester) async {
+      for (final hour in [7, 19]) {
+        await pumpHome(tester, [_lilla], reminders: [_reminders.first], hour: hour);
+        expect(find.byKey(const ValueKey('home-today-tap-Spazzolata')), findsOneWidget);
+        expect(find.textContaining(RegExp(r'\d\d:\d\d')), findsNothing, reason: '$hour');
+        expect(find.text('In ritardo'), findsNothing, reason: '$hour');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('its page shows the day and no hour', (tester) async {
+      tall(tester);
+      await tester.pumpWidget(_app(ReminderDetailPage(reminder: _reminders.last)));
+      await _settle(tester);
+      expect(find.text('Vaccino'), findsWidgets);
+      expect(find.textContaining(RegExp(r'\d\d:\d\d')), findsNothing);
     });
 
     testWidgets('a tap on an activity opens it', (tester) async {
