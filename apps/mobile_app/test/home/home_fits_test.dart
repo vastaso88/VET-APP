@@ -35,9 +35,13 @@ PetProfile _pet(String name) => PetProfile(
 final _luna = _pet('Luna');
 
 class _Reminders extends RemindersRepository {
+  _Reminders(this.count);
+
+  final int count;
+
   @override
   Future<List<ReminderEntry>> loadActiveReminders() async => [
-        for (final (index, title) in ['Antiparassitario', 'Spazzolata', 'Pesata'].indexed)
+        for (final (index, title) in ['Antiparassitario', 'Spazzolata', 'Pesata'].take(count).indexed)
           ReminderEntry(
             id: '$index',
             petName: _luna.name,
@@ -54,64 +58,73 @@ class _NoNews implements PetNewsRepository {
   Future<List<PetNewsItem>> fetchForSpecies(String species, {int limit = 2}) async => const [];
 }
 
-/// The week, the animals, three activities and «Chiedi a Quokka» are all there on a
-/// common phone (411x890) without scrolling, as in the drawing.
+/// The week, the animals, the activities and «Chiedi a Quokka» are all there on the
+/// common phones without scrolling, as in the drawing.
 void main() {
   setUpAll(() async {
     await loadBundledAppFonts();
     await initializeDateFormatting('it');
   });
 
-  testWidgets('Home fits on a 411x890 phone', (tester) async {
-    // Less what the shell keeps: the status bar (46) and the bar below (80).
-    const height = 890.0 - 46 - 80;
-    SharedPreferences.setMockInitialValues({});
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(411, height);
-    addTearDown(tester.view.reset);
-    final pets = PetDemoStore.instance..reset();
-    pets
-      ..debugOwnerId = (() => 'owner')
-      ..debugFetchRows = ((_) async => [
-            for (final pet in [_luna, _pet('Dante')]) pets.petToRow(pet, 'owner'),
-          ]);
-    addTearDown(() => pets
-      ..debugOwnerId = null
-      ..debugFetchRows = null
-      ..reset());
-    await pets.ensureHydrated();
+  for (final (phone, activities) in [
+    (const Size(411, 890), 3),
+    (const Size(390, 844), 3),
+    (const Size(393, 852), 3),
+    (const Size(360, 800), 2),
+    (const Size(360, 780), 2),
+  ]) {
+    testWidgets('Home fits on a $phone phone with $activities activities', (tester) async {
+      // Less what the shell keeps: the status bar (46) and the bar below (80).
+      final height = phone.height - 46 - 80;
+      SharedPreferences.setMockInitialValues({});
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(phone.width, height);
+      addTearDown(tester.view.reset);
+      final pets = PetDemoStore.instance..reset();
+      pets
+        ..debugOwnerId = (() => 'owner')
+        ..debugFetchRows = ((_) async => [
+              for (final pet in [_luna, _pet('Dante')]) pets.petToRow(pet, 'owner'),
+            ]);
+      addTearDown(() => pets
+        ..debugOwnerId = null
+        ..debugFetchRows = null
+        ..reset());
+      await pets.ensureHydrated();
 
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
-      locale: const Locale('it'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: const AppTextScaler(
-              system: TextScaler.noScaling, appFactor: 411 / referenceScreenWidth),
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('it'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            size: phone,
+            textScaler: AppTextScaler(
+                system: TextScaler.noScaling, appFactor: phone.width / referenceScreenWidth),
+          ),
+          child: child!,
         ),
-        child: child!,
-      ),
-      home: Scaffold(
-        body: HomeDashboardPage(
-          petNewsRepository: _NoNews(),
-          remindersRepository: _Reminders(),
-          clock: () => DateTime(2026, 12, 24, 15, 40),
+        home: Scaffold(
+          body: HomeDashboardPage(
+            petNewsRepository: _NoNews(),
+            remindersRepository: _Reminders(activities),
+            clock: () => DateTime(2026, 12, 24, 15, 40),
+          ),
         ),
-      ),
-    ));
-    for (var i = 0; i < 6; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+      ));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
 
-    expect(find.text('Dante'), findsWidgets, reason: 'the filter of the animals is there');
-    expect(find.byKey(const ValueKey('home-today-2')), findsOneWidget);
-    final ask = tester.getRect(find.byKey(const ValueKey('home-ask-quokka')));
-    expect(ask.bottom, lessThanOrEqualTo(height - 8), reason: 'whole, clear of the bar');
-    expect(ask.height, greaterThanOrEqualTo(48));
-    expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
-        greaterThanOrEqualTo(48));
-  });
+      expect(find.text('Dante'), findsWidgets, reason: 'the filter of the animals is there');
+      expect(find.byKey(ValueKey('home-today-${activities - 1}')), findsOneWidget);
+      final ask = tester.getRect(find.byKey(const ValueKey('home-ask-quokka')));
+      expect(ask.bottom, lessThanOrEqualTo(height - 8), reason: 'whole, clear of the bar');
+      expect(ask.height, greaterThanOrEqualTo(48));
+      expect(tester.getSize(find.byKey(const ValueKey('home-now-done'))).height,
+          greaterThanOrEqualTo(48));
+    });
+  }
 }

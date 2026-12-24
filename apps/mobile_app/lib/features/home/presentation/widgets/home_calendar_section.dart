@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../design_system/responsive.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -108,8 +109,6 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
   /// The id of the animal shown; null for all.
   String? _petFilter;
 
-  static const _roomForFace = 20.0;
-
   DateTime get now => widget.now;
 
   @override
@@ -171,7 +170,7 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
             ),
           ],
           // Room for the face that rises over the block.
-          const SizedBox(height: _roomForFace),
+          SizedBox(height: isLowPhone(context) ? 17 : 20),
           HomeTodayBlock(
             today: data,
             pets: pets,

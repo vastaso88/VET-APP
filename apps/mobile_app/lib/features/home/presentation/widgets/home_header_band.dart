@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/island/quokka_face.dart';
+import '../../../../design_system/responsive.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
@@ -86,6 +87,10 @@ class HomeHeaderBand extends StatelessWidget {
   static const _horizon = 216.0;
   static const _height = 270.0;
 
+  /// On a low phone ([isLowPhone]): less sea, and a flatter wave on it.
+  static const _lowHeight = 254.0;
+  static const _lowWave = 24.0;
+
   /// The date stands between the sun at its highest and the sea.
   static const _dayTop = 78.0;
   static const _dayBottom = 208.0;
@@ -118,6 +123,8 @@ class HomeHeaderBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = AppColors.onSky;
+    final low = isLowPhone(context);
+    final height = low ? _lowHeight : _height;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -126,7 +133,7 @@ class HomeHeaderBand extends StatelessWidget {
       ),
       child: SizedBox(
         key: const ValueKey('home-header'),
-        height: _height,
+        height: height,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -141,7 +148,7 @@ class HomeHeaderBand extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: IslandLandscape(
-                    height: _height,
+                    height: height,
                     horizon: _horizon,
                     shoreScale: scale,
                     dayArc: arc,
@@ -175,7 +182,11 @@ class HomeHeaderBand extends StatelessWidget {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: IslandWave(color: AppColors.background, second: true),
+                  child: IslandWave(
+                    color: AppColors.background,
+                    height: low ? _lowWave : 36,
+                    second: true,
+                  ),
                 ),
                 Positioned(
                   left: 24,
