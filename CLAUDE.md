@@ -128,4 +128,9 @@ Riferimento: `docs/compliance/20` §22.
   strumenti automatici, l'IA o l'estrazione di dati, i segnali leggibili da macchina, i
   blocchi e ogni sito che chieda di smettere (si smette e, entro 24 ore, si tolgono i suoi
   fatti). B2 finisce con il permesso, con un «no», con una richiesta di smettere e
-  comunque il 31 marzo 2027.
+  comunque il 31 marzo 2027. (4) **Reel con gli strumenti Google** (decisione del
+  proprietario, 24 dicembre 2026: «i reel devono essere fatti come prima. Punto. nessuna
+  modifica»): per produrre i reel gli agenti usano Gemini, Flow e Vids nel browser come
+  prima del 24 dicembre, con l'account Quokka; le regole su nome, ritmo, registro e limite
+  del browser di questa sezione non si applicano a questi tre strumenti. Resta lo stop a
+  CAPTCHA o verifiche anti-robot (le completa solo una persona).
