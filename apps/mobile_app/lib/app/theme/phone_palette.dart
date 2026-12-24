@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../design_system/island/island_scene_calendar.dart';
+import '../../design_system/island/scene_arrival.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../features/language/data/language_store.dart';
 import '../../features/settings/data/festive_backgrounds_store.dart';
@@ -17,6 +21,10 @@ import '../../features/territory/domain/territory.dart';
 /// scene does (midnight, back in the foreground, another country, the
 /// «Sfondi delle feste» switch), every element below is rebuilt at once: no
 /// page keeps a colour of the other one.
+///
+/// A new scene fades in over the old one in 0.6 s ([SceneArrival]), once: also
+/// when it came while the app was closed, for then the app opens on the last
+/// scene seen and moves to today's as soon as a landscape is on the screen.
 class PhonePalette extends StatefulWidget {
   const PhonePalette({super.key, required this.builder, this.clock});
 
@@ -34,12 +42,46 @@ class PhonePalette extends StatefulWidget {
   State<PhonePalette> createState() => _PhonePaletteState();
 }
 
-class _PhonePaletteState extends State<PhonePalette> with WidgetsBindingObserver {
+class _PhonePaletteState extends State<PhonePalette>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  /// The old place stays this long in sight once the page with it has come in.
+  static const _pause = Duration(milliseconds: 600);
+
+  /// When no landscape comes (the app opened on another page), it is not waited for.
+  static const _patience = Duration(seconds: 12);
+
   AppPalette? _palette;
   IslandScene? _scene;
   Timer? _midnight;
 
+  /// Running while the app is still on the last scene seen, not on today's.
+  Timer? _departure;
+
+  final _page = GlobalKey();
+
+  /// The app as it was before the change, fading out over the new one.
+  final _before = ValueNotifier<ui.Image?>(null);
+
+  /// It lasts the same with «reduce motion» on: a fade is what is left then.
+  late final _fade = AnimationController(
+    vsync: this,
+    duration: SceneArrival.duration,
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  bool _moving = false;
+
   DateTime _now() => (widget.clock ?? PhonePalette.debugClock ?? DateTime.now)();
+
+  AppPalette _paletteOfPhone() => AppColors.paletteFor(
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+      );
+
+  IslandScene _sceneOfToday() => islandSceneFor(
+        _now(),
+        countryCode: currentTerritory().countryCode,
+        holidays: FestiveBackgroundsStore.instance.enabled,
+      );
 
   @override
   void initState() {
@@ -47,37 +89,54 @@ class _PhonePaletteState extends State<PhonePalette> with WidgetsBindingObserver
     WidgetsBinding.instance.addObserver(this);
     LanguageStore.instance.addListener(_refresh);
     FestiveBackgroundsStore.instance.addListener(_refresh);
-    _use();
+    _fade
+      ..addListener(_onFade)
+      ..addStatusListener(_onFadeStatus);
+    final today = _sceneOfToday();
+    final last = IslandScene.values.asNameMap()[FestiveBackgroundsStore.instance.lastScene];
+    _use(_paletteOfPhone(), last ?? today);
+    if (last == null || last == today) {
+      unawaited(FestiveBackgroundsStore.instance.rememberScene(today.name));
+    } else {
+      _departure = Timer(_patience, _depart);
+      SceneArrival.instance.whenSeen(() {
+        if (!mounted || _departure == null) return;
+        _departure!.cancel();
+        _departure = Timer(_pause, _depart);
+      });
+    }
     _armMidnight();
   }
 
   @override
   void dispose() {
     _midnight?.cancel();
+    _departure?.cancel();
+    SceneArrival.instance
+      ..forget()
+      ..motion.value = 1;
+    _fade.dispose();
+    _before.value?.dispose();
+    _before.dispose();
     FestiveBackgroundsStore.instance.removeListener(_refresh);
     LanguageStore.instance.removeListener(_refresh);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
-  /// Whether the palette or the scene changed.
-  bool _use() {
-    final palette = AppColors.paletteFor(
-      WidgetsBinding.instance.platformDispatcher.platformBrightness,
-    );
-    final scene = islandSceneFor(
-      _now(),
-      countryCode: currentTerritory().countryCode,
-      holidays: FestiveBackgroundsStore.instance.enabled,
-    );
-    if (identical(palette, _palette) && scene == _scene) return false;
+  void _use(AppPalette palette, IslandScene scene) {
     _palette = palette;
     _scene = scene;
     AppColors.use(
       palette,
       scene: ScenePalette.of(scene, dark: palette.brightness == Brightness.dark),
     );
-    return true;
+  }
+
+  void _depart() {
+    _departure = null;
+    SceneArrival.instance.forget();
+    _refresh();
   }
 
   void _armMidnight() {
@@ -87,7 +146,9 @@ class _PhonePaletteState extends State<PhonePalette> with WidgetsBindingObserver
     // A second of margin, so the clock is surely past midnight when it fires.
     _midnight = Timer(next.difference(now) + const Duration(seconds: 1), () {
       if (!mounted) return;
-      _refresh();
+      // With the app out of sight the change waits for its return.
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state == null || state == AppLifecycleState.resumed) _refresh();
       _armMidnight();
     });
   }
@@ -103,7 +164,13 @@ class _PhonePaletteState extends State<PhonePalette> with WidgetsBindingObserver
   }
 
   void _refresh() {
-    if (!mounted || !_use()) return;
+    if (!mounted) return;
+    final palette = _paletteOfPhone();
+    final scene = _departure == null ? _sceneOfToday() : _scene!;
+    final arrives = scene != _scene;
+    if (!arrives && identical(palette, _palette)) return;
+    final before = arrives ? _photograph() : null;
+    _use(palette, scene);
     setState(() {});
     void rebuild(Element element) {
       element.markNeedsBuild();
@@ -111,8 +178,74 @@ class _PhonePaletteState extends State<PhonePalette> with WidgetsBindingObserver
     }
 
     (context as Element).visitChildren(rebuild);
+    if (!arrives) return;
+    unawaited(FestiveBackgroundsStore.instance.rememberScene(scene.name));
+    if (before != null) _arrive(before);
+  }
+
+  /// The page as it is on the screen; null when there is nothing to fade from.
+  ui.Image? _photograph() {
+    final page = _page.currentContext?.findRenderObject();
+    if (page is! RenderRepaintBoundary || !page.hasSize || page.size.isEmpty) return null;
+    // Asked in the middle of a frame: the last one is not there to be taken.
+    if (kDebugMode && page.debugNeedsPaint) return null;
+    try {
+      return page.toImageSync(pixelRatio: View.of(context).devicePixelRatio);
+    } catch (_) {
+      // The colours change at once, as they would without a fade.
+      return null;
+    }
+  }
+
+  void _arrive(ui.Image before) {
+    final features = WidgetsBinding.instance.platformDispatcher.accessibilityFeatures;
+    _moving = !features.disableAnimations && !features.reduceMotion;
+    _fade.stop();
+    final old = _before.value;
+    _before.value = before;
+    old?.dispose();
+    _fade.value = 0;
+    SceneArrival.instance.motion.value = _moving ? 0 : 1;
+    // The first frame builds every page again: the 0.6 s start after it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_fade.forward(from: 0));
+    });
+  }
+
+  void _onFade() {
+    if (_moving) SceneArrival.instance.motion.value = _fade.value;
+  }
+
+  void _onFadeStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    final before = _before.value;
+    _before.value = null;
+    // Still in the tree until the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => before?.dispose());
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context);
+  Widget build(BuildContext context) => Stack(
+        textDirection: TextDirection.ltr,
+        fit: StackFit.passthrough,
+        children: [
+          RepaintBoundary(key: _page, child: widget.builder(context)),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: ValueListenableBuilder<ui.Image?>(
+                  valueListenable: _before,
+                  builder: (context, before, _) => before == null
+                      ? const SizedBox.shrink()
+                      : RawImage(
+                          image: before,
+                          fit: BoxFit.fill,
+                          opacity: ReverseAnimation(_fade),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
 }
