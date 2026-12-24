@@ -59,7 +59,8 @@ class QuokkaMapAttribution extends StatelessWidget {
               borderRadius: BorderRadius.only(topLeft: Radius.circular(4)),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+              // Clear of the round corner of the map's frame.
+              padding: const EdgeInsets.fromLTRB(5, 3, 14, 4),
               child: content,
             ),
           ),

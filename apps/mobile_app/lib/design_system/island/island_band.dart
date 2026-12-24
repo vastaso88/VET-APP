@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atoms/whole_words_text.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_text_styles.dart';
 import 'island_landscape.dart';
@@ -72,10 +73,9 @@ class IslandBand extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            WholeWordsText(
                               title,
                               maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.display
                                   .copyWith(fontSize: titleSize, height: 1.15, color: on),
                             ),

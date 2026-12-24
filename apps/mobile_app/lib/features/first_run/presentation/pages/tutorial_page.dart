@@ -174,7 +174,8 @@ class _Island extends StatelessWidget {
               height: height,
               horizon: height * 0.45,
               shoreScale: 0.55,
-              sun: Offset(250, height * 0.27),
+              // Clear of «Salta», in every language.
+              sun: Offset(120, height * 0.27),
               sunRadius: math.min(44, height * 0.1),
             ),
           ),

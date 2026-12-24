@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -233,11 +234,10 @@ class _NextHead extends StatelessWidget {
         ),
         Padding(
           padding: besideFace,
-          child: Text(
+          child: WholeWordsText(
             reminder.title,
             key: const ValueKey('home-now-title'),
             maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.display.copyWith(fontSize: 24, height: 1.2, color: ink),
           ),
         ),
