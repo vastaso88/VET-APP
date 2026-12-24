@@ -155,10 +155,6 @@ def _without_refused_turns(messages: list[ChatMessage]) -> list[ChatMessage]:
     return kept
 
 
-def _aware(moment: datetime) -> datetime:
-    return moment if moment.tzinfo is not None else moment.replace(tzinfo=UTC)
-
-
 def owner_names_for_anonymization(display_name: str | None, *, pet_name: str) -> list[str]:
     """The owner's name as a value to redact from text sent to the LLM
     provider — unless it is also the pet's name (people do name a pet
@@ -749,7 +745,6 @@ class SendChatMessageService:
                 sonnet_monthly_limit=(plan_limits.monthly_sonnet_answers if plan_limits else None),
                 upgrade_plan=plan_limits.upgrade_to if plan_limits else None,
                 escalate_health=conversation.escalate_next_health,
-                awaiting_anamnesis=conversation.awaiting_anamnesis,
                 owner_names=owner_names_for_anonymization(
                     data.owner_display_name, pet_name=pet_profile.name
                 ),

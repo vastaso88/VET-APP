@@ -23,10 +23,11 @@ from packages.core.application.services.send_chat_message import (
 )
 from packages.core.domain.conversation.attachment import ChatAttachment
 from packages.core.domain.conversation.models import ChatMessage
+from packages.core.domain.localization import translate
 from packages.core.domain.medical_record.consent_text import CURRENT_VERSION
 from packages.core.domain.medical_record.models import ClinicalEvent, MedicalRecordConsentRecord
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails, PetProfile
-from packages.core.domain.pet_profile.weight import WEIGHT_SUGGESTION_MARKER, is_weight_relevant
+from packages.core.domain.pet_profile.weight import is_weight_relevant
 from packages.core.domain.reminders.models import Reminder
 from packages.infrastructure.llm.retrieval.in_memory_evidence_retriever import (
     InMemoryEvidenceRetriever,
@@ -41,6 +42,7 @@ from packages.infrastructure.persistence.in_memory_repositories import (
 from packages.infrastructure.privacy.noop_pii_anonymizer import NoopPiiAnonymizer
 
 TODAY = date(2026, 10, 3)
+WEIGHT_SUGGESTION_MARKER = translate("weight_marker", "it")
 BLOOD_TEST_TEXT = "Esame emocromocitometrico del 12/09/2026: ematocrito 38% (37-55)."
 
 

@@ -136,11 +136,6 @@ _GENERAL_CARE = re.compile(
 _A_CONTAINER_FOR_THE_TRIP = re.compile(r"\b(?:behalter\w*|transportkiste\w*|cassett\w*)\b")
 
 
-def _a_care_order(sentence: str) -> bool:
-    text = normalize_for_matching(sentence).lstrip(" -*•")
-    return bool(_A_CARE_ORDER.match(text)) and not _A_CONTAINER_FOR_THE_TRIP.search(text)
-
-
 # Collaudo giro 13: a home step whose order comes first stayed when a word further on was one
 # that stays («Meanwhile, put fresh hay by his corner, and check whether he nibbles it», «Metti
 # un po' di cibo… e osserva da lontano», «Check that the temperature and humidity match…, and

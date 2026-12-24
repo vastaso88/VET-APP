@@ -111,7 +111,6 @@ from packages.core.domain.conversation.request_kind import (
     asks_to_stop_questions,
     classify_request,
     consecutive_question_turns,
-    is_question,
     is_question_only,
     looks_like_document,
     may_ask_before_answering,
@@ -1813,12 +1812,6 @@ class ChatOrchestratorInput(BaseModel):
     # The owner pressed "Non mi ha aiutato" on a health answer of this
     # conversation (server-side state, never a field the app sends).
     escalate_health: bool = False
-    # Set by the orchestrator itself when it re-reads the reply to one of its
-    # clarifying questions as an ordinary message (never by a caller).
-    continues_topic: bool = False
-    # The last reply was an anamnesis question the pipeline produced
-    # (conversation state, set by the server; never by the app).
-    awaiting_anamnesis: bool = False
     # Plan docs/llm/08 (CHAT_ANSWER_V2 only; never sent by the app):
     # a possible emergency the rules or the classifier could not settle, as the topic
     # of the prompt rule that replaces the fixed clarifying question (set internally);
@@ -2308,8 +2301,6 @@ class ChatOrchestrator:
                     update={
                         "awaiting_safety_clarification": False,
                         "safety_clarification_category": None,
-                        # still the reply to the chat's question: not a new question
-                        "continues_topic": True,
                     }
                 )
                 return self._answer(data)
@@ -3894,35 +3885,6 @@ class ChatOrchestrator:
             return True
         verdict = prefetch.urgency() if prefetch is not None else None
         return verdict is not None and verdict.topic == "health"
-
-    def _continues_a_topic(self, data: ChatOrchestratorInput) -> bool:
-        """The message continues a topic already counted, read only from the
-        conversation's state on the server (plan "fratello maggiore", stage
-        4, agreed with Pricing): the reply to one of the chat's questions
-        (urgency clarification, record consent, interview, or a reply that
-        ended asking the owner something), or the second try after the owner
-        was not helped. Anything else opens a topic and is a question."""
-        if data.continues_topic or data.awaiting_medical_record_consent:
-            return True
-        if data.escalate_health or self._owner_not_helped(data):
-            return True
-        if self._enable_interview_loop and data.interview_turns_used > 0:
-            return True
-        # The last reply was an anamnesis question the server marked: the
-        # owner's answer continues the case, unless it is a new, self-contained
-        # question that shares nothing with the case. A courtesy question at
-        # the end of an answer ("vuoi sapere altro?") is not an anamnesis and
-        # never makes the next message free.
-        return data.awaiting_anamnesis and not self._opens_a_new_topic(data)
-
-    @staticmethod
-    def _opens_a_new_topic(data: ChatOrchestratorInput) -> bool:
-        if not is_question(data.user_message):
-            return False
-        case = next(
-            (m.content for m in reversed(data.conversation_history) if m.role == "user"), ""
-        )
-        return not (topic_terms(data.user_message) & topic_terms(case))
 
     def _strong_allowed(self, data: ChatOrchestratorInput) -> bool:
         """May the more capable model write this answer? Off without a model;
