@@ -123,7 +123,6 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
       title: context.l10n.authLoginTitle,
-      subtitle: context.l10n.authLoginSubtitle,
       child: Form(
         key: _formKey,
         autovalidateMode:
@@ -145,7 +144,6 @@ class _LoginPageState extends State<LoginPage> {
             AuthInputField(
               controller: _emailController,
               label: context.l10n.authEmailLabel,
-              hintText: context.l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               validator: (value) {
@@ -159,7 +157,6 @@ class _LoginPageState extends State<LoginPage> {
             AuthInputField(
               controller: _passwordController,
               label: context.l10n.authPasswordLabel,
-              hintText: context.l10n.authPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               validator: (value) {

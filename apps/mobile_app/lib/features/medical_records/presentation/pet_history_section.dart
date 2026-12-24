@@ -80,7 +80,6 @@ class _PetHistorySectionState extends State<PetHistorySection> {
                 ),
             ],
           ),
-          Text(l10n.medHistorySubtitle, style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [

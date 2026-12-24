@@ -209,7 +209,7 @@ void main() {
       final restore = find.byKey(const ValueKey('memorial-restore'));
       expect(restore.hitTestable(), findsOneWidget);
       expect(find.text('Spostata per errore? Riporta tra gli animali'), findsOneWidget);
-      expect(find.textContaining('Qui tutto resta com'), findsOneWidget);
+      expect(find.textContaining('è in sola lettura'), findsOneWidget);
       // Delete stays at the bottom: not in view until the page is scrolled to it.
       final delete = find.byKey(const ValueKey('memorial-delete'));
       expect(delete.hitTestable(), findsNothing);

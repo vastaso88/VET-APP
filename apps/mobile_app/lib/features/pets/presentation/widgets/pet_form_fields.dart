@@ -260,7 +260,6 @@ class PetSwitchTile extends StatelessWidget {
 class PetCodeDropdown extends StatelessWidget {
   const PetCodeDropdown({
     required this.label,
-    required this.hint,
     required this.value,
     required this.codes,
     required this.labelOf,
@@ -269,7 +268,6 @@ class PetCodeDropdown extends StatelessWidget {
   });
 
   final String label;
-  final String hint;
   final String? value;
   final List<String> codes;
   final String Function(String code) labelOf;
@@ -282,7 +280,6 @@ class PetCodeDropdown extends StatelessWidget {
       child: DropdownButtonFormField<String>(
         initialValue: codes.contains(value) ? value : null,
         isExpanded: true,
-        decoration: InputDecoration(hintText: hint),
         items: [
           for (final code in codes)
             DropdownMenuItem<String>(value: code, child: Text(labelOf(code))),

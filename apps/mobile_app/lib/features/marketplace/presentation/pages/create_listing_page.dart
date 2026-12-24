@@ -546,7 +546,6 @@ class _CreateListingPageState extends State<CreateListingPage> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(context.l10n.marketplacePriceGift),
-                  subtitle: Text(context.l10n.marketplaceGiftSubtitle),
                   value: _isGift,
                   onChanged: (value) => setState(() => _isGift = value),
                 ),

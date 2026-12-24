@@ -178,7 +178,7 @@ void main() {
 
     expect(find.text('Curva di crescita'), findsOneWidget);
     expect(find.text('Andamento peso'), findsNothing);
-    expect(find.text('Aggiungi un\'altra misurazione per vedere l\'andamento.'),
+    expect(find.text('Serve un\'altra misura per il grafico.'),
         findsOneWidget);
   });
 
@@ -230,7 +230,7 @@ void main() {
     await _open(tester, _pet(species: 'Cane'));
 
     expect(find.byKey(const ValueKey('activity-empty')), findsOneWidget);
-    expect(find.textContaining('Nessuna passeggiata negli ultimi 3 mesi'),
+    expect(find.textContaining('negli ultimi 3 mesi'),
         findsOneWidget);
     expect(find.byKey(const ValueKey('activity-chart')), findsNothing);
   });

@@ -484,7 +484,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
       child: DropdownButtonFormField<String>(
         isExpanded: true,
         initialValue: _species,
-        decoration: InputDecoration(hintText: context.l10n.petsFormSpeciesHint),
         items: PetDemoStore.speciesOptions
             .map(
               (option) => DropdownMenuItem<String>(
@@ -671,7 +670,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
     if (!speciesHasSize(_species)) return null;
     return PetCodeDropdown(
       label: context.l10n.petsFormDogSizeLabelShort,
-      hint: context.l10n.petsFormDogSizeHint,
       value: _dogSizeCategory,
       codes: PetDemoStore.dogSizeCategories,
       labelOf: localizedDogSizeLabel,
@@ -823,7 +821,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
     if (!speciesHasActivity(_species, breed: _breed)) return null;
     return PetCodeDropdown(
       label: context.l10n.petsFormActivityLabel,
-      hint: context.l10n.petsFormActivityHint,
       value: _activityLevel,
       codes: petActivityLevels,
       labelOf: localizedActivityLevelLabel,
@@ -944,12 +941,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
       t.petsWizardStep3Title,
       t.petsWizardStep4Title,
     ];
-    final subtitles = [
-      t.petsWizardStep1Subtitle,
-      t.petsWizardStep2Subtitle,
-      t.petsWizardStep3Subtitle,
-      t.petsWizardStep4Subtitle,
-    ];
     final isLast = _step == _kWizardSteps - 1;
 
     return PopScope(
@@ -972,7 +963,6 @@ class _PetProfileFormState extends State<PetProfileForm> {
               const SizedBox(height: AppSpacing.md),
               PetSection(
                 title: titles[_step],
-                subtitle: subtitles[_step],
                 children: [_stepFields(_step)],
               ),
               const SizedBox(height: AppSpacing.lg),

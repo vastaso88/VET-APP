@@ -104,7 +104,6 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
             AuthInputField(
               controller: _emailController,
               label: context.l10n.authEmailLabel,
-              hintText: context.l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               validator: (value) {

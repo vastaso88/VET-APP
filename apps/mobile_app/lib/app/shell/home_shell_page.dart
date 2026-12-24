@@ -439,10 +439,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
                       padding: const EdgeInsets.fromLTRB(18, 20, 18, 12),
                       child: _ShellBrand(extended: isExtendedRail),
                     ),
-                    trailing: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
-                      child: _RailFooter(extended: isExtendedRail),
-                    ),
                     destinations: _destinations,
                   ),
                   Expanded(
@@ -701,29 +697,6 @@ class _ShellBrand extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _RailFooter extends StatelessWidget {
-  const _RailFooter({required this.extended});
-
-  final bool extended;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!extended) {
-      return const SizedBox.shrink();
-    }
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        context.l10n.shellRailFooter,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.secondaryMid,
-            ),
-      ),
     );
   }
 }

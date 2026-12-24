@@ -41,7 +41,6 @@ void main() {
     await _openInfo(tester, show: true);
 
     expect(find.text('Fonti e licenze'), findsOneWidget);
-    expect(find.text('Autori e licenze dei documenti usati da Quokka'), findsOneWidget);
     final dataSources = tester.getTopLeft(find.text('Fonti dati')).dy;
     expect(tester.getTopLeft(find.text('Fonti e licenze')).dy, greaterThan(dataSources));
   });
@@ -57,7 +56,6 @@ void main() {
     for (final locale in AppLocalizations.supportedLocales) {
       final l10n = await AppLocalizations.delegate.load(locale);
       expect(l10n.settingsSourcesLicencesTitle, isNotEmpty, reason: '$locale');
-      expect(l10n.settingsSourcesLicencesSubtitle, isNotEmpty, reason: '$locale');
     }
   });
 }

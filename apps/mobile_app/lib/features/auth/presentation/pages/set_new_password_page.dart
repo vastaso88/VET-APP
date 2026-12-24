@@ -93,7 +93,6 @@ class _SetNewPasswordPageState extends State<SetNewPasswordPage> {
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
       title: context.l10n.authSetPasswordTitle,
-      subtitle: context.l10n.authSetPasswordSubtitle,
       child: Form(
         key: _formKey,
         child: Column(
@@ -118,7 +117,6 @@ class _SetNewPasswordPageState extends State<SetNewPasswordPage> {
             AuthInputField(
               controller: _confirmController,
               label: context.l10n.authConfirmPasswordLabel,
-              hintText: context.l10n.authConfirmPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               validator: (value) {

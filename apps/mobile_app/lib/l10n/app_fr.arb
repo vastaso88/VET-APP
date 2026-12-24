@@ -23,8 +23,8 @@
   "commonLoading": "Chargement…",
   "commonContinue": "Continuer",
   "commonShare": "Partager",
+  "commonMoreInfo": "Plus d'informations",
   "languagePickerTitle": "Choisissez votre langue",
-  "languagePickerSubtitle": "Vous pourrez la changer à tout moment dans les Paramètres.",
   "languageSectionTitle": "Langue",
   "languageSectionHint": "Si vous changez de langue, les unités de mesure par défaut changent aussi, sauf si vous les avez déjà choisies.",
   "authBannerCheckFieldsTitle": "Vérifiez les champs",
@@ -35,9 +35,7 @@
   "authLoginSuccessMessage": "La session est prête. Je vous emmène à l'écran principal.",
   "authLoginFailureTitle": "Échec de la connexion",
   "authLoginTitle": "Bon retour parmi nous.",
-  "authLoginSubtitle": "Connectez-vous pour retrouver vos animaux, vos rappels et vos documents.",
   "authEmailLabel": "E-mail",
-  "authEmailHint": "nom@domaine.fr",
   "authEmailRequired": "Saisissez votre adresse e-mail.",
   "authEmailInvalid": "Adresse e-mail non valide.",
   "authPasswordLabel": "Mot de passe",
@@ -73,12 +71,9 @@
   "authRegisterSuccessMessage": "Inscription terminée. Je vous emmène à l'accueil.",
   "authRegisterFailureTitle": "Compte non créé",
   "authRegisterTitle": "Créez votre profil.",
-  "authRegisterSubtitle": "Quelques champs pour commencer à mieux comprendre et gérer vos animaux.",
   "authNameLabel": "Nom",
-  "authNameHint": "Votre nom",
   "authNameRequired": "Saisissez votre nom.",
-  "authConfirmPasswordLabel": "Confirmation",
-  "authConfirmPasswordHint": "Saisissez-le à nouveau",
+  "authConfirmPasswordLabel": "Confirmer le mot de passe",
   "authPasswordsMismatch": "Les mots de passe ne correspondent pas.",
   "authRegisterButton": "Créer un compte",
   "authHaveAccountLoginLink": "Déjà un compte ? Connectez-vous",
@@ -90,14 +85,13 @@
   "authResetSuccessMessage": "Si le compte existe, vous recevrez le lien pour récupérer l'accès.",
   "authResetFailureTitle": "Échec de l'envoi",
   "authResetTitle": "Récupérez l'accès.",
-  "authResetSubtitle": "Saisissez votre e-mail : nous vous envoyons un lien pour réinitialiser le mot de passe.",
+  "authResetSubtitle": "Nous vous envoyons un lien par e-mail.",
   "authResetSendButton": "Envoyer le lien",
   "authBackToLoginLink": "Retour à la connexion",
   "authSetPasswordLoadingTitle": "Mise à jour en cours",
   "authSetPasswordLoadingMessage": "J'enregistre le nouveau mot de passe.",
   "authSetPasswordFailureTitle": "Échec de la mise à jour",
   "authSetPasswordTitle": "Définissez un nouveau mot de passe.",
-  "authSetPasswordSubtitle": "Choisissez un nouveau mot de passe pour votre compte.",
   "authNewPasswordLabel": "Nouveau mot de passe",
   "authSetPasswordSaveButton": "Enregistrer le nouveau mot de passe",
   "authLegalShareTooltip": "Partager ou télécharger",
@@ -106,9 +100,7 @@
   "authLegalReadFullTextError": "Je n'ai pas pu ouvrir la page. Réessayez plus tard.",
   "authLegalPreparingNotice": "La politique de confidentialité complète est en cours de finalisation et sera bientôt disponible ici, avec la possibilité de la télécharger. En attendant, en bref : une partie de vos données (questions et texte des documents joints) est envoyée à des fournisseurs d'intelligence artificielle qui traitent les données aux États-Unis. Vous pouvez demander l'accès, la rectification, la suppression ou une copie de vos données depuis Paramètres → Nous contacter, les télécharger depuis Paramètres → Compte → Télécharger mes données ou supprimer votre compte. Vous pouvez aussi déposer une réclamation auprès de l'autorité de protection des données de votre pays (en Italie, le Garante).",
   "authHubTitle": "Quokka : comprendre votre animal",
-  "authHubSubtitle": "Connectez-vous à votre compte ou créez-en un nouveau en quelques secondes.",
   "authHubCreateAccount": "Nouveau compte",
-  "authHubPrivacyNote": "Vos données restent privées et nous les utilisons uniquement pour gérer le profil de votre animal.",
   "authDeviceLimitNotice": "Votre session a été fermée sur cet appareil : votre compte a été ouvert sur un autre appareil et votre offre autorise un nombre limité d'appareils. Vous pouvez vous reconnecter quand vous voulez.",
   "authErrorEmailExists": "Un compte existe déjà avec cette adresse e-mail. Essayez de vous connecter.",
   "authErrorWeakPassword": "Le mot de passe est trop faible : utilisez au moins 6 caractères, de préférence avec des chiffres ou des majuscules.",
@@ -127,7 +119,7 @@
   "billingErrorStatus": "Je n'ai pas pu vérifier votre abonnement. Réessayez.",
   "billingErrorSelectPlan": "Je n'ai pas pu enregistrer l'offre choisie. Réessayez.",
   "billingIncludedPets": "Profils de vos animaux",
-  "billingIncludedAssistant": "Assistant pour comprendre votre animal : comportement, gestion, santé, obligations",
+  "billingIncludedAssistant": "Assistant pour comprendre votre animal",
   "billingIncludedChatMedia": "PDF et dictée vocale dans le chat",
   "billingIncludedReminders": "Rappels",
   "billingIncludedNearbyServices": "Services pour animaux à proximité",
@@ -160,7 +152,7 @@
       }
     }
   },
-  "billingLimitDevices": "{count, plural, =1{Un appareil à la fois (téléphone, tablette ou ordinateur)} other{Jusqu'à {count} appareils}}",
+  "billingLimitDevices": "{count, plural, =1{1 appareil à la fois} other{Jusqu'à {count} appareils}}",
   "@billingLimitDevices": {
     "placeholders": {
       "count": {
@@ -197,7 +189,6 @@
     }
   },
   "billingPaymentHistory": "Historique des paiements",
-  "billingPaymentHistoryComingSoon": "Vos factures et reçus seront consultables ici.",
   "billingComparePlans": "Comparer les offres",
   "billingPaymentMethodsSection": "Moyens de paiement",
   "billingInvoicingSection": "Facturation",
@@ -259,7 +250,6 @@
   "billingExpiryMonthLabel": "Mois",
   "billingExpiryYearLabel": "Année",
   "billingPaywallTitle": "Votre essai gratuit est terminé.",
-  "billingPaywallSubtitle": "Choisissez comment continuer avec Quokka. Vous pouvez changer d'offre quand vous voulez dans les Paramètres.",
   "billingPaywallDataTitle": "Vos données",
   "billingPaywallDataBody": "Même sans offre, vous pouvez télécharger vos données ou supprimer votre compte.",
   "billingPaywallEmergencyTitle": "Si votre animal est en danger",
@@ -298,7 +288,7 @@
     }
   },
   "billingActionNeedsPlan": "Il faut une offre pour cela. Choisissez-en une dans Paramètres → Abonnement et paiements.",
-  "marketplaceLimitedNotice": "Vous ne voyez que l'objet, le prix et les photos. Avec une offre, vous voyez aussi la description et les détails, et vous pouvez publier des annonces. Vous pouvez signaler une annonce même sans offre.",
+  "marketplaceLimitedNotice": "Avec une offre, vous voyez les détails et vous publiez des annonces.",
   "marketplaceLimitedSeePlans": "Voir les offres",
   "eventsNeedsPlan": "Les événements font partie des offres. Choisissez une offre pour les voir.",
   "billingPaywallBrowseMarketplace": "Parcourir les annonces du marché de l'occasion",
@@ -329,24 +319,24 @@
   "firstRunTrialStartButton": "Commencer l'essai gratuit",
   "firstRunPlanSelectButton": "Choisir",
   "firstRunAddPetTitle": "Ajoutez votre premier animal",
-  "firstRunAddPetBody": "Il suffit de quelques minutes : nom, espèce et quelques détails. Vous pouvez aussi le faire plus tard depuis Animaux.",
+  "firstRunAddPetBody": "Deux minutes suffisent.",
   "firstRunAddPetNow": "Ajouter maintenant",
   "firstRunAddPetLater": "Passer pour l'instant",
   "firstRunNotificationsTitle": "Ne manquez aucun rappel",
-  "firstRunNotificationsBody": "Activez les notifications pour recevoir des alertes sur les vaccins, traitements et visites à venir. Vous pouvez changer d'avis à tout moment dans les Paramètres.",
+  "firstRunNotificationsBody": "Nous vous prévenons pour les vaccins, traitements et visites.",
   "firstRunNotificationsEnable": "Activer les notifications",
   "firstRunNotificationsLater": "Pas maintenant",
   "firstRunTutorialPetsTitle": "Un profil pour chaque animal",
-  "firstRunTutorialPetsBody": "Espèce, race, poids, habitudes et documents : tout ce qu'il faut pour le connaître, toujours à portée de main.",
+  "firstRunTutorialPetsBody": "Tout sur votre animal au même endroit.",
   "firstRunTutorialAssistantTitle": "Comprenez votre animal",
-  "firstRunTutorialAssistantBody": "Demandez pourquoi il fait ce qu'il fait, comment le gérer au quotidien et quand un vétérinaire est nécessaire : des réponses en mots simples, pensées pour son espèce.",
+  "firstRunTutorialAssistantBody": "Demandez pourquoi il fait cela et comment l'aider.",
   "firstRunTutorialRemindersTitle": "Plus d'échéances oubliées",
-  "firstRunTutorialRemindersBody": "Vaccins, traitements et visites : programmez un rappel et Quokka vous prévient au bon moment.",
+  "firstRunTutorialRemindersBody": "Quokka vous prévient au bon moment.",
   "firstRunTutorialStart": "Commencer",
   "chatLoadingTitle": "Ouverture de la conversation",
   "chatLoadingSubtitle": "Nous chargeons la conversation et le dernier contexte disponible.",
   "chatEmptyTitle": "La conversation est vide",
-  "chatEmptySubtitle": "Écrivez le premier message pour commencer : vous pouvez demander pourquoi il fait quelque chose, comment le gérer ou quelles sont vos obligations.",
+  "chatEmptySubtitle": "Écrivez votre première question.",
   "chatNotHelpfulButton": "Cela ne m'a pas aidé",
   "chatNotHelpfulSemantics": "Signaler que cette réponse n'a pas aidé",
   "chatNotHelpfulRetry": "Je réessaie avec plus d'attention : dites-moi ce qui ne vous a pas aidé.",
@@ -382,7 +372,7 @@
       }
     }
   },
-  "chatNewConversationPrompt": "Écrivez ce que vous observez ou ce que vous voulez comprendre.",
+  "chatNewConversationPrompt": "Que voulez-vous comprendre ?",
   "chatExampleBored": "Comment savoir si {pet} s'ennuie ?",
   "@chatExampleBored": {
     "placeholders": {
@@ -764,14 +754,13 @@
   "marketplacePageTitle": "Marché de l'occasion",
   "marketplaceMapAction": "Carte",
   "marketplaceNewListing": "Nouvelle annonce",
-  "marketplaceIntro": "Achetez, vendez et donnez des articles pour animaux avec d'autres propriétaires.",
   "marketplaceRules": "Le marché de l'occasion ne propose que des objets pour animaux. Les animaux ne peuvent être ni vendus, ni donnés, ni échangés, dans aucun pays.",
   "marketplaceNoAnimalsMessage": "Sur le marché de l'occasion, on ne vend que des objets pour animaux, pas d'animaux.",
   "marketplaceNoContactsMessage": "N'indiquez pas de numéros de téléphone, d'e-mails, de sites web ou de profils sociaux dans l'annonce.",
   "marketplaceNoMedicinesMessage": "Annonce non publiée : le texte mentionne un médicament ou un produit contenant des principes actifs (par exemple un collier ou une pipette antiparasitaires, ou un shampooing médicamenteux), qui ne sont pas admis sur le marché de l'occasion.",
   "marketplaceBackendUnavailable": "Le marché de l'occasion est inaccessible pour le moment. Réessayez dans un instant.",
   "marketplaceEmptyFiltered": "Aucune annonce avec ces filtres pour le moment.",
-  "marketplaceNeedsLocation": "Le marché de l'occasion n'affiche que les annonces près de chez vous. Définissez votre position dans Paramètres → Localisation pour les voir.",
+  "marketplaceNeedsLocation": "Définissez votre position pour voir les annonces proches.",
   "marketplaceSetLocationAction": "Définir ma position",
   "marketplaceDistanceOther": "Autre",
   "marketplaceDistanceOtherValue": "Autre : {distance}",
@@ -914,7 +903,6 @@
   "marketplaceConditionLabel": "État",
   "marketplaceSpeciesLabel": "Pour quels animaux",
   "marketplaceSpeciesRequired": "Indiquez pour quels animaux, ou « Toutes les espèces »",
-  "marketplaceGiftSubtitle": "Vous le donnez à qui en a besoin",
   "marketplaceFieldPrice": "Prix ({currency})",
   "@marketplaceFieldPrice": {
     "placeholders": {
@@ -1086,7 +1074,6 @@
   "shellTabPets": "Animaux",
   "shellTabActivities": "Activités",
   "shellTabSettings": "Paramètres",
-  "shellRailFooter": "Comprendre, chaque jour",
   "shellInterruptedWalkTitle": "Promenade interrompue",
   "shellInterruptedWalkBody": "Une promenade est restée en cours ({distance} jusqu'ici). Voulez-vous la reprendre ?",
   "@shellInterruptedWalkBody": {
@@ -1117,18 +1104,7 @@
       }
     }
   },
-  "splashMessageWalks": "Enregistrez vos promenades avec votre chien !",
-  "splashMessageVet": "Pourquoi fait-il cela ? Demandez à l'assistant, à toute heure",
-  "splashMessageReminders": "N'oubliez plus aucune échéance : rappels et calendrier",
-  "splashMessageRecords": "Gardez vos comptes rendus toujours à portée de main",
-  "splashMessageNearby": "Découvrez les lieux accueillants pour les animaux près de chez vous",
-  "splashMessageNews": "Suivez l'actualité du monde animal",
-  "splashMessageProfiles": "Un profil pour chaque ami à quatre pattes (ou à nageoires !)",
-  "splashMessageHealthBook": "Comptes rendus et vaccins toujours avec vous, sans papiers éparpillés",
-  "splashMessageUnderstand": "Comprendre votre animal, c'est la première façon de bien l'aimer",
-  "splashMessageDuties": "Puce électronique, laisse, voyages : vos obligations expliquées simplement",
-  "splashMessageVaccines": "Vaccins, vermifuges, visites : on se charge de vous les rappeler",
-  "splashMessageSpecies": "Chien, chat, lapin, perroquet ou poisson rouge : il y a de la place pour tous",
+  "splashMessageUnderstand": "Comprendre, c'est aimer.",
   "sharedGuestName": "Invité",
   "sharedComingSoon": "Bientôt disponible",
   "sharedLoadingLabel": "Chargement",
@@ -1255,12 +1231,11 @@
   "petsFormNameHint": "Moka",
   "petsFormNameError": "Saisissez le nom de l'animal.",
   "petsFormSpeciesLabel": "Type d'animal",
-  "petsFormSpeciesHint": "Choisir le type d'animal",
   "petsFormSpeciesError": "Sélectionnez le type d'animal.",
   "petsFormProfileType": "Que souhaitez-vous enregistrer ?",
   "petsFormFishSingleTitle": "Poisson",
-  "petsFormFishSingleBody": "Un seul poisson, choisi par espèce (ex. combattant, poisson rouge)",
-  "petsFormFishAquariumBody": "Un aquarium avec plusieurs espèces et plusieurs individus, mâles et femelles",
+  "petsFormFishSingleBody": "Un seul poisson.",
+  "petsFormFishAquariumBody": "Plusieurs poissons ensemble.",
   "petsFormAquariumPopulation": "Population de l'aquarium",
   "petsFormNoSpeciesYet": "Aucune espèce ajoutée pour l'instant.",
   "petsFormAquariumNeedsSpecies": "Ajoutez au moins une espèce à l'aquarium.",
@@ -1280,7 +1255,6 @@
   "petsFormOtherBreedHint": "Ex. croisé caniche",
   "petsFormOtherSpeciesLabel": "Quelle espèce ?",
   "petsFormOtherSpeciesHint": "Ex. nom courant ou scientifique",
-  "petsFormDogSizeHint": "Sélectionnez une taille",
   "petsFormBirthDateLabel": "Date de naissance",
   "petsFormBirthDateHint": "jj/mm/aaaa",
   "petsFormBirthDateRequired": "Sélectionnez la date de naissance.",
@@ -1297,7 +1271,7 @@
   "petsFormWeightInvalid": "Saisissez un poids valide.",
   "petsFormWeightPositive": "Le poids doit être supérieur à zéro.",
   "petsFormNotesLabel": "Notes",
-  "petsFormNotesHint": "Ajoutez de courtes notes sur l'alimentation, les traitements ou le comportement.",
+  "petsFormNotesHint": "Alimentation, traitements, caractère",
   "petsFormSaving": "Enregistrement en cours…",
   "petsFormPhotoAdd": "Ajouter une photo",
   "petsFormPhotoChange": "Changer la photo",
@@ -1307,7 +1281,7 @@
   "petsFormHabitatHeight": "Hauteur",
   "petsFormHabitatUsGallons": "Gallons US",
   "petsFormHabitatLiters": "Litres",
-  "petsFormHabitatVolumeHint": "Calculés à partir des dimensions, modifiables",
+  "petsFormHabitatVolumeHint": "Modifiable",
   "petsFormHabitatTemperature": "Température",
   "petsFormHabitatTemperatureHintF": "Ex. 75-79 °F",
   "petsFormHabitatTemperatureHintC": "Ex. 24-26 °C",
@@ -1319,7 +1293,6 @@
   "petsDetailGalleryTooltip": "Galerie photos",
   "petsDetailBackToList": "Retour à la liste",
   "petsDetailEmptyTitle": "Aucun animal sélectionné",
-  "petsDetailEmptySubtitle": "Choisissez un profil dans la liste pour voir les détails, les chats et les comptes rendus.",
   "petsDetailTabReminders": "Rappels",
   "petsDetailTabChat": "Chat",
   "petsDetailTabRecords": "Documents",
@@ -1377,7 +1350,6 @@
   },
   "petsDetailChatLimitOk": "J'ai compris",
   "petsDetailRecordsSendTitle": "Envoyer un fichier",
-  "petsDetailRecordsSendSubtitle": "Choisissez un document à envoyer par e-mail, WhatsApp ou autre.",
   "petsDetailRecordsSend": "Envoyer",
   "petsDetailRecordsLoadError": "Je n'arrive pas à lire les comptes rendus. Vérifiez votre connexion et réessayez.",
   "petsDetailSelectedCount": "{count, plural, =1{{count} sélectionné} other{{count} sélectionnés}}",
@@ -1498,7 +1470,6 @@
   },
   "petsMemoriesRemoveConfirm": "Supprimer définitivement",
   "petsMemoriesTitle": "Souvenirs",
-  "petsMemoriesSubtitle": "Les animaux qui ont partagé votre chemin.",
   "petsMemoriesEmpty": "Il n'y a encore aucun souvenir ici.",
   "petsMemoriesWithUsUntil": "Jusqu'au {date}",
   "@petsMemoriesWithUsUntil": {
@@ -1519,7 +1490,6 @@
       }
     }
   },
-  "petsListMemoriesRowSubtitle": "Les animaux qui ont partagé votre chemin",
   "petsListEmptyOnlyMemoriesTitle": "Aucun animal dans la liste",
   "petsListEmptyOnlyMemoriesSubtitle": "Quand vous le souhaiterez, vous pourrez ajouter un nouveau profil.",
   "petsListEmptyOnlyMemoriesAction": "Ajouter un animal",
@@ -1540,10 +1510,10 @@
     }
   },
   "memorialMoveDateLabel": "Date de la perte",
-  "memorialMoveDateHelp": "Si vous ne vous souvenez pas du jour exact, une date approximative suffit.",
+  "memorialMoveDateHelp": "Une date approximative suffit.",
   "memorialMoveContinue": "Continuer",
   "memorialRemindTitle": "Voulez-vous que Quokka vous aide à vous souvenir ?",
-  "memorialRemindBody": "Si vous le souhaitez, nous pouvons vous envoyer une pensée certains jours particuliers, avec ses photos. Vous pouvez changer d'avis quand vous voulez.",
+  "memorialRemindBody": "Une pensée les jours particuliers, avec ses photos.",
   "memorialRemindBirthday": "Le jour de l'anniversaire",
   "memorialRemindBirthdayHelp": "Avec la photo de profil et les photos des anniversaires passés.",
   "memorialRemindWalks": "Les promenades préférées",
@@ -1603,7 +1573,7 @@
       }
     }
   },
-  "memorialReadOnlyNote": "Ici, tout reste comme c'était : vous pouvez regarder, télécharger et envoyer, mais pas modifier. S'il faut changer quelque chose, remettez d'abord {name} dans Animaux.",
+  "memorialReadOnlyNote": "Le souvenir de {name} est en lecture seule.",
   "@memorialReadOnlyNote": {
     "placeholders": {
       "name": {
@@ -1611,7 +1581,7 @@
       }
     }
   },
-  "memorialChatReadOnly": "{name} est dans Souvenirs : vous pouvez relire cette conversation, mais plus écrire de nouveaux messages.",
+  "memorialChatReadOnly": "{name} est dans Souvenirs : conversation en lecture seule.",
   "@memorialChatReadOnly": {
     "placeholders": {
       "name": {
@@ -1741,7 +1711,7 @@
   "notificationsChannelMemoriesDescription": "Une pensée les jours particuliers des animaux dans Souvenirs, seulement si vous l'avez choisi.",
   "petsMediaGalleryTitle": "Galerie",
   "petsMediaFoldersLoading": "Je charge les dossiers…",
-  "petsMediaFoldersEmpty": "Ajoutez un animal pour créer son dossier de photos.",
+  "petsMediaFoldersEmpty": "Ajoutez un animal.",
   "petsMediaFolderCounting": "Je compte les photos…",
   "petsMediaCountPhotos": "{count, plural, other{{count} photos}}",
   "@petsMediaCountPhotos": {
@@ -1780,7 +1750,6 @@
   "petsMediaDeleteVideoAction": "Supprimer la vidéo",
   "petsMediaDeletePhotoAction": "Supprimer la photo",
   "petsMediaImportFromGallery": "Importer depuis la galerie",
-  "petsMediaImportFromGalleryHint": "Photos et vidéos, plusieurs à la fois",
   "petsMediaTakePhoto": "Prendre une photo",
   "petsMediaRecordVideo": "Filmer une vidéo",
   "petsMediaRecordVideoLimit": "Jusqu'à {seconds} secondes",
@@ -1799,7 +1768,7 @@
       }
     }
   },
-  "petsMediaGalleryEmpty": "Aucune photo ni vidéo pour l'instant. Utilisez le bouton « Ajouter » ci-dessous.",
+  "petsMediaGalleryEmpty": "Aucune photo ni vidéo.",
   "petsMediaVideoPlaybackFailed": "Je n'arrive pas à lire cette vidéo.",
   "petsMediaVideoLoading": "Chargement de la vidéo...",
   "petsMediaCancelling": "Annulation...",
@@ -2221,7 +2190,7 @@
       }
     }
   },
-  "placesRatingPrompt": "Comment est ce parc canin ? Touchez une étoile pour donner votre note.",
+  "placesRatingPrompt": "Notez ce parc canin.",
   "placesExpiryToday": "Expire aujourd'hui si personne ne confirme.",
   "placesExpiryDays": "{days, plural, =1{Expire dans {days} jour si personne ne confirme.} other{Expire dans {days} jours si personne ne confirme.}}",
   "@placesExpiryDays": {
@@ -2350,7 +2319,7 @@
   "placesReportNameLabel": "Nom sur l'enseigne",
   "placesReportNameHelper": "Seulement le nom : ni téléphone, ni adresse, ni nom de personne.",
   "placesReportWhere": "Où se trouve-t-il ?",
-  "placesReportMapHint": "Déplacez la carte jusqu'à ce que le repère soit sur le lieu. L'adresse est déduite de la position.",
+  "placesReportMapHint": "Déplacez la carte sur le lieu.",
   "placesReportSubmit": "Envoyer le signalement",
   "placesReportFootnote": "Le signalement sera visible de tous comme « en attente de confirmation » et deviendra définitif lorsque d'autres utilisateurs l'auront confirmé. Si personne ne le confirme sous {days} jours, il est supprimé automatiquement. Vous pouvez le retirer à tout moment depuis sa fiche. Votre nom n'apparaît pas.",
   "@placesReportFootnote": {
@@ -2536,7 +2505,7 @@
   "localEventsNoLocationTitle": "Définissez un lieu",
   "localEventsNoLocationBody": "Pour vous montrer ce qu'il y a autour de vous, votre position est nécessaire. Autorisez l'accès à la position ou indiquez votre domicile dans Paramètres → Localisation.",
   "localEventsOpenSettings": "Ouvrir les Paramètres",
-  "localEventsSearchingRadius": "Je cherche les services dans un rayon de {radius}. La première fois dans une zone, cela peut prendre jusqu'à une minute.",
+  "localEventsSearchingRadius": "Recherche dans un rayon de {radius}… Cela peut prendre une minute.",
   "@localEventsSearchingRadius": {
     "placeholders": {
       "radius": {
@@ -2667,20 +2636,13 @@
   "petNewsCategoryOther": "Autre",
   "petNewsCategoryGeneral": "Général",
   "activitiesTitle": "Activités",
-  "activitiesSubtitle": "Tout ce qui tourne autour de la vie avec vos animaux.",
-  "activitiesNewsSubtitle": "Anecdotes et actualités sur les animaux de compagnie.",
   "activitiesNearbyTitle": "Près de chez moi",
-  "activitiesNearbySubtitle": "Vétérinaires, magasins et parcs canins près de chez vous.",
   "activitiesEventsTitle": "Événements",
-  "activitiesEventsSubtitle": "Salons, expositions et initiatives pour animaux dans votre pays.",
   "activitiesGalleryTitle": "Galerie",
-  "activitiesGallerySubtitle": "Rassemblez les photos et les souvenirs de vos animaux.",
   "activitiesMarketplaceTitle": "Marché de l'occasion",
-  "activitiesMarketplaceSubtitle": "Achetez, vendez et échangez des articles pour animaux.",
   "activitiesPetFriendTitle": "Pet friend",
-  "activitiesPetFriendSubtitle": "Rencontres et compagnie entre animaux et propriétaires.",
   "activitiesComingSoonBadge": "Bientôt",
-  "activitiesPetFriendDescription": "Rencontrez d'autres propriétaires et organisez des sorties entre animaux qui s'entendent bien.",
+  "activitiesPetFriendDescription": "Bientôt, vous pourrez organiser des sorties avec d'autres propriétaires.",
   "@remindersRelativeInDays": {
     "placeholders": {
       "days": {
@@ -2903,7 +2865,7 @@
   "settingsTextSizeLarge": "Grand",
   "settingsTextSizeExtraLarge": "Très grand",
   "settingsLocationPickerTitle": "Choisir sur la carte",
-  "settingsLocationPickerHint": "Déplacez la carte jusqu'à ce que le repère soit au bon endroit, puis confirmez.",
+  "settingsLocationPickerHint": "Déplacez la carte au bon endroit.",
   "settingsLocationPickerConfirm": "Confirmer ce point",
   "settingsTitle": "Paramètres",
   "settingsNumericDatePattern": "dd/MM/yyyy",
@@ -2924,14 +2886,13 @@
   "settingsNotificationsToggle": "Notifications",
   "settingsSectionLayout": "Affichage",
   "settingsLayoutWeeksTitle": "Semaines affichées sur l'accueil",
-  "settingsLayoutWeeksSubtitle": "Combien de semaines afficher dans le calendrier de l'accueil.",
   "settingsLayoutWeekStartTitle": "Début de la semaine",
   "settingsLayoutChatTextSizeTitle": "Taille du texte dans le chat",
   "settingsLayoutChatTextSizePreview": "Voici comment vous verrez les messages du chat.",
   "settingsLayoutUnitsTitle": "Unités de mesure",
   "settingsSectionPhotosVideos": "Photos et vidéos",
   "settingsGallerySaveTitle": "Enregistrer les photos dans la galerie",
-  "settingsGallerySaveSubtitle": "Les photos et les vidéos prises avec l'appareil photo de l'application sont copiées dans l'album « Quokka » du téléphone.",
+  "settingsGallerySaveSubtitle": "Copie les photos et les vidéos dans l'album « Quokka ».",
   "settingsSectionLocation": "Localisation",
   "settingsLocationIntro": "Utilisée pour personnaliser les événements et les actualités selon votre zone.",
   "settingsLocationReferenceTitle": "Position de référence",
@@ -2969,10 +2930,8 @@
   "settingsConsentToConfirm": "À confirmer",
   "settingsClinicalConsentSection": "Dossier médical et assistant",
   "settingsPrivacyPolicyFullTitle": "Politique de confidentialité complète",
-  "settingsPrivacyPolicyFullSubtitle": "Lire, télécharger ou partager le texte",
   "settingsSectionSupport": "Assistance",
   "settingsHelpCenterTitle": "Centre d'aide",
-  "settingsHelpCenterComingSoon": "Questions fréquentes et guides rapides, bientôt disponibles directement ici.",
   "settingsContactUs": "Nous contacter",
   "settingsContactUnavailable": "Le contact de l'assistance n'est pas disponible pour le moment. Réessayez plus tard.",
   "settingsContactWriteTo": "Écrivez à {email} pour toute question.",
@@ -2987,7 +2946,6 @@
   "settingsRateAppThanks": "Merci pour votre soutien ! ⭐",
   "settingsSectionInfo": "Infos",
   "settingsSourcesLicencesTitle": "Sources et licences",
-  "settingsSourcesLicencesSubtitle": "Auteurs et licences des documents utilisés par Quokka",
   "settingsDataSourcesTitle": "Sources des données",
   "settingsDataSourcesSubtitle": "D'où viennent les lieux du radar",
   "settingsAppVersion": "Version de l'application",
@@ -3331,7 +3289,6 @@
   "settingsAccountChangeEmail": "Changer l'e-mail",
   "settingsAccountChangePassword": "Changer le mot de passe",
   "settingsAccountSupport": "Assistance",
-  "settingsAccountSupportSubtitle": "Écrivez-nous un e-mail",
   "settingsAccountDelete": "Supprimer le compte",
   "settingsAccountDeleteSubtitle": "Supprimez votre compte et toutes vos données",
   "settingsAccountExport": "Télécharger mes données",
@@ -3562,7 +3519,6 @@
   "petsFormColorHint": "Ex. vert, jaune",
   "petsFormBodyConditionLabel": "Corpulence",
   "petsFormActivityLabel": "Activité",
-  "petsFormActivityHint": "Sélectionnez l'activité",
   "petsFormDogSizeLabelShort": "Taille",
   "petsWizardNext": "Continuer",
   "petsWizardConfirm": "Confirmer",
@@ -3579,13 +3535,9 @@
     }
   },
   "petsWizardStep1Title": "Quel animal est-ce ?",
-  "petsWizardStep1Subtitle": "Choisissez le type d'animal et sa race ou son espèce",
-  "petsWizardStep2Title": "Parlez-nous de votre animal",
-  "petsWizardStep2Subtitle": "Comment s'appelle-t-il ?",
+  "petsWizardStep2Title": "Comment s'appelle-t-il ?",
   "petsWizardStep3Title": "Informations générales",
-  "petsWizardStep3Subtitle": "Dites-nous-en un peu plus sur votre animal",
   "petsWizardStep4Title": "Dernières informations",
-  "petsWizardStep4Subtitle": "C'est presque fini !",
   "petsWizardPureBred": "De race",
   "petsWizardMixedBreed": "Croisé",
   "petsWizardDoneTitle": "Profil créé !",
@@ -3611,7 +3563,7 @@
   "petsDataSummarySterilized": "stérilisé",
   "petsDetailTabMonitoring": "Suivi",
   "monitoringBcsGuideTitle": "Évaluer la corpulence",
-  "monitoringBcsGuideIntro": "Le poids seul ne suffit pas à dire si un animal est maigre ou bien en chair : il faut le toucher et le regarder. Suivez les trois étapes et choisissez la description qui ressemble le plus à {petName}.",
+  "monitoringBcsGuideIntro": "Choisissez la description qui ressemble le plus à {petName}.",
   "@monitoringBcsGuideIntro": {
     "placeholders": {
       "petName": {
@@ -3743,7 +3695,7 @@
     }
   },
   "monitoringEmptyTitle": "Aucune mesure pour l'instant",
-  "monitoringEmptyBody": "Enregistrez le poids de {petName} pour suivre son évolution dans le temps.",
+  "monitoringEmptyBody": "Enregistrez le premier poids de {petName}.",
   "@monitoringEmptyBody": {
     "placeholders": {
       "petName": {
@@ -3760,7 +3712,6 @@
       }
     }
   },
-  "monitoringBcsNone": "Touchez « Évaluer la corpulence » pour la voir ici.",
   "monitoringBcsVeryThin": "Très maigre",
   "monitoringBcsThin": "Maigre",
   "monitoringBcsNormal": "Normale",
@@ -3776,7 +3727,7 @@
       }
     }
   },
-  "monitoringChartSinglePoint": "Ajoutez une autre mesure pour voir l'évolution.",
+  "monitoringChartSinglePoint": "Il faut une autre mesure pour le graphique.",
   "monitoringChartGrowthHintReference": "Le poids de {petName} selon l'âge, comparé à la zone de référence.",
   "@monitoringChartGrowthHintReference": {
     "placeholders": {
@@ -3812,7 +3763,7 @@
     }
   },
   "monitoringGrowthChange": "Modifier",
-  "monitoringGrowthPromptBody": "Pour comparer {petName} à des chiots en bonne santé, il faut connaître son poids à l'âge adulte : choisissez la tranche la plus probable (race, parents, vétérinaire).",
+  "monitoringGrowthPromptBody": "Choisissez le poids adulte de {petName} pour la comparaison.",
   "@monitoringGrowthPromptBody": {
     "placeholders": {
       "petName": {
@@ -3919,18 +3870,10 @@
   "monitoringSaveFailed": "Je n'ai pas pu enregistrer la mesure : réessayez.",
   "monitoringDeleteFailed": "Je n'ai pas pu supprimer la mesure : réessayez.",
   "monitoringActivityTitle": "Activité",
-  "monitoringActivitySubtitle": "Les promenades de {petName} ces dernières semaines.",
-  "@monitoringActivitySubtitle": {
-    "placeholders": {
-      "petName": {
-        "type": "String"
-      }
-    }
-  },
   "monitoringActivityDistance": "Distance",
   "monitoringActivityTime": "Durée",
   "monitoringActivityStatWalks": "Promenades",
-  "monitoringActivityEmpty": "Aucune promenade ces 3 derniers mois. Enregistrez une promenade depuis l'onglet Promenades pour voir ici l'activité de {petName}.",
+  "monitoringActivityEmpty": "Aucune promenade de {petName} ces 3 derniers mois.",
   "@monitoringActivityEmpty": {
     "placeholders": {
       "petName": {
@@ -3990,7 +3933,6 @@
   "medAddAction": "Ajouter",
   "medCatConditionOne": "Pathologie",
   "medHistoryTitle": "Historique",
-  "medHistorySubtitle": "Tous les événements enregistrés, mois par mois.",
   "medHistoryEmpty": "Aucun événement enregistré",
   "medHistoryPrevMonth": "Mois précédent",
   "medHistoryNextMonth": "Mois suivant",
@@ -4016,7 +3958,6 @@
   },
   "medHistorySend": "Envoyer l'historique",
   "medHistorySendAll": "Tout l'historique (PDF)",
-  "medHistorySendAllSubtitle": "Un PDF avec tous les événements par ordre chronologique",
   "petsConsentShort": "Avec « Activer », l'assistant pourra lire le dossier médical de {name} : entrées avec titre, date, description et texte des documents, maladies en cours, notes et rappels (traitements compris). Ce qu'il lit est envoyé à nos fournisseurs d'intelligence artificielle, sociétés américaines qui traitent les données aux États-Unis, hors de l'Union européenne, après que nous avons retiré les données personnelles que nous reconnaissons (pas toutes). Nous utilisons ces données uniquement pour vous répondre et pour le résumé destiné au vétérinaire. Vous pouvez le désactiver à tout moment d'un geste, ici ou dans les Paramètres : cela s'applique aux demandes suivantes.",
   "@petsConsentShort": {
     "placeholders": {
@@ -4039,7 +3980,6 @@
   "consentChoicesSave": "Enregistrer mes choix",
   "consentChoicesNotNow": "Pas maintenant",
   "medHistorySendAllDocs": "Historique et tous les documents (un seul PDF)",
-  "medHistorySendAllDocsSubtitle": "Un seul PDF avec les événements, les photos et les documents, adapté à l'e-mail et à WhatsApp",
   "medHistoryDocsSeparate": "{count, plural, =1{1 document n'a pas pu entrer dans le PDF et est joint} other{{count} documents n'ont pas pu entrer dans le PDF et sont joints}} à part.",
   "@medHistoryDocsSeparate": {
     "placeholders": {
@@ -4105,7 +4045,7 @@
   "medNewDocument": "Nouveau document",
   "medNewCondition": "Nouvelle pathologie",
   "medEmptyVisitTitle": "Aucune visite enregistrée",
-  "medEmptyVisitBody": "Ajoutez les visites de {petName} pour retrouver les contrôles et les indications du vétérinaire au même endroit.",
+  "medEmptyVisitBody": "Ajoutez les visites de {petName}.",
   "@medEmptyVisitBody": {
     "placeholders": {
       "petName": {
@@ -4115,7 +4055,7 @@
   },
   "medEmptyVisitAction": "Ajouter la première visite",
   "medEmptyExamTitle": "Aucun examen enregistré",
-  "medEmptyExamBody": "Chargez les examens de {petName}, comme les analyses de sang ou les radiographies, pour les avoir toujours à portée de main.",
+  "medEmptyExamBody": "Chargez les examens de {petName}.",
   "@medEmptyExamBody": {
     "placeholders": {
       "petName": {
@@ -4125,7 +4065,7 @@
   },
   "medEmptyExamAction": "Ajouter le premier examen",
   "medEmptyVaccineTitle": "Aucun vaccin enregistré",
-  "medEmptyVaccineBody": "Gardez ici les vaccins et les rappels de {petName}, avec la date de chaque administration.",
+  "medEmptyVaccineBody": "Ajoutez les vaccins de {petName}.",
   "@medEmptyVaccineBody": {
     "placeholders": {
       "petName": {
@@ -4135,7 +4075,7 @@
   },
   "medEmptyVaccineAction": "Ajouter le premier vaccin",
   "medEmptyTherapyTitle": "Aucun traitement enregistré",
-  "medEmptyTherapyBody": "Notez les traitements de {petName} : médicaments, antiparasitaires et soins en cours ou passés.",
+  "medEmptyTherapyBody": "Notez les traitements de {petName}.",
   "@medEmptyTherapyBody": {
     "placeholders": {
       "petName": {
@@ -4145,7 +4085,7 @@
   },
   "medEmptyTherapyAction": "Ajouter le premier traitement",
   "medEmptyDocumentTitle": "Aucun document chargé",
-  "medEmptyDocumentBody": "Chargez les comptes rendus, certificats et autres documents de {petName} pour les partager avec le vétérinaire.",
+  "medEmptyDocumentBody": "Chargez les documents de {petName}.",
   "@medEmptyDocumentBody": {
     "placeholders": {
       "petName": {
@@ -4155,7 +4095,7 @@
   },
   "medEmptyDocumentAction": "Ajouter le premier document",
   "medEmptyConditionTitle": "Aucune pathologie enregistrée",
-  "medEmptyConditionBody": "Notez les maladies de {petName}, en cours ou déjà résolues, avec les dates et le traitement.",
+  "medEmptyConditionBody": "Notez les maladies de {petName}.",
   "@medEmptyConditionBody": {
     "placeholders": {
       "petName": {
@@ -4170,7 +4110,6 @@
   "medFieldTypeNone": "Non précisé",
   "medFieldEventDate": "Date",
   "medFieldNotes": "Notes",
-  "medFieldNotesHint": "Écrivez une note facultative.",
   "medFieldFile": "Pièce jointe",
   "medAttachAdd": "Ajouter un fichier",
   "medAttachChange": "Changer de fichier",
@@ -4348,7 +4287,7 @@
   "marketplaceMessagesTitle": "Messages du marché de l'occasion",
   "marketplaceMessagesOpen": "{count, plural, =0{Messages} =1{Messages : 1 non lu} other{Messages : {count} non lus}}",
   "marketplaceMessagesWriteToSeller": "Écrire au vendeur",
-  "marketplaceMessagesEmpty": "Aucune conversation. Quand vous écrivez à un vendeur, ou que quelqu'un vous écrit pour l'une de vos annonces, vous la trouvez ici.",
+  "marketplaceMessagesEmpty": "Aucune conversation.",
   "marketplaceMessagesLoadFailed": "Impossible de charger les messages. Réessayez dans un instant.",
   "marketplaceMessagesRoleBuyer": "Avec le vendeur",
   "marketplaceMessagesRoleSeller": "Avec un acheteur",
@@ -4404,7 +4343,7 @@
   "placesCompetenceEvidenceWebsite": "Sur le site de la structure",
   "placesCompetenceEvidenceSign": "Sur l'enseigne",
   "placesCompetenceEvidenceOther": "Ailleurs",
-  "placesCompetenceClaimNote": "Nous l'affichons seulement après avoir vérifié la page publique de la structure.",
+  "placesCompetenceClaimNote": "Nous l'affichons après avoir vérifié leur page.",
   "placesCompetenceClaimSend": "Envoyer",
   "placesCompetenceClaimSent": "Merci : nous le vérifions avant de l'afficher.",
   "placesBackendNamePerson": "Indiquez le nom de la structure, pas celui d'une personne.",
@@ -4479,7 +4418,7 @@
   "authHubRecoverAccount": "Récupérer le compte",
   "authRecoverTitle": "Récupérez votre compte",
   "authRecoverSubtitle": "Vous avez supprimé votre compte récemment ? Vous pouvez le rouvrir.",
-  "authRecoverSteps": "Si le délai d'attente n'est pas encore écoulé, connectez-vous avec la même adresse e-mail que le compte supprimé : si vous ne vous souvenez plus du mot de passe, réinitialisez-le avec le lien que nous vous envoyons par e-mail. Après la connexion, vous pourrez annuler la suppression.",
+  "authRecoverSteps": "Connectez-vous et annulez la suppression, si le délai d'attente n'est pas encore écoulé.",
   "authRecoverLogin": "Se connecter avec la même adresse e-mail",
   "authRecoverReset": "Réinitialiser le mot de passe",
   "authRecoverExpired": "Si le délai est écoulé, le compte et ses données ont été supprimés : vous pouvez créer un nouveau compte avec la même adresse e-mail.",
@@ -4524,7 +4463,6 @@
   "consentGateContinue": "Accepter et continuer",
   "consentGateFailed": "Nous n'avons pas pu enregistrer votre acceptation. Réessayez dans un instant.",
   "aroundWorldTitle": "Around the world",
-  "aroundWorldActivitySubtitle": "Règles, vaccins et protections pour voyager avec votre animal.",
   "aroundWorldNotice": "Informations générales sur les règles pour voyager avec votre animal. Les règles changent et chaque pays décide pour lui-même : avant de partir, vérifiez toujours auprès des autorités vétérinaires du pays de départ et du pays d'arrivée et auprès de la compagnie de transport. Quokka ne garantit pas que ces informations soient complètes ou à jour et n'encourage ni à déplacer ni à importer des animaux : évaluez le voyage avec votre vétérinaire, en pensant avant tout au bien-être de votre animal.",
   "aroundWorldFromLabel": "D'où vous partez",
   "aroundWorldToLabel": "Où vous allez",

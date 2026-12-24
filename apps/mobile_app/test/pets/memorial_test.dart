@@ -12,6 +12,7 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.d
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/memorial_reminders.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
+import 'package:vet_app_mobile/shared/widgets/info_button.dart';
 
 /// Ricordi (docs/product/17_ricordi_animali.md). Synthetic data only.
 PetProfile _pet({
@@ -250,6 +251,20 @@ void main() {
       );
       expect(birthday.value, isFalse);
 
+      // What it uses is one tap away, and reading it does not turn it on.
+      const help = 'Con la foto profilo e le foto dei compleanni passati.';
+      expect(find.text(help), findsNothing);
+      await _tap(tester, find.byType(InfoButton));
+      expect(find.text(help), findsOneWidget);
+      await _tap(tester, find.text('Chiudi'));
+      expect(find.text(help), findsNothing);
+      expect(
+        tester
+            .widget<SwitchListTile>(find.byKey(const ValueKey('memorial-switch-birthday')))
+            .value,
+        isFalse,
+      );
+
       await _tap(tester, find.byKey(const ValueKey('memorial-switch-birthday')));
       await _tap(tester, find.byKey(const ValueKey('memorial-confirm')));
 
@@ -286,7 +301,14 @@ void main() {
       expect(find.text('Rex'), findsOneWidget);
       expect(find.text('Briciola'), findsNothing);
       expect(find.byKey(const ValueKey('memories-row')), findsOneWidget);
-      expect(find.text('Gli animali che hanno condiviso la tua strada'), findsOneWidget);
+      // The row says only what it opens and how many are there.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('memories-row')),
+          matching: find.byType(Text),
+        ),
+        findsNWidgets(2),
+      );
       expect(find.byTooltip('Ricordi'), findsNothing);
       final rexY = tester.getTopLeft(find.text('Rex')).dy;
       final rowY = tester.getTopLeft(find.byKey(const ValueKey('memories-row'))).dy;

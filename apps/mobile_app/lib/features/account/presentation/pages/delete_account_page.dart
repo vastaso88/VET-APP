@@ -188,7 +188,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             AuthInputField(
               controller: _password,
               label: l10n.accountDeletePasswordLabel,
-              hintText: '',
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               serverError: _passwordError,

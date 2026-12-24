@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../l10n/l10n.dart';
 import '../../design_system/tokens/app_spacing.dart';
+import '../../design_system/tokens/app_text_styles.dart';
 import '../../features/auth/data/auth_repository_factory.dart';
 import '../../features/billing/data/subscription_gate.dart';
 import '../../shared/auth/current_user.dart';
@@ -13,11 +14,8 @@ import '../../shared/widgets/quokka_logo.dart';
 import '../launch/warm_start_store.dart';
 import '../router/app_router.dart';
 import 'app_preloader.dart';
-import 'loading_animation.dart';
 
-export 'loading_animation.dart' show splashMessageInterval;
-
-/// Minimum time the opening screen stays up so the logo and the phrases can be
+/// Minimum time the opening screen stays up so the logo and the phrase can be
 /// seen (owner, 2026-11-17: at least 3 seconds), for every launch.
 const splashMinDisplay = Duration(seconds: 3);
 
@@ -195,7 +193,7 @@ class _SplashPageState extends State<SplashPage> {
         bottom: false,
         // The head stays exactly where the native splash draws it (centre of
         // the screen, 112 dp) so the hand-over is not seen; the name, the
-        // spinning animal and the phrases appear under it.
+        // spinning animal and the phrase appear under it.
         child: LayoutBuilder(
           builder: (context, box) => Stack(
             children: [
@@ -220,7 +218,11 @@ class _SplashPageState extends State<SplashPage> {
                         const SizedBox(height: AppSpacing.lg),
                         const PetLoader(size: 52, color: AppColors.brandPaper),
                         const SizedBox(height: AppSpacing.md),
-                        const SplashRotatingMessages(color: AppColors.brandPaper),
+                        Text(
+                          context.l10n.splashMessageUnderstand,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.brandPaper),
+                        ),
                       ],
                     ),
                   ),

@@ -41,6 +41,15 @@ void main() {
       'apps.apple.com',
       'play.google.com',
       'quokkapet.net',
+      // Official show calendars of the clubs (official_calendars.dart, approved on
+      // 24/12/2026): opened in the browser on tap, no request and no data from the app.
+      'www.enci.it',
+      'www.fci.be',
+      'www.vdh.de',
+      'dogsaustralia.org.au',
+      'cfa.org',
+      'www.gccfcats.org',
+      'www.westminsterkennelclub.org',
     };
     final hosts = <String>{};
     for (final file in sources) {

@@ -197,11 +197,6 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                 sheetContext.l10n.petsDetailRecordsSendTitle,
                 style: AppTextStyles.title,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                sheetContext.l10n.petsDetailRecordsSendSubtitle,
-                style: AppTextStyles.bodySmall,
-              ),
               const SizedBox(height: AppSpacing.md),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -210,7 +205,6 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                   color: AppColors.secondaryStrong,
                 ),
                 title: Text(sheetContext.l10n.medHistorySendAll),
-                subtitle: Text(sheetContext.l10n.medHistorySendAllSubtitle),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   unawaited(_exportHistory());
@@ -225,7 +219,6 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                     color: AppColors.secondaryStrong,
                   ),
                   title: Text(sheetContext.l10n.medHistorySendAllDocs),
-                  subtitle: Text(sheetContext.l10n.medHistorySendAllDocsSubtitle),
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     unawaited(_exportHistory(includeDocuments: true));

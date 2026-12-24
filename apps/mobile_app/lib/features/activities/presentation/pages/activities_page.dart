@@ -35,7 +35,6 @@ class ActivitiesPage extends StatelessWidget {
           children: [
             PageHeader(
               title: context.l10n.activitiesTitle,
-              subtitle: context.l10n.activitiesSubtitle,
               root: true,
               showBack: false,
               padding: EdgeInsets.zero,
@@ -45,7 +44,6 @@ class ActivitiesPage extends StatelessWidget {
               icon: Icons.newspaper_outlined,
               iconTone: AppColors.primary,
               title: context.l10n.petNewsTitle,
-              subtitle: context.l10n.activitiesNewsSubtitle,
               onTap: () => Navigator.of(context)
                   .push(restorableRoute<void>('news_feed')),
             ),
@@ -53,7 +51,6 @@ class ActivitiesPage extends StatelessWidget {
               icon: Icons.map_outlined,
               iconTone: AppColors.info,
               title: context.l10n.activitiesNearbyTitle,
-              subtitle: context.l10n.activitiesNearbySubtitle,
               onTap: () => Navigator.of(context)
                   .push(restorableRoute<void>('local_events')),
             ),
@@ -61,7 +58,6 @@ class ActivitiesPage extends StatelessWidget {
               icon: Icons.event_outlined,
               iconTone: AppColors.secondaryStrong,
               title: context.l10n.activitiesEventsTitle,
-              subtitle: context.l10n.activitiesEventsSubtitle,
               onTap: () => Navigator.of(context)
                   .push(restorableRoute<void>('events')),
             ),
@@ -69,7 +65,6 @@ class ActivitiesPage extends StatelessWidget {
               icon: Icons.photo_library_outlined,
               iconTone: AppColors.info,
               title: context.l10n.activitiesGalleryTitle,
-              subtitle: context.l10n.activitiesGallerySubtitle,
               onTap: () => Navigator.of(context)
                   .push(restorableRoute<void>('gallery_folders')),
             ),
@@ -77,7 +72,6 @@ class ActivitiesPage extends StatelessWidget {
               icon: Icons.storefront_outlined,
               iconTone: AppColors.warning,
               title: context.l10n.activitiesMarketplaceTitle,
-              subtitle: context.l10n.activitiesMarketplaceSubtitle,
               onTap: () => Navigator.of(context)
                   .push(restorableRoute<void>('marketplace')),
             ),
@@ -88,7 +82,6 @@ class ActivitiesPage extends StatelessWidget {
                 icon: Icons.favorite_outline,
                 iconTone: AppColors.secondaryStrong,
                 title: context.l10n.activitiesPetFriendTitle,
-                subtitle: context.l10n.activitiesPetFriendSubtitle,
                 badge: context.l10n.activitiesComingSoonBadge,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -142,7 +135,6 @@ class _AroundWorldRowState extends State<_AroundWorldRow> {
           icon: Icons.public,
           iconTone: AppColors.primary,
           title: context.l10n.aroundWorldTitle,
-          subtitle: context.l10n.aroundWorldActivitySubtitle,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => TravelGuidePage(repository: widget.repository),
@@ -159,7 +151,6 @@ class _ActivityRow extends StatelessWidget {
     required this.icon,
     required this.iconTone,
     required this.title,
-    required this.subtitle,
     required this.onTap,
     this.badge,
   });
@@ -167,7 +158,6 @@ class _ActivityRow extends StatelessWidget {
   final IconData icon;
   final Color iconTone;
   final String title;
-  final String subtitle;
   final String? badge;
   final VoidCallback onTap;
 
@@ -196,43 +186,36 @@ class _ActivityRow extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.body.copyWith(
-                              color: AppColors.text,
-                              fontWeight: FontWeight.w600,
-                            ),
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (badge != null) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondarySoft,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          badge!,
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (badge != null) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: AppColors.secondarySoft,
-                              borderRadius: BorderRadius.circular(AppRadii.pill),
-                            ),
-                            child: Text(
-                              badge!,
-                              style: AppTextStyles.caption.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: AppTextStyles.bodySmall),
+                      ),
+                    ],
                   ],
                 ),
               ),

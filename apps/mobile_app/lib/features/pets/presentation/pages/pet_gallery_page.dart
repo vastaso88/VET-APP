@@ -278,7 +278,6 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: Text(context.l10n.petsMediaImportFromGallery),
-              subtitle: Text(context.l10n.petsMediaImportFromGalleryHint),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 _importFromGallery();

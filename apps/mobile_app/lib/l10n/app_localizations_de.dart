@@ -79,11 +79,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonShare => 'Teilen';
 
   @override
-  String get languagePickerTitle => 'Wählen Sie Ihre Sprache';
+  String get commonMoreInfo => 'Weitere Informationen';
 
   @override
-  String get languagePickerSubtitle =>
-      'Sie können sie jederzeit in den Einstellungen ändern.';
+  String get languagePickerTitle => 'Wählen Sie Ihre Sprache';
 
   @override
   String get languageSectionTitle => 'Sprache';
@@ -119,14 +118,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authLoginTitle => 'Willkommen zurück.';
 
   @override
-  String get authLoginSubtitle =>
-      'Melden Sie sich an, um Ihre Tiere, Erinnerungen und Dokumente wiederzufinden.';
-
-  @override
   String get authEmailLabel => 'E-Mail';
-
-  @override
-  String get authEmailHint => 'name@domain.de';
 
   @override
   String get authEmailRequired => 'Bitte geben Sie Ihre E-Mail-Adresse ein.';
@@ -210,23 +202,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authRegisterTitle => 'Erstellen Sie Ihr Profil.';
 
   @override
-  String get authRegisterSubtitle =>
-      'Nur wenige Angaben, um Ihre Tiere besser zu verstehen und zu betreuen.';
-
-  @override
   String get authNameLabel => 'Name';
-
-  @override
-  String get authNameHint => 'Ihr Name';
 
   @override
   String get authNameRequired => 'Bitte geben Sie Ihren Namen ein.';
 
   @override
   String get authConfirmPasswordLabel => 'Passwort bestätigen';
-
-  @override
-  String get authConfirmPasswordHint => 'Passwort wiederholen';
 
   @override
   String get authPasswordsMismatch => 'Die Passwörter stimmen nicht überein.';
@@ -265,8 +247,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authResetTitle => 'Zugang wiederherstellen.';
 
   @override
-  String get authResetSubtitle =>
-      'Geben Sie Ihre E-Mail-Adresse ein: Wir senden Ihnen einen Link zum Zurücksetzen des Passworts.';
+  String get authResetSubtitle => 'Wir senden Ihnen einen Link per E-Mail.';
 
   @override
   String get authResetSendButton => 'Link senden';
@@ -286,10 +267,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authSetPasswordTitle => 'Neues Passwort festlegen.';
-
-  @override
-  String get authSetPasswordSubtitle =>
-      'Wählen Sie ein neues Passwort für Ihr Konto.';
 
   @override
   String get authNewPasswordLabel => 'Neues Passwort';
@@ -319,15 +296,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authHubTitle => 'Quokka: Ihr Tier verstehen';
 
   @override
-  String get authHubSubtitle =>
-      'Melden Sie sich in Ihrem Konto an oder erstellen Sie in wenigen Sekunden ein neues.';
-
-  @override
   String get authHubCreateAccount => 'Neues Konto';
-
-  @override
-  String get authHubPrivacyNote =>
-      'Ihre Daten bleiben privat und werden nur zur Verwaltung des Profils Ihres Tieres verwendet.';
 
   @override
   String get authDeviceLimitNotice =>
@@ -401,8 +370,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get billingIncludedPets => 'Profile Ihrer Tiere';
 
   @override
-  String get billingIncludedAssistant =>
-      'Assistent, um Ihr Tier zu verstehen: Verhalten, Haltung, Gesundheit, Pflichten';
+  String get billingIncludedAssistant => 'Assistent, um Ihr Tier zu verstehen';
 
   @override
   String get billingIncludedChatMedia => 'PDFs und Sprachdiktat im Chat';
@@ -452,7 +420,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Bis zu $count Geräte',
-      one: 'Jeweils ein Gerät (Handy, Tablet oder Computer)',
+      one: 'Jeweils 1 Gerät',
     );
     return '$_temp0';
   }
@@ -488,10 +456,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get billingPaymentHistory => 'Zahlungsverlauf';
-
-  @override
-  String get billingPaymentHistoryComingSoon =>
-      'Ihre Rechnungen und Belege können Sie hier einsehen.';
 
   @override
   String get billingComparePlans => 'Tarife vergleichen';
@@ -584,10 +548,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get billingPaywallTitle => 'Ihre kostenlose Testphase ist beendet.';
 
   @override
-  String get billingPaywallSubtitle =>
-      'Wählen Sie, wie es mit Quokka weitergeht. Den Tarif können Sie jederzeit in den Einstellungen ändern.';
-
-  @override
   String get billingPaywallDataTitle => 'Ihre Daten';
 
   @override
@@ -632,7 +592,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get marketplaceLimitedNotice =>
-      'Sie sehen nur Artikel, Preis und Fotos. Mit einem Tarif sehen Sie auch die Beschreibung und die Details und können Anzeigen einstellen. Sie können eine Anzeige auch ohne Tarif melden.';
+      'Mit einem Tarif sehen Sie die Details und können Anzeigen einstellen.';
 
   @override
   String get marketplaceLimitedSeePlans => 'Tarife ansehen';
@@ -698,8 +658,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firstRunAddPetTitle => 'Fügen Sie Ihr erstes Tier hinzu';
 
   @override
-  String get firstRunAddPetBody =>
-      'Das dauert nur ein paar Minuten: Name, Tierart und ein paar Details. Sie können es auch später unter Tiere tun.';
+  String get firstRunAddPetBody => 'Das dauert nur zwei Minuten.';
 
   @override
   String get firstRunAddPetNow => 'Jetzt hinzufügen';
@@ -712,7 +671,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstRunNotificationsBody =>
-      'Aktivieren Sie Benachrichtigungen für fällige Impfungen, Medikamente und Termine. Jederzeit in den Einstellungen änderbar.';
+      'Wir erinnern Sie an Impfungen, Medikamente und Termine.';
 
   @override
   String get firstRunNotificationsEnable => 'Benachrichtigungen aktivieren';
@@ -724,22 +683,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get firstRunTutorialPetsTitle => 'Ein Profil für jedes Tier';
 
   @override
-  String get firstRunTutorialPetsBody =>
-      'Art, Rasse, Gewicht, Gewohnheiten und Dokumente: alles, was Sie brauchen, um es kennenzulernen, immer griffbereit.';
+  String get firstRunTutorialPetsBody => 'Alles über Ihr Tier an einem Ort.';
 
   @override
   String get firstRunTutorialAssistantTitle => 'Verstehen Sie Ihr Tier';
 
   @override
   String get firstRunTutorialAssistantBody =>
-      'Fragen Sie, warum es tut, was es tut, wie Sie den Alltag gestalten und wann ein Tierarzt nötig ist: Antworten in einfachen Worten, passend zur Tierart.';
+      'Fragen Sie, warum es das tut und wie Sie ihm helfen.';
 
   @override
   String get firstRunTutorialRemindersTitle => 'Keine vergessenen Termine mehr';
 
   @override
   String get firstRunTutorialRemindersBody =>
-      'Impfungen, Medikamente und Tierarztbesuche: Legen Sie eine Erinnerung fest, und Quokka benachrichtigt Sie zur richtigen Zeit.';
+      'Quokka benachrichtigt Sie zur richtigen Zeit.';
 
   @override
   String get firstRunTutorialStart => 'Los geht\'s';
@@ -755,8 +713,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatEmptyTitle => 'Die Unterhaltung ist leer';
 
   @override
-  String get chatEmptySubtitle =>
-      'Schreiben Sie die erste Nachricht: Sie können fragen, warum es etwas tut, wie Sie damit umgehen oder welche Pflichten Sie haben.';
+  String get chatEmptySubtitle => 'Schreiben Sie Ihre erste Frage.';
 
   @override
   String get chatNotHelpfulButton => 'Das hat mir nicht geholfen';
@@ -812,8 +769,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get chatNewConversationPrompt =>
-      'Schreiben Sie, was Sie beobachten oder verstehen möchten.';
+  String get chatNewConversationPrompt => 'Was möchten Sie verstehen?';
 
   @override
   String chatExampleBored(String pet) {
@@ -1419,10 +1375,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marketplaceNewListing => 'Neue Anzeige';
 
   @override
-  String get marketplaceIntro =>
-      'Kaufen, verkaufen und verschenken Sie Tierbedarf mit anderen Tierhaltern.';
-
-  @override
   String get marketplaceRules =>
       'Der Gebrauchtmarkt bietet nur Artikel für Tiere. Tiere dürfen hier in keinem Land verkauft, verschenkt oder getauscht werden.';
 
@@ -1448,7 +1400,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get marketplaceNeedsLocation =>
-      'Der Gebrauchtmarkt zeigt nur Anzeigen in Ihrer Nähe. Legen Sie Ihren Standort unter Einstellungen → Standort fest, um sie zu sehen.';
+      'Legen Sie Ihren Standort fest, um Anzeigen in Ihrer Nähe zu sehen.';
 
   @override
   String get marketplaceSetLocationAction => 'Standort festlegen';
@@ -1642,10 +1594,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get marketplaceSpeciesRequired =>
       'Geben Sie an, für welche Tiere es ist, oder wählen Sie „Alle Tierarten“';
-
-  @override
-  String get marketplaceGiftSubtitle =>
-      'Sie schenken es jemandem, der es braucht';
 
   @override
   String marketplaceFieldPrice(String currency) {
@@ -1965,9 +1913,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shellTabSettings => 'Einstellungen';
 
   @override
-  String get shellRailFooter => 'Verstehen, jeden Tag';
-
-  @override
   String get shellInterruptedWalkTitle => 'Spaziergang unterbrochen';
 
   @override
@@ -1992,50 +1937,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get splashMessageWalks =>
-      'Zeichnen Sie Ihre Spaziergänge mit Ihrem Hund auf!';
-
-  @override
-  String get splashMessageVet =>
-      'Warum macht es das? Fragen Sie den Assistenten, jederzeit';
-
-  @override
-  String get splashMessageReminders =>
-      'Nie wieder einen Termin vergessen: Erinnerungen und Kalender';
-
-  @override
-  String get splashMessageRecords => 'Halten Sie Befunde immer griffbereit';
-
-  @override
-  String get splashMessageNearby =>
-      'Entdecken Sie tierfreundliche Angebote in Ihrer Nähe';
-
-  @override
-  String get splashMessageNews => 'Verfolgen Sie Neuigkeiten aus der Tierwelt';
-
-  @override
-  String get splashMessageProfiles =>
-      'Ein Profil für jeden Freund auf vier Pfoten (oder mit Flossen!)';
-
-  @override
-  String get splashMessageHealthBook =>
-      'Befunde und Impfungen immer dabei, ohne lose Zettel';
-
-  @override
-  String get splashMessageUnderstand =>
-      'Ihr Tier zu verstehen ist der erste Schritt zu einer guten Beziehung';
-
-  @override
-  String get splashMessageDuties =>
-      'Mikrochip, Leine, Reisen: Ihre Pflichten einfach erklärt';
-
-  @override
-  String get splashMessageVaccines =>
-      'Impfungen, Entwurmung, Tierarztbesuche: Wir erinnern Sie daran';
-
-  @override
-  String get splashMessageSpecies =>
-      'Hund, Katze, Kaninchen, Papagei oder Goldfisch: Hier ist Platz für alle';
+  String get splashMessageUnderstand => 'Verstehen heißt lieb haben.';
 
   @override
   String get sharedGuestName => 'Gast';
@@ -2269,9 +2171,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsFormSpeciesLabel => 'Tierart';
 
   @override
-  String get petsFormSpeciesHint => 'Tierart auswählen';
-
-  @override
   String get petsFormSpeciesError => 'Wählen Sie eine Tierart.';
 
   @override
@@ -2281,12 +2180,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsFormFishSingleTitle => 'Fisch';
 
   @override
-  String get petsFormFishSingleBody =>
-      'Ein einzelner Fisch, nach Art gewählt (z. B. Kampffisch, Goldfisch)';
+  String get petsFormFishSingleBody => 'Ein einzelner Fisch.';
 
   @override
-  String get petsFormFishAquariumBody =>
-      'Ein Becken mit mehreren Arten und mehreren Tieren, Männchen und Weibchen';
+  String get petsFormFishAquariumBody => 'Mehrere Fische zusammen.';
 
   @override
   String get petsFormAquariumPopulation => 'Besatz des Aquariums';
@@ -2349,9 +2246,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'z. B. gebräuchlicher oder wissenschaftlicher Name';
 
   @override
-  String get petsFormDogSizeHint => 'Größe auswählen';
-
-  @override
   String get petsFormBirthDateLabel => 'Geburtsdatum';
 
   @override
@@ -2401,8 +2295,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsFormNotesLabel => 'Notizen';
 
   @override
-  String get petsFormNotesHint =>
-      'Fügen Sie kurze Notizen zu Ernährung, Medikamenten oder Verhalten hinzu.';
+  String get petsFormNotesHint => 'Ernährung, Medikamente, Charakter';
 
   @override
   String get petsFormSaving => 'Wird gespeichert…';
@@ -2432,7 +2325,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsFormHabitatLiters => 'Liter';
 
   @override
-  String get petsFormHabitatVolumeHint => 'Aus den Maßen berechnet, änderbar';
+  String get petsFormHabitatVolumeHint => 'Änderbar';
 
   @override
   String get petsFormHabitatTemperature => 'Temperatur';
@@ -2467,10 +2360,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get petsDetailEmptyTitle => 'Kein Tier ausgewählt';
-
-  @override
-  String get petsDetailEmptySubtitle =>
-      'Wählen Sie ein Profil aus der Liste, um Details, Chats und Befunde zu sehen.';
 
   @override
   String get petsDetailTabReminders => 'Erinnerungen';
@@ -2538,10 +2427,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get petsDetailRecordsSendTitle => 'Datei senden';
-
-  @override
-  String get petsDetailRecordsSendSubtitle =>
-      'Wählen Sie ein Dokument, das Sie per E-Mail, WhatsApp oder anderweitig senden möchten.';
 
   @override
   String get petsDetailRecordsSend => 'Senden';
@@ -2740,10 +2625,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsMemoriesTitle => 'Andenken';
 
   @override
-  String get petsMemoriesSubtitle =>
-      'Die Tiere, die ihren Weg mit Ihnen geteilt haben.';
-
-  @override
   String get petsMemoriesEmpty => 'Hier gibt es noch keine Andenken.';
 
   @override
@@ -2755,10 +2636,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String petsMemoriesWithUsRange(String from, String to) {
     return 'Vom $from bis $to';
   }
-
-  @override
-  String get petsListMemoriesRowSubtitle =>
-      'Die Tiere, die ihren Weg mit Ihnen geteilt haben';
 
   @override
   String get petsListEmptyOnlyMemoriesTitle => 'Keine Tiere in der Liste';
@@ -2784,8 +2661,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memorialMoveDateLabel => 'Datum des Verlusts';
 
   @override
-  String get memorialMoveDateHelp =>
-      'Wenn Sie sich nicht an den genauen Tag erinnern, genügt ein ungefähres Datum.';
+  String get memorialMoveDateHelp => 'Ein ungefähres Datum genügt.';
 
   @override
   String get memorialMoveContinue => 'Weiter';
@@ -2796,7 +2672,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get memorialRemindBody =>
-      'Wenn Sie möchten, schicken wir Ihnen an einigen besonderen Tagen einen Gedanken, mit den Fotos. Sie können es sich jederzeit anders überlegen.';
+      'Ein Gedanke an besonderen Tagen, mit den Fotos.';
 
   @override
   String get memorialRemindBirthday => 'Am Geburtstag';
@@ -2907,12 +2783,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String memorialReadOnlyNote(String name) {
-    return 'Hier bleibt alles, wie es war: Sie können ansehen, herunterladen und senden, aber nichts ändern. Wenn etwas geändert werden muss, holen Sie $name zuerst zurück zu den Tieren.';
+    return 'Die Erinnerungen an $name können Sie nur ansehen.';
   }
 
   @override
   String memorialChatReadOnly(String name) {
-    return '$name ist bei den Andenken: Sie können diese Unterhaltung nachlesen, aber keine neuen Nachrichten schreiben.';
+    return '$name ist bei den Andenken: Diese Unterhaltung können Sie nur nachlesen.';
   }
 
   @override
@@ -3041,8 +2917,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsMediaFoldersLoading => 'Ordner werden geladen…';
 
   @override
-  String get petsMediaFoldersEmpty =>
-      'Fügen Sie ein Tier hinzu, um dafür einen Fotoordner anzulegen.';
+  String get petsMediaFoldersEmpty => 'Fügen Sie ein Tier hinzu.';
 
   @override
   String get petsMediaFolderCounting => 'Fotos werden gezählt…';
@@ -3106,9 +2981,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsMediaImportFromGallery => 'Aus Galerie importieren';
 
   @override
-  String get petsMediaImportFromGalleryHint => 'Fotos und Videos, auch mehrere';
-
-  @override
   String get petsMediaTakePhoto => 'Foto aufnehmen';
 
   @override
@@ -3125,8 +2997,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get petsMediaGalleryEmpty =>
-      'Noch keine Fotos oder Videos. Nutzen Sie unten die Schaltfläche \"Hinzufügen\".';
+  String get petsMediaGalleryEmpty => 'Noch keine Fotos oder Videos.';
 
   @override
   String get petsMediaVideoPlaybackFailed =>
@@ -3576,8 +3447,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get placesRatingPrompt =>
-      'Wie ist dieser Hundeauslauf? Tippen Sie auf einen Stern, um zu bewerten.';
+  String get placesRatingPrompt => 'Bewerten Sie diesen Hundeauslauf.';
 
   @override
   String get placesExpiryToday => 'Läuft heute ab, wenn niemand bestätigt.';
@@ -3806,8 +3676,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get placesReportWhere => 'Wo befindet es sich?';
 
   @override
-  String get placesReportMapHint =>
-      'Verschieben Sie die Karte, bis der Marker auf dem Ort liegt. Die Adresse wird aus der Position ermittelt.';
+  String get placesReportMapHint => 'Verschieben Sie die Karte auf den Ort.';
 
   @override
   String get placesReportSubmit => 'Meldung senden';
@@ -4261,7 +4130,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String localEventsSearchingRadius(String radius) {
-    return 'Ich suche Services im Umkreis von $radius. Beim ersten Mal in einer Gegend kann es bis zu einer Minute dauern.';
+    return 'Suche im Umkreis von $radius… Das kann eine Minute dauern.';
   }
 
   @override
@@ -4486,53 +4355,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get activitiesTitle => 'Aktivitäten';
 
   @override
-  String get activitiesSubtitle => 'Alles rund ums Leben mit Ihren Tieren.';
-
-  @override
-  String get activitiesNewsSubtitle =>
-      'Wissenswertes und Aktuelles über Haustiere.';
-
-  @override
   String get activitiesNearbyTitle => 'In meiner Nähe';
-
-  @override
-  String get activitiesNearbySubtitle =>
-      'Tierärzte, Geschäfte und Hundeauslaufplätze in Ihrer Nähe.';
 
   @override
   String get activitiesEventsTitle => 'Veranstaltungen';
 
   @override
-  String get activitiesEventsSubtitle =>
-      'Messen, Ausstellungen und Aktionen für Tiere in Ihrem Land.';
-
-  @override
   String get activitiesGalleryTitle => 'Galerie';
-
-  @override
-  String get activitiesGallerySubtitle =>
-      'Sammeln Sie Fotos und Erinnerungen Ihrer Tiere.';
 
   @override
   String get activitiesMarketplaceTitle => 'Gebrauchtmarkt';
 
   @override
-  String get activitiesMarketplaceSubtitle =>
-      'Kaufen, verkaufen und tauschen Sie Tierzubehör.';
-
-  @override
   String get activitiesPetFriendTitle => 'Pet Friend';
-
-  @override
-  String get activitiesPetFriendSubtitle =>
-      'Treffen und Gesellschaft für Tiere und Besitzer.';
 
   @override
   String get activitiesComingSoonBadge => 'Demnächst';
 
   @override
   String get activitiesPetFriendDescription =>
-      'Lernen Sie andere Tierbesitzer kennen und planen Sie Ausflüge für Tiere mit ähnlichem Wesen.';
+      'Bald können Sie Ausflüge mit anderen Tierbesitzern planen.';
 
   @override
   String get remindersTitle => 'Erinnerungen';
@@ -4836,7 +4678,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLocationPickerHint =>
-      'Verschieben Sie die Karte, bis die Markierung am richtigen Punkt sitzt, und bestätigen Sie dann.';
+      'Verschieben Sie die Karte auf den richtigen Punkt.';
 
   @override
   String get settingsLocationPickerConfirm => 'Diesen Punkt bestätigen';
@@ -4880,10 +4722,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLayoutWeeksTitle => 'Wochen auf der Startseite';
 
   @override
-  String get settingsLayoutWeeksSubtitle =>
-      'Anzahl der Wochen im Startseiten-Kalender.';
-
-  @override
   String get settingsLayoutWeekStartTitle => 'Wochenbeginn';
 
   @override
@@ -4904,7 +4742,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGallerySaveSubtitle =>
-      'Fotos und Videos, die Sie mit der Kamera der App aufnehmen, werden in das Album „Quokka“ auf Ihrem Telefon kopiert.';
+      'Kopiert Fotos und Videos in das Album „Quokka“.';
 
   @override
   String get settingsSectionLocation => 'Standort';
@@ -4997,18 +4835,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Vollständige Datenschutzerklärung';
 
   @override
-  String get settingsPrivacyPolicyFullSubtitle =>
-      'Text lesen, herunterladen oder teilen';
-
-  @override
   String get settingsSectionSupport => 'Hilfe';
 
   @override
   String get settingsHelpCenterTitle => 'Hilfe-Center';
-
-  @override
-  String get settingsHelpCenterComingSoon =>
-      'Häufige Fragen und Kurzanleitungen finden Sie bald direkt hier.';
 
   @override
   String get settingsContactUs => 'Kontakt';
@@ -5033,10 +4863,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSourcesLicencesTitle => 'Quellen und Lizenzen';
-
-  @override
-  String get settingsSourcesLicencesSubtitle =>
-      'Autorinnen, Autoren und Lizenzen der Dokumente, die Quokka verwendet';
 
   @override
   String get settingsDataSourcesTitle => 'Datenquellen';
@@ -5501,9 +5327,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAccountSupport => 'Support';
-
-  @override
-  String get settingsAccountSupportSubtitle => 'Schreiben Sie uns eine E-Mail';
 
   @override
   String get settingsAccountDelete => 'Konto löschen';
@@ -6026,9 +5849,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsFormActivityLabel => 'Aktivität';
 
   @override
-  String get petsFormActivityHint => 'Aktivität auswählen';
-
-  @override
   String get petsFormDogSizeLabelShort => 'Größe';
 
   @override
@@ -6049,27 +5869,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsWizardStep1Title => 'Welches Tier ist es?';
 
   @override
-  String get petsWizardStep1Subtitle =>
-      'Wählen Sie die Tierart und die Rasse oder Art';
-
-  @override
-  String get petsWizardStep2Title => 'Erzählen Sie uns von Ihrem Tier';
-
-  @override
-  String get petsWizardStep2Subtitle => 'Wie heißt es?';
+  String get petsWizardStep2Title => 'Wie heißt es?';
 
   @override
   String get petsWizardStep3Title => 'Allgemeine Angaben';
 
   @override
-  String get petsWizardStep3Subtitle =>
-      'Sagen Sie uns etwas mehr über Ihr Tier';
-
-  @override
   String get petsWizardStep4Title => 'Letzte Angaben';
-
-  @override
-  String get petsWizardStep4Subtitle => 'Fast geschafft!';
 
   @override
   String get petsWizardPureBred => 'Reinrassig';
@@ -6130,7 +5936,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String monitoringBcsGuideIntro(String petName) {
-    return 'Das Gewicht allein verrät nicht, ob ein Tier zu dünn oder gut genährt ist: Man muss es abtasten und ansehen. Folgen Sie den drei Schritten und wählen Sie die Beschreibung, die $petName am ehesten ähnelt.';
+    return 'Wählen Sie die Beschreibung, die $petName am ehesten ähnelt.';
   }
 
   @override
@@ -6429,7 +6235,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String monitoringEmptyBody(String petName) {
-    return 'Erfassen Sie das Gewicht von $petName, um den Verlauf über die Zeit zu verfolgen.';
+    return 'Erfassen Sie das erste Gewicht von $petName.';
   }
 
   @override
@@ -6439,10 +6245,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String monitoringBcsAsOf(String date) {
     return 'Seit der Messung vom $date';
   }
-
-  @override
-  String get monitoringBcsNone =>
-      'Tippen Sie auf „Körperbau einschätzen“, um ihn hier zu sehen.';
 
   @override
   String get monitoringBcsVeryThin => 'Sehr mager';
@@ -6472,7 +6274,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get monitoringChartSinglePoint =>
-      'Fügen Sie eine weitere Messung hinzu, um den Verlauf zu sehen.';
+      'Für das Diagramm ist eine weitere Messung nötig.';
 
   @override
   String monitoringChartGrowthHintReference(String petName) {
@@ -6507,7 +6309,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String monitoringGrowthPromptBody(String petName) {
-    return 'Um $petName mit gesunden Welpen zu vergleichen, brauchen wir das Gewicht als Erwachsener: Wählen Sie die wahrscheinlichste Spanne (Rasse, Elterntiere, Tierarztpraxis).';
+    return 'Wählen Sie für den Vergleich das Erwachsenengewicht von $petName.';
   }
 
   @override
@@ -6631,11 +6433,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get monitoringActivityTitle => 'Aktivität';
 
   @override
-  String monitoringActivitySubtitle(String petName) {
-    return 'Die Spaziergänge von $petName in den letzten Wochen.';
-  }
-
-  @override
   String get monitoringActivityDistance => 'Strecke';
 
   @override
@@ -6646,7 +6443,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String monitoringActivityEmpty(String petName) {
-    return 'Keine Spaziergänge in den letzten 3 Monaten. Zeichnen Sie einen Spaziergang im Tab Spaziergänge auf, um hier die Aktivität von $petName zu sehen.';
+    return 'Keine Spaziergänge von $petName in den letzten 3 Monaten.';
   }
 
   @override
@@ -6761,10 +6558,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get medHistoryTitle => 'Verlauf';
 
   @override
-  String get medHistorySubtitle =>
-      'Alle erfassten Ereignisse, Monat für Monat.';
-
-  @override
   String get medHistoryEmpty => 'Keine Ereignisse erfasst';
 
   @override
@@ -6798,10 +6591,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get medHistorySendAll => 'Gesamter Verlauf (PDF)';
-
-  @override
-  String get medHistorySendAllSubtitle =>
-      'Ein PDF mit allen Ereignissen in zeitlicher Reihenfolge';
 
   @override
   String petsConsentShort(String name) {
@@ -6854,10 +6643,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get medHistorySendAllDocs => 'Verlauf und alle Dokumente (ein PDF)';
-
-  @override
-  String get medHistorySendAllDocsSubtitle =>
-      'Ein PDF mit Ereignissen, Fotos und Dokumenten, geeignet für E-Mail und WhatsApp';
 
   @override
   String medHistoryDocsSeparate(int count) {
@@ -6960,7 +6745,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String medEmptyVisitBody(String petName) {
-    return 'Tragen Sie die Besuche von $petName ein, um Kontrollen und Hinweise der Tierarztpraxis an einem Ort wiederzufinden.';
+    return 'Tragen Sie die Besuche von $petName ein.';
   }
 
   @override
@@ -6971,7 +6756,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String medEmptyExamBody(String petName) {
-    return 'Laden Sie die Untersuchungen von $petName hoch, etwa Blutuntersuchungen oder Röntgenbilder, um sie immer griffbereit zu haben.';
+    return 'Laden Sie die Untersuchungen von $petName hoch.';
   }
 
   @override
@@ -6982,7 +6767,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String medEmptyVaccineBody(String petName) {
-    return 'Halten Sie hier die Impfungen und Auffrischungen von $petName fest, mit dem Datum jeder Verabreichung.';
+    return 'Tragen Sie die Impfungen von $petName ein.';
   }
 
   @override
@@ -6993,7 +6778,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String medEmptyTherapyBody(String petName) {
-    return 'Notieren Sie die Therapien von $petName: Medikamente, Antiparasitika und laufende oder frühere Behandlungen.';
+    return 'Notieren Sie die Therapien von $petName.';
   }
 
   @override
@@ -7004,7 +6789,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String medEmptyDocumentBody(String petName) {
-    return 'Laden Sie Befunde, Zeugnisse und andere Dokumente von $petName hoch, um sie mit der Tierarztpraxis zu teilen.';
+    return 'Laden Sie die Dokumente von $petName hoch.';
   }
 
   @override
@@ -7015,7 +6800,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String medEmptyConditionBody(String petName) {
-    return 'Notieren Sie die Erkrankungen von $petName, andauernde oder bereits abgeheilte, mit Daten und Therapie.';
+    return 'Notieren Sie die Erkrankungen von $petName.';
   }
 
   @override
@@ -7038,9 +6823,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get medFieldNotes => 'Notizen';
-
-  @override
-  String get medFieldNotesHint => 'Schreiben Sie eine optionale Notiz.';
 
   @override
   String get medFieldFile => 'Anhang';
@@ -7387,8 +7169,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marketplaceMessagesWriteToSeller => 'Nachricht schreiben';
 
   @override
-  String get marketplaceMessagesEmpty =>
-      'Keine Unterhaltungen. Wenn Sie wegen einer Anzeige schreiben oder jemand Ihnen wegen Ihrer Anzeige schreibt, finden Sie das hier.';
+  String get marketplaceMessagesEmpty => 'Keine Unterhaltungen.';
 
   @override
   String get marketplaceMessagesLoadFailed =>
@@ -7588,7 +7369,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get placesCompetenceClaimNote =>
-      'Wir zeigen es erst, nachdem wir die öffentliche Seite der Praxis geprüft haben.';
+      'Wir zeigen es, nachdem wir die Seite der Praxis geprüft haben.';
 
   @override
   String get placesCompetenceClaimSend => 'Senden';
@@ -7868,7 +7649,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authRecoverSteps =>
-      'Wenn die Wartezeit noch nicht abgelaufen ist, melden Sie sich mit derselben E-Mail-Adresse des gelöschten Kontos an: Falls Sie das Passwort vergessen haben, setzen Sie es mit dem Link zurück, den wir Ihnen per E-Mail schicken. Nach der Anmeldung können Sie die Löschung abbrechen.';
+      'Melden Sie sich an und brechen Sie die Löschung ab, wenn die Wartezeit noch nicht abgelaufen ist.';
 
   @override
   String get authRecoverLogin => 'Mit derselben E-Mail anmelden';
@@ -7949,10 +7730,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldTitle => 'Around the world';
-
-  @override
-  String get aroundWorldActivitySubtitle =>
-      'Regeln, Impfungen und Schutz für Reisen mit Ihrem Tier.';
 
   @override
   String get aroundWorldNotice =>

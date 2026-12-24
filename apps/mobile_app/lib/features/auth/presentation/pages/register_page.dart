@@ -325,7 +325,6 @@ class _RegisterPageState extends State<RegisterPage> {
     }
     return AuthScreenScaffold(
       title: context.l10n.authRegisterTitle,
-      subtitle: context.l10n.authRegisterSubtitle,
       child: Form(
         key: _formKey,
         autovalidateMode:
@@ -353,7 +352,6 @@ class _RegisterPageState extends State<RegisterPage> {
             AuthInputField(
               controller: _nameController,
               label: context.l10n.authNameLabel,
-              hintText: context.l10n.authNameHint,
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
                   return context.l10n.authNameRequired;
@@ -365,7 +363,6 @@ class _RegisterPageState extends State<RegisterPage> {
             AuthInputField(
               controller: _emailController,
               label: context.l10n.authEmailLabel,
-              hintText: context.l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               serverError: _emailServerError?.call(),
@@ -395,7 +392,6 @@ class _RegisterPageState extends State<RegisterPage> {
             AuthInputField(
               controller: _confirmPasswordController,
               label: context.l10n.authConfirmPasswordLabel,
-              hintText: context.l10n.authConfirmPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               validator: (value) {

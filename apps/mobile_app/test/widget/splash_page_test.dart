@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/router/app_router.dart';
 import 'package:vet_app_mobile/app/splash/app_preloader.dart';
-import 'package:vet_app_mobile/app/splash/splash_messages.dart';
 import 'package:vet_app_mobile/app/splash/splash_page.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
@@ -21,7 +20,7 @@ Widget _harness(SplashPage splash) {
 }
 
 void main() {
-  testWidgets('teaser texts rotate every 2.5 s', (tester) async {
+  testWidgets('one phrase only, still, for as long as the screen stays', (tester) async {
     final gate = Completer<void>();
     await tester.pumpWidget(
       _harness(
@@ -29,22 +28,24 @@ void main() {
           restoreSignedIn: () async => true,
           preload: () => gate.future,
           resolveDestination: () async => AppRouter.homeShell,
-          // Long enough to see three phrases (the real cap is shorter).
+          // Long enough to see a change, if there were one (the real cap is shorter).
           maxWait: const Duration(seconds: 10),
         ),
       ),
     );
 
-    expect(find.text(splashMessages[0]), findsOneWidget);
-    await tester.pump(splashMessageInterval);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text(splashMessages[1]), findsOneWidget);
-    expect(find.text(splashMessages[0]), findsNothing);
-    await tester.pump(splashMessageInterval);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text(splashMessages[2]), findsOneWidget);
-
-    expect(splashMessages.length, inInclusiveRange(8, 12));
+    List<String?> textsUnderTheName() => tester
+        .widgetList<Text>(
+          find.descendant(of: find.byType(SplashPage), matching: find.byType(Text)),
+        )
+        .map((text) => text.data)
+        .toList();
+    expect(find.text('Capire è voler bene.'), findsOneWidget);
+    final atStart = textsUnderTheName();
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 2500));
+      expect(textsUnderTheName(), atStart);
+    }
 
     gate.complete();
     await tester.pump(const Duration(seconds: 2));
@@ -218,7 +219,7 @@ void main() {
     expect(tester.getRect(find.byType(PetLoader)).top,
         greaterThan(tester.getRect(find.byType(QuokkaWordmark)).bottom));
     expect(find.byType(PetLoader), findsOneWidget);
-    expect(find.text(splashMessages[0]), findsOneWidget);
+    expect(find.text('Capire è voler bene.'), findsOneWidget);
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.backgroundColor, AppColors.brandDeep);
 

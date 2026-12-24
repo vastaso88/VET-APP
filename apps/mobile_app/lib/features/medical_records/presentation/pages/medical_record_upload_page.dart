@@ -589,7 +589,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                           minLines: 3,
                           maxLines: 6,
                           textCapitalization: TextCapitalization.sentences,
-                          decoration: _decoration(hint: l10n.medFieldNotesHint),
+                          decoration: _decoration(),
                         ),
                       ),
                     ],

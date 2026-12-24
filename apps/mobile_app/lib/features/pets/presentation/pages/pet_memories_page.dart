@@ -59,7 +59,6 @@ class _PetMemoriesPageState extends State<PetMemoriesPage> {
   Widget build(BuildContext context) {
     return PetsScaffold(
       title: context.l10n.petsMemoriesTitle,
-      subtitle: context.l10n.petsMemoriesSubtitle,
       onBack: () => Navigator.of(context).maybePop(),
       body: _pets.isEmpty
           ? CenteredPageState(

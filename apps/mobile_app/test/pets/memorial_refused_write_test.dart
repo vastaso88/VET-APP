@@ -189,7 +189,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('memorial-read-only-notice')), findsOneWidget);
-      expect(find.textContaining('non modificare'), findsOneWidget);
+      expect(find.textContaining('è in sola lettura'), findsOneWidget);
       expect(find.byKey(const ValueKey('memorial-restore')), findsOneWidget);
       expect(find.text('Spostata per errore? Riporta tra gli animali'), findsOneWidget);
     });
