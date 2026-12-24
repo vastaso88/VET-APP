@@ -7,6 +7,10 @@ laboratory research, and several species words are also food or idioms
 is kept only when its title or summary names a companion animal, and is
 dropped when it reads like a recipe, a hunting piece or a game. This is the
 same bar the app applied to Google News results before, moved server-side.
+
+A story that holds for every animal (fireworks, holidays, heat, travel, laws)
+goes to "Generale" too, also when it names dogs and cats (owner, 24/12/2026:
+who lives with a parrot saw nothing).
 """
 
 from __future__ import annotations
@@ -65,26 +69,52 @@ BLOCKED_KEYWORDS: tuple[str, ...] = (
     "mattatoio",
 )
 
+# Everyday phrases that name an animal and are not about one: taken out before reading.
+_IDIOMS = re.compile(
+    r"\b(?:cavall[oi] di (?:battaglia|troia|ritorno)|cavalli vapore|"
+    r"a cavallo (?:di|del\w*|tra|fra)|ruota del criceto|"
+    r"(?:a|come un) pappagallo|caccia al tesoro)\b"
+)
+
 # Words that say "this is about animals kept at home / their care". Needed
 # next to the species words that have another everyday meaning.
 _PET_CONTEXT = re.compile(
-    r"\b(?:domestic\w*|da compagnia|pet|veterinari\w*|terrario|gabbia|acquario|"
-    r"appartamento|adozion\w*|benessere animale|microchip)\b"
+    r"\b(?:domestic\w*|da compagnia|pet|veterinari\w*|terrario|gabbia|voliera|acquario|"
+    r"appartamento|lettiera|adozion\w*|benessere animale|microchip|animali esotici|"
+    r"(?:suo|sua|loro) (?:padron\w*|proprietari\w*))\b"
 )
+# Words of a curiosity on an animal, or of its health: enough for a species word that has few
+# other meanings («Uno studio: i cavalli leggono le nostre emozioni»), never next to food.
+_CURIOSITY = re.compile(
+    r"\b(?:studio|ricercator\w*|scienziat\w*|scopert\w*|curiosit\w*|etolog\w*|comportament\w*|"
+    r"(?:una|la|nuova) ricerca|segreti|migrazion\w*|"
+    r"intelligen\w*|emozion\w*|memoria|linguaggio|salvat\w*|soccors\w*|vaccin\w*|malatti\w*|"
+    r"benessere|come (?:nutrir|curar|accudir|allevar|tener)\w*|cosa mangia\w*)\b"
+)
+# On the table, not in the tank: a fish or a rabbit next to these is food.
+_ON_THE_TABLE = re.compile(
+    r"\b(?:tavola|gastronom\w*|menu|menù|mangiarl\w*|consumator\w*|pesca|pescat\w*|pescheri\w*|"
+    r"ittic\w*|surgelat\w*|macell\w*|laborator\w*)\b"
+)
+
+# What an entry needs besides the species word.
+_NOTHING, _CURIOUS, _KEPT = 0, 1, 2
 
 
 @dataclass(frozen=True)
 class CategoryRule:
     category: str
     anchors: re.Pattern[str]
-    # When set, the entry must also contain a pet-context word: the anchors
-    # alone are ambiguous.
-    needs_context: bool = False
+    # _NOTHING: the word is enough. _CURIOUS: it has other meanings, and a word of a pet or of a
+    # curiosity is needed. _KEPT: only a word of an animal kept at home will do.
+    needs: int = _NOTHING
 
 
 def _words(*alternatives: str) -> re.Pattern[str]:
     return re.compile(r"\b(?:" + "|".join(alternatives) + r")\b")
 
+
+_ANY_FISH = CategoryRule("Pesce", _words("pesce", "pesci"), needs=_CURIOUS)
 
 RULES: tuple[CategoryRule, ...] = (
     CategoryRule(
@@ -112,35 +142,60 @@ RULES: tuple[CategoryRule, ...] = (
     CategoryRule(
         "Piccoli mammiferi",
         _words(
-            "coniglio",
-            "conigli",
-            "cavia",
-            "cavie",
-            "criceto",
-            "criceti",
-            "furetto",
-            "furetti",
+            r"cricet[oi]",
+            r"furett[oi]",
             r"cincill\w+",
             r"gerbill\w+",
             "degu",
+            r"conigliett[oi]",
+            r"conigli[oe]? nan[oi]",
+            r"porcellin[oi] d'india",
         ),
-        needs_context=True,
+    ),
+    CategoryRule("Piccoli mammiferi", _words("coniglio", "conigli"), needs=_CURIOUS),
+    # «fare da cavia», «cavie umane»: a study next to them says nothing
+    CategoryRule("Piccoli mammiferi", _words("cavia", "cavie"), needs=_KEPT),
+    CategoryRule(
+        "Uccello",
+        _words(
+            r"pappagall\w+",
+            r"cocorit[ae]",
+            r"calopsit\w+",
+            r"parrocchett[oi]",
+            "cacatua",
+        ),
     ),
     CategoryRule(
         "Uccello",
         _words(
-            "pappagallo",
-            "pappagalli",
             "canarino",
             "canarini",
-            "cocorita",
-            "cocorite",
-            "calopsite",
-            "ornitolog\\w*",
+            r"ornitolog\w*",
             "uccello",
             "uccelli",
+            r"uccellin[oi]",
+            r"colibrì",
+            r"rondin[ei]",
+            r"cicogn[ae]",
+            r"fenicotter[oi]",
+            r"guf[oi]",
+            r"civett[ae]",
         ),
-        needs_context=True,
+        needs=_CURIOUS,
+    ),
+    CategoryRule(
+        "Rettili e anfibi",
+        _words(
+            "geco",
+            "gechi",
+            "iguana",
+            "iguane",
+            r"testuggin[ei]",
+            "pogona",
+            r"drag(?:o|hi) barbut[oi]",
+            "axolotl",
+            r"tartarug(?:a|he) (?:d'acqua|di terra)",
+        ),
     ),
     CategoryRule(
         "Rettili e anfibi",
@@ -149,50 +204,58 @@ RULES: tuple[CategoryRule, ...] = (
             "rettili",
             "anfibio",
             "anfibi",
-            "geco",
-            "iguana",
             "camaleonte",
+            "camaleonti",
             "serpente",
             "serpenti",
             "tartaruga",
             "tartarughe",
-            "testuggine",
-            "testuggini",
             "rana",
             "rane",
             "salamandra",
+            "salamandre",
+            r"tartarughin[ae]",
+            r"lucertol[ae]",
+            r"triton[ei]",
+            r"rosp[oi]",
         ),
-        needs_context=True,
+        needs=_CURIOUS,
     ),
     CategoryRule(
         "Pesce",
         _words(
             "acquario",
             "acquari",
-            "acquariofilia",
-            r"pesci d'acquario",
-            "pesce rosso",
-            "pesci rossi",
+            r"acquariofil\w*",
+            r"pesc[ei] (?:d'acquario|ross[oi]|tropical[ei]|ornamental[ei]|combattent[ei])",
+            r"carp[ae] koi",
         ),
     ),
+    _ANY_FISH,
+    CategoryRule("Altro", _words("pony", r"asinell[oi]", r"puledr[oi]")),
     CategoryRule(
         "Altro",
         _words(
             "cavallo",
             "cavalli",
-            "pony",
             "asino",
             "asini",
             "capra",
             "capre",
             "pecora",
             "pecore",
-            "api",
-            "ape",
         ),
-        needs_context=True,
+        needs=_CURIOUS,
     ),
+    # also the software «API» and the three-wheeler
+    CategoryRule("Altro", _words("api", "ape"), needs=_KEPT),
 )
+
+
+def _plain(text: str) -> str:
+    """Lower case, straight apostrophes (the feeds write «d’acquario»), no idioms."""
+    return _IDIOMS.sub(" ", text.casefold().replace("\u2019", "'"))
+
 
 # Nothing species-specific, but clearly about companion animals as a whole.
 _GENERAL = _words(
@@ -207,6 +270,74 @@ _GENERAL = _words(
     r"microchip",
     "zoonosi",
     "randagi\\w*",
+)
+
+# -- For every animal --
+# Plural only: «il cane, l'animale domestico più amato» is about dogs.
+_ALL_PETS = _words(
+    r"animali domestici",
+    r"animali da compagnia",
+    r"animali di casa",
+    r"animali di famiglia",
+    r"animali d'affezione",
+    r"tutti gli animali",
+    r"(?:nostri|vostri|tuoi) animali",
+)
+_ANIMALS = _words("animali")
+_DOGS_AND_CATS = _words(r"cani(?:,| e| o)? gatti", r"gatti(?:,| e| o)? cani")
+# What concerns every home with an animal, whatever the species.
+_COMMON_TOPIC = _words(
+    r"botti",
+    r"fuochi d'artificio",
+    r"petardi",
+    r"capodanno",
+    r"natal[ei]\w*",
+    r"pasqua",
+    r"ferragosto",
+    r"halloween",
+    r"fest[ae]",
+    r"festività",
+    r"caldo",
+    r"afa",
+    r"ondat[ae] di calore",
+    r"freddo",
+    r"gelo",
+    r"temporal[ei]",
+    r"terremot[oi]",
+    r"alluvion[ei]",
+    r"incend[io]+",
+    r"viagg\w*",
+    r"vacanz[ae]",
+    r"in (?:aereo|treno|nave|traghetto|auto|spiaggia|hotel|condominio|affitto)",
+    r"trasloco",
+    r"legg[ei]",
+    r"decreto",
+    r"normativa",
+    r"ordinanza",
+    r"diritti",
+    r"costituzione",
+    r"condominio",
+    r"bonus",
+    r"detrazion[ei]",
+    r"spese veterinarie",
+    r"farmaci",
+    r"adozion[ei]",
+    r"adottare",
+    r"abbandon\w*",
+    r"regal[aoi]\w*",
+)
+# Animals nobody keeps at home.
+_NOT_KEPT = _words(
+    r"selvatic\w*",
+    r"selvagg\w*",
+    r"fauna",
+    r"zoo",
+    r"circ[oh]\w*",
+    r"savana",
+    r"preistoric\w*",
+    r"da reddito",
+    r"da pelliccia",
+    r"preziosi",
 )
 
 
@@ -303,9 +434,23 @@ def is_professional(text: str) -> bool:
     return _PROFESSIONAL.search(text.casefold()) is not None
 
 
+# Offers and discount codes: advertising, whatever the animal (a tax discount is news).
+_ADVERT = _words(
+    r"scont[oi](?! fiscal)", r"scontat\w*", "coupon", "black friday", r"offert[ae] special[ei]"
+)
+
+
+# From the start of a word: «cotto» is not in «biscotto», «caccia» is not in «scacciare».
+_BLOCKED = re.compile(r"\b(?:" + "|".join(re.escape(word) for word in BLOCKED_KEYWORDS) + ")")
+
+
 def is_blocked(text: str) -> bool:
-    lowered = text.casefold()
-    return any(keyword in lowered for keyword in BLOCKED_KEYWORDS) or is_professional(lowered)
+    plain = _plain(text)
+    return (
+        _BLOCKED.search(plain) is not None
+        or _ADVERT.search(plain) is not None
+        or is_professional(plain)
+    )
 
 
 # The tone of a headline (owner's decision, 13/12/2026: «concentriamoci sulle notizie positive
@@ -492,23 +637,69 @@ def tone_for(title: str, summary: str = "", source: str = "") -> str:
     return NEUTRAL
 
 
-def categories_for(title: str, summary: str = "") -> list[str]:
+def _species_named(text: str) -> set[str]:
+    """The species whose words are in [text], whatever the context."""
+    return {rule.category for rule in RULES if rule.anchors.search(text)}
+
+
+def is_for_all_animals(title: str, summary: str = "") -> bool:
+    """A story for whoever lives with an animal of any species, though it may name some.
+
+    The title decides: one that names a single species is about that species, unless it speaks
+    of «animali domestici» too. The app applies the same rule to the titles it receives
+    (`for_all_animals.dart`): keep the two in step."""
+    head = _plain(title)
+    text = f"{head} {_plain(summary)}"
+    if _NOT_KEPT.search(head) or is_food_or_farming(text):
+        return False
+    if _ALL_PETS.search(head):
+        return True
+    named = _species_named(head)
+    if len(named) == 1:
+        return False
+    if _ANIMALS.search(head) and (named or _COMMON_TOPIC.search(head) or _GENERAL.search(text)):
+        return True
+    if not _COMMON_TOPIC.search(head):
+        return False
+    if _DOGS_AND_CATS.search(head):
+        return True
+    # a title with no species («Un cucciolo sotto l'albero»): the summary tells
+    return not named and (
+        _ALL_PETS.search(text) is not None or _DOGS_AND_CATS.search(text) is not None
+    )
+
+
+def categories_for(title: str, summary: str = "", *, pet_source: bool = False) -> list[str]:
     """The categories this entry belongs to, empty when it is off topic.
 
-    An entry that names a species goes to that species' section(s); one that
-    is only about companion animals in general goes to "Generale"."""
-    text = f"{title} {summary}".casefold()
+    An entry that names a species goes to that species' section(s); one that holds for every
+    animal, or is only about companion animals in general, goes (also) to "Generale".
+    [pet_source]: it comes from a magazine on animals kept at home, where a species word needs
+    no other word next to it. Not under a title on a dog or a cat, where the other animal is
+    often food or prey («Il gatto può mangiare il pesce?»)."""
+    text = _plain(f"{title} {summary}")
     if is_blocked(text):
         return []
 
-    has_context = _PET_CONTEXT.search(text) is not None
-    matched = [
-        rule.category
-        for rule in RULES
-        if rule.anchors.search(text) and (has_context or not rule.needs_context)
-    ]
-    if matched:
-        return matched
-    if _GENERAL.search(text) and not is_food_or_farming(text):
-        return ["Generale"]
-    return []
+    of_dog_or_cat = bool(_species_named(_plain(title)) & {"Cane", "Gatto"})
+    on_the_table = _ON_THE_TABLE.search(text) is not None or is_food_or_farming(text)
+    context = _NOTHING
+    if _PET_CONTEXT.search(text) or (pet_source and not on_the_table and not of_dog_or_cat):
+        context = _KEPT
+    elif _CURIOSITY.search(text) and not on_the_table:
+        context = _CURIOUS
+    # a category can have more than one rule
+    matched = list(
+        dict.fromkeys(
+            rule.category
+            for rule in RULES
+            if context >= rule.needs
+            and rule.anchors.search(text)
+            and not (of_dog_or_cat and rule is _ANY_FISH)
+        )
+    )
+    if is_for_all_animals(title, summary) or (
+        not matched and _GENERAL.search(text) and not is_food_or_farming(text)
+    ):
+        matched.append("Generale")
+    return matched

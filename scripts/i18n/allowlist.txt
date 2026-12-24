@@ -63,3 +63,5 @@ lib/features/auth/data/supabase_auth_remote_data_source.dart
 lib/features/marketplace/domain/animal_policy_patterns.dart
 # The exact Italian sentence the backend answers when it refuses an animal offer (compared, never shown).
 lib/features/marketplace/domain/animal_policy.dart :: Sul Mercatino si vendono
+# Words that tell a story for every animal (matched against the Italian headlines, never shown).
+lib/features/pet_news/domain/for_all_animals.dart

@@ -378,12 +378,15 @@ def test_a_feed_on_a_stopped_host_gets_no_request_at_all_and_one_line_in_the_reg
     assert row["host"] == "www.garanteprivacy.it" and row["outcome"].startswith("saltato")
 
 
-def test_izsve_and_dogalize_are_off_in_the_code_the_other_four_are_on() -> None:
+def test_izsve_and_dogalize_are_off_in_the_code_the_others_are_on() -> None:
     assert {feed.key for feed in FEEDS} == {
         "petsblog",
         "amoreaquattrozampe",
         "veterinari-it",
         "oipa",
+        "danireef",
+        "petfamily",
+        "rivistanatura",
     }
 
 

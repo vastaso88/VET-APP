@@ -30,6 +30,9 @@ NEWS_CATEGORIES: tuple[str, ...] = (
 # Headlines older than this are dropped when a snapshot is rebuilt: the
 # section is "curiosità", not an archive.
 MAX_ITEM_AGE = timedelta(days=21)
+# The species few magazines write about: three weeks would leave them empty (owner, 24/12/2026).
+MAX_ITEM_AGE_RARE = timedelta(days=90)
+_WELL_COVERED = frozenset({"Cane", "Gatto", "Generale"})
 MAX_ITEMS_PER_CATEGORY = 30
 # One prolific publisher must not fill a whole section.
 MAX_ITEMS_PER_SOURCE_PER_CATEGORY = 8
@@ -52,6 +55,8 @@ class RawNewsEntry(BaseModel):
     source: str
     url: str
     published_at: datetime | None = None
+    # from a magazine on animals kept at home (NewsFeed.pets_only)
+    pet_source: bool = False
 
 
 class PetNewsEntry(BaseModel):
@@ -74,7 +79,8 @@ class PetNewsEntry(BaseModel):
         return _NON_ALNUM.sub("", self.title.casefold())
 
     def is_expired(self, now: datetime) -> bool:
-        return self.published_at is not None and now - self.published_at > MAX_ITEM_AGE
+        longest = MAX_ITEM_AGE if self.category in _WELL_COVERED else MAX_ITEM_AGE_RARE
+        return self.published_at is not None and now - self.published_at > longest
 
 
 class PetNewsSnapshot(BaseModel):

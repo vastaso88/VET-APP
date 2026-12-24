@@ -17,6 +17,9 @@ CC BY-NC (non-commercial only) and the app is commercial (doc 20 §2.2, catalogu
 Dogalize (dogalize) was switched off on 2026-12-23 (Normativa): its terms forbid automated use.
 It stays off until the owner decides (question 35).
 
+DaniReef, Pet Family and La Rivista della Natura were added on 2026-12-25, for fish, small
+animals, birds and wildlife (owner, 24/12/2026: «una ricerca più ampia»).
+
 Any other feed can be switched off without a release with NEWS_DISABLED_FEEDS.
 """
 
@@ -36,22 +39,36 @@ class NewsFeed:
     topic: str
     # ISO 3166-1 alpha-2: only the owners of this country read it.
     country: str
+    # A magazine only on animals kept at home: a species word in a headline is enough.
+    pets_only: bool = False
 
 
 FEEDS: tuple[NewsFeed, ...] = (
-    NewsFeed("petsblog", "Petsblog", "https://www.petsblog.it/feed", "cani e gatti", "IT"),
+    NewsFeed("petsblog", "Petsblog", "https://www.petsblog.it/feed", "cani e gatti", "IT", True),
     NewsFeed(
         "amoreaquattrozampe",
         "Amoreaquattrozampe",
         "https://www.amoreaquattrozampe.it/feed/",
         "animali domestici",
         "IT",
+        True,
     ),
     NewsFeed(
         "veterinari-it", "Veterinari.it", "https://www.veterinari.it/feed", "veterinaria", "IT"
     ),
     NewsFeed(
         "oipa", "OIPA Italia", "https://www.oipa.org/italia/feed/", "protezione animali", "IT"
+    ),
+    NewsFeed("danireef", "DaniReef", "https://www.danireef.com/feed/", "acquari", "IT", True),
+    NewsFeed(
+        "petfamily", "Pet Family", "https://petfamily.it/feed/", "tutti gli animali", "IT", True
+    ),
+    NewsFeed(
+        "rivistanatura",
+        "La Rivista della Natura",
+        "https://rivistanatura.com/feed/",
+        "natura e animali",
+        "IT",
     ),
 )
 

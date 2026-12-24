@@ -4313,6 +4313,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petNewsCategoryGeneral => 'Generale';
 
   @override
+  String get petNewsForAllAnimals => 'Per tutti gli animali';
+
+  @override
   String get activitiesTitle => 'Attività';
 
   @override

@@ -436,6 +436,7 @@ class HttpPetNewsFeedReader:
                 source=step.feed.name,
                 url=entry.url,
                 published_at=entry.published_at,
+                pet_source=step.feed.pets_only,
             )
             for entry in parsed[:_MAX_ENTRIES_PER_FEED]
         ]

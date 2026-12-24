@@ -15,7 +15,7 @@ from test_news_polite_reading import A, B, World
 
 from packages.core.application.services.get_pet_news import GetPetNewsService
 from packages.infrastructure.news.feed_reader import USER_AGENT, HttpPetNewsFeedReader
-from packages.infrastructure.news.feeds import NewsFeed
+from packages.infrastructure.news.feeds import FEEDS, NewsFeed
 from packages.infrastructure.persistence.in_memory_pet_news import InMemoryPetNewsCacheRepository
 from packages.infrastructure.web.fetch_state import (
     FetchStateUnavailableError,
@@ -186,6 +186,27 @@ def test_an_error_of_the_database_stops_the_job_without_asking_the_site_again() 
     world.store = CannotSave(world.clock)
     assert Job(world).run() == 1
     assert len(world.sites.seen) == 1
+
+
+def test_a_whole_round_of_the_real_list_stays_well_inside_the_time_of_the_job() -> None:
+    """Fake sites, the slowest day: robots.txt, tdmrep.json and feed of every site, the longest
+    random wait and three seconds for each answer."""
+    world = World(*FEEDS)
+    answer = world.sites.__call__
+
+    def slow(url: str, agent: str, accept: str) -> Response:
+        world.clock.pass_(seconds=3)
+        return answer(url, agent, accept)
+
+    run = Job(world, jitter=lambda: 15.0)
+    run.reader._transport = slow
+    started = world.clock.now
+    assert run.run() == 0
+    assert {url for url in world.sites.urls if "robots" not in url and "tdmrep" not in url} == {
+        feed.url for feed in FEEDS
+    }
+    assert len(world.sites.urls) == 3 * len(FEEDS)
+    assert world.clock.now - started <= timedelta(seconds=job.MAX_SECONDS)
 
 
 def test_the_job_ends_by_itself_when_a_site_asks_for_long_pauses() -> None:
