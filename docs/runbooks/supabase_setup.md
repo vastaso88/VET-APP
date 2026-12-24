@@ -9,17 +9,10 @@
 - Vercel production (`vet-app`) reads `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable key) and `SUPABASE_SERVICE_ROLE_KEY` (secret key) for this project; changing them needs a redeploy
 
 ## Database connection
-The repository is prepared to read Supabase Postgres details from `.env`.
+The backend reaches Supabase through its API, never through a direct Postgres connection. It reads these variables from `.env`:
 
-Use these variables:
 - `PERSISTENCE_BACKEND`
 - `AUTH_BACKEND`
-- `DATABASE_URL`
-- `SUPABASE_DB_HOST`
-- `SUPABASE_DB_PORT`
-- `SUPABASE_DB_NAME`
-- `SUPABASE_DB_USER`
-- `SUPABASE_DB_PASSWORD`
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
@@ -28,23 +21,20 @@ Use these variables:
 
 Secret handling rules:
 - keep real values only in local `.env`
-- never commit `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_PASSWORD`, or a populated `DATABASE_URL`
+- never commit `SUPABASE_SERVICE_ROLE_KEY` or the database password (the backend does not use the password)
 - `SUPABASE_ANON_KEY` is client-safe, but still keep it out of the repo-local `.env.example`
 - when `AUTH_BACKEND=supabase`, `BOOTSTRAP_USER_ID` and `BOOTSTRAP_USER_EMAIL` are ignored
 
-Current project values already prepared in `.env.example`:
-- host: `aws-1-eu-west-1.pooler.supabase.com`
-- port: `5432`
-- database: `postgres`
-- user: `postgres.ywbuzgwbkrmkukkpysbz`
+`.env.example` holds names with empty values only. It does not list the variables above: the full list, with defaults, is `packages/shared/config/settings.py`.
 
 ## Current bootstrap mode
 - `PERSISTENCE_BACKEND=supabase` enables Supabase repositories
 - `AUTH_BACKEND=supabase` enables real Supabase email/password auth and bearer-token user resolution
 
 Fail-fast validation:
-- if `PERSISTENCE_BACKEND=supabase`, the app now requires `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`
-- if `AUTH_BACKEND=supabase`, the app now requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`
+- if `PERSISTENCE_BACKEND=supabase`, the app requires `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (the same for `EVIDENCE_BACKEND=supabase`)
+- if `AUTH_BACKEND=supabase`, the app requires `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`
+- `ENVIRONMENT=production` starts only with both set to `supabase`
 
 ## Schema to apply
 Run the SQL in `scripts/setup/supabase_schema.sql` inside the Supabase SQL editor before starting the app with the Supabase backend.
@@ -53,7 +43,9 @@ The script now includes:
 - base tables
 - indexes
 - Row Level Security
-- owner-scoped policies for `pet_profiles`, `conversations`, and `reminders`
+- owner-scoped policies for `pet_profiles`, `conversations`, `reminders` and the other tables of the app
+
+The other `.sql` files in `scripts/setup/` are the later changes, one topic each; the order they run in on an empty project is the list at the top of `scripts/collaudo/gemello.py`.
 
 For the LLM evidence layer, also run `scripts/setup/supabase_llm_sources_schema.sql`.
 
@@ -82,12 +74,12 @@ To seed stable demo data directly into Supabase and immediately verify readback 
 
 What this script does:
 - uses `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from local `.env`
-- seeds `pet_profiles`, `conversations`, and `reminders` for `BOOTSTRAP_USER_ID` by default
-- re-reads the same rows from Supabase and prints a JSON summary with counts and pet names
+- seeds `pet_profiles`, `conversations`, and `reminders` for `BOOTSTRAP_USER_ID` by default, plus a few public rows in `local_activities`
+- re-reads the owner's rows from Supabase and prints a JSON summary with counts and pet names
 
 Current scope:
 - this validates the core Python persistence path against real Supabase tables
-- Flutter preview sections that still rely on local seed stores, such as some dashboard/chat/medical-record widgets, remain outside this seed flow until their repositories are aligned to the same schema
+- the Flutter app reads the same tables when it is built with `SUPABASE_URL` and `SUPABASE_ANON_KEY`; without them it runs on its local demo data
 
 For the LLM path, the recommended flow is:
 - import journal rankings into registry tables and normalize them to percentiles

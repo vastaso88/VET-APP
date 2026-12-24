@@ -21,8 +21,8 @@ Use this for the founder demo and other visual review flows.
 1. Import the Git repository into Vercel.
 2. Create a dedicated project with root directory `apps/mobile_app`.
 3. Keep the project as a preview deployment, not production.
-4. Let Vercel use [apps/mobile_app/vercel.json](C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/vercel.json).
-5. The build runs through [apps/mobile_app/scripts/vercel_build_flutter_web.sh](C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/scripts/vercel_build_flutter_web.sh) and outputs `build/web`.
+4. Let Vercel use [apps/mobile_app/vercel.json](../../apps/mobile_app/vercel.json).
+5. The build runs through [apps/mobile_app/scripts/vercel_build_flutter_web.sh](../../apps/mobile_app/scripts/vercel_build_flutter_web.sh) and outputs `build/web`.
 
 Notes:
 - No backend environment variables are required for the demo preview.
@@ -39,7 +39,7 @@ Use this as a second Vercel project only when you want the bootstrap backend onl
 4. Deploy.
 
 ## Minimum demo variables
-- `ENVIRONMENT=production`
+- `ENVIRONMENT=staging` (with `production` the backend refuses to start unless `AUTH_BACKEND` and `PERSISTENCE_BACKEND` are both `supabase`)
 - `APP_NAME=Vet App`
 - `AUTH_BACKEND=bootstrap`
 - `PERSISTENCE_BACKEND=in_memory`
@@ -48,7 +48,6 @@ Use this as a second Vercel project only when you want the bootstrap backend onl
 
 ## Supabase mode variables
 If you enable Supabase-backed auth or persistence, also configure:
-- `DATABASE_URL`
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
@@ -69,6 +68,6 @@ any other value stops the start-up.
   kindly that today's answers are over, until midnight UTC
 
 ## Notes
-- `vercel.json` rewrites all incoming paths to the FastAPI entrypoint so API routes such as `/health` keep working.
+- The root `vercel.json` has no rewrites: the whole project is the FastAPI app of the root `app.py`, so routes such as `/health` answer at their own path. The file sets the region (`dub1`), turns off deployments of the `Francesco` branch and skips previews when only `apps/mobile_app/` changed (`scripts/skip-mobile-vercel-preview.sh`).
 - Local `.env` files are not uploaded to Vercel. Configure secrets in the Vercel project settings.
 - Healthcheck endpoint: `/health`
