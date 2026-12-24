@@ -30,6 +30,7 @@ import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
 import 'pet_avatar.dart';
+import '../pages/pet_portrait_page.dart';
 import 'pet_form_fields.dart';
 import 'pet_sections.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -446,6 +447,13 @@ class _PetProfileFormState extends State<PetProfileForm> {
               : _removePhoto,
         ),
         const SizedBox(height: AppSpacing.md),
+        if (_species != null) OutlinedButton.icon(
+          icon:const Icon(Icons.pets),
+          label:Text(context.l10n.canvasPortraitTitle),
+          onPressed:() async {
+            final color=await Navigator.of(context).push<Color>(MaterialPageRoute<Color>(builder:(_)=>PetPortraitPage(species:_species!,breed:_breed,initialColor:_identityColor)));
+            if(mounted && color!=null) setState(()=>_identityColor=color);
+          }),
         FieldLabel(context.l10n.petsFormIdentityColor),
         _IdentityColorPicker(
           value: _identityColor,

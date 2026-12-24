@@ -10,7 +10,7 @@ import '../../domain/pet_details.dart';
 /// name of a species. An animal without a drawing gets the neutral paw.
 class SpeciesFigure extends StatelessWidget {
   /// On its own pale round ground, [size] wide.
-  const SpeciesFigure({super.key, required this.species, this.breed, required this.size,this.showBackground=true})
+  const SpeciesFigure({super.key, required this.species, this.breed, required this.size,this.showBackground=true,this.portraitTone})
       : color = null;
 
   /// Only the figure, in one colour: inside a pill, next to its text.
@@ -19,7 +19,7 @@ class SpeciesFigure extends StatelessWidget {
     required this.species,
     required this.size,
     required Color this.color,
-  }) : breed = null, showBackground=false;
+  }) : breed = null, showBackground=false, portraitTone=null;
 
   /// The stored species ("Cane", "Piccoli mammiferi"...), or a news category.
   final String species;
@@ -30,6 +30,7 @@ class SpeciesFigure extends StatelessWidget {
   final bool showBackground;
 
   final Color? color;
+  final Color? portraitTone;
 
   static AnimalFigure figureFor(String species, [String? breed]) =>
       switch (petKindOf(species, breed)) {
@@ -69,7 +70,7 @@ class SpeciesFigure extends StatelessWidget {
       return Container(
         width: size, height: size, alignment: Alignment.center,
         decoration: showBackground ? BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle) : null,
-        child: CanvasPortrait(figure: figure, size: size * (showBackground ? 0.9 : 1)),
+        child: CanvasPortrait(figure: figure, size: size * (showBackground ? 0.9 : 1),portraitTone:portraitTone),
       );
     }
     final (:ground, :ink) = colorsOf(figure);

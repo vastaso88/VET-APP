@@ -4683,5 +4683,11 @@
   "canvasAppearanceSummary": "Calendar, chat, measurements",
   "canvasLocation": "Location",
   "canvasPrivacy": "Privacy and consent",
-  "canvasHelp": "Help and information"
+  "canvasHelp": "Help and information",
+  "canvasHomeVariant": "Home style",
+  "canvasHomeEssential": "Essential",
+  "canvasHomeIllustrated": "Illustrated",
+  "canvasPortraitTitle": "Portrait",
+  "canvasReadOriginal": "Read at the original source",
+  "canvasTypography": "Typography"
 }

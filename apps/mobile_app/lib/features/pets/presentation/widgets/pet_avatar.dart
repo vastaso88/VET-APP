@@ -57,7 +57,7 @@ class PetRingAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final extent = petRingAvatarExtent(context, size);
     final inner = showRing ? extent - 2 * _ring : extent;
-    final figure = SpeciesFigure(species: species, breed: breed, size: inner,showBackground:showRing);
+    final figure = SpeciesFigure(species: species, breed: breed, size: inner,showBackground:showRing,portraitTone:AppIdentityColors.shown(color));
 
     final photo = photoBytes;
     final path = photoPath;

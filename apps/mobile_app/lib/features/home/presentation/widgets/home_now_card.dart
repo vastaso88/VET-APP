@@ -7,6 +7,7 @@ import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/domain/pet_models.dart';
+import '../../../settings/data/layout_settings_store.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../reminders/data/reminders_repository.dart';
@@ -58,10 +59,15 @@ class HomeNowCard extends StatelessWidget {
       key: const ValueKey('home-now'),
       decoration: BoxDecoration(color: AppColors.surface),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[
-        if (totalToday > 0) Container(
+        if (totalToday > 0) ListenableBuilder(
+          listenable: LayoutSettingsStore.instance,
+          builder: (context, _) {
+            final illustrated = LayoutSettingsStore.instance.settings.illustratedHome;
+            return Container(
+              key: ValueKey(illustrated ? 'home-progress-illustrated' : 'home-progress-essential'),
           decoration:BoxDecoration(color:AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
           padding:const EdgeInsets.fromLTRB(12,4,4,4),
-          child:Row(children:[
+          child:Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[Row(children:[
             HomeTodayProgressRing(done:doneToday,total:totalToday,colour:AppColors.primary),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -69,12 +75,21 @@ class HomeNowCard extends StatelessWidget {
               const SizedBox(height:3),
               Text(l10n.canvasTasksLeft(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
             ])),
-            SizedBox(width:104,height:100,child:Stack(alignment:Alignment.center,children:[
+            if (!illustrated) SizedBox(width:104,height:100,child:Stack(alignment:Alignment.center,children:[
               Positioned(right:4,bottom:3,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:90,showBackground:false)),
               Positioned(bottom:0,right:0,child:CanvasArtwork(CanvasArt.ball,size:38)),
             ])),
           ]),
-        ),
+          if (illustrated) ...[
+            const SizedBox(height:8),
+            SizedBox(height:118, child: Stack(fit:StackFit.expand,children:[
+              CustomPaint(painter:_HomeLandscape(AppColors.primarySoft,AppColors.secondary,AppColors.secondaryMid)),
+              Align(alignment:Alignment.bottomCenter,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:100,showBackground:false)),
+              const Align(alignment:Alignment.bottomRight,child:CanvasArtwork(CanvasArt.ball,size:42)),
+            ])),
+          ],
+          ]),
+        );}),
         if(beforeReminder!=null) ...[
           const SizedBox(height:9),
           beforeReminder!,
@@ -188,4 +203,18 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) => old.fraction != fraction || old.colour != colour;
+}
+class _HomeLandscape extends CustomPainter {
+  const _HomeLandscape(this.sky,this.hill,this.foreground);
+  final Color sky,hill,foreground;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size,Paint()..color=sky);
+    final w=size.width,h=size.height;
+    canvas.drawCircle(Offset(w*.78,h*.24),h*.15,Paint()..color=foreground);
+    canvas.drawPath(Path()..moveTo(0,h*.75)..quadraticBezierTo(w*.25,h*.18,w*.56,h*.65)..quadraticBezierTo(w*.8,h*.34,w,h*.62)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=hill);
+    canvas.drawPath(Path()..moveTo(0,h*.9)..quadraticBezierTo(w*.45,h*.68,w,h*.9)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=foreground);
+  }
+  @override
+  bool shouldRepaint(_HomeLandscape old)=>sky!=old.sky||hill!=old.hill||foreground!=old.foreground;
 }

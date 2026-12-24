@@ -55,6 +55,7 @@ import '../../data/layout_settings_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
+import 'sources_licences_page.dart';
 import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
 import 'location_picker_page.dart';
@@ -403,10 +404,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _openSourcesAndLicences() async {
-    final title = context.l10n.settingsSourcesLicencesTitle;
-    if (!await openSourcesAndLicences() && mounted) {
-      _showInfoDialog(title, sourcesAndLicencesPage.toString());
-    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SourcesLicencesPage(onlineAvailable: widget.showSourcesAndLicences)));
   }
 
   void _openHelpCenter() {
@@ -690,6 +688,13 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: context.l10n.canvasAppearance,
                   subtitle: context.l10n.canvasAppearanceSummary,
                   children: [
+                    _OptionsRow<bool>(
+                      title: context.l10n.canvasHomeVariant,
+                      options: [(value:false,label:context.l10n.canvasHomeEssential),(value:true,label:context.l10n.canvasHomeIllustrated)],
+                      selected: layout.illustratedHome,
+                      onSelected:(value)=>_updateLayout(layout.copyWith(illustratedHome:value)),
+                    ),
+                    const SizedBox(height:12),
                     Text(context.l10n.remindersViewCalendar, style: AppTextStyles.heading),
                     const SizedBox(height: 8),
                     _OptionsRow<int>(
@@ -891,8 +896,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       title: context.l10n.settingsDataSourcesTitle,
                       onTap: _openDataSources,
                     ),
-                    if (widget.showSourcesAndLicences)
-                      _Row(
+                    _Row(
                         icon: Icons.description_outlined,
                         iconColor: AppColors.primary,
                         title: context.l10n.settingsSourcesLicencesTitle,
@@ -920,8 +924,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: context.l10n.settingsDataSourcesSubtitle,
                       onTap: _openDataSources,
                     ),
-                    if (widget.showSourcesAndLicences)
-                      _Row(
+                    _Row(
                         icon: Icons.menu_book_outlined,
                         iconColor: AppColors.info,
                         title: context.l10n.settingsSourcesLicencesTitle,

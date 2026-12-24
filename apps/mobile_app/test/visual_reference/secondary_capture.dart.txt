@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_portrait_page.dart'; // roberto-only
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart'; // roberto-only
+import 'package:vet_app_mobile/features/settings/presentation/pages/sources_licences_page.dart'; // roberto-only
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -619,6 +622,10 @@ void main(){
         ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
         ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
         ('compact',()=>homeState([game,brush,upcoming]),0),
+        ('illustrated',()=>homeState([game,brush,upcoming]),0), // roberto-only
+        ('avatar',()=>PetPortraitPage(species:milo.species,breed:milo.breed,initialColor:milo.identityColor),null), // roberto-only
+        ('article',()=>PetNewsArticlePage(item:_news['Gatto']!.first),null), // roberto-only
+        ('licenses',()=>const SourcesLicencesPage(onlineAvailable:true),null), // roberto-only
         ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null),
         ('habitat',()=>PetDetailPage(pet:tank),1),
         ('timeline',()=>PetGalleryPage(pet:photoPet),null),
@@ -658,6 +665,7 @@ void main(){
         addTearDown(() async { await auth.signOut().timeout(const Duration(seconds:15)); });
       }
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
+      if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
       if (id == 'dogmonitor' || id == 'fav') {
         // restoreWalk is explicitly local-only; never write a fixture to Supabase.
         DogWalksRepository().restoreWalk(walk.copyWith(isFavorite:true));
@@ -783,6 +791,10 @@ void main(){
         expect(find.text(appL10n.billingTrialDialogTitle(8)),findsOneWidget);
         expect(prefix=='light'?find.byType(BottomSheet):find.byType(AlertDialog),findsOneWidget);
       }
+      if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
+      if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
+      if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
+      if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if (id == 'compact') {
         expect(find.byType(HomeDashboardPage),findsOneWidget);
         expect(MediaQuery.sizeOf(tester.element(find.byType(HomeDashboardPage))).width,closeTo(360,0.01));

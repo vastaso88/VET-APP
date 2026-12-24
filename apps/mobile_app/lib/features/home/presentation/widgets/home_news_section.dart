@@ -222,7 +222,7 @@ class HomeNewsCard extends StatelessWidget {
         const SizedBox(width:8),
         Column(mainAxisAlignment:MainAxisAlignment.center,children:[
           Container(key:const ValueKey('home-news-tint'),child:SpeciesFigure(species:item.species,size:65,showBackground:false)),
-          Icon(Icons.open_in_new_rounded,size:15,color:AppColors.primary),
+          Icon(Icons.chevron_right_rounded,size:15,color:AppColors.primary),
         ]),
       ]))),
     )));
@@ -230,7 +230,7 @@ class HomeNewsCard extends StatelessWidget {
 }
 
 /// One story: whose it is (figure), its title in full, where it comes from and
-/// the sign that it opens outside the app. The rows of the news page.
+/// the sign that it opens the story. The rows of the news page.
 class HomeNewsRow extends StatelessWidget {
   const HomeNewsRow({super.key, required this.item, required this.onTap});
 
@@ -276,7 +276,7 @@ class HomeNewsRow extends StatelessWidget {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Icon(
-                            Icons.open_in_new_rounded,
+                            Icons.chevron_right_rounded,
                             size: 18,
                             color: AppColors.primary,
                           ),

@@ -22005,5 +22005,59 @@
       "de": "e18653e68a1384e8bb1c3523f4629e422175d0a2dc0bca4bf8fba0c8d42a0fb5",
       "fr": "57c58a4a17a3582f9ecfe6c87d929e9c03caa79245d6f14e9625b72a8c1965f9"
     }
+  },
+  "ui:canvasHomeVariant": {
+    "source": "86d5efcbc3de68b6a25207e8c59dc7c95a8c81fc47826497b337ce85c5825c9d",
+    "targets": {
+      "en": "26882f78b5dc8a611c2f5322d03f6d414d4c29b14540546a8055b8f177faf687",
+      "es": "201e3351f558e05fb1188240fe8c6fd54c5f658ecddc9d3f189b05cd3d1ff805",
+      "de": "cefab93352f84bd783d7b0f3a76c98617b93907585fc0767bfadec2d01876b71",
+      "fr": "32155635045786de3d6b18cb9a999334a1ac50402da41626295631021d0194e3"
+    }
+  },
+  "ui:canvasHomeEssential": {
+    "source": "36eba94add65cab6b031f60ca98ee1cced3adaecb60abc91aa662208a7e162bb",
+    "targets": {
+      "en": "34a7bb4a90b038fae55e22a0d213c4537f0bd9e2835ba1ca9e705fd2e54fd538",
+      "es": "6e8a459e65e344e248d3bb7a0c93f817e46db9233f2df239248831374d40a665",
+      "de": "552445c0bad31788c8e978a54bb0f51a791e40051bbec028e744efec2d94742d",
+      "fr": "7a82be2a4700875fde7c4dc73cca43b8f34bd11e7a747bc0a13ce0c8c056d9e0"
+    }
+  },
+  "ui:canvasHomeIllustrated": {
+    "source": "1fc5c1255300ddaf15eda469cc619c3514fad28fdfd1f2b464c33956fd08fe36",
+    "targets": {
+      "en": "3aaebf6a7e51104e01110ee28f645e670bc2bccfbb4ceb5b1533c588cea4a50b",
+      "es": "d6b2f15508fb4285c75d03cf17ff2753686a231fc1ea7be3e910aef72b04a231",
+      "de": "20a7b3fcd69a333b94ed2a09c1b0ddd677c9bd5bd67117e2eb054ecec499c9cd",
+      "fr": "f53017ad8a5b6734225e7eff3e8751aeecbb0e953516865cbf8a3ec96d4df3c8"
+    }
+  },
+  "ui:canvasPortraitTitle": {
+    "source": "32c31cc01c53e8d03e3885fdd8e69b2937ca352077c4ad1c57cb179dd0b6342c",
+    "targets": {
+      "en": "2e6276962573964886e14db45b653b9dacf241a4dcbfdd2a640125047dfab286",
+      "es": "de5fe445e29290682b9e346c1f6cb00dca2bc6ca5df5fbc8e0b320024a759d6f",
+      "de": "da60c75ffa1b52e89b350da57154f994e43f5556ac79bdc9c628cf98285106e9",
+      "fr": "2e6276962573964886e14db45b653b9dacf241a4dcbfdd2a640125047dfab286"
+    }
+  },
+  "ui:canvasReadOriginal": {
+    "source": "36d621735b078d3e730c86575805858de9a52f76e167372c0bbaa8ab5925db64",
+    "targets": {
+      "en": "231eebdcda804796a88a5e6bc2127ae84b8a2463e35d734003fc95c77abc8880",
+      "es": "6c59fb1c1deaa0dcc309f66b56b87f932fc3485745cf461609a93dbc84b9f7b2",
+      "de": "7acd85f8280cbe731a9a6cb4a8191574b644e1b17aed36ce9cc103910893d5a1",
+      "fr": "e0c489c5173f9c702580d1f1c3bdc947f4bc64b79a50921a151e7e98a2e06124"
+    }
+  },
+  "ui:canvasTypography": {
+    "source": "82687fa77409002d9226260ce1896bc6125db5cd66834ae19b7f345fd8cc1aa8",
+    "targets": {
+      "en": "4e8f3a9e0a563b4cb4848299a7c2cf9dff1e4d8ddc59a05d789a3fd2e64cc617",
+      "es": "8582fd027495af4da3b57d6c7de4ae1fef7350fcb7675328d701c9b14a3ca320",
+      "de": "fdc7ad3a69adf7e9b82a6224810d489951aa4404d756171d5d21ac76417218a2",
+      "fr": "c8418f7355dcdf7e63fc2d60932eaf5a1ebaa11e77f8af1de440d2d4128ec90c"
+    }
   }
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../pet_news/presentation/pages/pet_news_article_page.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -226,7 +226,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       open(item);
       return;
     }
-    launchUrl(Uri.parse(item.sourceUrl), webOnlyWindowName: '_blank');
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PetNewsArticlePage(item:item)));
   }
 
   /// One read of the reminders per change of them, shared by the header line,

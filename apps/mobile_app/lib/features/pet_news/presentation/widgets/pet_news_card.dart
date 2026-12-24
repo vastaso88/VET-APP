@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../pages/pet_news_article_page.dart';
 
 import '../../../home/presentation/widgets/home_news_section.dart';
 import '../../../home/presentation/widgets/home_surface.dart';
@@ -17,7 +17,7 @@ class PetNewsCard extends StatelessWidget {
     return HomeCard(
       child: HomeNewsRow(
         item: item,
-        onTap: () => launchUrl(Uri.parse(item.sourceUrl), webOnlyWindowName: '_blank'),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PetNewsArticlePage(item:item))),
       ),
     );
   }
