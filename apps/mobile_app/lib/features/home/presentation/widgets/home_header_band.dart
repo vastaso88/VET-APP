@@ -90,11 +90,15 @@ class HomeHeaderBand extends StatelessWidget {
   static const _dayTop = 78.0;
   static const _dayBottom = 208.0;
   static const _sunRadius = 25.0;
-  static const _dateWidth = 200.0;
   static const _numberWidth = 130.0;
 
   /// More would cover one another.
   static const _shownEvents = 5;
+
+  /// The date, between the hill of the quokka (100 wide) and the other shore: on
+  /// a narrow phone the longest month would otherwise touch the trees.
+  static double _dateWidthFor(double width) =>
+      math.min(200 * _scaleFor(width), width - 200 * _scaleFor(width));
 
   static double _scaleFor(double width) => (width / islandDesignWidth).clamp(0.8, 1.0);
 
@@ -127,6 +131,7 @@ class HomeHeaderBand extends StatelessWidget {
           builder: (context, constraints) {
             final width = constraints.maxWidth;
             final scale = _scaleFor(width);
+            final dateWidth = _dateWidthFor(width);
             final arc = _arcFor(width, now);
             final sun = sunAt(width, now);
             final faces = _faces(arc, width / 2, sun);
@@ -144,8 +149,8 @@ class HomeHeaderBand extends StatelessWidget {
                     decorated: true,
                     words: [
                       Rect.fromLTWH(0, 0, width, 8 + line),
-                      Rect.fromLTRB((width - _dateWidth * scale) / 2, _dayTop,
-                          (width + _dateWidth * scale) / 2, _dayBottom),
+                      Rect.fromLTRB(
+                          (width - dateWidth) / 2, _dayTop, (width + dateWidth) / 2, _dayBottom),
                       for (final face in faces)
                         if (face.time case final time?) time,
                     ],
@@ -193,8 +198,8 @@ class HomeHeaderBand extends StatelessWidget {
                     ),
                   ),
                 Positioned(
-                  left: (width - _dateWidth * scale) / 2,
-                  width: _dateWidth * scale,
+                  left: (width - dateWidth) / 2,
+                  width: dateWidth,
                   top: _dayTop,
                   height: _dayBottom - _dayTop,
                   child: _date(context, ink),

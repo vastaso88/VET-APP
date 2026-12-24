@@ -4,15 +4,27 @@ import 'package:flutter/painting.dart';
 /// The places the island travels to. The date and the app's country choose one
 /// (island/island_scene_calendar.dart).
 enum IslandScene {
-  /// The neutral island: also what every date without a scene of its own gets,
-  /// and the summer of the southern hemisphere.
+  /// The neutral island: also the summer of both hemispheres.
   base,
+  spring,
+  autumn,
   winter,
   christmas,
 
   /// Christmas where December is summer: the neutral island with its houses lit.
   christmasInSummer,
-  newYear;
+  newYear,
+
+  /// New Year where December is summer: the lanterns on the neutral island.
+  newYearInSummer,
+  easter,
+
+  /// Easter where April is autumn: painted eggs under the maples.
+  easterInAutumn,
+  halloween,
+
+  /// Halloween where October is spring: pumpkins under the blossoms.
+  halloweenInSpring;
 
   /// Fir trees and snow.
   bool get isSnowy => this == winter || this == christmas;
@@ -26,14 +38,21 @@ enum SceneInk {
   snow, snowShade, trunk, // winter
   wallRed, wallBrown, wallBlue, light, door, flake, // Christmas
   lightOrange, wire, star, crater, // New Year
+  blossom, blossomLight, yellow, // spring
+  orange, yellowDark, soil, mist, // autumn
+  meadow, rabbit, egg1, egg2, egg3, egg4, egg5, // Easter
+  farHill, branch, pumpkin, pumpkinShade, stem, bat, // Halloween
 }
 
-/// The colours of the holiday hats of the quokka.
+/// The colours of what the quokka wears on the holidays.
 abstract final class AppSceneColors {
   static const hatRed = Color(0xFFE5372C);
   static const hatWhite = Color(0xFFFFFFFF);
   static const hatGold = Color(0xFFFFD166);
   static const hatCoral = Color(0xFFFF8473);
+  static const hatYellow = Color(0xFFFFC531);
+  static const hatOrange = Color(0xFFFF8A1F);
+  static const hatViolet = Color(0xFF2E1452);
 }
 
 /// One scene, by day or in the dark theme. By night the same scene goes down
@@ -54,7 +73,10 @@ class ScenePalette {
 
   final Map<SceneInk, Color> _inks;
 
-  Color operator [](SceneInk ink) => _inks[ink] ?? _inks[SceneInk.accent]!;
+  Color operator [](SceneInk ink) {
+    assert(_inks.containsKey(ink), 'The scene ${scene.name} has no colour for ${ink.name}');
+    return _inks[ink] ?? _inks[SceneInk.accent]!;
+  }
 
   Color get sky => this[SceneInk.sky];
   Color get accent => this[SceneInk.accent];
@@ -70,20 +92,44 @@ class ScenePalette {
       _made[(scene, dark)] ??= _make(scene, dark);
 
   static ScenePalette _make(IslandScene scene, bool dark) {
-    var night = scene == IslandScene.newYear;
+    var night = scene == IslandScene.newYear || scene == IslandScene.newYearInSummer;
     final inks = Map<SceneInk, Color>.of(switch (scene) {
       IslandScene.base => _base,
       IslandScene.winter => _winter,
       IslandScene.christmas => _christmas,
       IslandScene.christmasInSummer => {
           ..._base,
-          SceneInk.accent: _christmas[SceneInk.accent]!,
-          SceneInk.quiet: _christmas[SceneInk.quiet]!,
-          SceneInk.deep: _christmas[SceneInk.deep]!,
+          ..._holidayOf(_christmas),
           SceneInk.light: _christmas[SceneInk.light]!,
           SceneInk.door: _christmas[SceneInk.door]!,
         },
       IslandScene.newYear => _newYear,
+      IslandScene.newYearInSummer => {
+          ..._newYear,
+          SceneInk.lamp: _moon,
+          for (final ink in const [SceneInk.white, SceneInk.red])
+            ink: _mix(_base[ink]!, _deepBlue, _nightFall(ink)),
+        },
+      IslandScene.spring => _spring,
+      IslandScene.autumn => _autumn,
+      IslandScene.easter => _easter,
+      IslandScene.easterInAutumn => {
+          ..._autumn,
+          ..._holidayOf(_easter),
+          for (final ink in const [
+            SceneInk.white, SceneInk.egg1, SceneInk.egg2, SceneInk.egg3, SceneInk.egg4, SceneInk.egg5,
+          ])
+            ink: _easter[ink]!,
+        },
+      IslandScene.halloween => _halloween,
+      IslandScene.halloweenInSpring => {
+          ..._spring,
+          ..._holidayOf(_halloween),
+          for (final ink in const [
+            SceneInk.branch, SceneInk.pumpkin, SceneInk.pumpkinShade, SceneInk.stem, SceneInk.bat,
+          ])
+            ink: _halloween[ink]!,
+        },
     });
     if (dark && !night) {
       for (final MapEntry(key: ink, value: color) in inks.entries.toList()) {
@@ -100,6 +146,11 @@ class ScenePalette {
     if (dark) inks[SceneInk.quiet] = _mix(_nightControl, inks[SceneInk.accent]!, 0.08);
     return ScenePalette._(scene, Map.unmodifiable(inks), dark: dark, night: night);
   }
+
+  /// What a holiday keeps of its own on the season of the south.
+  static Map<SceneInk, Color> _holidayOf(Map<SceneInk, Color> inks) => {
+        for (final ink in const [SceneInk.accent, SceneInk.quiet, SceneInk.deep]) ink: inks[ink]!,
+      };
 
   /// How far towards the night a colour goes; 0 for lights and accent.
   static double _nightFall(SceneInk ink) => switch (ink) {
@@ -227,5 +278,103 @@ class ScenePalette {
     SceneInk.wire: Color(0xFF7C8FC0),
     SceneInk.star: Color(0xFFF5F1E6),
     SceneInk.crater: Color(0xFFEBCB78),
+  };
+
+  static const _spring = <SceneInk, Color>{
+    SceneInk.sky: Color(0xFFD8F1FF),
+    SceneInk.glow: Color(0xFFFFE6EF),
+    SceneInk.far: Color(0xFFC6E9C2),
+    SceneInk.farther: Color(0xFFDDF3D6),
+    SceneInk.water: Color(0xFF6EC3F0),
+    SceneInk.shore: Color(0xFF3F9BD0),
+    SceneInk.gleam: Color(0xFFD9F1FF),
+    SceneInk.hill: Color(0xFF3B9650),
+    SceneInk.hillShade: Color(0xFF2F8046),
+    SceneInk.front: Color(0xFF2F8046),
+    SceneInk.sun: Color(0xFFFFCB3D),
+    SceneInk.halo: Color(0xFFFFEDB0),
+    SceneInk.accent: Color(0xFFFF9EC0),
+    SceneInk.quiet: Color(0xFFFBE8EE),
+    SceneInk.deep: Color(0xFFD9548A),
+    SceneInk.blossom: Color(0xFFFF8FB8),
+    SceneInk.blossomLight: Color(0xFFFFC4DA),
+    SceneInk.trunk: Color(0xFF6B4A3A),
+    SceneInk.white: Color(0xFFFFFFFF),
+    SceneInk.yellow: Color(0xFFFFC531),
+  };
+
+  static const _autumn = <SceneInk, Color>{
+    SceneInk.sky: Color(0xFFFFE9CA),
+    SceneInk.glow: Color(0xFFFFF5E3),
+    SceneInk.far: Color(0xFFF3CC98),
+    SceneInk.farther: Color(0xFFF8DBB3),
+    SceneInk.water: Color(0xFFE0854A),
+    SceneInk.shore: Color(0xFFB85F2A),
+    SceneInk.gleam: Color(0xFFFFD9A8),
+    SceneInk.hill: Color(0xFFC23B22),
+    SceneInk.hillShade: Color(0xFFA93420),
+    SceneInk.front: Color(0xFFE8651F),
+    SceneInk.sun: Color(0xFFFFB02E),
+    SceneInk.halo: Color(0xFFFFD98A),
+    SceneInk.accent: Color(0xFFFFA24D),
+    SceneInk.quiet: Color(0xFFF8E6D0),
+    SceneInk.deep: Color(0xFFB4501F),
+    SceneInk.soil: Color(0xFF8C4A2B),
+    SceneInk.orange: Color(0xFFE8651F),
+    SceneInk.yellow: Color(0xFFF2B01E),
+    SceneInk.yellowDark: Color(0xFFE39A12),
+    SceneInk.trunk: Color(0xFF5C3524),
+    SceneInk.mist: Color(0xFFFFF6E8),
+  };
+
+  static const _easter = <SceneInk, Color>{
+    SceneInk.sky: Color(0xFFE9E1FF),
+    SceneInk.glow: Color(0xFFF6F1FF),
+    SceneInk.far: Color(0xFFCDBBF2),
+    SceneInk.farther: Color(0xFFCFE9B8),
+    SceneInk.water: Color(0xFF7ACB5A),
+    SceneInk.shore: Color(0xFF5DB446),
+    SceneInk.gleam: Color(0xFFA6E08A),
+    SceneInk.hill: Color(0xFF3B9650),
+    SceneInk.hillShade: Color(0xFF2F8046),
+    SceneInk.front: Color(0xFF2F8046),
+    SceneInk.sun: Color(0xFFFFC531),
+    SceneInk.halo: Color(0xFFFFE08A),
+    SceneInk.accent: Color(0xFFC7B5FF),
+    SceneInk.quiet: Color(0xFFEFE9FA),
+    SceneInk.deep: Color(0xFF7A5CD6),
+    SceneInk.meadow: Color(0xFF57B25A),
+    SceneInk.rabbit: Color(0xFF8A6444),
+    SceneInk.white: Color(0xFFFFFFFF),
+    SceneInk.yellow: Color(0xFFFFC531),
+    SceneInk.egg1: Color(0xFFFF8FB8),
+    SceneInk.egg2: Color(0xFFB79BFF),
+    SceneInk.egg3: Color(0xFFFFD45C),
+    SceneInk.egg4: Color(0xFF37C6D0),
+    SceneInk.egg5: Color(0xFFFF9A6B),
+  };
+
+  static const _halloween = <SceneInk, Color>{
+    SceneInk.sky: Color(0xFFFFCF9E),
+    SceneInk.glow: Color(0xFFFFBD80),
+    SceneInk.far: Color(0xFFDDBDF0),
+    SceneInk.farther: Color(0xFFCBA2E6),
+    SceneInk.water: Color(0xFF7B45B0),
+    SceneInk.shore: Color(0xFF5B2A86),
+    SceneInk.gleam: Color(0xFF9A6BCB),
+    SceneInk.hill: Color(0xFF4B2379),
+    SceneInk.hillShade: Color(0xFF3A1A60),
+    SceneInk.front: Color(0xFF3A1A60),
+    SceneInk.sun: Color(0xFFFF9A2E),
+    SceneInk.halo: Color(0xFFFFC27A),
+    SceneInk.accent: Color(0xFFFFA552),
+    SceneInk.quiet: Color(0xFFF3E6F7),
+    SceneInk.deep: Color(0xFF5B2A86),
+    SceneInk.farHill: Color(0xFF5B2A86),
+    SceneInk.branch: Color(0xFF2E1452),
+    SceneInk.pumpkin: Color(0xFFFF8A1F),
+    SceneInk.pumpkinShade: Color(0xFFE06A10),
+    SceneInk.stem: Color(0xFF3E9A4A),
+    SceneInk.bat: Color(0xFF5B2A86),
   };
 }

@@ -192,6 +192,206 @@ const _source = <(IslandScene, bool), Map<SceneInk, int>>{
     SceneInk.star: 0xFFF5F1E6,
     SceneInk.crater: 0xFFEBCB78,
   },
+  (IslandScene.spring, false): {
+    SceneInk.sky: 0xFFD8F1FF,
+    SceneInk.glow: 0xFFFFE6EF,
+    SceneInk.far: 0xFFC6E9C2,
+    SceneInk.farther: 0xFFDDF3D6,
+    SceneInk.water: 0xFF6EC3F0,
+    SceneInk.shore: 0xFF3F9BD0,
+    SceneInk.gleam: 0xFFD9F1FF,
+    SceneInk.hill: 0xFF3B9650,
+    SceneInk.hillShade: 0xFF2F8046,
+    SceneInk.front: 0xFF2F8046,
+    SceneInk.sun: 0xFFFFCB3D,
+    SceneInk.halo: 0xFFFFEDB0,
+    SceneInk.accent: 0xFFFF9EC0,
+    SceneInk.quiet: 0xFFFBE8EE,
+    SceneInk.deep: 0xFFD9548A,
+    SceneInk.blossom: 0xFFFF8FB8,
+    SceneInk.blossomLight: 0xFFFFC4DA,
+    SceneInk.trunk: 0xFF6B4A3A,
+    SceneInk.white: 0xFFFFFFFF,
+    SceneInk.yellow: 0xFFFFC531,
+  },
+  (IslandScene.spring, true): {
+    SceneInk.sky: 0xFF334964,
+    SceneInk.glow: 0xFF3B4761,
+    SceneInk.far: 0xFF4A646A,
+    SceneInk.farther: 0xFF526771,
+    SceneInk.water: 0xFF3A6E93,
+    SceneInk.shore: 0xFF235B84,
+    SceneInk.gleam: 0xFF6D849A,
+    SceneInk.hill: 0xFF225846,
+    SceneInk.hillShade: 0xFF1C4E41,
+    SceneInk.front: 0xFF1F5742,
+    SceneInk.sun: 0xFFFFE7A3,
+    SceneInk.halo: 0xFF505F6D,
+    SceneInk.accent: 0xFFFF9EC0,
+    SceneInk.quiet: 0xFF285062,
+    SceneInk.deep: 0xFF6D3862,
+    SceneInk.blossom: 0xFF805578,
+    SceneInk.blossomLight: 0xFF806E88,
+    SceneInk.trunk: 0xFF39343C,
+    SceneInk.white: 0xFF98A1AE,
+    SceneInk.yellow: 0xFF806F37,
+    SceneInk.crater: 0xFFEBCB78,
+    SceneInk.star: 0xFFF5F1E6,
+    SceneInk.lamp: 0xFFFFE7A3,
+  },
+  (IslandScene.autumn, false): {
+    SceneInk.sky: 0xFFFFE9CA,
+    SceneInk.glow: 0xFFFFF5E3,
+    SceneInk.far: 0xFFF3CC98,
+    SceneInk.farther: 0xFFF8DBB3,
+    SceneInk.water: 0xFFE0854A,
+    SceneInk.shore: 0xFFB85F2A,
+    SceneInk.gleam: 0xFFFFD9A8,
+    SceneInk.hill: 0xFFC23B22,
+    SceneInk.hillShade: 0xFFA93420,
+    SceneInk.front: 0xFFE8651F,
+    SceneInk.sun: 0xFFFFB02E,
+    SceneInk.halo: 0xFFFFD98A,
+    SceneInk.accent: 0xFFFFA24D,
+    SceneInk.quiet: 0xFFF8E6D0,
+    SceneInk.deep: 0xFFB4501F,
+    SceneInk.soil: 0xFF8C4A2B,
+    SceneInk.orange: 0xFFE8651F,
+    SceneInk.yellow: 0xFFF2B01E,
+    SceneInk.yellowDark: 0xFFE39A12,
+    SceneInk.trunk: 0xFF5C3524,
+    SceneInk.mist: 0xFFFFF6E8,
+  },
+  (IslandScene.autumn, true): {
+    SceneInk.sky: 0xFF3B4759,
+    SceneInk.glow: 0xFF3B4A5E,
+    SceneInk.far: 0xFF595A5C,
+    SceneInk.farther: 0xFF5B5F65,
+    SceneInk.water: 0xFF715043,
+    SceneInk.shore: 0xFF5E3E34,
+    SceneInk.gleam: 0xFF807870,
+    SceneInk.hill: 0xFF622C30,
+    SceneInk.hillShade: 0xFF56292F,
+    SceneInk.front: 0xFF8B482C,
+    SceneInk.sun: 0xFFFFE7A3,
+    SceneInk.halo: 0xFF565D63,
+    SceneInk.accent: 0xFFFFA24D,
+    SceneInk.quiet: 0xFF285059,
+    SceneInk.deep: 0xFF5C372F,
+    SceneInk.soil: 0xFF483434,
+    SceneInk.orange: 0xFF75412F,
+    SceneInk.yellow: 0xFF79652E,
+    SceneInk.yellowDark: 0xFF725A28,
+    SceneInk.trunk: 0xFF312A31,
+    SceneInk.mist: 0xFF80868F,
+    SceneInk.crater: 0xFFEBCB78,
+    SceneInk.star: 0xFFF5F1E6,
+    SceneInk.lamp: 0xFFFFE7A3,
+  },
+  (IslandScene.easter, false): {
+    SceneInk.sky: 0xFFE9E1FF,
+    SceneInk.glow: 0xFFF6F1FF,
+    SceneInk.far: 0xFFCDBBF2,
+    SceneInk.farther: 0xFFCFE9B8,
+    SceneInk.water: 0xFF7ACB5A,
+    SceneInk.shore: 0xFF5DB446,
+    SceneInk.gleam: 0xFFA6E08A,
+    SceneInk.hill: 0xFF3B9650,
+    SceneInk.hillShade: 0xFF2F8046,
+    SceneInk.front: 0xFF2F8046,
+    SceneInk.sun: 0xFFFFC531,
+    SceneInk.halo: 0xFFFFE08A,
+    SceneInk.accent: 0xFFC7B5FF,
+    SceneInk.quiet: 0xFFEFE9FA,
+    SceneInk.deep: 0xFF7A5CD6,
+    SceneInk.meadow: 0xFF57B25A,
+    SceneInk.rabbit: 0xFF8A6444,
+    SceneInk.white: 0xFFFFFFFF,
+    SceneInk.yellow: 0xFFFFC531,
+    SceneInk.egg1: 0xFFFF8FB8,
+    SceneInk.egg2: 0xFFB79BFF,
+    SceneInk.egg3: 0xFFFFD45C,
+    SceneInk.egg4: 0xFF37C6D0,
+    SceneInk.egg5: 0xFFFF9A6B,
+  },
+  (IslandScene.easter, true): {
+    SceneInk.sky: 0xFF374664,
+    SceneInk.glow: 0xFF394964,
+    SceneInk.far: 0xFF4C547B,
+    SceneInk.farther: 0xFF4D6467,
+    SceneInk.water: 0xFF40724B,
+    SceneInk.shore: 0xFF326741,
+    SceneInk.gleam: 0xFF557C62,
+    SceneInk.hill: 0xFF225846,
+    SceneInk.hillShade: 0xFF1C4E41,
+    SceneInk.front: 0xFF1F5742,
+    SceneInk.sun: 0xFFFFE7A3,
+    SceneInk.halo: 0xFF535D6D,
+    SceneInk.accent: 0xFFC7B5FF,
+    SceneInk.quiet: 0xFF235267,
+    SceneInk.deep: 0xFF403C86,
+    SceneInk.meadow: 0xFF2F664B,
+    SceneInk.rabbit: 0xFF474040,
+    SceneInk.white: 0xFF98A1AE,
+    SceneInk.yellow: 0xFF806F37,
+    SceneInk.egg1: 0xFF805578,
+    SceneInk.egg2: 0xFF5D5B9A,
+    SceneInk.egg3: 0xFF80764C,
+    SceneInk.egg4: 0xFF206F84,
+    SceneInk.egg5: 0xFF805A53,
+    SceneInk.crater: 0xFFEBCB78,
+    SceneInk.star: 0xFFF5F1E6,
+    SceneInk.lamp: 0xFFFFE7A3,
+  },
+  (IslandScene.halloween, false): {
+    SceneInk.sky: 0xFFFFCF9E,
+    SceneInk.glow: 0xFFFFBD80,
+    SceneInk.far: 0xFFDDBDF0,
+    SceneInk.farther: 0xFFCBA2E6,
+    SceneInk.water: 0xFF7B45B0,
+    SceneInk.shore: 0xFF5B2A86,
+    SceneInk.gleam: 0xFF9A6BCB,
+    SceneInk.hill: 0xFF4B2379,
+    SceneInk.hillShade: 0xFF3A1A60,
+    SceneInk.front: 0xFF3A1A60,
+    SceneInk.sun: 0xFFFF9A2E,
+    SceneInk.halo: 0xFFFFC27A,
+    SceneInk.accent: 0xFFFFA552,
+    SceneInk.quiet: 0xFFF3E6F7,
+    SceneInk.deep: 0xFF5B2A86,
+    SceneInk.farHill: 0xFF5B2A86,
+    SceneInk.branch: 0xFF2E1452,
+    SceneInk.pumpkin: 0xFFFF8A1F,
+    SceneInk.pumpkinShade: 0xFFE06A10,
+    SceneInk.stem: 0xFF3E9A4A,
+    SceneInk.bat: 0xFF5B2A86,
+  },
+  (IslandScene.halloween, true): {
+    SceneInk.sky: 0xFF3B4250,
+    SceneInk.glow: 0xFF3B3F4A,
+    SceneInk.far: 0xFF52557A,
+    SceneInk.farther: 0xFF4C4C76,
+    SceneInk.water: 0xFF403174,
+    SceneInk.shore: 0xFF312460,
+    SceneInk.gleam: 0xFF4F4381,
+    SceneInk.hill: 0xFF29215A,
+    SceneInk.hillShade: 0xFF211D4E,
+    SceneInk.front: 0xFF261C51,
+    SceneInk.sun: 0xFFFFE7A3,
+    SceneInk.halo: 0xFF56595C,
+    SceneInk.accent: 0xFFFFA552,
+    SceneInk.quiet: 0xFF285059,
+    SceneInk.deep: 0xFF312460,
+    SceneInk.farHill: 0xFF312460,
+    SceneInk.branch: 0xFF1B1A47,
+    SceneInk.pumpkin: 0xFF80522F,
+    SceneInk.pumpkinShade: 0xFF714327,
+    SceneInk.stem: 0xFF235A43,
+    SceneInk.bat: 0xFF312460,
+    SceneInk.crater: 0xFFEBCB78,
+    SceneInk.star: 0xFFF5F1E6,
+    SceneInk.lamp: 0xFFFFE7A3,
+  },
 };
 
 double _contrast(Color a, Color b) {
@@ -250,8 +450,46 @@ void main() {
         at(4.5, 'text on a full button', p.onPrimary, p.primary);
         at(4.5, 'second text on the page', p.secondaryText, p.background);
         at(4.5, 'quiet text on the page', p.mutedText, p.background);
+        final s = ScenePalette.of(scene, dark: dark);
+        for (final ink in const [SceneInk.sky, SceneInk.glow, SceneInk.far, SceneInk.farther]) {
+          at(4.5, 'text and way of the sun on ${ink.name}', s.onSky, s[ink]);
+        }
+        at(3, 'large name on the halo of the sun', s.onSky, s[SceneInk.halo]);
+        at(3, 'quokka on its hill', AppColors.brandPaper, s[SceneInk.hill]);
+        at(3, 'quokka on the shade of its hill', AppColors.brandPaper, s[SceneInk.hillShade]);
+        at(3, 'paper cards on the ground of the plans', AppColors.onInk, p.seaDeep);
         at(3, 'edge of a field on a control', p.borderStrong, p.secondarySoft);
         at(3, 'edge of a field on a card', p.borderStrong, p.card);
+      }
+    }
+  });
+
+  test('the colours that no season touches (text 4.5, marks 3)', () {
+    for (final (least, what, a, b) in const [
+      (4.5, 'access: name and texts', AppColors.brandPaper, AppColors.brandDeep),
+      (4.5, 'access: log in', AppColors.ink, AppColors.brandPaper),
+      (4.5, 'command in the accent block', AppColors.onInk, AppColors.ink),
+      (3.0, 'access: far island', AppColors.brandPaper, AppColors.brandFar),
+    ]) {
+      expect(_contrast(a, b), greaterThanOrEqualTo(least), reason: what);
+    }
+    expect(_contrast(AppColors.ink, AppPalette.light.sun), greaterThanOrEqualTo(4.5));
+  });
+
+  test('the south keeps the sky of its season and the accent of the holiday', () {
+    for (final dark in [false, true]) {
+      for (final (scene, season, holiday) in const [
+        (IslandScene.christmasInSummer, IslandScene.base, IslandScene.christmas),
+        (IslandScene.easterInAutumn, IslandScene.autumn, IslandScene.easter),
+        (IslandScene.halloweenInSpring, IslandScene.spring, IslandScene.halloween),
+      ]) {
+        final mine = ScenePalette.of(scene, dark: dark);
+        for (final ink in const [SceneInk.sky, SceneInk.water, SceneInk.hill, SceneInk.front]) {
+          expect(mine[ink], ScenePalette.of(season, dark: dark)[ink]);
+        }
+        for (final ink in const [SceneInk.accent, SceneInk.quiet, SceneInk.deep]) {
+          expect(mine[ink], ScenePalette.of(holiday, dark: dark)[ink]);
+        }
       }
     }
   });

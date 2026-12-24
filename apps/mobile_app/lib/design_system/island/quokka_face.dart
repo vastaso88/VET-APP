@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../tokens/app_colors.dart';
@@ -9,13 +11,24 @@ enum QuokkaMood { smile, happy, curious, thinking, reassuring, surprised, attent
 /// What the quokka wears on a holiday, laid over the head, never part of it.
 enum QuokkaHat {
   santa,
-  party;
+  party,
+  daisy,
+  witch;
+
+  /// Whether it stands well above the head, that then needs room over it.
+  bool get isTall => this == party || this == witch;
 
   /// The hat of a scene; none on ordinary days.
   static QuokkaHat? of(IslandScene scene) => switch (scene) {
         IslandScene.christmas || IslandScene.christmasInSummer => santa,
-        IslandScene.newYear => party,
-        IslandScene.base || IslandScene.winter => null,
+        IslandScene.newYear || IslandScene.newYearInSummer => party,
+        IslandScene.easter || IslandScene.easterInAutumn => daisy,
+        IslandScene.halloween || IslandScene.halloweenInSpring => witch,
+        IslandScene.base ||
+        IslandScene.spring ||
+        IslandScene.autumn ||
+        IslandScene.winter =>
+          null,
       };
 }
 
@@ -117,6 +130,8 @@ void _paintHat(Canvas canvas, double head, QuokkaHat hat) {
   final (left, top, side, degrees) = switch (hat) {
     QuokkaHat.santa => (0.44, -0.17, 0.56, 14.0),
     QuokkaHat.party => (0.50, -0.24, 0.44, 16.0),
+    QuokkaHat.daisy => (0.66, -0.04, 0.30, 0.0),
+    QuokkaHat.witch => (0.46, -0.24, 0.52, 14.0),
   };
   canvas.save();
   canvas.translate((left + side / 2) * head, (top + side / 2) * head);
@@ -142,6 +157,21 @@ void _paintHat(Canvas canvas, double head, QuokkaHat hat) {
         RRect.fromRectAndRadius(const Rect.fromLTWH(14, 80, 76, 10), const Radius.circular(5)),
         Paint()..color = AppSceneColors.hatWhite,
       );
+    case QuokkaHat.daisy:
+      final petal = Rect.fromCenter(center: const Offset(0, -26), width: 22, height: 34);
+      canvas.save();
+      canvas.translate(50, 50);
+      for (var i = 0; i < 8; i++) {
+        canvas.drawOval(petal, Paint()..color = AppSceneColors.hatWhite);
+        canvas.rotate(math.pi / 4);
+      }
+      canvas.restore();
+      canvas.drawCircle(const Offset(50, 50), 13, Paint()..color = AppSceneColors.hatYellow);
+    case QuokkaHat.witch:
+      fill('M26 74 C34 44 44 20 66 8 C62 22 70 46 78 74 Z', AppSceneColors.hatOrange);
+      fill('M28 64 H76 L78 76 H26 Z', AppSceneColors.hatViolet);
+      fill('M4 80 C24 68 80 68 98 80 C96 88 84 92 50 92 C16 92 6 88 4 80 Z',
+          AppSceneColors.hatOrange);
   }
   canvas.restore();
 }
