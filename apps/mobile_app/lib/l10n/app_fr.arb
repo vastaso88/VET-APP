@@ -1032,7 +1032,7 @@
   },
   "homeTodayAllDone": "Aujourd'hui : tout est fait",
   "homeNextTitle": "À venir",
-  "homeTodayDoneOf": "{done} sur {total} faites",
+  "homeTodayDoneOf": "{done} sur {total} {total, plural, one{faite} other{faites}}",
   "@homeTodayDoneOf": {
     "placeholders": {
       "done": {

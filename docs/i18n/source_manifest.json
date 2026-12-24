@@ -8715,7 +8715,7 @@
     "source": "47f4f66cfada5c7106b08c29b5db7e125d3eb2b93fbeff08a55f07a8de7f6fde",
     "targets": {
       "en": "ec1fd48cb224053adfc6b400dfc71c9896e1f6957dbb540e5c6ed01d5614235c",
-      "es": "3129344923e595b87133b254077bbfe6007d30bf42a1b0dc7ac3a6239d11961a",
+      "es": "56da656b32d223c05a768aa98b9dd7f3a86f503278b20abb44a36e1182ff7c2e",
       "de": "3efe278b9dbc4e93a6812af24051d250cb4d88e745da2bf20dbe14a7f8cf70fa",
       "fr": "e6c5b9344d1ecfe24fd06b748bb2bea87f71c74d7c3c10c0b7e404de1edd5dc1"
     }
@@ -21474,12 +21474,12 @@
     }
   },
   "ui:homeTodayDoneOf": {
-    "source": "72a313ea689c3bc109b454f4b2daa8a95c56d93bdf62fc7a7118dfc48b5261b8",
+    "source": "9be4cb9de4173270df220261d40d2f9821a670fe975d13373f9f0383073ba1a8",
     "targets": {
       "en": "72543425dccf6c6adb9052c9b2e7bb85edfbc724f713bc7d6da881310573cede",
-      "es": "96798605ba33e239f6cc058638cda1b5a50a0cecc7408825e490a646495d3f58",
+      "es": "265b1b1901469071e9fbc556af566a0fe8520708d07cceea0415efceb934cd5c",
       "de": "1077f4e86fb14f0657c0ad2a16bbde4d5b529a8b9658bc53c15a2b4d0237efd7",
-      "fr": "4849025bf0dcb473655c17d9c85ddb19135252efa660101ea18f68288139f179"
+      "fr": "5ae6109d3566edd7a1a75677407f35ccac3a246621ae073d1ccba4dfcd98b629"
     }
   },
   "ui:remindersAddOnDay": {

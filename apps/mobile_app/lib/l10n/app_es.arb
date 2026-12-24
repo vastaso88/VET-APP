@@ -1032,7 +1032,7 @@
   },
   "homeTodayAllDone": "Hoy: todo hecho",
   "homeNextTitle": "Próximo",
-  "homeTodayDoneOf": "{done} de {total} hechas",
+  "homeTodayDoneOf": "{done} de {total} {total, plural, one{hecha} other{hechas}}",
   "@homeTodayDoneOf": {
     "placeholders": {
       "done": {
@@ -2506,7 +2506,7 @@
   "localEventsCoverageLimited": "Los datos de servicios de esta zona aún se están preparando: puede que veas pocos lugares o ninguno.",
   "localEventsCoverageUnsupported": "El radar aún no cubre este país.",
   "localEventsStale": "No pude actualizar los servicios de esta zona. Ves los últimos datos disponibles, que podrían estar desactualizados.",
-  "localEventsPartialRadius": "Por ahora hay servicios disponibles en {radius}. Reintenta pronto para el radio completo.",
+  "localEventsPartialRadius": "Por ahora hay servicios disponibles en un radio de {radius}. Reintenta pronto para el radio completo.",
   "@localEventsPartialRadius": {
     "placeholders": {
       "radius": {

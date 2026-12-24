@@ -1830,7 +1830,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String homeTodayDoneOf(int done, int total) {
-    return '$done de $total hechas';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'hechas',
+      one: 'hecha',
+    );
+    return '$done de $total $_temp0';
   }
 
   @override
@@ -4093,7 +4099,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String localEventsPartialRadius(String radius) {
-    return 'Por ahora hay servicios disponibles en $radius. Reintenta pronto para el radio completo.';
+    return 'Por ahora hay servicios disponibles en un radio de $radius. Reintenta pronto para el radio completo.';
   }
 
   @override

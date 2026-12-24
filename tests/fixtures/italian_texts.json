@@ -689,7 +689,7 @@
   "homeNowTomorrow": "Domani, {time}",
   "homeOverdueLabel": "In ritardo",
   "homeTodayAllDone": "Oggi: tutto fatto",
-  "homeTodayDoneOf": "{done} di {total} fatte",
+  "homeTodayDoneOf": "{done} di {total} {total, plural, one{fatta} other{fatte}}",
   "homeTodayLine": "{count, plural, =0{Oggi niente in calendario} =1{Oggi: 1 cosa da fare} other{Oggi: {count} cose da fare}}",
   "languagePickerTitle": "Scegli la tua lingua",
   "languageSectionHint": "Cambiando lingua cambiano anche le unità di misura predefinite, se non le hai già scelte tu.",

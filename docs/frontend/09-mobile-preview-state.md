@@ -22,17 +22,17 @@ Punti attivi:
 - la preview mostra dati seed e un badge debug minimo
 
 File chiave:
-- [app.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/app/app.dart)
-- [splash_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/app/splash/splash_page.dart)
-- [app_router.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/app/router/app_router.dart)
-- [preview_dashboard_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/app/preview/preview_dashboard_page.dart)
+- [app.dart](../../apps/mobile_app/lib/app/app.dart)
+- [splash_page.dart](../../apps/mobile_app/lib/app/splash/splash_page.dart)
+- [app_router.dart](../../apps/mobile_app/lib/app/router/app_router.dart)
+- [preview_dashboard_page.dart](../../apps/mobile_app/lib/app/preview/preview_dashboard_page.dart)
 
 ### Shell persistente
 - la shell usa navigator per tab, non pagine isolate
 - questo mantiene sidebar e navigation rail attive anche aprendo detail o create flow
 
 File chiave:
-- [home_shell_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/app/shell/home_shell_page.dart)
+- [home_shell_page.dart](../../apps/mobile_app/lib/app/shell/home_shell_page.dart)
 
 ## Stato feature
 
@@ -42,8 +42,8 @@ File chiave:
 - usa seed unificati per hero, reminders, AI, records e activity
 
 File chiave:
-- [home_dashboard_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/home/presentation/pages/home_dashboard_page.dart)
-- [home_dashboard_seed_data.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/home/presentation/models/home_dashboard_seed_data.dart)
+- [home_dashboard_page.dart](../../apps/mobile_app/lib/features/home/presentation/pages/home_dashboard_page.dart)
+- [home_dashboard_seed_data.dart](../../apps/mobile_app/lib/features/home/presentation/models/home_dashboard_seed_data.dart)
 
 ### Chat
 - ora si puo avviare una nuova chat demo
@@ -52,9 +52,9 @@ File chiave:
 - la lista conversazioni e il dettaglio leggono uno store condiviso demo
 
 File chiave:
-- [chat_demo_store.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/chat/data/chat_demo_store.dart)
-- [chat_conversations_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/chat/presentation/pages/chat_conversations_page.dart)
-- [chat_conversation_detail_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/chat/presentation/pages/chat_conversation_detail_page.dart)
+- [chat_demo_store.dart](../../apps/mobile_app/lib/features/chat/data/chat_demo_store.dart)
+- [chat_conversations_page.dart](../../apps/mobile_app/lib/features/chat/presentation/pages/chat_conversations_page.dart)
+- [chat_conversation_detail_page.dart](../../apps/mobile_app/lib/features/chat/presentation/pages/chat_conversation_detail_page.dart)
 
 ### Medical Records
 - la cartella clinica ha un layout piu resiliente
@@ -62,8 +62,8 @@ File chiave:
 - i seed records includono piu profili animali
 
 File chiave:
-- [medical_records_repository.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/medical_records/data/medical_records_repository.dart)
-- [medical_records_pages.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/medical_records/presentation/pages/medical_records_pages.dart)
+- [medical_records_repository.dart](../../apps/mobile_app/lib/features/medical_records/data/medical_records_repository.dart)
+- [medical_records_pages.dart](../../apps/mobile_app/lib/features/medical_records/presentation/pages/medical_records_pages.dart)
 
 ### Pets
 - create/edit usano campi obbligatori reali
@@ -74,12 +74,12 @@ File chiave:
 - il salvataggio aggiorna davvero la lista demo
 
 File chiave:
-- [pet_demo_store.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/pets/data/pet_demo_store.dart)
-- [pet_profile_form.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/pets/presentation/widgets/pet_profile_form.dart)
-- [pets_list_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/pets/presentation/pages/pets_list_page.dart)
-- [pet_create_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/pets/presentation/pages/pet_create_page.dart)
-- [pet_edit_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/pets/presentation/pages/pet_edit_page.dart)
-- [pet_detail_page.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/lib/features/pets/presentation/pages/pet_detail_page.dart)
+- [pet_demo_store.dart](../../apps/mobile_app/lib/features/pets/data/pet_demo_store.dart)
+- [pet_profile_form.dart](../../apps/mobile_app/lib/features/pets/presentation/widgets/pet_profile_form.dart)
+- [pets_list_page.dart](../../apps/mobile_app/lib/features/pets/presentation/pages/pets_list_page.dart)
+- [pet_create_page.dart](../../apps/mobile_app/lib/features/pets/presentation/pages/pet_create_page.dart)
+- [pet_edit_page.dart](../../apps/mobile_app/lib/features/pets/presentation/pages/pet_edit_page.dart)
+- [pet_detail_page.dart](../../apps/mobile_app/lib/features/pets/presentation/pages/pet_detail_page.dart)
 
 ## Test e verifica
 
@@ -88,8 +88,8 @@ Verifiche usate durante questo ciclo:
 - widget test preview per controllare il bootstrap della route demo
 
 File test:
-- [preview_dashboard_test.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/test/widget/preview_dashboard_test.dart)
-- [widget_test.dart](/C:/Users/vasta/OneDrive%20-%20Techbau%20SpA/Documenti/PERS/VET%20APP/GIT/apps/mobile_app/test/widget_test.dart)
+- [preview_dashboard_test.dart](../../apps/mobile_app/test/widget/preview_dashboard_test.dart)
+- [widget_test.dart](../../apps/mobile_app/test/widget_test.dart)
 
 Nota importante:
 - sull ambiente Windows locale, alcuni comandi Flutter emettono rumore finale legato a `puro` e sync cache/symlink

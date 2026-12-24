@@ -3155,7 +3155,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTodayDoneOf.
   ///
   /// In it, this message translates to:
-  /// **'{done} di {total} fatte'**
+  /// **'{done} di {total} {total, plural, one{fatta} other{fatte}}'**
   String homeTodayDoneOf(int done, int total);
 
   /// No description provided for @homeNowTitle.

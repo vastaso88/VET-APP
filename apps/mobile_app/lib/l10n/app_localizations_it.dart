@@ -1837,7 +1837,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String homeTodayDoneOf(int done, int total) {
-    return '$done di $total fatte';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'fatte',
+      one: 'fatta',
+    );
+    return '$done di $total $_temp0';
   }
 
   @override
