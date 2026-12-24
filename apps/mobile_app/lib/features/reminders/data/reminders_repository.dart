@@ -29,6 +29,7 @@ class ReminderEntry {
     required this.title,
     required this.kind,
     required this.dueAt,
+    this.allDay,
     this.note = '',
     this.intervalUnit,
     this.intervalValue,
@@ -57,6 +58,11 @@ class ReminderEntry {
 
   /// Next occurrence for spot/recurring, start date for course.
   final DateTime dueAt;
+
+  /// Whether the owner gave no time (`reminders.all_day`); [dueAt] is then that
+  /// day at midnight. Null for one saved before the field existed: read
+  /// [isAllDay], which settles it.
+  final bool? allDay;
   final String note;
 
   /// Recurring only.
@@ -94,6 +100,10 @@ class ReminderEntry {
   /// The finer type of a clinical category (a record category's subtype key).
   final String? subtype;
 
+  /// «Tutto il giorno»: no time to show anywhere. Without the field, midnight
+  /// says it (what a reminder without a time has always been saved with).
+  bool get isAllDay => allDay ?? (dueAt.hour == 0 && dueAt.minute == 0);
+
   /// The saved category, or a prudent guess from the title for older reminders.
   ReminderCategory get effectiveCategory =>
       category ?? legacyReminderCategory(title: title, kind: kind);
@@ -113,6 +123,7 @@ class ReminderEntry {
       title: title,
       kind: kind,
       dueAt: dueAt ?? this.dueAt,
+      allDay: allDay,
       note: note,
       intervalUnit: intervalUnit,
       intervalValue: intervalValue,
@@ -129,33 +140,44 @@ class ReminderEntry {
   }
 }
 
-/// Writes [row] with its optional columns ([anchorColumns], then
-/// [categoryColumns]) and, when the database answers «column missing»
-/// (42703 / PGRST204: the SQL was not run yet), tries again without them, the
-/// monthly anchor day first, so the reminder is saved rather than lost. Any
-/// other error goes up. Only a missing column is retried, never a refusal.
+/// Writes [row] with its optional columns and, when the database answers
+/// «column missing» (42703 / PGRST204: the SQL was not run yet), tries again
+/// without the ones it named (or, when it names none, the newest first: all
+/// day, monthly anchor day, category), so the reminder is saved rather than
+/// lost. Any other error goes up. Only a missing column is retried, never a
+/// refusal.
 @visibleForTesting
 Future<void> upsertWithColumnFallback(
   Future<void> Function(Map<String, Object?> values) upsert, {
   required Map<String, Object?> row,
   required Map<String, Object?> categoryColumns,
   required Map<String, Object?> anchorColumns,
+  Map<String, Object?> allDayColumns = const {},
 }) async {
-  final attempts = <Map<String, Object?>>[
-    {...row, ...categoryColumns, ...anchorColumns},
-    if (anchorColumns.isNotEmpty) {...row, ...categoryColumns},
-    if (categoryColumns.isNotEmpty) row,
+  final optional = [
+    for (final columns in [allDayColumns, anchorColumns, categoryColumns])
+      if (columns.isNotEmpty) columns,
   ];
-  for (var i = 0; i < attempts.length; i++) {
+  while (true) {
     try {
-      await upsert(attempts[i]);
+      await upsert({...row, for (final columns in optional) ...columns});
       return;
     } on PostgrestException catch (error) {
       final missingColumn = error.code == '42703' || error.code == 'PGRST204';
-      if (!missingColumn || i == attempts.length - 1) rethrow;
+      if (!missingColumn || optional.isEmpty) rethrow;
+      final named = optional.indexWhere((columns) =>
+          columns.keys.any((name) => RegExp('\\b$name\\b').hasMatch(error.message)));
+      optional.removeAt(named == -1 ? 0 : named);
     }
   }
 }
+
+/// `reminders.due_at` of [reminder]: its wall-clock time with no offset, or the
+/// day at midnight when it has no time. Written from the day's own fields: where
+/// the clocks change at midnight, that local time does not exist.
+String _dueAtColumn(ReminderEntry reminder) => reminder.isAllDay
+    ? '${isoDate(reminder.dueAt)}T00:00:00.000'
+    : reminder.dueAt.toIso8601String();
 
 class RemindersRepository {
   RemindersRepository({SupabaseClient? client}) : _client = client;
@@ -343,7 +365,7 @@ class RemindersRepository {
         'due_date': isoDate(reminder.dueAt),
         'notes': reminder.note,
         'kind': reminder.kind.name,
-        'due_at': reminder.dueAt.toIso8601String(),
+        'due_at': _dueAtColumn(reminder),
         'interval_unit': reminder.intervalUnit?.name,
         'interval_value': reminder.intervalValue,
         'recurrence_end': reminder.recurrenceEnd?.name,
@@ -366,6 +388,9 @@ class RemindersRepository {
         categoryColumns: categoryColumns,
         anchorColumns: {
           if (reminder.anchorDay != null) 'interval_anchor_day': reminder.anchorDay,
+        },
+        allDayColumns: {
+          if (reminder.allDay != null) 'all_day': reminder.allDay,
         },
       );
     } catch (error) {
@@ -408,7 +433,8 @@ class RemindersRepository {
   /// row missing or with an unparsable value for either is skipped rather
   /// than risking a crash or a fabricated default.
   ReminderEntry? _parseRow(Map<String, dynamic> row) {
-    final dueAt = _wallClock(DateTime.tryParse((row['due_at'] ?? '').toString()));
+    final storedDueAt = DateTime.tryParse((row['due_at'] ?? '').toString());
+    final dueAt = _wallClock(storedDueAt);
     final kind = _kindFromName(row['kind'] as String?);
     if (dueAt == null || kind == null) {
       return null;
@@ -421,6 +447,7 @@ class RemindersRepository {
       title: (row['title'] ?? appL10n.remindersTitle).toString(),
       kind: kind,
       dueAt: dueAt,
+      allDay: _allDay(row['all_day'], storedDueAt!),
       note: (row['notes'] ?? '').toString(),
       intervalUnit: _unitFromName(row['interval_unit'] as String?),
       intervalValue: row['interval_value'] as int?,
@@ -438,6 +465,16 @@ class RemindersRepository {
       category: ReminderCategory.tryFromKey(row['category']),
       subtype: row['subtype'] as String?,
     );
+  }
+
+  /// `all_day` as saved, or read from midnight when there is none. An app older
+  /// than the column can give a time to an all-day reminder without touching the
+  /// flag: the time wins then. Settled on the stored time, not on the phone's:
+  /// where the clocks change at midnight that hour does not exist.
+  static bool? _allDay(Object? saved, DateTime storedDueAt) {
+    final midnight = storedDueAt.hour == 0 && storedDueAt.minute == 0;
+    if (saved is bool) return saved && midnight;
+    return midnight ? true : null;
   }
 
   /// [saveReminder] writes the local wall-clock time with no offset, which

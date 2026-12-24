@@ -152,7 +152,7 @@ void main() {
             failed: false,
             now: now,
             onRetry: () {},
-            onOpenReminders: () {},
+            onOpenReminders: (_) {},
           ),
         ),
       )));

@@ -19,8 +19,8 @@ import '../../domain/reminder_calendar.dart';
 import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
 import '../widgets/reminder_completion_sheet.dart';
-import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/pill_row.dart';
+import '../widgets/pet_filter_bar.dart';
 import '../widgets/reminder_page_parts.dart';
 import 'reminder_create_edit_pages.dart';
 import 'reminder_detail_page.dart';
@@ -48,10 +48,12 @@ enum _KindFilterOption {
 
 class RemindersListPage extends StatefulWidget {
   /// [initialDay]: opens the monthly calendar on that day (a tap on a day of
-  /// Home's calendar), instead of the list.
-  const RemindersListPage({super.key, this.initialDay});
+  /// Home's calendar), instead of the list. [initialPetId]: filtered on that
+  /// animal, as Home's calendar was.
+  const RemindersListPage({super.key, this.initialDay, this.initialPetId});
 
   final DateTime? initialDay;
+  final String? initialPetId;
 
   @override
   State<RemindersListPage> createState() => _RemindersListPageState();
@@ -62,34 +64,53 @@ class _RemindersListPageState extends State<RemindersListPage> {
 
   _KindFilterOption _kindFilter = _KindFilterOption.all;
   /// The id of the pet the list is filtered on (two pets may share a name).
-  String? _petFilter;
+  late String? _petFilter = widget.initialPetId;
   late _ViewMode _viewMode = widget.initialDay == null ? _ViewMode.list : _ViewMode.calendar;
 
   /// What the monthly calendar shows, kept here so that changing a filter (which
   /// rebuilds the calendar) leaves the month and the chosen day where they are.
   late DateTime _visibleMonth = DateTime(
       (widget.initialDay ?? DateTime.now()).year, (widget.initialDay ?? DateTime.now()).month);
-  late DateTime? _selectedDay = widget.initialDay ?? DateTime.now();
+  late DateTime? _selectedDay = dayOnly(widget.initialDay ?? DateTime.now());
+
+  /// Set when a day was just chosen (here or on Home): its activities, under the
+  /// grid, are brought into view once.
+  late bool _revealDay = widget.initialDay != null;
+
+  int? _remindersTick;
+  Future<List<ReminderEntry>>? _remindersFuture;
+
+  /// One read per change of the reminders: choosing a day or a filter does not
+  /// read again (the page went back to its loader, and to the top, each time).
+  Future<List<ReminderEntry>> _remindersFor(int tick) {
+    final current = _remindersFuture;
+    if (current != null && _remindersTick == tick) return current;
+    _remindersTick = tick;
+    return _remindersFuture = _repository.loadActiveReminders();
+  }
 
   Future<void> _reload() async {
     // The list already rebuilds on its own via RemindersRepository.changes
     // (see the ValueListenableBuilder in build()) — this just forces one
-    // more rebuild for the "Riprova" retry button, which also re-attempts
+    // more read for the "Riprova" retry button, which also re-attempts
     // ensureHydrated() since a failed hydration leaves _hydratedOwnerId
     // unset.
-    setState(() {});
+    setState(() => _remindersFuture = null);
     await _repository.loadReminders();
   }
 
-  void _openCreate() {
+  void _openCreate({DateTime? day}) {
     unawaited(() async {
       await PetDemoStore.instance.ensureHydrated();
       if (!mounted) return;
+      final pets = PetDemoStore.instance.list();
+      final pet = filteredPet(pets, _petFilter);
       await openReminderCreate(
         context,
-        pets: PetDemoStore.instance.list(),
+        // Filtered on an animal: the new reminder is for that one.
+        pets: pet == null ? pets : [pet],
         // In the calendar with a day chosen, the new reminder is for that day.
-        initialDay: _viewMode == _ViewMode.calendar ? _selectedDay : null,
+        initialDay: day ?? (_viewMode == _ViewMode.calendar ? _selectedDay : null),
       );
       if (mounted) await _reload();
     }());
@@ -134,10 +155,10 @@ class _RemindersListPageState extends State<RemindersListPage> {
           showNotificationsBanner: true,
           child: ValueListenableBuilder<int>(
             valueListenable: RemindersRepository.changes,
-            builder: (context, _, __) => FutureBuilder<List<ReminderEntry>>(
-              future: _repository.loadActiveReminders(),
+            builder: (context, tick, _) => FutureBuilder<List<ReminderEntry>>(
+              future: _remindersFor(tick),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
                     child: Center(
@@ -172,10 +193,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                 }
 
                 final pets = PetDemoStore.instance.list();
-                PetProfile? filterPet;
-                for (final pet in pets) {
-                  if (pet.id == _petFilter) filterPet = pet;
-                }
+                final filterPet = filteredPet(pets, _petFilter);
                 final filtered = all
                     .where((r) =>
                         _kindFilter.matches(r.kind) &&
@@ -195,21 +213,29 @@ class _RemindersListPageState extends State<RemindersListPage> {
                       selected: _kindFilter,
                       onSelect: (kind) => setState(() => _kindFilter = kind),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    _PetFilterBar(
-                      pets: pets,
-                      selected: filterPet?.id,
-                      onSelect: (petId) =>
-                          setState(() => _petFilter = petId),
-                    ),
+                    if (showsPetFilter(pets)) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      PetFilterBar(
+                        pets: pets,
+                        selected: filterPet?.id,
+                        onSelect: (petId) => setState(() => _petFilter = petId),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.lg),
                     if (_viewMode == _ViewMode.calendar)
                       _MonthCalendarView(
                         reminders: filtered,
+                        pets: filterPet == null ? pets : [filterPet],
+                        revealDay: _revealDay,
+                        onDayRevealed: () => _revealDay = false,
                         visibleMonth: _visibleMonth,
                         selectedDay: _selectedDay,
                         onMonthChanged: (month) => setState(() => _visibleMonth = month),
-                        onDaySelected: (day) => setState(() => _selectedDay = day),
+                        onDaySelected: (day) => setState(() {
+                          _selectedDay = day;
+                          _revealDay = day != null;
+                        }),
+                        onAdd: (day) => _openCreate(day: day),
                         onOpenReminder: _openDetail,
                         onMarkDone: _markDone,
                       )
@@ -278,81 +304,6 @@ class _KindFilterBar extends StatelessWidget {
   }
 }
 
-class _PetFilterBar extends StatelessWidget {
-  const _PetFilterBar(
-      {required this.pets, required this.selected, required this.onSelect});
-
-  final List<PetProfile> pets;
-  final String? selected;
-  final ValueChanged<String?> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return PillRow(
-      children: [
-        ReminderKindChip(
-            label: context.l10n.remindersFilterAll,
-            selected: selected == null,
-            onTap: () => onSelect(null)),
-        for (final pet in pets) ...[
-          const SizedBox(width: AppSpacing.sm),
-          _PetChip(
-              pet: pet,
-              selected: selected == pet.id,
-              onTap: () => onSelect(pet.id)),
-        ],
-      ],
-    );
-  }
-}
-
-class _PetChip extends StatelessWidget {
-  const _PetChip(
-      {required this.pet, required this.selected, required this.onTap});
-
-  final PetProfile pet;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MinTapTarget(
-      onTap: onTap,
-      child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.pill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(
-                color: selected ? AppColors.primary : AppColors.borderStrong),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PetInitialMark(pet: pet),
-              const SizedBox(width: 6),
-              Text(
-                pet.name,
-                style: AppTextStyles.caption.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-    );
-  }
-}
-
 class _ViewModeToggle extends StatelessWidget {
   const _ViewModeToggle({required this.value, required this.onChanged});
 
@@ -393,6 +344,10 @@ class _ViewModeToggle extends StatelessWidget {
 class _MonthCalendarView extends StatefulWidget {
   const _MonthCalendarView({
     required this.reminders,
+    required this.pets,
+    required this.revealDay,
+    required this.onDayRevealed,
+    required this.onAdd,
     required this.visibleMonth,
     required this.selectedDay,
     required this.onMonthChanged,
@@ -402,6 +357,17 @@ class _MonthCalendarView extends StatefulWidget {
   });
 
   final List<ReminderEntry> reminders;
+
+  /// The animals shown: all of them, or the one the page is filtered on.
+  final List<PetProfile> pets;
+
+  /// The chosen day's activities are to be brought into view (then
+  /// [onDayRevealed]).
+  final bool revealDay;
+  final VoidCallback onDayRevealed;
+
+  /// A new reminder on that day.
+  final ValueChanged<DateTime> onAdd;
   final DateTime visibleMonth;
   final DateTime? selectedDay;
   final ValueChanged<DateTime> onMonthChanged;
@@ -442,14 +408,62 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
     widget.onDaySelected(DateTime(now.year, now.month, now.day));
   }
 
-  void _selectDay(DateTime day) {
-    widget.onDaySelected(_selectedDay != null && isSameDay(_selectedDay!, day) ? null : day);
+  final _dayKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _revealSelectedDay();
+  }
+
+  @override
+  void didUpdateWidget(_MonthCalendarView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _revealSelectedDay();
+  }
+
+  /// Scrolls just enough for the chosen day's activities to be seen.
+  void _revealSelectedDay() {
+    if (!widget.revealDay) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final section = _dayKey.currentContext;
+      if (!mounted || section == null) return;
+      widget.onDayRevealed();
+      // A day with more than the screen holds is shown from its first line.
+      final tall = section.size!.height > MediaQuery.sizeOf(context).height / 2;
+      unawaited(Scrollable.ensureVisible(
+        section,
+        duration: const Duration(milliseconds: 250),
+        alignmentPolicy: tall
+            ? ScrollPositionAlignmentPolicy.explicit
+            : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      ));
+    });
+  }
+
+  bool _isEmpty(DateTime day) =>
+      !widget.reminders.any((reminder) => reminderActiveOnDay(reminder, day)) &&
+      petsWithBirthdayOn(widget.pets, day).isEmpty;
+
+  /// A new reminder cannot start on a day already gone.
+  static bool _canAddOn(DateTime day) => !day.isBefore(dayOnly(DateTime.now()));
+
+  /// A day with activities shows them (a second tap closes them); an empty one
+  /// opens the new reminder on that day.
+  void _tapDay(DateTime day) {
+    final selected = _selectedDay != null && isSameDay(_selectedDay!, day);
+    if (_isEmpty(day) && _canAddOn(day)) {
+      if (!selected) widget.onDaySelected(day);
+      widget.onAdd(day);
+      return;
+    }
+    widget.onDaySelected(selected ? null : day);
   }
 
   @override
   Widget build(BuildContext context) {
     final weekStartDay = LayoutSettingsStore.instance.settings.weekStartDay;
-    final pets = PetDemoStore.instance.list();
+    final pets = widget.pets;
     final labels = weekStartDay == WeekStartDay.monday
         ? _mondayFirstLabels()
         : _sundayFirstLabels();
@@ -539,7 +553,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                               isSameDay(day, selectedDay),
                           markers: activityMarkersForDay(widget.reminders, pets, day),
                           band: courseBandColorOnDay(widget.reminders, pets, day),
-                          onTap: () => _selectDay(day),
+                          onTap: () => _tapDay(day),
                         ),
                       );
                     },
@@ -550,38 +564,53 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
-          if (selectedDay != null) ...[
-            Text(
-              _selectedDayLabel(selectedDay),
-              style: AppTextStyles.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.secondaryText,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final pet in petsWithBirthdayOn(pets, selectedDay)) ...[
-              _BirthdayTile(pet: pet),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            if (selectedReminders.isEmpty && petsWithBirthdayOn(pets, selectedDay).isEmpty)
-              Text(context.l10n.remindersNothingThisDay, style: AppTextStyles.bodySmall)
-            else
-              ...selectedReminders.asMap().entries.expand((entry) {
-                final index = entry.key;
-                final reminder = entry.value;
-                return <Widget>[
-                  _ReminderTile(
-                    reminder: reminder,
-                    compact: true,
-                    day: selectedDay,
-                    onTap: () => widget.onOpenReminder(reminder),
-                    onMarkDone: () => widget.onMarkDone(reminder),
+          if (selectedDay != null)
+            Column(
+              key: _dayKey,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _selectedDayLabel(selectedDay),
+                  key: const ValueKey('reminders-day'),
+                  style: AppTextStyles.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondaryText,
                   ),
-                  if (index != selectedReminders.length - 1)
-                    const SizedBox(height: AppSpacing.sm),
-                ];
-              }),
-          ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                for (final pet in petsWithBirthdayOn(pets, selectedDay)) ...[
+                  _BirthdayTile(pet: pet),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                if (selectedReminders.isEmpty && petsWithBirthdayOn(pets, selectedDay).isEmpty)
+                  Text(context.l10n.remindersNothingThisDay, style: AppTextStyles.bodySmall)
+                else
+                  ...selectedReminders.asMap().entries.expand((entry) {
+                    final index = entry.key;
+                    final reminder = entry.value;
+                    return <Widget>[
+                      _ReminderTile(
+                        reminder: reminder,
+                        compact: true,
+                        day: selectedDay,
+                        onTap: () => widget.onOpenReminder(reminder),
+                        onMarkDone: () => widget.onMarkDone(reminder),
+                      ),
+                      if (index != selectedReminders.length - 1)
+                        const SizedBox(height: AppSpacing.sm),
+                    ];
+                  }),
+                if (_canAddOn(selectedDay)) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  TextButton.icon(
+                    key: const ValueKey('reminders-day-add'),
+                    onPressed: () => widget.onAdd(selectedDay),
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(context.l10n.commonAdd),
+                  ),
+                ],
+              ],
+            ),
         ],
       ),
     );

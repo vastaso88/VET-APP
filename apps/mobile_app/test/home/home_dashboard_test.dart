@@ -1005,7 +1005,8 @@ void main() {
       await tester.pumpWidget(_home());
       await _load(tester);
 
-      await _tap(tester, find.byKey(const ValueKey('home-calendar')));
+      // Outside the days, the filter and the activities, which open their own.
+      await _tap(tester, find.byKey(const ValueKey('home-calendar-month')));
 
       expect(find.byType(RemindersListPage), findsOneWidget);
     });
@@ -1289,16 +1290,27 @@ void homeCalendarMonthTests() {
     setUp(() => AppLocaleHolder.current = const Locale('it'));
     tearDown(() => AppLocaleHolder.current = const Locale('it'));
 
-    test('names month and year in the app language', () {
-      final days = homeCalendarDays(DateTime(2026, 12, 21), 1, WeekStartDay.monday);
-      expect(homeCalendarMonthLabel(days), 'Dicembre 2026');
-      AppLocaleHolder.current = const Locale('en');
-      expect(homeCalendarMonthLabel(days), 'December 2026');
+    final today = DateTime(2026, 12, 21);
+
+    test('names the month in the app language, without the current year', () {
+      final days = homeCalendarDays(today, 1, WeekStartDay.monday);
+      expect(homeCalendarMonthLabel(days, today: today), 'Dicembre');
+      for (final (code, name) in [
+        ('en', 'December'), ('es', 'Diciembre'), ('fr', 'Décembre'), ('de', 'Dezember'), //
+      ]) {
+        AppLocaleHolder.current = Locale(code);
+        expect(homeCalendarMonthLabel(days, today: today), name);
+      }
     });
 
-    test('a strip crossing the month names both', () {
-      final days = homeCalendarDays(DateTime(2026, 12, 21), 2, WeekStartDay.monday);
-      expect(homeCalendarMonthLabel(days), 'Dicembre 2026 – Gennaio 2027');
+    test('a strip crossing the month names both, with the year that is not the current one', () {
+      expect(homeCalendarMonthLabel(homeCalendarDays(today, 2, WeekStartDay.monday), today: today),
+          'Dicembre – Gennaio 2027');
+      final november = DateTime(2026, 11, 25);
+      expect(
+          homeCalendarMonthLabel(homeCalendarDays(november, 2, WeekStartDay.monday),
+              today: november),
+          'Novembre – Dicembre');
     });
   });
 }

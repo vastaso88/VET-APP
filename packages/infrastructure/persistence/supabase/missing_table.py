@@ -11,6 +11,9 @@ from __future__ import annotations
 # 42P01: PostgreSQL undefined_table. PGRST205: PostgREST "table not found in
 # the schema cache".
 MISSING_TABLE_CODES = frozenset({"42P01", "PGRST205"})
+# 42703: PostgreSQL undefined_column. PGRST204: PostgREST "column not found in the schema
+# cache" (a write that names it).
+MISSING_COLUMN_CODES = frozenset({"42703", "PGRST204"})
 # 42883: PostgreSQL undefined_function. PGRST202: PostgREST "function not found in the
 # schema cache".
 MISSING_FUNCTION_CODES = frozenset({"42883", "PGRST202"})
@@ -18,6 +21,10 @@ MISSING_FUNCTION_CODES = frozenset({"42883", "PGRST202"})
 
 def is_missing_table(error: BaseException) -> bool:
     return getattr(error, "code", None) in MISSING_TABLE_CODES
+
+
+def is_missing_column(error: BaseException) -> bool:
+    return getattr(error, "code", None) in MISSING_COLUMN_CODES
 
 
 def is_missing_function(error: BaseException) -> bool:

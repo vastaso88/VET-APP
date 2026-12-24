@@ -202,6 +202,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     );
   }
 
+  void _push(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
   Future<void> _openPet(PetProfile pet) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => PetDetailPage(pet: pet)),
@@ -382,16 +385,17 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
                                 failed: failed,
                                 now: now,
                                 onRetry: _retryReminders,
-                                onOpenReminders: () =>
-                                    Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) =>
-                                          const RemindersListPage()),
-                                ),
-                                onOpenDay: (day) => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                      builder: (_) => RemindersListPage(initialDay: day)),
-                                ),
+                                onOpenReminders: (pet) =>
+                                    _push(RemindersListPage(initialPetId: pet?.id)),
+                                onOpenDay: (day, pet) => _push(RemindersListPage(
+                                    initialDay: day, initialPetId: pet?.id)),
+                                onAddOnDay: (day, pet) => unawaited(openReminderCreate(
+                                  context,
+                                  pets: pet == null ? PetDemoStore.instance.list() : [pet],
+                                  initialDay: day,
+                                )),
+                                onOpenReminder: (reminder) =>
+                                    _push(ReminderDetailPage(reminder: reminder)),
                               ),
                             ],
                             sectionGap,

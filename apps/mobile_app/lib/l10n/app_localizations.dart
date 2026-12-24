@@ -7562,6 +7562,18 @@ abstract class AppLocalizations {
   /// **'Ora'**
   String get remindersFieldTime;
 
+  /// No description provided for @remindersAllDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto il giorno'**
+  String get remindersAllDay;
+
+  /// No description provided for @remindersAddTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi ora'**
+  String get remindersAddTime;
+
   /// No description provided for @remindersRepeats.
   ///
   /// In it, this message translates to:
@@ -8419,6 +8431,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{petName} · oggi alle {time}'**
   String notificationsReminderTodayBody(String petName, String time);
+
+  /// No description provided for @notificationsReminderTodayAllDayBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{petName} · oggi'**
+  String notificationsReminderTodayAllDayBody(String petName);
 
   /// No description provided for @notificationsReminderTomorrowTitle.
   ///
