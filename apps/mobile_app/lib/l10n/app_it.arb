@@ -335,8 +335,8 @@
   "firstRunTutorialStart": "Inizia",
   "chatLoadingTitle": "Apriamo la conversazione",
   "chatLoadingSubtitle": "Stiamo caricando il thread e l'ultimo contesto disponibile.",
-  "chatEmptyTitle": "La conversazione e vuota",
-  "chatEmptySubtitle": "Scrivi il primo messaggio per iniziare: puoi chiedere perché fa qualcosa, come gestirlo o quali sono i tuoi doveri.",
+  "chatEmptyTitle": "La conversazione è vuota",
+  "chatEmptySubtitle": "Scrivi la tua prima domanda.",
   "chatNotHelpfulButton": "Non mi ha aiutato",
   "chatNotHelpfulSemantics": "Segnala che questa risposta non ti è stata utile",
   "chatNotHelpfulRetry": "Ci riprovo con più attenzione: dimmi cosa non ti è stato utile.",
@@ -372,7 +372,7 @@
       }
     }
   },
-  "chatNewConversationPrompt": "Scrivi cosa osservi o cosa vuoi capire.",
+  "chatNewConversationPrompt": "Cosa vuoi capire?",
   "chatExampleBored": "Come capisco se {pet} si annoia?",
   "@chatExampleBored": {
     "placeholders": {
@@ -1581,7 +1581,7 @@
       }
     }
   },
-  "memorialChatReadOnly": "{name} è nei Ricordi: questa chat resta da rileggere, ma non si scrivono nuovi messaggi.",
+  "memorialChatReadOnly": "{name} è nei Ricordi: chat in sola lettura.",
   "@memorialChatReadOnly": {
     "placeholders": {
       "name": {
@@ -2863,7 +2863,7 @@
   "settingsTextSizeLarge": "Grande",
   "settingsTextSizeExtraLarge": "Molto grande",
   "settingsLocationPickerTitle": "Scegli sulla mappa",
-  "settingsLocationPickerHint": "Sposta la mappa finché il segnaposto è sul punto giusto, poi conferma.",
+  "settingsLocationPickerHint": "Sposta la mappa sul punto giusto.",
   "settingsLocationPickerConfirm": "Conferma questo punto",
   "settingsTitle": "Impostazioni",
   "settingsNumericDatePattern": "dd/MM/yyyy",
@@ -2884,14 +2884,13 @@
   "settingsNotificationsToggle": "Notifiche",
   "settingsSectionLayout": "Layout",
   "settingsLayoutWeeksTitle": "Settimane visualizzate in Home",
-  "settingsLayoutWeeksSubtitle": "Quante settimane mostrare nel calendario della Home.",
   "settingsLayoutWeekStartTitle": "Inizio settimana",
   "settingsLayoutChatTextSizeTitle": "Dimensione del testo in chat",
   "settingsLayoutChatTextSizePreview": "Così vedrai i messaggi della chat.",
   "settingsLayoutUnitsTitle": "Unità di misura",
   "settingsSectionPhotosVideos": "Foto e video",
   "settingsGallerySaveTitle": "Salva le foto nella galleria",
-  "settingsGallerySaveSubtitle": "Le foto e i video scattati con la fotocamera dell'app vengono copiati nell'album \"Quokka\" del telefono.",
+  "settingsGallerySaveSubtitle": "Copia foto e video nell'album «Quokka».",
   "settingsSectionLocation": "Località",
   "settingsLocationIntro": "Usata per personalizzare eventi e news in base alla zona.",
   "settingsLocationReferenceTitle": "Posizione di riferimento",
@@ -2929,7 +2928,6 @@
   "settingsConsentToConfirm": "Da confermare",
   "settingsClinicalConsentSection": "Cartella clinica e assistente",
   "settingsPrivacyPolicyFullTitle": "Informativa privacy completa",
-  "settingsPrivacyPolicyFullSubtitle": "Leggi, scarica o condividi il testo",
   "settingsSectionSupport": "Assistenza",
   "settingsHelpCenterTitle": "Centro assistenza",
   "settingsContactUs": "Contattaci",
@@ -2946,7 +2944,6 @@
   "settingsRateAppThanks": "Grazie per il supporto! ⭐",
   "settingsSectionInfo": "Info",
   "settingsSourcesLicencesTitle": "Fonti e licenze",
-  "settingsSourcesLicencesSubtitle": "Autori e licenze dei documenti usati da Quokka",
   "settingsDataSourcesTitle": "Fonti dati",
   "settingsDataSourcesSubtitle": "Da dove arrivano i luoghi del radar",
   "settingsAppVersion": "Versione app",
@@ -3282,7 +3279,6 @@
   "settingsAccountChangeEmail": "Cambia email",
   "settingsAccountChangePassword": "Cambia password",
   "settingsAccountSupport": "Assistenza",
-  "settingsAccountSupportSubtitle": "Scrivici una email",
   "settingsAccountDelete": "Elimina account",
   "settingsAccountDeleteSubtitle": "Cancella il tuo account e tutti i tuoi dati",
   "settingsAccountExport": "Scarica i miei dati",

@@ -711,8 +711,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatEmptyTitle => 'La conversación está vacía';
 
   @override
-  String get chatEmptySubtitle =>
-      'Escribe el primer mensaje para empezar: puedes preguntar por qué hace algo, cómo manejarlo o cuáles son tus deberes.';
+  String get chatEmptySubtitle => 'Escribe tu primera pregunta.';
 
   @override
   String get chatNotHelpfulButton => 'No me ha ayudado';
@@ -767,8 +766,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get chatNewConversationPrompt =>
-      'Escribe lo que observas o lo que quieres entender.';
+  String get chatNewConversationPrompt => '¿Qué quieres entender?';
 
   @override
   String chatExampleBored(String pet) {
@@ -2772,7 +2770,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String memorialChatReadOnly(String name) {
-    return '$name está en Recuerdos: puedes releer esta conversación, pero ya no se pueden escribir mensajes nuevos.';
+    return '$name está en Recuerdos: conversación de solo lectura.';
   }
 
   @override
@@ -4652,7 +4650,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsLocationPickerHint =>
-      'Mueve el mapa hasta que el marcador esté en el punto correcto y confirma.';
+      'Mueve el mapa hasta el punto correcto.';
 
   @override
   String get settingsLocationPickerConfirm => 'Confirmar este punto';
@@ -4696,10 +4694,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsLayoutWeeksTitle => 'Semanas mostradas en Inicio';
 
   @override
-  String get settingsLayoutWeeksSubtitle =>
-      'Cuántas semanas mostrar en el calendario de Inicio.';
-
-  @override
   String get settingsLayoutWeekStartTitle => 'Inicio de la semana';
 
   @override
@@ -4720,7 +4714,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsGallerySaveSubtitle =>
-      'Las fotos y vídeos hechos con la cámara de la app se copian al álbum «Quokka» del teléfono.';
+      'Copia fotos y vídeos en el álbum «Quokka».';
 
   @override
   String get settingsSectionLocation => 'Ubicación';
@@ -4813,10 +4807,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Política de privacidad completa';
 
   @override
-  String get settingsPrivacyPolicyFullSubtitle =>
-      'Lee, descarga o comparte el texto';
-
-  @override
   String get settingsSectionSupport => 'Asistencia';
 
   @override
@@ -4845,10 +4835,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSourcesLicencesTitle => 'Fuentes y licencias';
-
-  @override
-  String get settingsSourcesLicencesSubtitle =>
-      'Autores y licencias de los documentos que usa Quokka';
 
   @override
   String get settingsDataSourcesTitle => 'Fuentes de datos';
@@ -5307,9 +5293,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAccountSupport => 'Asistencia';
-
-  @override
-  String get settingsAccountSupportSubtitle => 'Escríbenos un correo';
 
   @override
   String get settingsAccountDelete => 'Eliminar cuenta';

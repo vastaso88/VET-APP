@@ -1289,13 +1289,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatEmptyTitle.
   ///
   /// In it, this message translates to:
-  /// **'La conversazione e vuota'**
+  /// **'La conversazione è vuota'**
   String get chatEmptyTitle;
 
   /// No description provided for @chatEmptySubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Scrivi il primo messaggio per iniziare: puoi chiedere perché fa qualcosa, come gestirlo o quali sono i tuoi doveri.'**
+  /// **'Scrivi la tua prima domanda.'**
   String get chatEmptySubtitle;
 
   /// No description provided for @chatNotHelpfulButton.
@@ -1385,7 +1385,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatNewConversationPrompt.
   ///
   /// In it, this message translates to:
-  /// **'Scrivi cosa osservi o cosa vuoi capire.'**
+  /// **'Cosa vuoi capire?'**
   String get chatNewConversationPrompt;
 
   /// No description provided for @chatExampleBored.
@@ -4697,7 +4697,7 @@ abstract class AppLocalizations {
   /// No description provided for @memorialChatReadOnly.
   ///
   /// In it, this message translates to:
-  /// **'{name} è nei Ricordi: questa chat resta da rileggere, ma non si scrivono nuovi messaggi.'**
+  /// **'{name} è nei Ricordi: chat in sola lettura.'**
   String memorialChatReadOnly(String name);
 
   /// No description provided for @memorialRestoreTitle.
@@ -7697,7 +7697,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLocationPickerHint.
   ///
   /// In it, this message translates to:
-  /// **'Sposta la mappa finché il segnaposto è sul punto giusto, poi conferma.'**
+  /// **'Sposta la mappa sul punto giusto.'**
   String get settingsLocationPickerHint;
 
   /// No description provided for @settingsLocationPickerConfirm.
@@ -7778,12 +7778,6 @@ abstract class AppLocalizations {
   /// **'Settimane visualizzate in Home'**
   String get settingsLayoutWeeksTitle;
 
-  /// No description provided for @settingsLayoutWeeksSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Quante settimane mostrare nel calendario della Home.'**
-  String get settingsLayoutWeeksSubtitle;
-
   /// No description provided for @settingsLayoutWeekStartTitle.
   ///
   /// In it, this message translates to:
@@ -7823,7 +7817,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsGallerySaveSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Le foto e i video scattati con la fotocamera dell\'app vengono copiati nell\'album \"Quokka\" del telefono.'**
+  /// **'Copia foto e video nell\'album «Quokka».'**
   String get settingsGallerySaveSubtitle;
 
   /// No description provided for @settingsSectionLocation.
@@ -7988,12 +7982,6 @@ abstract class AppLocalizations {
   /// **'Informativa privacy completa'**
   String get settingsPrivacyPolicyFullTitle;
 
-  /// No description provided for @settingsPrivacyPolicyFullSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Leggi, scarica o condividi il testo'**
-  String get settingsPrivacyPolicyFullSubtitle;
-
   /// No description provided for @settingsSectionSupport.
   ///
   /// In it, this message translates to:
@@ -8047,12 +8035,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fonti e licenze'**
   String get settingsSourcesLicencesTitle;
-
-  /// No description provided for @settingsSourcesLicencesSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Autori e licenze dei documenti usati da Quokka'**
-  String get settingsSourcesLicencesSubtitle;
 
   /// No description provided for @settingsDataSourcesTitle.
   ///
@@ -8779,12 +8761,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Assistenza'**
   String get settingsAccountSupport;
-
-  /// No description provided for @settingsAccountSupportSubtitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Scrivici una email'**
-  String get settingsAccountSupportSubtitle;
 
   /// No description provided for @settingsAccountDelete.
   ///

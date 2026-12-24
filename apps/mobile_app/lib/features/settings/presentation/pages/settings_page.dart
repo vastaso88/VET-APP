@@ -688,7 +688,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.view_week_outlined,
                       iconColor: AppColors.secondaryStrong,
                       title: context.l10n.settingsLayoutWeeksTitle,
-                      subtitle: context.l10n.settingsLayoutWeeksSubtitle,
                       value: layout.weeksShown,
                       minValue: 1,
                       maxValue: 4,
@@ -825,7 +824,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.description_outlined,
                       iconColor: AppColors.info,
                       title: context.l10n.settingsPrivacyPolicyFullTitle,
-                      subtitle: context.l10n.settingsPrivacyPolicyFullSubtitle,
                       onTap: _openFullPrivacyPolicy,
                     ),
                   ],
@@ -878,7 +876,6 @@ class _SettingsPageState extends State<SettingsPage> {
                         icon: Icons.menu_book_outlined,
                         iconColor: AppColors.info,
                         title: context.l10n.settingsSourcesLicencesTitle,
-                        subtitle: context.l10n.settingsSourcesLicencesSubtitle,
                         onTap: _openSourcesAndLicences,
                       ),
                     _Row(
@@ -917,7 +914,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.support_agent_rounded,
                       iconColor: AppColors.secondaryStrong,
                       title: context.l10n.settingsAccountSupport,
-                      subtitle: context.l10n.settingsAccountSupportSubtitle,
                       onTap: () => unawaited(_contactSupport()),
                     ),
                     _Row(
@@ -1202,7 +1198,6 @@ class _StepperRow extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.title,
-    required this.subtitle,
     required this.value,
     required this.minValue,
     required this.maxValue,
@@ -1212,7 +1207,6 @@ class _StepperRow extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
-  final String subtitle;
   final int value;
   final int minValue;
   final int maxValue;
@@ -1230,18 +1224,11 @@ class _StepperRow extends StatelessWidget {
           _IconBadge(icon: icon, color: iconColor),
           const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTextStyles.body
-                      .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                // Whole, never cut with dots: the row grows with the text.
-                Text(subtitle, style: AppTextStyles.bodySmall),
-              ],
+            // Whole, never cut with dots: the row grows with the text.
+            child: Text(
+              title,
+              style: AppTextStyles.body
+                  .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
             ),
           ),
           IconButton(

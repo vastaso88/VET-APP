@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_spacing.dart';
-import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/info_button.dart';
 import '../../../settings/presentation/widgets/collapsible_section.dart';
 import '../../data/language_store.dart';
 import '../pages/language_picker_page.dart';
@@ -38,15 +36,14 @@ class LanguageSettingsSection extends StatelessWidget {
           title: '${store.variant.flag} ${l10n.languageSectionTitle} · '
               '${store.variant.nativeName.split(' (').first}',
           children: [
-            const Align(
-                alignment: Alignment.centerLeft, child: LanguageSelector()),
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                l10n.languageSectionHint,
-                style: AppTextStyles.caption
-                    .copyWith(color: AppColors.secondaryText),
-              ),
+            Row(
+              children: [
+                const Flexible(child: LanguageSelector()),
+                InfoButton(
+                  about: l10n.languageSectionTitle,
+                  text: l10n.languageSectionHint,
+                ),
+              ],
             ),
             for (final variant in store.available)
               LanguageVariantTile(

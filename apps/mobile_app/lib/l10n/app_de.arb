@@ -336,7 +336,7 @@
   "chatLoadingTitle": "Wir öffnen die Unterhaltung",
   "chatLoadingSubtitle": "Der Verlauf und der letzte verfügbare Kontext werden geladen.",
   "chatEmptyTitle": "Die Unterhaltung ist leer",
-  "chatEmptySubtitle": "Schreiben Sie die erste Nachricht: Sie können fragen, warum es etwas tut, wie Sie damit umgehen oder welche Pflichten Sie haben.",
+  "chatEmptySubtitle": "Schreiben Sie Ihre erste Frage.",
   "chatNotHelpfulButton": "Das hat mir nicht geholfen",
   "chatNotHelpfulSemantics": "Melden, dass diese Antwort nicht geholfen hat",
   "chatNotHelpfulRetry": "Ich versuche es noch einmal genauer: Sagen Sie mir, was nicht hilfreich war.",
@@ -372,7 +372,7 @@
       }
     }
   },
-  "chatNewConversationPrompt": "Schreiben Sie, was Sie beobachten oder verstehen möchten.",
+  "chatNewConversationPrompt": "Was möchten Sie verstehen?",
   "chatExampleBored": "Woran erkenne ich, dass {pet} sich langweilt?",
   "@chatExampleBored": {
     "placeholders": {
@@ -1581,7 +1581,7 @@
       }
     }
   },
-  "memorialChatReadOnly": "{name} ist bei den Andenken: Sie können diese Unterhaltung nachlesen, aber keine neuen Nachrichten schreiben.",
+  "memorialChatReadOnly": "{name} ist bei den Andenken: Diese Unterhaltung können Sie nur nachlesen.",
   "@memorialChatReadOnly": {
     "placeholders": {
       "name": {
@@ -2863,7 +2863,7 @@
   "settingsTextSizeLarge": "Groß",
   "settingsTextSizeExtraLarge": "Sehr groß",
   "settingsLocationPickerTitle": "Auf der Karte wählen",
-  "settingsLocationPickerHint": "Verschieben Sie die Karte, bis die Markierung am richtigen Punkt sitzt, und bestätigen Sie dann.",
+  "settingsLocationPickerHint": "Verschieben Sie die Karte auf den richtigen Punkt.",
   "settingsLocationPickerConfirm": "Diesen Punkt bestätigen",
   "settingsTitle": "Einstellungen",
   "settingsNumericDatePattern": "dd.MM.yyyy",
@@ -2884,14 +2884,13 @@
   "settingsNotificationsToggle": "Benachrichtigungen",
   "settingsSectionLayout": "Layout",
   "settingsLayoutWeeksTitle": "Wochen auf der Startseite",
-  "settingsLayoutWeeksSubtitle": "Anzahl der Wochen im Startseiten-Kalender.",
   "settingsLayoutWeekStartTitle": "Wochenbeginn",
   "settingsLayoutChatTextSizeTitle": "Textgröße im Chat",
   "settingsLayoutChatTextSizePreview": "So sehen Sie die Chat-Nachrichten.",
   "settingsLayoutUnitsTitle": "Maßeinheiten",
   "settingsSectionPhotosVideos": "Fotos und Videos",
   "settingsGallerySaveTitle": "Fotos in der Galerie speichern",
-  "settingsGallerySaveSubtitle": "Fotos und Videos, die Sie mit der Kamera der App aufnehmen, werden in das Album „Quokka“ auf Ihrem Telefon kopiert.",
+  "settingsGallerySaveSubtitle": "Kopiert Fotos und Videos in das Album „Quokka“.",
   "settingsSectionLocation": "Standort",
   "settingsLocationIntro": "Wird verwendet, um Veranstaltungen und News an Ihre Gegend anzupassen.",
   "settingsLocationReferenceTitle": "Referenzstandort",
@@ -2929,7 +2928,6 @@
   "settingsConsentToConfirm": "Zu bestätigen",
   "settingsClinicalConsentSection": "Krankenakte und Assistent",
   "settingsPrivacyPolicyFullTitle": "Vollständige Datenschutzerklärung",
-  "settingsPrivacyPolicyFullSubtitle": "Text lesen, herunterladen oder teilen",
   "settingsSectionSupport": "Hilfe",
   "settingsHelpCenterTitle": "Hilfe-Center",
   "settingsContactUs": "Kontakt",
@@ -2946,7 +2944,6 @@
   "settingsRateAppThanks": "Danke für Ihre Unterstützung! ⭐",
   "settingsSectionInfo": "Info",
   "settingsSourcesLicencesTitle": "Quellen und Lizenzen",
-  "settingsSourcesLicencesSubtitle": "Autorinnen, Autoren und Lizenzen der Dokumente, die Quokka verwendet",
   "settingsDataSourcesTitle": "Datenquellen",
   "settingsDataSourcesSubtitle": "Woher die Orte im Radar stammen",
   "settingsAppVersion": "App-Version",
@@ -3282,7 +3279,6 @@
   "settingsAccountChangeEmail": "E-Mail ändern",
   "settingsAccountChangePassword": "Passwort ändern",
   "settingsAccountSupport": "Support",
-  "settingsAccountSupportSubtitle": "Schreiben Sie uns eine E-Mail",
   "settingsAccountDelete": "Konto löschen",
   "settingsAccountDeleteSubtitle": "Ihr Konto und alle Ihre Daten löschen",
   "settingsAccountExport": "Meine Daten herunterladen",
