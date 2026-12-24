@@ -12,6 +12,18 @@ import '../../../../l10n/date_formats.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 
+class _SunClip extends CustomClipper<Path> {
+  const _SunClip(this.sun);
+
+  final Rect sun;
+
+  @override
+  Path getClip(Size size) => Path()..addOval(sun);
+
+  @override
+  bool shouldReclip(_SunClip old) => old.sun != sun;
+}
+
 /// An activity of today with a time, on the way of the sun.
 class HomeArcEvent {
   const HomeArcEvent({
@@ -72,13 +84,32 @@ class HomeHeaderBand extends StatelessWidget {
 
   // The drawing, 390 wide, less the 46 of its status bar.
   static const _horizon = 216.0;
-  static const _height = 278.0;
-  static const _dayTop = 64.0;
+  static const _height = 270.0;
+
+  /// The date stands between the sun at its highest and the sea.
+  static const _dayTop = 78.0;
+  static const _dayBottom = 208.0;
+  static const _sunRadius = 25.0;
   static const _dateWidth = 200.0;
-  static const _numberWidth = 116.0;
+  static const _numberWidth = 130.0;
 
   /// More would cover one another.
   static const _shownEvents = 5;
+
+  static double _scaleFor(double width) => (width / islandDesignWidth).clamp(0.8, 1.0);
+
+  static IslandDayArc _arcFor(double width, DateTime now) => IslandDayArc(
+        radiusX: math.min(175 * width / islandDesignWidth, 300),
+        radiusY: 182,
+        at: IslandDayArc.fractionOf(now.hour * 60 + now.minute),
+      );
+
+  /// Where the sun (or the moon) stands on a header [width] wide, halo included.
+  @visibleForTesting
+  static Rect sunAt(double width, DateTime now) => Rect.fromCircle(
+        center: Offset(width / 2, _horizon) + _arcFor(width, now).point(_arcFor(width, now).at),
+        radius: _sunRadius * _scaleFor(width) * islandSunHalo,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -95,12 +126,9 @@ class HomeHeaderBand extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final scale = (width / islandDesignWidth).clamp(0.8, 1.0);
-            final arc = IslandDayArc(
-              radiusX: math.min(175 * width / islandDesignWidth, 300),
-              radiusY: 180,
-              at: IslandDayArc.fractionOf(now.hour * 60 + now.minute),
-            );
+            final scale = _scaleFor(width);
+            final arc = _arcFor(width, now);
+            final sun = sunAt(width, now);
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -110,10 +138,11 @@ class HomeHeaderBand extends StatelessWidget {
                     horizon: _horizon,
                     shoreScale: scale,
                     dayArc: arc,
+                    sunRadius: _sunRadius * scale,
                     decorated: true,
                   ),
                 ),
-                ..._events(context, arc, width / 2, ink),
+                ..._events(context, arc, width / 2, sun, ink),
                 Positioned(
                   left: 9 * scale,
                   top: _horizon - 56 * scale,
@@ -138,18 +167,27 @@ class HomeHeaderBand extends StatelessWidget {
                   left: 24,
                   right: 24,
                   top: 6,
-                  child: Text(
-                    '$greeting, $name',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: ink),
-                  ),
+                  child: _greeting(ink),
                 ),
+                // Towards noon the sun passes behind the greeting: over it the
+                // letters are petrol, also when they are pale on the evening sky.
+                if (groundIsDark)
+                  Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: ClipPath(
+                        clipper: _SunClip(
+                            Rect.fromCircle(center: sun.center, radius: _sunRadius * scale)),
+                        child: Stack(children: [
+                          Positioned(left: 24, right: 24, top: 6, child: _greeting(AppColors.ink)),
+                        ]),
+                      ),
+                    ),
+                  ),
                 Positioned(
                   left: (width - _dateWidth * scale) / 2,
                   width: _dateWidth * scale,
                   top: _dayTop,
-                  height: _horizon - _dayTop,
+                  height: _dayBottom - _dayTop,
                   child: _date(context, ink),
                 ),
               ],
@@ -159,6 +197,13 @@ class HomeHeaderBand extends StatelessWidget {
       ),
     );
   }
+
+  Widget _greeting(Color color) => Text(
+        '$greeting, $name',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: color),
+      );
 
   Widget _date(BuildContext context, Color ink) {
     final spoken = [formatAppWeekdayDayMonth(now), if (todayLine != null) todayLine!].join('. ');
@@ -185,7 +230,7 @@ class HomeHeaderBand extends StatelessWidget {
         onTap: onOpenCalendar,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.topCenter,
+          alignment: Alignment.bottomCenter,
           child: Column(
             children: [
               line(
@@ -196,8 +241,8 @@ class HomeHeaderBand extends StatelessWidget {
                 '${now.day}',
                 AppTextStyles.display.copyWith(
                   fontFamily: AppTextStyles.sans,
-                  fontSize: 96,
-                  height: 0.88,
+                  fontSize: 90,
+                  height: 0.86,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -3,
                 ),
@@ -213,7 +258,8 @@ class HomeHeaderBand extends StatelessWidget {
     );
   }
 
-  List<Widget> _events(BuildContext context, IslandDayArc arc, double centre, Color ink) {
+  List<Widget> _events(
+      BuildContext context, IslandDayArc arc, double centre, Rect sun, Color ink) {
     final shown = events.take(_shownEvents).toList();
     if (shown.isEmpty) return const [];
     // Clear of the two shores, and never one over the other.
@@ -230,18 +276,20 @@ class HomeHeaderBand extends StatelessWidget {
     return [
       for (var i = 0; i < shown.length; i++)
         _event(context, shown[i], at[i], Offset(centre, _horizon) + arc.point(at[i]),
-            centre, ink),
+            centre, sun, ink),
     ];
   }
 
   Widget _event(BuildContext context, HomeArcEvent event, double at, Offset point,
-      double centre, Color ink) {
+      double centre, Rect sun, Color ink) {
     final side = event.nextTime == null ? 34.0 : 40.0;
     final time = event.nextTime;
-    // Beside the face, towards the middle, when the number of the day leaves it
-    // room: the block of today says the time anyway.
+    // Beside the face, towards the middle, when the number of the day and the sun
+    // leave it room: the block of today says the time anyway.
     final room = (point.dx - centre).abs() - side / 2 - _numberWidth / 2;
-    final showTime = time != null && room >= 42;
+    final beside = Rect.fromLTWH(
+        at < 0.5 ? point.dx + side / 2 : point.dx - side / 2 - 46, point.dy - 10, 46, 20);
+    final showTime = time != null && room >= 42 && !beside.overlaps(sun);
     return Positioned(
       left: point.dx - side / 2,
       top: point.dy - side / 2,

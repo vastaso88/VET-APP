@@ -51,12 +51,11 @@ void main() {
     expect(tester.getSize(target).height, 48);
     expect(tester.getSize(pill).height, lessThan(48), reason: 'the pill keeps its look');
 
-    Color? ground() {
-      final box = tester.widget<Container>(
-        find.ancestor(of: find.text('Gatto'), matching: find.byType(Container)).first,
-      );
-      return (box.decoration! as BoxDecoration).color;
-    }
+    Color? ground() => tester
+        .widget<Material>(
+          find.ancestor(of: find.text('Gatto'), matching: find.byType(Material)).first,
+        )
+        .color;
 
     final before = ground();
     final rect = tester.getRect(pill);

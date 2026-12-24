@@ -108,6 +108,8 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
   /// The id of the animal shown; null for all.
   String? _petFilter;
 
+  static const _roomForFace = 20.0;
+
   DateTime get now => widget.now;
 
   @override
@@ -162,7 +164,6 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
             },
           ),
           if (showsPetFilter(allPets)) ...[
-            const SizedBox(height: AppSpacing.xs),
             PetFilterBar(
               pets: allPets,
               selected: pet?.id,
@@ -170,7 +171,7 @@ class _HomeCalendarSectionState extends State<HomeCalendarSection> {
             ),
           ],
           // Room for the face that rises over the block.
-          const SizedBox(height: 26),
+          const SizedBox(height: _roomForFace),
           HomeTodayBlock(
             today: data,
             pets: pets,

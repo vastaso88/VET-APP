@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 import 'svg_path.dart';
 
+/// The halo of the sun, for a disc of 1.
+const islandSunHalo = 1.4;
+
 /// The width the drawings were made for.
 const islandDesignWidth = 390.0;
 
@@ -22,9 +25,23 @@ class IslandDayArc {
   /// Where the sun is now, 0 to 1.
   final double at;
 
-  /// The point of the arc at [fraction], from its centre on the horizon.
-  Offset point(double fraction) => Offset(
-      -radiusX * math.cos(math.pi * fraction), -radiusY * math.sin(math.pi * fraction));
+  /// The point of the arc at [fraction], from its centre on the horizon. Fuller
+  /// than an oval, so that the sun stays clear of what is written inside it.
+  Offset point(double fraction) {
+    double full(double value) => value.sign * math.pow(value.abs(), 0.8).toDouble();
+    return Offset(-radiusX * full(math.cos(math.pi * fraction)),
+        -radiusY * full(math.sin(math.pi * fraction)));
+  }
+
+  Path _path(double from, double to, Offset centre) {
+    final path = Path();
+    const steps = 96;
+    for (var i = 0; i <= steps; i++) {
+      final at = centre + point(from + (to - from) * i / steps);
+      i == 0 ? path.moveTo(at.dx, at.dy) : path.lineTo(at.dx, at.dy);
+    }
+    return path;
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -197,16 +214,16 @@ class _LandscapePainter extends CustomPainter {
   }
 
   void _arc(Canvas canvas, IslandDayArc arc, Offset centre) {
-    final oval =
-        Rect.fromCenter(center: centre, width: 2 * arc.radiusX, height: 2 * arc.radiusY);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
+      ..strokeJoin = StrokeJoin.round
       ..color = scene.onSky;
-    canvas.drawArc(oval, math.pi, math.pi * arc.at, false, line);
+    if (arc.at > 0) canvas.drawPath(arc._path(0, arc.at, centre), line);
+    if (arc.at == 1) return;
     final dot = Paint()..color = scene.onSky;
-    final metric = (Path()..addArc(oval, math.pi, math.pi)).computeMetrics().first;
-    for (var at = metric.length * arc.at + 8; at < metric.length; at += 10) {
+    final metric = arc._path(arc.at, 1, centre).computeMetrics().first;
+    for (var at = 8.0; at < metric.length; at += 10) {
       canvas.drawCircle(metric.getTangentForOffset(at)!.position, 1.6, dot);
     }
   }
@@ -251,7 +268,7 @@ void paintIslandSun(Canvas canvas, ScenePalette scene, Offset centre, double rad
     disc(0.3, -0.1, 0.11, SceneInk.crater);
     disc(-0.07, 0.4, 0.26, SceneInk.crater);
   } else {
-    disc(0, 0, 1.4, SceneInk.halo);
+    disc(0, 0, islandSunHalo, SceneInk.halo);
     disc(0, 0, 1, SceneInk.sun);
   }
 }

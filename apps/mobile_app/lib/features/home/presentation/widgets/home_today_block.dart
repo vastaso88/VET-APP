@@ -132,8 +132,8 @@ class _Head extends StatelessWidget {
   final List<Widget> children;
   final VoidCallback? onTap;
 
-  static const _rise = 18.0;
-  static const faceSide = 86.0;
+  static const _rise = 16.0;
+  static const faceSide = 80.0;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -199,6 +199,17 @@ class _NextHead extends StatelessWidget {
   Widget build(BuildContext context) {
     const ink = AppColors.ink;
     const besideFace = EdgeInsets.only(right: _Head.faceSide);
+    final name = Text(
+      pet.name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyles.body
+          .copyWith(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, color: ink),
+    );
+    final progress = HomeTodayProgress(done: doneToday, total: totalToday);
+    // «Fatto» beside the last two lines, unless the text is too large for it.
+    final beside = MediaQuery.sizeOf(context).width >= 340 &&
+        MediaQuery.textScalerOf(context).scale(10) <= 13.5;
     return _Head(
       key: const ValueKey('home-now'),
       onTap: onOpen,
@@ -230,26 +241,25 @@ class _NextHead extends StatelessWidget {
             style: AppTextStyles.display.copyWith(fontSize: 24, height: 1.2, color: ink),
           ),
         ),
-        Padding(
-          padding: besideFace,
-          child: Text(
-            pet.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.body.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: ink),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
+        if (!beside) ...[
+          Padding(padding: besideFace, child: name),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        Flex(
+          direction: beside ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: beside ? CrossAxisAlignment.center : CrossAxisAlignment.start,
           children: [
-            if (totalToday > 0)
-              HomeTodayProgress(done: doneToday, total: totalToday)
-            else
-              const SizedBox.shrink(),
+            if (beside)
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [name, if (totalToday > 0) progress],
+                ),
+              )
+            else if (totalToday > 0) ...[
+              progress,
+              const SizedBox(height: AppSpacing.xs),
+            ],
             FilledButton.icon(
               key: const ValueKey('home-now-done'),
               onPressed: onDone,

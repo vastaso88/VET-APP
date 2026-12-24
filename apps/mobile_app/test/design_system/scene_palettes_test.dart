@@ -247,8 +247,22 @@ void main() {
         at(4.5, 'text on the accent block', AppColors.ink, p.sea);
         at(4.5, 'text on today', AppColors.ink, p.sun);
         at(4.5, 'text on the sky', p.onSky, p.sky);
+        at(4.5, 'text on a full button', p.onPrimary, p.primary);
+        at(4.5, 'second text on the page', p.secondaryText, p.background);
+        at(4.5, 'quiet text on the page', p.mutedText, p.background);
         at(3, 'edge of a field on a control', p.borderStrong, p.secondarySoft);
         at(3, 'edge of a field on a card', p.borderStrong, p.card);
+      }
+    }
+  });
+
+  test('the bands of the animals carry their text, by day and by night', () {
+    addTearDown(() => AppColors.use(AppPalette.light));
+    for (final palette in [AppPalette.light, AppPalette.dark]) {
+      AppColors.use(palette);
+      for (final band in AppBandColors.animals) {
+        expect(_contrast(AppBandColors.on, AppBandColors.shown(band)), greaterThanOrEqualTo(4.5),
+            reason: '$band, ${palette.brightness}');
       }
     }
   });

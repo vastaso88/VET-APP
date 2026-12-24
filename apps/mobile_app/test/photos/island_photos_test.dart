@@ -81,7 +81,7 @@ PetProfile _pet(String id, String name, String species, String breed, Color colo
 
 final _luna = _pet('luna', 'Luna', 'Gatto', 'Europeo', AppIdentityColors.coral);
 final _dante = _pet('dante', 'Dante', 'Cane', 'Barboncino', AppIdentityColors.teal);
-final _kiwi = _pet('kiwi', 'Kiwi', 'Uccelli', 'Pappagallo cenerino', AppIdentityColors.green);
+final _kiwi = _pet('kiwi', 'Kiwi', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.green);
 
 ReminderEntry _reminder(String id, String title, PetProfile pet, DateTime due,
         {bool done = false}) =>

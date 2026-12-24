@@ -37,6 +37,9 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
   static const _shore = 92.0;
   static const _maxWidth = 420.0;
 
+  /// What the texts and the buttons under the logo take.
+  static const _words = 350.0;
+
   void _push(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
@@ -77,7 +80,11 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
                 child: LayoutBuilder(
                   builder: (context, box) {
                     // A short phone keeps everything in sight: the head gives way.
-                    final head = math.min(256.0, math.max(110.0, box.maxHeight * 0.35));
+                    final head = math.min(
+                      266 * math.min(box.maxWidth, _maxWidth) / islandDesignWidth,
+                      [110.0, box.maxHeight * 0.35, (box.maxHeight - _words) / 1.24]
+                          .reduce(math.max),
+                    );
                     return SingleChildScrollView(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: box.maxHeight),
@@ -97,7 +104,7 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
                                     image: true,
                                     child: QuokkaFace(hat: QuokkaHat.of(scene), width: head),
                                   ),
-                                  SizedBox(height: head * 0.02),
+                                  SizedBox(height: head * 0.07),
                                   QuokkaWordmark.onDark(width: math.max(head * 0.97, 150)),
                                   const SizedBox(height: AppSpacing.sm),
                                   Text(

@@ -1033,7 +1033,7 @@ void main() {
       expect(find.byType(RemindersListPage), findsOneWidget);
       // Calendar view, on that day: its own reminder is listed under the grid.
       expect(find.byKey(const ValueKey('reminders-month-today')), findsOneWidget);
-      expect(find.text('Sabato 28 novembre'), findsOneWidget);
+      expect(find.text('SABATO 28 NOVEMBRE'), findsOneWidget);
     });
 
     testWidgets('a past reminder not done stays in Oggi as «In ritardo» until done (F9)',
