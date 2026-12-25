@@ -318,22 +318,29 @@ class _MonitoringTabState extends State<MonitoringTab> {
     final byAge = chart?.mode == WeightChartMode.byAge;
     final l10n = context.l10n;
 
+    final addButton = FilledButton.icon(
+      key: const ValueKey('monitoring-add'),
+      onPressed: _addMeasurement,
+      icon: const Icon(Icons.add_rounded, size: 20),
+      label: Text(l10n.monitoringAddMeasurement),
+    );
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        FilledButton.icon(
-          key: const ValueKey('monitoring-add'),
-          onPressed: _addMeasurement,
-          icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text(l10n.monitoringAddMeasurement),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        if (measurements.isEmpty) ...[
+          addButton,
+          const SizedBox(height: AppSpacing.md),
+        ],
         _CurrentWeightCard(
           pet: pet,
           measurements: measurements,
           system: system,
           onAssess: _assessBodyCondition,
         ),
+        if (measurements.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          addButton,
+        ],
         if (chart != null) ...[
           const SizedBox(height: AppSpacing.md),
           PetSection(
@@ -433,6 +440,7 @@ class _CurrentWeightCard extends StatelessWidget {
     }
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
