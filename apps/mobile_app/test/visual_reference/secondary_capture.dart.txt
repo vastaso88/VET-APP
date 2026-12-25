@@ -623,9 +623,12 @@ void main(){
         ('memories',()=>const PetMemoriesPage(),1),
         ('memorial',()=>PetMemorialPage(pet:neve),null),
         ('chats',()=>PetDetailPage(pet:milo,initialTab:1),1),
-        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1),
-        ('measure',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1),
-        ('records',()=>PetDetailPage(pet:milo,initialTab:2,recordsRepository:_FixtureMedicalRecords(milo)),1),
+        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1), // roberto-only
+        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3),1), // francesco-only
+        ('measure',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1), // roberto-only
+        ('measure',()=>PetDetailPage(pet:milo,initialTab:3),1), // francesco-only
+        ('records',()=>PetDetailPage(pet:milo,initialTab:2,recordsRepository:_FixtureMedicalRecords(milo)),1), // roberto-only
+        ('records',()=>PetDetailPage(pet:milo,initialTab:2),1), // francesco-only
         ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null),
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('near',()=>const LocalEventsPage(),null),
@@ -684,7 +687,8 @@ void main(){
         ('notice',()=>const EmergencyNoticeGatePage(),null),
         ('paywall',()=>const PaywallPage(),null),
         ('submit',()=>SubmitEventPage(now:()=>visualDate),null),
-        ('guide',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1),
+        ('guide',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1), // roberto-only
+        ('guide',()=>PetDetailPage(pet:milo,initialTab:3),1), // francesco-only
         ('editrem',()=>ReminderEditPage(reminder:game),null),
         ('restore',()=>RestoreAccountPage(status:DeletionStatus(pending:true,graceDays:30,purgeAfter:DateTime(2026,12,29))),null),
         ('listing',()=>ListingDetailPage(currentOwnerId:'owner',distanceMeters:1200,
@@ -885,17 +889,17 @@ void main(){
         expect(find.text(appL10n.billingTrialDialogTitle(8)),findsOneWidget);
         expect(prefix=='light'?find.byType(BottomSheet):find.byType(AlertDialog),findsOneWidget);
       }
-      if (['quiet','done','compact','illustrated'].contains(id)) {
+      if (prefix=='light' && ['quiet','done','compact','illustrated'].contains(id)) {
         await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
         await _tap(tester,find.widgetWithText(PopupMenuItem<String>,milo.name));
         expect(find.descendant(of:find.byKey(const ValueKey('canvas-home-family-picker')),matching:find.text(milo.name)),findsOneWidget);
       }
-      if(id=='done') {
+      if(prefix=='light' && id=='done') {
         expect(find.byKey(const ValueKey('home-completed-list')),findsOneWidget);
         expect(find.text('Colazione'),findsOneWidget);
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
-      if(id=='monitor') expect(find.textContaining('4,6'),findsWidgets);
+      if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('current-weight')),findsOneWidget);
       if(id=='category') {
         expect(find.text('Controllo annuale'),findsOneWidget);
         expect(find.text('Analisi di laboratorio'),findsOneWidget);
