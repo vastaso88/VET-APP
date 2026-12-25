@@ -31,6 +31,31 @@ enum AnimalFigure {
   pig,
   goat,
   sheep,
+  parrot,
+
+  /// Duck and goose.
+  waterfowl,
+
+  /// Mouse and rat.
+  mouse,
+  gerbil,
+  hedgehog,
+  chinchilla,
+  degu,
+  squirrel,
+
+  /// Newt too.
+  salamander,
+  axolotl,
+  tarantula,
+  hermitCrab,
+  porcupine,
+  sugarGlider,
+
+  /// Llama too.
+  alpaca,
+  scorpion,
+  mantis,
 }
 
 /// An [AnimalFigure] in one flat colour. Eyes and noses are holes: what is

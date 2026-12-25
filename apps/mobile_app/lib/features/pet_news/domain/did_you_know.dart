@@ -141,6 +141,7 @@ class DidYouKnowCard {
   String? get animalStoredName => switch (animal) {
         'rabbit' || 'rabbit_guinea_pig' => 'coniglio',
         'water_turtle' => _waterTurtles.first,
+        'parrot' => 'pappagallo',
         _ => _byName[animal]?.$2.first,
       };
 

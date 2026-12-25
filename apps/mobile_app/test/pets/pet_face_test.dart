@@ -145,13 +145,31 @@ void main() {
           'Criceto': AnimalFigure.smallMammal,
           'Cavia': AnimalFigure.guineaPig,
           'Furetto': AnimalFigure.ferret,
+          for (final name in ['Ratto', 'Topo']) name: AnimalFigure.mouse,
+          'Gerbillo': AnimalFigure.gerbil,
+          'Riccio': AnimalFigure.hedgehog,
+          'Istrice': AnimalFigure.porcupine,
+          'Chinchilla': AnimalFigure.chinchilla,
+          'Degu': AnimalFigure.degu,
+          'Scoiattolo': AnimalFigure.squirrel,
+          'Petauro': AnimalFigure.sugarGlider,
           for (final name in [
-            'Altro', 'Altra', 'Cane della prateria', 'Chinchilla', 'Degu', 'Gerbillo', 'Ratto', //
-            'Scoiattolo', 'Topo', 'Istrice', 'Opossum', 'Petauro', 'Riccio', //
+            'Altro', 'Altra', 'Cane della prateria', 'Opossum', //
           ])
             name: AnimalFigure.paw,
         },
-        'Uccello': {'': AnimalFigure.bird},
+        'Uccello': {
+          for (final name in [
+            'Agapornis', 'Amazzone', 'Ara', 'Cacatua', 'Calopsite', 'Cocorita', 'Conuro', //
+            'Eclectus', 'Inseparabile', 'Lorichetto', 'Pappagallo', 'Parrocchetto', //
+          ])
+            name: AnimalFigure.parrot,
+          for (final name in [
+            'Altro', 'Altra', 'Bengalino', 'Canarino', 'Cardellino', 'Diamante', 'Fringuello', //
+            'Lucherino', 'Merlo', 'Passero', 'Piccione', 'Quaglia', 'Tortora', 'Usignolo', //
+          ])
+            name: AnimalFigure.bird,
+        },
         'Rettili e anfibi': {
           for (final name in ['Testuggine', 'Tartaruga']) name: AnimalFigure.turtle,
           for (final name in [
@@ -161,22 +179,27 @@ void main() {
             name: AnimalFigure.reptile,
           for (final name in ['Boa', 'Pitone', 'Serpente']) name: AnimalFigure.snake,
           'Rana': AnimalFigure.frog,
-          for (final name in ['Altro', 'Altra', 'Axolotl', 'Salamandra', 'Tritone'])
-            name: AnimalFigure.paw,
+          for (final name in ['Salamandra', 'Tritone']) name: AnimalFigure.salamander,
+          'Axolotl': AnimalFigure.axolotl,
+          for (final name in ['Altro', 'Altra']) name: AnimalFigure.paw,
         },
-        'Pesce': {'': AnimalFigure.fish},
+        'Pesce': {
+          '': AnimalFigure.fish,
+        },
         'Altro': {
           for (final name in ['Asino', 'Cavallo', 'Pony']) name: AnimalFigure.horse,
+          for (final name in ['Alpaca', 'Lama']) name: AnimalFigure.alpaca,
           'Capra': AnimalFigure.goat,
-          'Gallina': AnimalFigure.hen,
-          'Lumaca': AnimalFigure.snail,
-          'Maiale': AnimalFigure.pig,
           'Pecora': AnimalFigure.sheep,
-          for (final name in [
-            'Altro', 'Altra', 'Alpaca', 'Anatra', 'Granchio', 'Insetto', 'Lama', 'Mantide', //
-            'Oca', 'Scorpione', 'Tarantola', //
-          ])
-            name: AnimalFigure.paw,
+          'Maiale': AnimalFigure.pig,
+          'Gallina': AnimalFigure.hen,
+          for (final name in ['Anatra', 'Oca']) name: AnimalFigure.waterfowl,
+          'Lumaca': AnimalFigure.snail,
+          'Tarantola': AnimalFigure.tarantula,
+          'Scorpione': AnimalFigure.scorpion,
+          'Granchio': AnimalFigure.hermitCrab,
+          'Mantide': AnimalFigure.mantis,
+          for (final name in ['Altro', 'Altra', 'Insetto']) name: AnimalFigure.paw,
         },
       };
       expect(expected.keys, unorderedEquals(speciesPinnedBreeds.keys.map(
@@ -204,6 +227,14 @@ void main() {
       expect(of('Uccello'), AnimalFigure.bird);
       expect(of('Altro'), AnimalFigure.paw);
       expect(of('Generale'), AnimalFigure.paw);
+    });
+
+    test('an animal saved without saying which has the paw, not the face of its category', () {
+      for (final species in ['Piccoli mammiferi', 'Rettili e anfibi', 'Altro']) {
+        for (final breed in ['', ' ', 'Altro']) {
+          expect(SpeciesFigure.figureFor(species, breed), AnimalFigure.paw, reason: '$species «$breed»');
+        }
+      }
     });
 
     testWidgets('every drawing fits its box and is not empty', (tester) async {

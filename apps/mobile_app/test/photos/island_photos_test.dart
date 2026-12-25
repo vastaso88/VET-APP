@@ -185,7 +185,7 @@ class _PlansState extends State<_Plans> {
 
 /// Every portrait at three sizes, its one-colour figure, and the loader with each
 /// animal, on the page and on the petrol of the opening screen. Best on a wide page:
-/// ISOLA_WIDTH=900 ISOLA_HEIGHT=1110.
+/// ISOLA_WIDTH=1230 ISOLA_HEIGHT=1590.
 class _Portraits extends StatelessWidget {
   const _Portraits();
 

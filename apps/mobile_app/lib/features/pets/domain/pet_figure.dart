@@ -3,63 +3,66 @@ import 'pet_breeds.dart' show foldBreedText;
 import 'pet_details.dart';
 
 /// The drawing by the start of the stored name, for the categories that hold very
-/// different animals. An animal never gets the face of another one: what is not
-/// here, or is here with the paw, has no drawing of its own yet.
-const _byName = <String, AnimalFigure>{
-  'criceto': AnimalFigure.smallMammal,
-  'cavia': AnimalFigure.guineaPig,
-  'furetto': AnimalFigure.ferret,
-  'gallina': AnimalFigure.hen,
-  'anatra': AnimalFigure.paw,
-  'oca': AnimalFigure.paw,
-  'testuggine': AnimalFigure.turtle,
-  'tartaruga': AnimalFigure.turtle,
-  'boa': AnimalFigure.snake,
-  'pitone': AnimalFigure.snake,
-  'serpente': AnimalFigure.snake,
-  'anolis': AnimalFigure.reptile,
-  'camaleonte': AnimalFigure.reptile,
-  'drago barbuto': AnimalFigure.reptile,
-  'gecko': AnimalFigure.reptile,
-  'geco': AnimalFigure.reptile,
-  'iguana': AnimalFigure.reptile,
-  'lucertola': AnimalFigure.reptile,
-  'scinco': AnimalFigure.reptile,
-  'uromastyx': AnimalFigure.reptile,
-  'varano': AnimalFigure.reptile,
-  'rana': AnimalFigure.frog,
-  'rospo': AnimalFigure.frog,
-  'cavallo': AnimalFigure.horse,
-  'pony': AnimalFigure.horse,
-  'asino': AnimalFigure.horse,
-  'maiale': AnimalFigure.pig,
-  'capra': AnimalFigure.goat,
-  'pecora': AnimalFigure.sheep,
-  'lumaca': AnimalFigure.snail,
-  'chiocciola': AnimalFigure.snail,
+/// different animals. An animal never gets the face of another one: what is not here
+/// has no drawing of its own yet.
+const _names = <AnimalFigure, List<String>>{
+  AnimalFigure.smallMammal: ['criceto'],
+  AnimalFigure.guineaPig: ['cavia'],
+  AnimalFigure.ferret: ['furetto'],
+  AnimalFigure.mouse: ['ratto', 'topo'],
+  AnimalFigure.gerbil: ['gerbillo'],
+  AnimalFigure.hedgehog: ['riccio'],
+  AnimalFigure.porcupine: ['istrice'],
+  AnimalFigure.chinchilla: ['chinchilla', 'cincilla'],
+  AnimalFigure.degu: ['degu'],
+  AnimalFigure.squirrel: ['scoiattolo'],
+  AnimalFigure.sugarGlider: ['petauro'],
+  AnimalFigure.hen: ['gallina'],
+  AnimalFigure.waterfowl: ['anatra', 'oca'],
+  AnimalFigure.parrot: [
+    'agapornis', 'amazzone', 'ara', 'cacatua', 'calopsite', 'cocorita', 'conuro', 'eclectus', //
+    'inseparabile', 'lorichetto', 'pappagallino', 'pappagallo', 'parrocchetto', //
+  ],
+  AnimalFigure.turtle: ['testuggine', 'tartaruga'],
+  AnimalFigure.snake: ['boa', 'pitone', 'serpente'],
+  AnimalFigure.reptile: [
+    'anolis', 'camaleonte', 'drago barbuto', 'gecko', 'geco', 'iguana', 'lucertola', 'scinco', //
+    'uromastyx', 'varano', //
+  ],
+  AnimalFigure.frog: ['rana', 'rospo'],
+  AnimalFigure.salamander: ['salamandra', 'tritone'],
+  AnimalFigure.axolotl: ['axolotl'],
+  AnimalFigure.horse: ['cavallo', 'pony', 'asino'],
+  AnimalFigure.alpaca: ['alpaca', 'lama'],
+  AnimalFigure.pig: ['maiale'],
+  AnimalFigure.goat: ['capra'],
+  AnimalFigure.sheep: ['pecora'],
+  AnimalFigure.snail: ['lumaca', 'chiocciola'],
+  AnimalFigure.tarantula: ['tarantola'],
+  AnimalFigure.hermitCrab: ['granchio eremita'],
+  AnimalFigure.scorpion: ['scorpione'],
+  AnimalFigure.mantis: ['mantide'],
 };
 
 /// The drawing of an animal: the same in the app, in the widgets and in the
-/// notifications. Without a name ([breed]) it is the one that stands for the whole
-/// category; the neutral paw for an animal that has no drawing of its own.
-AnimalFigure animalFigureOf(String species, [String? breed]) {
-  final kind = petKindOf(species, breed);
-  final name = foldBreedText(breed ?? '');
-  return switch (kind) {
-    PetKind.dog => AnimalFigure.dog,
-    PetKind.cat => AnimalFigure.cat,
-    PetKind.rabbit => AnimalFigure.rabbit,
-    PetKind.fish => AnimalFigure.fish,
-    PetKind.bird => _named(name) ?? AnimalFigure.bird,
-    PetKind.smallMammal when name.isEmpty => AnimalFigure.smallMammal,
-    PetKind.reptile when name.isEmpty => AnimalFigure.reptile,
-    _ => _named(name) ?? AnimalFigure.paw,
-  };
-}
+/// notifications. The neutral paw when its name ([breed]) says nothing, or names an
+/// animal that has no drawing of its own. A null [breed] is no animal but its whole
+/// category (a story, a filter), that has the drawing of a common one.
+AnimalFigure animalFigureOf(String species, [String? breed]) => switch (petKindOf(species, breed)) {
+      PetKind.dog => AnimalFigure.dog,
+      PetKind.cat => AnimalFigure.cat,
+      PetKind.rabbit => AnimalFigure.rabbit,
+      PetKind.fish => AnimalFigure.fish,
+      PetKind.bird => _named(breed) ?? AnimalFigure.bird,
+      PetKind.smallMammal when breed == null => AnimalFigure.smallMammal,
+      PetKind.reptile when breed == null => AnimalFigure.reptile,
+      _ => _named(breed) ?? AnimalFigure.paw,
+    };
 
-AnimalFigure? _named(String name) {
-  for (final MapEntry(key: start, value: figure) in _byName.entries) {
-    if (name == start || name.startsWith('$start ')) return figure;
+AnimalFigure? _named(String? breed) {
+  final name = foldBreedText(breed ?? '');
+  for (final MapEntry(key: figure, value: starts) in _names.entries) {
+    if (starts.any((start) => name == start || name.startsWith('$start '))) return figure;
   }
   return null;
 }

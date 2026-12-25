@@ -8,7 +8,8 @@ import '../../domain/pet_figure.dart';
 /// page. It stands in for a missing photo and goes next to a story or the name of a
 /// species. An animal without a drawing of its own gets the neutral paw.
 class SpeciesFigure extends StatelessWidget {
-  /// The portrait in colour on its disc, [size] wide.
+  /// The portrait in colour on its disc, [size] wide. Without [breed] it stands for
+  /// the whole category; for an animal give it always, even empty.
   const SpeciesFigure({super.key, required this.species, this.breed, required this.size})
       : color = null;
 
