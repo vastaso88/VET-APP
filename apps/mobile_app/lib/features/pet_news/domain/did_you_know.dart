@@ -222,7 +222,11 @@ List<DidYouKnowCard> didYouKnowFor({
   ];
 }
 
-/// [count] of [cards]: those never seen first (in the order given), then those seen the
+/// Together, more cards than these from one page would be a summary of that page, not facts
+/// (Normativa, 25/12/2026): the others wait for a refresh.
+const mostCardsFromOnePage = 2;
+
+/// [count] of [cards], [mostCardsFromOnePage] from each source at most: those never seen first (in the order given), then those seen the
 /// longest ago ([seen] goes from the oldest to the latest). So every refresh changes them,
 /// and once all have been seen they start again.
 List<DidYouKnowCard> pickDidYouKnow({
@@ -231,8 +235,14 @@ List<DidYouKnowCard> pickDidYouKnow({
   required int count,
 }) {
   final byId = {for (final card in cards) card.id: card};
+  final fromPage = <String, int>{};
   return [
     ...cards.where((card) => !seen.contains(card.id)),
     ...seen.map((id) => byId[id]).nonNulls,
-  ].take(count).toList();
+  ]
+      .where((card) =>
+          fromPage.update(card.source.url, (many) => many + 1, ifAbsent: () => 1) <=
+          mostCardsFromOnePage)
+      .take(count)
+      .toList();
 }

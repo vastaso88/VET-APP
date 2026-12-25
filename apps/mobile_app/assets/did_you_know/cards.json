@@ -185,10 +185,10 @@
     "de": "Wie alt ein Reptil werden kann"
    },
    "text": {
-    "it": "Un rettile è un impegno lungo: le tartarughe possono vivere più di 30 anni, i pitoni più di 15, e lucertole come lo scinco dalla lingua blu fino a 20.",
-    "es": "Un reptil es un compromiso largo: las tortugas pueden vivir más de 30 años, las pitones más de 15, y lagartos como el escinco de lengua azul hasta 20.",
-    "fr": "Un reptile est un engagement long : les tortues peuvent vivre plus de 30 ans, les pythons plus de 15, et des lézards comme le scinque à langue bleue jusqu’à 20.",
-    "de": "Ein Reptil ist eine lange Verpflichtung: Schildkröten können über 30 Jahre alt werden, Pythons über 15 und Echsen wie der Blauzungenskink bis zu 20."
+    "it": "Un rettile è un impegno lungo: i pitoni possono vivere più di 15 anni, lucertole come lo scinco dalla lingua blu fino a 20, le tartarughe più di 30.",
+    "es": "Un reptil es un compromiso largo: las pitones pueden vivir más de 15 años, lagartos como el escinco de lengua azul hasta 20 y las tortugas más de 30.",
+    "fr": "Un reptile est un engagement long : les pythons peuvent vivre plus de 15 ans, des lézards comme le scinque à langue bleue jusqu’à 20 et les tortues plus de 30.",
+    "de": "Ein Reptil ist eine lange Verpflichtung: Pythons können über 15 Jahre alt werden, Echsen wie der Blauzungenskink bis zu 20 und Schildkröten über 30."
    },
    "source": {
     "kind": "facts",
@@ -956,10 +956,10 @@
     "de": "Nass, trocken oder gemischt: was Katzen mögen"
    },
    "text": {
-    "it": "Alcuni gatti preferiscono l’umido, altri il secco, altri ancora un misto dei due.",
-    "es": "Algunos gatos prefieren la comida húmeda, otros la seca y otros una mezcla de las dos.",
-    "fr": "Certains chats préfèrent l’humide, d’autres le sec, d’autres encore un mélange des deux.",
-    "de": "Manche Katzen mögen lieber Nassfutter, andere Trockenfutter, wieder andere eine Mischung aus beidem."
+    "it": "Ogni gatto ha i suoi gusti: c’è chi sceglie il secco, chi l’umido, chi li alterna.",
+    "es": "Cada gato tiene sus gustos: hay quien elige la comida seca, quien la húmeda y quien las alterna.",
+    "fr": "Chaque chat a ses goûts : l’un choisit le sec, l’autre l’humide, un autre alterne les deux.",
+    "de": "Jede Katze hat ihren Geschmack: Die eine wählt Trockenfutter, die andere Nassfutter, manche wechseln ab."
    },
    "source": {
     "kind": "facts",
@@ -1008,10 +1008,10 @@
     "de": "Wo die Katze weniger gern frisst"
    },
    "text": {
-    "it": "Zone di passaggio, rumore, altri animali, ciotole sporche o lettiere vicine possono scoraggiare il gatto dal mangiare.",
-    "es": "Las zonas de paso, el ruido, otros animales, los cuencos sucios o los areneros cercanos pueden quitarle al gato las ganas de comer.",
-    "fr": "Les lieux de passage, le bruit, d’autres animaux, des gamelles sales ou une litière proche peuvent décourager le chat de manger.",
-    "de": "Durchgangsbereiche, Lärm, andere Tiere, schmutzige Näpfe oder nahe Katzentoiletten können Katzen vom Fressen abhalten."
+    "it": "Se la ciotola è sporca o la lettiera è vicina, o se ci sono rumore, passaggio o un altro animale, il gatto può mangiare meno volentieri.",
+    "es": "Si el cuenco está sucio o el arenero está cerca, o si hay ruido, paso de gente u otro animal, el gato puede comer con menos ganas.",
+    "fr": "Si la gamelle est sale ou la litière proche, ou s’il y a du bruit, du passage ou un autre animal, le chat peut manger moins volontiers.",
+    "de": "Ist der Napf schmutzig oder die Katzentoilette nah, oder gibt es Lärm, Durchgangsverkehr oder ein anderes Tier, frisst die Katze womöglich weniger gern."
    },
    "source": {
     "kind": "facts",
@@ -1060,10 +1060,10 @@
     "de": "Stufen und Rampen für ältere Katzen"
    },
    "text": {
-    "it": "Per il gatto anziano si possono creare gradini con scatole o rampe, oppure comprare scalette per animali.",
-    "es": "Para el gato mayor se pueden crear escalones con cajas o rampas, o comprar escaleritas para animales.",
-    "fr": "Pour le chat âgé, on peut créer des marches avec des boîtes ou des rampes, ou acheter de petits escaliers pour animaux.",
-    "de": "Für die ältere Katze kann man Stufen aus Kartons oder Rampen bauen oder kleine Tiertreppen kaufen."
+    "it": "Per il gatto anziano si trovano in vendita scalette per animali; in casa bastano una rampa o qualche scatola messa a gradino.",
+    "es": "Para el gato mayor se venden escaleritas para animales; en casa bastan una rampa o algunas cajas puestas como escalón.",
+    "fr": "Pour le chat âgé, on trouve dans le commerce de petits escaliers pour animaux ; à la maison, une rampe ou quelques boîtes en guise de marches suffisent.",
+    "de": "Für die ältere Katze gibt es kleine Tiertreppen zu kaufen; zu Hause reichen eine Rampe oder ein paar Kartons als Stufen."
    },
    "source": {
     "kind": "facts",

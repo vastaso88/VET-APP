@@ -56,6 +56,7 @@ Map<String, Object?> _card(
   String route = 'B1',
   String validUntil = '2027-03-24',
   String host = 'example.com',
+  String? page,
 }) =>
     {
       'id': id,
@@ -69,7 +70,7 @@ Map<String, Object?> _card(
         'kind': 'facts',
         'publisher': 'Ente di prova',
         'title': 'Pagina di prova',
-        'url': 'https://$host/pagina',
+        'url': 'https://$host/${page ?? id}',
         'read_on': '2026-12-24',
       },
     };
@@ -155,6 +156,24 @@ void main() {
       expect({for (final card in cards) card['route']}, {'B1', 'open'});
       expect(didYouKnowRoutesShown, {'B1', 'open'});
       expect(_file, isNot(contains('frase_prova')));
+    });
+
+    test('only what may be public: no line of our register, no text of others', () {
+      final cards = ((jsonDecode(_file) as Map)['cards'] as List).cast<Map>();
+      expect(
+        {for (final card in cards) ...card.keys}.difference(const {
+          'id', 'category', 'animal', 'route', 'owners_only', 'valid_until', //
+          'title', 'text', 'source',
+        }),
+        isEmpty,
+      );
+      expect(
+        {for (final card in cards) ...(card['source'] as Map).keys}.difference(const {
+          'kind', 'publisher', 'title', 'url', 'read_on', 'authors', 'year', //
+          'notice', 'licence', 'licence_url', 'attribution',
+        }),
+        isEmpty,
+      );
     });
 
     test('no illness, drug, urgency, telephone number or «verificata»', () async {
@@ -260,6 +279,21 @@ void main() {
       expect({...first, ...second, ...third}, hasLength(5));
       expect(third.last, first.first, reason: 'seen the longest ago');
       expect(next(deck).toSet().intersection(third.toSet()), isEmpty);
+    });
+
+    test('two at most from one page, the others at the next one', () async {
+      final repository = _repository([
+        for (final id in 'ABC'.split('')) _card(id, page: 'stessa'),
+      ]);
+      final deck = await repository.deck();
+      List<String> three() => [
+            for (final card
+                in deck.next(categories: ['Rettili e anfibi'], pets: pets, count: 3))
+              card.id,
+          ];
+      final first = three();
+      expect(first, hasLength(mostCardsFromOnePage));
+      expect({...first, ...three()}, {'A', 'B', 'C'});
     });
 
     test('remembers them after the app is closed, until the sign-out', () async {
