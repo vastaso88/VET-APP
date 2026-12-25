@@ -14,8 +14,8 @@ OutlineInputBorder _fieldBorder(Color color, double width) => OutlineInputBorder
     );
 
 /// The app's two themes, built from the same roles: [light] from
-/// [AppPalette.light], [dark] from [AppPalette.dark]. The app follows the
-/// phone's setting (lib/app/app.dart).
+/// [AppPalette.light], [dark] from [AppPalette.dark]. Which one is in use:
+/// «Tema» in Settings, like the phone from the start (lib/app/app.dart).
 class AppTheme {
   static ThemeData light() => _build(AppPalette.light);
 
@@ -33,6 +33,9 @@ class AppTheme {
     final heading = ink(AppTextStyles.heading, p.text);
     final title = ink(AppTextStyles.title, p.text);
     final body = ink(AppTextStyles.body, p.secondaryText);
+    // What is written or chosen in a field, in the full colour of the text: an
+    // example is never taken for it.
+    final written = ink(AppTextStyles.body, p.text);
     final bodySmall = ink(AppTextStyles.bodySmall, p.secondaryText);
     final caption = ink(AppTextStyles.caption, p.mutedText);
 
@@ -117,6 +120,10 @@ class AppTheme {
       textStyle: AppTextStyles.button,
     );
 
+    final dark = p.brightness == Brightness.dark;
+    final noticeGround = dark ? p.surfaceElevated : p.text;
+    final noticeText = dark ? p.text : p.background;
+
     return base.copyWith(
       // Apple's own slide (with its swipe back) stays on Apple devices.
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -175,9 +182,9 @@ class AppTheme {
         headlineMedium: heading,
         headlineSmall: title,
         titleLarge: title,
-        titleMedium: body,
+        titleMedium: written,
         titleSmall: caption,
-        bodyLarge: body,
+        bodyLarge: written,
         bodyMedium: bodySmall,
         bodySmall: caption,
         labelLarge: AppTextStyles.button,
@@ -221,7 +228,13 @@ class AppTheme {
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.md,
         ),
-        hintStyle: body.copyWith(color: p.mutedText),
+        hintStyle: body.copyWith(
+          color: AppHintColors.of(p.brightness),
+          fontStyle: FontStyle.italic,
+        ),
+        // The unit beside the number: without these it would look like an example.
+        prefixStyle: body,
+        suffixStyle: body,
         labelStyle:
             bodySmall.copyWith(color: p.secondaryText),
         // Material paints a floated label at 3/4 of its size: 14 on the screen.
@@ -275,6 +288,19 @@ class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xxl)),
         ),
         dragHandleColor: p.borderStrong,
+      ),
+      // Off the edges, above the bar of the tabs. It can still lie over a page's
+      // own button at the bottom: the cross (or a swipe) takes it away at once.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true,
+        // Dark in both themes: the sun yellow of «Annulla» reads on it.
+        backgroundColor: noticeGround,
+        contentTextStyle: bodySmall.copyWith(color: noticeText),
+        actionTextColor: p.sun,
+        closeIconColor: noticeText,
+        insetPadding: const EdgeInsets.all(AppSpacing.md),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: p.background,

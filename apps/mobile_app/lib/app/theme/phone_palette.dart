@@ -10,15 +10,16 @@ import '../../design_system/island/scene_arrival.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../features/language/data/language_store.dart';
 import '../../features/settings/data/festive_backgrounds_store.dart';
+import '../../features/settings/data/theme_choice_store.dart';
 import '../../features/territory/domain/territory.dart';
 
-/// Keeps [AppColors] on the palette of the phone's light or dark setting and on
-/// the island's scene of the day.
+/// Keeps [AppColors] on the palette of the chosen theme («Tema» in Settings: like
+/// the phone, light or dark) and on the island's scene of the day.
 ///
 /// Widgets read their colours through AppColors, without a BuildContext, so
-/// the palette is chosen here from the same value MaterialApp uses for
-/// `ThemeMode.system`. When the phone switches while the app is open, or the
-/// scene does (midnight, back in the foreground, another country, the
+/// the palette is chosen here and MaterialApp follows it (app.dart). When the
+/// phone switches while the app is open, the owner picks another theme, or the
+/// scene moves on (midnight, back in the foreground, another country, the
 /// «Sfondi delle feste» switch), every element below is rebuilt at once: no
 /// page keeps a colour of the other one.
 ///
@@ -73,8 +74,10 @@ class _PhonePaletteState extends State<PhonePalette>
 
   DateTime _now() => (widget.clock ?? PhonePalette.debugClock ?? DateTime.now)();
 
-  AppPalette _paletteOfPhone() => AppColors.paletteFor(
-        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+  AppPalette _paletteInUse() => AppColors.paletteFor(
+        ThemeChoiceStore.instance.brightnessOn(
+          WidgetsBinding.instance.platformDispatcher.platformBrightness,
+        ),
       );
 
   IslandScene _sceneOfToday() => islandSceneFor(
@@ -89,12 +92,13 @@ class _PhonePaletteState extends State<PhonePalette>
     WidgetsBinding.instance.addObserver(this);
     LanguageStore.instance.addListener(_refresh);
     FestiveBackgroundsStore.instance.addListener(_refresh);
+    ThemeChoiceStore.instance.addListener(_refresh);
     _fade
       ..addListener(_onFade)
       ..addStatusListener(_onFadeStatus);
     final today = _sceneOfToday();
     final last = IslandScene.values.asNameMap()[FestiveBackgroundsStore.instance.lastScene];
-    _use(_paletteOfPhone(), last ?? today);
+    _use(_paletteInUse(), last ?? today);
     if (last == null || last == today) {
       unawaited(FestiveBackgroundsStore.instance.rememberScene(today.name));
     } else {
@@ -118,6 +122,7 @@ class _PhonePaletteState extends State<PhonePalette>
     _fade.dispose();
     _before.value?.dispose();
     _before.dispose();
+    ThemeChoiceStore.instance.removeListener(_refresh);
     FestiveBackgroundsStore.instance.removeListener(_refresh);
     LanguageStore.instance.removeListener(_refresh);
     WidgetsBinding.instance.removeObserver(this);
@@ -170,7 +175,7 @@ class _PhonePaletteState extends State<PhonePalette>
 
   void _refresh() {
     if (!mounted) return;
-    final palette = _paletteOfPhone();
+    final palette = _paletteInUse();
     final scene = _departure == null ? _sceneOfToday() : _scene!;
     final arrives = scene != _scene;
     if (!arrives && identical(palette, _palette)) return;

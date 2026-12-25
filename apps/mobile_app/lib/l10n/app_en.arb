@@ -22,6 +22,17 @@
   "commonNo": "No",
   "commonLoading": "Loading…",
   "commonContinue": "Continue",
+  "commonExample": "E.g. {value}",
+  "@commonExample": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unsavedLeaveTitle": "Leave without saving?",
+  "unsavedLeave": "Leave",
+  "unsavedStay": "Stay",
   "commonShare": "Share",
   "commonMoreInfo": "More information",
   "languagePickerTitle": "Choose your language",
@@ -1192,7 +1203,7 @@
       }
     }
   },
-  "petsEditFormTitle": "Profile draft",
+  "petsEditFormTitle": "Profile",
   "petsEditSubmit": "Save changes",
   "petsEditUnsyncedSnack": "Changes saved on this phone but not on the server. Open the profile and tap Retry.",
   "petsEditDeleteTitle": "Remove this profile?",
@@ -1218,7 +1229,7 @@
   "petsIdentityColorCoral": "Coral",
   "petsIdentityColorOlive": "Olive",
   "petsFormNameLabel": "Name",
-  "petsFormNameHint": "Moka",
+  "petsFormNameHint": "E.g. Moka",
   "petsFormNameError": "Enter the pet's name.",
   "petsFormSpeciesLabel": "Animal type",
   "petsFormSpeciesError": "Select the animal type.",
@@ -2383,6 +2394,10 @@
   "eventsPickRegionTitle": "Region",
   "eventsPickTypeTitle": "Event type",
   "eventsPickDatesHelp": "Choose a period",
+  "eventsPeriodToday": "Today",
+  "eventsPeriodWeekend": "This weekend",
+  "eventsPeriodMonth": "This month",
+  "eventsPeriodCustom": "Choose the dates",
   "eventsPickDatesSave": "Apply",
   "eventsStatusCancelled": "Cancelled",
   "eventsStatusPostponed": "Postponed",
@@ -2492,8 +2507,7 @@
   "localEventsMapFullscreen": "Open the map full screen",
   "mapReportError": "Report a map error",
   "localEventsNoLocationTitle": "Set a location",
-  "localEventsNoLocationBody": "Your location is needed to show what is nearby. Allow location access or enter your home address in Settings → Location.",
-  "localEventsOpenSettings": "Open Settings",
+  "localEventsNoLocationBody": "Your location is needed to show what is nearby. Allow location access or choose an address.",
   "localEventsSearchingRadius": "Searching within {radius}… It may take a minute.",
   "@localEventsSearchingRadius": {
     "placeholders": {
@@ -2728,6 +2742,7 @@
   },
   "remindersTitle": "Reminders",
   "remindersChoosePet": "Which animal is it for?",
+  "remindersChoosePetForNew": "New reminder: for whom?",
   "remindersNeedPetFirst": "Add an animal first: every reminder belongs to one of them.",
   "remindersLoadingTitle": "Loading reminders",
   "remindersSyncErrorTitle": "Reminder synchronization failed.",
@@ -2879,7 +2894,11 @@
   },
   "settingsSectionPushNotifications": "Notifications",
   "settingsNotificationsToggle": "Notifications",
-  "settingsSectionLayout": "Layout",
+  "settingsSectionLayout": "Appearance",
+  "settingsThemeTitle": "Theme",
+  "settingsThemePhone": "Same as phone",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
   "settingsLayoutWeeksTitle": "Weeks shown on Home",
   "settingsLayoutWeekStartTitle": "Week starts on",
   "settingsLayoutChatTextSizeTitle": "Chat text size",
@@ -2912,7 +2931,7 @@
   "settingsConsentPrivacy": "Privacy policy",
   "settingsConsentMarketingEmail": "Marketing emails: news and tips from Quokka",
   "settingsConsentAnalytics": "Usage analytics",
-  "settingsConsentAccepted": "Accepted v{version} on {date}",
+  "settingsConsentAccepted": "Accepted {version} on {date}",
   "@settingsConsentAccepted": {
     "placeholders": {
       "version": {
@@ -2950,11 +2969,10 @@
   "settingsLogoutConfirmBody": "Do you want to sign out of this account?",
   "settingsHomeCountryDefault": "Italy",
   "settingsHomeAddressNotFound": "This address could not be found. Check the details and try again.",
-  "settingsHomeAddressOrType": "Or enter the address:",
-  "settingsHomeAddressStreet": "Address",
-  "settingsHomeAddressStreetRequired": "Enter the address",
-  "settingsHomeAddressPostalCode": "Postal code",
-  "settingsHomeAddressPostalCodeRequired": "Enter the postal code",
+  "settingsHomeAddressUnavailable": "The search is not working right now. Try again soon.",
+  "settingsHomeAddressOrType": "Or type it, the city is enough:",
+  "settingsHomeAddressStreet": "Address (optional)",
+  "settingsHomeAddressPostalCode": "Postal code (optional)",
   "settingsHomeAddressCity": "City",
   "settingsHomeAddressCityRequired": "Enter the city",
   "settingsHomeAddressCountry": "Country",

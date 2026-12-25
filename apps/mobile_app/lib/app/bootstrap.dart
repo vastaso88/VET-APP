@@ -38,6 +38,7 @@ import '../features/account_consents/data/signup_consents.dart';
 import '../features/age/data/age_store.dart';
 import '../features/settings/data/festive_backgrounds_store.dart';
 import '../features/settings/data/layout_settings_store.dart';
+import '../features/settings/data/theme_choice_store.dart';
 import '../features/settings/data/unit_settings_store.dart';
 import '../features/marketplace/data/marketplace_unread_store.dart';
 import '../shared/cache/owner_json_cache.dart';
@@ -62,6 +63,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   unawaited(LayoutSettingsStore.instance.ensureLoaded());
   // Before the first frame: the opening page is already on the scene of the day.
   await FestiveBackgroundsStore.instance.ensureLoaded();
+  // And on the chosen theme.
+  await ThemeChoiceStore.instance.ensureLoaded();
 
   // The app has no landscape layouts anywhere; rotating breaks several
   // pages (Home's week-strip, the walk map). The Android manifest also
@@ -147,6 +150,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // (NotificationScheduler clears them when the account signs out).
           unawaited(ReminderPostponementStore.instance.clear());
           unawaited(FestiveBackgroundsStore.instance.clear());
+          unawaited(ThemeChoiceStore.instance.clear());
           unawaited(forgetExactAlarmAsk());
           unawaited(const ActiveWalkRecoveryStore().clear());
           unawaited(syncPetsToHomeWidget(const []));

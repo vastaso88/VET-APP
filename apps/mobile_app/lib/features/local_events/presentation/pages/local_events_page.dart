@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../app/shell/home_shell_page.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -21,6 +20,7 @@ import '../../../location/domain/coordinates.dart';
 import '../../../location/domain/geo_math.dart';
 import '../../../location/domain/supported_countries.dart';
 import '../../../location/presentation/distance_label.dart';
+import '../../../location/presentation/home_address_dialog.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
 import '../../../nearby_places/domain/radar_competence.dart';
 import '../../../nearby_places/domain/radar_place.dart';
@@ -276,8 +276,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       _locationConsentAsked = true;
       final choice = await _askLocationConsent();
       if (choice == _LocationChoice.address) {
-        // Opens Impostazioni; on return the page reloads with the address.
-        WidgetsBinding.instance.addPostFrameCallback((_) => _openSettings());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _chooseAddress();
+        });
         return null;
       }
       if (choice != _LocationChoice.allow) {
@@ -420,11 +421,9 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
     await _dataFuture;
   }
 
-  /// Switches to Impostazioni → Località. When the user saves a new
-  /// Località there, the store notifies and [_onLocationChanged] reloads.
-  void _openSettings() {
-    HomeShellNavigation.showSettingsLocation();
-  }
+  /// Asks for an address here; once saved the store notifies and
+  /// [_onLocationChanged] reloads this page.
+  void _chooseAddress() => unawaited(setHomeResidence(context, useIt: true));
 
   void _retryRadarPlaces() {
     setState(() {
@@ -522,7 +521,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
             }
             final data = snapshot.data;
             if (data == null) {
-              return _NoLocationState(onOpenSettings: _openSettings, onRetry: _reload);
+              return _NoLocationState(onChooseAddress: _chooseAddress, onRetry: _reload);
             }
             return FutureBuilder<Result<RadarPlacesResult>>(
               future: _radarFor(_radiusKm),
@@ -966,9 +965,9 @@ class _PageLoader extends StatelessWidget {
 /// Shown instead of a map on some default city when the app has no
 /// position to center on: GPS unavailable or denied, and no home saved.
 class _NoLocationState extends StatelessWidget {
-  const _NoLocationState({required this.onOpenSettings, required this.onRetry});
+  const _NoLocationState({required this.onChooseAddress, required this.onRetry});
 
-  final VoidCallback onOpenSettings;
+  final VoidCallback onChooseAddress;
   final VoidCallback onRetry;
 
   @override
@@ -980,9 +979,9 @@ class _NoLocationState extends StatelessWidget {
         action: Column(
           children: [
             FilledButton.icon(
-              onPressed: onOpenSettings,
-              icon: const Icon(Icons.settings_outlined),
-              label: Text(context.l10n.localEventsOpenSettings),
+              onPressed: onChooseAddress,
+              icon: const Icon(Icons.place_outlined),
+              label: Text(context.l10n.localEventsConsentChooseAddress),
             ),
             TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
           ],

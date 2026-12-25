@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../app/shell/home_shell_page.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -16,6 +15,7 @@ import '../../../../shared/widgets/pill_row.dart';
 import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../location/domain/coordinates.dart';
+import '../../../location/presentation/home_address_dialog.dart';
 import '../../../location/presentation/reference_location.dart';
 import '../../../billing/data/billing_demo_store.dart';
 import '../../../settings/data/unit_settings_store.dart';
@@ -325,7 +325,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       text: context.l10n.marketplaceNeedsLocation,
                       action: FilledButton.icon(
                         key: const ValueKey('marketplace-set-location'),
-                        onPressed: HomeShellNavigation.showSettingsLocation,
+                        onPressed: () => setHomeResidence(context, useIt: true),
                         icon: const Icon(Icons.place_outlined),
                         label: Text(context.l10n.marketplaceSetLocationAction),
                       ),

@@ -76,6 +76,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonContinue => 'Continue';
 
   @override
+  String commonExample(String value) {
+    return 'E.g. $value';
+  }
+
+  @override
+  String get unsavedLeaveTitle => 'Leave without saving?';
+
+  @override
+  String get unsavedLeave => 'Leave';
+
+  @override
+  String get unsavedStay => 'Stay';
+
+  @override
   String get commonShare => 'Share';
 
   @override
@@ -2051,7 +2065,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get petsEditFormTitle => 'Profile draft';
+  String get petsEditFormTitle => 'Profile';
 
   @override
   String get petsEditSubmit => 'Save changes';
@@ -2111,7 +2125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petsFormNameLabel => 'Name';
 
   @override
-  String get petsFormNameHint => 'Moka';
+  String get petsFormNameHint => 'E.g. Moka';
 
   @override
   String get petsFormNameError => 'Enter the pet\'s name.';
@@ -3785,6 +3799,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsPickDatesHelp => 'Choose a period';
 
   @override
+  String get eventsPeriodToday => 'Today';
+
+  @override
+  String get eventsPeriodWeekend => 'This weekend';
+
+  @override
+  String get eventsPeriodMonth => 'This month';
+
+  @override
+  String get eventsPeriodCustom => 'Choose the dates';
+
+  @override
   String get eventsPickDatesSave => 'Apply';
 
   @override
@@ -4049,10 +4075,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localEventsNoLocationBody =>
-      'Your location is needed to show what is nearby. Allow location access or enter your home address in Settings → Location.';
-
-  @override
-  String get localEventsOpenSettings => 'Open Settings';
+      'Your location is needed to show what is nearby. Allow location access or choose an address.';
 
   @override
   String localEventsSearchingRadius(String radius) {
@@ -4310,6 +4333,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersChoosePet => 'Which animal is it for?';
+
+  @override
+  String get remindersChoosePetForNew => 'New reminder: for whom?';
 
   @override
   String get remindersNeedPetFirst =>
@@ -4632,7 +4658,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotificationsToggle => 'Notifications';
 
   @override
-  String get settingsSectionLayout => 'Layout';
+  String get settingsSectionLayout => 'Appearance';
+
+  @override
+  String get settingsThemeTitle => 'Theme';
+
+  @override
+  String get settingsThemePhone => 'Same as phone';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
 
   @override
   String get settingsLayoutWeeksTitle => 'Weeks shown on Home';
@@ -4740,7 +4778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsConsentAccepted(String version, String date) {
-    return 'Accepted v$version on $date';
+    return 'Accepted $version on $date';
   }
 
   @override
@@ -4810,19 +4848,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This address could not be found. Check the details and try again.';
 
   @override
-  String get settingsHomeAddressOrType => 'Or enter the address:';
+  String get settingsHomeAddressUnavailable =>
+      'The search is not working right now. Try again soon.';
 
   @override
-  String get settingsHomeAddressStreet => 'Address';
+  String get settingsHomeAddressOrType => 'Or type it, the city is enough:';
 
   @override
-  String get settingsHomeAddressStreetRequired => 'Enter the address';
+  String get settingsHomeAddressStreet => 'Address (optional)';
 
   @override
-  String get settingsHomeAddressPostalCode => 'Postal code';
-
-  @override
-  String get settingsHomeAddressPostalCodeRequired => 'Enter the postal code';
+  String get settingsHomeAddressPostalCode => 'Postal code (optional)';
 
   @override
   String get settingsHomeAddressCity => 'City';

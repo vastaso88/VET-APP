@@ -70,16 +70,16 @@ class _EventsPageState extends State<EventsPage> {
   late EventFilter _filter = EventFilter.defaultWindow(widget.now());
   late Future<EventsLoadResult> _future = _load();
 
-  /// True once the owner picked their own dates: only then the window stays
-  /// where it is. Otherwise it follows the calendar, so a page kept alive from
-  /// yesterday (or a pull-to-refresh) never shows events that already ended.
-  bool _customDates = false;
+  /// Only the dates picked in the calendar stay where they are. The others follow
+  /// the calendar, so a page kept alive from yesterday (or a pull-to-refresh)
+  /// never shows events that already ended.
+  EventPeriod _period = EventPeriod.next30Days;
 
-  /// Moves the default window to today when the day changed since it was set.
+  /// Moves the window along when the day changed since it was set.
   bool _followToday(DateTime today) {
-    if (_customDates || _filter.from == today) return false;
-    final window = EventFilter.defaultWindow(today);
-    _filter = _filter.copyWith(from: window.from, to: window.to);
+    final days = eventPeriodDays(_period, today);
+    if (days == null || (_filter.from == days.from && _filter.to == days.to)) return false;
+    _filter = _filter.copyWith(from: days.from, to: days.to);
     return true;
   }
 
@@ -101,8 +101,30 @@ class _EventsPageState extends State<EventsPage> {
   bool get _isDefaultView => _filter.isDefaultWindow(widget.now()) && !_filter.hasExtraFilters;
 
   void _resetFilters() {
-    _customDates = false;
+    _period = EventPeriod.next30Days;
     _filter = EventFilter.defaultWindow(widget.now());
+    _reload();
+  }
+
+  String _periodLabel(EventPeriod period) => switch (period) {
+        EventPeriod.next30Days => context.l10n.eventsWindowDefault(defaultEventWindowDays),
+        EventPeriod.today => context.l10n.eventsPeriodToday,
+        EventPeriod.weekend => context.l10n.eventsPeriodWeekend,
+        EventPeriod.month => context.l10n.eventsPeriodMonth,
+        EventPeriod.custom => context.l10n.eventsPeriodCustom,
+      };
+
+  Future<void> _pickPeriod() async {
+    final chosen = await _pickOne<EventPeriod>(
+      title: context.l10n.eventsPickDatesHelp,
+      options: EventPeriod.values,
+      labelOf: _periodLabel,
+      selected: _period,
+    );
+    final period = chosen?.value;
+    if (period == null || !mounted) return;
+    if (period == EventPeriod.custom) return _pickDates();
+    _period = period;
     _reload();
   }
 
@@ -121,7 +143,7 @@ class _EventsPageState extends State<EventsPage> {
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null || !mounted) return;
-    _customDates = true;
+    _period = EventPeriod.custom;
     _filter = _filter.copyWith(from: dayOnly(picked.start), to: dayOnly(picked.end));
     _reload();
   }
@@ -158,7 +180,7 @@ class _EventsPageState extends State<EventsPage> {
 
   Future<_Choice<T>?> _pickOne<T>({
     required String title,
-    required String allLabel,
+    String? allLabel,
     required List<T> options,
     required String Function(T) labelOf,
     required T? selected,
@@ -178,7 +200,7 @@ class _EventsPageState extends State<EventsPage> {
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
                 child: Text(title, style: AppTextStyles.title),
               ),
-              ListTile(
+              if (allLabel != null) ListTile(
                 title: Text(allLabel),
                 trailing: selected == null ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                 onTap: () => Navigator.of(sheetContext).pop(_Choice<T>.all()),
@@ -261,7 +283,9 @@ class _EventsPageState extends State<EventsPage> {
                 ),
                 children: [
                   _FilterBar(
-                    dateLabel: eventWindowChipLabel(_filter, today),
+                    dateLabel: _period == EventPeriod.custom
+                        ? eventWindowChipLabel(_filter, today)
+                        : _periodLabel(_period),
                     regionLabel: _filter.region ?? context.l10n.eventsAllRegions,
                     typeLabel: _filter.eventType == null
                         ? context.l10n.eventsAllTypes
@@ -269,7 +293,7 @@ class _EventsPageState extends State<EventsPage> {
                     regionActive: _filter.region != null,
                     typeActive: _filter.eventType != null,
                     datesActive: !_filter.isDefaultWindow(today),
-                    onPickDates: _pickDates,
+                    onPickDates: _pickPeriod,
                     onPickRegion: () => _pickRegion(availableRegions(inWindow)),
                     onPickType: () => _pickType(availableEventTypes(inWindow)),
                     onReset: _isDefaultView ? null : _resetFilters,

@@ -22,6 +22,17 @@
   "commonNo": "No",
   "commonLoading": "Cargando…",
   "commonContinue": "Continuar",
+  "commonExample": "Ej. {value}",
+  "@commonExample": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "unsavedLeaveTitle": "¿Salir sin guardar?",
+  "unsavedLeave": "Salir",
+  "unsavedStay": "Quedarme",
   "commonShare": "Compartir",
   "commonMoreInfo": "Más información",
   "languagePickerTitle": "Elige tu idioma",
@@ -1192,7 +1203,7 @@
       }
     }
   },
-  "petsEditFormTitle": "Borrador del perfil",
+  "petsEditFormTitle": "Perfil",
   "petsEditSubmit": "Guardar cambios",
   "petsEditUnsyncedSnack": "Los cambios se han guardado en el teléfono, pero no en el servidor. Abre el perfil y toca Reintentar.",
   "petsEditDeleteTitle": "¿Eliminar este perfil?",
@@ -1218,7 +1229,7 @@
   "petsIdentityColorCoral": "Coral",
   "petsIdentityColorOlive": "Verde oliva",
   "petsFormNameLabel": "Nombre",
-  "petsFormNameHint": "Moka",
+  "petsFormNameHint": "Ej. Moka",
   "petsFormNameError": "Introduce el nombre de la mascota.",
   "petsFormSpeciesLabel": "Tipo de animal",
   "petsFormSpeciesError": "Selecciona el tipo de animal.",
@@ -2383,6 +2394,10 @@
   "eventsPickRegionTitle": "Región",
   "eventsPickTypeTitle": "Tipo de evento",
   "eventsPickDatesHelp": "Elige un período",
+  "eventsPeriodToday": "Hoy",
+  "eventsPeriodWeekend": "Este fin de semana",
+  "eventsPeriodMonth": "Este mes",
+  "eventsPeriodCustom": "Elige las fechas",
   "eventsPickDatesSave": "Aplicar",
   "eventsStatusCancelled": "Cancelado",
   "eventsStatusPostponed": "Aplazado",
@@ -2492,8 +2507,7 @@
   "localEventsMapFullscreen": "Abrir el mapa a pantalla completa",
   "mapReportError": "Informar de un error en el mapa",
   "localEventsNoLocationTitle": "Configurar una ubicación",
-  "localEventsNoLocationBody": "Necesitamos tu ubicación para mostrar qué hay cerca. Permite el acceso o indica tu residencia en Ajustes → Ubicación.",
-  "localEventsOpenSettings": "Abrir Ajustes",
+  "localEventsNoLocationBody": "Necesitamos tu ubicación para mostrar qué hay cerca. Permite el acceso o elige una dirección.",
   "localEventsSearchingRadius": "Buscando en un radio de {radius}… Puede tardar un minuto.",
   "@localEventsSearchingRadius": {
     "placeholders": {
@@ -2728,6 +2742,7 @@
   },
   "remindersTitle": "Recordatorios",
   "remindersChoosePet": "¿Para qué animal?",
+  "remindersChoosePetForNew": "Nuevo recordatorio: ¿para quién?",
   "remindersNeedPetFirst": "Añade primero un animal: cada recordatorio está vinculado a uno de ellos.",
   "remindersLoadingTitle": "Cargando recordatorios",
   "remindersSyncErrorTitle": "No se pudieron sincronizar los recordatorios.",
@@ -2879,7 +2894,11 @@
   },
   "settingsSectionPushNotifications": "Notificaciones",
   "settingsNotificationsToggle": "Notificaciones",
-  "settingsSectionLayout": "Diseño",
+  "settingsSectionLayout": "Aspecto",
+  "settingsThemeTitle": "Tema",
+  "settingsThemePhone": "Como el teléfono",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Oscuro",
   "settingsLayoutWeeksTitle": "Semanas mostradas en Inicio",
   "settingsLayoutWeekStartTitle": "Inicio de la semana",
   "settingsLayoutChatTextSizeTitle": "Tamaño del texto del chat",
@@ -2912,7 +2931,7 @@
   "settingsConsentPrivacy": "Política de privacidad",
   "settingsConsentMarketingEmail": "Correos de marketing: novedades y consejos de Quokka",
   "settingsConsentAnalytics": "Análisis de uso",
-  "settingsConsentAccepted": "Aceptados v{version} el {date}",
+  "settingsConsentAccepted": "Aceptados {version} el {date}",
   "@settingsConsentAccepted": {
     "placeholders": {
       "version": {
@@ -2950,11 +2969,10 @@
   "settingsLogoutConfirmBody": "¿Quieres cerrar la sesión de esta cuenta?",
   "settingsHomeCountryDefault": "Italia",
   "settingsHomeAddressNotFound": "No se encuentra esta dirección. Comprueba los datos e inténtalo de nuevo.",
-  "settingsHomeAddressOrType": "O escribe la dirección:",
-  "settingsHomeAddressStreet": "Dirección",
-  "settingsHomeAddressStreetRequired": "Introduce la dirección",
-  "settingsHomeAddressPostalCode": "Código postal",
-  "settingsHomeAddressPostalCodeRequired": "Introduce el código postal",
+  "settingsHomeAddressUnavailable": "Ahora no se puede buscar. Inténtalo de nuevo en un rato.",
+  "settingsHomeAddressOrType": "O escríbela, basta la ciudad:",
+  "settingsHomeAddressStreet": "Dirección (opcional)",
+  "settingsHomeAddressPostalCode": "Código postal (opcional)",
   "settingsHomeAddressCity": "Ciudad",
   "settingsHomeAddressCityRequired": "Introduce la ciudad",
   "settingsHomeAddressCountry": "País",
