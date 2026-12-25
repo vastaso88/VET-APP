@@ -205,7 +205,8 @@ String petHeaderSubtitle(PetProfile pet, {DateTime? now}) {
       pet.breedLabel
     else if (breed == 'Altro' && (pet.dogSizeCategory ?? '').isNotEmpty)
       pet.breedLabel,
-    if (age != null) age,
+    // «5 anni» stays together on its line, whatever the size of the text.
+    if (age != null) age.replaceAll(' ', '\u00a0'),
   ];
   return parts.join(' · ');
 }

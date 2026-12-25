@@ -78,11 +78,11 @@ void main() {
 
   group('petHeaderSubtitle', () {
     test('species, breed and age', () {
-      expect(petHeaderSubtitle(_pet(), now: _now), 'Cane · Labrador Retriever · 3 anni');
+      expect(petHeaderSubtitle(_pet(), now: _now), 'Cane · Labrador Retriever · 3\u00a0anni');
     });
 
     test('a missing breed is left out, not shown as a placeholder', () {
-      expect(petHeaderSubtitle(_pet(breed: ''), now: _now), 'Cane · 3 anni');
+      expect(petHeaderSubtitle(_pet(breed: ''), now: _now), 'Cane · 3\u00a0anni');
     });
 
     test('a missing birth date leaves species and breed', () {
@@ -94,10 +94,10 @@ void main() {
     });
 
     test('the bare "Altro" breed is hidden, but with a size it says so', () {
-      expect(petHeaderSubtitle(_pet(breed: 'Altro'), now: _now), 'Cane · 3 anni');
+      expect(petHeaderSubtitle(_pet(breed: 'Altro'), now: _now), 'Cane · 3\u00a0anni');
       expect(
         petHeaderSubtitle(_pet(breed: 'Altro', dogSizeCategory: 'Media'), now: _now),
-        'Cane · Altro · Taglia Media · 3 anni',
+        'Cane · Altro · Taglia Media · 3\u00a0anni',
       );
     });
 

@@ -58,7 +58,7 @@ class _PetHistorySectionState extends State<PetHistorySection> {
     final l10n = context.l10n;
     final byDay = groupEventsByDay(widget.events);
     final cells = monthGridCells(_month);
-    final weekdays = appShortWeekdaysMondayFirst();
+    final weekdays = appWeekdayHeaderLabels();
     final selected = _selected;
     final monthLabel = formatAppDate(_month, 'LLLL y');
 
