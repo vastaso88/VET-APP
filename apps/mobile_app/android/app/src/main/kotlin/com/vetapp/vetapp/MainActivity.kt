@@ -1,5 +1,6 @@
 package com.vetapp.vetapp
 
+import android.app.ActivityManager
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -47,7 +48,20 @@ class MainActivity : FlutterActivity() {
     private const val APP_NAVIGATION_CHANNEL = "vetapp/app_navigation"
   }
 
+  /** The icon was tapped with the app already open below: this one goes away at once. */
+  private var isRepeat = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Opened from a widget or a notification, then something of another app over it (the camera,
+    // the photos, Google's question about the position), Home, and the icon: Android puts a second
+    // app on top of the first, from the start and without the walk or the form left open.
+    if (savedInstanceState == null && isIconOverOpenApp()) {
+      isRepeat = true
+      // Android asks for it even so; without onStart Dart does not start.
+      super.onCreate(null)
+      finish()
+      return
+    }
     // After the system killed the process and restores this Activity (e.g.
     // from Recents), Android replays the ORIGINAL launch intent. If that was a
     // home-screen widget tap, the plugin would report it to Dart again and
@@ -61,7 +75,23 @@ class MainActivity : FlutterActivity() {
     super.onCreate(savedInstanceState)
   }
 
+  private fun isIconOverOpenApp(): Boolean {
+    if (isTaskRoot || intent?.action != Intent.ACTION_MAIN) return false
+    if (intent?.hasCategory(Intent.CATEGORY_LAUNCHER) != true) return false
+    return try {
+      // Only with this same app at the bottom of the task: never close the only one there is.
+      getSystemService(ActivityManager::class.java).appTasks.any { task ->
+        @Suppress("DEPRECATION") val id = task.taskInfo.id
+        id == taskId && task.taskInfo.baseActivity?.packageName == packageName
+      }
+    } catch (_: Exception) {
+      false
+    }
+  }
+
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+    // No plugins and no channels: they belong to the app below.
+    if (isRepeat) return
     super.configureFlutterEngine(flutterEngine)
     WalkWidgetBridge.attach(
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WalkWidgetBridge.CHANNEL)
@@ -131,6 +161,7 @@ class MainActivity : FlutterActivity() {
   }
 
   override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+    if (isRepeat) return
     WalkWidgetBridge.attach(null)
     super.cleanUpFlutterEngine(flutterEngine)
   }
@@ -164,7 +195,7 @@ class MainActivity : FlutterActivity() {
     // The engine (and the walk tracking in it) dies with a finished activity:
     // stop advertising the walk on the widget and in the notification. A
     // walk recovered on the next launch is re-published by Dart.
-    if (finishing) {
+    if (finishing && !isRepeat) {
       DogWalksWidgetProvider.clearActiveWalk(applicationContext)
       WalkTrackingService.stop(applicationContext)
     }

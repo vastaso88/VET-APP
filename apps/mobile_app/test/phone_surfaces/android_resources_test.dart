@@ -56,6 +56,13 @@ void main() {
     }
   });
 
+  test('«Oggi» among the widgets of the phone has the whole landscape', () {
+    expect(_read('$_res/layout/today_widget.xml'), contains('@drawable/isola_today_preview"'));
+    final preview = _read('$_res/drawable/isola_today_preview.xml');
+    expect(preview, contains('@drawable/isola_today_back_base"'));
+    expect(preview, contains('@drawable/isola_today_front_base"'));
+  });
+
   test('every animal has its drawn figure', () {
     for (final figure in AnimalFigure.values) {
       for (final folder in ['drawable-nodpi', 'drawable-night-nodpi']) {

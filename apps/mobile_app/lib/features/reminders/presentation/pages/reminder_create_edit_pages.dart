@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../l10n/l10n.dart';
 import '../../../../shared/navigation/open_forms.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
@@ -25,7 +26,13 @@ Future<void> openReminderCreate(
         .showSnackBar(SnackBar(content: Text(context.l10n.remindersNeedPetFirst)));
     return;
   }
-  final pet = pets.length == 1 ? pets.single : await showPetPicker(context, pets);
+  final pet = pets.length == 1
+      ? pets.single
+      : await showPetPicker(
+          context,
+          pets,
+          title: context.l10n.remindersChoosePetForNew,
+        );
   if (pet == null || !context.mounted) return;
   await Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
@@ -79,7 +86,7 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> with OpenFormSt
 
   @override
   Widget build(BuildContext context) {
-    return ReminderPageShell(
+    final page = ReminderPageShell(
       title: widget.petName.isEmpty
           ? context.l10n.remindersCreateTitle
           : context.l10n.remindersCreateTitleForPet(widget.petName),
@@ -91,9 +98,10 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> with OpenFormSt
         initial: null,
         initialDay: widget.initialDay,
         onSave: _save,
-        onCancel: () => Navigator.of(context).pop(),
+        onCancel: () => Navigator.of(context).maybePop(),
       ),
     );
+    return UnsavedGuard(child: page);
   }
 }
 
@@ -127,7 +135,7 @@ class _ReminderEditPageState extends State<ReminderEditPage> with OpenFormState 
 
   @override
   Widget build(BuildContext context) {
-    return ReminderPageShell(
+    final page = ReminderPageShell(
       title: context.l10n.remindersEditTitle,
       petName: widget.reminder?.petName,
       petId: widget.reminder?.petId,
@@ -135,8 +143,9 @@ class _ReminderEditPageState extends State<ReminderEditPage> with OpenFormState 
         petName: widget.reminder?.petName ?? '',
         initial: widget.reminder,
         onSave: _save,
-        onCancel: () => Navigator.of(context).pop(),
+        onCancel: () => Navigator.of(context).maybePop(),
       ),
     );
+    return UnsavedGuard(child: page);
   }
 }

@@ -57,6 +57,8 @@ class RawNewsEntry(BaseModel):
     published_at: datetime | None = None
     # from a magazine on animals kept at home (NewsFeed.pets_only)
     pet_source: bool = False
+    # from a paper or a public body that writes about everything (NewsFeed.general_press)
+    general_press: bool = False
 
 
 class PetNewsEntry(BaseModel):

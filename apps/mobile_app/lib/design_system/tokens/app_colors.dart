@@ -473,6 +473,22 @@ class AppIdentityColors {
   /// [color] (a pet's stored colour) as drawn in the theme in use.
   static Color shown(Color color) => AppColors.isDark ? onDark[color] ?? color : color;
 
+  /// Light-theme value of the colours below 3 to 1 on the quiet fill of some
+  /// scene, for a sign with no ring or letter around it: the smallest drop of
+  /// lightness, same hue. The others are kept.
+  static final onLight = <Color, Color>{
+    green: Color(0xFF2B9160),
+    amber: Color(0xFFBA7025),
+    teal: Color(0xFF378E8E),
+    violet: Color(0xFF9A69D7),
+    olive: Color(0xFF78893C),
+  };
+
+  /// [color] for a small sign (the kind of a reminder in the calendars and in the
+  /// lists): at least 3 to 1 (WCAG 1.4.11) on every ground of the app.
+  static Color sign(Color color) =>
+      AppColors.isDark ? shown(color) : onLight[color] ?? color;
+
   static const tintGreen = Color(0xFFE7F2EE);
   static const tintAmber = Color(0xFFF6EADF);
   static const tintYellow = Color(0xFFF5F0D8);
@@ -480,4 +496,17 @@ class AppIdentityColors {
   static const tintOlive = Color(0xFFEDF0DF);
   static const tintTeal = Color(0xFFE1EEEE);
   static const tintViolet = Color(0xFFF1E7F3);
+}
+
+/// The example inside an empty field («Es. 10,5»), always drawn in italics too:
+/// far from [AppPalette.text], which is what the owner has written, and still at
+/// least 4.5 to 1 on the field (test/theme/field_hint_test.dart).
+class AppHintColors {
+  static const light = Color(0xFF5F777F);
+  static const dark = Color(0xFF8CA8B0);
+
+  static Color of(Brightness brightness) => brightness == Brightness.dark ? dark : light;
+
+  /// In the theme in use.
+  static Color get current => AppColors.isDark ? dark : light;
 }

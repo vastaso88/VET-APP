@@ -15,6 +15,7 @@ import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/domain/reminder_completion.dart';
+import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../application/home_today.dart';
 
 /// Today, in one block: on the accent the next thing to do, with a big «Fatto»
@@ -52,6 +53,7 @@ class HomeTodayBlock extends StatelessWidget {
     final nextPet = next == null ? null : petOfReminder(pets, next);
     Widget row(ReminderEntry reminder, {bool late = false, bool done = false}) => _Row(
           title: reminder.title,
+          sign: ReminderKindSign.of(reminder, petColor: reminderColor(reminder, pets)),
           pet: petOfReminder(pets, reminder),
           petName: reminder.petName.trim(),
           when: late ? l10n.homeOverdueLabel : homeTimeLabel(reminder),
@@ -211,6 +213,7 @@ class _NextHead extends StatelessWidget {
       style: AppTextStyles.body
           .copyWith(fontSize: 14, height: 1.3, fontWeight: FontWeight.w600, color: ink),
     );
+    final when = AppTextStyles.label.copyWith(fontSize: 13, color: ink);
     final progress = HomeTodayProgress(done: doneToday, total: totalToday);
     // «Fatto» beside the last two lines, unless the text is too large for it.
     final beside = MediaQuery.sizeOf(context).width >= 340 &&
@@ -228,12 +231,16 @@ class _NextHead extends StatelessWidget {
       children: [
         Padding(
           padding: besideFace,
-          child: Text(
-            _when(context).toUpperCase(),
-            key: const ValueKey('home-now-when'),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.label.copyWith(fontSize: 13, color: ink),
+          child: KindSignedLine(
+            sign: ReminderKindSign(reminder.kind, color: ink),
+            style: when,
+            child: Text(
+              _when(context).toUpperCase(),
+              key: const ValueKey('home-now-when'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: when,
+            ),
           ),
         ),
         Padding(
@@ -369,6 +376,7 @@ class HomeTodayProgress extends StatelessWidget {
 class _Row extends StatelessWidget {
   const _Row({
     required this.title,
+    this.sign,
     this.pet,
     this.petName = '',
     this.when = '',
@@ -381,6 +389,9 @@ class _Row extends StatelessWidget {
   });
 
   final String title;
+
+  /// What kind of activity it is; null for a birthday.
+  final Widget? sign;
 
   /// Null when the animal is not known here: only its name is.
   final PetProfile? pet;
@@ -396,6 +407,9 @@ class _Row extends StatelessWidget {
   /// Opens the activity; null for a birthday, which has no page.
   final VoidCallback? onTap;
   final VoidCallback? onDone;
+
+  Widget _signed(TextStyle style, Widget line) =>
+      sign == null ? line : KindSignedLine(sign: sign!, style: style, child: line);
 
   @override
   Widget build(BuildContext context) {
@@ -428,20 +442,23 @@ class _Row extends StatelessWidget {
                 ),
               ),
               if (petName.isNotEmpty || when.isNotEmpty)
-                Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: petName),
-                    if (petName.isNotEmpty && when.isNotEmpty) const TextSpan(text: ' · '),
-                    TextSpan(
-                      text: when,
-                      style: late
-                          ? TextStyle(color: AppColors.dangerStrong, fontWeight: FontWeight.w700)
-                          : null,
-                    ),
-                  ]),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: small,
+                _signed(
+                  small,
+                  Text.rich(
+                    TextSpan(children: [
+                      TextSpan(text: petName),
+                      if (petName.isNotEmpty && when.isNotEmpty) const TextSpan(text: ' · '),
+                      TextSpan(
+                        text: when,
+                        style: late
+                            ? TextStyle(color: AppColors.dangerStrong, fontWeight: FontWeight.w700)
+                            : null,
+                      ),
+                    ]),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: small,
+                  ),
                 ),
             ],
           ),

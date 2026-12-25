@@ -45,7 +45,7 @@ from packages.infrastructure.web.fetch_state import (  # noqa: E402
 )
 from packages.shared.config.settings import Settings, get_settings  # noqa: E402
 
-# A full round of 7 feeds is 21 requests in 2 to 5 minutes, once a day; then only the 7 feeds.
+# A full round of 8 feeds is 24 requests in 3 to 5 minutes, once a day; then only the 8 feeds.
 # What is left is read at the next run.
 MAX_SECONDS = 600.0
 # The pauses are written with the clock of the database: a little more than what is left.

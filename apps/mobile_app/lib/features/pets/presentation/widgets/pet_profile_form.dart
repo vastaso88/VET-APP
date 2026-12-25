@@ -35,6 +35,7 @@ import 'pet_avatar.dart';
 import 'pet_form_fields.dart';
 import 'pet_sections.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/unsaved_guard.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 class PetProfileDraft {
@@ -229,7 +230,36 @@ class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
     );
     _substrateController = TextEditingController(text: habitat?.substrate ?? '');
     _habitatNotesController = TextEditingController(text: habitat?.notes ?? '');
+    _atStart = _written;
   }
+
+  late Object _atStart;
+
+  /// Everything the owner writes or picks, to know whether leaving loses it.
+  Object get _written => (
+        [
+          _nameController,
+          _otherBreedController,
+          _birthDateController,
+          _weightController,
+          _notesController,
+          _microchipController,
+          _coatColorController,
+          _lengthController,
+          _widthController,
+          _heightController,
+          _volumeController,
+          _temperatureController,
+          _substrateController,
+          _habitatNotesController,
+        ].map((field) => field.text.trim()).join('\n'),
+        (_species, _breed, _otherBreed, _isAquarium),
+        (_dogSizeCategory, _sex, _sterilized, _bodyCondition, _activityLevel),
+        (_identityColor, _photoTouched),
+        _aquariumStock
+            .map((stock) => '${stock.species} ${stock.maleCount} ${stock.femaleCount}')
+            .join('\n'),
+      );
 
   UnitSystem get _units => UnitSettingsStore.instance.system;
 
@@ -885,7 +915,7 @@ class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
   Widget build(BuildContext context) {
     if (widget.stepped) return _buildStepped(context);
 
-    return SingleChildScrollView(
+    final page = SingleChildScrollView(
       child: Form(
         key: _formKey,
         // After a save with errors, re-validate as the owner edits, so a message
@@ -935,6 +965,7 @@ class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
         ),
       ),
     );
+    return UnsavedGuard(isDirty: () => _written != _atStart, child: page);
   }
 
   Widget _buildStepped(BuildContext context) {
@@ -949,14 +980,12 @@ class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
     ];
     final isLast = _step == _kWizardSteps - 1;
 
-    return PopScope(
+    return UnsavedGuard(
+      isDirty: () => _written != _atStart,
       // Back inside the flow goes to the previous step; only from the first
       // step does it leave the page. Everything typed is kept (the controllers
       // live in this State, not in the step widgets).
-      canPop: _step == 0,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goToStep(_step - 1);
-      },
+      onBack: _step == 0 ? null : () => _goToStep(_step - 1),
       child: SingleChildScrollView(
         controller: _scrollController,
         child: Form(
@@ -1250,6 +1279,7 @@ class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
       _done = false;
       _step = 0;
       _showErrors = false;
+      _atStart = _written;
     });
   }
 

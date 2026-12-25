@@ -12,8 +12,6 @@ const _smallest = 14.0;
 const _allowed = <String, String>{
   // Printed paper, not the screen.
   'lib/features/medical_records/presentation/history_pdf.dart': 'printed paper',
-  // One letter or number in a mark; the day says it in words too.
-  'lib/features/reminders/domain/reminder_calendar.dart': 'initial in a calendar mark',
   // Axis labels, 12: the same values are written in full under the chart.
   'lib/features/monitoring/presentation/widgets/weight_chart_view.dart': 'chart axis',
   'lib/features/monitoring/presentation/widgets/activity_chart_view.dart': 'chart axis',

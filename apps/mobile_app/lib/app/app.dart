@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../design_system/app_text_scaler.dart';
 import '../design_system/responsive.dart';
@@ -57,15 +58,17 @@ class _VetAppState extends State<VetApp> {
 
   @override
   Widget build(BuildContext context) {
-    // The app follows the phone's light or dark setting (PhonePalette sets the
-    // colours that widgets read through AppColors).
+    // PhonePalette sets the colours that widgets read through AppColors, on the
+    // theme chosen in Settings (like the phone unless chosen otherwise).
     return PhonePalette(builder: (context) => MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       // The theme in use is on the scene of the season too.
       theme: AppColors.isDark ? AppTheme.light() : AppTheme.of(AppColors.palette),
       darkTheme: AppColors.isDark ? AppTheme.of(AppColors.palette) : AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      // Never ThemeMode.system: with a theme chosen in Settings the phone may be
+      // on the other one, and MaterialApp would leave AppColors.
+      themeMode: AppColors.isDark ? ThemeMode.dark : ThemeMode.light,
       // The colours read through AppColors switch at once: the theme too.
       themeAnimationDuration: Duration.zero,
       navigatorKey: AppRouter.navigatorKey,
@@ -91,7 +94,16 @@ class _VetAppState extends State<VetApp> {
           data: mediaQuery.copyWith(
             textScaler: AppTextScaler(system: mediaQuery.textScaler, appFactor: widthFactor),
           ),
-          child: rawBody,
+          // The phone's bar at the bottom is on the app's theme too; the one at
+          // the top is set by the header of each page (page_header.dart).
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              systemNavigationBarColor: AppColors.background,
+              systemNavigationBarIconBrightness:
+                  AppColors.isDark ? Brightness.light : Brightness.dark,
+            ),
+            child: rawBody,
+          ),
         );
 
         if (bootstrapState.supabaseEnabled) {

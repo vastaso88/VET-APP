@@ -76,6 +76,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get commonContinue => 'Continua';
 
   @override
+  String commonExample(String value) {
+    return 'Es. $value';
+  }
+
+  @override
+  String get unsavedLeaveTitle => 'Uscire senza salvare?';
+
+  @override
+  String get unsavedLeave => 'Esci';
+
+  @override
+  String get unsavedStay => 'Resta';
+
+  @override
   String get commonShare => 'Condividi';
 
   @override
@@ -2071,7 +2085,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get petsEditFormTitle => 'Bozza profilo';
+  String get petsEditFormTitle => 'Profilo';
 
   @override
   String get petsEditSubmit => 'Salva modifiche';
@@ -2135,7 +2149,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsFormNameLabel => 'Nome';
 
   @override
-  String get petsFormNameHint => 'Moka';
+  String get petsFormNameHint => 'Es. Moka';
 
   @override
   String get petsFormNameError => 'Inserisci il nome del pet.';
@@ -3816,6 +3830,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsPickDatesHelp => 'Scegli il periodo';
 
   @override
+  String get eventsPeriodToday => 'Oggi';
+
+  @override
+  String get eventsPeriodWeekend => 'Questo fine settimana';
+
+  @override
+  String get eventsPeriodMonth => 'Questo mese';
+
+  @override
+  String get eventsPeriodCustom => 'Scegli le date';
+
+  @override
   String get eventsPickDatesSave => 'Applica';
 
   @override
@@ -4083,10 +4109,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get localEventsNoLocationBody =>
-      'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.';
-
-  @override
-  String get localEventsOpenSettings => 'Apri Impostazioni';
+      'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure scegli un indirizzo.';
 
   @override
   String localEventsSearchingRadius(String radius) {
@@ -4345,6 +4368,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get remindersChoosePet => 'Per quale animale?';
+
+  @override
+  String get remindersChoosePetForNew => 'Nuovo promemoria: per chi?';
 
   @override
   String get remindersNeedPetFirst =>
@@ -4671,7 +4697,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsNotificationsToggle => 'Notifiche';
 
   @override
-  String get settingsSectionLayout => 'Layout';
+  String get settingsSectionLayout => 'Aspetto';
+
+  @override
+  String get settingsThemeTitle => 'Tema';
+
+  @override
+  String get settingsThemePhone => 'Come il telefono';
+
+  @override
+  String get settingsThemeLight => 'Chiaro';
+
+  @override
+  String get settingsThemeDark => 'Scuro';
 
   @override
   String get settingsLayoutWeeksTitle => 'Settimane visualizzate in Home';
@@ -4779,7 +4817,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String settingsConsentAccepted(String version, String date) {
-    return 'Accettati v$version il $date';
+    return 'Accettati $version il $date';
   }
 
   @override
@@ -4849,19 +4887,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non trovo questo indirizzo. Controlla i dati e riprova.';
 
   @override
-  String get settingsHomeAddressOrType => 'Oppure scrivi l\'indirizzo:';
+  String get settingsHomeAddressUnavailable =>
+      'Ora non riesco a cercare. Riprova tra poco.';
 
   @override
-  String get settingsHomeAddressStreet => 'Indirizzo';
+  String get settingsHomeAddressOrType => 'Oppure scrivi, basta la città:';
 
   @override
-  String get settingsHomeAddressStreetRequired => 'Inserisci l\'indirizzo';
+  String get settingsHomeAddressStreet => 'Indirizzo (facoltativo)';
 
   @override
-  String get settingsHomeAddressPostalCode => 'CAP';
-
-  @override
-  String get settingsHomeAddressPostalCodeRequired => 'Inserisci il CAP';
+  String get settingsHomeAddressPostalCode => 'CAP (facoltativo)';
 
   @override
   String get settingsHomeAddressCity => 'Città';

@@ -292,9 +292,11 @@ class HttpPetNewsFeedReader:
         if info is None or not info.allowed_parser.can_fetch(ROBOT_NAME, url):
             self._off(feed, url, feed_data, "robots.txt vieta il percorso del feed")
             return None
-        if info.ai_input_no:
-            self._off(feed, url, feed_data, "Content-Signal ai-input=no")
-            return None
+        # both, as CLAUDE.md says; checked on 25/12/2026: no feed of the list declares either
+        for refused, signal in ((info.ai_input_no, "ai-input"), (info.ai_train_no, "ai-train")):
+            if refused:
+                self._off(feed, url, feed_data, f"Content-Signal {signal}=no")
+                return None
         tdmrep = self._fresh(host_data.get("tdmrep"), now)
         if tdmrep is None:
             return step("tdmrep", base + _TDMREP_PATH, info.crawl_delay)
@@ -437,6 +439,7 @@ class HttpPetNewsFeedReader:
                 url=entry.url,
                 published_at=entry.published_at,
                 pet_source=step.feed.pets_only,
+                general_press=step.feed.general_press,
             )
             for entry in parsed[:_MAX_ENTRIES_PER_FEED]
         ]

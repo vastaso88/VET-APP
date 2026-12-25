@@ -118,14 +118,14 @@ void main() {
 
   testWidgets('create from the list: one animal is used without asking', (tester) async {
     await openFrom(tester, ['Rex']);
-    expect(find.text('Per quale animale?'), findsNothing);
+    expect(find.text('Nuovo promemoria: per chi?'), findsNothing);
     expect(find.byType(ReminderCreatePage), findsOneWidget);
     expect(tester.widget<ReminderCreatePage>(find.byType(ReminderCreatePage)).petName, 'Rex');
   });
 
   testWidgets('create from the list: several animals, the owner picks one', (tester) async {
     await openFrom(tester, ['Rex', 'Luna']);
-    expect(find.text('Per quale animale?'), findsOneWidget);
+    expect(find.text('Nuovo promemoria: per chi?'), findsOneWidget);
     expect(find.byType(ReminderCreatePage), findsNothing);
     await tester.tap(find.text('Luna'));
     await tester.pumpAndSettle();

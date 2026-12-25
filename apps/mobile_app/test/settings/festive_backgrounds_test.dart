@@ -63,7 +63,7 @@ void main() {
       home: SettingsPage(),
     ));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Layout'));
+    await tester.tap(find.text('Aspetto'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     final row = find.ancestor(

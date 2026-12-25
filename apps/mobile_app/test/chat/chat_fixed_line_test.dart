@@ -77,6 +77,8 @@ void main() {
     final composerBottom = tester.getBottomLeft(find.byType(ChatComposer)).dy;
     final lineTop = tester.getTopLeft(find.byType(ChatFixedLine)).dy;
     expect(lineTop, greaterThanOrEqualTo(composerBottom));
+    // With something to read above, the field and its buttons share one row.
+    expect(tester.getSize(find.byType(ChatComposer)).height, lessThan(72));
 
     // Still there while the owner types: not about the person's own health (Anthropic's rules
     // for products minors may use, docs/compliance/08 point 57).

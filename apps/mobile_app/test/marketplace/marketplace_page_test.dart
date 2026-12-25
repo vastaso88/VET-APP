@@ -3,8 +3,8 @@ import 'package:vet_app_mobile/shared/widgets/short_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vet_app_mobile/app/shell/home_shell_page.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
+import 'package:vet_app_mobile/features/location/presentation/home_address_dialog.dart';
 import 'package:vet_app_mobile/features/marketplace/data/listing_radius_store.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
@@ -260,11 +260,15 @@ void main() {
     // Nothing to measure from: the distances are not there, rather than pale.
     expect(find.widgetWithText(ChoiceChip, '10 km'), findsNothing);
 
-    // The button leads straight to Impostazioni → Località.
-    HomeShellNavigation.consumeLocationScroll();
-    await tester.tap(find.byKey(const ValueKey('marketplace-set-location')));
+    // The button asks for the address here, over the page (col-est-navigazione,
+    // 24 Dec: it used to jump to Impostazioni and leave the owner there).
     expect(find.widgetWithText(FilledButton, 'Imposta la posizione'), findsOneWidget);
-    expect(HomeShellNavigation.consumeLocationScroll(), isTrue);
+    await tester.tap(find.byKey(const ValueKey('marketplace-set-location')));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeAddressDialog), findsOneWidget);
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MarketplacePage), findsOneWidget);
   });
 
   for (final size in const [Size(390, 844), Size(320, 568)]) {

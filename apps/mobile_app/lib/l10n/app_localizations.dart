@@ -236,6 +236,30 @@ abstract class AppLocalizations {
   /// **'Continua'**
   String get commonContinue;
 
+  /// No description provided for @commonExample.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. {value}'**
+  String commonExample(String value);
+
+  /// No description provided for @unsavedLeaveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscire senza salvare?'**
+  String get unsavedLeaveTitle;
+
+  /// No description provided for @unsavedLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci'**
+  String get unsavedLeave;
+
+  /// No description provided for @unsavedStay.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta'**
+  String get unsavedStay;
+
   /// No description provided for @commonShare.
   ///
   /// In it, this message translates to:
@@ -3497,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsEditFormTitle.
   ///
   /// In it, this message translates to:
-  /// **'Bozza profilo'**
+  /// **'Profilo'**
   String get petsEditFormTitle;
 
   /// No description provided for @petsEditSubmit.
@@ -3617,7 +3641,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsFormNameHint.
   ///
   /// In it, this message translates to:
-  /// **'Moka'**
+  /// **'Es. Moka'**
   String get petsFormNameHint;
 
   /// No description provided for @petsFormNameError.
@@ -6284,6 +6308,30 @@ abstract class AppLocalizations {
   /// **'Scegli il periodo'**
   String get eventsPickDatesHelp;
 
+  /// No description provided for @eventsPeriodToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get eventsPeriodToday;
+
+  /// No description provided for @eventsPeriodWeekend.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo fine settimana'**
+  String get eventsPeriodWeekend;
+
+  /// No description provided for @eventsPeriodMonth.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo mese'**
+  String get eventsPeriodMonth;
+
+  /// No description provided for @eventsPeriodCustom.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli le date'**
+  String get eventsPeriodCustom;
+
   /// No description provided for @eventsPickDatesSave.
   ///
   /// In it, this message translates to:
@@ -6773,14 +6821,8 @@ abstract class AppLocalizations {
   /// No description provided for @localEventsNoLocationBody.
   ///
   /// In it, this message translates to:
-  /// **'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure indica la tua residenza in Impostazioni → Località.'**
+  /// **'Per mostrarti cosa c\'è attorno a te serve la tua posizione. Consenti l\'accesso alla posizione oppure scegli un indirizzo.'**
   String get localEventsNoLocationBody;
-
-  /// No description provided for @localEventsOpenSettings.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri Impostazioni'**
-  String get localEventsOpenSettings;
 
   /// No description provided for @localEventsSearchingRadius.
   ///
@@ -7153,6 +7195,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Per quale animale?'**
   String get remindersChoosePet;
+
+  /// No description provided for @remindersChoosePetForNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo promemoria: per chi?'**
+  String get remindersChoosePetForNew;
 
   /// No description provided for @remindersNeedPetFirst.
   ///
@@ -7733,8 +7781,32 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionLayout.
   ///
   /// In it, this message translates to:
-  /// **'Layout'**
+  /// **'Aspetto'**
   String get settingsSectionLayout;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemePhone.
+  ///
+  /// In it, this message translates to:
+  /// **'Come il telefono'**
+  String get settingsThemePhone;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get settingsThemeDark;
 
   /// No description provided for @settingsLayoutWeeksTitle.
   ///
@@ -7931,7 +8003,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsConsentAccepted.
   ///
   /// In it, this message translates to:
-  /// **'Accettati v{version} il {date}'**
+  /// **'Accettati {version} il {date}'**
   String settingsConsentAccepted(String version, String date);
 
   /// No description provided for @settingsConsentToConfirm.
@@ -8054,35 +8126,29 @@ abstract class AppLocalizations {
   /// **'Non trovo questo indirizzo. Controlla i dati e riprova.'**
   String get settingsHomeAddressNotFound;
 
+  /// No description provided for @settingsHomeAddressUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora non riesco a cercare. Riprova tra poco.'**
+  String get settingsHomeAddressUnavailable;
+
   /// No description provided for @settingsHomeAddressOrType.
   ///
   /// In it, this message translates to:
-  /// **'Oppure scrivi l\'indirizzo:'**
+  /// **'Oppure scrivi, basta la città:'**
   String get settingsHomeAddressOrType;
 
   /// No description provided for @settingsHomeAddressStreet.
   ///
   /// In it, this message translates to:
-  /// **'Indirizzo'**
+  /// **'Indirizzo (facoltativo)'**
   String get settingsHomeAddressStreet;
-
-  /// No description provided for @settingsHomeAddressStreetRequired.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci l\'indirizzo'**
-  String get settingsHomeAddressStreetRequired;
 
   /// No description provided for @settingsHomeAddressPostalCode.
   ///
   /// In it, this message translates to:
-  /// **'CAP'**
+  /// **'CAP (facoltativo)'**
   String get settingsHomeAddressPostalCode;
-
-  /// No description provided for @settingsHomeAddressPostalCodeRequired.
-  ///
-  /// In it, this message translates to:
-  /// **'Inserisci il CAP'**
-  String get settingsHomeAddressPostalCodeRequired;
 
   /// No description provided for @settingsHomeAddressCity.
   ///

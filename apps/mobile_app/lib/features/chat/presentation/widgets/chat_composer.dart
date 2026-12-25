@@ -34,6 +34,7 @@ class ChatComposer extends StatefulWidget {
     this.allowEmptySend = false,
     this.draftKey,
     this.controller,
+    this.oneRow = false,
   });
 
   final String hintText;
@@ -69,6 +70,9 @@ class ChatComposer extends StatefulWidget {
   /// questions of an empty chat); the page then disposes it.
   final TextEditingController? controller;
 
+  /// The field and its buttons on one row also with the keyboard closed.
+  final bool oneRow;
+
   static String get listeningText => appL10n.chatListeningText;
   static String get transcribingText => appL10n.chatTranscribingText;
   static String get editingLabel => appL10n.chatEditingLabel;
@@ -80,6 +84,11 @@ class ChatComposer extends StatefulWidget {
 class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderStateMixin {
   late final TextEditingController _controller = widget.controller ?? TextEditingController();
   final FocusNode _focusNode = FocusNode();
+
+  /// The field moves into the row of the buttons when the keyboard opens: with a key it stays the
+  /// same field. Rebuilt as a new one it closed the keyboard that had just opened, and nobody
+  /// could write (seen on the emulator, 25 Dec).
+  final GlobalKey _fieldKey = GlobalKey();
 
   /// Drives the pulsing dot and stop button while listening (build 28: it
   /// was not clear the microphone was listening).
@@ -224,7 +233,7 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
 
     // Keyboard open: the room under the list is short, so the field and its buttons share
     // one row (the field still grows as the owner writes).
-    final compact = ChatCompactScope.of(context);
+    final compact = widget.oneRow || ChatCompactScope.of(context);
 
     final addButton = _ComposerIconButton(
                 icon: Icons.add_rounded,
@@ -237,6 +246,7 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
             child: ListenableBuilder(
               listenable: LayoutSettingsStore.instance,
               builder: (context, _) => TextField(
+                key: _fieldKey,
                 controller: _controller,
                 focusNode: _focusNode,
                 inputFormatters: [LengthLimitingTextInputFormatter(chatMaxMessageLength)],
@@ -262,7 +272,6 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                   filled: false,
                   isCollapsed: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  hintStyle: TextStyle(color: AppColors.mutedText),
                 ),
               ),
             ),

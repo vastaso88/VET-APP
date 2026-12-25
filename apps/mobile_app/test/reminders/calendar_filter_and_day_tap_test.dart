@@ -10,6 +10,7 @@ import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/pet_filter_bar.dart';
+import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/l10n/date_formats.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/formatters/date_input_formatter.dart';
@@ -114,7 +115,7 @@ Finder _chip(DateTime day) => find.byWidgetPredicate((w) => w is HomeDayChip && 
 Finder _pill(String name) =>
     find.descendant(of: find.byType(PetFilterBar), matching: find.text(name));
 int _marks(WidgetTester tester, DateTime day) =>
-    tester.widget<HomeDayChip>(_chip(day)).markers.length;
+    tester.widget<HomeDayChip>(_chip(day)).shown.markers.length;
 
 /// The new-reminder page is open, for [pet], on [day].
 void _expectForm(WidgetTester tester, PetProfile pet, DateTime day) {
@@ -147,6 +148,8 @@ void main() {
         {List<ReminderEntry>? reminders, int hour = 12}) async {
       tall(tester);
       _seedPets(pets);
+      // The days ahead are there on a Saturday too.
+      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown: 2));
       await tester.pumpWidget(_app(Scaffold(
         body: HomeDashboardPage(
           petNewsRepository: _NoNews(),
@@ -299,6 +302,44 @@ void main() {
       expect(find.byType(ReminderCreatePage), findsNothing);
       await _tap(tester, find.text('Controllo'));
       expect(find.byType(ReminderDetailPage), findsOneWidget);
+    });
+
+    testWidgets('a repeating one is on all its days of the month, a course on all of its own',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final first = DateTime(month.year, month.month, 3);
+      await tester.runAsync(() async {
+        await RemindersRepository().saveReminder(ReminderEntry(
+          id: 'tap-weekly',
+          petName: _lilla.name,
+          petId: _lilla.id,
+          title: 'Pesata',
+          kind: EventKind.recurring,
+          dueAt: first,
+          allDay: true,
+          intervalUnit: IntervalUnit.days,
+          intervalValue: 7,
+        ));
+        await RemindersRepository().saveReminder(ReminderEntry(
+          id: 'tap-course',
+          petName: _lilla.name,
+          petId: _lilla.id,
+          title: 'Gocce',
+          kind: EventKind.course,
+          dueAt: DateTime(month.year, month.month, 11),
+          allDay: true,
+          courseDurationDays: 3,
+        ));
+      });
+      await pumpMonth(tester, [_lilla], day: empty, petId: _lilla.id);
+      for (final day in [3, 10, 17, 24]) {
+        expect(find.bySemanticsLabel('$day, 1 promemoria: Ricorrente Lilla'), findsOneWidget);
+      }
+      for (final day in [11, 12, 13]) {
+        expect(find.bySemanticsLabel('$day, 1 promemoria: Ciclo Lilla'), findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('reminder-kinds')), findsOneWidget);
+      handle.dispose();
     });
 
     testWidgets('an empty day already gone only says so', (tester) async {

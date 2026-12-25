@@ -3,16 +3,48 @@ notizie se non per cani, gatti»). The headlines are made up."""
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
 from packages.core.application.services.get_pet_news import GetPetNewsService, classify_entries
 from packages.core.domain.pet_news.models import PetNewsEntry, PetNewsSnapshot, RawNewsEntry
-from packages.core.domain.pet_news.relevance import categories_for, is_blocked
+from packages.core.domain.pet_news.relevance import (
+    categories_for,
+    is_blocked,
+    is_for_all_animals,
+)
 from packages.infrastructure.persistence.in_memory_pet_news import InMemoryPetNewsCacheRepository
 
 NOW = datetime(2026, 12, 24, 12, tzinfo=UTC)
+CASES = json.loads(
+    (Path(__file__).parents[1] / "fixtures" / "pet_news_general_cases.json").read_text("utf-8")
+)
+
+
+@pytest.mark.parametrize("title", CASES["general"])
+def test_shared_cases_for_every_owner(title: str) -> None:
+    assert is_for_all_animals(title)
+    assert "Generale" in categories_for(title)
+
+
+@pytest.mark.parametrize("title", CASES["not_general"])
+def test_shared_cases_not_for_every_owner(title: str) -> None:
+    assert not is_for_all_animals(title)
+
+
+@pytest.mark.parametrize(("title", "summary"), CASES["general_press_out"])
+def test_a_paper_on_everything_passes_only_animals_at_home(title: str, summary: str) -> None:
+    assert categories_for(title, summary, general_press=True) == []
+
+
+@pytest.mark.parametrize(("title", "summary", "expected"), CASES["general_press_in"])
+def test_a_paper_on_everything_keeps_what_owners_need(
+    title: str, summary: str, expected: list[str]
+) -> None:
+    assert categories_for(title, summary, general_press=True) == expected
 
 
 @pytest.mark.parametrize(

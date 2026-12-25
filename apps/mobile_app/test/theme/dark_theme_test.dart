@@ -171,7 +171,9 @@ void main() {
     expect(scheme.inverseSurface, p.text);
     expect(scheme.onInverseSurface, p.background);
     expect(AppTheme.dark().scaffoldBackgroundColor, p.background);
-    expect(AppTheme.dark().textTheme.bodyLarge!.color, p.secondaryText);
+    expect(AppTheme.dark().textTheme.bodyMedium!.color, p.secondaryText);
+    // What is written in a field: full colour, unlike its example.
+    expect(AppTheme.dark().textTheme.bodyLarge!.color, p.text);
     // Built while the dark palette is in use, the light theme is still light.
     AppColors.use(AppPalette.dark);
     expect(AppTheme.light().textTheme.displayLarge!.color, AppPalette.light.text);

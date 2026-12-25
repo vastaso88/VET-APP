@@ -25,6 +25,8 @@ class PetSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      // As wide as the page also when what is inside is short.
+      width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

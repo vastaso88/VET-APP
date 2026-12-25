@@ -101,7 +101,8 @@ class PickerField extends StatelessWidget {
                     child: Text(
                       text,
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: placeholder ? AppColors.mutedText : AppColors.text,
+                        color: placeholder ? AppHintColors.current : AppColors.text,
+                        fontStyle: placeholder ? FontStyle.italic : null,
                       ),
                     ),
                   ),
