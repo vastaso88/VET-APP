@@ -123,6 +123,31 @@ void main() {
     expect(record.subtype, 'blood');
   });
 
+  // Collaudo giro 54: «Quando è successo» took a day still to come.
+  testWidgets('a day in the future is refused, today is not', (tester) async {
+    final reminder = _reminder('sheet-future', category: ReminderCategory.vaccine);
+    await RemindersRepository().saveReminder(reminder);
+    await _open(tester, reminder);
+
+    String day(DateTime date) =>
+        '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    final tomorrow = day(DateTime(_now.year, _now.month, _now.day + 1));
+    await tester.enterText(find.widgetWithText(TextField, '20/10/2026'), tomorrow);
+    await tester.pump();
+    await tester.ensureVisible(find.text('Sì, registra'));
+    await tester.tap(find.text('Sì, registra'));
+    await tester.pumpAndSettle();
+    expect(find.text('La data non può essere nel futuro.'), findsOneWidget);
+    expect(_recordsOf('sheet-future'), isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextField, tomorrow), day(_now));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Sì, registra'));
+    await tester.tap(find.text('Sì, registra'));
+    await tester.pumpAndSettle();
+    expect(_recordsOf('sheet-future').single.eventDate, DateTime(_now.year, _now.month, _now.day));
+  });
+
   testWidgets('"Non fatto" creates no entry', (tester) async {
     final reminder = _reminder('sheet-no', category: ReminderCategory.vaccine);
     await RemindersRepository().saveReminder(reminder);

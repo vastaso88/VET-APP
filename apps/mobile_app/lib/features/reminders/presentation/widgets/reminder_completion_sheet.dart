@@ -251,12 +251,13 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   }
 
   Future<void> _pickDate() async {
-    final current = parseStrictDate(_date.text) ?? DateTime.now();
+    final today = widget.now();
+    final typed = parseStrictDate(_date.text) ?? today;
     final picked = await showDatePicker(
       context: context,
-      initialDate: current,
+      initialDate: typed.isAfter(today) ? today : typed,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: today,
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) {
@@ -269,9 +270,17 @@ class _CompletionSheetState extends State<_CompletionSheet> {
 
   void _confirm() {
     final date = parseStrictDate(_date.text.trim());
-    if (_category.isClinical && date == null) {
-      setState(() => _dateError = context.l10n.remindersDateInvalid);
-      return;
+    if (_category.isClinical) {
+      final error = date == null
+          ? context.l10n.remindersDateInvalid
+          // It has happened: never a day still to come.
+          : date.isAfter(widget.now())
+              ? context.l10n.monitoringErrorDateFuture
+              : null;
+      if (error != null) {
+        setState(() => _dateError = error);
+        return;
+      }
     }
     popOnce(
       context,
