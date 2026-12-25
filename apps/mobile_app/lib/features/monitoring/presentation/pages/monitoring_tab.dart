@@ -325,7 +325,10 @@ class _MonitoringTabState extends State<MonitoringTab> {
       if (reference != null) l10n.monitoringGrowthLegend,
     ];
 
+    // It scrolls with the page of the animal.
     return ListView(
+      shrinkWrap: true,
+      primary: false,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         FilledButton.icon(

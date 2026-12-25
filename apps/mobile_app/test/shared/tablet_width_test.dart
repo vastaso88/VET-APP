@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vet_app_mobile/design_system/island/island_landscape.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/change_password_page.dart';
 import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
 import 'package:vet_app_mobile/features/events/presentation/pages/submit_event_page.dart';
@@ -14,6 +15,7 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_edit_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_collapsing_header.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
@@ -66,7 +68,9 @@ void main() {
         expect(rect.left, greaterThanOrEqualTo(84), reason: '${element.widget}');
         expect(rect.right, lessThanOrEqualTo(684), reason: '${element.widget}');
       }
-      expect(tester.getSize(find.byType(PageHeader).first).width, 768);
+      final folding = find.byType(PetCollapsingHeader).evaluate().isNotEmpty;
+      final across = folding ? find.byType(IslandWave) : find.byType(PageHeader);
+      expect(tester.getSize(across.first).width, 768);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));

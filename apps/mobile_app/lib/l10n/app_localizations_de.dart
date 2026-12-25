@@ -123,13 +123,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Dienst antwortet langsam. Einen Moment noch.';
 
   @override
-  String get authLoginSuccessTitle => 'Angemeldet';
-
-  @override
-  String get authLoginSuccessMessage =>
-      'Die Sitzung ist bereit. Sie werden zur Hauptansicht weitergeleitet.';
-
-  @override
   String get authLoginFailureTitle => 'Anmeldung fehlgeschlagen';
 
   @override
@@ -1945,6 +1938,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get splashMessageUnderstand => 'Verstehen heißt lieb haben.';
+
+  @override
+  String get splashMessageWalks =>
+      'Zeichnen Sie Ihre Spaziergänge mit Ihrem Hund auf!';
+
+  @override
+  String get splashMessageVet =>
+      'Warum macht es das? Fragen Sie den Assistenten, jederzeit';
+
+  @override
+  String get splashMessageReminders =>
+      'Nie wieder einen Termin vergessen: Erinnerungen und Kalender';
+
+  @override
+  String get splashMessageRecords => 'Halten Sie Befunde immer griffbereit';
+
+  @override
+  String get splashMessageNearby =>
+      'Entdecken Sie tierfreundliche Angebote in Ihrer Nähe';
+
+  @override
+  String get splashMessageNews => 'Verfolgen Sie Neuigkeiten aus der Tierwelt';
+
+  @override
+  String get splashMessageProfiles =>
+      'Ein Profil für jeden Freund auf vier Pfoten (oder mit Flossen!)';
+
+  @override
+  String get splashMessageHealthBook =>
+      'Befunde und Impfungen immer dabei, ohne lose Zettel';
+
+  @override
+  String get splashMessageDuties =>
+      'Mikrochip, Leine, Reisen: Ihre Pflichten einfach erklärt';
+
+  @override
+  String get splashMessageVaccines =>
+      'Impfungen, Entwurmung, Tierarztbesuche: Wir erinnern Sie daran';
+
+  @override
+  String get splashMessageSpecies =>
+      'Hund, Katze, Kaninchen, Papagei oder Goldfisch: Hier ist Platz für alle';
 
   @override
   String get sharedGuestName => 'Gast';
@@ -5982,9 +6017,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get petsDataWeightLabel => 'Gewicht';
-
-  @override
-  String get petsDataSummarySterilized => 'kastriert/sterilisiert';
 
   @override
   String get petsDetailTabMonitoring => 'Monitoring';

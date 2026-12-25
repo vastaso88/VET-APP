@@ -123,13 +123,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le service répond lentement. Encore un instant.';
 
   @override
-  String get authLoginSuccessTitle => 'Connexion réussie';
-
-  @override
-  String get authLoginSuccessMessage =>
-      'La session est prête. Je vous emmène à l\'écran principal.';
-
-  @override
   String get authLoginFailureTitle => 'Échec de la connexion';
 
   @override
@@ -1951,6 +1944,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get splashMessageUnderstand => 'Comprendre, c\'est aimer.';
+
+  @override
+  String get splashMessageWalks =>
+      'Enregistrez vos promenades avec votre chien !';
+
+  @override
+  String get splashMessageVet =>
+      'Pourquoi fait-il cela ? Demandez à l\'assistant, à toute heure';
+
+  @override
+  String get splashMessageReminders =>
+      'N\'oubliez plus aucune échéance : rappels et calendrier';
+
+  @override
+  String get splashMessageRecords =>
+      'Gardez vos comptes rendus toujours à portée de main';
+
+  @override
+  String get splashMessageNearby =>
+      'Découvrez les lieux accueillants pour les animaux près de chez vous';
+
+  @override
+  String get splashMessageNews => 'Suivez l\'actualité du monde animal';
+
+  @override
+  String get splashMessageProfiles =>
+      'Un profil pour chaque ami à quatre pattes (ou à nageoires !)';
+
+  @override
+  String get splashMessageHealthBook =>
+      'Comptes rendus et vaccins toujours avec vous, sans papiers éparpillés';
+
+  @override
+  String get splashMessageDuties =>
+      'Puce électronique, laisse, voyages : vos obligations expliquées simplement';
+
+  @override
+  String get splashMessageVaccines =>
+      'Vaccins, vermifuges, visites : on se charge de vous les rappeler';
+
+  @override
+  String get splashMessageSpecies =>
+      'Chien, chat, lapin, perroquet ou poisson rouge : il y a de la place pour tous';
 
   @override
   String get sharedGuestName => 'Invité';
@@ -5988,9 +6024,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get petsDataWeightLabel => 'Poids';
-
-  @override
-  String get petsDataSummarySterilized => 'stérilisé';
 
   @override
   String get petsDetailTabMonitoring => 'Suivi';

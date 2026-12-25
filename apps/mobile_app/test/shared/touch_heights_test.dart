@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_data_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_form_fields.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_page_parts.dart';
 import 'package:vet_app_mobile/shared/widgets/pill_row.dart';
@@ -19,20 +20,16 @@ void main() {
     PetDemoStore.instance.reset();
   });
 
-  testWidgets('«Dati animale» on the page of an animal', (tester) async {
+  testWidgets('the animal in the bar of its page opens its data', (tester) async {
     final handle = tester.ensureSemantics();
     setPhone(tester, const Size(320, 568));
-    await tester.pumpWidget(phoneApp(Scaffold(
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: PetDataSummaryRow(pet: samplePets.first),
-      ),
-    )));
-    final row = tester.getRect(find.byType(PetDataSummaryRow));
-    expect(row.height, greaterThanOrEqualTo(48));
-    expect(tester.getSemantics(find.textContaining('Dati animale')).rect.height,
-        greaterThanOrEqualTo(48));
-    await tester.tapAt(Offset(row.center.dx, row.bottom - 1));
+    await tester.pumpWidget(phoneApp(PetDetailPage(pet: samplePets.first)));
+    await tester.pump(const Duration(milliseconds: 100));
+    final animal = find.bySemanticsLabel('Dati animale');
+    final area = tester.getRect(animal);
+    expect(area.shortestSide, greaterThanOrEqualTo(48));
+    expect(tester.getSemantics(animal).rect.shortestSide, greaterThanOrEqualTo(48));
+    await tester.tapAt(Offset(area.center.dx, area.bottom - 1));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

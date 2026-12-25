@@ -123,13 +123,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El servicio responde despacio. Un momento más.';
 
   @override
-  String get authLoginSuccessTitle => 'Sesión iniciada';
-
-  @override
-  String get authLoginSuccessMessage =>
-      'Tu sesión está lista. Abriendo la app.';
-
-  @override
   String get authLoginFailureTitle => 'No se pudo iniciar sesión';
 
   @override
@@ -1933,6 +1926,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get splashMessageUnderstand => 'Entender es querer.';
+
+  @override
+  String get splashMessageWalks => '¡Registra los paseos con tu perro!';
+
+  @override
+  String get splashMessageVet =>
+      '¿Por qué lo hace? Pregúntaselo al asistente, a cualquier hora';
+
+  @override
+  String get splashMessageReminders =>
+      'No olvides un vencimiento: recordatorios y calendario';
+
+  @override
+  String get splashMessageRecords => 'Ten los informes siempre a mano';
+
+  @override
+  String get splashMessageNearby =>
+      'Descubre actividades cercanas para mascotas';
+
+  @override
+  String get splashMessageNews => 'Sigue las novedades del mundo animal';
+
+  @override
+  String get splashMessageProfiles =>
+      '¡Un perfil para cada amigo de cuatro patas (o con aletas)!';
+
+  @override
+  String get splashMessageHealthBook =>
+      'Informes y vacunas siempre contigo, sin papeles sueltos';
+
+  @override
+  String get splashMessageDuties =>
+      'Microchip, correa, viajes: tus deberes explicados con sencillez';
+
+  @override
+  String get splashMessageVaccines =>
+      'Vacunas, desparasitación y visitas: te las recordamos';
+
+  @override
+  String get splashMessageSpecies =>
+      'Perro, gato, conejo, loro o pez: aquí hay sitio para todos';
 
   @override
   String get sharedGuestName => 'Invitado';
@@ -5960,9 +5994,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get petsDataWeightLabel => 'Peso';
-
-  @override
-  String get petsDataSummarySterilized => 'esterilizado';
 
   @override
   String get petsDetailTabMonitoring => 'Seguimiento';
