@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -75,6 +76,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
 
   late Future<HomeCuriosities> _petNewsFuture;
 
+  /// The kinds of animal the stories were chosen for; null while they are not known.
+  Set<String>? _newsSpecies;
+
   /// False until the first read of the animals has ended, well or badly: before
   /// that an empty list does not mean "no animal".
   bool _petsChecked = false;
@@ -116,6 +120,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    PetDemoStore.changes.removeListener(_newsFollowPets);
     _midnight?.cancel();
     super.dispose();
   }
@@ -127,6 +132,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     _armMidnight();
     unawaited(_loadPets());
     _petNewsFuture = _loadPetNews();
+    PetDemoStore.changes.addListener(_newsFollowPets);
     // It tells the page when it has read them.
     unawaited(ReminderAnswersStore.instance.ensureLoaded());
   }
@@ -172,6 +178,19 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     });
   }
 
+  static Set<String> _ownedSpecies() =>
+      {for (final pet in PetDemoStore.instance.list()) pet.species};
+
+  /// The first dog added on this page: its stories, not those of the horse shown while
+  /// there was no animal (emulator, 25 Dec).
+  void _newsFollowPets() {
+    final chosenFor = _newsSpecies;
+    final owned = _ownedSpecies();
+    if (!mounted || chosenFor == null || setEquals(chosenFor, owned)) return;
+    _newsSpecies = owned;
+    _retryPetNews();
+  }
+
   Future<HomeCuriosities> _loadPetNewsUnguarded() async {
     // The pet list only orders the cards by species: it never holds the news up
     // for more than a few seconds (or fails them).
@@ -180,7 +199,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
           .ensureHydrated()
           .timeout(const Duration(seconds: 4));
     } catch (_) {}
-    final owned = {for (final pet in PetDemoStore.instance.list()) pet.species};
+    final owned = _newsSpecies = _ownedSpecies();
 
     // Every category comes from the one answer the repository keeps.
     final categories = {...owned, ...allPetNewsCategories}.toList(growable: false);

@@ -667,6 +667,19 @@ void main() {
       expect(find.byKey(const ValueKey('home-news-retry')), findsOneWidget);
     });
 
+    testWidgets('the first animal added here: its stories at once (emulator, 25 Dec)',
+        (tester) async {
+      _size(tester, _tall);
+      _seedPets([]);
+      await tester.pumpWidget(_home());
+      await _load(tester);
+      expect(find.text('Il gatto anziano che cambia abitudini'), findsNothing);
+
+      PetDemoStore.instance.upsert(_lilla);
+      await _load(tester);
+      expect(find.text('Il gatto anziano che cambia abitudini'), findsOneWidget);
+    });
+
     testWidgets('the reminders cannot be read: it says so and "Riprova" asks again', (tester) async {
       _size(tester, _tall);
       _seedPets([_lilla, _ciuffo]);
