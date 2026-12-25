@@ -474,6 +474,7 @@ void main(){
   final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
   final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
   final upcoming=_reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9));
+  final breakfast=_reminder('m1-done','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true);
   Widget homeState(List<ReminderEntry> reminders) => HomeDashboardPage(
     petNewsRepository: _NewsRepository(_news),
     remindersRepository: _Reminders(() async => reminders),
@@ -543,8 +544,8 @@ void main(){
         ('under',()=>const BillingPage(),null),
         ('splash',()=>SplashPage(restoreSignedIn:()=>Completer<bool>().future),null),
         ('quiet',()=>homeState([]),0),
-        ('done',()=>homeState([game.copyWith(isDone:true),brush.copyWith(isDone:true)]),0),
-        ('multi',()=>homeState([game,brush,_reminder('n1','Passeggiata',nina,visualDate)]),0),
+        ('done',()=>homeState([breakfast,game.copyWith(isDone:true),brush.copyWith(isDone:true)]),0),
+        ('multi',()=>homeState([breakfast,game,brush,_reminder('n1','Giro al parco',nina,DateTime(2026,12,22,19))]),0),
         ('empty',()=>homeState([]),0),
         ('agenda',()=>const RemindersListPage(),null),
         ('reminder',()=>ReminderDetailPage(reminder:game),null),
@@ -641,8 +642,8 @@ void main(){
         ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
         ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
-        ('compact',()=>homeState([game,brush,upcoming]),0),
-        ('illustrated',()=>homeState([game,brush,upcoming]),0), // roberto-only
+        ('compact',()=>homeState([breakfast,game,brush,upcoming]),0),
+        ('illustrated',()=>homeState([breakfast,game,brush,upcoming]),0), // roberto-only
         ('avatar',()=>PetPortraitPage(species:milo.species,breed:milo.breed,initialColor:milo.identityColor),null), // roberto-only
         ('article',()=>PetNewsArticlePage(item:_news['Gatto']!.first),null), // roberto-only
         ('licenses',()=>const SourcesLicencesPage(onlineAvailable:true),null), // roberto-only
@@ -814,6 +815,15 @@ void main(){
         for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
         expect(find.text(appL10n.billingTrialDialogTitle(8)),findsOneWidget);
         expect(prefix=='light'?find.byType(BottomSheet):find.byType(AlertDialog),findsOneWidget);
+      }
+      if (['quiet','done','compact','illustrated'].contains(id)) {
+        await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
+        await _tap(tester,find.widgetWithText(PopupMenuItem<String>,milo.name));
+        expect(find.descendant(of:find.byKey(const ValueKey('canvas-home-family-picker')),matching:find.text(milo.name)),findsOneWidget);
+      }
+      if(id=='done') {
+        expect(find.byKey(const ValueKey('home-completed-list')),findsOneWidget);
+        expect(find.text('Colazione'),findsOneWidget);
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
