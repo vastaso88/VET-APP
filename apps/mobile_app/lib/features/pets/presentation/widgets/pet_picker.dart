@@ -39,15 +39,11 @@ Future<PetProfile?> showPetPicker(BuildContext context, List<PetProfile> pets) {
                     children: [
                       Text(
                         pet.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.title.copyWith(fontSize: 15),
                       ),
                       // Two animals may have the same name.
                       Text(
                         petShortLine(pet),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySmall,
                       ),
                     ],

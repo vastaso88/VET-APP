@@ -4,17 +4,18 @@ import 'package:flutter/material.dart';
 
 /// The width of the longest word of [texts], as [style] shows them here.
 double widestWord(BuildContext context, Iterable<String> texts, TextStyle style) {
-  final whole = DefaultTextStyle.of(context).style.merge(style);
   return texts
       .expand((text) => text.split(RegExp(r'\s+')))
-      .map((word) => TextPainter.computeWidth(
-            text: TextSpan(text: word, style: whole),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-            maxLines: 1,
-          ))
+      .map((word) => _width(context, word, style))
       .fold<double>(0, math.max);
 }
+
+double _width(BuildContext context, String text, TextStyle style) => TextPainter.computeWidth(
+      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
 
 /// Chooses between two layouts by the words: [builder] is told whether every word
 /// of [texts] fits whole in [room], given the width there is. Large text, a narrow
@@ -53,6 +54,7 @@ class WordsFitBuilder extends StatelessWidget {
 
 /// A title with no word cut in two: when the longest does not fit on a line, the
 /// text gets as much smaller as it needs, and no more (never under [_smallest]).
+/// With one line ([maxLines]) it is the whole text that must fit.
 class WholeWordsText extends StatelessWidget {
   const WholeWordsText(this.text, {super.key, required this.style, this.maxLines});
 
@@ -70,7 +72,9 @@ class WholeWordsText extends StatelessWidget {
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final scaler = MediaQuery.textScalerOf(context);
-          final widest = widestWord(context, [text], style);
+          final widest = maxLines == 1
+              ? _width(context, text, style)
+              : widestWord(context, [text], style);
           final fits = widest <= constraints.maxWidth;
           final size = style.fontSize!;
           return Text(

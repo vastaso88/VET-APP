@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -35,9 +36,11 @@ class PetSexField extends FormField<String> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FieldLabel(context.l10n.petsFormSexLabel),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<String>(
+                _WholeWordsSegments(
+                  labels: labels.values,
+                  builder: (direction, style) => SegmentedButton<String>(
+                    direction: direction,
+                    style: style,
                     emptySelectionAllowed: true,
                     showSelectedIcon: false,
                     segments: [
@@ -66,6 +69,40 @@ class PetSexField extends FormField<String> {
             );
           },
         );
+}
+
+/// The choices of a segmented control side by side, or one under the other when a
+/// word would be cut in two (large text, a narrow phone, a longer language).
+class _WholeWordsSegments extends StatelessWidget {
+  const _WholeWordsSegments({required this.labels, required this.builder});
+
+  final Iterable<String> labels;
+  final Widget Function(Axis direction, ButtonStyle? style) builder;
+
+  /// What a segment leaves on the two sides of its name (Material's own).
+  static const _margins = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700);
+    return SizedBox(
+      width: double.infinity,
+      child: WordsFitBuilder(
+        texts: [for (final label in labels) (label, style)],
+        room: (width) => width / labels.length - _margins,
+        builder: (context, fits) => fits
+            ? builder(Axis.horizontal, null)
+            : builder(
+                Axis.vertical,
+                SegmentedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.large),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
 }
 
 /// One chip per species, each with its figure (the one the pet's avatar falls
@@ -207,9 +244,11 @@ class PetTwoWayToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<bool>(
+    return _WholeWordsSegments(
+      labels: [firstLabel, secondLabel],
+      builder: (direction, style) => SegmentedButton<bool>(
+        direction: direction,
+        style: style,
         showSelectedIcon: false,
         segments: [
           ButtonSegment(value: false, label: Text(firstLabel)),
