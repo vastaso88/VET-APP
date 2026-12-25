@@ -45,7 +45,7 @@ class DidYouKnowSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final source = card.source;
-    final small = AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.4);
+    final small = AppTextStyles.bodySmall.copyWith(height: 1.4);
     return SafeArea(
       top: false,
       child: SingleChildScrollView(

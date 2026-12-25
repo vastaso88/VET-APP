@@ -65,7 +65,6 @@ class DidYouKnowTile extends StatelessWidget {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: AppTextStyles.bodySmall.copyWith(
-          fontSize: 13,
           height: 1.35,
           color: AppColors.text,
         ),
@@ -139,7 +138,6 @@ class DidYouKnowLabel extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppTextStyles.bodySmall.copyWith(
-          fontSize: 13,
           height: 1.3,
           fontWeight: FontWeight.w700,
           color: AppColors.infoStrong,
