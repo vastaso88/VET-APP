@@ -32,6 +32,7 @@ import '../../../dog_walks/presentation/widgets/walk_mini_map.dart';
 import '../../../medical_records/data/medical_records_repository.dart';
 import '../../../medical_records/presentation/pet_medical_records_tab.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
+import '../../../monitoring/data/weight_measurements_repository.dart';
 import '../../../monitoring/domain/weight_units.dart';
 import '../../domain/pet_details.dart';
 import '../../../monitoring/presentation/pages/monitoring_tab.dart';
@@ -64,11 +65,15 @@ class PetDetailPage extends StatefulWidget {
     this.initialTab = 0,
     this.remindersRepository,
     this.recordsRepository,
+    this.measurementsRepository,
+    this.monitoringNow,
   });
 
   final PetProfile? pet;
   final RemindersRepository? remindersRepository;
   final MedicalRecordsRepository? recordsRepository;
+  final WeightMeasurementsRepository? measurementsRepository;
+  final DateTime Function()? monitoringNow;
 
   /// Which card opens first (reminders, chat, records...): used when the page
   /// is restored after the app was killed in the background.
@@ -161,6 +166,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
           : _PetDetailContent(
               pet: pet,
               recordsRepository: _recordsRepository,
+              measurementsRepository: widget.measurementsRepository,
+              monitoringNow: widget.monitoringNow,
               remindersRepository: _remindersRepository,
               walksRepository: _walksRepository,
               initialTab: _openTab,
@@ -210,6 +217,8 @@ class _PetDetailContent extends StatefulWidget {
     required this.recordsRepository,
     required this.remindersRepository,
     required this.walksRepository,
+    this.measurementsRepository,
+    this.monitoringNow,
     this.initialTab = 0,
     this.onTabChanged,
   });
@@ -218,6 +227,8 @@ class _PetDetailContent extends StatefulWidget {
   final MedicalRecordsRepository recordsRepository;
   final RemindersRepository remindersRepository;
   final DogWalksRepository walksRepository;
+  final WeightMeasurementsRepository? measurementsRepository;
+  final DateTime Function()? monitoringNow;
   final int initialTab;
   final ValueChanged<int>? onTabChanged;
 
@@ -344,7 +355,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
         _RemindersTab(pet: widget.pet, repository: widget.remindersRepository),
         _ChatTab(pet: widget.pet),
         PetMedicalRecordsTab(pet: widget.pet, repository: widget.recordsRepository),
-        if (_showsMonitoring) MonitoringTab(pet: widget.pet),
+        if (_showsMonitoring) MonitoringTab(pet: widget.pet, repository: widget.measurementsRepository, now: widget.monitoringNow),
         if (_showsWalks) _WalksTab(pet: widget.pet, repository: widget.walksRepository),
       ],
     );
