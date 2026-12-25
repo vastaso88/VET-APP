@@ -174,6 +174,33 @@ void main() {
     });
   });
 
+  test('an old server and any owner: a general story is always on the Home', () async {
+    final news = repository(_oldAnswer);
+    final pools = {
+      for (final category in allPetNewsCategories)
+        category: await news.fetchForSpecies(category, limit: petNewsPoolLimitPerCategory),
+    };
+    for (final owned in [
+      <String>[],
+      ['Uccello'],
+      ['Cane'],
+      ['Cane', 'Gatto', 'Piccoli mammiferi'],
+      ['Cane', 'Gatto', 'Piccoli mammiferi', 'Uccello', 'Pesce'],
+    ]) {
+      final shown = selectHomeNewsSlots(
+        nonGenericCategories: homeNewsCategories(
+          owned: owned,
+          poolByCategory: pools,
+          today: DateTime(2026, 12, 24),
+        ),
+        poolByCategory: pools,
+      );
+      expect(shown.any((item) => item.species == petNewsGeneralCategory), isTrue,
+          reason: '$owned');
+      expect({for (final item in shown) item.sourceUrl}, hasLength(shown.length));
+    }
+  });
+
   group('the News page', () {
     Future<void> open(WidgetTester tester, Object answer) async {
       tester.view.physicalSize = const Size(1200, 3000);
@@ -200,6 +227,17 @@ void main() {
       expect(find.byKey(const ValueKey('news-general-title')), findsNothing);
       final cards = tester.widgetList<PetNewsCard>(find.byType(PetNewsCard));
       expect(cards.where((c) => c.item.species == petNewsGeneralCategory), hasLength(2));
+    });
+
+    testWidgets('«Generale» comes right after «Tutti», and shows its stories', (tester) async {
+      await open(tester, _oldAnswer);
+      final chip = find.text('Generale').first;
+      double left(Finder finder) => tester.getTopLeft(finder.first).dx;
+      expect(left(chip), greaterThan(left(find.text('Tutti'))));
+      expect(left(chip), lessThan(left(find.text('Cane'))));
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(links(tester).toSet(), {'https://example.com/botti', 'https://example.com/cucciolo'});
     });
 
     testWidgets('a species without stories: those for every animal, under their title',

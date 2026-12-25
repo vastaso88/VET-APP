@@ -104,6 +104,11 @@ PAUSED_HOSTS: dict[str, tuple[str, date | None]] = {
         "HTTP 403 su robots.txt il 24/12/2026; riprova manuale dal 23/01/2027",
         None,
     ),
+    # 429 at its second request on 25/12/2026 (search for news sources).
+    "www.efsa.europa.eu": (
+        "HTTP 429 su tdmrep.json il 25/12/2026; riprova manuale dal 24/01/2027",
+        None,
+    ),
 }
 
 

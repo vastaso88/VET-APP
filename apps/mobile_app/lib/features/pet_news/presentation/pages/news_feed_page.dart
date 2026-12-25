@@ -32,7 +32,11 @@ class NewsFeedPage extends StatefulWidget {
 }
 
 class _NewsFeedPageState extends State<NewsFeedPage> {
-  static const _categories = allPetNewsCategories;
+  /// «Generale» first, right after «Tutti»: it is for every owner (owner, 24/12/2026).
+  static final _categories = [
+    petNewsGeneralCategory,
+    ...allPetNewsCategories.where((category) => category != petNewsGeneralCategory),
+  ];
   static const _cardsPerRefresh = 6;
 
   /// Fewer than these on a species, and the stories for every animal follow.
@@ -278,7 +282,12 @@ class _CategoryChip extends StatelessWidget {
     return MinTapTarget(
       onTap: onTap,
       child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
+      // «Generale» stands out from the species: it is for every owner.
+      color: selected
+          ? AppColors.primary
+          : isGenerale
+              ? AppColors.primarySoft
+              : AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -287,7 +296,9 @@ class _CategoryChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+            border: Border.all(
+              color: selected || isGenerale ? AppColors.primary : AppColors.borderStrong,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

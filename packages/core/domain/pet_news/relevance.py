@@ -73,7 +73,8 @@ BLOCKED_KEYWORDS: tuple[str, ...] = (
 _IDIOMS = re.compile(
     r"\b(?:cavall[oi] di (?:battaglia|troia|ritorno)|cavalli vapore|"
     r"a cavallo (?:di|del\w*|tra|fra)|ruota del criceto|"
-    r"(?:a|come un) pappagallo|caccia al tesoro)\b"
+    r"(?:a|come un) pappagallo|caccia al tesoro|gatt[oi] delle nevi|cani sciolti|freddo cane|"
+    r"mondo cane)\b"
 )
 
 # Words that say "this is about animals kept at home / their care". Needed
@@ -283,6 +284,50 @@ _ALL_PETS = _words(
     r"tutti gli animali",
     r"(?:nostri|vostri|tuoi) animali",
 )
+# What only the owners of an animal need, whatever the species: no other word is asked.
+_OWNERS = _words(
+    r"(?:proprietari\w*|padron[ei]) (?:di|d'|degli|dei|del) ?(?:un )?(?:animal[ei]|pet)",
+    r"(?:chi|per chi) (?:ha|vive con) (?:un animale|animali|un pet)",
+    # not alone: «aziende pet-friendly» is a company's own news
+    r"(?:hotel|alberg[ohi]+|spiagg[ei]a?|ristorant[ei]|vacanz[ae]|viagg[io]+|locali)"
+    r" pet[- ]friendly",
+    r"pet[- ]sitter",
+    r"(?:cibo|alimenti|mangim[ei]) per (?:gli )?animali (?:domestici|da compagnia|di casa)",
+    r"cibo per animali",
+    r"(?:spese|visite|cure|fatture|farmacie) veterinarie",
+    r"(?:detrazion[ei]|bonus|spesa|farmac[oi]) veterinari[aeo]?",
+    r"(?:bonus|assicurazion[ei]|polizz[ae]) (?:per )?(?:gli )?(?:animali|pet)",
+    r"passaporto (?:europeo )?(?:per|degli) (?:gli )?animali",
+    r"anagrafe (?:nazionale )?(?:degli )?animali",
+)
+# A recall of pet food, its label, its price: with the words of _PET_FOOD.
+_RECALLS = _words(
+    r"richiam\w*",
+    r"ritir\w*",
+    r"allert\w*",
+    r"contaminat\w*",
+    r"salmonell\w*",
+    r"etichett\w*",
+    r"prezz[oi]",
+)
+# Duties and costs told to the owners: for all of them, though the title names one species
+# («Microchip per i gatti: le novità per i proprietari»).
+_TO_OWNERS = _words(r"proprietari\w*")
+_DUTIES = _words(
+    r"regol[ae]",
+    r"legg[ei]",
+    r"obblig\w*",
+    r"microchip",
+    r"anagrafe",
+    r"sanzion[ei]",
+    r"mult[ae]",
+    r"ordinanz[ae]",
+    r"detrazion[ei]",
+    r"bonus",
+    r"tasse",
+    r"assicurazion[ei]",
+    r"passaport[oi]",
+)
 _ANIMALS = _words("animali")
 _DOGS_AND_CATS = _words(r"cani(?:,| e| o)? gatti", r"gatti(?:,| e| o)? cani")
 # What concerns every home with an animal, whatever the species.
@@ -325,6 +370,25 @@ _COMMON_TOPIC = _words(
     r"adottare",
     r"abbandon\w*",
     r"regal[aoi]\w*",
+    r"regol[ae]",
+    r"regolament[oi]",
+    r"obbligh?[oi]",
+    r"mult[ae]",
+    r"microchip",
+    r"anagrafe",
+    r"passaport[oi]",
+    r"assicurazion[ei]",
+    r"polizz[ae]",
+    r"tasse",
+    r"richiam\w*",
+    r"spiagg[ei]a?",
+    r"tren[oi]",
+    r"aere[oi]",
+    r"mezzi pubblici",
+    r"supermercat[oi]",
+    r"ristorant[ei]",
+    r"zecche",
+    r"zoonosi",
 )
 # Animals nobody keeps at home.
 _NOT_KEPT = _words(
@@ -338,6 +402,9 @@ _NOT_KEPT = _words(
     r"da reddito",
     r"da pelliccia",
     r"preziosi",
+    r"animali vivi",
+    r"da allevamento",
+    r"allevati",
 )
 
 
@@ -416,7 +483,7 @@ _FOOD_AND_FARMING = _words(
 _PET_FOOD = _words(
     r"pet ?food",
     r"crocchett\w*",
-    r"cibo per (?:cani|gatti|animali)",
+    r"cibo per (?:gli )?(?:cani|gatti|animali)",
     r"mangim\w* per",
     r"alimenti per (?:cani|gatti|animali)",
     r"umido per",
@@ -646,17 +713,21 @@ def is_for_all_animals(title: str, summary: str = "") -> bool:
     """A story for whoever lives with an animal of any species, though it may name some.
 
     The title decides: one that names a single species is about that species, unless it speaks
-    of «animali domestici» too. The app applies the same rule to the titles it receives
-    (`for_all_animals.dart`): keep the two in step."""
+    of «animali domestici» too, or of the duties of the owners. The app applies the same rule
+    to the titles it receives (`for_all_animals.dart`): keep the two in step."""
     head = _plain(title)
     text = f"{head} {_plain(summary)}"
     if _NOT_KEPT.search(head) or is_food_or_farming(text):
         return False
-    if _ALL_PETS.search(head):
+    if _ALL_PETS.search(head) or _OWNERS.search(head):
         return True
     named = _species_named(head)
+    if named and _TO_OWNERS.search(head) and _DUTIES.search(head):
+        return True
     if len(named) == 1:
         return False
+    if _PET_FOOD.search(head) and _RECALLS.search(head):
+        return True
     if _ANIMALS.search(head) and (named or _COMMON_TOPIC.search(head) or _GENERAL.search(text)):
         return True
     if not _COMMON_TOPIC.search(head):
@@ -669,17 +740,75 @@ def is_for_all_animals(title: str, summary: str = "") -> bool:
     )
 
 
-def categories_for(title: str, summary: str = "", *, pet_source: bool = False) -> list[str]:
+# In a paper that writes about everything «animali» are also those of farms and forests, and a
+# study on fish is about the sea: these words say that the animal lives in a home.
+_HOME_CONTEXT = _words(
+    r"domestic\w*",
+    r"da compagnia",
+    r"d'affezione",
+    r"pet",
+    r"terrario",
+    r"voliera",
+    r"acquario",
+    r"lettiera",
+    r"(?:suo|sua|loro) (?:padron\w*|proprietari\w*)",
+)
+_HOME_TOPIC = _words(
+    r"botti",
+    r"petardi",
+    r"fuochi d'artificio",
+    r"condominio",
+    r"spiagg[ei]a?",
+    r"tren[oi]",
+    r"aere[oi]",
+    r"mezzi pubblici",
+    r"supermercat[oi]",
+    r"ristorant[ei]",
+    r"microchip",
+    r"anagrafe",
+    r"passaport[oi]",
+    r"adozion[ei]",
+    r"adottare",
+    r"abbandon\w*",
+)
+
+
+def _is_at_home(title: str) -> bool:
+    """[title], in a paper on everything, is about animals kept at home."""
+    return any(
+        words.search(title)
+        for words in (
+            _ALL_PETS,
+            _OWNERS,
+            _DOGS_AND_CATS,
+            _HOME_CONTEXT,
+            _HOME_TOPIC,
+            _TO_OWNERS,
+            _PET_FOOD,
+        )
+    )
+
+
+def categories_for(
+    title: str, summary: str = "", *, pet_source: bool = False, general_press: bool = False
+) -> list[str]:
     """The categories this entry belongs to, empty when it is off topic.
 
     An entry that names a species goes to that species' section(s); one that holds for every
     animal, or is only about companion animals in general, goes (also) to "Generale".
     [pet_source]: it comes from a magazine on animals kept at home, where a species word needs
     no other word next to it. Not under a title on a dog or a cat, where the other animal is
-    often food or prey («Il gatto può mangiare il pesce?»)."""
+    often food or prey («Il gatto può mangiare il pesce?»).
+    [general_press]: it comes from a paper or a public body that writes about everything. The
+    title alone must be about an animal kept at home or its owner: a dog in the summary, or
+    «veterinari» or «microchip» alone, is not enough."""
     text = _plain(f"{title} {summary}")
     if is_blocked(text):
         return []
+    if general_press:
+        text = _plain(title)
+        if _NOT_KEPT.search(text):
+            return []
 
     of_dog_or_cat = bool(_species_named(_plain(title)) & {"Cane", "Gatto"})
     on_the_table = _ON_THE_TABLE.search(text) is not None or is_food_or_farming(text)
@@ -688,6 +817,8 @@ def categories_for(title: str, summary: str = "", *, pet_source: bool = False) -
         context = _KEPT
     elif _CURIOSITY.search(text) and not on_the_table:
         context = _CURIOUS
+    if general_press:
+        context = _KEPT if _HOME_CONTEXT.search(text) and not on_the_table else _NOTHING
     # a category can have more than one rule
     matched = list(
         dict.fromkeys(
@@ -698,8 +829,9 @@ def categories_for(title: str, summary: str = "", *, pet_source: bool = False) -
             and not (of_dog_or_cat and rule is _ANY_FISH)
         )
     )
-    if is_for_all_animals(title, summary) or (
-        not matched and _GENERAL.search(text) and not is_food_or_farming(text)
+    for_all = is_for_all_animals(title, summary) and (not general_press or _is_at_home(text))
+    if for_all or (
+        not matched and not general_press and _GENERAL.search(text) and not is_food_or_farming(text)
     ):
         matched.append("Generale")
     return matched
