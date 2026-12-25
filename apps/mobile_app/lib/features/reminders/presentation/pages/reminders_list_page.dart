@@ -379,6 +379,10 @@ class _ViewModeToggle extends StatelessWidget {
   final _ViewMode value;
   final ValueChanged<_ViewMode> onChanged;
 
+  /// Smaller rather than broken in two on a narrow phone with a large text.
+  static Widget _word(String label) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1));
+
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<_ViewMode>(
@@ -386,12 +390,12 @@ class _ViewModeToggle extends StatelessWidget {
         ButtonSegment(
           value: _ViewMode.list,
           icon: const Icon(Icons.view_list_rounded, size: 16),
-          label: Text(context.l10n.remindersViewList),
+          label: _word(context.l10n.remindersViewList),
         ),
         ButtonSegment(
           value: _ViewMode.calendar,
           icon: const Icon(Icons.calendar_month_rounded, size: 16),
-          label: Text(context.l10n.remindersViewCalendar),
+          label: _word(context.l10n.remindersViewCalendar),
         ),
       ],
       selected: {value},

@@ -405,13 +405,17 @@ void main() {
       await _settle(tester);
       expect(tester.takeException(), isNull);
 
-      final title = find.text('Antiparassitario');
-      await tester.ensureVisible(title);
-      await tester.pump();
-      final paragraph = tester.renderObject<RenderParagraph>(
-          find.descendant(of: title, matching: find.byType(RichText)));
-      expect(paragraph.getMaxIntrinsicWidth(double.infinity),
-          lessThanOrEqualTo(paragraph.constraints.maxWidth));
+      Future<void> expectWhole(String text) async {
+        await tester.ensureVisible(find.text(text));
+        await tester.pump();
+        final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: find.text(text), matching: find.byType(RichText)));
+        expect(paragraph.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(paragraph.constraints.maxWidth),
+            reason: text);
+      }
+
+      await expectWhole('Antiparassitario');
 
       // The button under them can be scrolled to, whole.
       final add = find.byKey(const ValueKey('reminders-day-add'));
@@ -420,6 +424,12 @@ void main() {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
       await _settle(tester);
       expect(tester.getRect(add).bottom, lessThanOrEqualTo(700));
+
+      // The list: its title and the choice «Lista / Calendario» too.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(const RemindersListPage()));
+      await _settle(tester);
+      await expectWhole('Calendario');
     });
 
     testWidgets('an empty day already gone only says so', (tester) async {
