@@ -358,7 +358,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'La richiesta ha impiegato troppo tempo. Riprova.';
 
   @override
-  String get authNetworkUnexpected => 'Qualcosa e\' andato storto. Riprova.';
+  String get authNetworkUnexpected => 'Qualcosa è andato storto. Riprova.';
 
   @override
   String get consentsErrorLoad =>
@@ -758,7 +758,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get chatErrorSubtitle =>
-      'Qualcosa e andato storto nel recupero del thread.';
+      'Qualcosa è andato storto nel recupero della conversazione.';
 
   @override
   String get chatErrorAction => 'Torna alle chat';
@@ -1096,7 +1096,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'assistente non ha risposto in tempo. Tocca Riprova: se la risposta è già pronta, la recupero.';
 
   @override
-  String get chatErrorGeneric => 'Qualcosa e\' andato storto. Riprova.';
+  String get chatErrorGeneric => 'Qualcosa è andato storto. Riprova.';
 
   @override
   String get chatErrorRequestTimeout => 'Richiesta scaduta. Riprova.';

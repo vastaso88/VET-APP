@@ -370,6 +370,37 @@ void main() {
     });
   });
 
+  test('two doses in a day: «Annulla» after the second leaves the entry of the first', () async {
+    SharedPreferences.setMockInitialValues({});
+    final reminders = RemindersRepository();
+    final service = ReminderCompletionService(now: () => _now);
+    final course = _reminder(
+      'due-dosi',
+      kind: EventKind.course,
+      category: ReminderCategory.therapy,
+      courseDays: 5,
+      doses: const ['08:00', '20:00'],
+    );
+    await reminders.saveReminder(course);
+
+    Future<MedicalRecordEntry?> dose(String notes) => service.confirmDone(
+          course,
+          category: ReminderCategory.therapy,
+          eventDate: _now,
+          notes: notes,
+        );
+    final first = await dose('mattina');
+    final second = await dose('sera');
+    expect(second!.id, first!.id, reason: 'one entry a day');
+
+    await service.undo(course, written: second);
+    expect(_recordsOf('due-dosi').single.notes, 'mattina');
+
+    // And the only one of the day goes, as for any other reminder.
+    await service.undo(course, written: first);
+    expect(_recordsOf('due-dosi'), isEmpty);
+  });
+
   // Collaudo giro 54: «Fatto» on the first day of a course took away every day left.
   group('«Fatto» on a course', () {
     ReminderEntry course(String id, {ReminderCategory category = ReminderCategory.therapy}) => _reminder(id,

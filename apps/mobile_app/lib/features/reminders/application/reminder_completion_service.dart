@@ -40,6 +40,10 @@ class ReminderCompletionService {
   final ReminderPostponementStore _postponements;
   final DateTime Function() _now;
 
+  /// The entries of a course's day written over by a second «Fatto» of the same day (two
+  /// doses a day), by id: [undo] puts them back instead of deleting the first one too.
+  final Map<String, MedicalRecordEntry> _writtenOver = {};
+
   /// The record written for [reminder]'s current occurrence, or null when its
   /// category is not clinical (nothing is written then).
   ///
@@ -78,7 +82,9 @@ class ReminderCompletionService {
         createdOn: now,
         timeline: const [],
       );
+      final sameDay = courseGoesOn(reminder, now) ? await _recordWithId(record.id) : null;
       await _records.saveRecord(record);
+      if (sameDay != null) _writtenOver[record.id] = sameDay;
     }
 
     final confirmed = reminder.copyWith(
@@ -113,12 +119,28 @@ class ReminderCompletionService {
   }
 
   /// "Annulla" right after an answer: [before] is the reminder as it was, [written]
-  /// the record the answer added, which goes too. Nothing to do for a reminder
+  /// the record the answer added, which goes too (or back to what it was before, see
+  /// [_writtenOver]). Nothing to do for a reminder
   /// deleted meanwhile.
   Future<void> undo(ReminderEntry before, {MedicalRecordEntry? written}) async {
-    if (written != null) await _records.deleteRecord(written.id);
+    if (written != null) {
+      final earlier = _writtenOver.remove(written.id);
+      earlier == null
+          ? await _records.deleteRecord(written.id)
+          : await _records.saveRecord(earlier);
+    }
     final all = await _reminders.loadReminders();
     if (all.any((reminder) => reminder.id == before.id)) await _reminders.saveReminder(before);
+  }
+
+  /// Throws [MedicalRecordSaveException] when the history cannot be read: writing over an
+  /// entry without knowing it would make «Annulla» delete it.
+  Future<MedicalRecordEntry?> _recordWithId(String id) async {
+    try {
+      return (await _records.loadRecords()).where((record) => record.id == id).firstOrNull;
+    } catch (_) {
+      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
+    }
   }
 
   /// "Segna da fare": [reminder] is open again. What it left in the pet's history

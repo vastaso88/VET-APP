@@ -78,6 +78,10 @@ class HomeToday {
   /// best the stored reminders can tell.
   final List<ReminderEntry> todayDone;
 
+  /// Whether «1 di 3 fatte» can be said. Not with a course under way: a day of it that was
+  /// done is written in the animal's history only, and the count would say it was not.
+  bool get canCountDone => !todayOpen.any((reminder) => reminder.kind == EventKind.course);
+
   int get doneToday => todayDone.length;
 
   /// What heads the block of today; null when there is nothing to do next, or

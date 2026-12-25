@@ -91,7 +91,7 @@ class HomeTodayBlock extends StatelessWidget {
               pet: nextPet,
               now: now,
               doneToday: today.doneToday,
-              totalToday: today.totalToday,
+              totalToday: today.canCountDone ? today.totalToday : 0,
               onDone: () => onDone(next),
               onOpen: onOpenReminder == null ? null : () => onOpenReminder!(next),
             )
@@ -101,7 +101,7 @@ class HomeTodayBlock extends StatelessWidget {
                   ? l10n.homeTodayAllDone
                   : l10n.homeTodayLine(today.toDoCount),
               done: today.doneToday,
-              total: today.totalToday,
+              total: today.canCountDone ? today.totalToday : 0,
             ),
           if (rows.isNotEmpty)
             Padding(

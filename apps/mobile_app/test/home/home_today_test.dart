@@ -63,6 +63,20 @@ void main() {
     expect(home.next?.id, 'domani');
   });
 
+  test('with a course under way nobody can say how many are done', () {
+    final course = ReminderEntry(
+      id: 'ciclo',
+      petName: 'Furia',
+      petId: 'furia',
+      title: 'Antibiotico',
+      kind: EventKind.course,
+      dueAt: _today,
+      courseDurationDays: 5,
+    );
+    expect(_of([course, _reminder('oggi', _today)]).canCountDone, isFalse);
+    expect(_of([_reminder('oggi', _today)]).canCountDone, isTrue);
+  });
+
   test('the two numbers agree: a late one is part of the total', () {
     final home = _of([_reminder('pesata', _late), _reminder('fatto', _today, done: true)]);
     expect(home.toDoCount, 1);

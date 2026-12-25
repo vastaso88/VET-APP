@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @authNetworkUnexpected.
   ///
   /// In it, this message translates to:
-  /// **'Qualcosa e\' andato storto. Riprova.'**
+  /// **'Qualcosa è andato storto. Riprova.'**
   String get authNetworkUnexpected;
 
   /// No description provided for @consentsErrorLoad.
@@ -1373,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatErrorSubtitle.
   ///
   /// In it, this message translates to:
-  /// **'Qualcosa e andato storto nel recupero del thread.'**
+  /// **'Qualcosa è andato storto nel recupero della conversazione.'**
   String get chatErrorSubtitle;
 
   /// No description provided for @chatErrorAction.
@@ -1913,7 +1913,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatErrorGeneric.
   ///
   /// In it, this message translates to:
-  /// **'Qualcosa e\' andato storto. Riprova.'**
+  /// **'Qualcosa è andato storto. Riprova.'**
   String get chatErrorGeneric;
 
   /// No description provided for @chatErrorRequestTimeout.
