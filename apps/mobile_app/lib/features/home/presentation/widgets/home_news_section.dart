@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/atoms/animal_figure.dart';
+import '../../../../design_system/atoms/animal_portrait.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -229,7 +229,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
   }
 }
 
-/// One story as a card: the species' colour and figure on top, then whose it
+/// One story as a card: the species' portrait on its colour on top, then whose it
 /// is, the title, and at the bottom always where it comes from (and when).
 class HomeNewsCard extends StatelessWidget {
   const HomeNewsCard({super.key, required this.item, required this.onTap});
@@ -243,7 +243,6 @@ class HomeNewsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final figure = SpeciesFigure.figureFor(item.species);
-    final (:ground, :ink) = SpeciesFigure.colorsOf(figure);
     final source = newsSourceLine(item);
     return MergeSemantics(
       child: Semantics(
@@ -257,18 +256,13 @@ class HomeNewsCard extends StatelessWidget {
               Container(
                 key: const ValueKey('home-news-tint'),
                 height: tintHeight,
-                color: ground,
+                color: AnimalPortraitDisc.groundOf(figure),
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: Row(
                   children: [
-                    AnimalFigureIcon(
-                      figure,
-                      size: 56,
-                      color: ink,
-                      accent: AppColors.warningStrong,
-                    ),
+                    AnimalPortrait(figure, size: tintHeight),
                     const Spacer(),
-                    Icon(Icons.open_in_new_rounded, size: 20, color: ink),
+                    Icon(Icons.open_in_new_rounded, size: 20, color: AppBandColors.on),
                   ],
                 ),
               ),
@@ -286,7 +280,7 @@ class HomeNewsCard extends StatelessWidget {
                           fontSize: 13,
                           height: 1.3,
                           fontWeight: FontWeight.w700,
-                          color: ink,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),

@@ -17,14 +17,29 @@ class AnimalPortraitDisc extends StatelessWidget {
   final double size;
 
   static Color groundOf(AnimalFigure figure) => AppBandColors.shown(switch (figure) {
-        AnimalFigure.cat || AnimalFigure.rabbit || AnimalFigure.reptile => AppBandColors.coral,
+        AnimalFigure.cat ||
+        AnimalFigure.rabbit ||
+        AnimalFigure.reptile ||
+        AnimalFigure.ferret ||
+        AnimalFigure.goat =>
+          AppBandColors.coral,
         AnimalFigure.dog ||
         AnimalFigure.fish ||
         AnimalFigure.turtle ||
-        AnimalFigure.largeMammal =>
+        AnimalFigure.horse ||
+        AnimalFigure.hen =>
           AppBandColors.lagoon,
-        AnimalFigure.smallMammal || AnimalFigure.invertebrate => AppBandColors.leaf,
-        AnimalFigure.bird || AnimalFigure.amphibian || AnimalFigure.paw => AppBandColors.sunny,
+        AnimalFigure.smallMammal ||
+        AnimalFigure.snail ||
+        AnimalFigure.snake ||
+        AnimalFigure.sheep =>
+          AppBandColors.leaf,
+        AnimalFigure.bird ||
+        AnimalFigure.frog ||
+        AnimalFigure.guineaPig ||
+        AnimalFigure.pig ||
+        AnimalFigure.paw =>
+          AppBandColors.sunny,
       });
 
   @override
@@ -32,8 +47,24 @@ class AnimalPortraitDisc extends StatelessWidget {
         child: ClipOval(
           child: ColoredBox(
             color: groundOf(figure),
-            child: CustomPaint(size: Size.square(size), painter: _PortraitPainter(figure)),
+            child: AnimalPortrait(figure, size: size),
           ),
+        ),
+      );
+}
+
+/// The portrait alone, that rises from its lower edge: on a wide band of the colour
+/// of its disc ([AnimalPortraitDisc.groundOf]).
+class AnimalPortrait extends StatelessWidget {
+  const AnimalPortrait(this.figure, {super.key, required this.size});
+
+  final AnimalFigure figure;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: ClipRect(
+          child: CustomPaint(size: Size.square(size), painter: _PortraitPainter(figure)),
         ),
       );
 }
@@ -199,9 +230,9 @@ const _shapes = <AnimalFigure, List<_Shape>>{
     _Shape('M52 120 C56 150 76 160 104 158', PortraitInk.turtleDark, stroke: 34),
     _Shape('M136 204 L136 156 L176 156 L170 204 Z', PortraitInk.turtleDark),
     _Shape('M74 204 L70 156 L112 156 L112 204 Z', PortraitInk.turtleSkin),
-    _Shape('M66 156 C64 88 90 44 130 44 C170 44 194 88 192 156 Z', PortraitInk.shell),
-    _Shape('M116 48 L102 92 L116 124 L148 124 L160 92 L146 48 M102 92 L74 100 M160 92 L186 100 M116 124 L106 152 M148 124 L156 152', PortraitInk.shellRim, stroke: 6),
-    _Shape('M70 157 L188 157', PortraitInk.shellRim, stroke: 16),
+    _Shape('M66 156 C62 90 88 44 126 44 C162 44 186 82 186 126 C186 146 178 156 164 156 Z', PortraitInk.shell),
+    _Shape('M112 48 L98 90 L112 122 L142 122 L154 90 L140 48 M98 90 L72 98 M154 90 L180 98 M112 122 L104 152 M142 122 L150 152', PortraitInk.shellRim, stroke: 6),
+    _Shape('M70 157 L168 157', PortraitInk.shellRim, stroke: 16),
     _Shape('M52 60 C80 60 96 78 96 100 C96 124 78 138 52 138 C26 138 8 124 8 100 C8 78 24 60 52 60 Z', PortraitInk.turtleSkin),
     _Shape.oval(33, 94, 10, PortraitInk.ink),
     _Shape.oval(71, 94, 10, PortraitInk.ink),
@@ -228,7 +259,7 @@ const _shapes = <AnimalFigure, List<_Shape>>{
     _Shape.oval(20, 48, 7, PortraitInk.bubble),
     _Shape.oval(36, 26, 5, PortraitInk.bubble),
   ],
-  AnimalFigure.amphibian: [
+  AnimalFigure.frog: [
     _Shape('M34 204 C32 172 58 150 100 150 C142 150 168 172 166 204 Z', PortraitInk.frogCoat),
     _Shape('M66 204 C64 176 80 160 100 160 C120 160 136 176 134 204 Z', PortraitInk.frogBelly),
     _Shape.oval(58, 62, 29, PortraitInk.frogCoat, pair: true),
@@ -242,7 +273,7 @@ const _shapes = <AnimalFigure, List<_Shape>>{
     _Shape('M36 122 Q68 140 100 140 Q132 140 164 122', PortraitInk.ink, stroke: 3.4),
     _Shape.oval(40, 112, 9, PortraitInk.catNose, ry: 6, pair: true),
   ],
-  AnimalFigure.largeMammal: [
+  AnimalFigure.horse: [
     _Shape('M44 204 C46 160 56 120 70 90 L130 90 C144 120 154 160 156 204 Z', PortraitInk.horseCoat),
     _Shape('M62 60 C42 86 34 130 38 172 C54 162 62 140 66 116 Z', PortraitInk.horseMane, pair: true),
     _Shape('M66 52 C54 36 54 12 62 0 C78 6 90 24 90 42 Z', PortraitInk.horseCoat, pair: true),
@@ -256,9 +287,9 @@ const _shapes = <AnimalFigure, List<_Shape>>{
     _Shape.oval(83, 148, 5, PortraitInk.ink, ry: 6, pair: true),
     _Shape('M82 166 Q100 175 118 166', PortraitInk.ink, stroke: 3),
   ],
-  AnimalFigure.invertebrate: [
+  AnimalFigure.snail: [
     _Shape('M46 110 L34 66 M66 108 L72 62', PortraitInk.snailSkin, stroke: 8),
-    _Shape('M20 124 C22 104 42 96 58 100 C78 104 82 122 82 142 C100 164 160 160 192 190 L192 206 L36 206 C24 184 18 150 20 124 Z', PortraitInk.snailSkin),
+    _Shape('M20 124 C22 104 42 96 58 100 C78 104 82 122 82 142 C100 164 160 162 198 206 L36 206 C24 184 18 150 20 124 Z', PortraitInk.snailSkin),
     _Shape.oval(126, 110, 58, PortraitInk.snailShell),
     _Shape('M126 166 C94 166 72 142 74 112 C76 84 100 66 126 68 C150 70 168 90 166 112 C164 134 146 146 128 144 C110 142 98 128 100 114 C102 100 114 92 126 94 C138 96 144 106 142 114 C140 122 132 124 126 120', PortraitInk.snailSpiral, stroke: 7),
     _Shape.oval(33, 58, 14, PortraitInk.white),
@@ -279,5 +310,101 @@ const _shapes = <AnimalFigure, List<_Shape>>{
     _Shape.oval(49, 88, 12, PortraitInk.innerEar, ry: 16, pair: true),
     _Shape.oval(80, 54, 12, PortraitInk.innerEar, ry: 17, pair: true),
     _Shape('M100 98 C116 98 120 110 130 120 C142 132 136 152 120 152 C112 152 108 148 100 148 C92 148 88 152 80 152 C64 152 58 132 70 120 C80 110 84 98 100 98 Z', PortraitInk.innerEar),
+  ],
+  AnimalFigure.guineaPig: [
+    _Shape('M30 204 C30 170 58 148 100 148 C142 148 170 170 170 204 Z', PortraitInk.cavyCoat),
+    _Shape('M70 204 C70 176 82 160 100 160 C118 160 130 176 130 204 Z', PortraitInk.white),
+    _Shape('M62 62 C44 50 22 58 18 78 C16 96 32 106 50 98 Z', PortraitInk.cavyDark, pair: true),
+    _Shape('M56 70 C44 62 30 68 28 80 C28 90 38 94 50 90 Z', PortraitInk.innerEar, pair: true),
+    _Shape('M100 38 C134 38 156 62 164 98 C172 140 142 166 100 166 C58 166 28 140 36 98 C44 62 66 38 100 38 Z', PortraitInk.cavyCoat),
+    _Shape('M112 39 C140 43 158 66 164 98 C168 120 162 138 150 150 C132 138 122 120 118 96 C116 76 112 56 112 39 Z', PortraitInk.cavyDark),
+    _Shape('M90 39 C97 37 105 37 113 39 C113 66 118 92 128 104 C146 122 136 166 100 166 C64 166 54 122 72 104 C82 92 89 66 90 39 Z', PortraitInk.white),
+    _Shape.oval(66, 96, 10.5, PortraitInk.ink, pair: true),
+    _Shape.oval(70, 92, 3.6, PortraitInk.white),
+    _Shape.oval(138, 92, 3.6, PortraitInk.white),
+    _Shape('M88 120 Q100 114 112 120 Q108 131 100 132 Q92 131 88 120 Z', PortraitInk.catNose),
+    _Shape('M100 132 L100 140 M100 140 Q92 149 83 143 M100 140 Q108 149 117 143', PortraitInk.ink, stroke: 3),
+  ],
+  AnimalFigure.ferret: [
+    _Shape('M52 204 C52 170 66 146 100 146 C134 146 148 170 148 204 Z', PortraitInk.ferretCoat),
+    _Shape('M76 204 C76 176 84 160 100 160 C116 160 124 176 124 204 Z', PortraitInk.ferretFace),
+    _Shape.oval(56, 62, 17, PortraitInk.ferretFace, pair: true),
+    _Shape.oval(58, 64, 10, PortraitInk.innerEar, pair: true),
+    _Shape('M100 42 C136 42 160 66 160 96 C160 126 122 164 100 164 C78 164 40 126 40 96 C40 66 64 42 100 42 Z', PortraitInk.ferretCoat),
+    _Shape('M100 74 C126 66 154 78 158 102 C150 130 118 164 100 164 C82 164 50 130 42 102 C46 78 74 66 100 74 Z', PortraitInk.ferretFace),
+    _Shape('M42 96 C52 74 84 78 100 92 C116 78 148 74 158 96 C156 116 124 122 100 106 C76 122 44 116 42 96 Z', PortraitInk.ferretMask),
+    _Shape.oval(73, 99, 10, PortraitInk.ink, pair: true),
+    _Shape.oval(77, 95, 3.6, PortraitInk.white),
+    _Shape.oval(131, 95, 3.6, PortraitInk.white),
+    _Shape('M90 124 Q100 119 110 124 Q107 134 100 135 Q93 134 90 124 Z', PortraitInk.catNose),
+    _Shape('M100 135 L100 142 M100 142 Q93 150 85 145 M100 142 Q107 150 115 145', PortraitInk.ink, stroke: 3),
+    _Shape('M78 136 L50 132 M78 142 L52 146', PortraitInk.white, stroke: 2.4, pair: true),
+  ],
+  AnimalFigure.hen: [
+    _Shape('M36 204 C34 166 60 144 100 144 C140 144 166 166 164 204 Z', PortraitInk.henCoat),
+    _Shape('M36 204 C28 184 36 164 54 156 C68 170 70 188 66 204 Z', PortraitInk.henDark, pair: true),
+    _Shape('M80 58 C66 44 66 24 80 22 C88 22 90 28 91 34 C90 18 96 8 104 10 C114 12 114 24 111 34 C116 24 128 22 132 32 C136 44 128 54 118 60 Z', PortraitInk.henComb),
+    _Shape('M100 46 C132 46 150 70 150 98 C150 128 146 150 158 172 L42 172 C54 150 50 128 50 98 C50 70 68 46 100 46 Z', PortraitInk.henCoat),
+    _Shape('M88 120 C76 126 76 150 87 152 C97 152 99 136 98 122 Z', PortraitInk.henComb, pair: true),
+    _Shape.oval(75, 92, 10, PortraitInk.ink, pair: true),
+    _Shape.oval(79, 88, 3.4, PortraitInk.white),
+    _Shape.oval(129, 88, 3.4, PortraitInk.white),
+    _Shape('M82 108 Q100 92 118 108 Q112 115 100 115 Q88 115 82 108 Z', PortraitInk.henBeak),
+    _Shape('M82 108 Q91 116 100 116 Q109 116 118 108 Q113 126 100 132 Q87 126 82 108 Z', PortraitInk.birdBeak),
+    _Shape('M92 172 q8 8 16 0 M80 186 q8 8 16 0 M104 186 q8 8 16 0', PortraitInk.henDark, stroke: 3.2),
+  ],
+  AnimalFigure.snake: [
+    _Shape('M18 190 C70 208 180 208 180 174 C180 142 72 172 72 134 C72 104 138 116 134 70', PortraitInk.snakeCoat, stroke: 38),
+    _Shape('M40 178 L36 204 M84 184 L82 206 M130 184 L134 206 M160 164 L186 156 M128 142 L120 168 M84 142 L68 160 M80 112 L96 126 M116 96 L136 110', PortraitInk.snakeDark, stroke: 9),
+    _Shape('M62 62 L38 66 M38 66 L26 58 M38 66 L28 76', PortraitInk.henComb, stroke: 4),
+    _Shape('M52 62 C50 40 82 22 114 24 C142 26 156 44 154 66 C150 88 122 94 98 90 C72 86 54 78 52 62 Z', PortraitInk.snakeCoat),
+    _Shape('M54 68 C72 78 94 80 114 76 C124 82 122 90 116 92 C92 94 60 86 54 68 Z', PortraitInk.snakeBelly),
+    _Shape('M54 67 C72 78 96 80 118 72', PortraitInk.ink, stroke: 3),
+    _Shape('M124 26 C142 30 152 44 152 60 C140 58 126 44 124 26 Z', PortraitInk.snakeDark),
+    _Shape.oval(98, 50, 14, PortraitInk.catEye),
+    _Shape.oval(97, 50, 6, PortraitInk.ink, ry: 10.5),
+    _Shape.oval(100, 45, 3.4, PortraitInk.white),
+    _Shape.oval(66, 56, 2.4, PortraitInk.ink),
+  ],
+  AnimalFigure.pig: [
+    _Shape('M36 204 C36 170 60 150 100 150 C140 150 164 170 164 204 Z', PortraitInk.pigCoat),
+    _Shape('M66 58 C54 34 34 28 24 34 C20 56 26 82 46 92 Z', PortraitInk.pigDark, pair: true),
+    _Shape('M100 40 C142 40 168 68 168 104 C168 142 138 164 100 164 C62 164 32 142 32 104 C32 68 58 40 100 40 Z', PortraitInk.pigCoat),
+    _Shape('M68 50 C56 36 40 32 32 38 C32 54 38 70 50 78 C60 72 66 62 68 50 Z', PortraitInk.pigDark, pair: true),
+    _Shape.oval(48, 124, 11, PortraitInk.catNose, ry: 8, pair: true),
+    _Shape.oval(68, 98, 10, PortraitInk.ink, pair: true),
+    _Shape.oval(72, 94, 3.4, PortraitInk.white),
+    _Shape.oval(136, 94, 3.4, PortraitInk.white),
+    _Shape.oval(100, 122, 29, PortraitInk.pigDark, ry: 21),
+    _Shape.oval(89, 122, 5.5, PortraitInk.ink, ry: 8, pair: true),
+    _Shape('M82 150 Q100 160 118 150', PortraitInk.ink, stroke: 3),
+  ],
+  AnimalFigure.goat: [
+    _Shape('M48 204 C48 170 66 146 100 146 C134 146 152 170 152 204 Z', PortraitInk.goatCoat),
+    _Shape('M82 56 C80 26 66 8 48 2 C46 24 54 48 68 64 Z', PortraitInk.goatHorn, pair: true),
+    _Shape('M58 74 C40 64 18 70 8 86 C22 102 46 102 62 92 Z', PortraitInk.goatPatch, pair: true),
+    _Shape('M82 160 C86 182 92 194 100 202 C108 194 114 182 118 160 Z', PortraitInk.goatBeard),
+    _Shape('M100 40 C130 40 146 60 144 86 C142 112 136 122 132 142 C128 160 116 168 100 168 C84 168 72 160 68 142 C64 122 58 112 56 86 C54 60 70 40 100 40 Z', PortraitInk.goatCoat),
+    _Shape('M56 84 C54 58 72 42 88 41 C96 62 90 98 78 116 C66 114 58 104 56 84 Z', PortraitInk.goatPatch, pair: true),
+    _Shape.oval(74, 88, 10, PortraitInk.ink, pair: true),
+    _Shape.oval(78, 84, 3.4, PortraitInk.white),
+    _Shape.oval(130, 84, 3.4, PortraitInk.white),
+    _Shape('M86 134 Q100 126 114 134 Q110 145 100 146 Q90 145 86 134 Z', PortraitInk.ink),
+    _Shape('M100 146 L100 151 M100 151 Q92 159 84 154 M100 151 Q108 159 116 154', PortraitInk.ink, stroke: 3),
+  ],
+  AnimalFigure.sheep: [
+    _Shape.oval(48, 188, 30, PortraitInk.sheepWool, pair: true),
+    _Shape.oval(82, 184, 32, PortraitInk.sheepWool, pair: true),
+    _Shape('M56 92 C38 82 16 88 8 102 C20 118 44 120 60 110 Z', PortraitInk.sheepFace, pair: true),
+    _Shape('M100 54 C130 54 146 74 144 102 C142 132 126 166 100 166 C74 166 58 132 56 102 C54 74 70 54 100 54 Z', PortraitInk.sheepFace),
+    _Shape.oval(62, 66, 21, PortraitInk.sheepWool, pair: true),
+    _Shape.oval(80, 44, 22, PortraitInk.sheepWool, pair: true),
+    _Shape.oval(100, 38, 20, PortraitInk.sheepWool),
+    _Shape.oval(86, 68, 18, PortraitInk.sheepWool, pair: true),
+    _Shape.oval(77, 104, 10, PortraitInk.ink, pair: true),
+    _Shape.oval(81, 100, 3.4, PortraitInk.white),
+    _Shape.oval(127, 100, 3.4, PortraitInk.white),
+    _Shape('M89 132 Q100 126 111 132 Q108 141 100 142 Q92 141 89 132 Z', PortraitInk.ink),
+    _Shape('M100 142 L100 147 M100 147 Q93 155 85 150 M100 147 Q107 155 115 150', PortraitInk.ink, stroke: 3),
   ],
 };

@@ -55,9 +55,9 @@ class PetLoader extends StatefulWidget {
     AnimalFigure.smallMammal,
     AnimalFigure.reptile,
     AnimalFigure.turtle,
-    AnimalFigure.amphibian,
-    AnimalFigure.largeMammal,
-    AnimalFigure.invertebrate,
+    AnimalFigure.frog,
+    AnimalFigure.horse,
+    AnimalFigure.snail,
   ];
 
   /// The order the animals turn up in, chosen once for each loader: shuffled,

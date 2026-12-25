@@ -92,11 +92,6 @@ const _invertebrateNames = [
   'granchio', 'insetto', 'lumaca', 'mantide', 'scorpione', 'tarantola', //
 ];
 
-/// A tortoise or a turtle, by its stored name: the same kind as the other
-/// reptiles, but not the same drawing.
-bool isShelledReptile(String? breed) =>
-    _startsWithAny(foldBreedText(breed ?? ''), const ['tartaruga', 'testuggine']);
-
 bool _startsWithAny(String folded, List<String> prefixes) =>
     prefixes.any((prefix) => folded == prefix || folded.startsWith('$prefix '));
 

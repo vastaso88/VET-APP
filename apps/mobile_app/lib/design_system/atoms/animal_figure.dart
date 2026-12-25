@@ -8,23 +8,29 @@ enum AnimalFigure {
   dog,
   cat,
   rabbit,
-  smallMammal,
 
-  /// A horse, for the farm mammals.
-  largeMammal,
+  /// A hamster. This and [reptile] keep the name their Android pictures came out with.
+  smallMammal,
+  horse,
   bird,
 
   /// A lizard.
   reptile,
   turtle,
 
-  /// A frog.
-  amphibian,
+  frog,
   fish,
-
-  /// A snail.
-  invertebrate,
+  snail,
   paw,
+
+  // Only a portrait in colour (animal_portrait.dart): in one flat colour, the paw.
+  guineaPig,
+  ferret,
+  hen,
+  snake,
+  pig,
+  goat,
+  sheep,
 }
 
 /// An [AnimalFigure] in one flat colour. Eyes and noses are holes: what is
@@ -35,7 +41,6 @@ class AnimalFigureIcon extends StatelessWidget {
     super.key,
     required this.size,
     required this.color,
-    this.accent,
   });
 
   final AnimalFigure figure;
@@ -44,60 +49,52 @@ class AnimalFigureIcon extends StatelessWidget {
   final double size;
   final Color color;
 
-  /// The second colour, for the beak; [color] when absent.
-  final Color? accent;
-
   @override
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: CustomPaint(
         size: Size.square(size),
-        painter: _AnimalPainter(figure, color, accent ?? color),
+        painter: _AnimalPainter(figure, color),
       ),
     );
   }
 }
 
 class _AnimalPainter extends CustomPainter {
-  const _AnimalPainter(this.figure, this.color, this.accent);
+  const _AnimalPainter(this.figure, this.color);
 
   final AnimalFigure figure;
   final Color color;
-  final Color accent;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.shortestSide / _box);
-    final drawing = _drawings[figure] ??= _draw(figure);
-    canvas.drawPath(drawing.body, Paint()..color = color);
-    if (drawing.beak case final beak?) canvas.drawPath(beak, Paint()..color = accent);
+    canvas.drawPath(_drawings[figure] ??= _draw(figure), Paint()..color = color);
   }
 
   @override
   bool shouldRepaint(_AnimalPainter old) =>
-      old.figure != figure || old.color != color || old.accent != accent;
+      old.figure != figure || old.color != color;
 }
 
 /// The side of the box the drawings are made in.
 const _box = 32.0;
 
-typedef _Drawing = ({Path body, Path? beak});
+final _drawings = <AnimalFigure, Path>{};
 
-final _drawings = <AnimalFigure, _Drawing>{};
-
-_Drawing _draw(AnimalFigure figure) => switch (figure) {
-      AnimalFigure.dog => (body: _dog(), beak: null),
-      AnimalFigure.cat => (body: _cat(), beak: null),
-      AnimalFigure.rabbit => (body: _rabbit(), beak: null),
-      AnimalFigure.smallMammal => (body: _smallMammal(), beak: null),
-      AnimalFigure.largeMammal => (body: _horse(), beak: null),
-      AnimalFigure.bird => (body: _bird(), beak: _beak()),
-      AnimalFigure.reptile => (body: _reptile(), beak: null),
-      AnimalFigure.turtle => (body: _turtle(), beak: null),
-      AnimalFigure.amphibian => (body: _frog(), beak: null),
-      AnimalFigure.fish => (body: _fish(), beak: null),
-      AnimalFigure.invertebrate => (body: _snail(), beak: null),
-      AnimalFigure.paw => (body: _paw(), beak: null),
+Path _draw(AnimalFigure figure) => switch (figure) {
+      AnimalFigure.dog => _dog(),
+      AnimalFigure.cat => _cat(),
+      AnimalFigure.rabbit => _rabbit(),
+      AnimalFigure.smallMammal => _smallMammal(),
+      AnimalFigure.horse => _horse(),
+      AnimalFigure.bird => _bird(),
+      AnimalFigure.reptile => _reptile(),
+      AnimalFigure.turtle => _turtle(),
+      AnimalFigure.frog => _frog(),
+      AnimalFigure.fish => _fish(),
+      AnimalFigure.snail => _snail(),
+      _ => _paw(),
     };
 
 /// An ellipse, turned clockwise by [degrees] around its centre.
@@ -204,7 +201,7 @@ Path _bird() {
   // The edge of the wing: what a second oval leaves of the first.
   final wing = _cut(_oval(12, 19, 4.2, 6.4, 32), [_oval(11, 18.1, 4.2, 6.4, 32)]);
   return _cut(
-    _join([_oval(18.2, 10, 5.8, 5.8), _oval(14.6, 18.2, 7.4, 8.8, 26), tail]),
+    _join([_oval(18.2, 10, 5.8, 5.8), _oval(14.6, 18.2, 7.4, 8.8, 26), tail, _beak()]),
     [wing, _oval(19.8, 9, 1.4, 1.4)],
   );
 }

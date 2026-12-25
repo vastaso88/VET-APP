@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/atoms/animal_portrait.dart';
-import '../../../../design_system/tokens/app_colors.dart';
 import '../../domain/pet_figure.dart';
 
 /// The drawing of a kind of animal: the only one the app shows for it, on every
 /// page. It stands in for a missing photo and goes next to a story or the name of a
-/// species. An animal we cannot place gets the neutral paw.
+/// species. An animal without a drawing of its own gets the neutral paw.
 class SpeciesFigure extends StatelessWidget {
   /// The portrait in colour on its disc, [size] wide.
   const SpeciesFigure({super.key, required this.species, this.breed, required this.size})
@@ -32,24 +31,6 @@ class SpeciesFigure extends StatelessWidget {
 
   static AnimalFigure figureFor(String species, [String? breed]) =>
       animalFigureOf(species, breed);
-
-  /// The two colours of the flat figure on a news card (contrast: scripts/design/contrast_check.py).
-  static ({Color ground, Color ink}) colorsOf(AnimalFigure figure) => switch (figure) {
-        AnimalFigure.dog ||
-        AnimalFigure.cat ||
-        AnimalFigure.rabbit ||
-        AnimalFigure.smallMammal ||
-        AnimalFigure.largeMammal =>
-          (ground: AppColors.warningSoft, ink: AppColors.warningStrong),
-        AnimalFigure.bird => (ground: AppColors.infoSoft, ink: AppColors.infoStrong),
-        AnimalFigure.fish => (ground: AppColors.primarySoft, ink: AppColors.primary),
-        AnimalFigure.reptile ||
-        AnimalFigure.turtle ||
-        AnimalFigure.amphibian ||
-        AnimalFigure.invertebrate ||
-        AnimalFigure.paw =>
-          (ground: AppColors.secondarySoft, ink: AppColors.secondaryStrong),
-      };
 
   @override
   Widget build(BuildContext context) {
