@@ -12,12 +12,15 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
+import '../../../pet_news/presentation/widgets/did_you_know_card.dart';
+import '../../domain/home_curiosities.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart' show petNewsCategoryLabel;
 import '../../../pets/presentation/widgets/species_figure.dart';
 import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
 
-/// "Curiosità per i tuoi animali": the four stories, as cards swiped sideways.
+/// "Curiosità per i tuoi animali": the stories, as cards swiped sideways, and the
+/// «Lo sapevi?» cards for the animals that have few of them.
 class HomeNewsSection extends StatelessWidget {
   const HomeNewsSection({
     super.key,
@@ -27,7 +30,7 @@ class HomeNewsSection extends StatelessWidget {
     required this.onMore,
   });
 
-  final Future<List<PetNewsItem>> news;
+  final Future<HomeCuriosities> news;
   final VoidCallback onRetry;
   final ValueChanged<PetNewsItem> onOpen;
   final VoidCallback onMore;
@@ -39,15 +42,15 @@ class HomeNewsSection extends StatelessWidget {
       children: [
         DashboardSectionHeader(title: context.l10n.homeNewsTitle),
         const SizedBox(height: AppSpacing.md),
-        FutureBuilder<List<PetNewsItem>>(
+        FutureBuilder<HomeCuriosities>(
           future: news,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const HomeSectionLoader();
             }
 
-            final items = snapshot.data ?? const <PetNewsItem>[];
-            if (items.isEmpty) {
+            final curiosities = snapshot.data ?? const HomeCuriosities();
+            Widget notice() {
               final served = petNewsEditionServed();
               return HomeSectionNotice(
                 // Edition without feeds yet: say so instead of "try later".
@@ -66,10 +69,21 @@ class HomeNewsSection extends StatelessWidget {
               );
             }
 
+            if (curiosities.isEmpty) return notice();
+
+            Widget story(PetNewsItem item) => HomeNewsCard(item: item, onTap: () => onOpen(item));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                HomeNewsCarousel(items: items, onOpen: onOpen),
+                HomeNewsCarousel(
+                  cards: [
+                    ...curiosities.own.map(story),
+                    for (final card in curiosities.didYouKnow) DidYouKnowTile.tall(card: card),
+                    ...curiosities.others.map(story),
+                  ],
+                ),
+                // Our cards are there without a connection too; the stories can be asked again.
+                if (!curiosities.hasNews) ...[const SizedBox(height: AppSpacing.md), notice()],
                 const SizedBox(height: AppSpacing.md),
                 OutlinedButton(
                   key: const ValueKey('home-news-more'),
@@ -88,13 +102,12 @@ class HomeNewsSection extends StatelessWidget {
   }
 }
 
-/// The stories side by side, swiped one card at a time, with the next one
-/// peeking in and a dot per story under them.
+/// The cards side by side, swiped one at a time, with the next one peeking in
+/// and a dot per card under them.
 class HomeNewsCarousel extends StatefulWidget {
-  const HomeNewsCarousel({super.key, required this.items, required this.onOpen});
+  const HomeNewsCarousel({super.key, required this.cards});
 
-  final List<PetNewsItem> items;
-  final ValueChanged<PetNewsItem> onOpen;
+  final List<Widget> cards;
 
   /// Width of a card when the page has room for it.
   static const cardWidth = 280.0;
@@ -147,7 +160,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final items = widget.items;
+    final items = widget.cards;
     final height = HomeNewsCarousel.heightOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,7 +193,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
                   itemCount: items.length,
                   itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: HomeNewsCarousel.gap),
-                    child: HomeNewsCard(item: items[i], onTap: () => widget.onOpen(items[i])),
+                    child: items[i],
                   ),
                 ),
               ),

@@ -7094,6 +7094,37 @@ abstract class AppLocalizations {
   /// **'Per tutti gli animali'**
   String get petNewsForAllAnimals;
 
+  /// No description provided for @didYouKnowLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo sapevi?'**
+  String get didYouKnowLabel;
+
+  /// No description provided for @didYouKnowSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonte: {publisher}, «{title}», letta il {date}; fatti riassunti da Quokka.'**
+  String didYouKnowSource(String publisher, String title, String date);
+
+  /// No description provided for @didYouKnowSourceArticle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonte: {authors} ({year}), «{title}», {journal}, {licence}, letta il {date}; testo riassunto e tradotto da Quokka (modificato).'**
+  String didYouKnowSourceArticle(String authors, String year, String title,
+      String journal, String date, String licence);
+
+  /// No description provided for @didYouKnowOpenSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la fonte'**
+  String get didYouKnowOpenSource;
+
+  /// No description provided for @didYouKnowOpenLicence.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi la licenza'**
+  String get didYouKnowOpenLicence;
+
   /// No description provided for @activitiesTitle.
   ///
   /// In it, this message translates to:

@@ -223,6 +223,7 @@ Legenda "Auth": **No** = nessuna chiamata a `get_current_user`; **JWT** = `auth_
 | GET | `/docs`, `/redoc`, `/openapi.json` | No | — | default FastAPI (4.3) |
 | GET | `/legal/consents` | No | — | legal.py:11, catalogo pubblico |
 | GET | `/news` | No | — | news.py:20, snapshot condiviso |
+| GET | `/did-you-know/withdrawn` | No | — | did_you_know.py (25/12/2026): due elenchi fissi nel codice, nessun parametro, nessun dato |
 | POST | `/auth/signup` | No | — | auth.py:9, proxy Supabase |
 | POST | `/auth/login` | No | — | auth.py:17, proxy Supabase |
 | GET | `/auth/me` | JWT | id dal token | auth.py:23 |

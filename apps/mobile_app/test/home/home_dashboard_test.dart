@@ -16,6 +16,7 @@ import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversatio
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_ask_quokka_band.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_news_section.dart';
+import 'package:vet_app_mobile/features/pet_news/data/did_you_know_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
@@ -172,6 +173,9 @@ Widget _app(Widget page, {Locale locale = const Locale('it')}) => MaterialApp(
       home: page,
     );
 
+/// The stories alone (the «Lo sapevi?» cards: test/pet_news/did_you_know_test.dart).
+final _noCards = DidYouKnowRepository(read: () async => '{"animals":{},"cards":[]}');
+
 Widget _home({
   _NewsRepository? news,
   _Reminders? reminders,
@@ -184,6 +188,7 @@ Widget _home({
       Scaffold(
         body: HomeDashboardPage(
           petNewsRepository: news ?? _NewsRepository(_news),
+          didYouKnow: _noCards,
           remindersRepository: reminders ?? _Reminders(() async => _draftReminders),
           noticeGate: noticeGate ?? (_) async => true,
           onOpenNews: onOpenNews,

@@ -1,3 +1,4 @@
+import '../features/pet_news/data/did_you_know_stores.dart';
 import '../features/pet_news/data/pet_news_disk_cache.dart';
 import '../shared/widgets/short_notice.dart';
 import 'dart:async';
@@ -130,6 +131,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           unawaited(RouteRestoration.instance.forget());
           unawaited(ShortNoticeStore.instance.clear());
           unawaited(const PetNewsDiskCache().clear());
+          unawaited(clearDidYouKnowStores());
           unawaited(CrashReporting.instance.onSignedOut());
           // Everything else the previous account left on this device
           // (security audit 2026-10-26): home address and last position,
@@ -164,6 +166,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
         }
         if (state.event == AuthChangeEvent.signedIn) {
           unawaited(LanguageStore.instance.syncAfterAuthentication());
+          // The sign-out emptied the list of the cards taken back: read it again.
+          unawaited(const DidYouKnowWithdrawals().refreshIfDue());
           PhoneSurfacesSync.instance.signedIn();
         }
       }, onError: (Object error) {

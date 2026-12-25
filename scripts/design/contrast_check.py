@@ -130,6 +130,9 @@ PAIRS: list[tuple[str, str, float, str]] = [
     ("warningStrong", "warningSoft", 3.0, "figure of a mammal"),
     ("infoStrong", "infoSoft", 3.0, "figure of a bird"),
     ("warningStrong", "infoSoft", 3.0, "beak of a bird"),
+    # The «Lo sapevi?» card (did_you_know_card.dart).
+    ("text", "infoSoft", 4.5, "title and source of a «Lo sapevi?» card"),
+    ("infoStrong", "infoSoft", 4.5, "label of a «Lo sapevi?» card"),
     ("secondaryStrong", "surface", 3.0, "figure in a pill that is not chosen"),
     ("onWarning", "warning", 3.0, "mark of a place not yet confirmed"),
     ("onInverse", "primary", 4.5, "text of a chart tooltip"),

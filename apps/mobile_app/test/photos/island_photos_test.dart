@@ -35,6 +35,8 @@ import 'package:vet_app_mobile/features/nearby_places/data/radar_places_reposito
 import 'package:vet_app_mobile/features/nearby_places/domain/radar_place.dart';
 import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/widgets/did_you_know_card.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
@@ -216,6 +218,30 @@ class _News implements PetNewsRepository {
       ];
 }
 
+/// Four stories on dogs and four for every animal: nothing on the others.
+class _FewNews implements PetNewsRepository {
+  @override
+  Future<List<PetNewsItem>> fetchForSpecies(String species, {int limit = 2}) async => [
+        if (species == 'Cane' || species == 'Generale')
+          for (final (i, title) in (species == 'Cane'
+                  ? ['Il cane e la neve', 'In treno con il cane', 'Un parco per cani', 'Cani in ufficio']
+                  : [
+                      'Botti: come aiutare gli animali di casa',
+                      'In viaggio con gli animali domestici',
+                      'Un regalo per chi ama gli animali',
+                      'Animali in condominio: le regole',
+                    ])
+              .indexed)
+            PetNewsItem(
+              species: species,
+              title: title,
+              extract: 'Fonte di esempio',
+              sourceUrl: 'https://example.com/$species/$i',
+              publishedAt: DateTime(2026, 12, 20 - i),
+            ),
+      ];
+}
+
 class _Reminders extends RemindersRepository {
   _Reminders(this.day);
 
@@ -296,14 +322,67 @@ typedef _Page = ({
   bool sky,
   bool bare,
   Future<void> Function(WidgetTester tester)? then,
+  List<PetProfile>? pets,
 });
 
 _Page _page(Widget Function(DateTime now) build,
         {int? tab,
         bool sky = false,
         bool bare = false,
-        Future<void> Function(WidgetTester tester)? then}) =>
-    (build: build, tab: tab, sky: sky, bare: bare, then: then);
+        Future<void> Function(WidgetTester tester)? then,
+        List<PetProfile>? pets}) =>
+    (build: build, tab: tab, sky: sky, bare: bare, then: then, pets: pets);
+
+/// «Lo sapevi?» for who lives with [pet]: the end of Home, the news page on its species and
+/// a note opened.
+Map<String, _Page> _didYouKnowPages(String name, PetProfile pet) {
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> openSpecies(WidgetTester tester) async {
+    await tester.ensureVisible(find.text(petNewsChipOf(pet.species)));
+    await settle(tester);
+    await tester.tap(find.text(petNewsChipOf(pet.species)));
+    await settle(tester);
+  }
+
+  return {
+    'sapevi_home_$name': _page(
+      (now) => HomeDashboardPage(
+        petNewsRepository: _FewNews(),
+        remindersRepository: _Reminders(now),
+        clock: () => now,
+      ),
+      tab: 0,
+      sky: true,
+      pets: [pet],
+      then: (tester) async {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -4000));
+        await settle(tester);
+      },
+    ),
+    'sapevi_curiosita_$name': _page((_) => NewsFeedPage(repository: _FewNews()),
+        pets: [pet], then: openSpecies),
+    if (pet.species != 'Cane')
+      'sapevi_nota_$name': _page((_) => NewsFeedPage(repository: _FewNews()),
+          pets: [pet],
+          then: (tester) async {
+            await openSpecies(tester);
+            await tester.tap(find.byType(DidYouKnowTile).first);
+            await settle(tester);
+          }),
+  };
+}
+
+/// The chip of a species in the language of the photographs.
+String petNewsChipOf(String species) => switch (species) {
+      'Cane' => appL10n.petNewsCategoryDog,
+      'Uccello' => appL10n.petNewsCategoryBird,
+      _ => appL10n.petNewsCategoryReptiles,
+    };
 
 final _pages = <String, _Page>{
   'accesso': _page((_) => const AuthPlaceholderPage(), bare: true),
@@ -336,6 +415,9 @@ final _pages = <String, _Page>{
       tab: 2),
   'attivita': _page((_) => ActivitiesPage(travelCardsRepository: _NoTravelCards()), tab: 2),
   'animali': _page((_) => const PetsListPage(), tab: 1),
+  ..._didYouKnowPages('geco', _pet('gigi', 'Gigi', 'Rettili e anfibi', 'Gecko leopardino', AppIdentityColors.coral)),
+  ..._didYouKnowPages('pappagallo', _pet('pippo', 'Pippo', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.coral)),
+  ..._didYouKnowPages('cane', _pet('birba', 'Birba', 'Cane', 'Beagle', AppIdentityColors.coral)),
   'impostazioni': _page((_) => const SettingsPage(), tab: 3),
   'primo_avvio': _page((_) => const TutorialPage(), bare: true),
   'primo_avvio_piani': _page((_) => const PlanIntroPage(), bare: true),
@@ -391,7 +473,7 @@ void main() {
           pets
             ..debugOwnerId = (() => 'owner')
             ..debugFetchRows = ((_) async =>
-                [for (final pet in [_luna, _dante, _kiwi]) pets.petToRow(pet, 'owner')]);
+                [for (final pet in page.pets ?? [_luna, _dante, _kiwi]) pets.petToRow(pet, 'owner')]);
           await tester.runAsync(pets.ensureHydrated);
           for (final reminder in _remindersOn(DateTime.now())) {
             await tester.runAsync(() => RemindersRepository().saveReminder(reminder));

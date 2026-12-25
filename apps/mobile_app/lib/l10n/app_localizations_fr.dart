@@ -4333,6 +4333,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petNewsForAllAnimals => 'Pour tous les animaux';
 
   @override
+  String get didYouKnowLabel => 'Le saviez-vous ?';
+
+  @override
+  String didYouKnowSource(String publisher, String title, String date) {
+    return 'Source : $publisher, « $title », lue le $date ; faits résumés par Quokka.';
+  }
+
+  @override
+  String didYouKnowSourceArticle(String authors, String year, String title,
+      String journal, String date, String licence) {
+    return 'Source : $authors ($year), « $title », $journal, $licence, lue le $date ; texte résumé et traduit par Quokka (modifié).';
+  }
+
+  @override
+  String get didYouKnowOpenSource => 'Ouvrir la source';
+
+  @override
+  String get didYouKnowOpenLicence => 'Lire la licence';
+
+  @override
   String get activitiesTitle => 'Activités';
 
   @override
