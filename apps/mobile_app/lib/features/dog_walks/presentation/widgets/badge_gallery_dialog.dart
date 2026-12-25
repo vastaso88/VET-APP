@@ -238,11 +238,12 @@ class _BadgeTile extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: earned ? AppColors.primary : AppColors.border,
@@ -257,7 +258,7 @@ class _BadgeTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             entry.name(context.l10n),
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.start,
             style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.text,
               fontWeight: FontWeight.w700,
@@ -266,7 +267,7 @@ class _BadgeTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             entry.description(context.l10n),
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.start,
             style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
           ),
         ],
