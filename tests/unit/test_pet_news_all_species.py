@@ -28,7 +28,6 @@ CASES = json.loads(
 def test_shared_cases_for_every_owner(title: str) -> None:
     assert is_for_all_animals(title)
     assert "Generale" in categories_for(title)
-    assert "Generale" in categories_for(title, general_press=True)
 
 
 @pytest.mark.parametrize("title", CASES["not_general"])

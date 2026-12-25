@@ -388,7 +388,6 @@ def test_izsve_and_dogalize_are_off_in_the_code_the_others_are_on() -> None:
         "petfamily",
         "rivistanatura",
         "lentepubblica",
-        "ilfattoalimentare",
     }
 
 

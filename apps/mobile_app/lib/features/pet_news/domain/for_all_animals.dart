@@ -31,8 +31,7 @@ final _allPets = _words([
 final _owners = _words([
   "(?:proprietari$_w|padron[ei]) (?:di|d'|degli|dei|del) ?(?:un )?(?:animal[ei]|pet)",
   '(?:chi|per chi) (?:ha|vive con) (?:un animale|animali|un pet)',
-  'pet ?food',
-  'pet[- ]friendly',
+  '(?:hotel|alberg[ohi]+|spiagg[ei]a?|ristorant[ei]|vacanz[ae]|viagg[io]+|locali) pet[- ]friendly',
   'pet[- ]sitter',
   '(?:cibo|alimenti|mangim[ei]) per (?:gli )?animali (?:domestici|da compagnia|di casa)',
   'cibo per animali',
@@ -41,6 +40,17 @@ final _owners = _words([
   '(?:bonus|assicurazion[ei]|polizz[ae]) (?:per )?(?:gli )?(?:animali|pet)',
   'passaporto (?:europeo )?(?:per|degli) (?:gli )?animali',
   'anagrafe (?:nazionale )?(?:degli )?animali',
+]);
+
+/// A recall of pet food, its label, its price: with the words of [_petFood].
+final _recalls = _words([
+  'richiam$_w',
+  'ritir$_w',
+  'allert$_w',
+  'contaminat$_w',
+  'salmonell$_w',
+  'etichett$_w',
+  'prezz[oi]',
 ]);
 
 /// Duties and costs told to the owners: for all of them, though the title names one species.
@@ -257,6 +267,7 @@ bool isForAllAnimals(String title, {int categories = 1}) {
   final named = _species.where((words) => words.hasMatch(text)).length;
   if (named > 0 && _toOwners.hasMatch(text) && _duties.hasMatch(text)) return true;
   if (named == 1) return false;
+  if (_petFood.hasMatch(text) && _recalls.hasMatch(text)) return true;
   final common = _commonTopic.hasMatch(text);
   if (_animals.hasMatch(text)) return named > 1 || common || _general.hasMatch(text);
   if (!common) return false;

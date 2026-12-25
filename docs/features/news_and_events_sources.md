@@ -23,7 +23,7 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
   compito, è il massimo che l'utente aspetta in più. È la riserva del lavoro programmato.
 - **Lavoro programmato** (dal 2026-12-24, `.github/workflows/news-feeds.yml` con
   `scripts/news/read_feeds.py`): ogni 3 ore, al minuto 23, gli stessi passi in fila finché non
-  c'è più nulla da leggere (con 9 feed: 27 richieste in 4-5 minuti la prima volta del giorno, poi 9 in circa un minuto; al massimo 10 minuti). Stesso lettore
+  c'è più nulla da leggere (con 8 feed: 24 richieste in 3-5 minuti la prima volta del giorno, poi 8 in circa un minuto; al massimo 10 minuti). Stesso lettore
   del server: stesso nome, stesse pause, stesso stato e registro, quindi mai due richieste
   insieme. Gira solo da `main`. Senza segreti o senza le tabelle di stato finisce senza richieste,
   con un avviso; diventa rosso se un sito ci rifiuta o se il database dà errore. Registro
@@ -65,7 +65,8 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
   Vanno in «Generale» anche senza nominare una specie, e anche se ne nominano una quando parlano
   dei doveri dei proprietari («Microchip per i gatti: le novità per i proprietari»). Dai siti che
   scrivono di tutto (`general_press` in `feeds.py`) conta **solo il titolo** e passano solo gli
-  animali di casa: «microchip», «passaporto», «veterinari» o «bonus» da soli non bastano. Server e
+  animali di casa: «microchip», «passaporto», «veterinari», «benessere animale» o «uno studio sui
+  pesci» non bastano. Server e
   app si controllano con gli stessi titoli: `tests/fixtures/pet_news_general_cases.json`.
 - **Quanto restano**: 21 giorni per cane, gatto e «Generale», 90 giorni per le altre specie, di cui
   si scrive poco.
@@ -92,10 +93,9 @@ tabella `pet_news_snapshots` (una riga per paese, oggi `it`). L'app legge solo d
 | danireef | DaniReef | `danireef.com/feed/` | portale di acquari (gli articoli in inglese non passano i filtri) | idem |
 | petfamily | Pet Family | `petfamily.it/feed/` | rivista su tutti gli animali di casa | idem |
 | rivistanatura | La Rivista della Natura | `rivistanatura.com/feed/` | natura: uccelli, rettili, vita marina | idem |
-| lentepubblica | lentepubblica.it | `lentepubblica.it/feed/` | leggi e servizi per i cittadini: viaggi, regole comunali (circa una notizia utile al mese) | idem |
-| ilfattoalimentare | Il Fatto Alimentare | `ilfattoalimentare.it/feed` | alimenti e richiami, anche di pet food (circa una ogni due mesi) | idem |
+| lentepubblica | lentepubblica.it | `lentepubblica.it/feed/` | leggi e servizi per i cittadini: viaggi, regole comunali (passa solo ciò che riguarda gli animali di casa: una notizia ogni 2-3 mesi) | idem |
 
-Le ultime cinque: `robots.txt`, `tdmrep.json` e feed controllati il 2026-12-25 (termini: tabella sotto).
+Le ultime quattro: `robots.txt`, `tdmrep.json` e feed controllati il 2026-12-25 (termini: tabella sotto).
 
 Spento il 2026-12-23: **Dogalize** (`dogalize.com`): i suoi termini vietano l'uso automatizzato; resta spento finché il proprietario non decide (domanda 35). Anche i suoi titoli già salvati non vengono mostrati.
 
@@ -122,8 +122,7 @@ Dal 2026-12-13 (giro 13-15 del collaudo, decisione del proprietario sulle notizi
 | DaniReef | **non letti**: nessuna pagina di termini nell'elenco delle pagine del sito (`page-sitemap.xml`, 25/12/2026): solo «©»; feed RSS dichiarato | acceso |
 | Pet Family | letti il 25/12/2026: parlano solo dell'uso dei dati di chi scrive alla rivista; in fondo «tutti i diritti riservati»; nessun divieto di programmi, IA o estrazione | acceso |
 | La Rivista della Natura | nessuna pagina di termini nell'elenco delle pagine; note legali (`/imprint/`) lette il 25/12/2026: titolare e «©», nessun divieto; gli articoli dicono che si possono riprodurre citando la fonte con il collegamento all'originale (letto nei risultati di ricerca il 25/12/2026) | acceso |
-| lentepubblica.it | **nessuna pagina di termini** nell'elenco delle pagine; letta «Chi siamo» il 25/12/2026: spiega da dove vengono testi e foto, nessun divieto; ogni pagina invita a iscriversi al feed RSS | acceso |
-| Il Fatto Alimentare | letti il 25/12/2026: la pagina «Termini e condizioni» riporta solo il copyright e i dati della testata, nessun divieto; feed RSS dichiarato | acceso |
+| lentepubblica.it | **non letti**: nessuna pagina di termini nell'elenco delle pagine; letta «Chi siamo» il 25/12/2026: spiega da dove vengono testi e foto, nessun divieto; ogni pagina invita a iscriversi al feed RSS | acceso |
 | Garante Privacy (vigilanza) | non letti | **fermo**: riprova a mano di Normativa dal 23/01/2027 |
 
 Prossimo controllo dei termini entro il **23/03/2027**. Usiamo il minimo (titolo, collegamento,
@@ -157,6 +156,7 @@ Seconda ricerca, notizie generali per i proprietari (25/12/2026):
 | Regione Emilia-Romagna, portale Salute | licenza CC BY 4.0 e RSS dichiarato, ma solo sanità umana: nessuna notizia sugli animali di casa tra le 15 del feed |
 | Rappresentanza in Italia della Commissione europea | riuso libero (CC BY 4.0, da risultati di ricerca) ma nessun feed RSS dichiarato trovato |
 | Unione Nazionale Consumatori | termini senza divieti e una sezione «Animali domestici», ma il feed generale è vuoto e quello della sezione rimanda a «pagina non trovata» |
+| Il Fatto Alimentare | dubbia: la pagina «Termini e condizioni» è vuota, gli articoli portano «riproduzione riservata» (da risultati di ricerca); in tre mesi e mezzo due soli titoli su cani e gatti e nessun richiamo di pet food |
 | Eunews | feed valido, nessuna pagina di termini trovata; quasi solo politica europea |
 | Money.it | sezione «Animali» ricca, ma nessun RSS dichiarato e termini del sito gratuito non trovati |
 | Brocardi | molte notizie legali sugli animali, ma nessun feed RSS né termini trovati |

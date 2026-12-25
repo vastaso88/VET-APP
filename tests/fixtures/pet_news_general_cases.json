@@ -52,6 +52,8 @@
     "Bonus casa, che cosa cambia nel 2027",
     "Richiamati ravioli e panettoni",
     "Il gatto delle nevi e il cane: due soccorsi in montagna",
+    "Le aziende pet-friendly piacciono a chi lavora",
+    "Pet food, l’azienda compie vent’anni",
     "Il gatto ritrova i proprietari dopo un anno",
     "Pronto soccorso veterinario per il gatto",
     "Proprietari di casa: le nuove regole sugli affitti",
@@ -67,12 +69,22 @@
     ["Circhi senza animali, il Comune decide", ""],
     ["Pet food: il convegno per gli operatori del settore", ""],
     ["Aperta la caccia, i cani al seguito", ""],
-    ["Il gatto delle nevi del Comune", ""]
+    ["Il gatto delle nevi del Comune", ""],
+    ["Pesci d’allevamento, lo studio: più microplastiche", ""],
+    ["Benessere animale: conigli ancora in gabbia", ""],
+    ["Animali in gabbia: l’Europa rinvia la legge", ""],
+    ["Animali e regole: la riforma delle stalle", ""],
+    ["Cavalli, lo studio sulla carne", ""],
+    ["Tonno e salmone: pesci e mercurio, la ricerca", ""]
   ],
   "general_press_in": [
     ["Spese veterinarie, quanto si recupera con il 730", "", ["Generale"]],
     ["Pet food, ritirato un lotto dai negozi", "Le crocchette per cani", ["Generale"]],
     ["Cani e gatti in treno: le nuove regole", "", ["Cane", "Gatto", "Generale"]],
+    ["Cani e gatti in condominio: decide il regolamento", "", ["Cane", "Gatto", "Generale"]],
+    ["Animali in spiaggia: le regole Comune per Comune", "", ["Generale"]],
+    ["Richiamate crocchette per cani", "", ["Cane"]],
+    ["Il coniglio, animale domestico: quanto costa", "", ["Piccoli mammiferi"]],
     ["Aree per cani, il nuovo regolamento", "", ["Cane"]],
     ["Animali d’affezione: come si iscrivono all’anagrafe", "", ["Generale"]]
   ]
