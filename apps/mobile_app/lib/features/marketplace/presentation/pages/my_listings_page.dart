@@ -15,6 +15,8 @@ import '../widgets/listing_removal_notice.dart';
 import 'listing_detail_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 
 /// The owner's own ads, whatever their state: the only place where an ad the team
 /// took down is still to be found, with the reason. Open with or without a plan.
@@ -118,20 +120,30 @@ class _MyListingsPageState extends State<MyListingsPage> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
         itemCount: listings.length,
-        separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
           final listing = listings[index];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ListTile(
+              AppCard(
+                canvasStyle: index == 0 ? CanvasCardStyle.mint : CanvasCardStyle.row,
+                padding: EdgeInsets.zero,
+                child: ListTile(
                 key: ValueKey('my-listing-${listing.id}'),
                 onTap: () => _open(listing),
+                leading: ExcludeSemantics(child: Container(
+                  width: 44, height: 44,
+                  decoration: BoxDecoration(color: AppColors.secondarySoft,
+                    borderRadius: BorderRadius.circular(AppRadii.medium)),
+                  child: Icon(listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
+                    color: AppColors.primary),
+                )),
                 title: Text(
                   listing.title,
-                  style: AppTextStyles.body,
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -143,6 +155,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                   style: AppTextStyles.bodySmall,
                 ),
                 trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+                ),
               ),
               if (listing.removal case final removal?)
                 Padding(
