@@ -312,12 +312,24 @@ class HomeAgendaRows extends StatelessWidget {
   final String? excludeReminderId;
 
   @override
-  Widget build(BuildContext context) => _TodayPanel(reminders: today.todayOpen.where((r)=>r.id!=excludeReminderId).toList(), onOpenReminder: onOpenReminder, onOpenAll: onOpenAll);
+  Widget build(BuildContext context) {
+    final showCompleted = today.todayOpen.isEmpty && today.completedToday.isNotEmpty;
+    return _TodayPanel(
+      reminders: showCompleted
+          ? today.completedToday
+          : today.todayOpen.where((r) => r.id != excludeReminderId).toList(),
+      onOpenReminder: onOpenReminder,
+      onOpenAll: onOpenAll,
+      completed: showCompleted,
+    );
+  }
 }
 
 /// "Oggi" and its activities, the ones with a time in order of time.
 class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({required this.reminders, this.onOpenReminder, this.onOpenAll});
+  const _TodayPanel({required this.reminders, this.onOpenReminder, this.onOpenAll, this.completed = false});
+
+  final bool completed;
 
   final List<ReminderEntry> reminders;
   final ValueChanged<ReminderEntry>? onOpenReminder;
@@ -333,7 +345,7 @@ class _TodayPanel extends StatelessWidget {
     final extra = math.max(0, ordered.length - _shown);
 
     return Container(
-      key: const ValueKey('home-today'),
+      key: ValueKey(completed ? 'home-completed-list' : 'home-today'),
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -342,7 +354,9 @@ class _TodayPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (onOpenReminder == null || ordered.isEmpty) Text(
+          if (completed)
+            Semantics(header: true, child: Text(context.l10n.homeTodayAllDone, style: AppTextStyles.heading))
+          else if (onOpenReminder == null || ordered.isEmpty) Text(
             context.l10n.remindersTodayCapitalized,
             style: AppTextStyles.bodySmall.copyWith(
               fontSize: 13,
@@ -370,7 +384,7 @@ class _TodayPanel extends StatelessWidget {
                     constraints: const BoxConstraints(minHeight: 60),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-                    child: _TodayRow(reminder: reminder,detailed:true),
+                    child: _TodayRow(reminder: reminder, detailed: true, completed: completed),
                   ),
                 ),
               ),
@@ -395,7 +409,9 @@ class _TodayPanel extends StatelessWidget {
 }
 
 class _TodayRow extends StatelessWidget {
-  const _TodayRow({required this.reminder,this.detailed=false});
+  const _TodayRow({required this.reminder, this.detailed = false, this.completed = false});
+
+  final bool completed;
 
   final ReminderEntry reminder;
   final bool detailed;
@@ -403,7 +419,7 @@ class _TodayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = homeTimeLabel(reminder);
-    if(detailed) return Row(children:[CanvasArtwork(switch(reminder.effectiveCategory.key){'grooming'=>CanvasArt.brush,'other'=>CanvasArt.ball,_=>CanvasArt.med},size:42),const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(reminder.title,style:AppTextStyles.body.copyWith(fontWeight:FontWeight.w700,color:AppColors.text)),Text([if(time.isNotEmpty)time,if(reminder.petName.trim().isNotEmpty)reminder.petName.trim()].join(' · '),style:AppTextStyles.bodySmall)])),Icon(Icons.chevron_right_rounded,size:18,color:AppColors.primary)]);
+    if(detailed) return Row(children:[if (completed) Container(width: 42, height: 42, decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(14)), child: Icon(Icons.check_rounded, color: AppColors.primary)) else CanvasArtwork(switch(reminder.effectiveCategory.key){'grooming'=>CanvasArt.brush,'other'=>CanvasArt.ball,_=>CanvasArt.med},size:42),const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(reminder.title,style:AppTextStyles.body.copyWith(fontWeight:FontWeight.w700,color:AppColors.text)),Text([if(time.isNotEmpty)time,if(reminder.petName.trim().isNotEmpty)reminder.petName.trim()].join(' · '),style:AppTextStyles.bodySmall)])),Icon(Icons.chevron_right_rounded,size:18,color:AppColors.primary)]);
     final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, color: AppColors.text);
     return LayoutBuilder(
       builder: (context, constraints) => Row(
