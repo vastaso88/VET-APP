@@ -402,7 +402,6 @@ class _ViewModeToggle extends StatelessWidget {
       showSelectedIcon: false,
       onSelectionChanged: (selection) => onChanged(selection.first),
       style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
         textStyle: WidgetStatePropertyAll(
             AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
       ),

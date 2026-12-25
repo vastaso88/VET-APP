@@ -20,6 +20,7 @@ import '../widgets/pet_sections.dart';
 import '../widgets/pets_scaffold.dart';
 import 'pet_edit_page.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 
 /// One line under the pet's header that opens [PetDataPage]: sex, weight and
 /// whether the microchip is on file, at a glance.
@@ -52,35 +53,42 @@ class PetDataSummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final missingChip = isMicrochipMissingForDog(pet);
     final summary = _summary(context);
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      width: double.infinity,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => PetDataPage(petId: pet.id, initialPet: pet)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.badge_outlined, size: 16, color: AppColors.secondaryStrong),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              summary.isEmpty
-                  ? context.l10n.petsDataTitle
-                  : '${context.l10n.petsDataTitle} · $summary',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.caption.copyWith(
-                color: AppColors.text,
-                fontWeight: FontWeight.w600,
+    void open() => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => PetDataPage(petId: pet.id, initialPet: pet)),
+        );
+    // One node as tall as what answers to the finger.
+    return MergeSemantics(
+      child: MinTapTarget(
+        onTap: open,
+        child: AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+          width: double.infinity,
+          onTap: open,
+          child: Row(
+            children: [
+              Icon(Icons.badge_outlined, size: 16, color: AppColors.secondaryStrong),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  summary.isEmpty
+                      ? context.l10n.petsDataTitle
+                      : '${context.l10n.petsDataTitle} · $summary',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
+              if (missingChip) ...[
+                Icon(Icons.info_outline_rounded, size: 14, color: AppColors.warning),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.mutedText),
+            ],
           ),
-          if (missingChip) ...[
-            Icon(Icons.info_outline_rounded, size: 14, color: AppColors.warning),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-          Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.mutedText),
-        ],
+        ),
       ),
     );
   }

@@ -26,6 +26,7 @@ import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/listing_content_dialog.dart';
 import '../widgets/listing_photo.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/reveal_error.dart';
@@ -461,7 +462,7 @@ class _CreateListingPageState extends State<CreateListingPage> with OpenFormStat
       appBar: PageHeader(
         title: _isEditing ? context.l10n.marketplaceEditListing : context.l10n.marketplaceNewListing,
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(

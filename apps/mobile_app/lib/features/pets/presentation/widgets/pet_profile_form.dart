@@ -1606,6 +1606,7 @@ class _FishKindCard extends StatelessWidget {
       selected: selected,
       label: '$title. $body',
       excludeSemantics: true,
+      onTap: onTap,
       child: Material(
         color: selected ? AppColors.secondarySoft.withValues(alpha: 0.5) : AppColors.surface,
         shape: RoundedRectangleBorder(

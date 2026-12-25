@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -9,6 +10,7 @@ import '../../data/pet_demo_store.dart';
 import '../../domain/pet_details.dart';
 import '../../domain/pet_value_labels.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import 'species_figure.dart';
 
 /// Shared by the single-page profile form and the step-by-step creation flow:
@@ -34,9 +36,11 @@ class PetSexField extends FormField<String> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 FieldLabel(context.l10n.petsFormSexLabel),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<String>(
+                _WholeWordsSegments(
+                  labels: labels.values,
+                  builder: (direction, style) => SegmentedButton<String>(
+                    direction: direction,
+                    style: style,
                     emptySelectionAllowed: true,
                     showSelectedIcon: false,
                     segments: [
@@ -67,6 +71,40 @@ class PetSexField extends FormField<String> {
         );
 }
 
+/// The choices of a segmented control side by side, or one under the other when a
+/// word would be cut in two (large text, a narrow phone, a longer language).
+class _WholeWordsSegments extends StatelessWidget {
+  const _WholeWordsSegments({required this.labels, required this.builder});
+
+  final Iterable<String> labels;
+  final Widget Function(Axis direction, ButtonStyle? style) builder;
+
+  /// What a segment leaves on the two sides of its name (Material's own).
+  static const _margins = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700);
+    return SizedBox(
+      width: double.infinity,
+      child: WordsFitBuilder(
+        texts: [for (final label in labels) (label, style)],
+        room: (width) => width / labels.length - _margins,
+        builder: (context, fits) => fits
+            ? builder(Axis.horizontal, null)
+            : builder(
+                Axis.vertical,
+                SegmentedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.large),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
 /// One chip per species, each with its figure (the one the pet's avatar falls
 /// back to).
 class PetSpeciesChips extends FormField<String> {
@@ -84,7 +122,7 @@ class PetSpeciesChips extends FormField<String> {
               children: [
                 Wrap(
                   spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  // The area to touch of each already leaves room between the rows.
                   children: [
                     for (final option in PetDemoStore.speciesOptions)
                       _SpeciesChoiceChip(
@@ -137,46 +175,50 @@ class _SpeciesChoiceChip extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(
-                color: selected ? AppColors.primary : AppColors.borderStrong,
+      onTap: onTap,
+      child: MinTapTarget(
+        onTap: onTap,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SpeciesFigure.glyph(
-                  species: species,
-                  size: 20,
-                  color: selected ? AppColors.onPrimary : AppColors.secondaryStrong,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: Border.all(
+                  color: selected ? AppColors.primary : AppColors.borderStrong,
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(
-                      color: selected
-                          ? AppColors.onPrimary
-                          : AppColors.secondaryText,
-                      fontWeight: FontWeight.w700,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SpeciesFigure.glyph(
+                    species: species,
+                    size: 20,
+                    color: selected ? AppColors.onPrimary : AppColors.secondaryStrong,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: selected
+                            ? AppColors.onPrimary
+                            : AppColors.secondaryText,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -202,9 +244,11 @@ class PetTwoWayToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<bool>(
+    return _WholeWordsSegments(
+      labels: [firstLabel, secondLabel],
+      builder: (direction, style) => SegmentedButton<bool>(
+        direction: direction,
+        style: style,
         showSelectedIcon: false,
         segments: [
           ButtonSegment(value: false, label: Text(firstLabel)),

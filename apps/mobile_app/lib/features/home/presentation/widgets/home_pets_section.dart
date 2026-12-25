@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -157,15 +158,17 @@ class _PetCard extends StatelessWidget {
           children: [
             PetRingAvatar(pet: pet, size: _faceSize),
             const SizedBox(height: 6),
-            Text(
+            // The card's edge is 1 px a side.
+            _WholeWordsLine(
               pet.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
+              maxWidth: width - 2 * _inset - 2,
               style: AppTextStyles.title.copyWith(fontSize: 14),
             ),
-            // The card's edge is 1 px a side.
-            _WholeWordsLine(line, maxWidth: width - 2 * _inset - 2),
+            _WholeWordsLine(
+              line,
+              maxWidth: width - 2 * _inset - 2,
+              style: AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.3),
+            ),
           ],
         ),
       ),
@@ -277,13 +280,14 @@ class _NoPets extends StatelessWidget {
   }
 }
 
-/// The species or breed under the name, on up to two lines. A word wider than
+/// The name of the animal, or its species or breed, on up to two lines. A word wider than
 /// the card («Pappagallino») would be split letter by letter; the text is made
 /// a little smaller instead, down to three quarters, so every word stays whole.
 class _WholeWordsLine extends StatelessWidget {
-  const _WholeWordsLine(this.text, {required this.maxWidth});
+  const _WholeWordsLine(this.text, {required this.maxWidth, required this.style});
 
   final String text;
+  final TextStyle style;
 
   /// The width the text has (the card is laid out in an IntrinsicHeight row,
   /// where a LayoutBuilder cannot ask it).
@@ -291,26 +295,14 @@ class _WholeWordsLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.3);
-    final scaler = MediaQuery.textScalerOf(context);
-    var widest = 0.0;
-    for (final word in text.split(RegExp(r'\s+'))) {
-      final painter = TextPainter(
-        text: TextSpan(text: word, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      if (painter.width > widest) widest = painter.width;
-      painter.dispose();
-    }
+    final widest = widestWord(context, [text], style);
     final scale = widest > maxWidth ? (maxWidth / widest).clamp(0.75, 1.0) : 1.0;
     return Text(
       text,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      style: style.copyWith(fontSize: 13 * scale),
+      style: style.copyWith(fontSize: style.fontSize! * scale),
     );
   }
 }

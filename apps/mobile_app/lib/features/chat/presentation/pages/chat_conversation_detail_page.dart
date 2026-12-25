@@ -35,6 +35,7 @@ import '../widgets/chat_compact_scope.dart';
 import '../widgets/chat_message_bubble.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
+import '../../../../design_system/atoms/whole_words_text.dart';
 
 class ChatConversationDetailPage extends StatefulWidget {
   const ChatConversationDetailPage({
@@ -539,10 +540,10 @@ class _Header extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.bodySmall.copyWith(height: 1.2, color: AppColors.onSky),
               ),
-              Text(
+              // Smaller before it is cut: whose chat it is must be read.
+              WholeWordsText(
                 conversation.petName,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title
                     .copyWith(fontSize: 20, height: 1.15, color: AppColors.onSky),
               ),
@@ -746,7 +747,10 @@ class _NewConversationPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final pet = this.pet;
     final field = this.field;
-    return Center(
+    return LayoutBuilder(builder: (context, box) {
+      // A low phone: a smaller picture, so that the first question is whole over the field.
+      final low = box.maxHeight < 260;
+      return Center(
       // Scrolls when the keyboard or a large text leaves little room.
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -754,7 +758,7 @@ class _NewConversationPlaceholder extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (pet != null)
-              PetRingAvatar(pet: pet, size: 72)
+              PetRingAvatar(pet: pet, size: low ? 40 : 72)
             else
               Container(
                 width: 56,
@@ -769,7 +773,7 @@ class _NewConversationPlaceholder extends StatelessWidget {
                   size: 26,
                 ),
               ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: low ? AppSpacing.sm : AppSpacing.md),
             Text(
               context.l10n.chatNewConversationOnPet(petName),
               textAlign: TextAlign.center,
@@ -790,7 +794,7 @@ class _NewConversationPlaceholder extends StatelessWidget {
               ),
             ),
             if (field != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: low ? AppSpacing.xs : AppSpacing.md),
               _ExampleQuestions(
                 questions: exampleQuestionsFor(context.l10n, petName: petName, pet: pet),
                 field: field,
@@ -799,7 +803,8 @@ class _NewConversationPlaceholder extends StatelessWidget {
           ],
         ),
       ),
-    );
+      );
+    });
   }
 }
 

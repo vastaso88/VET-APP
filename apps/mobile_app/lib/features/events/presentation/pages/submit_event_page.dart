@@ -14,6 +14,7 @@ import '../../domain/event_entry.dart';
 import '../../domain/event_regions.dart';
 import '../../domain/event_submission.dart';
 import '../event_labels.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_field.dart';
 
@@ -156,7 +157,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> with OpenFormState {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: l10n.eventsSuggestTitle),
-      body: SafeArea(
+      body: PageBody(
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(

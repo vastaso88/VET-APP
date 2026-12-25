@@ -17,6 +17,7 @@ import '../../data/medical_records_repository.dart';
 import '../../data/pet_conditions_repository.dart';
 import '../../domain/pet_condition.dart';
 import '../record_file_actions.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -272,7 +273,7 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> with OpenFo
             ),
         ],
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Column(
           children: [
             Expanded(

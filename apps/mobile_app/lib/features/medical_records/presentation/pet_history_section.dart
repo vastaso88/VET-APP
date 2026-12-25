@@ -67,11 +67,11 @@ class _PetHistorySectionState extends State<PetHistorySection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          // The button goes under the title when both do not fit on a line.
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                  child:
-                      Text(l10n.medHistoryTitle, style: AppTextStyles.title)),
+              Text(l10n.medHistoryTitle, style: AppTextStyles.title),
               if (widget.onExport != null)
                 TextButton.icon(
                   onPressed: widget.onExport,
@@ -111,13 +111,9 @@ class _PetHistorySectionState extends State<PetHistorySection> {
             children: [
               for (final name in weekdays)
                 Expanded(
-                  child: Center(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      style: AppTextStyles.caption,
-                    ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(name, maxLines: 1, style: AppTextStyles.caption),
                   ),
                 ),
             ],
@@ -207,6 +203,7 @@ class _DayCell extends StatelessWidget {
       label:
           l10n.medHistoryDayA11y(formatAppDate(day, 'd MMM y'), events.length),
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.medium),
         onTap: onTap,

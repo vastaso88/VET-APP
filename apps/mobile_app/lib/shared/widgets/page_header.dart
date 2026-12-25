@@ -10,6 +10,7 @@ import '../../design_system/tokens/app_colors.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/tokens/app_text_styles.dart';
 import '../../l10n/l10n.dart';
+import 'content_width.dart';
 
 /// What stands behind a [PageHeader].
 enum HeaderGround {
@@ -385,7 +386,16 @@ class IslandPage extends StatelessWidget {
                           child: SafeArea(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [header, Padding(padding: padding, child: child)],
+                              children: [
+                                header,
+                                Padding(
+                                  padding: padding,
+                                  // Without side margins the page is of full-width bands.
+                                  child: padding.horizontal == 0
+                                      ? child
+                                      : ContentWidth(child: child),
+                                ),
+                              ],
                             ),
                           ),
                         )
