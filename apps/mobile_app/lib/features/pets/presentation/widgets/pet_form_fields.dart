@@ -9,6 +9,7 @@ import '../../data/pet_demo_store.dart';
 import '../../domain/pet_details.dart';
 import '../../domain/pet_value_labels.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/min_tap_target.dart';
 import 'species_figure.dart';
 
 /// Shared by the single-page profile form and the step-by-step creation flow:
@@ -84,7 +85,7 @@ class PetSpeciesChips extends FormField<String> {
               children: [
                 Wrap(
                   spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  // The area to touch of each already leaves room between the rows.
                   children: [
                     for (final option in PetDemoStore.speciesOptions)
                       _SpeciesChoiceChip(
@@ -138,46 +139,49 @@ class _SpeciesChoiceChip extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.pill),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primary : AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(
-                color: selected ? AppColors.primary : AppColors.borderStrong,
+      child: MinTapTarget(
+        onTap: onTap,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SpeciesFigure.glyph(
-                  species: species,
-                  size: 20,
-                  color: selected ? AppColors.onPrimary : AppColors.secondaryStrong,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.primary : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                border: Border.all(
+                  color: selected ? AppColors.primary : AppColors.borderStrong,
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(
-                      color: selected
-                          ? AppColors.onPrimary
-                          : AppColors.secondaryText,
-                      fontWeight: FontWeight.w700,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SpeciesFigure.glyph(
+                    species: species,
+                    size: 20,
+                    color: selected ? AppColors.onPrimary : AppColors.secondaryStrong,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: selected
+                            ? AppColors.onPrimary
+                            : AppColors.secondaryText,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
