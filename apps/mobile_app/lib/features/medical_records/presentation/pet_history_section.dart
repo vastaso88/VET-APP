@@ -207,6 +207,7 @@ class _DayCell extends StatelessWidget {
       label:
           l10n.medHistoryDayA11y(formatAppDate(day, 'd MMM y'), events.length),
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.medium),
         onTap: onTap,

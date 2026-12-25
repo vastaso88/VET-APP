@@ -330,6 +330,7 @@ class _NotHelpfulFeedbackState extends State<NotHelpfulFeedback> {
               label: l10n.chatNotHelpfulButton,
               hint: l10n.chatNotHelpfulSemantics,
               excludeSemantics: true,
+              onTap: _tap,
               child: TextButton.icon(
                 key: ValueKey('chat-not-helpful-${widget.message.id}'),
                 onPressed: _tap,

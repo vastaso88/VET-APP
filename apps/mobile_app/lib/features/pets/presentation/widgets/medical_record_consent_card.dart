@@ -124,6 +124,7 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
                 ? context.l10n.petsConsentSemanticsExpanded(name)
                 : context.l10n.petsConsentSemanticsCollapsed(name),
             excludeSemantics: true,
+            onTap: () => setState(() => _expanded = !_expanded),
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadii.small),
               onTap: () => setState(() => _expanded = !_expanded),
