@@ -12,6 +12,7 @@ import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 import '../design_system/real_fonts.dart';
@@ -156,4 +157,40 @@ void main() {
       });
     }
   }
+
+  testWidgets('on a phone 320 wide with a text twice as large the days are all of one size',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('it'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.88)),
+        child: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 320 - 32 - 3,
+              child: Row(children: [
+                for (final day in [11, 20, 21, 22, 26, 28, 30])
+                  Expanded(
+                    child: HomeDayChip(
+                      day: DateTime(2026, 12, day),
+                      isToday: false,
+                      isPast: false,
+                      shown: const CalendarDay(markers: []),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    ));
+    final heights = {
+      for (final day in [11, 20, 21, 22, 26, 28, 30])
+        tester.getRect(find.text('$day')).height.round(),
+    };
+    expect(heights, hasLength(1));
+  });
 }
