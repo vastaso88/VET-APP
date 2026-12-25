@@ -944,32 +944,6 @@
    }
   },
   {
-   "id": "ES1b",
-   "category": "Cane",
-   "animal": "dog",
-   "route": "B1",
-   "valid_until": "2027-03-23",
-   "title": {
-    "it": "Cane e paura dei botti",
-    "es": "El perro y el miedo a los petardos",
-    "fr": "Le chien et la peur des pétards",
-    "de": "Hunde und die Angst vor Böllern"
-   },
-   "text": {
-    "it": "Per l’ESVCE la paura dei botti non è normale e si può trattare con successo.",
-    "es": "Para la ESVCE, el miedo a los petardos no es normal y se puede tratar con éxito.",
-    "fr": "Pour l’ESVCE, la peur des pétards n’est pas normale et peut être traitée avec succès.",
-    "de": "Laut ESVCE ist die Angst vor Böllern nicht normal und lässt sich erfolgreich behandeln."
-   },
-   "source": {
-    "kind": "facts",
-    "publisher": "European Society of Veterinary Clinical Ethology",
-    "title": "Veterinary Medicine & Therapy",
-    "url": "https://esvce.org/clinical/veterinary-medicine-therapy",
-    "read_on": "2026-12-23"
-   }
-  },
-  {
    "id": "CF1n",
    "category": "Gatto",
    "animal": "cat",
