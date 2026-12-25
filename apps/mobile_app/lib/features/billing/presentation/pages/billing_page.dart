@@ -22,6 +22,7 @@ import '../widgets/plan_feature_list.dart';
 import '../widgets/usage_meter_card.dart';
 import '../widgets/store_subscription_section.dart';
 import '../../../../l10n/regional_defaults.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -144,7 +145,7 @@ class _BillingPageState extends State<BillingPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: context.l10n.billingTitle),
-      body: SafeArea(
+      body: PageBody(
         child: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {

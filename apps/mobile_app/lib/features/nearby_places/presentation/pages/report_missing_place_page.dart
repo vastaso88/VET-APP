@@ -14,6 +14,7 @@ import '../radar_category.dart';
 import '../radar_contributions.dart';
 import '../widgets/radar_chip.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -99,7 +100,7 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: context.l10n.placesReportTitle),
-      body: SafeArea(
+      body: PageBody(
         child: FutureBuilder<RadarReportOptions>(
           future: _optionsFuture,
           builder: (context, snapshot) {

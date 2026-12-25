@@ -20,6 +20,7 @@ import '../widgets/listing_photo.dart';
 import '../widgets/listing_removal_notice.dart';
 import 'create_listing_page.dart';
 import 'marketplace_conversation_page.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// Pops `true` whenever the listing changed (edited, deleted, removed by
@@ -225,7 +226,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: listing.title),
-      body: SafeArea(
+      body: PageBody(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.page,

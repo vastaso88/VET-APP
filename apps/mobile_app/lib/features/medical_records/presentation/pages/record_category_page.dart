@@ -18,6 +18,7 @@ import '../medical_records_controller.dart';
 import '../record_category_labels.dart';
 import '../record_file_actions.dart';
 import 'medical_record_upload_page.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -117,7 +118,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.medAddAction),
             ),
-      body: SafeArea(
+      body: PageBody(
         child: ListenableBuilder(
           listenable: _controller,
           builder: (context, _) {

@@ -321,6 +321,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
     return PetsScaffold(
       title: context.l10n.petsMediaGalleryOf(pet.name),
       onBack: () => Navigator.of(context).maybePop(),
+      wide: true,
       body: Stack(
         children: [
           FutureBuilder<List<PetPhotoEntry>>(

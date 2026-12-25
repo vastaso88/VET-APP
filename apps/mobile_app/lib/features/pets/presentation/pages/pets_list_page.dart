@@ -11,6 +11,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/pill_row.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
 import '../../data/pet_demo_store.dart';
@@ -217,10 +218,12 @@ class _PetsListContent extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.page, AppSpacing.lg, AppSpacing.page, 0),
-            child: FilledButton.icon(
-              onPressed: onCreate,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(context.l10n.commonAdd),
+            child: ContentWidth(
+              child: FilledButton.icon(
+                onPressed: onCreate,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(context.l10n.commonAdd),
+              ),
             ),
           ),
         ],

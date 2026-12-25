@@ -21,6 +21,7 @@ import '../../data/medical_record_file_cache.dart';
 import '../../data/medical_records_repository.dart';
 import '../../domain/record_category.dart';
 import '../record_category_labels.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -449,7 +450,7 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
       appBar: PageHeader(
         title: _editing ? l10n.medEditDetailsTitle : _category.newEntryTitle(l10n),
       ),
-      body: SafeArea(
+      body: PageBody(
         child: Column(
           children: [
             Expanded(
