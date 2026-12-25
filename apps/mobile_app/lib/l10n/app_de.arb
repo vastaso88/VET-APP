@@ -1194,6 +1194,7 @@
   },
   "petsEditFormTitle": "Profilentwurf",
   "petsEditSubmit": "Änderungen speichern",
+  "petsPhotoNotSaved": "Das Foto wurde nicht gespeichert: Fügen Sie es unter „Bearbeiten“ erneut hinzu.",
   "petsEditUnsyncedSnack": "Änderungen auf dem Handy gespeichert, aber nicht auf dem Server. Öffnen Sie das Profil und tippen Sie auf „Erneut versuchen“.",
   "petsEditDeleteTitle": "Dieses Profil entfernen?",
   "petsEditDeleteMessage": "Das Profil von „{name}“ wird endgültig gelöscht, samt aller Daten.",

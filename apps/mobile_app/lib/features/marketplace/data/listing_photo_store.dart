@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/config/app_runtime_config_loader.dart';
 import '../../../shared/files/image_metadata.dart';
+import '../../../shared/files/media_id.dart';
 import '../../pets/data/pet_photo_repository.dart';
 
 /// Most photos one listing can carry.
@@ -45,8 +44,7 @@ class ListingPhotoStore {
     required String listingId,
     required Uint8List preparedJpeg,
   }) async {
-    final photoId =
-        '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32).toRadixString(16)}';
+    final photoId = newMediaId();
     final client = _resolveClient();
     if (client == null) {
       final url = '$_memoryScheme$listingId/$photoId';

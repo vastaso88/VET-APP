@@ -1194,6 +1194,7 @@
   },
   "petsEditFormTitle": "Borrador del perfil",
   "petsEditSubmit": "Guardar cambios",
+  "petsPhotoNotSaved": "La foto no se ha guardado: añádela de nuevo desde «Editar».",
   "petsEditUnsyncedSnack": "Los cambios se han guardado en el teléfono, pero no en el servidor. Abre el perfil y toca Reintentar.",
   "petsEditDeleteTitle": "¿Eliminar este perfil?",
   "petsEditDeleteMessage": "El perfil de \"{name}\" se eliminará definitivamente junto con sus datos.",

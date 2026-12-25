@@ -1602,6 +1602,7 @@
   "petsMemoriesTitle": "Ricordi",
   "petsMemoriesWithUsRange": "Dal {from} al {to}",
   "petsMemoriesWithUsUntil": "Fino al {date}",
+  "petsPhotoNotSaved": "La foto non è stata salvata: aggiungila di nuovo da «Modifica».",
   "petsSpeciesCount": "{count, plural, =1{1 specie} other{{count} specie}}",
   "petsSpeciesUnspecified": "Specie non specificata",
   "petsValueActivityActive": "Attivo",

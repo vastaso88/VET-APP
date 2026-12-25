@@ -2082,6 +2082,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsEditSubmit => 'Änderungen speichern';
 
   @override
+  String get petsPhotoNotSaved =>
+      'Das Foto wurde nicht gespeichert: Fügen Sie es unter „Bearbeiten“ erneut hinzu.';
+
+  @override
   String get petsEditUnsyncedSnack =>
       'Änderungen auf dem Handy gespeichert, aber nicht auf dem Server. Öffnen Sie das Profil und tippen Sie auf „Erneut versuchen“.';
 

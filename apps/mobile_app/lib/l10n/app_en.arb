@@ -1194,6 +1194,7 @@
   },
   "petsEditFormTitle": "Profile draft",
   "petsEditSubmit": "Save changes",
+  "petsPhotoNotSaved": "The photo was not saved: add it again from “Edit”.",
   "petsEditUnsyncedSnack": "Changes saved on this phone but not on the server. Open the profile and tap Retry.",
   "petsEditDeleteTitle": "Remove this profile?",
   "petsEditDeleteMessage": "The profile of \"{name}\" will be permanently deleted along with its data.",

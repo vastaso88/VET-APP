@@ -2071,6 +2071,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get petsEditSubmit => 'Guardar cambios';
 
   @override
+  String get petsPhotoNotSaved =>
+      'La foto no se ha guardado: añádela de nuevo desde «Editar».';
+
+  @override
   String get petsEditUnsyncedSnack =>
       'Los cambios se han guardado en el teléfono, pero no en el servidor. Abre el perfil y toca Reintentar.';
 

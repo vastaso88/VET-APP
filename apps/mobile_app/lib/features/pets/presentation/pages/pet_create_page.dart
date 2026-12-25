@@ -8,6 +8,7 @@ import '../../../monitoring/data/weight_measurements_repository.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
 import '../../data/pet_photo_repository.dart';
 import '../../domain/pet_models.dart';
+import '../widgets/not_saved_snack.dart';
 import '../widgets/pet_profile_form.dart';
 import '../widgets/pets_scaffold.dart';
 
@@ -84,17 +85,19 @@ class _CreateFormState extends State<_CreateForm> {
           );
         }
         final raw = draft.photoBytes;
-        final photoPath = raw == null ? null : await saveProfilePhoto(petId: pet.id, raw: raw);
-        final saved = photoPath == null
+        final photo = raw == null ? null : await saveProfilePhoto(petId: pet.id, raw: raw);
+        final photoFailed = photo?.failed ?? false;
+        final saved = photo?.path == null && !photoFailed
             ? pet
-            : await PetDemoStore.instance.upsert(pet.copyWith(photoPath: photoPath));
+            // A photo that was not saved is not shown as if it were.
+            : await PetDemoStore.instance
+                .upsert(pet.copyWith(photoPath: photo?.path, clearPhoto: photoFailed));
         _lastSaved = saved;
         if (!context.mounted) return;
-        if (PetDemoStore.instance.isUnsynced(saved.id)) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.l10n.petsCreateUnsyncedSnack)),
-          );
-        }
+        showNotSaved(context, [
+          if (PetDemoStore.instance.isUnsynced(saved.id)) context.l10n.petsCreateUnsyncedSnack,
+          if (photoFailed) context.l10n.petsPhotoNotSaved,
+        ]);
       },
     );
   }

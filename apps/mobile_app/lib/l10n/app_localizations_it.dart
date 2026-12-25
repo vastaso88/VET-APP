@@ -2077,6 +2077,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsEditSubmit => 'Salva modifiche';
 
   @override
+  String get petsPhotoNotSaved =>
+      'La foto non è stata salvata: aggiungila di nuovo da «Modifica».';
+
+  @override
   String get petsEditUnsyncedSnack =>
       'Modifiche salvate sul telefono ma non sul server. Apri il profilo e tocca Riprova.';
 

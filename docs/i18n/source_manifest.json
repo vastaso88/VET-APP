@@ -21580,5 +21580,14 @@
       "de": "6de8801e310becebf98dc3e7991d7e2bd6ea48f25d9a5c67060a2df399351a43",
       "fr": "e53b94de8de122821bff998c8dd6a249daf11bdcb91ad639494fedbc19cdc357"
     }
+  },
+  "ui:petsPhotoNotSaved": {
+    "source": "25814ba9d44de237540f6d57b17bc6b7fcddb7ad598d0f87984aed1f96e7e9f0",
+    "targets": {
+      "en": "2036e96e34acdca33f897eb0b512914df5b092e8c9286e8f923c60caec789a19",
+      "es": "19c8b305c9163441ac1134ea565c9cadf4a102525878a78af730925fa4cc2249",
+      "de": "970a51ba440f8c312081079d9a2fed82a4ac38b1ee9f46c0890f7591d5b800e5",
+      "fr": "6c655b1bf0ecc5b0511b543cb7787ab393a934f2baaafdf438ef47adfe41bc4f"
+    }
   }
 }

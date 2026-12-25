@@ -1194,6 +1194,7 @@
   },
   "petsEditFormTitle": "Bozza profilo",
   "petsEditSubmit": "Salva modifiche",
+  "petsPhotoNotSaved": "La foto non è stata salvata: aggiungila di nuovo da «Modifica».",
   "petsEditUnsyncedSnack": "Modifiche salvate sul telefono ma non sul server. Apri il profilo e tocca Riprova.",
   "petsEditDeleteTitle": "Rimuovere questo profilo?",
   "petsEditDeleteMessage": "Il profilo di \"{name}\" verrà eliminato definitivamente, insieme ai suoi dati.",

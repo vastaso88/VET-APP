@@ -3506,6 +3506,12 @@ abstract class AppLocalizations {
   /// **'Salva modifiche'**
   String get petsEditSubmit;
 
+  /// No description provided for @petsPhotoNotSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'La foto non è stata salvata: aggiungila di nuovo da «Modifica».'**
+  String get petsPhotoNotSaved;
+
   /// No description provided for @petsEditUnsyncedSnack.
   ///
   /// In it, this message translates to:

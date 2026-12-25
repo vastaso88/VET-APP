@@ -1194,6 +1194,7 @@
   },
   "petsEditFormTitle": "Brouillon du profil",
   "petsEditSubmit": "Enregistrer les modifications",
+  "petsPhotoNotSaved": "La photo n'a pas été enregistrée : ajoutez-la de nouveau depuis « Modifier ».",
   "petsEditUnsyncedSnack": "Modifications enregistrées sur le téléphone mais pas sur le serveur. Ouvrez le profil et touchez Réessayer.",
   "petsEditDeleteTitle": "Supprimer ce profil ?",
   "petsEditDeleteMessage": "Le profil de « {name} » sera supprimé définitivement, avec ses données.",
