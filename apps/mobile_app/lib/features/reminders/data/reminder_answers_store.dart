@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../shared/date/calendar_days.dart';
-
 /// One answer to "Fatto?": which reminder, the date it had then, when and what
 /// the owner answered.
 class AnsweredOccurrence {
@@ -19,16 +17,18 @@ class AnsweredOccurrence {
 
   /// The due date answered about: a repeating reminder has already moved on.
   final DateTime dueAt;
+
+  /// When it was answered; for a day of a course, the day it was about.
   final DateTime at;
 
   /// False for "Non fatto".
   final bool done;
 }
 
-/// The answers of today, kept on this phone (private storage): a repeating
+/// The answers of the last [_kept], on this phone (private storage): a repeating
 /// reminder moves to its next date once done and a course keeps no trace of its
-/// single days, so nothing else can tell Home that they were done today. Emptied
-/// at sign-out (bootstrap.dart). Written only by ReminderCompletionService.
+/// single days, so nothing else can tell Home and the calendar that they were done.
+/// Emptied at sign-out (bootstrap.dart). Written only by ReminderCompletionService.
 class ReminderAnswersStore extends ChangeNotifier {
   ReminderAnswersStore._();
 
@@ -36,6 +36,11 @@ class ReminderAnswersStore extends ChangeNotifier {
 
   @visibleForTesting
   static const storageKey = 'vet_app.reminder_answers';
+
+  static const _kept = Duration(days: 400);
+
+  /// Ten a day, all year: beyond, the oldest go.
+  static const _atMost = 4000;
 
   List<AnsweredOccurrence> _answers = const [];
   Future<void>? _loading;
@@ -69,12 +74,15 @@ class ReminderAnswersStore extends ChangeNotifier {
     }
   }
 
-  /// Those of earlier days go away on the way.
-  Future<void> add(AnsweredOccurrence answer) => _change((before) => [
-        for (final one in before)
-          if (isSameDay(one.at, answer.at)) one,
-        answer,
-      ]);
+  Future<void> add(AnsweredOccurrence answer) => _change((before) {
+        final from = answer.at.subtract(_kept);
+        final after = [
+          for (final one in before)
+            if (one.at.isAfter(from)) one,
+          answer,
+        ];
+        return after.length > _atMost ? after.sublist(after.length - _atMost) : after;
+      });
 
   /// Takes back the last answer about [reminderId].
   Future<void> removeLast(String reminderId) => _change((before) {

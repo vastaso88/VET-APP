@@ -18,7 +18,10 @@ import '../../../notifications/presentation/notifications_off_banner.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
+import '../../../medical_records/data/medical_records_repository.dart';
 import '../../../settings/data/layout_settings_store.dart';
+import '../../application/calendar_activities.dart';
+import '../../data/reminder_answers_store.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/reminder_calendar.dart';
 import '../../domain/reminder_completion.dart';
@@ -93,6 +96,10 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
   /// into view once.
   late bool _revealDay = widget.initialDay != null;
 
+  /// The ids of the entries of the animals' histories: they say which days a clinical
+  /// reminder was done, also from another phone.
+  List<String> _recordIds = const [];
+
   int? _remindersTick;
   Future<List<ReminderEntry>>? _remindersFuture;
 
@@ -105,10 +112,22 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
   void initState() {
     super.initState();
     unawaited(LayoutSettingsStore.instance.ensureLoaded());
+    unawaited(ReminderAnswersStore.instance.ensureLoaded());
+    MedicalRecordsRepository.changes.addListener(_loadRecordIds);
+    unawaited(_loadRecordIds());
+  }
+
+  /// The calendar does not wait for them; unread, only their ticks are missing.
+  Future<void> _loadRecordIds() async {
+    try {
+      final records = await MedicalRecordsRepository().loadRecords();
+      if (mounted) setState(() => _recordIds = [for (final record in records) record.id]);
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    MedicalRecordsRepository.changes.removeListener(_loadRecordIds);
     _pages.dispose();
     super.dispose();
   }
@@ -186,7 +205,9 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
     });
   }
 
-  void _openDetail(ReminderEntry reminder) {
+  /// [shown] may be the copy of a day already done: its page is of the reminder itself.
+  void _openDetail(ReminderEntry shown, List<ReminderEntry> loaded) {
+    final reminder = loaded.firstWhere((one) => one.id == shown.id, orElse: () => shown);
     unawaited(
       Navigator.of(context)
           .push(
@@ -243,7 +264,11 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: Listenable.merge([PetDemoStore.changes, LayoutSettingsStore.instance]),
+        listenable: Listenable.merge([
+          PetDemoStore.changes,
+          LayoutSettingsStore.instance,
+          ReminderAnswersStore.instance,
+        ]),
         builder: (context, _) => _page(context),
       );
 
@@ -313,17 +338,25 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
 
             final pets = PetDemoStore.instance.list();
             final filterPet = filteredPet(pets, _petFilter);
+            final loaded = snapshot.data ?? const <ReminderEntry>[];
+            final activities = CalendarActivities.of(
+              loaded,
+              now: DateTime.now(),
+              answers: ReminderAnswersStore.instance.answers,
+              recordIds: _recordIds,
+            );
             final filtered = [
-              for (final reminder in openReminders(snapshot.data ?? const <ReminderEntry>[]))
+              for (final reminder in activities.entries)
                 if (_kindFilter.matches(reminder.kind) &&
                     (filterPet == null || reminderIsOfPet(reminder, filterPet)))
                   reminder,
-            ]..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+            ];
 
             return SliverMainAxisGroup(slivers: [
               _block(const NotificationsOffBanner()),
               _MonthCalendarView(
                 reminders: filtered,
+                doneOn: activities.doneOn,
                 pets: filterPet == null ? pets : [filterPet],
                 pages: _pages,
                 monthAt: _monthAt,
@@ -338,7 +371,7 @@ class _RemindersCalendarPageState extends State<RemindersCalendarPage> {
                   _revealDay = day != null;
                 }),
                 onAdd: _openCreate,
-                onOpenReminder: _openDetail,
+                onOpenReminder: (reminder) => _openDetail(reminder, loaded),
                 onMarkDone: _markDone,
               ),
               if (cramped) _block(_filters(context)),
@@ -383,6 +416,7 @@ class _KindFilterBar extends StatelessWidget {
 class _MonthCalendarView extends StatefulWidget {
   const _MonthCalendarView({
     required this.reminders,
+    required this.doneOn,
     required this.pets,
     required this.pages,
     required this.monthAt,
@@ -398,7 +432,9 @@ class _MonthCalendarView extends StatefulWidget {
     required this.onMarkDone,
   });
 
+  /// Those to do and those done.
   final List<ReminderEntry> reminders;
+  final DoneOnDay doneOn;
 
   /// The animals shown: all of them, or the one the page is filtered on.
   final List<PetProfile> pets;
@@ -469,8 +505,12 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
           gridStart: gridStart,
           weeks: [
             for (var week = 0; week < count; week++)
-              calendarWeek(widget.reminders, widget.pets,
-                  [for (var i = 0; i < 7; i++) addCalendarDays(gridStart, week * 7 + i)]),
+              calendarWeek(
+                widget.reminders,
+                widget.pets,
+                [for (var i = 0; i < 7; i++) addCalendarDays(gridStart, week * 7 + i)],
+                doneOn: widget.doneOn,
+              ),
           ],
         );
       });
@@ -731,6 +771,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
     Widget tile(ReminderEntry reminder, {required bool late}) => _ReminderTile(
           reminder: reminder,
           day: late ? null : day,
+          done: !late && widget.doneOn(reminder, day),
           onTap: () => widget.onOpenReminder(reminder),
           onMarkDone: () => widget.onMarkDone(reminder),
         );
@@ -807,7 +848,7 @@ class MonthDayCell extends StatelessWidget {
 
   /// Above the number and under the signs.
   static const _air = 4.0;
-  static const _disc = 38.0;
+  static const _disc = 34.0;
   static const _gap = 1.0;
 
   /// How high a week is, with room for the bars of [courses]: all the cells of a week
@@ -910,11 +951,15 @@ class _ReminderTile extends StatelessWidget {
     required this.onTap,
     required this.onMarkDone,
     this.day,
+    this.done = false,
   });
 
   /// The day of the calendar the tile is shown under (see ReminderPresentation); null
   /// for one of an earlier day, not done: it says so, with its own date.
   final DateTime? day;
+
+  /// Done on [day].
+  final bool done;
 
   final ReminderEntry reminder;
   final VoidCallback onTap;
@@ -950,7 +995,8 @@ class _ReminderTile extends StatelessWidget {
           maxLines: large ? 3 : 2,
           overflow: TextOverflow.ellipsis,
           textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6),
-          style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
+          style: AppTextStyles.title.copyWith(
+              fontSize: 18, height: 1.2, color: done ? AppColors.secondaryText : null),
         ),
         const SizedBox(height: 2),
         KindSignedLine(
@@ -968,16 +1014,21 @@ class _ReminderTile extends StatelessWidget {
         ),
       ],
     );
-    final done = IconButton(
-      tooltip: context.l10n.remindersDoneTooltip,
-      onPressed: onMarkDone,
-      icon: const ReminderDoneMark(done: false),
-    );
+    final mark = done
+        ? const SizedBox.square(
+            dimension: kMinInteractiveDimension,
+            child: Center(child: ReminderDoneMark(done: true)),
+          )
+        : IconButton(
+            tooltip: context.l10n.remindersDoneTooltip,
+            onPressed: onMarkDone,
+            icon: const ReminderDoneMark(done: false),
+          );
     final row = large
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [face, const Spacer(), done]),
+              Row(children: [face, const Spacer(), mark]),
               const SizedBox(height: AppSpacing.xs),
               words,
             ],
@@ -987,7 +1038,7 @@ class _ReminderTile extends StatelessWidget {
               face,
               const SizedBox(width: AppSpacing.md),
               Expanded(child: words),
-              done,
+              mark,
             ],
           );
     return Material(

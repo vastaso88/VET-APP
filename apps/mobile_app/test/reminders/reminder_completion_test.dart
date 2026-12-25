@@ -7,6 +7,7 @@ import 'package:vet_app_mobile/features/medical_records/domain/record_category.d
 import 'package:vet_app_mobile/features/notifications/domain/notification_plan.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_details.dart';
 import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
@@ -484,6 +485,24 @@ void main() {
       expect((await _stored(reminders, 'cure-other')).isDone, isFalse);
     });
 
+    test('the dose of yesterday told today is of yesterday; «Annulla» takes back only that one',
+        () async {
+      final told = course('cure-late');
+      await reminders.saveReminder(told);
+      await service.confirmDone(told, category: ReminderCategory.therapy, eventDate: _now);
+      final yesterday = _now.subtract(const Duration(days: 1));
+      final record = await service.confirmDone(told,
+          category: ReminderCategory.therapy, eventDate: yesterday);
+      List<int> days() => [
+            for (final answer in ReminderAnswersStore.instance.answers)
+              if (answer.reminderId == 'cure-late') answer.at.day,
+          ];
+      expect(days(), [_now.day, yesterday.day]);
+
+      await service.undo(told, written: record);
+      expect(days(), [_now.day]);
+    });
+
     test('«Concludi il ciclo» closes it, says how many days it takes away, writes nothing',
         () async {
       await reminders.saveReminder(course('cure-end'));
@@ -495,6 +514,9 @@ void main() {
 
       expect((await _stored(reminders, 'cure-end')).isDone, isTrue);
       expect(_recordsOf('cure-end'), isEmpty);
+      // The calendar ends its bar on that day.
+      expect(ReminderAnswersStore.instance.answers.last.reminderId, 'cure-end');
+      expect(ReminderAnswersStore.instance.answers.last.at, _now);
     });
   });
 

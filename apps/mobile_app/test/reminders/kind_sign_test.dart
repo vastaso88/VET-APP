@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -5,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/kind_sign.dart';
@@ -23,8 +27,25 @@ Widget _app(Widget child, {double textScale = 1}) => MaterialApp(
       ),
     );
 
-DayMarker _marker(EventKind? kind) =>
-    DayMarker(color: AppIdentityColors.coral, kind: kind, petName: 'Luna');
+DayMarker _marker(EventKind? kind, {bool done = false}) =>
+    DayMarker(color: AppIdentityColors.coral, kind: kind, petName: 'Luna', done: done);
+
+PetProfile _photographed(Uint8List photo) => PetProfile(
+      id: 'luna',
+      name: 'Luna',
+      species: 'Gatto',
+      breed: '',
+      birthDateLabel: '',
+      sex: '',
+      weightLabel: '',
+      medicalNote: '',
+      healthBadge: '',
+      nextVisitLabel: '',
+      avatarEmoji: 'L',
+      accentColor: AppIdentityColors.coral,
+      identityColor: AppIdentityColors.coral,
+      photoBytes: photo,
+    );
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -97,27 +118,30 @@ void main() {
           textScale: textScale,
         ));
     List<EventKind> signs(WidgetTester tester) => [
-          for (final sign in tester.widgetList<ReminderKindSign>(find.byType(ReminderKindSign)))
-            sign.kind,
+          for (final face in tester.widgetList<CalendarFace>(find.byType(CalendarFace))) face.kind,
         ];
 
-    testWidgets('up to three activities have their sign', (tester) async {
+    testWidgets('each activity is the face of its animal, ticked once done', (tester) async {
       await pump(
         tester,
         CalendarDay(markers: [
-          _marker(EventKind.spot),
+          _marker(EventKind.spot, done: true),
           _marker(EventKind.recurring),
-          _marker(EventKind.spot),
         ]),
       );
-      expect(signs(tester), [EventKind.spot, EventKind.recurring, EventKind.spot]);
+      expect(signs(tester), [EventKind.spot, EventKind.recurring]);
+      expect(find.byType(PetFace), findsNWidgets(2));
+      final tick = tester.getRect(find.byType(DoneTick));
+      final face = tester.getRect(find.byType(CalendarFace).first);
+      expect(tick.center.dx, greaterThan(face.center.dx));
+      expect(tick.center.dy, greaterThan(face.center.dy));
       expect(find.textContaining('+'), findsNothing);
     });
 
     testWidgets('of more, the last place says how many are missing', (tester) async {
       await pump(tester, CalendarDay(markers: List.filled(5, _marker(EventKind.spot))));
-      expect(signs(tester), hasLength(2));
-      expect(find.text('+3'), findsOneWidget);
+      expect(signs(tester), hasLength(1));
+      expect(find.text('+4'), findsOneWidget);
     });
 
     testWidgets('a course with no place for its bar is counted', (tester) async {
@@ -130,6 +154,33 @@ void main() {
         ),
       );
       expect(find.text('+1'), findsOneWidget);
+    });
+
+    testWidgets('a course has the face at the head of its bar and a tick on each day done',
+        (tester) async {
+      CalendarDay day({bool starts = false, bool ends = false, bool done = false}) =>
+          CalendarDay(markers: const [], courses: [
+            CourseSpan(color: AppIdentityColors.teal, starts: starts, ends: ends, done: done),
+          ]);
+      const free = CalendarDay(markers: [], courses: [null]);
+      final week = [
+        free, day(starts: true, done: true), day(done: true), day(), day(ends: true), free, free, //
+      ];
+      await tester.pumpWidget(_app(CalendarWeekRow(
+        week: week,
+        cells: [for (final day in week) CalendarDaySigns(day: day)],
+        bottom: 0,
+      )));
+      final column = tester.getSize(find.byType(CalendarWeekRow)).width / 7;
+      final left = tester.getTopLeft(find.byType(CalendarWeekRow)).dx;
+      final bar = tester.getRect(find.byKey(const ValueKey('calendar-course-bar')));
+      final face = tester.getRect(find.byType(CalendarFace));
+      expect(bar.left, greaterThan(left + column));
+      expect(bar.right, lessThan(left + 5 * column));
+      expect(face.left, closeTo(bar.left, 0.1));
+      expect(face.center.dy, closeTo(bar.center.dy, 0.1));
+      expect(find.byType(DoneTick), findsNWidgets(2));
+      expect(tester.getCenter(find.byType(DoneTick).last).dx, closeTo(left + 2.5 * column, 0.1));
     });
 
     testWidgets('a birthday has a cake, none of the three signs', (tester) async {
@@ -150,10 +201,10 @@ void main() {
             textScale: scale,
           );
           expect(tester.takeException(), isNull);
-          final sign = tester.getRect(find.byType(ReminderKindSign).first);
-          expect(sign.height, greaterThanOrEqualTo(11), reason: '$count at $scale');
+          final sign = tester.getRect(find.byType(CalendarFace).first);
+          expect(sign.height, greaterThanOrEqualTo(16), reason: '$count at $scale');
           final day = tester.getRect(find.byType(CalendarDaySigns)).inflate(0.1);
-          for (final element in find.byType(ReminderKindSign).evaluate()) {
+          for (final element in find.byType(CalendarFace).evaluate()) {
             final box = element.renderObject! as RenderBox;
             expect(day.contains(box.localToGlobal(Offset.zero)), isTrue);
             expect(day.contains(box.localToGlobal(box.size.bottomRight(Offset.zero))), isTrue);
@@ -161,6 +212,19 @@ void main() {
         }
       }
     });
+  });
+
+  testWidgets('an animal with a photo wears it', (tester) async {
+    final photo = File('assets/brand/quokka_head.png').readAsBytesSync();
+    await tester.pumpWidget(_app(CalendarFace(
+      kind: EventKind.recurring,
+      color: AppIdentityColors.coral,
+      pet: _photographed(photo),
+      done: true,
+      size: 23,
+    )));
+    expect(find.byType(PetPhoto), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('beside a line of a list the sign says its kind', (tester) async {

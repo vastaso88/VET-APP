@@ -24,7 +24,10 @@ bool reminderActiveOnDay(ReminderEntry reminder, DateTime day) {
     final end = addCalendarDays(start, (reminder.courseDurationDays ?? 1) - 1);
     return !day.isBefore(start) && !day.isAfter(end);
   }
-  if (reminder.kind == EventKind.recurring) return _recurringOccursOn(reminder, day);
+  // Done: its series has ended, or it is the copy of one day (see CalendarActivities).
+  if (reminder.kind == EventKind.recurring && !reminder.isDone) {
+    return _recurringOccursOn(reminder, day);
+  }
   return isSameDay(reminder.dueAt, day);
 }
 
@@ -63,7 +66,8 @@ bool _recurringOccursOn(ReminderEntry reminder, DateTime day) {
 /// of its sign, whose it is by the [color] (widgets/kind_sign.dart); both are also
 /// said in words, in the list of the day and by the screen reader.
 class DayMarker {
-  const DayMarker({required this.color, required this.kind, this.petName = ''});
+  const DayMarker(
+      {required this.color, required this.kind, this.petName = '', this.pet, this.done = false});
 
   /// The colour of the animal, as stored.
   final Color color;
@@ -71,7 +75,16 @@ class DayMarker {
   /// Null for the birthday of an animal, which is not a reminder.
   final EventKind? kind;
   final String petName;
+
+  /// Whose face it wears; null when the animal is not known here.
+  final PetProfile? pet;
+  final bool done;
 }
+
+/// Whether a reminder was done on a day (see CalendarActivities.doneOn).
+typedef DoneOnDay = bool Function(ReminderEntry reminder, DateTime day);
+
+bool _doneAtAll(ReminderEntry reminder, DateTime _) => reminder.isDone;
 
 /// The animal [reminder] is about: by id, or by name for one just created on
 /// this phone (it has no id yet).
@@ -99,8 +112,9 @@ bool reminderIsOfPet(ReminderEntry reminder, PetProfile pet) {
 List<DayMarker> activityMarkersForDay(
   List<ReminderEntry> reminders,
   List<PetProfile> pets,
-  DateTime day,
-) {
+  DateTime day, {
+  DoneOnDay doneOn = _doneAtAll,
+}) {
   return [
     for (final reminder in reminders)
       if (reminderActiveOnDay(reminder, day))
@@ -108,6 +122,8 @@ List<DayMarker> activityMarkersForDay(
           color: reminderColor(reminder, pets),
           kind: reminder.kind,
           petName: (petOfReminder(pets, reminder)?.name ?? reminder.petName).trim(),
+          pet: petOfReminder(pets, reminder),
+          done: doneOn(reminder, day),
         ),
     for (final pet in petsWithBirthdayOn(pets, day))
       DayMarker(color: pet.identityColor, kind: null, petName: pet.name.trim()),
@@ -137,7 +153,12 @@ bool _isBirthdayOn(PetProfile pet, DateTime day) {
 
 /// The part of a course that falls on one day.
 class CourseSpan {
-  const CourseSpan({required this.color, required this.starts, required this.ends});
+  const CourseSpan(
+      {required this.color,
+      required this.starts,
+      required this.ends,
+      this.pet,
+      this.done = false});
 
   /// The colour of the animal, as stored.
   final Color color;
@@ -146,6 +167,12 @@ class CourseSpan {
   /// before, or into the next one.
   final bool starts;
   final bool ends;
+
+  /// Whose face stands where the bar begins.
+  final PetProfile? pet;
+
+  /// That day of the course was done.
+  final bool done;
 }
 
 /// A day as the calendars draw it.
@@ -176,8 +203,9 @@ const _coursePlaces = 2;
 List<CalendarDay> calendarWeek(
   List<ReminderEntry> reminders,
   List<PetProfile> pets,
-  List<DateTime> days,
-) {
+  List<DateTime> days, {
+  DoneOnDay doneOn = _doneAtAll,
+}) {
   final courses = [
     for (final reminder in reminders)
       if (reminder.kind == EventKind.course &&
@@ -204,6 +232,8 @@ List<CalendarDay> calendarWeek(
         color: reminderColor(course, pets),
         starts: !reminderActiveOnDay(course, addCalendarDays(day, -1)),
         ends: !reminderActiveOnDay(course, addCalendarDays(day, 1)),
+        pet: petOfReminder(pets, course),
+        done: doneOn(course, day),
       );
     }
     return null;
@@ -212,7 +242,7 @@ List<CalendarDay> calendarWeek(
   return [
     for (final day in days)
       CalendarDay(
-        markers: activityMarkersForDay(reminders, pets, day),
+        markers: activityMarkersForDay(reminders, pets, day, doneOn: doneOn),
         courses: [for (final place in places) span(place, day)],
       ),
   ];

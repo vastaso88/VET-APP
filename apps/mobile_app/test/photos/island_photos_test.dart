@@ -124,6 +124,11 @@ List<ReminderEntry> _remindersOn(DateTime day) {
     _reminder('i', 'Spazzolata', _luna, at(4, 9)),
     _reminder('l', 'Taglio unghie', _kiwi, at(4, 10)),
     _reminder('m', 'Controllo', _dante, at(4, 16)),
+    // Behind us: done, one by one, and a course under way.
+    _reminder('n', 'Visita di controllo', _luna, at(-11, 11), done: true),
+    _reminder('o', 'Bagno', _dante, at(-16, 18), done: true),
+    _reminder('p', 'Collirio', _dante, at(-19, 9), days: 5, done: true),
+    _reminder('q', 'Sciroppo', _kiwi, at(-3, 9), days: 6),
   ];
 }
 
@@ -623,12 +628,15 @@ void main() {
           // A repeating one done today: its reminder has already moved on.
           await tester.runAsync(() async {
             await ReminderAnswersStore.instance.clear();
-            await ReminderAnswersStore.instance.add(AnsweredOccurrence(
-              reminderId: 'g',
-              dueAt: DateTime(now.year, now.month, now.day, 13),
-              at: now,
-              done: true,
-            ));
+            for (final (id, daysAgo) in [
+              ('g', 21), ('g', 14), ('g', 7), ('g', 0), ('b', 18), ('b', 7), //
+              ('q', 3), ('q', 2), ('q', 1),
+            ]) {
+              final today = DateTime.now();
+              final at = DateTime(today.year, today.month, today.day - daysAgo, 13);
+              await ReminderAnswersStore.instance
+                  .add(AnsweredOccurrence(reminderId: id, dueAt: at, at: at, done: true));
+            }
           });
           final palette = dark ? AppPalette.dark : AppPalette.light;
           final scene = islandSceneFor(now, countryCode: country);

@@ -99,17 +99,25 @@ class ReminderCompletionService {
       subtype: subtype,
       clearSubtype: subtype == null,
     );
-    await _saveAnswered(reminder, advanceReminder(confirmed, now), now, done: true);
+    await _saveAnswered(
+      reminder,
+      advanceReminder(confirmed, now),
+      // The dose of yesterday told today is of yesterday.
+      courseGoesOn(reminder, now)
+          ? DateTime(eventDate.year, eventDate.month, eventDate.day, now.hour, now.minute)
+          : now,
+      done: true,
+    );
     await _forgetPostponement(reminder);
     return record;
   }
 
   /// Saves [after] with the answer about [before] noted first: the save tells the
   /// pages at once, and Home would lose sight of what was just done.
-  Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime now,
+  Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime at,
       {required bool done}) async {
     await _answers.add(AnsweredOccurrence(
-        reminderId: before.id, dueAt: before.dueAt, at: now, done: done));
+        reminderId: before.id, dueAt: before.dueAt, at: at, done: done));
     _noted.add(before.id);
     try {
       await _reminders.saveReminder(after);
@@ -140,7 +148,7 @@ class ReminderCompletionService {
   /// "Concludi il ciclo": the days left go, at the owner's request. The days
   /// already recorded stay in the Storico.
   Future<void> concludeCourse(ReminderEntry course) async {
-    await _reminders.saveReminder(course.copyWith(isDone: true));
+    await _saveAnswered(course, course.copyWith(isDone: true), _now(), done: true);
     await _forgetPostponement(course);
   }
 

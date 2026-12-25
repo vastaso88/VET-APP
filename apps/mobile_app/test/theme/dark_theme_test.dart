@@ -50,6 +50,8 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/features/pets/domain/pet_identity_colors.dart': 'the choice offered to the owner',
     'lib/features/pets/domain/pet_models.dart': 'colour stored with the demo pets',
     'lib/shared/widgets/pet_loader.dart': 'ring colours in turn, drawn through shown',
+    'lib/features/reminders/presentation/widgets/kind_sign.dart':
+        'tick of what was done in the calendar, drawn through sign',
   },
   // The radar categories as stored: drawn through AppCategoryColors.shown.
   r'AppCategoryColors\.(?!shown\b)\w+': {

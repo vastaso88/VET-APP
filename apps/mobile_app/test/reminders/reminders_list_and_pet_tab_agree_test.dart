@@ -11,6 +11,7 @@ import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart'
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/done_mark.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 /// Collaudo giro 2: after "Fatto?" the reminders list dropped a recorded vaccine
@@ -55,7 +56,24 @@ Future<void> _settle(WidgetTester tester) async {
 Future<Set<String>> _shownIn(WidgetTester tester, Widget page, Iterable<String> titles) async {
   await tester.pumpWidget(_app(page));
   await _settle(tester);
-  final shown = {for (final title in titles) if (find.text(title).evaluate().isNotEmpty) title};
+  // Those done stay in the calendar with a tick: here only what is to be done.
+  final done = {
+    for (final tile in find
+        .ancestor(
+          of: find.byWidgetPredicate((widget) => widget is ReminderDoneMark && widget.done),
+          matching: find.byType(InkWell),
+        )
+        .evaluate())
+      for (final title in titles)
+        if (find.descendant(of: find.byWidget(tile.widget), matching: find.text(title))
+            .evaluate()
+            .isNotEmpty)
+          title,
+  };
+  final shown = {
+    for (final title in titles)
+      if (find.text(title).evaluate().length > (done.contains(title) ? 1 : 0)) title,
+  };
   await tester.pumpWidget(const SizedBox());
   return shown;
 }

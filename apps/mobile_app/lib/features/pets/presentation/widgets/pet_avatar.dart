@@ -55,19 +55,6 @@ class PetRingAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final extent = petRingAvatarExtent(context, size);
     final inner = extent - 2 * _ring;
-    final figure = SpeciesFigure(species: species, breed: breed ?? '', size: inner);
-
-    final photo = photoBytes;
-    final path = photoPath;
-    final Widget face;
-    if (photo != null) {
-      face = PetPhoto(key: ObjectKey(photo), bytes: photo, side: inner, fallback: figure);
-    } else if (path != null) {
-      face = StoredPetPhoto(key: ValueKey(path), path: path, side: inner, fallback: figure);
-    } else {
-      face = figure;
-    }
-
     return ExcludeSemantics(
       child: Container(
         width: extent,
@@ -77,9 +64,51 @@ class PetRingAvatar extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: AppIdentityColors.shown(color), width: _ring),
         ),
-        child: ClipOval(child: SizedBox.square(dimension: inner, child: face)),
+        child: PetFace(
+          species: species,
+          breed: breed,
+          photoBytes: photoBytes,
+          photoPath: photoPath,
+          side: inner,
+        ),
       ),
     );
+  }
+}
+
+/// The animal in a disc of [side], with no ring: its photo or, without one, the figure
+/// of its species.
+class PetFace extends StatelessWidget {
+  const PetFace({
+    super.key,
+    required this.species,
+    this.breed,
+    this.photoBytes,
+    this.photoPath,
+    required this.side,
+  });
+
+  /// See [PetRingAvatar].
+  final String species;
+  final String? breed;
+  final Uint8List? photoBytes;
+  final String? photoPath;
+  final double side;
+
+  @override
+  Widget build(BuildContext context) {
+    final figure = SpeciesFigure(species: species, breed: breed ?? '', size: side);
+    final photo = photoBytes;
+    final path = photoPath;
+    final Widget face;
+    if (photo != null) {
+      face = PetPhoto(key: ObjectKey(photo), bytes: photo, side: side, fallback: figure);
+    } else if (path != null) {
+      face = StoredPetPhoto(key: ValueKey(path), path: path, side: side, fallback: figure);
+    } else {
+      face = figure;
+    }
+    return ClipOval(child: SizedBox.square(dimension: side, child: face));
   }
 }
 

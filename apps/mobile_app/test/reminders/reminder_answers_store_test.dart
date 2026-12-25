@@ -88,7 +88,7 @@ void main() {
     expect(_store.answers.single.done, isFalse);
   });
 
-  test('it is there again when the app is reopened, and yesterday\'s goes', () async {
+  test('it is there again when the app is reopened, and stays about a year', () async {
     await done();
     _store.debugReset();
     await _store.ensureLoaded();
@@ -99,7 +99,14 @@ void main() {
         dueAt: DateTime(2026, 12, 26, 8),
         at: DateTime(2026, 12, 26, 8),
         done: true));
-    expect(_store.answers.single.reminderId, 'other');
+    expect(_store.answers.map((answer) => answer.reminderId), ['weekly', 'other']);
+
+    await _store.add(AnsweredOccurrence(
+        reminderId: 'later',
+        dueAt: DateTime(2028, 1, 30, 11),
+        at: DateTime(2028, 1, 30, 11),
+        done: true));
+    expect(_store.answers.map((answer) => answer.reminderId), ['later']);
   });
 
   test('on the phone there are only ids and dates; sign-out leaves nothing', () async {
