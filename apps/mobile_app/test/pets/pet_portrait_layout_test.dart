@@ -47,12 +47,19 @@ void main() {
       final amber = find.widgetWithText(ChoiceChip, 'Ambra');
       await tester.scrollUntilVisible(amber, 140,
         scrollable: find.byType(Scrollable).first);
+      // A lazy Wrap may be mounted before its selected chip reaches the viewport.
+      await tester.ensureVisible(amber);
+      await tester.pumpAndSettle();
+      expect(amber.hitTestable(), findsOneWidget);
       await tester.tap(amber);
       await tester.pumpAndSettle();
       expect(tester.widget<ChoiceChip>(amber).selected, isTrue);
       final save = find.byType(FilledButton);
       await tester.scrollUntilVisible(save, 160,
         scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      expect(save.hitTestable(), findsOneWidget);
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(completed, isTrue);
