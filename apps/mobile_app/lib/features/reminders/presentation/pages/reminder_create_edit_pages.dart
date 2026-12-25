@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../notifications/presentation/exact_alarm_permission.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
@@ -55,7 +56,7 @@ class ReminderCreatePage extends StatefulWidget {
   State<ReminderCreatePage> createState() => _ReminderCreatePageState();
 }
 
-class _ReminderCreatePageState extends State<ReminderCreatePage> {
+class _ReminderCreatePageState extends State<ReminderCreatePage> with OpenFormState {
   late final RemindersRepository _repository = widget.repository ?? RemindersRepository();
   bool _saving = false;
 
@@ -108,7 +109,7 @@ class ReminderEditPage extends StatefulWidget {
   State<ReminderEditPage> createState() => _ReminderEditPageState();
 }
 
-class _ReminderEditPageState extends State<ReminderEditPage> {
+class _ReminderEditPageState extends State<ReminderEditPage> with OpenFormState {
   late final RemindersRepository _repository = widget.repository ?? RemindersRepository();
   bool _saving = false;
 

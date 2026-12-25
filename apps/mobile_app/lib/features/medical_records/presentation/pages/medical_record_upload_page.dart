@@ -1,5 +1,6 @@
 import '../../../pets/presentation/widgets/medical_record_consent_card.dart';
 import 'dart:async';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/widgets/short_notice.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class MedicalRecordUploadPage extends StatefulWidget {
       _MedicalRecordUploadPageState();
 }
 
-class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
+class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> with OpenFormState {
   final _repository = MedicalRecordsRepository();
   final _attachmentDataSource = HttpChatAttachmentRemoteDataSource();
   final _formKey = GlobalKey<FormState>();

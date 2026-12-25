@@ -4,6 +4,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/center_pin_map_picker.dart';
@@ -41,7 +42,7 @@ class ReportMissingPlacePage extends StatefulWidget {
   State<ReportMissingPlacePage> createState() => _ReportMissingPlacePageState();
 }
 
-class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
+class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> with OpenFormState {
   static const _maxNameLength = 60;
 
   final _nameController = TextEditingController();

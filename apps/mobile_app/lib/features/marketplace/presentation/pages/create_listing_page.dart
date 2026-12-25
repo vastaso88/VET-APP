@@ -8,6 +8,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../location/data/device_location_service.dart';
@@ -68,7 +69,7 @@ class CreateListingPage extends StatefulWidget {
   State<CreateListingPage> createState() => _CreateListingPageState();
 }
 
-class _CreateListingPageState extends State<CreateListingPage> {
+class _CreateListingPageState extends State<CreateListingPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();

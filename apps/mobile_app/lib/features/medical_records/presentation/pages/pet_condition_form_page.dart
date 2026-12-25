@@ -6,6 +6,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/files/attachment_media_type.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -34,7 +35,7 @@ class PetConditionFormPage extends StatefulWidget {
   State<PetConditionFormPage> createState() => _PetConditionFormPageState();
 }
 
-class _PetConditionFormPageState extends State<PetConditionFormPage> {
+class _PetConditionFormPageState extends State<PetConditionFormPage> with OpenFormState {
   final _repository = PetConditionsRepository();
   final _attachmentDataSource = HttpChatAttachmentRemoteDataSource();
   final _formKey = GlobalKey<FormState>();

@@ -5,6 +5,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/date/calendar_days.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../territory/domain/territory.dart';
@@ -29,7 +30,7 @@ class SubmitEventPage extends StatefulWidget {
   State<SubmitEventPage> createState() => _SubmitEventPageState();
 }
 
-class _SubmitEventPageState extends State<SubmitEventPage> {
+class _SubmitEventPageState extends State<SubmitEventPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
   final _city = TextEditingController();

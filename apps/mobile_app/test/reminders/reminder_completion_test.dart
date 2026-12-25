@@ -12,6 +12,7 @@ import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart'
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/reminder_completion_prompter.dart';
+import 'package:vet_app_mobile/shared/navigation/open_forms.dart';
 
 final _now = DateTime(2026, 10, 21, 12);
 
@@ -606,6 +607,33 @@ void main() {
       final asked = await run([_reminder('p-old', due: DateTime(2026, 9, 1, 9))]);
 
       expect(asked, isEmpty);
+    });
+
+    // Collaudo giro 54: the sheet opened over a form being filled in.
+    test('a form being filled in is not covered: the question waits for it to close', () async {
+      final asked = <String>[];
+      final prompter = ReminderCompletionPrompter(
+        repository: _FixedReminders([_reminder('p-form', due: DateTime(2026, 10, 21, 8))]),
+        service: service,
+        now: () => _now,
+        ask: (reminder) async {
+          asked.add(reminder.id);
+          return true;
+        },
+      );
+      OpenForms.instance.opened();
+      await prompter.checkDue();
+      expect(asked, isEmpty);
+
+      OpenForms.instance.closed();
+      await pumpEventQueue();
+      expect(asked, ['p-form']);
+
+      // Later forms ask nothing by themselves.
+      OpenForms.instance.opened();
+      OpenForms.instance.closed();
+      await pumpEventQueue();
+      expect(asked, ['p-form']);
     });
 
     test('a postponed one is left alone until the chosen moment', () async {

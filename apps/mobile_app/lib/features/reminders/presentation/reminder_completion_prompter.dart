@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/navigation/open_forms.dart';
 import '../../pets/data/pet_demo_store.dart';
 import '../../pets/domain/pet_models.dart';
 import '../application/reminder_completion_service.dart';
@@ -20,7 +21,8 @@ import 'widgets/reminder_postpone_sheet.dart';
 /// reminder at most once per run, and once more from the moment the owner
 /// postponed it to ("Rimanda"). A tapped notification is never dropped: it is
 /// asked as soon as the question on screen is answered, and the automatic
-/// questions still waiting are left for another time.
+/// questions still waiting are left for another time. A form being filled in is
+/// not covered by an automatic question: that one waits until the form closes.
 class ReminderCompletionPrompter {
   ReminderCompletionPrompter({
     RemindersRepository? repository,
@@ -34,7 +36,9 @@ class ReminderCompletionPrompter {
         _service = service ?? ReminderCompletionService(),
         _now = now ?? DateTime.now,
         _context = contextProvider ?? (() => AppRouter.navigatorKey.currentContext),
-        _ask = ask;
+        _ask = ask {
+    OpenForms.instance.addListener(_formsClosed);
+  }
 
   static final ReminderCompletionPrompter instance = ReminderCompletionPrompter();
 
@@ -70,6 +74,16 @@ class ReminderCompletionPrompter {
   }
 
   bool _busy = false;
+
+  /// An automatic question found a form open: asked when the form closes.
+  bool _waitingForForm = false;
+
+  void _formsClosed() {
+    if (!_waitingForForm) return;
+    _waitingForForm = false;
+    unawaited(checkDue());
+  }
+
   final Set<String> _askedThisRun = {};
 
   /// The reminder of the last notification tapped and not asked about yet. Only
@@ -123,6 +137,10 @@ class ReminderCompletionPrompter {
         if (_askedThisRun.contains(key)) continue;
         if (!shouldAutoPrompt(reminder, now, snoozedUntil: postponedUntil)) continue;
         if (!_canAsk) break;
+        if (OpenForms.instance.any) {
+          _waitingForForm = true;
+          break;
+        }
         _askedThisRun.add(key);
         asked++;
         await _askAbout(reminder);

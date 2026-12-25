@@ -26,6 +26,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -128,7 +129,7 @@ class PetProfileForm extends StatefulWidget {
   State<PetProfileForm> createState() => _PetProfileFormState();
 }
 
-class _PetProfileFormState extends State<PetProfileForm> {
+class _PetProfileFormState extends State<PetProfileForm> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _weightController;

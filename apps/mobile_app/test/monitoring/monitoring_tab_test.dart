@@ -10,6 +10,7 @@ import 'package:vet_app_mobile/features/monitoring/presentation/pages/monitoring
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/settings/data/unit_settings_store.dart';
 import 'package:vet_app_mobile/features/settings/domain/unit_system.dart';
+import 'package:vet_app_mobile/shared/navigation/open_forms.dart';
 
 final _today = DateTime(2026, 10, 14);
 
@@ -310,6 +311,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('monitoring-add')));
     await tester.pumpAndSettle();
+    expect(OpenForms.instance.any, isTrue);
     expect(find.text('Peso (lb)'), findsOneWidget);
     await tester.enterText(
         find.byKey(const ValueKey('measurement-weight')), '22,5');
@@ -317,6 +319,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await repository.load(pet.id)).single.weightKg, 10.206);
+    expect(OpenForms.instance.any, isFalse);
   });
 
   testWidgets(

@@ -7,6 +7,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/navigation/open_forms.dart';
 import '../../../../shared/navigation/pop_once.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
@@ -78,7 +79,7 @@ class MeasurementSheet extends StatefulWidget {
   State<MeasurementSheet> createState() => _MeasurementSheetState();
 }
 
-class _MeasurementSheetState extends State<MeasurementSheet> {
+class _MeasurementSheetState extends State<MeasurementSheet> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _dateController;
   late final TextEditingController _weightController;
