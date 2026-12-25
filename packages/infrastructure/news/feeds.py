@@ -20,6 +20,10 @@ It stays off until the owner decides (question 35).
 DaniReef, Pet Family and La Rivista della Natura were added on 2026-12-25, for fish, small
 animals, birds and wildlife (owner, 24/12/2026: «una ricerca più ampia»).
 
+lentepubblica.it and Il Fatto Alimentare followed on the same day, for the owners of any animal
+(«vorrei anche news generali per i proprietari»): rules and travel, recalls of pet food. They
+write about everything, so few of their headlines pass, about one a month.
+
 Any other feed can be switched off without a release with NEWS_DISABLED_FEEDS.
 """
 
@@ -41,6 +45,8 @@ class NewsFeed:
     country: str
     # A magazine only on animals kept at home: a species word in a headline is enough.
     pets_only: bool = False
+    # It writes about everything: only the headlines on animals kept at home pass.
+    general_press: bool = False
 
 
 FEEDS: tuple[NewsFeed, ...] = (
@@ -69,6 +75,22 @@ FEEDS: tuple[NewsFeed, ...] = (
         "https://rivistanatura.com/feed/",
         "natura e animali",
         "IT",
+    ),
+    NewsFeed(
+        "lentepubblica",
+        "lentepubblica.it",
+        "https://lentepubblica.it/feed/",
+        "leggi e servizi per i cittadini",
+        "IT",
+        general_press=True,
+    ),
+    NewsFeed(
+        "ilfattoalimentare",
+        "Il Fatto Alimentare",
+        "https://ilfattoalimentare.it/feed",
+        "alimenti e richiami",
+        "IT",
+        general_press=True,
     ),
 )
 

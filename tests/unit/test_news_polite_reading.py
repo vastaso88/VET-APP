@@ -387,6 +387,8 @@ def test_izsve_and_dogalize_are_off_in_the_code_the_others_are_on() -> None:
         "danireef",
         "petfamily",
         "rivistanatura",
+        "lentepubblica",
+        "ilfattoalimentare",
     }
 
 
@@ -456,6 +458,10 @@ def test_a_429_on_tdmrep_stops_the_host() -> None:
         (
             "https://www.a.test/robots.txt",
             Response(200, b"User-agent: *\nContent-Signal: ai-input=no\nAllow: /\n"),
+        ),
+        (
+            "https://www.a.test/robots.txt",
+            Response(200, b"User-agent: *\nContent-Signal: search=yes, ai-train=no\nAllow: /\n"),
         ),
     ],
 )
