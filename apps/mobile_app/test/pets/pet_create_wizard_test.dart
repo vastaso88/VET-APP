@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
+import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
@@ -18,7 +20,15 @@ Widget _app(Widget home) => MaterialApp(
     );
 
 /// Opens the creation page on top of a plain route, like the Animali list does.
-Future<void> _openWizard(WidgetTester tester) async {
+/// A server that refuses every weighing.
+class _RefusedWeighings extends WeightMeasurementsRepository {
+  _RefusedWeighings() : super(ownerIdResolver: () => 'owner-1');
+
+  @override
+  Future<bool> add(WeightMeasurement measurement) async => false;
+}
+
+Future<void> _openWizard(WidgetTester tester, {WeightMeasurementsRepository? weighings}) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
@@ -32,7 +42,7 @@ Future<void> _openWizard(WidgetTester tester) async {
           body: Center(
             child: ElevatedButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const PetCreatePage()),
+                MaterialPageRoute<void>(builder: (_) => PetCreatePage(weighings: weighings)),
               ),
               child: const Text('apri'),
             ),
@@ -322,6 +332,26 @@ void main() {
     expect(find.text('Il microchip ha 15 cifre.'), findsOneWidget);
     expect(find.text('Profilo creato!'), findsNothing);
     expect(PetDemoStore.instance.byName('Micio'), isNull);
+  });
+
+  // Collaudo giro 54: 99999 kg went through, the server refused it, nobody said so.
+  testWidgets('an absurd weight is refused; a weighing the server refuses is said', (tester) async {
+    await _openWizard(tester, weighings: _RefusedWeighings());
+    await _speciesStepMixed(tester, 'Gatto');
+    await _nameStep(tester, 'Pesante');
+    await tester.enterText(fieldNamed('Data di nascita'), '01012021');
+    await tester.enterText(fieldNamed('Peso (facoltativo, kg)'), '99999');
+    await _tapNext(tester);
+    expect(find.text('Il peso massimo è 2000 kg: controlla la cifra.'), findsOneWidget);
+    expect(find.text('Conferma'), findsNothing);
+
+    await tester.enterText(fieldNamed('Peso (facoltativo, kg)'), '4,2');
+    await _tapNext(tester);
+    await tester.tap(find.text('Conferma'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Non sono riuscito a salvare la misurazione: riprova.'), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   // Collaudo giro 54: two quick taps on «Conferma» made two animals.

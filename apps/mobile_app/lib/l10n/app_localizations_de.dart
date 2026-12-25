@@ -6374,6 +6374,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geben Sie ein gültiges Gewicht größer als null ein.';
 
   @override
+  String monitoringErrorWeightMax(String weight) {
+    return 'Das Höchstgewicht ist $weight: Prüfen Sie die Zahl.';
+  }
+
+  @override
   String monitoringWeightJump(String weight, String last) {
     return 'Sie haben $weight eingegeben; das letzte Gewicht war $last. Stimmt das?';
   }

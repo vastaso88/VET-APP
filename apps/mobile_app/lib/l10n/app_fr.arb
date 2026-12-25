@@ -3843,6 +3843,14 @@
   "monitoringFieldWeightHintLb": "Ex. 22,5",
   "monitoringFieldNote": "Note (facultative)",
   "monitoringErrorWeight": "Saisissez un poids valide, supérieur à zéro.",
+  "monitoringErrorWeightMax": "Le poids maximal est de {weight} : vérifiez le nombre.",
+  "@monitoringErrorWeightMax": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
   "monitoringWeightJump": "Vous avez saisi {weight} ; le dernier poids était de {last}. Est-ce exact ?",
   "@monitoringWeightJump": {
     "placeholders": {

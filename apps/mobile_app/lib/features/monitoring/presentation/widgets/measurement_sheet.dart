@@ -158,10 +158,16 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
     return null;
   }
 
-  String? _validateWeight(String? value) =>
-      parseWeightInput(value ?? '', widget.system, small: _small) == null
-          ? context.l10n.monitoringErrorWeight
-          : null;
+  String? _validateWeight(String? value) {
+    final typed = value ?? '';
+    if (isAboveMaxWeight(typed, widget.system, small: _small)) {
+      return context.l10n
+          .monitoringErrorWeightMax(maxWeightText(widget.system, small: _small));
+    }
+    return parseWeightInput(typed, widget.system, small: _small) == null
+        ? context.l10n.monitoringErrorWeight
+        : null;
+  }
 
   /// Twenty times more (or less) than the known weight is almost always a slip of the unit.
   Future<bool> _confirmJump(double typedKg) async {

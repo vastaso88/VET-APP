@@ -1237,6 +1237,7 @@
   "monitoringErrorDateBirth": "La data è precedente alla nascita di {petName}.",
   "monitoringErrorDateFuture": "La data non può essere nel futuro.",
   "monitoringErrorWeight": "Inserisci un peso valido, maggiore di zero.",
+  "monitoringErrorWeightMax": "Il peso massimo è {weight}: controlla la cifra.",
   "monitoringFieldDate": "Data",
   "monitoringFieldNote": "Nota (facoltativa)",
   "monitoringFieldWeightG": "Peso (g)",

@@ -26,6 +26,17 @@ void main() {
       expect(parseWeightInput('0,0001', UnitSystem.metric), isNull);
       expect(parseWeightInput('2500', UnitSystem.metric), isNull);
     });
+
+    test('a weight above the maximum is told apart, with the maximum in the unit typed', () {
+      expect(isAboveMaxWeight('99999', UnitSystem.metric), isTrue);
+      expect(isAboveMaxWeight('2000', UnitSystem.metric), isFalse);
+      expect(isAboveMaxWeight('99999', UnitSystem.metric, small: true), isFalse);
+      expect(isAboveMaxWeight('4500', UnitSystem.us), isTrue);
+      expect(isAboveMaxWeight('4400', UnitSystem.us), isFalse);
+      expect(isAboveMaxWeight('abc', UnitSystem.metric), isFalse);
+      expect(maxWeightText(UnitSystem.metric), '2000 kg');
+      expect(maxWeightText(UnitSystem.us), '4409 lb');
+    });
   });
 
   group('conversion', () {

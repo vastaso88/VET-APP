@@ -10550,6 +10550,12 @@ abstract class AppLocalizations {
   /// **'Inserisci un peso valido, maggiore di zero.'**
   String get monitoringErrorWeight;
 
+  /// No description provided for @monitoringErrorWeightMax.
+  ///
+  /// In it, this message translates to:
+  /// **'Il peso massimo è {weight}: controlla la cifra.'**
+  String monitoringErrorWeightMax(String weight);
+
   /// No description provided for @monitoringWeightJump.
   ///
   /// In it, this message translates to:

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../../monitoring/domain/body_condition.dart';
 import '../../../monitoring/domain/body_condition_guide.dart';
+import '../../../monitoring/domain/weight_units.dart';
 import '../../../monitoring/presentation/widgets/body_condition_picker.dart';
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
@@ -794,6 +795,10 @@ class _PetProfileFormState extends State<PetProfileForm> {
           }
           if (parsed <= 0) {
             return context.l10n.petsFormWeightPositive;
+          }
+          // The same limit as a weighing: the server refuses more.
+          if (isAboveMaxWeight(value!, _units, small: grams)) {
+            return context.l10n.monitoringErrorWeightMax(maxWeightText(_units, small: grams));
           }
           return null;
         },

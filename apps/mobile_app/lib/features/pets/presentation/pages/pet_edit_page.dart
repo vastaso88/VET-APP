@@ -89,7 +89,7 @@ class _EditForm extends StatelessWidget {
         await PetDemoStore.instance.upsert(updated);
         // A weight or corporatura typed into the profile is a new weighing,
         // today (one weighing when both changed).
-        await WeightMeasurementsRepository().recordProfileEdit(
+        final weighed = await WeightMeasurementsRepository().recordProfileEdit(
           before: pet,
           after: updated,
           newWeightKg: draft.weightKg,
@@ -97,6 +97,7 @@ class _EditForm extends StatelessWidget {
         if (!context.mounted) return;
         showNotSaved(context, [
           if (PetDemoStore.instance.isUnsynced(updated.id)) context.l10n.petsEditUnsyncedSnack,
+          if (weighed == false) context.l10n.monitoringSaveFailed,
           if (photoFailed) context.l10n.petsPhotoNotSaved,
         ]);
         Navigator.of(context).pop(updated);

@@ -13,14 +13,17 @@ import '../widgets/pet_profile_form.dart';
 import '../widgets/pets_scaffold.dart';
 
 class PetCreatePage extends StatelessWidget {
-  const PetCreatePage({super.key});
+  const PetCreatePage({super.key, this.weighings});
+
+  /// Only for tests; the page uses its own repository otherwise.
+  final WeightMeasurementsRepository? weighings;
 
   @override
   Widget build(BuildContext context) {
     return PetsScaffold(
       title: context.l10n.petsCreateTitle,
       onBack: () => Navigator.of(context).maybePop(),
-      body: const _CreateForm(),
+      body: _CreateForm(weighings: weighings),
     );
   }
 }
@@ -29,7 +32,9 @@ class PetCreatePage extends StatelessWidget {
 /// its own "Profilo creato!" screen; "Fine" closes the page with the last pet
 /// created (several can be added in a row with "Aggiungi un altro animale").
 class _CreateForm extends StatefulWidget {
-  const _CreateForm();
+  const _CreateForm({this.weighings});
+
+  final WeightMeasurementsRepository? weighings;
 
   @override
   State<_CreateForm> createState() => _CreateFormState();
@@ -77,10 +82,11 @@ class _CreateFormState extends State<_CreateForm> {
           activityLevel: draft.activityLevel,
         );
         final weightKg = draft.weightKg;
+        var weighed = true;
         if (weightKg != null && supportsWeightMonitoring(pet)) {
           // The weight given at creation is the first weighing of the pet.
-          final weighings = WeightMeasurementsRepository();
-          await weighings.add(
+          final weighings = widget.weighings ?? WeightMeasurementsRepository();
+          weighed = await weighings.add(
             weighings.create(petId: pet.id, measuredOn: DateTime.now(), weightKg: weightKg),
           );
         }
@@ -96,6 +102,7 @@ class _CreateFormState extends State<_CreateForm> {
         if (!context.mounted) return;
         showNotSaved(context, [
           if (PetDemoStore.instance.isUnsynced(saved.id)) context.l10n.petsCreateUnsyncedSnack,
+          if (!weighed) context.l10n.monitoringSaveFailed,
           if (photoFailed) context.l10n.petsPhotoNotSaved,
         ]);
       },

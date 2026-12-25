@@ -21580,5 +21580,14 @@
       "de": "970a51ba440f8c312081079d9a2fed82a4ac38b1ee9f46c0890f7591d5b800e5",
       "fr": "6c655b1bf0ecc5b0511b543cb7787ab393a934f2baaafdf438ef47adfe41bc4f"
     }
+  },
+  "ui:monitoringErrorWeightMax": {
+    "source": "116a2b5fc07b2ca05d6bba64daf30223a104b9597b186849d57e0f1cb0ec01f1",
+    "targets": {
+      "en": "bea7d930032c144013dcfbc08a95181f421e7a29672c0a1cc97c9f7d4bd64e46",
+      "es": "9feca6dea7fa91ec09d4dbf17f2e95db79b1dbf49824de056f4c5383885b9fce",
+      "de": "bcaf9afccaa6488e4ce11ffeb41655cbb7497d2572878ceed2d40a3ddb7e97a9",
+      "fr": "0b499602563b7cd5e3c28063b7799a3c4cac611a8a983028ee5d6b628af1fedd"
+    }
   }
 }
