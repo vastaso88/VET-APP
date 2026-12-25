@@ -12,6 +12,8 @@ import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
 import 'package:vet_app_mobile/app/splash/splash_page.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
+import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
+import 'package:vet_app_mobile/design_system/atoms/animal_portrait.dart';
 import 'package:vet_app_mobile/design_system/island/island_scene_calendar.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
@@ -51,6 +53,7 @@ import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
 import 'package:vet_app_mobile/shared/widgets/page_header.dart';
+import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
 import '../design_system/real_fonts.dart';
 
@@ -176,6 +179,65 @@ class _PlansState extends State<_Plans> {
           storeName: 'Google Play',
           busy: false,
           onBuy: (_) {},
+        ),
+      );
+}
+
+/// Every portrait at three sizes, its one-colour figure, and the loader with each
+/// animal, on the page and on the petrol of the opening screen. Best on a wide page:
+/// ISOLA_WIDTH=900 ISOLA_HEIGHT=1110.
+class _Portraits extends StatelessWidget {
+  const _Portraits();
+
+  static Widget _loaders() => Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          for (final figure in PetLoader.animals)
+            Builder(builder: (_) {
+              // Read by the loader when it is put on the page, right after this.
+              PetLoader.orderOf = (_) => [figure];
+              return const PetLoader(size: 40);
+            }),
+        ],
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            spacing: 16,
+            children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final figure in AnimalFigure.values)
+                    Column(
+                      spacing: 8,
+                      children: [
+                        AnimalPortraitDisc(figure, size: 160),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 8,
+                          children: [
+                            AnimalPortraitDisc(figure, size: 48),
+                            AnimalPortraitDisc(figure, size: 24),
+                            AnimalFigureIcon(figure, size: 32, color: AppColors.text),
+                          ],
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+              _loaders(),
+              ColoredBox(
+                color: AppColors.brandDeep,
+                child: Padding(padding: const EdgeInsets.all(12), child: _loaders()),
+              ),
+            ],
+          ),
         ),
       );
 }
@@ -416,6 +478,7 @@ String petNewsChipOf(String species) => switch (species) {
     };
 
 final _pages = <String, _Page>{
+  'ritratti': _page((_) => const _Portraits(), bare: true),
   'avvio': _page(
       (_) => SplashPage(restoreSignedIn: () => Completer<bool>().future),
       bare: true),

@@ -7,6 +7,7 @@ import '../../reminders/data/reminders_repository.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../reminders/domain/reminder_calendar.dart';
 import '../../reminders/domain/reminder_completion.dart';
+import '../../pets/domain/pet_figure.dart';
 import 'island_pictures.dart';
 import 'scene_days.dart';
 

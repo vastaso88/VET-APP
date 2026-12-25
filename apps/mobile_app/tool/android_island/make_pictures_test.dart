@@ -30,6 +30,17 @@ const _species = {
   AnimalFigure.bird: ('Uccello', null),
   AnimalFigure.reptile: ('Rettili e anfibi', null),
   AnimalFigure.fish: ('Pesce', null),
+  AnimalFigure.turtle: ('Rettili e anfibi', 'Testuggine di terra'),
+  AnimalFigure.frog: ('Rettili e anfibi', 'Rana'),
+  AnimalFigure.horse: ('Altro', 'Cavallo'),
+  AnimalFigure.snail: ('Altro', 'Lumaca'),
+  AnimalFigure.guineaPig: ('Piccoli mammiferi', 'Cavia'),
+  AnimalFigure.ferret: ('Piccoli mammiferi', 'Furetto'),
+  AnimalFigure.hen: ('Altro', 'Gallina ornamentale'),
+  AnimalFigure.snake: ('Rettili e anfibi', 'Pitone reale'),
+  AnimalFigure.pig: ('Altro', 'Maiale nano'),
+  AnimalFigure.goat: ('Altro', 'Capra nana'),
+  AnimalFigure.sheep: ('Altro', 'Pecora'),
   AnimalFigure.paw: ('', null),
 };
 

@@ -3,23 +3,25 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../design_system/atoms/animal_figure.dart';
+import '../../design_system/atoms/animal_portrait.dart';
 import '../../design_system/responsive.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../design_system/tokens/app_spacing.dart';
 import '../../design_system/tokens/app_text_styles.dart';
 import '../../l10n/l10n.dart';
 
-/// The app's loading indicator: an animal on a disc that rocks gently from
-/// side to side, like a nod (chosen by the owner on 9 Dec over the coin that
+/// The app's loading indicator: the portrait of an animal on its coloured disc,
+/// the same as in the rest of the app, that rocks gently from side to side, like a nod (chosen by the owner on 9 Dec over the coin that
 /// turned: a small soft movement reads as «wait», a full turn as a game).
 ///
-/// The animal changes at the end of each swing, while the disc stands still:
-/// it fades out and the next one fades in, so the swap is never seen. The
-/// animals come in a random order, a new one for each loader. Around the disc
+/// The animal changes at the end of each swing, while the disc stands still: the
+/// next portrait, with its disc, fades in over the one before, so there is never
+/// a gap or a flash. The animals come in a random order, a new one for each
+/// loader. Around the disc
 /// a still ring takes, animal after animal, the next of the pets' own colours,
 /// blending into it. With reduced motion the disc rocks barely and more
 /// slowly, so the wait is still shown. [PetLoader.small], inside buttons, is
-/// only the rocking animal.
+/// only the rocking animal in one colour, that fades out and in.
 class PetLoader extends StatefulWidget {
   const PetLoader({
     this.size = 48,
@@ -38,9 +40,8 @@ class PetLoader extends StatefulWidget {
   final double size;
   final String? label;
 
-  /// Of the disc, light on a dark ground (the animal on it is then deep petrol;
-  /// see [coloursOf]). The accent disc with a paper animal by default. In
-  /// [PetLoader.small], the colour of the animal itself.
+  /// Of the label, where the ground is not the page's (a photo). In
+  /// [PetLoader.small], of the animal.
   final Color? color;
 
   final bool _compactButton;
@@ -53,6 +54,10 @@ class PetLoader extends StatefulWidget {
     AnimalFigure.fish,
     AnimalFigure.smallMammal,
     AnimalFigure.reptile,
+    AnimalFigure.turtle,
+    AnimalFigure.frog,
+    AnimalFigure.horse,
+    AnimalFigure.snail,
   ];
 
   /// The order the animals turn up in, chosen once for each loader: shuffled,
@@ -73,8 +78,8 @@ class PetLoader extends StatefulWidget {
   static const calmSwingDuration = Duration(milliseconds: 2400);
   static const calmSwingDegrees = 4.0;
 
-  /// The share of a swing, at each end, in which the animal fades out and the
-  /// next fades in.
+  /// The share of a swing the change takes on each side of its end: the small
+  /// animal fades out, then in; a portrait fades in for twice as long.
   static const fadeShare = 0.1;
 
   /// How long the ring takes to blend into its next colour.
@@ -86,16 +91,6 @@ class PetLoader extends StatefulWidget {
   /// Side of the disc inside the ring, as a share of the loader's side: the
   /// ring, then a thin gap of the ground, then the disc.
   static const discFraction = 1 - 2 * (ringFraction + 0.04);
-
-  /// The disc and the animal on it. On a light page the accent disc with a
-  /// paper animal; on a dark ground (a light [color] asked for: the opening
-  /// screen, a photo) a disc of that colour with the deep petrol animal. A
-  /// solid disc, never the animal's own colour faded behind it.
-  static ({Color disc, Color animal}) coloursOf(Color? color) {
-    if (color == null) return (disc: AppColors.primary, animal: AppColors.surface);
-    final light = color.computeLuminance() > 0.4;
-    return (disc: color, animal: light ? AppColors.brandDeep : AppColors.brandPaper);
-  }
 
   /// The colour of the ring at the [step]-th animal: the pets' own colours in
   /// turn, as drawn in the theme in use.
@@ -157,7 +152,6 @@ class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final scale = widget._compactButton ? 1.0 : appScaleOf(context);
     final size = widget.size * scale;
-    final (:disc, :animal) = PetLoader.coloursOf(widget.color);
     final degrees =
         _reduceMotion ?? false ? PetLoader.calmSwingDegrees : PetLoader.swingDegrees;
 
@@ -167,27 +161,25 @@ class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMix
         final v = _controller.value;
         final figure = _order[_swings % _order.length];
         final angle = (Curves.easeInOut.transform(v) * 2 - 1) * degrees * math.pi / 180;
-        // Fully shown in the middle of the swing; gone at each end, where the
-        // disc stands still and the next animal takes its place.
-        final shown = (math.min(v, 1 - v) / PetLoader.fadeShare).clamp(0.0, 1.0);
         final rocking = Transform.rotate(
           angle: angle,
           child: widget._compactButton
-              // Inside a button: only the animal, in the button's ink.
+              // Inside a button: only the animal, in the button's ink. Fully shown
+              // in the middle of the swing, gone at each end.
               ? Opacity(
-                  opacity: shown,
+                  opacity: (math.min(v, 1 - v) / PetLoader.fadeShare).clamp(0.0, 1.0),
                   child: AnimalFigureIcon(
                     figure,
                     size: size,
                     color: widget.color ?? AppColors.primary,
                   ),
                 )
-              : _Disc(
-                  size: size * PetLoader.discFraction,
-                  colour: disc,
-                  animal: animal,
+              : _Portraits(
                   figure: figure,
-                  shown: shown,
+                  previous: _swings == 0 ? null : _order[(_swings - 1) % _order.length],
+                  // How far the swing is from the end where the animal changed.
+                  shown: ((_direction < 0 ? 1 - v : v) / (2 * PetLoader.fadeShare)).clamp(0.0, 1.0),
+                  size: size * PetLoader.discFraction,
                 ),
         );
         if (widget._compactButton) return SizedBox.square(dimension: size, child: rocking);
@@ -243,35 +235,35 @@ class _PetLoaderState extends State<PetLoader> with SingleTickerProviderStateMix
   }
 }
 
-/// The rocking disc: solid, with the animal in a contrasting colour.
-class _Disc extends StatelessWidget {
-  const _Disc({
-    required this.size,
-    required this.colour,
-    required this.animal,
+/// The portrait on the rocking disc; until it is all [shown], the [previous] one
+/// is whole under it.
+class _Portraits extends StatelessWidget {
+  const _Portraits({
     required this.figure,
+    required this.previous,
     required this.shown,
+    required this.size,
   });
 
-  final double size;
-  final Color colour;
-  final Color animal;
   final AnimalFigure figure;
-
-  /// How much of the animal shows: it fades at the end of each swing.
+  final AnimalFigure? previous;
   final double shown;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('pet-loader-disc'),
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: colour),
-      alignment: Alignment.center,
-      child: Opacity(
-        opacity: shown,
-        child: AnimalFigureIcon(figure, size: size * 0.68, color: animal),
+    final previous = shown < 1 ? this.previous : null;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        children: [
+          if (previous != null) AnimalPortraitDisc(previous, size: size),
+          Opacity(
+            key: const ValueKey('pet-loader-portrait'),
+            opacity: previous == null ? 1 : shown,
+            child: AnimalPortraitDisc(figure, size: size),
+          ),
+        ],
       ),
     );
   }

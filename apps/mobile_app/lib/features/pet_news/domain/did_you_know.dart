@@ -136,6 +136,14 @@ class DidYouKnowCard {
     );
   }
 
+  /// A name the profile stores for [animal] ("serpente del mais"), for its drawing;
+  /// null when the note is about the whole category.
+  String? get animalStoredName => switch (animal) {
+        'rabbit' || 'rabbit_guinea_pig' => 'coniglio',
+        'water_turtle' => _waterTurtles.first,
+        _ => _byName[animal]?.$2.first,
+      };
+
   bool isValidOn(DateTime now) =>
       !DateTime(now.year, now.month, now.day).isAfter(validUntil);
 }

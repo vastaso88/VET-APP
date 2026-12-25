@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -45,12 +44,8 @@ class DidYouKnowTile extends StatelessWidget {
     );
   }
 
-  Widget _figure(double size) => AnimalFigureIcon(
-        SpeciesFigure.figureFor(card.category, card.animal == 'rabbit' ? 'coniglio' : null),
-        size: size,
-        color: AppColors.infoStrong,
-        accent: AppColors.warningStrong,
-      );
+  Widget _figure(double size) =>
+      SpeciesFigure(species: card.category, breed: card.animalStoredName, size: size);
 
   Widget _title({required double size}) => Text(
         card.title,
@@ -109,7 +104,7 @@ class DidYouKnowTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: 44, height: 44, child: Center(child: _figure(40))),
+            _figure(44),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(

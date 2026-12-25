@@ -6,8 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_portrait.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_species_breeds.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_gallery_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
@@ -65,23 +67,26 @@ void main() {
       await pump(tester, _pet);
       expect(ringOf(tester).border, Border.all(color: _pet.identityColor, width: 3));
       expect(
-        tester.widget<AnimalPortraitDisc>(find.byType(AnimalPortraitDisc)).portrait,
-        AnimalPortrait.dog,
+        tester.widget<AnimalPortraitDisc>(find.byType(AnimalPortraitDisc)).figure,
+        AnimalFigure.dog,
       );
       expect(find.byType(Text), findsNothing, reason: 'no initial, let alone two');
     });
 
-    testWidgets('no portrait for a rabbit: the figure of its kind', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: SpeciesFigure(
-        species: 'Piccoli mammiferi',
-        breed: 'Coniglio nano',
-        size: 60,
-      )));
-      expect(find.byType(AnimalPortraitDisc), findsNothing);
-      expect(
-        tester.widget<AnimalFigureIcon>(find.byType(AnimalFigureIcon)).figure,
-        AnimalFigure.rabbit,
-      );
+    testWidgets('every animal has its portrait in colour, the paw too', (tester) async {
+      for (final (species, breed, figure) in [
+        ('Piccoli mammiferi', 'Coniglio nano', AnimalFigure.rabbit),
+        ('Altro', 'Cavallo', AnimalFigure.horse),
+        ('Altro', '', AnimalFigure.paw),
+      ]) {
+        await tester.pumpWidget(
+            MaterialApp(home: SpeciesFigure(species: species, breed: breed, size: 60)));
+        expect(
+          tester.widget<AnimalPortraitDisc>(find.byType(AnimalPortraitDisc)).figure,
+          figure,
+        );
+        expect(find.byType(AnimalFigureIcon), findsNothing);
+      }
     });
 
     testWidgets('with a photo: the photo, decoded at the size shown', (tester) async {
@@ -132,18 +137,71 @@ void main() {
   });
 
   group('the figures', () {
-    test('one drawing per species; the neutral paw for an animal without one', () {
-      AnimalFigure of(String species, [String? breed]) => SpeciesFigure.figureFor(species, breed);
-      expect(of('Cane'), AnimalFigure.dog);
-      expect(of('Gatto'), AnimalFigure.cat);
+    test('every species the app offers has its own drawing, never that of another animal', () {
+      // The first name that starts the offered one, in this order; the paw = no drawing yet.
+      final expected = {
+        'Piccoli mammiferi': {
+          'Coniglio': AnimalFigure.rabbit,
+          'Criceto': AnimalFigure.smallMammal,
+          'Cavia': AnimalFigure.guineaPig,
+          'Furetto': AnimalFigure.ferret,
+          for (final name in [
+            'Altro', 'Altra', 'Cane della prateria', 'Chinchilla', 'Degu', 'Gerbillo', 'Ratto', //
+            'Scoiattolo', 'Topo', 'Istrice', 'Opossum', 'Petauro', 'Riccio', //
+          ])
+            name: AnimalFigure.paw,
+        },
+        'Uccello': {'': AnimalFigure.bird},
+        'Rettili e anfibi': {
+          for (final name in ['Testuggine', 'Tartaruga']) name: AnimalFigure.turtle,
+          for (final name in [
+            'Anolis', 'Camaleonte', 'Drago barbuto', 'Gecko', 'Iguana', 'Scinco', 'Uromastyx', //
+            'Varano', //
+          ])
+            name: AnimalFigure.reptile,
+          for (final name in ['Boa', 'Pitone', 'Serpente']) name: AnimalFigure.snake,
+          'Rana': AnimalFigure.frog,
+          for (final name in ['Altro', 'Altra', 'Axolotl', 'Salamandra', 'Tritone'])
+            name: AnimalFigure.paw,
+        },
+        'Pesce': {'': AnimalFigure.fish},
+        'Altro': {
+          for (final name in ['Asino', 'Cavallo', 'Pony']) name: AnimalFigure.horse,
+          'Capra': AnimalFigure.goat,
+          'Gallina': AnimalFigure.hen,
+          'Lumaca': AnimalFigure.snail,
+          'Maiale': AnimalFigure.pig,
+          'Pecora': AnimalFigure.sheep,
+          for (final name in [
+            'Altro', 'Altra', 'Alpaca', 'Anatra', 'Granchio', 'Insetto', 'Lama', 'Mantide', //
+            'Oca', 'Scorpione', 'Tarantola', //
+          ])
+            name: AnimalFigure.paw,
+        },
+      };
+      expect(expected.keys, unorderedEquals(speciesPinnedBreeds.keys.map(
+          (key) => '${key[0].toUpperCase()}${key.substring(1)}')));
+      for (final MapEntry(key: species, value: figures) in expected.entries) {
+        final offered = otherSpeciesBreedOptions(species)!;
+        for (final breed in offered) {
+          final known = figures.keys.where(breed.startsWith);
+          expect(known, isNotEmpty, reason: '$species, $breed: say here which drawing it has');
+          expect(SpeciesFigure.figureFor(species, breed), figures[known.first],
+              reason: '$species, $breed');
+        }
+        for (final name in figures.keys) {
+          expect(offered.any((breed) => breed.startsWith(name)), isTrue, reason: '$name: not offered');
+        }
+      }
+      expect(SpeciesFigure.figureFor('Cane', 'Barboncino'), AnimalFigure.dog);
+      expect(SpeciesFigure.figureFor('Gatto', 'Europeo'), AnimalFigure.cat);
+    });
+
+    test('a category alone has the drawing that stands for it', () {
+      AnimalFigure of(String species) => SpeciesFigure.figureFor(species);
       expect(of('Piccoli mammiferi'), AnimalFigure.smallMammal);
-      expect(of('Piccoli mammiferi', 'Coniglio nano'), AnimalFigure.rabbit);
-      expect(of('Uccello'), AnimalFigure.bird);
-      expect(of('Altro', 'Gallina'), AnimalFigure.bird);
       expect(of('Rettili e anfibi'), AnimalFigure.reptile);
-      expect(of('Pesce'), AnimalFigure.fish);
-      expect(of('Rettili e anfibi', 'Axolotl'), AnimalFigure.paw);
-      expect(of('Altro', 'Cavallo'), AnimalFigure.paw);
+      expect(of('Uccello'), AnimalFigure.bird);
       expect(of('Altro'), AnimalFigure.paw);
       expect(of('Generale'), AnimalFigure.paw);
     });
@@ -162,6 +220,18 @@ void main() {
           paints..path(color: const Color(0xFF000000)),
           reason: figure.name,
         );
+      }
+    });
+
+    testWidgets('every portrait is drawn, light and dark', (tester) async {
+      addTearDown(() => AppColors.use(AppPalette.light));
+      for (final palette in [AppPalette.light, AppPalette.dark]) {
+        AppColors.use(palette);
+        for (final figure in AnimalFigure.values) {
+          await tester.pumpWidget(Center(child: AnimalPortraitDisc(figure, size: 48)));
+          expect(tester.takeException(), isNull, reason: figure.name);
+          expect(find.byType(CustomPaint), paints..path(), reason: figure.name);
+        }
       }
     });
 

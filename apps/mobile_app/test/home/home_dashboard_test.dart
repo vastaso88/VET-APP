@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
+import 'package:vet_app_mobile/design_system/atoms/animal_portrait.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
@@ -1226,16 +1227,14 @@ void main() {
       );
       expect(card, findsOneWidget);
 
-      final figure = tester.widget<AnimalFigureIcon>(
-        find.descendant(of: card, matching: find.byType(AnimalFigureIcon)),
+      final portrait = tester.widget<AnimalPortrait>(
+        find.descendant(of: card, matching: find.byType(AnimalPortrait)),
       );
-      expect(figure.figure, AnimalFigure.cat);
-      final (:ground, :ink) = SpeciesFigure.colorsOf(AnimalFigure.cat);
-      expect(figure.color, ink);
+      expect(portrait.figure, AnimalFigure.cat);
       final tint = tester.widget<Container>(
         find.descendant(of: card, matching: find.byKey(const ValueKey('home-news-tint'))),
       );
-      expect(tint.color, ground);
+      expect(tint.color, AnimalPortraitDisc.groundOf(AnimalFigure.cat));
 
       expect(find.descendant(of: card, matching: find.text('Gatto')), findsOneWidget);
       final source = tester.widget<Text>(
