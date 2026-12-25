@@ -5534,15 +5534,6 @@
       "fr": "767285ff2b3f3eb6964ba9d00f52dc67970230cd391bafddb0d8de70c065c6fd"
     }
   },
-  "ui:petsDemoNewProfileNote": {
-    "source": "d8ffc49706191d278ced479304975022388188628817583fd956a3775874fd91",
-    "targets": {
-      "en": "69915dfeb1452b1a245f805e19a04237992ba669d44aec173973d0c967eab93b",
-      "es": "8791e5e15b71e6bfb2e798fc09c3fd18e17817716dd57052784aa90f79ed93bf",
-      "de": "52ef96d025d86fa10e90793c2249a295c812523edd8e0481c3d556dae3df6c27",
-      "fr": "6aaf5119447e4333a90249c71f95d2bd5555dfc8e0987c3e7a2ca265a450f953"
-    }
-  },
   "ui:petsDemoNextVisitToPlan": {
     "source": "c71a8e4893893c61ee2aee68a5824cdcf13e6ea5a4332593ff4dd979325a7079",
     "targets": {

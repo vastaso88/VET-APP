@@ -2476,10 +2476,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'I couldn\'t delete the profile. Try again.';
 
   @override
-  String get petsDemoNewProfileNote =>
-      'Recently created profile, ready for the next visit.';
-
-  @override
   String get petsDemoNextVisitToPlan => 'To be scheduled';
 
   @override

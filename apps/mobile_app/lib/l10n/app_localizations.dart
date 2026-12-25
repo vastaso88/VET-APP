@@ -4262,12 +4262,6 @@ abstract class AppLocalizations {
   /// **'Non sono riuscito a eliminare il profilo. Riprova.'**
   String get petsDemoDeleteFailed;
 
-  /// No description provided for @petsDemoNewProfileNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Profilo creato da poco, pronto per la prossima visita.'**
-  String get petsDemoNewProfileNote;
-
   /// No description provided for @petsDemoNextVisitToPlan.
   ///
   /// In it, this message translates to:

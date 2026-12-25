@@ -822,7 +822,7 @@ class PetDemoStore {
       birthDateLabel: birthDate == null ? '' : formatPetBirthDate(birthDate),
       sex: sex,
       weightLabel: weightKg == null ? '' : formatPetWeight(weightKg),
-      medicalNote: medicalNote.trim().isEmpty ? appL10n.petsDemoNewProfileNote : medicalNote.trim(),
+      medicalNote: medicalNote.trim(),
       healthBadge: '',
       nextVisitLabel: appL10n.petsDemoNextVisitToPlan,
       avatarEmoji: name.trim().isEmpty ? '' : name.trim()[0].toUpperCase(),

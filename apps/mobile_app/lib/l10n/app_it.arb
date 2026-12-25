@@ -1416,7 +1416,6 @@
   "petsDetailUnsyncedBanner": "Non sincronizzato: le modifiche sono solo su questo telefono.",
   "petsDetailUnsyncedRetryFailed": "Ancora nessun collegamento al server. Riprova più tardi.",
   "petsDemoDeleteFailed": "Non sono riuscito a eliminare il profilo. Riprova.",
-  "petsDemoNewProfileNote": "Profilo creato da poco, pronto per la prossima visita.",
   "petsDemoNextVisitToPlan": "Da pianificare",
   "petsValueSpeciesDog": "Cane",
   "petsValueSpeciesCat": "Gatto",

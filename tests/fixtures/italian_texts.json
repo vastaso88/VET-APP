@@ -1385,7 +1385,6 @@
   "petsDataTitle": "Dati animale",
   "petsDataWeightLabel": "Peso",
   "petsDemoDeleteFailed": "Non sono riuscito a eliminare il profilo. Riprova.",
-  "petsDemoNewProfileNote": "Profilo creato da poco, pronto per la prossima visita.",
   "petsDemoNextVisitToPlan": "Da pianificare",
   "petsDetailBackToList": "Torna alla lista",
   "petsDetailChatDeleteFailed": "Chat rimossa qui, ma non sul server: {error}",

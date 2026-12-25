@@ -2503,10 +2503,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Profil konnte nicht gelöscht werden. Versuchen Sie es erneut.';
 
   @override
-  String get petsDemoNewProfileNote =>
-      'Kürzlich angelegtes Profil, bereit für den nächsten Tierarztbesuch.';
-
-  @override
   String get petsDemoNextVisitToPlan => 'Zu planen';
 
   @override

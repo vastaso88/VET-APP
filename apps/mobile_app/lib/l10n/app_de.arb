@@ -1416,7 +1416,6 @@
   "petsDetailUnsyncedBanner": "Nicht synchronisiert: Die Änderungen sind nur auf diesem Telefon.",
   "petsDetailUnsyncedRetryFailed": "Noch keine Verbindung zum Server. Versuchen Sie es später erneut.",
   "petsDemoDeleteFailed": "Das Profil konnte nicht gelöscht werden. Versuchen Sie es erneut.",
-  "petsDemoNewProfileNote": "Kürzlich angelegtes Profil, bereit für den nächsten Tierarztbesuch.",
   "petsDemoNextVisitToPlan": "Zu planen",
   "petsValueSpeciesDog": "Hund",
   "petsValueSpeciesCat": "Katze",
