@@ -442,6 +442,10 @@ void main() {
       expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi: tutto fatto'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-day-completed')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-now-progress')), findsOneWidget);
+      final completedList = find.byKey(const ValueKey('home-completed-list'));
+      expect(completedList, findsOneWidget);
+      expect(find.descendant(of: completedList, matching: find.text('Spazzolata')), findsOneWidget);
+      expect(find.text('Nessuna attività in questo giorno.'), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_home(reminders: _Reminders(() async => throw Exception('offline'))));
