@@ -11,4 +11,18 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
+    <!-- The same with the hat of a holiday, chosen for the next start by SeasonalSplash.kt. By night
+         too: LaunchTheme is then the one of values-night-v31. -->
+    <style name="LaunchTheme.Santa">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_santa</item>
+    </style>
+    <style name="LaunchTheme.Party">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_party</item>
+    </style>
+    <style name="LaunchTheme.Daisy">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_daisy</item>
+    </style>
+    <style name="LaunchTheme.Witch">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_witch</item>
+    </style>
 </resources>

@@ -182,6 +182,7 @@ class MainActivity : FlutterActivity() {
 
   override fun onStop() {
     super.onStop()
+    if (!isRepeat) SeasonalSplash.apply(this)
     // The icon of the holidays changes only here, with the app off the screen: not for a screen
     // opened over it, a phone that is just locked, or a walk still being tracked.
     val screenOn = getSystemService(PowerManager::class.java)?.isInteractive == true

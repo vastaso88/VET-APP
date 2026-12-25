@@ -314,6 +314,12 @@ abstract class AppLocalizations {
   /// **'Sto verificando le credenziali.'**
   String get authLoginLoadingMessage;
 
+  /// No description provided for @authLoginSlowMessage.
+  ///
+  /// In it, this message translates to:
+  /// **'Il servizio risponde lentamente. Ancora un momento.'**
+  String get authLoginSlowMessage;
+
   /// No description provided for @authLoginSuccessTitle.
   ///
   /// In it, this message translates to:
@@ -733,6 +739,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non esiste un account con questa email.'**
   String get authErrorEmailNotFound;
+
+  /// No description provided for @authErrorServerBusy.
+  ///
+  /// In it, this message translates to:
+  /// **'Il servizio in questo momento risponde a fatica. Non dipende da te: riprova tra un minuto.'**
+  String get authErrorServerBusy;
 
   /// No description provided for @authErrorGeneric.
   ///

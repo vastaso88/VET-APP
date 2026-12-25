@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/router/app_router.dart';
 import 'package:vet_app_mobile/app/splash/app_preloader.dart';
 import 'package:vet_app_mobile/app/splash/splash_page.dart';
+import 'package:vet_app_mobile/design_system/island/petrol_shore.dart';
+import 'package:vet_app_mobile/design_system/island/quokka_face.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 import 'package:vet_app_mobile/shared/widgets/quokka_logo.dart';
@@ -206,11 +209,10 @@ void main() {
       ),
     );
 
-    // The head sits where the native splash draws it: centred, 112 dp.
-    expect(find.byType(QuokkaLogo), findsOneWidget);
-    final head = tester.getRect(find.byType(QuokkaLogo));
+    // The head sits where the native splash draws it: centred, 112 dp high.
+    final head = tester.getRect(find.byType(QuokkaFace));
     final screen = tester.getRect(find.byType(Scaffold).first);
-    expect(head.size, const Size(splashHeadSize, splashHeadSize));
+    expect(head.height, closeTo(splashHeadSize, 0.01));
     expect(head.center.dx, closeTo(screen.center.dx, 0.5));
     expect(head.center.dy, closeTo(screen.center.dy, 0.5));
     // The name and the loader come under it.
@@ -226,6 +228,64 @@ void main() {
     gate.complete();
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
+  });
+
+  for (final scene in IslandScene.values) {
+    testWidgets('the opening screen is dressed for the season as the first page: ${scene.name}',
+        (tester) async {
+      AppColors.use(AppPalette.light, scene: ScenePalette.of(scene, dark: false));
+      addTearDown(() => AppColors.use(AppPalette.light));
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final size in const [Size(320, 480), Size(360, 640), Size(411, 890), Size(800, 360)]) {
+        tester.view.physicalSize = size;
+        final gate = Completer<void>();
+        await tester.pumpWidget(_harness(SplashPage(
+          key: ValueKey(size),
+          restoreSignedIn: () async => true,
+          preload: () => gate.future,
+          resolveDestination: () async => AppRouter.homeShell,
+        )));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(tester.widget<QuokkaFace>(find.byType(QuokkaFace)).hat, QuokkaHat.of(scene));
+        expect(find.byType(PetrolFlakes),
+            scene == IslandScene.christmas && size.height > 640 ? findsOneWidget : findsNothing);
+        // The shore gives way on a low screen: it never reaches the words.
+        final phrase = tester.getRect(find.text('Capire è voler bene.'));
+        final shore = find.byType(PetrolShore);
+        if (size.height >= 640) expect(shore, findsOneWidget, reason: '$size');
+        if (shore.evaluate().isNotEmpty) {
+          expect(phrase.bottom, lessThanOrEqualTo(tester.getRect(shore).top + 10),
+              reason: '$size');
+        }
+        for (final flake in find.byKey(const ValueKey('petrol-flake')).evaluate()) {
+          final box = flake.renderObject! as RenderBox;
+          expect((box.localToGlobal(Offset.zero) & box.size).inflate(2).overlaps(phrase), isFalse,
+              reason: '$size');
+        }
+
+        gate.complete();
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        // Another app for the next size: this one has gone on to the Home.
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  }
+
+  test('Android has the same hats for the picture it shows before Flutter starts', () {
+    const res = 'android/app/src/main/res';
+    final themes = File('$res/values-v31/styles.xml').readAsStringSync();
+    final head = RegExp('pathData="M510.*"')
+        .firstMatch(File('$res/drawable/splash_icon.xml').readAsStringSync())!
+        .group(0)!;
+    for (final hat in QuokkaHat.values) {
+      expect(themes, contains('@drawable/splash_icon_${hat.name}<'));
+      expect(File('$res/drawable/splash_icon_${hat.name}.xml').readAsStringSync(), contains(head));
+    }
   });
 
   testWidgets('warm start: a device revoked meanwhile lands on sign-in, not on the home',

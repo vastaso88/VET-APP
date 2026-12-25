@@ -11,20 +11,28 @@ import '../../../../shared/auth/auth.dart';
 import '../../data/auth_repository_factory.dart';
 import '../../domain/auth_error_messages.dart';
 import '../../domain/auth_link_notice.dart';
+import '../../domain/auth_repository.dart';
 import '../widgets/auth_widgets.dart';
 import '../widgets/resend_confirmation_button.dart';
 import 'register_page.dart';
 import 'reset_password_page.dart';
 
+/// How long «Sto verificando le credenziali» stands alone before the page says the service is slow.
+const loginSlowAfter = Duration(seconds: 6);
+
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.repository});
+
+  /// Defaults to the app's own.
+  final AuthRepository? repository;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _authRepository = const AuthRepositoryFactory().create();
+  late final AuthRepository _authRepository =
+      widget.repository ?? const AuthRepositoryFactory().create();
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -76,6 +84,11 @@ class _LoginPageState extends State<LoginPage> {
       _message = (l10n) => l10n.authLoginLoadingMessage;
     });
 
+    // A slow server is said, not left to be guessed from a message that stands still.
+    final slow = Timer(loginSlowAfter, () {
+      if (!mounted || !_isLoading) return;
+      setState(() => _message = (l10n) => l10n.authLoginSlowMessage);
+    });
     final result = await _authRepository.signInWithPassword(
       AuthEmailPasswordCredentials(
         email: _emailController.text.trim(),
@@ -83,6 +96,7 @@ class _LoginPageState extends State<LoginPage> {
       ),
       rememberMe: _rememberMe,
     );
+    slow.cancel();
 
     if (!mounted) return;
     final success = result.fold(

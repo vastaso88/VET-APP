@@ -134,7 +134,7 @@ void main() {
             ));
             await tester.pump();
             final flakes = [
-              for (final element in find.byKey(const ValueKey('auth-flake')).evaluate())
+              for (final element in find.byKey(const ValueKey('petrol-flake')).evaluate())
                 MatrixUtils.transformRect(
                     element.renderObject!.getTransformTo(null), element.renderObject!.paintBounds),
             ];

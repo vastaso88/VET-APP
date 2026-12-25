@@ -43,6 +43,7 @@ class QuokkaFace extends StatelessWidget {
   final double width;
 
   static double heightFor(double width) => width * _boxHeight / _boxWidth;
+  static double widthFor(double height) => height * _boxWidth / _boxHeight;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(

@@ -119,6 +119,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authLoginLoadingMessage => 'Ihre Zugangsdaten werden geprüft.';
 
   @override
+  String get authLoginSlowMessage =>
+      'Der Dienst antwortet langsam. Einen Moment noch.';
+
+  @override
   String get authLoginSuccessTitle => 'Angemeldet';
 
   @override
@@ -351,6 +355,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authErrorEmailNotFound =>
       'Mit dieser E-Mail-Adresse existiert kein Konto.';
+
+  @override
+  String get authErrorServerBusy =>
+      'Der Dienst antwortet im Moment nur schleppend. Es liegt nicht an Ihnen: Versuchen Sie es in einer Minute erneut.';
 
   @override
   String get authErrorGeneric =>

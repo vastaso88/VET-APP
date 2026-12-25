@@ -587,20 +587,34 @@ enum _MarkShape { dot, leaf, bat }
 /// Something small in the sky: x, y (the horizon is at 262) and the radius of
 /// the circle it stays in.
 class _SkyMark {
-  const _SkyMark(this.x, this.y, this.radius, this.ink,
-      {this.shape = _MarkShape.dot, this.opacity = 1, this.degrees = 0});
+  const _SkyMark(this.x, this.y, this.radius, this.ink)
+      : shape = _MarkShape.dot,
+        opacity = 1,
+        degrees = 0;
 
-  const _SkyMark.star(double x, double y, double radius)
-      : this(x, y, radius, SceneInk.star, opacity: .85);
+  const _SkyMark.star(this.x, this.y, this.radius)
+      : ink = SceneInk.star,
+        shape = _MarkShape.dot,
+        opacity = .85,
+        degrees = 0;
 
-  const _SkyMark.flake(double x, double y, double radius)
-      : this(x, y, radius, SceneInk.flake, opacity: .95);
+  const _SkyMark.flake(this.x, this.y, this.radius)
+      : ink = SceneInk.flake,
+        shape = _MarkShape.dot,
+        opacity = .95,
+        degrees = 0;
 
-  const _SkyMark.leaf(double x, double y, SceneInk ink, double degrees)
-      : this(x, y, _leafRadius, ink, shape: _MarkShape.leaf, degrees: degrees);
+  const _SkyMark.leaf(this.x, this.y, this.ink, this.degrees)
+      : radius = _leafRadius,
+        shape = _MarkShape.leaf,
+        opacity = 1;
 
-  const _SkyMark.bat(double x, double y, double size)
-      : this(x, y, _batRadius * size, SceneInk.bat, shape: _MarkShape.bat);
+  const _SkyMark.bat(this.x, this.y, double size)
+      : radius = _batRadius * size,
+        ink = SceneInk.bat,
+        shape = _MarkShape.bat,
+        opacity = 1,
+        degrees = 0;
 
   static const _leafRadius = 10.0;
   static const _batRadius = 15.0;

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
+import 'package:vet_app_mobile/app/splash/splash_page.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/island/island_scene_calendar.dart';
@@ -415,6 +416,9 @@ String petNewsChipOf(String species) => switch (species) {
     };
 
 final _pages = <String, _Page>{
+  'avvio': _page(
+      (_) => SplashPage(restoreSignedIn: () => Completer<bool>().future),
+      bare: true),
   'accesso': _page((_) => const AuthPlaceholderPage(), bare: true),
   'accesso_modulo': _page((_) => const LoginPage(), bare: true),
   'home': _page(

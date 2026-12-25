@@ -21805,5 +21805,23 @@
       "de": "73ee3d3e1f14be8d5ecd895fd949928f89d7414b645845cf1a911c74921465fc",
       "fr": "ba2d7ab1dc49c53a16ac76e2d5999dac92163140ea39b07d893f0d1bf9f6149e"
     }
+  },
+  "ui:authLoginSlowMessage": {
+    "source": "22152239306ad6d0588b77bf0def17b238fcfb2a00786aa94407dc2aeffe04f5",
+    "targets": {
+      "en": "1af77cfb7396e0f9de9d99da105eeef8de4c4d2b320ca74927333c3dbc0f8907",
+      "es": "81eaf56f8a25e4d04e2d7482c59d1051a12e5e94dfc78f1226f64e543ff633ef",
+      "de": "838bca534495b073aba3377572cbbf495c2a61e3a53ac0cb92662b0f7a490800",
+      "fr": "88dc39a59707d5915f03ea0ea0c64583dca7db50699b122e9e951fccc94ee8ca"
+    }
+  },
+  "ui:authErrorServerBusy": {
+    "source": "5cc218d297dfa60582e172875a01db2392193b0a28cc71eb9eb576bac7e63e09",
+    "targets": {
+      "en": "ff6162390c375fa19038f3c169d7fbb8ba2de08fc88f81a97f00ffc69c4a6e65",
+      "es": "95ac3f45e1a10aefac1c0e311701702c0148ffeca6f88ebe23e05c5e63186c01",
+      "de": "fab4681306a8f91ee3b0f840f739e71fb66ca184337f821b2342d92feb45ee6c",
+      "fr": "8b75736263508e7cff9c5e2ea31c98754af9c3322c8cdbc52375a629089f126e"
+    }
   }
 }

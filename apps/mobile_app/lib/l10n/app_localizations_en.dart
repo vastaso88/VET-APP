@@ -119,6 +119,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginLoadingMessage => 'Checking your credentials.';
 
   @override
+  String get authLoginSlowMessage =>
+      'The service is responding slowly. One more moment.';
+
+  @override
   String get authLoginSuccessTitle => 'Signed in';
 
   @override
@@ -348,6 +352,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorEmailNotFound => 'No account exists with this email.';
+
+  @override
+  String get authErrorServerBusy =>
+      'The service is struggling to respond right now. It is nothing you did: try again in a minute.';
 
   @override
   String get authErrorGeneric =>

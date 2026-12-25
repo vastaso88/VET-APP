@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../design_system/island/petrol_shore.dart';
+import '../../design_system/island/quokka_face.dart';
 import '../../design_system/tokens/app_colors.dart';
 import '../../l10n/l10n.dart';
 import '../../design_system/tokens/app_spacing.dart';
@@ -19,8 +21,15 @@ import 'app_preloader.dart';
 /// seen (owner, 2026-11-17: at least 3 seconds), for every launch.
 const splashMinDisplay = Duration(seconds: 3);
 
-/// The head of the logo: the size and (centred) place of the native splash's.
+/// The head of the logo: the size and (centred) place of the native splash's
+/// (android/.../drawable/splash_icon.xml, that draws the same shapes).
 const splashHeadSize = 112.0;
+
+/// The season's shore at the foot, as on the first page; lower on a short phone.
+const _shore = 92.0;
+
+/// What the name, the loader and the phrase take under the head.
+const _words = 200.0;
 
 /// The most the opening screen waits for the calendar and the news (the
 /// preload) before showing the Home anyway: at most one second past the
@@ -192,44 +201,65 @@ class _SplashPageState extends State<SplashPage> {
         top: false,
         bottom: false,
         // The head stays exactly where the native splash draws it (centre of
-        // the screen, 112 dp) so the hand-over is not seen; the name, the
-        // spinning animal and the phrase appear under it.
+        // the screen, 112 dp), with the holiday's hat, so the hand-over is not
+        // seen; the name, the rocking animal and the phrase appear under it.
         child: LayoutBuilder(
-          builder: (context, box) => Stack(
-            children: [
-              Center(
-                child: Semantics(
-                  label: context.l10n.appTitle,
-                  child: const QuokkaLogo.headOnDark(size: splashHeadSize),
-                ),
-              ),
-              Positioned(
-                top: box.maxHeight / 2 + splashHeadSize / 2 + AppSpacing.md,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: _FadeIn(
-                  child: SingleChildScrollView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                    child: Column(
-                      children: [
-                        const QuokkaWordmark.onDark(width: 170),
-                        const SizedBox(height: AppSpacing.lg),
-                        const PetLoader(size: 52, color: AppColors.brandPaper),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          context.l10n.splashMessageUnderstand,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.brandPaper),
-                        ),
-                      ],
+          builder: (context, box) {
+            final scene = AppColors.scene.scene;
+            final under = box.maxHeight / 2 - splashHeadSize / 2 - AppSpacing.md;
+            final room = (under - _words).clamp(0.0, _shore);
+            // A few points of it would look like a stain on the edge.
+            final shore = room < 40 ? 0.0 : room;
+            return Stack(
+              children: [
+                if (shore > 0)
+                  Positioned(left: 0, right: 0, bottom: 0, child: PetrolShore(height: shore)),
+                // Where they have room under the phrase.
+                if (scene == IslandScene.christmas && shore == _shore) const PetrolFlakes(),
+                Center(
+                  child: Semantics(
+                    label: context.l10n.appTitle,
+                    image: true,
+                    child: QuokkaFace(
+                      hat: QuokkaHat.of(scene),
+                      width: QuokkaFace.widthFor(splashHeadSize),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+                Positioned(
+                  top: box.maxHeight - under,
+                  left: 0,
+                  right: 0,
+                  bottom: shore,
+                  child: _FadeIn(
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                      child: Column(
+                        children: [
+                          const QuokkaWordmark.onDark(width: 170),
+                          const SizedBox(height: AppSpacing.lg),
+                          PetLoader(size: 52, color: AppColors.sun),
+                          const SizedBox(height: AppSpacing.md),
+                          // It is there for three seconds and nothing scrolls: with a very
+                          // large text it grows only as far as it fits.
+                          MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.3,
+                            child: Text(
+                              context.l10n.splashMessageUnderstand,
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.display.copyWith(
+                                  fontSize: 18, height: 1.25, color: AppColors.brandPaper),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
