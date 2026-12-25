@@ -168,7 +168,7 @@ class PetCollapsingHeader extends StatelessWidget {
     );
     final at = large ? Rect.lerp(inSun, beside, folded)! : beside;
     // The words under the bar go first; the name in the bar comes when they are gone.
-    final below = (1 - folded * 2).clamp(0.0, 1.0);
+    final below = (1 - folded * 4).clamp(0.0, 1.0);
     final above = inBar ? 1.0 : ((folded - 0.6) / 0.4).clamp(0.0, 1.0);
 
     Widget name(Widget text) => Semantics(header: true, namesRoute: true, child: text);

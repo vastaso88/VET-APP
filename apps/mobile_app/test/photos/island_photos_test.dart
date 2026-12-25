@@ -505,7 +505,7 @@ final _pages = <String, _Page>{
   'piani_fine_prova': _page((_) => const PaywallPage(), bare: true),
   'animale': _page((_) => PetDetailPage(pet: _luna), tab: 1),
   // The header folding away under the finger.
-  for (final (name, down) in [('aperta', 0.0), ('a_meta', 90.0), ('chiusa', 420.0)])
+  for (final (name, down) in [('aperta', 0.0), ('a_poco', 40.0), ('a_meta', 90.0), ('chiusa', 420.0)])
     'animale_$name': _page((_) => PetDetailPage(pet: _dante, initialTab: 2), tab: 1,
         then: (tester) async {
       final finger = await tester.startGesture(Offset(_width / 2, _height * 0.7));

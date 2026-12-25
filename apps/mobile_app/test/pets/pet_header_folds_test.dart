@@ -8,6 +8,7 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_collapsing_header.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_tab_bar.dart';
+import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
 import '../support/large_text.dart';
 
@@ -80,6 +81,23 @@ void main() {
     }
     await finger.up();
     await settle(tester);
+  });
+
+  testWidgets('no tab loads its things again while the page scrolls', (tester) async {
+    for (var tab = 0; tab < 5; tab++) {
+      await open(tester, const Size(411, 890), tab: tab);
+      expect(find.byType(PetLoader), findsNothing, reason: 'tab $tab, loaded');
+      final finger = await tester.startGesture(const Offset(200, 700));
+      await finger.moveBy(const Offset(0, -20));
+      for (var i = 0; i < 12; i++) {
+        await finger.moveBy(Offset(0, i < 8 ? -15 : 15));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(find.byType(PetLoader), findsNothing, reason: 'tab $tab, step $i');
+      }
+      await finger.up();
+      await settle(tester);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('another tab keeps the header folded and starts from its top', (tester) async {

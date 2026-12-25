@@ -362,6 +362,13 @@ class _PetDetailContentState extends State<_PetDetailContent>
       if (_showsMonitoring) () => MonitoringTab(pet: widget.pet),
       if (_showsWalks) () => _WalksTab(pet: widget.pet, repository: widget.walksRepository),
     ];
+    // Made here and not in the builders below, that run at every step of a scroll: a tab
+    // built again there would load its things again.
+    final tab = _framed(KeyedSubtree(key: ValueKey(_tab), child: tabs[_tab]()));
+    final bar = ColoredBox(
+      color: AppColors.background,
+      child: _framed(PetTabBar(controller: _tabController, labels: labels)),
+    );
     // One scroll for the whole page: the header folds into its bar, the tabs stop
     // under it, the rest goes up.
     return CustomScrollView(
@@ -372,10 +379,6 @@ class _PetDetailContentState extends State<_PetDetailContent>
         SliverLayoutBuilder(
           builder: (context, constraints) {
             _tabsStart = constraints.precedingScrollExtent;
-            final bar = ColoredBox(
-              color: AppColors.background,
-              child: _framed(PetTabBar(controller: _tabController, labels: labels)),
-            );
             // With large text on a small phone they would take the page: they go up too.
             final rows = PetTabBar.rowCount(context, labels, _roomOf(constraints.crossAxisExtent));
             return rows * PetTabBar.rowHeight <= constraints.viewportMainAxisExtent / 5
@@ -401,7 +404,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
                       top: AppSpacing.md,
                       bottom: AppSpacing.md + MediaQuery.paddingOf(context).bottom,
                     ),
-                    child: _framed(KeyedSubtree(key: ValueKey(_tab), child: tabs[_tab]())),
+                    child: tab,
                   ),
                 ),
               ),
