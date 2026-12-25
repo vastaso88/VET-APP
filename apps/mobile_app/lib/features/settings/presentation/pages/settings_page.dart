@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../app/shell/home_shell_page.dart';
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -1270,18 +1271,30 @@ class _ChoiceRow extends StatelessWidget {
         children: [
           _IconBadge(icon: icon, color: iconColor),
           const SizedBox(width: AppSpacing.md),
+          // Beside the name when both fit on one line; otherwise the choices go
+          // under it, as in _OptionsRow: the name is never cut.
           Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.start,
+              spacing: AppSpacing.sm,
+              children: [
+                WholeWordsText(
+                  title,
+                  style: AppTextStyles.body
+                      .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
+                ),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
+                    _ChoicePill(
+                        label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
+                  ],
+                ),
+              ],
             ),
           ),
-          _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
-          const SizedBox(width: AppSpacing.xs),
-          _ChoicePill(label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
         ],
       ),
     );
