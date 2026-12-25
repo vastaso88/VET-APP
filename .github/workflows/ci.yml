@@ -105,7 +105,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          cp test/visual_reference/secondary_capture.dart.txt test/home/secondary_visual_capture_test.dart
+          sed '/\/\/ francesco-only$/d' test/visual_reference/secondary_capture.dart.txt > test/home/secondary_visual_capture_test.dart
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
           material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
           timeout --signal=TERM --kill-after=20s 360s flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light --dart-define=MAP_TILE_CACHE=off \
