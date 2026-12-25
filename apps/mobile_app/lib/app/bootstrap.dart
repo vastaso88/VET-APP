@@ -32,6 +32,7 @@ import '../features/pets/data/pet_demo_store.dart';
 import '../features/pets/data/pet_photo_repository.dart';
 import '../features/phone_surfaces/data/phone_surfaces_sync.dart';
 import '../features/notifications/presentation/exact_alarm_permission.dart';
+import '../features/reminders/data/reminder_answers_store.dart';
 import '../features/reminders/data/reminder_postponement_store.dart';
 import '../features/reminders/data/reminders_repository.dart';
 import '../features/account_consents/application/chat_notice.dart';
@@ -151,6 +152,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // What was postponed ("Rimanda"); its notifications go with all the others
           // (NotificationScheduler clears them when the account signs out).
           unawaited(ReminderPostponementStore.instance.clear());
+          unawaited(ReminderAnswersStore.instance.clear());
           unawaited(FestiveBackgroundsStore.instance.clear());
           unawaited(ThemeChoiceStore.instance.clear());
           unawaited(forgetExactAlarmAsk());

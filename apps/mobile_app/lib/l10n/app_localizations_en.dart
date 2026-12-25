@@ -4413,15 +4413,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The demo source is still available. Try again when the network is back.';
 
   @override
-  String get remindersEmptyLabel => 'No reminders';
-
-  @override
-  String get remindersEmptyBody => 'Add the first vaccine or treatment.';
-
-  @override
-  String get remindersNoMatchForFilters => 'No reminders match these filters.';
-
-  @override
   String get remindersFilterAll => 'All';
 
   @override
@@ -4434,10 +4425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersFilterCourses => 'Courses';
 
   @override
-  String get remindersViewList => 'List';
-
-  @override
-  String get remindersViewCalendar => 'Calendar';
+  String get calendarTitle => 'Calendar';
 
   @override
   String remindersAddOnDay(String day, String date) {
@@ -4760,9 +4748,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsThemeDark => 'Dark';
-
-  @override
-  String get settingsLayoutWeeksTitle => 'Weeks shown on Home';
 
   @override
   String get settingsLayoutWeekStartTitle => 'Week starts on';

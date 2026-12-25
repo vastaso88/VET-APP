@@ -108,7 +108,7 @@ void main() {
     'dati animale': () => PetDataPage(petId: samplePets.first.id, initialPet: samplePets.first),
     for (final tab in [0, 1, 2, 3])
       'scheda, $tab': () => PetDetailPage(pet: samplePets.first, initialTab: tab),
-    'promemoria': () => const RemindersListPage(),
+    'promemoria': () => const RemindersCalendarPage(),
     'nuovo promemoria': () => const ReminderCreatePage(petName: 'Moka'),
     'nuovo annuncio': () => const CreateListingPage(),
     'impostazioni': () => const SettingsPage(),

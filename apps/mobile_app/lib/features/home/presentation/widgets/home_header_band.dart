@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,11 +45,13 @@ class HomeArcEvent {
   final String? nextTime;
 }
 
-/// The island at the top of Home: the season's landscape with the day in the
-/// middle, the sun on its way and today's activities along it, the quokka on
-/// the shore. The status bar above is painted by the shell in the same sky.
+/// The island at the top of Home, a sliver: the season's landscape with the day in
+/// the middle, the sun on its way and today's activities along it, the quokka on the
+/// shore. As the page goes up the day fades and the two shores come closer, smaller:
+/// what stays is a low bar with the greeting between them. The status bar above is
+/// painted by the shell in the same sky.
 ///
-/// The picture says nothing by itself: the date (which opens the reminders)
+/// The picture says nothing by itself: the date (which opens the calendar)
 /// speaks the whole date and the line about today.
 class HomeHeaderBand extends StatelessWidget {
   const HomeHeaderBand({
@@ -60,11 +63,7 @@ class HomeHeaderBand extends StatelessWidget {
     this.allDone = false,
     this.events = const [],
     this.onOpenCalendar,
-    this.covered = 0,
   });
-
-  /// How much of the drawing, at the bottom, goes on under what comes next.
-  final double covered;
 
   /// The sky; the shell paints the status bar above in the same colour.
   static Color get ground => AppColors.sky;
@@ -88,16 +87,22 @@ class HomeHeaderBand extends StatelessWidget {
   final VoidCallback? onOpenCalendar;
 
   // The drawing, 390 wide, less the 46 of its status bar.
-  static const _horizon = 216.0;
-  static const _height = 270.0;
+  static const _horizon = 232.0;
+  static const _height = 286.0;
+  static const _wave = 36.0;
 
   /// On a low phone ([isLowPhone]): less sea, and a flatter wave on it.
-  static const _lowHeight = 254.0;
+  static const _lowHeight = 270.0;
   static const _lowWave = 24.0;
 
+  /// Folded: the bar, and how much of their size the shores keep.
+  static const _barHeight = 78.0;
+  static const _barWave = 14.0;
+  static const _barShores = 0.62;
+
   /// The date stands between the sun at its highest and the sea.
-  static const _dayTop = 78.0;
-  static const _dayBottom = 208.0;
+  static const _dayTop = 98.0;
+  static const _dayBottom = 224.5;
   static const _sunRadius = 25.0;
   static const _numberWidth = 130.0;
 
@@ -113,7 +118,8 @@ class HomeHeaderBand extends StatelessWidget {
 
   static IslandDayArc _arcFor(double width, DateTime now) => IslandDayArc(
         radiusX: math.min(175 * width / islandDesignWidth, 300),
-        radiusY: 182,
+        // At its highest an animal passes under the greeting, not over it.
+        radiusY: 176,
         at: IslandDayArc.fractionOf(now.hour * 60 + now.minute),
       );
 
@@ -124,113 +130,161 @@ class HomeHeaderBand extends StatelessWidget {
         radius: _sunRadius * _scaleFor(width) * islandSunHalo,
       );
 
+  static double _greetingLine(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(16) * 1.6;
+
   @override
   Widget build(BuildContext context) {
-    final ink = AppColors.onSky;
-    final low = isLowPhone(context);
-    final height = low ? _lowHeight : _height;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarBrightness: groundIsDark ? Brightness.dark : Brightness.light,
-        statusBarIconBrightness: groundIsDark ? Brightness.light : Brightness.dark,
-      ),
-      child: SizedBox(
-        key: const ValueKey('home-header'),
-        height: height - covered,
-        child: OverflowBox(
-          alignment: Alignment.topCenter,
-          minHeight: height,
-          maxHeight: height,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final scale = _scaleFor(width);
-              final dateWidth = _dateWidthFor(width);
-              final arc = _arcFor(width, now);
-              final sun = sunAt(width, now);
-              final faces = _faces(arc, width / 2, sun);
-              final line = MediaQuery.textScalerOf(context).scale(16) * 1.6;
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: IslandLandscape(
-                      height: height,
-                      horizon: _horizon,
-                      shoreScale: scale,
-                      dayArc: arc,
-                      sunRadius: _sunRadius * scale,
-                      decorated: true,
-                      words: [
-                        Rect.fromLTWH(0, 0, width, 8 + line),
-                        Rect.fromLTRB(
-                            (width - dateWidth) / 2, _dayTop, (width + dateWidth) / 2, _dayBottom),
-                        for (final face in faces)
-                          if (face.time case final time?) time,
-                      ],
-                    ),
-                  ),
-                  for (final face in faces) _event(face, ink),
-                  Positioned(
-                    left: 9 * scale,
-                    top: _horizon - 56 * scale,
-                    child: QuokkaFace(
-                      mood: allDone ? QuokkaMood.happy : QuokkaMood.smile,
-                      hat: QuokkaHat.of(AppColors.scene.scene),
-                      width: 64 * scale,
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    top: _horizon - 30 * scale,
-                    child: IslandFrontBank(scale: scale),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: IslandWave(
-                      color: AppColors.background,
-                      height: low ? _lowWave : 36,
-                      second: true,
-                    ),
-                  ),
-                  Positioned(
-                    left: 24,
-                    right: 24,
-                    top: 6,
-                    child: _greeting(ink),
-                  ),
-                  // Towards noon the sun passes behind the greeting: over it the
-                  // letters are petrol, also when they are pale on the evening sky.
-                  if (groundIsDark)
-                    Positioned.fill(
-                      child: ExcludeSemantics(
-                        child: ClipPath(
-                          clipper: _SunClip(
-                              Rect.fromCircle(center: sun.center, radius: _sunRadius * scale)),
-                          child: Stack(children: [
-                            Positioned(left: 24, right: 24, top: 6, child: _greeting(AppColors.ink)),
-                          ]),
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    left: (width - dateWidth) / 2,
-                    width: dateWidth,
-                    top: _dayTop,
-                    height: _dayBottom - _dayTop,
-                    child: _date(context, ink),
-                  ),
-                ],
-              );
-            },
+    final open = isLowPhone(context) ? _lowHeight : _height;
+    return SliverPersistentHeader(
+      pinned: true,
+      delegate: _HeaderDelegate(
+        low: math.max(_barHeight, _greetingLine(context) + _barWave + 12),
+        open: open,
+        builder: (context, folded, low) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarBrightness: groundIsDark ? Brightness.dark : Brightness.light,
+            statusBarIconBrightness: groundIsDark ? Brightness.light : Brightness.dark,
+          ),
+          child: ClipRect(
+            key: const ValueKey('home-header'),
+            child: LayoutBuilder(
+              builder: (context, constraints) => _paint(context, constraints.maxWidth,
+                  folded: folded, open: open, low: low),
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// [folded]: 0 open, 1 only the bar.
+  Widget _paint(
+    BuildContext context,
+    double width, {
+    required double folded,
+    required double open,
+    required double low,
+  }) {
+    final ink = AppColors.onSky;
+    final full = _scaleFor(width);
+    final scale = lerpDouble(full, full * _barShores, folded)!;
+    final horizon = lerpDouble(_horizon, low - _barWave - 2, folded)!;
+    // The day goes up with the page and is gone before it meets the greeting.
+    final up = horizon - _horizon;
+    final day = (1 - folded * 5).clamp(0.0, 1.0);
+    final dateWidth = _dateWidthFor(width);
+    final arc = _arcFor(width, now);
+    final sun = sunAt(width, now);
+    final faces = day == 0 ? _noFaces : _faces(arc, width / 2, sun);
+    final line = _greetingLine(context);
+    // The greeting: from the corner to the middle of the bar, between the shores.
+    final shore = 104 * full * _barShores;
+    final greetingAt = Rect.lerp(
+      Rect.fromLTRB(24, 6, width - 24, 6 + line),
+      Rect.fromLTRB(shore, (low - _barWave - line) / 2, width - shore,
+          (low - _barWave + line) / 2),
+      folded,
+    )!;
+    final aligned = Alignment.lerp(Alignment.centerLeft, Alignment.center, folded)!;
+    Widget greetingIn(Color color) => Positioned.fromRect(
+          rect: greetingAt,
+          child: Align(alignment: aligned, child: _greeting(color)),
+        );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(child: ColoredBox(color: ground)),
+        if (day > 0)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: up,
+            height: open,
+            child: Opacity(
+              opacity: day,
+              child: IslandLandscape(
+                height: open,
+                horizon: _horizon,
+                shoreScale: full,
+                dayArc: arc,
+                sunRadius: _sunRadius * full,
+                decorated: true,
+                layers: IslandLayers.behind,
+                words: [
+                  Rect.fromLTWH(0, 0, width, 8 + line),
+                  Rect.fromLTRB(
+                      (width - dateWidth) / 2, _dayTop, (width + dateWidth) / 2, _dayBottom),
+                  for (final face in faces)
+                    if (face.time case final time?) time,
+                ],
+              ),
+            ),
+          ),
+        Positioned.fill(
+          child: IslandLandscape(
+            height: lerpDouble(open, low, folded)!,
+            horizon: horizon,
+            shoreScale: scale,
+            layers: IslandLayers.front,
+          ),
+        ),
+        if (day > 0)
+          for (final face in faces) _event(face, ink, up: up, opacity: day),
+        Positioned(
+          left: 9 * scale,
+          top: horizon - 56 * scale,
+          child: QuokkaFace(
+            mood: allDone ? QuokkaMood.happy : QuokkaMood.smile,
+            hat: QuokkaHat.of(AppColors.scene.scene),
+            width: 64 * scale,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          top: horizon - 30 * scale,
+          child: IslandFrontBank(scale: scale),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: IslandWave(
+            color: AppColors.background,
+            height: lerpDouble(open == _lowHeight ? _lowWave : _wave, _barWave, folded)!,
+            second: true,
+          ),
+        ),
+        greetingIn(ink),
+        // Towards noon the sun passes behind the greeting: over it the
+        // letters are petrol, also when they are pale on the evening sky.
+        if (groundIsDark && day > 0)
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: Opacity(
+                opacity: day,
+                child: ClipPath(
+                  clipper: _SunClip(Rect.fromCircle(
+                      center: sun.center.translate(0, up), radius: _sunRadius * full)),
+                  child: Stack(children: [greetingIn(AppColors.ink)]),
+                ),
+              ),
+            ),
+          ),
+        if (day > 0)
+          Positioned(
+            left: (width - dateWidth) / 2,
+            width: dateWidth,
+            top: _dayTop + up,
+            height: _dayBottom - _dayTop,
+            child: Opacity(opacity: day, child: _date(context, ink)),
+          ),
+      ],
+    );
+  }
+
+  static const _noFaces = <({HomeArcEvent event, double at, Offset point, Rect? time})>[];
 
   Widget _greeting(Color color) => Text(
         '$greeting, $name',
@@ -329,57 +383,85 @@ class HomeHeaderBand extends StatelessWidget {
     return (event: event, at: at, point: point, time: shown ? beside : null);
   }
 
-  Widget _event(({HomeArcEvent event, double at, Offset point, Rect? time}) face, Color ink) {
+  Widget _event(({HomeArcEvent event, double at, Offset point, Rect? time}) face, Color ink,
+      {required double up, required double opacity}) {
     final (:event, :at, :point, :time) = face;
     final side = _sideOf(event);
     return Positioned(
       left: point.dx - side / 2,
-      top: point.dy - side / 2,
+      top: point.dy - side / 2 + up,
       child: ExcludeSemantics(
         child: IgnorePointer(
-          child: MediaQuery.withNoTextScaling(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                SizedBox.square(
-                  dimension: side,
-                  child: FittedBox(child: PetRingAvatar(pet: event.pet, size: side)),
-                ),
-                if (event.done)
-                  Positioned(
-                    right: -5,
-                    top: -5,
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: ink,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: ground, width: 2),
-                      ),
-                      child: Icon(Icons.check_rounded, size: 13, color: ground),
-                    ),
+          child: Opacity(
+            opacity: opacity,
+            child: MediaQuery.withNoTextScaling(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  SizedBox.square(
+                    dimension: side,
+                    child: FittedBox(child: PetRingAvatar(pet: event.pet, size: side)),
                   ),
-                if (time != null)
-                  Positioned(
-                    left: at < 0.5 ? side + 4 : null,
-                    right: at < 0.5 ? null : side + 4,
-                    top: 0,
-                    height: side,
-                    child: Center(
-                      child: Text(
-                        event.nextTime!,
-                        softWrap: false,
-                        style: AppTextStyles.bodySmall
-                            .copyWith(fontSize: 14, fontWeight: FontWeight.w800, color: ink),
+                  if (event.done)
+                    Positioned(
+                      right: -5,
+                      top: -5,
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: ink,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: ground, width: 2),
+                        ),
+                        child: Icon(Icons.check_rounded, size: 13, color: ground),
                       ),
                     ),
-                  ),
-              ],
+                  if (time != null)
+                    Positioned(
+                      left: at < 0.5 ? side + 4 : null,
+                      right: at < 0.5 ? null : side + 4,
+                      top: 0,
+                      height: side,
+                      child: Center(
+                        child: Text(
+                          event.nextTime!,
+                          softWrap: false,
+                          style: AppTextStyles.bodySmall
+                              .copyWith(fontSize: 14, fontWeight: FontWeight.w800, color: ink),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _HeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _HeaderDelegate({required this.low, required this.open, required this.builder});
+
+  final double low;
+  final double open;
+  final Widget Function(BuildContext context, double folded, double low) builder;
+
+  @override
+  double get minExtent => low;
+
+  @override
+  double get maxExtent => math.max(low, open);
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => SizedBox.expand(
+        child: builder(
+            context, open <= low ? 1 : (shrinkOffset / (open - low)).clamp(0.0, 1.0), low),
+      );
+
+  // The builder closes over the day and what there is in it: they may have changed.
+  @override
+  bool shouldRebuild(_HeaderDelegate old) => true;
 }

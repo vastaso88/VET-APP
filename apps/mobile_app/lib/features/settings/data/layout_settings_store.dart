@@ -37,33 +37,27 @@ enum ChatTextSize {
 
 class LayoutSettings {
   const LayoutSettings({
-    this.weeksShown = 1,
     this.weekStartDay = WeekStartDay.monday,
     this.chatTextSize = ChatTextSize.large,
   });
 
-  /// How many weeks Home's strip of days shows at once, 1-4. One unless chosen
-  /// otherwise: under the island there is this week, then today.
-  final int weeksShown;
   final WeekStartDay weekStartDay;
   final ChatTextSize chatTextSize;
 
   LayoutSettings copyWith({
-    int? weeksShown,
     WeekStartDay? weekStartDay,
     ChatTextSize? chatTextSize,
   }) {
     return LayoutSettings(
-      weeksShown: weeksShown ?? this.weeksShown,
       weekStartDay: weekStartDay ?? this.weekStartDay,
       chatTextSize: chatTextSize ?? this.chatTextSize,
     );
   }
 }
 
-/// Session-lifetime, persisted (shared_preferences) store for Home layout
+/// Session-lifetime, persisted (shared_preferences) store for layout
 /// preferences. A [ChangeNotifier] singleton — same pattern as
-/// ChatDemoStore/PetDemoStore — so Home reacts live when the user changes a
+/// ChatDemoStore/PetDemoStore — so the pages react live when the user changes a
 /// setting, instead of requiring a full app restart to take effect.
 class LayoutSettingsStore extends ChangeNotifier {
   LayoutSettingsStore._();
@@ -90,7 +84,6 @@ class LayoutSettingsStore extends ChangeNotifier {
 
       final payload = jsonDecode(raw) as Map<String, dynamic>;
       _settings = LayoutSettings(
-        weeksShown: ((payload['weeks_shown'] as num?)?.toInt() ?? 2).clamp(1, 4),
         weekStartDay:
             payload['week_start'] == 'sunday' ? WeekStartDay.sunday : WeekStartDay.monday,
         chatTextSize: ChatTextSize.fromName(payload['chat_text_size'] as String?),
@@ -110,7 +103,6 @@ class LayoutSettingsStore extends ChangeNotifier {
       await preferences.setString(
         _storageKey,
         jsonEncode({
-          'weeks_shown': settings.weeksShown,
           'week_start': settings.weekStartDay == WeekStartDay.sunday ? 'sunday' : 'monday',
           'chat_text_size': settings.chatTextSize.name,
         }),

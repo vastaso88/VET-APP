@@ -39,6 +39,7 @@ void main() {
       'OwnerJsonCache.clearAll()',
       'RouteRestoration.instance.forget()',
       'ReminderPostponementStore.instance.clear()',
+      'ReminderAnswersStore.instance.clear()',
       'forgetExactAlarmAsk()',
       'FestiveBackgroundsStore.instance.clear()',
       'ThemeChoiceStore.instance.clear()',

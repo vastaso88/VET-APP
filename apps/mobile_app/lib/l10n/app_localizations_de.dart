@@ -4459,16 +4459,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Demo-Quelle ist weiterhin verfügbar. Versuchen Sie es erneut, sobald das Netz wieder da ist.';
 
   @override
-  String get remindersEmptyLabel => 'Keine Erinnerungen';
-
-  @override
-  String get remindersEmptyBody =>
-      'Fügen Sie die erste Impfung oder Behandlung hinzu.';
-
-  @override
-  String get remindersNoMatchForFilters => 'Keine Erinnerung für diese Filter.';
-
-  @override
   String get remindersFilterAll => 'Alle';
 
   @override
@@ -4481,10 +4471,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remindersFilterCourses => 'Kuren';
 
   @override
-  String get remindersViewList => 'Liste';
-
-  @override
-  String get remindersViewCalendar => 'Kalender';
+  String get calendarTitle => 'Kalender';
 
   @override
   String remindersAddOnDay(String day, String date) {
@@ -4809,9 +4796,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsThemeDark => 'Dunkel';
-
-  @override
-  String get settingsLayoutWeeksTitle => 'Wochen auf der Startseite';
 
   @override
   String get settingsLayoutWeekStartTitle => 'Wochenbeginn';

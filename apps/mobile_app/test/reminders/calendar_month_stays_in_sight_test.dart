@@ -52,7 +52,7 @@ void main() {
             child: child!,
           ),
           // The last week of a month: the farthest scroll there is.
-          home: RemindersListPage(initialDay: DateTime(year, 3, 30)),
+          home: RemindersCalendarPage(initialDay: DateTime(year, 3, 30)),
         ));
         await tester.pumpAndSettle();
 
@@ -65,7 +65,9 @@ void main() {
           expect(letters.hitTestable(), findsOneWidget);
           final scroll = tester.getRect(find.byType(CustomScrollView));
           expect(tester.getRect(letters).top, greaterThanOrEqualTo(scroll.top));
-          expect(tester.getRect(month).bottom, lessThanOrEqualTo(scroll.top));
+          expect(tester.getRect(month).top, greaterThanOrEqualTo(scroll.top));
+          // Right over the letters, on the same sheet (owner, 25/12).
+          expect(tester.getRect(letters).top - tester.getRect(month).bottom, lessThan(24));
           // The chosen day is under the letters, not behind them.
           final day = tester.getRect(find.text('30').last);
           expect(day.top, greaterThanOrEqualTo(tester.getRect(letters).bottom - 1));

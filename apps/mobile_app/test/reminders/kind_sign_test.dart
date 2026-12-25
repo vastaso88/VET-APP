@@ -163,24 +163,6 @@ void main() {
     });
   });
 
-  test('the key of the signs is there from two kinds on; a birthday is no kind', () {
-    CalendarDay day(List<EventKind?> kinds) =>
-        CalendarDay(markers: [for (final kind in kinds) _marker(kind)]);
-    expect(ReminderKindLegend.isUseful([day([]), day([EventKind.spot, EventKind.spot])]), isFalse);
-    expect(ReminderKindLegend.isUseful([day([EventKind.spot, null])]), isFalse);
-    expect(ReminderKindLegend.isUseful([day([EventKind.spot]), day([EventKind.course])]), isTrue);
-  });
-
-  testWidgets('the key writes the three names; its signs are not read twice', (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(_app(const ReminderKindLegend()));
-    for (final name in ['Evento', 'Ricorrente', 'Ciclo']) {
-      expect(find.text(name), findsOneWidget);
-      expect(find.bySemanticsLabel(name), findsOneWidget);
-    }
-    handle.dispose();
-  });
-
   testWidgets('beside a line of a list the sign says its kind', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(_app(

@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/dog_walks/data/dog_walks_repository.dart';
-import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pages/record_category_page.dart';
@@ -58,7 +57,7 @@ void main() {
   });
   tearDown(() => AppColors.use(AppPalette.light));
 
-  testWidgets('empty Promemoria: one way to add, the "+" in the header', (tester) async {
+  testWidgets('empty calendar: the month, a free day and the "+" in the header', (tester) async {
     // No server: the demo reminders are the starting list, so take them all away.
     final repository = RemindersRepository();
     await tester.runAsync(() async {
@@ -66,14 +65,12 @@ void main() {
         await repository.deleteReminder(reminder.id);
       }
     });
-    await tester.pumpWidget(_app(const RemindersListPage()));
+    await tester.pumpWidget(_app(const RemindersCalendarPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nessun promemoria'), findsOneWidget);
+    expect(find.byType(MonthDayCell), findsWidgets);
+    expect(find.text('Giornata libera'), findsOneWidget);
     expect(find.byTooltip('Crea promemoria'), findsOneWidget);
-    // The empty state has no button of its own.
-    expect(find.descendant(of: find.byType(EmptyState), matching: find.byType(FilledButton)),
-        findsNothing);
   });
 
   testWidgets('empty Visite: one "Aggiungi", the floating one', (tester) async {
@@ -144,12 +141,15 @@ void main() {
     });
   }
 
-  testWidgets('today in the Home calendar: its number on the disc of the sun, in both themes', (tester) async {
+  testWidgets('today in the calendar: its number on the disc of the sun, in both themes', (tester) async {
     Widget chip(ThemeData theme) => _app(
           Scaffold(
-            body: HomeDayChip(
+            body: MonthDayCell(
               day: DateTime(2026, 11, 19),
               isToday: true,
+              inMonth: true,
+              isSelected: false,
+              onTap: () {},
               shown: const CalendarDay(markers: []),
             ),
           ),

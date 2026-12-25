@@ -23,6 +23,7 @@ import '../../features/pets/presentation/pages/gallery_folders_page.dart';
 import '../../features/pets/presentation/pages/pet_detail_page.dart';
 import '../../features/pets/presentation/pages/pet_gallery_page.dart';
 import '../../features/pets/presentation/pages/pet_memorial_page.dart';
+import '../../features/reminders/presentation/pages/reminders_pages.dart';
 import 'route_restoration.dart';
 
 bool _defaultsRegistered = false;
@@ -52,6 +53,7 @@ void registerRestorablePages([RestorablePages? pages]) {
 
   // Attività tab.
   registry
+    ..registerSimple('calendar', () => const RemindersCalendarPage())
     ..registerSimple('news_feed', () => const NewsFeedPage())
     ..registerSimple('local_events', () => const LocalEventsPage())
     ..registerSimple('events', () => const EventsPage())

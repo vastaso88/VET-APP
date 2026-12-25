@@ -28,7 +28,7 @@ void main() {
 
   test('the original import still gives every public symbol the app uses', () {
     // Compile-time check as much as a runtime one.
-    expect(const RemindersListPage(), isA<StatefulWidget>());
+    expect(const RemindersCalendarPage(), isA<StatefulWidget>());
     expect(const ReminderCreatePage(), isA<StatefulWidget>());
     expect(const ReminderEditPage(), isA<StatefulWidget>());
     expect(const ReminderDetailPage(), isA<StatefulWidget>());

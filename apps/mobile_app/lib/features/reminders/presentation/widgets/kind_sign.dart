@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/reminders_repository.dart';
@@ -115,47 +114,6 @@ class _KindPainter extends CustomPainter {
   bool shouldRepaint(_KindPainter old) => old.kind != kind || old.color != color;
 }
 
-/// The three signs with their names, small, under a calendar: only when the days
-/// shown have at least two kinds (one alone needs no key).
-class ReminderKindLegend extends StatelessWidget {
-  const ReminderKindLegend({super.key});
-
-  static bool isUseful(Iterable<CalendarDay> days) =>
-      {
-        for (final day in days)
-          for (final marker in day.markers)
-            if (marker.kind != null) marker.kind,
-      }.length >
-      1;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = AppTextStyles.caption
-        .copyWith(height: 1.2, fontWeight: FontWeight.w600, color: AppColors.secondaryText);
-    return MediaQuery.withClampedTextScaling(
-      // Small also with a large text: the names are written in full in the lists.
-      maxScaleFactor: 1.5,
-      child: Wrap(
-        key: const ValueKey('reminder-kinds'),
-        alignment: WrapAlignment.center,
-        spacing: AppSpacing.lg,
-        runSpacing: 2,
-        children: [
-          for (final kind in EventKind.values)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ReminderKindSign(kind, color: AppColors.secondaryText, spoken: false),
-                const SizedBox(width: 6),
-                Flexible(child: Text(reminderKindName(context.l10n, kind), style: style)),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// What a day of a calendar shows under its number: a sign for each activity, as
 /// many as fit up to three (then the last place says how many more), and the room
 /// of the bars that [CalendarWeekRow] draws across the days.
@@ -165,6 +123,10 @@ class CalendarDaySigns extends StatelessWidget {
   final CalendarDay day;
 
   static const _places = 3;
+
+  /// With room for [courses] bars.
+  static double heightOf(BuildContext context, int courses) =>
+      ReminderKindSign.sizeOf(context) + CalendarWeekRow._barsHeight(context, courses);
 
   /// A sign less high than this is not told from another.
   static const _smallest = 11.0;

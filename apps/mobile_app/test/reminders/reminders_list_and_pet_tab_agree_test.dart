@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:vet_app_mobile/features/home/application/home_today.dart';
-import 'package:vet_app_mobile/features/home/presentation/widgets/home_calendar_section.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
 import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
@@ -17,8 +15,8 @@ import 'package:vet_app_mobile/l10n/l10n.dart';
 
 /// Collaudo giro 2: after "Fatto?" the reminders list dropped a recorded vaccine
 /// and a course answered "Non fatto", while Dante's Promemoria tab kept showing
-/// both as open, even after a reload. The list, its calendar and the pet's tab
-/// must say the same thing after every answer.
+/// both as open, even after a reload. The calendar and the pet's tab must
+/// say the same thing after every answer.
 
 const _pet = PetProfile(
   id: 'agree-dante',
@@ -66,7 +64,7 @@ void main() {
   setUpAll(() => initializeDateFormatting('it'));
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('the reminders list, the calendar and the pet tab agree after each answer',
+  testWidgets('the calendar and the pet tab agree after each answer',
       (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 1600);
@@ -111,9 +109,13 @@ void main() {
     Future<ReminderEntry> stored(String id) async =>
         (await tester.runAsync(repository.loadReminders))!.firstWhere((r) => r.id == id);
 
-    /// Shown in the general list, in Dante's tab, and marked on a calendar day.
+    /// Under a day of the calendar, in Dante's tab, and marked on a calendar day.
     Future<void> expectAgree(Set<String> open, String step) async {
-      final inList = await _shownIn(tester, const RemindersListPage(), titles);
+      // Under the days they are on; the late ones are under today.
+      final inList = {
+        for (final day in [today, tomorrow, DateTime(now.year + 1, now.month, now.day)])
+          ...await _shownIn(tester, RemindersCalendarPage(initialDay: day), titles),
+      };
       final inPetTab = await _shownIn(tester, const PetDetailPage(pet: _pet), titles);
       final all = (await tester.runAsync(repository.loadReminders))!;
       final onCalendar = {
@@ -123,7 +125,7 @@ void main() {
                   .any((day) => reminderActiveOnDay(r, day)))
             r.title,
       };
-      expect(inList, open, reason: 'list after $step');
+      expect(inList, open, reason: 'days after $step');
       expect(inPetTab, open, reason: 'pet tab after $step');
       expect(onCalendar, open, reason: 'calendar after $step');
     }
@@ -141,40 +143,27 @@ void main() {
     expect((await stored('agree-yearly')).dueAt.year, now.year + 1);
     await expectAgree({_yearly, _courseAhead, _courseEnded}, 'recorded yearly vaccine');
 
-    // Days marked on Home's calendar ("Il tuo calendario").
-    Future<int> homeMarks() async {
-      // Home reads the reminders once and hands them to the calendar.
-      final loaded = (await tester.runAsync(repository.loadActiveReminders))!;
-      await tester.pumpWidget(_app(Scaffold(
-        body: SingleChildScrollView(
-          child: HomeCalendarSection(
-            todayOf: (_) => HomeToday.from(loaded, const [_pet], now),
-            failed: false,
-            now: now,
-            onRetry: () {},
-            onDone: (_) {},
-            onOpenReminders: (_) {},
-          ),
-        ),
-      )));
+    // Days marked on the month of tomorrow.
+    Future<int> marked() async {
+      await tester.pumpWidget(_app(RemindersCalendarPage(initialDay: tomorrow)));
       await _settle(tester);
-      final marks = find
-          .byWidgetPredicate((widget) => widget is HomeDayChip && widget.shown.markers.isNotEmpty)
-          .evaluate()
+      final days = tester
+          .widgetList<MonthDayCell>(find.byType(MonthDayCell))
+          .where((cell) => cell.shown.markers.isNotEmpty)
           .length;
       await tester.pumpWidget(const SizedBox());
-      return marks;
+      return days;
     }
 
-    final marksBefore = await homeMarks();
+    final marksBefore = await marked();
     expect(marksBefore, greaterThan(0));
 
     // "Non fatto" on the course starting tomorrow: it keeps all its days, in the
-    // list, in the pet's tab and on Home's calendar (collaudo: «Gocce riprova»
+    // calendar and in the pet's tab (collaudo: «Gocce riprova»
     // left the list and Home but stayed in the tab).
     await tester.runAsync(() => service.dismiss(reminders[2]));
     await expectAgree({_yearly, _courseAhead, _courseEnded}, '"Non fatto" on a course ahead');
-    expect(await homeMarks(), marksBefore, reason: 'Home calendar after "Non fatto" on a course');
+    expect(await marked(), marksBefore, reason: 'the month after "Non fatto" on a course');
     for (var day = 0; day < 6; day++) {
       expect(
         reminderActiveOnDay(await stored('agree-course-ahead'),

@@ -59,11 +59,17 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
     final l10n = context.l10n;
     final entries = <_Entry>[
       _Entry(
+        color: AppBandColors.shown(AppBandColors.coral),
+        icon: Icons.calendar_month_outlined,
+        title: l10n.calendarTitle,
+        onTap: () => _open('calendar'),
+        face: true,
+      ),
+      _Entry(
         color: AppBandColors.shown(AppBandColors.lagoon),
         icon: Icons.place_outlined,
         title: l10n.activitiesNearbyTitle,
         onTap: () => _open('local_events'),
-        face: true,
       ),
       _Entry(
         color: AppBandColors.shown(AppBandColors.sunny),

@@ -75,7 +75,7 @@ void main() {
                   data:
                       MediaQueryData(size: Size(width, 800), textScaler: TextScaler.linear(scale)),
                   child: Scaffold(
-                    body: Column(children: [
+                    body: CustomScrollView(slivers: [
                       HomeHeaderBand(
                         now: DateTime(2026, 12, 24, 3),
                         greeting: 'Buongiorno',
@@ -92,7 +92,7 @@ void main() {
                   ),
                 ),
               ));
-              final picture = tester.widget<IslandLandscape>(find.byType(IslandLandscape));
+              final picture = tester.widget<IslandLandscape>(find.byType(IslandLandscape).first);
               final specks = IslandLandscape.specks(scene,
                   width: width,
                   horizon: picture.horizon,

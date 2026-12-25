@@ -56,7 +56,7 @@ void main() {
             ),
           ),
         ),
-    'promemoria': () => const RemindersListPage(),
+    'promemoria': () => const RemindersCalendarPage(),
     'impostazioni': () => const SettingsPage(),
     'chat': () => ChatConversationDetailPage(
           conversationId: ChatSeedData.conversations.first.id,

@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_composer.dart';
 import 'package:vet_app_mobile/features/chat/presentation/widgets/chat_message_bubble.dart';
-import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_page_parts.dart';
@@ -98,7 +98,7 @@ void main() {
     });
   });
 
-  testWidgets('a home calendar day is read as one thing, with the kind and the animal of each', (tester) async {
+  testWidgets('a calendar day is read as one thing, with the kind and the animal of each', (tester) async {
     final handle = tester.ensureSemantics();
     const markers = [
       DayMarker(color: Colors.red, kind: EventKind.spot, petName: 'Luna'),
@@ -107,16 +107,22 @@ void main() {
     ];
     await tester.pumpWidget(_app(Row(children: [
       Expanded(
-        child: HomeDayChip(
+        child: MonthDayCell(
           day: DateTime(2026, 11, 19),
           isToday: false,
+          inMonth: true,
+          isSelected: false,
+          onTap: () {},
           shown: const CalendarDay(markers: markers),
         ),
       ),
       Expanded(
-        child: HomeDayChip(
+        child: MonthDayCell(
           day: DateTime(2026, 11, 20),
           isToday: false,
+          inMonth: true,
+          isSelected: false,
+          onTap: () {},
           shown: const CalendarDay(markers: []),
         ),
       ),

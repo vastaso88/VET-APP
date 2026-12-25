@@ -301,30 +301,25 @@ class IslandPage extends StatelessWidget {
     this.padding = const EdgeInsets.fromLTRB(
         AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xxxl),
     this.bottomBar,
-  })  : sliver = null,
-        pinHeader = false;
+  }) : sliver = null;
 
-  /// The content is a [sliver] (something in it stays in sight while the rest
-  /// scrolls); with [pinHeader] the header stays too, unless the screen is low.
+  /// The content is a [sliver]: something in it stays in sight while the rest scrolls.
   const IslandPage.sliver({
     super.key,
     required this.header,
     required Widget this.sliver,
-    this.pinHeader = false,
+    this.bottomBar,
   })  : child = const SizedBox.shrink(),
-        padding = EdgeInsets.zero,
-        bottomBar = null;
+        padding = EdgeInsets.zero;
 
   final PageHeader header;
   final Widget child;
   final Widget? sliver;
-  final bool pinHeader;
   final EdgeInsets padding;
   final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
-    final pinned = pinHeader && MediaQuery.sizeOf(context).height >= 480;
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: bottomBar,
@@ -340,7 +335,6 @@ class IslandPage extends StatelessWidget {
                   width: double.infinity,
                 ),
               ),
-              if (pinned) SafeArea(top: false, bottom: false, child: header),
               Expanded(
                 key: const ValueKey('page-scroll'),
                 child: MediaQuery.removePadding(
@@ -368,7 +362,7 @@ class IslandPage extends StatelessWidget {
                           bottom: false,
                           child: CustomScrollView(
                             slivers: [
-                              if (!pinned) SliverToBoxAdapter(child: header),
+                              SliverToBoxAdapter(child: header),
                               KeyedSubtree(key: const ValueKey('page-sliver'), child: sliver!),
                               SliverToBoxAdapter(
                                 child: SizedBox(height: MediaQuery.paddingOf(context).bottom),

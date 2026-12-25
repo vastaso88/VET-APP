@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/dog_walks/domain/badges.dart';
 import 'package:vet_app_mobile/features/dog_walks/domain/walk_session.dart';
-import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
+import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/date/calendar_days.dart';
 
 // The clocks change on 29/03/2026 (23-hour day) and 25/10/2026 (25-hour day).
@@ -21,41 +24,36 @@ void _expectConsecutiveDays(List<DateTime> days) {
 }
 
 void main() {
-  group('homeCalendarDays', () {
-    test('around 25/10 no date is repeated or skipped (Monday first)', () {
-      final days = homeCalendarDays(DateTime(2026, 10, 21), 3, WeekStartDay.monday);
-
-      expect(days, hasLength(21));
-      expect(days.first, DateTime(2026, 10, 19));
-      expect(days.last, DateTime(2026, 11, 8));
-      expect(days.map((d) => d.day).where((d) => d == 25), hasLength(1));
-      _expectConsecutiveDays(days);
-    });
-
-    test('around 25/10 no date is repeated or skipped (Sunday first)', () {
-      final days = homeCalendarDays(DateTime(2026, 10, 21), 3, WeekStartDay.sunday);
-
-      expect(days.first, DateTime(2026, 10, 18));
-      expect(days.map((d) => d.day).where((d) => d == 25), hasLength(1));
-      _expectConsecutiveDays(days);
-    });
-
-    test('a week starting on the 29/03 change keeps its Monday', () {
-      // Monday 30/03 minus one day used to land on Saturday 23:00.
-      final days = homeCalendarDays(DateTime(2026, 3, 30), 2, WeekStartDay.sunday);
-
-      expect(days.first, DateTime(2026, 3, 29));
-      expect(days[1], DateTime(2026, 3, 30));
-      _expectConsecutiveDays(days);
-    });
-
-    test('a week across the 29/03 change has seven distinct midnights', () {
-      final days = homeCalendarDays(DateTime(2026, 3, 25), 2, WeekStartDay.monday);
-
-      expect(days.first, DateTime(2026, 3, 23));
-      expect(days.last, DateTime(2026, 4, 5));
-      _expectConsecutiveDays(days);
-    });
+  group('the month page', () {
+    for (final (month, start, first, last) in [
+      (DateTime(2026, 10, 21), WeekStartDay.monday, DateTime(2026, 9, 28), DateTime(2026, 11, 1)),
+      (DateTime(2026, 10, 21), WeekStartDay.sunday, DateTime(2026, 9, 27), DateTime(2026, 10, 31)),
+      (DateTime(2026, 3, 25), WeekStartDay.monday, DateTime(2026, 2, 23), DateTime(2026, 4, 5)),
+      (DateTime(2026, 3, 30), WeekStartDay.sunday, DateTime(2026, 3), DateTime(2026, 4, 4)),
+    ]) {
+      testWidgets('of $month, ${start.name} first: no date is repeated or skipped', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        await LayoutSettingsStore.instance.update(LayoutSettings(weekStartDay: start));
+        addTearDown(() => LayoutSettingsStore.instance.update(const LayoutSettings()));
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(420, 2400);
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MaterialApp(
+          locale: const Locale('it'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: RemindersCalendarPage(initialDay: month),
+        ));
+        await tester.pumpAndSettle();
+        final days = [
+          for (final cell in tester.widgetList<MonthDayCell>(find.byType(MonthDayCell))) cell.day,
+        ];
+        expect(days.first, first);
+        expect(days.last, last);
+        _expectConsecutiveDays(days);
+      });
+    }
   });
 
   group('calendarDaysBetween', () {

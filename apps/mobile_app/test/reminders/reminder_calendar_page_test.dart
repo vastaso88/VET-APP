@@ -93,7 +93,7 @@ void main() {
         )));
 
     final day = DateTime(DateTime.now().year + 1, 3, 15);
-    await tester.pumpWidget(_app(RemindersListPage(initialDay: day)));
+    await tester.pumpWidget(_app(RemindersCalendarPage(initialDay: day)));
     await tester.pumpAndSettle();
 
     // Calendar view, on that day: its reminder is listed under the grid, with the animal.

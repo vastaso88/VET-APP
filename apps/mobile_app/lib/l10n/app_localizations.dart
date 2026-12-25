@@ -7323,24 +7323,6 @@ abstract class AppLocalizations {
   /// **'La sorgente demo e ancora disponibile. Riprova quando la rete torna su.'**
   String get remindersSyncErrorBody;
 
-  /// No description provided for @remindersEmptyLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun promemoria'**
-  String get remindersEmptyLabel;
-
-  /// No description provided for @remindersEmptyBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi il primo vaccino o trattamento.'**
-  String get remindersEmptyBody;
-
-  /// No description provided for @remindersNoMatchForFilters.
-  ///
-  /// In it, this message translates to:
-  /// **'Nessun promemoria per questi filtri.'**
-  String get remindersNoMatchForFilters;
-
   /// No description provided for @remindersFilterAll.
   ///
   /// In it, this message translates to:
@@ -7365,17 +7347,11 @@ abstract class AppLocalizations {
   /// **'Cicli'**
   String get remindersFilterCourses;
 
-  /// No description provided for @remindersViewList.
-  ///
-  /// In it, this message translates to:
-  /// **'Lista'**
-  String get remindersViewList;
-
-  /// No description provided for @remindersViewCalendar.
+  /// No description provided for @calendarTitle.
   ///
   /// In it, this message translates to:
   /// **'Calendario'**
-  String get remindersViewCalendar;
+  String get calendarTitle;
 
   /// No description provided for @remindersAddOnDay.
   ///
@@ -7952,12 +7928,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scuro'**
   String get settingsThemeDark;
-
-  /// No description provided for @settingsLayoutWeeksTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Settimane visualizzate in Home'**
-  String get settingsLayoutWeeksTitle;
 
   /// No description provided for @settingsLayoutWeekStartTitle.
   ///

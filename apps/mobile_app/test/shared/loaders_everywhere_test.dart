@@ -26,7 +26,7 @@ void main() {
   });
 
   testWidgets('the reminders page shows the spinning animal while it loads', (tester) async {
-    await tester.pumpWidget(_app(const RemindersListPage()));
+    await tester.pumpWidget(_app(const RemindersCalendarPage()));
 
     expect(find.byType(PetLoader), findsOneWidget);
 

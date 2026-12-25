@@ -35,7 +35,7 @@ void main() {
               home: MediaQuery(
                 data: MediaQueryData(size: Size(width, 800), textScaler: TextScaler.linear(scale)),
                 child: Scaffold(
-                  body: Column(children: [
+                  body: CustomScrollView(slivers: [
                     HomeHeaderBand(now: day, greeting: 'Buongiorno', name: 'Ada'),
                   ]),
                 ),

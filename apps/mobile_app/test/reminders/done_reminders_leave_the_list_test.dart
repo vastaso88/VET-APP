@@ -11,7 +11,7 @@ import 'package:vet_app_mobile/l10n/l10n.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a reminder marked done disappears from Promemoria', (tester) async {
+  testWidgets('a reminder marked done disappears from the calendar', (tester) async {
     final repository = RemindersRepository();
     final reminder = ReminderEntry(
       id: 'antiregressione-1',
@@ -23,11 +23,11 @@ void main() {
     await tester.runAsync(() => repository.saveReminder(reminder));
 
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale('it'),
-        home: RemindersListPage(),
+        locale: const Locale('it'),
+        home: RemindersCalendarPage(initialDay: reminder.dueAt),
       ),
     );
     await tester.pumpAndSettle();

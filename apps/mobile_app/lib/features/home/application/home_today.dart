@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import '../../../shared/date/calendar_days.dart';
 import '../../notifications/domain/notification_plan.dart';
 import '../../pets/domain/pet_models.dart';
+import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../../l10n/date_formats.dart';
 import '../../reminders/domain/clock_time.dart';
@@ -9,30 +12,44 @@ import '../../reminders/domain/reminder_calendar.dart';
 import '../../reminders/domain/reminder_completion.dart';
 
 /// What Home says about today, read once from the reminders and shared by the
-/// header, the strip of days and the block of today, so the three never
-/// disagree.
+/// header and the block of today, so the two never disagree.
 class HomeToday {
   const HomeToday._({
     required this.open,
     required this.todayOpen,
     required this.overdue,
     required this.todayDone,
+    required this.dosesGiven,
     required this.next,
   });
 
-  /// Builds it from the reminders as loaded (done ones included) at [now].
-  /// Those of animals in Ricordi are left out, as everywhere on Home.
+  /// Builds it from the reminders as loaded (done ones included) at [now] and the
+  /// [answers] given today, which alone know of a repeating one that has moved on and
+  /// of a day of a course. Those of animals in Ricordi are left out, as everywhere on
+  /// Home.
   factory HomeToday.from(
     List<ReminderEntry> loaded,
     List<PetProfile> petsWithMemorial,
-    DateTime now,
-  ) {
+    DateTime now, {
+    List<AnsweredOccurrence> answers = const [],
+  }) {
     final today = DateTime(now.year, now.month, now.day);
+    List<AnsweredOccurrence> answersOf(ReminderEntry reminder) => [
+          for (final answer in answers)
+            if (answer.reminderId == reminder.id && isSameDay(answer.at, now)) answer,
+        ];
     final active = remindersOfActivePets(loaded, petsWithMemorial);
+    final dosesGiven = {
+      for (final reminder in active)
+        if (reminder.kind == EventKind.course && reminderActiveOnDay(reminder, today))
+          reminder.id: answersOf(reminder).where((answer) => answer.done).length,
+    };
+    bool courseDayDone(ReminderEntry reminder) =>
+        (dosesGiven[reminder.id] ?? 0) >= math.max(1, reminder.doseTimes.length);
     final open = openReminders(active)..sort((a, b) => a.dueAt.compareTo(b.dueAt));
     final todayOpen = [
       for (final reminder in open)
-        if (reminderActiveOnDay(reminder, today)) reminder,
+        if (reminderActiveOnDay(reminder, today) && !courseDayDone(reminder)) reminder,
     ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
     // Earlier days not closed yet: they stay in sight, as «in ritardo», until
     // marked «Fatto» (a reminder that reached its time must not just vanish at midnight).
@@ -43,13 +60,17 @@ class HomeToday {
     ];
     final todayDone = [
       for (final reminder in active)
-        if (reminder.isDone && reminderActiveOnDay(reminder, today)) reminder,
+        if (_doneToday(reminder, answersOf(reminder), today,
+                courseDayDone: courseDayDone(reminder))
+            case final done?)
+          done,
     ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
     return HomeToday._(
       open: open,
       todayOpen: todayOpen,
       overdue: overdue,
       todayDone: todayDone,
+      dosesGiven: dosesGiven,
       next: _nextFor(
         todayOpen,
         overdue,
@@ -60,7 +81,33 @@ class HomeToday {
     );
   }
 
-  /// Every open reminder, by due date: what the calendar strip marks.
+  /// [reminder] as it was done today, given today's [answers] about it; null when it was
+  /// not. One done on a day that was not its own (late, or early) stands at the time it
+  /// was done.
+  static ReminderEntry? _doneToday(
+    ReminderEntry reminder,
+    List<AnsweredOccurrence> answers,
+    DateTime today, {
+    required bool courseDayDone,
+  }) {
+    if (reminder.kind == EventKind.course) {
+      final done = reminder.isDone ? reminderActiveOnDay(reminder, today) : courseDayDone;
+      return done ? reminder.copyWith(isDone: true) : null;
+    }
+    // A single event opened again is to be done, whatever was answered before.
+    if (!reminder.isDone && reminder.kind == EventKind.spot) return null;
+    if (answers.isEmpty) {
+      return reminder.isDone && reminderActiveOnDay(reminder, today) ? reminder : null;
+    }
+    final answer = answers.where((answer) => answer.done).lastOrNull;
+    if (answer == null) return null;
+    return reminder.copyWith(
+      isDone: true,
+      dueAt: isSameDay(answer.dueAt, today) ? answer.dueAt : answer.at,
+    );
+  }
+
+  /// Every open reminder, by due date.
   final List<ReminderEntry> open;
 
   /// The open reminders of today, those without a time first, then by time:
@@ -73,16 +120,14 @@ class HomeToday {
   /// How many things Home counts for today: today's open ones and the overdue.
   int get toDoCount => todayOpen.length + overdue.length;
 
-  /// Today's reminders already closed, by time. A repeating reminder that was done moves
-  /// on to its next date, so it is no longer counted here: the number is the
-  /// best the stored reminders can tell.
+  /// What was done today, by time. For a repeating reminder, which has moved on to its
+  /// next date, a copy with the date it had: open the real one by its id.
   final List<ReminderEntry> todayDone;
 
-  /// Whether «1 di 3 fatte» can be said. Not with a course under way: a day of it that was
-  /// done is written in the animal's history only, and the count would say it was not.
-  bool get canCountDone => !todayOpen.any((reminder) => reminder.kind == EventKind.course);
-
   int get doneToday => todayDone.length;
+
+  /// How many times each course of today was answered «Fatto» today, by id.
+  final Map<String, int> dosesGiven;
 
   /// What heads the block of today; null when there is nothing to do next, or
   /// when what is left is late: the head then counts it and its row says so.
@@ -100,10 +145,9 @@ class HomeToday {
 /// tomorrow's activity would sit beside the header's «Oggi: 1 cosa da fare»
 /// and today's ring (col-telefono, 9 Dec).
 ///
-/// A course still under way is left out: it is one reminder for all its days,
-/// and «Fatto» would close every day still to come. It stays in the «Oggi»
-/// list and in the reminders, where its days can be seen. So is a reminder
-/// whose animal is not among [pets] (the card shows the animal).
+/// A course still under way is left out: it is one reminder for all its days, with
+/// more than one time a day. It stays in the «Oggi» list. So is a reminder whose
+/// animal is not among [pets] (the card shows the animal).
 ReminderEntry? _nextFor(
   List<ReminderEntry> todayOpen,
   List<ReminderEntry> overdue,
@@ -117,7 +161,7 @@ ReminderEntry? _nextFor(
   ReminderEntry? best;
   for (final reminder in todayOpen) {
     if (!eligible(reminder)) continue;
-    if (best == null || _nowOrder(reminder) < _nowOrder(best)) best = reminder;
+    if (best == null || homeArcMinute(reminder) < homeArcMinute(best)) best = reminder;
   }
   if (best != null) return best;
   if (todayOpen.isNotEmpty || overdue.isNotEmpty) return null;
@@ -132,9 +176,9 @@ ReminderEntry? _nextFor(
   return best;
 }
 
-/// Minute of the day «Adesso» orders today's reminders by: an all-day one
-/// counts from 09:00, like its notification.
-int _nowOrder(ReminderEntry reminder) {
+/// Minute of the day «Adesso» orders today's reminders by, and where they stand on the
+/// way of the sun: an all-day one counts from 09:00, like its notification.
+int homeArcMinute(ReminderEntry reminder) {
   if (reminder.doseTimes.isNotEmpty) return homeMinuteOfDay(reminder);
   final due = reminderTime(reminder);
   return due.hour * 60 + due.minute;

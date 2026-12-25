@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vet_app_mobile/features/home/presentation/widgets/home_pets_section.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_data_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_form_fields.dart';
@@ -89,30 +88,10 @@ void main() {
     );
   });
 
-  testWidgets('the name of an animal is whole on its card in Home and in «Per quale animale?»',
+  testWidgets('the name of an animal is whole in «Per quale animale?»',
       (tester) async {
     await onEveryPhone(tester, (width, where, locale) async {
       final other = nonnoGigi.copyWith(id: 'other', name: 'Giallo');
-      await tester.pumpWidget(phoneApp(
-        Scaffold(
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: HomePetsSection(
-              pets: [nonnoGigi, other],
-              loading: false,
-              failed: false,
-              onlyMemories: false,
-              onOpenPet: (_) {},
-              onAdd: () {},
-              onRetry: () {},
-            ),
-          ),
-        ),
-        locale: locale,
-      ));
-      await tester.pump();
-      expect(wordsNotWhole(tester, find.text('Nonno Gigi')), isEmpty, reason: 'Home, $where');
-
       await tester.pumpWidget(phoneApp(
         Scaffold(
           body: Builder(

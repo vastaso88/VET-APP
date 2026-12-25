@@ -1,6 +1,7 @@
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../medical_records/data/medical_records_repository.dart';
+import '../data/reminder_answers_store.dart';
 import '../data/reminder_postponement_store.dart';
 import '../data/reminders_repository.dart';
 import '../domain/reminder_category.dart';
@@ -14,7 +15,7 @@ import '../domain/reminder_postponement.dart';
 ///   real date, the owner's notes); then the reminder moves on (next due date
 ///   of a repeating one, finished otherwise). A non-clinical one is only ticked.
 ///   On a course with days still to come it records that day and nothing else
-///   changes: there is no other place where a single day is kept.
+///   changes.
 /// * [concludeCourse] - "Concludi il ciclo": the owner ends a course early.
 /// * [dismiss] - "Non fatto": same moving on, no record; a course that has not
 ///   ended yet stays as it is, every day of it.
@@ -29,20 +30,26 @@ class ReminderCompletionService {
     RemindersRepository? reminders,
     MedicalRecordsRepository? records,
     ReminderPostponementStore? postponements,
+    ReminderAnswersStore? answers,
     DateTime Function()? now,
   })  : _reminders = reminders ?? RemindersRepository(),
         _records = records ?? MedicalRecordsRepository(),
         _postponements = postponements ?? ReminderPostponementStore.instance,
+        _answers = answers ?? ReminderAnswersStore.instance,
         _now = now ?? DateTime.now;
 
   final RemindersRepository _reminders;
   final MedicalRecordsRepository _records;
   final ReminderPostponementStore _postponements;
+  final ReminderAnswersStore _answers;
   final DateTime Function() _now;
 
   /// The entries of a course's day written over by a second «Fatto» of the same day (two
   /// doses a day), by id: [undo] puts them back instead of deleting the first one too.
   final Map<String, MedicalRecordEntry> _writtenOver = {};
+
+  /// The reminders whose answer, given through this service, is in [_answers].
+  final Set<String> _noted = {};
 
   /// The record written for [reminder]'s current occurrence, or null when its
   /// category is not clinical (nothing is written then).
@@ -92,9 +99,28 @@ class ReminderCompletionService {
       subtype: subtype,
       clearSubtype: subtype == null,
     );
-    await _reminders.saveReminder(advanceReminder(confirmed, now));
+    await _saveAnswered(reminder, advanceReminder(confirmed, now), now, done: true);
     await _forgetPostponement(reminder);
     return record;
+  }
+
+  /// Saves [after] with the answer about [before] noted first: the save tells the
+  /// pages at once, and Home would lose sight of what was just done.
+  Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime now,
+      {required bool done}) async {
+    await _answers.add(AnsweredOccurrence(
+        reminderId: before.id, dueAt: before.dueAt, at: now, done: done));
+    _noted.add(before.id);
+    try {
+      await _reminders.saveReminder(after);
+    } catch (_) {
+      await _forgetAnswer(before);
+      rethrow;
+    }
+  }
+
+  Future<void> _forgetAnswer(ReminderEntry reminder) async {
+    if (_noted.remove(reminder.id)) await _answers.removeLast(reminder.id);
   }
 
   /// "Non fatto": the occurrence is closed without a record. Returns false when
@@ -106,7 +132,7 @@ class ReminderCompletionService {
       await _forgetPostponement(reminder);
       return false;
     }
-    await _reminders.saveReminder(advanceReminder(reminder, now));
+    await _saveAnswered(reminder, advanceReminder(reminder, now), now, done: false);
     await _forgetPostponement(reminder);
     return true;
   }
@@ -123,6 +149,7 @@ class ReminderCompletionService {
   /// [_writtenOver]). Nothing to do for a reminder
   /// deleted meanwhile.
   Future<void> undo(ReminderEntry before, {MedicalRecordEntry? written}) async {
+    await _forgetAnswer(before);
     if (written != null) {
       final earlier = _writtenOver.remove(written.id);
       earlier == null
@@ -146,6 +173,7 @@ class ReminderCompletionService {
   /// "Segna da fare": [reminder] is open again. What it left in the pet's history
   /// stays, being the owner's to delete; returns whether there is any.
   Future<bool> reopen(ReminderEntry reminder) async {
+    await _answers.removeLast(reminder.id);
     await _reminders.saveReminder(reminder.copyWith(isDone: false));
     if (!reminder.effectiveCategory.isClinical) return false;
     try {

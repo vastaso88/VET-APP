@@ -122,11 +122,12 @@ void main() {
           for (final day in [DateTime(2026, 9, 30, 3), DateTime(2026, 12, 24, 3)]) {
             tester.view.physicalSize = Size(width, 844);
             await tester.pumpWidget(app(Scaffold(
-              body: Column(children: [
+              body: CustomScrollView(slivers: [
                 HomeHeaderBand(now: day, greeting: 'Buongiorno', name: 'Massimiliano'),
               ]),
             )));
-            final landscape = find.byType(IslandLandscape);
+            // Behind the words; the shores are drawn apart, since they stay when it folds.
+            final landscape = find.byType(IslandLandscape).first;
             final picture = tester.widget<IslandLandscape>(landscape);
             // The greeting has a petrol copy, seen only over the moon.
             final lines = _linesOn(tester.renderObject<RenderBox>(landscape))

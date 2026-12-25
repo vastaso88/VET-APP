@@ -20,8 +20,7 @@ PetProfile? filteredPet(List<PetProfile> pets, String? id) {
   return null;
 }
 
-/// «Tutti» and one pill per animal: the filter of the reminders list, of its
-/// calendar and of Home's.
+/// «Tutti» and one pill per animal: the filter of the calendar.
 class PetFilterBar extends StatelessWidget {
   const PetFilterBar(
       {super.key, required this.pets, required this.selected, required this.onSelect});

@@ -660,15 +660,6 @@ class _SettingsPageState extends State<SettingsPage> {
                       onSelected: (mode) =>
                           unawaited(ThemeChoiceStore.instance.update(mode)),
                     ),
-                    _StepperRow(
-                      icon: Icons.view_week_outlined,
-                      iconColor: AppColors.text,
-                      title: context.l10n.settingsLayoutWeeksTitle,
-                      value: layout.weeksShown,
-                      minValue: 1,
-                      maxValue: 4,
-                      onChanged: (value) => _updateLayout(layout.copyWith(weeksShown: value)),
-                    ),
                     _ChoiceRow(
                       icon: Icons.calendar_view_week_outlined,
                       iconColor: AppColors.text,
@@ -1157,63 +1148,6 @@ class _NotificationCategoryToggles extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _StepperRow extends StatelessWidget {
-  const _StepperRow({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.value,
-    required this.minValue,
-    required this.maxValue,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final int value;
-  final int minValue;
-  final int maxValue;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        children: [
-          _IconBadge(icon: icon, color: iconColor),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            // Whole, never cut with dots: the row grows with the text.
-            child: Text(
-              title,
-              style: AppTextStyles.body
-                  .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-            ),
-          ),
-          IconButton(
-            tooltip: context.l10n.commonDecrease,
-            onPressed: value > minValue ? () => onChanged(value - 1) : null,
-            icon: const Icon(Icons.remove_circle_outline),
-            color: AppColors.secondaryStrong,
-          ),
-          Text(
-            '$value',
-            style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
-          ),
-          IconButton(
-            tooltip: context.l10n.commonIncrease,
-            onPressed: value < maxValue ? () => onChanged(value + 1) : null,
-            icon: const Icon(Icons.add_circle_outline),
-            color: AppColors.secondaryStrong,
-          ),
-        ],
-      ),
     );
   }
 }

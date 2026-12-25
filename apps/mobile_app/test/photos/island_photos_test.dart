@@ -44,9 +44,9 @@ import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
-import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
@@ -63,13 +63,12 @@ import '../design_system/real_fonts.dart';
 ///     ISOLA_PHOTOS=C:/somewhere flutter test test/photos --name home
 ///
 /// ISOLA_WIDTH (390), ISOLA_LANG (it) and ISOLA_TEXT (1.0) try a narrow phone,
-/// another language and a larger text; ISOLA_WEEKS (1) the weeks of Home's calendar.
+/// another language and a larger text.
 final _folder = Platform.environment['ISOLA_PHOTOS'] ?? '';
 final _width = double.parse(Platform.environment['ISOLA_WIDTH'] ?? '390');
 final _height = double.parse(Platform.environment['ISOLA_HEIGHT'] ?? '844');
 final _lang = Platform.environment['ISOLA_LANG'] ?? 'it';
 final _text = double.parse(Platform.environment['ISOLA_TEXT'] ?? '1');
-final _weeks = int.parse(Platform.environment['ISOLA_WEEKS'] ?? '1');
 final _only = Platform.environment['ISOLA_SCENES'] ?? '';
 
 PetProfile _pet(String id, String name, String species, String breed, Color colour) => PetProfile(
@@ -120,7 +119,7 @@ List<ReminderEntry> _remindersOn(DateTime day) {
     _reminder('d', 'Vaccino', _luna, at(6, 10)),
     _reminder('e', 'Toelettatura', _dante, at(4, 11)),
     _reminder('f', 'Antibiotico', _luna, at(1, 8), days: 7),
-    _reminder('g', 'Vitamine', _kiwi, at(1, 9), every: 7),
+    _reminder('g', 'Vitamine', _luna, at(7, 13), every: 7),
     _reminder('h', 'Gocce alle orecchie', _dante, at(5, 9), days: 10),
     _reminder('i', 'Spazzolata', _luna, at(4, 9)),
     _reminder('l', 'Taglio unghie', _kiwi, at(4, 10)),
@@ -477,6 +476,29 @@ String petNewsChipOf(String species) => switch (species) {
       _ => appL10n.petNewsCategoryReptiles,
     };
 
+_Page _home({Future<void> Function(WidgetTester tester)? then, List<PetProfile>? pets}) => _page(
+      (now) => HomeDashboardPage(
+        petNewsRepository: _News(),
+        remindersRepository: _Reminders(now),
+        clock: () => now,
+      ),
+      tab: 0,
+      sky: true,
+      then: then,
+      pets: pets,
+    );
+
+Future<void> _scroll(WidgetTester tester, double down) async {
+  final finger = await tester.startGesture(Offset(_width / 2, _height * 0.7));
+  await finger.moveBy(const Offset(0, -20));
+  await finger.moveBy(Offset(0, -down));
+  await tester.pump(const Duration(milliseconds: 300));
+  await finger.up();
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 final _pages = <String, _Page>{
   'ritratti': _page((_) => const _Portraits(), bare: true),
   'avvio': _page(
@@ -484,20 +506,30 @@ final _pages = <String, _Page>{
       bare: true),
   'accesso': _page((_) => const AuthPlaceholderPage(), bare: true),
   'accesso_modulo': _page((_) => const LoginPage(), bare: true),
-  'home': _page(
-    (now) => HomeDashboardPage(
-      petNewsRepository: _News(),
-      remindersRepository: _Reminders(now),
-      clock: () => now,
-    ),
-    tab: 0,
-    sky: true,
-  ),
-  'calendario': _page((_) => RemindersListPage(initialDay: DateTime.now()), tab: 0),
+  'home': _home(),
+  // The header folding away under the finger.
+  for (final (name, down) in [('a_poco', 30.0), ('a_meta', 90.0), ('chiusa', 260.0), ('fondo', 4000.0)])
+    'home_$name': _home(then: (tester) => _scroll(tester, down)),
+  'home_senza_animali': _home(pets: const []),
+  'calendario': _page((_) => const RemindersCalendarPage(), tab: 2),
+  'calendario_giu': _page((_) => const RemindersCalendarPage(), tab: 2,
+      then: (tester) => _scroll(tester, 4000)),
+  'calendario_gira': _page((_) => const RemindersCalendarPage(), tab: 2, then: (tester) async {
+    await tester.startGesture(tester.getCenter(find.byType(PageView))).then((finger) async {
+      await finger.moveBy(const Offset(-20, 0));
+      await finger.moveBy(Offset(-_width * 0.4, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+    });
+  }),
+  'calendario_altro_mese': _page((_) => const RemindersCalendarPage(), tab: 2, then: (tester) async {
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1500);
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }),
   'giorno_vuoto': _page(
-      (_) => RemindersListPage(initialDay: DateTime.now().add(const Duration(days: 5))),
-      tab: 0),
-  'promemoria': _page((_) => const RemindersListPage(), tab: 0),
+      (_) => RemindersCalendarPage(initialDay: DateTime.now().add(const Duration(days: 5))),
+      tab: 2),
   'nuovo_impegno': _page((_) => const ReminderCreatePage(petName: 'Luna', petId: 'luna')),
   'dettaglio': _page((_) => ReminderDetailPage(reminder: _shown(isDone: false))),
   'dettaglio_fatto': _page((_) => ReminderDetailPage(reminder: _shown(isDone: true))),
@@ -588,8 +620,16 @@ void main() {
           for (final reminder in _remindersOn(DateTime.now())) {
             await tester.runAsync(() => RemindersRepository().saveReminder(reminder));
           }
-          await tester.runAsync(() =>
-              LayoutSettingsStore.instance.update(LayoutSettings(weeksShown: _weeks)));
+          // A repeating one done today: its reminder has already moved on.
+          await tester.runAsync(() async {
+            await ReminderAnswersStore.instance.clear();
+            await ReminderAnswersStore.instance.add(AnsweredOccurrence(
+              reminderId: 'g',
+              dueAt: DateTime(now.year, now.month, now.day, 13),
+              at: now,
+              done: true,
+            ));
+          });
           final palette = dark ? AppPalette.dark : AppPalette.light;
           final scene = islandSceneFor(now, countryCode: country);
           AppColors.use(palette, scene: ScenePalette.of(scene, dark: dark));
@@ -647,7 +687,6 @@ void main() {
             final image = await boundary.toImage(pixelRatio: 2);
             final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
             final suffix = [
-              if (_weeks != 1) '${_weeks}settimane',
               if (_width != 390) '${_width.round()}',
               if (_lang != 'it') _lang,
               if (_text != 1) 'testo$_text',

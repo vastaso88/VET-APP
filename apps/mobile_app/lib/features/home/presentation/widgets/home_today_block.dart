@@ -14,7 +14,6 @@ import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
-import '../../../reminders/domain/reminder_completion.dart';
 import '../../../reminders/presentation/widgets/done_mark.dart';
 import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../application/home_today.dart';
@@ -30,6 +29,7 @@ class HomeTodayBlock extends StatelessWidget {
     required this.now,
     required this.birthdays,
     required this.onDone,
+    required this.onOpenCalendar,
     this.onOpenReminder,
   });
 
@@ -43,6 +43,13 @@ class HomeTodayBlock extends StatelessWidget {
   final List<PetProfile> birthdays;
   final ValueChanged<ReminderEntry> onDone;
   final ValueChanged<ReminderEntry>? onOpenReminder;
+  final VoidCallback onOpenCalendar;
+
+  /// «1 di 2 fatte», when only some of today's doses were given.
+  String _doses(AppLocalizations l10n, ReminderEntry reminder) {
+    final given = today.dosesGiven[reminder.id] ?? 0;
+    return given == 0 ? '' : l10n.homeTodayDoneOf(given, reminder.doseTimes.length);
+  }
 
   /// More than these open with the calendar.
   static const _shown = 5;
@@ -57,13 +64,17 @@ class HomeTodayBlock extends StatelessWidget {
           sign: ReminderKindSign.of(reminder, petColor: reminderColor(reminder, pets)),
           pet: petOfReminder(pets, reminder),
           petName: reminder.petName.trim(),
-          when: late ? l10n.homeOverdueLabel : homeTimeLabel(reminder),
+          when: late
+              ? l10n.homeOverdueLabel
+              : [homeTimeLabel(reminder), if (!done) _doses(l10n, reminder)]
+                  .where((part) => part.isNotEmpty)
+                  .join(' · '),
           late: late,
           done: done,
-          tapKey: ValueKey('home-today-${reminder.id}'),
+          // One that comes again today is among the done and among those to do.
+          tapKey: ValueKey('home-today-${done ? 'done-' : ''}${reminder.id}'),
           onTap: onOpenReminder == null ? null : () => onOpenReminder!(reminder),
-          // «Fatto» on a course under way would close all its days to come.
-          onDone: done || keepsRunningWhenNotDone(reminder, now) ? null : () => onDone(reminder),
+          onDone: done ? null : () => onDone(reminder),
         );
     final rows = [
       for (final pet in birthdays)
@@ -91,7 +102,7 @@ class HomeTodayBlock extends StatelessWidget {
               pet: nextPet,
               now: now,
               doneToday: today.doneToday,
-              totalToday: today.canCountDone ? today.totalToday : 0,
+              totalToday: today.totalToday,
               onDone: () => onDone(next),
               onOpen: onOpenReminder == null ? null : () => onOpenReminder!(next),
             )
@@ -101,7 +112,8 @@ class HomeTodayBlock extends StatelessWidget {
                   ? l10n.homeTodayAllDone
                   : l10n.homeTodayLine(today.toDoCount),
               done: today.doneToday,
-              total: today.canCountDone ? today.totalToday : 0,
+              total: today.totalToday,
+              onTap: onOpenCalendar,
             ),
           if (rows.isNotEmpty)
             Padding(
@@ -111,10 +123,12 @@ class HomeTodayBlock extends StatelessWidget {
                 children: [
                   ...rows.take(_shown),
                   if (extra > 0)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 4, 6, 8),
+                    TextButton(
+                      key: const ValueKey('home-today-more'),
+                      onPressed: onOpenCalendar,
                       child: Text(
                         '+$extra',
+                        semanticsLabel: '+$extra, ${l10n.commonOpenCalendar}',
                         style: AppTextStyles.bodySmall
                             .copyWith(fontWeight: FontWeight.w800, color: AppColors.text),
                       ),
@@ -293,14 +307,17 @@ class _NextHead extends StatelessWidget {
 
 /// Nothing to do next: what there is to say about today, and the quokka.
 class _QuietHead extends StatelessWidget {
-  const _QuietHead({required this.text, required this.done, required this.total});
+  const _QuietHead(
+      {required this.text, required this.done, required this.total, required this.onTap});
 
+  final VoidCallback onTap;
   final String text;
   final int done;
   final int total;
 
   @override
   Widget build(BuildContext context) => _Head(
+        onTap: onTap,
         face: Padding(
           padding: const EdgeInsets.only(right: 6),
           child: QuokkaFace(
