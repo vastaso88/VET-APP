@@ -6,7 +6,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../features/billing/data/subscription_gate.dart';
+import '../../../../app/splash/splash_page.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../data/auth_repository_factory.dart';
 import '../../domain/auth_error_messages.dart';
@@ -101,12 +101,6 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
     final success = result.fold(
       onSuccess: (_) {
-        setState(() {
-          _isLoading = false;
-          _status = AuthBannerStatus.success;
-          _title = (l10n) => l10n.authLoginSuccessTitle;
-          _message = (l10n) => l10n.authLoginSuccessMessage;
-        });
         return true;
       },
       onFailure: (error) {
@@ -121,16 +115,7 @@ class _LoginPageState extends State<LoginPage> {
       },
     );
 
-    if (success) {
-      await Future<void>.delayed(const Duration(milliseconds: 350));
-      if (!mounted) return;
-      final destination = await const SubscriptionGate().resolveDestination(afterSignIn: true);
-      if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        destination,
-        (route) => false,
-      );
-    }
+    if (success) SplashPage.openAfterSignIn(context);
   }
 
   @override

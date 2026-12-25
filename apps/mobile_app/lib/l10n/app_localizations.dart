@@ -320,18 +320,6 @@ abstract class AppLocalizations {
   /// **'Il servizio risponde lentamente. Ancora un momento.'**
   String get authLoginSlowMessage;
 
-  /// No description provided for @authLoginSuccessTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Accesso completato'**
-  String get authLoginSuccessTitle;
-
-  /// No description provided for @authLoginSuccessMessage.
-  ///
-  /// In it, this message translates to:
-  /// **'La sessione e pronta. Ti porto nel flusso principale.'**
-  String get authLoginSuccessMessage;
-
   /// No description provided for @authLoginFailureTitle.
   ///
   /// In it, this message translates to:
@@ -3307,6 +3295,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Capire è voler bene.'**
   String get splashMessageUnderstand;
+
+  /// No description provided for @splashMessageWalks.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra le passeggiate con il tuo cane!'**
+  String get splashMessageWalks;
+
+  /// No description provided for @splashMessageVet.
+  ///
+  /// In it, this message translates to:
+  /// **'Perché lo fa? Chiedilo all\'assistente, a qualsiasi ora'**
+  String get splashMessageVet;
+
+  /// No description provided for @splashMessageReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Non dimenticare più una scadenza: promemoria e calendario'**
+  String get splashMessageReminders;
+
+  /// No description provided for @splashMessageRecords.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni i referti sempre a portata di mano'**
+  String get splashMessageRecords;
+
+  /// No description provided for @splashMessageNearby.
+  ///
+  /// In it, this message translates to:
+  /// **'Scopri le attività pet-friendly vicino a te'**
+  String get splashMessageNearby;
+
+  /// No description provided for @splashMessageNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Segui le novità sul mondo degli animali'**
+  String get splashMessageNews;
+
+  /// No description provided for @splashMessageProfiles.
+  ///
+  /// In it, this message translates to:
+  /// **'Un profilo per ogni amico a quattro zampe (o con le pinne!)'**
+  String get splashMessageProfiles;
+
+  /// No description provided for @splashMessageHealthBook.
+  ///
+  /// In it, this message translates to:
+  /// **'Referti e vaccini sempre con te, senza carte sparse'**
+  String get splashMessageHealthBook;
+
+  /// No description provided for @splashMessageDuties.
+  ///
+  /// In it, this message translates to:
+  /// **'Microchip, guinzaglio, viaggi: i tuoi doveri spiegati semplici'**
+  String get splashMessageDuties;
+
+  /// No description provided for @splashMessageVaccines.
+  ///
+  /// In it, this message translates to:
+  /// **'Vaccini, vermifughi, visite: ci pensiamo noi a ricordarteli'**
+  String get splashMessageVaccines;
+
+  /// No description provided for @splashMessageSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Cane, gatto, coniglio, pappagallo o pesciolino: qui c\'è posto per tutti'**
+  String get splashMessageSpecies;
 
   /// No description provided for @sharedGuestName.
   ///
@@ -9962,12 +10016,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Peso'**
   String get petsDataWeightLabel;
-
-  /// No description provided for @petsDataSummarySterilized.
-  ///
-  /// In it, this message translates to:
-  /// **'sterilizzato'**
-  String get petsDataSummarySterilized;
 
   /// No description provided for @petsDetailTabMonitoring.
   ///

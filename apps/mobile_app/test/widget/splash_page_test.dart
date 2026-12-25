@@ -6,11 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/router/app_router.dart';
 import 'package:vet_app_mobile/app/splash/app_preloader.dart';
 import 'package:vet_app_mobile/app/splash/splash_page.dart';
+import 'package:vet_app_mobile/app/splash/splash_phrases.dart';
 import 'package:vet_app_mobile/design_system/island/petrol_shore.dart';
 import 'package:vet_app_mobile/design_system/island/quokka_face.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 import 'package:vet_app_mobile/shared/widgets/quokka_logo.dart';
+import 'package:vet_app_mobile/l10n/l10n.dart';
+
+import '../support/large_text.dart';
 
 Widget _harness(SplashPage splash) {
   return MaterialApp(
@@ -23,36 +27,96 @@ Widget _harness(SplashPage splash) {
 }
 
 void main() {
-  testWidgets('one phrase only, still, for as long as the screen stays', (tester) async {
+  setUp(() => SplashPhrases.firstOf = (_) => 0);
+
+  testWidgets('the phrases take turns, from any of them', (tester) async {
     final gate = Completer<void>();
+    final all = splashPhrasesFor(appL10n);
+    SplashPhrases.firstOf = (count) => count - 1;
     await tester.pumpWidget(
       _harness(
         SplashPage(
           restoreSignedIn: () async => true,
           preload: () => gate.future,
           resolveDestination: () async => AppRouter.homeShell,
-          // Long enough to see a change, if there were one (the real cap is shorter).
+          // Long enough to see them change (the real cap is shorter).
           maxWait: const Duration(seconds: 10),
         ),
       ),
     );
-
-    List<String?> textsUnderTheName() => tester
-        .widgetList<Text>(
-          find.descendant(of: find.byType(SplashPage), matching: find.byType(Text)),
-        )
-        .map((text) => text.data)
-        .toList();
-    expect(find.text('Capire è voler bene.'), findsOneWidget);
-    final atStart = textsUnderTheName();
-    for (var i = 0; i < 3; i++) {
-      await tester.pump(const Duration(milliseconds: 2500));
-      expect(textsUnderTheName(), atStart);
+    for (final phrase in [all.last, all[0], all[1]]) {
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text(phrase), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Text && all.contains(w.data)), findsOneWidget);
+      await tester.pump(SplashPhrases.interval - const Duration(milliseconds: 500));
     }
 
     gate.complete();
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
+  });
+
+  testWidgets('every phrase, in every language, is whole on a small phone with large text',
+      (tester) async {
+    await loadRealFonts();
+    AppColors.use(AppPalette.light,
+        scene: ScenePalette.of(IslandScene.christmas, dark: false));
+    addTearDown(() => AppColors.use(AppPalette.light));
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final locale in AppLocalizations.supportedLocales) {
+      final phrases = splashPhrasesFor(lookupAppLocalizations(locale));
+      for (final size in const [Size(320, 568), Size(360, 640), Size(360, 740), Size(411, 890)]) {
+        tester.view.physicalSize = size;
+        for (var i = 0; i < phrases.length; i++) {
+          SplashPhrases.firstOf = (_) => i;
+          await tester.pumpWidget(MaterialApp(
+            key: UniqueKey(),
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: SplashPage(
+              restoreSignedIn: () => Completer<bool>().future,
+            ),
+          ));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          final phrase = tester.getRect(find.text(phrases[i]));
+          final shore = find.byType(PetrolShore);
+          final foot =
+              shore.evaluate().isEmpty ? size.height : tester.getRect(shore).top + 10;
+          expect(phrase.bottom, lessThanOrEqualTo(foot), reason: '$locale $size ${phrases[i]}');
+          for (final flake in find.byKey(const ValueKey('petrol-flake')).evaluate()) {
+            final box = flake.renderObject! as RenderBox;
+            expect((box.localToGlobal(Offset.zero) & box.size).inflate(2).overlaps(phrase),
+                isFalse,
+                reason: '$locale $size ${phrases[i]}');
+          }
+        }
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('after a sign-in it stays while the app loads, and asks for access', (tester) async {
+    final preload = Completer<void>();
+    var asked = 0;
+    await tester.pumpWidget(_harness(SplashPage.afterSignIn(
+      preload: () => preload.future,
+      resolveDestination: () async {
+        asked++;
+        return AppRouter.homeShell;
+      },
+    )));
+    await tester.pump(splashMinAfterSignIn + const Duration(milliseconds: 500));
+    expect(find.byType(PetLoader), findsOneWidget);
+    preload.complete();
+    await tester.pump();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('ROUTE:${AppRouter.homeShell}'), findsOneWidget);
+    expect(asked, 1);
   });
 
   testWidgets('signed in: navigates only after the preload completes', (tester) async {

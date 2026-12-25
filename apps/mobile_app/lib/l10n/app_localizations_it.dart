@@ -123,13 +123,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il servizio risponde lentamente. Ancora un momento.';
 
   @override
-  String get authLoginSuccessTitle => 'Accesso completato';
-
-  @override
-  String get authLoginSuccessMessage =>
-      'La sessione e pronta. Ti porto nel flusso principale.';
-
-  @override
   String get authLoginFailureTitle => 'Accesso non riuscito';
 
   @override
@@ -1940,6 +1933,47 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get splashMessageUnderstand => 'Capire è voler bene.';
+
+  @override
+  String get splashMessageWalks => 'Registra le passeggiate con il tuo cane!';
+
+  @override
+  String get splashMessageVet =>
+      'Perché lo fa? Chiedilo all\'assistente, a qualsiasi ora';
+
+  @override
+  String get splashMessageReminders =>
+      'Non dimenticare più una scadenza: promemoria e calendario';
+
+  @override
+  String get splashMessageRecords => 'Tieni i referti sempre a portata di mano';
+
+  @override
+  String get splashMessageNearby =>
+      'Scopri le attività pet-friendly vicino a te';
+
+  @override
+  String get splashMessageNews => 'Segui le novità sul mondo degli animali';
+
+  @override
+  String get splashMessageProfiles =>
+      'Un profilo per ogni amico a quattro zampe (o con le pinne!)';
+
+  @override
+  String get splashMessageHealthBook =>
+      'Referti e vaccini sempre con te, senza carte sparse';
+
+  @override
+  String get splashMessageDuties =>
+      'Microchip, guinzaglio, viaggi: i tuoi doveri spiegati semplici';
+
+  @override
+  String get splashMessageVaccines =>
+      'Vaccini, vermifughi, visite: ci pensiamo noi a ricordarteli';
+
+  @override
+  String get splashMessageSpecies =>
+      'Cane, gatto, coniglio, pappagallo o pesciolino: qui c\'è posto per tutti';
 
   @override
   String get sharedGuestName => 'Ospite';
@@ -5970,9 +6004,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get petsDataWeightLabel => 'Peso';
-
-  @override
-  String get petsDataSummarySterilized => 'sterilizzato';
 
   @override
   String get petsDetailTabMonitoring => 'Monitoraggio';

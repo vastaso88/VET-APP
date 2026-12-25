@@ -123,13 +123,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The service is responding slowly. One more moment.';
 
   @override
-  String get authLoginSuccessTitle => 'Signed in';
-
-  @override
-  String get authLoginSuccessMessage =>
-      'Your session is ready. Opening the app.';
-
-  @override
   String get authLoginFailureTitle => 'Sign-in failed';
 
   @override
@@ -1920,6 +1913,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashMessageUnderstand => 'To understand is to care.';
+
+  @override
+  String get splashMessageWalks => 'Record your walks with your dog!';
+
+  @override
+  String get splashMessageVet =>
+      'Why does it do that? Ask the assistant, any time';
+
+  @override
+  String get splashMessageReminders =>
+      'Never miss a deadline: reminders and calendar';
+
+  @override
+  String get splashMessageRecords => 'Keep reports at your fingertips';
+
+  @override
+  String get splashMessageNearby => 'Discover nearby pet-friendly activities';
+
+  @override
+  String get splashMessageNews => 'Follow news from the animal world';
+
+  @override
+  String get splashMessageProfiles =>
+      'A profile for every four-legged friend (or one with fins!)';
+
+  @override
+  String get splashMessageHealthBook =>
+      'Reports and vaccines always with you, no loose papers';
+
+  @override
+  String get splashMessageDuties =>
+      'Microchip, leash, travel: your duties explained simply';
+
+  @override
+  String get splashMessageVaccines =>
+      'Vaccines, deworming, visits: we will remind you';
+
+  @override
+  String get splashMessageSpecies =>
+      'Dog, cat, rabbit, parrot or goldfish: everyone is welcome here';
 
   @override
   String get sharedGuestName => 'Guest';
@@ -5924,9 +5957,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get petsDataWeightLabel => 'Weight';
-
-  @override
-  String get petsDataSummarySterilized => 'neutered';
 
   @override
   String get petsDetailTabMonitoring => 'Monitoring';
