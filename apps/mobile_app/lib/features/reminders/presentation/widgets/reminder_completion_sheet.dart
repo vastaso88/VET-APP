@@ -149,6 +149,8 @@ Future<bool> _carryOut(
   final l10n = appL10n;
   final goesOn = courseGoesOn(reminder, now());
   String? message;
+  MedicalRecordEntry? written;
+  var undoable = false;
   var handled = true;
   try {
     switch (answer) {
@@ -161,6 +163,9 @@ Future<bool> _carryOut(
           subtype: answer.subtype,
           notes: answer.notes,
         );
+        written = record;
+        // A course that goes on without an entry of the day: nothing was written.
+        undoable = !goesOn || record != null;
         final petName = reminderPetName(reminder);
         final recorded = record == null || petName.isEmpty
             ? null
@@ -177,9 +182,11 @@ Future<bool> _carryOut(
         // A course still under way keeps its days: nothing was closed.
         message = closed ? l10n.remindersDoneDismissed : l10n.remindersDoneCourseContinues;
         handled = closed;
+        undoable = closed;
       case ReminderCourseEnded():
         await completion.concludeCourse(reminder);
         message = l10n.remindersCourseEnded;
+        undoable = true;
       case ReminderPostponed(:final until):
         await completion.postpone(reminder, until);
         message = l10n.remindersPostponedTo(postponeMomentLabel(until, now()));
@@ -192,13 +199,42 @@ Future<bool> _carryOut(
     message = error.message;
     handled = false;
   }
-  AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+  AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(
+    content: Text(message),
+    // With an action it would stay until touched.
+    persist: false,
+    duration: Duration(seconds: undoable ? 8 : 4),
+    action: undoable
+        ? SnackBarAction(
+            label: l10n.memorialUndo,
+            onPressed: () => unawaited(_undo(completion, reminder, written)),
+          )
+        : null,
+  ));
   if (answer is ReminderPostponed) {
     // An hour was just chosen. Waited for, so that the next question of
     // ReminderCompletionPrompter does not open over this window.
     await maybeAskExactAlarmPermission(AppRouter.navigatorKey.currentContext);
   }
   return handled;
+}
+
+/// «Annulla» in the notice after an answer.
+Future<void> _undo(
+  ReminderCompletionService completion,
+  ReminderEntry before,
+  MedicalRecordEntry? written,
+) async {
+  String? failure;
+  try {
+    await completion.undo(before, written: written);
+  } on MedicalRecordSaveException catch (error) {
+    failure = error.message;
+  } on ReminderSyncException catch (error) {
+    failure = error.message;
+  }
+  if (failure == null) return;
+  AppRouter.scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(content: Text(failure)));
 }
 
 class _CompletionSheet extends StatefulWidget {

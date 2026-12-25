@@ -25,6 +25,7 @@ import '../../domain/reminder_completion.dart';
 import '../../domain/reminder_presentation.dart';
 import '../widgets/reminder_completion_sheet.dart';
 import '../../../../shared/widgets/pill_row.dart';
+import '../widgets/done_mark.dart';
 import '../widgets/kind_sign.dart';
 import '../widgets/pet_filter_bar.dart';
 import '../widgets/reminder_page_parts.dart';
@@ -37,19 +38,24 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 enum _ViewMode { list, calendar }
 
-/// Collapses spot+recurring into one "Eventi" filter, alongside Cicli —
-/// simpler than the underlying 3-way [EventKind] split, which read as too
-/// granular for a filter strip.
+/// The three kinds of the form, one filter each.
 enum _KindFilterOption {
-  all,
-  events,
-  courses;
+  all(null),
+  events(EventKind.spot),
+  recurring(EventKind.recurring),
+  courses(EventKind.course);
 
-  bool matches(EventKind kind) => switch (this) {
-        _KindFilterOption.all => true,
-        _KindFilterOption.events =>
-          kind == EventKind.spot || kind == EventKind.recurring,
-        _KindFilterOption.courses => kind == EventKind.course,
+  const _KindFilterOption(this.kind);
+
+  final EventKind? kind;
+
+  bool matches(EventKind kind) => this.kind == null || this.kind == kind;
+
+  String label(AppLocalizations l10n) => switch (this) {
+        _KindFilterOption.all => l10n.remindersFilterAll,
+        _KindFilterOption.events => l10n.remindersFilterEvents,
+        _KindFilterOption.recurring => l10n.remindersFilterRecurring,
+        _KindFilterOption.courses => l10n.remindersFilterCourses,
       };
 }
 
@@ -135,6 +141,16 @@ class _RemindersListPageState extends State<RemindersListPage> {
     });
   }
 
+  /// Another month: the day chosen in the one before goes, with its activities;
+  /// back in this month, today.
+  void _showMonth(DateTime month) {
+    final today = dayOnly(DateTime.now());
+    setState(() {
+      _visibleMonth = month;
+      _selectedDay = month.year == today.year && month.month == today.month ? today : null;
+    });
+  }
+
   void _openDetail(ReminderEntry reminder) {
     unawaited(
       Navigator.of(context)
@@ -199,7 +215,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
             below: calendar
                 ? _MonthTitle(
                     month: _visibleMonth,
-                    onChanged: (month) => setState(() => _visibleMonth = month),
+                    onChanged: _showMonth,
                   )
                 : null,
           ),
@@ -339,34 +355,19 @@ class _KindFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PillRow(
+      bleeds: true,
       children: [
-        ReminderKindChip(
-          label: context.l10n.remindersFilterAll,
-          selected: selected == _KindFilterOption.all,
-          onTap: () => onSelect(_KindFilterOption.all),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        ReminderKindChip(
-          label: context.l10n.remindersFilterEvents,
-          leading: (ink) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ReminderKindSign(EventKind.spot, color: ink, size: 16, spoken: false),
-              const SizedBox(width: 3),
-              ReminderKindSign(EventKind.recurring, color: ink, size: 16, spoken: false),
-            ],
+        for (final option in _KindFilterOption.values) ...[
+          if (option != _KindFilterOption.all) const SizedBox(width: AppSpacing.sm),
+          ReminderKindChip(
+            label: option.label(context.l10n),
+            leading: option.kind == null
+                ? null
+                : (ink) => ReminderKindSign(option.kind!, color: ink, size: 16, spoken: false),
+            selected: selected == option,
+            onTap: () => onSelect(option),
           ),
-          selected: selected == _KindFilterOption.events,
-          onTap: () => onSelect(_KindFilterOption.events),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        ReminderKindChip(
-          label: context.l10n.remindersFilterCourses,
-          leading: (ink) =>
-              ReminderKindSign(EventKind.course, color: ink, size: 16, spoken: false),
-          selected: selected == _KindFilterOption.courses,
-          onTap: () => onSelect(_KindFilterOption.courses),
-        ),
+        ],
       ],
     );
   }
@@ -378,6 +379,10 @@ class _ViewModeToggle extends StatelessWidget {
   final _ViewMode value;
   final ValueChanged<_ViewMode> onChanged;
 
+  /// Smaller rather than broken in two on a narrow phone with a large text.
+  static Widget _word(String label) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1));
+
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<_ViewMode>(
@@ -385,12 +390,12 @@ class _ViewModeToggle extends StatelessWidget {
         ButtonSegment(
           value: _ViewMode.list,
           icon: const Icon(Icons.view_list_rounded, size: 16),
-          label: Text(context.l10n.remindersViewList),
+          label: _word(context.l10n.remindersViewList),
         ),
         ButtonSegment(
           value: _ViewMode.calendar,
           icon: const Icon(Icons.calendar_month_rounded, size: 16),
-          label: Text(context.l10n.remindersViewCalendar),
+          label: _word(context.l10n.remindersViewCalendar),
         ),
       ],
       selected: {value},
@@ -866,57 +871,69 @@ class _ReminderTile extends StatelessWidget {
       if (compact) presentation.dateLabel,
     ].join(' · ');
 
-    final row = Row(
-      children: [
-        if (pet != null)
-          PetRingAvatar(pet: pet, size: size)
-        else
-          SizedBox(
+    // With a large text the title has the whole width under the face, and grows a
+    // little less: beside it, long words were broken in two.
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final face = pet != null
+        ? PetRingAvatar(pet: pet, size: size)
+        : SizedBox(
             width: size * appScaleOf(context),
             child: Icon(presentation.icon, color: AppColors.text, size: 26),
+          );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          reminder.title,
+          maxLines: large ? 3 : 2,
+          overflow: TextOverflow.ellipsis,
+          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6),
+          style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
+        ),
+        const SizedBox(height: 2),
+        KindSignedLine(
+          sign: ReminderKindSign.of(
+            reminder,
+            petColor: pet?.identityColor ?? AppColors.secondary,
           ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                reminder.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
-              ),
-              const SizedBox(height: 2),
-              KindSignedLine(
-                sign: ReminderKindSign.of(
-                  reminder,
-                  petColor: pet?.identityColor ?? AppColors.secondary,
-                ),
-                style: AppTextStyles.bodySmall,
-                child: Text(
-                  details,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall,
-                ),
-              ),
-              if (!compact) ...[
-                const SizedBox(height: AppSpacing.sm),
-                DashboardBadge(
-                    label: presentation.dateLabel, tone: presentation.tone, compact: true),
-              ],
-            ],
+          style: AppTextStyles.bodySmall,
+          child: Text(
+            details,
+            maxLines: large ? 3 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall,
           ),
         ),
-        if (onMarkDone != null)
-          IconButton(
-            tooltip: context.l10n.remindersDoneTooltip,
-            onPressed: onMarkDone,
-            icon: const Icon(Icons.check_circle_outline, size: 26),
-            color: AppColors.successStrong,
-          ),
+        if (!compact) ...[
+          const SizedBox(height: AppSpacing.sm),
+          DashboardBadge(label: presentation.dateLabel, tone: presentation.tone, compact: true),
+        ],
       ],
     );
+    final done = onMarkDone == null
+        ? null
+        : IconButton(
+            tooltip: context.l10n.remindersDoneTooltip,
+            onPressed: onMarkDone,
+            icon: const ReminderDoneMark(done: false),
+          );
+    final row = large
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [face, const Spacer(), if (done != null) done]),
+              const SizedBox(height: AppSpacing.xs),
+              words,
+            ],
+          )
+        : Row(
+            children: [
+              face,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: words),
+              if (done != null) done,
+            ],
+          );
     if (!compact) {
       return AppCard(
         padding: const EdgeInsets.all(AppSpacing.lg),

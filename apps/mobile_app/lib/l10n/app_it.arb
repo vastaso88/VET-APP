@@ -2759,6 +2759,7 @@
   "remindersNoMatchForFilters": "Nessun promemoria per questi filtri.",
   "remindersFilterAll": "Tutti",
   "remindersFilterEvents": "Eventi",
+  "remindersFilterRecurring": "Ricorrenti",
   "remindersFilterCourses": "Cicli",
   "remindersViewList": "Lista",
   "remindersViewCalendar": "Calendario",
@@ -2797,6 +2798,14 @@
   "remindersRecurrenceEndLabel": "Fine ricorrenza",
   "remindersOccurrenceCountHint": "Numero di volte",
   "remindersLastDate": "Ultima data",
+  "remindersLastDateTooEarly": "Non può essere prima della prossima scadenza.",
+  "remindersNumberRange": "Scrivi un numero da {min} a {max}.",
+  "@remindersNumberRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
   "remindersCourseDuration": "Durata del ciclo",
   "remindersDoseTimes": "Orari delle dosi",
   "remindersAddDoseTime": "Aggiungi orario",
@@ -2853,6 +2862,11 @@
   "remindersSummaryTitle": "Riepilogo promemoria",
   "remindersSummaryPet": "Animale",
   "remindersSummaryStatus": "Stato",
+  "remindersSummaryWhen": "Quando",
+  "remindersStatusToDo": "Da fare",
+  "remindersMarkToDo": "Segna da fare",
+  "remindersReopened": "Di nuovo da fare.",
+  "remindersReopenedRecordStays": "Di nuovo da fare. Nello storico resta la voce già registrata.",
   "remindersDeleteButton": "Elimina promemoria",
   "remindersCreateTitle": "Crea promemoria",
   "remindersCreateTitleForPet": "Nuovo promemoria per {petName}",
@@ -4213,7 +4227,7 @@
   "reminderCatGrooming": "Toelettatura",
   "reminderCatOther": "Altro",
   "remindersFormCategory": "Categoria",
-  "remindersFormSubtype": "Tipo",
+  "remindersFormSubtype": "Nello specifico",
   "remindersDoneTitle": "Fatto?",
   "remindersDoneRecordHint": "Registralo nello storico di {pet}.",
   "@remindersDoneRecordHint": {

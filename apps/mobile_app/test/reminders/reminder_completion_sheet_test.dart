@@ -102,6 +102,26 @@ void main() {
     expect(find.text('Registrato nello storico di Moka.'), findsOneWidget);
   });
 
+  testWidgets('«Annulla» after «Fatto» puts the reminder back and takes the entry away',
+      (tester) async {
+    final reminder = _reminder('sheet-undo', category: ReminderCategory.vaccine);
+    await RemindersRepository().saveReminder(reminder);
+    await _open(tester, reminder);
+    await tester.tap(find.text('Sì, registra'));
+    await tester.pumpAndSettle();
+    Future<ReminderEntry> saved() async => (await RemindersRepository().loadReminders())
+        .singleWhere((item) => item.id == 'sheet-undo');
+    expect((await saved()).isDone, isTrue);
+    expect(_recordsOf('sheet-undo'), hasLength(1));
+
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+
+    expect((await saved()).isDone, isFalse);
+    expect((await saved()).dueAt, reminder.dueAt);
+    expect(_recordsOf('sheet-undo'), isEmpty);
+  });
+
   testWidgets('the owner can change the category and the type before saving', (tester) async {
     final reminder = _reminder('sheet-edit', category: ReminderCategory.vaccine);
     await RemindersRepository().saveReminder(reminder);

@@ -15,6 +15,7 @@ import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/domain/reminder_completion.dart';
+import '../../../reminders/presentation/widgets/done_mark.dart';
 import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../application/home_today.dart';
 
@@ -465,27 +466,9 @@ class _Row extends StatelessWidget {
         ),
       ],
     );
-    final Widget mark;
-    if (birthday) {
-      mark = Icon(Icons.cake_outlined, color: AppColors.text, size: 24);
-    } else if (done) {
-      mark = Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-        child: Icon(Icons.check_rounded,
-            size: 18, color: AppColors.onPrimary, semanticLabel: l10n.homeNowDone),
-      );
-    } else {
-      mark = Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.text, width: 2.5),
-        ),
-      );
-    }
+    final mark = birthday
+        ? Icon(Icons.cake_outlined, color: AppColors.text, size: 24)
+        : ReminderDoneMark(done: done);
     return Row(
       children: [
         Expanded(

@@ -48,7 +48,7 @@ class ReminderPresentation {
           icon: reminder.effectiveCategory.icon,
           kindLabel: appL10n.remindersKindEvent,
           isSingleEvent: true,
-          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder),
+          dateLabel: _dayAndTime(reminder, shownDay),
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.recurring:
@@ -58,7 +58,7 @@ class ReminderPresentation {
             _intervalLabel(reminder),
             _recurrenceEndLabel(reminder),
           ),
-          dateLabel: _withTime(relativeDayLabel(shownDay ?? reminder.dueAt), reminder),
+          dateLabel: _dayAndTime(reminder, shownDay),
           tone: _urgencyTone(shownDay ?? reminder.dueAt, startOfToday),
         );
       case EventKind.course:
@@ -74,7 +74,7 @@ class ReminderPresentation {
     final String dateLabel;
     final DashboardTone tone;
     if (dayNumber < 1) {
-      dateLabel = appL10n.remindersCourseStarts(relativeDayLabel(reminder.dueAt));
+      dateLabel = appL10n.remindersCourseStarts(datedDayLabel(reminder.dueAt));
       tone = DashboardTone.neutral;
     } else if (dayNumber > duration) {
       dateLabel = appL10n.remindersCourseCompleted;
@@ -98,10 +98,14 @@ class ReminderPresentation {
     );
   }
 
-  /// "Domani · 15:30"; an all-day reminder keeps just the day.
-  static String _withTime(String dayLabel, ReminderEntry reminder) {
-    if (reminder.isAllDay) return dayLabel;
-    return '$dayLabel · ${formatDisplayTime(reminder.dueAt.hour, reminder.dueAt.minute)}';
+  /// "domani · 15:30"; an all-day reminder keeps just the day. Under [shownDay] in a
+  /// calendar the date is already in the heading.
+  static String _dayAndTime(ReminderEntry reminder, DateTime? shownDay) {
+    final time = reminder.isAllDay
+        ? null
+        : formatDisplayTime(reminder.dueAt.hour, reminder.dueAt.minute);
+    if (shownDay == null) return datedDayLabel(reminder.dueAt, time: time);
+    return [relativeDayLabel(shownDay), if (time != null) time].join(' · ');
   }
 
   static DashboardTone _urgencyTone(DateTime dueAt, DateTime startOfToday) {

@@ -112,6 +112,29 @@ class ReminderCompletionService {
     await _forgetPostponement(course);
   }
 
+  /// "Annulla" right after an answer: [before] is the reminder as it was, [written]
+  /// the record the answer added, which goes too. Nothing to do for a reminder
+  /// deleted meanwhile.
+  Future<void> undo(ReminderEntry before, {MedicalRecordEntry? written}) async {
+    if (written != null) await _records.deleteRecord(written.id);
+    final all = await _reminders.loadReminders();
+    if (all.any((reminder) => reminder.id == before.id)) await _reminders.saveReminder(before);
+  }
+
+  /// "Segna da fare": [reminder] is open again. What it left in the pet's history
+  /// stays, being the owner's to delete; returns whether there is any.
+  Future<bool> reopen(ReminderEntry reminder) async {
+    await _reminders.saveReminder(reminder.copyWith(isDone: false));
+    if (!reminder.effectiveCategory.isClinical) return false;
+    try {
+      final records = await _records.loadRecords();
+      return records.any((record) => record.id.startsWith('reminder-${reminder.id}-'));
+    } catch (_) {
+      // The reminder is open: that the history could not be read changes nothing.
+      return false;
+    }
+  }
+
   /// "Rimanda": the owner is reminded at [until]. Neither the reminder's date nor
   /// its state changes; NotificationScheduler follows the store and schedules the
   /// notification.

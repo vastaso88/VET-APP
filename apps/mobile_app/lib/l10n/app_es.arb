@@ -2757,6 +2757,7 @@
   "remindersNoMatchForFilters": "Ningún recordatorio coincide con estos filtros.",
   "remindersFilterAll": "Todos",
   "remindersFilterEvents": "Eventos",
+  "remindersFilterRecurring": "Recurrentes",
   "remindersFilterCourses": "Ciclos",
   "remindersViewList": "Lista",
   "remindersViewCalendar": "Calendario",
@@ -2795,6 +2796,14 @@
   "remindersRecurrenceEndLabel": "Fin de la repetición",
   "remindersOccurrenceCountHint": "Número de veces",
   "remindersLastDate": "Última fecha",
+  "remindersLastDateTooEarly": "No puede ser antes del próximo vencimiento.",
+  "remindersNumberRange": "Escribe un número de {min} a {max}.",
+  "@remindersNumberRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
   "remindersCourseDuration": "Duración del ciclo",
   "remindersDoseTimes": "Horarios de las dosis",
   "remindersAddDoseTime": "Añadir horario",
@@ -2851,6 +2860,11 @@
   "remindersSummaryTitle": "Resumen del recordatorio",
   "remindersSummaryPet": "Animal",
   "remindersSummaryStatus": "Estado",
+  "remindersSummaryWhen": "Cuándo",
+  "remindersStatusToDo": "Pendiente",
+  "remindersMarkToDo": "Marcar como pendiente",
+  "remindersReopened": "Vuelve a estar pendiente.",
+  "remindersReopenedRecordStays": "Vuelve a estar pendiente. En el historial queda la entrada ya registrada.",
   "remindersDeleteButton": "Eliminar recordatorio",
   "remindersCreateTitle": "Crear recordatorio",
   "remindersCreateTitleForPet": "Nuevo recordatorio para {petName}",
@@ -4211,7 +4225,7 @@
   "reminderCatGrooming": "Peluquería",
   "reminderCatOther": "Otro",
   "remindersFormCategory": "Categoría",
-  "remindersFormSubtype": "Tipo",
+  "remindersFormSubtype": "En concreto",
   "remindersDoneTitle": "¿Hecho?",
   "remindersDoneRecordHint": "Regístralo en el historial de {pet}.",
   "@remindersDoneRecordHint": {

@@ -2757,6 +2757,7 @@
   "remindersNoMatchForFilters": "Aucun rappel pour ces filtres.",
   "remindersFilterAll": "Tous",
   "remindersFilterEvents": "Événements",
+  "remindersFilterRecurring": "Récurrents",
   "remindersFilterCourses": "Cures",
   "remindersViewList": "Liste",
   "remindersViewCalendar": "Calendrier",
@@ -2795,6 +2796,14 @@
   "remindersRecurrenceEndLabel": "Fin de la récurrence",
   "remindersOccurrenceCountHint": "Nombre de fois",
   "remindersLastDate": "Dernière date",
+  "remindersLastDateTooEarly": "Elle ne peut pas précéder la prochaine échéance.",
+  "remindersNumberRange": "Saisissez un nombre de {min} à {max}.",
+  "@remindersNumberRange": {
+    "placeholders": {
+      "min": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
   "remindersCourseDuration": "Durée de la cure",
   "remindersDoseTimes": "Heures des doses",
   "remindersAddDoseTime": "Ajouter une heure",
@@ -2851,6 +2860,11 @@
   "remindersSummaryTitle": "Résumé du rappel",
   "remindersSummaryPet": "Animal",
   "remindersSummaryStatus": "État",
+  "remindersSummaryWhen": "Quand",
+  "remindersStatusToDo": "À faire",
+  "remindersMarkToDo": "Marquer à faire",
+  "remindersReopened": "De nouveau à faire.",
+  "remindersReopenedRecordStays": "De nouveau à faire. L'entrée déjà enregistrée reste dans l'historique.",
   "remindersDeleteButton": "Supprimer le rappel",
   "remindersCreateTitle": "Créer un rappel",
   "remindersCreateTitleForPet": "Nouveau rappel pour {petName}",
@@ -4211,7 +4225,7 @@
   "reminderCatGrooming": "Toilettage",
   "reminderCatOther": "Autre",
   "remindersFormCategory": "Catégorie",
-  "remindersFormSubtype": "Type",
+  "remindersFormSubtype": "Plus précisément",
   "remindersDoneTitle": "Fait ?",
   "remindersDoneRecordHint": "Enregistrez-le dans l'historique de {pet}.",
   "@remindersDoneRecordHint": {

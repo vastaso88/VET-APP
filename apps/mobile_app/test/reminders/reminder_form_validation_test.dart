@@ -68,6 +68,91 @@ void main() {
     expect(find.text('Questa data è già passata: scegli oggi o un giorno futuro.'), findsOneWidget);
   });
 
+  group('recurring', () {
+    Future<void> tapText(WidgetTester tester, String text) async {
+      await tester.tap(find.text(text));
+      await tester.pump();
+    }
+
+    Future<void> pumpRecurring(WidgetTester tester) async {
+      await pumpNew(tester);
+      await tester.enterText(_titleField, 'Antiparassitario');
+      await tapText(tester, 'Ricorrente');
+    }
+
+    testWidgets('a last date before the next one is refused; the same day is not',
+        (tester) async {
+      await pumpRecurring(tester);
+      await tapText(tester, 'Fino a una data');
+      await tester.enterText(_dateField.first, formatDateForInput(_daysFromToday(10)));
+      await tester.enterText(_dateField.last, formatDateForInput(_daysFromToday(9)));
+      await _save(tester);
+      expect(saved, isEmpty);
+      expect(find.text('Non può essere prima della prossima scadenza.'), findsOneWidget);
+
+      await tester.enterText(_dateField.last, formatDateForInput(_daysFromToday(10)));
+      await _save(tester);
+      expect(saved.single.recurrenceEndDate, _daysFromToday(10));
+    });
+
+    testWidgets('the calendar of the last date opens from the next one on', (tester) async {
+      await pumpRecurring(tester);
+      await tapText(tester, 'Fino a una data');
+      await tester.enterText(_dateField.first, formatDateForInput(_daysFromToday(10)));
+      await tester.enterText(_dateField.last, formatDateForInput(_daysFromToday(-3)));
+      await tester.tap(find.byIcon(Icons.calendar_today_outlined).last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final picker = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker));
+      expect(picker.firstDate, _daysFromToday(10));
+    });
+
+    testWidgets('an interval of 0, or none, is refused instead of saving 30 days',
+        (tester) async {
+      await pumpRecurring(tester);
+      await tapText(tester, 'Personalizzato');
+      final number = find.byKey(const ValueKey('reminder-interval'));
+      for (final wrong in ['0', '', '1000']) {
+        await tester.enterText(number, wrong);
+        await _save(tester);
+        expect(saved, isEmpty, reason: wrong);
+        expect(find.text('Scrivi un numero da 1 a 999.'), findsOneWidget, reason: wrong);
+      }
+      await tester.enterText(number, '45');
+      await _save(tester);
+      expect(saved.single.intervalValue, 45);
+    });
+
+    testWidgets('«Personalizzato» starts from the choice made before: what is read is saved',
+        (tester) async {
+      await pumpRecurring(tester);
+      await tapText(tester, '7 gg');
+      await tapText(tester, 'Personalizzato');
+      expect(find.widgetWithText(TextFormField, '7'), findsOneWidget);
+      await _save(tester);
+      expect(saved.single.intervalValue, 7);
+    });
+
+    testWidgets('a number of times of 0 is refused', (tester) async {
+      await pumpRecurring(tester);
+      await tapText(tester, 'Per N volte');
+      await tester.enterText(find.byKey(const ValueKey('reminder-times')), '0');
+      await _save(tester);
+      expect(saved, isEmpty);
+      expect(find.text('Scrivi un numero da 1 a 999.'), findsOneWidget);
+    });
+  });
+
+  testWidgets('no two fields of a course have the same name', (tester) async {
+    await pumpNew(tester);
+    await tester.tap(find.text('Ciclo'));
+    await tester.pump();
+    await tester.tap(find.text('Terapia'));
+    await tester.pump();
+    expect(find.text('Tipo'), findsOneWidget);
+    expect(find.text('Nello specifico'), findsOneWidget);
+  });
+
   testWidgets('a future date is saved, with the title cleaned of the spaces around it',
       (tester) async {
     await pumpNew(tester);

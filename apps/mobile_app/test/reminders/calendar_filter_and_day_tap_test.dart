@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,11 +10,14 @@ import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/done_mark.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/widgets/pet_filter_bar.dart';
 import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
 import 'package:vet_app_mobile/l10n/date_formats.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/formatters/date_input_formatter.dart';
+
+import '../design_system/real_fonts.dart';
 
 /// The owner, 24/12: Home's calendar has the filter per animal; a tap on a day
 /// shows what is there or opens a new reminder on it; a tap on an activity opens
@@ -340,6 +344,92 @@ void main() {
       }
       expect(find.byKey(const ValueKey('reminder-kinds')), findsOneWidget);
       handle.dispose();
+    });
+
+    testWidgets('another month leaves the day of the one before; back in this one, today',
+        (tester) async {
+      await pumpMonth(tester, [_lilla], day: _today);
+      final todayAdd = find.byKey(const ValueKey('reminders-day-add'));
+      expect(todayAdd, findsOneWidget);
+      await _tap(tester, find.byIcon(Icons.chevron_right_rounded));
+      expect(find.text('Oggi'.toUpperCase()), findsNothing);
+      expect(todayAdd, findsNothing);
+      await _tap(tester, find.byIcon(Icons.chevron_left_rounded));
+      expect(todayAdd, findsOneWidget);
+    });
+
+    testWidgets('what is to be done has the empty circle of Home, not a tick', (tester) async {
+      await pumpMonth(tester, [_lilla]);
+      expect(tester.widget<ReminderDoneMark>(find.byType(ReminderDoneMark)).done, isFalse);
+      expect(find.byIcon(Icons.check_rounded), findsNothing);
+      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
+    });
+
+    testWidgets('each kind has its filter', (tester) async {
+      await tester.runAsync(() => RemindersRepository().saveReminder(ReminderEntry(
+            id: 'tap-filter',
+            petName: _lilla.name,
+            petId: _lilla.id,
+            title: 'Bagnetto',
+            kind: EventKind.recurring,
+            dueAt: busy,
+            allDay: true,
+            intervalUnit: IntervalUnit.months,
+            intervalValue: 1,
+          )));
+      addTearDown(() => RemindersRepository().deleteReminder('tap-filter'));
+      await pumpMonth(tester, [_lilla]);
+      expect(find.text('Controllo'), findsOneWidget);
+      expect(find.text('Bagnetto'), findsOneWidget);
+      await _tap(tester, find.text('Ricorrenti'));
+      expect(find.text('Controllo'), findsNothing);
+      expect(find.text('Bagnetto'), findsOneWidget);
+      await _tap(tester, find.text('Eventi'));
+      expect(find.text('Controllo'), findsOneWidget);
+      expect(find.text('Bagnetto'), findsNothing);
+    });
+
+    testWidgets('on a phone 320 wide with a text twice as large no title is broken in a word',
+        (tester) async {
+      await loadBundledAppFonts();
+      await tester.runAsync(() => RemindersRepository()
+          .saveReminder(_reminder('Antiparassitario', _lilla, busy)));
+      addTearDown(() => RemindersRepository().deleteReminder('tap-Antiparassitario'));
+      tall(tester);
+      tester.view.physicalSize = const Size(320, 700);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      _seedPets([_lilla]);
+      await tester.runAsync(PetDemoStore.instance.ensureHydrated);
+      await tester.pumpWidget(_app(RemindersListPage(initialDay: busy)));
+      await _settle(tester);
+      expect(tester.takeException(), isNull);
+
+      Future<void> expectWhole(String text) async {
+        await tester.ensureVisible(find.text(text));
+        await tester.pump();
+        final paragraph = tester.renderObject<RenderParagraph>(
+            find.descendant(of: find.text(text), matching: find.byType(RichText)));
+        expect(paragraph.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(paragraph.constraints.maxWidth),
+            reason: text);
+      }
+
+      await expectWhole('Antiparassitario');
+
+      // The button under them can be scrolled to, whole.
+      final add = find.byKey(const ValueKey('reminders-day-add'));
+      await tester.scrollUntilVisible(add, 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+      await _settle(tester);
+      expect(tester.getRect(add).bottom, lessThanOrEqualTo(700));
+
+      // The list: its title and the choice «Lista / Calendario» too.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(const RemindersListPage()));
+      await _settle(tester);
+      await expectWhole('Calendario');
     });
 
     testWidgets('an empty day already gone only says so', (tester) async {
