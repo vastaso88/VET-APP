@@ -985,7 +985,7 @@ void main() {
 
     // The (fake) system prompt was refused.
     expect(find.text('Imposta una località'), findsOneWidget);
-    expect(find.text('Apri Impostazioni'), findsOneWidget);
+    expect(find.text('Scegli un indirizzo'), findsOneWidget);
     expect(find.text('Clinica Veterinaria Duomo'), findsNothing);
     expect(repository.requestedRadii, isEmpty);
   });
