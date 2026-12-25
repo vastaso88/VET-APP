@@ -438,7 +438,7 @@ class PetPhotoViewerPage extends StatefulWidget {
 }
 
 class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
-  late final Future<Uint8List?> _bytes = PetPhotoRepository().loadBytes(widget.storagePath);
+  late Future<Uint8List?> _bytes = PetPhotoRepository().loadBytes(widget.storagePath);
 
   @override
   void initState() {
@@ -524,7 +524,20 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                       builder: (context, snapshot) {
                         final bytes = snapshot.data ??
                             PetPhotoRepository.thumbnailInMemory(widget.storagePath);
-                        if (bytes == null) return const Center(child: PetLoader());
+                        if (bytes == null) {
+                          if (snapshot.connectionState != ConnectionState.done) {
+                            return const Center(child: PetLoader());
+                          }
+                          return Center(child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              Text(context.l10n.petsMediaOperationFailed, textAlign: TextAlign.center),
+                              TextButton(onPressed: () => setState(() {
+                                _bytes = PetPhotoRepository().loadBytes(widget.storagePath);
+                              }), child: Text(context.l10n.commonRetry)),
+                            ]),
+                          ));
+                        }
                         return InteractiveViewer(
                           minScale: 1, maxScale: 4,
                           child: SizedBox.expand(
