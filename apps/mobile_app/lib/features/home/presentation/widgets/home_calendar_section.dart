@@ -385,6 +385,8 @@ class HomeDayChip extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     day.day == 1 ? '1 ${DateFormat.MMM(appIntlLocale).format(day)}' : '${day.day}',
+                    // As large as fits every day of a narrow phone: all of one size.
+                    textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5),
                     maxLines: 1,
                     style: AppTextStyles.body.copyWith(
                       color: ink,
