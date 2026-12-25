@@ -55,6 +55,12 @@ class PetNewsResult:
     country_has_news: bool = True
 
 
+def _categories_of(raw: RawNewsEntry, title: str) -> list[str]:
+    return categories_for(
+        title, raw.summary, pet_source=raw.pet_source, general_press=raw.general_press
+    )
+
+
 def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
     """Raw feed entries -> headlines, one per category they belong to.
     Off-topic, recipe-like and link-less entries disappear here."""
@@ -69,7 +75,7 @@ def classify_entries(raw_entries: list[RawNewsEntry]) -> list[PetNewsEntry]:
             continue
         anchor = (raw.published_at or utc_now()).date()
         ends_on = event_ends_on(title, raw.summary, anchor)
-        for category in categories_for(title, raw.summary, pet_source=raw.pet_source):
+        for category in _categories_of(raw, title):
             classified.append(
                 PetNewsEntry(
                     category=category,
@@ -101,7 +107,7 @@ def tone_counts(raw_entries: list[RawNewsEntry], *, since: datetime) -> dict[str
         ):
             continue
         tone = tone_for(title, raw.summary, raw.source)
-        if tone != CRUDE and not categories_for(title, raw.summary, pet_source=raw.pet_source):
+        if tone != CRUDE and not _categories_of(raw, title):
             continue  # off topic: never a headline, whatever its tone
         seen.add(raw.url)
         counts[tone] += 1
