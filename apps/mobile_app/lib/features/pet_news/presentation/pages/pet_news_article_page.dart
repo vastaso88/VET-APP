@@ -37,21 +37,34 @@ class PetNewsArticlePage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Container(
-            height: 110,
-            decoration: BoxDecoration(
-              color: AppColors.secondarySoft,
+          ExcludeSemantics(
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
-            ),
-            child: ExcludeSemantics(
-              child: Center(
-                child: item.species == 'Generale'
-                    ? const CanvasArtwork(CanvasArt.news, size: 96)
-                    : SpeciesFigure(
-                        species: item.species,
-                        size: 96,
-                        showBackground: false,
+              child: SizedBox(
+                height: 110,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CustomPaint(
+                      painter: _ArticleLandscape(
+                        sky: AppColors.secondarySoft,
+                        hill: AppColors.secondary,
+                        foreground: AppColors.secondaryMid,
+                        sun: AppColors.surface,
                       ),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: item.species == 'Generale'
+                          ? const CanvasArtwork(CanvasArt.news, size: 96)
+                          : SpeciesFigure(
+                              species: item.species,
+                              size: 96,
+                              showBackground: false,
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -91,4 +104,55 @@ class PetNewsArticlePage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Original decorative landscape, independent of the publisher's article
+/// and media. Both light and dark colours come from the app's active theme.
+class _ArticleLandscape extends CustomPainter {
+  const _ArticleLandscape({
+    required this.sky,
+    required this.hill,
+    required this.foreground,
+    required this.sun,
+  });
+
+  final Color sky;
+  final Color hill;
+  final Color foreground;
+  final Color sun;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(Offset.zero & size, Paint()..color = sky);
+    canvas.drawCircle(Offset(w * .77, h * .26), h * .15, Paint()..color = sun);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * .77)
+        ..quadraticBezierTo(w * .19, h * .26, w * .50, h * .68)
+        ..quadraticBezierTo(w * .73, h * .36, w, h * .65)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()..color = hill,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, h * .95)
+        ..quadraticBezierTo(w * .35, h * .68, w * .62, h * .91)
+        ..quadraticBezierTo(w * .84, h * .77, w, h * .95)
+        ..lineTo(w, h)
+        ..lineTo(0, h)
+        ..close(),
+      Paint()..color = foreground,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ArticleLandscape oldDelegate) =>
+      sky != oldDelegate.sky ||
+      hill != oldDelegate.hill ||
+      foreground != oldDelegate.foreground ||
+      sun != oldDelegate.sun;
 }
