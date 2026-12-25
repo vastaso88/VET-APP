@@ -355,6 +355,7 @@ class _KindFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PillRow(
+      bleeds: true,
       children: [
         for (final option in _KindFilterOption.values) ...[
           if (option != _KindFilterOption.all) const SizedBox(width: AppSpacing.sm),

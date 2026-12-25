@@ -245,6 +245,21 @@ class _NoTravelCards implements TravelCardsRepository {
   Future<List<TravelCard>> fetchAll() async => const [];
 }
 
+ReminderEntry _shown({required bool isDone}) {
+  final now = DateTime.now();
+  return ReminderEntry(
+    id: 'photo-shown',
+    petName: 'Luna',
+    petId: 'luna',
+    title: 'Antiparassitario',
+    kind: EventKind.recurring,
+    dueAt: DateTime(now.year, now.month, now.day + (isDone ? 0 : 1), 18, 30),
+    intervalUnit: IntervalUnit.days,
+    intervalValue: 30,
+    isDone: isDone,
+  );
+}
+
 Future<void> _loadFonts() async {
   final root = Platform.environment['FLUTTER_ROOT'];
   for (final (family, pattern) in [
@@ -338,6 +353,8 @@ final _pages = <String, _Page>{
       tab: 0),
   'promemoria': _page((_) => const RemindersListPage(), tab: 0),
   'nuovo_impegno': _page((_) => const ReminderCreatePage(petName: 'Luna', petId: 'luna')),
+  'dettaglio': _page((_) => ReminderDetailPage(reminder: _shown(isDone: false))),
+  'dettaglio_fatto': _page((_) => ReminderDetailPage(reminder: _shown(isDone: true))),
   'piani': _page((_) => const _Plans(), bare: true),
   'piani_fine_prova': _page((_) => const PaywallPage(), bare: true),
   'animale': _page((_) => PetDetailPage(pet: _luna), tab: 1),

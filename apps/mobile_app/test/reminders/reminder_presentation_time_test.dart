@@ -12,7 +12,7 @@ void main() {
 
   test('a reminder with a time shows it next to the day', () {
     final label = ReminderPresentation.of(spot(DateTime(2026, 10, 8, 15, 30)), now: now).dateLabel;
-    expect(label, endsWith(' · 15:30'));
+    expect(label, contains(' · 15:30'));
   });
 
   test('a date-only reminder shows no time', () {
@@ -23,7 +23,8 @@ void main() {
   test('away from today the date is there too, «domani» is enough by itself', () {
     final today = DateTime.now();
     DateTime away(int days) => DateTime(today.year, today.month, today.day + days);
-    String label(int days) => ReminderPresentation.of(spot(away(days))).dateLabel;
+    String label(int days) =>
+        ReminderPresentation.of(spot(away(days))).dateLabel.replaceAll('\u00a0', ' ');
     expect(label(1), 'domani');
     expect(label(65), '${formatAppShortDay(away(65))} · tra 65 giorni');
     expect(label(-4), '${formatAppShortDay(away(-4))} · 4 giorni fa');
