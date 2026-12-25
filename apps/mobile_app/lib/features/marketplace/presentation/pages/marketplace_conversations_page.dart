@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
@@ -129,7 +130,7 @@ class _MarketplaceConversationsPageState extends State<MarketplaceConversationsP
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
         itemCount: conversations.length,
         separatorBuilder: (_, __) => Divider(height: 1, color: AppColors.border),
         itemBuilder: (context, index) {
@@ -163,6 +164,13 @@ class _ConversationRow extends StatelessWidget {
     return ListTile(
       key: ValueKey('marketplace-conversation-${conversation.id}'),
       onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
+      leading: ExcludeSemantics(child: Container(
+        width: 44, height: 44,
+        decoration: BoxDecoration(color: AppColors.secondarySoft,
+          borderRadius: BorderRadius.circular(AppRadii.medium)),
+        child: Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
+      )),
       title: Text(
         conversation.listingTitle,
         style: hasUnread
@@ -182,7 +190,7 @@ class _ConversationRow extends StatelessWidget {
                 textScaler: TextScaler.noScaling,
               ),
             )
-          : null,
+          : Icon(Icons.chevron_right_rounded, color: AppColors.primary),
     );
   }
 }
