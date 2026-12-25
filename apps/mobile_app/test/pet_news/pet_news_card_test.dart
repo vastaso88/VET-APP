@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/widgets/pet_news_card.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart';
@@ -39,4 +40,42 @@ void main() {
     expect(tester.takeException(), isNull);
     handle.dispose();
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('article remains scrollable at 320px and 2x text, dark=$dark',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const headline = 'Esempio: buongiorno agli animali e alle loro famiglie, '
+          'una notizia dal titolo molto lungo';
+      final item = PetNewsItem(
+        species: 'Gatto',
+        title: headline,
+        extract: 'Fonte autorizzata',
+        sourceUrl: 'javascript:alert(1)',
+        publishedAt: DateTime(2026, 12, 20),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: PetNewsArticlePage(item: item),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PetNewsArticlePage), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(headline), 120);
+      expect(find.text(headline), findsOneWidget);
+      expect(find.text('Fonte autorizzata'), findsOneWidget);
+      expect(find.byIcon(Icons.open_in_new), findsNothing,
+          reason: 'unsafe URL must not be offered as a navigation action');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
 }
