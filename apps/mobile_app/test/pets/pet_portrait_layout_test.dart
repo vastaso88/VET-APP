@@ -43,7 +43,8 @@ void main() {
       ));
       await tester.tap(find.text('Open QA portrait'));
       await tester.pumpAndSettle();
-      final amber = find.byType(ChoiceChip).at(1);
+      // The chips are lazily built below the first viewport at 2x.
+      final amber = find.widgetWithText(ChoiceChip, 'Ambra');
       await tester.scrollUntilVisible(amber, 140,
         scrollable: find.byType(Scrollable).first);
       await tester.tap(amber);
