@@ -443,6 +443,24 @@ class _FixtureMarketMessages extends MarketplaceMessagesRepository {
   );
 }
 
+/// Synthetic metadata only: no files, clinical advice or remote records.
+class _FixtureMedicalRecords extends MedicalRecordsRepository {
+  _FixtureMedicalRecords(this.pet);
+  final PetProfile pet;
+  @override
+  Future<List<MedicalRecordEntry>> loadRecords() async => [
+    for(final (id,title,category,date) in [
+      ('annual','Controllo annuale',RecordCategory.exam,DateTime(2026,12,12)),
+      ('lab','Analisi di laboratorio',RecordCategory.exam,DateTime(2026,6,3)),
+      ('visit','Visita di controllo',RecordCategory.visit,DateTime(2026,10,5)),
+      ('vaccine','Richiamo vaccinale',RecordCategory.vaccine,DateTime(2026,4,10)),
+      ('document','Documento dimostrativo',RecordCategory.document,DateTime(2026,1,1)),
+    ]) MedicalRecordEntry(id:'qa-$id',petId:pet.id,petName:pet.name,title:title,
+      category:category,eventDate:date,createdOn:date,createdAt:'',subtitle:'',meta:'',badge:'',
+      detailSource:'',timeline:const []),
+  ];
+}
+
 class _FixtureEvents extends EventsRepository {
   @override
   Future<EventsLoadResult> loadEvents({required DateTime from,required DateTime to,String? country}) async =>
@@ -587,8 +605,8 @@ void main(){
         ('chats',()=>PetDetailPage(pet:milo,initialTab:1),1),
         ('monitor',()=>PetDetailPage(pet:milo,initialTab:3),1),
         ('measure',()=>PetDetailPage(pet:milo,initialTab:3),1),
-        ('records',()=>PetDetailPage(pet:milo,initialTab:2),1),
-        ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:MedicalRecordsRepository()),null),
+        ('records',()=>PetDetailPage(pet:milo,initialTab:2,recordsRepository:_FixtureMedicalRecords(milo)),1),
+        ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null),
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('near',()=>const LocalEventsPage(),null),
         ('events',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null),
@@ -857,6 +875,10 @@ void main(){
         expect(find.text('Colazione'),findsOneWidget);
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
+      if(id=='category') {
+        expect(find.text('Controllo annuale'),findsOneWidget);
+        expect(find.text('Analisi di laboratorio'),findsOneWidget);
+      }
       if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
       if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
