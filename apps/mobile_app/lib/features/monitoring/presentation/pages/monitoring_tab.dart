@@ -336,6 +336,7 @@ class _MonitoringTabState extends State<MonitoringTab> {
           measurements: measurements,
           system: system,
           onAssess: _assessBodyCondition,
+          chart: chart,
         ),
         if (measurements.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
@@ -412,8 +413,10 @@ class _CurrentWeightCard extends StatelessWidget {
     required this.measurements,
     required this.system,
     required this.onAssess,
+    this.chart,
   });
 
+  final WeightChartData? chart;
   final PetProfile pet;
   final List<WeightMeasurement> measurements;
   final UnitSystem system;
@@ -451,7 +454,24 @@ class _CurrentWeightCard extends StatelessWidget {
                     Text(formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg), key: const ValueKey('current-weight'), style: AppTextStyles.display),
                   ])),
                   const SizedBox(width: 8),
-                  const CanvasArtwork(CanvasArt.scale, size: 76),
+                  if (chart case final preview?
+                    when preview.mode == WeightChartMode.overTime &&
+                        preview.points.length > 1)
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        key: const ValueKey('weight-trend-preview'),
+                        width: 96,
+                        height: 66,
+                        child: CustomPaint(
+                          painter: _WeightTrendPreview(
+                            preview,
+                            AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    const CanvasArtwork(CanvasArt.scale, size: 76),
                 ]),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -725,4 +745,56 @@ class _ActivityTotals extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// A compact preview of the same real adult-weight points in the detailed chart.
+/// Uses its actual time and weight domains (including padding), never inferred
+/// or interpolated trend data. The accessible full history remains below.
+class _WeightTrendPreview extends CustomPainter {
+  const _WeightTrendPreview(this.data, this.ink);
+  final WeightChartData data;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final xSpan = data.maxX - data.minX;
+    final ySpan = data.maxY - data.minY;
+    if (size.width <= 8 || size.height <= 8 || xSpan <= 0 || ySpan <= 0) {
+      return;
+    }
+    final rect = (Offset.zero & size).deflate(4);
+    final points = [
+      for (final p in data.points)
+        Offset(
+          rect.left + rect.width * ((p.x - data.minX) / xSpan),
+          rect.bottom - rect.height * ((p.y - data.minY) / ySpan),
+        ),
+    ];
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    final area = Path.from(path)
+      ..lineTo(points.last.dx, rect.bottom)
+      ..lineTo(points.first.dx, rect.bottom)
+      ..close();
+    canvas.drawPath(area, Paint()..color = ink.withValues(alpha: .13));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    for (final p in points) {
+      canvas.drawCircle(p, 2.6, Paint()..color = ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeightTrendPreview oldDelegate) =>
+      data != oldDelegate.data || ink != oldDelegate.ink;
 }
