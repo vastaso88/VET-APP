@@ -514,8 +514,11 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
           child: LayoutBuilder(builder: (context, constraints) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: ClipRRect(
+              Flexible(
+                fit: FlexFit.loose,
+                child: SizedBox(
+                  height: constraints.maxWidth * 1.12,
+                  child: ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadii.large),
                   child: ColoredBox(
                     color: AppColors.secondarySoft,
@@ -548,8 +551,9 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                     ),
                   ),
                 ),
+                ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
                 child: SingleChildScrollView(
@@ -563,12 +567,15 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                           title: Text(petName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                           subtitle: date == null ? null : Text(formatAppDate(date.toLocal(), 'HH:mm')),
                         ),
+                      if (petName != null) const Divider(height: 1),
                       if (caption != null)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(Icons.directions_walk_rounded, color: AppColors.primary),
                           title: Text(caption),
                         ),
+                      if (caption != null) const Divider(height: 1),
+                      const SizedBox(height: AppSpacing.sm),
                       OutlinedButton.icon(
                         onPressed: () => Navigator.of(context).maybePop(),
                         icon: const Icon(Icons.arrow_back_rounded),
