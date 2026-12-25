@@ -4,7 +4,28 @@ import 'package:flutter/material.dart';
 
 /// The flat drawings of the app, one per kind of animal. [paw] is the neutral
 /// one, for an animal without a drawing of its own.
-enum AnimalFigure { dog, cat, rabbit, smallMammal, bird, reptile, fish, paw }
+enum AnimalFigure {
+  dog,
+  cat,
+  rabbit,
+  smallMammal,
+
+  /// A horse, for the farm mammals.
+  largeMammal,
+  bird,
+
+  /// A lizard.
+  reptile,
+  turtle,
+
+  /// A frog.
+  amphibian,
+  fish,
+
+  /// A snail.
+  invertebrate,
+  paw,
+}
 
 /// An [AnimalFigure] in one flat colour. Eyes and noses are holes: what is
 /// under the figure shows, so it can sit on any ground.
@@ -69,9 +90,13 @@ _Drawing _draw(AnimalFigure figure) => switch (figure) {
       AnimalFigure.cat => (body: _cat(), beak: null),
       AnimalFigure.rabbit => (body: _rabbit(), beak: null),
       AnimalFigure.smallMammal => (body: _smallMammal(), beak: null),
+      AnimalFigure.largeMammal => (body: _horse(), beak: null),
       AnimalFigure.bird => (body: _bird(), beak: _beak()),
       AnimalFigure.reptile => (body: _reptile(), beak: null),
+      AnimalFigure.turtle => (body: _turtle(), beak: null),
+      AnimalFigure.amphibian => (body: _frog(), beak: null),
       AnimalFigure.fish => (body: _fish(), beak: null),
+      AnimalFigure.invertebrate => (body: _snail(), beak: null),
       AnimalFigure.paw => (body: _paw(), beak: null),
     };
 
@@ -238,6 +263,86 @@ Path _fish() {
     ..close();
   final gill = _cut(_oval(10.4, 16, 3.6, 5.4), [_oval(9.3, 16, 3.6, 5.8)]);
   return _cut(_join([body, tail, fin]), [gill, _oval(8.2, 14.4, 1.5, 1.5)]);
+}
+
+Path _horse() {
+  final head = Path()
+    ..moveTo(16, 6)
+    ..cubicTo(21.6, 6, 24, 9.6, 23.4, 14)
+    ..cubicTo(22.8, 18, 21.6, 20, 21.6, 24)
+    ..cubicTo(21.6, 28, 19.4, 30, 16, 30)
+    ..cubicTo(12.6, 30, 10.4, 28, 10.4, 24)
+    ..cubicTo(10.4, 20, 9.2, 18, 8.6, 14)
+    ..cubicTo(8, 9.6, 10.4, 6, 16, 6)
+    ..close();
+  // The edge of the forelock, that ends between the eyes.
+  final forelock = Path()
+    ..moveTo(11.6, 7)
+    ..lineTo(16, 15.4)
+    ..lineTo(20.4, 7)
+    ..lineTo(19.2, 7)
+    ..lineTo(16, 13.2)
+    ..lineTo(12.8, 7)
+    ..close();
+  return _cut(
+    _join([head, _oval(10.6, 6, 2, 3.8, -14), _oval(21.4, 6, 2, 3.8, 14)]),
+    [
+      forelock,
+      _oval(11.8, 15, 1.3, 1.6),
+      _oval(20.2, 15, 1.3, 1.6),
+      _oval(13.6, 25.4, 0.9, 1.2),
+      _oval(18.4, 25.4, 0.9, 1.2),
+    ],
+  );
+}
+
+Path _turtle() {
+  final shell = Path()
+    ..moveTo(9.4, 21.4)
+    ..cubicTo(9.4, 12.4, 14, 8, 19.6, 8)
+    ..cubicTo(25.2, 8, 30, 12.4, 30, 21.4)
+    ..close();
+  // Two thin lines that part the shell in three plates.
+  final plates = [_oval(15.8, 14.8, 0.6, 7.4, 14), _oval(23.6, 14.8, 0.6, 7.4, -14)];
+  return _join([
+    _cut(shell, plates),
+    _cut(_oval(6.2, 15.6, 4.4, 3.9), [_oval(4.8, 14.8, 1.1, 1.2)]),
+    _oval(9.4, 20.2, 2.2, 4.4, -42),
+    _oval(14, 24.4, 2.4, 3.4),
+    _oval(25.4, 24.4, 2.4, 3.4),
+  ]);
+}
+
+Path _frog() {
+  final smile = _cut(_oval(16, 19.4, 8.6, 4.6), [_oval(16, 18.2, 9.2, 4.6)]);
+  return _cut(
+    _join([_oval(16, 18.6, 13, 8.8), _oval(9.2, 9.8, 4.8, 4.8), _oval(22.8, 9.8, 4.8, 4.8)]),
+    [_oval(9.4, 9.8, 2.2, 2.4), _oval(22.6, 9.8, 2.2, 2.4), smile],
+  );
+}
+
+Path _snail() {
+  final foot = Path()
+    ..moveTo(3.2, 17)
+    ..cubicTo(3.2, 13.6, 9.6, 13.6, 10, 17.4)
+    ..cubicTo(10.6, 22, 22, 22.6, 29.6, 26)
+    ..quadraticBezierTo(31, 28, 28.8, 28)
+    ..lineTo(8.4, 28)
+    ..cubicTo(4.6, 28, 3.2, 22, 3.2, 17)
+    ..close();
+  // The whorl: rings open on the shell, one inside the other.
+  final whorl = _cut(_oval(20.2, 14.6, 5.4, 5.4), [_oval(20.8, 15.4, 4.7, 4.7)]);
+  final heart = _oval(20.8, 15.2, 1.7, 1.7);
+  final shell = _oval(20, 14.4, 8.8, 8.8);
+  // A thin gap of the ground between the shell and the foot.
+  return _join([
+    _cut(foot, [_oval(20, 14.4, 9.8, 9.8)]),
+    _cut(shell, [whorl, heart]),
+    _oval(4.4, 11.4, 0.8, 4.2, -12),
+    _oval(8.6, 11.4, 0.8, 4.2, 12),
+    _oval(3.6, 7.4, 1.7, 1.7),
+    _oval(9.4, 7.4, 1.7, 1.7),
+  ]);
 }
 
 Path _paw() {

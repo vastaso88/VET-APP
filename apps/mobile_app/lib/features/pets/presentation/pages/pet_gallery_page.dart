@@ -462,9 +462,7 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
           final bytes =
               snapshot.data ?? PetPhotoRepository.thumbnailInMemory(widget.storagePath);
           if (bytes == null) {
-            return const Center(
-              child: PetLoader(color: AppColors.onMedia),
-            );
+            return const Center(child: PetLoader());
           }
           final caption = widget.caption;
           return Column(

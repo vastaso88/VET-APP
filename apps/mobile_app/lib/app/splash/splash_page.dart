@@ -239,7 +239,7 @@ class _SplashPageState extends State<SplashPage> {
                         children: [
                           const QuokkaWordmark.onDark(width: 170),
                           const SizedBox(height: AppSpacing.lg),
-                          PetLoader(size: 52, color: AppColors.sun),
+                          const PetLoader(size: 52),
                           const SizedBox(height: AppSpacing.md),
                           // It is there for three seconds and nothing scrolls: with a very
                           // large text it grows only as far as it fits.

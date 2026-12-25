@@ -8,6 +8,7 @@ import 'package:home_widget/home_widget.dart';
 
 import '../../../app/router/app_router.dart';
 import '../../pets/data/pet_demo_store.dart';
+import '../../pets/domain/pet_figure.dart';
 import '../../phone_surfaces/domain/island_pictures.dart';
 import '../../settings/data/unit_settings_store.dart';
 import '../../settings/domain/unit_conversion.dart';

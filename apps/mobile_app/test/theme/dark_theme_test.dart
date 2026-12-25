@@ -65,7 +65,6 @@ const _fixedColours = <String, Map<String, String>>{
     'lib/design_system/island/petrol_shore.dart': 'shore and flakes on the petrol of those two',
     'lib/shared/widgets/quokka_logo.dart': 'the logo on its own petrol ground',
     'lib/features/home/presentation/widgets/home_ask_quokka_band.dart': 'paper on the petrol pill',
-    'lib/shared/widgets/pet_loader.dart': 'petrol animal on a light disc over a dark ground',
     'lib/design_system/island/quokka_face.dart': 'the quokka keeps its two colours',
     'lib/features/notifications/data/local_notifications_gateway.dart':
         'accent of a notification planned days before: Android fits it to the theme',

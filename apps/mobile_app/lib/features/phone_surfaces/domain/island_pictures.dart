@@ -1,6 +1,5 @@
 import '../../../design_system/atoms/animal_figure.dart';
 import '../../../design_system/tokens/scene_palettes.dart';
-import '../../pets/domain/pet_details.dart';
 
 /// The pictures of the island ready in the Android app, by name: what the home
 /// screen widgets and the notifications show, where Flutter does not draw. They
@@ -39,15 +38,3 @@ String stripPictureOf(IslandScene scene) => 'isola_strip_${pictureSceneOf(scene)
 
 /// The drawn figure of an animal's kind, never its photo.
 String facePictureOf(AnimalFigure figure) => 'isola_face_${resourceName(figure)}';
-
-/// The figure of a kind of animal: the same choice as SpeciesFigure.
-AnimalFigure animalFigureOf(String species, [String? breed]) => switch (petKindOf(species, breed)) {
-      PetKind.dog => AnimalFigure.dog,
-      PetKind.cat => AnimalFigure.cat,
-      PetKind.rabbit => AnimalFigure.rabbit,
-      PetKind.smallMammal => AnimalFigure.smallMammal,
-      PetKind.bird => AnimalFigure.bird,
-      PetKind.reptile => AnimalFigure.reptile,
-      PetKind.fish => AnimalFigure.fish,
-      _ => AnimalFigure.paw,
-    };

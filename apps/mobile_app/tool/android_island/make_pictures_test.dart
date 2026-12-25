@@ -30,6 +30,10 @@ const _species = {
   AnimalFigure.bird: ('Uccello', null),
   AnimalFigure.reptile: ('Rettili e anfibi', null),
   AnimalFigure.fish: ('Pesce', null),
+  AnimalFigure.turtle: ('Rettili e anfibi', 'Testuggine di terra'),
+  AnimalFigure.amphibian: ('Rettili e anfibi', 'Rana'),
+  AnimalFigure.largeMammal: ('Altro', 'Cavallo'),
+  AnimalFigure.invertebrate: ('Altro', 'Lumaca'),
   AnimalFigure.paw: ('', null),
 };
 

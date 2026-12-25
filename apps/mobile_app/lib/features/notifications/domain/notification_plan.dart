@@ -2,7 +2,7 @@ import '../../../design_system/atoms/animal_figure.dart';
 import '../../../l10n/l10n.dart';
 import '../../pets/domain/pet_format.dart';
 import '../../pets/domain/pet_models.dart';
-import '../../phone_surfaces/domain/island_pictures.dart';
+import '../../pets/domain/pet_figure.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
