@@ -468,12 +468,10 @@ class _HomeShellPageState extends State<HomeShellPage> {
 
   Future<void> _handleSystemBack() async {
     final activeNavigator = _navigatorKeys[_currentIndex].currentState;
-    if (activeNavigator != null && activeNavigator.canPop()) {
-      // Not pop(): a page with something written asks first, and the steps of
-      // a new animal go back one at a time.
-      await activeNavigator.maybePop();
-      return;
-    }
+    // maybePop and not pop: a page with something written asks first, and one may have a step
+    // of its own to go back to (the new animal, moving to Ricordi).
+    if (activeNavigator != null && await activeNavigator.maybePop()) return;
+    if (!mounted) return;
 
     if (_currentIndex != 0) {
       _handleDestinationSelected(0);

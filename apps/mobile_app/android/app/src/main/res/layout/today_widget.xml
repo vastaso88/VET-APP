@@ -15,7 +15,7 @@
         android:adjustViewBounds="true"
         android:importantForAccessibility="no"
         android:scaleType="fitCenter"
-        android:src="@drawable/isola_today_back_base" />
+        android:src="@drawable/isola_today_preview" />
 
     <LinearLayout
         android:id="@+id/today_widget_next"

@@ -85,6 +85,11 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
   late final TextEditingController _controller = widget.controller ?? TextEditingController();
   final FocusNode _focusNode = FocusNode();
 
+  /// The field moves into the row of the buttons when the keyboard opens: with a key it stays the
+  /// same field. Rebuilt as a new one it closed the keyboard that had just opened, and nobody
+  /// could write (seen on the emulator, 25 Dec).
+  final GlobalKey _fieldKey = GlobalKey();
+
   /// Drives the pulsing dot and stop button while listening (build 28: it
   /// was not clear the microphone was listening).
   late final AnimationController _pulse;
@@ -241,6 +246,7 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
             child: ListenableBuilder(
               listenable: LayoutSettingsStore.instance,
               builder: (context, _) => TextField(
+                key: _fieldKey,
                 controller: _controller,
                 focusNode: _focusNode,
                 inputFormatters: [LengthLimitingTextInputFormatter(chatMaxMessageLength)],
