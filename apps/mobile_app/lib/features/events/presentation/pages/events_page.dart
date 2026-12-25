@@ -371,7 +371,7 @@ class _FilterBar extends StatelessWidget {
       spacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _FilterChip(label: dateLabel, active: datesActive, onTap: onPickDates),
+        _FilterChip(label: dateLabel, active: datesActive || (!regionActive && !typeActive), onTap: onPickDates),
         _FilterChip(label: regionLabel, active: regionActive, onTap: onPickRegion),
         _FilterChip(label: typeLabel, active: typeActive, onTap: onPickType),
         if (onReset != null)
@@ -393,7 +393,7 @@ class _FilterChip extends StatelessWidget {
     return MinTapTarget(
       onTap: onTap,
       child: Material(
-        color: active ? AppColors.primary : AppColors.surface,
+        color: active ? AppColors.primary : AppColors.secondarySoft,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -402,7 +402,7 @@ class _FilterChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(color: active ? AppColors.primary : AppColors.borderStrong),
+              border: Border.all(color: active ? AppColors.primary : AppColors.secondarySoft),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -414,8 +414,6 @@ class _FilterChip extends StatelessWidget {
                         .copyWith(color: foreground, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(width: 2),
-                Icon(Icons.arrow_drop_down_rounded, size: 18, color: foreground),
               ],
             ),
           ),
@@ -446,7 +444,7 @@ class _EventCard extends StatelessWidget {
 
     return AppCard(
       canvasStyle: featured ? CanvasCardStyle.mint : CanvasCardStyle.row,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: featured ? AppSpacing.md : AppSpacing.sm),
       onTap: url == null ? null : () => launcher(url),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,6 +452,10 @@ class _EventCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!featured) ...[
+                ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 30, color: AppColors.primary)),
+                const SizedBox(width: AppSpacing.sm),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,9 +482,10 @@ class _EventCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              ExcludeSemantics(child: Icon(Icons.event_available_rounded,
-                size: featured ? 48 : 32, color: AppColors.primary)),
+              if (featured) ...[
+                const SizedBox(width: AppSpacing.sm),
+                ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 48, color: AppColors.primary)),
+              ],
             ],
           ),
           if (place.isNotEmpty) ...[
@@ -520,7 +523,7 @@ class _EventCard extends StatelessWidget {
               child: Text(event.venueName!, style: AppTextStyles.bodySmall),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: featured ? AppSpacing.md : AppSpacing.xs),
           Row(
             children: [
               Expanded(
@@ -549,6 +552,14 @@ class _EventCard extends StatelessWidget {
     );
   }
 }
+
+IconData _eventIcon(String type) => switch (type) {
+  'group_walk' => Icons.directions_walk_rounded,
+  'cat_show' || 'dog_show' || 'breed_gathering' => Icons.pets_rounded,
+  'adoption_day' || 'shelter_open_day' || 'charity_event' => Icons.favorite_outline_rounded,
+  'dog_sport' || 'work_trial' => Icons.sports_rounded,
+  _ => Icons.event_available_rounded,
+};
 
 class _Pill extends StatelessWidget {
   const _Pill({required this.label, this.emphasized = false, this.danger = false});
