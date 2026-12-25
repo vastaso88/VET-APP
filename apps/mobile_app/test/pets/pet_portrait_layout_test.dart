@@ -45,7 +45,7 @@ void main() {
       await tester.pumpAndSettle();
       // The chips are lazily built below the first viewport at 2x.
       final amber = find.widgetWithText(ChoiceChip, 'Ambra');
-      await tester.scrollUntilVisible(amber, 140,
+      await tester.scrollUntilVisible(amber.hitTestable(), 100,
         scrollable: find.byType(Scrollable).first);
       // A lazy Wrap may be mounted before its selected chip reaches the viewport.
       await tester.ensureVisible(amber);
@@ -55,7 +55,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<ChoiceChip>(amber).selected, isTrue);
       final save = find.byType(FilledButton);
-      await tester.scrollUntilVisible(save, 160,
+      await tester.scrollUntilVisible(save.hitTestable(), 100,
         scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();
