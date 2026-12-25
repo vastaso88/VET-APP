@@ -61,6 +61,9 @@ import 'package:vet_app_mobile/features/events/presentation/pages/events_page.da
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
 import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
+import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
+import 'package:vet_app_mobile/features/monitoring/domain/body_condition.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_messages_repository.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_conversation.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_photo_repository.dart';
@@ -461,6 +464,23 @@ class _FixtureMedicalRecords extends MedicalRecordsRepository {
   ];
 }
 
+class _FixtureMeasurements extends WeightMeasurementsRepository {
+  _FixtureMeasurements(this.petId);
+  final String petId;
+  @override
+  Future<List<WeightMeasurement>> load(String requested) async => requested != petId
+      ? const []
+      : [
+          for(final (id,date,kg) in [
+            ('1',DateTime(2026,11,26),4.4),
+            ('2',DateTime(2026,12,4),4.5),
+            ('3',DateTime(2026,12,12),4.4),
+            ('4',DateTime(2026,12,21),4.6),
+          ]) WeightMeasurement(id:'qa-weight-$id',petId:petId,ownerId:'qa-owner',
+            measuredOn:date,weightKg:kg,bodyCondition:id=='4'?BodyCondition.fromScore(5):null),
+        ];
+}
+
 class _FixtureEvents extends EventsRepository {
   @override
   Future<EventsLoadResult> loadEvents({required DateTime from,required DateTime to,String? country}) async =>
@@ -603,8 +623,8 @@ void main(){
         ('memories',()=>const PetMemoriesPage(),1),
         ('memorial',()=>PetMemorialPage(pet:neve),null),
         ('chats',()=>PetDetailPage(pet:milo,initialTab:1),1),
-        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3),1),
-        ('measure',()=>PetDetailPage(pet:milo,initialTab:3),1),
+        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1),
+        ('measure',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1),
         ('records',()=>PetDetailPage(pet:milo,initialTab:2,recordsRepository:_FixtureMedicalRecords(milo)),1),
         ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null),
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
@@ -664,7 +684,7 @@ void main(){
         ('notice',()=>const EmergencyNoticeGatePage(),null),
         ('paywall',()=>const PaywallPage(),null),
         ('submit',()=>SubmitEventPage(now:()=>visualDate),null),
-        ('guide',()=>PetDetailPage(pet:milo,initialTab:3),1),
+        ('guide',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1),
         ('editrem',()=>ReminderEditPage(reminder:game),null),
         ('restore',()=>RestoreAccountPage(status:DeletionStatus(pending:true,graceDays:30,purgeAfter:DateTime(2026,12,29))),null),
         ('listing',()=>ListingDetailPage(currentOwnerId:'owner',distanceMeters:1200,
@@ -875,6 +895,7 @@ void main(){
         expect(find.text('Colazione'),findsOneWidget);
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
+      if(id=='monitor') expect(find.textContaining('4,6'),findsWidgets);
       if(id=='category') {
         expect(find.text('Controllo annuale'),findsOneWidget);
         expect(find.text('Analisi di laboratorio'),findsOneWidget);
