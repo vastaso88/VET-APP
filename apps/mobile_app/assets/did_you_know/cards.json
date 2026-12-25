@@ -44,7 +44,7 @@
    "de": "Betta"
   },
   "budgie": {
-   "it": "Pappagallino ondulato",
+   "it": "Cocorita (pappagallino ondulato)",
    "en": "Budgerigar",
    "es": "Periquito común",
    "fr": "Perruche ondulée",
@@ -91,6 +91,125 @@
    "es": "Escinco de lengua azul",
    "fr": "Scinque à langue bleue",
    "de": "Blauzungenskink"
+  },
+  "leopard_gecko": {
+   "it": "Gecko leopardino",
+   "en": "Leopard gecko",
+   "es": "Gecko leopardo",
+   "fr": "Gecko léopard",
+   "de": "Leopardgecko"
+  },
+  "bearded_dragon_hermann": {
+   "it": "Drago barbuto e testuggine di Hermann",
+   "en": "Bearded dragon and Hermann’s tortoise",
+   "es": "Dragón barbudo y tortuga de Hermann",
+   "fr": "Agame barbu et tortue d’Hermann",
+   "de": "Bartagame und Griechische Landschildkröte"
+  },
+  "hermann_tortoise": {
+   "it": "Testuggine di Hermann",
+   "en": "Hermann’s tortoise",
+   "es": "Tortuga de Hermann",
+   "fr": "Tortue d’Hermann",
+   "de": "Griechische Landschildkröte"
+  },
+  "red_footed_tortoise": {
+   "it": "Testuggine dai piedi rossi",
+   "en": "Red-footed tortoise",
+   "es": "Tortuga de patas rojas",
+   "fr": "Tortue à pattes rouges",
+   "de": "Köhlerschildkröte"
+  },
+  "hognose_snake": {
+   "it": "Serpente hognose",
+   "en": "Hognose snake",
+   "es": "Serpiente hognose",
+   "fr": "Serpent hognose",
+   "de": "Hakennasennatter"
+  },
+  "corn_snake": {
+   "it": "Serpente del mais",
+   "en": "Corn snake",
+   "es": "Serpiente del maíz",
+   "fr": "Serpent des blés",
+   "de": "Kornnatter"
+  },
+  "axolotl": {
+   "it": "Axolotl",
+   "en": "Axolotl",
+   "es": "Ajolote",
+   "fr": "Axolotl",
+   "de": "Axolotl"
+  },
+  "guinea_pig": {
+   "it": "Cavia",
+   "en": "Guinea pig",
+   "es": "Cobaya",
+   "fr": "Cochon d’Inde",
+   "de": "Meerschweinchen"
+  },
+  "ferret": {
+   "it": "Furetto",
+   "en": "Ferret",
+   "es": "Hurón",
+   "fr": "Furet",
+   "de": "Frettchen"
+  },
+  "chinchilla": {
+   "it": "Chinchilla",
+   "en": "Chinchilla",
+   "es": "Chinchilla",
+   "fr": "Chinchilla",
+   "de": "Chinchilla"
+  },
+  "syrian_hamster": {
+   "it": "Criceto siriano",
+   "en": "Syrian hamster",
+   "es": "Hámster sirio",
+   "fr": "Hamster doré",
+   "de": "Goldhamster"
+  },
+  "cockatiel": {
+   "it": "Calopsite",
+   "en": "Cockatiel",
+   "es": "Ninfa",
+   "fr": "Calopsitte",
+   "de": "Nymphensittich"
+  },
+  "canary": {
+   "it": "Canarino",
+   "en": "Canary",
+   "es": "Canario",
+   "fr": "Canari",
+   "de": "Kanarienvogel"
+  },
+  "lovebird": {
+   "it": "Inseparabile",
+   "en": "Lovebird",
+   "es": "Inseparable",
+   "fr": "Inséparable",
+   "de": "Unzertrennlicher"
+  },
+  "goldfish": {
+   "it": "Pesce rosso",
+   "en": "Goldfish",
+   "es": "Pez rojo",
+   "fr": "Poisson rouge",
+   "de": "Goldfisch"
+  },
+  "zebrafish": {
+   "it": "Danio zebra",
+   "en": "Zebrafish",
+   "es": "Pez cebra",
+   "fr": "Poisson-zèbre",
+   "de": "Zebrabärbling"
+  },
+  "donkey": {
+   "it": "Asino",
+   "en": "Donkey",
+   "es": "Asno",
+   "fr": "Âne",
+   "de": "Esel"
   }
  },
  "cards": [
@@ -1230,6 +1349,1381 @@
     "licence": "Open Government Licence v3.0",
     "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "LSA-01",
+   "category": "Rettili e anfibi",
+   "animal": "bearded_dragon",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Drago barbuto: meglio in braccio per poco",
+    "en": "Bearded dragon: short handling is better",
+    "es": "Dragón barbudo: mejor en brazos poco tiempo",
+    "fr": "Agame barbu : mieux vaut le porter peu de temps",
+    "de": "Bartagame: besser nur kurz auf den Arm"
+   },
+   "text": {
+    "it": "Tenere in braccio un drago barbuto a lungo (5 o 15 minuti), anche con delicatezza, sembra aumentare i suoi segni di ansia. Non si sa ancora se con l’abitudine questo effetto passa.",
+    "en": "Holding a bearded dragon for a long time (5 or 15 minutes), even gently, seems to increase its signs of anxiety. It is not yet known whether this wears off as the animal gets used to it.",
+    "es": "Tener en brazos a un dragón barbudo mucho tiempo (5 o 15 minutos), incluso con delicadeza, parece aumentar sus señales de ansiedad. Todavía no se sabe si con la costumbre este efecto desaparece.",
+    "fr": "Porter longtemps un agame barbu (5 ou 15 minutes), même avec douceur, semble augmenter ses signes d’anxiété. On ne sait pas encore si cet effet disparaît avec l’habitude.",
+    "de": "Wird eine Bartagame länger gehalten (5 oder 15 Minuten), scheinen ihre Anzeichen von Angst zuzunehmen, auch wenn man behutsam ist. Ob sich das mit der Gewöhnung legt, weiß man noch nicht."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "How to Handle Your Dragon: Does Handling Duration Affect the Behaviour of Bearded Dragons (Pogona Vitticeps)?",
+    "url": "https://doi.org/10.3390/ani10112116",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Stockley VR",
+     "Wilkinson A",
+     "Burman OHP"
+    ],
+    "year": 2020,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2020 by the authors."
+   }
+  },
+  {
+   "id": "LSA-02",
+   "category": "Rettili e anfibi",
+   "animal": "leopard_gecko",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Nascondigli e arrampicate per il gecko",
+    "en": "Hiding and climbing for the gecko",
+    "es": "Escondites y sitios donde trepar para el gecko",
+    "fr": "Se cacher et grimper : les goûts du gecko",
+    "de": "Verstecken und Klettern für den Gecko"
+   },
+   "text": {
+    "it": "In uno studio sui gechi leopardini, tutti gli animali si sono interessati agli oggetti che permettevano di nascondersi e di arrampicarsi.",
+    "en": "In a study on leopard geckos, all the animals took an interest in the objects that let them hide and climb.",
+    "es": "En un estudio con geckos leopardo, todos los animales se interesaron por los objetos que les permitían esconderse y trepar.",
+    "fr": "Dans une étude sur les geckos léopards, tous les animaux se sont intéressés aux objets qui permettaient de se cacher et de grimper.",
+    "de": "In einer Studie mit Leopardgeckos interessierten sich alle Tiere für die Gegenstände, die Verstecken und Klettern ermöglichten."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "The Effect of Enrichment on Leopard Geckos (Eublepharis macularius) Housed in Two Different Maintenance Systems (Rack System vs. Terrarium)",
+    "url": "https://doi.org/10.3390/ani13061111",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Zieliński D"
+    ],
+    "year": 2023,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2023 by the author."
+   }
+  },
+  {
+   "id": "LSA-03",
+   "category": "Rettili e anfibi",
+   "animal": "leopard_gecko",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Un gecko ricorda per mesi",
+    "en": "A gecko remembers for months",
+    "es": "Un gecko recuerda durante meses",
+    "fr": "Un gecko se souvient pendant des mois",
+    "de": "Ein Gecko erinnert sich monatelang"
+   },
+   "text": {
+    "it": "I gechi leopardini di uno studio ricordavano la strada imparata per arrivare a una piattaforma ancora dopo due mesi; dopo sei mesi, invece, l’avevano dimenticata e hanno dovuto impararla di nuovo.",
+    "en": "The leopard geckos in one study still remembered the way they had learned to a platform after two months; after six months, though, they had forgotten it and had to learn it again.",
+    "es": "Los geckos leopardo de un estudio todavía recordaban a los dos meses el camino aprendido para llegar a una plataforma; a los seis meses, en cambio, lo habían olvidado y tuvieron que aprenderlo de nuevo.",
+    "fr": "Les geckos léopards d’une étude se rappelaient encore après deux mois le chemin appris pour atteindre une plateforme ; après six mois, en revanche, ils l’avaient oublié et ont dû le réapprendre.",
+    "de": "Die Leopardgeckos einer Studie kannten den gelernten Weg zu einer Plattform noch nach zwei Monaten; nach sechs Monaten hatten sie ihn vergessen und mussten ihn neu lernen."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Memory in Leopard Geckos (Eublepharis macularius) in a Morris Water Maze Task",
+    "url": "https://doi.org/10.3390/ani15142014",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Landová E",
+     "Chomik A",
+     "Vobrubová B",
+     "Hruška Hášová T",
+     "Voňavková M",
+     "Frynta D",
+     "et al."
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025 by the authors."
+   }
+  },
+  {
+   "id": "LSA-04",
+   "category": "Rettili e anfibi",
+   "animal": "bearded_dragon_hermann",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Chi resiste al cibo dietro il vetro",
+    "en": "Who can resist food behind glass",
+    "es": "Quién resiste ante la comida tras el cristal",
+    "fr": "Qui résiste à la nourriture derrière la vitre",
+    "de": "Wer dem Futter hinter Glas widersteht"
+   },
+   "text": {
+    "it": "Davanti a del cibo visibile dietro un cilindro trasparente, i draghi barbuti hanno saputo trattenersi meglio delle testuggini di Hermann, pur essendo più piccoli.",
+    "en": "Faced with food they could see behind a transparent cylinder, bearded dragons held back better than Hermann’s tortoises, even though they are smaller.",
+    "es": "Ante comida visible detrás de un cilindro transparente, los dragones barbudos supieron contenerse mejor que las tortugas de Hermann, aunque son más pequeños.",
+    "fr": "Face à de la nourriture visible derrière un cylindre transparent, les agames barbus ont su se retenir mieux que les tortues d’Hermann, bien qu’ils soient plus petits.",
+    "de": "Vor Futter, das hinter einem durchsichtigen Zylinder zu sehen war, konnten sich Bartagamen besser zurückhalten als Griechische Landschildkröten, obwohl sie kleiner sind."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Scientific Reports",
+    "title": "Lizards and tortoises show evidence of low inhibitory control",
+    "url": "https://doi.org/10.1038/s41598-025-08373-9",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Santacà M",
+     "Wilkinson A",
+     "Stancher G",
+     "Sovrano VA",
+     "Bisazza A"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2025"
+   }
+  },
+  {
+   "id": "LSA-05",
+   "category": "Rettili e anfibi",
+   "animal": "hermann_tortoise",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Testuggini: le femmine si trattengono di più",
+    "en": "Tortoises: females hold back better",
+    "es": "Tortugas: las hembras se contienen más",
+    "fr": "Tortues : les femelles se retiennent mieux",
+    "de": "Landschildkröten: Weibchen halten sich besser zurück"
+   },
+   "text": {
+    "it": "Nella prova del cibo dietro un cilindro trasparente, le testuggini di Hermann femmine hanno saputo trattenersi meglio dei maschi.",
+    "en": "In the test with food behind a transparent cylinder, female Hermann’s tortoises held back better than males.",
+    "es": "En la prueba de la comida detrás de un cilindro transparente, las hembras de tortuga de Hermann supieron contenerse mejor que los machos.",
+    "fr": "Dans le test de la nourriture derrière un cylindre transparent, les femelles de tortue d’Hermann ont su se retenir mieux que les mâles.",
+    "de": "Im Test mit Futter hinter einem durchsichtigen Zylinder konnten sich weibliche Griechische Landschildkröten besser zurückhalten als männliche."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Scientific Reports",
+    "title": "Lizards and tortoises show evidence of low inhibitory control",
+    "url": "https://doi.org/10.1038/s41598-025-08373-9",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Santacà M",
+     "Wilkinson A",
+     "Stancher G",
+     "Sovrano VA",
+     "Bisazza A"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2025"
+   }
+  },
+  {
+   "id": "LSA-06",
+   "category": "Rettili e anfibi",
+   "animal": "hermann_tortoise",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Suoni acuti, cose piccole",
+    "en": "High sounds, small things",
+    "es": "Sonidos agudos, cosas pequeñas",
+    "fr": "Sons aigus, petites choses",
+    "de": "Hohe Töne, kleine Dinge"
+   },
+   "text": {
+    "it": "Come le persone, le testuggini di Hermann associano spontaneamente un suono acuto a un oggetto piccolo e un suono grave a uno più grande.",
+    "en": "Like people, Hermann’s tortoises spontaneously link a high-pitched sound with a small object and a low-pitched one with a larger object.",
+    "es": "Como las personas, las tortugas de Hermann asocian de forma espontánea un sonido agudo con un objeto pequeño y un sonido grave con uno más grande.",
+    "fr": "Comme les humains, les tortues d’Hermann associent spontanément un son aigu à un petit objet et un son grave à un objet plus grand.",
+    "de": "Wie Menschen verbinden Griechische Landschildkröten einen hohen Ton spontan mit einem kleinen Gegenstand und einen tiefen Ton mit einem größeren."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Biology Letters",
+    "title": "Crossmodal association between visual and acoustic cues in a tortoise (Testudo hermanni)",
+    "url": "https://doi.org/10.1098/rsbl.2023.0265",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Loconsole M",
+     "Stancher G",
+     "Versace E"
+    ],
+    "year": 2023,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2023 The Authors."
+   }
+  },
+  {
+   "id": "LSA-07",
+   "category": "Rettili e anfibi",
+   "animal": "red_footed_tortoise",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "L’orologio del pasto",
+    "en": "The mealtime clock",
+    "es": "El reloj de la comida",
+    "fr": "L’horloge du repas",
+    "de": "Die innere Essensuhr"
+   },
+   "text": {
+    "it": "Le testuggini dai piedi rossi di uno studio hanno imparato a prevedere l’ora del pasto: nell’ora prima diventavano più attive, usando sia l’orario sia segnali visivi.",
+    "en": "The red-footed tortoises in one study learned to predict mealtime: in the hour before it they became more active, using both the time of day and visual cues.",
+    "es": "Las tortugas de patas rojas de un estudio aprendieron a prever la hora de la comida: en la hora anterior se volvían más activas, usando tanto el horario como señales visuales.",
+    "fr": "Les tortues à pattes rouges d’une étude ont appris à prévoir l’heure du repas : dans l’heure qui précédait, elles devenaient plus actives, en utilisant à la fois l’horaire et des repères visuels.",
+    "de": "Die Köhlerschildkröten einer Studie lernten, die Fütterungszeit vorherzusehen: In der Stunde davor wurden sie aktiver und nutzten dabei sowohl die Uhrzeit als auch sichtbare Signale."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Learning & Behavior",
+    "title": "Anticipation of cyclical resource availability in the red-footed tortoise (Chelonoidis carbonaria): Implications for seed dispersal",
+    "url": "https://doi.org/10.3758/s13420-025-00689-w",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Soldati F",
+     "Burman OHP",
+     "John EA",
+     "Pike TW",
+     "Wilkinson A"
+    ],
+    "year": 2026,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2025"
+   }
+  },
+  {
+   "id": "LSA-08",
+   "category": "Rettili e anfibi",
+   "animal": "hognose_snake",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Un ambiente ricco, un cervello più grande",
+    "en": "A richer home, a bigger brain",
+    "es": "Un entorno rico, un cerebro más grande",
+    "fr": "Un milieu riche, un cerveau plus grand",
+    "de": "Reiche Umgebung, größeres Gehirn"
+   },
+   "text": {
+    "it": "In uno studio su 15 serpenti hognose, quelli tenuti per un anno in un ambiente arricchito avevano il cervello più grande di quelli tenuti in un ambiente standard.",
+    "en": "In a study of 15 hognose snakes, those kept for a year in an enriched environment had larger brains than those kept in a standard one.",
+    "es": "En un estudio con 15 serpientes hognose, las que vivieron un año en un entorno enriquecido tenían el cerebro más grande que las de un entorno estándar.",
+    "fr": "Dans une étude sur 15 serpents hognose, ceux gardés un an dans un milieu enrichi avaient un cerveau plus grand que ceux gardés dans un milieu standard.",
+    "de": "In einer Studie mit 15 Hakennasennattern hatten die Tiere, die ein Jahr lang in einer angereicherten Umgebung lebten, ein größeres Gehirn als die in einer Standardumgebung."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "The Journal of Comparative Neurology",
+    "title": "Environmental Enrichment Increases Brain Volume in Snakes",
+    "url": "https://doi.org/10.1002/cne.70043",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Nagabaskaran G",
+     "Moonilal V",
+     "Skinner M",
+     "Miller N"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025 The Author(s). The Journal of Comparative Neurology published by Wiley Periodicals LLC."
+   }
+  },
+  {
+   "id": "LSA-09",
+   "category": "Rettili e anfibi",
+   "animal": "hognose_snake",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il lato del terrario preferito",
+    "en": "The favourite side of the terrarium",
+    "es": "El lado preferido del terrario",
+    "fr": "Le côté préféré du terrarium",
+    "de": "Die Lieblingsseite im Terrarium"
+   },
+   "text": {
+    "it": "Potendo scegliere, i serpenti hognose preferiscono la metà del terrario con una ciotola d’acqua grande, oggetti da esplorare e un fondo in cui scavare; la preferenza cresce con i giorni.",
+    "en": "Given the choice, hognose snakes prefer the half of the terrarium with a large water dish, objects to explore and a substrate to dig in; the preference grows over the days.",
+    "es": "Si pueden elegir, las serpientes hognose prefieren la mitad del terrario con un recipiente grande de agua, objetos que explorar y un sustrato donde excavar; la preferencia crece con los días.",
+    "fr": "Quand ils ont le choix, les serpents hognose préfèrent la moitié du terrarium avec un grand bol d’eau, des objets à explorer et un substrat où creuser ; cette préférence grandit au fil des jours.",
+    "de": "Wenn sie wählen können, bevorzugen Hakennasennattern die Hälfte des Terrariums mit großer Wasserschale, Gegenständen zum Erkunden und Bodengrund zum Graben; die Vorliebe wächst mit den Tagen."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Western Hognose Snakes (Heterodon nasicus) Prefer Environmental Enrichment",
+    "url": "https://doi.org/10.3390/ani12233347",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Nagabaskaran G",
+     "Skinner M",
+     "Miller N"
+    ],
+    "year": 2022,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2022 by the authors."
+   }
+  },
+  {
+   "id": "LSA-10",
+   "category": "Rettili e anfibi",
+   "animal": "corn_snake",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Serpenti che imparano",
+    "en": "Snakes that learn",
+    "es": "Serpientes que aprenden",
+    "fr": "Des serpents qui apprennent",
+    "de": "Schlangen, die lernen"
+   },
+   "text": {
+    "it": "In uno studio, i serpenti del mais hanno imparato a distinguere due odori e due segnali visivi per avere il cibo; alcuni, quando la regola cambiava, si adattavano sempre più in fretta.",
+    "en": "In one study, corn snakes learned to tell two smells and two visual signals apart to get food; when the rule changed, some of them adapted faster and faster.",
+    "es": "En un estudio, las serpientes del maíz aprendieron a distinguir dos olores y dos señales visuales para obtener comida; algunas, cuando cambiaba la regla, se adaptaban cada vez más rápido.",
+    "fr": "Dans une étude, des serpents des blés ont appris à distinguer deux odeurs et deux signaux visuels pour obtenir leur nourriture ; certains, quand la règle changeait, s’adaptaient de plus en plus vite.",
+    "de": "In einer Studie lernten Kornnattern, zwei Gerüche und zwei sichtbare Signale zu unterscheiden, um Futter zu bekommen; einige stellten sich immer schneller um, wenn die Regel wechselte."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Cognition",
+    "title": "Responses to operant conditioning in the corn snake, Pantherophis guttatus, using olfactory and visual stimuli",
+    "url": "https://doi.org/10.1007/s10071-026-02095-9",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Green A",
+     "Andersen L",
+     "Berenguer AL",
+     "Zeyl C"
+    ],
+    "year": 2026,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2026"
+   }
+  },
+  {
+   "id": "LSA-11",
+   "category": "Piccoli mammiferi",
+   "animal": "guinea_pig",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "La cavia vive in compagnia",
+    "en": "Guinea pigs live in company",
+    "es": "La cobaya vive en compañía",
+    "fr": "Le cochon d’Inde vit en compagnie",
+    "de": "Meerschweinchen leben in Gesellschaft"
+   },
+   "text": {
+    "it": "In un sondaggio fra proprietari di cavie, l’88% vedeva la sua cavia mangiare tranquilla accanto ai compagni più volte al giorno, e il 48% la vedeva riposare insieme a loro.",
+    "en": "In a survey of guinea pig owners, 88% saw their guinea pig eating peacefully next to its companions several times a day, and 48% saw it resting with them.",
+    "es": "En una encuesta a propietarios de cobayas, el 88% veía a su cobaya comer tranquila junto a sus compañeras varias veces al día, y el 48% la veía descansar con ellas.",
+    "fr": "Dans un sondage auprès de propriétaires de cochons d’Inde, 88 % voyaient leur animal manger tranquillement à côté de ses compagnons plusieurs fois par jour, et 48 % le voyaient se reposer avec eux.",
+    "de": "In einer Umfrage unter Meerschweinchenhaltern sahen 88 % ihr Tier mehrmals am Tag friedlich neben seinen Gefährten fressen, und 48 % sahen es mit ihnen zusammen ruhen."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Guinea Pig (Cavia porcellus) Welfare: Associations Between Husbandry Practices, Human–Animal Interactions, and Animal Behaviour",
+    "url": "https://doi.org/10.3390/ani15081157",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Elsbacher T",
+     "Sommese A",
+     "Waiblinger S",
+     "Künzel F",
+     "Arhant C",
+     "Windschnurer I"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025 by the authors."
+   }
+  },
+  {
+   "id": "LSA-12",
+   "category": "Piccoli mammiferi",
+   "animal": "ferret",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Quando il furetto si annoia",
+    "en": "When a ferret is bored",
+    "es": "Cuando el hurón se aburre",
+    "fr": "Quand le furet s’ennuie",
+    "de": "Wenn sich das Frettchen langweilt"
+   },
+   "text": {
+    "it": "Secondo un sondaggio fra più di 600 proprietari, un furetto annoiato graffia le pareti del recinto o dorme troppo.",
+    "en": "According to a survey of more than 600 owners, a bored ferret scratches at the walls of its enclosure or sleeps too much.",
+    "es": "Según una encuesta a más de 600 propietarios, un hurón aburrido rasca las paredes del recinto o duerme demasiado.",
+    "fr": "Selon un sondage auprès de plus de 600 propriétaires, un furet qui s’ennuie gratte les parois de son enclos ou dort trop.",
+    "de": "Laut einer Umfrage unter mehr als 600 Haltern kratzt ein gelangweiltes Frettchen an den Wänden des Geheges oder schläft zu viel."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Pet Owner Perception of Ferret Boredom and Consequences for Housing, Husbandry, and Environmental Enrichment",
+    "url": "https://doi.org/10.3390/ani12233262",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Dancer AMM",
+     "Díez-León M",
+     "Bizley JK",
+     "Burn CC"
+    ],
+    "year": 2022,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2022 by the authors."
+   }
+  },
+  {
+   "id": "LSA-13",
+   "category": "Piccoli mammiferi",
+   "animal": "ferret",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Contro la noia del furetto",
+    "en": "Against ferret boredom",
+    "es": "Contra el aburrimiento del hurón",
+    "fr": "Contre l’ennui du furet",
+    "de": "Gegen Langeweile beim Frettchen"
+   },
+   "text": {
+    "it": "Per prevenire la noia, i proprietari di furetti indicano come più importanti l’esplorazione, il contatto con le persone e la vita in compagnia di altri furetti.",
+    "en": "To prevent boredom, ferret owners name exploring, contact with people and living with other ferrets as the most important things.",
+    "es": "Para prevenir el aburrimiento, los propietarios de hurones señalan como lo más importante la exploración, el contacto con las personas y la vida en compañía de otros hurones.",
+    "fr": "Pour prévenir l’ennui, les propriétaires de furets citent comme les plus importants l’exploration, le contact avec les humains et la vie avec d’autres furets.",
+    "de": "Um Langeweile vorzubeugen, nennen Frettchenhalter als Wichtigstes das Erkunden, den Kontakt mit Menschen und das Leben mit anderen Frettchen."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Pet Owner Perception of Ferret Boredom and Consequences for Housing, Husbandry, and Environmental Enrichment",
+    "url": "https://doi.org/10.3390/ani12233262",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Dancer AMM",
+     "Díez-León M",
+     "Bizley JK",
+     "Burn CC"
+    ],
+    "year": 2022,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2022 by the authors."
+   }
+  },
+  {
+   "id": "LSA-14",
+   "category": "Piccoli mammiferi",
+   "animal": "ferret",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "I giochi preferiti del furetto",
+    "en": "A ferret’s favourite games",
+    "es": "Los juegos preferidos del hurón",
+    "fr": "Les jeux préférés du furet",
+    "de": "Die Lieblingsspiele des Frettchens"
+   },
+   "text": {
+    "it": "Secondo chi li tiene, i furetti amano soprattutto esplorare, stare con le persone, i tunnel e i materiali in cui scavare.",
+    "en": "According to the people who keep them, ferrets especially love exploring, being with people, tunnels and materials to dig in.",
+    "es": "Según quienes los tienen, a los hurones les gusta sobre todo explorar, estar con las personas, los túneles y los materiales donde excavar.",
+    "fr": "Selon ceux qui en ont, les furets aiment surtout explorer, être avec les humains, les tunnels et les matières où creuser.",
+    "de": "Nach Angaben ihrer Halter mögen Frettchen vor allem das Erkunden, die Nähe zu Menschen, Tunnel und Material zum Graben."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Housing and Environmental Enrichment of the Domestic Ferret: A Multi-Sector Survey",
+    "url": "https://doi.org/10.3390/ani12091065",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Dancer AMM",
+     "Díez-León M",
+     "Bizley JK",
+     "Burn CC"
+    ],
+    "year": 2022,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2022 by the authors."
+   }
+  },
+  {
+   "id": "LSA-15",
+   "category": "Piccoli mammiferi",
+   "animal": "chinchilla",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il chinchilla cerca un riparo",
+    "en": "Chinchillas look for shelter",
+    "es": "La chinchilla busca refugio",
+    "fr": "Le chinchilla cherche un abri",
+    "de": "Das Chinchilla sucht einen Unterschlupf"
+   },
+   "text": {
+    "it": "I chinchilla giovani scelgono spesso spazi stretti e riparati, probabilmente perché si sentono più al sicuro. Questo non vuol dire che una gabbia piccola sia la migliore per loro.",
+    "en": "Young chinchillas often choose tight, sheltered spaces, probably because they feel safer there. This does not mean that a small cage is best for them.",
+    "es": "Las chinchillas jóvenes eligen a menudo espacios estrechos y resguardados, probablemente porque se sienten más seguras. Esto no significa que una jaula pequeña sea lo mejor para ellas.",
+    "fr": "Les jeunes chinchillas choisissent souvent des espaces étroits et abrités, probablement parce qu’ils s’y sentent plus en sécurité. Cela ne veut pas dire qu’une petite cage soit la meilleure pour eux.",
+    "de": "Junge Chinchillas wählen oft enge, geschützte Plätze, wahrscheinlich weil sie sich dort sicherer fühlen. Das heißt nicht, dass ein kleiner Käfig für sie am besten ist."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Effects of Enclosure Size on the Preferences of Juvenile Chinchillas (Chinchilla lanigera)",
+    "url": "https://doi.org/10.3390/ani15172483",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Szendrő Z",
+     "Łapiński S",
+     "Matics Z",
+     "Gerencsér Z"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025 by the authors."
+   }
+  },
+  {
+   "id": "LSA-16",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Anche la cocorita ha il sonno REM",
+    "en": "Budgerigars have REM sleep too",
+    "es": "El periquito también tiene sueño REM",
+    "fr": "La perruche ondulée a aussi un sommeil paradoxal",
+    "de": "Auch Wellensittiche haben REM-Schlaf"
+   },
+   "text": {
+    "it": "Nella cocorita il sonno REM occupa circa il 26% del sonno totale, una quota simile a quella delle persone.",
+    "en": "In budgerigars, REM sleep makes up about 26% of total sleep, a share similar to that of people.",
+    "es": "En el periquito común, el sueño REM ocupa cerca del 26% del sueño total, una proporción similar a la de las personas.",
+    "fr": "Chez la perruche ondulée, le sommeil paradoxal (REM) occupe environ 26 % du sommeil total, une part semblable à celle des humains.",
+    "de": "Beim Wellensittich macht der REM-Schlaf rund 26 % des gesamten Schlafs aus, ein ähnlicher Anteil wie beim Menschen."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "PLOS Biology",
+    "title": "Budgerigars have complex sleep structure similar to that of mammals",
+    "url": "https://doi.org/10.1371/journal.pbio.3000929",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Canavan SV",
+     "Margoliash D"
+    ],
+    "year": 2020,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2020 Canavan, Margoliash"
+   }
+  },
+  {
+   "id": "LSA-17",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Cocorite al lavoro per il cibo",
+    "en": "Budgerigars working for their food",
+    "es": "Periquitos que trabajan por la comida",
+    "fr": "Des perruches au travail pour manger",
+    "de": "Wellensittiche arbeiten für ihr Futter"
+   },
+   "text": {
+    "it": "Molti animali preferiscono guadagnarsi il cibo con un po’ di fatica invece di prenderlo libero. Nelle cocorite di uno studio solo metà lo faceva con decisione.",
+    "en": "Many animals prefer to earn their food with a little effort rather than take it freely. Of the budgerigars in one study, only half clearly did so.",
+    "es": "Muchos animales prefieren ganarse la comida con un poco de esfuerzo en vez de tomarla sin más. De los periquitos de un estudio, solo la mitad lo hacía claramente.",
+    "fr": "Beaucoup d’animaux préfèrent gagner leur nourriture avec un peu d’effort plutôt que de la prendre librement. Parmi les perruches ondulées d’une étude, seule la moitié le faisait nettement.",
+    "de": "Viele Tiere verdienen sich ihr Futter lieber mit etwas Mühe, als es einfach zu nehmen. Von den Wellensittichen einer Studie tat das nur die Hälfte deutlich."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "Contrafreeloading and its influencing factors in budgerigars (Melopsittacus undulatus): Implications for their feeding and welfare",
+    "url": "https://doi.org/10.1017/awf.2025.15",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Tao Y",
+     "Zhu YT",
+     "Li H",
+     "Zhang QX",
+     "Zhu Y"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2025"
+   }
+  },
+  {
+   "id": "LSA-18",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Con la fame, la via facile",
+    "en": "When hungry, the easy way",
+    "es": "Con hambre, el camino fácil",
+    "fr": "Quand la faim presse, au plus simple",
+    "de": "Bei Hunger der einfache Weg"
+   },
+   "text": {
+    "it": "Le cocorite affamate tendevano a scegliere i contenitori di cibo più facili da aprire.",
+    "en": "Hungry budgerigars tended to choose the food containers that were easiest to open.",
+    "es": "Los periquitos hambrientos tendían a elegir los recipientes de comida más fáciles de abrir.",
+    "fr": "Les perruches ondulées affamées avaient tendance à choisir les récipients de nourriture les plus faciles à ouvrir.",
+    "de": "Hungrige Wellensittiche wählten eher die Futterbehälter, die am leichtesten zu öffnen waren."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "Contrafreeloading and its influencing factors in budgerigars (Melopsittacus undulatus): Implications for their feeding and welfare",
+    "url": "https://doi.org/10.1017/awf.2025.15",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Tao Y",
+     "Zhu YT",
+     "Li H",
+     "Zhang QX",
+     "Zhu Y"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2025"
+   }
+  },
+  {
+   "id": "LSA-19",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il gatto le fa aspettare",
+    "en": "A cat makes them wait",
+    "es": "El gato los hace esperar",
+    "fr": "Le chat les fait attendre",
+    "de": "Eine Katze lässt sie warten"
+   },
+   "text": {
+    "it": "Le cocorite domestiche aspettano di più prima di mangiare se vedono o sentono un gatto, una persona o uno sparviere; i suoni contano più delle immagini.",
+    "en": "Pet budgerigars wait longer before eating if they see or hear a cat, a person or a sparrowhawk; sounds matter more than sights.",
+    "es": "Los periquitos domésticos esperan más antes de comer si ven u oyen a un gato, a una persona o a un gavilán; los sonidos cuentan más que las imágenes.",
+    "fr": "Les perruches ondulées domestiques attendent plus longtemps avant de manger si elles voient ou entendent un chat, une personne ou un épervier ; les sons comptent plus que les images.",
+    "de": "Zahme Wellensittiche warten länger mit dem Fressen, wenn sie eine Katze, einen Menschen oder einen Sperber sehen oder hören; Geräusche zählen dabei mehr als Bilder."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Cognition",
+    "title": "Do domestic budgerigars perceive predation risk?",
+    "url": "https://doi.org/10.1007/s10071-024-01847-9",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Wang C",
+     "Zhao X",
+     "Tao B",
+     "Peng J",
+     "Wang H",
+     "Yu J",
+     "et al."
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2024"
+   }
+  },
+  {
+   "id": "LSA-20",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "La voce umana spaventa meno",
+    "en": "Human voices are less scary",
+    "es": "La voz humana asusta menos",
+    "fr": "La voix humaine fait moins peur",
+    "de": "Menschenstimmen erschrecken weniger"
+   },
+   "text": {
+    "it": "Le cocorite tornano a mangiare prima se sentono voci umane che se sentono i versi di un gatto o di uno sparviere.",
+    "en": "Budgerigars go back to eating sooner when they hear human voices than when they hear the calls of a cat or a sparrowhawk.",
+    "es": "Los periquitos vuelven a comer antes si oyen voces humanas que si oyen los sonidos de un gato o de un gavilán.",
+    "fr": "Les perruches ondulées se remettent à manger plus vite si elles entendent des voix humaines que si elles entendent les cris d’un chat ou d’un épervier.",
+    "de": "Wellensittiche fressen früher weiter, wenn sie Menschenstimmen hören, als wenn sie die Laute einer Katze oder eines Sperbers hören."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Cognition",
+    "title": "Do domestic budgerigars perceive predation risk?",
+    "url": "https://doi.org/10.1007/s10071-024-01847-9",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Wang C",
+     "Zhao X",
+     "Tao B",
+     "Peng J",
+     "Wang H",
+     "Yu J",
+     "et al."
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2024"
+   }
+  },
+  {
+   "id": "LSA-21",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Occhi veloci",
+    "en": "Fast eyes",
+    "es": "Ojos rápidos",
+    "fr": "Des yeux rapides",
+    "de": "Schnelle Augen"
+   },
+   "text": {
+    "it": "Una cocorita ha distinto una luce che sfarfallava fino a 93 volte al secondo. Con una luce media le cocorite vedevano lo sfarfallio meglio delle persone; con una luce debole in modo simile.",
+    "en": "One budgerigar could make out a light flickering up to 93 times a second. In medium light, budgerigars saw the flicker better than people did; in dim light, about the same.",
+    "es": "Un periquito distinguió una luz que parpadeaba hasta 93 veces por segundo. Con una luz media, los periquitos veían el parpadeo mejor que las personas; con una luz débil, de forma parecida.",
+    "fr": "Une perruche ondulée a distingué une lumière qui clignotait jusqu’à 93 fois par seconde. Sous une lumière moyenne, les perruches voyaient le clignotement mieux que les humains ; sous une lumière faible, à peu près aussi bien.",
+    "de": "Ein Wellensittich erkannte ein Licht, das bis zu 93-mal pro Sekunde flackerte. Bei mittlerem Licht sahen Wellensittiche das Flackern besser als Menschen, bei schwachem Licht ähnlich gut."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Journal of Comparative Physiology A",
+    "title": "The flicker fusion frequency of budgerigars (Melopsittacus undulatus) revisited",
+    "url": "https://doi.org/10.1007/s00359-016-1130-z",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Boström JE",
+     "Haller NK",
+     "Dimitrova M",
+     "Ödeen A",
+     "Kelber A"
+    ],
+    "year": 2017,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2016"
+   }
+  },
+  {
+   "id": "LSA-22",
+   "category": "Pesce",
+   "animal": "goldfish",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il pesce rosso conta la strada",
+    "en": "Goldfish keep track of distance",
+    "es": "El pez rojo calcula el camino",
+    "fr": "Le poisson rouge mesure son chemin",
+    "de": "Der Goldfisch schätzt seinen Weg"
+   },
+   "text": {
+    "it": "I pesci rossi sanno stimare quanta strada hanno nuotato, usando come riferimento il disegno dello sfondo che scorre: se il disegno è più fitto, credono di aver nuotato di più.",
+    "en": "Goldfish can estimate how far they have swum, using the pattern of the background passing by as a guide: if the pattern is denser, they think they have swum farther.",
+    "es": "Los peces rojos saben estimar cuánto han nadado, usando como referencia el dibujo del fondo que va pasando: si el dibujo es más denso, creen haber nadado más.",
+    "fr": "Les poissons rouges savent estimer la distance parcourue, en prenant comme repère le motif du fond qui défile : si le motif est plus serré, ils croient avoir nagé plus loin.",
+    "de": "Goldfische können abschätzen, wie weit sie geschwommen sind, und orientieren sich dabei am vorbeiziehenden Muster des Hintergrunds: Ist das Muster dichter, glauben sie, weiter geschwommen zu sein."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Proceedings of the Royal Society B",
+    "title": "Distance estimation in the goldfish (Carassius auratus)",
+    "url": "https://doi.org/10.1098/rspb.2022.1220",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Sibeaux A",
+     "Karlsson C",
+     "Newport C",
+     "Burt de Perera T"
+    ],
+    "year": 2022,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2022 The Authors."
+   }
+  },
+  {
+   "id": "LSA-23",
+   "category": "Pesce",
+   "animal": "zebrafish",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Piante e rocce, meglio del vuoto",
+    "en": "Plants and rocks beat an empty tank",
+    "es": "Plantas y rocas, mejor que el vacío",
+    "fr": "Des plantes et des roches plutôt que le vide",
+    "de": "Pflanzen und Steine statt Leere"
+   },
+   "text": {
+    "it": "Nei test, i danio zebra passavano più tempo nella metà della vasca con piante vere o con l’immagine di rocce che in quella bianca e spoglia.",
+    "en": "In tests, zebrafish spent more time in the half of the tank with real plants or a picture of rocks than in the bare white half.",
+    "es": "En las pruebas, los peces cebra pasaban más tiempo en la mitad del acuario con plantas reales o con la imagen de rocas que en la mitad blanca y vacía.",
+    "fr": "Lors des tests, les poissons-zèbres passaient plus de temps dans la moitié du bac avec de vraies plantes ou l’image de roches que dans la moitié blanche et nue.",
+    "de": "In den Tests verbrachten Zebrabärblinge mehr Zeit in der Beckenhälfte mit echten Pflanzen oder dem Bild von Steinen als in der weißen, kahlen Hälfte."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Biology Letters",
+    "title": "Zebrafish prefer naturalistic stimuli in a binary choice task",
+    "url": "https://doi.org/10.1098/rsbl.2026.0285",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Tsang B",
+     "Ge MPX",
+     "Gerlai R"
+    ],
+    "year": 2026,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2026 The Authors."
+   }
+  },
+  {
+   "id": "LSA-24",
+   "category": "Altro",
+   "animal": "horse",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Come vede il cavallo",
+    "en": "How a horse sees",
+    "es": "Cómo ve el caballo",
+    "fr": "Comment voit le cheval",
+    "de": "Wie das Pferd sieht"
+   },
+   "text": {
+    "it": "Il cavallo vede anche con poca luce, distingue i colori e coglie i dettagli, ma è molto sensibile a forme e movimenti che non conosce.",
+    "en": "A horse can see in dim light, tell colours apart and pick out details, but it is very sensitive to shapes and movements it does not know.",
+    "es": "El caballo ve también con poca luz, distingue los colores y capta los detalles, pero es muy sensible a las formas y los movimientos que no conoce.",
+    "fr": "Le cheval voit même avec peu de lumière, distingue les couleurs et perçoit les détails, mais il est très sensible aux formes et aux mouvements qu’il ne connaît pas.",
+    "de": "Das Pferd sieht auch bei wenig Licht, unterscheidet Farben und erkennt Einzelheiten, reagiert aber sehr empfindlich auf Formen und Bewegungen, die es nicht kennt."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Frontiers in Veterinary Science",
+    "title": "Horse vision through two lenses: Tinbergen's Four Questions and the Five Domains",
+    "url": "https://doi.org/10.3389/fvets.2025.1647911",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Roth LSV",
+     "McGreevy P"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "Copyright © 2025 Roth and McGreevy."
+   }
+  },
+  {
+   "id": "LSA-25",
+   "category": "Altro",
+   "animal": "horse",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "I punti ciechi del cavallo",
+    "en": "A horse’s blind spots",
+    "es": "Los puntos ciegos del caballo",
+    "fr": "Les angles morts du cheval",
+    "de": "Die toten Winkel des Pferdes"
+   },
+   "text": {
+    "it": "Il cavallo ha pochi punti ciechi: sono le zone che il suo stesso corpo gli nasconde, dietro di sé e subito davanti alla fronte.",
+    "en": "A horse has few blind spots: they are the areas its own body hides from it, behind it and just in front of its forehead.",
+    "es": "El caballo tiene pocos puntos ciegos: son las zonas que su propio cuerpo le oculta, detrás de él y justo delante de la frente.",
+    "fr": "Le cheval a peu d’angles morts : ce sont les zones que son propre corps lui cache, derrière lui et juste devant son front.",
+    "de": "Das Pferd hat nur wenige tote Winkel: Es sind die Bereiche, die sein eigener Körper verdeckt, hinter ihm und direkt vor der Stirn."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Frontiers in Veterinary Science",
+    "title": "Horse vision through two lenses: Tinbergen's Four Questions and the Five Domains",
+    "url": "https://doi.org/10.3389/fvets.2025.1647911",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Roth LSV",
+     "McGreevy P"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "Copyright © 2025 Roth and McGreevy."
+   }
+  },
+  {
+   "id": "LSA-26",
+   "category": "Altro",
+   "animal": "horse",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il cavallo capisce i gesti",
+    "en": "Horses understand gestures",
+    "es": "El caballo entiende los gestos",
+    "fr": "Le cheval comprend les gestes",
+    "de": "Das Pferd versteht Gesten"
+   },
+   "text": {
+    "it": "I cavalli domestici sanno capire i gesti della mano di una persona: in uno studio seguivano il dito che indicava il secchio con il cibo.",
+    "en": "Domestic horses can understand a person’s hand gestures: in one study they followed the finger pointing at the bucket with food.",
+    "es": "Los caballos domésticos saben entender los gestos de la mano de una persona: en un estudio seguían el dedo que señalaba el cubo con comida.",
+    "fr": "Les chevaux domestiques savent comprendre les gestes de la main d’une personne : dans une étude, ils suivaient le doigt qui montrait le seau de nourriture.",
+    "de": "Hauspferde können Handgesten von Menschen verstehen: In einer Studie folgten sie dem Finger, der auf den Eimer mit Futter zeigte."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Nay to Prey: Challenging the View of Horses as a \"Prey\" Species",
+    "url": "https://doi.org/10.3390/ani15050641",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Steklis NG",
+     "Peñaherrera-Aguirre M",
+     "Steklis HD"
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025 by the authors."
+   }
+  },
+  {
+   "id": "LSA-27",
+   "category": "Altro",
+   "animal": "donkey",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Pascoli vari, asini più sereni",
+    "en": "Varied pasture, happier donkeys",
+    "es": "Pastos variados, asnos más serenos",
+    "fr": "Pâturages variés, ânes plus sereins",
+    "de": "Abwechslungsreiche Weiden, zufriedenere Esel"
+   },
+   "text": {
+    "it": "Nei branchi di asini di uno studio, i pascoli più vari si sono associati a stati emotivi più positivi: l’erba alta a branchi più calmi, arbusti e alberi a comportamenti più vivaci.",
+    "en": "In the donkey herds of one study, more varied pastures went together with more positive emotional states: tall grass with calmer herds, shrubs and trees with livelier behaviour.",
+    "es": "En los rebaños de asnos de un estudio, los pastos más variados se asociaron a estados emocionales más positivos: la hierba alta, a rebaños más tranquilos; los arbustos y árboles, a comportamientos más vivaces.",
+    "fr": "Dans les troupeaux d’ânes d’une étude, les pâturages plus variés allaient de pair avec des états émotionnels plus positifs : l’herbe haute avec des troupeaux plus calmes, les arbustes et les arbres avec des comportements plus vifs.",
+    "de": "Bei den Eselherden einer Studie gingen abwechslungsreichere Weiden mit positiveren Gefühlszuständen einher: hohes Gras mit ruhigeren Herden, Sträucher und Bäume mit lebhafterem Verhalten."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Pasture Heterogeneity Improves Donkey Welfare: Effects of Structural Variation, Species Diversity, and Sward Height on Herd Emotional States",
+    "url": "https://doi.org/10.3390/ani15233421",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Fitts J",
+     "Kubasiewicz LM",
+     "Norris SL",
+     "Worth S",
+     "Watson T",
+     "Angell RL",
+     "et al."
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025 by the authors."
+   }
+  },
+  {
+   "id": "LSA-28",
+   "category": "Uccello",
+   "animal": "canary",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il canarino e il seme di girasole",
+    "en": "The canary and the sunflower seed",
+    "es": "El canario y la pipa de girasol",
+    "fr": "Le canari et la graine de tournesol",
+    "de": "Der Kanarienvogel und der Sonnenblumenkern"
+   },
+   "text": {
+    "it": "I canarini adulti mangiano molti tipi di semi ma evitano quelli grandi, come i semi di girasole. In uno studio, i maschi hanno imparato a sgusciarli più facilmente delle femmine.",
+    "en": "Adult canaries eat many kinds of seeds but avoid large ones, such as sunflower seeds. In one study, males learned to open them more easily than females.",
+    "es": "Los canarios adultos comen muchos tipos de semillas pero evitan las grandes, como las pipas de girasol. En un estudio, los machos aprendieron a pelarlas con más facilidad que las hembras.",
+    "fr": "Les canaris adultes mangent de nombreuses graines mais évitent les grosses, comme celles de tournesol. Dans une étude, les mâles ont appris à les décortiquer plus facilement que les femelles.",
+    "de": "Erwachsene Kanarienvögel fressen viele Arten von Samen, meiden aber große wie Sonnenblumenkerne. In einer Studie lernten die Männchen leichter als die Weibchen, sie zu schälen."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "PLOS ONE",
+    "title": "Innovative Individuals Are Not Always the Best Demonstrators: Feeding Innovation and Social Transmission in Serinus canaria",
+    "url": "https://doi.org/10.1371/journal.pone.0008841",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Cadieu N",
+     "Fruchard S",
+     "Cadieu JC"
+    ],
+    "year": 2010,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "Cadieu et al."
+   }
+  },
+  {
+   "id": "LSA-29",
+   "category": "Uccello",
+   "animal": "canary",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Canarini: imparare guardando gli altri",
+    "en": "Canaries: learning by watching others",
+    "es": "Canarios: aprender mirando a los demás",
+    "fr": "Canaris : apprendre en regardant les autres",
+    "de": "Kanarienvögel: Lernen durch Zuschauen"
+   },
+   "text": {
+    "it": "Nei canarini, l’abitudine di mangiare un cibo nuovo passava dal maschio alla femmina quando stavano insieme; fra due maschi no, perché litigavano.",
+    "en": "In canaries, the habit of eating a new food passed from male to female when they were together; between two males it did not, because they fought.",
+    "es": "En los canarios, la costumbre de comer un alimento nuevo pasaba del macho a la hembra cuando estaban juntos; entre dos machos no, porque se peleaban.",
+    "fr": "Chez les canaris, l’habitude de manger un aliment nouveau passait du mâle à la femelle quand ils étaient ensemble ; entre deux mâles non, car ils se disputaient.",
+    "de": "Bei Kanarienvögeln ging die Gewohnheit, ein neues Futter zu fressen, vom Männchen auf das Weibchen über, wenn sie zusammen waren; zwischen zwei Männchen nicht, weil sie sich stritten."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "PLOS ONE",
+    "title": "Innovative Individuals Are Not Always the Best Demonstrators: Feeding Innovation and Social Transmission in Serinus canaria",
+    "url": "https://doi.org/10.1371/journal.pone.0008841",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Cadieu N",
+     "Fruchard S",
+     "Cadieu JC"
+    ],
+    "year": 2010,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "Cadieu et al."
+   }
+  },
+  {
+   "id": "LSA-30",
+   "category": "Piccoli mammiferi",
+   "animal": "syrian_hamster",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il criceto «ottimista»",
+    "en": "The “optimistic” hamster",
+    "es": "El hámster «optimista»",
+    "fr": "Le hamster « optimiste »",
+    "de": "Der „optimistische“ Hamster"
+   },
+   "text": {
+    "it": "Con la gabbia arricchita, i criceti siriani si avvicinavano più spesso a segnali ambigui che con la gabbia spoglia: negli studi sul benessere è un segno di umore più positivo.",
+    "en": "With an enriched cage, Syrian hamsters approached ambiguous signals more often than with a bare one: in welfare studies, this is a sign of a more positive mood.",
+    "es": "Con la jaula enriquecida, los hámsteres sirios se acercaban a señales ambiguas más a menudo que con la jaula vacía: en los estudios de bienestar es una señal de un ánimo más positivo.",
+    "fr": "Avec une cage enrichie, les hamsters dorés s’approchaient plus souvent de signaux ambigus qu’avec une cage nue : dans les études sur le bien-être, c’est le signe d’une humeur plus positive.",
+    "de": "Mit angereichertem Käfig näherten sich Goldhamster mehrdeutigen Signalen häufiger als mit kahlem Käfig: In Studien zum Wohlbefinden gilt das als Zeichen einer positiveren Stimmung."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Royal Society Open Science",
+    "title": "Happy hamsters? Enrichment induces positive judgement bias for mildly (but not truly) ambiguous cues to reward and punishment in Mesocricetus auratus",
+    "url": "https://doi.org/10.1098/rsos.140399",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Bethell EJ",
+     "Koyama NF"
+    ],
+    "year": 2015,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2015 The Authors."
+   }
+  },
+  {
+   "id": "LSA-31",
+   "category": "Rettili e anfibi",
+   "animal": "axolotl",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "L’axolotl mangia aspirando",
+    "en": "The axolotl eats by suction",
+    "es": "El ajolote come por succión",
+    "fr": "L’axolotl mange par aspiration",
+    "de": "Der Axolotl frisst durch Ansaugen"
+   },
+   "text": {
+    "it": "L’axolotl cattura il cibo aspirandolo con la bocca; negli animali più grandi i movimenti per aspirare sono nel complesso più rapidi.",
+    "en": "The axolotl catches its food by sucking it into its mouth; in larger animals the suction movements are faster overall.",
+    "es": "El ajolote captura la comida succionándola con la boca; en los animales más grandes, los movimientos de succión son en general más rápidos.",
+    "fr": "L’axolotl attrape sa nourriture en l’aspirant avec la bouche ; chez les animaux plus grands, les mouvements d’aspiration sont dans l’ensemble plus rapides.",
+    "de": "Der Axolotl fängt sein Futter, indem er es ins Maul saugt; bei größeren Tieren sind die Saugbewegungen insgesamt schneller."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Biology Open",
+    "title": "The impact of size and ontogeny on suction feeding kinematics in the axolotl (Ambystoma mexicanum)",
+    "url": "https://doi.org/10.1242/bio.061860",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Toussaint-Lardé I",
+     "Louppe V",
+     "Sanchez-Garrido F",
+     "Taillades M",
+     "Amine R",
+     "Mandica M",
+     "et al."
+    ],
+    "year": 2025,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2025. Published by The Company of Biologists"
+   }
+  },
+  {
+   "id": "LSA-32",
+   "category": "Rettili e anfibi",
+   "animal": "water_turtle",
+   "route": "open",
+   "owners_only": true,
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Tartarughe che contano",
+    "en": "Turtles that count",
+    "es": "Tortugas que cuentan",
+    "fr": "Des tortues qui comptent",
+    "de": "Schildkröten, die zählen"
+   },
+   "text": {
+    "it": "Le tartarughe d’acqua dolce sanno distinguere quantità molto vicine: in uno studio anche 9 contro 10.",
+    "en": "Freshwater turtles can tell very similar quantities apart: in one study, even 9 from 10.",
+    "es": "Las tortugas de agua dulce saben distinguir cantidades muy parecidas: en un estudio, incluso 9 de 10.",
+    "fr": "Les tortues d’eau douce savent distinguer des quantités très proches : dans une étude, même 9 et 10.",
+    "de": "Wasserschildkröten können sehr ähnliche Mengen unterscheiden: in einer Studie sogar 9 von 10."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Cognition",
+    "title": "Trained quantity discrimination in the invasive red-eared slider and a comparison with the native stripe-necked turtle",
+    "url": "https://doi.org/10.1007/s10071-024-01850-0",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Lin FC",
+     "Shaner PL",
+     "Hsieh MY",
+     "Whiting MJ",
+     "Lin SM"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2024, corrected publication 2024"
+   }
+  },
+  {
+   "id": "LSA-33",
+   "category": "Uccello",
+   "animal": "cockatiel",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Calopsite e musica",
+    "en": "Cockatiels and music",
+    "es": "Las ninfas y la música",
+    "fr": "Les calopsittes et la musique",
+    "de": "Nymphensittiche und Musik"
+   },
+   "text": {
+    "it": "In uno studio, alcune calopsite hanno imparato a usare uno schermo tattile per scegliere la musica e hanno mostrato preferenze personali fra rock and roll e musica calma.",
+    "en": "In one study, some cockatiels learned to use a touchscreen to choose music and showed personal preferences between rock and roll and calm music.",
+    "es": "En un estudio, algunas ninfas aprendieron a usar una pantalla táctil para elegir la música y mostraron preferencias personales entre el rock and roll y la música tranquila.",
+    "fr": "Dans une étude, certaines calopsittes ont appris à utiliser un écran tactile pour choisir la musique et ont montré des préférences personnelles entre rock and roll et musique calme.",
+    "de": "In einer Studie lernten einige Nymphensittiche, mit einem Touchscreen Musik auszuwählen, und zeigten persönliche Vorlieben zwischen Rock and Roll und ruhiger Musik."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Do Cockatiels Choose Their Favourite Tunes? Use of Touchscreen for Animal Welfare Enhancement and Insights into Musical Preferences",
+    "url": "https://doi.org/10.3390/ani14243609",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Le Covec M",
+     "Di Stasi R",
+     "Aimé C",
+     "Bouet L",
+     "Watanabe S",
+     "Bovet D"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2024 by the authors."
+   }
+  },
+  {
+   "id": "LSA-34",
+   "category": "Uccello",
+   "animal": "cockatiel",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Cantare all’unisono",
+    "en": "Singing in unison",
+    "es": "Cantar al unísono",
+    "fr": "Chanter à l’unisson",
+    "de": "Im Gleichklang singen"
+   },
+   "text": {
+    "it": "In uno studio, tre calopsite allevate a mano hanno sentito una melodia fischiata da una persona; due la cantavano quasi perfettamente insieme al fischio.",
+    "en": "In one study, three hand-raised cockatiels heard a melody whistled by a person; two sang it almost perfectly in time with the whistling.",
+    "es": "En un estudio, tres ninfas criadas a mano oyeron una melodía silbada por una persona; dos la cantaban casi perfectamente a la vez que el silbido.",
+    "fr": "Dans une étude, trois calopsittes élevées à la main ont entendu une mélodie sifflée par une personne ; deux la chantaient presque parfaitement en même temps que le sifflement.",
+    "de": "In einer Studie hörten drei von Hand aufgezogene Nymphensittiche eine von einem Menschen gepfiffene Melodie; zwei sangen sie fast genau gleichzeitig mit."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "PLOS ONE",
+    "title": "Cockatiels sing human music in synchrony with a playback of the melody",
+    "url": "https://doi.org/10.1371/journal.pone.0256613",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Seki Y"
+    ],
+    "year": 2021,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2021 Yoshimasa Seki"
+   }
+  },
+  {
+   "id": "LSA-35",
+   "category": "Uccello",
+   "animal": "cockatiel",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il grido del compagno",
+    "en": "A partner’s cry",
+    "es": "El grito de la pareja",
+    "fr": "Le cri du partenaire",
+    "de": "Der Ruf des Partners"
+   },
+   "text": {
+    "it": "Le calopsite diventano più attente e attive quando sentono il grido d’allarme di un altro uccello, soprattutto se è il loro compagno di coppia.",
+    "en": "Cockatiels become more attentive and active when they hear another bird’s distress call, especially if it is their partner.",
+    "es": "Las ninfas se vuelven más atentas y activas cuando oyen el grito de alarma de otra ave, sobre todo si es su pareja.",
+    "fr": "Les calopsittes deviennent plus attentives et plus actives quand elles entendent le cri de détresse d’un autre oiseau, surtout s’il s’agit de leur partenaire.",
+    "de": "Nymphensittiche werden aufmerksamer und aktiver, wenn sie den Notruf eines anderen Vogels hören, vor allem wenn es ihr Partner ist."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "PLOS ONE",
+    "title": "Emotional responses to conspecific distress calls are modulated by affiliation in cockatiels (Nymphicus hollandicus)",
+    "url": "https://doi.org/10.1371/journal.pone.0205314",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Liévin-Bazin A",
+     "Pineaux M",
+     "Clerc O",
+     "Gahr M",
+     "von Bayern AMP",
+     "Bovet D"
+    ],
+    "year": 2018,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2018 Liévin-Bazin et al"
+   }
+  },
+  {
+   "id": "LSA-36",
+   "category": "Uccello",
+   "animal": "lovebird",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Testa velocissima in volo",
+    "en": "A lightning-fast head in flight",
+    "es": "Una cabeza velocísima en vuelo",
+    "fr": "Une tête ultrarapide en vol",
+    "de": "Blitzschneller Kopf im Flug"
+   },
+   "text": {
+    "it": "Quando vira in volo, l’inseparabile gira la testa a scatti velocissimi, fino a 2700 gradi al secondo, rapido come un insetto.",
+    "en": "When it turns in flight, a lovebird moves its head in very fast jerks, up to 2,700 degrees per second, as quick as an insect.",
+    "es": "Cuando gira en vuelo, el inseparable mueve la cabeza a sacudidas velocísimas, de hasta 2700 grados por segundo, tan rápido como un insecto.",
+    "fr": "Quand il vire en vol, l’inséparable tourne la tête par à-coups très rapides, jusqu’à 2700 degrés par seconde, aussi vite qu’un insecte.",
+    "de": "Beim Wenden im Flug dreht der Unzertrennliche den Kopf ruckartig und sehr schnell, bis zu 2700 Grad pro Sekunde, so schnell wie ein Insekt."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "PLOS ONE",
+    "title": "How Lovebirds Maneuver Rapidly Using Super-Fast Head Saccades and Image Feature Stabilization",
+    "url": "https://doi.org/10.1371/journal.pone.0129287",
+    "read_on": "2026-12-25",
+    "authors": [
+     "Kress D",
+     "van Bokhorst E",
+     "Lentink D"
+    ],
+    "year": 2015,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2015 Kress et al"
    }
   }
  ]

@@ -155,9 +155,34 @@ const _parrots = [
   'agapornis', 'amazzone', 'ara', 'cacatua', 'calopsite', 'cocorita', 'conuro', 'eclectus',
   'inseparabile', 'lorichetto', 'pappagallo', 'parrocchetto', //
 ];
-const _budgies = ['cocorita', 'pappagallino ondulato'];
 const _waterTurtles = ['testuggine palustre', 'tartaruga'];
 const _shelled = ['testuggine', 'tartaruga'];
+
+/// The animals told from the others of their category by the start of their name alone.
+const _byName = <String, (String, List<String>)>{
+  'budgie': ('Uccello', ['cocorita', 'pappagallino ondulato']),
+  'cockatiel': ('Uccello', ['calopsite']),
+  'lovebird': ('Uccello', ['inseparabile', 'agapornis']),
+  'canary': ('Uccello', ['canarino']),
+  'betta': ('Pesce', ['betta', 'pesce combattente']),
+  'goldfish': ('Pesce', ['pesce rosso']),
+  'zebrafish': ('Pesce', ['danio zebra', 'pesce zebra']),
+  'horse': ('Altro', ['cavallo', 'pony']),
+  'donkey': ('Altro', ['asino']),
+  'guinea_pig': ('Piccoli mammiferi', ['cavia']),
+  'ferret': ('Piccoli mammiferi', ['furetto']),
+  'chinchilla': ('Piccoli mammiferi', ['chinchilla', 'cincilla']),
+  'syrian_hamster': ('Piccoli mammiferi', ['criceto siriano', 'criceto dorato']),
+  'bearded_dragon': ('Rettili e anfibi', ['drago barbuto']),
+  'bearded_dragon_hermann': ('Rettili e anfibi', ['drago barbuto', 'testuggine di hermann']),
+  'hermann_tortoise': ('Rettili e anfibi', ['testuggine di hermann']),
+  'red_footed_tortoise': ('Rettili e anfibi', ['testuggine dai piedi rossi']),
+  'blue_tongue_skink': ('Rettili e anfibi', ['scinco dalla lingua blu']),
+  'leopard_gecko': ('Rettili e anfibi', ['gecko leopardino', 'geco leopardino']),
+  'corn_snake': ('Rettili e anfibi', ['serpente del mais', 'serpente del grano']),
+  'hognose_snake': ('Rettili e anfibi', ['serpente hognose', 'hognose', 'heterodon']),
+  'axolotl': ('Rettili e anfibi', ['axolotl']),
+};
 
 /// Whole words at the start: «Ara militare» is an «ara», «Aratinga» is not.
 bool _begins(String name, List<String> words) => words.any(
@@ -168,6 +193,9 @@ bool _begins(String name, List<String> words) => words.any(
 
 /// Whether a card on [animal] is true of an animal of that species ([name] is folded).
 bool _isAbout(String animal, String species, String name) {
+  if (_byName[animal] case (final category, final names)?) {
+    return species == category && _begins(name, names);
+  }
   final kind = petKindOf(species, name);
   return switch (animal) {
     'dog' => kind == PetKind.dog,
@@ -175,15 +203,9 @@ bool _isAbout(String animal, String species, String name) {
     'rabbit' => kind == PetKind.rabbit,
     'rabbit_guinea_pig' => kind == PetKind.rabbit || _begins(name, const ['cavia']),
     'parrot' => species == 'Uccello' && _begins(name, _parrots),
-    'budgie' => species == 'Uccello' && _begins(name, _budgies),
-    'betta' => species == 'Pesce' && _begins(name, const ['betta', 'pesce combattente']),
-    'horse' => species == 'Altro' && _begins(name, const ['cavallo', 'pony']),
     'reptile' => kind == PetKind.reptile,
     'terrarium_reptile' => kind == PetKind.reptile && !_begins(name, _shelled),
     'water_turtle' => species == 'Rettili e anfibi' && _begins(name, _waterTurtles),
-    'bearded_dragon' => species == 'Rettili e anfibi' && _begins(name, const ['drago barbuto']),
-    'blue_tongue_skink' =>
-      species == 'Rettili e anfibi' && _begins(name, const ['scinco dalla lingua blu']),
     _ => false,
   };
 }

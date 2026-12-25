@@ -21,6 +21,7 @@ import 'package:vet_app_mobile/features/pet_news/presentation/widgets/did_you_kn
 import 'package:vet_app_mobile/features/pet_news/presentation/widgets/pet_news_card.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_species_breeds.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 import '../design_system/real_fonts.dart';
@@ -328,25 +329,38 @@ void main() {
         };
 
     for (final (species, breed, expected) in [
-      ('Rettili e anfibi', 'Gecko leopardino', {'reptile', 'terrarium_reptile'}),
+      ('Rettili e anfibi', 'Gecko leopardino', {'reptile', 'terrarium_reptile', 'leopard_gecko'}),
+      ('Rettili e anfibi', 'Gecko crestato', {'reptile', 'terrarium_reptile'}),
+      ('Rettili e anfibi', 'Serpente del mais', {'reptile', 'terrarium_reptile', 'corn_snake'}),
       ('Rettili e anfibi', 'Drago barbuto (Pogona vitticeps)',
-          {'reptile', 'terrarium_reptile', 'bearded_dragon'}),
+          {'reptile', 'terrarium_reptile', 'bearded_dragon', 'bearded_dragon_hermann'}),
       ('Rettili e anfibi', 'Scinco dalla lingua blu (Tiliqua scincoides)',
           {'reptile', 'terrarium_reptile', 'blue_tongue_skink'}),
-      ('Rettili e anfibi', 'Testuggine di Hermann (Testudo hermanni)', {'reptile'}),
+      ('Rettili e anfibi', 'Testuggine di Hermann (Testudo hermanni)',
+          {'reptile', 'hermann_tortoise', 'bearded_dragon_hermann'}),
+      ('Rettili e anfibi', 'Testuggine dai piedi rossi (Chelonoidis carbonarius)',
+          {'reptile', 'red_footed_tortoise'}),
       ('Rettili e anfibi', 'Tartaruga dipinta (Chrysemys picta)', {'reptile', 'water_turtle'}),
       ('Rettili e anfibi', 'Testuggine palustre', {'reptile', 'water_turtle'}),
-      ('Rettili e anfibi', 'Axolotl', <String>{}),
+      ('Rettili e anfibi', 'Axolotl', {'axolotl'}),
       ('Rettili e anfibi', 'Altro anfibio', <String>{}),
       ('Uccello', 'Cocorita (Melopsittacus undulatus)', {'parrot', 'budgie'}),
       ('Uccello', 'Pappagallo cenerino', {'parrot'}),
       ('Uccello', 'Ara', {'parrot'}),
-      ('Uccello', 'Canarino', <String>{}),
+      ('Uccello', 'Canarino Gloster', {'canary'}),
+      ('Uccello', 'Calopsite (Nymphicus hollandicus)', {'parrot', 'cockatiel'}),
+      ('Uccello', 'Agapornis (inseparabile)', {'parrot', 'lovebird'}),
+      ('Uccello', 'Fringuello', <String>{}),
       ('Piccoli mammiferi', 'Coniglio nano', {'rabbit', 'rabbit_guinea_pig'}),
-      ('Piccoli mammiferi', 'Cavia peruviana (pelo lungo)', {'rabbit_guinea_pig'}),
-      ('Piccoli mammiferi', 'Furetto (Mustela putorius furo)', <String>{}),
+      ('Piccoli mammiferi', 'Cavia peruviana (pelo lungo)', {'rabbit_guinea_pig', 'guinea_pig'}),
+      ('Piccoli mammiferi', 'Coniglio cincillà (razza)', {'rabbit', 'rabbit_guinea_pig'}),
+      ('Piccoli mammiferi', 'Chinchilla', {'chinchilla'}),
+      ('Piccoli mammiferi', 'Criceto siriano (Mesocricetus auratus)', {'syrian_hamster'}),
+      ('Piccoli mammiferi', 'Criceto cinese', <String>{}),
+      ('Piccoli mammiferi', 'Furetto (Mustela putorius furo)', {'ferret'}),
       ('Altro', 'Cavallo', {'horse'}),
-      ('Altro', 'Asino', <String>{}),
+      ('Altro', 'Asino', {'donkey'}),
+      ('Altro', 'Alpaca (Vicugna pacos)', <String>{}),
       ('Cane', '', {'dog'}),
       ('Gatto', 'Siamese', {'cat'}),
     ]) {
@@ -362,8 +376,26 @@ void main() {
     });
 
     test('species not said: all of the category, never those only for who has the animal', () {
-      expect(animals(_pet('Rettili e anfibi', 'Altro rettile')),
-          {'reptile', 'terrarium_reptile', 'bearded_dragon', 'blue_tongue_skink'});
+      expect(animals(_pet('Rettili e anfibi', 'Altro rettile')), {
+        for (final card in cards)
+          if (card.category == 'Rettili e anfibi' && !card.ownersOnly) card.animal,
+      });
+      expect(cards.where((card) => card.animal == 'water_turtle').every((card) => card.ownersOnly),
+          isTrue);
+    });
+
+    test('every card reaches an animal one can choose in the app', () {
+      final reached = {
+        for (final category in allPetNewsCategories)
+          for (final breed in ['', ...?otherSpeciesBreedOptions(category)])
+            for (final card in didYouKnowFor(
+              cards: cards,
+              pets: [_pet(category, breed.isEmpty ? 'Altro anfibio' : breed)],
+              category: category,
+            ))
+              card.id,
+      };
+      expect({for (final card in cards) if (!reached.contains(card.id)) card.id}, isEmpty);
     });
 
     test('a card is always presented with the animal it speaks of', () {
