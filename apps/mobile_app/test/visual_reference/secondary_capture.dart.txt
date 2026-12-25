@@ -61,6 +61,7 @@ import 'package:vet_app_mobile/features/events/presentation/pages/events_page.da
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
 import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/dog_walks/domain/photo_walk_match.dart';
 import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
 import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
 import 'package:vet_app_mobile/features/monitoring/domain/body_condition.dart';
@@ -723,7 +724,8 @@ void main(){
         ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null),
         ('habitat',()=>PetDetailPage(pet:tank),1),
         ('timeline',()=>PetGalleryPage(pet:photoPet),null),
-        ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null),
+        ('photo',()=>PetPhotoViewerPage(storagePath:photoPath,entry:PetPhotoEntry(id:'qa-photo-detail',petId:nina.id,storagePath:photoPath,createdAt:walkStart,takenAt:walkStart,isProfile:false),petName:nina.name,caption:walkPhotoLabel(walk)),null), // roberto-only
+        ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null), // francesco-only
         ('legal',()=>LegalTextPage(consentKey:AccountConsentKeys.privacyPolicy,title:appL10n.settingsPrivacyPolicyFullTitle,loadText:(_)async=>_legalFixture),null),
         ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
@@ -930,6 +932,7 @@ void main(){
       if (id == 'photo') {
         expect(find.byType(PetPhotoViewerPage),findsOneWidget);
         expect(find.descendant(of:find.byType(PetPhotoViewerPage),matching:find.byType(Image)),findsOneWidget);
+        if(prefix=='light') expect(find.text(nina.name),findsOneWidget);
       }
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
