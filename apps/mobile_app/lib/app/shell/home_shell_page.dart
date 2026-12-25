@@ -46,6 +46,9 @@ class HomeShellPage extends StatefulWidget {
 }
 
 class _HomeShellPageState extends State<HomeShellPage> {
+  /// From here up the sections are in a rail at the side, not in the bar below.
+  static const _railWidth = 900.0;
+
   late int _currentIndex = widget.initialIndex;
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
@@ -354,7 +357,12 @@ class _HomeShellPageState extends State<HomeShellPage> {
               // reproduced by Collaudo, 14 Dec).
               child: MediaQuery(
                 data: MediaQuery.of(context)
-                    .removePadding(removeTop: true)
+                    // The room of the phone's own bar (gestures or buttons) is already in
+                    // ours below: left here, the pages lost it twice, an empty band above
+                    // the bar. On a wide window there is no bar below, and it stays.
+                    .removePadding(
+                        removeTop: true,
+                        removeBottom: MediaQuery.sizeOf(context).width < _railWidth)
                     .removeViewInsets(removeBottom: true),
                 child: SafeArea(
                   child: Column(
@@ -370,7 +378,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         ),
         bottomNavigationBar: LayoutBuilder(
           builder: (context, constraints) {
-            if (constraints.maxWidth >= 900) {
+            if (constraints.maxWidth >= _railWidth) {
               return const SizedBox.shrink();
             }
 
@@ -389,7 +397,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Widget _buildTabsArea(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < 900;
+        final isCompact = constraints.maxWidth < _railWidth;
         final isExtendedRail = constraints.maxWidth >= 1240;
 
         if (isCompact) {
