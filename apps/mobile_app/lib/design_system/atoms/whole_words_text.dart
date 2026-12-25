@@ -2,6 +2,55 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+/// The width of the longest word of [texts], as [style] shows them here.
+double widestWord(BuildContext context, Iterable<String> texts, TextStyle style) {
+  final whole = DefaultTextStyle.of(context).style.merge(style);
+  return texts
+      .expand((text) => text.split(RegExp(r'\s+')))
+      .map((word) => TextPainter.computeWidth(
+            text: TextSpan(text: word, style: whole),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            maxLines: 1,
+          ))
+      .fold<double>(0, math.max);
+}
+
+/// Chooses between two layouts by the words: [builder] is told whether every word
+/// of [texts] fits whole in [room], given the width there is. Large text, a narrow
+/// phone and a longer language all count, with no threshold to guess.
+class WordsFitBuilder extends StatelessWidget {
+  const WordsFitBuilder({
+    super.key,
+    required this.texts,
+    required this.room,
+    required this.builder,
+  });
+
+  final List<(String text, TextStyle style)> texts;
+
+  /// The width left to a word when the whole is as wide as given.
+  final double Function(double width) room;
+  final Widget Function(BuildContext context, bool fits) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    // The words are measured: again when the app's own font arrives.
+    return ListenableBuilder(
+      listenable: PaintingBinding.instance.systemFonts,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          final available = room(constraints.maxWidth);
+          return builder(
+            context,
+            texts.every((entry) => widestWord(context, [entry.$1], entry.$2) <= available),
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// A title with no word cut in two: when the longest does not fit on a line, the
 /// text gets as much smaller as it needs, and no more (never under [_smallest]).
 class WholeWordsText extends StatelessWidget {
@@ -21,16 +70,7 @@ class WholeWordsText extends StatelessWidget {
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
           final scaler = MediaQuery.textScalerOf(context);
-          final whole = DefaultTextStyle.of(context).style.merge(style);
-          final widest = text
-              .split(RegExp(r'\s+'))
-              .map((word) => TextPainter.computeWidth(
-                    text: TextSpan(text: word, style: whole),
-                    textDirection: Directionality.of(context),
-                    textScaler: scaler,
-                    maxLines: 1,
-                  ))
-              .fold<double>(0, math.max);
+          final widest = widestWord(context, [text], style);
           final fits = widest <= constraints.maxWidth;
           final size = style.fontSize!;
           return Text(
