@@ -10,6 +10,7 @@ import 'package:vet_app_mobile/design_system/island/island_landscape.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_header_band.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_collapsing_header.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 
@@ -157,13 +158,6 @@ void main() {
           PageHeader(title: l10n.firstRunWelcomeTitle, showBack: false, ground: HeaderGround.island),
           const PageHeader(
             title: 'Massimiliano',
-            subtitle: 'Gatto · Europeo',
-            showBack: true,
-            ground: HeaderGround.island,
-            portrait: SizedBox(),
-          ),
-          const PageHeader(
-            title: 'Massimiliano',
             subtitle: 'massimiliano@example.com',
             root: true,
             showBack: false,
@@ -192,6 +186,27 @@ void main() {
               _linesOn(tester.renderObject<RenderBox>(find.byType(IslandLandscape))),
               'header «${header.title}», $where');
         }
+      });
+
+      testWidgets('header of an animal, open, $where', (tester) async {
+        use(tester);
+        await tester.pumpWidget(app(Scaffold(
+          body: CustomScrollView(slivers: [
+            PetCollapsingHeader(
+              title: 'Massimiliano',
+              subtitle: 'Gatto · Europeo',
+              animal: const SizedBox(),
+              large: true,
+              onBack: () {},
+              onAnimal: () {},
+              animalLabel: 'Dati animale',
+              actions: const [],
+            ),
+          ]),
+        )));
+        await tester.pump();
+        await check(tester, _linesOn(tester.renderObject<RenderBox>(find.byType(IslandLandscape))),
+            'animal, $where');
       });
 
       testWidgets('first run, $where', (tester) async {

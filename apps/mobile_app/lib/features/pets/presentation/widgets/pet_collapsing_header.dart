@@ -43,6 +43,9 @@ class PetCollapsingHeader extends StatelessWidget {
   final String animalLabel;
   final List<Widget> actions;
 
+  /// The animal when all is open, in front of the sun.
+  static const animalSize = 112.0;
+  static const _sunCentre = 304.0;
   static const _command = 48.0;
   static const _small = 40.0;
   static const _sea = 58.0;
@@ -86,7 +89,7 @@ class PetCollapsingHeader extends StatelessWidget {
     final inBar = !large && !one.didExceedMaxLines;
     one.dispose();
 
-    final words = large ? width - PageHeader.portraitSize - AppSpacing.xxxl : width;
+    final words = large ? width - animalSize - AppSpacing.xxxl : width;
     final titleStyle = large
         ? base.merge(AppTextStyles.display).copyWith(fontSize: 34, color: AppColors.onSky)
         : barStyle;
@@ -109,7 +112,7 @@ class PetCollapsingHeader extends StatelessWidget {
     if (large) {
       // The animal never touches the round commands above it.
       open = math.max(
-          open, safe.top + PageHeader.top + _command + PageHeader.portraitSize + AppSpacing.lg + 4);
+          open, safe.top + PageHeader.top + _command + animalSize + AppSpacing.lg + 4);
     }
     final low = barHeight(context);
 
@@ -158,10 +161,10 @@ class PetCollapsingHeader extends StatelessWidget {
     final beside = Rect.fromLTWH(
         left + _command + AppSpacing.sm, row + (_command - _small) / 2, _small, _small);
     final inSun = Rect.fromLTWH(
-      screen * PageHeader.portraitCentre / islandDesignWidth - PageHeader.portraitSize / 2,
-      open - PageHeader.portraitSize - AppSpacing.lg,
-      PageHeader.portraitSize,
-      PageHeader.portraitSize,
+      screen * _sunCentre / islandDesignWidth - animalSize / 2,
+      open - animalSize - AppSpacing.lg,
+      animalSize,
+      animalSize,
     );
     final at = large ? Rect.lerp(inSun, beside, folded)! : beside;
     // The words under the bar go first; the name in the bar comes when they are gone.
@@ -191,7 +194,7 @@ class PetCollapsingHeader extends StatelessWidget {
                     shoreScale: 0.28,
                     leftShore: false,
                     // It sets as the page goes up, so that the top edge never cuts it.
-                    sun: Offset(PageHeader.portraitCentre, open - _sea + folded * 140),
+                    sun: Offset(_sunCentre, open - _sea + folded * 140),
                     sunRadius: 66,
                   ),
                 ),
@@ -255,7 +258,7 @@ class PetCollapsingHeader extends StatelessWidget {
                                   textScaler: barScaler,
                                   maxLines: 1,
                                   softWrap: false,
-                                      overflow: TextOverflow.fade)),
+                                  overflow: TextOverflow.fade)),
                             ),
                           )
                         : const SizedBox.shrink(),

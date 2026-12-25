@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
-import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
 import '../../../../design_system/atoms/outline_icon_button.dart';
@@ -161,7 +160,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
     return PetCollapsingHeader(
       title: pet.name,
       subtitle: petHeaderSubtitle(pet),
-      animal: PetRingAvatar(pet: pet, size: PageHeader.portraitSize),
+      animal: PetRingAvatar(pet: pet, size: PetCollapsingHeader.animalSize),
       // On a small phone, or with large text, the room is for the cards below.
       large: screen.height >= 740 &&
           screen.width >= 340 &&

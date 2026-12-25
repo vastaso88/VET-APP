@@ -15,7 +15,6 @@ class PetsScaffold extends StatelessWidget {
     this.actions,
     this.onBack,
     this.badge,
-    this.portrait,
     this.wide = false,
   });
 
@@ -32,20 +31,14 @@ class PetsScaffold extends StatelessWidget {
   /// Beside the back arrow: the [PetRingAvatar] of the pet the page is about.
   final Widget? badge;
 
-  /// The animal large in front of the sun, in place of [badge]: its own page.
-  final Widget? portrait;
-
   @override
   Widget build(BuildContext context) {
-    final portrait = this.portrait;
     return Scaffold(
       appBar: PageHeader(
         title: title,
         subtitle: subtitle,
         actions: actions ?? const [],
-        badge: portrait == null ? badge : null,
-        portrait: portrait,
-        ground: portrait == null ? HeaderGround.sky : HeaderGround.island,
+        badge: badge,
         onBack: onBack,
         showBack: onBack != null,
         // A page of the bar at the bottom: no arrow, no animal.

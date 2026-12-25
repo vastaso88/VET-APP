@@ -40,7 +40,6 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.ground = HeaderGround.sky,
     this.below,
     this.face,
-    this.portrait,
     this.waveColor,
   });
 
@@ -70,12 +69,6 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// In the water, cut by the wave (only with [HeaderGround.island]).
   final Widget? face;
 
-  /// The animal the page is about, large in front of the sun, beside a larger title
-  /// (with [HeaderGround.island]; [portraitSize] wide). In place of [badge].
-  final Widget? portrait;
-
-  static const portraitSize = 112.0;
-  static const portraitCentre = 304.0;
   static const _sunCentre = 330.0;
   static const _sunRadius = 30.0;
 
@@ -133,10 +126,10 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
                           shoreScale: 0.28,
                           // Under the title there is only sky.
                           leftShore: false,
-                          sun: Offset(portrait == null ? _sunCentre : portraitCentre,
+                          sun: Offset(_sunCentre,
                               math.max(0, box.maxHeight - _sea) + (sets ? _sunRadius - 8 : 0)),
                           // Low on the sea under a second line, never behind its words.
-                          sunRadius: portrait != null ? 66 : (below == null ? _sunRadius : 13),
+                          sunRadius: below == null ? _sunRadius : 13,
                         );
                       },
                     ),
@@ -150,23 +143,6 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
             bottom: 0,
             child: IslandWave(color: waveColor ?? AppColors.background, height: _wave),
           ),
-          if (portrait != null)
-            // Centred on the sun of the landscape, that is drawn 390 wide.
-            Positioned.fill(
-              child: LayoutBuilder(
-                builder: (context, box) => Stack(
-                  children: [
-                    Positioned(
-                      left: box.maxWidth * portraitCentre / islandDesignWidth - portraitSize / 2,
-                      bottom: 16,
-                      width: portraitSize,
-                      height: portraitSize,
-                      child: FittedBox(child: portrait),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           SafeArea(
             bottom: false,
             child: Padding(
@@ -190,9 +166,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  TextStyle get _titleStyle => (root || portrait != null
-          ? AppTextStyles.display.copyWith(fontSize: portrait != null ? 34 : 30)
-          : AppTextStyles.heading)
+  TextStyle get _titleStyle => (root ? AppTextStyles.display.copyWith(fontSize: 30) : AppTextStyles.heading)
       .copyWith(color: AppColors.onSky);
 
   static TextScaler titleScaler(BuildContext context) =>
@@ -201,7 +175,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// By night the letters are pale, and cannot be read on the moon: with a title
   /// or an e-mail long enough to reach it, only its top stands over the sea.
   bool _wordsReachTheMoon(BuildContext context, double width, bool back) {
-    if (!AppColors.scene.night || portrait != null || below != null) return false;
+    if (!AppColors.scene.night || below != null) return false;
     double end(String text, TextStyle style, TextScaler scaler) => TextPainter.computeWidth(
           text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
           textDirection: Directionality.of(context),
@@ -221,9 +195,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;
     if (badge != null) beside -= _command + AppSpacing.sm;
-    final inRow = portrait == null && _fits(context, style, scaler, beside);
-    // Beside the animal, never under it.
-    if (portrait != null) width -= portraitSize + AppSpacing.xxxl;
+    final inRow = _fits(context, style, scaler, beside);
 
     final hasRow = inRow || back || badge != null || actions.isNotEmpty;
     final titleText = Semantics(
@@ -268,26 +240,16 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
           ),
         if (!inRow) ...[
           if (hasRow) const SizedBox(height: AppSpacing.sm),
-          _narrowed(width, titleText),
+          titleText,
         ],
         if (subtitle != null && subtitle!.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
-          _narrowed(
-            width,
-            Text(subtitle!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSky)),
-          ),
+          Text(subtitle!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.onSky)),
         ],
         if (below != null) below!,
       ],
     );
   }
-
-  Widget _narrowed(double width, Widget child) => portrait == null
-      ? child
-      : Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SizedBox(width: width, child: child),
-        );
 
   static double _widestWord(
           BuildContext context, String title, TextStyle style, TextScaler scaler) =>
