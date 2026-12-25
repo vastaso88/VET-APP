@@ -791,7 +791,6 @@ class _UnitToggle extends StatelessWidget {
       selected: {value},
       showSelectedIcon: false,
       onSelectionChanged: (selection) => onChanged(selection.first),
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
     );
   }
 }
