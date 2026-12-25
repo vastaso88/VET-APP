@@ -63,10 +63,12 @@ class PetDetailPage extends StatefulWidget {
     this.pet,
     this.initialTab = 0,
     this.remindersRepository,
+    this.recordsRepository,
   });
 
   final PetProfile? pet;
   final RemindersRepository? remindersRepository;
+  final MedicalRecordsRepository? recordsRepository;
 
   /// Which card opens first (reminders, chat, records...): used when the page
   /// is restored after the app was killed in the background.
@@ -78,8 +80,8 @@ class PetDetailPage extends StatefulWidget {
 
 class _PetDetailPageState extends State<PetDetailPage> {
   PetProfile? _pet;
-  final MedicalRecordsRepository _recordsRepository =
-      MedicalRecordsRepository();
+  late final MedicalRecordsRepository _recordsRepository =
+      widget.recordsRepository ?? MedicalRecordsRepository();
   late final RemindersRepository _remindersRepository = widget.remindersRepository ?? RemindersRepository();
   final DogWalksRepository _walksRepository = DogWalksRepository();
 
