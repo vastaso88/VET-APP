@@ -412,8 +412,10 @@ class _MarkdownLiteText extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 26,
+            // The column widens with the text: a number of two digits stays on a line.
+            Container(
+              constraints: const BoxConstraints(minWidth: 26),
+              padding: const EdgeInsetsDirectional.only(end: 2),
               child: Text(
                 '${numberedMatch.group(1)}.',
                 style: style.copyWith(fontWeight: FontWeight.w700),
@@ -447,6 +449,7 @@ class _MarkdownLiteText extends StatelessWidget {
     if (cursor < line.length) {
       spans.add(TextSpan(text: line.substring(cursor)));
     }
-    return RichText(text: TextSpan(style: style, children: spans));
+    // Text.rich, not RichText: only the first follows the phone's text size.
+    return Text.rich(TextSpan(children: spans), style: style);
   }
 }
