@@ -67,10 +67,12 @@ DATA = data_dir()
 
 
 def text_dir_outside_repo(raw: str) -> Path:
-    """La cartella per il testo intero: mai dentro il repository (le copie non vanno pubblicate)."""
+    """La cartella per il testo intero: mai dentro il repository (le copie non vanno pubblicate).
+
+    Vale per la copia principale e per ogni copia di lavoro: tutte hanno un `.git` alla radice.
+    """
     folder = Path(raw).resolve()
-    repo = main_checkout(Path(__file__).resolve().parents[2]).resolve()
-    if folder == repo or repo in folder.parents:
+    if any((parent / ".git").exists() for parent in (folder, *folder.parents)):
         raise SystemExit(f"probe: --testo deve stare fuori dal repository ({folder})")
     return folder
 

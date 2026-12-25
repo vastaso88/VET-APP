@@ -1056,3 +1056,9 @@ def test_probe_writes_the_whole_text_only_outside_the_repository(
     assert Path(row["testo"]).read_text("utf-8") == long_text
     with pytest.raises(SystemExit, match="fuori dal repository"):
         C.text_dir_outside_repo(str(Path(C.__file__).resolve().parents[2] / "tmp_testi"))
+    # Another working copy: its `.git` is a file, not a folder.
+    copy = tmp_path / "copia"
+    copy.mkdir()
+    (copy / ".git").write_text("gitdir: altrove", "utf-8")
+    with pytest.raises(SystemExit, match="fuori dal repository"):
+        C.text_dir_outside_repo(str(copy / "a" / "testi"))
