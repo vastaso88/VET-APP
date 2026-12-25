@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -16,9 +17,11 @@ import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversatio
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_ask_quokka_band.dart';
 import 'package:vet_app_mobile/features/home/presentation/widgets/home_news_section.dart';
+import 'package:vet_app_mobile/features/pet_news/data/did_you_know_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/widgets/did_you_know_card.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
@@ -172,7 +175,11 @@ Widget _app(Widget page, {Locale locale = const Locale('it')}) => MaterialApp(
       home: page,
     );
 
+/// The stories alone (the «Lo sapevi?» cards: test/pet_news/did_you_know_test.dart).
+final _noCards = DidYouKnowRepository(read: () async => '{"animals":{},"cards":[]}');
+
 Widget _home({
+  DidYouKnowRepository? didYouKnow,
   _NewsRepository? news,
   _Reminders? reminders,
   Future<bool> Function(BuildContext)? noticeGate,
@@ -184,6 +191,7 @@ Widget _home({
       Scaffold(
         body: HomeDashboardPage(
           petNewsRepository: news ?? _NewsRepository(_news),
+          didYouKnow: didYouKnow ?? _noCards,
           remindersRepository: reminders ?? _Reminders(() async => _draftReminders),
           noticeGate: noticeGate ?? (_) async => true,
           onOpenNews: onOpenNews,
@@ -720,6 +728,56 @@ void main() {
       await _load(tester);
       expect(find.byType(HomeNewsCard), findsOneWidget);
       expect(find.text('Pesce'), findsOneWidget);
+    });
+
+    for (final (species, breed, stories, cards) in [
+      ('Rettili e anfibi', 'Gecko leopardino', 0, 2),
+      ('Cane', 'Beagle', 2, 2),
+      ('Cane', 'Beagle', 4, 0),
+    ]) {
+      testWidgets('«Lo sapevi?»: $species with $stories stories, $cards cards', (tester) async {
+        _size(tester, const Size(1400, 2400));
+        _seedPets([_pet('p', 'Prova', species: species, breed: breed)]);
+        await tester.pumpWidget(_home(
+          didYouKnow: DidYouKnowRepository(
+            read: () async => File(DidYouKnowRepository.asset).readAsStringSync(),
+            clock: () => DateTime(2026, 12, 25),
+          ),
+          news: _NewsRepository({
+            species: [for (var i = 0; i < stories; i++) _story(species, '$species $i')],
+            'Generale': [for (var i = 0; i < 4; i++) _story('Generale', 'Per tutti $i')],
+          }),
+        ));
+        await _load(tester);
+        // The whole row, also what is not built because it is out of the screen.
+        final row = tester.widget<HomeNewsCarousel>(find.byType(HomeNewsCarousel)).cards;
+        final kinds = [
+          for (final card in row) card is HomeNewsCard ? card.item.species : 'Lo sapevi?',
+        ];
+        expect(kinds.where((kind) => kind == 'Lo sapevi?'), hasLength(cards));
+        if (cards > 0) {
+          expect(kinds, [
+            ...kinds.where((kind) => kind == species),
+            for (var i = 0; i < cards; i++) 'Lo sapevi?',
+            'Generale',
+          ]);
+        }
+      });
+    }
+
+    testWidgets('no story at all: the cards, and «Riprova» for the stories', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_home(
+        didYouKnow: DidYouKnowRepository(
+          read: () async => File(DidYouKnowRepository.asset).readAsStringSync(),
+          clock: () => DateTime(2026, 12, 25),
+        ),
+        news: _NewsRepository(const {}),
+      ));
+      await _load(tester);
+      expect(find.byType(DidYouKnowTile), findsWidgets);
+      expect(find.byKey(const ValueKey('home-news-retry')), findsOneWidget);
     });
 
     testWidgets('the calendar cannot be read: it says so and "Riprova" asks again', (tester) async {

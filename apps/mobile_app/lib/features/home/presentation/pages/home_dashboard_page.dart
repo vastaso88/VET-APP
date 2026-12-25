@@ -12,7 +12,9 @@ import '../../../account_consents/application/chat_notice.dart';
 import '../../../chat/data/chat_demo_store.dart';
 import '../../../chat/presentation/start_chat.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
+import '../../../pet_news/data/did_you_know_repository.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
+import '../../../pet_news/domain/did_you_know.dart';
 import '../../../pet_news/domain/for_all_animals.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart';
@@ -30,6 +32,7 @@ import '../../application/home_today.dart';
 import '../widgets/home_ask_quokka_band.dart';
 import '../widgets/home_calendar_section.dart';
 import '../widgets/home_header_band.dart';
+import '../../domain/home_curiosities.dart';
 import '../widgets/home_news_section.dart';
 import '../widgets/home_pets_section.dart';
 
@@ -42,6 +45,7 @@ class HomeDashboardPage extends StatefulWidget {
   const HomeDashboardPage({
     super.key,
     this.petNewsRepository,
+    this.didYouKnow,
     this.remindersRepository,
     this.noticeGate = ChatNotice.ensure,
     this.onOpenNews,
@@ -50,6 +54,9 @@ class HomeDashboardPage extends StatefulWidget {
 
   /// Only for tests, like the rest: the page uses the app's own otherwise.
   final PetNewsRepository? petNewsRepository;
+
+  /// The «Lo sapevi?» cards (tests); null: those inside the app.
+  final DidYouKnowRepository? didYouKnow;
   final RemindersRepository? remindersRepository;
 
   /// Asks, once, that Quokka does not handle emergencies (see [ChatNotice]).
@@ -70,7 +77,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
   late final PetNewsRepository _petNewsRepository =
       widget.petNewsRepository ?? BackendPetNewsRepository();
 
-  late Future<List<PetNewsItem>> _petNewsFuture;
+  late Future<HomeCuriosities> _petNewsFuture;
 
   /// False until the first read of the animals has ended, well or badly: before
   /// that an empty list does not mean "no animal".
@@ -154,11 +161,11 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
   /// needing "Generale" — backfills from that same pool instead of the
   /// card count silently shrinking (the previous title-based dedup alone
   /// did that: fewer cards instead of different ones).
-  Future<List<PetNewsItem>> _loadPetNews() async {
+  Future<HomeCuriosities> _loadPetNews() async {
     try {
       return await _loadPetNewsUnguarded();
     } catch (_) {
-      return const <PetNewsItem>[];
+      return const HomeCuriosities();
     }
   }
 
@@ -171,7 +178,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     });
   }
 
-  Future<List<PetNewsItem>> _loadPetNewsUnguarded() async {
+  Future<HomeCuriosities> _loadPetNewsUnguarded() async {
     // The pet list only orders the cards by species: it never holds the news up
     // for more than a few seconds (or fails them).
     try {
@@ -200,13 +207,28 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> with WidgetsBindi
     final poolByCategory =
         ownPools.values.any((items) => items.isNotEmpty) ? ownPools : everyPool;
 
-    return selectHomeNewsSlots(
+    final stories = selectHomeNewsSlots(
       nonGenericCategories: homeNewsCategories(
         owned: owned.toList(),
         poolByCategory: poolByCategory,
         today: widget.clock(),
       ),
       poolByCategory: poolByCategory,
+    );
+    // An animal with few stories, or no story at all (no connection): «Lo sapevi?».
+    final few = [
+      for (final species in owned)
+        if (everyPool[species]!.length < enoughNewsForASpecies) species,
+    ];
+    final deck = await (widget.didYouKnow ?? DidYouKnowRepository(clock: widget.clock)).deck();
+    return HomeCuriosities.of(
+      stories: stories,
+      didYouKnow: deck.next(
+        categories: owned.isEmpty && stories.isEmpty ? allPetNewsCategories : few,
+        pets: PetDemoStore.instance.list(),
+        count: 2,
+      ),
+      owned: owned,
     );
   }
 

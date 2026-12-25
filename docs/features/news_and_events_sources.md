@@ -176,6 +176,30 @@ robots.txt e termini, aggiungere la riga a questa tabella. Ogni feed si legge so
 `GET /news?country=<paese>`. Per un altro paese servono anche le parole chiave nella sua lingua
 (`packages/core/domain/pet_news/relevance.py`) e l'edizione in `backendPetNewsEditions` nell'app.
 
+### Schede «Lo sapevi?»
+
+Una notizia è un fatto recente scritto da altri; una scheda «Lo sapevi?» è una cosa sempre vera
+su un animale, scritta da noi, con la fonte. Sono dentro l'app
+(`apps/mobile_app/assets/did_you_know/cards.json`) e si vedono anche senza connessione.
+
+- **Quando**: solo per una specie con meno di tre notizie (`enoughNewsForASpecies`), dopo le sue
+  notizie e prima di «Per tutti gli animali»; in «Tutti» solo se non c'è nessuna notizia. In Home
+  al massimo due, seguite da una sola storia per tutti.
+- **Quali**: quelle vere per l'animale dell'utente (`did_you_know.dart`); se la specie non è
+  detta, tutte quelle della categoria, ognuna con il nome del suo animale.
+- **Rotazione**: a ogni caricamento o aggiornamento prima le mai viste, poi quelle viste da più
+  tempo. Le viste restano solo sul telefono e si cancellano all'uscita dall'account.
+- **Scadenza**: `valid_until` è la data entro cui rileggere la fonte; dal giorno dopo la scheda non
+  si vede. Per tenerla: rileggere, poi aggiornare `read_on` e `valid_until`.
+- **Strade**: si mostrano `B1` e `open` (licenza aperta). `B2` e `permission` sono spente
+  (`didYouKnowRoutesShown`) e non stanno in questo repository.
+- **Ritiro**: `GET /did-you-know/withdrawn` dà identificativi e siti ritirati
+  (`packages/core/domain/pet_news/did_you_know_withdrawn.py`); l'app lo legge al massimo una volta al
+  giorno. Un sito che chiede di smettere: il suo host in `WITHDRAWN_HOSTS` e pubblicazione del server.
+- **Lingue**: una scheda senza il testo nella lingua dell'app non si mostra. In inglese mancano
+  quelle prese da pagine inglesi (`B1`): prima va confrontata la vicinanza con l'originale.
+- La frase di prova di ogni scheda sta nell'archivio interno, mai qui.
+
 ## 2. Eventi (fiere e incontri pet-friendly)
 
 Tutto converge nella tabella `events` (lettura pubblica RLS, scrittura solo service role) e

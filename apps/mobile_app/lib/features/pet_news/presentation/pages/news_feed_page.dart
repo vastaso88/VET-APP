@@ -14,18 +14,25 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
+import '../../../pets/data/pet_demo_store.dart';
+import '../../data/did_you_know_repository.dart';
 import '../../data/pet_news_repository.dart';
+import '../../domain/did_you_know.dart';
 import '../../domain/for_all_animals.dart';
 import '../../domain/pet_news_item.dart';
+import '../widgets/did_you_know_card.dart';
 import '../widgets/pet_news_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 class NewsFeedPage extends StatefulWidget {
-  const NewsFeedPage({super.key, this.repository});
+  const NewsFeedPage({super.key, this.repository, this.didYouKnow});
 
   /// Where the stories come from (tests); null: our server.
   final PetNewsRepository? repository;
+
+  /// The «Lo sapevi?» cards (tests); null: those inside the app.
+  final DidYouKnowRepository? didYouKnow;
 
   @override
   State<NewsFeedPage> createState() => _NewsFeedPageState();
@@ -39,8 +46,8 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   ];
   static const _cardsPerRefresh = 6;
 
-  /// Fewer than these on a species, and the stories for every animal follow.
-  static const _enoughForASpecies = 3;
+  /// The «Lo sapevi?» cards shown at a time.
+  static const _didYouKnowPerRefresh = 3;
 
   /// All the answer holds for a category: it is already on the phone.
   static const _poolPerCategory = 12;
@@ -55,6 +62,10 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
 
   /// The stories for every animal that follow the few of a species.
   List<PetNewsItem> _shownGeneral = const [];
+
+  /// The «Lo sapevi?» cards between the two.
+  List<DidYouKnowCard> _shownDidYouKnow = const [];
+  DidYouKnowDeck? _deck;
   Set<String> _lastShownLinks = {};
   String? _selectedCategory;
 
@@ -71,6 +82,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
       for (final category in _categories)
         _repository.fetchForSpecies(category, limit: _poolPerCategory),
     ]);
+    _deck = await (widget.didYouKnow ?? DidYouKnowRepository()).deck();
     if (!mounted) return;
     _pool = [for (final items in results) ...items];
     _pickNext();
@@ -88,18 +100,20 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
       avoidLinks: _lastShownLinks,
       requireGeneric: selected == null,
     );
-    // Few stories on a species, or none: those for every animal follow, under their own title.
+    // Few stories on a species, or none: what is always true of it follows, then the stories
+    // for every animal, under their own title.
+    final didYouKnow = _nextDidYouKnow(picked.length);
     final links = {for (final item in picked) item.sourceUrl};
     final general = selected == null ||
             selected == petNewsGeneralCategory ||
-            picked.length >= _enoughForASpecies
+            picked.length >= enoughNewsForASpecies
         ? const <PetNewsItem>[]
         : pickNewsCards(
             candidates: _pool
                 .where((item) =>
                     item.species == petNewsGeneralCategory && !links.contains(item.sourceUrl))
                 .toList(),
-            count: _cardsPerRefresh - picked.length,
+            count: _cardsPerRefresh - picked.length - didYouKnow.length,
             random: _random,
             avoidLinks: _lastShownLinks,
             requireGeneric: false,
@@ -107,11 +121,29 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
 
     setState(() {
       _shown = picked;
+      _shownDidYouKnow = didYouKnow;
       _shownGeneral = general;
       _lastShownLinks = {
         for (final item in [...picked, ...general]) item.sourceUrl,
       };
     });
+  }
+
+  /// The «Lo sapevi?» cards of the chosen species when it has few stories; in «Tutti», those
+  /// of the owner's animals when there is no story at all (no connection, or no news yet for
+  /// the owner's country).
+  List<DidYouKnowCard> _nextDidYouKnow(int stories) {
+    final selected = _selectedCategory;
+    final pets = PetDemoStore.instance.list();
+    final owned = {for (final pet in pets) pet.species};
+    final categories = switch (selected) {
+      null => _pool.isNotEmpty ? const <String>{} : (owned.isEmpty ? _categories.toSet() : owned),
+      petNewsGeneralCategory => const <String>{},
+      _ => stories < enoughNewsForASpecies ? {selected} : const <String>{},
+    };
+    if (categories.isEmpty) return const [];
+    return _deck?.next(categories: categories, pets: pets, count: _didYouKnowPerRefresh) ??
+        const [];
   }
 
   Future<void> _refresh() async {
@@ -133,6 +165,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   Widget build(BuildContext context) {
     final cards = <Widget>[
       for (final item in _shown) PetNewsCard(item: item),
+      for (final card in _shownDidYouKnow) DidYouKnowTile(key: ValueKey(card.id), card: card),
       if (_shownGeneral.isNotEmpty) ...[
         Semantics(
           header: true,

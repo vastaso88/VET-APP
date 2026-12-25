@@ -65,6 +65,8 @@ flutter:
   assets:
     # Growth reference bands for puppies and kittens (scripts/growth/).
     - assets/growth/
+    # The «Lo sapevi?» cards, each with its source (docs/features/news_and_events_sources.md).
+    - assets/did_you_know/
     # The Quokka logo (approved 2026-11-04): full logo and head only.
     - assets/brand/
     # SIL OFL 1.1 texts of the bundled fonts, shown on the licences page

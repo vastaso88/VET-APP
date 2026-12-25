@@ -21688,5 +21688,50 @@
       "de": "d0fc9dbda3c9b5f7fdc21c5fb39f2f6ec34e50f756c65357ccf866a61b58395a",
       "fr": "94fe93b54f07bae8499649d8f3e17a4a0ec56d2cbf856e3c5e8e290216423b39"
     }
+  },
+  "ui:didYouKnowLabel": {
+    "source": "16699d8d7c4474ac7003939fceda8bd729c4fd41e3f7061e2bb0854bdcebfc02",
+    "targets": {
+      "en": "bd8ac7a91a8d56cc792c2bf152ec897599ea7008d6c9bb4e6f029467e0183a3f",
+      "es": "5b558ccf082d5ac622f35880845efcd78d0840bf47896c13a13d9d048770505d",
+      "de": "4712fa5e3b5ef537db4289c5db6eea724b116c58f2fb8d4878f42a4225236bff",
+      "fr": "1aba216073e39a0e10a6049ee449975e4d766b81191cc5b9765855491f4ae6ee"
+    }
+  },
+  "ui:didYouKnowSource": {
+    "source": "fbf2330185137f9fa6d91648e9aaa331b7ef859077d4d035d358eb2e97138d30",
+    "targets": {
+      "en": "b290ba7ab0ae07b255e05991d573b7580e7304c1fcf58f602d6445c5ed48e3fb",
+      "es": "59031e1268689a39983045a84a3da775e1e156e4e2486f7c23db4a47e78f52a3",
+      "de": "2c0106aea455de45c11dc7116d56e0d1d25fca9d782f0dcfda4926d47619be4a",
+      "fr": "e3fd74b1ddd34269c955d64ffced16f0b12e20fb1fa5664942f2126c7aded562"
+    }
+  },
+  "ui:didYouKnowSourceArticle": {
+    "source": "aaee8993bc4e466c6190e5a92069ac6e7d4775658e2a4d8305fa6d0431ce4ddc",
+    "targets": {
+      "en": "e60c5ce76233f523857a0c6c760fc7a0209e013e6895e03ca26098fd17523ac1",
+      "es": "cf462c846288ca582b5e1daf3c5d10c79cbc943e5d86c14072b68a120ef55843",
+      "de": "381cb14051436c0ae615dbbaf7f5fc907a07c0a91a428ad7b10deb281e63ce80",
+      "fr": "aa72108864c71a62d1d64c921b64c80a4f17a173fd46c0da73c00c0d4674b934"
+    }
+  },
+  "ui:didYouKnowOpenSource": {
+    "source": "a5ab2a8d8f54f513fcc43bd5943b07524056a8235c6cb71691676b62d6a8de5d",
+    "targets": {
+      "en": "18e83f1906f36679ff2d2ae383c2a6381bf047966910756e62b677b2133ad360",
+      "es": "eb03fedfa37f66ff373c28e2124673338520e37ba509dccbb762b3c0fdf13e4d",
+      "de": "1580ddebd3f58700f44250e70e03214ba1ce8d0ce9e852607bca7dcf1ad20547",
+      "fr": "18fdfa00dde94e3085c0ca28dae7d0c69ea969cf0c038d922e32c2c32a56e6fa"
+    }
+  },
+  "ui:didYouKnowOpenLicence": {
+    "source": "d689c91184bf33dd63fb8ddf915820fda8b1ab36477a4635f8aadc2e0f789080",
+    "targets": {
+      "en": "6f439089eb38b3f9a9fc9b341180c05def5f579989ae1a35b13db4e8059c5a7a",
+      "es": "bb54fd4bc278253ac31916b1dc844924265032b7f182130eb2199e0edddb0990",
+      "de": "acebdd3e7e81546d1d6436aecd934ea130a234f9a9930e386bde671251454e47",
+      "fr": "46e18401c0dbc6e809a9f909044fef0c7892ed8ff887e4058806246f7c46d1a6"
+    }
   }
 }

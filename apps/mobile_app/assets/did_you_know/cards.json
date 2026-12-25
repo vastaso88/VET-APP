@@ -1,0 +1,1262 @@
+{
+ "version": 1,
+ "animals": {
+  "dog": {
+   "it": "Cane",
+   "en": "Dog",
+   "es": "Perro",
+   "fr": "Chien",
+   "de": "Hund"
+  },
+  "cat": {
+   "it": "Gatto",
+   "en": "Cat",
+   "es": "Gato",
+   "fr": "Chat",
+   "de": "Katze"
+  },
+  "horse": {
+   "it": "Cavallo",
+   "en": "Horse",
+   "es": "Caballo",
+   "fr": "Cheval",
+   "de": "Pferd"
+  },
+  "rabbit": {
+   "it": "Coniglio",
+   "en": "Rabbit",
+   "es": "Conejo",
+   "fr": "Lapin",
+   "de": "Kaninchen"
+  },
+  "rabbit_guinea_pig": {
+   "it": "Coniglio e cavia",
+   "en": "Rabbit and guinea pig",
+   "es": "Conejo y cobaya",
+   "fr": "Lapin et cochon d’Inde",
+   "de": "Kaninchen und Meerschweinchen"
+  },
+  "betta": {
+   "it": "Betta",
+   "en": "Betta",
+   "es": "Betta",
+   "fr": "Betta",
+   "de": "Betta"
+  },
+  "budgie": {
+   "it": "Pappagallino ondulato",
+   "en": "Budgerigar",
+   "es": "Periquito común",
+   "fr": "Perruche ondulée",
+   "de": "Wellensittich"
+  },
+  "parrot": {
+   "it": "Pappagallo",
+   "en": "Parrot",
+   "es": "Loro",
+   "fr": "Perroquet",
+   "de": "Papagei"
+  },
+  "reptile": {
+   "it": "Rettili",
+   "en": "Reptiles",
+   "es": "Reptiles",
+   "fr": "Reptiles",
+   "de": "Reptilien"
+  },
+  "terrarium_reptile": {
+   "it": "Rettili da terrario",
+   "en": "Terrarium reptiles",
+   "es": "Reptiles de terrario",
+   "fr": "Reptiles de terrarium",
+   "de": "Terrarientiere"
+  },
+  "water_turtle": {
+   "it": "Tartaruga d’acqua",
+   "en": "Water turtle",
+   "es": "Tortuga de agua",
+   "fr": "Tortue d’eau",
+   "de": "Wasserschildkröte"
+  },
+  "bearded_dragon": {
+   "it": "Drago barbuto",
+   "en": "Bearded dragon",
+   "es": "Dragón barbudo",
+   "fr": "Agame barbu",
+   "de": "Bartagame"
+  },
+  "blue_tongue_skink": {
+   "it": "Scinco dalla lingua blu",
+   "en": "Blue-tongued skink",
+   "es": "Escinco de lengua azul",
+   "fr": "Scinque à langue bleue",
+   "de": "Blauzungenskink"
+  }
+ },
+ "cards": [
+  {
+   "id": "AM2",
+   "category": "Rettili e anfibi",
+   "animal": "bearded_dragon",
+   "route": "B1",
+   "valid_until": "2027-03-23",
+   "title": {
+    "it": "Il drago barbuto è quasi muto",
+    "es": "El dragón barbudo es casi mudo",
+    "fr": "L’agame barbu est presque muet",
+    "de": "Die Bartagame ist fast stumm"
+   },
+   "text": {
+    "it": "A parte un soffio basso quando si sente in pericolo, il drago barbuto non emette suoni.",
+    "es": "Aparte de un bufido bajo cuando se siente en peligro, el dragón barbudo no emite sonidos.",
+    "fr": "À part un léger soufflement quand il se sent en danger, l’agame barbu n’émet aucun son.",
+    "de": "Abgesehen von einem leisen Fauchen, wenn sie sich bedroht fühlt, gibt die Bartagame keine Laute von sich."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Central Bearded Dragon",
+    "url": "https://australian.museum/learn/animals/reptiles/central-bearded-dragon/",
+    "read_on": "2026-12-23"
+   }
+  },
+  {
+   "id": "AM3",
+   "category": "Rettili e anfibi",
+   "animal": "bearded_dragon",
+   "route": "B1",
+   "valid_until": "2027-03-23",
+   "title": {
+    "it": "Drago barbuto: barba scura per mostrare chi comanda",
+    "es": "Dragón barbudo: barba oscura para mostrar quién manda",
+    "fr": "Agame barbu : une barbe sombre pour montrer qui commande",
+    "de": "Bartagame: dunkler Bart, um zu zeigen, wer das Sagen hat"
+   },
+   "text": {
+    "it": "Nei maschi, la barba scura e gonfia insieme a rapidi su e giù della testa serve a mostrare chi comanda.",
+    "es": "En los machos, la barba oscura e hinchada junto con rápidos movimientos de la cabeza arriba y abajo sirve para mostrar quién manda.",
+    "fr": "Chez les mâles, la barbe sombre et gonflée, avec de rapides hochements de tête, sert à montrer qui commande.",
+    "de": "Bei Männchen dient der dunkle, aufgeblähte Bart zusammen mit schnellem Auf und Ab des Kopfes dazu, zu zeigen, wer das Sagen hat."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Central Bearded Dragon",
+    "url": "https://australian.museum/learn/animals/reptiles/central-bearded-dragon/",
+    "read_on": "2026-12-23"
+   }
+  },
+  {
+   "id": "AM1n",
+   "category": "Rettili e anfibi",
+   "animal": "bearded_dragon",
+   "route": "B1",
+   "valid_until": "2027-03-23",
+   "title": {
+    "it": "Il drago barbuto si arrende con una zampa",
+    "es": "El dragón barbudo se rinde con una pata",
+    "fr": "L’agame barbu se rend d’un geste de la patte",
+    "de": "Die Bartagame gibt mit einem Bein auf"
+   },
+   "text": {
+    "it": "Nel drago barbuto, agitare una zampa anteriore è un segnale di resa, e di solito il confronto finisce lì.",
+    "es": "En el dragón barbudo, agitar una pata delantera es una señal de rendición, y normalmente el enfrentamiento termina ahí.",
+    "fr": "Chez l’agame barbu, agiter une patte avant est un signe de soumission, et l’affrontement s’arrête en général là.",
+    "de": "Bei der Bartagame ist das Winken mit einem Vorderbein ein Zeichen der Unterwerfung, und meist endet die Auseinandersetzung damit."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Central Bearded Dragon",
+    "url": "https://australian.museum/learn/animals/reptiles/central-bearded-dragon/",
+    "read_on": "2026-12-23"
+   }
+  },
+  {
+   "id": "AM5n",
+   "category": "Rettili e anfibi",
+   "animal": "reptile",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Quanto può vivere un rettile",
+    "es": "Cuánto puede vivir un reptil",
+    "fr": "Combien de temps peut vivre un reptile",
+    "de": "Wie alt ein Reptil werden kann"
+   },
+   "text": {
+    "it": "Un rettile è un impegno lungo: le tartarughe possono vivere più di 30 anni, i pitoni più di 15, e lucertole come lo scinco dalla lingua blu fino a 20.",
+    "es": "Un reptil es un compromiso largo: las tortugas pueden vivir más de 30 años, las pitones más de 15, y lagartos como el escinco de lengua azul hasta 20.",
+    "fr": "Un reptile est un engagement long : les tortues peuvent vivre plus de 30 ans, les pythons plus de 15, et des lézards comme le scinque à langue bleue jusqu’à 20.",
+    "de": "Ein Reptil ist eine lange Verpflichtung: Schildkröten können über 30 Jahre alt werden, Pythons über 15 und Echsen wie der Blauzungenskink bis zu 20."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Reptiles as Pets",
+    "url": "https://australian.museum/learn/animals/reptiles/reptiles-as-pets/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "AM6n",
+   "category": "Rettili e anfibi",
+   "animal": "reptile",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Perché al rettile serve una fonte di calore",
+    "es": "Por qué el reptil necesita una fuente de calor",
+    "fr": "Pourquoi un reptile a besoin d’une source de chaleur",
+    "de": "Warum ein Reptil eine Wärmequelle braucht"
+   },
+   "text": {
+    "it": "Il rettile ha bisogno di una fonte di calore per digerire il cibo e restare attivo.",
+    "es": "El reptil necesita una fuente de calor para digerir la comida y mantenerse activo.",
+    "fr": "Le reptile a besoin d’une source de chaleur pour digérer sa nourriture et rester actif.",
+    "de": "Ein Reptil braucht eine Wärmequelle, um sein Futter zu verdauen und aktiv zu bleiben."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Reptiles as Pets",
+    "url": "https://australian.museum/learn/animals/reptiles/reptiles-as-pets/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "AM7n",
+   "category": "Rettili e anfibi",
+   "animal": "terrarium_reptile",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Una zona calda e una fresca nel terrario",
+    "es": "Una zona cálida y una fresca en el terrario",
+    "fr": "Une zone chaude et une zone fraîche dans le terrarium",
+    "de": "Ein warmer und ein kühler Bereich im Terrarium"
+   },
+   "text": {
+    "it": "Nel terrario serve una zona più calda e una più fresca: spostandosi dall’una all’altra il rettile regola da solo la temperatura del corpo, senza rischiare troppo freddo o troppo caldo.",
+    "es": "En el terrario hace falta una zona más cálida y otra más fresca: al pasar de una a otra, el reptil regula solo la temperatura del cuerpo, sin arriesgarse a demasiado frío o demasiado calor.",
+    "fr": "Le terrarium doit avoir une zone plus chaude et une plus fraîche : en passant de l’une à l’autre, le reptile règle seul la température de son corps, sans risquer d’avoir trop froid ou trop chaud.",
+    "de": "Das Terrarium braucht einen wärmeren und einen kühleren Bereich: Beim Wechsel zwischen beiden regelt das Reptil seine Körpertemperatur selbst, ohne dass ihm zu kalt oder zu heiß wird."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Reptiles as Pets",
+    "url": "https://australian.museum/learn/animals/reptiles/reptiles-as-pets/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "AM10n",
+   "category": "Rettili e anfibi",
+   "animal": "terrarium_reptile",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Meglio il terrario che si apre davanti",
+    "es": "Mejor el terrario que se abre por delante",
+    "fr": "Mieux vaut un terrarium qui s’ouvre à l’avant",
+    "de": "Besser ein Terrarium, das sich vorne öffnet"
+   },
+   "text": {
+    "it": "Per un rettile è meglio un terrario che si apre sul davanti, con ante o vetri scorrevoli: prendere l’animale e pulire dall’alto diventa scomodo.",
+    "es": "Para un reptil es mejor un terrario que se abra por delante, con puertas o cristales correderos: coger al animal y limpiar desde arriba resulta incómodo.",
+    "fr": "Pour un reptile, mieux vaut un terrarium qui s’ouvre à l’avant, avec des portes ou des vitres coulissantes : prendre l’animal et nettoyer par le haut devient malcommode.",
+    "de": "Für ein Reptil ist ein Terrarium besser, das sich vorne öffnet, mit Türen oder Schiebescheiben: Das Tier von oben herauszunehmen und von oben zu reinigen wird umständlich."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Reptiles as Pets",
+    "url": "https://australian.museum/learn/animals/reptiles/reptiles-as-pets/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "AM8n",
+   "category": "Rettili e anfibi",
+   "animal": "water_turtle",
+   "route": "B1",
+   "owners_only": true,
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Una piattaforma asciutta per la tartaruga d’acqua",
+    "es": "Una plataforma seca para la tortuga de agua",
+    "fr": "Une plateforme sèche pour la tortue d’eau",
+    "de": "Ein trockener Platz für die Wasserschildkröte"
+   },
+   "text": {
+    "it": "La tartaruga d’acqua va tenuta in un acquario grande, con una piattaforma in alto dove uscire dall’acqua, asciugarsi e scaldarsi sotto una lampada.",
+    "es": "La tortuga de agua debe estar en un acuario grande, con una plataforma en alto donde salir del agua, secarse y calentarse bajo una lámpara.",
+    "fr": "La tortue d’eau doit vivre dans un grand aquarium, avec une plateforme en hauteur où sortir de l’eau, se sécher et se réchauffer sous une lampe.",
+    "de": "Eine Wasserschildkröte gehört in ein großes Aquarium mit einer erhöhten Plattform, auf der sie das Wasser verlassen, trocknen und sich unter einer Lampe wärmen kann."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Reptiles as Pets",
+    "url": "https://australian.museum/learn/animals/reptiles/reptiles-as-pets/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "AM9n",
+   "category": "Rettili e anfibi",
+   "animal": "water_turtle",
+   "route": "B1",
+   "owners_only": true,
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Tartaruga d’acqua: acqua e filtro chiedono tempo",
+    "es": "Tortuga de agua: el agua y el filtro piden tiempo",
+    "fr": "Tortue d’eau : l’eau et le filtre demandent du temps",
+    "de": "Wasserschildkröte: Wasser und Filter brauchen Zeit"
+   },
+   "text": {
+    "it": "Le tartarughe d’acqua chiedono molto tempo e fatica per cambiare l’acqua e curare il filtro.",
+    "es": "Las tortugas de agua exigen mucho tiempo y esfuerzo para cambiar el agua y cuidar el filtro.",
+    "fr": "Les tortues d’eau demandent beaucoup de temps et d’efforts pour changer l’eau et entretenir le filtre.",
+    "de": "Wasserschildkröten verlangen viel Zeit und Mühe, um das Wasser zu wechseln und den Filter zu pflegen."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Reptiles as Pets",
+    "url": "https://australian.museum/learn/animals/reptiles/reptiles-as-pets/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "ST1n",
+   "category": "Rettili e anfibi",
+   "animal": "blue_tongue_skink",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "La mattina dello scinco dalla lingua blu",
+    "es": "La mañana del escinco de lengua azul",
+    "fr": "Le matin du scinque à langue bleue",
+    "de": "Der Morgen des Blauzungenskinks"
+   },
+   "text": {
+    "it": "In natura lo scinco dalla lingua blu esce al mattino presto per scaldarsi al sole, e cerca il cibo nelle ore più calde.",
+    "es": "En la naturaleza, el escinco de lengua azul sale por la mañana temprano a calentarse al sol y busca comida en las horas más cálidas.",
+    "fr": "Dans la nature, le scinque à langue bleue sort tôt le matin pour se chauffer au soleil, et cherche sa nourriture aux heures les plus chaudes.",
+    "de": "In der Natur kommt der Blauzungenskink früh am Morgen heraus, um sich in der Sonne zu wärmen, und sucht in den wärmsten Stunden nach Futter."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Eastern Blue-tongue Lizard",
+    "url": "https://australian.museum/learn/animals/reptiles/eastern-blue-tongue-lizard/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "ST2n",
+   "category": "Rettili e anfibi",
+   "animal": "blue_tongue_skink",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Quanto è caldo il corpo dello scinco dalla lingua blu",
+    "es": "Qué temperatura tiene el cuerpo del escinco de lengua azul",
+    "fr": "La température du corps du scinque à langue bleue",
+    "de": "Wie warm der Körper des Blauzungenskinks ist"
+   },
+   "text": {
+    "it": "Lo scinco dalla lingua blu orientale (Tiliqua scincoides), quando è attivo, mantiene il corpo a circa 30-35 °C: è la temperatura del corpo dell’animale, non quella di tutto il terrario.",
+    "es": "El escinco de lengua azul oriental (Tiliqua scincoides), cuando está activo, mantiene el cuerpo a unos 30-35 °C: es la temperatura del cuerpo del animal, no la de todo el terrario.",
+    "fr": "Quand il est actif, le scinque à langue bleue oriental (Tiliqua scincoides) garde son corps à environ 30-35 °C : c’est la température du corps de l’animal, pas celle de tout le terrarium.",
+    "de": "Der Östliche Blauzungenskink (Tiliqua scincoides) hält seinen Körper, wenn er aktiv ist, bei etwa 30-35 °C: Das ist die Körpertemperatur des Tieres, nicht die des ganzen Terrariums."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Eastern Blue-tongue Lizard",
+    "url": "https://australian.museum/learn/animals/reptiles/eastern-blue-tongue-lizard/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "ST3n",
+   "category": "Rettili e anfibi",
+   "animal": "blue_tongue_skink",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Perché lo scinco mostra la lingua blu",
+    "es": "Por qué el escinco enseña la lengua azul",
+    "fr": "Pourquoi le scinque montre sa langue bleue",
+    "de": "Warum der Skink seine blaue Zunge zeigt"
+   },
+   "text": {
+    "it": "Quando si sente minacciato, lo scinco dalla lingua blu si gira verso il pericolo, spalanca la bocca e mostra la grande lingua blu.",
+    "es": "Cuando se siente amenazado, el escinco de lengua azul se gira hacia el peligro, abre mucho la boca y enseña su gran lengua azul.",
+    "fr": "Quand il se sent menacé, le scinque à langue bleue se tourne vers le danger, ouvre grand la bouche et montre sa grande langue bleue.",
+    "de": "Wenn er sich bedroht fühlt, dreht sich der Blauzungenskink zur Gefahr, reißt das Maul auf und zeigt seine große blaue Zunge."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Eastern Blue-tongue Lizard",
+    "url": "https://australian.museum/learn/animals/reptiles/eastern-blue-tongue-lizard/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "ST4n",
+   "category": "Rettili e anfibi",
+   "animal": "blue_tongue_skink",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "Lo scinco spaventato può mordere",
+    "es": "El escinco asustado puede morder",
+    "fr": "Un scinque effrayé peut mordre",
+    "de": "Ein erschrockener Skink kann beißen"
+   },
+   "text": {
+    "it": "Uno scinco dalla lingua blu spaventato può mordere se lo si prende in mano.",
+    "es": "Un escinco de lengua azul asustado puede morder si se le coge con la mano.",
+    "fr": "Un scinque à langue bleue effrayé peut mordre si on le prend en main.",
+    "de": "Ein erschrockener Blauzungenskink kann beißen, wenn man ihn in die Hand nimmt."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Eastern Blue-tongue Lizard",
+    "url": "https://australian.museum/learn/animals/reptiles/eastern-blue-tongue-lizard/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "BU1n",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "In natura il pappagallino ondulato vive in stormi",
+    "es": "En la naturaleza, el periquito vive en bandadas",
+    "fr": "Dans la nature, la perruche ondulée vit en groupe",
+    "de": "In der Natur lebt der Wellensittich in Schwärmen"
+   },
+   "text": {
+    "it": "In natura il pappagallino ondulato vive in stormi, di solito da tre a cento uccelli o più.",
+    "es": "En la naturaleza, el periquito común vive en bandadas, normalmente de tres a cien aves o más.",
+    "fr": "Dans la nature, la perruche ondulée vit en groupes, en général de trois à cent oiseaux ou plus.",
+    "de": "In der Natur lebt der Wellensittich in Schwärmen, meist von drei bis hundert Vögeln oder mehr."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Budgerigar",
+    "url": "https://australian.museum/learn/animals/birds/budgerigar/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "BU2n",
+   "category": "Uccello",
+   "animal": "budgie",
+   "route": "B1",
+   "valid_until": "2027-03-24",
+   "title": {
+    "it": "In natura il pappagallino ondulato mangia soprattutto di mattina",
+    "es": "En la naturaleza, el periquito come sobre todo por la mañana",
+    "fr": "Dans la nature, la perruche ondulée mange surtout le matin",
+    "de": "In der Natur frisst der Wellensittich vor allem morgens"
+   },
+   "text": {
+    "it": "In natura il pappagallino ondulato cerca i semi soprattutto a terra, e mangia e beve per lo più di mattina.",
+    "es": "En la naturaleza, el periquito común busca las semillas sobre todo en el suelo, y come y bebe principalmente por la mañana.",
+    "fr": "Dans la nature, la perruche ondulée cherche les graines surtout au sol, et mange et boit principalement le matin.",
+    "de": "In der Natur sucht der Wellensittich Samen vor allem am Boden und frisst und trinkt überwiegend am Morgen."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Australian Museum",
+    "title": "Budgerigar",
+    "url": "https://australian.museum/learn/animals/birds/budgerigar/",
+    "read_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "V2412-10",
+   "category": "Uccello",
+   "animal": "parrot",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "Quanto tempo passa un pappagallo a cercare il cibo",
+    "en": "How long a parrot spends looking for food",
+    "es": "Cuánto tiempo pasa un loro buscando comida",
+    "fr": "Combien de temps un perroquet passe à chercher sa nourriture",
+    "de": "Wie lange ein Papagei nach Futter sucht"
+   },
+   "text": {
+    "it": "In natura i pappagalli passano dal 40 al 70% del tempo attivo della giornata a cercare il cibo.",
+    "en": "In the wild, parrots spend 40 to 70% of the active part of their day looking for food.",
+    "es": "En la naturaleza, los loros pasan del 40 al 70% del tiempo activo del día buscando comida.",
+    "fr": "Dans la nature, les perroquets passent de 40 à 70 % du temps actif de la journée à chercher leur nourriture.",
+    "de": "In der Natur verbringen Papageien 40 bis 70 % ihrer aktiven Tageszeit mit der Futtersuche."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "What we (don't) know about parrot welfare: Finding welfare indicators through a systematic literature review",
+    "url": "https://doi.org/10.1017/awf.2024.61",
+    "read_on": "2026-12-24",
+    "authors": [
+     "Piseddu A",
+     "van Zeeland YR",
+     "Rault JL"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "id": "V2412-09",
+   "category": "Uccello",
+   "animal": "parrot",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Pappagalli: una vita lunga, a volte in più case",
+    "en": "Parrots: a long life, sometimes in several homes",
+    "es": "Loros: una vida larga, a veces en varias casas",
+    "fr": "Perroquets : une longue vie, parfois dans plusieurs foyers",
+    "de": "Papageien: ein langes Leben, manchmal in mehreren Haushalten"
+   },
+   "text": {
+    "it": "Molte specie di pappagallo vivono a lungo e sono impegnative da tenere: per questo, nella loro vita, possono passare da una casa all’altra più volte.",
+    "en": "Many parrot species live long and are demanding to keep: that is why, during their life, they may move from one home to another several times.",
+    "es": "Muchas especies de loros viven mucho tiempo y son exigentes de cuidar: por eso, a lo largo de su vida, pueden pasar de una casa a otra varias veces.",
+    "fr": "Beaucoup d’espèces de perroquets vivent longtemps et sont exigeantes à garder : c’est pourquoi, au cours de leur vie, elles peuvent passer d’un foyer à l’autre plusieurs fois.",
+    "de": "Viele Papageienarten leben lange und sind anspruchsvoll in der Haltung: Deshalb können sie im Laufe ihres Lebens mehrmals den Haushalt wechseln."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "What are the priority welfare issues facing parrots in captivity? A modified Delphi approach to establish expert consensus",
+    "url": "https://doi.org/10.1017/awf.2024.57",
+    "read_on": "2026-12-24",
+    "authors": [
+     "Chalmers R",
+     "Cooper J",
+     "Ventura B"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "id": "V2412-08",
+   "category": "Uccello",
+   "animal": "parrot",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Che cosa manca ai pappagalli, secondo un gruppo di esperti",
+    "en": "What parrots lack, according to a group of experts",
+    "es": "Qué les falta a los loros, según un grupo de expertos",
+    "fr": "Ce qui manque aux perroquets, selon un groupe d’experts",
+    "de": "Was Papageien fehlt, laut einer Gruppe von Fachleuten"
+   },
+   "text": {
+    "it": "Per un gruppo di esperti, i primi problemi di benessere dei pappagalli tenuti dall’uomo sono: proprietari poco informati e poco aiutati, solitudine, alloggio, poche occasioni di esprimere i loro comportamenti, alimentazione.",
+    "en": "For a group of experts, the main welfare problems of parrots kept by people are: owners with little information and little support, loneliness, housing, few chances to express their behaviours, and diet.",
+    "es": "Para un grupo de expertos, los primeros problemas de bienestar de los loros que viven con personas son: propietarios poco informados y con poca ayuda, soledad, alojamiento, pocas ocasiones de expresar sus comportamientos y alimentación.",
+    "fr": "Pour un groupe d’experts, les premiers problèmes de bien-être des perroquets gardés par l’homme sont : des propriétaires peu informés et peu aidés, la solitude, le logement, peu d’occasions d’exprimer leurs comportements, l’alimentation.",
+    "de": "Für eine Gruppe von Fachleuten sind die wichtigsten Probleme für das Wohlergehen gehaltener Papageien: wenig informierte und wenig unterstützte Halter, Einsamkeit, Unterbringung, wenige Gelegenheiten, ihr Verhalten auszuleben, und Ernährung."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "What are the priority welfare issues facing parrots in captivity? A modified Delphi approach to establish expert consensus",
+    "url": "https://doi.org/10.1017/awf.2024.57",
+    "read_on": "2026-12-24",
+    "authors": [
+     "Chalmers R",
+     "Cooper J",
+     "Ventura B"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "id": "RABBIT_HAY",
+   "category": "Piccoli mammiferi",
+   "animal": "rabbit",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "Al coniglio soprattutto fieno ed erba",
+    "en": "Mostly hay and grass for a rabbit",
+    "es": "Para el conejo, sobre todo heno y hierba",
+    "fr": "Pour le lapin, surtout du foin et de l’herbe",
+    "de": "Für Kaninchen vor allem Heu und Gras"
+   },
+   "text": {
+    "it": "Fieno o erba, secca o fresca, dovrebbero essere almeno l’80% di ciò che il coniglio mangia ogni giorno, e deve poterli raggiungere giorno e notte.",
+    "en": "Hay or grass, dried or fresh, should make up at least 80% of what a rabbit eats each day, and be within reach day and night.",
+    "es": "El heno o la hierba, seca o fresca, deberían ser al menos el 80% de lo que el conejo come cada día, y debe poder alcanzarlos día y noche.",
+    "fr": "Le foin ou l’herbe, séchée ou fraîche, devraient représenter au moins 80 % de ce que le lapin mange chaque jour, et rester accessibles jour et nuit.",
+    "de": "Heu oder Gras, getrocknet oder frisch, sollte mindestens 80 % dessen ausmachen, was ein Kaninchen täglich frisst, und Tag und Nacht erreichbar sein."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Scottish Government",
+    "title": "Pet rabbit welfare guidance - Section 4: the need for a suitable diet",
+    "url": "https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/5/",
+    "read_on": "2026-12-08",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "RABBIT_COMPANION",
+   "category": "Piccoli mammiferi",
+   "animal": "rabbit",
+   "route": "open",
+   "valid_until": "2027-06-03",
+   "title": {
+    "it": "Il coniglio è un animale sociale",
+    "en": "Rabbits are social animals",
+    "es": "El conejo es un animal social",
+    "fr": "Le lapin est un animal social",
+    "de": "Kaninchen sind soziale Tiere"
+   },
+   "text": {
+    "it": "Il coniglio è un animale sociale e dovrebbe vivere con un compagno adatto: un coniglio compatibile, sterilizzato e di taglia simile, spesso un maschio e una femmina sterilizzati.",
+    "en": "A rabbit is a social animal and should live with a suitable companion: a compatible, neutered rabbit of similar size, often a neutered male and a neutered female.",
+    "es": "El conejo es un animal social y debería vivir con un compañero adecuado: un conejo compatible, esterilizado y de tamaño parecido, a menudo un macho y una hembra esterilizados.",
+    "fr": "Le lapin est un animal social et devrait vivre avec un compagnon adapté : un lapin compatible, stérilisé et de taille semblable, souvent un mâle et une femelle stérilisés.",
+    "de": "Ein Kaninchen ist ein soziales Tier und sollte mit einem passenden Partner leben: einem verträglichen, kastrierten Kaninchen ähnlicher Größe, oft ein kastriertes Männchen und ein kastriertes Weibchen."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Scottish Government",
+    "title": "Pet rabbit welfare guidance - Section 6: The need to be housed with, or apart from, other animals",
+    "url": "https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/7/",
+    "read_on": "2026-12-02",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "RABBIT_NO_TRANCE",
+   "category": "Piccoli mammiferi",
+   "animal": "rabbit",
+   "route": "open",
+   "valid_until": "2027-06-03",
+   "title": {
+    "it": "Perché non mettere il coniglio sul dorso",
+    "en": "Why not to lay a rabbit on its back",
+    "es": "Por qué no poner al conejo boca arriba",
+    "fr": "Pourquoi ne pas mettre le lapin sur le dos",
+    "de": "Warum man ein Kaninchen nicht auf den Rücken legt"
+   },
+   "text": {
+    "it": "Il coniglio non va tenuto né messo sul dorso per farlo andare in «trance»: può sembrare rilassato, ma è probabile che sia sotto stress.",
+    "en": "A rabbit should not be held or placed on its back to put it into a “trance”: it may look relaxed, but it is probably under stress.",
+    "es": "Al conejo no hay que sujetarlo ni ponerlo boca arriba para que entre en «trance»: puede parecer relajado, pero es probable que esté estresado.",
+    "fr": "Il ne faut ni tenir ni poser le lapin sur le dos pour le mettre en « transe » : il peut sembler détendu, mais il est probablement stressé.",
+    "de": "Ein Kaninchen sollte nicht auf dem Rücken gehalten oder darauf gelegt werden, um es in „Trance“ zu versetzen: Es wirkt vielleicht entspannt, steht aber wahrscheinlich unter Stress."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Scottish Government",
+    "title": "Pet rabbit welfare guidance - Section 5: The need to be able to exhibit normal behaviour patterns",
+    "url": "https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/6/",
+    "read_on": "2026-12-02",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "RABBIT_NAILS",
+   "category": "Piccoli mammiferi",
+   "animal": "rabbit",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "Le unghie del coniglio si consumano anche scavando",
+    "en": "Digging wears down a rabbit’s nails too",
+    "es": "Las uñas del conejo también se gastan al excavar",
+    "fr": "Les griffes du lapin s’usent aussi quand il creuse",
+    "de": "Kaninchenkrallen nutzen sich auch beim Graben ab"
+   },
+   "text": {
+    "it": "Ogni quanto accorciare le unghie del coniglio dipende da dove vive: si consumano sulle superfici dure e quando scava. Non dovrebbero superare di molto il pelo delle zampe.",
+    "en": "How often to shorten a rabbit’s nails depends on where it lives: they wear down on hard surfaces and when it digs. They should not stick out far beyond the fur of its feet.",
+    "es": "Cada cuánto cortar las uñas del conejo depende de dónde vive: se gastan sobre superficies duras y cuando excava. No deberían sobresalir mucho del pelo de las patas.",
+    "fr": "La fréquence à laquelle raccourcir les griffes du lapin dépend de l’endroit où il vit : elles s’usent sur les surfaces dures et quand il creuse. Elles ne devraient pas beaucoup dépasser les poils des pattes.",
+    "de": "Wie oft man die Krallen eines Kaninchens kürzt, hängt davon ab, wo es lebt: Sie nutzen sich auf harten Flächen und beim Graben ab. Sie sollten nicht weit über das Fell der Pfoten hinausragen."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Scottish Government",
+    "title": "Pet rabbit welfare guidance - Section 7: protected from suffering, injury and disease",
+    "url": "https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/8/",
+    "read_on": "2026-12-08",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "BETTA_HOME",
+   "category": "Pesce",
+   "animal": "betta",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "Betta in vasi e vasche piccole: uno studio",
+    "en": "Bettas in jars and small tanks: a study",
+    "es": "Betta en tarros y acuarios pequeños: un estudio",
+    "fr": "Betta en bocal ou petit bac : une étude",
+    "de": "Betta in Gläsern und kleinen Becken: eine Studie"
+   },
+   "text": {
+    "it": "Secondo uno studio, il pesce combattente (betta) sta peggio nei vasi e nelle vasche piccole e spoglie: per casa lo studio consiglia vasche più grandi di 5,6 litri, con ghiaia, piante vive e nascondigli. È un solo studio, non una regola.",
+    "en": "According to one study, the Siamese fighting fish (betta) fares worse in jars and in small, bare tanks: for the home the study suggests tanks bigger than 5.6 litres, with gravel, live plants and hiding places. It is a single study, not a rule.",
+    "es": "Según un estudio, el pez luchador (betta) está peor en tarros y en acuarios pequeños y vacíos: para casa, el estudio aconseja acuarios de más de 5,6 litros, con grava, plantas vivas y escondites. Es un solo estudio, no una regla.",
+    "fr": "Selon une étude, le combattant (betta) vit moins bien dans les bocaux et les petits bacs nus : à la maison, l’étude conseille des bacs de plus de 5,6 litres, avec du gravier, des plantes vivantes et des cachettes. C’est une seule étude, pas une règle.",
+    "de": "Laut einer Studie geht es dem Kampffisch (Betta) in Gläsern und kleinen, kahlen Becken schlechter: Für zu Hause empfiehlt die Studie Becken mit mehr als 5,6 Litern, mit Kies, lebenden Pflanzen und Verstecken. Es ist eine einzelne Studie, keine Regel."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "Life beyond a jar: Effects of tank size and furnishings on the behaviour and welfare of Siamese fighting fish (Betta splendens)",
+    "url": "https://doi.org/10.1017/awf.2024.67",
+    "read_on": "2026-12-08",
+    "authors": [
+     "Clark-Shen N",
+     "Tariel-Adam J",
+     "Gajanur A",
+     "Brown C"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2024"
+   }
+  },
+  {
+   "id": "BETTA_SPACE_AND_MALES",
+   "category": "Pesce",
+   "animal": "betta",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "Il betta e lo spazio per nuotare",
+    "en": "A betta and its room to swim",
+    "es": "El betta y el espacio para nadar",
+    "fr": "Le betta et la place pour nager",
+    "de": "Der Betta und der Platz zum Schwimmen"
+   },
+   "text": {
+    "it": "Uno studio ha osservato che al betta servono almeno 10 litri per nuotare pienamente, e che nemmeno una vasca molto grande garantisce una convivenza pacifica fra due maschi. È un solo studio, non una regola.",
+    "en": "One study observed that a betta needs 10 litres or more to swim fully, and that not even a very big tank guarantees that two males will live together in peace. It is a single study, not a rule.",
+    "es": "Un estudio observó que el betta necesita al menos 10 litros para nadar plenamente, y que ni siquiera un acuario muy grande garantiza una convivencia pacífica entre dos machos. Es un solo estudio, no una regla.",
+    "fr": "Une étude a observé qu’il faut au moins 10 litres au betta pour nager pleinement, et que même un très grand bac ne garantit pas une cohabitation paisible entre deux mâles. C’est une seule étude, pas une règle.",
+    "de": "Eine Studie beobachtete, dass ein Betta mindestens 10 Liter braucht, um richtig zu schwimmen, und dass selbst ein sehr großes Becken kein friedliches Zusammenleben zweier Männchen garantiert. Es ist eine einzelne Studie, keine Regel."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animal Welfare",
+    "title": "Life in a fishbowl: Space and environmental enrichment affect behaviour of Betta splendens",
+    "url": "https://doi.org/10.1017/awf.2024.1",
+    "read_on": "2026-12-08",
+    "authors": [
+     "Oldfield RG",
+     "Murphy EK"
+    ],
+    "year": 2024,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© The Author(s) 2024"
+   }
+  },
+  {
+   "id": "HORSE_SOCIAL_NEED",
+   "category": "Altro",
+   "animal": "horse",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "La vita sociale del cavallo",
+    "en": "A horse’s social life",
+    "es": "La vida social del caballo",
+    "fr": "La vie sociale du cheval",
+    "de": "Das Sozialleben des Pferdes"
+   },
+   "text": {
+    "it": "Secondo una revisione di studi, la vita sociale è un bisogno etologico del cavallo, cioè del suo comportamento naturale, e l’addomesticamento non l’ha cambiato.",
+    "en": "According to a review of studies, social life is an ethological need of the horse, that is, of its natural behaviour, and domestication has not changed it.",
+    "es": "Según una revisión de estudios, la vida social es una necesidad etológica del caballo, es decir, de su comportamiento natural, y la domesticación no la ha cambiado.",
+    "fr": "Selon une revue d’études, la vie sociale est un besoin éthologique du cheval, c’est-à-dire de son comportement naturel, et la domestication ne l’a pas changé.",
+    "de": "Laut einer Übersichtsarbeit ist das Sozialleben ein ethologisches Bedürfnis des Pferdes, also seines natürlichen Verhaltens, und die Domestizierung hat daran nichts geändert."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Animals",
+    "title": "Equine Social Behaviour: Love, War and Tolerance",
+    "url": "https://doi.org/10.3390/ani13091473",
+    "read_on": "2026-12-08",
+    "authors": [
+     "Torres Borda L",
+     "Auer U",
+     "Jenner F"
+    ],
+    "year": 2023,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "© 2023 by the authors."
+   }
+  },
+  {
+   "id": "DOG_STRESS_SIGNS",
+   "category": "Cane",
+   "animal": "dog",
+   "route": "open",
+   "valid_until": "2027-05-23",
+   "title": {
+    "it": "Quando il cane chiede spazio",
+    "en": "When a dog asks for space",
+    "es": "Cuando el perro pide espacio",
+    "fr": "Quand le chien demande de l’espace",
+    "de": "Wenn der Hund Abstand braucht"
+   },
+   "text": {
+    "it": "Un cane che ringhia, si irrigidisce, fissa o si abbassa con le orecchie indietro potrebbe avere subito bisogno di spazio. Leccarsi le labbra, sbadigliare senza essere stanco o tirarsi indietro possono essere segni di stress.",
+    "en": "A dog that growls, goes stiff, stares or lowers itself with its ears back may need space straight away. Licking its lips, yawning when not tired or pulling back can be signs of stress.",
+    "es": "Un perro que gruñe, se pone rígido, mira fijo o se agacha con las orejas hacia atrás podría necesitar espacio enseguida. Lamerse los labios, bostezar sin estar cansado o echarse atrás pueden ser señales de estrés.",
+    "fr": "Un chien qui grogne, se raidit, fixe du regard ou se baisse les oreilles en arrière peut avoir tout de suite besoin d’espace. Se lécher les babines, bâiller sans être fatigué ou reculer peuvent être des signes de stress.",
+    "de": "Ein Hund, der knurrt, steif wird, starrt oder sich mit angelegten Ohren duckt, braucht vielleicht sofort Abstand. Sich die Lippen lecken, gähnen, ohne müde zu sein, oder zurückweichen können Zeichen von Stress sein."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Department of Agriculture, Environment and Rural Affairs (DAERA)",
+    "title": "Safe interactions with dogs",
+    "url": "https://www.daera-ni.gov.uk/articles/safe-interactions-dogs",
+    "read_on": "2026-11-21",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "DOG_FIRST_LESSONS",
+   "category": "Cane",
+   "animal": "dog",
+   "route": "open",
+   "valid_until": "2027-06-09",
+   "title": {
+    "it": "Le prime lezioni del cane: il nome e «vieni»",
+    "en": "A dog’s first lessons: its name and “come”",
+    "es": "Las primeras lecciones del perro: su nombre y «ven»",
+    "fr": "Les premières leçons du chien : son nom et « viens »",
+    "de": "Die ersten Lektionen des Hundes: sein Name und „Komm“"
+   },
+   "text": {
+    "it": "Il codice scozzese sul benessere dei cani consiglia di cominciare da cose semplici, come rispondere al nome e venire quando è chiamato: sempre le stesse parole, premio subito, lezioni brevi per i cuccioli, voce allegra, niente punizioni.",
+    "en": "The Scottish dog welfare code advises starting with easy things, like answering to its name and coming when called: always the same words, a reward at once, brief lessons for puppies, a cheerful voice, no punishment.",
+    "es": "El código escocés de bienestar de los perros aconseja empezar por cosas sencillas, como responder a su nombre y venir cuando se le llama: siempre las mismas palabras, premio inmediato, lecciones cortas para los cachorros, voz alegre, nada de castigos.",
+    "fr": "Le code écossais sur le bien-être des chiens conseille de commencer par des choses simples, comme répondre à son nom et venir quand on l’appelle : toujours les mêmes mots, une récompense tout de suite, des leçons courtes pour les chiots, une voix joyeuse, pas de punition.",
+    "de": "Der schottische Leitfaden zum Wohlergehen von Hunden rät, mit einfachen Dingen zu beginnen, etwa auf den Namen zu hören und auf Ruf zu kommen: immer dieselben Wörter, sofort belohnen, kurze Lektionen für Welpen, eine fröhliche Stimme, keine Strafen."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Scottish Government",
+    "title": "Welfare of dogs: code of practice - Section 3: normal behaviour patterns",
+    "url": "https://www.gov.scot/publications/code-practice-welfare-dogs/pages/6/",
+    "read_on": "2026-12-08",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  },
+  {
+   "id": "AV1",
+   "category": "Cane",
+   "animal": "dog",
+   "route": "B1",
+   "valid_until": "2027-03-23",
+   "title": {
+    "it": "Educare il cane con le ricompense",
+    "es": "Educar al perro con recompensas",
+    "fr": "Éduquer le chien avec des récompenses",
+    "de": "Den Hund mit Belohnungen erziehen"
+   },
+   "text": {
+    "it": "L’AVSAB (associazione americana dei veterinari comportamentalisti) raccomanda di usare solo metodi basati sulla ricompensa per educare il cane, anche quando si affrontano problemi di comportamento.",
+    "es": "La AVSAB (asociación estadounidense de veterinarios especialistas en comportamiento) recomienda usar solo métodos basados en la recompensa para educar al perro, también cuando se afrontan problemas de comportamiento.",
+    "fr": "L’AVSAB (association américaine des vétérinaires comportementalistes) recommande de n’utiliser que des méthodes fondées sur la récompense pour éduquer le chien, même face à des problèmes de comportement.",
+    "de": "Die AVSAB (die amerikanische Vereinigung der Tierärzte für Verhaltenskunde) empfiehlt, den Hund nur mit belohnungsbasierten Methoden zu erziehen, auch bei Verhaltensproblemen."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "American Veterinary Society of Animal Behavior",
+    "title": "Position Statement on Humane Dog Training (2021)",
+    "url": "https://avsab.org/wp-content/uploads/2021/08/AVSAB-Humane-Dog-Training-Position-Statement-2021.pdf",
+    "read_on": "2026-12-23"
+   }
+  },
+  {
+   "id": "AV2a",
+   "category": "Cane",
+   "animal": "dog",
+   "route": "B1",
+   "valid_until": "2027-03-23",
+   "title": {
+    "it": "Ricompensa o metodi avversivi: che cosa funziona",
+    "es": "Recompensa o métodos aversivos: qué funciona",
+    "fr": "Récompense ou méthodes aversives : ce qui marche",
+    "de": "Belohnung oder aversive Methoden: was wirkt"
+   },
+   "text": {
+    "it": "Per l’AVSAB non ci sono prove che i metodi avversivi funzionino meglio della ricompensa, in nessuna situazione.",
+    "es": "Para la AVSAB no hay pruebas de que los métodos aversivos funcionen mejor que la recompensa, en ninguna situación.",
+    "fr": "Pour l’AVSAB, rien ne prouve que les méthodes aversives marchent mieux que la récompense, dans aucune situation.",
+    "de": "Laut AVSAB gibt es keine Belege dafür, dass aversive Methoden besser wirken als Belohnung, in keiner Situation."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "American Veterinary Society of Animal Behavior",
+    "title": "Position Statement on Humane Dog Training (2021)",
+    "url": "https://avsab.org/wp-content/uploads/2021/08/AVSAB-Humane-Dog-Training-Position-Statement-2021.pdf",
+    "read_on": "2026-12-23"
+   }
+  },
+  {
+   "id": "ES1b",
+   "category": "Cane",
+   "animal": "dog",
+   "route": "B1",
+   "valid_until": "2027-03-23",
+   "title": {
+    "it": "Cane e paura dei botti",
+    "es": "El perro y el miedo a los petardos",
+    "fr": "Le chien et la peur des pétards",
+    "de": "Hunde und die Angst vor Böllern"
+   },
+   "text": {
+    "it": "Per l’ESVCE la paura dei botti non è normale e si può trattare con successo.",
+    "es": "Para la ESVCE, el miedo a los petardos no es normal y se puede tratar con éxito.",
+    "fr": "Pour l’ESVCE, la peur des pétards n’est pas normale et peut être traitée avec succès.",
+    "de": "Laut ESVCE ist die Angst vor Böllern nicht normal und lässt sich erfolgreich behandeln."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "European Society of Veterinary Clinical Ethology",
+    "title": "Veterinary Medicine & Therapy",
+    "url": "https://esvce.org/clinical/veterinary-medicine-therapy",
+    "read_on": "2026-12-23"
+   }
+  },
+  {
+   "id": "CF1n",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Umido, secco o misto: i gusti del gatto",
+    "es": "Húmedo, seco o mixto: los gustos del gato",
+    "fr": "Humide, sec ou les deux : les goûts du chat",
+    "de": "Nass, trocken oder gemischt: was Katzen mögen"
+   },
+   "text": {
+    "it": "Alcuni gatti preferiscono l’umido, altri il secco, altri ancora un misto dei due.",
+    "es": "Algunos gatos prefieren la comida húmeda, otros la seca y otros una mezcla de las dos.",
+    "fr": "Certains chats préfèrent l’humide, d’autres le sec, d’autres encore un mélange des deux.",
+    "de": "Manche Katzen mögen lieber Nassfutter, andere Trockenfutter, wieder andere eine Mischung aus beidem."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Feeding Your Cat",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feeding-your-cat",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "CF4n",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Latte come premio per il gatto? Di solito no",
+    "es": "¿Leche como premio para el gato? Normalmente no",
+    "fr": "Du lait en récompense pour le chat ? En général non",
+    "de": "Milch als Belohnung für die Katze? Meist nicht"
+   },
+   "text": {
+    "it": "Il latte di solito non è consigliato come premio per il gatto, perché molti gatti non tollerano il lattosio.",
+    "es": "La leche normalmente no se aconseja como premio para el gato, porque muchos gatos no toleran la lactosa.",
+    "fr": "Le lait n’est en général pas conseillé comme récompense pour le chat, car beaucoup de chats ne tolèrent pas le lactose.",
+    "de": "Milch wird als Belohnung für Katzen meist nicht empfohlen, weil viele Katzen Laktose nicht vertragen."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Feeding Your Cat",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feeding-your-cat",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "CF6n",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Dove il gatto mangia meno volentieri",
+    "es": "Dónde el gato come con menos ganas",
+    "fr": "Là où le chat mange moins volontiers",
+    "de": "Wo die Katze weniger gern frisst"
+   },
+   "text": {
+    "it": "Zone di passaggio, rumore, altri animali, ciotole sporche o lettiere vicine possono scoraggiare il gatto dal mangiare.",
+    "es": "Las zonas de paso, el ruido, otros animales, los cuencos sucios o los areneros cercanos pueden quitarle al gato las ganas de comer.",
+    "fr": "Les lieux de passage, le bruit, d’autres animaux, des gamelles sales ou une litière proche peuvent décourager le chat de manger.",
+    "de": "Durchgangsbereiche, Lärm, andere Tiere, schmutzige Näpfe oder nahe Katzentoiletten können Katzen vom Fressen abhalten."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Feeding Your Cat",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feeding-your-cat",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "OC2a",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Una lettiera su ogni piano per il gatto anziano",
+    "es": "Un arenero en cada piso para el gato mayor",
+    "fr": "Une litière à chaque étage pour le chat âgé",
+    "de": "Eine Katzentoilette auf jeder Etage für ältere Katzen"
+   },
+   "text": {
+    "it": "È una buona idea mettere una lettiera su ogni piano della casa, così il gatto anziano la raggiunge facilmente.",
+    "es": "Es buena idea poner un arenero en cada piso de la casa, así el gato mayor llega a él con facilidad.",
+    "fr": "C’est une bonne idée de mettre une litière à chaque étage de la maison : le chat âgé l’atteint ainsi facilement.",
+    "de": "Es ist eine gute Idee, auf jeder Etage der Wohnung eine Katzentoilette aufzustellen, so erreicht die ältere Katze sie leicht."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Loving Care for Older Cats",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/loving-care-older-cats",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "OC3n",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Gradini e rampe per il gatto anziano",
+    "es": "Escalones y rampas para el gato mayor",
+    "fr": "Marches et rampes pour le chat âgé",
+    "de": "Stufen und Rampen für ältere Katzen"
+   },
+   "text": {
+    "it": "Per il gatto anziano si possono creare gradini con scatole o rampe, oppure comprare scalette per animali.",
+    "es": "Para el gato mayor se pueden crear escalones con cajas o rampas, o comprar escaleritas para animales.",
+    "fr": "Pour le chat âgé, on peut créer des marches avec des boîtes ou des rampes, ou acheter de petits escaliers pour animaux.",
+    "de": "Für die ältere Katze kann man Stufen aus Kartons oder Rampen bauen oder kleine Tiertreppen kaufen."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Loving Care for Older Cats",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/loving-care-older-cats",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "OC8n",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Il gatto anziano ama le giornate prevedibili",
+    "es": "Al gato mayor le gustan los días previsibles",
+    "fr": "Le chat âgé aime les journées prévisibles",
+    "de": "Ältere Katzen lieben vorhersehbare Tage"
+   },
+   "text": {
+    "it": "I gatti anziani tengono a giornate prevedibili più dei gatti giovani.",
+    "es": "Los gatos mayores valoran los días previsibles más que los gatos jóvenes.",
+    "fr": "Les chats âgés tiennent aux journées prévisibles plus que les jeunes chats.",
+    "de": "Älteren Katzen sind vorhersehbare Tage wichtiger als jungen Katzen."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Loving Care for Older Cats",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/loving-care-older-cats",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "PC4n",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "B1",
+   "valid_until": "2027-03-10",
+   "title": {
+    "it": "Che cosa impara il gatto da una punizione",
+    "es": "Qué aprende el gato de un castigo",
+    "fr": "Ce que le chat apprend d’une punition",
+    "de": "Was die Katze aus einer Strafe lernt"
+   },
+   "text": {
+    "it": "La punizione insegna al gatto soltanto ad avere paura del proprietario.",
+    "es": "El castigo solo enseña al gato a tener miedo de su propietario.",
+    "fr": "La punition apprend seulement au chat à avoir peur de son propriétaire.",
+    "de": "Strafe bringt der Katze nur bei, Angst vor ihrem Halter zu haben."
+   },
+   "source": {
+    "kind": "facts",
+    "publisher": "Cornell Feline Health Center, Cornell University College of Veterinary Medicine",
+    "title": "Feline Behavior Problems: Destructive Behavior",
+    "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-behavior-problems-destructive-behavior",
+    "read_on": "2026-12-10"
+   }
+  },
+  {
+   "id": "V2412-01",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Tanti piccoli pasti, anche in casa",
+    "en": "Many small meals, at home too",
+    "es": "Muchas comidas pequeñas, también en casa",
+    "fr": "Beaucoup de petits repas, à la maison aussi",
+    "de": "Viele kleine Mahlzeiten, auch zu Hause"
+   },
+   "text": {
+    "it": "Il bisogno del gatto di fare tanti piccoli pasti al giorno resta anche in casa, non solo in natura.",
+    "en": "A cat’s need to eat many small meals a day stays with it at home as well, not only in the wild.",
+    "es": "La necesidad del gato de hacer muchas comidas pequeñas al día se mantiene también en casa, no solo en la naturaleza.",
+    "fr": "Le besoin du chat de faire beaucoup de petits repas par jour demeure aussi à la maison, pas seulement dans la nature.",
+    "de": "Das Bedürfnis der Katze nach vielen kleinen Mahlzeiten am Tag bleibt auch zu Hause bestehen, nicht nur in der Natur."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Journal of Feline Medicine and Surgery",
+    "title": "Beyond the bowl: behavioural, sensory and environmental strategies to support healthy ageing in cats",
+    "url": "https://doi.org/10.1177/1098612x261487063",
+    "read_on": "2026-12-24",
+    "authors": [
+     "Hoummady S",
+     "Schoeman T",
+     "Bermingham E",
+     "Goyon A",
+     "Dowgray N"
+    ],
+    "year": 2026,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "id": "V2412-06",
+   "category": "Gatto",
+   "animal": "cat",
+   "route": "open",
+   "valid_until": "2027-06-14",
+   "title": {
+    "it": "Il gatto per natura mangia da solo",
+    "en": "Cats naturally eat alone",
+    "es": "El gato, por naturaleza, come solo",
+    "fr": "Par nature, le chat mange seul",
+    "de": "Katzen fressen von Natur aus allein"
+   },
+   "text": {
+    "it": "Il gatto per natura mangia da solo: in una casa con più gatti questo è una difficoltà in più per il gatto anziano.",
+    "en": "By nature a cat eats alone: in a home with several cats this is one more difficulty for an older cat.",
+    "es": "El gato, por naturaleza, come solo: en una casa con varios gatos, esto es una dificultad más para el gato mayor.",
+    "fr": "Par nature, le chat mange seul : dans une maison avec plusieurs chats, c’est une difficulté de plus pour le chat âgé.",
+    "de": "Von Natur aus frisst die Katze allein: In einem Haushalt mit mehreren Katzen ist das für die ältere Katze eine zusätzliche Schwierigkeit."
+   },
+   "source": {
+    "kind": "cc_by",
+    "publisher": "Journal of Feline Medicine and Surgery",
+    "title": "Beyond the bowl: behavioural, sensory and environmental strategies to support healthy ageing in cats",
+    "url": "https://doi.org/10.1177/1098612x261487063",
+    "read_on": "2026-12-24",
+    "authors": [
+     "Hoummady S",
+     "Schoeman T",
+     "Bermingham E",
+     "Goyon A",
+     "Dowgray N"
+    ],
+    "year": 2026,
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/"
+   }
+  },
+  {
+   "id": "RABBIT_GUINEA_PIG_APART",
+   "category": "Piccoli mammiferi",
+   "animal": "rabbit_guinea_pig",
+   "route": "open",
+   "valid_until": "2027-06-03",
+   "title": {
+    "it": "Coniglio e cavia: meglio separati",
+    "en": "Rabbits and guinea pigs: better apart",
+    "es": "Conejo y cobaya: mejor separados",
+    "fr": "Lapin et cochon d’Inde : mieux vaut les séparer",
+    "de": "Kaninchen und Meerschweinchen: besser getrennt"
+   },
+   "text": {
+    "it": "Conigli e cavie non dovrebbero essere tenuti insieme.",
+    "en": "Rabbits and guinea pigs are better kept apart.",
+    "es": "Los conejos y las cobayas no deberían vivir juntos.",
+    "fr": "Les lapins et les cochons d’Inde ne devraient pas être gardés ensemble.",
+    "de": "Kaninchen und Meerschweinchen sollten nicht zusammen gehalten werden."
+   },
+   "source": {
+    "kind": "ogl",
+    "publisher": "Scottish Government",
+    "title": "Pet rabbit welfare guidance - Section 6: The need to be housed with, or apart from, other animals",
+    "url": "https://www.gov.scot/publications/pet-rabbit-welfare-guidance/pages/7/",
+    "read_on": "2026-12-02",
+    "licence": "Open Government Licence v3.0",
+    "licence_url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+   }
+  }
+ ]
+}

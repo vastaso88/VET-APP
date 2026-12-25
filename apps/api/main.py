@@ -32,6 +32,7 @@ from apps.api.routes.chat_attachments import router as chat_attachments_router
 from apps.api.routes.chat_response_reports import router as chat_response_reports_router
 from apps.api.routes.conversations import router as conversations_router
 from apps.api.routes.devices import router as devices_router
+from apps.api.routes.did_you_know import router as did_you_know_router
 from apps.api.routes.events import router as events_router
 from apps.api.routes.geocoding import router as geocoding_router
 from apps.api.routes.health import router as health_router
@@ -444,6 +445,7 @@ app.include_router(billing_router)
 app.include_router(devices_router)
 app.include_router(local_services_router)
 app.include_router(news_router)
+app.include_router(did_you_know_router)
 app.include_router(travel_router)
 app.include_router(events_router)
 app.include_router(geocoding_router)
