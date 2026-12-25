@@ -1,6 +1,7 @@
 import '../../../account_consents/presentation/widgets/consent_activation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -136,10 +137,10 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          // On as many lines as it takes: whose records they are is
+                          // part of what is agreed to.
+                          WholeWordsText(
                             context.l10n.petsConsentCardTitle(name),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
                               color: AppColors.text,
                               fontWeight: FontWeight.w700,
