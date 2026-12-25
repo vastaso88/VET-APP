@@ -12,6 +12,9 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../../../../l10n/date_formats.dart';
+import '../../../../shared/widgets/page_header.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
@@ -229,7 +232,8 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
       MaterialPageRoute<void>(
         builder: (_) => photo.isVideo
             ? _VideoViewerPage(storagePath: photo.storagePath, caption: _walkCaption(photo))
-            : PetPhotoViewerPage(storagePath: photo.storagePath, caption: _walkCaption(photo)),
+            : PetPhotoViewerPage(storagePath: photo.storagePath, caption: _walkCaption(photo),
+              entry: photo, petName: _pet.name),
       ),
     );
   }
@@ -417,7 +421,12 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
 /// Fullscreen photo. Rotation is allowed here only: the app is otherwise
 /// portrait-locked, so the lock is restored when the viewer closes.
 class PetPhotoViewerPage extends StatefulWidget {
-  const PetPhotoViewerPage({required this.storagePath, this.caption, super.key});
+  const PetPhotoViewerPage({required this.storagePath, this.caption, this.entry, this.petName, super.key});
+
+  /// Gallery entries can supply their real owner-scoped date and pet metadata.
+  /// Other callers keep the existing immersive viewer.
+  final PetPhotoEntry? entry;
+  final String? petName;
 
   final String storagePath;
 
@@ -448,6 +457,7 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.entry != null) return _detail(context);
     return Scaffold(
       backgroundColor: AppColors.mediaBackground,
       appBar: AppBar(
@@ -488,6 +498,80 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
       ),
     );
   }
+
+  Widget _detail(BuildContext context) {
+    final date = widget.entry?.takenAt;
+    final caption = widget.caption;
+    final petName = widget.petName;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: PageHeader(title: date == null
+          ? context.l10n.petsMediaGalleryTitle
+          : formatAppDate(date.toLocal(), 'd MMMM y')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          child: LayoutBuilder(builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.large),
+                  child: ColoredBox(
+                    color: AppColors.secondarySoft,
+                    child: FutureBuilder<Uint8List?>(
+                      future: _bytes,
+                      builder: (context, snapshot) {
+                        final bytes = snapshot.data ??
+                            PetPhotoRepository.thumbnailInMemory(widget.storagePath);
+                        if (bytes == null) return const Center(child: PetLoader());
+                        return InteractiveViewer(
+                          minScale: 1, maxScale: 4,
+                          child: SizedBox.expand(
+                            child: Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (petName != null)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.pets_rounded, color: AppColors.primary),
+                          title: Text(petName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                          subtitle: date == null ? null : Text(formatAppDate(date.toLocal(), 'HH:mm')),
+                        ),
+                      if (caption != null)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.directions_walk_rounded, color: AppColors.primary),
+                          title: Text(caption),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        label: Text(context.l10n.commonBack),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          )),
+        ),
+      ),
+    );
+  }
+
 }
 
 /// Fullscreen video, streamed from a short-lived signed link (the bucket is
