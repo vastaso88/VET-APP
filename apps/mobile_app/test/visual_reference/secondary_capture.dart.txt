@@ -902,6 +902,7 @@ void main(){
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
       if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('current-weight')),findsOneWidget);
+      if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('weight-trend-preview')),findsOneWidget);
       if(id=='category') {
         expect(find.text('Controllo annuale'),findsOneWidget);
         expect(find.text('Analisi di laboratorio'),findsOneWidget);
@@ -933,6 +934,8 @@ void main(){
         expect(find.byType(PetPhotoViewerPage),findsOneWidget);
         expect(find.descendant(of:find.byType(PetPhotoViewerPage),matching:find.byType(Image)),findsOneWidget);
         if(prefix=='light') expect(find.text(nina.name),findsOneWidget);
+        if(prefix=='light') expect(find.text(walkPhotoLabel(walk)),findsOneWidget);
+        expect(find.byType(InteractiveViewer),findsOneWidget);
       }
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
