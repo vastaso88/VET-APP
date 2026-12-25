@@ -61,6 +61,8 @@ import 'package:vet_app_mobile/features/events/presentation/pages/events_page.da
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
 import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/marketplace/data/marketplace_messages_repository.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/marketplace_conversation.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_photo_repository.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/photo_timeline_view.dart';
 import 'package:vet_app_mobile/features/auth/data/auth_repository_factory.dart';
@@ -416,6 +418,31 @@ class _ReportOptions extends RadarContributionsRepository {
     enabled:true,missingPlaceTypes:[RadarPlaceType.dogPark,RadarPlaceType.veterinary,RadarPlaceType.shop]);
 }
 
+/// Synthetic, participant-scoped messages supplied only to the actual pages.
+class _FixtureMarketMessages extends MarketplaceMessagesRepository {
+  final date = DateTime(2026, 12, 22, 9, 23);
+  late final conversations = [
+    MarketplaceConversation(id:'qa-chat-a',listingId:'canvas-listing',listingTitle:'Ciotola doppia',
+      isBuyer:true,unreadCount:0,canWrite:true,closedReason:null,lastMessageAt:date),
+    MarketplaceConversation(id:'qa-chat-b',listingId:'qa-listing-b',listingTitle:'Guinzaglio',
+      isBuyer:false,unreadCount:0,canWrite:true,closedReason:null,lastMessageAt:date.subtract(const Duration(days:1))),
+  ];
+  @override
+  Future<List<MarketplaceConversation>> listConversations() async => conversations;
+  @override
+  Future<MarketplaceConversation?> conversationForListing(String listingId) async =>
+      conversations.where((c)=>c.listingId==listingId).firstOrNull;
+  @override
+  Future<ConversationThread> readThread(String conversationId) async => ConversationThread(
+    conversation:conversations.firstWhere((c)=>c.id==conversationId),
+    messages:[
+      MarketplaceMessage(id:'qa-msg-1',body:'Ciao! È ancora disponibile?',mine:true,createdAt:date),
+      MarketplaceMessage(id:'qa-msg-2',body:'Sì, è disponibile.',mine:false,createdAt:date.add(const Duration(minutes:1))),
+      MarketplaceMessage(id:'qa-msg-3',body:'Grazie! Possiamo vederci domani?',mine:true,createdAt:date.add(const Duration(minutes:2))),
+    ],
+  );
+}
+
 class _FixtureEvents extends EventsRepository {
   @override
   Future<EventsLoadResult> loadEvents({required DateTime from,required DateTime to,String? country}) async =>
@@ -629,9 +656,13 @@ void main(){
             location:const Coordinates(latitude:45.58,longitude:9.27),cityLabel:'Monza',
             createdAt:visualDate,updatedAt:visualDate)),null),
         ('marketinfo',()=>const MarketplaceInfoPage(),null),
-        ('mine',()=>const MyListingsPage(currentOwnerId:'owner'),null),
-        ('inbox',()=>const MarketplaceConversationsPage(),null),
-        ('message',()=>const MarketplaceConversationPage(listingId:'canvas-listing',listingTitle:'Ciotola doppia'),null),
+        ('mine',()=>MyListingsPage(currentOwnerId:'owner',repository:MarketplaceRepository.inMemory([
+          MarketplaceListing(id:'qa-own',ownerId:'owner',title:'Ciotola doppia',category:ListingCategory.feeding,
+            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat],location:monza,
+            cityLabel:'Monza',country:'IT',createdAt:visualDate,updatedAt:visualDate),
+        ])),null),
+        ('inbox',()=>MarketplaceConversationsPage(repository:_FixtureMarketMessages()),null),
+        ('message',()=>MarketplaceConversationPage(listingId:'canvas-listing',listingTitle:'Ciotola doppia',repository:_FixtureMarketMessages()),null),
         ('post',()=>const CreateListingPage(currentOwnerId:'owner'),null),
         ('welcome',()=>const AuthPlaceholderPage(),null),
         ('terms',()=>const ConsentGatePage(),null),
@@ -826,6 +857,9 @@ void main(){
         expect(find.text('Colazione'),findsOneWidget);
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
+      if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
+      if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
+      if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
