@@ -110,6 +110,26 @@ void main() {
     expect(find.text('apri'), findsOneWidget);
   });
 
+  // Collaudo giro 54: with empty fields the button at the bottom seemed to do nothing.
+  testWidgets('with empty fields it scrolls to the first error', (tester) async {
+    await _open(
+      tester,
+      CreateListingPage(
+        locationSampler: _gps,
+        areaLabelResolver: _FakeAreaLabelResolver(),
+        repository: MarketplaceRepository.inMemory(const []),
+      ),
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 700));
+    await tester.pumpAndSettle();
+    await _tapPublish(tester);
+    await tester.pumpAndSettle();
+
+    final title = tester.getRect(fieldNamed('Titolo'));
+    expect(title.top, greaterThan(0));
+    expect(title.bottom, lessThan(700));
+  });
+
   // Collaudo giro 54: two quick taps published the ad twice and closed two pages.
   testWidgets('two quick taps on «Pubblica annuncio» publish one ad', (tester) async {
     final repository = MarketplaceRepository.inMemory(const []);

@@ -28,6 +28,7 @@ import '../widgets/listing_content_dialog.dart';
 import '../widgets/listing_photo.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/app_field.dart';
+import '../../../../shared/widgets/reveal_error.dart';
 
 /// Where the listing's (approximated) position comes from.
 enum _LocationChoice { keep, current, home }
@@ -71,6 +72,8 @@ class CreateListingPage extends StatefulWidget {
 
 class _CreateListingPageState extends State<CreateListingPage> with OpenFormState {
   final _formKey = GlobalKey<FormState>();
+  final _locationKey = GlobalKey();
+  final _submitErrorKey = GlobalKey();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
@@ -299,9 +302,10 @@ class _CreateListingPageState extends State<CreateListingPage> with OpenFormStat
 
   Future<void> _publish() async {
     setState(() => _submitError = null);
-    if (!_formKey.currentState!.validate()) return;
+    if (!validateAndReveal(_formKey.currentState!)) return;
     if (!_privateSeller) {
       setState(() => _submitError = context.l10n.marketplacePrivateSellerRequired);
+      revealAfterFrame(() => _submitErrorKey.currentContext);
       return;
     }
 
@@ -310,7 +314,9 @@ class _CreateListingPageState extends State<CreateListingPage> with OpenFormStat
         await _selectLocation(_locationChoice!);
       }
       if (_approxLocation == null) {
+        if (!mounted) return;
         setState(() => _locationError ??= context.l10n.marketplaceZoneWait);
+        revealAfterFrame(() => _locationKey.currentContext);
         return;
       }
     }
@@ -580,6 +586,7 @@ class _CreateListingPageState extends State<CreateListingPage> with OpenFormStat
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 _LocationSection(
+                  key: _locationKey,
                   choice: _locationChoice,
                   isEditing: _isEditing,
                   hasHome: _homeLocation != null,
@@ -592,7 +599,7 @@ class _CreateListingPageState extends State<CreateListingPage> with OpenFormStat
                 ),
                 if (_submitError != null) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  Text(_submitError!,
+                  Text(_submitError!, key: _submitErrorKey,
                       style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
                 ],
                 const SizedBox(height: AppSpacing.xl),
@@ -733,6 +740,7 @@ class _PhotosSection extends StatelessWidget {
 
 class _LocationSection extends StatelessWidget {
   const _LocationSection({
+    super.key,
     required this.choice,
     required this.isEditing,
     required this.hasHome,

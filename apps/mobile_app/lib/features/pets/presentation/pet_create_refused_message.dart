@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/pet_loader.dart';
 import '../../billing/data/billing_demo_store.dart';
 import '../../billing/data/plan_access_refusal.dart';
 import '../application/memorial_service.dart';
@@ -70,20 +73,29 @@ Future<bool> openPetCreateChecked(
   BuildContext context, {
   ({int? limit, String? upgradePlan}) Function()? planLimit,
   int? activePets,
+  Future<void> Function()? readPlan, // tests: replaces the read of the plan
 }) async {
   var reached = petLimitReached(planLimit: planLimit, activePets: activePets);
-  if (reached && planLimit == null) {
+  if (reached && (planLimit == null || readPlan != null)) {
     // The plan may have changed since the app last read it (collaudo giro 17:
     // a stale Pro suggested Ultra): read it again, briefly, before refusing.
+    // The wait is shown (giro 54: up to 3 seconds of silence after «Aggiungi»).
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final waiting = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(canPop: false, child: Center(child: PetLoader())),
+    );
+    unawaited(navigator.push(waiting));
     try {
-      await BillingDemoStore.instance.syncFromBackend().timeout(
-            const Duration(seconds: 3),
-          );
+      await (readPlan ?? BillingDemoStore.instance.syncFromBackend)()
+          .timeout(const Duration(seconds: 3));
     } catch (_) {
       // Unreachable: the plan already known decides; the server stays the net.
     }
+    if (waiting.isActive) navigator.removeRoute(waiting);
     if (!context.mounted) return false;
-    reached = petLimitReached(activePets: activePets);
+    reached = petLimitReached(planLimit: planLimit, activePets: activePets);
   }
   if (reached) {
     await showPetCreateRefused(

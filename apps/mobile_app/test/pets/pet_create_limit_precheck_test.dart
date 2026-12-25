@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pet_create_refused_message.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
+import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
 
 /// The pet limit is checked BEFORE the four-step form opens (test network, Android).
 ({int? limit, String? upgradePlan}) _plus() => (limit: 2, upgradePlan: 'Pro');
@@ -12,6 +15,7 @@ Future<void> _pump(
   required int activePets,
   required ({int? limit, String? upgradePlan}) Function() plan,
   required List<bool> opened,
+  Future<void> Function()? readPlan,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -21,7 +25,8 @@ Future<void> _pump(
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () async => opened.add(
-            await openPetCreateChecked(context, planLimit: plan, activePets: activePets),
+            await openPetCreateChecked(context,
+                planLimit: plan, activePets: activePets, readPlan: readPlan),
           ),
           child: const Text('add'),
         ),
@@ -56,6 +61,25 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(opened, [false]);
+  });
+
+  // Collaudo giro 54: 2-3 seconds of silence after «Aggiungi».
+  testWidgets('while the plan is read again the wait is shown', (tester) async {
+    final opened = <bool>[];
+    final plan = Completer<void>();
+    await _pump(tester,
+        activePets: 2, plan: _plus, opened: opened, readPlan: () => plan.future);
+
+    await tester.tap(find.text('add'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(PetLoader), findsOneWidget);
+    expect(find.byKey(const ValueKey('pet-create-refused')), findsNothing);
+
+    plan.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(PetLoader), findsNothing);
+    expect(find.byKey(const ValueKey('pet-create-refused')), findsOneWidget);
   });
 
   testWidgets('below the limit the form opens', (tester) async {
