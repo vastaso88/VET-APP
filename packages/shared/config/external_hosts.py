@@ -131,8 +131,9 @@ MANUAL_RETRY: dict[str, ManualRetry] = {
     "dati.comune.milano.it": ManualRetry(date(2027, 1, 22), "QuokkaImport/1.0"),
     # as above (search for news sources)
     "www.fanpage.it": ManualRetry(date(2027, 1, 23), "QuokkaNews/1.0"),
-    # robots.txt answered 200 on 25/12/2026, the 429 came at the next request
-    "www.efsa.europa.eu": ManualRetry(date(2027, 1, 24), "QuokkaNews/1.0", True),
+    # robots.txt answered 200 on 25/12/2026, the 429 came at the next request; a second
+    # request, as for the Garante, only after an opinion of its own
+    "www.efsa.europa.eu": ManualRetry(date(2027, 1, 24), "QuokkaNews/1.0"),
 }
 
 
