@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -49,12 +50,14 @@ import '../../../chat/presentation/widgets/chat_conversation_menu.dart';
 import '../../../../app/launch/route_restoration.dart';
 import '../../../notifications/presentation/notifications_off_banner.dart';
 import '../widgets/pet_avatar.dart';
+import '../widgets/pet_collapsing_header.dart';
 import '../widgets/pet_tab_bar.dart';
 import '../widgets/pets_scaffold.dart';
 import 'pet_data_page.dart';
 import 'pet_edit_page.dart';
 import 'pet_gallery_page.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/empty_state.dart';
 
 class PetDetailPage extends StatefulWidget {
@@ -121,60 +124,69 @@ class _PetDetailPageState extends State<PetDetailPage> {
   Widget _buildPage(BuildContext context) {
     final pet = _pet ?? widget.pet ?? PetDemoStore.instance.list().firstOrNull;
 
-    return PetsScaffold(
-      title: pet?.name ?? context.l10n.petsDetailTitleFallback,
-      subtitle: pet == null ? null : petHeaderSubtitle(pet),
-      onBack: () => Navigator.of(context).maybePop(),
-      badge: pet == null
-          ? null
-          : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+    if (pet == null) {
+      return PetsScaffold(
+        title: context.l10n.petsDetailTitleFallback,
+        onBack: () => Navigator.of(context).maybePop(),
+        body: CenteredPageState(
+          child: EmptyState(
+            title: context.l10n.petsDetailEmptyTitle,
+            padding: EmptyState.insidePage,
+            action: FilledButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text(context.l10n.petsDetailBackToList),
+            ),
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      body: _PetDetailContent(
+        pet: pet,
+        header: _header(context, pet),
+        recordsRepository: _recordsRepository,
+        remindersRepository: _remindersRepository,
+        walksRepository: _walksRepository,
+        initialTab: _openTab,
+        onTabChanged: (index) {
+          _openTab = index;
+          RouteRestoration.instance.touch();
+        },
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, PetProfile pet) {
+    final screen = MediaQuery.sizeOf(context);
+    return PetCollapsingHeader(
+      title: pet.name,
+      subtitle: petHeaderSubtitle(pet),
+      animal: PetRingAvatar(pet: pet, size: PageHeader.portraitSize),
       // On a small phone, or with large text, the room is for the cards below.
-      portrait: pet == null ||
-              MediaQuery.sizeOf(context).height < 740 ||
-              MediaQuery.sizeOf(context).width < 340 ||
-              MediaQuery.textScalerOf(context).scale(10) > 14
-          ? null
-          : PetRingAvatar(pet: pet, size: PageHeader.portraitSize),
+      large: screen.height >= 740 &&
+          screen.width >= 340 &&
+          MediaQuery.textScalerOf(context).scale(10) <= 14,
+      onBack: () => Navigator.of(context).maybePop(),
+      animalLabel: context.l10n.petsDataTitle,
+      onAnimal: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PetDataPage(petId: pet.id, initialPet: pet),
+        ),
+      ),
       actions: [
         OutlineIconButton(
           tooltip: context.l10n.petsDetailGalleryTooltip,
-          onPressed: pet == null
-              ? null
-              : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PetGalleryPage(pet: pet),
-                    ),
-                  ),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => PetGalleryPage(pet: pet)),
+          ),
           icon: Icons.photo_library_outlined,
         ),
         OutlineIconButton(
           tooltip: context.l10n.commonEdit,
-          onPressed: pet == null ? null : () => _openEdit(context, pet),
+          onPressed: () => _openEdit(context, pet),
           icon: Icons.edit_outlined,
         ),
       ],
-      body: pet == null
-          ? CenteredPageState(
-              child: EmptyState(
-                title: context.l10n.petsDetailEmptyTitle,
-                padding: EmptyState.insidePage,
-                action: FilledButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Text(context.l10n.petsDetailBackToList),
-                ),
-              ),
-            )
-          : _PetDetailContent(
-              pet: pet,
-              recordsRepository: _recordsRepository,
-              remindersRepository: _remindersRepository,
-              walksRepository: _walksRepository,
-              initialTab: _openTab,
-              onTabChanged: (index) {
-                _openTab = index;
-                RouteRestoration.instance.touch();
-              },
-            ),
     );
   }
 
@@ -214,6 +226,7 @@ String petHeaderSubtitle(PetProfile pet, {DateTime? now}) {
 class _PetDetailContent extends StatefulWidget {
   const _PetDetailContent({
     required this.pet,
+    required this.header,
     required this.recordsRepository,
     required this.remindersRepository,
     required this.walksRepository,
@@ -222,6 +235,9 @@ class _PetDetailContent extends StatefulWidget {
   });
 
   final PetProfile pet;
+
+  /// A sliver, the first of the page.
+  final Widget header;
   final MedicalRecordsRepository recordsRepository;
   final RemindersRepository remindersRepository;
   final DogWalksRepository walksRepository;
@@ -254,8 +270,29 @@ class _PetDetailContentState extends State<_PetDetailContent>
     initialIndex: widget.initialTab.clamp(0, _tabCount - 1),
   );
 
+  final ScrollController _scroll = ScrollController();
+
+  /// The tab on show.
+  late int _tab = _tabController.index;
+
+  /// How far down the page the tabs start.
+  double _tabsStart = 0;
+
   void _reportTab() {
     if (!_tabController.indexIsChanging) widget.onTabChanged?.call(_tabController.index);
+    if (_tab == _tabController.index) return;
+    // A folded header stays folded, and the new tab starts from its top.
+    final folded = _tabsStart - PetCollapsingHeader.barHeight(context);
+    if (_scroll.hasClients && _scroll.offset > folded) _scroll.jumpTo(folded);
+    setState(() => _tab = _tabController.index);
+  }
+
+  /// A swipe to the side opens the tab next to this one.
+  void _swiped(DragEndDetails details) {
+    final speed = details.primaryVelocity ?? 0;
+    if (speed.abs() < 300) return;
+    final next = _tab + (speed < 0 ? 1 : -1);
+    if (next >= 0 && next < _tabCount) _tabController.animateTo(next);
   }
 
   @override
@@ -278,11 +315,13 @@ class _PetDetailContentState extends State<_PetDetailContent>
         vsync: this,
         initialIndex: previousIndex < expectedLength ? previousIndex : 0,
       )..addListener(_reportTab);
+      _tab = _tabController.index;
     }
   }
 
   @override
   void dispose() {
+    _scroll.dispose();
     _tabController.dispose();
     super.dispose();
   }
@@ -290,76 +329,106 @@ class _PetDetailContentState extends State<_PetDetailContent>
   @override
   Widget build(BuildContext context) {
     final habitat = widget.pet.habitat;
-    final header = Column(
-      children: [
-        ValueListenableBuilder<int>(
-          valueListenable: PetDemoStore.changes,
-          builder: (context, _, __) => PetDemoStore.instance.isUnsynced(widget.pet.id)
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: _UnsyncedPetBanner(petId: widget.pet.id),
-                )
-              : const SizedBox.shrink(),
-        ),
-        PetDataSummaryRow(pet: widget.pet),
+    final above = [
+      ValueListenableBuilder<int>(
+        valueListenable: PetDemoStore.changes,
+        builder: (context, _, __) => PetDemoStore.instance.isUnsynced(widget.pet.id)
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _UnsyncedPetBanner(petId: widget.pet.id),
+              )
+            : const SizedBox.shrink(),
+      ),
+      if (habitat != null && !habitat.isEmpty) ...[
+        _HabitatSummaryRow(pet: widget.pet, habitat: habitat),
         const SizedBox(height: AppSpacing.sm),
-        if (habitat != null && !habitat.isEmpty) ...[
-          _HabitatSummaryRow(pet: widget.pet, habitat: habitat),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        if (widget.pet.isAquarium) ...[
-          _AquariumStockCard(stock: widget.pet.aquariumStock),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        // Tab order and count: the restored tab is saved by index.
-        PetTabBar(
-          controller: _tabController,
-          labels: [
-            context.l10n.petsDetailTabReminders,
-            context.l10n.petsDetailTabChat,
-            context.l10n.petsDetailTabRecords,
-            if (_showsMonitoring) context.l10n.petsDetailTabMonitoring,
-            if (_showsWalks) context.l10n.petsDetailTabWalks,
-          ],
-        ),
+      ],
+      if (widget.pet.isAquarium) ...[
+        _AquariumStockCard(stock: widget.pet.aquariumStock),
         const SizedBox(height: AppSpacing.md),
       ],
-    );
-    final tabs = TabBarView(
-      controller: _tabController,
-      children: [
-        _RemindersTab(pet: widget.pet, repository: widget.remindersRepository),
-        _ChatTab(pet: widget.pet),
-        PetMedicalRecordsTab(pet: widget.pet, repository: widget.recordsRepository),
-        if (_showsMonitoring) MonitoringTab(pet: widget.pet),
-        if (_showsWalks) _WalksTab(pet: widget.pet, repository: widget.walksRepository),
-      ],
-    );
-    // The card fills what the header leaves. Only when that is too little to be
-    // used (large text on a small phone) it takes a screen of its own and the
-    // header scrolls away above it.
+    ];
+    // Tab order and count: the restored tab is saved by index.
+    final labels = [
+      context.l10n.petsDetailTabReminders,
+      context.l10n.petsDetailTabChat,
+      context.l10n.petsDetailTabRecords,
+      if (_showsMonitoring) context.l10n.petsDetailTabMonitoring,
+      if (_showsWalks) context.l10n.petsDetailTabWalks,
+    ];
+    final tabs = [
+      () => _RemindersTab(pet: widget.pet, repository: widget.remindersRepository),
+      () => _ChatTab(pet: widget.pet),
+      () => PetMedicalRecordsTab(pet: widget.pet, repository: widget.recordsRepository),
+      if (_showsMonitoring) () => MonitoringTab(pet: widget.pet),
+      if (_showsWalks) () => _WalksTab(pet: widget.pet, repository: widget.walksRepository),
+    ];
+    // One scroll for the whole page: the header folds into its bar, the tabs stop
+    // under it, the rest goes up.
     return CustomScrollView(
-      primary: false,
+      controller: _scroll,
       slivers: [
-        SliverToBoxAdapter(child: header),
+        widget.header,
+        SliverToBoxAdapter(child: _framed(Column(children: above))),
         SliverLayoutBuilder(
           builder: (context, constraints) {
-            final screen = constraints.viewportMainAxisExtent;
-            final left = screen - constraints.precedingScrollExtent;
-            final smallest = MediaQuery.textScalerOf(context).scale(_smallestCard);
+            _tabsStart = constraints.precedingScrollExtent;
+            final bar = ColoredBox(
+              color: AppColors.background,
+              child: _framed(PetTabBar(controller: _tabController, labels: labels)),
+            );
+            // With large text on a small phone they would take the page: they go up too.
+            final rows = PetTabBar.rowCount(context, labels, _roomOf(constraints.crossAxisExtent));
+            return rows * PetTabBar.rowHeight <= constraints.viewportMainAxisExtent / 5
+                ? PinnedHeaderSliver(child: bar)
+                : SliverToBoxAdapter(child: bar);
+          },
+        ),
+        SliverLayoutBuilder(
+          builder: (context, constraints) {
+            // Tall enough for the header to stay folded on a tab with little in it.
+            final tabsHeight = constraints.precedingScrollExtent - _tabsStart;
+            final tallest = constraints.viewportMainAxisExtent -
+                PetCollapsingHeader.barHeight(context) -
+                tabsHeight;
             return SliverToBoxAdapter(
-              child: SizedBox(height: left >= smallest ? left : screen, child: tabs),
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragEnd: _swiped,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: math.max(0, tallest)),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: AppSpacing.md,
+                      bottom: AppSpacing.md + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    child: _framed(KeyedSubtree(key: ValueKey(_tab), child: tabs[_tab]())),
+                  ),
+                ),
+              ),
             );
           },
         ),
       ],
     );
   }
-}
 
-/// Under this height (it grows with the text) a card of the animal's page is not
-/// worth showing.
-const _smallestCard = 200.0;
+  Widget _framed(Widget child) => SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: SizedBox(width: ContentWidth.max, child: child),
+          ),
+        ),
+      );
+
+  double _roomOf(double screen) => math.min(ContentWidth.max,
+      screen - MediaQuery.paddingOf(context).horizontal - 2 * AppSpacing.page);
+}
 
 /// Shared "sure you want to delete this?" prompt — reused by the
 /// Promemoria, Chat and Referti tabs so the confirmation reads the same
@@ -618,15 +687,13 @@ class _RemindersTabState extends State<_RemindersTab> {
         const SizedBox(height: AppSpacing.md),
         // Shown only while the phone does not let reminders ring.
         const NotificationsOffBanner(),
-        Expanded(
-          child: ValueListenableBuilder<int>(
+        ValueListenableBuilder<int>(
             valueListenable: RemindersRepository.changes,
             builder: (context, _, __) => FutureBuilder<List<ReminderEntry>>(
               future: widget.repository.loadReminders(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                      child: PetLoader());
+                  return const _TabLoader();
                 }
 
                 // Only the open ones, by the same rule as the reminders list
@@ -643,6 +710,9 @@ class _RemindersTabState extends State<_RemindersTab> {
                 }
 
                 return ListView.separated(
+                  shrinkWrap: true,
+                  primary: false,
+                  padding: EdgeInsets.zero,
                   itemCount: reminders.length,
                   separatorBuilder: (_, __) =>
                       const SizedBox(height: AppSpacing.sm),
@@ -654,7 +724,6 @@ class _RemindersTabState extends State<_RemindersTab> {
                 );
               },
             ),
-          ),
         ),
       ],
     );
@@ -737,13 +806,15 @@ class _ChatTabState extends State<_ChatTab> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Expanded(
-              child: conversations.isEmpty
+            conversations.isEmpty
                   ? _PetEmptyTab(
                       pet: widget.pet,
                       text: context.l10n.petsDetailChatEmpty(widget.pet.name),
                     )
                   : ListView.separated(
+                      shrinkWrap: true,
+                      primary: false,
+                      padding: EdgeInsets.zero,
                       itemCount: conversations.length,
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: AppSpacing.sm),
@@ -765,7 +836,6 @@ class _ChatTabState extends State<_ChatTab> {
                         );
                       },
                     ),
-            ),
           ],
         );
       },
@@ -986,15 +1056,14 @@ class _WalksTabState extends State<_WalksTab> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Expanded(
-          child: AnimatedBuilder(
+        AnimatedBuilder(
             animation: _history,
             builder: (context, _) {
               // Only the very first load shows the loader; later reloads
               // keep the walks on screen until the new ones arrive.
               final walks = _history.walks;
               if (walks == null) {
-                return const Center(child: PetLoader());
+                return const _TabLoader();
               }
               if (walks.isEmpty) {
                 return _PetEmptyTab(
@@ -1004,7 +1073,8 @@ class _WalksTabState extends State<_WalksTab> {
               }
 
               final history = buildWalkHistoryView(walks);
-              return ListView(
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (history.longestDistance != null || history.longestDuration != null) ...[
                     _WalksSectionLabel(context.l10n.petsDetailWalksRecords),
@@ -1062,7 +1132,6 @@ class _WalksTabState extends State<_WalksTab> {
                 ],
               );
             },
-          ),
         ),
       ],
     );
@@ -1467,14 +1536,22 @@ class _PetEmptyTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CenteredPageState(
-      child: EmptyState.figure(
-        figure: PetRingAvatar(pet: pet, size: 64),
-        text: text,
-        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      ),
+    return EmptyState.figure(
+      figure: PetRingAvatar(pet: pet, size: 64),
+      text: text,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
     );
   }
+}
+
+class _TabLoader extends StatelessWidget {
+  const _TabLoader();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+        child: Center(child: PetLoader()),
+      );
 }
 
 /// Shown while a pet change is only on this device. "Riprova" tries the

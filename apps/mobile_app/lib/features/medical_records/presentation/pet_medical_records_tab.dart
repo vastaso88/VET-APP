@@ -352,9 +352,11 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
       ),
     ];
 
-    // One scrollable list: the consent card, the actions and the tiles
-    // scroll together, so nothing can overflow a fixed-height tab body.
+    // The consent card, the actions and the tiles scroll together: with the page of
+    // the animal, or by themselves in a page of a fixed height.
     return ListView(
+      shrinkWrap: true,
+      primary: false,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         if (!_readOnly) ...[

@@ -75,7 +75,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   final Widget? portrait;
 
   static const portraitSize = 112.0;
-  static const _portraitCentre = 304.0;
+  static const portraitCentre = 304.0;
   static const _sunCentre = 330.0;
   static const _sunRadius = 30.0;
 
@@ -133,7 +133,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
                           shoreScale: 0.28,
                           // Under the title there is only sky.
                           leftShore: false,
-                          sun: Offset(portrait == null ? _sunCentre : _portraitCentre,
+                          sun: Offset(portrait == null ? _sunCentre : portraitCentre,
                               math.max(0, box.maxHeight - _sea) + (sets ? _sunRadius - 8 : 0)),
                           // Low on the sea under a second line, never behind its words.
                           sunRadius: portrait != null ? 66 : (below == null ? _sunRadius : 13),
@@ -157,7 +157,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
                 builder: (context, box) => Stack(
                   children: [
                     Positioned(
-                      left: box.maxWidth * _portraitCentre / islandDesignWidth - portraitSize / 2,
+                      left: box.maxWidth * portraitCentre / islandDesignWidth - portraitSize / 2,
                       bottom: 16,
                       width: portraitSize,
                       height: portraitSize,
@@ -195,7 +195,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
           : AppTextStyles.heading)
       .copyWith(color: AppColors.onSky);
 
-  static TextScaler _titleScaler(BuildContext context) =>
+  static TextScaler titleScaler(BuildContext context) =>
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
 
   /// By night the letters are pale, and cannot be read on the moon: with a title
@@ -209,7 +209,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
         );
     final start = (root ? AppSpacing.xl : AppSpacing.page) + (back ? _command + AppSpacing.sm : 0);
     final longest = math.max(
-      end(title, _titleStyle, _titleScaler(context)),
+      end(title, _titleStyle, titleScaler(context)),
       end(subtitle ?? '', AppTextStyles.bodySmall, MediaQuery.textScalerOf(context)),
     );
     return start + longest > _sunCentre * width / islandDesignWidth - _sunRadius - 4;
@@ -217,7 +217,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _build(BuildContext context, double width, bool back) {
     final style = _titleStyle;
-    final scaler = _titleScaler(context);
+    final scaler = titleScaler(context);
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;
     if (badge != null) beside -= _command + AppSpacing.sm;
@@ -236,7 +236,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
       child: Text(
         title,
         style: style,
-        textScaler: inRow ? scaler : _wordFits(context, style, scaler, width),
+        textScaler: inRow ? scaler : wordFits(context, title, style, scaler, width),
         // What people write (a listing, an event) has no limit of its own.
         maxLines: 4,
         overflow: TextOverflow.ellipsis,
@@ -289,7 +289,9 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
           child: SizedBox(width: width, child: child),
         );
 
-  double _widestWord(BuildContext context, TextStyle style, TextScaler scaler) => title
+  static double _widestWord(
+          BuildContext context, String title, TextStyle style, TextScaler scaler) =>
+      title
       .split(RegExp(r'\s+'))
       .where((word) => word.isNotEmpty)
       .map((word) => TextPainter.computeWidth(
@@ -302,8 +304,9 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   /// The text grows as far as its longest word stays whole; it is never made
   /// smaller than its own size (or than the phone asks, if it asks for less).
-  TextScaler _wordFits(BuildContext context, TextStyle style, TextScaler scaler, double width) {
-    final widest = _widestWord(context, style, scaler);
+  static TextScaler wordFits(
+      BuildContext context, String title, TextStyle style, TextScaler scaler, double width) {
+    final widest = _widestWord(context, title, style, scaler);
     if (widest <= width) return scaler;
     final size = style.fontSize!;
     final asked = scaler.scale(size) / size;
@@ -313,7 +316,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
   /// On two lines at most, no word broken.
   bool _fits(BuildContext context, TextStyle style, TextScaler scaler, double width) {
     if (width <= 0) return false;
-    if (_widestWord(context, style, scaler) > width) return false;
+    if (_widestWord(context, title, style, scaler) > width) return false;
     final painter = TextPainter(
       text: TextSpan(text: title, style: DefaultTextStyle.of(context).style.merge(style)),
       textDirection: Directionality.of(context),

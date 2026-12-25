@@ -35,29 +35,37 @@ class PetTabBar extends StatelessWidget {
     ];
   }
 
+  static const rowHeight = 48.0;
+
+  // Measured exactly as it is drawn, with what the page's text style adds.
+  static TextStyle _boldOf(BuildContext context) => DefaultTextStyle.of(context)
+      .style
+      .merge(AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700));
+
+  static List<double> _widthsOf(BuildContext context, List<String> labels) => [
+        for (final label in labels)
+          TextPainter.computeWidth(
+                text: TextSpan(text: label, style: _boldOf(context)),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 1,
+              ) +
+              2 * AppSpacing.xs,
+      ];
+
+  /// How many rows, [rowHeight] each, [labels] take on a page [maxWidth] wide.
+  static int rowCount(BuildContext context, List<String> labels, double maxWidth) =>
+      rowsFor(_widthsOf(context, labels), maxWidth).length;
+
   @override
   Widget build(BuildContext context) {
-    // Measured exactly as it is drawn, with what the page's text style adds.
-    final bold = DefaultTextStyle.of(context)
-        .style
-        .merge(AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700));
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
+    final bold = _boldOf(context);
 
     // The titles are measured: again when the app's own font arrives.
     return ListenableBuilder(
       listenable: PaintingBinding.instance.systemFonts,
       builder: (context, _) {
-        final widths = [
-          for (final label in labels)
-            TextPainter.computeWidth(
-                  text: TextSpan(text: label, style: bold),
-                  textDirection: direction,
-                  textScaler: scaler,
-                  maxLines: 1,
-                ) +
-                2 * AppSpacing.xs,
-        ];
+        final widths = _widthsOf(context, labels);
         return LayoutBuilder(
           builder: (context, constraints) {
             final rows = rowsFor(widths, constraints.maxWidth);
@@ -115,7 +123,7 @@ class PetTabBar extends StatelessWidget {
               ),
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(minHeight: rowHeight),
               child: DefaultTextStyle(
                 style: bold.copyWith(
                   color: selected ? AppColors.primary : AppColors.mutedText,
