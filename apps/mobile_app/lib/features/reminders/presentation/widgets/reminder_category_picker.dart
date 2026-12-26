@@ -20,6 +20,7 @@ class ReminderCategoryPicker extends StatelessWidget {
     required this.onCategory,
     required this.onSubtype,
     this.showSubtypes = true,
+    this.compact = false,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class ReminderCategoryPicker extends StatelessWidget {
   final ValueChanged<ReminderCategory> onCategory;
   final ValueChanged<String?> onSubtype;
   final bool showSubtypes;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,7 @@ class ReminderCategoryPicker extends StatelessWidget {
           children: [
             for (final option in offered)
               _Choice(
+                compact: compact,
                 icon: option.icon,
                 label: option.label(l10n),
                 selected: category == option,
@@ -60,6 +63,7 @@ class ReminderCategoryPicker extends StatelessWidget {
             children: [
               for (final option in category.subtypes)
                 _Choice(
+                  compact: compact,
                   label: recordSubtypeLabel(l10n, option),
                   selected: subtype == option,
                   onSelected: () => onSubtype(subtype == option ? null : option),
@@ -78,12 +82,14 @@ class _Choice extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.icon,
+    this.compact = false,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onSelected;
   final IconData? icon;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +99,9 @@ class _Choice extends StatelessWidget {
           : Icon(icon, size: 16, color: selected ? AppColors.onPrimary : AppColors.secondaryText),
       label: Text(label),
       selected: selected,
+      labelPadding: compact ? const EdgeInsets.symmetric(horizontal: 2) : null,
+      padding: compact ? const EdgeInsets.symmetric(horizontal: 6) : null,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       onSelected: (_) => onSelected(),
       labelStyle: TextStyle(
         color: selected ? AppColors.onPrimary : AppColors.secondaryText,

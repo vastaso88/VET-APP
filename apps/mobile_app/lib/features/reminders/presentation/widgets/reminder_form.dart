@@ -17,7 +17,6 @@ import '../../domain/clock_time.dart';
 import '../../domain/reminder_category.dart';
 import '../widgets/reminder_category_picker.dart';
 import 'reminder_page_parts.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_field.dart';
 
 /// Width, before the text size, of a date and a time side by side.
@@ -278,9 +277,7 @@ class _ReminderFormState extends State<ReminderForm> {
       // Mirrors the pet form: a date typo shows its error as soon as the
       // owner types it, not only after they hit Salva.
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: AppCard(
-        width: double.infinity,
-        child: Column(
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (widget.petName.trim().isNotEmpty) ...[
@@ -311,7 +308,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   setState(() => _kind = kind);
                   _followGuess();
                 }),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             AppField(
               label: context.l10n.remindersFormTitleLabel,
               child: _TextField(
@@ -325,8 +322,9 @@ class _ReminderFormState extends State<ReminderForm> {
                     : null,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             ReminderCategoryPicker(
+              compact: true,
               offered: _offeredCategories,
               category: _category,
               subtype: _subtype,
@@ -337,7 +335,7 @@ class _ReminderFormState extends State<ReminderForm> {
               }),
               onSubtype: (subtype) => setState(() => _subtype = subtype),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             LayoutBuilder(
               builder: (context, box) {
                 final date = _DatePickerField(
@@ -484,7 +482,7 @@ class _ReminderFormState extends State<ReminderForm> {
                 ),
               ],
             ],
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             AppField(
               label: context.l10n.remindersFormNote,
               child: _TextField(
@@ -493,7 +491,7 @@ class _ReminderFormState extends State<ReminderForm> {
                 maxLines: 2,
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
             LayoutBuilder(builder: (context, box) {
               final save = FilledButton(
                 onPressed: _save,
@@ -513,7 +511,6 @@ class _ReminderFormState extends State<ReminderForm> {
               ]);
             }),
           ],
-        ),
       ),
     );
   }

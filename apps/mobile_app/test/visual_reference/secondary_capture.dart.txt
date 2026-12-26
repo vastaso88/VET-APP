@@ -1291,6 +1291,9 @@ void main(){
         expect(find.byType(MedicalRecordUploadPage),findsOneWidget); // roberto-only
       } // roberto-only
       await captureNative(id);
+      if(prefix == 'light' && (id == 'newrem' || id == 'editrem')) { // roberto-only
+        expect(find.widgetWithText(FilledButton, appL10n.commonSave).hitTestable(), findsOneWidget, reason:'Save must be visible in the standard spot-reminder viewport'); // roberto-only
+      } // roberto-only
       if (prefix == 'light' && (id == 'reminder' || id == 'brush')) {
         // After the standard native image, exercise the actual detail action
         // in a narrow 2× layout, and cancel without writing fixture data.
