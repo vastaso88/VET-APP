@@ -1722,27 +1722,32 @@ class _StockRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: _SexCounter(
-                  icon: Icons.male_rounded,
-                  color: AppColors.info,
-                  count: item.maleCount,
-                  onChanged: onChangeMale,
-                ),
-              ),
+          LayoutBuilder(builder: (context, constraints) {
+            final male = _SexCounter(
+              icon: Icons.male_rounded,
+              label: context.l10n.petsValueSexMale,
+              color: AppColors.info,
+              count: item.maleCount,
+              onChanged: onChangeMale,
+            );
+            final female = _SexCounter(
+              icon: Icons.female_rounded,
+              label: context.l10n.petsValueSexFemale,
+              color: AppColors.secondaryStrong,
+              count: item.femaleCount,
+              onChanged: onChangeFemale,
+            );
+            if (constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(14) > 20) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                male, const SizedBox(height: AppSpacing.xs), female,
+              ]);
+            }
+            return Row(children: [
+              Expanded(child: male),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _SexCounter(
-                  icon: Icons.female_rounded,
-                  color: AppColors.secondaryStrong,
-                  count: item.femaleCount,
-                  onChanged: onChangeFemale,
-                ),
-              ),
-            ],
-          ),
+              Expanded(child: female),
+            ]);
+          }),
         ],
       ),
     );
@@ -1754,22 +1759,27 @@ class _StockRow extends StatelessWidget {
 class _SexCounter extends StatelessWidget {
   const _SexCounter({
     required this.icon,
+    required this.label,
     required this.color,
     required this.count,
     required this.onChanged,
   });
 
   final IconData icon;
+  final String label;
   final Color color;
   final int count;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Semantics(
+      container: true,
+      label: label,
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: color),
+        ExcludeSemantics(child: Icon(icon, size: 18, color: color)),
         const SizedBox(width: 2),
         _CompactIconButton(
           onPressed: count > 0 ? () => onChanged(count - 1) : null,
@@ -1798,13 +1808,13 @@ class _SexCounter extends StatelessWidget {
           tooltip: context.l10n.commonIncrease,
         ),
       ],
+      ),
     );
   }
 }
 
-/// A small, tight-footprint icon button for dense rows (steppers, remove
-/// actions) where the default [IconButton] 48×48 minimum would crowd out
-/// the content next to it on a narrow phone screen.
+/// Full-sized touch target for stock counters; narrow layouts stack instead
+/// of shrinking the interactive area.
 class _CompactIconButton extends StatelessWidget {
   const _CompactIconButton({
     required this.onPressed,
@@ -1826,7 +1836,7 @@ class _CompactIconButton extends StatelessWidget {
       icon: Icon(icon, size: 20),
       color: color,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
     );
   }
 }

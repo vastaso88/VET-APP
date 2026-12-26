@@ -298,21 +298,31 @@ class _EventsPageState extends State<EventsPage> {
                       const SizedBox(height: AppSpacing.md),
                     ],
                   const SizedBox(height: AppSpacing.sm),
+                  if (visible.isNotEmpty) ...[
+                    FilledButton.tonalIcon(
+                      onPressed: _openSuggest,
+                      icon: const Icon(Icons.add_circle_outline_rounded),
+                      label: Text(context.l10n.eventsSuggestAction),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   // An empty page is one centred block; under a list it stays on the left.
                   Text(
                     context.l10n.eventsDisclaimer,
                     style: AppTextStyles.caption,
                     textAlign: visible.isEmpty ? TextAlign.center : TextAlign.start,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Align(
-                    alignment: visible.isEmpty ? Alignment.center : Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _openSuggest,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                      label: Text(context.l10n.eventsSuggestAction),
+                  if (visible.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton.icon(
+                        onPressed: _openSuggest,
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                        label: Text(context.l10n.eventsSuggestAction),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             );
@@ -445,6 +455,9 @@ class _EventCard extends StatelessWidget {
         appCountryName(event.country) ?? event.country,
     ];
 
+    void openDetails() => Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => EventDetailPage(event: event, launcher: launcher),
+    ));
     return AppCard(
       canvasStyle: featured ? CanvasCardStyle.mint : CanvasCardStyle.row,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: featured ? AppSpacing.md : AppSpacing.sm),
@@ -488,7 +501,12 @@ class _EventCard extends StatelessWidget {
               if (featured) ...[
                 const SizedBox(width: AppSpacing.sm),
                 ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 48, color: AppColors.primary)),
-              ],
+              ] else IconButton(
+                key: ValueKey('event-details-${event.id}'),
+                tooltip: context.l10n.eventsDetails,
+                onPressed: openDetails,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
             ],
           ),
           if (place.isNotEmpty) ...[
@@ -541,12 +559,10 @@ class _EventCard extends StatelessWidget {
               ),
               if (url != null)
                 Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
-              IconButton(
+              if (featured) IconButton(
                 key: ValueKey('event-details-${event.id}'),
                 tooltip: context.l10n.eventsDetails,
-                onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(
-                  builder: (_) => EventDetailPage(event: event, launcher: launcher),
-                )),
+                onPressed: openDetails,
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],

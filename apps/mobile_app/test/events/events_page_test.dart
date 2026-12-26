@@ -252,7 +252,8 @@ void main() {
     expect(find.textContaining('Ingresso principale'), findsOneWidget);
     expect(find.text('Descrizione di prova'), findsOneWidget);
     final source = find.byKey(const ValueKey('event-official-source'));
-    await tester.ensureVisible(source);
+    final detailScroll = find.descendant(of: find.byType(EventDetailPage), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(source, 180, scrollable: detailScroll);
     await tester.tap(source);
     await tester.pump();
     expect(launched, [Uri.parse('https://example.com/event')]);
@@ -272,6 +273,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('event-details-unsafe')));
       await tester.pumpAndSettle();
       expect(find.byType(EventDetailPage), findsOneWidget);
+      await tester.drag(find.descendant(of: find.byType(EventDetailPage), matching: find.byType(ListView)), const Offset(0, -600));
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('event-official-source')), findsNothing);
       expect(launched, isEmpty);
       Navigator.of(tester.element(find.byType(EventDetailPage))).pop();

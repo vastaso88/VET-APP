@@ -583,7 +583,7 @@ void main(){
   );
   Widget chatState(PetProfile pet, String id, {List<ChatMessage> messages = const []}) =>
       ChatConversationDetailPage(conversationId:id,serverConfigured:false,
-        initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty ? pet.name : 'Il gioco serale',
+        initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty ? appL10n.chatNewConversationTitle(pet.name) : 'Il gioco serale',
           petName:pet.name,petId:pet.id,statusLabel:'',messages:messages));
   const monza=Coordinates(latitude:45.58,longitude:9.27);
   const park=RadarPlace(id:'park',type:RadarPlaceType.dogPark,name:'Area verde',
@@ -784,7 +784,7 @@ void main(){
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
-    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty',
+    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newchat', 'chat', 'ninachat',
     'layout', 'alerts', 'location', 'privacy', 'help',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
@@ -806,6 +806,10 @@ void main(){
       _seedPets(id == 'empty' ? [] : id=='habitat' ? [tank] :
         id=='timeline' || id=='photo' || id=='gallery' ? [photoPet] :
         id=='folders' ? [milo,photoPet,neve] : [milo,nina,neve]);
+      if (['newchat','chat','ninachat'].contains(id)) {
+        await PetDemoStore.instance.ensureHydrated();
+        expect(PetDemoStore.instance.byId(id=='ninachat'?nina.id:milo.id),isNotNull);
+      }
       if (id == 'chats') {
         // Real isolated local conversation history. Never send or contact a backend.
         final config=const AppRuntimeConfigLoader().load();
@@ -937,7 +941,7 @@ void main(){
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
         expect(const AppRuntimeConfigLoader().load().hasApiBaseUrl,isFalse);
         final today=DateTime.now();
-        for(final (index,title,day,hour) in [(1,'Passeggiata',0,8),(2,'Spazzolata',1,18),(3,'Controllo peso',3,9)]) {
+        for(final (index,title,day,hour) in [(1,'Giro al parco',0,19),(2,'Controllo peso',3,9)]) {
           await repository.saveReminder(_reminder('canvas-dog-$index',title,nina,
             DateTime(today.year,today.month,today.day+day,hour)));
         }
@@ -994,6 +998,9 @@ void main(){
         expect(find.text('Una giornata al parco'),findsOneWidget); // roberto-only
         expect(find.byKey(const ValueKey('event-official-source')),findsNothing); // roberto-only
       } // roberto-only
+      if (id == 'newchat') {
+        expect(find.text(appL10n.chatExamplePlayIndoors(milo.name)),findsOneWidget);
+      }
       if (id == 'empty') { // roberto-only
         expect(find.byKey(const ValueKey('home-first-pet-hero')),findsOneWidget); // roberto-only
         expect(find.text('Buongiorno, Demo'),findsOneWidget); // roberto-only
@@ -1290,7 +1297,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1301,6 +1308,12 @@ void main(){
         if(id=='dog') { // roberto-only
           await _tap(tester,find.byKey(const ValueKey('dog-walk-summary'))); // roberto-only
           expect(find.text(appL10n.petsDetailWalksStart),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='newchat') { // roberto-only
+          final question=appL10n.chatExamplePlayIndoors(milo.name); // roberto-only
+          await _tap(tester,find.text(question)); // roberto-only
+          expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text,question); // roberto-only
+          expect(ChatDemoStore.instance.conversationById('canvas-empty')?.messages.isEmpty,isTrue); // roberto-only
         } // roberto-only
         if(id=='empty') { // roberto-only
           await _tap(tester,find.byKey(const ValueKey('home-add-pet'))); // roberto-only
