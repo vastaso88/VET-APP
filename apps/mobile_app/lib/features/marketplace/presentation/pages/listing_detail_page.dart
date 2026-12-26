@@ -17,9 +17,12 @@ import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/limited_marketplace_notice.dart';
 import '../widgets/listing_photo.dart';
+import '../widgets/listing_category_artwork.dart';
 import '../widgets/listing_removal_notice.dart';
 import 'create_listing_page.dart';
 import 'marketplace_conversation_page.dart';
+import 'marketplace_info_page.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// Pops `true` whenever the listing changed (edited, deleted, removed by
@@ -238,10 +241,17 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               ListingRemovalNotice(removal: removal),
               const SizedBox(height: AppSpacing.xl),
             ],
-            if (listing.photoUrls.isNotEmpty) ...[
-              _PhotoCarousel(urls: listing.photoUrls),
-              const SizedBox(height: AppSpacing.xl),
-            ],
+            if (listing.photoUrls.isNotEmpty)
+              _PhotoCarousel(urls: listing.photoUrls)
+            else if (!listing.isLimited)
+              // A category symbol, not a purported photo of the seller's item.
+              AppCard(
+                canvasStyle: CanvasCardStyle.mint,
+                child: Center(
+                  child: ListingCategoryArtwork(listing: listing, size: 120),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.lg),
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -264,15 +274,10 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
             Text(listingPriceLabel(listing.priceCents, country: listing.country),
-                style: AppTextStyles.heading),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.marketplaceDetailPrivateSeller,
-              key: const ValueKey('listing-private-seller'),
-              style: AppTextStyles.caption,
-            ),
+                style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.sm),
             if (listingPlaceLabel(listing) case final place?) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -294,6 +299,23 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               const SizedBox(height: AppSpacing.xl),
               Text(listing.description!, style: AppTextStyles.body),
             ],
+            const SizedBox(height: AppSpacing.md),
+            AppCard(
+              canvasStyle: CanvasCardStyle.paper,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(child: Icon(Icons.person_outline_rounded, color: AppColors.primary)),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(child: Text(
+                    context.l10n.marketplaceDetailPrivateSeller,
+                    key: const ValueKey('listing-private-seller'),
+                    style: AppTextStyles.bodySmall,
+                  )),
+                ],
+              ),
+            ),
             if (listing.isLimited) ...[
               const SizedBox(height: AppSpacing.xl),
               const LimitedMarketplaceNotice(),
@@ -355,6 +377,14 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                 onPressed: _busy ? null : _reportListing,
               ),
             ],
+            const SizedBox(height: AppSpacing.md),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const MarketplaceInfoPage()),
+              ),
+              icon: const Icon(Icons.info_outline_rounded),
+              label: Text(context.l10n.marketplaceInfoTitle),
+            ),
           ],
         ),
       ),

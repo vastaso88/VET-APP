@@ -1,0 +1,6 @@
+# Canvas reference QA
+Reference: the original downloaded Quokka_Canvas.html (22 December), 117 screens in the rendered atlas. Run the Chromium capture against this HTML and the Flutter widget capture independently. The standalone gallery embeds original PNGs; its default columns are Roberto and the pinned read-only Francesco baseline (93bb522). The mockup is independently switchable.
+Widget captures use synthetic fixtures. A triple is coverage, not a visual pass. Device status/navigation bars, network maps, services, real data, native permissions and dark mockup fidelity are not established by this gallery. Review screen-by-screen, especially secondary dialogs, map variants, legal and subscription flows. No production service writes, merge or distribution.
+
+
+See [QA_REGISTER.md](QA_REGISTER.md) for all 117 screen IDs, prior baseline evidence, missing states and observed differences. The visual job uploads diagnostics even on failed secondary capture suites, then fails explicitly if either suite failed. Offline widget captures disable only the map disk cache (the production default is unchanged); blank network tiles are still not a fidelity pass. Do not equate reported PNG existence with successful test completion.

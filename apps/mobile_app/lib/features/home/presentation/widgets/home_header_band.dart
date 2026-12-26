@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/widgets/quokka_logo.dart';
 
@@ -10,15 +9,16 @@ import '../../../../shared/widgets/quokka_logo.dart';
 class HomeHeaderBand extends StatelessWidget {
   const HomeHeaderBand({super.key, required this.date, required this.greeting,
     required this.name, this.todayLine, this.compact = false, this.trailing,
-    this.title});
+    this.title, this.showMascot = true});
 
-  static Color get ground => AppColors.background;
+  static Color get ground => AppColors.surface;
   static const overlap = 0.0;
   static const mascotSize = 48.0;
 
   final String date, greeting, name;
   final String? title, todayLine;
   final bool compact;
+  final bool showMascot;
   final Widget? trailing;
 
   @override
@@ -30,7 +30,7 @@ class HomeHeaderBand extends StatelessWidget {
         key: const ValueKey('home-header'),
         width: double.infinity,
         decoration: BoxDecoration(color: ground),
-        padding: EdgeInsets.fromLTRB(20, compact ? 8 : 12, 20, 12),
+        padding: EdgeInsets.fromLTRB(20, compact ? 8 : 19, 20, 6),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
@@ -41,15 +41,15 @@ class HomeHeaderBand extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(date, key: const ValueKey('home-header-date'), style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600)),
                 ])),
-                if (trailing != null) trailing! else const QuokkaHeadRound(size: mascotSize),
+                if (trailing != null) trailing! else if (showMascot) const QuokkaHeadRound(size: mascotSize),
               ]),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: 4, runSpacing: 2, children:[
-                Text(greeting, style: AppTextStyles.bodySmall),
-                Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall.copyWith(fontWeight:FontWeight.w700)),
-              ]),
-              if (line != null) Padding(padding: const EdgeInsets.only(top: 4),
-                child: Text(line, key: const ValueKey('home-header-today'), style: AppTextStyles.bodySmall)),
+              // The original daily masthead contains only title, date and pet picker.
+              // Greeting and status remain available to assistive technology.
+              Semantics(label: '$greeting $name', child: const SizedBox.shrink()),
+              if (line != null) Semantics(
+                key: const ValueKey('home-header-today'), label: line,
+                child: const SizedBox.shrink(),
+              ),
             ]),
           ),
         ),

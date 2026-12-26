@@ -12,6 +12,9 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../../../../l10n/date_formats.dart';
+import '../../../../shared/widgets/page_header.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
@@ -31,12 +34,18 @@ import '../widgets/pet_avatar.dart';
 /// Every photo and short video of one pet, newest first: profile pictures
 /// saved over time plus anything imported from the gallery or recorded here.
 class PetGalleryPage extends StatefulWidget {
-  const PetGalleryPage({required this.pet, this.startAdding = false, super.key});
+  const PetGalleryPage({required this.pet, this.startAdding = false, this.initialGrid = true,
+    this.photosLoader, super.key});
 
   final PetProfile pet;
 
   /// Opens with the ways to add a photo.
   final bool startAdding;
+  final bool initialGrid;
+
+  /// Read-only injection for the local visual fixture; existing mutations still
+  /// use the owner-scoped repository.
+  final Future<List<PetPhotoEntry>> Function(String petId)? photosLoader;
 
   @override
   State<PetGalleryPage> createState() => _PetGalleryPageState();
@@ -46,6 +55,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
   final _repository = PetPhotoRepository();
   late Future<List<PetPhotoEntry>> _photosFuture = _load();
   bool _busy = false;
+  late bool _grid = widget.initialGrid;
 
   /// This pet's walks, for the "Passeggiata del ..." captions. Empty until
   /// loaded (or for a pet that never walks): photos just show no caption.
@@ -114,7 +124,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
       widget.pet.isMemorial || (PetDemoStore.instance.byId(widget.pet.id)?.isMemorial ?? false);
 
   Future<List<PetPhotoEntry>> _load() async {
-    final photos = await _repository.list(widget.pet.id);
+    final photos = await (widget.photosLoader?.call(widget.pet.id) ?? _repository.list(widget.pet.id));
     final profilePath = _pet.photoPath;
     if (profilePath != null && photos.every((p) => p.storagePath != profilePath)) {
       // A profile photo saved before the gallery existed has no pet_photos row.
@@ -229,7 +239,8 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
       MaterialPageRoute<void>(
         builder: (_) => photo.isVideo
             ? _VideoViewerPage(storagePath: photo.storagePath, caption: _walkCaption(photo))
-            : PetPhotoViewerPage(storagePath: photo.storagePath, caption: _walkCaption(photo)),
+            : PetPhotoViewerPage(storagePath: photo.storagePath, caption: _walkCaption(photo),
+              entry: photo, petName: _pet.name),
       ),
     );
   }
@@ -351,11 +362,43 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
               }
               return Stack(
                 children: [
-                  PhotoTimelineView(
-                    photos: photos,
-                    onOpen: _openViewer,
-                    onLongPress: _readOnly ? null : _showActions,
-                    captionFor: _walkCaption,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          children: [
+                            ChoiceChip(
+                              label: Text(context.l10n.petsMediaGridView),
+                              selected: _grid,
+                              onSelected: (_) => setState(() => _grid = true),
+                            ),
+                            ChoiceChip(
+                              label: Text(context.l10n.petsMediaTimelineView),
+                              selected: !_grid,
+                              onSelected: (_) => setState(() => _grid = false),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: _grid
+                            ? PhotoMonthGrid(
+                                photos: photos,
+                                onOpen: _openViewer,
+                                onLongPress: _readOnly ? null : _showActions,
+                                captionFor: _walkCaption,
+                              )
+                            : PhotoTimelineView(
+                                photos: photos,
+                                onOpen: _openViewer,
+                                onLongPress: _readOnly ? null : _showActions,
+                                captionFor: _walkCaption,
+                              ),
+                      ),
+                    ],
                   ),
                   if (!_readOnly)
                     Positioned(
@@ -417,7 +460,12 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
 /// Fullscreen photo. Rotation is allowed here only: the app is otherwise
 /// portrait-locked, so the lock is restored when the viewer closes.
 class PetPhotoViewerPage extends StatefulWidget {
-  const PetPhotoViewerPage({required this.storagePath, this.caption, super.key});
+  const PetPhotoViewerPage({required this.storagePath, this.caption, this.entry, this.petName, super.key});
+
+  /// Gallery entries can supply their real owner-scoped date and pet metadata.
+  /// Other callers keep the existing immersive viewer.
+  final PetPhotoEntry? entry;
+  final String? petName;
 
   final String storagePath;
 
@@ -429,7 +477,7 @@ class PetPhotoViewerPage extends StatefulWidget {
 }
 
 class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
-  late final Future<Uint8List?> _bytes = PetPhotoRepository().loadBytes(widget.storagePath);
+  late Future<Uint8List?> _bytes = PetPhotoRepository().loadBytes(widget.storagePath);
 
   @override
   void initState() {
@@ -448,11 +496,15 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.entry != null) return _detail(context);
     return Scaffold(
       backgroundColor: AppColors.mediaBackground,
       appBar: AppBar(
         backgroundColor: AppColors.mediaBackground,
         foregroundColor: AppColors.onMedia,
+        // Black media surfaces need explicit ink instead of the page theme.
+        iconTheme: const IconThemeData(color: AppColors.onMedia),
+        actionsIconTheme: const IconThemeData(color: AppColors.onMedia),
         elevation: 0,
       ),
       body: FutureBuilder<Uint8List?>(
@@ -485,6 +537,105 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
       ),
     );
   }
+
+  Widget _detail(BuildContext context) {
+    final date = widget.entry?.takenAt;
+    final caption = widget.caption;
+    final petName = widget.petName;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: PageHeader(title: date == null
+          ? context.l10n.petsMediaGalleryTitle
+          : formatAppDate(date.toLocal(), 'd MMMM y')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          child: LayoutBuilder(builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Flexible(
+                fit: FlexFit.loose,
+                child: SizedBox(
+                  height: constraints.maxWidth * 1.12,
+                  child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.large),
+                  child: ColoredBox(
+                    color: AppColors.secondarySoft,
+                    child: FutureBuilder<Uint8List?>(
+                      future: _bytes,
+                      builder: (context, snapshot) {
+                        final bytes = snapshot.data ??
+                            PetPhotoRepository.thumbnailInMemory(widget.storagePath);
+                        if (bytes == null) {
+                          if (snapshot.connectionState != ConnectionState.done) {
+                            return const Center(child: PetLoader());
+                          }
+                          return Center(child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              Text(context.l10n.petsMediaOperationFailed, textAlign: TextAlign.center),
+                              TextButton(onPressed: () => setState(() {
+                                _bytes = PetPhotoRepository().loadBytes(widget.storagePath);
+                              }), child: Text(context.l10n.commonRetry)),
+                            ]),
+                          ));
+                        }
+                        return InteractiveViewer(
+                          minScale: 1, maxScale: 4,
+                          child: SizedBox.expand(
+                            child: ColoredBox(
+                              // Transparent media must remain legible on dark
+                              // screens. Opaque photos retain their real colours.
+                              color: AppColors.mediaDetailBacking,
+                              child: Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (petName != null)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.pets_rounded, color: AppColors.primary),
+                          title: Text(petName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                          subtitle: date == null ? null : Text(formatAppDate(date.toLocal(), 'HH:mm')),
+                        ),
+                      if (petName != null) const Divider(height: 1),
+                      if (caption != null)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.directions_walk_rounded, color: AppColors.primary),
+                          title: Text(caption),
+                        ),
+                      if (caption != null) const Divider(height: 1),
+                      const SizedBox(height: AppSpacing.sm),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        label: Text(context.l10n.commonBack),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          )),
+        ),
+      ),
+    );
+  }
+
 }
 
 /// Fullscreen video, streamed from a short-lived signed link (the bucket is
@@ -568,6 +719,9 @@ class _VideoViewerPageState extends State<_VideoViewerPage> {
       appBar: AppBar(
         backgroundColor: AppColors.mediaBackground,
         foregroundColor: AppColors.onMedia,
+        // Black media surfaces need explicit ink instead of the page theme.
+        iconTheme: const IconThemeData(color: AppColors.onMedia),
+        actionsIconTheme: const IconThemeData(color: AppColors.onMedia),
         elevation: 0,
       ),
       body: _failed

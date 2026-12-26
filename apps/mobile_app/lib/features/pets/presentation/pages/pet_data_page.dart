@@ -5,6 +5,10 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
+import '../../../medical_records/presentation/pages/pet_conditions_page.dart';
+import '../../../monitoring/domain/weight_measurement.dart';
+import '../../../monitoring/presentation/pages/monitoring_tab.dart';
 import '../../../monitoring/data/weight_measurements_repository.dart';
 import '../../../monitoring/domain/body_condition.dart';
 import '../../../monitoring/domain/body_condition_guide.dart';
@@ -19,6 +23,7 @@ import '../widgets/pet_avatar.dart';
 import '../widgets/pet_sections.dart';
 import '../widgets/pets_scaffold.dart';
 import 'pet_edit_page.dart';
+import 'pet_portrait_page.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 /// One line under the pet's header that opens [PetDataPage]: sex, weight and
@@ -89,10 +94,11 @@ class PetDataSummaryRow extends StatelessWidget {
 /// "Dati animale": the profile in three blocks — who the animal is, what it is
 /// like, and its documents (microchip, neutering).
 class PetDataPage extends StatefulWidget {
-  const PetDataPage({required this.petId, required this.initialPet, super.key});
+  const PetDataPage({required this.petId, required this.initialPet, this.measurementsRepository, super.key});
 
   final String petId;
   final PetProfile initialPet;
+  final WeightMeasurementsRepository? measurementsRepository;
 
   @override
   State<PetDataPage> createState() => _PetDataPageState();
@@ -100,10 +106,13 @@ class PetDataPage extends StatefulWidget {
 
 class _PetDataPageState extends State<PetDataPage> {
   late PetProfile _pet = widget.initialPet;
+  bool _portraitBusy = false;
 
   /// Body condition of the latest weighing that recorded one: it wins over
   /// the profile's own value, so the app shows a single corporatura.
   BodyCondition? _measuredCondition;
+  WeightMeasurement? _latestWeight;
+  late final _measurements = widget.measurementsRepository ?? WeightMeasurementsRepository();
 
   @override
   void initState() {
@@ -121,9 +130,12 @@ class _PetDataPageState extends State<PetDataPage> {
   }
 
   Future<void> _loadMeasuredCondition() async {
-    final latest = await WeightMeasurementsRepository().latestWithCondition(widget.petId);
+    final rows = await _measurements.load(widget.petId);
     if (!mounted) return;
-    setState(() => _measuredCondition = latest?.bodyCondition);
+    setState(() {
+      _measuredCondition = latestWithBodyCondition(rows)?.bodyCondition;
+      _latestWeight = latestMeasurement(rows);
+    });
   }
 
   void _refresh() {
@@ -140,15 +152,49 @@ class _PetDataPageState extends State<PetDataPage> {
     setState(() => _pet = updated);
   }
 
+  /// Reuse the same static portrait editor and the profile's existing identity
+  /// colour. Read the latest owner-scoped profile after the route returns, so a
+  /// concurrent profile edit is not overwritten by an older draft.
+  Future<void> _editPortrait() async {
+    if (_portraitBusy || _pet.isMemorial) return;
+    setState(() => _portraitBusy = true);
+    final store = PetDemoStore.instance;
+    try {
+      await store.ensureHydrated();
+      if (!mounted) return;
+      final current = store.byId(widget.petId);
+      if (current == null || current.isMemorial) return;
+      final color = await Navigator.of(context).push<Color>(
+        MaterialPageRoute(builder: (_) => PetPortraitPage(
+          species: current.species,
+          breed: current.breed,
+          initialColor: current.identityColor,
+        )),
+      );
+      if (!mounted || color == null) return;
+      final latest = store.byId(widget.petId);
+      if (latest == null || latest.isMemorial || latest.identityColor == color) return;
+      final updated = await store.upsert(latest.copyWith(identityColor: color));
+      if (!mounted) return;
+      setState(() => _pet = updated);
+      if (store.isUnsynced(updated.id)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.petsEditUnsyncedSnack)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _portraitBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pet = _pet;
     final t = context.l10n;
     return PetsScaffold(
+      background: AppColors.surface,
       title: t.petsDataTitle,
-      subtitle: pet.name,
       onBack: () => Navigator.of(context).maybePop(),
-      badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
       // A pet in Ricordi: the profile is shown as it was, never edited
       // (docs/product/17_ricordi_animali.md).
       actions: [
@@ -163,11 +209,37 @@ class _PetDataPageState extends State<PetDataPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PetSection(title: t.petsDataSectionIdentity, children: _identityRows(context, pet)),
+            AppCard(
+              canvasStyle: CanvasCardStyle.mint,
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(pet.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text([
+                    pet.breed.trim().isNotEmpty ? pet.breedLabel : pet.speciesDisplayLabel,
+                    if (pet.species != 'Pesce' && pet.sex.trim().isNotEmpty && pet.sex.trim() != sexUnknown)
+                      localizedSexLabel(pet.sex),
+                  ].join(' · '), style: AppTextStyles.bodySmall),
+                  if (!pet.isMemorial) TextButton(
+                    key: const ValueKey('pet-data-portrait'),
+                    onPressed: _portraitBusy ? null : _editPortrait,
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Flexible(child: Text(t.canvasPortraitTitle)), const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded, size: 16),
+                    ]),
+                  ),
+                ])),
+                PetRingAvatar(pet: pet, size: 92, showRing: false),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            PetSection(flat: true, title: t.canvasIdentity, children: [
+              ..._identityRows(context, pet),
+              ..._documentRows(context, pet),
+            ]),
             const SizedBox(height: AppSpacing.md),
-            PetSection(title: t.petsDataSectionPhysical, children: _physicalRows(context, pet)),
-            const SizedBox(height: AppSpacing.md),
-            PetSection(title: t.petsDataSectionDocuments, children: _documentRows(context, pet)),
+            PetSection(flat: true, title: t.canvasHealth, children: _physicalRows(context, pet)),
             const SizedBox(height: AppSpacing.lg),
           ],
         ),
@@ -182,56 +254,76 @@ class _PetDataPageState extends State<PetDataPage> {
     final t = context.l10n;
     final fish = pet.species == 'Pesce';
     return [
-      PetInfoRow(label: t.petsFormNameLabel, value: pet.name),
-      PetInfoRow(label: t.petsFormSpeciesLabel, value: pet.speciesDisplayLabel),
-      PetInfoRow(
-        label: pet.isAquarium
-            ? t.petsFormAquariumPopulation
-            : petBreedFieldLabel(t, pet.species),
-        value: pet.breedLabel,
-      ),
       if (!fish)
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormSexLabel,
           value: _orNotProvided(context, localizedSexLabel(pet.sex)),
         ),
       if (!pet.isAquarium)
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormBirthDateLabel,
           value: _orNotProvided(context, petBirthDateDisplayLabel(pet.birthDateLabel)),
         ),
-    ];
-  }
-
-  List<Widget> _physicalRows(BuildContext context, PetProfile pet) {
-    final t = context.l10n;
-    final weight = pet.weightLabel.trim();
-    final bodyCondition = _measuredCondition ?? BodyCondition.fromCode(pet.bodyCondition);
-    final activity = pet.activityLevel;
-    return [
       if (speciesHasSize(pet.species))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormDogSizeLabelShort,
           value: _orNotProvided(
             context,
             (pet.dogSizeCategory ?? '').isEmpty ? null : localizedDogSizeLabel(pet.dogSizeCategory!),
           ),
         ),
-      if (speciesHasWeight(pet.species))
-        PetInfoRow(
-          label: t.petsDataWeightLabel,
-          value: _orNotProvided(
-            context,
-            weight.isEmpty ? null : weightLabelIn(
-          weight,
-          UnitSettingsStore.instance.system,
-          alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
+      if (speciesHasCoatColor(pet.species))
+        PetInfoRow(flat: true, 
+          label: speciesHasCoat(pet.species, breed: pet.breed) ? t.petsFormCoatColorLabel : t.petsFormColorLabel,
+          value: _orNotProvided(context, pet.coatColor),
         ),
-          ),
+    ];
+  }
+
+  List<Widget> _physicalRows(BuildContext context, PetProfile pet) {
+    final t = context.l10n;
+    final latest = _latestWeight;
+    final weight = latest == null ? pet.weightLabel.trim() : formatPetWeight(latest.weightKg);
+    final weightValue = _orNotProvided(
+      context,
+      weight.isEmpty ? null : weightLabelIn(weight, UnitSettingsStore.instance.system,
+        alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed)),
+    );
+    final bodyCondition = _measuredCondition ?? BodyCondition.fromCode(pet.bodyCondition);
+    final activity = pet.activityLevel;
+    return [
+      if (speciesHasWeight(pet.species))
+        if (supportsWeightMonitoring(pet) && !pet.isMemorial)
+          _HealthLinkRow(
+            key: const ValueKey('pet-data-weight'),
+            icon: Icons.show_chart_rounded,
+            label: t.petsDataWeightLabel,
+            value: weightValue,
+            detail: latest == null ? null : formatAppDate(latest.measuredOn, 'd MMMM'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => PetsScaffold(
+                title: t.petsDetailTabMonitoring,
+                subtitle: pet.name,
+                badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+                onBack: () => Navigator.of(context).maybePop(),
+                body: MonitoringTab(pet: pet, repository: _measurements),
+              ),
+            )),
+          )
+        else
+          PetInfoRow(flat: true, label: t.petsDataWeightLabel, value: weightValue),
+      if (!pet.isMemorial)
+        _HealthLinkRow(
+          key: const ValueKey('pet-data-conditions'),
+          icon: Icons.description_outlined,
+          label: t.medCatCondition,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PetConditionsPage(pet: pet),
+          )),
         ),
       // Corporatura exists only for species with a published guide.
       if (supportsBodyCondition(pet))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormBodyConditionLabel,
           value: _orNotProvided(
             context,
@@ -239,18 +331,14 @@ class _PetDataPageState extends State<PetDataPage> {
           ),
         ),
       if (speciesHasActivity(pet.species, breed: pet.breed))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormActivityLabel,
           value: _orNotProvided(
             context,
             activity == null ? null : localizedActivityLevelLabel(activity),
           ),
         ),
-      if (speciesHasCoatColor(pet.species))
-        PetInfoRow(
-          label: speciesHasCoat(pet.species, breed: pet.breed) ? t.petsFormCoatColorLabel : t.petsFormColorLabel,
-          value: _orNotProvided(context, pet.coatColor),
-        ),
+
     ];
   }
 
@@ -260,16 +348,16 @@ class _PetDataPageState extends State<PetDataPage> {
     return [
       if (speciesHasMicrochip(pet.species, breed: pet.breed))
         chip.isNotEmpty
-            ? PetInfoRow(label: t.petsFormMicrochipLabel, value: formatMicrochip(chip))
+            ? PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: formatMicrochip(chip))
             // No "mandatory, add it" nudge for a pet that passed away.
             : pet.isMemorial
-            ? PetInfoRow(label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided)
+            ? PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided)
             : _MissingMicrochipRow(
                 dog: pet.species == 'Cane',
                 onAdd: _edit,
               ),
       if (speciesHasNeutering(pet.species, breed: pet.breed))
-        PetInfoRow(
+        PetInfoRow(flat: true, 
           label: t.petsFormSterilized,
           value: switch (pet.isSterilized) {
             true => t.commonYes,
@@ -279,6 +367,47 @@ class _PetDataPageState extends State<PetDataPage> {
         ),
     ];
   }
+}
+
+/// Native health destinations; no fabricated count or date for unrecorded data.
+class _HealthLinkRow extends StatelessWidget {
+  const _HealthLinkRow({
+    required this.icon, required this.label, required this.onTap,
+    this.value, this.detail, super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final String? detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+        child: Row(children: [
+          Container(
+            width: 44, height: 44,
+            decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(14)),
+            child: Icon(icon, color: AppColors.secondaryStrong),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+            if (value != null) Text(value!, style: AppTextStyles.bodySmall),
+            if (detail != null) Text(detail!, style: AppTextStyles.caption),
+          ])),
+          Icon(Icons.chevron_right_rounded, color: AppColors.secondaryStrong),
+        ]),
+      ),
+    ),
+  );
 }
 
 /// No microchip on file: for a dog it is flagged (mandatory in Italy) with a
@@ -293,7 +422,7 @@ class _MissingMicrochipRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.l10n;
     if (!dog) {
-      return PetInfoRow(label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided);
+      return PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided);
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),

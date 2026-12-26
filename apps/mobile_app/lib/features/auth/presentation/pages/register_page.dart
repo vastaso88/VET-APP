@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 
@@ -306,7 +307,9 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget build(BuildContext context) {
     if (_birthDate == null) {
       return AuthScreenScaffold(
+        compactForm: true,
         title: context.l10n.ageStepTitle,
+        headerArtwork: const CanvasArtwork(CanvasArt.calendar, size: 90),
         subtitle: context.l10n.ageStepBody,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -324,6 +327,8 @@ class _RegisterPageState extends State<RegisterPage> {
       );
     }
     return AuthScreenScaffold(
+      compactForm: true,
+      pageTitle: context.l10n.authRegisterButton,
       title: context.l10n.authRegisterTitle,
       subtitle: context.l10n.authRegisterSubtitle,
       child: Form(
@@ -344,12 +349,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 resend: _authRepository.resendConfirmation,
                 startWaiting: true,
               ),
-            PhoneNumberField(
-              controller: _phone,
-              label: context.l10n.authPhoneLabel,
-              helperText: context.l10n.authPhoneHelp,
-            ),
-            const SizedBox(height: AppSpacing.md),
             AuthInputField(
               controller: _nameController,
               label: context.l10n.authNameLabel,
@@ -405,6 +404,13 @@ class _RegisterPageState extends State<RegisterPage> {
                 return null;
               },
             ),
+            const SizedBox(height: AppSpacing.md),
+            PhoneNumberField(
+              controller: _phone,
+              label: context.l10n.authPhoneLabel,
+              helperText: context.l10n.authPhoneHelp,
+            ),
+            const SizedBox(height: AppSpacing.md),
             const SizedBox(height: AppSpacing.sm),
             Material(
               color: Colors.transparent,

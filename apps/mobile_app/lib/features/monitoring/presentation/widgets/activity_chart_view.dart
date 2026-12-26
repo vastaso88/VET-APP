@@ -57,7 +57,9 @@ class ActivityChartView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(right: 8, top: 8),
         // The axes cannot grow with the text; a bar that is touched says its value.
-        child: MediaQuery.withClampedTextScaling(
+        child: LayoutBuilder(builder: (context, constraints) {
+          final rodWidth = ((constraints.maxWidth - 54) / (weeks.isEmpty ? 1 : weeks.length) * .68).clamp(4.0, 14.0).toDouble();
+          return MediaQuery.withClampedTextScaling(
           maxScaleFactor: WeightChartView.axisMaxTextScale,
           child: BarChart(
             BarChartData(
@@ -145,17 +147,17 @@ class ActivityChartView extends StatelessWidget {
                     barRods: [
                       BarChartRodData(
                         toY: values[i],
-                        width: 14,
-                        color: AppColors.primary,
-                        borderRadius:
-                            const BorderRadius.vertical(top: Radius.circular(4)),
+                        width: rodWidth,
+                        color: i == weeks.length - 1 ? AppColors.primary : AppColors.secondaryStrong,
+                        borderRadius: const BorderRadius.all(Radius.circular(6)),
                       ),
                     ],
                   ),
               ],
             ),
           ),
-        ),
+        );
+        }),
       ),
     );
   }

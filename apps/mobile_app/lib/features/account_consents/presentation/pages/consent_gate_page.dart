@@ -179,26 +179,27 @@ class _ConsentGatePageState extends State<ConsentGatePage> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               const SizedBox(height: AppSpacing.lg),
-              Text(l10n.consentGateTitle, style: AppTextStyles.title),
+              Semantics(
+                header: true,
+                child: Text(l10n.consentGateTitle, style: AppTextStyles.heading),
+              ),
               const SizedBox(height: AppSpacing.md),
               Text(l10n.consentGateBody, style: AppTextStyles.body),
               const SizedBox(height: AppSpacing.md),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () =>
-                      _open(AccountConsentKeys.termsOfService, l10n.authTermsOfServiceLabel),
-                  child: Text(l10n.authTermsOfServiceLabel),
-                ),
+              _DocumentLink(
+                icon: Icons.menu_book_outlined,
+                title: l10n.authTermsOfServiceLabel,
+                onTap: () =>
+                    _open(AccountConsentKeys.termsOfService, l10n.authTermsOfServiceLabel),
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () =>
-                      _open(AccountConsentKeys.privacyPolicy, l10n.authPrivacyPolicyLabel),
-                  child: Text(l10n.authPrivacyPolicyLabel),
-                ),
+              const SizedBox(height: AppSpacing.xs),
+              _DocumentLink(
+                icon: Icons.lock_outline,
+                title: l10n.authPrivacyPolicyLabel,
+                onTap: () =>
+                    _open(AccountConsentKeys.privacyPolicy, l10n.authPrivacyPolicyLabel),
               ),
+              const SizedBox(height: AppSpacing.sm),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
@@ -229,7 +230,7 @@ class _ConsentGatePageState extends State<ConsentGatePage> {
                 onPressed: _accepted && !_busy ? () => unawaited(_continue()) : null,
                 child: _busy ? const PetLoader.small() : Text(l10n.consentGateContinue),
               ),
-              TextButton(
+              OutlinedButton(
                 onPressed: _busy ? null : () => unawaited(_leave()),
                 child: Text(l10n.settingsLogout),
               ),
@@ -244,4 +245,43 @@ class _ConsentGatePageState extends State<ConsentGatePage> {
       ),
     );
   }
+}
+
+class _DocumentLink extends StatelessWidget {
+  const _DocumentLink({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: AppColors.borderStrong),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          leading: ExcludeSemantics(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppColors.secondarySoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 20, color: AppColors.secondaryStrong),
+            ),
+          ),
+          title: Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
+          trailing: Icon(Icons.chevron_right, color: AppColors.secondaryStrong),
+          onTap: onTap,
+        ),
+      );
 }

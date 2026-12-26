@@ -27,9 +27,9 @@ class OutlineIconButton extends StatelessWidget {
 
   /// The same look for a command that is not a button of its own (a menu).
   static ButtonStyle get look => IconButton.styleFrom(
-        foregroundColor: AppColors.primary,
-        backgroundColor: AppColors.surfaceElevated,
-        side: BorderSide(color: AppColors.borderStrong),
+        foregroundColor: AppColors.text,
+        backgroundColor: Colors.transparent,
+        side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         // 40 px visible, 48 px to touch.
         tapTargetSize: MaterialTapTargetSize.padded,
@@ -37,8 +37,8 @@ class OutlineIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = this.color ?? AppColors.primary;
-    return IconButton.outlined(
+    final color = this.color ?? AppColors.text;
+    return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
       icon: child ?? Icon(icon),

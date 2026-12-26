@@ -56,7 +56,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     AppSpacing.page,
     top,
     AppSpacing.page,
-    AppSpacing.md,
+    6,
   );
 
   static const _command = 48.0;
@@ -105,7 +105,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _build(BuildContext context, double width, bool back) {
     final style =
-        root ? AppTextStyles.display.copyWith(fontSize: 33) : AppTextStyles.heading;
+        badge == null ? AppTextStyles.display.copyWith(fontSize: 33) : AppTextStyles.heading;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;
@@ -177,13 +177,13 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
       .fold<double>(0, math.max);
 
   /// The text grows as far as its longest word stays whole; it is never made
-  /// smaller than its own size (or than the phone asks, if it asks for less).
+  /// smaller unless the longest word would otherwise be split on the narrow screen.
   TextScaler _wordFits(BuildContext context, TextStyle style, TextScaler scaler, double width) {
     final widest = _widestWord(context, style, scaler);
     if (widest <= width) return scaler;
     final size = style.fontSize!;
     final asked = scaler.scale(size) / size;
-    return TextScaler.linear(math.max(math.min(1, asked), asked * width / widest * 0.99));
+    return TextScaler.linear(math.min(asked, asked * width / widest * 0.96));
   }
 
   /// On two lines at most, no word broken.

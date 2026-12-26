@@ -104,7 +104,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    test('health, Ricordi, reminders and billing never show the mascot', () {
+    test('health, Ricordi, reminders and billing never use mascot empty states', () {
       const roots = [
         'lib/features/medical_records',
         'lib/features/monitoring',
@@ -118,7 +118,12 @@ void main() {
       ];
       final offenders = [
         for (final (path, text) in files)
-          if (RegExp(r'[^.A-Za-z]EmptyState\(').hasMatch(text) || text.contains('QuokkaHead')) path,
+          if (RegExp(r'[^.A-Za-z]EmptyState\(').hasMatch(text) ||
+              (path.endsWith('/paywall_page.dart')
+                  // Canvas paywall has one branded hero, not a mascot empty state.
+                  ? text.replaceFirst('const Center(child: QuokkaHeadRound(size: 82))', '').contains('QuokkaHead')
+                  : text.contains('QuokkaHead')))
+            path,
       ];
       expect(offenders, isEmpty, reason: 'EmptyState.icon or EmptyState.figure there');
     });

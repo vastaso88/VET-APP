@@ -318,22 +318,30 @@ class _MonitoringTabState extends State<MonitoringTab> {
     final byAge = chart?.mode == WeightChartMode.byAge;
     final l10n = context.l10n;
 
+    final addButton = FilledButton.icon(
+      key: const ValueKey('monitoring-add'),
+      onPressed: _addMeasurement,
+      icon: const Icon(Icons.add_rounded, size: 20),
+      label: Text(l10n.monitoringAddMeasurement),
+    );
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        FilledButton.icon(
-          key: const ValueKey('monitoring-add'),
-          onPressed: _addMeasurement,
-          icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text(l10n.monitoringAddMeasurement),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        if (measurements.isEmpty) ...[
+          addButton,
+          const SizedBox(height: AppSpacing.md),
+        ],
         _CurrentWeightCard(
           pet: pet,
           measurements: measurements,
           system: system,
           onAssess: _assessBodyCondition,
+          chart: chart,
         ),
+        if (measurements.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          addButton,
+        ],
         if (chart != null) ...[
           const SizedBox(height: AppSpacing.md),
           PetSection(
@@ -405,8 +413,10 @@ class _CurrentWeightCard extends StatelessWidget {
     required this.measurements,
     required this.system,
     required this.onAssess,
+    this.chart,
   });
 
+  final WeightChartData? chart;
   final PetProfile pet;
   final List<WeightMeasurement> measurements;
   final UnitSystem system;
@@ -433,6 +443,7 @@ class _CurrentWeightCard extends StatelessWidget {
     }
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -443,7 +454,24 @@ class _CurrentWeightCard extends StatelessWidget {
                     Text(formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg), key: const ValueKey('current-weight'), style: AppTextStyles.display),
                   ])),
                   const SizedBox(width: 8),
-                  const CanvasArtwork(CanvasArt.scale, size: 76),
+                  if (chart case final preview?
+                    when preview.mode == WeightChartMode.overTime &&
+                        preview.points.length > 1)
+                    ExcludeSemantics(
+                      child: SizedBox(
+                        key: const ValueKey('weight-trend-preview'),
+                        width: 96,
+                        height: 66,
+                        child: CustomPaint(
+                          painter: _WeightTrendPreview(
+                            preview,
+                            AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    const CanvasArtwork(CanvasArt.scale, size: 76),
                 ]),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -646,8 +674,6 @@ class _ActivityCard extends StatelessWidget {
             style: AppTextStyles.bodySmall,
           )
         else ...[
-          _ActivityTotals(weeks: weeks, system: system),
-          const SizedBox(height: AppSpacing.md),
           SegmentedButton<ActivityMetric>(
             key: const ValueKey('activity-metric'),
             showSelectedIcon: false,
@@ -664,12 +690,35 @@ class _ActivityCard extends StatelessWidget {
             onSelectionChanged: (selection) => onMetric(selection.first),
           ),
           const SizedBox(height: AppSpacing.md),
-          ActivityChartView(
-            key: const ValueKey('activity-chart'),
-            weeks: weeks,
-            metric: metric,
-            system: system,
+          AppCard(
+            canvasStyle: CanvasCardStyle.mint,
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  metric == ActivityMetric.distance
+                    ? formatDistanceIn(weeks.last.distanceMeters, system)
+                    : walkDurationLabel(weeks.last.durationSeconds),
+                  key: const ValueKey('activity-current-week'),
+                  style: AppTextStyles.display,
+                ),
+                Text(l10n.monitoringActivityWeekOf(formatAppDate(weeks.last.weekStart, 'd MMM')),
+                  style: AppTextStyles.caption),
+                const SizedBox(height: AppSpacing.sm),
+                ActivityChartView(
+                  key: const ValueKey('activity-chart'),
+                  weeks: weeks,
+                  metric: metric,
+                  system: system,
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.monitoringActivityPeriodTotal, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          _ActivityTotals(weeks: weeks, system: system),
         ],
       ],
     );
@@ -717,4 +766,56 @@ class _ActivityTotals extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// A compact preview of the same real adult-weight points in the detailed chart.
+/// Uses its actual time and weight domains (including padding), never inferred
+/// or interpolated trend data. The accessible full history remains below.
+class _WeightTrendPreview extends CustomPainter {
+  const _WeightTrendPreview(this.data, this.ink);
+  final WeightChartData data;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final xSpan = data.maxX - data.minX;
+    final ySpan = data.maxY - data.minY;
+    if (size.width <= 8 || size.height <= 8 || xSpan <= 0 || ySpan <= 0) {
+      return;
+    }
+    final rect = (Offset.zero & size).deflate(4);
+    final points = [
+      for (final p in data.points)
+        Offset(
+          rect.left + rect.width * ((p.x - data.minX) / xSpan),
+          rect.bottom - rect.height * ((p.y - data.minY) / ySpan),
+        ),
+    ];
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    final area = Path.from(path)
+      ..lineTo(points.last.dx, rect.bottom)
+      ..lineTo(points.first.dx, rect.bottom)
+      ..close();
+    canvas.drawPath(area, Paint()..color = ink.withValues(alpha: .13));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    for (final p in points) {
+      canvas.drawCircle(p, 2.6, Paint()..color = ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeightTrendPreview oldDelegate) =>
+      data != oldDelegate.data || ink != oldDelegate.ink;
 }

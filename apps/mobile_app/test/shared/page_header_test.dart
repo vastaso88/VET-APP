@@ -9,7 +9,6 @@ import 'package:vet_app_mobile/design_system/atoms/outline_icon_button.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_spacing.dart';
-import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 
@@ -47,7 +46,7 @@ void _phone(WidgetTester tester, Size size, {double text = 1}) {
 
 /// One header for the sister pages (test round, card X07).
 void main() {
-  testWidgets('arrow in an outlined circle, big title beside it, one margin', (tester) async {
+  testWidgets('plain arrow, Canvas title beside it, one margin', (tester) async {
     _phone(tester, const Size(390, 844));
     await tester.pumpWidget(_app(_page('Eventi')));
     await tester.pumpAndSettle();
@@ -56,14 +55,14 @@ void main() {
     expect(arrow, findsOneWidget);
     expect(tester.getTopLeft(arrow).dx, AppSpacing.page);
     final title = tester.widget<Text>(find.text('Eventi'));
-    expect(title.style!.fontSize, AppTextStyles.heading.fontSize);
+    expect(title.style!.fontSize, 33);
     expect(tester.getTopLeft(find.text('Eventi')).dx, greaterThan(tester.getTopRight(arrow).dx));
     // The header takes only what it needs: the page starts right under it.
     expect(tester.getTopLeft(find.text('corpo')).dy, lessThan(90));
     final scaffold = tester.widget<Material>(
       find.descendant(of: find.byType(Scaffold), matching: find.byType(Material)).first,
     );
-    expect(scaffold.color, AppColors.background);
+    expect(scaffold.color, AppColors.surface);
   });
 
   testWidgets('the arrow goes back, and a page that asks first is still asked', (tester) async {

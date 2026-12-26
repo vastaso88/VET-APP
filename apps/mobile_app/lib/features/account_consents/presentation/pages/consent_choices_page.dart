@@ -123,7 +123,10 @@ class _ConsentChoicesPageState extends State<ConsentChoicesPage> {
             : ListView(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 children: [
-                  Text(l10n.consentChoicesTitle, style: AppTextStyles.heading),
+                  Semantics(
+                    header: true,
+                    child: Text(l10n.consentChoicesTitle, style: AppTextStyles.heading),
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(l10n.consentChoicesSubtitle, style: AppTextStyles.body),
                   const SizedBox(height: AppSpacing.lg),
@@ -131,6 +134,11 @@ class _ConsentChoicesPageState extends State<ConsentChoicesPage> {
                     _ChoiceTile(
                       key: ValueKey('consent-choice-$key'),
                       title: _label(key),
+                      icon: switch (key) {
+                        AccountConsentKeys.diagnostics => Icons.bug_report_outlined,
+                        AccountConsentKeys.analytics => Icons.insights_outlined,
+                        _ => Icons.mail_outline_rounded,
+                      },
                       text: snapshot.catalog[key]?.text ?? '',
                       value: _on.contains(key),
                       onChanged: _saving
@@ -163,12 +171,14 @@ class _ChoiceTile extends StatelessWidget {
   const _ChoiceTile({
     super.key,
     required this.title,
+    required this.icon,
     required this.text,
     required this.value,
     required this.onChanged,
   });
 
   final String title;
+  final IconData icon;
   final String text;
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -177,15 +187,37 @@ class _ChoiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(title, style: AppTextStyles.title),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Text(text, style: AppTextStyles.bodySmall),
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: AppColors.border),
+          borderRadius: BorderRadius.circular(14),
         ),
-        value: value,
-        onChanged: onChanged,
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          title: Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          secondary: MediaQuery.sizeOf(context).width >= 360 &&
+                  MediaQuery.textScalerOf(context).scale(16) <= 22
+              ? ExcludeSemantics(
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 20, color: AppColors.secondaryStrong),
+                  ),
+                )
+              : null,
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(text, style: AppTextStyles.bodySmall),
+          ),
+          value: value,
+          onChanged: onChanged,
+        ),
       ),
     );
   }

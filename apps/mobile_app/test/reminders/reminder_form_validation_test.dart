@@ -47,6 +47,24 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('pet context remains read-only and the selected pet ID is retained on save', (tester) async {
+    saved = [];
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_app(ReminderForm(
+      petName: 'Moka', petId: 'moka-unique-id',
+      initial: null, onSave: saved.add, onCancel: () {},
+    )));
+    final petContext = find.byKey(const ValueKey('reminder-pet-context'));
+    expect(find.descendant(of: petContext, matching: find.text('Moka')), findsOneWidget);
+    expect(find.descendant(of: petContext, matching: find.byType(TextFormField)), findsNothing);
+    await tester.enterText(_titleField, 'Controllo');
+    await tester.enterText(_dateField, formatDateForInput(_daysFromToday(3)));
+    await _save(tester);
+    expect(saved.single.petId, 'moka-unique-id');
+    expect(saved.single.petName, 'Moka');
+  });
+
   testWidgets('a title of only spaces is refused', (tester) async {
     await pumpNew(tester);
 

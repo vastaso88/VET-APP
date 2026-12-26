@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../widgets/billing_account_panel.dart';
 
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_colors.dart';
@@ -99,7 +100,7 @@ class _PaywallPageState extends State<PaywallPage> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.surface,
         body: SafeArea(
           child: ListenableBuilder(
             listenable: _store,
@@ -111,12 +112,16 @@ class _PaywallPageState extends State<PaywallPage> {
                 AppSpacing.xxxl,
               ),
               children: [
-                Text(
-                  context.l10n.billingPaywallTitle,
-                  style: AppTextStyles.display.copyWith(fontSize: 26),
-                ),
+                const Center(child: QuokkaHeadRound(size: 82)),
+                const SizedBox(height: 18),
+                Text(context.l10n.billingPaywallTitle,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.display.copyWith(fontSize: 30)),
                 const SizedBox(height: AppSpacing.sm),
-                Text(context.l10n.billingPaywallSubtitle, style: AppTextStyles.body),
+                Text(context.l10n.billingPaywallSubtitle,
+                  textAlign: TextAlign.center, style: AppTextStyles.body),
+                const SizedBox(height: AppSpacing.lg),
+                const _EmergencyNote(),
                 const SizedBox(height: AppSpacing.lg),
                 const IncludedInAllPlansCard(),
                 const SizedBox(height: AppSpacing.xl),
@@ -173,8 +178,6 @@ class _PaywallPageState extends State<PaywallPage> {
                   color: AppColors.danger,
                   onTap: () => _open(const DeleteAccountPage()),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                const _EmergencyNote(),
               ],
             ),
           ),

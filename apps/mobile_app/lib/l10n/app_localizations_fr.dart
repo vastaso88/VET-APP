@@ -4544,6 +4544,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remindersTodayCapitalized => 'Aujourd\'hui';
 
   @override
+  String get remindersPreviousDays => 'Jours précédents';
+
+  @override
   String get remindersEditTitle => 'Modifier le rappel';
 
   @override
@@ -4777,6 +4780,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsTextSizeExtraLarge => 'Très grand';
+
+  @override
+  String get settingsLocationSearchCity => 'Rechercher une ville';
+
+  @override
+  String get settingsLocationChooseTitle => 'Choisir un lieu';
 
   @override
   String get settingsLocationPickerTitle => 'Choisir sur la carte';
@@ -5467,6 +5476,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountExportIntro =>
       'Recevez un fichier avec toutes les données de votre compte : profil, animaux, dossier médical, conversations, rappels, promenades, consentements et annonces. Il contient des liens vers vos fichiers (photos, pièces jointes), valables 15 minutes.';
+
+  @override
+  String get accountExportOverview => 'Recevez une copie des données de votre compte.';
+
+  @override
+  String get accountExportFileLinks => 'Les liens vers les photos et pièces jointes sont valables 15 minutes.';
 
   @override
   String get accountExportSensitive =>

@@ -13,6 +13,7 @@ class ListingFilter {
     this.category,
     this.species,
     this.maxDistanceKm = defaultListingDistanceKm,
+    this.query = '',
   });
 
   final ListingCategory? category;
@@ -23,14 +24,19 @@ class ListingFilter {
   /// Search radius in kilometres, at most [marketplaceMaxRadiusKm].
   final double maxDistanceKm;
 
+  /// Local title search only; never sent to the backend or stored.
+  final String query;
+
   ListingFilter withCategory(ListingCategory? category) =>
-      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm);
+      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm, query: query);
 
   ListingFilter withSpecies(ListingSpecies? species) =>
-      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm);
+      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm, query: query);
 
   ListingFilter withMaxDistance(double maxDistanceKm) =>
-      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm);
+      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm, query: query);
+  ListingFilter withQuery(String query) =>
+      ListingFilter(category: category, species: species, maxDistanceKm: maxDistanceKm, query: query);
 }
 
 class ListingMatch {
@@ -58,10 +64,13 @@ List<ListingMatch> applyListingFilter(
   if (reference == null) return const [];
   final limitMeters = clampMarketplaceRadiusKm(filter.maxDistanceKm) * 1000;
 
+  final terms = filter.query.toLowerCase().trim().split(RegExp(r'\s+')).where((term) => term.isNotEmpty);
   final matches = <ListingMatch>[];
   for (final listing in listings) {
     // A limited ad carries no category or species: the filters cannot apply.
     if (!listing.isLimited) {
+      final title = listing.title.toLowerCase();
+      if (!terms.every(title.contains)) continue;
       if (filter.category != null && listing.category != filter.category) {
         continue;
       }

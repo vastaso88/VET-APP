@@ -1,0 +1,1767 @@
+import 'dart:async';
+import 'dart:math'; // roberto-only
+import 'dart:convert' as convert; // roberto-only
+import 'package:flutter_map/flutter_map.dart'; // roberto-only
+import 'package:vet_app_mobile/shared/maps/map_tiles.dart'; // roberto-only
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_portrait_page.dart'; // roberto-only
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart'; // roberto-only
+import 'package:vet_app_mobile/features/settings/presentation/pages/sources_licences_page.dart'; // roberto-only
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show FontLoader;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
+import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
+import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
+import 'package:vet_app_mobile/design_system/responsive.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
+import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
+import 'package:vet_app_mobile/features/settings/data/gallery_save_settings_store.dart'; // roberto-only
+import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:vet_app_mobile/features/chat/data/chat_demo_store.dart';
+import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
+import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
+import 'package:vet_app_mobile/features/home/presentation/widgets/home_ask_quokka_band.dart';
+import 'package:vet_app_mobile/features/home/presentation/widgets/home_news_section.dart';
+import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
+import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
+import '../design_system/real_fonts.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
+import 'package:vet_app_mobile/features/settings/data/layout_settings_store.dart';
+import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
+import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
+import 'package:vet_app_mobile/l10n/l10n.dart';
+import 'package:vet_app_mobile/shared/widgets/pet_loader.dart';
+import 'package:vet_app_mobile/shared/widgets/quokka_logo.dart';
+
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_data_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_edit_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_memories_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_gallery_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/gallery_folders_page.dart';
+import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
+import 'package:vet_app_mobile/features/events/data/events_repository.dart';
+import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
+import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/dog_walks/domain/photo_walk_match.dart';
+import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
+import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
+import 'package:vet_app_mobile/features/monitoring/presentation/pages/monitoring_tab.dart'; // roberto-only
+import 'package:vet_app_mobile/features/monitoring/domain/body_condition.dart';
+import 'package:vet_app_mobile/features/marketplace/data/marketplace_messages_repository.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/marketplace_conversation.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_photo_repository.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/photo_timeline_view.dart';
+import 'package:vet_app_mobile/features/auth/data/auth_repository_factory.dart';
+import 'package:vet_app_mobile/shared/auth/auth_credentials.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/legal_text_page.dart';
+import 'package:vet_app_mobile/features/billing/domain/subscription_status.dart';
+import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
+import 'package:vet_app_mobile/features/billing/presentation/trial_countdown_dialog.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_page.dart';
+import 'package:vet_app_mobile/features/local_events/presentation/pages/local_events_page.dart';
+import 'package:vet_app_mobile/features/account/presentation/pages/profile_edit_page.dart';
+import 'package:vet_app_mobile/features/billing/presentation/pages/billing_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/register_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/reset_password_page.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/pages/data_sources_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_memorial_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/record_category_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/record_file_actions.dart';
+import 'package:vet_app_mobile/features/account/presentation/pages/change_email_page.dart';
+import 'package:vet_app_mobile/features/account/presentation/pages/change_password_page.dart';
+import 'package:vet_app_mobile/features/account/presentation/pages/delete_account_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/recover_account_page.dart';
+import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
+import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
+
+import 'package:vet_app_mobile/features/account/presentation/pages/export_data_page.dart';
+import 'package:vet_app_mobile/features/language/presentation/pages/language_picker_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/set_new_password_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/plan_intro_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/add_first_pet_prompt_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/notification_permission_page.dart';
+import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_choices_page.dart';
+import 'package:vet_app_mobile/features/account_consents/data/account_consents_remote_data_source.dart';
+import 'package:vet_app_mobile/features/account_consents/domain/account_consent_models.dart';
+
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_info_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversations_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_conversation_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/create_listing_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/consent_gate_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/medical_record_upload_page.dart';
+
+import 'package:vet_app_mobile/features/account/presentation/pages/restore_account_page.dart';
+import 'package:vet_app_mobile/features/account/data/account_deletion_remote_data_source.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/listing_detail_page.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
+import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
+
+import 'package:vet_app_mobile/features/pets/presentation/pages/memorial_choose_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/memorial_move_page.dart';
+import 'package:vet_app_mobile/features/pets/data/memorial_moments.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_format.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/pet_conditions_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pages/pet_condition_form_page.dart';
+import 'package:vet_app_mobile/features/events/presentation/pages/submit_event_page.dart';
+import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
+import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
+import 'package:vet_app_mobile/features/account_consents/presentation/pages/emergency_notice_gate_page.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_completion_sheet.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_postpone_sheet.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_country_sheet.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_picker.dart';
+import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
+
+import 'package:vet_app_mobile/app/splash/splash_page.dart';
+import 'package:vet_app_mobile/features/dog_walks/domain/walk_session.dart';
+import 'package:vet_app_mobile/features/dog_walks/data/dog_walks_repository.dart';
+import 'package:vet_app_mobile/features/dog_walks/data/active_walk_controller.dart';
+import 'package:vet_app_mobile/features/dog_walks/domain/gps_fix.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/pages/active_walk_page.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/walk_control_sheet.dart';
+import 'package:vet_app_mobile/shared/config/app_runtime_config_loader.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_result_view.dart';
+import 'package:vet_app_mobile/shared/auth/current_owner.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/pages/walk_detail_page.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_earned_dialog.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_gallery_dialog.dart';
+import 'package:vet_app_mobile/features/local_activities/domain/local_activity.dart';
+import 'package:vet_app_mobile/features/local_activities/presentation/pages/local_activity_detail_page.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/listing_filters.dart';
+import 'package:vet_app_mobile/features/marketplace/domain/listing_content.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_map_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/widgets/listing_content_dialog.dart';
+import 'package:vet_app_mobile/features/age/domain/age_status.dart';
+import 'package:vet_app_mobile/features/age/data/age_store.dart';
+import 'package:vet_app_mobile/features/age/data/account_age_remote_data_source.dart';
+import 'package:vet_app_mobile/features/age/presentation/widgets/marketplace_age_gate.dart';
+import 'package:vet_app_mobile/features/age/presentation/age_flow.dart';
+import 'package:vet_app_mobile/shared/types/result.dart';
+import 'package:vet_app_mobile/features/nearby_places/domain/radar_place.dart';
+import 'package:vet_app_mobile/features/nearby_places/data/radar_places_repository.dart';
+import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/radar_place_sheet.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/pages/radar_map_page.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/radar_category.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar_map.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/pages/report_missing_place_page.dart';
+import 'package:vet_app_mobile/features/nearby_places/presentation/radar_contributions.dart';
+import 'package:vet_app_mobile/features/nearby_places/data/radar_contributions_repository.dart';
+import 'package:vet_app_mobile/features/settings/presentation/pages/location_picker_page.dart';
+import 'package:vet_app_mobile/features/location/data/address_geocoder.dart'; // roberto-only
+
+/// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
+final _now = DateTime(2026, 11, 25, 12, 30);
+
+PetProfile _pet(
+  String id,
+  String name, {
+  String species = 'Gatto',
+  String breed = '',
+  String birthDateLabel = '',
+  Color identityColor = AppIdentityColors.amber,
+  bool isMemorial = false,
+}) =>
+    PetProfile(
+      id: id,
+      name: name,
+      species: species,
+      breed: breed,
+      birthDateLabel: birthDateLabel,
+      sex: 'Sconosciuto',
+      weightLabel: '',
+      medicalNote: '',
+      healthBadge: '',
+      nextVisitLabel: '',
+      avatarEmoji: name[0],
+      accentColor: PetDemoStore.optionForSpecies(species).accentColor,
+      identityColor: identityColor,
+      isMemorial: isMemorial,
+    );
+
+final _lilla = _pet('lilla', 'Lilla');
+final _ciuffo = _pet(
+  'ciuffo',
+  'Ciuffo',
+  species: 'Piccoli mammiferi',
+  breed: 'Coniglio nano',
+  identityColor: AppIdentityColors.violet,
+);
+
+ReminderEntry _reminder(String id, String title, PetProfile pet, DateTime dueAt) => ReminderEntry(
+      id: id,
+      petName: pet.name,
+      petId: pet.id,
+      title: title,
+      kind: EventKind.spot,
+      dueAt: dueAt,
+    );
+
+final _draftReminders = [
+  _reminder('1', 'Visita di controllo', _ciuffo, DateTime(2026, 11, 25, 17, 30)),
+  _reminder('2', 'Spazzolata', _lilla, DateTime(2026, 11, 25, 11)),
+  _reminder('3', 'Antiparassitario', _lilla, DateTime(2026, 11, 26, 9)),
+  _reminder('4', 'Pesata', _ciuffo, DateTime(2026, 11, 28)),
+  _reminder('5', 'Vaccino', _lilla, DateTime(2026, 11, 30, 10)),
+];
+
+PetNewsItem _story(String species, String title, {String source = 'Fonte di esempio', DateTime? at}) =>
+    PetNewsItem(
+      species: species,
+      title: title,
+      extract: source,
+      sourceUrl: 'https://example.com/$title',
+      publishedAt: at ?? DateTime(2026, 11, 25, 9),
+    );
+
+final _news = {
+  'Gatto': [_story('Gatto', 'Il gatto anziano che cambia abitudini')],
+  'Piccoli mammiferi': [
+    _story('Piccoli mammiferi', 'Conigli e inverno', at: DateTime(2026, 11, 24, 9)),
+  ],
+  'Generale': [
+    _story('Generale', 'Adozioni in aumento nei rifugi', at: DateTime(2026, 11, 23, 9)),
+    _story('Generale', 'Il giorno dedicato agli animali', at: DateTime(2026, 11, 22, 9)),
+  ],
+};
+
+class _NewsRepository implements PetNewsRepository {
+  _NewsRepository(this.byCategory);
+
+  Map<String, List<PetNewsItem>> byCategory;
+  Object? error;
+
+  @override
+  Future<List<PetNewsItem>> fetchForSpecies(String species, {int limit = 2}) async {
+    final failure = error;
+    if (failure != null) throw failure;
+    return (byCategory[species] ?? const <PetNewsItem>[]).take(limit).toList();
+  }
+}
+
+class _Reminders extends RemindersRepository {
+  _Reminders(this.load);
+
+  Future<List<ReminderEntry>> Function() load;
+
+  /// How many times Home asked for the reminders.
+  int reads = 0;
+
+  @override
+  Future<List<ReminderEntry>> loadReminders() => load();
+
+  @override
+  Future<List<ReminderEntry>> loadActiveReminders() {
+    reads++;
+    return load();
+  }
+}
+
+class _FixtureTravelCards implements TravelCardsRepository {
+  @override
+  Future<List<TravelCard>> fetchAll() async => [
+    TravelCard(id:'canvas-eu-cat',country:'EU',species:TravelSpecies.cat,
+      title:'Scheda dimostrativa',checkedOn:DateTime(2026,12,22),
+      officialUrl:'',visibility:TravelCardVisibility.fresh,
+      blocks:const [TravelBlock(kind:'documenti',sentences:[
+        TravelSentence(text:'Dati sintetici per verifica grafica, non regole di viaggio.')
+      ])]),
+  ];
+}
+class _NoTravelCards implements TravelCardsRepository {
+  @override
+  Future<List<TravelCard>> fetchAll() async => const [];
+}
+
+/// Puts [pets] in the shared store, as read from the server.
+void _seedPets(List<PetProfile> pets) {
+  final store = PetDemoStore.instance;
+  store.debugOwnerId = () => 'owner';
+  store.debugFetchRows = (_) async => [for (final pet in pets) store.petToRow(pet, 'owner')];
+}
+
+const _captureDark = bool.fromEnvironment('QUOKKA_VISUAL_SECONDARY_DARK');
+
+Widget _app(Widget page, {Locale locale = const Locale('it'), int? visualTab, bool visualFrame=false}) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: _captureDark ? AppTheme.dark() : AppTheme.light(), // roberto-only
+      theme: AppTheme.light(), // francesco-only
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // The same text scaling the app applies in app.dart.
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        final factor = (mq.size.width / referenceScreenWidth).clamp(0.85, 1.35);
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: AppTextScaler(system: mq.textScaler, appFactor: factor),
+          ),
+          child: child!,
+        );
+      },
+      home: !visualFrame ? page : Scaffold(
+        body:Padding(padding:const EdgeInsets.only(top:39),child:page),
+        bottomNavigationBar:visualTab==null?null:Builder(builder:(context)=>ShellBottomBar(width:390,selectedIndex:visualTab,onDestinationSelected:(_){},destinations:[
+          NavigationDestination(icon:const Icon(Icons.home_outlined),selectedIcon:const Icon(Icons.home_rounded),label:context.l10n.shellTabHome),
+          NavigationDestination(icon:const Icon(Icons.pets_outlined),selectedIcon:const Icon(Icons.pets_rounded),label:context.l10n.shellTabPets),
+          NavigationDestination(icon:const Icon(Icons.explore_outlined),selectedIcon:const Icon(Icons.explore_rounded),label:context.l10n.shellTabActivities),
+          NavigationDestination(icon:const Icon(Icons.settings_outlined),selectedIcon:const Icon(Icons.settings_rounded),label:context.l10n.shellTabSettings),
+        ])),
+      ),
+    );
+
+Widget _home({
+  _NewsRepository? news,
+  _Reminders? reminders,
+  Future<bool> Function(BuildContext)? noticeGate,
+  ValueChanged<PetNewsItem>? onOpenNews,
+  Locale locale = const Locale('it'),
+  DateTime? visualDate,
+  bool visualFrame=false,
+}) =>
+    _app(
+      locale: locale,
+      visualFrame: visualFrame,
+      visualTab: visualFrame?0:null,
+      Scaffold(
+        body: HomeDashboardPage(
+          petNewsRepository: news ?? _NewsRepository(_news),
+          remindersRepository: reminders ?? _Reminders(() async => _draftReminders),
+          noticeGate: noticeGate ?? (_) async => true,
+          onOpenNews: onOpenNews,
+          clock: () => visualDate??_now,
+        ),
+      ),
+    );
+
+void _size(WidgetTester tester, Size size, {double text = 1, double devicePixelRatio = 1}) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = devicePixelRatio;
+  tester.platformDispatcher.textScaleFactorTestValue = text;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+}
+
+/// Lets the pets, the news and the reminders land. Never settles: the app's
+/// loader turns for ever.
+Future<void> _load(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const _tall = Size(390, 2400);
+
+/// One dot per story under the news cards (the cards themselves are built
+/// only as they come into view).
+Finder _newsDots() => find.descendant(
+      of: find.byKey(const ValueKey('home-news-dots')),
+      matching: find.byType(AnimatedContainer),
+    );
+
+
+// Only deterministic, synthetic responses; no production writes.
+class _FixtureConsents implements AccountConsentsRemoteDataSource {
+  @override
+  Future<Result<AccountConsentsSnapshot>> fetch() async => const Success(AccountConsentsSnapshot(
+    decisions:{},
+    catalog:{
+      AccountConsentKeys.marketingEmail:ConsentCatalogEntry(version:'canvas-fixture',text:'Testo dimostrativo del consenso email.'),
+      AccountConsentKeys.diagnostics:ConsentCatalogEntry(version:'canvas-fixture',text:'Testo dimostrativo del consenso diagnostica.'),
+    },
+  ));
+  @override
+  Future<Result<AccountConsentsSnapshot>> setConsent({
+    required String consentKey,required bool granted,String? shownVersion,
+  }) async => throw StateError('capture is read only');
+}
+class _MinorAge implements AccountAgeRemoteDataSource {
+  @override
+  Future<Result<AgeStatus>> fetch() async => const Success(AgeStatus(
+    band:AgeBand.minor,marketplaceAllowed:false,guardianRequired:true,
+    guardianConfirmed:false,paidPlanAllowed:false));
+  @override
+  Future<Result<AgeStatus>> declare(DateTime birthDate) async => throw StateError('capture is read only');
+  @override
+  Future<Result<AgeStatus>> confirmGuardian() async => throw StateError('capture is read only');
+}
+
+class _FixtureRadarPlaces extends RadarPlacesRepository {
+  _FixtureRadarPlaces(this.places);
+  final List<RadarPlace> places;
+  @override
+  Future<Result<RadarPlacesResult>> loadNearby({
+    required Coordinates center,
+    required double radiusKm,
+  }) async => Result.success(RadarPlacesResult(
+    places: places.where((p) => p.distanceMeters <= radiusKm*1000).toList(),
+    searchRadiusKm: radiusKm,
+    countryCode: 'IT',
+  ));
+}
+
+class _ReportOptions extends RadarContributionsRepository {
+  @override
+  Future<RadarReportOptions> loadOptions() async => const RadarReportOptions(
+    enabled:true,missingPlaceTypes:[RadarPlaceType.dogPark,RadarPlaceType.veterinary,RadarPlaceType.shop]);
+}
+
+/// Synthetic, participant-scoped messages supplied only to the actual pages.
+class _FixtureMarketMessages extends MarketplaceMessagesRepository {
+  final date = DateTime(2026, 12, 22, 9, 23);
+  late final conversations = [
+    MarketplaceConversation(id:'qa-chat-a',listingId:'canvas-listing',listingTitle:'Ciotola doppia',
+      isBuyer:true,unreadCount:0,canWrite:true,closedReason:null,lastMessageAt:date),
+    MarketplaceConversation(id:'qa-chat-b',listingId:'qa-listing-b',listingTitle:'Guinzaglio',
+      isBuyer:false,unreadCount:0,canWrite:true,closedReason:null,lastMessageAt:date.subtract(const Duration(days:1))),
+  ];
+  @override
+  Future<List<MarketplaceConversation>> listConversations() async => conversations;
+  @override
+  Future<MarketplaceConversation?> conversationForListing(String listingId) async =>
+      conversations.where((c)=>c.listingId==listingId).firstOrNull;
+  @override
+  Future<ConversationThread> readThread(String conversationId) async => ConversationThread(
+    conversation:conversations.firstWhere((c)=>c.id==conversationId),
+    messages:[
+      MarketplaceMessage(id:'qa-msg-1',body:'Ciao! È ancora disponibile?',mine:true,createdAt:date),
+      MarketplaceMessage(id:'qa-msg-2',body:'Sì, è disponibile.',mine:false,createdAt:date.add(const Duration(minutes:1))),
+      MarketplaceMessage(id:'qa-msg-3',body:'Grazie! Possiamo vederci domani?',mine:true,createdAt:date.add(const Duration(minutes:2))),
+    ],
+  );
+}
+
+/// Synthetic metadata only: no files, clinical advice or remote records.
+class _FixtureMedicalRecords extends MedicalRecordsRepository {
+  _FixtureMedicalRecords(this.pet);
+  final PetProfile pet;
+  @override
+  Future<List<MedicalRecordEntry>> loadRecords() async => [
+    for(final (id,title,category,date) in [
+      ('annual','Controllo annuale',RecordCategory.exam,DateTime(2026,12,12)),
+      ('lab','Analisi di laboratorio',RecordCategory.exam,DateTime(2026,6,3)),
+      ('visit','Visita di controllo',RecordCategory.visit,DateTime(2026,10,5)),
+      ('vaccine','Richiamo vaccinale',RecordCategory.vaccine,DateTime(2026,4,10)),
+      ('document','Documento dimostrativo',RecordCategory.document,DateTime(2026,1,1)),
+    ]) MedicalRecordEntry(id:'qa-$id',petId:pet.id,petName:pet.name,title:title,
+      category:category,eventDate:date,createdOn:date,createdAt:'',subtitle:'',meta:'',badge:'',
+      detailSource:'',timeline:const []),
+  ];
+}
+
+class _FixtureMeasurements extends WeightMeasurementsRepository {
+  _FixtureMeasurements(this.petId);
+  final String petId;
+  @override
+  Future<List<WeightMeasurement>> load(String requested) async => requested != petId
+      ? const []
+      : [
+          for(final (id,date,kg) in [
+            ('1',DateTime(2026,11,26),4.4),
+            ('2',DateTime(2026,12,4),4.5),
+            ('3',DateTime(2026,12,12),4.4),
+            ('4',DateTime(2026,12,21),4.6),
+          ]) WeightMeasurement(id:'qa-weight-$id',petId:petId,ownerId:'qa-owner',
+            measuredOn:date,weightKg:kg,bodyCondition:id=='4'?BodyCondition.fromScore(5):null),
+        ];
+}
+
+class _FixtureEvents extends EventsRepository {
+  @override
+  Future<EventsLoadResult> loadEvents({required DateTime from,required DateTime to,String? country}) async =>
+    EventsLoadResult(events:[
+      for(final (id,title,city,day,month,type) in [
+        ('e1','Una giornata al parco','Monza',27,12,'pet_fair'),
+        ('e2','Storie di gatti','Milano',9,1,'cat_show'),
+        ('e3','Camminata insieme','Monza',10,1,'group_walk'),
+        ('e4','Giardini condivisi','Como',17,1,'other'),
+      ])
+        EventEntry(id:id,title:title,eventType:type,level:EventLevel.local,
+          startsOn:DateTime(month==12?2026:2027,month,day),
+          endsOn:DateTime(month==12?2026:2027,month,day),
+          city:city,region:'Lombardia',
+          venueName:id=='e1'?'Ingresso principale':null,
+          description:id=='e1'?'Anteprima con dati sintetici per la verifica grafica.':null),
+    ]);
+}
+
+class _FixturePhotoObjects implements PetPhotoObjectStore {
+  _FixturePhotoObjects(this.bytes);
+  final Uint8List bytes;
+  @override
+  Future<Uint8List> download(String path) async => bytes;
+  @override
+  Future<void> upload(String path,Uint8List bytes,{required String contentType}) async =>
+    throw StateError('visual fixture is read-only');
+  @override
+  Future<void> remove(List<String> paths) async => throw StateError('visual fixture is read-only');
+}
+
+const _legalFixture = 'ANTEPRIMA GRAFICA — testo sintetico, non informativa legale.\n\n'
+    '1. Finalità e contatti\n'
+    'Questo contenuto serve unicamente a verificare la leggibilità del documento e la gerarchia dei paragrafi.\n\n'
+    '2. Le tue scelte\n'
+    'La pagina reale carica il testo ufficiale dal catalogo pubblico dei consensi.';
+
+// One real widget test per screen. No production service or distribution.
+// The runner copies this file to each pinned checkout; production code stays intact.
+// Original, explicitly watermarked schematic tile: no copied or fetched map data. // roberto-only
+final _qaMapTile = MemoryImage(convert.base64Decode('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAKLElEQVR42u2df2yU9R2AP3e9Fq5rcQdzhQKupYVyLW3BikFCoBiRRSfrZrLBYGwZI8Ys6rpFEg1b4o+ZqYnMOOPESCYgDjNFZMky/LG6Kf7A0tICB1NWakt7FG/VUXu23F3948hx4e7aXrneve/7eZ6/4HKUb6/P8/187+5ta3v3+CExKjXF7tgbG9s8SX2QIqdz9Hdu7e3NyGda6XKJSZgytSju7T7vKTOu3C4ACkjULQEYYifO1ORRon4i+wkAlG78BMAQwH4CAN32EwBDQLX9BACq7ScAw8EQSKf9BGC4UxCk036f9xQBMAQ02u/zngq/dU0ADAGN9nMEYghYR/0x208AoO7Qz5NgTkHYTwCcgrCfABgCyu0nAIaAavsJgCGg2n4CYAiotl9EHDysYD37R/8NykwAo5+CGALjZz8BgGr7CYAhYHT1x9V+AgBdT3kJALCfADgFYT8BAPYTAENAtf0EAKrtJwCGgGr7hUshwHT2p/bnsDMBTIb1hkAG7ScA852CsJ8AGAK91lA/4/YTAENA11PeWGyDA36+HqAWJgAQAAABABAAAAEAEAAAAQAQAIB1cTS2eQy7uJpid+yNyS64yOlMw1Ize3lCOt+WTvQmbvSbtcZ5o5cJAOnGRPYTgCn3YKPNH/PaTwCg2n4CsA4ZHwJmtJ8ArHMKMhcGsZ8AQLX9BMBT4XSrbyj7CQCUbvwEwBDAfgIA3fYTgAUx2hAwsv0EYMFT0Lhi0hf7CYAhgP0EwBDAfgJgCGA/AQD2EwCnIPX2EwCnoJTZb8DLHAiAIZC+vd+kEABDII76SuwnAIaA0o2fABgC2E8AoNt+AlBxChrNENBpPwGAavsJgCGg2n4CYO9Pzn4zvtU1PA6+3umh1uQbrfXU1xWA8kGP/RyBAPu1BsD2j/1MAMB+AgC45Elwen6BSgox3YKBCQBg1Amg+ZNveO/A/rcaHI6sQDB40/Ibliy8Nnz7Pw+8vW33X/744ENX5E+K3Lmt45MX9u4JBoNZ9qzb1q2f4nK9+c7br/37LefEiRMmTPj56rVTXC4R2XB3/bOPbon8q8hff1J/R0lRcfjGmsqqm6+/YX39HTXzqu7asDF845PPbXu/uWn7lidi13DwcPPfG94UkRMnPy4rKRWRlUtrt+7aEf7IcZcBBDACLZ5jDQfe2XznL3Oduf3+/keeenKKy+UunS0ija0t365d3nT0SO2ixZH7P71z+6bbfzH5664Pmpt27vnr9YuXHGg8eN+vN+VkZzcfO/LUjj9vvrN+uAfa4fjtXb+KviXb4ejq8YZCIbvdPjQ0dObTs9mOi1+O6DUsrJ6/sHp+OKfIB9m6a4eItB73JLUM4Ah0gX2v71/7vVtznbkikuvM/VHd91/d/w8RGRgcHBgcXL54SdOR1uj7f953bvB8ILx/r1y2/G9vvPbDW+pysrNFZH75vIIrrwwGg8muoXjmVSfb20Wk/XTnVYUzIrcnWkMsKVkGAWjktLe7aMbMaBc7u7vCk6G6vKKwoOCszxcIBiJ3WH1L3X1bHn36+e3HT348t6S0s7uraObFf75xzbqsrKxk11DlrmjxHBWRw8eOVrnLo6dT3DXEkpJlcAQCGRL5cmBARD5sOdze2fF+06Hezz/zfPRR5dwLv6t42aLrrqmqPtjSvP2lFxdWLwiFQnE/TiAQuP/xx6L/Gnv7mlV1s4tniUiV273/Xw233vSdo/85cePS2si/SrSGWBItAwhgBGZMK2zr+GTOrJLIc9zp06aFQqHunjO/v2dzeBs+dKQ1LN//+855e3rmzCqpXbT46nmVm373QGFBQXtnR2lRsYgMDQ39aedzt//4p7Fn/Q131yd6DiAieblfs9tsvt5eEXFOnBhxOu4a4jLtm/GXARyBRmDVipW7Xnm53+8XkX5//wt793x3xcoT/z35rekXzuJlJaUtnmPhP9vE9vi2Z8Km9n3xxTcmT16xdNmL+149HwiIyLuNH54/HxjbMqrLK3bveyVa8URriEuqlsEEUMe8srn/+6z3wSe22G32rjNeEenxfXrW56soKwvfYUJOzhX5+ae93ulTp+bn5W1cs+4Pz27Nyc622+23rV0/s7DQ29Nz78MPTcrLm5Sf/7MfrBn+v4s+As0pnrV6VV34zwsqKnfv2/vwPb+5+PpPy+G4a4j7Ya+7+pqklgGXYOtu9xh2cXEvYhvDBSqjuRjuXF9fR3dX+ew5ODH8Q53owTTphUO8E3yB/Lw87Oc5gKKdDHjQmADAk2BN+xnfGcPerzQAI39px/AjbGvdC5K6f4Onafg7VGq9hI4jUOZJVr6k7G/wNI1ovxj4N2wTAFyW/TxiBGCRIVDrXjCu9uscAgRgwY2fvZ8AsB8IwBKnoHTar/AURADs/UwAMOQQyIj92oYAARh3709KaPZ+ArDayWf0DaTWflVDgO8JNtwpKPqCpRFPQWz8TABLkdTleuNnv54hQADYzwQA7Nc6BAgA+5kAgP1ahwABmAn2fgLQu/2n334N3yZmGxzwYyEwAQAIAIAAAAgAQAUOI/8UpFT9cFyDf0aJCH+m4/1ifLIv9fDDcSF99st4vhZZ6XJVqv+VkgRgaPuNs/ETAGTM/tTKysZPAHr3ftS/9EkwD4ES+1GfCWBi+y9TX+xnAijd+1GfCWB0Rmn/GFTGfiaA0bf/cdr7UZ8JgP1AANayf0SzeY2fAPTu/ahPANa3P67lbPwEYBr72fgJQLX9l3/4iRjPxk8A6uxn4ycA7Md+AlBsPxAA9gMBYD8QAPYDAWA/EIDBwH4C0Lv9Yz8BYD8QAPYDAWA/EAD2AwFY134gANX2s/0TAPYDAWA/EAD2AwFgPxAA9gMBYD8YFn42qMXtP+X3p/ixStd/xAQwIuz9HIH0bv/YTwDYDwSA/UAA2A8EgP1AANa1HwhAtf1s/wSA/UAA2A8EgP1AANgPBID9QADYDwSA/UAA5gf7CUDv9o/9BID9QADYDwSA/UAA2A8EYF37AawWAC/5g94AsB/0BoD9oDcA7Ae9AWA/6A0A+0FvANgPegPAfkghtsEBP48CMAEACACAAAAIAIAAAAgAgAAACACAAACshMOAFwtwsUMKSfnvr64pdse9vbHNwwTAfiAA7AcCwH4gAOwHAkg12A9WC4CfaQV6A8B+0BsA9oPeALAf9AaA/aA3AOwHvQFgP+gNAPtBbwC83Qt6A8B+0BsA9oPeALAf9AaA/aA3AOwHjkDYDyoD4NdWg94AsB/0BoD9oDcA7Ae9AWA/6A2AC91AbwC85A96A8B+0BsA9oPeALAf9AaA/aA3AOwHvQFgP+gNAPuBIxD2g8oAuNgB9AaA/aA3AOwHvQFgP+gNAPtBbwBc5Ax6A+Alf9AbAPaD3gCwH/QGgP2gNwDsB70BYD/oDQD7QW8A2A8cgbAfVAbAxQ6gNwDsB70BYD9wBMJ+IADsBwIAIAC2fyAA7AflAWA/WJ6vALUc6+DMUB9bAAAAAElFTkSuQmCC')); // roberto-only
+class _QaMapTileProvider extends TileProvider { // roberto-only
+  @override // roberto-only
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => _qaMapTile; // roberto-only
+} // roberto-only
+class _QaCityGeocoder implements AddressGeocoder { // roberto-only
+  @override // roberto-only
+  Future<GeocodedAddress?> geocode({required String street, required String postalCode, required String city, required String country}) async { // roberto-only
+    expect(street,isEmpty); // roberto-only
+    expect(postalCode,isEmpty); // roberto-only
+    expect(country,'Italia'); // roberto-only
+    return city.trim().toLowerCase()=='monza'?const GeocodedAddress(coordinates:Coordinates(latitude:45.58,longitude:9.27),displayLabel:'Monza, Lombardia, Italia',countryCode:'IT',city:'Monza'):null; // roberto-only
+  } // roberto-only
+} // roberto-only
+void _qaNoop() {}
+void main(){
+  const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
+  final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023',identityColor:AppIdentityColors.teal).copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
+  final nina=_pet('nina','Nina',species:'Cane',birthDateLabel:'2021',identityColor:AppIdentityColors.green);
+  final neve=_pet('neve','Neve',species:'Piccoli mammiferi',breed:'Coniglio nano',isMemorial:true,birthDateLabel:'2017').copyWith(memorialDate:DateTime(2025,5,12));
+  final tank=_pet('canvas-tank','Vasca grande',species:'Pesce',breed:'Acquario').copyWith(
+    habitat:const HabitatDetails(lengthCm:75,widthCm:30,heightCm:40,volumeLiters:90,temperatureLabel:'25 °C',notes:'Illuminazione 8 ore'),
+    aquariumStock:const [FishStock(species:'Pesci',maleCount:3,femaleCount:3),FishStock(species:'Invertebrati',maleCount:2)]);
+  const photoPath='canvas-fixture/nina/sample.png';
+  final photoPet=nina.copyWith(photoPath:photoPath);
+  final visualDate=DateTime(2026,12,22,12,30);
+  final gallerySamples = <String,String>{
+    photoPath:'assets/brand/quokka_head.png',
+    'canvas-fixture/nina/sample-paper.png':'assets/brand/quokka_head_paper.png',
+    'canvas-fixture/nina/logo.png':'assets/brand/quokka_logo.png',
+    'canvas-fixture/nina/logo-paper.png':'assets/brand/quokka_logo_paper.png',
+  };
+  final galleryEntries = [
+    for (final (index, path) in gallerySamples.keys.indexed)
+      PetPhotoEntry(id:'canvas-gallery-$index',petId:nina.id,storagePath:path,
+        createdAt:DateTime(2026,12,21-(index~/2)*3,12),isProfile:index==0),
+  ];
+  final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
+  final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
+  final upcoming=_reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9));
+  final breakfast=_reminder('m1-done','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true);
+  Widget homeState(List<ReminderEntry> reminders) => HomeDashboardPage(
+    petNewsRepository: _NewsRepository(_news),
+    remindersRepository: _Reminders(() async => reminders),
+    noticeGate: (_) async => true,
+    clock: () => visualDate,
+  );
+  Widget chatState(PetProfile pet, String id, {List<ChatMessage> messages = const [], bool firstExchange = false}) =>
+      ChatConversationDetailPage(conversationId:id,serverConfigured:false,
+        initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty || firstExchange ? appL10n.chatNewConversationTitle(pet.name) : 'Il gioco serale',
+          petName:pet.name,petId:pet.id,statusLabel:'',messages:messages));
+  const monza=Coordinates(latitude:45.58,longitude:9.27);
+  const park=RadarPlace(id:'park',type:RadarPlaceType.dogPark,name:'Area verde',
+    location:Coordinates(latitude:45.5854,longitude:9.27),distanceMeters:600,city:'Monza',addressLabel:'Monza');
+  final walkStart=DateTime(2026,12,21,17,20);
+  // Synthetic route near the fixture's map center; timestamps agree with the
+  // completed walk and every vertex is rendered by the native polyline.
+  final walk=WalkSession(id:'walk-demo',ownerId:resolveCurrentOwnerId(),petId:nina.id,
+    status:WalkStatus.completed,startedAt:walkStart,
+    endedAt:walkStart.add(const Duration(minutes:32)),distanceMeters:2400,durationSeconds:1920,
+    route:[
+      for(final (lt,ln,minute) in [
+        (45.5800,9.2700,0),(45.5843,9.2700,7),(45.5843,9.2752,14),
+        (45.5818,9.2752,19),(45.5818,9.2794,25),(45.5787,9.2794,30),
+        (45.5787,9.2770,32),
+      ])
+        RoutePoint(coordinates:Coordinates(latitude:lt,longitude:ln),recordedAt:walkStart.add(Duration(minutes:minute))),
+    ]);
+  final marketListings=[
+    for(final (id,title,category,price,lat) in [
+      ('a','Ciotola doppia',ListingCategory.feeding,800,45.591),
+      ('b','Set di giochi',ListingCategory.toys,500,45.598),
+      ('c','Guinzaglio',ListingCategory.leashesCollars,1200,45.601),
+      ('d','Spazzola',ListingCategory.hygieneGrooming,600,45.616),
+    ])
+      MarketplaceListing(id:id,ownerId:'canvas-seller',title:title,category:category,
+        condition:ListingCondition.good,priceCents:price,species:const [ListingSpecies.cat,ListingSpecies.dog],
+        location:Coordinates(latitude:lat,longitude:9.27),cityLabel:'Monza',country:'IT',
+        createdAt:visualDate,updatedAt:visualDate),
+  ];
+  Widget radar()=>Builder(builder:(context)=>RadarMapPage(center:monza,radiusKm:2,items:[
+    RadarMapItem(category:RadarCategory.dogPark,location:park.location,label:park.name,
+      onTap:()=>unawaited(showRadarPlaceSheet(context,park))),
+    const RadarMapItem(category:RadarCategory.veterinary,location:Coordinates(latitude:45.577,longitude:9.279),label:'Ambulatorio dimostrativo',onTap:_qaNoop),
+    const RadarMapItem(category:RadarCategory.shop,location:Coordinates(latitude:45.576,longitude:9.261),label:'Negozio dimostrativo',onTap:_qaNoop),
+  ]));
+  late Uint8List documentBytes;
+  final routes=<(String,Widget Function(),int?)>[
+        ('badge',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('badges',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('outing',()=>WalkDetailPage(walk:walk,petName:nina.name,photosLoader:(_)async=>[
+          PetPhotoEntry(id:'canvas-walk-photo',petId:nina.id,storagePath:photoPath,
+            createdAt:walkStart.add(const Duration(minutes:6)),takenAt:walkStart.add(const Duration(minutes:5)),isProfile:false),
+        ]),null),
+        ('event',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null), // roberto-only
+        ('event',()=>LocalActivityDetailPage(activity:LocalActivity(id:'demo-event',kind:LocalActivityKind.event, // francesco-only
+          title:'Una giornata al parco',location:monza,addressLabel:'Monza · Ingresso principale', // francesco-only
+          startsAt:DateTime(2026,12,27,10),endsAt:DateTime(2026,12,27,16), // francesco-only
+          description:'Anteprima con dati sintetici per la verifica grafica.')),null), // francesco-only
+        ('service',()=>LocalActivityDetailPage(activity:const LocalActivity(id:'demo-service',kind:LocalActivityKind.service,
+          title:'Passeggiata di gruppo',location:monza,addressLabel:'Ingresso del parco',
+          description:'Ogni domenica · 10:30'),distanceMeters:600),null),
+        ('radar',radar,null),
+        ('place',radar,null),
+        ('report',()=>ReportMissingPlacePage(contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){}),initialPosition:monza),null),
+        ('marketmap',()=>MarketplaceMapPage(matches:applyListingFilter(marketListings,const ListingFilter(maxDistanceKm:2.2),reference:monza),reference:monza,radiusKm:2.2),null),
+        ('marketage',()=>const MarketplaceAgeGate(child:MarketplacePage()),null),
+        ('rules',()=>const CreateListingPage(currentOwnerId:'owner'),null),
+        ('pickloc',()=>LocationPickerPage(initialPosition:monza,addressGeocoder:_QaCityGeocoder()),null), // roberto-only
+        ('pickloc',()=>const LocationPickerPage(initialPosition:monza),null), // francesco-only
+        ('under',()=>const BillingPage(),null),
+        ('splash',()=>SplashPage(restoreSignedIn:()=>Completer<bool>().future),null),
+        ('quiet',()=>homeState([]),0),
+        ('done',()=>homeState([breakfast,game.copyWith(isDone:true),brush.copyWith(isDone:true)]),0),
+        ('multi',()=>homeState([breakfast,game,brush,_reminder('n1','Giro al parco',nina,DateTime(2026,12,22,19))]),0),
+        ('empty',()=>homeState([]),0),
+        ('agenda',()=>const RemindersListPage(),null),
+        ('reminder',()=>ReminderDetailPage(reminder:game),null),
+        ('brush',()=>ReminderDetailPage(reminder:brush),null),
+        ('newrem',()=>ReminderCreatePage(petName:milo.name,petId:milo.id),null),
+        ('dog',()=>PetDetailPage(pet:nina,monitoringNow:()=>visualDate),1), // roberto-only
+        ('dog',()=>PetDetailPage(pet:nina),1), // francesco-only
+        ('data',()=>PetDataPage(petId:milo.id,initialPet:milo,measurementsRepository:_FixtureMeasurements(milo.id)),null), // roberto-only
+        ('data',()=>PetDataPage(petId:milo.id,initialPet:milo),null), // francesco-only
+        ('newpet',()=>const PetCreatePage(),null),
+        ('editpet',()=>PetEditPage(pet:milo),null),
+        ('memories',()=>const PetMemoriesPage(),1),
+        ('memorial',()=>PetMemorialPage(pet:neve),null),
+        ('chats',()=>PetDetailPage(pet:milo,initialTab:1),1),
+        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1), // roberto-only
+        ('monitor',()=>PetDetailPage(pet:milo,initialTab:3),1), // francesco-only
+        ('measure',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1), // roberto-only
+        ('measure',()=>PetDetailPage(pet:milo,initialTab:3),1), // francesco-only
+        ('records',()=>PetDetailPage(pet:milo,initialTab:2,recordsRepository:_FixtureMedicalRecords(milo)),1), // roberto-only
+        ('records',()=>PetDetailPage(pet:milo,initialTab:2),1), // francesco-only
+        ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null),
+        ('walks',()=>PetDetailPage(pet:nina,initialTab:4,monitoringNow:()=>visualDate),1), // roberto-only
+        ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1), // francesco-only
+        ('near',()=>LocalEventsPage(radarPlacesRepository:_FixtureRadarPlaces([
+          park,
+          const RadarPlace(id:'canvas-vet',type:RadarPlaceType.veterinary,name:'Ambulatorio dimostrativo',
+            location:Coordinates(latitude:45.577,longitude:9.279),distanceMeters:800,city:'Monza'),
+          const RadarPlace(id:'canvas-shop',type:RadarPlaceType.shop,name:'Negozio dimostrativo',
+            location:Coordinates(latitude:45.576,longitude:9.261),distanceMeters:900,city:'Monza'),
+        ]),contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){})),null),
+        ('events',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null),
+        ('news',()=>NewsFeedPage(repository:_NewsRepository(_news),random:Random(1)),null), // roberto-only
+        ('news',()=>const NewsFeedPage(),null), // francesco-only
+        ('travel',()=>TravelGuidePage(repository:_NoTravelCards()),null),
+        ('folders',()=>const GalleryFoldersPage(),null),
+        ('gallery',()=>PetGalleryPage(pet:photoPet,photosLoader:(_)async=>galleryEntries),null), // roberto-only
+        ('gallery',()=>PetGalleryPage(pet:photoPet),null), // francesco-only
+        ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza),null),
+        ('sources',()=>const DataSourcesPage(),null),
+        ('account',()=>const ProfileEditPage(),null),
+        ('email',()=>const ChangeEmailPage(),null),
+        ('password',()=>const ChangePasswordPage(),null),
+        ('delete',()=>const DeleteAccountPage(),null),
+        ('billing',()=>const BillingPage(),null),
+        ('birth',()=>const RegisterPage(),null),
+        ('register',()=>RegisterPage(initialBirthDate:DateTime(1990,1,1)),null),
+        ('recover',()=>const RecoverAccountPage(),null),
+        ('reset',()=>const ResetPasswordPage(),null),
+        ('newpass',()=>const SetNewPasswordPage(),null),
+        ('closed',()=>const UnderageNoticePage(),null),
+        ('choices',()=>ConsentChoicesPage(isAdult:true,dataSource:_FixtureConsents(),diagnosticsAvailable:true),null),
+        ('intro',()=>const PlanIntroPage(),null),
+        ('firstpet',()=>const AddFirstPetPromptPage(),null),
+        ('permission',()=>const NotificationPermissionPage(),null),
+        ('language',()=>LanguagePickerPage(onChosen:() {}),null),
+        ('export',()=>const ExportDataPage(),null),
+        ('layout',()=>const SettingsPage(),3),
+        ('alerts',()=>const SettingsPage(),3),
+        ('location',()=>const SettingsPage(),3),
+        ('privacy',()=>const SettingsPage(),3),
+        ('help',()=>const SettingsPage(),3),
+        ('tut1',()=>const TutorialPage(),null),
+        ('tut2',()=>const TutorialPage(),null),
+        ('tut3',()=>const TutorialPage(),null),
+        ('conditions',()=>PetConditionsPage(pet:milo),null),
+        ('condition',()=>PetConditionFormPage(pet:milo),null),
+        ('choosemem',()=>const MemorialChoosePage(),null),
+        ('move',()=>MemorialMovePage(pet:milo,today:visualDate,loadMoments:(_)async=>const MemorialMoments()),null),
+        ('movecheck',()=>MemorialMovePage(pet:milo,today:visualDate,loadMoments:(_)async=>const MemorialMoments()),null),
+        ('complete',()=>ReminderDetailPage(reminder:game),null),
+        ('postpone',()=>ReminderDetailPage(reminder:game),null),
+        ('country',()=>TravelGuidePage(repository:_NoTravelCards()),null),
+        ('chatpick',()=>homeState([game,brush]),0),
+        ('newchat',()=>chatState(milo,'canvas-empty'),null),
+        ('chat',()=>chatState(milo,'canvas-milo',messages:const [
+          ChatMessage(id:'a1',author:ChatMessageAuthor.user,text:'Milo corre per casa appena spengo la luce.',timeLabel:'21:15'),
+          ChatMessage(id:'a2',author:ChatMessageAuthor.assistant,text:'A che ora giocate di solito? E cosa fa Milo subito prima di iniziare a correre?',timeLabel:'21:15',aiGenerated:true),
+          ChatMessage(id:'a3',author:ChatMessageAuthor.user,text:'Ieri abbiamo giocato prima di cena.',timeLabel:'21:16'),
+          ChatMessage(id:'a4',author:ChatMessageAuthor.assistant,text:'Ti va di annotare cosa succede dopo il gioco?',timeLabel:'21:16',aiGenerated:true),
+        ]),null),
+        ('ninachat',()=>chatState(nina,'canvas-nina',firstExchange:true,messages:const [
+          ChatMessage(id:'b1',author:ChatMessageAuthor.user,text:'Durante la passeggiata si ferma spesso.',timeLabel:'17:20'),
+          ChatMessage(id:'b2',author:ChatMessageAuthor.assistant,text:'Sceglie sempre gli stessi posti? Raccontami cosa fa quando si ferma.',timeLabel:'17:20',aiGenerated:true),
+        ]),null),
+        ('notice',()=>const EmergencyNoticeGatePage(),null),
+        ('paywall',()=>const PaywallPage(),null),
+        ('submit',()=>SubmitEventPage(now:()=>visualDate),null),
+        ('guide',()=>PetDetailPage(pet:milo,initialTab:3,measurementsRepository:_FixtureMeasurements(milo.id),monitoringNow:()=>visualDate),1), // roberto-only
+        ('guide',()=>PetDetailPage(pet:milo,initialTab:3),1), // francesco-only
+        ('editrem',()=>ReminderEditPage(reminder:game),null),
+        ('restore',()=>RestoreAccountPage(status:DeletionStatus(pending:true,graceDays:30,purgeAfter:DateTime(2026,12,29))),null),
+        ('listing',()=>ListingDetailPage(currentOwnerId:'owner',distanceMeters:1200,
+          listing:MarketplaceListing(id:'canvas-listing',ownerId:'seller',title:'Ciotola doppia',
+            description:'Due ciotole con base antiscivolo.',category:ListingCategory.feeding,
+            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat,ListingSpecies.dog],
+            location:const Coordinates(latitude:45.58,longitude:9.27),cityLabel:'Monza',
+            createdAt:visualDate,updatedAt:visualDate)),null),
+        ('marketinfo',()=>const MarketplaceInfoPage(),null),
+        ('mine',()=>MyListingsPage(currentOwnerId:'owner',repository:MarketplaceRepository.inMemory([
+          MarketplaceListing(id:'qa-own',ownerId:'owner',title:'Ciotola doppia',category:ListingCategory.feeding,
+            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat],location:monza,
+            cityLabel:'Monza',country:'IT',createdAt:visualDate,updatedAt:visualDate),
+        ])),null),
+        ('inbox',()=>MarketplaceConversationsPage(repository:_FixtureMarketMessages()),null),
+        ('message',()=>MarketplaceConversationPage(listingId:'canvas-listing',listingTitle:'Ciotola doppia',repository:_FixtureMarketMessages()),null),
+        ('post',()=>const CreateListingPage(currentOwnerId:'owner'),null),
+        ('welcome',()=>const AuthPlaceholderPage(),null),
+        ('terms',()=>const ConsentGatePage(),null),
+        ('upload',()=>MedicalRecordUploadPage(petName:milo.name,petId:milo.id,initialCategory:RecordCategory.exam),null),
+        ('travelinfo',()=>TravelGuidePage(repository:_FixtureTravelCards()),null),
+        if(prefix=='light') ('switch',()=>homeState([game,brush]),0),
+        ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3,monitoringNow:()=>visualDate),1), // roberto-only
+        ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3),1), // francesco-only
+        ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
+        ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
+        ('compact',()=>homeState([breakfast,game,brush,upcoming]),0),
+        ('illustrated',()=>homeState([breakfast,game,brush,upcoming]),0), // roberto-only
+        ('avatar',()=>PetPortraitPage(species:milo.species,breed:milo.breed,initialColor:milo.identityColor),null), // roberto-only
+        ('article',()=>PetNewsArticlePage(item:_news['Gatto']!.first),null), // roberto-only
+        ('licenses',()=>const SourcesLicencesPage(onlineAvailable:true),null), // roberto-only
+        ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null),
+        ('habitat',()=>PetDetailPage(pet:tank),1),
+        ('timeline',()=>PetGalleryPage(pet:photoPet,initialGrid:false,photosLoader:(_)async=>galleryEntries),null), // roberto-only
+        ('timeline',()=>PetGalleryPage(pet:photoPet),null), // francesco-only
+        ('photo',()=>PetPhotoViewerPage(storagePath:photoPath,entry:PetPhotoEntry(id:'qa-photo-detail',petId:nina.id,storagePath:photoPath,createdAt:walkStart,takenAt:walkStart,isProfile:false),petName:nina.name,caption:walkPhotoLabel(walk)),null), // roberto-only
+        ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null), // francesco-only
+        ('legal',()=>LegalTextPage(consentKey:AccountConsentKeys.privacyPolicy,title:appL10n.settingsPrivacyPolicyFullTitle,loadText:(_)async=>_legalFixture),null),
+        ('trial',()=>homeState([game,brush,upcoming]),0),
+  ];
+  const darkQaIds = {
+    'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor', 'chatpick', 'multi',
+    'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
+    'mine', 'inbox', 'message', 'category', 'records',
+    'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
+    'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
+    'choosemem', 'move', 'movecheck', 'memorial',
+    'account', 'email', 'password', 'delete', 'export', 'restore', 'billing',
+    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newpet', 'editpet', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
+    'layout', 'alerts', 'location', 'pickloc', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules', 'data',
+  };
+  final capturePrefix = _captureDark ? 'dark' : prefix;
+  for(final (id,make,tab) in routes){
+    if (_captureDark && !darkQaIds.contains(id)) continue;
+    testWidgets('secondary $id',(tester)async{
+      AppColors.use(_captureDark ? AppPalette.dark : AppPalette.light); // roberto-only
+      addTearDown(() => AppColors.use(AppPalette.light)); // roberto-only
+      setMapTileProviderForTesting(_QaMapTileProvider.new); // roberto-only
+      addTearDown(() => setMapTileProviderForTesting(null)); // roberto-only
+      SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {});
+      if (id == 'marketage' || id == 'under') {
+        AgeStore.useForTest(_MinorAge());
+        addTearDown(AgeStore.restoreDefault);
+      }
+      AppLocaleHolder.current=const Locale('it');
+      PetDemoStore.instance.reset();
+      ChatDemoStore.instance.reset();
+      _seedPets(id == 'empty' ? [] : id=='habitat' ? [tank] :
+        id=='timeline' || id=='photo' || id=='gallery' ? [photoPet] :
+        id=='folders' ? [milo,photoPet,neve] : [milo,nina,neve]);
+      if (['newpet','editpet'].contains(id)) await PetDemoStore.instance.ensureHydrated(); // roberto-only
+      if (['newchat','chat','ninachat'].contains(id)) {
+        await PetDemoStore.instance.ensureHydrated();
+        expect(PetDemoStore.instance.byId(id=='ninachat'?nina.id:milo.id),isNotNull);
+      }
+      if (id == 'chats') {
+        // Real isolated local conversation history. Never send or contact a backend.
+        final config=const AppRuntimeConfigLoader().load();
+        expect(config.hasApiBaseUrl,isFalse);
+        expect(config.hasSupabaseCredentials,isFalse);
+        for(final (index,title,message) in [
+          (4,'Finestre e balconi','Ho spostato la cuccia vicino alla finestra.'),
+          (3,'In viaggio con Milo','Sto preparando il trasportino.'),
+          (2,'Il nuovo tiragraffi','Milo ha esplorato il tiragraffi.'),
+          (1,'Il gioco serale','Milo corre per casa appena spengo la luce.'),
+        ]) {
+          final id='canvas-chat-$index';
+          ChatDemoStore.instance.openConversation(id,fallback:ChatConversationDetail(
+            id:id,title:title,petName:milo.name,petId:milo.id,statusLabel:'',
+            messages:[ChatMessage(id:'$id-message',author:ChatMessageAuthor.user,
+              text:message,timeLabel:'21:15')],
+            lastActivityAt:visualDate.subtract(Duration(days:index))));
+        }
+      }
+      if (id == 'movecheck') { // roberto-only
+        await PetDemoStore.instance.ensureHydrated(); // roberto-only
+        expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
+      } // roberto-only
+      if (id == 'memories') {
+        await PetDemoStore.instance.ensureHydrated();
+        expect(PetDemoStore.instance.memorialPets().single.id, 'neve');
+      }
+      if(id=='timeline' || id=='photo' || id=='outing' || id=='gallery' || id=='folders') {
+        // Use the bundled brand sample as deterministic media, never a customer photo.
+        // Prime the real memory cache through its read-only object-store seam.
+        await tester.runAsync(() async {
+          final bytes=await File('assets/brand/quokka_head.png').readAsBytes();
+          final repository=PetPhotoRepository(objects:_FixturePhotoObjects(bytes));
+          expect(await repository.loadThumbnail(photoPath),isNotNull);
+          expect(await repository.loadBytes(photoPath),isNotNull);
+          if(id=='gallery' || id=='timeline') {
+            for(final entry in galleryEntries.skip(1)) {
+              final sample=await File(gallerySamples[entry.storagePath]!).readAsBytes();
+              final local=PetPhotoRepository(objects:_FixturePhotoObjects(sample));
+              expect(await local.loadThumbnail(entry.storagePath),isNotNull);
+            }
+          }
+        });
+        addTearDown(PetPhotoRepository.resetMemoryForTests);
+      }
+      const accountQaIds = ['account','email','password','delete','export','restore','billing','layout','alerts','location','privacy','help'];
+      if(id=='trial' || id=='empty' || accountQaIds.contains(id)) {
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final auth=const AuthRepositoryFactory().create();
+        await tester.runAsync(() => auth.signInWithPassword(const AuthEmailPasswordCredentials(
+          email:'demo@vetapp.local',password:'VETAPP'),rememberMe:false).timeout(const Duration(seconds:15)));
+        expect(auth.currentContext.user?.id,'user_demo');
+        addTearDown(() async { await auth.signOut().timeout(const Duration(seconds:15)); });
+        if (accountQaIds.contains(id)) {
+          BillingDemoStore.instance.applyStatus(SubscriptionStatus(
+            trialEndsAt:DateTime.now().add(const Duration(days:7,hours:12)),
+            plan:null,isDeveloper:false,hasAccess:true));
+          addTearDown(BillingDemoStore.instance.reset);
+        }
+      }
+      if (id == 'near' || id == 'location') {
+        // Explicit synthetic saved city; no GPS or real account data.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        await LocationPreferenceStore.instance.update(const UserLocationPreference(
+          mode:LocationMode.homeResidence,home:monza,homeCity:'Monza',homeLabel:'Monza',homeCountryCode:'IT'));
+        addTearDown(LocationPreferenceStore.instance.clear);
+      }
+      await LayoutSettingsStore.instance.update(LayoutSettings(weeksShown:id=='layout'?2:1));
+      if(id=='alerts') { // roberto-only
+        await GallerySaveSettingsStore.instance.setEnabled(false); // roberto-only
+        addTearDown(() => GallerySaveSettingsStore.instance.setEnabled(true)); // roberto-only
+      } // roberto-only
+      if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
+      if (id == 'dogmonitor' || id == 'fav' || id == 'walks' || id == 'dog') {
+        // Real repository in offline QA, with isolated synthetic rows. All
+        // changes remain local; no backend configuration or session is allowed.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final repository=DogWalksRepository();
+        void restore(WalkSession entry) {
+          repository.restoreWalk(entry);
+          addTearDown(() async {
+            expect(await repository.deleteWalk(entry.ownerId,entry.id,notifyFailure:false),isTrue);
+          });
+        }
+        restore(walk.copyWith(isFavorite:true));
+        if (id == 'walks' || id == 'dogmonitor' || id == 'dog') {
+          // Precisely three completed test walks within the reference week.
+          for (final (index, meters, minutes, hour) in [(1,2700.0,38,7),(2,1300.0,28,10)]) {
+            final start=DateTime(2026,12,22,hour);
+            restore(WalkSession(id:'canvas-walk-$index',ownerId:walk.ownerId,
+              petId:nina.id,status:WalkStatus.completed,startedAt:start,
+              endedAt:start.add(Duration(minutes:minutes)),distanceMeters:meters,durationSeconds:minutes*60));
+          }
+        }
+        if (id == 'dogmonitor') {
+          // Twelve prior synthetic weekly summaries, actual aggregate+chart,
+          // no made-up GPS tracks, labels, or production activity.
+          for (var index=1;index<=12;index++) {
+            final start=walkStart.subtract(Duration(days:7*index));
+            final meters=1800.0+(index%5)*700;
+            final minutes=22+(index%5)*7;
+            restore(WalkSession(id:'canvas-history-$index',ownerId:walk.ownerId,
+              petId:nina.id,status:WalkStatus.completed,startedAt:start,
+              endedAt:start.add(Duration(minutes:minutes)),distanceMeters:meters,durationSeconds:minutes*60));
+          }
+        }
+        if (id == 'fav') {
+          // Record walks are intentionally omitted from the favorites section.
+          restore(WalkSession(id:'canvas-record',ownerId:walk.ownerId,
+            petId:nina.id,status:WalkStatus.completed,startedAt:visualDate.subtract(const Duration(days:2)),
+            endedAt:visualDate.subtract(const Duration(days:2,hours:-1)),distanceMeters:4800,durationSeconds:3600));
+        }
+      }
+      if (id == 'live' || id == 'control') {
+        // Recover a synthetic walk; no GPS, camera, permission prompts or backend.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final controller=ActiveWalkController.instance;
+        final started=DateTime.now().subtract(const Duration(minutes:32,seconds:18));
+        // Native channel calls and repository cleanup must leave the fake
+        // widget-test clock (as in the active walk camera suite's setUp).
+        await tester.runAsync(() => controller.recoverInterrupted(WalkSession(
+          id:'canvas-$id',ownerId:walk.ownerId,petId:nina.id,startedAt:started,
+          status:WalkStatus.inProgress,distanceMeters:2400,
+          route:[for(var i=0;i<walk.route.length;i++)
+            RoutePoint(coordinates:walk.route[i].coordinates,recordedAt:started.add(Duration(seconds:1920*i~/(walk.route.length-1))))],
+        ),positionStream:const Stream<GpsFix>.empty()).timeout(const Duration(seconds:15)));
+        addTearDown(() async {
+          if(controller.isActive) await controller.stop().timeout(const Duration(seconds:15));
+        });
+        expect(controller.isActive,isTrue);
+      }
+      final repository=RemindersRepository();
+      for(final reminder in [game,brush,upcoming]){
+        await repository.saveReminder(reminder);
+      }
+      if(id=='dog') {
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        expect(const AppRuntimeConfigLoader().load().hasApiBaseUrl,isFalse);
+        final today=DateTime.now();
+        for(final (index,title,day,hour) in [(1,'Giro al parco',0,19),(2,'Controllo peso',3,9)]) {
+          await repository.saveReminder(_reminder('canvas-dog-$index',title,nina,
+            DateTime(today.year,today.month,today.day+day,hour)));
+        }
+      }
+      final captureRatio = id=='compact' ? 390.0/360.0 : 1.0;
+      _size(tester,const Size(390,824),devicePixelRatio:captureRatio);
+      if(id=='document') {
+        // A clearly synthetic image attachment, shown by the actual record
+        // viewer. No real records, medical recommendations or backend reads.
+        documentBytes=(await tester.runAsync(() async {
+          final recorder=ui.PictureRecorder();
+          final canvas=Canvas(recorder);
+          canvas.drawRect(const Rect.fromLTWH(0,0,640,880),Paint()..color=const Color(0xFFFFFFFF));
+          void label(String text,double top,double size) {
+            final paragraph=(ui.ParagraphBuilder(ui.ParagraphStyle(fontSize:size))
+              ..pushStyle(ui.TextStyle(color:const Color(0xFF253544)))
+              ..addText(text)).build()..layout(const ui.ParagraphConstraints(width:520));
+            canvas.drawParagraph(paragraph,Offset(60,top));
+          }
+          label('DOCUMENTO DI TEST',60,32);
+          label('Anteprima grafica — dati sintetici',126,20);
+          for(var i=0;i<8;i++) {
+            canvas.drawRect(Rect.fromLTWH(60,210+i*62,480-i%3*70,12),Paint()..color=const Color(0xFFE0E7EA));
+          }
+          label('Nessun dato clinico reale',770,18);
+          final picture=recorder.endRecording();
+          final image=await picture.toImage(640,880);
+          try {final data=(await image.toByteData(format:ui.ImageByteFormat.png))!;return data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes);}
+          finally {image.dispose();picture.dispose();}
+        }))!;
+      }
+      await tester.runAsync(()async{
+        await loadBundledAppFonts();
+        const fontPath=String.fromEnvironment('QUOKKA_VISUAL_MATERIAL_FONT');
+        expect(fontPath,isNotEmpty);
+        final bytes=await File(fontPath).readAsBytes();
+        await (FontLoader('MaterialIcons')..addFont(Future.value(bytes.buffer.asByteData(bytes.offsetInBytes,bytes.lengthInBytes)))).load();
+      });
+      const key=ValueKey('secondary-render');
+      final target=make();
+      final navigator=Navigator(onGenerateInitialRoutes:(_,__)=>[
+        MaterialPageRoute<void>(builder:(_)=>const SizedBox()),
+        MaterialPageRoute<void>(builder:(_)=>target),
+      ]);
+      await tester.pumpWidget(RepaintBoundary(key:key,child:_app(navigator,visualFrame:true,visualTab:tab)));
+      for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
+      await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
+      await tester.pump();
+      if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (id == 'event') { // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('event-details-e1'))); // roberto-only
+        expect(find.byType(EventDetailPage),findsOneWidget); // roberto-only
+        expect(find.text('Una giornata al parco'),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('event-official-source')),findsNothing); // roberto-only
+      } // roberto-only
+      if (id == 'newchat') {
+        expect(find.text(appL10n.chatExamplePlayIndoors(milo.name)),findsOneWidget);
+      }
+      if (id == 'empty') { // roberto-only
+        expect(find.byKey(const ValueKey('home-first-pet-hero')),findsOneWidget); // roberto-only
+        expect(find.text('Buongiorno, Demo'),findsOneWidget); // roberto-only
+        expect(find.byType(HomeAskQuokkaBand),findsNothing); // roberto-only
+      } // roberto-only
+      if (id == 'chats') expect(find.text('Il gioco serale'),findsOneWidget);
+      if (id == 'habitat') { // roberto-only
+        expect(find.byKey(const ValueKey('aquarium-habitat-preview')),findsOneWidget); // roberto-only
+        expect(find.text('Illuminazione 8 ore'),findsOneWidget); // roberto-only
+        expect(find.text('Pesci'),findsWidgets); // roberto-only
+      } // roberto-only
+      if (id == 'dog') { // roberto-only
+        expect(find.byKey(const ValueKey('dog-walk-summary')),findsOneWidget); // roberto-only
+        final metrics = find.byKey(const ValueKey('dog-walk-summary-metrics')); // roberto-only
+        expect(tester.widget<Text>(metrics).data,contains('6,4 km')); // roberto-only
+        expect(tester.widget<Text>(metrics).data,contains('3 passeggiate')); // roberto-only
+      } // roberto-only
+      if (id == 'near') {
+        expect(find.byType(RadarMap),findsOneWidget);
+        final radius = find.text('5 km');
+        if (radius.evaluate().length == 1) await _tap(tester,radius);
+        expect(find.byType(RadarMap),findsOneWidget);
+      }
+      final sections = {
+        'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
+        'alerts': 'Notifiche',
+        'location': prefix == 'light' ? 'Posizione' : 'Località',
+        'privacy': prefix == 'light' ? 'Privacy e consensi' : 'Permessi e consensi',
+        'help': prefix == 'light' ? 'Aiuto e informazioni' : 'Assistenza',
+      };
+      // Only open real flows; no confirmation, save, payment or chat send.
+      if (id == 'badge') {
+        unawaited(showBadgeEarnedDialog(tester.element(find.byType(PetDetailPage)),['first_walk_pet_${nina.id}']));
+      }
+      if (id == 'badges') {
+        unawaited(showBadgeGalleryDialog(tester.element(find.byType(PetDetailPage)),petId:nina.id,walksForPet:[walk]));
+      }
+      if (id == 'place') {
+        await _tap(tester,find.text(park.name)); // roberto-only
+        unawaited(showRadarPlaceSheet(tester.element(find.byType(RadarMapPage)),park)); // francesco-only
+      }
+      if (id == 'rules') {
+        unawaited(confirmListingContent(tester.element(find.byType(CreateListingPage)),
+          const ListingConfirmationRequiredException(notices:[ListingContentNotice.food],words:{ListingContentNotice.food:['crocchette']})));
+      }
+      if (id == 'under') {
+        unawaited(ensureCanChoosePaidPlan(tester.element(find.byType(BillingPage))));
+      }
+      if (['badge','badges','place','rules','under'].contains(id)) {
+        for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+        if (id == 'place') {
+          expect(find.byType(BottomSheet),findsOneWidget);
+        } else {
+          expect(find.byType(Dialog),findsWidgets);
+        }
+      }
+      if (id == 'live' || id == 'control') {
+        expect(find.byType(ActiveWalkPage),findsOneWidget);
+        expect(ActiveWalkController.instance.isActive,isTrue);
+        if(id=='control') {
+          unawaited(showWalkControlSheet(tester.element(find.byType(ActiveWalkPage)),pet:nina));
+          for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+          expect(find.byType(BottomSheet),findsOneWidget);
+        }
+      }
+      if (id == 'trial') {
+        unawaited(showTrialCountdownIfDue(tester.element(find.byType(HomeDashboardPage)),
+          SubscriptionStatus(trialEndsAt:DateTime.now().add(const Duration(days:7,hours:12)),
+            plan:null,isDeveloper:false,hasAccess:true)));
+        for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+        expect(find.text(appL10n.billingTrialDialogTitle(8)),findsOneWidget);
+        expect(prefix=='light'?find.byType(BottomSheet):find.byType(AlertDialog),findsOneWidget);
+      }
+      if (prefix=='light' && ['quiet','done','compact','illustrated'].contains(id)) {
+        await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
+        await _tap(tester,find.widgetWithText(PopupMenuItem<String>,milo.name));
+        expect(find.descendant(of:find.byKey(const ValueKey('canvas-home-family-picker')),matching:find.text(milo.name)),findsOneWidget);
+      }
+      if(prefix=='light' && id=='done') {
+        expect(find.byKey(const ValueKey('home-completed-list')),findsOneWidget);
+        expect(find.text('Colazione'),findsOneWidget);
+      }
+      if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
+      if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('current-weight')),findsOneWidget);
+      if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('weight-trend-preview')),findsOneWidget);
+      if(id=='category') {
+        expect(find.text('Controllo annuale'),findsOneWidget);
+        expect(find.text('Analisi di laboratorio'),findsOneWidget);
+      }
+      if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
+      if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
+      if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
+      if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
+      if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
+      if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
+      if(id=='memories') expect(find.text('Neve'), findsOneWidget);
+      if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
+      if (id == 'compact') {
+        expect(find.byType(HomeDashboardPage),findsOneWidget);
+        expect(MediaQuery.sizeOf(tester.element(find.byType(HomeDashboardPage))).width,closeTo(360,0.01));
+      }
+      if (id == 'document') {
+        expect(find.byType(RecordImageViewer),findsOneWidget);
+        expect(find.text('Documento di prova'),findsOneWidget);
+        expect(find.descendant(of:find.byType(RecordImageViewer),matching:find.byType(Image)),findsOneWidget);
+      }
+      if (id == 'habitat') {
+        expect(find.text(tank.name),findsWidgets);
+        expect(find.textContaining('90'),findsWidgets);
+      }
+      if (id == 'gallery') { // roberto-only
+        expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
+        expect(find.byType(PhotoThumb),findsNWidgets(galleryEntries.length)); // roberto-only
+        await tester.tap(find.text(appL10n.petsMediaTimelineView)); // roberto-only
+        await tester.pumpAndSettle(); // roberto-only
+        expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
+        await tester.tap(find.text(appL10n.petsMediaGridView)); // roberto-only
+        await tester.pumpAndSettle(); // roberto-only
+        expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
+      } // roberto-only
+      if (id == 'timeline') {
+        expect(find.byType(PhotoTimelineView),findsOneWidget);
+        expect(find.descendant(of:find.byType(PhotoTimelineView),matching:find.byType(Image)),findsWidgets);
+      }
+      if (id == 'photo') {
+        expect(find.byType(PetPhotoViewerPage),findsOneWidget);
+        expect(find.descendant(of:find.byType(PetPhotoViewerPage),matching:find.byType(Image)),findsOneWidget);
+        if(prefix=='light') expect(find.text(nina.name),findsOneWidget);
+        if(prefix=='light') expect(find.text(walkPhotoLabel(walk)),findsOneWidget);
+        expect(find.byType(InteractiveViewer),findsOneWidget);
+      }
+      if(id=='walks') { // roberto-only
+        expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '3'); // roberto-only
+      } // roberto-only
+      if(id=='legal') {
+        expect(find.byType(LegalTextPage),findsOneWidget);
+        expect(tester.widget<SelectableText>(find.byType(SelectableText)).textSpan!.toPlainText(), _legalFixture); // roberto-only
+        expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget); // francesco-only
+      }
+      if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
+      if(id=='market') {
+        final first=find.text('Ciotola doppia');
+        if(first.evaluate().isEmpty) await tester.scrollUntilVisible(first,160,scrollable:find.byType(Scrollable).first);
+        await tester.ensureVisible(first);
+        await tester.pump();
+        expect(first,findsOneWidget);
+      }
+      if (id == 'switch') {
+        await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
+        expect(find.byType(PopupMenuItem<String>),findsWidgets);
+      }
+      if (id == 'travelinfo') {
+        await _tap(tester,find.text(appL10n.aroundWorldCountryHint));
+        await tester.enterText(find.byType(TextField).last,'Francia');
+        await tester.pump(const Duration(milliseconds:300));
+        await _tap(tester,find.descendant(of:find.byType(BottomSheet),matching:find.widgetWithText(ListTile,'Francia')).first);
+        expect(find.byType(BottomSheet),findsNothing,reason:'Country selection must close the sheet before tapping the form');
+        await _tap(tester,find.text(milo.name));
+        await _tap(tester,find.text(appL10n.aroundWorldShow));
+        final result=find.byType(TravelResultView);
+        if(result.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(result,160,scrollable:find.byType(Scrollable).first);
+        }
+        await tester.ensureVisible(result);
+        await tester.pump();
+        expect(result,findsOneWidget);
+      }
+      if (id == 'dogmonitor' || id == 'fav') {
+        final stateFinder=find.byKey(ValueKey(id=='dogmonitor'?'activity-chart':'favorite-${walk.id}'));
+        final scrollables=find.byType(Scrollable);
+        if(stateFinder.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(stateFinder,140,scrollable:scrollables.last);
+        }
+        await tester.ensureVisible(stateFinder);
+        await tester.pump();
+        expect(stateFinder,findsOneWidget);
+        if(id=='fav') {
+          final heading=find.text(appL10n.petsDetailWalksFavorites);
+          // The lazy list may have built the card but clipped its header.
+          // Move back inside the actual inner list to reveal the heading.
+          await tester.drag(stateFinder,const Offset(0,65));
+          await tester.pump(const Duration(milliseconds:300));
+          expect(heading,findsOneWidget);
+          await tester.ensureVisible(heading);
+          await tester.pump();
+          final viewport=tester.getRect(find.ancestor(of:heading,matching:find.byType(Scrollable)).first);
+          expect(viewport.contains(tester.getCenter(heading)),isTrue,reason:'Favorite heading must be in the scroll viewport');
+        }
+      }
+      if (id == 'tut2' || id == 'tut3') {
+        await _tap(tester, find.text('Avanti'));
+        if (id == 'tut3') await _tap(tester, find.text('Avanti'));
+      }
+      if (id == 'movecheck') {
+        // With a full birth date the next step only opens reminder choices.
+        expect(parsePetBirthdayLabel(milo.birthDateLabel), isNotNull);
+        await _tap(tester, find.text('Continua'));
+      }
+      if (id == 'agenda') {
+        // The Canvas reference is the calendar, not the default list.
+        await _tap(tester, find.text('Calendario').first);
+        await tester.pump(const Duration(milliseconds: 300));
+        if (prefix == 'light') await _tap(tester, find.text('Settimana')); // roberto-only
+        final day = find.text('22');
+        if (day.evaluate().length == 1) {
+          await _tap(tester, day);
+        }
+        // Ensure the header is shown after selecting a day lower in the scroll view.
+        await tester.drag(find.byType(Scrollable).first,const Offset(0,700));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      if (id == 'reminder' || id == 'brush') {
+        expect(find.byType(ReminderDetailPage), findsOneWidget);
+        if (prefix == 'light') expect(find.text('Rimanda'), findsOneWidget); // roberto-only
+      }
+      if (id == 'complete') {
+        unawaited(askToCompleteReminder(tester.element(find.byType(ReminderDetailPage)),game,
+          now:()=>visualDate,alertsCanRing:(_)async=>true));
+      }
+      if (id == 'postpone') {
+        unawaited(askPostponeMoment(tester.element(find.byType(ReminderDetailPage)),game,
+          now:()=>visualDate,alertsCanRing:(_)async=>true));
+      }
+      if (id == 'country') {
+        await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
+        unawaited(showTravelCountrySheet(tester.element(find.byType(TravelGuidePage)))); // francesco-only
+      }
+      if (id == 'chatpick') {
+        await _tap(tester,find.byKey(const ValueKey('home-ask-quokka'))); // roberto-only
+        expect(find.byType(ChatPetPickerPage),findsOneWidget); // roberto-only
+        expect(find.byKey(ValueKey('pick-pet-${milo.id}')),findsOneWidget); // roberto-only
+        expect(find.byKey(ValueKey('pick-pet-${nina.id}')),findsOneWidget); // roberto-only
+        expect(find.byKey(ValueKey('pick-pet-${neve.id}')),findsNothing); // roberto-only
+        unawaited(showPetPicker(tester.element(find.byType(HomeDashboardPage)),[milo,nina])); // francesco-only
+      }
+      if (['complete','postpone','country','chatpick'].contains(id)) {
+        for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
+      }
+      if (id == 'measure' || id == 'guide') {
+        final finder = find.byKey(const ValueKey('monitoring-add'));
+        await _tap(tester, finder);
+        if (id == 'guide') {
+          await _tap(tester, find.byKey(const ValueKey('bcs-picker-open')));
+        }
+      }
+      if (sections.containsKey(id)) {
+        final finder = find.text(prefix == 'francesco' ? sections[id]!.toUpperCase() : sections[id]!);
+        if (finder.evaluate().isEmpty) {
+          await tester.scrollUntilVisible(finder, 180, scrollable: find.byType(Scrollable).first);
+        }
+        await _tap(tester, finder.first);
+      }
+      if (id == 'dogmonitor' && prefix == 'light') { // roberto-only
+        expect(tester.widget<Text>(find.byKey(const ValueKey('activity-current-week'))).data,'6,4 km'); // roberto-only
+      } // roberto-only
+      if (id == 'billing' && prefix == 'light') { // roberto-only
+        expect(BillingDemoStore.instance.isOnTrial,isTrue); // roberto-only
+        expect(find.text(appL10n.billingTrialBannerDaysLeft(8)),findsOneWidget); // roberto-only
+      } // roberto-only
+      if (id == 'choices') {
+        expect(find.byType(ConsentChoicesPage),findsOneWidget);
+        expect(find.byKey(const ValueKey('consent-choices-save')),findsOneWidget);
+        expect(tester.widgetList<SwitchListTile>(find.byType(SwitchListTile)).every((tile)=>!tile.value),isTrue); // roberto-only
+      }
+      expect(tester.takeException(),isNull);
+      Future<void> captureNative(String name) async {
+      final boundary=tester.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      await tester.runAsync(()async{
+        final image=await boundary.toImage(pixelRatio:captureRatio);
+        try{
+          final rgba=(await image.toByteData(format:ui.ImageByteFormat.rawRgba))!;
+          final first=rgba.getUint32(0);
+          var nonUniform=false;
+          for(var i=4;i<rgba.lengthInBytes;i+=4) {
+            if(rgba.getUint32(i)!=first) {nonUniform=true;break;}
+          }
+          expect(nonUniform,isTrue,reason:'Blank capture: $capturePrefix-$name');
+          final data=(await image.toByteData(format:ui.ImageByteFormat.png))!;
+          final folder=Directory('build/canvas-qa')..createSync(recursive:true);
+          File('${folder.path}/$capturePrefix-$name.png').writeAsBytesSync(data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
+        }finally{image.dispose();}
+      });
+      }
+      if (id == 'upload' && prefix == 'light') { // roberto-only
+        final notice=find.byKey(const ValueKey('short-notice-ok')); // roberto-only
+        expect(notice,findsOneWidget); // roberto-only
+        await captureNative('upload-notice'); // roberto-only
+        await _tap(tester,notice); // roberto-only
+        expect(find.byType(AlertDialog),findsNothing); // roberto-only
+        expect(find.byType(MedicalRecordUploadPage),findsOneWidget); // roberto-only
+      } // roberto-only
+      if (id == 'pickloc' && prefix == 'light') { // roberto-only
+        await tester.enterText(find.byKey(const ValueKey('location-city-search')),'Monza'); // roberto-only
+        await tester.enterText(find.byKey(const ValueKey('location-country-search')),'Italia'); // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('location-search-city'))); // roberto-only
+        final match=find.byKey(const ValueKey('location-search-match')); // roberto-only
+        expect(find.descendant(of:match,matching:find.text('Monza, Lombardia, Italia')),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('location-confirm-point')).hitTestable(),findsOneWidget); // roberto-only
+      } // roberto-only
+      if(id=='newpet' && prefix=='light') { // roberto-only
+        await _tap(tester,find.widgetWithText(InkWell,'Gatto')); // roberto-only
+        expect(find.text(appL10n.petsWizardStep1Title),findsOneWidget); // roberto-only
+        expect(find.text(appL10n.petsWizardMixedBreed),findsOneWidget); // roberto-only
+      } // roberto-only
+      if(id=='layout' && prefix=='light') expect(find.byKey(const ValueKey('settings-layout-save')).hitTestable(),findsOneWidget); // roberto-only
+      await captureNative(id);
+      if(prefix == 'light' && ['newchat','chat','ninachat'].contains(id)) { // roberto-only
+        expect(find.byKey(const ValueKey('chat-composer-compact')),findsOneWidget); // roberto-only
+        if(id=='ninachat') expect(find.byKey(const ValueKey('chat-first-exchange-context')),findsOneWidget); // roberto-only
+      } // roberto-only
+      if(prefix == 'light' && (id == 'newrem' || id == 'editrem')) { // roberto-only
+        expect(find.widgetWithText(FilledButton, appL10n.commonSave).hitTestable(), findsOneWidget, reason:'Save must be visible in the standard spot-reminder viewport'); // roberto-only
+      } // roberto-only
+      if (prefix == 'light' && (id == 'reminder' || id == 'brush')) {
+        // After the standard native image, exercise the actual detail action
+        // in a narrow 2× layout, and cancel without writing fixture data.
+        _size(tester, const Size(320,568), text:2);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+        final postpone = find.text('Rimanda');
+        await _tap(tester, postpone);
+        final heading = find.text('Quando vuoi che te lo ricordi?');
+        expect(heading, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        Navigator.of(tester.element(heading)).pop();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      if (prefix == 'light' && id == 'memories') { // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('memories-move-pet'))); // roberto-only
+        expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
+        await _tap(tester,find.byKey(ValueKey('memorial-choose-${milo.id}'))); // roberto-only
+        expect(find.byType(MemorialMovePage),findsOneWidget); // roberto-only
+        await _tap(tester,find.text(appL10n.commonCancel)); // roberto-only
+        expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
+        expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
+      } // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi'].contains(id)) { // roberto-only
+        _size(tester, const Size(320,568), text:2); // roberto-only
+        await tester.pump(const Duration(milliseconds: 150)); // roberto-only
+        expect(tester.takeException(), isNull); // roberto-only
+        if(['newchat','chat','ninachat'].contains(id)) { // roberto-only
+          expect(find.byKey(const ValueKey('chat-composer-stacked')),findsOneWidget); // roberto-only
+          final send=find.byWidgetPredicate((w)=>w is IconButton&&w.tooltip==appL10n.chatSendTooltip); // roberto-only
+          final attach=find.byWidgetPredicate((w)=>w is IconButton&&w.tooltip==appL10n.chatAddPhotoTooltip); // roberto-only
+          expect(send.hitTestable(),findsOneWidget); // roberto-only
+          expect(attach.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+          await tester.enterText(find.byType(TextField),'Nota QA non inviata'); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(tester.widget<IconButton>(send).onPressed,isNotNull); // roberto-only
+          await tester.enterText(find.byType(TextField),''); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='account') { // roberto-only
+          final password=find.byKey(const ValueKey('profile-change-password')); // roberto-only
+          await tester.scrollUntilVisible(password.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:40); // roberto-only
+          await _tap(tester,password); // roberto-only
+          expect(find.byType(ChangePasswordPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ChangePasswordPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(find.byType(ProfileEditPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='email') { // roberto-only
+          final field=find.byType(TextFormField); // roberto-only
+          await tester.enterText(field,'invalid'); // roberto-only
+          final submit=find.byKey(const ValueKey('change-email-submit')); // roberto-only
+          await tester.scrollUntilVisible(submit.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await _tap(tester,submit); // roberto-only
+          expect(find.text(appL10n.authEmailInvalid),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='password') { // roberto-only
+          final submit=find.byKey(const ValueKey('change-password-submit')); // roberto-only
+          await tester.scrollUntilVisible(submit.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await _tap(tester,submit); // roberto-only
+          expect(find.text(appL10n.accountPasswordCurrentRequired),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='delete') { // roberto-only
+          final export=find.byKey(const ValueKey('delete-export-first')); // roberto-only
+          await tester.scrollUntilVisible(export.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await _tap(tester,export); // roberto-only
+          expect(find.byType(ExportDataPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ExportDataPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          final confirm=find.byKey(const ValueKey('delete-account-confirm')); // roberto-only
+          await tester.scrollUntilVisible(confirm.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:40); // roberto-only
+          expect(tester.widget<FilledButton>(confirm).onPressed,isNull); // roberto-only
+          expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,isFalse); // roberto-only
+        } // roberto-only
+        if(id=='export') { // roberto-only
+          final action=find.byKey(const ValueKey('export-data-button')); // roberto-only
+          await tester.scrollUntilVisible(action.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(action.hitTestable(),findsOneWidget); // roberto-only
+          // No account data request in visual QA. // roberto-only
+        } // roberto-only
+        if(id=='restore') { // roberto-only
+          final restore=find.byKey(const ValueKey('restore-account-button')); // roberto-only
+          await tester.scrollUntilVisible(restore.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(restore.hitTestable(),findsOneWidget); // roberto-only
+          final delete=find.byKey(const ValueKey('restore-delete-now')); // roberto-only
+          await tester.scrollUntilVisible(delete.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,delete); // roberto-only
+          expect(find.byType(AlertDialog),findsOneWidget); // roberto-only
+          await _tap(tester,find.widgetWithText(TextButton,appL10n.commonCancel)); // roberto-only
+          expect(find.byType(AlertDialog),findsNothing); // roberto-only
+          expect(find.byType(RestoreAccountPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='layout') { // roberto-only
+          final save=find.byKey(const ValueKey('settings-layout-save')); // roberto-only
+          await tester.scrollUntilVisible(save.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(save.hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='alerts') { // roberto-only
+          final gallery=find.descendant(of:find.byKey(const ValueKey('settings-alerts-gallery')),matching:find.byType(Switch)); // roberto-only
+          await tester.scrollUntilVisible(gallery.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(tester.widget<Switch>(gallery).value,isFalse); // roberto-only
+          await _tap(tester,gallery); // roberto-only
+          expect(GallerySaveSettingsStore.instance.enabled,isTrue); // roberto-only
+          await _tap(tester,gallery); // roberto-only
+          expect(GallerySaveSettingsStore.instance.enabled,isFalse); // roberto-only
+        } // roberto-only
+        if(id=='help') { // roberto-only
+          final sources=find.byKey(const ValueKey('settings-help-sources')); // roberto-only
+          await tester.scrollUntilVisible(sources.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,sources.first); // roberto-only
+          expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(SourcesLicencesPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(find.byType(SettingsPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='multi') { // roberto-only
+          final calendar=find.byKey(const ValueKey('home-family-progress-calendar')); // roberto-only
+          await tester.scrollUntilVisible(calendar.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,calendar); // roberto-only
+          expect(find.byType(RemindersListPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(RemindersListPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(find.byType(HomeDashboardPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='editpet') { // roberto-only
+          final portrait=find.byKey(const ValueKey('pet-form-portrait')); // roberto-only
+          final scroll=find.byType(Scrollable).first; // roberto-only
+          await tester.scrollUntilVisible(portrait.hitTestable(),150,scrollable:scroll,maxScrolls:40); // roberto-only
+          await _tap(tester,portrait); // roberto-only
+          expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
+          final cancel=find.text(appL10n.commonCancel); // roberto-only
+          await tester.scrollUntilVisible(cancel.hitTestable(),140,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,cancel); // roberto-only
+          expect(find.byType(PetEditPage),findsOneWidget); // roberto-only
+          expect(PetDemoStore.instance.byId(milo.id)?.identityColor,milo.identityColor); // roberto-only
+          final save=find.byKey(const ValueKey('pet-form-save')); // roberto-only
+          await tester.scrollUntilVisible(save.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:50); // roberto-only
+          expect(save.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
+        if(id=='newpet') { // roberto-only
+          final mixed=find.text(appL10n.petsWizardMixedBreed); // roberto-only
+          final scroll=find.byType(Scrollable).first; // roberto-only
+          await tester.scrollUntilVisible(mixed.hitTestable(),150,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,mixed); // roberto-only
+          final next=find.text(appL10n.petsWizardNext); // roberto-only
+          await tester.scrollUntilVisible(next.hitTestable(),150,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,next); // roberto-only
+          expect(find.text(appL10n.petsWizardStep2Title),findsOneWidget); // roberto-only
+          final name=find.byType(TextFormField).first; // roberto-only
+          await tester.scrollUntilVisible(name.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await tester.enterText(name,'Bozza QA non salvata'); // roberto-only
+          expect(PetDemoStore.instance.byId(milo.id)?.name,milo.name); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
+        if(id=='pickloc') { // roberto-only
+          final confirm=find.byKey(const ValueKey('location-confirm-point')); // roberto-only
+          expect(confirm.hitTestable(),findsOneWidget); // roberto-only
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('location-search-city')).hitTestable(),120,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
+        if(id=='chatpick') { // roberto-only
+          final before=ChatDemoStore.instance.conversations.length; // roberto-only
+          expect(find.byType(ChatPetPickerPage),findsOneWidget); // roberto-only
+          final row=find.byKey(ValueKey('pick-pet-${nina.id}')); // roberto-only
+          await tester.scrollUntilVisible(row.hitTestable(),140,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(row.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,find.byTooltip(appL10n.commonBack)); // roberto-only
+          expect(find.byType(ChatPetPickerPage),findsNothing); // roberto-only
+          expect(find.byType(HomeDashboardPage),findsOneWidget); // roberto-only
+          expect(ChatDemoStore.instance.conversations.length,before); // roberto-only
+        } // roberto-only
+        if(id=='movecheck') { // roberto-only
+          final birthday=find.byKey(const ValueKey('memorial-switch-birthday')); // roberto-only
+          final scroll=find.byType(Scrollable).first; // roberto-only
+          expect(tester.widget<SwitchListTile>(birthday).value,isFalse); // roberto-only
+          await tester.scrollUntilVisible(birthday.hitTestable(),160,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,birthday); // roberto-only
+          expect(tester.widget<SwitchListTile>(birthday).value,isTrue); // roberto-only
+          await _tap(tester,birthday); // roberto-only
+          expect(tester.widget<SwitchListTile>(birthday).value,isFalse); // roberto-only
+          final back=find.widgetWithText(OutlinedButton,appL10n.commonBack); // roberto-only
+          await tester.scrollUntilVisible(back.hitTestable(),160,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,back); // roberto-only
+          expect(find.byKey(const ValueKey('memorial-loss-date')),findsOneWidget); // roberto-only
+          expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
+        } // roberto-only
+        if(id=='newrem'||id=='editrem') { // roberto-only
+          final scroll=find.byType(Scrollable).first; // roberto-only
+          final pet=find.byKey(const ValueKey('reminder-pet-context')); // roberto-only
+          expect(find.descendant(of:pet,matching:find.text(milo.name)),findsOneWidget); // roberto-only
+          final recurring=find.byKey(const ValueKey('reminder-kind-recurring')); // roberto-only
+          await tester.scrollUntilVisible(recurring.hitTestable(),140,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,recurring); // roberto-only
+          expect(find.text(appL10n.remindersRepeats),findsOneWidget); // roberto-only
+          final course=find.byKey(const ValueKey('reminder-kind-course')); // roberto-only
+          await tester.scrollUntilVisible(course.hitTestable(),140,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,course); // roberto-only
+          expect(find.text(appL10n.remindersDoseTimes),findsOneWidget); // roberto-only
+          final cancel=find.widgetWithText(OutlinedButton,appL10n.commonCancel); // roberto-only
+          await tester.scrollUntilVisible(cancel.hitTestable(),160,scrollable:scroll,maxScrolls:40); // roberto-only
+          expect(cancel.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
+        if(id=='data') { // roberto-only
+          final portrait=find.byKey(const ValueKey('pet-data-portrait')); // roberto-only
+          await _tap(tester,portrait); // roberto-only
+          expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
+          final cancel=find.text(appL10n.commonCancel); // roberto-only
+          await tester.scrollUntilVisible(cancel.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,cancel); // roberto-only
+          expect(find.byType(PetDataPage),findsOneWidget); // roberto-only
+          expect(PetDemoStore.instance.byId(milo.id)?.identityColor,milo.identityColor); // roberto-only
+          final weight=find.byKey(const ValueKey('pet-data-weight')); // roberto-only
+          final weightText=find.descendant(of:weight,matching:find.text('4,6 kg')); // roberto-only
+          expect(weightText,findsOneWidget); // roberto-only
+          await tester.scrollUntilVisible(weight.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,weight); // roberto-only
+          expect(find.byType(MonitoringTab),findsOneWidget); // roberto-only
+          expect(tester.widget<MonitoringTab>(find.byType(MonitoringTab)).pet.id,milo.id); // roberto-only
+          Navigator.of(tester.element(find.byType(MonitoringTab))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:500)); // roberto-only
+          await tester.pump(const Duration(milliseconds:500)); // roberto-only
+          final conditions=find.byKey(const ValueKey('pet-data-conditions')); // roberto-only
+          await tester.scrollUntilVisible(conditions.hitTestable(),120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,conditions); // roberto-only
+          expect(find.byType(PetConditionsPage),findsOneWidget); // roberto-only
+          expect(tester.widget<PetConditionsPage>(find.byType(PetConditionsPage)).pet.id,milo.id); // roberto-only
+        } // roberto-only
+        if(id=='submit') { // roberto-only
+          final scroll=find.descendant(of:find.byType(SubmitEventPage),matching:find.byType(Scrollable)).first; // roberto-only
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('event-link')),180,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(find.byKey(const ValueKey('event-link')),findsOneWidget); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.eventsSuggestSend).hitTestable(),180,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(find.text(appL10n.eventsSuggestSend).hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='travel') { // roberto-only
+          final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.aroundWorldCountryHint),180,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
+          expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
+          await tester.enterText(find.descendant(of:find.byType(BottomSheet),matching:find.byType(TextField)).first,'Francia'); // roberto-only
+          await tester.pump(const Duration(milliseconds:300)); // roberto-only
+          await _tap(tester,find.descendant(of:find.byType(BottomSheet),matching:find.widgetWithText(ListTile,'Francia')).first); // roberto-only
+          expect(find.byType(BottomSheet),findsNothing); // roberto-only
+          expect(find.text('Francia'),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='post') { // roberto-only
+          expect(find.text(appL10n.marketplaceTakePhoto),findsOneWidget); // roberto-only
+          await tester.ensureVisible(find.text(appL10n.marketplaceFromGallery)); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(find.text(appL10n.marketplaceFromGallery).hitTestable(),findsOneWidget); // roberto-only
+          await tester.ensureVisible(find.text(appL10n.marketplacePhotosPrivacy)); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(find.text(appL10n.marketplacePhotosPrivacy).hitTestable(),findsOneWidget); // roberto-only
+          final seller=find.byKey(const ValueKey('marketplace-private-seller')); // roberto-only
+          await tester.ensureVisible(seller); // roberto-only
+          expect(tester.widget<CheckboxListTile>(seller).value,isFalse); // roberto-only
+        } // roberto-only
+        if(id=='rules') { // roberto-only
+          final dialog=find.byType(ListingContentDialog); // roberto-only
+          final box=find.byKey(const ValueKey('marketplace-content-food')); // roberto-only
+          await tester.ensureVisible(box); // roberto-only
+          expect(tester.widget<CheckboxListTile>(box).value,isFalse); // roberto-only
+          final publish=find.byKey(const ValueKey('marketplace-content-publish')); // roberto-only
+          expect(tester.widget<OutlinedButton>(publish).onPressed,isNull); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('marketplace-content-edit'))); // roberto-only
+          expect(dialog,findsNothing); // roberto-only
+          expect(find.byType(CreateListingPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='choices') { // roberto-only
+          for (final tile in tester.widgetList<SwitchListTile>(find.byType(SwitchListTile))) { // roberto-only
+            expect(tile.value, isFalse); // roberto-only
+          } // roberto-only
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('consent-choices-not-now')).hitTestable(), 100, scrollable:find.byType(Scrollable).first); // roberto-only
+          expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('consent-choices-not-now'))).onPressed, isNotNull); // roberto-only
+          expect(find.byKey(const ValueKey('consent-choices-not-now')).hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='terms') { // roberto-only
+          await tester.scrollUntilVisible(find.byType(CheckboxListTile),100,scrollable:find.byType(Scrollable).first); // roberto-only
+          expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,isFalse); // roberto-only
+          await tester.scrollUntilVisible(find.byType(FilledButton),100,scrollable:find.byType(Scrollable).first); // roberto-only
+          expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,isNull); // roberto-only
+          await tester.scrollUntilVisible(find.byKey(const Key('consentGateOtherOptions')),100,scrollable:find.byType(Scrollable).first); // roberto-only
+          expect(tester.widget<TextButton>(find.byKey(const Key('consentGateOtherOptions'))).onPressed,isNotNull); // roberto-only
+        } // roberto-only
+        if(id=='gallery') { // roberto-only
+          await _tap(tester,find.text(appL10n.petsMediaTimelineView)); // roberto-only
+          expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='dog') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('dog-walk-summary'))); // roberto-only
+          expect(find.text(appL10n.petsDetailWalksStart),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='radar') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('radar-filter-dogPark'))); // roberto-only
+          final map = tester.widget<RadarMap>(find.byType(RadarMap)); // roberto-only
+          expect(map.items.single.category,RadarCategory.dogPark); // roberto-only
+          expect(find.text('Ambulatorio dimostrativo'),findsNothing); // roberto-only
+          await _tap(tester,find.text(park.name)); // roberto-only
+          expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='country') { // roberto-only
+          final search=find.byKey(const ValueKey('travel-country-search')); // roberto-only
+          await tester.enterText(search,'germania'); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          final result=find.byKey(const ValueKey('travel-country-DE')); // roberto-only
+          await _tap(tester,result); // roberto-only
+          expect(find.byType(BottomSheet),findsNothing); // roberto-only
+          await tester.scrollUntilVisible(find.text('Germania'),200,scrollable:find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(find.text('Germania'),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='marketinfo') { // roberto-only
+          final list=find.byKey(const ValueKey('marketplace-info')); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.marketplaceInfoTerms),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:100); // roberto-only
+          expect(find.text(appL10n.marketplaceInfoTerms),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='sources') { // roberto-only
+          final list=find.byKey(const ValueKey('radar-source-list')); // roberto-only
+          await tester.scrollUntilVisible(find.text('Comune di Milano'),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='conditions') { // roberto-only
+          final add=find.byKey(const ValueKey('condition-add')); // roberto-only
+          await tester.scrollUntilVisible(add,180,scrollable:find.descendant(of:find.byType(PetConditionsPage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          await _tap(tester,add); // roberto-only
+          expect(find.byType(PetConditionFormPage),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='condition') { // roberto-only
+          await _tap(tester,find.widgetWithText(ChoiceChip,appL10n.medCondResolved)); // roberto-only
+          expect(find.text(appL10n.medCondEnded),findsOneWidget); // roberto-only
+          final attach=find.text(appL10n.medAttachAdd); // roberto-only
+          await tester.ensureVisible(attach); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(attach.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='control') { // roberto-only
+          final sheet=find.byType(BottomSheet); // roberto-only
+          expect(find.descendant(of:sheet,matching:find.text(appL10n.walksStatDistance)),findsOneWidget); // roberto-only
+          final finish=find.descendant(of:sheet,matching:find.text(appL10n.walksSheetFinish)); // roberto-only
+          await tester.scrollUntilVisible(finish,180,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(finish,findsOneWidget); // roberto-only
+          Navigator.of(tester.element(sheet)).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(ActiveWalkController.instance.isActive,isTrue); // roberto-only
+        } // roberto-only
+        if(id=='travelinfo') { // roberto-only
+          expect(find.text('Dati sintetici per verifica grafica, non regole di viaggio.'),findsOneWidget); // roberto-only
+          expect(find.text(appL10n.aroundWorldOpenOfficial),findsNothing); // roberto-only
+          final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.aroundWorldLocalCustoms),220,scrollable:scroll,maxScrolls:50); // roberto-only
+          expect(find.text(appL10n.aroundWorldLocalCustoms),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='marketmap') { // roberto-only
+          final item=find.byKey(const ValueKey('market-map-listing-a')); // roberto-only
+          await tester.scrollUntilVisible(item,120,scrollable:find.descendant(of:find.byType(MarketplaceMapPage),matching:find.byType(Scrollable)),maxScrolls:20); // roberto-only
+          await _tap(tester,item); // roberto-only
+          expect(find.byType(ListingDetailPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='upload') { // roberto-only
+          final submit=find.widgetWithText(FilledButton,appL10n.medicalUploadAction); // roberto-only
+          expect(tester.widget<FilledButton>(submit).onPressed,isNull); // roberto-only
+          final pick=find.text(appL10n.medicalUploadPickPrompt); // roberto-only
+          await tester.ensureVisible(pick); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(pick.hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='notice') { // roberto-only
+          final box=find.byType(CheckboxListTile); // roberto-only
+          final accept=find.widgetWithText(FilledButton,appL10n.firstChatAccept); // roberto-only
+          final scroll=find.descendant(of:find.byType(EmergencyNoticeGatePage),matching:find.byType(Scrollable)); // roberto-only
+          await tester.scrollUntilVisible(box,200,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(tester.widget<CheckboxListTile>(box).value,isFalse); // roberto-only
+          await tester.scrollUntilVisible(accept,150,scrollable:scroll,maxScrolls:20); // roberto-only
+          expect(tester.widget<FilledButton>(accept).onPressed,isNull); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.emergencyNoticeDecline),100,scrollable:scroll,maxScrolls:20); // roberto-only
+          await _tap(tester,find.text(appL10n.emergencyNoticeDecline)); // roberto-only
+          expect(find.byType(EmergencyNoticeGatePage),findsNothing); // roberto-only
+        } // roberto-only
+        if(id=='firstpet') { // roberto-only
+          await _tap(tester,find.text(appL10n.firstRunAddPetLater)); // roberto-only
+          expect(find.byType(AddFirstPetPromptPage),findsNothing); // roberto-only
+        } // roberto-only
+        if(id=='permission') { // roberto-only
+          await _tap(tester,find.text(appL10n.firstRunNotificationsLater)); // roberto-only
+          expect(find.byType(NotificationPermissionPage),findsNothing); // roberto-only
+        } // roberto-only
+        if(id=='newchat') { // roberto-only
+          final question=appL10n.chatExamplePlayIndoors(milo.name); // roberto-only
+          await _tap(tester,find.text(question)); // roberto-only
+          expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text,question); // roberto-only
+          expect(ChatDemoStore.instance.conversationById('canvas-empty')?.messages.isEmpty,isTrue); // roberto-only
+        } // roberto-only
+        if(id=='empty') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('home-add-pet'))); // roberto-only
+          expect(find.byType(PetCreatePage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='habitat') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('aquarium-habitat-preview'))); // roberto-only
+          final sheet = find.byType(BottomSheet); // roberto-only
+          expect(sheet,findsOneWidget); // roberto-only
+          expect(find.descendant(of:sheet,matching:find.text('Illuminazione 8 ore')),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(sheet)).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('aquarium-stock-edit'))); // roberto-only
+          expect(find.byType(PetEditPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='legal') { // roberto-only
+          await tester.drag(find.byType(SingleChildScrollView).first,const Offset(0,-300)); // roberto-only
+          await tester.pump(const Duration(milliseconds: 200)); // roberto-only
+          expect(tester.widget<SelectableText>(find.byType(SelectableText)).textSpan!.toPlainText(), _legalFixture); // roberto-only
+        } // roberto-only
+        expect(tester.takeException(), isNull); // roberto-only
+      } // roberto-only
+      await tester.pumpWidget(const SizedBox());
+      if (id == 'live' || id == 'control') {
+        await tester.runAsync(() => ActiveWalkController.instance.stop().timeout(const Duration(seconds:15)));
+      }
+      PetDemoStore.instance..debugOwnerId=null..debugFetchRows=null..reset();
+      ChatDemoStore.instance.reset();
+    });
+  }
+}

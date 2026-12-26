@@ -15,31 +15,33 @@ import '../../domain/pet_video_rules.dart';
 
 /// Fixed layout of the timeline. Every height is derived from these and the
 /// photo counts, so scroll offsets are exact rather than estimated.
-const timelineColumns = 3;
-const timelineTileSpacing = AppSpacing.xs;
+const timelineColumns = 2;
+const timelineTileSpacing = AppSpacing.sm;
+const timelineTileAspectRatio = 1.4;
 const timelineHeaderHeight = 28.0;
 const timelineSectionGap = AppSpacing.lg;
 const timelineTopPadding = AppSpacing.md;
 const timelineLeftPadding = AppSpacing.lg;
 const timelineRightPadding = AppSpacing.xl;
 
-/// Height of one section's grid: square tiles, [timelineColumns] per row.
+/// Height of one section's grid: [timelineColumns] rectangular tiles per row.
 double timelineGridHeight(int photoCount, double contentWidth) {
   if (photoCount == 0) return 0;
   final tile = (contentWidth - (timelineColumns - 1) * timelineTileSpacing) / timelineColumns;
   final rows = (photoCount + timelineColumns - 1) ~/ timelineColumns;
-  return rows * tile + (rows - 1) * timelineTileSpacing;
+  return rows * tile / timelineTileAspectRatio + (rows - 1) * timelineTileSpacing;
 }
 
 /// Top offset of every section, in list order, measured from the top of the
 /// list (padding included). The last entry is the end of the last section.
-List<double> timelineSectionOffsets(List<int> photoCounts, double viewportWidth) {
+List<double> timelineSectionOffsets(List<int> photoCounts, double viewportWidth,
+    {double headerHeight = timelineHeaderHeight}) {
   final contentWidth = viewportWidth - timelineLeftPadding - timelineRightPadding;
   final offsets = <double>[];
   var y = timelineTopPadding;
   for (final count in photoCounts) {
     offsets.add(y);
-    y += timelineHeaderHeight + timelineGridHeight(count, contentWidth) + timelineSectionGap;
+    y += headerHeight + timelineGridHeight(count, contentWidth) + timelineSectionGap;
   }
   offsets.add(y);
   return offsets;
@@ -110,12 +112,13 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
   /// [fraction] is the drag position on the scrubber, 0 at the top, 1 at the
   /// bottom. It maps to the scroll offset exactly, and the label names the
   /// month of the section that offset falls in.
-  void _scrubTo(double fraction, double viewportWidth) {
+  void _scrubTo(double fraction, double viewportWidth, double headerHeight) {
     if (_groups.isEmpty || !_scroll.hasClients) return;
     final target = fraction.clamp(0.0, 1.0) * _scroll.position.maxScrollExtent;
     final offsets = timelineSectionOffsets(
       [for (final group in _groups) group.photos.length],
       viewportWidth,
+      headerHeight: headerHeight,
     );
     final section = timelineSectionAt(offsets, target);
     _scroll.jumpTo(target);
@@ -137,6 +140,10 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
         final contentWidth = width - timelineLeftPadding - timelineRightPadding;
+        // Reserve room for two lines at accessibility text sizes. Keep the
+        // same exact header height in the scrollbar offset calculation.
+        final scaled = MediaQuery.textScalerOf(context).scale(16);
+        final headerHeight = scaled > 20 ? scaled * 2.6 : timelineHeaderHeight;
         return Stack(
           children: [
             ListView.builder(
@@ -151,14 +158,14 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
               itemBuilder: (context, index) {
                 final group = _groups[index];
                 return SizedBox(
-                  height: timelineHeaderHeight +
+                  height: headerHeight +
                       timelineGridHeight(group.photos.length, contentWidth) +
                       timelineSectionGap,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        height: timelineHeaderHeight,
+                        height: headerHeight,
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(group.label, style: AppTextStyles.title.copyWith(fontSize: 16)),
@@ -166,8 +173,10 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
                       ),
                       GridView.count(
                         shrinkWrap: true,
+                        padding: EdgeInsets.zero,
                         physics: const NeverScrollableScrollPhysics(),
                         crossAxisCount: timelineColumns,
+                        childAspectRatio: timelineTileAspectRatio,
                         mainAxisSpacing: timelineTileSpacing,
                         crossAxisSpacing: timelineTileSpacing,
                         children: [
@@ -195,11 +204,11 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
               width: AppSpacing.xxxl,
               child: GestureDetector(
                 behavior: HitTestBehavior.translucent,
-                onVerticalDragStart: (d) => _scrubTo(d.localPosition.dy / height, width),
-                onVerticalDragUpdate: (d) => _scrubTo(d.localPosition.dy / height, width),
+                onVerticalDragStart: (d) => _scrubTo(d.localPosition.dy / height, width, headerHeight),
+                onVerticalDragUpdate: (d) => _scrubTo(d.localPosition.dy / height, width, headerHeight),
                 onVerticalDragEnd: (_) => _releaseScrub(),
                 onVerticalDragCancel: _releaseScrub,
-                onTapDown: (d) => _scrubTo(d.localPosition.dy / height, width),
+                onTapDown: (d) => _scrubTo(d.localPosition.dy / height, width, headerHeight),
                 onTapUp: (_) => _releaseScrub(),
                 child: Align(
                   alignment: Alignment.topRight,
@@ -228,6 +237,87 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
       },
     );
   }
+}
+
+/// Two-column, month-grouped gallery. The existing day timeline and scrubber
+/// remain available; this view uses the same media and actions, not a second store.
+class PhotoMonthGrid extends StatelessWidget {
+  const PhotoMonthGrid({
+    required this.photos,
+    required this.onOpen,
+    this.onLongPress,
+    this.captionFor,
+    super.key,
+  });
+
+  final List<PetPhotoEntry> photos;
+  final void Function(PetPhotoEntry) onOpen;
+  final void Function(PetPhotoEntry)? onLongPress;
+  final String? Function(PetPhotoEntry)? captionFor;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = groupPhotosByMonth(photos);
+    return CustomScrollView(
+      slivers: [
+        for (final group in groups) ...[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.sm,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Semantics(
+                header: true,
+                child: Text(group.monthLabel, style: AppTextStyles.title),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: AppSpacing.sm,
+                crossAxisSpacing: AppSpacing.sm,
+                childAspectRatio: 1.4,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final photo = group.photos[index];
+                  return Semantics(
+                    label: photoDayLabel(photo.createdAt.toLocal()),
+                    button: true,
+                    child: PhotoThumb(
+                      key: ValueKey(photo.storagePath),
+                      photo: photo,
+                      caption: captionFor?.call(photo),
+                      onTap: () => onOpen(photo),
+                      onLongPress: onLongPress == null ? null : () => onLongPress!(photo),
+                    ),
+                  );
+                },
+                childCount: group.photos.length,
+              ),
+            ),
+          ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+      ],
+    );
+  }
+}
+
+/// Groups by upload month, preserving the existing chronological ordering.
+/// Upload time is not presented as the shooting time.
+List<PhotoDayGroup> groupPhotosByMonth(List<PetPhotoEntry> photos) {
+  final groups = <PhotoDayGroup>[];
+  for (final day in groupPhotosByDay(photos)) {
+    if (groups.isEmpty || groups.last.monthLabel != day.monthLabel) {
+      groups.add(PhotoDayGroup(day.monthLabel, day.monthLabel, []));
+    }
+    groups.last.photos.addAll(day.photos);
+  }
+  return groups;
 }
 
 /// One square thumbnail. Bytes load on first build, so a long list only pays
@@ -295,7 +385,10 @@ class _PhotoThumbState extends State<PhotoThumb> {
                 child: Icon(Icons.broken_image_outlined, color: AppColors.mutedText),
               );
             }
-            return _withCaption(Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 300));
+            return _withCaption(ColoredBox(
+              color: AppColors.mediaThumbnailBacking,
+              child: Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 512),
+            ));
           },
         ),
       ),

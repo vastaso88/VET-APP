@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -22,34 +22,31 @@ class AddFirstPetPromptPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
-        // Scrolls instead of overflowing on a small phone or a large system text scale.
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 2 * AppSpacing.xl),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.xxl, AppSpacing.page, AppSpacing.xl,
+              ),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.secondaryStrong.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadii.xxl),
+                  Center(child: ExcludeSemantics(child: SpeciesFigure(
+                    species: 'Gatto', size: 112, showBackground: false,
+                    portraitTone: AppColors.primary,
+                  ))),
+                  const SizedBox(height: AppSpacing.lg),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      context.l10n.firstRunAddPetTitle,
+                      style: AppTextStyles.display.copyWith(fontSize: 30),
+                      textAlign: TextAlign.center,
                     ),
-                    child: Icon(Icons.add_photo_alternate_outlined,
-                        size: 44, color: AppColors.secondaryStrong),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    context.l10n.firstRunAddPetTitle,
-                    style: AppTextStyles.title.copyWith(fontSize: 22),
-                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
@@ -58,17 +55,19 @@ class AddFirstPetPromptPage extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () => _addPet(context),
-                      child: Text(context.l10n.firstRunAddPetNow),
-                    ),
+                  FilledButton(
+                    onPressed: () => _addPet(context),
+                    child: Text(context.l10n.firstRunAddPetNow, textAlign: TextAlign.center),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  TextButton(
+                  FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondarySoft,
+                      foregroundColor: AppColors.text,
+                      side: BorderSide(color: AppColors.borderStrong),
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(context.l10n.firstRunAddPetLater),
+                    child: Text(context.l10n.firstRunAddPetLater, textAlign: TextAlign.center),
                   ),
                 ],
               ),

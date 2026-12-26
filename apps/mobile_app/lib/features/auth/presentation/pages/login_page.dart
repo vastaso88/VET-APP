@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../features/billing/data/subscription_gate.dart';
 import '../../../../shared/auth/auth.dart';
@@ -123,7 +124,8 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
       title: context.l10n.authLoginTitle,
-      subtitle: context.l10n.authLoginSubtitle,
+      pageTitle: context.l10n.authLoginButton,
+      subtitle: context.l10n.canvasLoginSubtitle,
       child: Form(
         key: _formKey,
         autovalidateMode:
@@ -170,31 +172,13 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
             const SizedBox(height: AppSpacing.xs),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Checkbox(
-                  value: _rememberMe,
-                  onChanged: (value) =>
-                      setState(() => _rememberMe = value ?? true),
-                ),
-                Flexible(
-                  child: GestureDetector(
-                    onTap: () => setState(() => _rememberMe = !_rememberMe),
-                    child: Text(context.l10n.authRememberMe),
-                  ),
-                ),
-              ],
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.authRememberMe),
+              value: _rememberMe,
+              onChanged:(value)=>setState(()=>_rememberMe=value),
             ),
             const SizedBox(height: AppSpacing.sm),
-            AuthFooterLink(
-              label: context.l10n.authForgotPasswordLink,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                    builder: (_) => const ResetPasswordPage()),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -209,6 +193,12 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            SizedBox(width:double.infinity,child:OutlinedButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ResetPasswordPage())),
+              style:OutlinedButton.styleFrom(backgroundColor:AppColors.primarySoft,side:BorderSide.none),
+              child: Text(context.l10n.authForgotPasswordLink),
+            )),
+            const SizedBox(height:AppSpacing.md),
             AuthFooterLink(
               label: context.l10n.authNoAccountRegisterLink,
               onTap: () => Navigator.of(context).push(

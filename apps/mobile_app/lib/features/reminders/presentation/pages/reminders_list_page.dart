@@ -393,6 +393,8 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
   late DateTime _visibleMonth =
       DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDay = DateTime.now();
+  bool _weekly = false;
+  DateTime _weekAnchor = DateTime.now();
 
   static String _capitalized(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
@@ -418,10 +420,19 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
     });
   }
 
+  void _changeWeek(int delta) {
+    setState(() {
+      _weekAnchor = addCalendarDays(_weekAnchor, delta * 7);
+      _selectedDay = _weekAnchor;
+      _visibleMonth = DateTime(_weekAnchor.year, _weekAnchor.month);
+    });
+  }
+
   void _selectDay(DateTime day) {
     setState(() {
       _selectedDay =
           _selectedDay != null && isSameDay(_selectedDay!, day) ? null : day;
+      if (_weekly) _weekAnchor = day;
     });
   }
 
@@ -437,10 +448,15 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
     final firstOffset = weekStartDay == WeekStartDay.monday
         ? firstOfMonth.weekday - 1
         : firstOfMonth.weekday % 7;
-    final gridStart = addCalendarDays(firstOfMonth, -firstOffset);
+    final anchorOffset = weekStartDay == WeekStartDay.monday
+        ? _weekAnchor.weekday - 1
+        : _weekAnchor.weekday % 7;
+    final gridStart = _weekly
+        ? addCalendarDays(_weekAnchor, -anchorOffset)
+        : addCalendarDays(firstOfMonth, -firstOffset);
     final daysInMonth =
         DateUtils.getDaysInMonth(_visibleMonth.year, _visibleMonth.month);
-    final totalWeeks = ((firstOffset + daysInMonth) / 7).ceil();
+    final totalWeeks = _weekly ? 1 : ((firstOffset + daysInMonth) / 7).ceil();
 
     final today = DateTime.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
@@ -453,28 +469,69 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             .toList()
           ..sort((a, b) => a.dueAt.compareTo(b.dueAt)));
 
+    final upcoming = <(DateTime, ReminderEntry)>[];
+    if (_weekly && selectedDay != null) {
+      final seen = <String>{};
+      for (var offset = 1; offset <= 7; offset++) {
+        final day = addCalendarDays(selectedDay, offset);
+        final active = widget.reminders.where((r) => reminderActiveOnDay(r, day)).toList()
+          ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+        for (final reminder in active) {
+          if (seen.add(reminder.id)) upcoming.add((day, reminder));
+        }
+      }
+    }
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              ChoiceChip(
+                label: Text(context.l10n.remindersCalendarWeek),
+                selected: _weekly,
+                onSelected: (selected) {
+                  if (!selected) return;
+                  setState(() {
+                    _weekly = true;
+                    _weekAnchor = _selectedDay ?? DateTime.now();
+                    _selectedDay ??= _weekAnchor;
+                  });
+                },
+              ),
+              ChoiceChip(
+                label: Text(context.l10n.remindersCalendarMonth),
+                selected: !_weekly,
+                onSelected: (selected) {
+                  if (!selected) return;
+                  setState(() {
+                    _weekly = false;
+                    _visibleMonth = DateTime(_weekAnchor.year, _weekAnchor.month);
+                  });
+                },
+              ),
+            ],
+          ),
           Row(
             children: [
               IconButton(
-                tooltip: context.l10n.remindersPreviousMonth,
-                onPressed: () => _changeMonth(-1),
+                tooltip: _weekly ? context.l10n.remindersPreviousWeek : context.l10n.remindersPreviousMonth,
+                onPressed: () { if (_weekly) { _changeWeek(-1); } else { _changeMonth(-1); } },
                 icon: const Icon(Icons.chevron_left_rounded),
                 color: AppColors.secondaryStrong,
               ),
               Expanded(
                 child: Text(
-                  '${_monthNames()[_visibleMonth.month - 1]} ${_visibleMonth.year}',
+                  '${_monthNames()[(_weekly ? _weekAnchor : _visibleMonth).month - 1]} ${(_weekly ? _weekAnchor : _visibleMonth).year}',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.title.copyWith(fontSize: 18),
                 ),
               ),
               IconButton(
-                tooltip: context.l10n.remindersNextMonth,
-                onPressed: () => _changeMonth(1),
+                tooltip: _weekly ? context.l10n.remindersNextWeek : context.l10n.remindersNextMonth,
+                onPressed: () { if (_weekly) { _changeWeek(1); } else { _changeMonth(1); } },
                 icon: const Icon(Icons.chevron_right_rounded),
                 color: AppColors.secondaryStrong,
               ),
@@ -507,7 +564,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                       return Expanded(
                         child: _MonthDayCell(
                           day: day,
-                          inMonth: day.month == _visibleMonth.month,
+                          inMonth: _weekly || day.month == _visibleMonth.month,
                           isToday: isSameDay(day, startOfToday),
                           isSelected: selectedDay != null &&
                               isSameDay(day, selectedDay),
@@ -549,6 +606,18 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                     const SizedBox(height: AppSpacing.sm),
                 ];
               }),
+          ],
+          if (_weekly && upcoming.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text(context.l10n.remindersUpcomingDays, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.sm),
+            for (final (day, reminder) in upcoming)
+              _ReminderTile(
+                reminder: reminder,
+                compact: true,
+                dateLabel: formatAppWeekdayDayMonth(day),
+                onTap: () => widget.onOpenReminder(reminder),
+              ),
           ],
         ],
       ),
@@ -592,8 +661,8 @@ class _MonthDayCell extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: markers.isEmpty
-          ? '${day.day}'
-          : '${day.day}, ${context.l10n.remindersDayActivities(markers.length)}',
+          ? formatAppWeekdayDayMonth(day)
+          : '${formatAppWeekdayDayMonth(day)}, ${context.l10n.remindersDayActivities(markers.length)}',
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -645,12 +714,14 @@ class _ReminderTile extends StatelessWidget {
     required this.onTap,
     this.compact = false,
     this.onMarkDone,
+    this.dateLabel,
   });
 
   final ReminderEntry reminder;
   final VoidCallback onTap;
   final bool compact;
   final VoidCallback? onMarkDone;
+  final String? dateLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -687,13 +758,12 @@ class _ReminderTile extends StatelessWidget {
                   style: AppTextStyles.title
                       .copyWith(fontSize: compact ? 15 : 17),
                 ),
-                if (!compact &&
-                    (reminder.petName.isNotEmpty || presentation.listKindLabel != null)) ...[
+                if (reminder.petName.isNotEmpty || (!compact && presentation.listKindLabel != null)) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     [
                       if (reminder.petName.isNotEmpty) reminder.petName,
-                      if (presentation.listKindLabel != null) presentation.listKindLabel!,
+                      if (!compact && presentation.listKindLabel != null) presentation.listKindLabel!,
                     ].join(' · '),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -703,8 +773,8 @@ class _ReminderTile extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 // Under the title, so that neither is cut or made smaller.
                 DashboardBadge(
-                    label: presentation.dateLabel,
-                    tone: presentation.tone,
+                    label: dateLabel ?? presentation.dateLabel,
+                    tone: dateLabel == null ? presentation.tone : DashboardTone.neutral,
                     compact: true),
               ],
             ),

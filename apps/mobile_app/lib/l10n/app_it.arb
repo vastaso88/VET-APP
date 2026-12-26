@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "Ci sono foto di questo giorno. Se ti va, sono qui.",
   "notificationsChannelMemoriesName": "Ricordi",
   "notificationsChannelMemoriesDescription": "Un pensiero nei giorni speciali degli animali nei Ricordi, solo se lo hai scelto.",
+  "petsMediaGridView": "Griglia",
+  "petsMediaTimelineView": "Cronologia",
   "petsMediaGalleryTitle": "Galleria",
   "petsMediaFoldersLoading": "Carico le cartelle…",
   "petsMediaFoldersEmpty": "Aggiungi un animale per creare la sua cartella di foto.",
@@ -2776,6 +2778,7 @@
   "remindersViewCalendar": "Calendario",
   "remindersNothingThisDay": "Nessuna attività in questo giorno.",
   "remindersTodayCapitalized": "Oggi",
+  "remindersPreviousDays": "Giorni precedenti",
   "remindersEditTitle": "Modifica promemoria",
   "remindersEditSubtitle": "Aggiorna tipo, data e note.",
   "remindersDosePickerHelp": "Orario della dose",
@@ -2885,6 +2888,8 @@
   "settingsTextSizeNormal": "Normale",
   "settingsTextSizeLarge": "Grande",
   "settingsTextSizeExtraLarge": "Molto grande",
+  "settingsLocationSearchCity": "Cerca città",
+  "settingsLocationChooseTitle": "Scegli località",
   "settingsLocationPickerTitle": "Scegli sulla mappa",
   "settingsLocationPickerHint": "Sposta la mappa finché il segnaposto è sul punto giusto, poi conferma.",
   "settingsLocationPickerConfirm": "Conferma questo punto",
@@ -3313,6 +3318,8 @@
   "settingsAccountExportSubtitle": "Tutti i tuoi dati in un file",
   "accountExportTitle": "Scarica i miei dati",
   "accountExportIntro": "Ricevi un file con tutti i dati del tuo account: profilo, animali, cartella clinica, chat, promemoria, passeggiate, consensi e annunci. Include i link ai tuoi file (foto, allegati), validi 15 minuti.",
+  "accountExportOverview": "Ricevi una copia dei dati del tuo account.",
+  "accountExportFileLinks": "I link a foto e allegati sono validi 15 minuti.",
   "accountExportSensitive": "Il file può contenere dati sensibili tuoi e dei tuoi animali: conservalo con cura e non condividerlo.",
   "accountExportButton": "Scarica i miei dati",
   "accountExportWorking": "Preparo i tuoi dati…",
@@ -4270,6 +4277,11 @@
     }
   },
   "remindersDoneTooltip": "Segna come fatto",
+  "remindersCalendarWeek": "Settimana",
+  "remindersCalendarMonth": "Mese",
+  "remindersPreviousWeek": "Settimana precedente",
+  "remindersNextWeek": "Settimana successiva",
+  "remindersUpcomingDays": "Prossimi giorni",
   "remindersPreviousMonth": "Mese precedente",
   "remindersNextMonth": "Mese successivo",
   "remindersDayActivities": "{count, plural, =1{1 promemoria} other{{count} promemoria}}",
@@ -4819,5 +4831,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "canvasTasksLeft": "{count, plural, =0{Tutto fatto} other{{count} da fare}}",
+  "@canvasTasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "canvasAgenda": "In programma",
+  "canvasExploreMap": "Esplora la mappa",
+  "canvasNewsForYou": "Letture per te",
+  "canvasMarket": "Mercatino",
+  "canvasUsedItems": "Articoli usati",
+  "canvasShortcuts": "Scorciatoie",
+  "canvasOpenProfile": "Apri profilo",
+  "canvasYourPlan": "Il tuo piano",
+  "canvasManage": "Gestisci",
+  "canvasPreferences": "Preferenze",
+  "canvasLoginSubtitle": "Accedi per ritrovare i tuoi animali."
+,
+  "canvasDiscover": "Da scoprire"
+,
+  "canvasIdentity": "Identità",
+  "canvasHealth": "Salute",
+  "canvasAlertSummary": "Promemoria e avvisi",
+  "canvasAppearance": "Aspetto e unità",
+  "canvasAppearanceSummary": "Calendario, chat, misure",
+  "canvasLocation": "Posizione",
+  "canvasPrivacy": "Privacy e consensi",
+  "canvasHelp": "Aiuto e informazioni",
+  "canvasHomeVariant": "Stile della Home",
+  "canvasHomeEssential": "Essenziale",
+  "canvasHomeIllustrated": "Illustrata",
+  "canvasPortraitTitle": "Ritratto",
+  "canvasReadOriginal": "Leggi alla fonte originale",
+  "canvasTypography": "Tipografia",
+  "marketplaceSearchNearby": "Cerca negli annunci vicini",
+  "marketplaceSearchClear": "Azzera la ricerca",
+  "walksStatPace": "Passo medio",
+  "monitoringActivityPeriodTotal": "Totale del periodo",
+  "eventsDetails": "Dettagli",
+  "eventsDetailTitle": "Evento",
+  "eventsOfficialSource": "Sito ufficiale",
+  "petsDetailChatRecent": "Recenti",
+  "walksBadgeCollection": "Raccolta",
+  "petsDetailWalksOpen": "Vai alle passeggiate"
 }

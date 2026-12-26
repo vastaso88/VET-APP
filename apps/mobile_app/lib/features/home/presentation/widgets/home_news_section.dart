@@ -2,19 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../pet_news/data/pet_news_repository.dart';
 import '../../../pet_news/domain/pet_news_item.dart';
 import '../../../pet_news/presentation/pages/news_feed_page.dart' show petNewsCategoryLabel;
 import '../../../pets/presentation/widgets/species_figure.dart';
-import 'home_dashboard_primitives.dart';
 import 'home_surface.dart';
 
 /// "Curiosità per i tuoi animali": the four stories, as cards swiped sideways.
@@ -37,11 +34,11 @@ class HomeNewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DashboardSectionHeader(
-          title: context.l10n.homeNewsTitle,
-          subtitle: context.l10n.homeNewsSubtitle,
-        ),
-        const SizedBox(height: AppSpacing.md),
+        Row(children:[
+          Expanded(child:Text(context.l10n.canvasDiscover,style:AppTextStyles.heading)),
+          TextButton(key:const ValueKey('home-news-more'),onPressed:onMore,child:Text(context.l10n.petNewsTitle)),
+        ]),
+        const SizedBox(height:8),
         FutureBuilder<List<PetNewsItem>>(
           future: news,
           builder: (context, snapshot) {
@@ -69,21 +66,7 @@ class HomeNewsSection extends StatelessWidget {
               );
             }
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                HomeNewsCarousel(items: items, onOpen: onOpen),
-                const SizedBox(height: AppSpacing.md),
-                OutlinedButton(
-                  key: const ValueKey('home-news-more'),
-                  onPressed: onMore,
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: AppColors.secondary),
-                  ),
-                  child: Text(context.l10n.homeNewsMore, textAlign: TextAlign.center),
-                ),
-              ],
-            );
+            return HomeNewsCarousel(items: items, onOpen: onOpen);
           },
         ),
       ],
@@ -100,23 +83,37 @@ class HomeNewsCarousel extends StatefulWidget {
   final ValueChanged<PetNewsItem> onOpen;
 
   /// Width of a card when the page has room for it.
-  static const cardWidth = 280.0;
+  static const cardWidth = 350.0;
 
   /// Room between two cards.
   static const gap = AppSpacing.md;
 
-  /// Height of the card, so that a title of three lines and the source of two
-  /// fit at the text size in use.
-  static double heightOf(BuildContext context) {
+  /// Fit the actual title, category and source of every story; short cards
+  /// don't need the space for three maximum-length lines of every field.
+  static double heightOf(BuildContext context, List<PetNewsItem> items, double width) {
     final text = MediaQuery.textScalerOf(context);
-    return HomeNewsCard.tintHeight +
-        2 * AppSpacing.md +
-        text.scale(13) * 1.3 +
-        AppSpacing.xs +
-        text.scale(17) * 1.25 * 3 +
-        AppSpacing.sm +
-        text.scale(13) * 1.35 * 2 +
-        AppSpacing.sm;
+    final textWidth = math.max(1.0, width - 28 - 8 - 65);
+    double measure(String value, TextStyle style, int lines) {
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: text,
+        maxLines: lines,
+        ellipsis: '…',
+      )..layout(maxWidth: textWidth);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+    var height = 112.0;
+    for (final item in items) {
+      final source = newsSourceLine(item);
+      final content = measure(item.title, AppTextStyles.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700), 3) +
+          measure(petNewsCategoryLabel(context, item.species), AppTextStyles.caption, 1) +
+          (source.isEmpty ? 0.0 : measure(source, AppTextStyles.bodySmall, 2));
+      height = math.max(height, 32 + content);
+    }
+    return height;
   }
 
   @override
@@ -151,17 +148,17 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
   @override
   Widget build(BuildContext context) {
     final items = widget.items;
-    final height = HomeNewsCarousel.heightOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
             final available = constraints.maxWidth;
-            final card = math.min(HomeNewsCarousel.cardWidth, available * 0.84);
+            final card = math.min(HomeNewsCarousel.cardWidth, available * 0.92);
             final fraction = ((card + HomeNewsCarousel.gap) / available).clamp(0.05, 1.0);
+            final actualCardWidth = available * fraction - HomeNewsCarousel.gap;
             return SizedBox(
-              height: height,
+              height: HomeNewsCarousel.heightOf(context, items, actualCardWidth),
               child: NotificationListener<ScrollUpdateNotification>(
                 // The dot of the card at the start; at the end of the row (on a
                 // wide page several cards fit) the last one, so it can light too.
@@ -179,7 +176,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
                   key: const ValueKey('home-news-cards'),
                   controller: _controllerFor(fraction),
                   padEnds: false,
-                  clipBehavior: Clip.none,
+                  clipBehavior: Clip.hardEdge,
                   itemCount: items.length,
                   itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: HomeNewsCarousel.gap),
@@ -232,86 +229,29 @@ class HomeNewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final figure = SpeciesFigure.figureFor(item.species);
-    final (:ground, :ink) = SpeciesFigure.colorsOf(figure);
     final source = newsSourceLine(item);
-    return MergeSemantics(
-      child: Semantics(
-        link: true,
-        child: AppCard(
-          onTap: onTap,
-          padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                key: const ValueKey('home-news-tint'),
-                height: tintHeight,
-                color: ground,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Row(
-                  children: [
-                    AnimalFigureIcon(
-                      figure,
-                      size: 56,
-                      color: ink,
-                      accent: AppColors.warningStrong,
-                    ),
-                    const Spacer(),
-                    Icon(Icons.open_in_new_rounded, size: 20, color: ink),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        petNewsCategoryLabel(context, item.species),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontSize: 13,
-                          height: 1.3,
-                          fontWeight: FontWeight.w700,
-                          color: ink,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.title.copyWith(fontSize: 17, height: 1.25),
-                        ),
-                      ),
-                      if (source.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          source,
-                          key: const ValueKey('home-news-source'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodySmall.copyWith(fontSize: 13, height: 1.35),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return MergeSemantics(child:Semantics(link:true,child:Material(
+      color:AppColors.primarySoft,
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
+      clipBehavior:Clip.antiAlias,
+      child:InkWell(onTap:onTap,child:Padding(padding:const EdgeInsets.all(14),child:Row(children:[
+        Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Flexible(child:Text(item.title,maxLines:3,overflow:TextOverflow.ellipsis,style:AppTextStyles.body.copyWith(fontSize:17,fontWeight:FontWeight.w700,color:AppColors.text))),
+          Text(petNewsCategoryLabel(context,item.species),maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.caption),
+          if(source.isNotEmpty) Flexible(child:Text(source,key:const ValueKey('home-news-source'),maxLines:2,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall)),
+        ])),
+        const SizedBox(width:8),
+        Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+          Container(key:const ValueKey('home-news-tint'),child:SpeciesFigure(species:item.species,size:65,showBackground:false)),
+          Icon(Icons.chevron_right_rounded,size:15,color:AppColors.primary),
+        ]),
+      ]))),
+    )));
   }
 }
 
 /// One story: whose it is (figure), its title in full, where it comes from and
-/// the sign that it opens outside the app. The rows of the news page.
+/// the sign that it opens the story. The rows of the news page.
 class HomeNewsRow extends StatelessWidget {
   const HomeNewsRow({super.key, required this.item, required this.onTap});
 
@@ -357,7 +297,7 @@ class HomeNewsRow extends StatelessWidget {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Icon(
-                            Icons.open_in_new_rounded,
+                            Icons.chevron_right_rounded,
                             size: 18,
                             color: AppColors.primary,
                           ),

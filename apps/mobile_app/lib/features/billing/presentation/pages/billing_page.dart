@@ -128,7 +128,7 @@ class _BillingPageState extends State<BillingPage> {
             AppSpacing.xxxl,
           ),
           children: [
-            _CurrentPlanCard(store: _store),
+            _CurrentPlanCard(store: _store, showTrialDuration: true),
             const CancelSubscriptionSection(),
             if (_store.currentUsage case final usage?) ...[
               const SizedBox(height: AppSpacing.md),
@@ -144,7 +144,7 @@ class _BillingPageState extends State<BillingPage> {
       );
     }
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.billingTitle),
       body: SafeArea(
         child: ListenableBuilder(
@@ -334,6 +334,7 @@ class _TestPeriodLimits extends StatelessWidget {
   Widget build(BuildContext context) {
     if (features.isEmpty) return const SizedBox.shrink();
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       width: double.infinity,
       child: PlanFeatureList(features: features),
     );
@@ -372,9 +373,10 @@ class _DeveloperBanner extends StatelessWidget {
 }
 
 class _CurrentPlanCard extends StatelessWidget {
-  const _CurrentPlanCard({required this.store});
+  const _CurrentPlanCard({required this.store, this.showTrialDuration = false});
 
   final BillingDemoStore store;
+  final bool showTrialDuration;
 
   @override
   Widget build(BuildContext context) {
@@ -417,6 +419,15 @@ class _CurrentPlanCard extends StatelessWidget {
               CanvasArtwork(CanvasArt.award, size: compact ? 40 : 76),
             ],
           ),
+          if (showTrialDuration && store.isOnTrial) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              store.trialDaysLeft > 0
+                  ? context.l10n.billingTrialBannerDaysLeft(store.trialDaysLeft)
+                  : context.l10n.billingTrialBannerEnding,
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+            ),
+          ],
           if (renewal != null) ...[
             const SizedBox(height: 2),
             // The whole width of the card: «Disdici» below stays on the first screen.
@@ -519,6 +530,7 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      canvasStyle: CanvasCardStyle.paper,
       selected: isCurrent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

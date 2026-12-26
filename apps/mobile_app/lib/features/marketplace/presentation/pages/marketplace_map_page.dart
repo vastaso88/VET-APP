@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../../../dog_walks/presentation/walk_labels.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -12,6 +16,7 @@ import '../../../location/domain/coordinates.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/listing_filters.dart';
 import '../marketplace_labels.dart';
+import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 
@@ -144,11 +149,29 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
     final radiusKm = widget.radiusKm;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.marketplaceMapTitle),
-      body: Stack(
-        children: [
-          FlutterMap(
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(builder: (context, constraints) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Text(
+                widget.matches.isEmpty
+                    ? context.l10n.marketplaceMapEmpty
+                    : context.l10n.marketplaceMapSummary(widget.matches.length),
+                style: AppTextStyles.caption,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.sm),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.large),
+                child: SizedBox(
+                  height: math.min(380.0, constraints.maxHeight * 0.53),
+                  child: FlutterMap(
             options: MapOptions(
               initialCenter: centerPoint,
               initialZoom: marketplaceZoomForRadius(radiusKm),
@@ -204,29 +227,48 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
               ),
               buildWalkMapAttribution(),
             ],
-          ),
-          Positioned(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            top: AppSpacing.md,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceElevated.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                widget.matches.isEmpty
-                    ? context.l10n.marketplaceMapEmpty
-                    : context.l10n.marketplaceMapSummary(widget.matches.length),
-                style: AppTextStyles.caption,
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                itemCount: widget.matches.length,
+                separatorBuilder: (_, __) => const Divider(),
+                itemBuilder: (context, index) {
+                  final match = widget.matches[index];
+                  final listing = match.listing;
+                  return LayoutBuilder(builder: (context, rowConstraints) {
+                    final compact = rowConstraints.maxWidth < 310 ||
+                        MediaQuery.textScalerOf(context).scale(14) > 18;
+                    final price = listingPriceLabel(listing.priceCents, country: listing.country);
+                    final distance = walkDistanceLabel(match.distanceMeters);
+                    return ListTile(
+                      key: ValueKey('market-map-listing-${listing.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: ListingCategoryArtwork(listing: listing, size: 36),
+                      title: Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                      subtitle: Text([
+                        if (compact) price,
+                        distance,
+                        if (isForeignListing(listing)) listing.country.toUpperCase(),
+                      ].join(' · ')),
+                      trailing: compact
+                          ? const Icon(Icons.chevron_right_rounded)
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text(price, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+                              const SizedBox(width: AppSpacing.xs),
+                              const Icon(Icons.chevron_right_rounded),
+                            ]),
+                      onTap: () => _openListing(match),
+                    );
+                  });
+                },
+              ),
+            ),
+          ],
+        )),
       ),
     );
   }

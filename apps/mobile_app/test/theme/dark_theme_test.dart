@@ -141,6 +141,16 @@ void main() {
             '${offenders.join('\n')}');
   });
 
+  test('transparent thumbnail backing distinguishes light and dark brand artwork', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance();
+      final y = b.computeLuminance();
+      return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
+    }
+    expect(contrast(AppColors.mediaThumbnailBacking, AppColors.brandDeep), greaterThanOrEqualTo(3));
+    expect(contrast(AppColors.mediaThumbnailBacking, AppColors.brandPaper), greaterThanOrEqualTo(3));
+  });
+
   test('the two palettes name the same roles, and the dark one is dark', () {
     expect(AppPalette.light.brightness, Brightness.light);
     expect(AppPalette.dark.brightness, Brightness.dark);
@@ -171,7 +181,7 @@ void main() {
     // Built while the dark palette is in use, the light theme is still light.
     AppColors.use(AppPalette.dark);
     expect(AppTheme.light().textTheme.displayLarge!.color, AppPalette.light.text);
-    expect(AppTheme.light().scaffoldBackgroundColor, AppPalette.light.background);
+    expect(AppTheme.light().scaffoldBackgroundColor, AppPalette.light.surface);
   });
 
   testWidgets('the app follows the phone: dark at the start, light after a switch', (tester) async {
@@ -200,7 +210,7 @@ void main() {
     await tester.pump();
     expect(AppColors.isDark, isFalse);
     expect(probe(), AppPalette.light.surfaceElevated);
-    expect(page(), AppPalette.light.background);
+    expect(page(), AppPalette.light.surface);
   });
 
   testWidgets('in the dark theme the shared pieces paint no light ground', (tester) async {

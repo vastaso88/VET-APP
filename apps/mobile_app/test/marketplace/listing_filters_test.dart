@@ -111,6 +111,14 @@ void main() {
     expect(ids(matches), ['toy-1km', 'toy-8km']);
   });
 
+  test('title search is local and combines with category, species and radius', () {
+    final filter = const ListingFilter().withQuery(' TOY  8KM ').withCategory(ListingCategory.toys)
+        .withSpecies(ListingSpecies.dog).withMaxDistance(10);
+    expect(ids(applyListingFilter(listings, filter, reference: _me)), ['toy-8km']);
+    expect(ids(applyListingFilter(listings, filter.withQuery(''), reference: _me)), ['toy-1km', 'toy-8km']);
+    expect(applyListingFilter(listings, filter, reference: null), isEmpty);
+  });
+
   test('distances are reported in meters', () {
     final match = applyListingFilter(
       listings,

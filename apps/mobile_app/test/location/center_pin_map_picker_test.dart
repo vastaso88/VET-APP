@@ -25,6 +25,29 @@ class _RecordingGeocoder extends ReverseGeocoder {
   }
 }
 
+class _RecordingCityGeocoder implements AddressGeocoder {
+  int calls = 0;
+  @override
+  Future<GeocodedAddress?> geocode({
+    required String street,
+    required String postalCode,
+    required String city,
+    required String country,
+  }) async {
+    calls++;
+    expect(street, isEmpty);
+    expect(postalCode, isEmpty);
+    expect(country, 'Italia');
+    if (city != 'Monza') return null;
+    return const GeocodedAddress(
+      coordinates: Coordinates(latitude: 45.58, longitude: 9.27),
+      displayLabel: 'Monza, Lombardia, Italia',
+      countryCode: 'IT',
+      city: 'Monza',
+    );
+  }
+}
+
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -84,8 +107,9 @@ void main() {
     Future<GeocodedAddress?> openAndAct(
       WidgetTester tester,
       _RecordingGeocoder geocoder,
-      Future<void> Function() act,
-    ) async {
+      Future<void> Function() act, {
+      AddressGeocoder? cityGeocoder,
+    }) async {
       GeocodedAddress? result;
       var closed = false;
       await tester.pumpWidget(
@@ -96,7 +120,7 @@ void main() {
                 result = await Navigator.of(context).push<GeocodedAddress>(
                   MaterialPageRoute(
                     builder: (_) =>
-                        LocationPickerPage(initialPosition: _milan, reverseGeocoder: geocoder),
+                        LocationPickerPage(initialPosition: _milan, reverseGeocoder: geocoder, addressGeocoder: cityGeocoder),
                   ),
                 );
                 closed = true;
@@ -148,6 +172,36 @@ void main() {
 
       expect(result, isNull);
       expect(geocoder.asked, isNull);
+    });
+
+    testWidgets('explicit city search returns the actual confirmed provider result without reverse lookup',
+        (tester) async {
+      final reverse = _RecordingGeocoder();
+      final city = _RecordingCityGeocoder();
+      final result = await openAndAct(tester, reverse, () async {
+        final field = find.byKey(const ValueKey('location-city-search'));
+        final country = find.byKey(const ValueKey('location-country-search'));
+        final search = find.byKey(const ValueKey('location-search-city'));
+        await tester.enterText(country, 'Italia');
+        await tester.tap(search);
+        await _settle(tester);
+        expect(city.calls, 0);
+        await tester.enterText(field, 'Monza');
+        expect(city.calls, 0);
+        await tester.tap(search);
+        await _settle(tester);
+        expect(city.calls, 1);
+        expect(find.text('Monza, Lombardia, Italia'), findsOneWidget);
+        expect(reverse.asked, isNull);
+        final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+        expect(map.options.initialCenter.latitude, 45.58);
+        expect(map.options.initialCenter.longitude, 9.27);
+        await tester.tap(find.byKey(const ValueKey('location-confirm-point')));
+      }, cityGeocoder: city);
+      expect(result?.city, 'Monza');
+      expect(result?.countryCode, 'IT');
+      expect(result?.coordinates.latitude, 45.58);
+      expect(reverse.asked, isNull);
     });
 
     testWidgets('the map credit is visible on this screen too', (tester) async {

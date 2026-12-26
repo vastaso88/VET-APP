@@ -11,19 +11,19 @@ class AppTextStyles {
 
   static TextStyle get display => TextStyle(
         fontFamily: serif,
-        fontSize: 36,
-        height: 1.12,
+        fontSize: 33,
+        height: 1.07,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.7,
+        letterSpacing: -1.25,
         color: AppColors.text,
       );
 
   static TextStyle get heading => TextStyle(
         fontFamily: serif,
-        fontSize: 24,
-        height: 1.2,
+        fontSize: 23,
+        height: 1.13,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.35,
+        letterSpacing: -0.6,
         color: AppColors.text,
       );
 
@@ -39,7 +39,7 @@ class AppTextStyles {
   static TextStyle get body => TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.5,
+        height: 1.45,
         fontWeight: FontWeight.w400,
         color: AppColors.secondaryText,
       );
@@ -47,7 +47,7 @@ class AppTextStyles {
   static TextStyle get bodySmall => TextStyle(
         fontFamily: sans,
         fontSize: 14,
-        height: 1.45,
+        height: 1.36,
         fontWeight: FontWeight.w400,
         color: AppColors.secondaryText,
       );

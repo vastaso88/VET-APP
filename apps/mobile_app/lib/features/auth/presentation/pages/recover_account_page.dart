@@ -20,6 +20,7 @@ class RecoverAccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AuthScreenScaffold(
+      compactForm: true,
       title: l10n.authRecoverTitle,
       subtitle: l10n.authRecoverSubtitle,
       child: Column(

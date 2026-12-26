@@ -21,7 +21,10 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 class NewsFeedPage extends StatefulWidget {
-  const NewsFeedPage({super.key});
+  const NewsFeedPage({super.key, this.repository, this.random});
+
+  final PetNewsRepository? repository;
+  final Random? random;
 
   @override
   State<NewsFeedPage> createState() => _NewsFeedPageState();
@@ -31,8 +34,8 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   static const _categories = allPetNewsCategories;
   static const _cardsPerRefresh = 6;
 
-  final _repository = BackendPetNewsRepository();
-  final _random = Random();
+  late final _repository = widget.repository ?? BackendPetNewsRepository();
+  late final _random = widget.random ?? Random();
 
   bool _loading = true;
   bool _refreshing = false;
@@ -135,7 +138,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: context.l10n.petNewsTitle,
         showBack: true,
@@ -181,8 +184,23 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
                                 AppSpacing.xxxl,
                               ),
                               itemCount: _shown.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-                              itemBuilder: (_, index) => PetNewsCard(item: _shown[index]),
+                              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+                              itemBuilder: (context, index) {
+                                final card = PetNewsCard(
+                                  item: _shown[index],
+                                  featured: index == 0,
+                                );
+                                if (index != 1) return card;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Text(context.l10n.homeNewsMore,
+                                        style: AppTextStyles.title),
+                                    card,
+                                  ],
+                                );
+                              },
                             ),
                     ),
             ),

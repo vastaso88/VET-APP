@@ -76,9 +76,14 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.accountEmailCurrent, style: AppTextStyles.caption),
-            const SizedBox(height: AppSpacing.xs),
-            Text(current, style: AppTextStyles.body.copyWith(color: AppColors.text)),
+            Wrap(
+              spacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(l10n.accountEmailCurrent, style: AppTextStyles.caption),
+                Text(current, style: AppTextStyles.bodySmall.copyWith(color: AppColors.text, fontWeight: FontWeight.w600)),
+              ],
+            ),
             const SizedBox(height: AppSpacing.lg),
             AuthInputField(
               controller: _email,
@@ -101,6 +106,7 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
             ],
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
+              key: const ValueKey('change-email-submit'),
               onPressed: _saving ? null : () => unawaited(_submit()),
               child: _saving ? const PetLoader.small() : Text(l10n.accountEmailSubmit),
             ),

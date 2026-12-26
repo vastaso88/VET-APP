@@ -11,6 +11,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../age/data/age_store.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../data/travel_cards_repository.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_countries.dart';
@@ -81,7 +82,12 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   }
 
   Future<void> _pickCountry({required bool origin}) async {
-    final picked = await showTravelCountrySheet(context, selected: origin ? _from : _to);
+    final l10n = context.l10n;
+    final picked = await showTravelCountrySheet(
+      context,
+      selected: origin ? _from : _to,
+      title: origin ? l10n.aroundWorldFromLabel : l10n.aroundWorldToLabel,
+    );
     if (picked == null || !mounted) return;
     setState(() {
       if (origin) {
@@ -167,7 +173,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final l10n = context.l10n;
     final canReport = (AgeStore.instance.status.supportContactEmail ?? '').isNotEmpty;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: l10n.aroundWorldTitle),
       body: SafeArea(
         child: ListView(
@@ -198,6 +204,14 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                 children: [
                   for (final pet in _pets)
                     FilterChip(
+                      avatar: ExcludeSemantics(
+                        child: SpeciesFigure(
+                          species: pet.species,
+                          breed: pet.breed,
+                          size: 24,
+                          portraitTone: AppIdentityColors.shown(pet.identityColor),
+                        ),
+                      ),
                       label: Text(pet.name),
                       selected: _petIds.contains(pet.id),
                       onSelected: (on) => setState(() {
@@ -227,9 +241,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
+            FilledButton.icon(
               onPressed: _loading ? null : _show,
-              child: Text(l10n.aroundWorldShow),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: Text(l10n.aroundWorldShow),
             ),
             if (_message != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -264,10 +279,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       child: PickerField(
         text: country == null
             ? context.l10n.aroundWorldCountryHint
-            : '${country.flag}  ${country.name}',
+            : country.name,
         placeholder: country == null,
         onTap: () => _pickCountry(origin: origin),
-        trailing: Icon(Icons.search, color: AppColors.mutedText),
+        icon: origin ? Icons.location_on_outlined : Icons.public_rounded,
       ),
     );
   }

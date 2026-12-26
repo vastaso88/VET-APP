@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quokka · Atlante mobile</title>
+<style>
+@font-face{font-family:"Figtree";font-weight:700;src:url(../../assets/fonts/figtree/Figtree-Bold.ttf) format("truetype")}
+@font-face{font-family:"Figtree";font-weight:800;src:url(../../assets/fonts/figtree/Figtree-ExtraBold.ttf) format("truetype")}
+
+@font-face{font-family:"Figtree";font-weight:400;src:url(../../assets/fonts/figtree/Figtree-Regular.ttf) format("truetype")}
+@font-face{font-family:"Figtree";font-weight:600;src:url(../../assets/fonts/figtree/Figtree-SemiBold.ttf) format("truetype")}
+/* Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+@font-face{font-family:"Fraunces";font-weight:600;src:url(../../assets/fonts/fraunces/Fraunces-SemiBold.ttf) format("truetype")}
+/* Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+:root{--ink:#213134;--mut:#52645f;--paper:#f6f1ea;--surf:#fcfaf7;--white:#fff;--line:#e6ddd2;--deep:#0e3b47;--teal:#2e686a;--green:#35604f;--mint:#e4ede7;--mid:#cadbd0;--sage:#6e9482;--sea:#dcebea;--red:#8e2f27;--bg:#ede6dc;--rail:229px;--top:70px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;color:var(--ink);font:15px Figtree,Arial,sans-serif;background:var(--paper)}body{overflow:hidden}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none;padding:0;display:inline-flex;align-items:center;text-align:left;justify-content:center;gap:8px;line-height:1.2}button:disabled{opacity:.42;cursor:default}input,textarea,select{min-width:0}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sage);outline-offset:2px}svg{display:block;flex-shrink:0}h1,h2,h3,p{margin:0}b,strong{font-weight:700}p{line-height:1.45}small{font-size:14px;color:var(--mut);line-height:1.36}a{color:inherit}.flex,.spread,.stack{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.stack{align-items:stretch;flex-direction:column}.grow{flex:1;min-width:0}.round{border-radius:100px}.tools{display:flex;align-items:center;gap:6px}.quiet{color:var(--mut)}.label{font-size:12px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase}.serif,.brand{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.7px}.brand{font-size:26px;color:var(--deep)}.top{position:fixed;inset:0 0 auto;z-index:5;height:var(--top);border-bottom:1px solid var(--line);background:var(--surf);display:flex;align-items:center;padding:0 25px;gap:20px}.top .identity{width:calc(var(--rail) - 25px)}.top .label{letter-spacing:1px}.segment{display:flex;gap:3px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.segment button{font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}.segment button.on,.tool.on{background:var(--deep);color:var(--surf)}
+.tool{border-radius:10px;padding:9px;min-width:35px;font-weight:700;font-size:14px}.tool:hover,.linebtn:hover,.side button:hover{background:var(--mint);color:var(--green)}.tool.on:hover{background:var(--teal);color:white}.side{position:fixed;left:0;top:var(--top);width:var(--rail);bottom:0;background:var(--surf);padding:21px 14px 14px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--line);z-index:4}.side .scroll{overflow:auto;scrollbar-width:thin;flex:1}.search{display:flex;align-items:center;gap:6px;padding:10px;background:white;border-radius:12px;border:1px solid var(--line)}.search input{width:100%;background:none;border:none;outline:0;font-size:14px}.side button{width:100%;justify-content:flex-start;gap:10px;padding:10px;border-radius:10px;margin-bottom:2px;min-height:40px;font-size:14px;font-weight:600}.side button.on,.side button.on:hover{color:var(--deep);background:var(--mint);font-weight:800}.side button .num{font-size:12px;color:var(--mut);margin-left:auto;font-weight:600}.top .divider{width:1px;background:var(--line);height:24px}.side .label{margin:16px 10px 9px;color:var(--mut)}.footer{padding:10px 9px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mut);line-height:1.6}.footer b{font-size:13px;color:var(--ink)}.main{position:fixed;inset:var(--top) 0 0 var(--rail);overflow:auto;scrollbar-width:thin;background-color:var(--paper);background-image:radial-gradient(#e6ddd2 1px, transparent 1px);background-size:18px 18px}.pad{padding:22px 30px 60px}.section{margin-bottom:38px}.section .intro small{background:var(--paper)}.section h2{font-size:24px;letter-spacing:-.6px}.section .intro{margin:0 0 18px;display:flex;gap:15px;align-items:center;flex-wrap:wrap}.intro small{padding-left:15px;border-left:1px solid var(--mid)}.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:26px 20px}.preview{min-width:0}.cap{display:flex;align-items:center;font-size:14px;gap:8px;line-height:1.2;margin-bottom:7px;font-weight:700}.cap span{font-size:12px;color:var(--mut);font-weight:600}.cap button{width:27px;height:27px;margin-left:auto;border-radius:8px}.cap .pin.on{color:var(--teal);background:var(--mid)}.frame{position:relative;display:block;width:100%;aspect-ratio:390/824;overflow:hidden;border-radius:8%/3.8%;background:var(--surf);box-shadow:0 0 0 1px #21313414,0 6px 16px #2131340d;cursor:zoom-in}.frame:hover{box-shadow:0 0 0 2px var(--sage),0 10px 22px #2131341a}.frame .phone{transform-origin:top left;pointer-events:none}.sim{display:flex;gap:clamp(28px,5vw,100px);align-items:center;justify-content:center;min-height:100%;padding:20px 10px}.stage{border-radius:32px;overflow:hidden;box-shadow:0 0 0 1px #21313426,0 12px 35px #21313417;background:var(--surf);flex-shrink:0}.stage .phone{transform-origin:top left}.meta{width:290px;max-height:calc(100dvh - 130px);overflow:auto;padding-right:6px;scrollbar-width:thin}.meta h2{font:600 31px/1.1 Fraunces,Georgia;letter-spacing:-1px;margin:12px 0}.meta p{line-height:1.5;color:var(--mut);margin:10px 0 18px}.meta .label{color:var(--green)}.linebtn{width:100%;justify-content:space-between;padding:11px 6px;font-weight:600;border-bottom:1px solid var(--line)}.simnav{margin:18px 0 28px}.wide{width:100%}.kbd{display:inline-block;border:1px solid var(--mid);padding:3px 6px;background:var(--surf);border-radius:6px;font-size:12px}.phone{display:flex;flex-direction:column;position:relative;width:390px;height:824px;overflow:hidden;color:var(--ink);background:var(--surf);font-size:16px;line-height:1.34;letter-spacing:-.12px}.phone *{scrollbar-width:none}.phone ::-webkit-scrollbar{display:none}.phone button{transition:background .15s,transform .15s}.phone button:active{transform:scale(.97)}button[data-to="!checkBrush"]{margin-left:auto}.phone button:hover{filter:brightness(.95)}.status{height:39px;padding:10px 23px 6px 26px;flex-shrink:0;font-size:14px;letter-spacing:.1px;font-weight:800}.viewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}.page{padding:2px 20px 24px}.phone h1{font:600 33px/1.07 Fraunces,Georgia;letter-spacing:-1.25px}.phone h2{font:600 23px/1.13 Fraunces,Georgia;letter-spacing:-.6px}.phone h3{font-size:18px;letter-spacing:-.4px}.phone h1.long{font-size:28px}.apphead{min-height:55px;margin-bottom:7px}.apphead .back{margin-left:-8px}.back,.square{width:42px;height:42px;border-radius:15px;flex-shrink:0}.square{background:var(--mint);color:var(--deep)}.apphead .right{margin-left:auto}.phone .subtitle{color:var(--mut);font-size:16px;margin:0 0 18px}.phone .strong{font-weight:800;color:var(--deep)}.small{font-size:14px}.phone .sub{display:block;font-size:14px;color:var(--mut);line-height:1.36;margin-top:3px;font-weight:400}.phone .title{display:block;font-weight:700;font-size:16px}.heading{margin:22px 0 11px}.link{font-weight:700;color:var(--teal);font-size:14px}.tone{background:var(--mint);color:var(--deep)}.block{border-radius:24px;padding:18px;background:var(--mint);color:var(--deep);margin:12px 0}.block.warm{background:var(--paper)}.block.dark,.dark{background:var(--deep);color:var(--surf)}.dark .sub,.dark small{color:var(--mid)}.block p{margin:6px 0 0;font-size:15px}.block h2{margin-bottom:6px}.cta{width:100%;min-height:53px;padding:13px 18px;border-radius:17px;background:var(--teal);color:var(--surf);font-weight:700;margin:7px 0;letter-spacing:0;font-size:16px}.cta.alt{background:var(--sea);color:var(--deep)}.cta.soft{background:var(--paper);color:var(--teal)}.cta.danger{background:var(--red)}.cta span:last-child{margin-left:auto}.cta strong{font-weight:700}.act{min-height:44px;background:var(--teal);color:white;font-weight:700;padding:10px 16px;border-radius:30px;font-size:15px}.bubble{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:16px;background:var(--sea);color:var(--teal)}.row{display:flex;text-align:left;align-items:center;justify-content:flex-start;width:100%;gap:13px;padding:13px 0;min-height:60px;border-bottom:1px solid var(--line);line-height:1.25}.row button.grow{justify-content:flex-start}.row .end{color:var(--mut);margin-left:auto;max-width:40%;font-size:14px}.row .grow{overflow-wrap:anywhere}.row:last-child{border-bottom:0}.row .sub,.row .title{display:block}.row .chev{color:var(--teal)}.appnav{flex-shrink:0;height:79px;border-top:1px solid var(--line);background:var(--surf);display:grid;grid-template-columns:.94fr 1fr 1fr 1.18fr;padding:6px 6px 11px}.appnav button{display:flex;flex-direction:column;align-items:center;color:var(--mut);font-size:13px;gap:3px;font-weight:600}.appnav button span{width:52px;height:31px;border-radius:18px;display:grid;place-items:center}.appnav button.on span{background:var(--mid)}.appnav button.on{color:var(--deep);font-weight:800}.hero{padding:0 2px 12px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}.hero h1{font-size:36px;margin-bottom:6px}.phone .row button.grow{justify-content:flex-start}.hero .title{font-size:18px}.hero button{margin-top:8px}.cta:focus-visible{outline-offset:1px}.feature{display:flex;gap:8px;align-items:center;justify-content:space-between;width:100%;text-align:left;border-radius:24px;padding:16px 17px;margin:10px 0;color:var(--deep);background:var(--mint)}.feature .big{font-size:36px;line-height:1.12;letter-spacing:-1.4px;font-weight:800}.feature .title{font-size:18px}.feature small{display:block;margin:4px 0}.feature .link{margin-top:10px}.feature>svg{max-width:43%}.feature.warm{background:var(--paper)}.feature.sea{background:var(--sea)}.phone .vector{max-width:100%;display:inline-block;vertical-align:middle}.phone .week{display:grid;grid-template-columns:repeat(7,1fr);margin:9px -2px 16px;gap:4px}.week button{gap:4px;flex-direction:column;border-radius:22px;color:var(--mut);font-size:14px;height:65px}.week b{font-size:17px;color:var(--ink)}.week .today,.chips .on{background:var(--deep);color:white}.week .today b{color:white}.week i{width:5px;height:5px;border-radius:50%;background:currentColor}.week .none{opacity:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}.chips button,.tag{font-size:14px;font-weight:600;padding:9px 12px;min-height:36px;border-radius:25px;background:var(--mint);color:var(--deep)}.tag{display:inline-flex;align-items:center;gap:5px;min-height:0;padding:6px 11px}.phone .twins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.tile{background:var(--paper);padding:15px;border-radius:20px;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:4px;min-height:115px;position:relative}.tile:nth-child(4n+2),.tile:nth-child(4n+3){background:var(--mint)}.tile .arrow{position:absolute;top:14px;right:13px;color:var(--teal)}.tile .title{font-size:17px;margin-top:5px}.tile .sub{margin:0}.tile .big{font-size:25px;letter-spacing:-1px;font-weight:800}.tabs{display:flex;overflow-x:auto;gap:15px;border-bottom:1px solid var(--line);margin:6px 0 18px;white-space:nowrap}.tabs button{color:var(--mut);font-size:14px;font-weight:600;min-height:43px;border-bottom:3px solid transparent}.tabs .on{color:var(--teal);border-color:var(--teal);font-weight:800}.note{font-size:14px;color:var(--mut);padding:10px 0;line-height:1.46}.phone label.field{display:flex;flex-direction:column;gap:6px;margin:15px 0;font-size:14px;font-weight:700}.field input,.field select,.field textarea,.input{width:100%;border:1px solid #648a78;border-radius:15px;background:white;font-size:16px;padding:14px;font-weight:400}.field input[readonly]{color:var(--mut)}.field textarea{height:90px;resize:none}.switch{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}.switch i{display:flex;align-items:center;background:var(--mid);border-radius:16px;width:46px;flex-shrink:0;height:28px;padding:4px}.switch i:before{content:'';border-radius:50%;width:20px;height:20px;background:white}.switch[aria-checked=true] i{background:var(--teal);justify-content:flex-end}.cardline{background:var(--paper);padding:12px 15px;border-radius:17px;margin:12px 0;display:flex;align-items:center;gap:10px}.chat{border-radius:21px 21px 3px 21px;background:var(--sea);padding:14px 16px;max-width:86%;margin:16px 0 18px auto;line-height:1.45}.assistant{margin:12px 0 18px;line-height:1.5}.write{padding:9px 18px 10px;background:var(--surf);flex-shrink:0}.composer{background:white;border:1px solid #648a78;padding:5px 6px 5px 12px;border-radius:23px;display:flex;align-items:center;gap:9px}.composer input{border:0;min-width:0;flex:1;background:none;outline-offset:0}.composer button:last-child{background:var(--teal);color:white;width:38px;height:38px;border-radius:50%}.write small{display:block;font-size:13px;padding-top:6px}.space{height:16px}.center{text-align:center}.cover{padding:25px 0 18px;text-align:center}.cover h1{font-size:35px;margin:15px 0 10px}.cover p{color:var(--mut);max-width:315px;margin:auto}.cover svg{margin:auto}.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 0}.photo{border-radius:17px;overflow:hidden;position:relative;background:var(--mint);display:grid;place-items:center}.photo:nth-child(3n){background:var(--bg)}.photo:nth-child(3n+2){background:var(--mid)}.sheetLayer{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;background:#0e3b4755}.sheet{width:100%;border-radius:28px 28px 0 0;background:var(--surf);padding:10px 20px 25px;max-height:94%;overflow:auto}.sheet:before{content:'';display:block;margin:0 auto 15px;background:var(--mid);width:46px;height:5px;border-radius:5px}.map{margin:12px 0;border-radius:20px;overflow:hidden}.map svg{width:100%}.done{text-decoration:line-through;color:var(--mut)}.pillSelect{border-radius:24px;background:var(--mint);padding:4px 10px 4px 5px;font-weight:700;font-size:15px;gap:5px}.metric{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-1px}.numbers{display:flex;gap:8px;justify-content:space-between;margin:13px 0}.numbers>div{flex:1}.numbers b{font-size:23px;display:block;letter-spacing:-.6px}.numbers small{display:block}.toast{position:fixed;pointer-events:none;z-index:20;bottom:94px;left:50%;transform:translateX(-50%);background:var(--deep);color:white;font-size:15px;padding:13px 21px;border-radius:16px;box-shadow:0 5px 20px #21313426;max-width:90vw;width:max-content}.switch .sub{display:block}.phone .page>.block.warm{margin:8px 0}.phone .apphead .title{font-size:19px}.dailyHead{display:flex;align-items:center;justify-content:space-between;margin:9px 0 12px}.dailyHead small{display:block;font-weight:600;margin-top:3px}.dailyHead .pillSelect{margin-top:5px}.phone .tinyStory{display:flex;align-items:center;justify-content:space-between;padding:1px 5px 0 12px;margin:9px 0;background:var(--mint);border-radius:23px;overflow:hidden}.tinyStory svg{flex-shrink:0}.phone .page>.feature.sea{padding:10px 17px}.phone .page>.dailyHead~.heading{margin-top:14px}.phone .page>.dailyHead~.feature.sea>svg{height:64px;width:64px}.meta .label,.meta h2,.meta p{background:var(--paper)}.mob,.hide{display:none!important}.cover .mark{display:flex;justify-content:center}.tips{padding:24px;background:var(--surf);border-radius:20px;font-size:16px;line-height:1.5;max-width:700px}.tips h2{margin:0 0 14px}.tips p{margin:10px 0}.tips b{color:var(--teal)}
+@media(max-width:1100px){:root{--rail:205px}.pad{padding:20px}.grid{gap:22px 14px}.sim{gap:28px}.meta{width:245px}.top{padding:0 15px;gap:12px}.side{padding:18px 9px}.top .identity{width:175px}.noSmall{display:none}}
+@media(max-width:910px){.main{left:0}.side{display:none}.side.visible{display:flex;box-shadow:0 20px 45px #21313436;width:252px}.mob{display:inline-flex!important}.top .identity{width:auto}.meta{width:245px}.top .grow{display:block}.intro small{display:none}.sim{gap:18px}.top .label{display:none}}
+@media(max-width:680px){:root{--top:55px}.top{gap:5px;padding:0 7px}.top .identity{font-size:20px;gap:6px}.identity svg,.top .divider,.top .desk,.segment button svg,.meta{display:none}.top .segment button,.top .tool{padding:7px;min-width:30px;font-size:13px}.top .segment{gap:0;padding:2px}.top .tools{gap:0}.top .tools button svg{width:17px}.pad{padding:17px 12px}.section .intro{margin-bottom:12px}.section h2{font-size:20px}.cap{font-size:12px;gap:3px;letter-spacing:-.25px}.cap span{display:none}.cap .pin{width:20px;flex-shrink:0}.grid{gap:16px 12px}.sim{padding:0}.stage{border-radius:0;box-shadow:none}.simMode .main{background:var(--surf)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body><header class="top" id="top"></header><aside class="side" id="side"></aside><main id="main" class="main"></main><div id="toast" class="toast hide" role="status"></div>
+<script>
+'use strict';
+const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ink='#213134',deep='#0e3b47',teal='#2e686a',sage='#6e9482',mint='#e4ede7',mid='#cadbd0',white='#fcfaf7',paper='#f6f1ea';
+const D={
+home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',paw:'M6 17c0-2 4-6 6-6s6 4 6 6c0 5-4 3-6 3s-6 2-6-3ZM3 8a2 2.7 0 1 0 .1 0M9 3a1.8 2.7 0 1 0 .1 0M15 3a1.8 2.7 0 1 0 .1 0M21 8a1.8 2.7 0 1 0 .1 0',compass:'M12 2a10 10 0 1 0 .1 0ZM16 8l-2 6-6 2 2-6Z',settings:'M10 3h4l1 2 2 1 3-.1 2 3-2 2v3l2 2-2 3-3-.5-2 1-1 2h-4l-1-2-2-1-3 .5-2-3 2-2v-3L2 9l2-3 3 .1 2-1ZM12 8.5a3.5 3.5 0 1 0 .1 0',chat:'M5 4H19a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10l-6 4v-4a3 3 0 0 1-2-3V7a3 3 0 0 1 3-3ZM8 10.8h.1m3.9 0h.1m3.9 0h.1',cal:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1',back:'M19 12H5m7-7-7 7 7 7',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',go:'M4 12h16m-6-6 6 6-6 6',up:'M5 19 18 6M6 6h12v12',down:'M6 9l6 6 6-6',plus:'M4 12h16M12 4v16',minus:'M4 12h16',x:'M5 5l14 14m0-14L5 19',yes:'M4 12l5 5L20 6',edit:'M15 5l4 4M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Z',user:'M12 3a4 4 0 1 0 .1 0M4 21q0-7 8-7t8 7',heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',mail:'M3 5h18v14H3ZM3 6l9 7 9-7',pin:'M12 22S4 14 4 10a8 8 0 0 1 16 0c0 4-8 12-8 12ZM12 7a3 3 0 1 0 .1 0',pic:'M3 4h18v16H3Zm0 13 6-6 5 5 3-3 4 4M16 7a1.5 1.5 0 1 0 .1 0',note:'M5 3h9l5 5v13H5ZM14 3v6h5M8 13h8m-8 4h5',bell:'M4 17h16q-2-3-2-8A6 6 0 0 0 6 9q0 5-2 8ZM10 21h4',clock:'M12 2a10 10 0 1 0 .1 0M12 6v6l4 2',graph:'M3 3v17h18M6 15l4-6 4 3 6-7',bag:'M4 7h16l1 14H3ZM8 9V6a4 4 0 0 1 8 0v3',lock:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',grid:'M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 18h4',search:'M10 3a7 7 0 1 0 .1 0M15 15l6 6',save:'M6 3h12v18l-6-4-6 4Z',menu:'M3 5h18M3 12h18M3 19h18',info:'M12 2a10 10 0 1 0 .1 0M12 11v6M12 7v.5',map:'M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6 2V5',globe:'M12 2a10 10 0 1 0 .1 0M2 12h20M12 2c-6 4-6 16 0 20 6-4 6-16 0-20Z',route:'M5 14a3 3 0 1 0 .1 0M19 3a3 3 0 1 0 .1 0M8 17h8q3 0 3-3t-3-3H8Q5 11 5 8t3-3h7',award:'M12 3a6 6 0 1 0 .1 0M8 14 6 22l6-3 6 3-2-8',send:'M12 20V4m-7 7 7-7 7 7',play:'M6 3 21 12 6 21Z',pause:'M8 5v14m8-14v14',camera:'M3 7h4l2-3h6l2 3h4v13H3ZM12 9a4 4 0 1 0 .1 0',refresh:'M4 12a8 8 0 1 1 2 6M4 5v7h7',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',more:'M5 12h.2M12 12h.2M19 12h.2',exit:'M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5',spark:'M10 4q0 8 8 9-8 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6'};
+const svg=(v,w,h,c,cls='')=>'<svg class="'+cls+'" viewBox="0 0 '+v+'" width="'+w+'" height="'+h+'" aria-hidden="true" focusable="false">'+c+'</svg>';
+const I=(k,w=21,fill=false)=>svg('24 24',w,w,'<path d="'+(D[k]||D.spark)+'" stroke="currentColor" fill="'+(fill?'currentColor':'none')+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(k==='more'?3.5:1.85)+'"/>');
+const P=(d,c=teal,s='',w=2)=>'<path d="'+d+'" fill="'+c+'" '+(s?'stroke="'+s+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+w+'"':'')+'/>';
+const C=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';
+const R=(x,y,w,h,r,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const L=(d,s=deep,w=3)=>P(d,'none',s,w);
+const stars=P('M80 9q1 9 8 10-7 1-8 10-1-9-8-10 7-1 8-10M16 25q0 5 5 6-5 1-5 6-1-5-5-6 4-1 5-6',sage);
+function face(k='cat',c=deep){
+let a=k==='dog'?P('M21 35Q16 14 34 15Q52 19 74 14Q89 15 82 44L85 60C86 95 18 95 17 61Z',sage)+P('M32 17C15 7-4 48 9 60Q23 70 32 17M70 16C88 7 104 48 92 59Q77 68 70 16',deep)+P('M54 19C45 42 46 46 34 56Q13 78 49 85Q88 83 65 54L60 18Z',white):k==='bunny'?P('M26 50C-8-8 30-10 44 43H55C64-13 100 0 76 48C113 103-13 103 26 50',mid)+P('M30 34Q8 1 23 14L39 37M62 36Q82-1 77 19L72 37',sage):k==='q'?C(21,27,17,teal)+C(79,27,17,teal)+C(50,53,39,deep)+P('M24 64C24 46 41 45 50 51Q76 40 77 64Q73 84 50 84T24 64',mid):P('M13 46 14 10Q15 6 20 10L37 24Q51 19 64 24L84 10Q89 6 89 13L88 47Q102 85 51 86Q-2 85 13 46Z',c)+P('M50 32Q55 54 68 61C88 77 56 91 37 83Q14 74 32 61Q47 54 50 32',white)+P('M20 19 31 27 20 32M82 19 82 32 72 27',sage);
+const y=k==='bunny'?58:49;a+=C(33,y,5,k==='q'||k==='cat'?mid:white)+C(68,y,5,k==='q'||k==='cat'?mid:white)+C(34,y,2.7,ink)+C(67,y,2.7,ink)+P('M44 60Q51 57 57 60Q55 67 50 67T44 60',deep)+L('M50 67Q46 73 42 69M50 67Q54 73 58 69',deep,1.9);if(k==='cat')a+=L('M23 60 4 56M23 65 6 68M77 60 96 56M77 65 94 68',teal,2);return a}
+const art={
+cat:face(),dog:face('dog'),bunny:face('bunny'),q:face('q'),
+ball:C(43,51,33,teal)+L('M23 25Q61 48 66 74M12 43Q38 22 62 26M12 60Q42 36 73 42M22 75Q45 57 75 56M36 82Q50 70 64 68',mid,5)+L('M52 83C76 89 65 67 81 72q14 6 12-4',deep,4),
+bowl:P('M13 48Q24 29 35 33Q43 10 56 29Q80 17 81 48Z',sage)+P('M6 45H94L84 73Q81 81 72 81H28Q16 81 14 73Z',teal)+R(6,43,88,10,5,deep)+P('M50 74C18 51 50 52 50 61C56 50 79 56 50 74',white),
+brush:'<g transform="rotate(32 50 50)">'+R(40,39,18,59,9,deep)+R(24,7,52,58,18,teal)+R(29,12,42,45,13,mid)+[37,50,63].map(x=>[23,34,45].map(y=>C(x,y,3,teal)).join('')).join('')+'</g>'+stars,
+scale:R(10,12,80,76,21,teal)+R(16,16,68,64,16,sage)+P('M26 29Q50 11 74 29L64 47Q49 40 36 47Z',white)+L('M50 43 58 27',deep,4)+C(50,43,4,deep)+L('M30 59v10M70 59v10',mid,7),
+pin:P('M50 93Q9 55 17 31Q21 9 50 8Q79 9 83 35Q86 57 50 93',teal)+C(50,40,19,white)+C(50,40,10,deep),
+book:'<g transform="rotate(-10 48 50)">'+R(13,11,71,81,12,teal)+R(20,15,62,70,7,white)+R(27,10,59,70,6,sage)+P('M57 64Q25 37 48 34Q56 34 57 42Q70 25 76 41Q80 48 57 64',white)+'</g>',
+cal:R(10,16,80,71,14,mid)+R(10,16,80,24,10,teal)+L('M31 10V27M69 10V27',deep,7)+L('M32 59 44 70 67 49',teal,7),
+chat:P('M14 16H76Q95 16 94 37V55Q94 76 73 76H43L17 92V74Q5 73 5 56V33Q5 16 14 16',teal)+C(30,46,5,white)+C(50,46,5,white)+C(70,46,5,white),
+pic:'<g transform="rotate(10 50 50)">'+R(17,7,69,85,5,teal)+'</g><g transform="rotate(-7 50 50)">'+R(11,10,69,80,6,white)+R(17,16,57,57,3,mid)+C(57,31,9,white)+P('M17 53 33 33 61 73H17Z',sage)+P('M24 73 56 45 74 63V73Z',deep)+'</g>',
+bag:R(7,31,86,57,13,teal)+L('M31 36C31 4 69 4 69 36',deep,7)+R(7,31,86,26,10,sage)+R(43,49,14,15,5,white),
+med:R(7,25,86,63,13,teal)+L('M33 26V15H67V26',deep,7)+L('M34 56H66M50 40V72',white,11),
+news:R(16,11,68,76,6,teal)+R(10,7,66,74,6,white)+R(15,14,55,14,3,deep)+R(16,34,23,23,3,sage)+L('M47 36H68M47 45H68M47 54H68M17 64H68M17 72H60',teal,4),
+walk:L('M56 75C59 107 3 83 16 56C26 38 61 82 76 51',sage,6)+'<g transform="rotate(24 67 35)">'+R(49,4,37,55,17,deep)+R(58,12,19,30,9,white)+L('M68 58V70',teal,6)+'</g>'+C(54,73,9,teal)+C(54,73,4,white),
+plane:C(49,48,38,mid)+P('M7 46 90 14 62 90 44 59 82 22 35 52Z',teal)+P('M35 52 82 22 44 59 35 80Z',deep),
+award:P('M30 52 16 92 39 85 47 98 57 60M64 49 85 90 64 85 55 96 47 55',deep)+C(50,39,33,sage)+C(50,39,26,mid)+P('M50 18 56 32 72 32 60 43 64 59 50 50 36 59 40 43 28 32 44 32Z',teal),
+plant:P('M49 65C43 29 5 55 7 12Q42 6 48 37Q64 2 93 9Q88 48 57 45Q83 32 97 51Q86 72 49 65',sage)+L('M50 80 50 46 25 26M50 45 75 23',teal,4)+P('M26 61H74L68 93H32Z',deep),
+heart:P('M50 91Q-17 40 16 17Q35 6 50 29Q71 5 87 22Q109 44 50 91',teal)+L('M19 52H38L45 37 53 64 60 52H80',white,4)
+};
+const A=(k,w=54)=>svg('100 100',w,w,art[k]||art.q,'vector');
+function scene(kind='cat',w=350){return svg('350 103',w,103,C(280,27,17,white)+P('M0 71Q70 32 188 72T350 47V103H0Z',mid)+P('M0 72Q113 117 221 74T350 76V103H0Z',sage)+'<g transform="translate(165,7) scale(.87)">'+art[kind]+'</g>'+P('M0 96Q87 67 228 90T350 81V103H0Z',teal)+'<g transform="translate(112 63) scale(.4)">'+art.ball+'</g>')}
+function ring(done,total=3,size=92){const n=total||1;return svg('100 100',size,size,'<circle cx="50" cy="50" r="41" fill="none" stroke="'+mid+'" stroke-width="9"/><circle cx="50" cy="50" r="41" fill="none" stroke="'+teal+'" stroke-linecap="round" stroke-width="9" pathLength="100" stroke-dasharray="'+(100*done/n)+' 100" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" fill="'+deep+'" font-family="Figtree,Arial" font-weight="800" font-size="24">'+done+' / '+total+'</text>')}
+function mapview(walk=false,tall=false){let h=tall?350:192;return '<div class="map">'+svg('350 '+h,350,h,R(0,0,350,h,0,'#ede6dc')+P('M0 40L142 0 182 99 0 178ZM350 61L235 105 287 220 350 202ZM98 245 200 197 245 316 147 380Z',mid)+L('M215-25Q260 53 189 121T213 284T249 399',sage,19)+L('M-16 127 360 6M-12 185 364 62M-9 240 370 115M0 298 360 179M0 365 365 246M41-20 174 370M103-33 244 370M273-30 393 340M-17 22 109 370M219 0 367 396M-12 60 226-15M130-20 145 38',white,8)+L('M-12 106 329 367M-18 352 227 24 370 20',white,13)+(walk?L('M57 118 36 61 144 27 174 105 276 71 293 132 137 185 57 118',teal,6)+C(57,118,10,white)+C(57,118,7,deep):[[78,48],[254,85],[138,109],[217,226],[71,244]].map(([x,y])=>'<g transform="translate('+x+' '+y+') scale(.39)">'+art.pin+'</g>').join('')+C(180,82,10,white)+C(180,82,6,deep)))+'</div>'}
+function chart(){return svg('320 108',318,108,L('M12 18H310M12 53H310M12 88H310',white,2)+P('M15 67 88 47 160 68 233 48 305 31V88H15Z',mid)+L('M15 67 88 47 160 68 233 48 305 31',teal,3)+[67,47,68,48,31].map((y,i)=>C(15+i*72.5,y,6,white)+C(15+i*72.5,y,4,teal)).join(''))}
+let db=[],groups=[],group,tab=0,mode='board',section='all',query='',zoom=0,current='home',savedPos=0,selected=new Set(),trail=[],day=22,pet='Milo',dog=false,marked=false,finished={},activeRem='reminder',tog={},coat=0,chosen='cat',paused=false,chatText='',added='',star=false;
+const groupAdd=(id,name,icon,desc,t=0)=>{group={id,name,icon,desc};groups.push(group);tab=t};
+const add=(id,name,content,note='',opt={})=>db.push({id,name,content,note,group,tab,...opt});
+const get=id=>db.find(x=>x.id===id);
+const B=(id,html,cls='',label='')=>'<button type="button" class="'+cls+'" data-to="'+id+'" '+(label?'aria-label="'+esc(label)+'"':'')+'>'+html+'</button>';
+const icon=(id,i,label,cls='square')=>B(id,I(i),cls,label);
+const link=(text,id)=>B(id,text,'link');
+const btn=(text,id,i='',cls='')=>B(id,(i?I(i,20):'')+'<strong>'+text+'</strong>','cta '+cls);
+const next=(text,id,i='chat')=>B(id,I(i,22)+'<strong>'+text+'</strong><span>'+I('go',20)+'</span>','cta');
+const h=(s,id='',l='Vedi tutto')=>'<div class="heading spread"><h2>'+s+'</h2>'+(id?link(l,id):'')+'</div>';
+const title=(s,sub='')=>'<span class="title">'+s+'</span>'+(sub?'<span class="sub">'+sub+'</span>':'');
+const help=s=>'<p class="note">'+s+'</p>';
+const intro=s=>'<p class="subtitle">'+s+'</p>';
+const box=(t,s='',extra='',cls='')=>'<div class="block '+cls+'">'+(t?'<h2>'+t+'</h2>':'')+(s?'<p>'+s+'</p>':'')+extra+'</div>';
+const cover=(a,t,s='',n=115)=>'<div class="cover">'+A(a,n)+'<h1>'+t+'</h1><p>'+s+'</p></div>';
+const head=(t,action='',back=true)=>'<div class="apphead flex">'+(back?icon('!back','back','Indietro','back'):'')+'<h1 class="'+(t.length>16?'long':'')+'">'+t+'</h1>'+(action?'<div class="right flex">'+action+'</div>':'')+'</div>';
+const row=(a,t,s='',id='',end='')=>{let z=(a?(a.startsWith('@')?A(a.slice(1),46):a.startsWith('<')?a:'<span class="bubble">'+I(a)+'</span>'):'')+'<span class="grow">'+title(t,s)+'</span>'+(end?'<span class="end">'+end+'</span>':'')+(id&&!id.startsWith('!')?'<span class="chev">'+I('right',16)+'</span>':'');if(end.includes('<button')&&id)return '<div class="row">'+B(id,z.split('<span class="end">')[0],'grow flex')+end+'</div>';return id?B(id,z,'row'):'<div class="row">'+z+'</div>'};
+const rows=(...rs)=>rs.map(r=>row(...r)).join('');
+const feature=(a,t,s,id,verb='',cls='')=>B(id,'<span class="grow">'+title(t)+'<small>'+s+'</small>'+(verb?'<span class="flex link">'+verb+I('go',17)+'</span>':'')+'</span>'+(a.includes('<')?a:A(a,85)),'feature '+cls);
+const tiles=(...list)=>'<div class="twins">'+list.map(([a,t,s,id])=>B(id,A(a,48)+'<span class="arrow">'+I('up',17)+'</span>'+title(t,s),'tile')).join('')+'</div>';
+const sw=(key,t,s='',v=false)=>'<button data-to="!toggle-'+key+'" class="switch" role="switch" aria-checked="'+(tog[key]??v)+'"><span>'+title(t,s)+'</span><i></i></button>';
+const field=(label,val='',type='text')=>'<label class="field">'+label+(Array.isArray(val)?'<select>'+val.map(t=>'<option>'+t+'</option>').join('')+'</select>':type==='area'?'<textarea placeholder="'+val+'"></textarea>':'<input autocomplete="off" type="'+type+'" '+(type==='password'?'readonly placeholder="••••••••"':('value="'+esc(val.replace(/^\?/,'').startsWith('~')?'':val)+'" placeholder="'+esc(val.replace(/^~/,''))+'"'))+'>')+'</label>';
+const chips=(arr,active=0,cls='chips')=>'<div class="'+cls+'">'+arr.map((r,j)=>B(typeof r==='string'?'!chip':r[1],typeof r==='string'?r:r[0],j===active?'on':'')).join('')+'</div>';
+const form=(t,s,fields,save='Salva',dest='!saved')=>head(t)+(s?intro(s):'')+fields.map(a=>field(...a)).join('')+btn(save,dest);
+const bubble=(t)=>'<div class="chat">'+t+'</div>';
+const bot=t=>'<div class="assistant"><div class="flex small"><b>Quokka</b> <span class="quiet">Risposta IA</span></div><div style="height:5px"></div>'+t+'</div>';
+const composer=(ai=true)=>'<div class="write"><div class="composer">'+icon('!attach','plus','Aggiungi','')+'<input autocomplete="off" aria-label="Messaggio di esempio" placeholder="Scrivi qui…">'+icon(ai?'!send':'!sendLocal','send','Invia nella demo','')+'</div>'+(ai?'<small>Risponde un’IA e può sbagliare. Non sostituisce il veterinario e non gestisce le urgenze. Non scrivere dati sulla tua salute.</small>':'')+'</div>';
+const dlg=(id,inner,where='!back')=>'<div class="sheetLayer"><section class="sheet"><div class="spread"><h2>'+id+'</h2>'+icon(where,'x','Chiudi','back')+'</div>'+inner+'</section></div>';
+const week=(d=22)=>'<div class="week">'+['L','M','M','G','V','S','D'].map((l,i)=>B('!day-'+(21+i),l+'<b>'+(21+i)+'</b><i class="'+(i===2||i===6?'none':'')+'"></i>',d===21+i?'today':'','Dicembre '+(i+21))).join('')+'</div>';
+const clock='<div class="status spread"><span>9:41</span>'+svg('66 16',66,16,[3,6,9,12].map((h,i)=>R(i*4,14-h,3,h,1,ink)).join('')+L('M22 6Q30-1 38 6M25 9Q30 5 35 9M28 12Q30 10 32 12',ink,2.1)+R(43,3,20,11,3,ink)+R(44,4,18,9,2,white)+R(45,5,15,7,1,ink)+R(64,6,2,5,1,ink))+'</div>';
+const nav=idx=>'<nav class="appnav">'+[['home','Home','home'],['paw','Animali','pets'],['compass','Attività','activity'],['settings','Impostazioni','settings']].map(([i,t,id],j)=>B(id,'<span>'+I(i,22)+'</span>'+t,j===idx?'on':'')).join('')+'</nav>';
+const pick=(who='Milo')=>B('switch',(who==='Milo'?svg('100 100',33,33,face(chosen,[deep,teal,sage][coat])):A(who==='Nina'?'dog':'q',33))+who+I('down',16),'pillSelect');
+const root=(name,action='')=>head(name,action,false);
+function miniLandscape(isDog){return svg('350 100',350,100,C(288,33,19,white)+P('M0 54Q40 30 135 72T350 32V100H0Z',mid)+P('M0 70Q70 89 148 72T350 68V100H0Z',sage)+P('M7 67L25 20 43 70ZM30 73 47 38 60 74M293 75 311 23 330 75',teal)+'<g transform="translate(132 9) scale(.93)">'+face(isDog?'dog':'cat')+'</g>'+P('M0 95Q93 77 165 83T350 77V100H0Z',teal)+'<g transform="translate(229 60) scale(.41)">'+art.ball+'</g>'+L('M65 19q8-2 12 4 3-6 10-5M98 11q5-2 8 3 2-4 7-4',teal,2))}function dayview(type='home'){
+const d=type==='home'?day:22,multi=type==='multi'||(type==='home'&&pet==='Tutti'),nina=type==='home'&&pet==='Nina',who=multi?'Tutti':nina?'Nina':'Milo',first=type==='home'&&!nina&&!!finished[d+'reminder'],second=type==='home'&&!nina&&!!finished[d+'brush'],done=type==='done'||(first&&second&&!multi),empty=type==='quiet'||[23,27].includes(d),other=d!==22;
+let t=type==='home'&&!other?'<div class="dailyHead"><div><h1>Oggi</h1><small>Martedì 22 dicembre</small></div>'+pick(who)+'</div>'+week(d):root(other?(['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'][d-21]+' '+d):'Oggi',pick(who))+week(d);
+let animal=nina?'Nina':'Milo',item=nina?'Passeggiata':'Gioco con Milo',count=multi?4:3,progressCount=done?count:1+(first?1:0)+(second?1:0),left=count-progressCount;
+let progress='<div class="flex" style="gap:15px">'+ring(progressCount,count,80)+'<div class="grow"><div class="small quiet">Promemoria '+(other?'del giorno':'di oggi')+'</div><h2 style="margin-top:4px">'+(done?'Tutto fatto':left===1?'Un impegno':('Altri '+left+' impegni'))+'</h2></div>'+icon('agenda','cal','Apri calendario','back')+'</div>';
+if(empty)t+=feature('ball','Tempo libero','Nessun promemoria in agenda.','newrem','Aggiungi promemoria');
+else if(done)t+='<div class="block">'+progress+'</div>';
+else if(type==='home'&&!other){t+='<div class="tinyStory">'+ring(progressCount,count,78)+'<div class="grow" style="padding-left:12px"><small>Promemoria</small><h2 style="margin-top:3px">'+(left===1?'Uno da fare':left+' da fare')+'</h2></div>'+svg('104 108',104,108,'').replace('</svg>',C(53,66,46,mid)+'<g transform="translate(9 17) scale(.93)">'+face(nina?'dog':chosen,[deep,teal,sage][coat])+'</g>'+P('M-3 100Q28 85 62 96T111 81V110H-3Z',sage)+'<g transform="translate(57 66) scale(.44)">'+art.ball+'</g></svg>')+'</div>'}else if(type==='illustrated')t+='<div class="block" style="padding:10px 0 0;overflow:hidden"><div style="padding:0 12px">'+progress+'</div>'+miniLandscape(nina)+'</div>';else t+='<div class="block warm" style="padding:12px 15px">'+progress+'</div>';
+t+=next('Chiedi a Quokka',nina?'ninachat':multi?'chatpick':'newchat');
+if(!empty&&!done){
+t+=h(other?'In agenda':'In programma','agenda','Calendario')+rows(...(first?[]:[['@'+(nina?'walk':'ball'),item,'18:30'+(nina?' · Nina':''),nina?'walks':'reminder',nina?'':B('!check',I('yes',22),'square','Segna come fatto')]]),...(multi?[['@walk','Giro al parco','19:00 · Nina','walks']]:[]),...(second?[]:[['@brush','Spazzolata','21:00 · '+animal,nina?'dog':'brush',first?B('!checkBrush',I('yes',22),'square','Segna come fatto'):'']]));
+}else if(done)t+=h('Completati','agenda','Calendario')+rows(['yes','Spazzolata','21:00 · Milo','brush'],['yes','Gioco con Milo','18:30','reminder'],['yes','Colazione','08:00','agenda']);
+if(!multi&&!done)t+=h('Da scoprire','news','Notizie')+feature(nina?'walk':'cat',nina?'A spasso col naso':'Giochi di caccia in casa',nina?'Passeggiate · 2 min':'Comportamento · 2 min','article','','sea');
+return t}
+function profile(which='profile',isDog=false){let name=isDog?'Nina':'Milo';let items=[['Promemoria',isDog?'dog':'profile'],['Chat','chats'],['Referti','records'],['Monitoraggio',isDog?'dogmonitor':'monitor']];if(isDog)items.push(['Passeggiate','walks']);return '<div class="spread">'+icon('!back','back','Indietro','back')+'<div class="flex">'+icon('gallery','pic','Galleria','back')+icon('editpet','edit','Modifica profilo','back')+'</div></div><div class="hero"><div><h1>'+name+'</h1><div class="quiet">'+(isDog?'Cane · 5 anni':'Gatto europeo · 3 anni')+'</div>'+link('Dati animale →','data')+'</div>'+B('avatar',isDog?A('dog',100):svg('100 100',100,100,face(chosen,[deep,teal,sage][coat])),'','Personalizza avatar')+'</div>'+chips(items,items.findIndex(v=>v[1]===which),'tabs')}
+const headMini=(a,t,s,action='')=>'<div class="flex" style="padding-bottom:12px;border-bottom:1px solid var(--line);margin:0 0 15px">'+icon('!back','back','Indietro','back')+A(a,43)+'<div class="grow">'+title(t,s)+'</div>'+action+'</div>';
+const flow=(a,t,s,b,d,aux='',back=true)=>(back?icon('!back','back','Indietro','back'):'')+cover(a,t,s)+aux+btn(b,d);
+groupAdd('main','Ogni giorno','grid','I quattro punti di partenza. Apri una schermata per provarla.');
+add('home','Home',()=>dayview(),'Il cerchio conta soltanto i promemoria. Il nome in alto cambia il profilo. Prova il giorno 23 per vedere la giornata libera.');
+add('pets','Animali',()=>root('Animali',icon('newpet','plus','Aggiungi animale'))+intro('2 profili')+feature(A('cat',98),'Milo','Gatto europeo · 3 anni','profile','Apri profilo')+feature(A('dog',98),'Nina','Cane · 5 anni','dog','Apri profilo','warm')+h('Scorciatoie')+rows(['@scale','Registra il peso','Milo · ultima misura 4,6 kg','measure'],['@walk','Passeggiate','Nina · 3 uscite questa settimana','walks'],['@plant','Ricordi','1 profilo','memories']),'Un disegno identifica ogni animale. I filtri per specie diventano utili quando la famiglia cresce.',{tab:1});
+add('activity','Attività',()=>root('Attività')+feature('pin','Vicino a me','Monza · entro 5 km','near','Esplora la mappa')+tiles(['cal','Eventi','Prossimi 30 giorni','events'],['news','Notizie','Letture per te','news'],['pic','Galleria','Foto e video','folders'],['bag','Mercatino','Articoli usati','market'])+h('In viaggio')+row('@plane','In giro per il mondo','Scegli una destinazione','travel'),'Le illustrazioni distinguono le sezioni. La guida di viaggio compare solo quando ci sono schede disponibili.',{tab:2});
+add('settings','Impostazioni',()=>root('Impostazioni')+row('<span class="bubble"><b>R</b></span>','Rob','rob@example.com','account')+feature('award','Il tuo piano','Prova · 8 giorni rimasti','billing','Gestisci','warm')+h('Preferenze')+rows(['bell','Notifiche','Promemoria e avvisi','alerts'],['grid','Aspetto e unità','Calendario, chat, misure','layout'],['pin','Posizione','Monza','location'],['globe','Lingua','Italiano','language'],['lock','Privacy e consensi','','privacy'],['info','Aiuto e informazioni','','help'],['exit','Esci','','welcome']),'Gruppi brevi rendono le scelte leggibili. Le azioni per il profilo e la gestione dei dati sono raccolte sotto il nome.',{tab:3});
+groupAdd('day','Agenda','cal','Il calendario e le varianti della Home per giorni ed esigenze diverse.');
+add('compact','Home · essenziale',()=>dayview('compact'),'Variante A. Il conteggio resta centrale e la prima lettura è visibile senza scorrere.');add('illustrated','Home · illustrata',()=>dayview('illustrated'),'Variante B. Un piccolo paesaggio dentro il riepilogo. La parte editoriale scende sotto la prima schermata.');add('multi','Tutti gli animali',()=>dayview('multi'),'La vista famiglia mantiene il nome vicino a ogni impegno.');
+add('quiet','Giornata libera',()=>dayview('quiet'),'Nessun anello vuoto. Quando il calendario è libero ritornano in primo piano la chat e le letture.');
+add('done','Tutto fatto',()=>dayview('done'),'Il riepilogo resta consultabile. Nessuna serie da mantenere.');
+add('switch','Cambia animale',()=>dayview(),'Il selettore offre sia una vista globale sia il dettaglio del singolo animale.',{overlay:()=>dlg('Mostra in Home',rows(['paw','Tutti gli animali','Milo e Nina','!all'],['@cat','Milo','Gatto','!milo'],['@dog','Nina','Cane','!nina'])+btn('Aggiungi animale','newpet','plus','alt'))});
+add('agenda','Calendario',()=>head('Calendario',icon('newrem','plus','Nuovo promemoria'))+h('Dicembre 2026')+week(day)+chips([['In programma','agenda'],['Completati','done']])+h(day+' dicembre')+([23,27].includes(day)?box('Giornata libera','Non ci sono impegni in calendario.'):rows(['@ball','Gioco con Milo','18:30 · Milo','reminder'],['@brush','Spazzolata','21:00 · Milo','brush']))+(added?row('bell',esc(added),'Milo','reminder'):'')+h('Prossimi giorni')+row('@scale','Controllo peso','Giovedì 24 · 9:00','measure')+btn('Nuovo promemoria','newrem','plus'));
+const remDetail=(brush=false)=>head('Promemoria',icon('editrem','edit','Modifica'))+cover(brush?'brush':'ball',brush?'Spazzolata':'Gioco con Milo','Milo · martedì 22 dicembre')+rows(['clock','Orario','', '',brush?'21:00':'18:30'],['refresh','Ripeti','','','Ogni giorno'],['bell','Avviso','','','10 minuti prima'])+'<div class="space"></div>'+btn('Fatto','complete','yes')+btn('Rimanda','postpone','clock','alt');
+add('reminder','Dettaglio',()=>remDetail());
+add('brush','Secondo impegno',()=>remDetail(true));
+for(let edit of [false,true])add(edit?'editrem':'newrem',edit?'Modifica promemoria':'Nuovo promemoria',()=>head(edit?'Modifica':'Nuovo promemoria')+field('Animale',['Milo','Nina'])+field('Titolo',edit?'Gioco con Milo':'~Cosa vuoi ricordare?')+field('Giorno','2026-12-22','date')+field('Ora','18:30','time')+field('Ripeti',['Ogni giorno','Una volta','Ogni settimana'])+sw('bell','Avvisami prima','10 minuti',true)+btn('Salva','!remSave','yes'));
+add('complete','Conferma attività',()=>remDetail(activeRem==='brush'),'La conferma evita di registrare per sbaglio un impegno come concluso.',{overlay:()=>dlg('Hai finito?',(activeRem==='brush'?row('@brush','Spazzolata','Ore 21:00'):row('@ball','Gioco con Milo','Ore 18:30'))+btn('Sì, fatto','!done','yes')+btn('Rimanda','postpone','clock','alt')+btn('Annulla','!back','','soft'))});
+add('postpone','Rimanda',()=>remDetail(),'',{overlay:()=>dlg('Quando te lo ricordo?',rows(['clock','Tra 10 minuti','18:40','!later'],['clock','Tra mezz’ora','19:00','!later'],['cal','Domani','18:30','!later'],['edit','Scegli data e ora','','editrem']))});
+groupAdd('pets','Profili e ricordi','paw','Identità, dati, modifica e passaggio ai ricordi.',1);
+const petRem=isDog=>profile(isDog?'dog':'profile',isDog)+(isDog?feature('walk','Passeggiate','3 uscite · 6,4 km questa settimana','walks','Vai alle uscite'):'')+h('Oggi','newrem','+ Aggiungi')+(isDog?row('@walk','Giro al parco','19:00 · Nina','walks'):rows(['@ball','Gioco con Milo','18:30 · Ogni giorno','reminder'],['@brush','Spazzolata','21:00 · Ogni giorno','brush']))+h('In arrivo')+row('@scale','Controllo peso','Giovedì 24 · 9:00','measure')+btn('Apri calendario','agenda','cal','alt');
+add('profile','Profilo di Milo',()=>petRem(false),'Le schede cambiano con la specie. Tocca il ritratto per provare le varianti grafiche.');
+add('dog','Profilo di Nina',()=>petRem(true),'Per il cane la passeggiata è accessibile subito, anche senza scorrere le schede.');
+add('data','Dati animale',()=>head('Dati animale',icon('editpet','edit','Modifica'))+feature('cat','Milo','Gatto europeo · Maschio','avatar','Cambia ritratto')+h('Identità')+rows(['','Nascita','','','12 maggio 2023'],['','Taglia','','','Media'],['','Mantello','','','Bicolore'],['','Microchip','','','•••• 4182'])+h('Salute')+rows(['graph','Peso','4,6 kg · 21 dicembre','monitor'],['note','Condizioni registrate','','conditions']));
+function petForm(edit){return head(edit?'Modifica Milo':'Aggiungi animale')+h('Specie')+chips(['Gatto','Cane','Coniglio','Altro'])+field('Nome',edit?'Milo':'~Nome del tuo animale')+field('Razza',edit?'Europeo':'~Facoltativa')+field('Nascita','2023-05-12','date')+field('Sesso',['Maschio','Femmina','Non lo so'])+row('@cat','Ritratto','Foto o illustrazione','avatar')+btn(edit?'Salva modifiche':'Crea profilo','profile','yes')+(edit?row('heart','Sposta in Ricordi','','move'):row('info','Altre specie','Esempio per acquario','habitat'))}
+add('newpet','Nuovo animale',()=>petForm(false));
+add('editpet','Modifica animale',()=>petForm(true));
+add('avatar','Ritratto SVG',()=>head('Ritratto')+intro('Scegli una sagoma e il mantello.')+'<div class="block center">'+svg('100 100',194,194,face(chosen,[deep,teal,sage][coat]))+'</div>'+h('Sagoma')+chips([['Gatto','!cat'],['Cane','!dog'],['Coniglio','!bunny']],['cat','dog','bunny'].indexOf(chosen))+h('Mantello')+'<div class="flex">'+[deep,teal,sage].map((c,i)=>B('!coat'+i,svg('40 40',44,44,C(20,20,19,c)+(coat===i?L('M10 20 17 26 30 14',white,3):'')),'','Tono '+(i+1))).join('')+'</div><div class="space"></div>'+btn('Usa questo ritratto','!avatar','yes')+btn('Scegli una foto','gallery','pic','alt'),'Proposta aggiuntiva. La sagoma e i toni sono una prova grafica locale. Nessuna foto viene elaborata.',{concept:true});
+add('habitat','Acquario',()=>head('Acquario')+feature('plant','Vasca grande','Acqua dolce · 90 L','editpet','Modifica')+h('Habitat')+rows(['','Dimensioni','','','75 × 30 × 40 cm'],['','Temperatura','','','25 °C'],['','Illuminazione','','','8 ore'])+h('Abitanti','newpet','+ Aggiungi')+rows(['paw','Pesci','6 esemplari','data'],['paw','Invertebrati','2 esemplari','data'])+btn('Nuovo promemoria','newrem','plus'));
+add('memories','Ricordi',()=>head('Ricordi')+intro('Le foto e le storie che hai scelto di custodire.')+feature('bunny','Neve','2017 – 2025','memorial','Apri i ricordi','warm')+row('heart','Sposta un profilo qui','','choosemem'));
+add('memorial','Ricordo di Neve',()=>head('Ricordi')+cover('bunny','Neve','2017 – 2025')+rows(['pic','Galleria','24 foto','gallery'],['chat','Conversazioni','9 chat','chats'],['note','Documenti','3 referti','records'])+btn('Riporta in Animali','!saved','refresh','alt'));
+add('choosemem','Scegli il profilo',()=>head('Ricordi')+intro('Quale animale vuoi spostare nei ricordi?')+rows(['@cat','Milo','Gatto · 3 anni','move'],['@dog','Nina','Cane · 5 anni','move'])+btn('Annulla','!back','','soft'));
+add('move','Sposta in Ricordi',()=>head('Ricordi')+cover('plant','Sposta in Ricordi','Conserva il profilo, le foto e le conversazioni. Puoi scegliere quali avvisi interrompere.')+sw('mrem','Ferma i promemoria','',true)+sw('mdate','Ferma gli avvisi di compleanno','',true)+btn('Rivedi la scelta','movecheck','go')+btn('Annulla','!back','','soft'));
+add('movecheck','Conferma passaggio',()=>flow('plant','Confermi la scelta?','Il profilo rimarrà consultabile nella sezione Ricordi.','Sposta in Ricordi','memories')+btn('Torna indietro','!back','','soft'));
+groupAdd('chat','Chat','chat','Poco spazio alla decorazione, più spazio alla lettura.',1);
+add('chats','Conversazioni',()=>profile('chats')+btn('Nuova chat','newchat','plus')+h('Recenti')+rows(['chat','Il gioco serale','Ieri · 21:15','chat'],['chat','Il nuovo tiragraffi','18 dicembre','chat'],['chat','In viaggio con Milo','12 dicembre','chat'],['chat','Finestre e balconi','8 dicembre','chat'])+row('info','Informazioni sulla chat','','notice'));
+add('chatpick','Scegli per chi',()=>head('Chiedi a Quokka')+intro('Di chi vuoi parlare?')+rows(['@cat','Milo','Gatto · 3 anni','newchat'],['@dog','Nina','Cane · 5 anni','ninachat']));add('ninachat','Parliamo di Nina',()=>headMini('dog','Nina','Nuova chat',icon('notice','info','Informazioni','back'))+cover('walk','Cosa hai notato in Nina?','Racconta un momento della vostra giornata.',82)+bubble('Durante la passeggiata si ferma spesso.')+bot('Sceglie sempre gli stessi posti? Raccontami cosa fa quando si ferma.')+(chatText?bubble(esc(chatText)):''),'Esempio di conversazione riferita a Nina.',{write:true});add('newchat','Chiedi a Quokka',()=>headMini('cat','Milo','Nuova chat',icon('notice','info','Informazioni','back'))+'<div style="height:34px"></div>'+A('chat',75)+'<div class="space"></div><h1>Cosa hai notato<br>in Milo?</h1><div class="space"></div>'+intro('Puoi iniziare da una di queste domande.')+rows(['','Perché corre la sera?','','chat'],['','Come posso farlo giocare in casa?','','chat'],['','Dove metto il tiragraffi?','','chat']),'La chat rimane raggiungibile in un tocco dalla Home. Per la prova si apre una conversazione di esempio.',{write:true});
+add('chat','Chat aperta',()=>headMini('cat','Il gioco serale','Milo',icon('chats','more','Archivio','back'))+'<p class="center small quiet">Ieri · 21:15</p>'+bubble('Milo corre per casa appena spengo la luce.')+bot('A che ora giocate di solito? E cosa fa Milo subito prima di iniziare a correre?')+bubble('Ieri abbiamo giocato prima di cena.')+bot('Ti va di annotare cosa succede dopo il gioco? Possiamo ripartire da lì la prossima volta.')+btn('Aggiungi promemoria','newrem','bell','alt')+(chatText?bubble(esc(chatText))+help('Messaggio di esempio · nessun invio') :''),'Testo di esempio. Nessun messaggio raggiunge un modello o un servizio esterno.',{write:true});
+add('notice','Prima della chat',()=>head('Prima della chat')+cover('chat','Chi ti risponde','Quokka usa l’intelligenza artificiale e può sbagliare.',78)+box('Per le urgenze','La chat non gestisce le emergenze e non sostituisce il veterinario.')+row('lock','Informazioni sui dati','Fornitore e trattamento','legal')+sw('acceptchat','Ho letto le indicazioni')+btn('Continua','newchat','go')+help('Anteprima grafica del consenso. Testi dimostrativi.'));
+groupAdd('health','Peso e referti','graph','Misure registrate dal proprietario, storico e documenti.',1);
+add('monitor','Monitoraggio',()=>profile('monitor')+'<div class="block"><div class="spread"><div><div class="small">Ultimo peso</div><div class="metric">4,6 kg</div></div>'+A('scale',65)+'</div>'+chart()+'<div class="spread small"><span>24 nov</span><span>21 dic</span></div></div>'+btn('Registra misura','measure','plus')+row('info','Condizione corporea','Ultima annotazione · 5 su 9','guide')+h('Storico')+rows(['','21 dicembre','','measure','4,6 kg'],['','14 dicembre','','measure','4,5 kg'],['','7 dicembre','','measure','4,4 kg']),'Il peso e la sua storia restano separati dai promemoria. Il grafico usa misure illustrative.');
+add('measure','Registra misura',()=>profile('monitor')+box('4,6 kg','21 dicembre',chart()),'',{overlay:()=>dlg('Registra misura',field('Peso in kg','4.6','number')+field('Data','2026-12-22','date')+h('Condizione corporea')+chips(['1','2','3','4','5','6','7','8','9'],4)+link('Apri la guida','guide')+'<div class="space"></div>'+btn('Salva misura','monitor','yes'))});
+add('guide','Condizione corporea',()=>head('Condizione corporea')+cover('cat','Scala da 1 a 9','Consulta la guida e annota il valore indicato per il tuo animale.',92)+chips(['1','2','3','4','5','6','7','8','9'],4)+box('Valore selezionato','Il numero è un esempio per mostrare il controllo.')+btn('Torna alla misura','measure','back'));
+add('records','Referti',()=>profile('records')+btn('Carica documento','upload','plus')+h('Documenti')+rows(['note','Esami','2 documenti','category'],['note','Visite','1 documento','category'],['note','Vaccinazioni','2 documenti','category'],['note','Altri documenti','1 documento','category'])+h('Profilo sanitario')+row('heart','Condizioni registrate','','conditions'));
+add('category','Categoria referti',()=>head('Esami',icon('upload','plus','Carica'))+intro('Milo · 2 documenti')+rows(['note','Controllo annuale','12 dicembre · PDF','document'],['note','Analisi di laboratorio','3 giugno · PDF','document'])+btn('Carica documento','upload','plus','alt'));
+add('document','Documento',()=>head('Controllo annuale')+cover('med','Controllo annuale','Milo · 12 dicembre · PDF')+box('Anteprima','I documenti reali restano fuori da questa tavola.','', 'warm')+row('note','Categoria','','category','Esami')+btn('Torna ai referti','records','back','alt'));
+add('upload','Carica documento',()=>head('Nuovo documento')+feature('med','Scegli un file','PDF o immagine','!attach','Sfoglia')+field('Titolo','~Es. Controllo annuale')+field('Categoria',['Esami','Visite','Vaccinazioni','Altro'])+field('Data','2026-12-22','date')+field('Note','Aggiungi un dettaglio','area')+btn('Salva documento','records','yes'));
+add('conditions','Condizioni',()=>head('Condizioni')+intro('Annotazioni per Milo')+cover('book','Nessuna voce','Qui puoi raccogliere le condizioni già indicate dal veterinario.',105)+btn('Aggiungi condizione','condition','plus'));
+add('condition','Nuova condizione',()=>form('Nuova condizione','Milo',[['Nome','~Nome della condizione'],['Data','2026-12-22','date'],['Stato',['In corso','Conclusa']],['Note','Note del proprietario','area']],'Salva','conditions'));
+groupAdd('walks','Passeggiate','route','Per il cane, una sequenza dedicata prima, durante e dopo l’uscita.',1);
+add('walks','Uscite di Nina',()=>head('Passeggiate',icon('badges','award','Traguardi'))+feature('dog','Nina','3 uscite questa settimana','dog','Profilo')+btn('Inizia passeggiata','live','play')+h('Questa settimana','dogmonitor','Andamento')+numbers([['6,4 km','Distanza'],['1 h 38','Tempo'],['3','Uscite']])+h('Recenti')+rows(['@walk','Giro al parco','Ieri · 32 min','outing','2,4 km'],['@walk','Lungo il fiume','Domenica · 38 min','outing','2,7 km'],['@walk','In centro','Sabato · 28 min','outing','1,3 km'])+row('award','Traguardi','','badges'));
+function numbers(list){return '<div class="numbers">'+list.map(([n,s])=>'<div><b>'+n+'</b><small>'+s+'</small></div>').join('')+'</div>'}
+const live=()=>head('Con Nina',icon('control','more','Controlli'))+mapview(true,true)+'<div class="center"><h1>00:32:18</h1>'+help(paused?'In pausa':'Passeggiata in corso')+'</div>'+numbers([['2,4 km','Distanza'],['13′ 28″','Passo / km']])+'<div class="flex">'+icon('!attach','camera','Aggiungi foto')+btn(paused?'Riprendi':'Pausa','!pause',paused?'play':'pause','alt')+btn('Termina','control')+'</div>';
+add('live','In cammino',live,'Percorso e cronometro sono esempi fissi. La simulazione non utilizza il GPS.',{tab:-1});
+add('control','Controlli uscita',live,'',{tab:-1,overlay:()=>dlg('Passeggiata con Nina',numbers([['2,4 km','Distanza'],['32 min','Tempo']])+btn('Salva e termina','badge','yes')+btn('Continua','live','play','alt')+btn('Scarta uscita','walks','','soft'))});
+add('outing','Dettaglio uscita',()=>head('Giro al parco',icon('fav','heart','Preferiti'))+intro('Nina · 21 dicembre alle 17:20')+mapview(true)+numbers([['2,4 km','Distanza'],['32 min','Durata'],['13′ 28″','Passo / km']])+h('Ricordi','gallery','Galleria')+photos(['dog','walk'])+btn('Tutte le passeggiate','walks','route','alt'));
+add('dogmonitor','Attività settimanale',()=>head('Attività di Nina')+chips(['Distanza','Durata'])+box('6,4 km','Questa settimana',svg('316 134',316,134,[50,68,31,86,71,55,80,74,60,106,82,92].map((v,i)=>R(i*26.4+3,126-v,16,v,8,i===11?teal:sage)).join(''))+'<div class="spread small"><span>Ottobre</span><span>Dicembre</span></div>')+h('Uscite','walks','Tutte')+row('@walk','Giro al parco','Ieri · 32 min','outing','2,4 km')+row('@scale','Peso e misure','Ultimo aggiornamento · ieri','measure'));
+add('badge','Nuovo traguardo',()=>flow('award','Prima settimana','Hai registrato le passeggiate di Nina questa settimana.','Rivedi l’uscita','outing','',false)+btn('Tutti i traguardi','badges','','alt'));
+add('badges','Traguardi',()=>head('Traguardi')+feature('award','Prima settimana','Nina · 21 dicembre','badge','Apri')+h('Raccolta')+tiles(['walk','Prima uscita','12 dicembre','outing'],['pin','Primi 5 km','15 dicembre','outing'],['pic','Primo scatto','18 dicembre','photo'],['heart','Preferiti','2 passeggiate','fav']));
+add('fav','Preferiti',()=>head('Preferiti')+intro('Scegli quale percorso tenere tra i preferiti.')+rows(['heart','Giro al parco','2,4 km · Ieri','outing'],['heart','Lungo il fiume','2,7 km · Domenica','outing'])+btn('Torna alle uscite','walks','back','alt'));
+groupAdd('discovery','Luoghi ed eventi','pin','Luoghi, guide e contenuti con dati di fantasia.',2);
+const nearby=()=>head('Vicino a me',icon('location','settings','Posizione'))+row('pin','Monza','Entro 5 km','location')+chips(['Tutti','Veterinari','Negozi','Aree cani'])+B('radar',mapview(),'wide','Espandi mappa')+h('Luoghi','radar','Mappa')+rows(['@plant','Area verde','Area cani · 600 m','place'],['@med','Ambulatorio del parco','Veterinario · 1,2 km','place'],['@bag','Bottega della piazza','Negozio · 2,1 km','place'])+h('Servizi')+row('paw','Passeggiata di gruppo','Ogni domenica','service')+btn('Segnala un luogo','report','plus','alt');
+add('near','Vicino a me',nearby,'Località, distanze e attività sono esempi. La schermata mostra una posizione già scelta.');
+const radar=()=>head('Mappa',icon('near','menu','Lista'))+chips(['Tutti','Veterinari','Negozi','Aree cani'])+B('place',mapview(false,true),'wide','Seleziona un luogo')+row('@plant','Area verde','Area cani · 600 m','place')+row('info','Origine dei dati','','sources');
+add('radar','Mappa completa',radar);
+add('place','Luogo sulla mappa',radar,'',{overlay:()=>dlg('Area verde',row('pin','Monza','Area cani · 600 m')+help('Località dimostrativa. La mappa serve a valutare disposizione e controlli.')+btn('Indicazioni','!demo','go')+btn('Segnala un luogo','report','plus','alt'))});
+add('service','Servizio locale',()=>head('Servizio')+feature('walk','Passeggiata di gruppo','Ogni domenica · 10:30','near','Torna alla lista')+mapview()+rows(['pin','Ritrovo','Ingresso del parco','radar'],['user','Organizzatore','Gruppo di esempio'],['mail','Informazioni','info@example.com','!demo']));
+add('report','Segnala un luogo',()=>form('Segnala un luogo','Aiutaci a completare la mappa.',[['Nome','~Nome del luogo'],['Tipo',['Area cani','Negozio','Veterinario']],['Indirizzo','~Via e città'],['Dettagli','Scrivi una nota','area']],'Invia segnalazione','!demo'));
+add('events','Eventi',()=>head('Eventi',icon('submit','plus','Proponi evento'))+chips(['30 giorni','Regione','Tipo'])+feature('cal','Una giornata al parco','27 dic · Monza','event','Dettagli')+h('Gennaio')+rows(['@book','Storie di gatti','9 gennaio · Milano','event'],['@walk','Camminata insieme','10 gennaio · Monza','event'],['@plant','Giardini condivisi','17 gennaio · Como','event'])+btn('Proponi un evento','submit','plus','alt')+help('Eventi illustrativi. Date e luoghi sono fittizi.'));
+add('event','Evento',()=>head('Evento')+cover('cal','Una giornata al parco','Domenica 27 dicembre · Monza')+rows(['clock','Orario','Dalle 10 alle 16'],['pin','Ritrovo','Ingresso principale','radar'])+help('Anteprima di un evento immaginario. Nel prodotto il collegamento porta al sito dell’organizzatore.')+btn('Sito ufficiale','!demo','up'));
+add('submit','Proponi un evento',()=>form('Proponi un evento','Informazioni per la verifica editoriale.',[['Nome','~Titolo dell’evento'],['Luogo','~Comune'],['Data','2027-01-09','date'],['Sito ufficiale','~https://'],['Descrizione','Informazioni utili','area']],'Invia proposta','!demo'));
+add('news','Notizie',()=>head('Notizie')+chips(['Per te','Gatti','Cani','Generali'])+'<div style="background:var(--mint);overflow:hidden;border-radius:22px"><div style="padding:18px 18px 0">'+help('In primo piano · 2 min')+'<h2>Giochi di caccia in casa</h2><div class="space"></div>'+link('Leggi la storia →','article')+'</div>'+scene()+'</div>'+h('Altre letture')+rows(['@walk','A spasso col naso','Cani · 3 min','article'],['@ball','Una pallina, tanti giochi','Gatti · 2 min','article'],['@plant','Un angolo tranquillo','Casa · 4 min','article']));
+add('article','Lettura',()=>head('Notizie',icon('!mark','save','Salva'))+'<div class="block" style="padding:0;overflow:hidden">'+scene()+'</div>'+help('Gatti · Comportamento · 2 min')+'<h1>Giochi di caccia in casa</h1><div class="space"></div><p>Una pallina sparisce dietro il divano. Milo si ferma, abbassa la testa e aspetta che ricompaia.</p>'+h('Da osservare')+'<p>Qual è la parte del gioco che lo incuriosisce di più? L’attesa, il movimento o la cattura?</p><div class="space"></div>'+next('Chiedi a Quokka','newchat')+help('Testo di esempio per valutare la lettura.'),'Esempio di lettura interna. I collegamenti editoriali effettivi possono aprirsi nel browser.',{concept:true});
+const travel=()=>head('In viaggio')+intro('Around the world')+feature('plane','Viaggia con Milo','Scegli itinerario e animale.','country','Scegli il Paese')+rows(['pin','Partenza','Italia','country'],['globe','Destinazione','Francia','country'],['@cat','Chi parte','Milo · Gatto','switch'])+btn('Consulta la guida','travelinfo','book')+help('Sono disponibili solo le destinazioni con una scheda verificata.');
+add('travel','Guida di viaggio',travel);
+add('country','Scegli il Paese',travel,'',{overlay:()=>dlg('Destinazione',field('Cerca','~Nome del Paese')+rows(['globe','Francia','','travel'],['globe','Germania','','travel'],['globe','Italia','','travel'],['globe','Spagna','','travel']))});
+add('travelinfo','Scheda di viaggio',()=>head('Italia → Francia')+feature('cat','Milo','Gatto · Viaggio con il proprietario','travel','Cambia')+h('Prima di partire')+rows(['note','Documenti','Apri la scheda','!demo'],['cal','Tempistiche','Consulta la guida','!demo'],['book','Fonti ufficiali','','sources'])+box('Scheda dimostrativa','La tavola mostra solo la struttura. Nessuna indicazione di viaggio è stata verificata.'));
+groupAdd('gallery','Galleria','pic','Gli SVG sostituiscono le foto private nella tavola.',2);
+function photos(ks){return '<div class="gallery">'+ks.map((k,i)=>B('photo',A(k,116),'photo','Foto '+(i+1))).join('')+'</div>'}
+add('folders','Raccolte',()=>head('Galleria',icon('!attach','plus','Aggiungi'))+feature('pic','Tutti i ricordi','36 foto e 2 video','gallery','Sfoglia')+h('Per animale')+tiles(['cat','Milo','21 foto','gallery'],['dog','Nina','15 foto · 2 video','gallery'])+h('Per momento')+row('@walk','Passeggiate','8 foto','timeline'));
+add('gallery','Foto e video',()=>head('Galleria',icon('!attach','camera','Aggiungi'))+chips([['Griglia','gallery'],['Cronologia','timeline']])+h('Dicembre','folders','Raccolte')+photos(['cat','ball','dog','walk','bowl','cat','pic','plant']));
+add('timeline','Cronologia',()=>head('Cronologia')+chips([['Griglia','gallery'],['Cronologia','timeline']],1)+h('21 dicembre')+photos(['dog','walk'])+h('18 dicembre')+photos(['cat','ball'])+h('12 dicembre')+photos(['bowl','cat']));
+add('photo','Foto singola',()=>head('21 dicembre',icon('!mark','heart','Preferita'))+'<div style="height:395px" class="photo">'+A('dog',240)+'</div>'+row('@dog','Nina','Al parco · 17:20','dog')+row('route','Durante la passeggiata','','outing')+btn('Torna alla galleria','gallery','pic','alt'));
+groupAdd('market','Mercatino','bag','Annunci illustrativi e conversazioni simulate.',2);
+const market=()=>head('Mercatino',icon('marketinfo','info','Informazioni'))+chips([['Annunci','market'],['Mappa','marketmap'],['I miei','mine'],['Chat','inbox']])+field('Cerca','~Cerca un articolo')+tiles(['bowl','Ciotola doppia','8 € · 1,2 km','listing'],['ball','Set di giochi','5 € · 2 km','listing'],['walk','Guinzaglio','12 € · 2,3 km','listing'],['brush','Spazzola','6 € · 4 km','listing'])+btn('Crea annuncio','post','plus');
+add('market','Annunci',market);
+add('listing','Scheda annuncio',()=>head('Annuncio',icon('!mark','heart','Salva'))+'<div class="block center">'+A('bowl',175)+'</div><div class="spread"><h2>Ciotola doppia</h2><h2>8 €</h2></div>'+help('Monza · 1,2 km · Pubblicato ieri')+'<p>Due ciotole con base antiscivolo. Usate poco, disponibili per il ritiro a mano.</p>'+row('user','Elena','Inserzionista di esempio')+btn('Scrivi a Elena','message','chat')+row('info','Regole del mercatino','','marketinfo'));
+add('post','Nuovo annuncio',()=>head('Nuovo annuncio')+row('@pic','Aggiungi foto','Seleziona immagini','!attach')+field('Titolo','~Cosa vuoi vendere?')+field('Prezzo in euro','8','number')+field('Categoria',['Accessori','Giochi','Altro'])+field('Descrizione','Descrivi le condizioni','area')+row('pin','Monza','','location')+btn('Rivedi annuncio','rules','go'));
+add('rules','Verifica annuncio',market,'',{overlay:()=>dlg('Controlla l’articolo',row('@bowl','Ciotola doppia','8 € · Monza')+help('Verifica che la categoria e le condizioni rispettino le regole del mercatino.')+row('info','Leggi le regole','','marketinfo')+btn('Conferma anteprima','mine','yes')+btn('Modifica','post','','alt'))});
+add('mine','I miei annunci',()=>head('I miei annunci')+chips([['Annunci','market'],['Mappa','marketmap'],['I miei','mine'],['Chat','inbox']],2)+feature('bowl','Ciotola doppia','8 € · Attivo','post','Modifica')+row('chat','Messaggi','2 conversazioni','inbox')+btn('Crea annuncio','post','plus'));
+add('marketmap','Mappa annunci',()=>head('Mappa annunci')+chips([['Annunci','market'],['Mappa','marketmap'],['I miei','mine'],['Chat','inbox']],1)+mapview(false,true)+rows(['@bowl','Ciotola doppia','1,2 km','listing','8 €'],['@ball','Set di giochi','2 km','listing','5 €']));
+add('inbox','Messaggi',()=>head('Messaggi')+chips([['Annunci','market'],['Mappa','marketmap'],['I miei','mine'],['Chat','inbox']],3)+h('Recenti')+rows(['@bowl','Elena · Ciotola doppia','Sì, è disponibile.','message','9:23'],['@walk','Andrea · Guinzaglio','Grazie!','message','Ieri']));
+add('message','Chat mercatino',()=>headMini('bowl','Elena','Ciotola doppia · 8 €',icon('listing','info','Annuncio','back'))+help('Oggi · 9:20')+bubble('Ciao! È ancora disponibile?')+box('Elena','Sì, è disponibile.','','warm')+bubble('Grazie! Possiamo vederci domani?'),'La chat tra persone si distingue da quella con Quokka.',{write:true});
+add('marketinfo','Regole mercatino',()=>flow('bag','Il mercatino','Scopri articoli usati, pubblica un annuncio e scrivi alle persone interessate.','Vai agli annunci','market',rows(['user','Accesso','Riservato ai maggiorenni','marketage'],['note','Articoli e condizioni','','legal'],['chat','Messaggi','','inbox'])));
+add('marketage','Accesso mercatino',()=>flow('lock','Mercatino dai 18 anni','La sezione è riservata ai maggiorenni. Puoi continuare a usare le altre funzioni.','Torna alle attività','activity'));
+groupAdd('prefs','Preferenze','settings','Lettura, posizione, autorizzazioni e supporto.',3);
+add('layout','Aspetto e unità',()=>head('Aspetto e unità')+h('Calendario')+help('Settimane visibili in Home')+chips(['1','2','3','4'],1)+help('Primo giorno della settimana')+chips(['Lunedì','Domenica'])+h('Testo della chat')+chips(['Piccolo','Medio','Grande','XL'],2)+bubble('Un esempio di messaggio.')+h('Unità di misura')+chips(['kg e km','lb e mi'])+btn('Salva','settings','yes'));
+add('alerts','Notifiche',()=>head('Notifiche')+feature('cal','Promemoria','Gli orari si impostano in agenda.','agenda','Apri agenda')+sw('notifications','Ricevi notifiche','Promemoria sul dispositivo',true)+h('Foto e video')+sw('camera','Salva nella galleria','Conserva una copia sul telefono')+btn('Salva','settings','yes'));
+add('location','Posizione',()=>head('Posizione')+intro('Scegli da dove partire per trovare i luoghi vicini.')+chips(['Posizione attuale','Casa'],1)+mapview()+row('pin','Casa','Monza · Italia','pickloc')+btn('Cambia località','pickloc','edit')+btn('Usa posizione attuale','!demo','pin','alt')+help('Questa anteprima non accede al GPS.'));
+add('pickloc','Località',()=>head('Scegli località')+field('Città','Monza')+mapview()+rows(['pin','Monza','Lombardia · Italia','location'],['pin','Monza e Brianza','Provincia · Italia','location'])+btn('Conferma','location','yes'));
+add('privacy','Privacy e consensi',()=>head('Privacy e consensi')+h('Documenti')+rows(['note','Termini del servizio','','legal'],['lock','Informativa privacy','','legal'],['chat','Servizi di IA','','notice'])+h('Consensi facoltativi')+sw('stat','Statistiche di utilizzo')+sw('diagnostic','Diagnostica')+sw('marketing','Comunicazioni via email')+btn('Salva preferenze','settings','yes'));
+add('help','Aiuto e informazioni',()=>head('Aiuto')+cover('q','Quokka','Assistenza e informazioni',90)+rows(['book','Come iniziare','','tut1'],['mail','Contattaci','','!demo'],['heart','Valuta Quokka','','!demo'],['globe','Origine dei dati','','sources'],['note','Fonti e licenze','','licenses'],['lock','Informativa privacy','','legal']));
+add('sources','Origine dei dati',()=>head('Origine dei dati')+intro('I luoghi visualizzati sulla mappa possono arrivare da più fonti.')+feature('pin','Vicino a me','Località e servizi','near','Apri la sezione')+rows(['map','OpenStreetMap','Dati cartografici','!demo'],['globe','Overture Maps','Punti di interesse','!demo'],['user','Segnalazioni','Luoghi suggeriti dagli utenti','report'],['book','Fonti e licenze','','licenses']));
+add('licenses','Fonti e licenze',()=>head('Fonti e licenze')+h('Tipografia')+rows(['book','Figtree','SIL Open Font License'],['book','Fraunces','SIL Open Font License'])+h('Mappe')+row('map','Origine dei dati','','sources')+help('La tavola incorpora i font del progetto e le relative licenze. La mappa visibile è uno schema disegnato per il prototipo.'));
+groupAdd('account','Account e piano','user','Esempi dei passaggi riservati, senza credenziali, pagamenti o modifiche ai dati.',3);
+add('account','Il tuo profilo',()=>head('Il tuo profilo')+field('Nome','Rob')+field('Paese',['Italia','Francia','Spagna'])+field('Regione','Lombardia')+btn('Salva modifiche','settings','yes')+h('Account')+rows(['mail','Cambia email','rob@example.com','email'],['lock','Cambia password','','password'],['note','Scarica i miei dati','','export'],['user','Elimina account','','delete']));
+add('email','Cambia email',()=>form('Cambia email','Attuale · rob@example.com',[['Nuovo indirizzo','~esempio@example.com'],['Conferma password','','password']],'Richiedi modifica','!demo'));
+add('password','Cambia password',()=>form('Cambia password','I campi riservati sono bloccati nella tavola.',[['Password attuale','','password'],['Nuova password','','password'],['Ripeti password','','password']],'Aggiorna','!demo'));
+add('export','Scarica i miei dati',()=>flow('book','I tuoi dati','Il riepilogo ti aiuta a capire cosa include la copia dei tuoi dati.','Richiedi copia','!demo',rows(['user','Profilo e animali'],['chat','Conversazioni'],['note','Documenti e promemoria'])));
+add('delete','Elimina account',()=>head('Elimina account')+cover('plant','Prima di procedere','Prima di eliminare l’account puoi scaricare una copia dei tuoi dati.',86)+row('note','Scarica i miei dati','','export')+box('Conferma richiesta','Nella demo questa azione è disattivata.')+btn('Tieni il mio account','account','back','alt')+btn('Elimina account','!demo','','danger'));
+add('restore','Ripristino account',()=>flow('q','Account in eliminazione','Vuoi ripristinare il tuo profilo e ritrovare i tuoi animali?','Ripristina account','home')+btn('Esci','welcome','','alt'));
+add('billing','Abbonamento',()=>head('Abbonamento')+feature('award','Prova gratuita','8 giorni rimasti','trial','Dettagli')+h('Scegli il piano')+chips(['Mensile','Annuale'])+box('Il tuo piano','Il prezzo e le funzioni dipendono dal piano disponibile nel tuo Paese.',row('note','Dettagli del piano','','!demo'),'warm')+btn('Continua','!demo','go')+btn('Ripristina acquisti','!demo','refresh','alt')+help('Anteprima senza prezzi né acquisti.'));
+add('trial','Scadenza prova',()=>dayview(),'',{tab:0,overlay:()=>dlg('8 giorni di prova',feature('award','La tua prova è attiva','Puoi rivedere il piano in qualsiasi momento.','billing','Vedi i piani')+btn('Continua la prova','home','go'))});
+add('paywall','Fine prova',()=>cover('q','La prova è terminata','Consulta le opzioni per continuare a usare Quokka.',78)+btn('Scegli un piano','billing','go')+box('In caso di urgenza','Contatta il veterinario. Quokka non gestisce le emergenze.')+rows(['bag','Mercatino','','market'],['heart','Sposta un animale in Ricordi','','choosemem'],['note','Scarica i miei dati','','export'],['user','Elimina account','','delete'],['exit','Esci','','welcome']),'La gestione dei dati e dei ricordi resta visibile anche a prova conclusa.',{tab:-1});
+groupAdd('auth','Accesso','lock','Ingresso e recupero. Nessuna credenziale viene richiesta dalla demo.',-1);
+add('splash','Avvio',()=>B('language','<div class="center">'+A('q',132)+'<div class="serif" style="font-size:52px;color:white">Quokka</div></div>','wide dark','Inizia').replace('class="wide dark"','class="wide dark" style="height:824px"'),'',{full:true});
+add('language','Lingua',()=>head('Lingua')+intro('In che lingua vuoi usare Quokka?')+['Italiano','English','Français','Deutsch','Español','Português'].map((l,i)=>row('globe',l,'','!lang',i?'':I('yes'))).join('')+btn('Continua','!langgo','go'));
+add('welcome','Benvenuto',()=>'<div style="height:65px"></div>'+cover('q','Quokka','Impara a conoscere il tuo animale, ogni giorno.',140)+'<div class="space"></div>'+btn('Accedi','login','go')+btn('Crea un account','register','plus','alt')+btn('Recupera account','recover','','soft')+btn('Lingua · Italiano','language','globe','soft'));
+add('login','Accedi',()=>head('Accedi')+cover('q','Bentornato','Accedi per ritrovare i tuoi animali.',82)+field('Email','rob@example.com')+field('Password','','password')+sw('remember','Ricordami')+btn('Accedi','home','go')+btn('Hai dimenticato la password?','reset','','alt')+help('Accesso simulato. Non inserire dati personali.'));
+add('register','Crea account',()=>head('Crea account')+field('Nome','Rob')+field('Email','rob@example.com')+field('Password','','password')+field('Paese',['Italia','Francia','Spagna'])+row('lock','Privacy e condizioni','','terms')+btn('Continua','birth','go')+btn('Ho già un account','login','','alt'));
+add('recover','Recupero account',()=>head('Recupera account')+cover('mail' in art?'mail':'book','Ritrova il profilo','Usa l’indirizzo associato al tuo account.',86)+field('Email','rob@example.com')+btn('Continua','restore','go')+row('lock','Recupera password','','reset'));
+add('reset','Recupera password',()=>form('Recupera accesso','Indica l’email per ricevere il collegamento di recupero.',[['Email','rob@example.com']],'Simula apertura link','newpass'));
+add('newpass','Nuova password',()=>form('Nuova password','Il collegamento porta a un modulo dedicato.',[['Nuova password','','password'],['Ripeti password','','password']],'Continua','login'));
+add('birth','Data di nascita',()=>head('Data di nascita')+cover('cal','Quando sei nato?','La data serve a mostrare le funzioni disponibili per la tua età.',90)+field('Data di nascita','1992-06-15','date')+btn('Continua','!age','go'));
+add('under','Consenso genitore',()=>flow('heart','Autorizzazione di un genitore','Per proseguire, consulta le informazioni insieme a un genitore.','Continua','terms',row('note','Leggi le informazioni','','legal')));
+add('closed','Età insufficiente',()=>flow('lock','Quokka dai 14 anni','Questa fascia di età non permette di continuare.','Torna all’accesso','welcome','',false));
+add('terms','Termini e privacy',()=>head('Termini e privacy')+intro('Prendi visione dei documenti prima di continuare.')+rows(['book','Termini del servizio','','legal'],['lock','Informativa privacy','','legal'])+sw('okterms','Accetto i termini del servizio')+sw('okprivacy','Ho letto l’informativa')+btn('Continua','choices','go')+btn('Esci','welcome','','soft')+row('user','Gestisci i tuoi dati','','account'));
+add('legal','Testi informativi',()=>head('Informativa')+intro('Anteprima della pagina di lettura.')+box('Indice','Finalità, dati trattati e contatti.')+h('Come usiamo i dati')+'<p>Quest’area ospita il testo del documento nella lingua scelta. Il contenuto dimostrativo permette di valutare la leggibilità e la gerarchia dei paragrafi.</p>'+h('Le tue scelte')+'<p>Puoi rivedere le preferenze dalla sezione dedicata nelle impostazioni.</p><div class="space"></div>'+btn('Torna indietro','!back','back','alt'));
+add('choices','Scelte facoltative',()=>head('Le tue scelte')+intro('Gestisci le preferenze facoltative. Potrai cambiarle dalle impostazioni.')+sw('marketing','Email e novità')+sw('stat','Statistiche di utilizzo')+sw('diagnostic','Diagnostica')+btn('Conferma','intro','yes')+btn('Solo necessarie','intro','','alt'));
+groupAdd('first','Primi passi','spark','Una funzione alla volta, con un gesto per iniziare.',-1);
+add('intro','Piano iniziale',()=>flow('q','Benvenuto in Quokka','Hai 14 giorni di prova per esplorare le funzioni.','Inizia la prova','tut1',feature('award','Prova gratuita','14 giorni','billing','Vedi piani'),false));
+[['cat','Un profilo per ogni animale','Riunisci i dati e i momenti importanti di chi vive con te.'],['chat','Capisci il tuo animale','Racconta cosa hai osservato e fai una domanda su misura.'],['cal','Ricorda le cose importanti','Organizza gli impegni quotidiani e ritrovali in agenda.']].forEach(([a,t,s],i)=>add('tut'+(i+1),'Guida · '+['Profili','Chat','Agenda'][i],()=>'<div class="spread">'+A('q',48)+link('Salta','firstpet')+'</div><div style="height:54px"></div><div class="block center">'+A(a,157)+'</div><div class="space"></div><h1>'+t+'</h1><div class="space"></div>'+intro(s)+'<div class="flex" style="margin:30px 0">'+[0,1,2].map(j=>svg('22 7',22,7,R(0,0,22,7,3,j===i?teal:mid))).join('')+'</div>'+btn(i===2?'Inizia':'Avanti',i===2?'firstpet':'tut'+(i+2),'go')));
+add('firstpet','Primo animale',()=>flow('cat','Aggiungi il tuo primo animale','Bastano il nome e qualche informazione per cominciare.','Aggiungi animale','newpet','',false)+btn('Più tardi','permission','','alt'));
+add('permission','Permessi notifiche',()=>flow('cal','Vuoi ricevere avvisi?','Scegli quando farti ricordare i momenti importanti.','Attiva le notifiche','empty','',false)+btn('Non ora','empty','','alt'));
+add('empty','Prima Home',()=>root('Oggi')+cover('q','Ciao, Rob','Aggiungi il primo animale per usare la chat e organizzare la sua giornata.')+btn('Aggiungi animale','newpet','plus')+h('Da scoprire')+feature('book','Prime letture','Idee e curiosità sugli animali.','news','Esplora'),'Con zero profili, il calendario vuoto e la chat lasciano posto alla creazione del primo animale.',{tab:0});
+let pinned=new Set(),timer=0,stashed='',previous='',showTips=false,lastNav='';
+const padded=n=>String(n).padStart(2,'0');
+function phone(s,mini=false){
+let data=s.content();
+return '<div class="phone" '+(mini?'inert':'')+'>'+(s.full?data:clock+'<div class="viewport" '+(mini?'':'tabindex="0"')+'><div class="page">'+data+'</div></div>'+(s.write?composer(s.id!=='message'):'')+(s.tab>=0?nav(s.tab):''))+(s.overlay?s.overlay():'')+'</div>'}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>t.classList.add('hide'),2500)}
+const toolbar=(cmd,ico,label,cls='')=>B(':'+cmd,I(ico,19),'tool '+cls,label);
+const idx=s=>padded(db.indexOf(s)+1);
+function topbar(){
+const sim=mode==='sim';
+$('#top').innerHTML=toolbar('menu','menu','Indice','mob')+B(':start',A('q',37)+'Quokka','identity brand','Torna alla tavola')+'<span class="label quiet noSmall">Atlante mobile</span><div class="grow"></div><div class="segment">'+B(':board',I('grid',17)+'Tavola',sim?'':'on')+B(':sim',I('phone',17)+'Simula',sim?'on':'')+'</div><div class="divider"></div><div class="tools">'+(sim?toolbar('prev','left','Schermata precedente')+B(':pin',I('save',18,pinned.has(current)),'tool '+(pinned.has(current)?'on':''),'Preferita')+toolbar('next','right','Schermata successiva'):toolbar('out','minus','Riduci')+B(':fit','Adatta','tool desk')+toolbar('in','plus','Ingrandisci'))+'</div>'+toolbar('help','info','Guida alla tavola','desk');
+}
+function index(rebuild=true){
+const sidebar=$('#side');
+if(rebuild)sidebar.innerHTML='<label class="search">'+I('search',17)+'<input id="search" type="search" placeholder="Cerca schermate" aria-label="Cerca schermate" value="'+esc(query)+'"></label><div class="scroll" id="list"></div><div class="footer"><b>Francesco · c2d0f20</b><br>Studio UI · Dicembre 2026<br>Dati simulati · Nessun invio</div>';
+const opt=(id,i,t,count)=>B(':g-'+id,I(i,18)+t+'<span class="num">'+count+'</span>',(mode==='sim'?get(current).group.id:section)===id?'on':'');
+$('#list').innerHTML=opt('all','grid','Tutte',db.length)+opt('saved','save','Preferite',pinned.size)+'<div class="label">Sezioni</div>'+groups.map(g=>opt(g.id,g.icon,g.name,db.filter(s=>s.group===g).length)).join('')+'<div class="label">Progetto</div>'+B(':help',I('info',17)+'Guida alla tavola')+B(':reset',I('refresh',17)+'Ripristina demo');
+}
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const filtered=()=>db.filter(s=>(section==='all'||(section==='saved'&&pinned.has(s.id))||s.group.id===section)&&clean(s.name+' '+s.group.name+' '+idx(s)).includes(clean(query)));
+function card(s){
+let fav=pinned.has(s.id);
+return '<article class="preview"><div class="cap"><span>'+idx(s)+'</span>'+s.name+B(':fav-'+s.id,I('save',16,fav),'pin '+(fav?'on':''),'Preferita · '+s.name)+'</div><div class="frame" role="button" aria-label="Apri '+s.name+'" tabindex="0" data-open="'+s.id+'">'+phone(s,true)+'</div></article>'}
+function board(keep=0){
+const all=filtered();
+let display=section==='saved'||query?[{name:query?'Risultati':'Preferite',desc:all.length+' schermate',id:'found'}]:groups;
+const contents=display.map(g=>{const sub=g.id==='found'?all:all.filter(s=>s.group===g);return !sub.length?'':'<section class="section"><div class="intro"><h2>'+g.name+'</h2><small>'+g.desc+'</small></div><div class="grid">'+sub.map(card).join('')+'</div></section>'}).join('');
+$('#main').innerHTML='<div class="pad">'+(contents||'<div class="tips"><h2>'+(query?'Nessun risultato':'Affianca le tue preferite')+'</h2><p>'+(query?'Prova un’altra parola.':'Seleziona il segnalibro sopra una schermata, poi torna qui per confrontare le proposte.')+'</p>'+btn('Tutte le schermate',':g-all','grid')+'</div>')+'</div>';
+layout();$('#main').scrollTop=keep;
+}
+function layout(){
+const width=$('#main').clientWidth;
+if(mode==='board'){
+let pad=$('.pad');if(!pad)return;
+let n=width<570?2:width<830?2:width<1100?3:width<1610?4:5;
+let cols=Math.min(8,Math.max(1,n-zoom));if(width<540)cols=Math.min(cols,3);
+pad.style.setProperty('--cols',cols);
+const f=$('.frame');if(f){const scale=f.getBoundingClientRect().width/390;$$('.frame .phone').forEach(el=>el.style.transform='scale('+scale+')')}
+}else{
+let stage=$('.stage');if(!stage)return;
+let scale=Math.min((width-(width>680?315:0))/390,($('#main').clientHeight-(width>680?42:0))/824,1.1);
+if(width<=680)scale=Math.min(1.09,width/390,Math.max(.70,($('#main').clientHeight-3)/824));
+stage.style.width=390*scale+'px';stage.style.height=824*scale+'px';stage.firstElementChild.style.transform='scale('+scale+')';
+}}
+function simulate(scroll=0){
+const s=get(current),p=phone(s);
+const related=Array.from(new Set(Array.from(p.matchAll(/data-to="([^"]+)"/g),v=>v[1]).filter(x=>get(x)&&x!==s.id&&!['home','pets','settings','activity'].includes(x))));
+$('#main').innerHTML='<div class="sim"><div class="stage">'+p+'</div><aside class="meta"><div class="label">'+idx(s)+' / '+db.length+' · '+s.group.name+'</div><h2>'+s.name+'</h2>'+(s.concept?'<span class="tag">Proposta nuova</span>':'')+'<p>'+(s.note||s.group.desc)+'</p><div class="spread simnav">'+B(':prev',I('left',16)+'Prima','tool')+B(':next','Dopo'+I('right',16),'tool')+'</div><div class="label">Collegamenti</div>'+related.slice(0,7).map(id=>B(id,get(id).name+I('go',16),'linebtn')).join('')+B(':g-'+s.group.id,'Sezione completa'+I('grid',17),'linebtn')+B(':board','Torna alla tavola'+I('back',17),'linebtn')+'<p class="small"><span class="kbd">←</span> <span class="kbd">→</span> Sfoglia &nbsp; <span class="kbd">Esc</span> Tavola</p></aside></div>';
+layout();$('#main').scrollTop=0;let v=$('.stage .viewport');if(v)v.scrollTop=scroll;
+let active=$('.stage .tabs .on');if(active&&active.offsetLeft+active.offsetWidth>349)active.parentNode.scrollLeft=active.offsetLeft-140;
+}
+function view(id,push=true){
+if(!get(id))return;
+if(mode==='board'){savedPos=$('#main').scrollTop;trail=[]}else if(push&&id!==current){trail.push(current)}
+current=id;mode='sim';document.body.classList.add('simMode');$('#side').classList.remove('visible');topbar();index(false);simulate();
+}
+function toBoard(sec,keep=false){
+if(sec){section=sec;query='';$('#search').value=''}
+mode='board';document.body.classList.remove('simMode');$('#side').classList.remove('visible');topbar();index(false);board(keep?savedPos:0)
+}
+function step(n){let a=filtered();if(!a.some(s=>s.id===current)||a.length<=1)a=db;let k=a.findIndex(s=>s.id===current);trail=[];view(a[(k+n+a.length)%a.length].id,false)}
+function back(){let p=trail.pop();if(p)view(p,false);else toBoard(null,true)}
+function togglePin(id){if(pinned.has(id))pinned.delete(id);else pinned.add(id);index(false);if(mode==='sim')topbar();else if(section==='saved')board($('#main').scrollTop);else{let b=$('[data-to=":fav-'+id+'"]');b.classList.toggle('on',pinned.has(id));b.innerHTML=I('save',16,pinned.has(id))}}
+function guidance(){
+let d=document.createElement('dialog');d.className='tips';d.style.cssText='max-width:min(620px,94vw);max-height:88dvh;border:1px solid var(--line);color:var(--ink);padding:26px';d.innerHTML='<div class="spread"><h2>Esplora la proposta</h2>'+icon(':close','x','Chiudi','back')+'</div><p><b>'+db.length+' viste in '+groups.length+' sezioni.</b> Il riferimento è l’app mobile di Francesco, revisione c2d0f20. Sono incluse le pagine principali e secondarie e una selezione di stati e finestre di dialogo. Varianti identiche sono accorpate.</p><p><b>Tavola.</b> Prova le viste 05 e 06 per confrontare due varianti della Home. Cerca per titolo o numero, regola la dimensione con + e − e usa il segnalibro per creare un confronto durante la sessione.</p><p><b>Simula.</b> Apri una schermata e prova pulsanti e schede. Puoi scorrere dentro il telefono. Le frecce della tastiera passano alla vista precedente o successiva. Esc torna alla tavola.</p><p><b>Direzione visiva.</b> Carta, salvia e petrolio della palette chiara. Fraunces per i titoli, Figtree per azioni e numeri. Gli SVG spiegano la funzione. Gli anelli contano solo impegni completati.</p><p><b>Prova questi percorsi</b></p>'+B('home','Home → selettore → Nina → calendario'+I('go',16),'linebtn')+B('pets','Animali → Milo → Monitoraggio → misura'+I('go',16),'linebtn')+B('activity','Attività → Vicino a me → mappa'+I('go',16),'linebtn')+'<p class="small quiet">Mockup di interfaccia. Alcuni controlli mostrano soltanto uno stato di esempio. Nessun dato viene inviato o conservato dopo la chiusura. Testi legali, luoghi, prezzi, dati sanitari e contenuti sono dimostrativi. Le schermate di errore, i permessi di sistema, le varianti linguistiche e il tema scuro non sono riprodotti in modo esaustivo.</p>';document.body.appendChild(d);d.showModal();d.onclose=()=>d.remove()
+}
+function run(id,el){
+const d=$('dialog');if(d)d.close();
+if(id.startsWith(':')){let x=id.slice(1);
+if(x==='close')return;if(x==='help')return guidance();if(x==='menu')return $('#side').classList.toggle('visible');
+if(x.startsWith('fav-'))return togglePin(x.slice(4));if(x==='pin')return togglePin(current);
+if(x==='start')return toBoard('all');if(x.startsWith('g-'))return toBoard(x.slice(2));if(x==='board')return toBoard(null,mode==='sim');if(x==='sim')return view(mode==='sim'?current:filtered()[0]?.id||'home');
+if(x==='prev'||x==='next')return step(x==='prev'?-1:1);
+if(x==='reset'){marked=paused=false;finished={};activeRem='reminder';pet='Milo';day=22;chatText=added='';chosen='cat';coat=0;tog={};zoom=0;current='home';toBoard('all');return toast('Demo ripristinata')}
+if(['fit','in','out'].includes(x)){zoom=x==='fit'?0:Math.min(4,Math.max(-3,zoom+(x==='in'?1:-1)));layout();return}
+}
+if(id==='complete')activeRem=current==='brush'?'brush':'reminder';if(get(id))return view(id);
+if(!id.startsWith('!'))return;
+let cmd=id.slice(1);
+if(cmd==='back')return back();
+if(cmd==='chip'){let sib=el.parentElement;sib.querySelectorAll('button').forEach(k=>k.classList.toggle('on',k===el));if(current==='layout'&&['Piccolo','Medio','Grande','XL'].includes(el.textContent))$('.stage .chat').style.fontSize=({'Piccolo':14,'Medio':16,'Grande':18,'XL':21})[el.textContent]+'px';return}
+if(cmd.startsWith('toggle-')){const k=cmd.slice(7);tog[k]=el.getAttribute('aria-checked')!=='true';el.setAttribute('aria-checked',String(tog[k]));return}
+if(cmd.startsWith('day-')){day=Number(cmd.slice(4));if(!['home','agenda'].includes(current))return view('agenda');return simulate()}
+if(['all','milo','nina'].includes(cmd)){pet=({all:'Tutti',milo:'Milo',nina:'Nina'})[cmd];day=22;return view('home')}
+if(cmd==='check'||cmd==='checkBrush'){activeRem=cmd==='check'?'reminder':'brush';return view('complete')}
+if(cmd==='done'){finished[day+activeRem]=true;return view('home')}
+if(cmd==='later'){view('agenda');return toast('Rinvio simulato · nessuna notifica')}
+if(cmd==='remSave'){added=$$('.stage .field input')[0]?.value||'Nuovo promemoria';view('agenda');return toast('Promemoria nella demo')}
+if(cmd==='pause'){paused=!paused;return simulate()}
+if(['cat','dog','bunny'].includes(cmd)){chosen=cmd;return simulate()}
+if(cmd.startsWith('coat')){coat=+cmd.slice(-1);return simulate()}
+if(cmd==='avatar'){view('profile');return toast('Ritratto selezionato nella prova')}
+if(cmd==='lang'){el.parentElement.querySelectorAll('.row .end').forEach(x=>x.innerHTML='');el.querySelector('.end').innerHTML=I('yes');return}
+if(cmd==='langgo')return view(trail.at(-1)==='settings'?'settings':'welcome');
+if(cmd==='age'){let dob=$('.stage input').value;return view(dob>'2012-12-22'?'closed':dob>'2008-12-22'?'under':'terms')}
+if(cmd==='send'||cmd==='sendLocal'){let input=$('.stage .composer input');if(!input?.value.trim())return toast('Scrivi un messaggio di prova');if(cmd==='send'){chatText=input.value;view(current==='ninachat'?'ninachat':'chat')}else{$('.stage .page').insertAdjacentHTML('beforeend',bubble(esc(input.value)));input.value=''}let sc=$('.stage .viewport');sc.scrollTop=sc.scrollHeight;return toast('Simulazione · nessun invio')}
+if(cmd==='mark'){el.classList.toggle('tone');return toast(el.classList.contains('tone')?'Salvato nella vista corrente':'Rimosso dalla vista')}
+if(cmd==='saved'){back();return toast('Modifica simulata')}
+toast(cmd==='attach'?'Anteprima · nessun file viene acquisito':'Solo anteprima · nessuna operazione reale')
+}
+document.addEventListener('click',e=>{let frame=e.target.closest('[data-open]');if(frame)return view(frame.dataset.open);let el=e.target.closest('[data-to]');if(el)return run(el.dataset.to,el);if(!e.target.closest('.side'))$('#side').classList.remove('visible')});
+document.addEventListener('input',e=>{if(e.target.id!=='search')return;query=e.target.value;section='all';mode='board';document.body.classList.remove('simMode');index(false);topbar();board()});
+document.addEventListener('keydown',e=>{if($('dialog'))return;if(e.key==='Escape'){if($('#side').classList.contains('visible'))$('#side').classList.remove('visible');else if(mode==='sim')toBoard(null,true);else if(query)toBoard('all');return}if(e.target.matches('input,textarea,select')){if(e.key==='Enter'&&e.target.closest('.composer'))e.target.parentElement.lastElementChild.click();else if(e.key==='Enter'&&e.target.id==='search'&&filtered().length)view(filtered()[0].id);return}
+if(e.key==='Enter'&&e.target.dataset.open)view(e.target.dataset.open);if(mode==='sim'&&e.key==='ArrowRight')step(1);if(mode==='sim'&&e.key==='ArrowLeft')step(-1);
+if(e.key==='/'&&!e.ctrlKey){e.preventDefault();$('#side').classList.add('visible');$('#search').focus()}});
+window.addEventListener('resize',layout);
+topbar();index();board();document.fonts.ready.then(layout);
+</script></body></html>

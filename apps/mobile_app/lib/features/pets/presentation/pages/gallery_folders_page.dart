@@ -64,7 +64,7 @@ class _GalleryFoldersPageState extends State<GalleryFoldersPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.petsMediaGalleryTitle, showBack: true),
       body: SafeArea(
         top: false,
@@ -144,8 +144,7 @@ class _FolderCard extends StatelessWidget {
   final Future<Map<String, PetMediaCounts>> counts;
   final void Function(PetProfile pet, {bool adding}) onOpen;
 
-  static const _coverHeight = 132.0;
-  static const _faceSize = 40.0;
+  static const _coverHeight = 92.0;
 
   @override
   Widget build(BuildContext context) {
@@ -173,48 +172,24 @@ class _FolderCard extends StatelessWidget {
 
   Widget _folder(BuildContext context, String? caption) {
     final scale = appScaleOf(context);
-    final side = petRingAvatarExtent(context, _faceSize) + 2 * _faceEdge;
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       onTap: () => onOpen(pet),
       padding: EdgeInsets.zero,
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(height: _coverHeight * scale, child: _cover()),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  _hasFace(pet) ? side / 2 + AppSpacing.xs : AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: _texts(
-                  caption == null ? null : Text(caption, style: AppTextStyles.caption),
-                ),
-              ),
-            ],
-          ),
-          if (_hasFace(pet))
-            Positioned(
-              left: AppSpacing.md,
-              top: _coverHeight * scale - side / 2,
-              child: Container(
-                padding: const EdgeInsets.all(_faceEdge),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
-                  shape: BoxShape.circle,
-                ),
-                child: PetRingAvatar(pet: pet, size: _faceSize),
-              ),
+          SizedBox(height: _coverHeight * scale, child: _cover()),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: _texts(
+              caption == null ? null : Text(caption, style: AppTextStyles.caption),
             ),
+          ),
         ],
       ),
     );
   }
-
-  static const _faceEdge = 3.0;
 
   Widget _cover() {
     final figure = ColoredBox(
@@ -222,15 +197,16 @@ class _FolderCard extends StatelessWidget {
       child: Center(child: PetRingAvatar(pet: pet.copyWith(clearPhoto: true), size: 72)),
     );
     if (pet.photoBytes case final bytes?) {
-      return PetPhoto(key: ObjectKey(bytes), bytes: bytes, side: _coverHeight, fallback: figure);
+      return ColoredBox(color: AppColors.mediaThumbnailBacking,
+        child: PetPhoto(key: ObjectKey(bytes), bytes: bytes, side: _coverHeight, fallback: figure));
     }
     if (pet.photoPath case final path?) {
-      return StoredPetPhoto(
+      return ColoredBox(color: AppColors.mediaThumbnailBacking, child: StoredPetPhoto(
         key: ValueKey(path),
         path: path,
         side: _coverHeight,
         fallback: figure,
-      );
+      ));
     }
     return figure;
   }

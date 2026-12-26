@@ -40,22 +40,26 @@ class LayoutSettings {
     this.weeksShown = 2,
     this.weekStartDay = WeekStartDay.monday,
     this.chatTextSize = ChatTextSize.large,
+    this.illustratedHome = false,
   });
 
   /// How many weeks the Home agenda's week-strip shows at once, 1-4.
   final int weeksShown;
   final WeekStartDay weekStartDay;
   final ChatTextSize chatTextSize;
+  final bool illustratedHome;
 
   LayoutSettings copyWith({
     int? weeksShown,
     WeekStartDay? weekStartDay,
     ChatTextSize? chatTextSize,
+    bool? illustratedHome,
   }) {
     return LayoutSettings(
       weeksShown: weeksShown ?? this.weeksShown,
       weekStartDay: weekStartDay ?? this.weekStartDay,
       chatTextSize: chatTextSize ?? this.chatTextSize,
+      illustratedHome: illustratedHome ?? this.illustratedHome,
     );
   }
 }
@@ -93,6 +97,7 @@ class LayoutSettingsStore extends ChangeNotifier {
         weekStartDay:
             payload['week_start'] == 'sunday' ? WeekStartDay.sunday : WeekStartDay.monday,
         chatTextSize: ChatTextSize.fromName(payload['chat_text_size'] as String?),
+        illustratedHome: payload['illustrated_home'] == true,
       );
       notifyListeners();
     } catch (_) {
@@ -112,6 +117,7 @@ class LayoutSettingsStore extends ChangeNotifier {
           'weeks_shown': settings.weeksShown,
           'week_start': settings.weekStartDay == WeekStartDay.sunday ? 'sunday' : 'monday',
           'chat_text_size': settings.chatTextSize.name,
+          'illustrated_home': settings.illustratedHome,
         }),
       );
     } catch (_) {

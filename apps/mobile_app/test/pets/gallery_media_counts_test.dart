@@ -178,7 +178,8 @@ void main() {
       expect(find.text(samplePets.first.name), findsOneWidget);
       // No backend here: nothing to count but the face.
       expect(find.text('1 foto'), findsOneWidget);
-      expect(find.byType(StoredPetPhoto), findsNWidgets(2), reason: 'the cover and the face');
+      expect(find.byType(StoredPetPhoto), findsOneWidget, reason: 'one real cover, no duplicate face');
+      expect(tester.widget<StoredPetPhoto>(find.byType(StoredPetPhoto)).path, 'owner/pet/face.jpg');
 
       await tester.tap(find.text(samplePets.first.name));
       await tester.pump();

@@ -4,14 +4,15 @@ import '../tokens/app_colors.dart';
 
 /// Original atlas portraits, rendered as vector paths at any density.
 class CanvasPortrait extends StatelessWidget {
-  const CanvasPortrait({super.key, required this.figure, required this.size});
+  const CanvasPortrait({super.key, required this.figure, required this.size,this.portraitTone});
   final AnimalFigure figure;
   final double size;
+  final Color? portraitTone;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension:size,
-    child:CustomPaint(painter:_Portrait(figure, AppColors.primary,
+    child:CustomPaint(painter:_Portrait(figure, portraitTone ?? AppColors.primary,
       AppColors.secondary, AppColors.secondaryMid, AppColors.surface, AppColors.text)),
   );
 }

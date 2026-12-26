@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "There are photos from this day. If you like, they are here.",
   "notificationsChannelMemoriesName": "Memories",
   "notificationsChannelMemoriesDescription": "A thought on the special days of the animals in Memories, only if you chose it.",
+  "petsMediaGridView": "Grid",
+  "petsMediaTimelineView": "Timeline",
   "petsMediaGalleryTitle": "Gallery",
   "petsMediaFoldersLoading": "Loading folders…",
   "petsMediaFoldersEmpty": "Add a pet to create their photo folder.",
@@ -2776,6 +2778,7 @@
   "remindersViewCalendar": "Calendar",
   "remindersNothingThisDay": "No activity on this day.",
   "remindersTodayCapitalized": "Today",
+  "remindersPreviousDays": "Previous days",
   "remindersEditTitle": "Edit reminder",
   "remindersEditSubtitle": "Update the type, date and notes.",
   "remindersDosePickerHelp": "Dose time",
@@ -2885,6 +2888,8 @@
   "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Large",
   "settingsTextSizeExtraLarge": "Extra large",
+  "settingsLocationSearchCity": "Search city",
+  "settingsLocationChooseTitle": "Choose location",
   "settingsLocationPickerTitle": "Choose on the map",
   "settingsLocationPickerHint": "Move the map until the marker is at the correct point, then confirm.",
   "settingsLocationPickerConfirm": "Confirm this point",
@@ -3313,6 +3318,8 @@
   "settingsAccountExportSubtitle": "All your data in one file",
   "accountExportTitle": "Download my data",
   "accountExportIntro": "Get a file with all the data of your account: profile, pets, medical record, chats, reminders, walks, consents and listings. It includes links to your files (photos, attachments), valid for 15 minutes.",
+  "accountExportOverview": "Receive a copy of your account data.",
+  "accountExportFileLinks": "Links to photos and attachments are valid for 15 minutes.",
   "accountExportSensitive": "The file may contain sensitive data about you and your pets: keep it safe and don't share it.",
   "accountExportButton": "Download my data",
   "accountExportWorking": "Preparing your data…",
@@ -4270,6 +4277,11 @@
     }
   },
   "remindersDoneTooltip": "Mark as done",
+  "remindersCalendarWeek": "Week",
+  "remindersCalendarMonth": "Month",
+  "remindersPreviousWeek": "Previous week",
+  "remindersNextWeek": "Next week",
+  "remindersUpcomingDays": "Next few days",
   "remindersPreviousMonth": "Previous month",
   "remindersNextMonth": "Next month",
   "remindersDayActivities": "{count, plural, =1{1 reminder} other{{count} reminders}}",
@@ -4653,5 +4665,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "canvasTasksLeft": "{count, plural, =0{All done} one{1 to do} other{{count} to do}}",
+  "@canvasTasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "canvasAgenda": "Coming up",
+  "canvasExploreMap": "Explore the map",
+  "canvasNewsForYou": "Reads for you",
+  "canvasMarket": "Marketplace",
+  "canvasUsedItems": "Pre-owned items",
+  "canvasShortcuts": "Shortcuts",
+  "canvasOpenProfile": "Open profile",
+  "canvasYourPlan": "Your plan",
+  "canvasManage": "Manage",
+  "canvasPreferences": "Preferences",
+  "canvasLoginSubtitle": "Sign in to find your pets."
+,
+  "canvasDiscover": "Discover"
+,
+  "canvasIdentity": "Identity",
+  "canvasHealth": "Health",
+  "canvasAlertSummary": "Reminders and alerts",
+  "canvasAppearance": "Appearance and units",
+  "canvasAppearanceSummary": "Calendar, chat, measurements",
+  "canvasLocation": "Location",
+  "canvasPrivacy": "Privacy and consent",
+  "canvasHelp": "Help and information",
+  "canvasHomeVariant": "Home style",
+  "canvasHomeEssential": "Essential",
+  "canvasHomeIllustrated": "Illustrated",
+  "canvasPortraitTitle": "Portrait",
+  "canvasReadOriginal": "Read at the original source",
+  "canvasTypography": "Typography",
+  "marketplaceSearchNearby": "Search nearby listings",
+  "marketplaceSearchClear": "Clear search",
+  "walksStatPace": "Average pace",
+  "monitoringActivityPeriodTotal": "Period total",
+  "eventsDetails": "Details",
+  "eventsDetailTitle": "Event",
+  "eventsOfficialSource": "Official website",
+  "petsDetailChatRecent": "Recent",
+  "walksBadgeCollection": "Collection",
+  "petsDetailWalksOpen": "Go to walks"
 }

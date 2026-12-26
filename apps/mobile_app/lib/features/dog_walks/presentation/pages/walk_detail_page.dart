@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -6,8 +7,10 @@ import 'package:latlong2/latlong.dart' as latlong;
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/data/pet_photo_repository.dart';
 import '../../../pets/presentation/pages/pet_gallery_page.dart';
@@ -103,6 +106,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
     final pauseCount = segments.isEmpty ? 0 : segments.length - 1;
     final markers = computeWalkRouteMarkers(walk.route, isFinished: true);
     final pet = PetDemoStore.instance.byId(walk.petId);
+    final pace = walkPace(walk.distanceMeters, walk.durationSeconds ?? walkActiveDurationSeconds(walk));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -111,26 +115,40 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
         badge: pet == null ? null : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: _WalkDetailMap(
-                segments: segments,
-                markers: markers,
-                pins: _pins,
-                photosById: _photosById,
-                onOpenPhoto: _openPhoto,
-              ),
-            ),
-            Padding(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth - 2 * AppSpacing.page;
+            final mapHeight = math.min(
+              (constraints.maxHeight * 0.44).clamp(180.0, 340.0).toDouble(),
+              (width * 0.62).clamp(180.0, 340.0).toDouble(),
+            );
+            final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+            final columns = scale > 1.5 ? 1 : (width >= 640 ? 4 : width >= 320 && scale <= 1.2 ? 3 : 2);
+            final statWidth = (width - (columns - 1) * AppSpacing.sm) / columns;
+            return ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
-              child: Column(
-                children: [
-                  Text(walkDateLabel(walk.startedAt), style: AppTextStyles.caption),
-                  const SizedBox(height: AppSpacing.md),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
+              children: [
+                Text(formatAppDate(walk.startedAt, 'd MMM y · HH:mm'), style: AppTextStyles.bodySmall),
+                const SizedBox(height: AppSpacing.md),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.large),
+                  child: SizedBox(
+                    height: mapHeight,
+                    child: _WalkDetailMap(
+                      segments: segments,
+                      markers: markers,
+                      pins: _pins,
+                      photosById: _photosById,
+                      onOpenPhoto: _openPhoto,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final stat in [
                       _StatColumn(
                         label: context.l10n.walksStatDistance,
                         value: walkDistanceLabel(walk.distanceMeters),
@@ -139,6 +157,9 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                         label: context.l10n.walksStatDuration,
                         value: walkDurationLabel(walk.durationSeconds),
                       ),
+                      if (pace != null)
+                        _StatColumn(key: const ValueKey('walk-average-pace'),
+                          label: '${context.l10n.walksStatPace} · ${pace.$2}', value: pace.$1),
                       if (pauseCount > 0)
                         _StatColumn(
                           label: context.l10n.walksStatPauses(pauseCount),
@@ -146,12 +167,34 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                         ),
                       if (_pins.isNotEmpty)
                         _StatColumn(label: context.l10n.walksStatPhotos, value: '${_pins.length}'),
+                    ])
+                      SizedBox(width: statWidth, child: stat),
+                  ],
+                ),
+                if (_pins.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(context.l10n.walksStatPhotos, style: AppTextStyles.heading),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final pin in _pins)
+                        if (_photosById[pin.photoId] case final photo?)
+                          SizedBox(
+                            key: ValueKey('walk-photo-preview-${pin.photoId}'),
+                            width: statWidth,
+                            child: _WalkPhotoPreview(
+                              photo: photo,
+                              onTap: () => _openPhoto(pin),
+                            ),
+                          ),
                     ],
                   ),
                 ],
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -159,21 +202,78 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
 }
 
 class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value});
+  const _StatColumn({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(value, style: AppTextStyles.heading),
-        const SizedBox(height: 2),
-        Text(label, style: AppTextStyles.caption),
-      ],
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadii.large),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: AppTextStyles.heading),
+          const SizedBox(height: AppSpacing.xs),
+          Text(label, style: AppTextStyles.caption),
+        ],
+      ),
     );
   }
+}
+
+/// The same owner-authorized photos as the map pins, with a second reachable
+/// entry point that does not require tapping small markers on a map.
+class _WalkPhotoPreview extends StatefulWidget {
+  const _WalkPhotoPreview({required this.photo, required this.onTap});
+  final PetPhotoEntry photo;
+  final VoidCallback onTap;
+
+  @override
+  State<_WalkPhotoPreview> createState() => _WalkPhotoPreviewState();
+}
+
+class _WalkPhotoPreviewState extends State<_WalkPhotoPreview> {
+  late Future<Uint8List?> _thumbnail =
+      PetPhotoRepository().loadThumbnail(widget.photo.storagePath);
+
+  @override
+  void didUpdateWidget(covariant _WalkPhotoPreview oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photo.storagePath != widget.photo.storagePath) {
+      _thumbnail = PetPhotoRepository().loadThumbnail(widget.photo.storagePath);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: context.l10n.petsDetailGalleryTooltip,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadii.large),
+          child: Material(
+            color: AppColors.mediaDetailBacking,
+            child: InkWell(
+              onTap: widget.onTap,
+              child: AspectRatio(
+                aspectRatio: 1.4,
+                child: FutureBuilder<Uint8List?>(
+                  future: _thumbnail,
+                  builder: (context, snapshot) => snapshot.data == null
+                      ? Icon(Icons.photo_outlined, color: AppColors.map.text)
+                      : Image.memory(snapshot.data!, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _WalkDetailMap extends StatelessWidget {
@@ -281,7 +381,7 @@ class _WalkPhotoPinMarkerState extends State<WalkPhotoPinMarker> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.surfaceElevated,
+                color: AppColors.mediaDetailBacking,
                 border: Border.all(color: AppColors.onMedia, width: 3),
                 boxShadow: const [BoxShadow(color: AppColors.scrimSoft, blurRadius: 4)],
               ),
@@ -291,7 +391,7 @@ class _WalkPhotoPinMarkerState extends State<WalkPhotoPinMarker> {
                 builder: (context, snapshot) {
                   final bytes = snapshot.data;
                   if (bytes == null) {
-                    return Icon(Icons.photo_camera_rounded, size: 20, color: AppColors.mutedText);
+                    return Icon(Icons.photo_camera_rounded, size: 20, color: AppColors.map.text);
                   }
                   return Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 120);
                 },

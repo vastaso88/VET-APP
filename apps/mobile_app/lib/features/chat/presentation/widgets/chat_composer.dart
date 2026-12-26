@@ -79,6 +79,7 @@ class ChatComposer extends StatefulWidget {
 class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderStateMixin {
   late final TextEditingController _controller = widget.controller ?? TextEditingController();
   final FocusNode _focusNode = FocusNode();
+  final GlobalKey _inputKey = GlobalKey();
 
   /// Drives the pulsing dot and stop button while listening (build 28: it
   /// was not clear the microphone was listening).
@@ -221,52 +222,8 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
         _voiceState == _VoiceState.idle;
     final isEditing = widget.editingText != null;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: AppColors.borderStrong),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowSoft,
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_pendingImageBytes != null) ...[
-            _PendingAttachmentChip(
-              imageBytes: _pendingImageBytes!,
-              isUploading: _uploadingAttachment,
-              onRemove: _removeAttachment,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (isEditing) ...[
-            _EditingBanner(onCancel: _cancelEditing),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (_voiceState == _VoiceState.listening) ...[
-            _ListeningBanner(
-              pulse: _pulse,
-              elapsedSeconds: _elapsedSeconds,
-              onTap: _toggleDictation,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ] else if (_voiceState == _VoiceState.transcribing) ...[
-            const _TranscribingBanner(),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          ConstrainedBox(
+    final field = ConstrainedBox(
+            key: _inputKey,
             constraints: const BoxConstraints(minHeight: 44),
             child: ListenableBuilder(
               listenable: LayoutSettingsStore.instance,
@@ -299,24 +256,31 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                 ),
               ),
             ),
-          ),
-          if (_atLimit) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.chatInputLimitReached(chatMaxMessageLength),
-              style: TextStyle(color: AppColors.danger, fontSize: 14),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              _ComposerIconButton(
+          );
+    final add = _ComposerIconButton(
                 icon: Icons.add_rounded,
                 tooltip: context.l10n.chatAddPhotoTooltip,
                 // An edited message keeps its original photo.
                 onPressed: _uploadingAttachment || isEditing ? null : _pickAndUploadImage,
-              ),
-              const Spacer(),
+              );
+    final send = IconButton.filled(
+                tooltip: context.l10n.chatSendTooltip,
+                onPressed: canSend ? () => _sendMessage(_controller.text) : null,
+                icon: const Icon(Icons.arrow_upward_rounded, size: 18),
+                style: IconButton.styleFrom(
+                  fixedSize: const Size(40, 40),
+                  minimumSize: const Size(40, 40),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
+                  backgroundColor: canSend ? AppColors.primary : AppColors.border,
+                  disabledBackgroundColor: AppColors.border,
+                  foregroundColor: AppColors.onPrimary,
+                  // Beige on beige was all but invisible (X05).
+                  disabledForegroundColor: AppColors.secondaryText,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              );
+    final voice = <Widget>[
               if (_voiceState == _VoiceState.transcribing)
                 const Padding(
                   padding: EdgeInsets.all(9),
@@ -342,30 +306,84 @@ class _ChatComposerState extends State<ChatComposer> with SingleTickerProviderSt
                     onPressed: _toggleDictation,
                   ),
                 ),
-              const SizedBox(width: AppSpacing.xs),
-              // 40 px visible, 48 px to touch (padded tap target).
-              IconButton.filled(
-                tooltip: context.l10n.chatSendTooltip,
-                onPressed: canSend ? () => _sendMessage(_controller.text) : null,
-                icon: const Icon(Icons.arrow_upward_rounded, size: 18),
-                style: IconButton.styleFrom(
-                  fixedSize: const Size(40, 40),
-                  minimumSize: const Size(40, 40),
-                  tapTargetSize: MaterialTapTargetSize.padded,
-                  visualDensity: VisualDensity.standard,
-                  backgroundColor: canSend ? AppColors.primary : AppColors.border,
-                  disabledBackgroundColor: AppColors.border,
-                  foregroundColor: AppColors.onPrimary,
-                  // Beige on beige was all but invisible (X05).
-                  disabledForegroundColor: AppColors.secondaryText,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+    ];
+    // Keep the text field's controller/focus and every action. At ordinary
+    // widths the composer shares one row; at large type or with the microphone
+    // on a narrow device, the input gets its own full-width row.
+    return ListenableBuilder(
+      listenable: LayoutSettingsStore.instance,
+      builder: (context, _) => LayoutBuilder(builder: (context, box) {
+      final textSize = MediaQuery.textScalerOf(context).scale(
+        15 * LayoutSettingsStore.instance.settings.chatTextSize.scale,
+      );
+      final compact = textSize <= 20 && box.maxWidth >= (_dictationAvailable ? 390 : 300);
+      return Container(
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs)
+            : const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(23),
+          border: Border.all(color: AppColors.borderStrong),
+          boxShadow: [
+            BoxShadow(color: AppColors.shadowSoft, blurRadius: 18, offset: const Offset(0, 8)),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+          if (_pendingImageBytes != null) ...[
+            _PendingAttachmentChip(
+              imageBytes: _pendingImageBytes!,
+              isUploading: _uploadingAttachment,
+              onRemove: _removeAttachment,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (isEditing) ...[
+            _EditingBanner(onCancel: _cancelEditing),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (_voiceState == _VoiceState.listening) ...[
+            _ListeningBanner(
+              pulse: _pulse,
+              elapsedSeconds: _elapsedSeconds,
+              onTap: _toggleDictation,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ] else if (_voiceState == _VoiceState.transcribing) ...[
+            const _TranscribingBanner(),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (compact)
+            Row(
+              key: const ValueKey('chat-composer-compact'),
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                add,
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(child: field),
+                ...voice,
+                const SizedBox(width: AppSpacing.xs),
+                send,
+              ],
+            )
+          else ...[
+            field,
+            const SizedBox(height: AppSpacing.sm),
+            Row(key: const ValueKey('chat-composer-stacked'), children: [add, const Spacer(), ...voice, const SizedBox(width: AppSpacing.xs), send]),
+          ],
+          if (_atLimit) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              context.l10n.chatInputLimitReached(chatMaxMessageLength),
+              style: TextStyle(color: AppColors.danger, fontSize: 14),
+            ),
+          ],
+          ],
+        ),
+      );
+    }));
   }
 
   void _sendMessage(String value) {

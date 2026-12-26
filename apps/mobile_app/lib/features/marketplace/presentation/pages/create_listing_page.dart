@@ -642,9 +642,12 @@ class _PhotosSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.l10n.marketplacePhotosTitle(photos.length, maxListingPhotos),
-          style: AppTextStyles.bodySmall,
+        Semantics(
+          header: true,
+          child: Text(
+            context.l10n.marketplacePhotosTitle(photos.length, maxListingPhotos),
+            style: AppTextStyles.title,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         if (photos.isNotEmpty || processing)
@@ -675,11 +678,12 @@ class _PhotosSection extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      top: 2,
-                      right: 2,
-                      child: InkWell(
-                        onTap: () => onRemove(index),
-                        child: const CircleAvatar(
+                      top: 0,
+                      right: 0,
+                      child: IconButton(
+                        tooltip: context.l10n.chatRemovePhotoTooltip,
+                        onPressed: () => onRemove(index),
+                        icon: const CircleAvatar(
                           radius: 12,
                           backgroundColor: AppColors.scrim,
                           child: Icon(Icons.close, size: 14, color: AppColors.onMedia),
@@ -692,21 +696,56 @@ class _PhotosSection extends StatelessWidget {
             ),
           ),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            OutlinedButton.icon(
-              onPressed: full || processing ? null : onAddFromCamera,
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(context.l10n.marketplaceTakePhoto),
-            ),
-            OutlinedButton.icon(
-              onPressed: full || processing ? null : onAddFromGallery,
-              icon: const Icon(Icons.photo_library_outlined),
-              label: Text(context.l10n.marketplaceFromGallery),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final labels = [
+              context.l10n.marketplaceTakePhoto,
+              context.l10n.marketplaceFromGallery,
+            ];
+            final available = (constraints.maxWidth - AppSpacing.sm) / 2;
+            final compact = constraints.maxWidth >= 320 &&
+                labels.every((label) {
+                  final painter = TextPainter(
+                    text: TextSpan(text: label, style: Theme.of(context).textTheme.labelLarge),
+                    textDirection: Directionality.of(context),
+                    textScaler: MediaQuery.textScalerOf(context),
+                    maxLines: 1,
+                  )..layout();
+                  final fits = painter.width + 58 <= available;
+                  painter.dispose();
+                  return fits;
+                });
+            final style = compact
+                ? OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  )
+                : null;
+            final buttons = [
+              OutlinedButton.icon(
+                onPressed: full || processing ? null : onAddFromCamera,
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(labels[0]),
+                style: style,
+              ),
+              OutlinedButton.icon(
+                onPressed: full || processing ? null : onAddFromGallery,
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(labels[1]),
+                style: style,
+              ),
+            ];
+            return compact
+                ? Row(children: [
+                    Expanded(child: buttons[0]),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: buttons[1]),
+                  ])
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [buttons[0], const SizedBox(height: AppSpacing.sm), buttons[1]],
+                  );
+          },
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(

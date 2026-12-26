@@ -4,6 +4,7 @@ behaviour at the orchestrator and chat-service level."""
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 
 import pytest
 from llm_fakes import RecordingLLMClient
@@ -98,6 +99,10 @@ def _exhausted_budget(owner_id: str = "owner-1") -> LlmBudget:
         budgets={"main": 10_000_000},
         default_budget=10_000_000,
         user_daily_limit=1,
+        # Keep the quota fixture away from the real runner's midnight.
+        # The production formatter legitimately says "a few minutes" when
+        # fewer than three minutes remain; this test asserts the numeric case.
+        clock=lambda: datetime(2026, 12, 20, 12, tzinfo=UTC),
     )
     budget.admit(owner_id=owner_id, models=["main"], exempt=False, user_daily_limit=1)
     return budget

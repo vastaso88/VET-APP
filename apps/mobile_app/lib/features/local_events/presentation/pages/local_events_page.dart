@@ -422,8 +422,15 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(title: context.l10n.localEventsTitle),
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(
+        title: context.l10n.localEventsTitle,
+        actions: [IconButton(
+          tooltip: context.l10n.localEventsOpenSettings,
+          onPressed: _openSettings,
+          icon: const Icon(Icons.settings_outlined),
+        )],
+      ),
       body: SafeArea(
         child: FutureBuilder<_LocalEventsViewData?>(
           future: _dataFuture,
@@ -535,6 +542,12 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           AppSpacing.xxxl,
         ),
         children: [
+          _LocationSummary(
+            preference: LocationPreferenceStore.instance.preference,
+            radius: radiusLabel,
+            onTap: _openSettings,
+          ),
+          const SizedBox(height: AppSpacing.sm),
           _RadiusSelector(
             options: _radiusOptionsKm,
             selected: _radiusKm,
@@ -672,6 +685,43 @@ class _RadarEntry {
   final double distanceMeters;
   final String? addressLabel;
   final String? typeLabel;
+}
+
+/// A city-level summary only: never expose the actual saved home address or
+/// precise coordinates on the radar screen. Location consent remains in the
+/// existing flow before this card can be rendered.
+class _LocationSummary extends StatelessWidget {
+  const _LocationSummary({
+    required this.preference,
+    required this.radius,
+    required this.onTap,
+  });
+
+  final UserLocationPreference preference;
+  final String radius;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final home = preference.mode == LocationMode.homeResidence;
+    final city = home ? preference.homeCity?.trim() : null;
+    final label = city != null && city.isNotEmpty
+        ? city
+        : home
+            ? context.l10n.settingsLocationHomeTitle
+            : context.l10n.settingsLocationCurrentTitle;
+    return Material(
+      color: AppColors.secondarySoft,
+      borderRadius: BorderRadius.circular(AppRadii.large),
+      child: ListTile(
+        onTap: onTap,
+        leading: ExcludeSemantics(child: Icon(Icons.location_on_outlined, color: AppColors.primary)),
+        title: Text(label, style: AppTextStyles.title),
+        subtitle: Text(radius, style: AppTextStyles.bodySmall),
+        trailing: const Icon(Icons.chevron_right_rounded),
+      ),
+    );
+  }
 }
 
 class _RadiusSelector extends StatelessWidget {
@@ -835,7 +885,7 @@ class _MapPreview extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadii.xl),
       child: AspectRatio(
-        aspectRatio: 16 / 10,
+        aspectRatio: 1.9,
         child: Stack(
           children: [
             RadarMap(center: center, radiusKm: radiusKm, items: items),

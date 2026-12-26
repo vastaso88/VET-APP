@@ -106,9 +106,29 @@ class _MarketplaceAgeGateState extends State<MarketplaceAgeGate> {
           case AgeBand.minor:
             return AccountPageScaffold(
               title: l10n.ageMarketplaceTitle,
-              child: Text(
-                l10n.ageMarketplaceBody,
-                style: AppTextStyles.body.copyWith(color: AppColors.text),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.xxl),
+                  Center(child: ExcludeSemantics(child: Container(
+                    width: 96, height: 96,
+                    decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(32)),
+                    child: Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 48),
+                  ))),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    l10n.ageMarketplaceBody,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.body.copyWith(color: AppColors.text),
+                  ),
+                  if (Navigator.of(context).canPop()) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(l10n.commonBack),
+                    ),
+                  ],
+                ],
               ),
             );
           case AgeBand.underMinimum:

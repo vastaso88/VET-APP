@@ -85,6 +85,13 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
+      - name: Render original Canvas in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/canvas-browser" playwright@1.51.1
+          if ! command -v google-chrome && ! command -v chromium; then
+            "$RUNNER_TEMP/canvas-browser/node_modules/.bin/playwright" install chromium
+          fi
+          node test/visual_reference/compare_canvas.mjs
       - name: Capture actual Canvas screens (light and dark)
         run: |
           sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
@@ -93,23 +100,106 @@ jobs:
           flutter test test/home/home_dashboard_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
             --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
             --plain-name 'capture real Canvas pages at 390x824 in light and dark'
+      - name: Capture secondary Roberto pages without distribution
+        id: secondary_roberto
+        if: always()
+        continue-on-error: true
+        run: |
+          sed '/\/\/ francesco-only$/d' test/visual_reference/secondary_capture.dart.txt > test/home/secondary_visual_capture_test.dart
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          timeout --signal=TERM --kill-after=20s 360s flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light --dart-define=MAP_TILE_CACHE=off \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
+      - name: Capture priority Roberto pages in dark theme without distribution
+        id: secondary_roberto_dark
+        if: always()
+        continue-on-error: true
+        run: |
+          sed '/\/\/ francesco-only$/d' test/visual_reference/secondary_capture.dart.txt > test/home/secondary_visual_capture_test.dart
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          timeout --signal=TERM --kill-after=20s 180s flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=light --dart-define=QUOKKA_VISUAL_SECONDARY_DARK=true --dart-define=MAP_TILE_CACHE=off \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
+      - name: Checkout Francesco read-only visual baseline
+        if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: '93bb5222898d814693ab02e8107c30eea2c060db'
+          path: francesco-baseline
+          persist-credentials: false
+      - name: Capture actual Francesco Flutter screens (light)
+        if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        working-directory: francesco-baseline/apps/mobile_app
+        run: |
+          cp "$GITHUB_WORKSPACE/apps/mobile_app/test/visual_reference/francesco_capture.dart.txt" test/home/francesco_visual_capture_test.dart
+          flutter pub get
+          flutter gen-l10n
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          test -f "$material_font"
+          flutter test test/home/francesco_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_CAPTURE=true \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font" \
+            --plain-name 'capture Francesco real pages at 390x824'
+          cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
+      - name: Capture secondary Francesco pages without distribution
+        id: secondary_francesco
+        if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        continue-on-error: true
+        working-directory: francesco-baseline/apps/mobile_app
+        run: |
+          sed '/\/\/ roberto-only$/d' "$GITHUB_WORKSPACE/apps/mobile_app/test/visual_reference/secondary_capture.dart.txt" > test/home/secondary_visual_capture_test.dart
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          material_font="$(find "$sdk/bin/cache" -name MaterialIcons-Regular.otf -print -quit)"
+          set +e
+          timeout --signal=TERM --kill-after=20s 360s flutter test test/home/secondary_visual_capture_test.dart --dart-define=QUOKKA_VISUAL_PREFIX=francesco --dart-define=MAP_TILE_CACHE=off \
+            --dart-define="QUOKKA_VISUAL_MATERIAL_FONT=$material_font"
+          result=$?
+          cp build/canvas-qa/francesco-*.png "$GITHUB_WORKSPACE/apps/mobile_app/build/canvas-qa/"
+          exit "$result"
+      - name: Assemble standalone comparison with column switches
+        if: always()
+        run: node test/visual_reference/compare_canvas.mjs --compare
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: quokka-canvas-visual-${{ github.sha }}
-          path: apps/mobile_app/build/canvas-qa/*.png
+          path: apps/mobile_app/build/canvas-qa/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: quokka-confronto-html-${{ github.sha }}
+          path: apps/mobile_app/build/canvas-qa/Quokka_confronto_3_colonne.html
           if-no-files-found: error
           retention-days: 7
       - name: Visual QA transport for Roberto review
-        if: github.event_name == 'pull_request' && github.base_ref == 'roberto'
+        if: always() && github.event_name == 'pull_request' && github.base_ref == 'roberto'
         # Only synthetic widget captures, never customer data or secrets. The
         # archive remains the canonical QA artifact; log chunks allow reviewers
         # without an artifact-download session to inspect exactly those PNGs.
         run: |
-          for png in build/canvas-qa/*.png; do
+          for png in build/canvas-qa/{reference,light,francesco}-{home,activities,pets,profile,settings,login,data,agenda,register,news,layout,alerts,privacy,location,help,measure}.png; do
+            [ -f "$png" ] || continue
             echo "::group::Canvas PNG $(basename "$png")"
             base64 "$png"
             echo "::endgroup::"
           done
+
+      # Continue long enough to upload diagnostic images, but do not report
+      # the visual job green when either actual secondary capture suite failed.
+      - name: Require successful secondary capture tests
+        if: always()
+        env:
+          ROBERTO_CAPTURE: ${{ steps.secondary_roberto.outcome }}
+          ROBERTO_DARK_CAPTURE: ${{ steps.secondary_roberto_dark.outcome }}
+          FRANCESCO_CAPTURE: ${{ steps.secondary_francesco.outcome }}
+        run: |
+          test "$ROBERTO_CAPTURE" = success
+          test "$ROBERTO_DARK_CAPTURE" = success
+          if [ "$FRANCESCO_CAPTURE" != skipped ]; then
+            test "$FRANCESCO_CAPTURE" = success
+          fi
 
   quality:
     runs-on: ubuntu-latest

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -10,6 +11,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/pill_row.dart';
 import '../../../dog_walks/data/walk_home_widget.dart';
+import '../../../monitoring/domain/weight_measurement.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
@@ -74,8 +76,8 @@ class _PetsListPageState extends State<PetsListPage> {
           tooltip: context.l10n.petsListEmptyOnlyMemoriesAction,
           onPressed: () => _openCreate(context),
           icon: const Icon(Icons.add_rounded),
-          color: AppColors.onPrimary,
-          style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+          color: AppColors.primary,
+          style: IconButton.styleFrom(backgroundColor: AppColors.secondarySoft, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
         ),
       ],
       body: _PetsListContent(
@@ -144,7 +146,7 @@ class _PetsListContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        PillRow(
+        if (PetDemoStore.instance.list().length > 2 || selectedSpecies != 'Tutti') PillRow(
           children: [
             _SpeciesChip(
               label: localizedSpeciesLabel('Tutti'),
@@ -164,7 +166,7 @@ class _PetsListContent extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: 8),
         Expanded(
           child: pets.isEmpty
               ? Column(
@@ -175,17 +177,23 @@ class _PetsListContent extends StatelessWidget {
                   ],
                 )
               : ListView.separated(
-                  itemCount: pets.length + (memorialCount > 0 ? 1 : 0),
+                  itemCount: pets.length + 1,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     if (index == pets.length) {
                       return Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xl),
-                        child: MemoriesListRow(count: memorialCount, onTap: onOpenMemories),
+                        child: Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                          Text(context.l10n.canvasShortcuts,style:AppTextStyles.heading),
+                          const SizedBox(height:8),
+                          if(pets.any(supportsWeightMonitoring)) _Shortcut(art:CanvasArt.scale,title:context.l10n.monitoringAddMeasurement,subtitle:pets.firstWhere(supportsWeightMonitoring).name,onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDetailPage(pet:pets.firstWhere(supportsWeightMonitoring),initialTab:3)))),
+                          if(pets.any((p)=>isDogSpecies(p.species))) _Shortcut(art:CanvasArt.walk,title:context.l10n.petsDetailTabWalks,subtitle:pets.firstWhere((p)=>isDogSpecies(p.species)).name,onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDetailPage(pet:pets.firstWhere((p)=>isDogSpecies(p.species)),initialTab:supportsWeightMonitoring(pets.firstWhere((p)=>isDogSpecies(p.species)))?4:3)))),
+                          if(memorialCount>0) MemoriesListRow(count:memorialCount,onTap:onOpenMemories),
+                        ]),
                       );
                     }
                     final pet = pets[index];
-                    return _PetRow(pet: pet, onTap: () => onOpenPet(pet));
+                    return _PetRow(pet: pet, warm: index.isOdd, onTap: () => onOpenPet(pet));
                   },
                 ),
         ),
@@ -283,30 +291,31 @@ class MemoriesListRow extends StatelessWidget {
 }
 
 class _PetRow extends StatelessWidget {
-  const _PetRow({required this.pet, required this.onTap});
+  const _PetRow({required this.pet, required this.onTap, required this.warm});
 
   final PetProfile pet;
   final VoidCallback onTap;
+  final bool warm;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.secondarySoft,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: BorderSide(color: AppColors.borderStrong)),
+      color: warm ? AppColors.background : AppColors.secondarySoft,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('canvas-pet-card-${pet.id}'),
         onTap: onTap,
         child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(pet.name, style: AppTextStyles.heading),
+            Text(pet.name, style: AppTextStyles.body.copyWith(fontSize:18,fontWeight:FontWeight.w700,color:AppColors.text)),
             const SizedBox(height: 4),
-            Text('${pet.speciesDisplayLabel} · ${pet.breedLabel}', style: AppTextStyles.bodySmall),
+            Text(petHeaderSubtitle(pet,canvas:true), style: AppTextStyles.bodySmall),
             const SizedBox(height: 10),
-            Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
+            Row(children:[Flexible(child:Text(context.l10n.canvasOpenProfile,style:AppTextStyles.bodySmall.copyWith(color:AppColors.primary,fontWeight:FontWeight.w700))),const SizedBox(width:6),Icon(Icons.arrow_forward_rounded, color: AppColors.primary,size:17)]),
           ])),
           const SizedBox(width: 12),
-          PetRingAvatar(pet: pet, size: 88),
+          PetRingAvatar(pet: pet, size: 98, showRing:false),
         ])),
       ),
     );
@@ -336,9 +345,8 @@ class _SpeciesChip extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : AppColors.surface,
+              color: selected ? AppColors.primary : AppColors.secondarySoft,
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
             ),
             child: Text(
               label,
@@ -351,4 +359,21 @@ class _SpeciesChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({required this.art,required this.title,required this.subtitle,required this.onTap});
+  final CanvasArt art;
+  final String title,subtitle;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context)=>Material(color:Colors.transparent,
+    child:InkWell(onTap:onTap,child:Container(
+      padding:const EdgeInsets.symmetric(vertical:12),
+      decoration:BoxDecoration(border:Border(bottom:BorderSide(color:AppColors.border))),
+      child:Row(children:[CanvasArtwork(art,size:44),const SizedBox(width:15),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(title,style:AppTextStyles.body.copyWith(fontWeight:FontWeight.w700,color:AppColors.text)),
+          Text(subtitle,style:AppTextStyles.bodySmall),
+        ])),Icon(Icons.chevron_right_rounded,color:AppColors.primary,size:19)]))));
 }

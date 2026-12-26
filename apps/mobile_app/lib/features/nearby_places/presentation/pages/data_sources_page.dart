@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../data/radar_places_repository.dart';
@@ -33,7 +34,7 @@ class _DataSourcesPageState extends State<DataSourcesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.placesSourcesTitle),
       body: SafeArea(
         child: FutureBuilder<RadarSourcesInfo>(
@@ -46,6 +47,7 @@ class _DataSourcesPageState extends State<DataSourcesPage> {
             final imported = {for (final source in info.sources) source.source: source};
             final contact = info.supportContactEmail;
             return ListView(
+              key: const ValueKey('radar-source-list'),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.page,
                 0,
@@ -87,10 +89,25 @@ class _SourceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final imported = this.imported;
     return AppCard(
+      canvasStyle: CanvasCardStyle.paper,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(info.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          Row(
+            children: [
+              ExcludeSemantics(child: Container(
+                width: 40, height: 40,
+                decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
+                child: Icon(
+                  info.source == 'openstreetmap_overpass' ? Icons.map_outlined :
+                      info.source == 'overture' ? Icons.public_rounded : Icons.location_city_rounded,
+                  color: AppColors.primary, size: 22,
+                ),
+              )),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Semantics(header: true, child: Text(info.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)))),
+            ],
+          ),
           const SizedBox(height: AppSpacing.xs),
           Text(info.description, style: AppTextStyles.bodySmall),
           const SizedBox(height: AppSpacing.sm),
@@ -105,7 +122,11 @@ class _SourceCard extends StatelessWidget {
               style: AppTextStyles.caption,
             ),
           TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(48, 48),
+              alignment: AlignmentDirectional.centerStart,
+            ),
             onPressed: () => launchUrl(Uri.parse(info.url), webOnlyWindowName: '_blank'),
             child: Text(context.l10n.placesSourceLicenseLink),
           ),

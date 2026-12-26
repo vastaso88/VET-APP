@@ -108,7 +108,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
     final l10n = context.l10n;
     final category = widget.category;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: category.tileLabel(l10n)),
       floatingActionButton: _readOnly
           ? null
@@ -229,6 +229,7 @@ class _EntryRow extends StatelessWidget {
         : null;
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.row,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
@@ -263,42 +264,32 @@ class _EntryRow extends StatelessWidget {
               children: [
                 Text(
                   record.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.text,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption,
-                ),
+                Text(subtitle, style: AppTextStyles.caption),
+                if (suggestion != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondarySoft,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    ),
+                    child: Text(
+                      l10n.medSuggestPill(suggestion.singularLabel(l10n)),
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          if (suggestion != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 3,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.secondarySoft,
-                borderRadius: BorderRadius.circular(AppRadii.pill),
-              ),
-              child: Text(
-                l10n.medSuggestPill(suggestion.singularLabel(l10n)),
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
           const SizedBox(width: AppSpacing.xs),
           Icon(
             Icons.chevron_right_rounded,

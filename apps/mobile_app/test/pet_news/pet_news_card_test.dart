@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/widgets/pet_news_card.dart';
+import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart';
 
 void main() {
-  testWidgets('a story says it opens outside the app and shows three lines of title',
+  testWidgets('a story opens the native summary and retains the original source',
       (tester) async {
     final handle = tester.ensureSemantics();
     const title = 'Esempio: il gatto anziano che cambia abitudini e come accompagnarlo in casa';
@@ -27,10 +30,75 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.open_in_new_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
     expect(tester.widget<Text>(find.text(title)).maxLines, 3);
     expect(tester.getSemantics(find.text(title)), isSemantics(isLink: true));
+    await tester.tap(find.text(title));
+    await tester.pumpAndSettle();
+    expect(find.byType(PetNewsArticlePage), findsOneWidget);
+    expect(find.text('Fonte di esempio'), findsOneWidget);
+    expect(find.byIcon(Icons.open_in_new), findsOneWidget);
     expect(tester.takeException(), isNull);
     handle.dispose();
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('article remains scrollable at 320px and 2x text, dark=$dark',
+        (tester) async {
+      AppColors.use(dark ? AppPalette.dark : AppPalette.light);
+      addTearDown(() => AppColors.use(AppPalette.light));
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const headline = 'Esempio: buongiorno agli animali e alle loro famiglie, '
+          'una notizia dal titolo molto lungo';
+      final item = PetNewsItem(
+        species: 'Gatto',
+        title: headline,
+        extract: 'Fonte autorizzata',
+        sourceUrl: 'javascript:alert(1)',
+        publishedAt: DateTime(2026, 12, 20),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: PetNewsArticlePage(item: item),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(PetNewsArticlePage), findsOneWidget);
+      expect(find.text('Fonte autorizzata'), findsOneWidget);
+      final headlineFinder = find.text(headline);
+      final articleScrollable = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ).first;
+      if (headlineFinder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(headlineFinder, 120,
+            scrollable: articleScrollable);
+      }
+      await tester.ensureVisible(headlineFinder);
+      await tester.pumpAndSettle();
+      expect(headlineFinder, findsOneWidget);
+      // A read-only Text is not required to be a pointer hit target. Verify
+      // its actual geometry in the scroll viewport and that it is not truncated.
+      final headlineRect = tester.getRect(headlineFinder);
+      final viewportRect = tester.getRect(find.byType(ListView));
+      expect(headlineRect.overlaps(viewportRect), isTrue);
+      expect(headlineRect.left, greaterThanOrEqualTo(viewportRect.left));
+      expect(headlineRect.right, lessThanOrEqualTo(viewportRect.right));
+      expect(tester.widget<Text>(headlineFinder).maxLines, isNull);
+      expect(tester.state<ScrollableState>(articleScrollable).position.maxScrollExtent,
+          greaterThan(0));
+      expect(find.byIcon(Icons.open_in_new), findsNothing,
+          reason: 'unsafe URL must not be offered as a navigation action');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
 }

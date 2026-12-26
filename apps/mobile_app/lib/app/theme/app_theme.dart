@@ -9,7 +9,7 @@ import 'slide_page_transitions_builder.dart';
 
 /// The edge of every field, whatever its state.
 OutlineInputBorder _fieldBorder(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadii.medium),
+      borderRadius: BorderRadius.circular(15),
       borderSide: BorderSide(color: color, width: width),
     );
 
@@ -87,8 +87,8 @@ class AppTheme {
       useMaterial3: true,
       brightness: p.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: p.background,
-      canvasColor: p.background,
+      scaffoldBackgroundColor: p.brightness == Brightness.dark ? p.background : p.surface,
+      canvasColor: p.surface,
       dividerColor: p.border,
       // Flutter shrinks the touch area of chips and icon buttons on desktop platforms,
       // and the web app on a computer counts as one: always 48 px to touch, whatever
@@ -102,14 +102,14 @@ class AppTheme {
     final mainButton = FilledButton.styleFrom(
       backgroundColor: p.primary,
       foregroundColor: p.onPrimary,
-      minimumSize: const Size.fromHeight(52),
+      minimumSize: const Size.fromHeight(53),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xl,
         vertical: AppSpacing.md,
       ),
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.large),
+        borderRadius: BorderRadius.circular(17),
       ),
       textStyle: AppTextStyles.button,
     );
@@ -179,7 +179,7 @@ class AppTheme {
         hoverElevation: 0,
         highlightElevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.large),
+          borderRadius: BorderRadius.circular(17),
         ),
         extendedTextStyle: AppTextStyles.button,
       ),
@@ -188,9 +188,9 @@ class AppTheme {
           minimumSize: const Size.fromHeight(52),
           foregroundColor: p.primary,
           side: BorderSide(color: p.borderStrong),
-          backgroundColor: p.surfaceElevated,
+          backgroundColor: p.primarySoft,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.large),
+            borderRadius: BorderRadius.circular(17),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,

@@ -12,6 +12,7 @@ import 'package:latlong2/latlong.dart' as latlong;
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
@@ -348,13 +349,20 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
           builder: (context, _) {
             final walk = _controller.walk;
             final activeSeconds = walk != null ? walkActiveDurationSeconds(walk) : null;
+            final pace = walk == null ? null : walkPace(walk.distanceMeters, activeSeconds!);
+            final prominentTimer = MediaQuery.sizeOf(context).height >= 650 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 18;
             final showSpinner = _loadingInitialPosition && (walk == null || walk.route.isEmpty);
             return Column(
               children: [
                 Expanded(
                   child: showSpinner
                       ? const Center(child: PetLoader())
-                      : Stack(
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadii.large),
+                            child: Stack(
                           children: [
                             _WalkMap(
                               walk: walk,
@@ -408,6 +416,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                               right: AppSpacing.md,
                               child: FloatingActionButton.small(
                                 heroTag: 'center-on-me',
+                                tooltip: context.l10n.settingsLocationCurrentTitle,
                                 onPressed: _currentPosition == null ? null : _centerOnMe,
                                 backgroundColor: AppColors.surface,
                                 foregroundColor: AppColors.primary,
@@ -416,6 +425,8 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                               ),
                             ),
                           ],
+                            ),
+                          ),
                         ),
                 ),
                 Padding(
@@ -423,19 +434,38 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                   child: Column(
                     children: [
                       if (walk != null)
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _StatColumn(
+                        if (prominentTimer) ...[
+                          _StatColumn(
+                            label: context.l10n.walksStatDuration,
+                            value: walkElapsedLabel(activeSeconds!),
+                            prominent: true,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Row(children: [
+                            Expanded(child: _StatColumn(
                               label: context.l10n.walksStatDistance,
                               value: walkDistanceLabel(walk.distanceMeters),
-                            ),
-                            _StatColumn(
-                              label: context.l10n.walksStatDuration,
-                              value: walkElapsedLabel(activeSeconds!),
-                            ),
-                          ],
-                        ),
+                            )),
+                            if (pace != null)
+                              Expanded(child: _StatColumn(
+                                key: const ValueKey('live-average-pace'),
+                                label: '${context.l10n.walksStatPace} · ${pace.$2}',
+                                value: pace.$1,
+                              )),
+                          ]),
+                        ] else
+                          Row(
+                            children: [
+                              Expanded(child: _StatColumn(
+                                label: context.l10n.walksStatDistance,
+                                value: walkDistanceLabel(walk.distanceMeters),
+                              )),
+                              Expanded(child: _StatColumn(
+                                label: context.l10n.walksStatDuration,
+                                value: walkElapsedLabel(activeSeconds!),
+                              )),
+                            ],
+                          ),
                       if (_locationError != null) ...[
                         const SizedBox(height: AppSpacing.md),
                         Text(
@@ -510,18 +540,21 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
 }
 
 class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value});
+  const _StatColumn({super.key, required this.label, required this.value, this.prominent = false});
 
   final String label;
   final String value;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: AppTextStyles.heading),
+        Text(value, textAlign: TextAlign.center, style: prominent
+            ? AppTextStyles.heading.copyWith(fontSize: 36, fontFeatures: const [FontFeature.tabularFigures()])
+            : AppTextStyles.heading),
         const SizedBox(height: 2),
-        Text(label, style: AppTextStyles.caption),
+        Text(label, textAlign: TextAlign.center, style: AppTextStyles.caption),
       ],
     );
   }
@@ -655,9 +688,24 @@ class _WalkMap extends StatelessWidget {
       center = _defaultFallbackCenter;
     }
 
+    final routePoints = [
+      for (final point in route)
+        latlong.LatLng(point.coordinates.latitude, point.coordinates.longitude),
+    ];
+    // When reopening an existing walk, start with the actual route in view.
+    // The map's centre-on-me action still returns to the current GPS fix;
+    // subsequent tracking does not force the camera to refit.
+    final initialFit = routePoints.length > 1 &&
+            routePoints.any((point) =>
+              point.latitude != center.latitude || point.longitude != center.longitude)
+        ? CameraFit.bounds(
+            bounds: LatLngBounds.fromPoints(routePoints),
+            padding: const EdgeInsets.all(48),
+          )
+        : null;
     return FlutterMap(
       mapController: mapController,
-      options: MapOptions(initialCenter: center, initialZoom: 16),
+      options: MapOptions(initialCenter: center, initialZoom: 16, initialCameraFit: initialFit),
       children: [
         buildWalkTileLayer(),
         PolylineLayer(

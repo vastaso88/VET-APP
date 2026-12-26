@@ -15,7 +15,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 
 import '../../../../design_system/app_text_scaler.dart';
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../account_consents/application/chat_notice.dart';
@@ -186,7 +186,7 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
 
   Widget _buildScaffold(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: AnimatedBuilder(
           animation: _store,
@@ -481,6 +481,10 @@ class _Header extends StatelessWidget {
     // Capped at 2 lines total (title + pet name) — this header doesn't
     // scroll away, so every extra line here is a line the message list
     // below permanently loses.
+    final pet = _petOfConversation(conversation);
+    final newDefault = conversation.messagesLoaded && conversation.messages.length <= 2 &&
+        (conversation.title == context.l10n.chatNewConversationTitle(conversation.petName) ||
+            (conversation.messages.isEmpty && conversation.title == conversation.petName));
     return Row(
       children: [
         OutlineIconButton(
@@ -489,19 +493,23 @@ class _Header extends StatelessWidget {
           icon: Icons.arrow_back_rounded,
         ),
         const SizedBox(width: AppSpacing.sm),
+        if (pet != null) ...[
+          PetRingAvatar(pet: pet, size: 40, showRing: false),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _headerTitle(context, conversation),
+                newDefault ? conversation.petName : _headerTitle(context, conversation),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 // Two lines of its own, the typeface of every header.
                 style: AppTextStyles.title.copyWith(fontSize: 18, height: 1.2),
               ),
               Text(
-                conversation.petName,
+                newDefault ? context.l10n.petsDetailChatNew : conversation.petName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.bodySmall.copyWith(height: 1.3),
@@ -559,6 +567,12 @@ class _SuccessConversationView extends StatelessWidget {
         // last message, from today): this chat cannot send again today. The
         // other chats are not touched.
         final closedByLimit = !inMemories && conversation.sendingClosedByLimit(DateTime.now());
+        final firstExchange = !inMemories && !closedByLimit && !isSending &&
+            conversation.messagesLoaded && conversation.messages.length == 2 &&
+            conversation.title == context.l10n.chatNewConversationTitle(conversation.petName) &&
+            conversation.messages.first.author == ChatMessageAuthor.user &&
+            conversation.messages.last.author == ChatMessageAuthor.assistant &&
+            conversation.messages.last.aiGenerated;
         final state = context
             .findAncestorStateOfType<_ChatConversationDetailPageState>();
         state?._scheduleScrollIfNeeded(totalItems);
@@ -625,12 +639,27 @@ class _SuccessConversationView extends StatelessWidget {
                               !isSending &&
                               !inMemories &&
                               !closedByLimit;
-                          return ChatMessageBubble(
+                          final bubble = ChatMessageBubble(
                             message: message,
                             onLongPress: editable ? () => onRequestEdit(message) : null,
                             onNotHelpful:
                                 message.canReportNotHelpful ? () => onNotHelpful(message) : null,
                           );
+                          // The first exchange remains in its actual new-chat
+                          // context until the conversation has a title or a
+                          // second user message. This is part of the scrollable
+                          // history, never an overlay on an answer.
+                          if (firstExchange && index == 0 &&
+                              MediaQuery.textScalerOf(context).scale(14) <= 20) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _FirstExchangeContext(petName: conversation.petName, dog: pet?.species == 'Cane'),
+                                bubble,
+                              ],
+                            );
+                          }
+                          return bubble;
                         }
 
                         return const ChatTypingBubble();
@@ -689,6 +718,28 @@ class _SuccessConversationView extends StatelessWidget {
   }
 }
 
+class _FirstExchangeContext extends StatelessWidget {
+  const _FirstExchangeContext({required this.petName, required this.dog});
+
+  final String petName;
+  final bool dog;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey('chat-first-exchange-context'),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+    child: Column(children: [
+      CanvasArtwork(dog ? CanvasArt.walk : CanvasArt.chat, size: 68),
+      const SizedBox(height: AppSpacing.md),
+      Text(context.l10n.chatNewConversationOnPet(petName),
+        textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 28)),
+      const SizedBox(height: AppSpacing.xs),
+      Text(context.l10n.chatNewConversationPrompt, textAlign: TextAlign.center,
+        style: AppTextStyles.bodySmall),
+    ]),
+  );
+}
+
 /// The empty chat: whose it is and three questions to start from. A tap writes
 /// the question in the field; the owner reads it again and sends it.
 class _NewConversationPlaceholder extends StatelessWidget {
@@ -704,48 +755,25 @@ class _NewConversationPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final pet = this.pet;
     final field = this.field;
-    return Center(
+    return Align(
+      alignment: Alignment.topCenter,
       // Scrolls when the keyboard or a large text leaves little room.
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (pet != null)
-              PetRingAvatar(pet: pet, size: 72)
-            else
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.secondarySoft,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Icon(
-                  Icons.chat_bubble_outline_rounded,
-                  color: AppColors.primary,
-                  size: 26,
-                ),
-              ),
+            const Align(alignment: Alignment.centerLeft, child: CanvasArtwork(CanvasArt.chat, size: 72)),
             const SizedBox(height: AppSpacing.md),
             Text(
               context.l10n.chatNewConversationOnPet(petName),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+              style: AppTextStyles.display.copyWith(fontSize: 30),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               context.l10n.chatNewConversationPrompt,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.secondaryText,
-                fontSize: 14,
-                height: 1.4,
-              ),
+              style: AppTextStyles.bodySmall.copyWith(height: 1.4),
             ),
             if (field != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -803,31 +831,23 @@ class _ExampleQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadii.medium),
-      side: BorderSide(color: AppColors.secondary),
-    );
     return Semantics(
       button: true,
       child: Material(
-        color: AppColors.surfaceElevated,
-        shape: shape,
+        color: AppColors.surface,
         child: InkWell(
-          customBorder: shape,
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
+            child: Container(
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       question,
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                      style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),

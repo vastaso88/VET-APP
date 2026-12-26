@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "Es gibt Fotos von diesem Tag. Wenn Sie möchten: Sie sind hier.",
   "notificationsChannelMemoriesName": "Andenken",
   "notificationsChannelMemoriesDescription": "Ein Gedanke an besonderen Tagen der Tiere unter Andenken, nur wenn Sie es gewählt haben.",
+  "petsMediaGridView": "Raster",
+  "petsMediaTimelineView": "Zeitleiste",
   "petsMediaGalleryTitle": "Galerie",
   "petsMediaFoldersLoading": "Ordner werden geladen…",
   "petsMediaFoldersEmpty": "Fügen Sie ein Tier hinzu, um dafür einen Fotoordner anzulegen.",
@@ -2776,6 +2778,7 @@
   "remindersViewCalendar": "Kalender",
   "remindersNothingThisDay": "Keine Aktivitäten an diesem Tag.",
   "remindersTodayCapitalized": "Heute",
+  "remindersPreviousDays": "Vorherige Tage",
   "remindersEditTitle": "Erinnerung bearbeiten",
   "remindersEditSubtitle": "Art, Datum und Notizen aktualisieren.",
   "remindersDosePickerHelp": "Uhrzeit der Dosis",
@@ -2885,6 +2888,8 @@
   "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Groß",
   "settingsTextSizeExtraLarge": "Sehr groß",
+  "settingsLocationSearchCity": "Stadt suchen",
+  "settingsLocationChooseTitle": "Ort auswählen",
   "settingsLocationPickerTitle": "Auf der Karte wählen",
   "settingsLocationPickerHint": "Verschieben Sie die Karte, bis die Markierung am richtigen Punkt sitzt, und bestätigen Sie dann.",
   "settingsLocationPickerConfirm": "Diesen Punkt bestätigen",
@@ -3313,6 +3318,8 @@
   "settingsAccountExportSubtitle": "Alle Ihre Daten in einer Datei",
   "accountExportTitle": "Meine Daten herunterladen",
   "accountExportIntro": "Sie erhalten eine Datei mit allen Daten Ihres Kontos: Profil, Tiere, Krankenakte, Chats, Erinnerungen, Spaziergänge, Einwilligungen und Anzeigen. Sie enthält Links zu Ihren Dateien (Fotos, Anhänge), die 15 Minuten gültig sind.",
+  "accountExportOverview": "Sie erhalten eine Datei mit den Daten Ihres Kontos.",
+  "accountExportFileLinks": "Links zu Fotos und Anhängen sind 15 Minuten gültig.",
   "accountExportSensitive": "Die Datei kann sensible Daten über Sie und Ihre Tiere enthalten: Bewahren Sie sie sorgfältig auf und geben Sie sie nicht weiter.",
   "accountExportButton": "Meine Daten herunterladen",
   "accountExportWorking": "Ihre Daten werden vorbereitet…",
@@ -4270,6 +4277,11 @@
     }
   },
   "remindersDoneTooltip": "Als erledigt markieren",
+  "remindersCalendarWeek": "Woche",
+  "remindersCalendarMonth": "Monat",
+  "remindersPreviousWeek": "Vorherige Woche",
+  "remindersNextWeek": "Nächste Woche",
+  "remindersUpcomingDays": "Nächste Tage",
   "remindersPreviousMonth": "Vorheriger Monat",
   "remindersNextMonth": "Nächster Monat",
   "remindersDayActivities": "{count, plural, =1{1 Erinnerung} other{{count} Erinnerungen}}",
@@ -4653,5 +4665,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "canvasTasksLeft": "{count, plural, =0{Alles erledigt} other{{count} offen}}",
+  "@canvasTasksLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "canvasAgenda": "Geplant",
+  "canvasExploreMap": "Karte erkunden",
+  "canvasNewsForYou": "Lesetipps für dich",
+  "canvasMarket": "Marktplatz",
+  "canvasUsedItems": "Gebrauchte Artikel",
+  "canvasShortcuts": "Kurzbefehle",
+  "canvasOpenProfile": "Profil öffnen",
+  "canvasYourPlan": "Dein Tarif",
+  "canvasManage": "Verwalten",
+  "canvasPreferences": "Einstellungen",
+  "canvasLoginSubtitle": "Melde dich an, um deine Tiere wiederzufinden."
+,
+  "canvasDiscover": "Zu entdecken"
+,
+  "canvasIdentity": "Identität",
+  "canvasHealth": "Gesundheit",
+  "canvasAlertSummary": "Erinnerungen und Hinweise",
+  "canvasAppearance": "Darstellung und Einheiten",
+  "canvasAppearanceSummary": "Kalender, Chat, Messwerte",
+  "canvasLocation": "Standort",
+  "canvasPrivacy": "Datenschutz und Einwilligungen",
+  "canvasHelp": "Hilfe und Informationen",
+  "canvasHomeVariant": "Startseitenstil",
+  "canvasHomeEssential": "Kompakt",
+  "canvasHomeIllustrated": "Illustriert",
+  "canvasPortraitTitle": "Porträt",
+  "canvasReadOriginal": "Bei der Originalquelle lesen",
+  "canvasTypography": "Typografie",
+  "marketplaceSearchNearby": "Angebote in der Nähe suchen",
+  "marketplaceSearchClear": "Suche löschen",
+  "walksStatPace": "Durchschnittstempo",
+  "monitoringActivityPeriodTotal": "Gesamt im Zeitraum",
+  "eventsDetails": "Details",
+  "eventsDetailTitle": "Veranstaltung",
+  "eventsOfficialSource": "Offizielle Website",
+  "petsDetailChatRecent": "Zuletzt",
+  "walksBadgeCollection": "Sammlung",
+  "petsDetailWalksOpen": "Zu den Spaziergängen"
 }

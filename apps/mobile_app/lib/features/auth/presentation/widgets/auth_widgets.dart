@@ -28,48 +28,85 @@ class AuthScreenScaffold extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.allowBack = true,
+    this.pageTitle,
+    this.compactForm = false,
+    this.headerArtwork,
   });
 
   final String title;
   final String subtitle;
   final Widget child;
   final bool allowBack;
+  final String? pageTitle;
+  final bool compactForm;
+  final Widget? headerArtwork;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (ctx, viewport) => SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
+              AppSpacing.page,
+              AppSpacing.sm,
+              AppSpacing.page,
               AppSpacing.xxl,
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: viewport.maxHeight - AppSpacing.lg - AppSpacing.xxl,
               ),
-              child: Center(
+              child: Align(
+                alignment: compactForm ? Alignment.topCenter : Alignment.center,
                 child: ConstrainedBox(
                   constraints:
                       const BoxConstraints(maxWidth: _kAuthContentMaxWidth),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _BrandRow(
+                      if (compactForm) ...[
+                        Row(children: [
+                          if (allowBack && Navigator.of(context).canPop()) IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                          Expanded(child: Text(pageTitle ?? title, style: AppTextStyles.display.copyWith(fontSize: 33))),
+                        ]),
+                        if (headerArtwork != null && viewport.maxHeight >= 580 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Center(child: headerArtwork!),
+                        ],
+                        if (subtitle.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Text(subtitle, style: AppTextStyles.bodySmall),
+                        ],
+                        const SizedBox(height: 18),
+                      ] else ...[
+                      if (pageTitle != null) LayoutBuilder(builder: (context, constraints) {
+                        final header = Row(children: [
+                          if (allowBack && Navigator.of(context).canPop())
+                            IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                          Expanded(child: Text(pageTitle!, style: AppTextStyles.display)),
+                          if (constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
+                            const Flexible(child: LanguageSelector()),
+                        ]);
+                        if (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23) {
+                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            header, const SizedBox(height: 8),
+                            const Align(alignment: Alignment.centerRight, child: LanguageSelector()),
+                          ]);
+                        }
+                        return header;
+                      }) else _BrandRow(
                         onBack: allowBack && Navigator.of(context).canPop()
                             ? () => Navigator.of(context).pop()
                             : null,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: 32),
                       Center(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const QuokkaHeadTile(size: 90),
+                            const QuokkaHeadTile(size: 82),
                             const SizedBox(height: 18),
                             Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 33)),
                             const SizedBox(height: 10),
@@ -77,8 +114,13 @@ class AuthScreenScaffold extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      ],
                       child,
+                      if (compactForm) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        const Align(alignment: Alignment.centerLeft, child: LanguageSelector()),
+                      ],
 
                     ],
                   ),

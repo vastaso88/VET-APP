@@ -8,6 +8,12 @@ String walkDateLabel(DateTime startedAt) => formatAppDate(startedAt, 'd MMM y');
 String walkDistanceLabel(double distanceMeters) =>
     formatDistanceIn(distanceMeters, UnitSettingsStore.instance.system);
 
+(String, String)? walkPace(double meters, int seconds) {
+  final system = UnitSettingsStore.instance.system;
+  final pace = averagePaceIn(meters, seconds, system);
+  return pace == null ? null : (pace, paceUnitLabel(system));
+}
+
 String walkDurationLabel(int? durationSeconds) {
   if (durationSeconds == null) return '';
   final minutes = durationSeconds ~/ 60;
