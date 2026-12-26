@@ -5,6 +5,10 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
+import '../../../medical_records/presentation/pages/pet_conditions_page.dart';
+import '../../../monitoring/domain/weight_measurement.dart';
+import '../../../monitoring/presentation/pages/monitoring_tab.dart';
 import '../../../monitoring/data/weight_measurements_repository.dart';
 import '../../../monitoring/domain/body_condition.dart';
 import '../../../monitoring/domain/body_condition_guide.dart';
@@ -90,10 +94,11 @@ class PetDataSummaryRow extends StatelessWidget {
 /// "Dati animale": the profile in three blocks — who the animal is, what it is
 /// like, and its documents (microchip, neutering).
 class PetDataPage extends StatefulWidget {
-  const PetDataPage({required this.petId, required this.initialPet, super.key});
+  const PetDataPage({required this.petId, required this.initialPet, this.measurementsRepository, super.key});
 
   final String petId;
   final PetProfile initialPet;
+  final WeightMeasurementsRepository? measurementsRepository;
 
   @override
   State<PetDataPage> createState() => _PetDataPageState();
@@ -106,6 +111,8 @@ class _PetDataPageState extends State<PetDataPage> {
   /// Body condition of the latest weighing that recorded one: it wins over
   /// the profile's own value, so the app shows a single corporatura.
   BodyCondition? _measuredCondition;
+  WeightMeasurement? _latestWeight;
+  late final _measurements = widget.measurementsRepository ?? WeightMeasurementsRepository();
 
   @override
   void initState() {
@@ -123,9 +130,12 @@ class _PetDataPageState extends State<PetDataPage> {
   }
 
   Future<void> _loadMeasuredCondition() async {
-    final latest = await WeightMeasurementsRepository().latestWithCondition(widget.petId);
+    final rows = await _measurements.load(widget.petId);
     if (!mounted) return;
-    setState(() => _measuredCondition = latest?.bodyCondition);
+    setState(() {
+      _measuredCondition = latestWithBodyCondition(rows)?.bodyCondition;
+      _latestWeight = latestMeasurement(rows);
+    });
   }
 
   void _refresh() {
@@ -272,21 +282,44 @@ class _PetDataPageState extends State<PetDataPage> {
 
   List<Widget> _physicalRows(BuildContext context, PetProfile pet) {
     final t = context.l10n;
-    final weight = pet.weightLabel.trim();
+    final latest = _latestWeight;
+    final weight = latest == null ? pet.weightLabel.trim() : formatPetWeight(latest.weightKg);
+    final weightValue = _orNotProvided(
+      context,
+      weight.isEmpty ? null : weightLabelIn(weight, UnitSettingsStore.instance.system,
+        alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed)),
+    );
     final bodyCondition = _measuredCondition ?? BodyCondition.fromCode(pet.bodyCondition);
     final activity = pet.activityLevel;
     return [
       if (speciesHasWeight(pet.species))
-        PetInfoRow(flat: true, 
-          label: t.petsDataWeightLabel,
-          value: _orNotProvided(
-            context,
-            weight.isEmpty ? null : weightLabelIn(
-          weight,
-          UnitSettingsStore.instance.system,
-          alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
-        ),
-          ),
+        if (supportsWeightMonitoring(pet) && !pet.isMemorial)
+          _HealthLinkRow(
+            key: const ValueKey('pet-data-weight'),
+            icon: Icons.show_chart_rounded,
+            label: t.petsDataWeightLabel,
+            value: weightValue,
+            detail: latest == null ? null : formatAppDate(latest.measuredOn, 'd MMMM'),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => PetsScaffold(
+                title: t.petsDetailTabMonitoring,
+                subtitle: pet.name,
+                badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+                onBack: () => Navigator.of(context).maybePop(),
+                body: MonitoringTab(pet: pet, repository: _measurements),
+              ),
+            )),
+          )
+        else
+          PetInfoRow(flat: true, label: t.petsDataWeightLabel, value: weightValue),
+      if (!pet.isMemorial)
+        _HealthLinkRow(
+          key: const ValueKey('pet-data-conditions'),
+          icon: Icons.description_outlined,
+          label: t.medCatCondition,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PetConditionsPage(pet: pet),
+          )),
         ),
       // Corporatura exists only for species with a published guide.
       if (supportsBodyCondition(pet))
@@ -334,6 +367,47 @@ class _PetDataPageState extends State<PetDataPage> {
         ),
     ];
   }
+}
+
+/// Native health destinations; no fabricated count or date for unrecorded data.
+class _HealthLinkRow extends StatelessWidget {
+  const _HealthLinkRow({
+    required this.icon, required this.label, required this.onTap,
+    this.value, this.detail, super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final String? detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 64),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+        child: Row(children: [
+          Container(
+            width: 44, height: 44,
+            decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(14)),
+            child: Icon(icon, color: AppColors.secondaryStrong),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+            if (value != null) Text(value!, style: AppTextStyles.bodySmall),
+            if (detail != null) Text(detail!, style: AppTextStyles.caption),
+          ])),
+          Icon(Icons.chevron_right_rounded, color: AppColors.secondaryStrong),
+        ]),
+      ),
+    ),
+  );
 }
 
 /// No microchip on file: for a dog it is flagged (mandatory in Italy) with a

@@ -65,6 +65,7 @@ import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.
 import 'package:vet_app_mobile/features/dog_walks/domain/photo_walk_match.dart';
 import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
 import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
+import 'package:vet_app_mobile/features/monitoring/presentation/pages/monitoring_tab.dart'; // roberto-only
 import 'package:vet_app_mobile/features/monitoring/domain/body_condition.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_messages_repository.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_conversation.dart';
@@ -655,7 +656,8 @@ void main(){
         ('newrem',()=>ReminderCreatePage(petName:milo.name,petId:milo.id),null),
         ('dog',()=>PetDetailPage(pet:nina,monitoringNow:()=>visualDate),1), // roberto-only
         ('dog',()=>PetDetailPage(pet:nina),1), // francesco-only
-        ('data',()=>PetDataPage(petId:milo.id,initialPet:milo),null),
+        ('data',()=>PetDataPage(petId:milo.id,initialPet:milo,measurementsRepository:_FixtureMeasurements(milo.id)),null), // roberto-only
+        ('data',()=>PetDataPage(petId:milo.id,initialPet:milo),null), // francesco-only
         ('newpet',()=>const PetCreatePage(),null),
         ('editpet',()=>PetEditPage(pet:milo),null),
         ('memories',()=>const PetMemoriesPage(),1),
@@ -1342,6 +1344,21 @@ void main(){
           await _tap(tester,cancel); // roberto-only
           expect(find.byType(PetDataPage),findsOneWidget); // roberto-only
           expect(PetDemoStore.instance.byId(milo.id)?.identityColor,milo.identityColor); // roberto-only
+          final weight=find.byKey(const ValueKey('pet-data-weight')); // roberto-only
+          final weightText=find.descendant(of:weight,matching:find.text('4,6 kg')); // roberto-only
+          expect(weightText,findsOneWidget); // roberto-only
+          await tester.scrollUntilVisible(weight.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,weight); // roberto-only
+          expect(find.byType(MonitoringTab),findsOneWidget); // roberto-only
+          expect(tester.widget<MonitoringTab>(find.byType(MonitoringTab)).pet.id,milo.id); // roberto-only
+          Navigator.of(tester.element(find.byType(MonitoringTab))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:500)); // roberto-only
+          await tester.pump(const Duration(milliseconds:500)); // roberto-only
+          final conditions=find.byKey(const ValueKey('pet-data-conditions')); // roberto-only
+          await tester.scrollUntilVisible(conditions.hitTestable(),120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,conditions); // roberto-only
+          expect(find.byType(PetConditionsPage),findsOneWidget); // roberto-only
+          expect(tester.widget<PetConditionsPage>(find.byType(PetConditionsPage)).pet.id,milo.id); // roberto-only
         } // roberto-only
         if(id=='submit') { // roberto-only
           final scroll=find.descendant(of:find.byType(SubmitEventPage),matching:find.byType(Scrollable)).first; // roberto-only

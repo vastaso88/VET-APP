@@ -183,6 +183,8 @@ void main() {
     final pet = _pet().copyWith(isMemorial: true);
     await tester.pumpWidget(_app(PetDataPage(petId: pet.id, initialPet: pet)));
     expect(find.byKey(const ValueKey('pet-data-portrait')), findsNothing);
+    expect(find.byKey(const ValueKey('pet-data-weight')), findsNothing);
+    expect(find.byKey(const ValueKey('pet-data-conditions')), findsNothing);
   });
 
   testWidgets('a dog without microchip is flagged with a way to add it', (tester) async {
