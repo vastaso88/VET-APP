@@ -44,10 +44,17 @@ Future<void> _open(
   required bool isAdult,
   required _FakeConsents source,
   bool diagnostics = true,
+  bool largeText = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('it'),
+      builder: (context, child) => largeText
+          ? MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(2)),
+              child: child!,
+            )
+          : child!,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
@@ -113,6 +120,21 @@ void main() {
 
     expect(source.saved, isEmpty);
     expect(find.text('Cosa vuoi attivare?'), findsNothing);
+  });
+
+  testWidgets('narrow large text can decline without consent writes', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 568));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final source = _FakeConsents();
+    await _open(tester, isAdult: true, source: source, largeText: true);
+    expect(tester.takeException(), isNull);
+    final skip = find.byKey(const ValueKey('consent-choices-not-now'));
+    await tester.scrollUntilVisible(skip, 100, scrollable: find.byType(Scrollable).first);
+    await tester.tap(skip);
+    await tester.pumpAndSettle();
+    expect(source.saved, isEmpty);
+    expect(find.byKey(const ValueKey('open')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a minor is offered only the error reports', (tester) async {
