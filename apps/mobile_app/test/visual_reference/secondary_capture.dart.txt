@@ -174,6 +174,7 @@ import 'package:vet_app_mobile/features/nearby_places/presentation/pages/report_
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_contributions.dart';
 import 'package:vet_app_mobile/features/nearby_places/data/radar_contributions_repository.dart';
 import 'package:vet_app_mobile/features/settings/presentation/pages/location_picker_page.dart';
+import 'package:vet_app_mobile/features/location/data/address_geocoder.dart'; // roberto-only
 
 /// Wednesday 25 November 2026, at lunch time: the day of the approved draft.
 final _now = DateTime(2026, 11, 25, 12, 30);
@@ -549,6 +550,15 @@ class _QaMapTileProvider extends TileProvider { // roberto-only
   @override // roberto-only
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => _qaMapTile; // roberto-only
 } // roberto-only
+class _QaCityGeocoder implements AddressGeocoder { // roberto-only
+  @override // roberto-only
+  Future<GeocodedAddress?> geocode({required String street, required String postalCode, required String city, required String country}) async { // roberto-only
+    expect(street,isEmpty); // roberto-only
+    expect(postalCode,isEmpty); // roberto-only
+    expect(country,'Italia'); // roberto-only
+    return city.trim().toLowerCase()=='monza'?const GeocodedAddress(coordinates:Coordinates(latitude:45.58,longitude:9.27),displayLabel:'Monza, Lombardia, Italia',countryCode:'IT',city:'Monza'):null; // roberto-only
+  } // roberto-only
+} // roberto-only
 void _qaNoop() {}
 void main(){
   const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
@@ -643,7 +653,8 @@ void main(){
         ('marketmap',()=>MarketplaceMapPage(matches:applyListingFilter(marketListings,const ListingFilter(maxDistanceKm:2.2),reference:monza),reference:monza,radiusKm:2.2),null),
         ('marketage',()=>const MarketplaceAgeGate(child:MarketplacePage()),null),
         ('rules',()=>const CreateListingPage(currentOwnerId:'owner'),null),
-        ('pickloc',()=>const LocationPickerPage(initialPosition:monza),null),
+        ('pickloc',()=>LocationPickerPage(initialPosition:monza,addressGeocoder:_QaCityGeocoder()),null), // roberto-only
+        ('pickloc',()=>const LocationPickerPage(initialPosition:monza),null), // francesco-only
         ('under',()=>const BillingPage(),null),
         ('splash',()=>SplashPage(restoreSignedIn:()=>Completer<bool>().future),null),
         ('quiet',()=>homeState([]),0),
@@ -788,7 +799,7 @@ void main(){
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
-    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules', 'data',
+    'layout', 'alerts', 'location', 'pickloc', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules', 'data',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -880,7 +891,7 @@ void main(){
           mode:LocationMode.homeResidence,home:monza,homeCity:'Monza',homeLabel:'Monza',homeCountryCode:'IT'));
         addTearDown(LocationPreferenceStore.instance.clear);
       }
-      await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
+      await LayoutSettingsStore.instance.update(LayoutSettings(weeksShown:id=='layout'?2:1));
       if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
       if (id == 'dogmonitor' || id == 'fav' || id == 'walks' || id == 'dog') {
         // Real repository in offline QA, with isolated synthetic rows. All
@@ -1299,6 +1310,14 @@ void main(){
         expect(find.byType(AlertDialog),findsNothing); // roberto-only
         expect(find.byType(MedicalRecordUploadPage),findsOneWidget); // roberto-only
       } // roberto-only
+      if (id == 'pickloc' && prefix == 'light') { // roberto-only
+        await tester.enterText(find.byKey(const ValueKey('location-city-search')),'Monza'); // roberto-only
+        await tester.enterText(find.byKey(const ValueKey('location-country-search')),'Italia'); // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('location-search-city'))); // roberto-only
+        final match=find.byKey(const ValueKey('location-search-match')); // roberto-only
+        expect(find.descendant(of:match,matching:find.text('Monza, Lombardia, Italia')),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('location-confirm-point')).hitTestable(),findsOneWidget); // roberto-only
+      } // roberto-only
       await captureNative(id);
       if(prefix == 'light' && ['newchat','chat','ninachat'].contains(id)) { // roberto-only
         expect(find.byKey(const ValueKey('chat-composer-compact')),findsOneWidget); // roberto-only
@@ -1330,7 +1349,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1347,6 +1366,12 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='pickloc') { // roberto-only
+          final confirm=find.byKey(const ValueKey('location-confirm-point')); // roberto-only
+          expect(confirm.hitTestable(),findsOneWidget); // roberto-only
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('location-search-city')).hitTestable(),120,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
         } // roberto-only
         if(id=='chatpick') { // roberto-only
           final before=ChatDemoStore.instance.conversations.length; // roberto-only

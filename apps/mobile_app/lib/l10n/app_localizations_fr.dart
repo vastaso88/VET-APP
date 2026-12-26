@@ -4782,6 +4782,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTextSizeExtraLarge => 'Très grand';
 
   @override
+  String get settingsLocationSearchCity => 'Rechercher une ville';
+
+  @override
+  String get settingsLocationChooseTitle => 'Choisir un lieu';
+
+  @override
   String get settingsLocationPickerTitle => 'Choisir sur la carte';
 
   @override

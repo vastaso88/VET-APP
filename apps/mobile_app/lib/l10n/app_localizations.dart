@@ -7850,6 +7850,18 @@ abstract class AppLocalizations {
   /// **'Molto grande'**
   String get settingsTextSizeExtraLarge;
 
+  /// No description provided for @settingsLocationSearchCity.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca città'**
+  String get settingsLocationSearchCity;
+
+  /// No description provided for @settingsLocationChooseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli località'**
+  String get settingsLocationChooseTitle;
+
   /// No description provided for @settingsLocationPickerTitle.
   ///
   /// In it, this message translates to:

@@ -2888,6 +2888,8 @@
   "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Grande",
   "settingsTextSizeExtraLarge": "Muy grande",
+  "settingsLocationSearchCity": "Buscar ciudad",
+  "settingsLocationChooseTitle": "Elegir localidad",
   "settingsLocationPickerTitle": "Elegir en el mapa",
   "settingsLocationPickerHint": "Mueve el mapa hasta que el marcador esté en el punto correcto y confirma.",
   "settingsLocationPickerConfirm": "Confirmar este punto",

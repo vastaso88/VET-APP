@@ -22219,5 +22219,23 @@
       "de": "0fd29c6fe43b0a0d3dbc6640904a6a482ddc8e06ebd87f6dbd198a988e8d9191",
       "fr": "87f76062357ba1f4d16a16deb7e9091c58e81b3525794f942e6b3ef761930496"
     }
+  },
+  "ui:settingsLocationSearchCity": {
+    "source": "6e4a7bea7ddaafe92f1d11db2c3ad6fa7f63e12189fe2a1c1c954dd16b6dd29f",
+    "targets": {
+      "en": "8c8a5563ff63fe5aeb95d4c4d3e96923a17cf942a3a68069e406d44a3fc6e81f",
+      "es": "e4363cf976aa3765767d6948b2011e4412b3cb23969cfd7ab6ccdada2064104f",
+      "de": "35b1a8bba83f0921cb8d409d1a244d5a8cdfe4a7a2d2df9ecdc5b5c7010ad905",
+      "fr": "57873fb7805d02d25ee468ae1151ff05623a7942c76d20619aa4e01349d006e4"
+    }
+  },
+  "ui:settingsLocationChooseTitle": {
+    "source": "d32ba11f330baea08f53870c851e97f050b245f76833fd92a7e2afbbed1238bf",
+    "targets": {
+      "en": "1a7f8c505e92b0885953502de2602e06abccdb010965699bcee044c024851a05",
+      "es": "c86a138c129e7cd45d8db6c71854db7d2e8f484e9572df88a8b8124a084b6bdc",
+      "de": "37ac95e0d3939b096da762e636a2181ae95d01e1e2a0e5024af3f16bb3f9171b",
+      "fr": "3cad59a1d6595019f4b3f28da4ff9825f519d7b40f9c2ad414df310fb15000c1"
+    }
   }
 }

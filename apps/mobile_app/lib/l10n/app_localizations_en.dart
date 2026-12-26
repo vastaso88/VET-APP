@@ -4726,6 +4726,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTextSizeExtraLarge => 'Extra large';
 
   @override
+  String get settingsLocationSearchCity => 'Search city';
+
+  @override
+  String get settingsLocationChooseTitle => 'Choose location';
+
+  @override
   String get settingsLocationPickerTitle => 'Choose on the map';
 
   @override
