@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math'; // roberto-only
 import 'dart:convert' as convert; // roberto-only
 import 'package:flutter_map/flutter_map.dart'; // roberto-only
 import 'package:vet_app_mobile/shared/maps/map_tiles.dart'; // roberto-only
@@ -637,7 +638,8 @@ void main(){
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('near',()=>const LocalEventsPage(),null),
         ('events',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null),
-        ('news',()=>const NewsFeedPage(),null),
+        ('news',()=>NewsFeedPage(repository:_NewsRepository(_news),random:Random(1)),null), // roberto-only
+        ('news',()=>const NewsFeedPage(),null), // francesco-only
         ('travel',()=>TravelGuidePage(repository:_NoTravelCards()),null),
         ('folders',()=>const GalleryFoldersPage(),null),
         ('gallery',()=>PetGalleryPage(pet:milo),null),
@@ -736,7 +738,7 @@ void main(){
     'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
     'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
-    'reminder', 'brush', 'complete', 'postpone', 'agenda',
+    'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -925,6 +927,7 @@ void main(){
       if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
+      if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if (id == 'compact') {
         expect(find.byType(HomeDashboardPage),findsOneWidget);
