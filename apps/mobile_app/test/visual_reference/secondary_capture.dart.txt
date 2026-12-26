@@ -851,8 +851,8 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
-      if(id=='outing') await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byType(WalkDetailPage))).timeout(const Duration(seconds:10))); // roberto-only
-      if(id=='outing') await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
       final sections = {
         'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
         'alerts': 'Notifiche',
