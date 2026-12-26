@@ -61,6 +61,11 @@ class AddFirstPetPromptPage extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondarySoft,
+                      foregroundColor: AppColors.text,
+                      side: BorderSide(color: AppColors.borderStrong),
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(context.l10n.firstRunAddPetLater, textAlign: TextAlign.center),
                   ),

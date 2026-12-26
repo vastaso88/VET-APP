@@ -80,6 +80,11 @@ class _NotificationPermissionPageState extends State<NotificationPermissionPage>
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondarySoft,
+                      foregroundColor: AppColors.text,
+                      side: BorderSide(color: AppColors.borderStrong),
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(context.l10n.firstRunNotificationsLater, textAlign: TextAlign.center),
                   ),

@@ -614,11 +614,12 @@ void main(){
         location:Coordinates(latitude:lat,longitude:9.27),cityLabel:'Monza',country:'IT',
         createdAt:visualDate,updatedAt:visualDate),
   ];
-  Widget radar()=>RadarMapPage(center:monza,radiusKm:2,items:[
-    RadarMapItem(category:RadarCategory.dogPark,location:park.location,label:park.name,onTap:(){}),
+  Widget radar()=>Builder(builder:(context)=>RadarMapPage(center:monza,radiusKm:2,items:[
+    RadarMapItem(category:RadarCategory.dogPark,location:park.location,label:park.name,
+      onTap:()=>unawaited(showRadarPlaceSheet(context,park))),
     const RadarMapItem(category:RadarCategory.veterinary,location:Coordinates(latitude:45.577,longitude:9.279),label:'Ambulatorio dimostrativo',onTap:_qaNoop),
     const RadarMapItem(category:RadarCategory.shop,location:Coordinates(latitude:45.576,longitude:9.261),label:'Negozio dimostrativo',onTap:_qaNoop),
-  ]);
+  ]));
   late Uint8List documentBytes;
   final routes=<(String,Widget Function(),int?)>[
         ('badge',()=>PetDetailPage(pet:nina,initialTab:4),1),
@@ -778,7 +779,7 @@ void main(){
   ];
   const darkQaIds = {
     'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
-    'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
+    'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
@@ -1039,7 +1040,8 @@ void main(){
         unawaited(showBadgeGalleryDialog(tester.element(find.byType(PetDetailPage)),petId:nina.id,walksForPet:[walk]));
       }
       if (id == 'place') {
-        unawaited(showRadarPlaceSheet(tester.element(find.byType(RadarMapPage)),park));
+        await _tap(tester,find.text(park.name)); // roberto-only
+        unawaited(showRadarPlaceSheet(tester.element(find.byType(RadarMapPage)),park)); // francesco-only
       }
       if (id == 'rules') {
         unawaited(confirmListingContent(tester.element(find.byType(CreateListingPage)),
@@ -1297,7 +1299,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1308,6 +1310,14 @@ void main(){
         if(id=='dog') { // roberto-only
           await _tap(tester,find.byKey(const ValueKey('dog-walk-summary'))); // roberto-only
           expect(find.text(appL10n.petsDetailWalksStart),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='radar') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('radar-filter-dogPark'))); // roberto-only
+          final map = tester.widget<RadarMap>(find.byType(RadarMap)); // roberto-only
+          expect(map.items.single.category,RadarCategory.dogPark); // roberto-only
+          expect(find.text('Ambulatorio dimostrativo'),findsNothing); // roberto-only
+          await _tap(tester,find.text(park.name)); // roberto-only
+          expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='firstpet') { // roberto-only
           await _tap(tester,find.text(appL10n.firstRunAddPetLater)); // roberto-only
