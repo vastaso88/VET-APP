@@ -333,6 +333,9 @@ void main() {
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       Future<void> capture(String name, Widget page) async {
         const key = ValueKey('canvas-render');
+        // Clear navigator routes after exercising the actual login path.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
         await tester.pumpWidget(RepaintBoundary(key: key, child: page));
         await _load(tester);
         if(name.endsWith('-home')) {
