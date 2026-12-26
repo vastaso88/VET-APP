@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "Ci sono foto di questo giorno. Se ti va, sono qui.",
   "notificationsChannelMemoriesName": "Ricordi",
   "notificationsChannelMemoriesDescription": "Un pensiero nei giorni speciali degli animali nei Ricordi, solo se lo hai scelto.",
+  "petsMediaGridView": "Griglia",
+  "petsMediaTimelineView": "Cronologia",
   "petsMediaGalleryTitle": "Galleria",
   "petsMediaFoldersLoading": "Carico le cartelle…",
   "petsMediaFoldersEmpty": "Aggiungi un animale per creare la sua cartella di foto.",

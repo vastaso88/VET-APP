@@ -34,12 +34,18 @@ import '../widgets/pet_avatar.dart';
 /// Every photo and short video of one pet, newest first: profile pictures
 /// saved over time plus anything imported from the gallery or recorded here.
 class PetGalleryPage extends StatefulWidget {
-  const PetGalleryPage({required this.pet, this.startAdding = false, super.key});
+  const PetGalleryPage({required this.pet, this.startAdding = false, this.initialGrid = true,
+    this.photosLoader, super.key});
 
   final PetProfile pet;
 
   /// Opens with the ways to add a photo.
   final bool startAdding;
+  final bool initialGrid;
+
+  /// Read-only injection for the local visual fixture; existing mutations still
+  /// use the owner-scoped repository.
+  final Future<List<PetPhotoEntry>> Function(String petId)? photosLoader;
 
   @override
   State<PetGalleryPage> createState() => _PetGalleryPageState();
@@ -49,6 +55,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
   final _repository = PetPhotoRepository();
   late Future<List<PetPhotoEntry>> _photosFuture = _load();
   bool _busy = false;
+  late bool _grid = widget.initialGrid;
 
   /// This pet's walks, for the "Passeggiata del ..." captions. Empty until
   /// loaded (or for a pet that never walks): photos just show no caption.
@@ -117,7 +124,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
       widget.pet.isMemorial || (PetDemoStore.instance.byId(widget.pet.id)?.isMemorial ?? false);
 
   Future<List<PetPhotoEntry>> _load() async {
-    final photos = await _repository.list(widget.pet.id);
+    final photos = await (widget.photosLoader?.call(widget.pet.id) ?? _repository.list(widget.pet.id));
     final profilePath = _pet.photoPath;
     if (profilePath != null && photos.every((p) => p.storagePath != profilePath)) {
       // A profile photo saved before the gallery existed has no pet_photos row.
@@ -355,11 +362,43 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
               }
               return Stack(
                 children: [
-                  PhotoTimelineView(
-                    photos: photos,
-                    onOpen: _openViewer,
-                    onLongPress: _readOnly ? null : _showActions,
-                    captionFor: _walkCaption,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                        child: Wrap(
+                          spacing: AppSpacing.sm,
+                          children: [
+                            ChoiceChip(
+                              label: Text(context.l10n.petsMediaGridView),
+                              selected: _grid,
+                              onSelected: (_) => setState(() => _grid = true),
+                            ),
+                            ChoiceChip(
+                              label: Text(context.l10n.petsMediaTimelineView),
+                              selected: !_grid,
+                              onSelected: (_) => setState(() => _grid = false),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: _grid
+                            ? PhotoMonthGrid(
+                                photos: photos,
+                                onOpen: _openViewer,
+                                onLongPress: _readOnly ? null : _showActions,
+                                captionFor: _walkCaption,
+                              )
+                            : PhotoTimelineView(
+                                photos: photos,
+                                onOpen: _openViewer,
+                                onLongPress: _readOnly ? null : _showActions,
+                                captionFor: _walkCaption,
+                              ),
+                      ),
+                    ],
                   ),
                   if (!_readOnly)
                     Positioned(

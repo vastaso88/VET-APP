@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "There are photos from this day. If you like, they are here.",
   "notificationsChannelMemoriesName": "Memories",
   "notificationsChannelMemoriesDescription": "A thought on the special days of the animals in Memories, only if you chose it.",
+  "petsMediaGridView": "Grid",
+  "petsMediaTimelineView": "Timeline",
   "petsMediaGalleryTitle": "Gallery",
   "petsMediaFoldersLoading": "Loading folders…",
   "petsMediaFoldersEmpty": "Add a pet to create their photo folder.",

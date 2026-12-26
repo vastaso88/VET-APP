@@ -230,6 +230,87 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
   }
 }
 
+/// Two-column, month-grouped gallery. The existing day timeline and scrubber
+/// remain available; this view uses the same media and actions, not a second store.
+class PhotoMonthGrid extends StatelessWidget {
+  const PhotoMonthGrid({
+    required this.photos,
+    required this.onOpen,
+    this.onLongPress,
+    this.captionFor,
+    super.key,
+  });
+
+  final List<PetPhotoEntry> photos;
+  final void Function(PetPhotoEntry) onOpen;
+  final void Function(PetPhotoEntry)? onLongPress;
+  final String? Function(PetPhotoEntry)? captionFor;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = groupPhotosByMonth(photos);
+    return CustomScrollView(
+      slivers: [
+        for (final group in groups) ...[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.sm,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Semantics(
+                header: true,
+                child: Text(group.monthLabel, style: AppTextStyles.title),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: AppSpacing.sm,
+                crossAxisSpacing: AppSpacing.sm,
+                childAspectRatio: 1.4,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final photo = group.photos[index];
+                  return Semantics(
+                    label: photoDayLabel(photo.createdAt.toLocal()),
+                    button: true,
+                    child: PhotoThumb(
+                      key: ValueKey(photo.storagePath),
+                      photo: photo,
+                      caption: captionFor?.call(photo),
+                      onTap: () => onOpen(photo),
+                      onLongPress: onLongPress == null ? null : () => onLongPress!(photo),
+                    ),
+                  );
+                },
+                childCount: group.photos.length,
+              ),
+            ),
+          ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+      ],
+    );
+  }
+}
+
+/// Groups by upload month, preserving the existing chronological ordering.
+/// Upload time is not presented as the shooting time.
+List<PhotoDayGroup> groupPhotosByMonth(List<PetPhotoEntry> photos) {
+  final groups = <PhotoDayGroup>[];
+  for (final day in groupPhotosByDay(photos)) {
+    if (groups.isEmpty || groups.last.monthLabel != day.monthLabel) {
+      groups.add(PhotoDayGroup(day.monthLabel, day.monthLabel, []));
+    }
+    groups.last.photos.addAll(day.photos);
+  }
+  return groups;
+}
+
 /// One square thumbnail. Bytes load on first build, so a long list only pays
 /// for the photos on screen.
 class PhotoThumb extends StatefulWidget {
@@ -295,7 +376,10 @@ class _PhotoThumbState extends State<PhotoThumb> {
                 child: Icon(Icons.broken_image_outlined, color: AppColors.mutedText),
               );
             }
-            return _withCaption(Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 300));
+            return _withCaption(ColoredBox(
+              color: AppColors.mediaDetailBacking,
+              child: Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 512),
+            ));
           },
         ),
       ),

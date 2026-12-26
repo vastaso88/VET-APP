@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "Hay fotos de este día. Si te apetece, están aquí.",
   "notificationsChannelMemoriesName": "Recuerdos",
   "notificationsChannelMemoriesDescription": "Un recuerdo en los días especiales de los animales en Recuerdos, solo si lo has elegido.",
+  "petsMediaGridView": "Cuadrícula",
+  "petsMediaTimelineView": "Cronología",
   "petsMediaGalleryTitle": "Galería",
   "petsMediaFoldersLoading": "Cargando carpetas…",
   "petsMediaFoldersEmpty": "Añade un animal para crear su carpeta de fotos.",

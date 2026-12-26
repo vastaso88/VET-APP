@@ -1731,6 +1731,8 @@
   "notificationsMemoryPhotosBody": "Es gibt Fotos von diesem Tag. Wenn Sie möchten: Sie sind hier.",
   "notificationsChannelMemoriesName": "Andenken",
   "notificationsChannelMemoriesDescription": "Ein Gedanke an besonderen Tagen der Tiere unter Andenken, nur wenn Sie es gewählt haben.",
+  "petsMediaGridView": "Raster",
+  "petsMediaTimelineView": "Zeitleiste",
   "petsMediaGalleryTitle": "Galerie",
   "petsMediaFoldersLoading": "Ordner werden geladen…",
   "petsMediaFoldersEmpty": "Fügen Sie ein Tier hinzu, um dafür einen Fotoordner anzulegen.",

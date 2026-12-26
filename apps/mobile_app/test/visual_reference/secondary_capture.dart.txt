@@ -557,6 +557,17 @@ void main(){
   const photoPath='canvas-fixture/nina/sample.png';
   final photoPet=nina.copyWith(photoPath:photoPath);
   final visualDate=DateTime(2026,12,22,12,30);
+  final gallerySamples = <String,String>{
+    photoPath:'assets/brand/quokka_head.png',
+    'canvas-fixture/nina/sample-paper.png':'assets/brand/quokka_head_paper.png',
+    'canvas-fixture/nina/logo.png':'assets/brand/quokka_logo.png',
+    'canvas-fixture/nina/logo-paper.png':'assets/brand/quokka_logo_paper.png',
+  };
+  final galleryEntries = [
+    for (final (index, path) in gallerySamples.keys.indexed)
+      PetPhotoEntry(id:'canvas-gallery-$index',petId:nina.id,storagePath:path,
+        createdAt:DateTime(2026,12,21-index,12),isProfile:index==0),
+  ];
   final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
   final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
   final upcoming=_reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9));
@@ -664,7 +675,8 @@ void main(){
         ('news',()=>const NewsFeedPage(),null), // francesco-only
         ('travel',()=>TravelGuidePage(repository:_NoTravelCards()),null),
         ('folders',()=>const GalleryFoldersPage(),null),
-        ('gallery',()=>PetGalleryPage(pet:photoPet),null),
+        ('gallery',()=>PetGalleryPage(pet:photoPet,photosLoader:(_)async=>galleryEntries),null), // roberto-only
+        ('gallery',()=>PetGalleryPage(pet:photoPet),null), // francesco-only
         ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza),null),
         ('sources',()=>const DataSourcesPage(),null),
         ('account',()=>const ProfileEditPage(),null),
@@ -750,7 +762,8 @@ void main(){
         ('licenses',()=>const SourcesLicencesPage(onlineAvailable:true),null), // roberto-only
         ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null),
         ('habitat',()=>PetDetailPage(pet:tank),1),
-        ('timeline',()=>PetGalleryPage(pet:photoPet),null),
+        ('timeline',()=>PetGalleryPage(pet:photoPet,initialGrid:false,photosLoader:(_)async=>galleryEntries),null), // roberto-only
+        ('timeline',()=>PetGalleryPage(pet:photoPet),null), // francesco-only
         ('photo',()=>PetPhotoViewerPage(storagePath:photoPath,entry:PetPhotoEntry(id:'qa-photo-detail',petId:nina.id,storagePath:photoPath,createdAt:walkStart,takenAt:walkStart,isProfile:false),petName:nina.name,caption:walkPhotoLabel(walk)),null), // roberto-only
         ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null), // francesco-only
         ('legal',()=>LegalTextPage(consentKey:AccountConsentKeys.privacyPolicy,title:appL10n.settingsPrivacyPolicyFullTitle,loadText:(_)async=>_legalFixture),null),
@@ -794,6 +807,13 @@ void main(){
           final repository=PetPhotoRepository(objects:_FixturePhotoObjects(bytes));
           expect(await repository.loadThumbnail(photoPath),isNotNull);
           expect(await repository.loadBytes(photoPath),isNotNull);
+          if(id=='gallery' || id=='timeline') {
+            for(final entry in galleryEntries.skip(1)) {
+              final sample=await File(gallerySamples[entry.storagePath]!).readAsBytes();
+              final local=PetPhotoRepository(objects:_FixturePhotoObjects(sample));
+              expect(await local.loadThumbnail(entry.storagePath),isNotNull);
+            }
+          }
         });
         addTearDown(PetPhotoRepository.resetMemoryForTests);
       }
@@ -993,6 +1013,16 @@ void main(){
         expect(find.text(tank.name),findsWidgets);
         expect(find.textContaining('90'),findsWidgets);
       }
+      if (id == 'gallery') { // roberto-only
+        expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
+        expect(find.byType(PhotoThumb),findsNWidgets(galleryEntries.length)); // roberto-only
+        await tester.tap(find.text(appL10n.petsMediaTimelineView)); // roberto-only
+        await tester.pumpAndSettle(); // roberto-only
+        expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
+        await tester.tap(find.text(appL10n.petsMediaGridView)); // roberto-only
+        await tester.pumpAndSettle(); // roberto-only
+        expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
+      } // roberto-only
       if (id == 'timeline') {
         expect(find.byType(PhotoTimelineView),findsOneWidget);
         expect(find.descendant(of:find.byType(PhotoTimelineView),matching:find.byType(Image)),findsWidgets);
