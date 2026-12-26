@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/widgets/pet_news_card.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/pet_news_article_page.dart';
@@ -44,6 +45,8 @@ void main() {
   for (final dark in [false, true]) {
     testWidgets('article remains scrollable at 320px and 2x text, dark=$dark',
         (tester) async {
+      AppColors.use(dark ? AppPalette.dark : AppPalette.light);
+      addTearDown(() => AppColors.use(AppPalette.light));
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
