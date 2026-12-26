@@ -22156,5 +22156,50 @@
       "de": "948de968c434e8be875e830b495210fcacb467bb42a7792235fd81d393eed50f",
       "fr": "a4490017b42560a785580357ecf822024f59bd7f819ee80e4f4cdf21747adb2f"
     }
+  },
+  "ui:eventsDetails": {
+    "source": "682cb8254eb046c48479f85c6fe059d204d13349694e471b60e40233740ee9ce",
+    "targets": {
+      "en": "ebc7bf40f12e237ea22047135a6283ad553d28145e437123173175174e8a40c0",
+      "es": "348e71a5766bbb2becd42567312939ff151d7f21ac81f04faa81a3155f11bb0a",
+      "de": "ebc7bf40f12e237ea22047135a6283ad553d28145e437123173175174e8a40c0",
+      "fr": "36ecd6052653b7ed373889c4eb0b114e2353e207325831efe025eb93fe81fb8d"
+    }
+  },
+  "ui:eventsDetailTitle": {
+    "source": "43c92839bad514ead95fcfba4276646ce5bcd24501d80dc4af517a02b6ad0bfe",
+    "targets": {
+      "en": "426621e6a36074101f2af3e84f1bcc0a3df129e85946330dbece4d333264f5dd",
+      "es": "a849054b669b15c2e6dbfa393e8bc06c935b11cdec80859cfaae59f9a2ac62e7",
+      "de": "5c11367c1addc267bcc050b388f89dc6131720dad072dd92f20f2b4abae6aa3c",
+      "fr": "27a229091a42ecc25553b30fe1b257defb39da8e1454d92612e3f919c2bb8788"
+    }
+  },
+  "ui:eventsOfficialSource": {
+    "source": "bdc8f28a642bedd07f9ba5827b140928882dfdc980c4d68c37b0f9e1e1af6ee8",
+    "targets": {
+      "en": "749e548709b47842d3e5769f81ee08a4a7ab67b538f53cd0f4d219494193c3de",
+      "es": "328df2b60596734f917b0bf4f0e35c3cbc5d9a27bd6db107aea9b21c6b86283f",
+      "de": "9101f500cd64baed43c98b699ca6c6344420a504194ba998a5919465caf2ac63",
+      "fr": "1d31a255e56aa91a59f4d0586a600668df2b6a99c9417931dd5cfe294d8b10b7"
+    }
+  },
+  "ui:petsDetailChatRecent": {
+    "source": "2edd10a401ed550bb3b2f41c5f831114e79bbb5bfa0ec2118e54dd1a6861e92f",
+    "targets": {
+      "en": "40dffab858cb0dde6c42a7eca4b252ed99b854cf02b6e78cc9527da95f9b2701",
+      "es": "5f0f4009245bddd58e9c56b07eb7cb68e78e36cf8fc7ff828c37ad142df37e3f",
+      "de": "d9a5080280f3abeafc0074d4eb1bdeb3def2c2f94e83a8fbf7f05136538f9c74",
+      "fr": "c63003f0f8580f164c1114e60689e4da1ff36b873af1a1566e9d03bb989412a0"
+    }
+  },
+  "ui:walksBadgeCollection": {
+    "source": "f7e92d35c2f916ea9cd7942b253fdc3bf8807c6af11d5b332e7eb94bba318370",
+    "targets": {
+      "en": "d29165c9d4bfc3cb157ffab67c1ae7c4d06ee8ce2cbd74ac1e8177e4c4a6a9b9",
+      "es": "996dc60f7ddd9c83361f51c4a83a35bfc9b10cb006619c28d3473ad9101bc66f",
+      "de": "2b69a2d8abdf752ad16e9fc3f7289536df5c7283a1d5530990173c5ef04eaddb",
+      "fr": "d29165c9d4bfc3cb157ffab67c1ae7c4d06ee8ce2cbd74ac1e8177e4c4a6a9b9"
+    }
   }
 }

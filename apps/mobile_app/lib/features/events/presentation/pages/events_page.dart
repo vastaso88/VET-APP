@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -34,7 +35,9 @@ Future<void> _launchExternal(Uri url) async {
 /// paese, gli internazionali e quelli appena oltre confine.
 /// Si apre sulla finestra "prossimi 30 giorni"; date, regione e tipo sono
 /// filtri dell'utente. Toccare una card apre il sito ufficiale dell'evento (se
-/// c'è un link: altrimenti la card non fa nulla). Date e link sono verificati
+/// c'è un link: altrimenti la card non fa nulla). L'azione Dettagli apre
+/// sempre la scheda nativa dell'evento, anche quando il link non è disponibile.
+/// Date e link sono verificati
 /// dal curatore sul sito dell'organizzatore e possono cambiare: l'avviso in
 /// fondo lo dice.
 class EventsPage extends StatefulWidget {
@@ -538,6 +541,14 @@ class _EventCard extends StatelessWidget {
               ),
               if (url != null)
                 Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
+              IconButton(
+                key: ValueKey('event-details-${event.id}'),
+                tooltip: context.l10n.eventsDetails,
+                onPressed: () => Navigator.of(context).push<void>(MaterialPageRoute(
+                  builder: (_) => EventDetailPage(event: event, launcher: launcher),
+                )),
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
             ],
           ),
           if (event.organizerName != null) ...[
@@ -591,4 +602,117 @@ class _Pill extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Native read-only detail for the exact published catalogue entry. No
+/// inferred opening hours, address, price, or official link are manufactured.
+class EventDetailPage extends StatelessWidget {
+  const EventDetailPage({super.key, required this.event, this.launcher = _launchExternal});
+
+  final EventEntry event;
+  final EventLinkLauncher launcher;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = event.launchableUrl;
+    final country = appCountryName(event.country) ?? event.country;
+    final location = [
+      if (event.placeLabel.isNotEmpty) event.placeLabel,
+      if (event.region != null && event.region!.trim().isNotEmpty &&
+          event.region != event.placeLabel) event.region!,
+      country,
+      if (event.venueName != null && event.venueName!.trim().isNotEmpty) event.venueName!,
+    ];
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: context.l10n.eventsDetailTitle),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          children: [
+            const Center(child: CanvasArtwork(CanvasArt.calendar, size: 104)),
+            const SizedBox(height: AppSpacing.md),
+            Semantics(
+              header: true,
+              child: Text(event.title, style: AppTextStyles.title, textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  _Pill(label: eventTypeLabel(event.eventType)),
+                  _Pill(label: event.level.label, emphasized: true),
+                  if (event.status != EventStatus.published)
+                    _Pill(
+                      label: event.status == EventStatus.cancelled
+                          ? context.l10n.eventsStatusCancelled
+                          : context.l10n.eventsStatusPostponed,
+                      danger: true,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _EventDetailRow(
+              icon: Icons.calendar_today_outlined,
+              value: eventDateRangeLabel(event.startsOn, event.endsOn),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _EventDetailRow(icon: Icons.place_outlined, value: location.join(' · ')),
+            if (event.organizerName != null && event.organizerName!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _EventDetailRow(
+                icon: Icons.groups_outlined,
+                value: context.l10n.eventsOrganizedBy(event.organizerName!),
+              ),
+            ],
+            if (event.description != null && event.description!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(event.description!, style: AppTextStyles.body),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            Text(context.l10n.eventsDisclaimer, style: AppTextStyles.caption),
+            if (url != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              FilledButton.icon(
+                key: const ValueKey('event-official-source'),
+                onPressed: () => launcher(url),
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: Text(context.l10n.eventsOfficialSource),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EventDetailRow extends StatelessWidget {
+  const _EventDetailRow({required this.icon, required this.value});
+
+  final IconData icon;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    canvasStyle: CanvasCardStyle.row,
+    child: Row(
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle),
+            child: Icon(icon, color: AppColors.primary),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(child: Text(value, style: AppTextStyles.body)),
+      ],
+    ),
+  );
 }

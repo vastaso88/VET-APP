@@ -4866,5 +4866,10 @@
   "marketplaceSearchNearby": "Cerca negli annunci vicini",
   "marketplaceSearchClear": "Azzera la ricerca",
   "walksStatPace": "Passo medio",
-  "monitoringActivityPeriodTotal": "Totale del periodo"
+  "monitoringActivityPeriodTotal": "Totale del periodo",
+  "eventsDetails": "Dettagli",
+  "eventsDetailTitle": "Evento",
+  "eventsOfficialSource": "Sito ufficiale",
+  "petsDetailChatRecent": "Recenti",
+  "walksBadgeCollection": "Raccolta"
 }

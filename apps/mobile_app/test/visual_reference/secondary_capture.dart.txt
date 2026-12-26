@@ -516,7 +516,9 @@ class _FixtureEvents extends EventsRepository {
         EventEntry(id:id,title:title,eventType:type,level:EventLevel.local,
           startsOn:DateTime(month==12?2026:2027,month,day),
           endsOn:DateTime(month==12?2026:2027,month,day),
-          city:city,region:'Lombardia'),
+          city:city,region:'Lombardia',
+          venueName:id=='e1'?'Ingresso principale':null,
+          description:id=='e1'?'Anteprima con dati sintetici per la verifica grafica.':null),
     ]);
 }
 
@@ -625,10 +627,11 @@ void main(){
           PetPhotoEntry(id:'canvas-walk-photo',petId:nina.id,storagePath:photoPath,
             createdAt:walkStart.add(const Duration(minutes:6)),takenAt:walkStart.add(const Duration(minutes:5)),isProfile:false),
         ]),null),
-        ('event',()=>LocalActivityDetailPage(activity:LocalActivity(id:'demo-event',kind:LocalActivityKind.event,
-          title:'Una giornata al parco',location:monza,addressLabel:'Monza · Ingresso principale',
-          startsAt:DateTime(2026,12,27,10),endsAt:DateTime(2026,12,27,16),
-          description:'Anteprima con dati sintetici per la verifica grafica.')),null),
+        ('event',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null), // roberto-only
+        ('event',()=>LocalActivityDetailPage(activity:LocalActivity(id:'demo-event',kind:LocalActivityKind.event, // francesco-only
+          title:'Una giornata al parco',location:monza,addressLabel:'Monza · Ingresso principale', // francesco-only
+          startsAt:DateTime(2026,12,27,10),endsAt:DateTime(2026,12,27,16), // francesco-only
+          description:'Anteprima con dati sintetici per la verifica grafica.')),null), // francesco-only
         ('service',()=>LocalActivityDetailPage(activity:const LocalActivity(id:'demo-service',kind:LocalActivityKind.service,
           title:'Passeggiata di gruppo',location:monza,addressLabel:'Ingresso del parco',
           description:'Ogni domenica · 10:30'),distanceMeters:600),null),
@@ -780,7 +783,7 @@ void main(){
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
-    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event',
+    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'badges',
     'layout', 'alerts', 'location', 'privacy', 'help',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
@@ -802,6 +805,25 @@ void main(){
       _seedPets(id == 'empty' ? [] : id=='habitat' ? [tank] :
         id=='timeline' || id=='photo' || id=='gallery' ? [photoPet] :
         id=='folders' ? [milo,photoPet,neve] : [milo,nina,neve]);
+      if (id == 'chats') {
+        // Real isolated local conversation history. Never send or contact a backend.
+        final config=const AppRuntimeConfigLoader().load();
+        expect(config.hasApiBaseUrl,isFalse);
+        expect(config.hasSupabaseCredentials,isFalse);
+        for(final (index,title,message) in [
+          (4,'Finestre e balconi','Ho spostato la cuccia vicino alla finestra.'),
+          (3,'In viaggio con Milo','Sto preparando il trasportino.'),
+          (2,'Il nuovo tiragraffi','Milo ha esplorato il tiragraffi.'),
+          (1,'Il gioco serale','Milo corre per casa appena spengo la luce.'),
+        ]) {
+          final id='canvas-chat-$index';
+          ChatDemoStore.instance.openConversation(id,fallback:ChatConversationDetail(
+            id:id,title:title,petName:milo.name,petId:milo.id,statusLabel:'',
+            messages:[ChatMessage(id:'$id-message',author:ChatMessageAuthor.user,
+              text:message,timeLabel:'21:15')],
+            lastActivityAt:visualDate.subtract(Duration(days:index))));
+        }
+      }
       if (id == 'memories') {
         await PetDemoStore.instance.ensureHydrated();
         expect(PetDemoStore.instance.memorialPets().single.id, 'neve');
@@ -910,6 +932,15 @@ void main(){
       for(final reminder in [game,brush,upcoming]){
         await repository.saveReminder(reminder);
       }
+      if(id=='dog') {
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        expect(const AppRuntimeConfigLoader().load().hasApiBaseUrl,isFalse);
+        final today=DateTime.now();
+        for(final (index,title,day,hour) in [(1,'Passeggiata',0,8),(2,'Spazzolata',1,18),(3,'Controllo peso',3,9)]) {
+          await repository.saveReminder(_reminder('canvas-dog-$index',title,nina,
+            DateTime(today.year,today.month,today.day+day,hour)));
+        }
+      }
       final captureRatio = id=='compact' ? 390.0/360.0 : 1.0;
       _size(tester,const Size(390,824),devicePixelRatio:captureRatio);
       if(id=='document') {
@@ -956,6 +987,13 @@ void main(){
       await tester.pump();
       if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
       if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (id == 'event') { // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('event-details-e1'))); // roberto-only
+        expect(find.byType(EventDetailPage),findsOneWidget); // roberto-only
+        expect(find.text('Una giornata al parco'),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('event-official-source')),findsNothing); // roberto-only
+      } // roberto-only
+      if (id == 'chats') expect(find.text('Il gioco serale'),findsOneWidget);
       if (id == 'near') {
         expect(find.byType(RadarMap),findsOneWidget);
         final radius = find.text('5 km');
@@ -1235,7 +1273,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only

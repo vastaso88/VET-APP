@@ -231,6 +231,54 @@ void main() {
     expect(find.byIcon(Icons.open_in_new_rounded), findsNothing);
   });
 
+  testWidgets('details display exactly the published entry and open its original source', (tester) async {
+    final launched = <Uri>[];
+    final event = EventEntry(
+      id: 'detail', title: 'Evento di prova', eventType: 'group_walk',
+      level: EventLevel.local, startsOn: DateTime(2026, 10, 17),
+      endsOn: DateTime(2026, 10, 18), city: 'Monza', region: 'Lombardia',
+      venueName: 'Ingresso principale', organizerName: 'Organizzatore di prova',
+      description: 'Descrizione di prova', sourceUrl: 'https://example.com/event',
+      status: EventStatus.postponed,
+    );
+    await _pump(tester, _FakeRepository((_, __) async => EventsLoadResult(events: [event])), launched: launched);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('event-details-detail')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EventDetailPage), findsOneWidget);
+    expect(launched, isEmpty);
+    expect(find.text('Evento di prova'), findsOneWidget);
+    expect(find.text('17-18 ott 2026'), findsOneWidget);
+    expect(find.textContaining('Ingresso principale'), findsOneWidget);
+    expect(find.text('Descrizione di prova'), findsOneWidget);
+    final source = find.byKey(const ValueKey('event-official-source'));
+    await tester.ensureVisible(source);
+    await tester.tap(source);
+    await tester.pump();
+    expect(launched, [Uri.parse('https://example.com/event')]);
+    Navigator.of(tester.element(find.byType(EventDetailPage))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(EventsPage), findsOneWidget);
+  });
+
+  testWidgets('details never expose an unsafe source URL', (tester) async {
+    final launched = <Uri>[];
+    for (final url in [null, 'javascript:alert(1)', 'file:///tmp/test']) {
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, _FakeRepository((_, __) async => EventsLoadResult(
+        events: [_event('unsafe', 'Evento di prova', sourceUrl: url)],
+      )), launched: launched);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('event-details-unsafe')));
+      await tester.pumpAndSettle();
+      expect(find.byType(EventDetailPage), findsOneWidget);
+      expect(find.byKey(const ValueKey('event-official-source')), findsNothing);
+      expect(launched, isEmpty);
+      Navigator.of(tester.element(find.byType(EventDetailPage))).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('a cancelled event is labelled as such', (tester) async {
     final repository = _FakeRepository(
       (_, __) async => EventsLoadResult(

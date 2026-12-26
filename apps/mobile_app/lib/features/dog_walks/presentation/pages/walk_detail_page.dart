@@ -258,7 +258,7 @@ class _WalkPhotoPreviewState extends State<_WalkPhotoPreview> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadii.large),
           child: Material(
-            color: AppColors.secondarySoft,
+            color: AppColors.mediaDetailBacking,
             child: InkWell(
               onTap: widget.onTap,
               child: AspectRatio(
@@ -266,7 +266,7 @@ class _WalkPhotoPreviewState extends State<_WalkPhotoPreview> {
                 child: FutureBuilder<Uint8List?>(
                   future: _thumbnail,
                   builder: (context, snapshot) => snapshot.data == null
-                      ? const Icon(Icons.photo_outlined)
+                      ? Icon(Icons.photo_outlined, color: AppColors.map.text)
                       : Image.memory(snapshot.data!, fit: BoxFit.cover),
                 ),
               ),
@@ -381,7 +381,7 @@ class _WalkPhotoPinMarkerState extends State<WalkPhotoPinMarker> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.surfaceElevated,
+                color: AppColors.mediaDetailBacking,
                 border: Border.all(color: AppColors.onMedia, width: 3),
                 boxShadow: const [BoxShadow(color: AppColors.scrimSoft, blurRadius: 4)],
               ),
@@ -391,7 +391,7 @@ class _WalkPhotoPinMarkerState extends State<WalkPhotoPinMarker> {
                 builder: (context, snapshot) {
                   final bytes = snapshot.data;
                   if (bytes == null) {
-                    return Icon(Icons.photo_camera_rounded, size: 20, color: AppColors.mutedText);
+                    return Icon(Icons.photo_camera_rounded, size: 20, color: AppColors.map.text);
                   }
                   return Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 120);
                 },

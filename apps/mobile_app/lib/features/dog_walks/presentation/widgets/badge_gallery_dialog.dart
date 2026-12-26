@@ -107,6 +107,13 @@ Future<void> showBadgeGalleryDialog(
     ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
   final earned = evaluateBadges(completed).toSet();
   final recent = _latestUnlock(completed, earned);
+  // Keep the entire threshold catalogue, with achieved badges first.
+  final orderedCatalog = [
+    for (final entry in _walkBadgeCatalog)
+      if (earned.contains('${entry.idPrefix}$petId')) entry,
+    for (final entry in _walkBadgeCatalog)
+      if (!earned.contains('${entry.idPrefix}$petId')) entry,
+  ];
 
   return showDialog<void>(
     context: context,
@@ -135,7 +142,9 @@ Future<void> showBadgeGalleryDialog(
                           ),
                           const SizedBox(height: AppSpacing.lg),
                         ],
-                        for (var start = 0; start < _walkBadgeCatalog.length; start += columns) ...[
+                        Semantics(header: true, child: Text(context.l10n.walksBadgeCollection, style: AppTextStyles.title)),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (var start = 0; start < orderedCatalog.length; start += columns) ...[
                           IntrinsicHeight(
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,10 +153,10 @@ Future<void> showBadgeGalleryDialog(
                                   if (column > 0) const SizedBox(width: AppSpacing.md),
                                   SizedBox(
                                     width: width,
-                                    child: start + column < _walkBadgeCatalog.length
+                                    child: start + column < orderedCatalog.length
                                         ? _BadgeTile(
-                                            entry: _walkBadgeCatalog[start + column],
-                                            earned: earned.contains('${_walkBadgeCatalog[start + column].idPrefix}$petId'),
+                                            entry: orderedCatalog[start + column],
+                                            earned: earned.contains('${orderedCatalog[start + column].idPrefix}$petId'),
                                           )
                                         : null,
                                   ),

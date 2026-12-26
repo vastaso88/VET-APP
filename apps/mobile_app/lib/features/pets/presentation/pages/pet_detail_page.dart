@@ -766,11 +766,17 @@ class _ChatTabState extends State<_ChatTab> {
                       text: context.l10n.petsDetailChatEmpty(widget.pet.name),
                     )
                   : ListView.separated(
-                      itemCount: conversations.length,
+                      itemCount: conversations.length + 1,
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: AppSpacing.sm),
                       itemBuilder: (_, index) {
-                        final conversation = conversations[index];
+                        if (index == 0) {
+                          return Semantics(
+                            header: true,
+                            child: Text(context.l10n.petsDetailChatRecent, style: AppTextStyles.title),
+                          );
+                        }
+                        final conversation = conversations[index - 1];
                         return Dismissible(
                           key: ValueKey(conversation.id),
                           direction: DismissDirection.endToStart,

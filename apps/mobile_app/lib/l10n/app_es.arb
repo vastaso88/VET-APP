@@ -4700,5 +4700,10 @@
   "marketplaceSearchNearby": "Buscar anuncios cercanos",
   "marketplaceSearchClear": "Borrar búsqueda",
   "walksStatPace": "Ritmo medio",
-  "monitoringActivityPeriodTotal": "Total del período"
+  "monitoringActivityPeriodTotal": "Total del período",
+  "eventsDetails": "Detalles",
+  "eventsDetailTitle": "Evento",
+  "eventsOfficialSource": "Sitio web oficial",
+  "petsDetailChatRecent": "Recientes",
+  "walksBadgeCollection": "Colección"
 }
