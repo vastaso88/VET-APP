@@ -300,9 +300,12 @@ void _seedPets(List<PetProfile> pets) {
   store.debugFetchRows = (_) async => [for (final pet in pets) store.petToRow(pet, 'owner')];
 }
 
+const _captureDark = bool.fromEnvironment('QUOKKA_VISUAL_SECONDARY_DARK');
+
 Widget _app(Widget page, {Locale locale = const Locale('it'), int? visualTab, bool visualFrame=false}) => MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: _captureDark ? AppTheme.dark() : AppTheme.light(), // roberto-only
+      theme: AppTheme.light(), // francesco-only
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -729,8 +732,16 @@ void main(){
         ('legal',()=>LegalTextPage(consentKey:AccountConsentKeys.privacyPolicy,title:appL10n.settingsPrivacyPolicyFullTitle,loadText:(_)async=>_legalFixture),null),
         ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
+  const darkQaIds = {
+    'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
+    'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
+  };
+  final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
+    if (_captureDark && !darkQaIds.contains(id)) continue;
     testWidgets('secondary $id',(tester)async{
+      AppColors.use(_captureDark ? AppPalette.dark : AppPalette.light); // roberto-only
+      addTearDown(() => AppColors.use(AppPalette.light)); // roberto-only
       setMapTileProviderForTesting(_QaMapTileProvider.new); // roberto-only
       addTearDown(() => setMapTileProviderForTesting(null)); // roberto-only
       SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {});
@@ -1046,10 +1057,10 @@ void main(){
           for(var i=4;i<rgba.lengthInBytes;i+=4) {
             if(rgba.getUint32(i)!=first) {nonUniform=true;break;}
           }
-          expect(nonUniform,isTrue,reason:'Blank capture: $prefix-$id');
+          expect(nonUniform,isTrue,reason:'Blank capture: $capturePrefix-$id');
           final data=(await image.toByteData(format:ui.ImageByteFormat.png))!;
           final folder=Directory('build/canvas-qa')..createSync(recursive:true);
-          File('${folder.path}/$prefix-$id.png').writeAsBytesSync(data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
+          File('${folder.path}/$capturePrefix-$id.png').writeAsBytesSync(data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
         }finally{image.dispose();}
       });
       await tester.pumpWidget(const SizedBox());
