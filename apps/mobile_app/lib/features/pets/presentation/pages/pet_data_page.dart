@@ -19,6 +19,7 @@ import '../widgets/pet_avatar.dart';
 import '../widgets/pet_sections.dart';
 import '../widgets/pets_scaffold.dart';
 import 'pet_edit_page.dart';
+import 'pet_portrait_page.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 /// One line under the pet's header that opens [PetDataPage]: sex, weight and
@@ -100,6 +101,7 @@ class PetDataPage extends StatefulWidget {
 
 class _PetDataPageState extends State<PetDataPage> {
   late PetProfile _pet = widget.initialPet;
+  bool _portraitBusy = false;
 
   /// Body condition of the latest weighing that recorded one: it wins over
   /// the profile's own value, so the app shows a single corporatura.
@@ -140,6 +142,41 @@ class _PetDataPageState extends State<PetDataPage> {
     setState(() => _pet = updated);
   }
 
+  /// Reuse the same static portrait editor and the profile's existing identity
+  /// colour. Read the latest owner-scoped profile after the route returns, so a
+  /// concurrent profile edit is not overwritten by an older draft.
+  Future<void> _editPortrait() async {
+    if (_portraitBusy || _pet.isMemorial) return;
+    setState(() => _portraitBusy = true);
+    final store = PetDemoStore.instance;
+    try {
+      await store.ensureHydrated();
+      if (!mounted) return;
+      final current = store.byId(widget.petId);
+      if (current == null || current.isMemorial) return;
+      final color = await Navigator.of(context).push<Color>(
+        MaterialPageRoute(builder: (_) => PetPortraitPage(
+          species: current.species,
+          breed: current.breed,
+          initialColor: current.identityColor,
+        )),
+      );
+      if (!mounted || color == null) return;
+      final latest = store.byId(widget.petId);
+      if (latest == null || latest.isMemorial || latest.identityColor == color) return;
+      final updated = await store.upsert(latest.copyWith(identityColor: color));
+      if (!mounted) return;
+      setState(() => _pet = updated);
+      if (store.isUnsynced(updated.id)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.petsEditUnsyncedSnack)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _portraitBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pet = _pet;
@@ -168,13 +205,17 @@ class _PetDataPageState extends State<PetDataPage> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(pet.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text(pet.speciesDisplayLabel, style: AppTextStyles.bodySmall),
-                  Text(pet.breedLabel, style: AppTextStyles.bodySmall),
+                  Text([
+                    pet.breed.trim().isNotEmpty ? pet.breedLabel : pet.speciesDisplayLabel,
+                    if (pet.species != 'Pesce' && pet.sex.trim().isNotEmpty && pet.sex.trim() != sexUnknown)
+                      localizedSexLabel(pet.sex),
+                  ].join(' · '), style: AppTextStyles.bodySmall),
                   if (!pet.isMemorial) TextButton(
-                    onPressed: _edit,
+                    key: const ValueKey('pet-data-portrait'),
+                    onPressed: _portraitBusy ? null : _editPortrait,
                     style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Flexible(child: Text(t.commonEdit)), const SizedBox(width: 8),
+                      Flexible(child: Text(t.canvasPortraitTitle)), const SizedBox(width: 8),
                       const Icon(Icons.arrow_forward_rounded, size: 16),
                     ]),
                   ),

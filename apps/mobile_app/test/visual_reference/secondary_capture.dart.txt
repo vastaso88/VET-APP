@@ -551,8 +551,8 @@ class _QaMapTileProvider extends TileProvider { // roberto-only
 void _qaNoop() {}
 void main(){
   const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
-  final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023').copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
-  final nina=_pet('nina','Nina',species:'Cane',birthDateLabel:'2021');
+  final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023',identityColor:AppIdentityColors.teal).copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
+  final nina=_pet('nina','Nina',species:'Cane',birthDateLabel:'2021',identityColor:AppIdentityColors.green);
   final neve=_pet('neve','Neve',species:'Piccoli mammiferi',breed:'Coniglio nano',isMemorial:true,birthDateLabel:'2017').copyWith(memorialDate:DateTime(2025,5,12));
   final tank=_pet('canvas-tank','Vasca grande',species:'Pesce',breed:'Acquario').copyWith(
     habitat:const HabitatDetails(lengthCm:75,widthCm:30,heightCm:40,volumeLiters:90,temperatureLabel:'25 °C',notes:'Illuminazione 8 ore'),
@@ -786,7 +786,7 @@ void main(){
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
-    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules',
+    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules', 'data',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1312,10 +1312,20 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
+        if(id=='data') { // roberto-only
+          final portrait=find.byKey(const ValueKey('pet-data-portrait')); // roberto-only
+          await _tap(tester,portrait); // roberto-only
+          expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
+          final cancel=find.text(appL10n.commonCancel); // roberto-only
+          await tester.scrollUntilVisible(cancel.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,cancel); // roberto-only
+          expect(find.byType(PetDataPage),findsOneWidget); // roberto-only
+          expect(PetDemoStore.instance.byId(milo.id)?.identityColor,milo.identityColor); // roberto-only
+        } // roberto-only
         if(id=='submit') { // roberto-only
           final scroll=find.descendant(of:find.byType(SubmitEventPage),matching:find.byType(Scrollable)).first; // roberto-only
           await tester.scrollUntilVisible(find.byKey(const ValueKey('event-link')),180,scrollable:scroll,maxScrolls:30); // roberto-only
