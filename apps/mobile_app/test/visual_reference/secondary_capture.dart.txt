@@ -735,6 +735,7 @@ void main(){
   const darkQaIds = {
     'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
     'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
+    'mine', 'inbox', 'message', 'category', 'records',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
