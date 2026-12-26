@@ -106,35 +106,29 @@ class _MemoryRow extends StatelessWidget {
       child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              PetRingAvatar(pet: pet, size: 72,showRing:false),
-              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       pet.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.title.copyWith(fontSize: 16),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _dateRange(context),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.sm),
+              PetRingAvatar(pet: pet, size: 72, showRing: false),
               Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),
