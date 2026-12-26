@@ -482,9 +482,9 @@ class _Header extends StatelessWidget {
     // scroll away, so every extra line here is a line the message list
     // below permanently loses.
     final pet = _petOfConversation(conversation);
-    final newDefault = conversation.messagesLoaded && conversation.messages.isEmpty &&
+    final newDefault = conversation.messagesLoaded && conversation.messages.length <= 2 &&
         (conversation.title == context.l10n.chatNewConversationTitle(conversation.petName) ||
-            conversation.title == conversation.petName);
+            (conversation.messages.isEmpty && conversation.title == conversation.petName));
     return Row(
       children: [
         OutlineIconButton(
@@ -567,6 +567,12 @@ class _SuccessConversationView extends StatelessWidget {
         // last message, from today): this chat cannot send again today. The
         // other chats are not touched.
         final closedByLimit = !inMemories && conversation.sendingClosedByLimit(DateTime.now());
+        final firstExchange = !inMemories && !closedByLimit && !isSending &&
+            conversation.messagesLoaded && conversation.messages.length == 2 &&
+            conversation.title == context.l10n.chatNewConversationTitle(conversation.petName) &&
+            conversation.messages.first.author == ChatMessageAuthor.user &&
+            conversation.messages.last.author == ChatMessageAuthor.assistant &&
+            conversation.messages.last.aiGenerated;
         final state = context
             .findAncestorStateOfType<_ChatConversationDetailPageState>();
         state?._scheduleScrollIfNeeded(totalItems);
@@ -633,12 +639,27 @@ class _SuccessConversationView extends StatelessWidget {
                               !isSending &&
                               !inMemories &&
                               !closedByLimit;
-                          return ChatMessageBubble(
+                          final bubble = ChatMessageBubble(
                             message: message,
                             onLongPress: editable ? () => onRequestEdit(message) : null,
                             onNotHelpful:
                                 message.canReportNotHelpful ? () => onNotHelpful(message) : null,
                           );
+                          // The first exchange remains in its actual new-chat
+                          // context until the conversation has a title or a
+                          // second user message. This is part of the scrollable
+                          // history, never an overlay on an answer.
+                          if (firstExchange && index == 0 &&
+                              MediaQuery.textScalerOf(context).scale(14) <= 20) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _FirstExchangeContext(petName: conversation.petName, dog: pet?.species == 'Cane'),
+                                bubble,
+                              ],
+                            );
+                          }
+                          return bubble;
                         }
 
                         return const ChatTypingBubble();
@@ -695,6 +716,28 @@ class _SuccessConversationView extends StatelessWidget {
       },
     );
   }
+}
+
+class _FirstExchangeContext extends StatelessWidget {
+  const _FirstExchangeContext({required this.petName, required this.dog});
+
+  final String petName;
+  final bool dog;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    key: const ValueKey('chat-first-exchange-context'),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+    child: Column(children: [
+      CanvasArtwork(dog ? CanvasArt.walk : CanvasArt.chat, size: 68),
+      const SizedBox(height: AppSpacing.md),
+      Text(context.l10n.chatNewConversationOnPet(petName),
+        textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 28)),
+      const SizedBox(height: AppSpacing.xs),
+      Text(context.l10n.chatNewConversationPrompt, textAlign: TextAlign.center,
+        style: AppTextStyles.bodySmall),
+    ]),
+  );
 }
 
 /// The empty chat: whose it is and three questions to start from. A tap writes

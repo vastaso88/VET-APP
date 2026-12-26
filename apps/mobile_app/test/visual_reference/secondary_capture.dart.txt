@@ -582,9 +582,9 @@ void main(){
     noticeGate: (_) async => true,
     clock: () => visualDate,
   );
-  Widget chatState(PetProfile pet, String id, {List<ChatMessage> messages = const []}) =>
+  Widget chatState(PetProfile pet, String id, {List<ChatMessage> messages = const [], bool firstExchange = false}) =>
       ChatConversationDetailPage(conversationId:id,serverConfigured:false,
-        initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty ? appL10n.chatNewConversationTitle(pet.name) : 'Il gioco serale',
+        initialConversation:ChatConversationDetail(id:id,title:messages.isEmpty || firstExchange ? appL10n.chatNewConversationTitle(pet.name) : 'Il gioco serale',
           petName:pet.name,petId:pet.id,statusLabel:'',messages:messages));
   const monza=Coordinates(latitude:45.58,longitude:9.27);
   const park=RadarPlace(id:'park',type:RadarPlaceType.dogPark,name:'Area verde',
@@ -729,7 +729,7 @@ void main(){
           ChatMessage(id:'a3',author:ChatMessageAuthor.user,text:'Ieri abbiamo giocato prima di cena.',timeLabel:'21:16'),
           ChatMessage(id:'a4',author:ChatMessageAuthor.assistant,text:'Ti va di annotare cosa succede dopo il gioco?',timeLabel:'21:16',aiGenerated:true),
         ]),null),
-        ('ninachat',()=>chatState(nina,'canvas-nina',messages:const [
+        ('ninachat',()=>chatState(nina,'canvas-nina',firstExchange:true,messages:const [
           ChatMessage(id:'b1',author:ChatMessageAuthor.user,text:'Durante la passeggiata si ferma spesso.',timeLabel:'17:20'),
           ChatMessage(id:'b2',author:ChatMessageAuthor.assistant,text:'Sceglie sempre gli stessi posti? Raccontami cosa fa quando si ferma.',timeLabel:'17:20',aiGenerated:true),
         ]),null),
@@ -1300,6 +1300,10 @@ void main(){
         expect(find.byType(MedicalRecordUploadPage),findsOneWidget); // roberto-only
       } // roberto-only
       await captureNative(id);
+      if(prefix == 'light' && ['newchat','chat','ninachat'].contains(id)) { // roberto-only
+        expect(find.byKey(const ValueKey('chat-composer-compact')),findsOneWidget); // roberto-only
+        if(id=='ninachat') expect(find.byKey(const ValueKey('chat-first-exchange-context')),findsOneWidget); // roberto-only
+      } // roberto-only
       if(prefix == 'light' && (id == 'newrem' || id == 'editrem')) { // roberto-only
         expect(find.widgetWithText(FilledButton, appL10n.commonSave).hitTestable(), findsOneWidget, reason:'Save must be visible in the standard spot-reminder viewport'); // roberto-only
       } // roberto-only
@@ -1330,6 +1334,20 @@ void main(){
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
+        if(['newchat','chat','ninachat'].contains(id)) { // roberto-only
+          expect(find.byKey(const ValueKey('chat-composer-stacked')),findsOneWidget); // roberto-only
+          final send=find.byWidgetPredicate((w)=>w is IconButton&&w.tooltip==appL10n.chatSendTooltip); // roberto-only
+          final attach=find.byWidgetPredicate((w)=>w is IconButton&&w.tooltip==appL10n.chatAddPhotoTooltip); // roberto-only
+          expect(send.hitTestable(),findsOneWidget); // roberto-only
+          expect(attach.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+          await tester.enterText(find.byType(TextField),'Nota QA non inviata'); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(tester.widget<IconButton>(send).onPressed,isNotNull); // roberto-only
+          await tester.enterText(find.byType(TextField),''); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
         if(id=='chatpick') { // roberto-only
           final before=ChatDemoStore.instance.conversations.length; // roberto-only
           expect(find.byType(ChatPetPickerPage),findsOneWidget); // roberto-only
