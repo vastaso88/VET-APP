@@ -135,7 +135,8 @@ class _PetDetailPageState extends State<PetDetailPage> {
     final pet = _pet ?? widget.pet ?? PetDemoStore.instance.list().firstOrNull;
 
     return PetsScaffold(
-      title: pet==null ? context.l10n.petsDetailTitleFallback : '',
+      title: pet == null ? context.l10n.petsDetailTitleFallback :
+          pet.isAquarium ? context.l10n.petsHabitatAquarium : '',
       onBack: () => Navigator.of(context).maybePop(),
       actions: [
         OutlineIconButton(
@@ -175,6 +176,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
               remindersRepository: _remindersRepository,
               walksRepository: _walksRepository,
               initialTab: _openTab,
+              onEdit: () => _openEdit(context, pet),
               onTabChanged: (index) {
                 _openTab = index;
                 RouteRestoration.instance.touch();
@@ -225,6 +227,7 @@ class _PetDetailContent extends StatefulWidget {
     this.monitoringNow,
     this.initialTab = 0,
     this.onTabChanged,
+    this.onEdit,
   });
 
   final PetProfile pet;
@@ -235,6 +238,7 @@ class _PetDetailContent extends StatefulWidget {
   final DateTime Function()? monitoringNow;
   final int initialTab;
   final ValueChanged<int>? onTabChanged;
+  final VoidCallback? onEdit;
 
   @override
   State<_PetDetailContent> createState() => _PetDetailContentState();
@@ -309,7 +313,29 @@ class _PetDetailContentState extends State<_PetDetailContent>
                 )
               : const SizedBox.shrink(),
         ),
-        Container(
+        if (widget.pet.isAquarium)
+          AppCard(
+            key: const ValueKey('canvas-pet-identity'),
+            canvasStyle: CanvasCardStyle.mint,
+            child: Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(widget.pet.name, style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.xs),
+                Text(petHeaderSubtitle(widget.pet, canvas: true), style: AppTextStyles.bodySmall),
+                if (habitat?.volumeLiters case final liters?)
+                  Text(formatVolumeIn(liters, UnitSettingsStore.instance.system), style: AppTextStyles.bodySmall),
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
+                    PetDataPage(petId: widget.pet.id, initialPet: widget.pet))),
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: Alignment.centerLeft),
+                  child: Text(context.l10n.petsDataTitle),
+                ),
+              ])),
+              const SizedBox(width: AppSpacing.sm),
+              PetRingAvatar(pet: widget.pet, size: 78, showRing: false),
+            ]),
+          )
+        else Container(
           key: const ValueKey('canvas-pet-identity'),
           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
           child: Row(children: [
@@ -336,7 +362,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
           const SizedBox(height: AppSpacing.sm),
         ],
         if (widget.pet.isAquarium) ...[
-          _AquariumStockCard(stock: widget.pet.aquariumStock),
+          _AquariumStockCard(stock: widget.pet.aquariumStock, onEdit: widget.onEdit),
           const SizedBox(height: AppSpacing.md),
         ],
         // Tab order and count: the restored tab is saved by index.
@@ -458,11 +484,14 @@ class _HabitatSummaryRow extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
       ),
       builder: (sheetContext) => SafeArea(
-        child: Padding(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * .8),
+          child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -492,6 +521,28 @@ class _HabitatSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (pet.isAquarium) {
+      final system = UnitSettingsStore.instance.system;
+      return AppCard(
+        key: const ValueKey('aquarium-habitat-preview'),
+        canvasStyle: CanvasCardStyle.row,
+        onTap: () => _openDetails(context),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Semantics(header: true, child: Text(context.l10n.petsHabitatGeneric, style: AppTextStyles.title))),
+            Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+          ]),
+          if (habitat.hasDimensions)
+            _HabitatPreviewRow(context.l10n.petsDetailHabitatDimensions, habitat.dimensionsLabelIn(system)),
+          if (habitat.temperatureLabel.isNotEmpty)
+            _HabitatPreviewRow(context.l10n.petsFormHabitatTemperature, temperatureLabelIn(habitat.temperatureLabel, system)),
+          if (habitat.notes.trim().isNotEmpty)
+            _HabitatPreviewRow(context.l10n.petsFormHabitatEquipment, habitat.notes, maxLines: 2),
+          if (habitat.substrate.trim().isNotEmpty)
+            _HabitatPreviewRow(context.l10n.petsFormHabitatSubstrate, habitat.substrate, maxLines: 2),
+        ]),
+      );
+    }
     return AppCard(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -519,6 +570,29 @@ class _HabitatSummaryRow extends StatelessWidget {
   }
 }
 
+class _HabitatPreviewRow extends StatelessWidget {
+  const _HabitatPreviewRow(this.label, this.value, {this.maxLines});
+  final String label;
+  final String value;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: LayoutBuilder(builder: (context, constraints) {
+      final stacked = constraints.maxWidth < 240 || MediaQuery.textScalerOf(context).scale(14) > 20;
+      final title = Text(label, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700));
+      final detail = Text(value, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis,
+        textAlign: stacked ? TextAlign.start : TextAlign.end, style: AppTextStyles.bodySmall);
+      return stacked
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, detail])
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: title), const SizedBox(width: AppSpacing.sm), Expanded(child: detail),
+          ]);
+    }),
+  );
+}
+
 class _HabitatDetailRow extends StatelessWidget {
   const _HabitatDetailRow(this.label, this.value);
 
@@ -543,9 +617,10 @@ class _HabitatDetailRow extends StatelessWidget {
 }
 
 class _AquariumStockCard extends StatelessWidget {
-  const _AquariumStockCard({required this.stock});
+  const _AquariumStockCard({required this.stock, this.onEdit});
 
   final List<FishStock> stock;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -556,18 +631,20 @@ class _AquariumStockCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(context.l10n.petsDetailPopulation, style: AppTextStyles.caption),
-          const SizedBox(height: AppSpacing.sm),
+          Row(children: [
+            Expanded(child: Semantics(header: true, child: Text(context.l10n.petsDetailPopulation, style: AppTextStyles.title))),
+            if (onEdit != null) IconButton(key: const ValueKey('aquarium-stock-edit'),
+              onPressed: onEdit, tooltip: context.l10n.commonEdit, icon: const Icon(Icons.edit_outlined)),
+          ]),
+          const SizedBox(height: AppSpacing.xs),
           // Capped so a big population can't push the tabs below off
           // screen — scrolls internally instead once there are more than
           // ~3 species.
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 108),
+            constraints: BoxConstraints(maxHeight: MediaQuery.textScalerOf(context).scale(108).clamp(108, 216).toDouble()),
             child: ListView.separated(
               shrinkWrap: true,
-              physics: stock.length > 3
-                  ? const ClampingScrollPhysics()
-                  : const NeverScrollableScrollPhysics(),
+              physics: const ClampingScrollPhysics(),
               itemCount: stock.length,
               separatorBuilder: (_, __) =>
                   const SizedBox(height: AppSpacing.xs),
@@ -575,11 +652,11 @@ class _AquariumStockCard extends StatelessWidget {
                 final item = stock[index];
                 return Row(
                   children: [
+                    ExcludeSemantics(child: Icon(Icons.pets_outlined, color: AppColors.primary, size: 20)),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         item.species,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySmall.copyWith(
                             color: AppColors.text, fontWeight: FontWeight.w600),
                       ),
@@ -744,9 +821,11 @@ class _DogWalkSummaryState extends State<_DogWalkSummary> {
   }
 
   void _refresh() {
-    if (mounted) setState(() {
-      _future = widget.repository.loadWalkSummaries(resolveCurrentOwnerId());
-    });
+    if (mounted) {
+      setState(() {
+        _future = widget.repository.loadWalkSummaries(resolveCurrentOwnerId());
+      });
+    }
   }
 
   @override
