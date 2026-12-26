@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../../settings/data/unit_settings_store.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/auth/current_owner.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_colors.dart';
@@ -354,7 +356,17 @@ class _PetDetailContentState extends State<_PetDetailContent>
     final tabs = TabBarView(
       controller: _tabController,
       children: [
-        _RemindersTab(pet: widget.pet, repository: widget.remindersRepository),
+        _RemindersTab(
+          pet: widget.pet,
+          repository: widget.remindersRepository,
+          walkSummary: _showsWalks ? _DogWalkSummary(
+            key: ValueKey(widget.pet.id),
+            petId: widget.pet.id,
+            repository: widget.walksRepository,
+            now: widget.monitoringNow,
+            onTap: () => _tabController.animateTo(_tabCount - 1),
+          ) : null,
+        ),
         _ChatTab(pet: widget.pet),
         PetMedicalRecordsTab(pet: widget.pet, repository: widget.recordsRepository),
         if (_showsMonitoring) MonitoringTab(pet: widget.pet, repository: widget.measurementsRepository, now: widget.monitoringNow),
@@ -594,10 +606,11 @@ class _AquariumStockCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _RemindersTab extends StatefulWidget {
-  const _RemindersTab({required this.pet, required this.repository});
+  const _RemindersTab({required this.pet, required this.repository, this.walkSummary});
 
   final PetProfile pet;
   final RemindersRepository repository;
+  final Widget? walkSummary;
 
   @override
   State<_RemindersTab> createState() => _RemindersTabState();
@@ -654,6 +667,20 @@ class _RemindersTabState extends State<_RemindersTab> {
                     .toList(growable: false);
 
                 if (reminders.isEmpty) {
+                  if (widget.walkSummary != null) {
+                    return ListView(children: [
+                      widget.walkSummary!,
+                      const SizedBox(height: AppSpacing.md),
+                      FilledButton.icon(onPressed: _openCreate, icon: const Icon(Icons.add_rounded),
+                        label: Text(context.l10n.petsDetailRemindersNew)),
+                      const SizedBox(height: AppSpacing.lg),
+                      EmptyState.figure(
+                        figure: PetRingAvatar(pet: widget.pet, size: 64),
+                        text: context.l10n.petsDetailRemindersEmpty(widget.pet.name),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      ),
+                    ]);
+                  }
                   return Column(children:[
                     SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:_openCreate,icon:const Icon(Icons.add_rounded),label:Text(context.l10n.petsDetailRemindersNew))),
                     Expanded(child:_PetEmptyTab(pet:widget.pet,text:context.l10n.petsDetailRemindersEmpty(widget.pet.name))),
@@ -664,6 +691,10 @@ class _RemindersTabState extends State<_RemindersTab> {
                 final upcoming=reminders.where((r)=>!r.dueAt.isBefore(tomorrow)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
                 final today=reminders.where((r)=>r.dueAt.isBefore(tomorrow)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
                 return ListView(children:[
+                  if (widget.walkSummary != null) ...[
+                    widget.walkSummary!,
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   Row(children:[
                     Expanded(child:Text(context.l10n.remindersTodayCapitalized,style:AppTextStyles.heading)),
                     TextButton.icon(onPressed:_openCreate,icon:const Icon(Icons.add,size:16),label:Text(context.l10n.commonAdd)),
@@ -685,6 +716,96 @@ class _RemindersTabState extends State<_RemindersTab> {
       ],
     );
   }
+}
+
+/// Read-only summary of this dog's actual completed activity. The existing
+/// Walks tab remains the single place to start, edit or manage walks.
+class _DogWalkSummary extends StatefulWidget {
+  const _DogWalkSummary({super.key, required this.petId, required this.repository,
+    required this.onTap, this.now});
+
+  final String petId;
+  final DogWalksRepository repository;
+  final VoidCallback onTap;
+  final DateTime Function()? now;
+
+  @override
+  State<_DogWalkSummary> createState() => _DogWalkSummaryState();
+}
+
+class _DogWalkSummaryState extends State<_DogWalkSummary> {
+  late Future<List<WalkSession>> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = widget.repository.loadWalkSummaries(resolveCurrentOwnerId());
+    DogWalksRepository.changes.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {
+      _future = widget.repository.loadWalkSummaries(resolveCurrentOwnerId());
+    });
+  }
+
+  @override
+  void dispose() {
+    DogWalksRepository.changes.removeListener(_refresh);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<WalkSession>>(
+    future: _future,
+    builder: (context, snapshot) {
+      final walks = snapshot.data;
+      final week = walks == null ? null : aggregateWeeklyActivity(
+        walks.where((walk) => walk.petId == widget.petId),
+        now: (widget.now ?? DateTime.now)(), weeks: 1,
+      ).single;
+      return AppCard(
+        key: const ValueKey('dog-walk-summary'),
+        canvasStyle: CanvasCardStyle.mint,
+        onTap: widget.onTap,
+        child: LayoutBuilder(builder: (context, constraints) {
+          final showArt = constraints.maxWidth >= 250 &&
+            MediaQuery.textScalerOf(context).scale(14) <= 20;
+          return Row(
+            children: [
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(header: true, child: Text(context.l10n.petsDetailTabWalks,
+                    style: AppTextStyles.title)),
+                  if (week != null && week.walkCount > 0) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '${context.l10n.monitoringActivityWalkCount(week.walkCount)} · ${walkDistanceLabel(week.distanceMeters)}',
+                      key: const ValueKey('dog-walk-summary-metrics'),
+                      style: AppTextStyles.bodySmall,
+                    ),
+                    Text(context.l10n.monitoringActivityWeekOf(formatAppDate(week.weekStart,'d MMM')),
+                      style: AppTextStyles.caption),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(children: [
+                    Expanded(child: Text(context.l10n.petsDetailWalksOpen,
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700))),
+                    Icon(Icons.arrow_forward_rounded, color: AppColors.primary, size: 18),
+                  ]),
+                ],
+              )),
+              if (showArt) ...[
+                const SizedBox(width: AppSpacing.md),
+                const CanvasArtwork(CanvasArt.walk, size: 76),
+              ],
+            ],
+          );
+        }),
+      );
+    },
+  );
 }
 
 class _ReminderRow extends StatelessWidget {

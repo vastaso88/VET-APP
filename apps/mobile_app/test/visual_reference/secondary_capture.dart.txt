@@ -652,7 +652,8 @@ void main(){
         ('reminder',()=>ReminderDetailPage(reminder:game),null),
         ('brush',()=>ReminderDetailPage(reminder:brush),null),
         ('newrem',()=>ReminderCreatePage(petName:milo.name,petId:milo.id),null),
-        ('dog',()=>PetDetailPage(pet:nina),1),
+        ('dog',()=>PetDetailPage(pet:nina,monitoringNow:()=>visualDate),1), // roberto-only
+        ('dog',()=>PetDetailPage(pet:nina),1), // francesco-only
         ('data',()=>PetDataPage(petId:milo.id,initialPet:milo),null),
         ('newpet',()=>const PetCreatePage(),null),
         ('editpet',()=>PetEditPage(pet:milo),null),
@@ -783,7 +784,7 @@ void main(){
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
-    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'badges',
+    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog',
     'layout', 'alerts', 'location', 'privacy', 'help',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
@@ -870,7 +871,7 @@ void main(){
       }
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
-      if (id == 'dogmonitor' || id == 'fav' || id == 'walks') {
+      if (id == 'dogmonitor' || id == 'fav' || id == 'walks' || id == 'dog') {
         // Real repository in offline QA, with isolated synthetic rows. All
         // changes remain local; no backend configuration or session is allowed.
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
@@ -882,7 +883,7 @@ void main(){
           });
         }
         restore(walk.copyWith(isFavorite:true));
-        if (id == 'walks' || id == 'dogmonitor') {
+        if (id == 'walks' || id == 'dogmonitor' || id == 'dog') {
           // Precisely three completed test walks within the reference week.
           for (final (index, meters, minutes, hour) in [(1,2700.0,38,7),(2,1300.0,28,10)]) {
             final start=DateTime(2026,12,22,hour);
@@ -994,6 +995,12 @@ void main(){
         expect(find.byKey(const ValueKey('event-official-source')),findsNothing); // roberto-only
       } // roberto-only
       if (id == 'chats') expect(find.text('Il gioco serale'),findsOneWidget);
+      if (id == 'dog') { // roberto-only
+        expect(find.byKey(const ValueKey('dog-walk-summary')),findsOneWidget); // roberto-only
+        final metrics = find.byKey(const ValueKey('dog-walk-summary-metrics')); // roberto-only
+        expect(tester.widget<Text>(metrics).data,contains('6,4 km')); // roberto-only
+        expect(tester.widget<Text>(metrics).data,contains('3 passeggiate')); // roberto-only
+      } // roberto-only
       if (id == 'near') {
         expect(find.byType(RadarMap),findsOneWidget);
         final radius = find.text('5 km');
@@ -1280,6 +1287,10 @@ void main(){
         if(id=='gallery') { // roberto-only
           await _tap(tester,find.text(appL10n.petsMediaTimelineView)); // roberto-only
           expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='dog') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('dog-walk-summary'))); // roberto-only
+          expect(find.text(appL10n.petsDetailWalksStart),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='legal') { // roberto-only
           await tester.drag(find.byType(SingleChildScrollView).first,const Offset(0,-300)); // roberto-only

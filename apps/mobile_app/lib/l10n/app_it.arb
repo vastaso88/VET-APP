@@ -4871,5 +4871,6 @@
   "eventsDetailTitle": "Evento",
   "eventsOfficialSource": "Sito ufficiale",
   "petsDetailChatRecent": "Recenti",
-  "walksBadgeCollection": "Raccolta"
+  "walksBadgeCollection": "Raccolta",
+  "petsDetailWalksOpen": "Vai alle passeggiate"
 }

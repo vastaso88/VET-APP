@@ -22201,5 +22201,14 @@
       "de": "2b69a2d8abdf752ad16e9fc3f7289536df5c7283a1d5530990173c5ef04eaddb",
       "fr": "d29165c9d4bfc3cb157ffab67c1ae7c4d06ee8ce2cbd74ac1e8177e4c4a6a9b9"
     }
+  },
+  "ui:petsDetailWalksOpen": {
+    "source": "2871efb67f56c008778e164d21fb66aff6def6ec987fded85f25a13e0a34dda3",
+    "targets": {
+      "en": "7c398b1f4e6b2662914d57dd3a898ec3258d979d1a7d7ad49ab72ebd58a049d9",
+      "es": "62e560e5e202ee18fe9315c9e5015ed66a10d1f9ee8911cab2a1fd39572d356d",
+      "de": "0ed8f6516a8f0a729eecdb1b88ae8b959c539562a8c014902974543f9027ad0f",
+      "fr": "e3affb3f44e3448e8ea983490056351f424b28ff8a7e10915fd0c9d9e25e01ba"
+    }
   }
 }
