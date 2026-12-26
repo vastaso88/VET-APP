@@ -832,6 +832,10 @@ void main(){
             lastActivityAt:visualDate.subtract(Duration(days:index))));
         }
       }
+      if (id == 'movecheck') { // roberto-only
+        await PetDemoStore.instance.ensureHydrated(); // roberto-only
+        expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
+      } // roberto-only
       if (id == 'memories') {
         await PetDemoStore.instance.ensureHydrated();
         expect(PetDemoStore.instance.memorialPets().single.id, 'neve');
