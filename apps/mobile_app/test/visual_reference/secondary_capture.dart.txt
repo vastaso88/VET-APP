@@ -162,6 +162,8 @@ import 'package:vet_app_mobile/features/age/presentation/widgets/marketplace_age
 import 'package:vet_app_mobile/features/age/presentation/age_flow.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
 import 'package:vet_app_mobile/features/nearby_places/domain/radar_place.dart';
+import 'package:vet_app_mobile/features/nearby_places/data/radar_places_repository.dart';
+import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_place_sheet.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/pages/radar_map_page.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_category.dart';
@@ -420,6 +422,20 @@ class _MinorAge implements AccountAgeRemoteDataSource {
   Future<Result<AgeStatus>> confirmGuardian() async => throw StateError('capture is read only');
 }
 
+class _FixtureRadarPlaces extends RadarPlacesRepository {
+  _FixtureRadarPlaces(this.places);
+  final List<RadarPlace> places;
+  @override
+  Future<Result<RadarPlacesResult>> loadNearby({
+    required Coordinates center,
+    required double radiusKm,
+  }) async => Result.success(RadarPlacesResult(
+    places: places.where((p) => p.distanceMeters <= radiusKm*1000).toList(),
+    searchRadiusKm: radiusKm,
+    countryCode: 'IT',
+  ));
+}
+
 class _ReportOptions extends RadarContributionsRepository {
   @override
   Future<RadarReportOptions> loadOptions() async => const RadarReportOptions(
@@ -636,7 +652,13 @@ void main(){
         ('records',()=>PetDetailPage(pet:milo,initialTab:2),1), // francesco-only
         ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null),
         ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
-        ('near',()=>const LocalEventsPage(),null),
+        ('near',()=>LocalEventsPage(radarPlacesRepository:_FixtureRadarPlaces([
+          park,
+          const RadarPlace(id:'canvas-vet',type:RadarPlaceType.veterinary,name:'Ambulatorio dimostrativo',
+            location:Coordinates(latitude:45.577,longitude:9.279),distanceMeters:800,city:'Monza'),
+          const RadarPlace(id:'canvas-shop',type:RadarPlaceType.shop,name:'Negozio dimostrativo',
+            location:Coordinates(latitude:45.576,longitude:9.261),distanceMeters:900,city:'Monza'),
+        ]),contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){})),null),
         ('events',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null),
         ('news',()=>NewsFeedPage(repository:_NewsRepository(_news),random:Random(1)),null), // roberto-only
         ('news',()=>const NewsFeedPage(),null), // francesco-only
@@ -739,7 +761,7 @@ void main(){
     'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
-    'memories', 'gallery', 'folders', 'walks',
+    'memories', 'gallery', 'folders', 'walks', 'near', 'report',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -782,6 +804,13 @@ void main(){
           email:'demo@vetapp.local',password:'VETAPP'),rememberMe:false).timeout(const Duration(seconds:15)));
         expect(auth.currentContext.user?.id,'user_demo');
         addTearDown(() async { await auth.signOut().timeout(const Duration(seconds:15)); });
+      }
+      if (id == 'near') {
+        // Explicit synthetic saved city; no GPS or real account data.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        await LocationPreferenceStore.instance.update(const UserLocationPreference(
+          mode:LocationMode.homeResidence,home:monza,homeCity:'Monza',homeCountryCode:'IT'));
+        addTearDown(LocationPreferenceStore.instance.clear);
       }
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
@@ -870,8 +899,14 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
-      if (['outing','radar','marketmap','live','place','fav'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
-      if (['outing','radar','marketmap','live','place','fav'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (id == 'near') {
+        expect(find.byType(RadarMap),findsOneWidget);
+        final radius = find.text('5 km');
+        if (radius.evaluate().length == 1) await _tap(tester,radius);
+        expect(find.byType(RadarMap),findsOneWidget);
+      }
       final sections = {
         'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
         'alerts': 'Notifiche',
