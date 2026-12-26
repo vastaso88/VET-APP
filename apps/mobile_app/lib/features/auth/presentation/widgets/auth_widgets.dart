@@ -31,6 +31,7 @@ class AuthScreenScaffold extends StatelessWidget {
     this.pageTitle,
     this.compactForm = false,
     this.headerArtwork,
+    this.languageAtBottom = false,
   });
 
   final String title;
@@ -40,6 +41,7 @@ class AuthScreenScaffold extends StatelessWidget {
   final String? pageTitle;
   final bool compactForm;
   final Widget? headerArtwork;
+  final bool languageAtBottom;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,7 @@ class AuthScreenScaffold extends StatelessWidget {
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: viewport.maxHeight - AppSpacing.lg - AppSpacing.xxl,
+                minHeight: (viewport.maxHeight - AppSpacing.lg - AppSpacing.xxl).clamp(0.0, double.infinity).toDouble(),
               ),
               child: Align(
                 alignment: compactForm ? Alignment.topCenter : Alignment.center,
@@ -68,7 +70,7 @@ class AuthScreenScaffold extends StatelessWidget {
                     children: [
                       if (compactForm) ...[
                         Row(children: [
-                          if (allowBack && Navigator.of(context).canPop()) IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                          if (allowBack && Navigator.of(context).canPop()) IconButton(tooltip: context.l10n.commonBack, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
                           Expanded(child: Text(pageTitle ?? title, style: AppTextStyles.display.copyWith(fontSize: 33))),
                         ]),
                         if (headerArtwork != null && viewport.maxHeight >= 580 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
@@ -86,17 +88,17 @@ class AuthScreenScaffold extends StatelessWidget {
                           if (allowBack && Navigator.of(context).canPop())
                             IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
                           Expanded(child: Text(pageTitle!, style: AppTextStyles.display)),
-                          if (constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
+                          if (!languageAtBottom && constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
                             const Flexible(child: LanguageSelector()),
                         ]);
-                        if (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23) {
+                        if (!languageAtBottom && (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23)) {
                           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             header, const SizedBox(height: 8),
                             const Align(alignment: Alignment.centerRight, child: LanguageSelector()),
                           ]);
                         }
                         return header;
-                      }) else _BrandRow(
+                      }) else if (!languageAtBottom) _BrandRow(
                         onBack: allowBack && Navigator.of(context).canPop()
                             ? () => Navigator.of(context).pop()
                             : null,
@@ -106,7 +108,7 @@ class AuthScreenScaffold extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const QuokkaHeadTile(size: 82),
+                            QuokkaHeadRound(size: languageAtBottom && pageTitle == null ? 106 : 82),
                             const SizedBox(height: 18),
                             Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 33)),
                             const SizedBox(height: 10),
@@ -117,9 +119,9 @@ class AuthScreenScaffold extends StatelessWidget {
                       const SizedBox(height: 16),
                       ],
                       child,
-                      if (compactForm) ...[
+                      if (compactForm || languageAtBottom) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        const Align(alignment: Alignment.centerLeft, child: LanguageSelector()),
+                        const Align(alignment: Alignment.center, child: LanguageSelector()),
                       ],
 
                     ],

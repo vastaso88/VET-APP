@@ -91,6 +91,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
           color: AppColors.surface,
           shape: Border(bottom: BorderSide(color: AppColors.border)),
           child: InkWell(
+            key: ValueKey('settings-section-header-${widget.sectionId}'),
             onTap: () => widget.onToggle(widget.sectionId),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),

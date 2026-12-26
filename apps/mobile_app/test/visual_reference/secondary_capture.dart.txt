@@ -415,6 +415,23 @@ class _FixtureConsents implements AccountConsentsRemoteDataSource {
     required String consentKey,required bool granted,String? shownVersion,
   }) async => throw StateError('capture is read only');
 }
+class _FixtureSettingsConsents implements AccountConsentsRemoteDataSource { // roberto-only
+  @override // roberto-only
+  Future<Result<AccountConsentsSnapshot>> fetch() async { // roberto-only
+    const catalogue = { // roberto-only
+      AccountConsentKeys.termsOfService: ConsentCatalogEntry(version:'QA-fixture',text:'ANTEPRIMA QA - testo sintetico, non condizioni legali.'), // roberto-only
+      AccountConsentKeys.privacyPolicy: ConsentCatalogEntry(version:'QA-fixture',text:'ANTEPRIMA QA - testo sintetico, non informativa legale.'), // roberto-only
+      AccountConsentKeys.marketingEmail: ConsentCatalogEntry(version:'QA-fixture',text:'ANTEPRIMA QA - testo sintetico, non consenso reale.'), // roberto-only
+    }; // roberto-only
+    return Success(AccountConsentsSnapshot(catalog:catalogue,decisions:{ // roberto-only
+      for(final key in AccountConsentKeys.mandatory) key:ConsentDecision(granted:true,version:'QA-fixture',decidedAt:DateTime(2026,12,22)), // roberto-only
+      AccountConsentKeys.marketingEmail:ConsentDecision(granted:false,version:'QA-fixture',decidedAt:DateTime(2026,12,22)), // roberto-only
+    })); // roberto-only
+  } // roberto-only
+  @override // roberto-only
+  Future<Result<AccountConsentsSnapshot>> setConsent({required String consentKey,required bool granted,String? shownVersion}) async => // roberto-only
+    throw StateError('visual QA is read only'); // roberto-only
+} // roberto-only
 class _MinorAge implements AccountAgeRemoteDataSource {
   @override
   Future<Result<AgeStatus>> fetch() async => const Success(AgeStatus(
@@ -720,7 +737,8 @@ void main(){
         ('layout',()=>const SettingsPage(),3),
         ('alerts',()=>const SettingsPage(),3),
         ('location',()=>const SettingsPage(),3),
-        ('privacy',()=>const SettingsPage(),3),
+        ('privacy',()=>SettingsPage(consentsDataSource:_FixtureSettingsConsents()),3), // roberto-only
+        ('privacy',()=>const SettingsPage(),3), // francesco-only
         ('help',()=>const SettingsPage(),3),
         ('tut1',()=>const TutorialPage(),null),
         ('tut2',()=>const TutorialPage(),null),
@@ -798,7 +816,7 @@ void main(){
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
-    'account', 'email', 'password', 'delete', 'export', 'restore', 'billing',
+    'account', 'email', 'password', 'delete', 'export', 'restore', 'billing', 'paywall', 'intro', 'tut1', 'tut2', 'tut3', 'register', 'recover', 'reset', 'newpass',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newpet', 'editpet', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
     'layout', 'alerts', 'location', 'pickloc', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules', 'data',
   };
@@ -1010,7 +1028,7 @@ void main(){
         MaterialPageRoute<void>(builder:(_)=>const SizedBox()),
         MaterialPageRoute<void>(builder:(_)=>target),
       ]);
-      await tester.pumpWidget(RepaintBoundary(key:key,child:_app(navigator,visualFrame:true,visualTab:tab)));
+      await tester.pumpWidget(RepaintBoundary(key:key,child:_app(navigator,visualFrame:!(prefix=='light'&&id=='splash'),visualTab:tab)));
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
@@ -1271,7 +1289,8 @@ void main(){
         }
       }
       if (sections.containsKey(id)) {
-        final finder = find.text(prefix == 'francesco' ? sections[id]!.toUpperCase() : sections[id]!);
+        Finder finder = find.text(prefix == 'francesco' ? sections[id]!.toUpperCase() : sections[id]!);
+        if(prefix=='light' && id=='help') finder=find.byKey(const ValueKey('settings-section-header-assistenza')); // roberto-only
         if (finder.evaluate().isEmpty) {
           await tester.scrollUntilVisible(finder, 180, scrollable: find.byType(Scrollable).first);
         }
@@ -1361,7 +1380,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1378,6 +1397,39 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='paywall') { // roberto-only
+          final logout=find.byKey(const ValueKey('paywall-logout')); // roberto-only
+          await tester.ensureVisible(logout); // roberto-only
+          await _tap(tester,logout); // roberto-only
+          expect(find.byType(AlertDialog),findsOneWidget); // roberto-only
+          await _tap(tester,find.widgetWithText(TextButton,appL10n.commonCancel)); // roberto-only
+          expect(find.byType(PaywallPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='intro') { // roberto-only
+          final trial=find.byKey(const ValueKey('first-run-trial-start')); // roberto-only
+          await tester.ensureVisible(trial); // roberto-only
+          expect(trial.hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(['tut1','tut2','tut3'].contains(id)) { // roberto-only
+          final next=find.byKey(ValueKey('tutorial-next-${int.parse(id.substring(3))-1}')); // roberto-only
+          await tester.ensureVisible(next); // roberto-only
+          expect(next.hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='privacy') { // roberto-only
+          final terms=find.byKey(const ValueKey('settings-consent-document-terms_of_service')); // roberto-only
+          await tester.scrollUntilVisible(terms.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,terms); // roberto-only
+          expect(find.text('ANTEPRIMA QA - testo sintetico, non condizioni legali.'),findsOneWidget); // roberto-only
+          await _tap(tester,find.widgetWithText(TextButton,appL10n.commonClose)); // roberto-only
+          final marketing=find.descendant(of:find.byKey(const ValueKey('settings-marketing-consent')),matching:find.byType(Switch)); // roberto-only
+          await tester.scrollUntilVisible(marketing.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(tester.widget<Switch>(marketing).value,isFalse); // roberto-only
+          await _tap(tester,marketing); // roberto-only
+          expect(find.text('ANTEPRIMA QA - testo sintetico, non consenso reale.'),findsOneWidget); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('consent-activate-not-now'))); // roberto-only
+          expect(tester.widget<Switch>(marketing).value,isFalse); // roberto-only
+          expect(find.byType(AlertDialog),findsNothing); // roberto-only
         } // roberto-only
         if(id=='account') { // roberto-only
           final password=find.byKey(const ValueKey('profile-change-password')); // roberto-only

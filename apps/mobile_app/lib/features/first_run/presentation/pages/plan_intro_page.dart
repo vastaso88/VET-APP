@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
@@ -83,13 +85,13 @@ class _PlanIntroPageState extends State<PlanIntroPage> {
   Widget build(BuildContext context) {
     if (!_loaded) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.surface,
         body: SafeArea(child: Center(child: PetLoader())),
       );
     }
     if (_store.isTestPeriod) return _TestPeriodView(store: _store);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -99,11 +101,14 @@ class _PlanIntroPageState extends State<PlanIntroPage> {
             AppSpacing.xxxl,
           ),
           children: [
-            Text(context.l10n.firstRunWelcomeTitle, style: AppTextStyles.display.copyWith(fontSize: 26)),
+            const Center(child: QuokkaHeadRound(size: 88)),
+            const SizedBox(height: AppSpacing.md),
+            Text(context.l10n.firstRunWelcomeTitle, style: AppTextStyles.display.copyWith(fontSize: 30), textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.sm),
             Text(
               context.l10n.firstRunPlanIntroSubtitle,
               style: AppTextStyles.body,
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.xl),
             _TrialCard(
@@ -151,7 +156,7 @@ class _TestPeriodView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -180,11 +185,11 @@ class _TestPeriodView extends StatelessWidget {
                       Icon(Icons.science_outlined,
                           color: AppColors.onPrimary),
                       const SizedBox(width: AppSpacing.sm),
-                      Text(
+                      Expanded(child: Text(
                         context.l10n.billingTestPeriodTitle,
                         style: AppTextStyles.title
                             .copyWith(color: AppColors.onPrimary, fontSize: 18),
-                      ),
+                      )),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -229,7 +234,7 @@ class _TrialCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.secondarySoft,
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
       child: Column(
@@ -237,32 +242,25 @@ class _TrialCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.celebration_outlined, color: AppColors.onPrimary),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  context.l10n.firstRunTrialCardTitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.title.copyWith(color: AppColors.onPrimary, fontSize: 18),
-                ),
-              ),
+              Expanded(child: Text(
+                context.l10n.firstRunTrialCardTitle,
+                style: AppTextStyles.title.copyWith(color: AppColors.text, fontSize: 18),
+              )),
+              if (MediaQuery.textScalerOf(context).scale(14) <= 21)
+                const CanvasArtwork(CanvasArt.award, size: 64),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             context.l10n.firstRunTrialCardBody,
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.onPrimary.withValues(alpha: 0.9)),
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
+              key: const ValueKey('first-run-trial-start'),
               onPressed: isLoading ? null : onStart,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.onPrimary,
-                foregroundColor: AppColors.primary,
-              ),
               child: Text(context.l10n.firstRunTrialStartButton),
             ),
           ),
@@ -292,41 +290,36 @@ class _CompactPlanCard extends StatelessWidget {
         '${l10n.billingPricePerYear(formatPlanAmount(plan.priceFor(BillingCycle.yearly)))}'
         ' · ${l10n.billingPricePerMonth(formatPlanAmount(plan.priceFor(BillingCycle.monthly)))}';
 
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(plan.displayName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+        Text(priceLabel, style: AppTextStyles.bodySmall),
+        const SizedBox(height: AppSpacing.xs),
+        PlanFeatureList(features: features),
+      ],
+    );
+    final choose = OutlinedButton(
+      onPressed: isLoading ? null : onSelect,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
+      ),
+      child: isLoading
+          ? const SizedBox(width: 16, height: 16, child: PetLoader.small())
+          : Text(context.l10n.firstRunPlanSelectButton),
+    );
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(plan.displayName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-                Text(priceLabel, style: AppTextStyles.bodySmall),
-                const SizedBox(height: AppSpacing.xs),
-                PlanFeatureList(features: features),
-              ],
-            ),
-          ),
-          OutlinedButton(
-            onPressed: isLoading ? null : onSelect,
-            style: OutlinedButton.styleFrom(
-              // The app-wide OutlinedButtonTheme defaults to a full-width
-              // minimumSize (Size.fromHeight) — override it here since this
-              // button sits inline in a Row, not full-width.
-              minimumSize: Size.zero,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.pill)),
-            ),
-            child: isLoading
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: PetLoader.small(),
-                  )
-                : Text(context.l10n.firstRunPlanSelectButton),
-          ),
-        ],
-      ),
+      child: LayoutBuilder(builder: (context, box) {
+        if (box.maxWidth < MediaQuery.textScalerOf(context).scale(290)) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            info, const SizedBox(height: AppSpacing.sm), choose,
+          ]);
+        }
+        return Row(children: [Expanded(child: info), const SizedBox(width: AppSpacing.sm), choose]);
+      }),
     );
   }
 }

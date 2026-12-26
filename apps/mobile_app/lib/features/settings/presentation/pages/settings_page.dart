@@ -1,4 +1,5 @@
 import '../../../account_consents/presentation/widgets/account_consents_group.dart';
+import '../../../account_consents/presentation/widgets/consent_activation.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -66,11 +67,13 @@ import '../../../../shared/widgets/quokka_logo.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, this.showSourcesAndLicences = sourcesPageOnline});
+  const SettingsPage({super.key, this.showSourcesAndLicences = sourcesPageOnline, this.consentsDataSource});
 
   /// The «Fonti e licenze» entry: hidden until the site page is online
   /// (`--dart-define=SOURCES_PAGE_ONLINE=true`).
   final bool showSourcesAndLicences;
+  /// Injectable read/write boundary for isolated widget tests.
+  final AccountConsentsRemoteDataSource? consentsDataSource;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -79,7 +82,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool _notifications = true;
 
-  final _consentsDataSource = HttpAccountConsentsRemoteDataSource();
+  late final _consentsDataSource = widget.consentsDataSource ?? HttpAccountConsentsRemoteDataSource();
   AccountConsentsSnapshot? _consents;
   bool _loadingConsents = true;
   String? _consentsError;
@@ -320,15 +323,20 @@ class _SettingsPageState extends State<SettingsPage> {
           ? context.l10n.settingsConsentToConfirm
           : null;
 
-  Future<void> _setConsent(String key, bool granted) async {
+  Future<void> _setConsent(String key, bool granted, {String? shownVersion}) async {
     final previous = _consents;
+    if (granted && (shownVersion == null || previous?.catalog[key]?.version != shownVersion)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.consentTextChanged)));
+      await _loadConsents();
+      return;
+    }
     // Optimistic flip so the toggle feels immediate; reverted below on failure.
     if (previous != null) {
       setState(() {
         _consents = AccountConsentsSnapshot(
           decisions: {
             ...previous.decisions,
-            key: ConsentDecision(granted: granted, version: '', decidedAt: DateTime.now()),
+            key: ConsentDecision(granted: granted, version: shownVersion ?? previous.catalog[key]?.version ?? '', decidedAt: DateTime.now()),
           },
           catalog: previous.catalog,
         );
@@ -337,7 +345,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final result = await _consentsDataSource.setConsent(
       consentKey: key,
       granted: granted,
-      shownVersion: previous?.catalog[key]?.version,
+      shownVersion: shownVersion ?? previous?.catalog[key]?.version,
     );
     if (!mounted) return;
     result.fold(
@@ -350,6 +358,21 @@ class _SettingsPageState extends State<SettingsPage> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
       },
     );
+  }
+
+  Future<void> _requestOptionalConsent(String key, String title, bool granted) async {
+    if (!granted) {
+      await _setConsent(key, false);
+      return;
+    }
+    final entry = _consents?.catalog[key];
+    if (entry == null || entry.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.settingsConsentsUnavailable)));
+      return;
+    }
+    final ok = await askToActivateConsent(context, title: title, summary: entry.text);
+    if (!ok || !mounted) return;
+    await _setConsent(key, true, shownVersion: entry.version);
   }
 
   Future<void> _openProfile() async {
@@ -423,6 +446,7 @@ class _SettingsPageState extends State<SettingsPage> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
         title: Text(title, style: AppTextStyles.title.copyWith(fontSize: 17)),
@@ -475,6 +499,15 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Widget _fullPrivacyRow() => _Row(
+    key: const ValueKey('settings-full-privacy'),
+    icon: Icons.description_outlined,
+    iconColor: AppColors.info,
+    title: context.l10n.settingsPrivacyPolicyFullTitle,
+    subtitle: context.l10n.settingsPrivacyPolicyFullSubtitle,
+    onTap: _openFullPrivacyPolicy,
+  );
+
   List<Widget> _buildConsentRows() {
     if (_loadingConsents) {
       return [
@@ -483,6 +516,7 @@ class _SettingsPageState extends State<SettingsPage> {
           iconColor: AppColors.mutedText,
           title: context.l10n.commonLoading,
         ),
+        _fullPrivacyRow(),
       ];
     }
     if (_consentsError != null) {
@@ -494,11 +528,13 @@ class _SettingsPageState extends State<SettingsPage> {
           subtitle: context.l10n.settingsConsentsTapToRetry,
           onTap: _loadConsents,
         ),
+        _fullPrivacyRow(),
       ];
     }
 
     final consents = _consents!;
     return [
+      Text(context.l10n.petsDataSectionDocuments, style: AppTextStyles.heading),
       _buildMandatoryConsentRow(
         key: AccountConsentKeys.termsOfService,
         title: context.l10n.settingsConsentTerms,
@@ -509,15 +545,19 @@ class _SettingsPageState extends State<SettingsPage> {
         title: context.l10n.settingsConsentPrivacy,
         icon: Icons.shield_outlined,
       ),
+      _fullPrivacyRow(),
+      const SizedBox(height: AppSpacing.md),
+      Text(context.l10n.accountExportReadmeConsents, style: AppTextStyles.heading),
       // Never shown to a declared minor (privacy notice §9).
       if (marketingConsentOffered(AgeStore.instance.status.band))
       _ToggleRow(
+        key: const ValueKey('settings-marketing-consent'),
         icon: Icons.mail_outline_rounded,
         iconColor: AppColors.secondaryStrong,
         title: context.l10n.settingsConsentMarketingEmail,
         value: _isOn(consents, AccountConsentKeys.marketingEmail),
         subtitle: _confirmNote(consents, AccountConsentKeys.marketingEmail),
-        onChanged: (value) => _setConsent(AccountConsentKeys.marketingEmail, value),
+        onChanged: (value) => _requestOptionalConsent(AccountConsentKeys.marketingEmail, context.l10n.settingsConsentMarketingEmail, value),
       ),
       // Hidden until the app has an analytics tool: a switch for something
       // that does not exist would make this page false.
@@ -528,7 +568,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: context.l10n.settingsConsentAnalytics,
         value: _isOn(consents, AccountConsentKeys.analytics),
         subtitle: _confirmNote(consents, AccountConsentKeys.analytics),
-        onChanged: (value) => _setConsent(AccountConsentKeys.analytics, value),
+        onChanged: (value) => _requestOptionalConsent(AccountConsentKeys.analytics, context.l10n.settingsConsentAnalytics, value),
       ),
       // Only in a build that can send error reports at all (CRASH_REPORTING
       // flag and Sentry address): elsewhere the switch would do nothing.
@@ -539,7 +579,7 @@ class _SettingsPageState extends State<SettingsPage> {
           title: context.l10n.settingsConsentDiagnostics,
           value: _isOn(consents, AccountConsentKeys.diagnostics),
         subtitle: _confirmNote(consents, AccountConsentKeys.diagnostics),
-          onChanged: (value) => _setConsent(AccountConsentKeys.diagnostics, value),
+          onChanged: (value) => _requestOptionalConsent(AccountConsentKeys.diagnostics, context.l10n.settingsConsentDiagnostics, value),
         ),
       ValueListenableBuilder<int>(
         valueListenable: PetDemoStore.changes,
@@ -560,9 +600,10 @@ class _SettingsPageState extends State<SettingsPage> {
     final entry = consents.catalog[key];
     final text = entry?.text ?? '';
     // A text that changed since the owner accepted it must be confirmed again.
-    final accepted = decision != null && (entry == null || decision.version == entry.version);
+    final accepted = decision != null && decision.granted && (entry == null || decision.version == entry.version);
 
     return _Row(
+      key: ValueKey('settings-consent-document-$key'),
       icon: icon,
       iconColor: AppColors.mutedText,
       title: title,
@@ -572,11 +613,13 @@ class _SettingsPageState extends State<SettingsPage> {
               _numericDate(decision.decidedAt),
             )
           : context.l10n.settingsConsentToConfirm,
-      onTap: () => _showInfoDialog(
-        title,
-        text,
-        onConfirm: accepted ? null : () => _setConsent(key, true),
-      ),
+      onTap: text.trim().isEmpty
+          ? _loadConsents
+          : () => _showInfoDialog(
+                title,
+                text,
+                onConfirm: accepted ? null : () => _setConsent(key, true, shownVersion: entry!.version),
+              ),
     );
   }
 
@@ -828,12 +871,10 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: context.l10n.canvasPrivacy,
                   children: [
                     ..._buildConsentRows(),
-                    _Row(
-                      icon: Icons.description_outlined,
-                      iconColor: AppColors.info,
-                      title: context.l10n.settingsPrivacyPolicyFullTitle,
-                      subtitle: context.l10n.settingsPrivacyPolicyFullSubtitle,
-                      onTap: _openFullPrivacyPolicy,
+                    OutlinedButton(
+                      key: const ValueKey('settings-privacy-close'),
+                      onPressed: () => _toggleSection('permessi'),
+                      child: Text(context.l10n.commonClose),
                     ),
                   ],
                 ),

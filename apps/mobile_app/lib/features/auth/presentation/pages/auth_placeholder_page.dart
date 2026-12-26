@@ -26,7 +26,8 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
-      title: context.l10n.authHubTitle,
+      title: context.l10n.appTitle,
+      languageAtBottom: true,
       allowBack: false,
       subtitle: context.l10n.authHubSubtitle,
       child: Column(
@@ -67,24 +68,22 @@ class _AuthPlaceholderPageState extends State<AuthPlaceholderPage> {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Align(
-            alignment: Alignment.centerLeft,
+          SizedBox(
+            width: double.infinity,
             child: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const RecoverAccountPage()),
-              ),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecoverAccountPage())),
               style: TextButton.styleFrom(
-                minimumSize: Size.zero,
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                backgroundColor: AppColors.backgroundDeep,
+                minimumSize: const Size(48, 48),
               ),
-              child: Text(context.l10n.authHubRecoverAccount, style: AppTextStyles.caption),
+              child: Text(context.l10n.authHubRecoverAccount, textAlign: TextAlign.center),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
             context.l10n.authHubPrivacyNote,
             style: AppTextStyles.caption,
+            textAlign: TextAlign.center,
           ),
         ],
       ),

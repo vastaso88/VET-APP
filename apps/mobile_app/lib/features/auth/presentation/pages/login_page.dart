@@ -125,6 +125,7 @@ class _LoginPageState extends State<LoginPage> {
     return AuthScreenScaffold(
       title: context.l10n.authLoginTitle,
       pageTitle: context.l10n.authLoginButton,
+      languageAtBottom: true,
       subtitle: context.l10n.canvasLoginSubtitle,
       child: Form(
         key: _formKey,

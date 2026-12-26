@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../widgets/billing_account_panel.dart';
 
@@ -15,12 +16,15 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../account/presentation/pages/delete_account_page.dart';
 import '../../../account/presentation/pages/export_data_page.dart';
+import '../../../auth/data/auth_repository_factory.dart';
+import '../../../notifications/application/notification_scheduler.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/presentation/pages/memorial_choose_page.dart';
 import '../../../age/presentation/age_flow.dart';
 import '../../../age/presentation/widgets/marketplace_age_gate.dart';
 import '../../../marketplace/presentation/pages/marketplace_page.dart';
 import '../../data/billing_demo_store.dart';
+import '../../data/store_billing_controller.dart';
 import '../../data/subscription_remote_data_source.dart';
 import '../../domain/billing_models.dart';
 import '../plan_over_pet_limit.dart';
@@ -47,6 +51,8 @@ class _PaywallPageState extends State<PaywallPage> {
   final _dataSource = HttpSubscriptionRemoteDataSource();
   final _store = BillingDemoStore.instance;
   PlanTier? _selecting;
+  bool _signingOut = false;
+  final _plansKey = GlobalKey();
 
   @override
   void initState() {
@@ -95,6 +101,41 @@ class _PaywallPageState extends State<PaywallPage> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
+  Future<void> _signOut() async {
+    if (_signingOut) return;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(dialogContext.l10n.settingsLogout),
+        content: Text(dialogContext.l10n.settingsLogoutConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(dialogContext.l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(dialogContext.l10n.commonConfirm)),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted || _signingOut) return;
+    setState(() => _signingOut = true);
+    final result = await const AuthRepositoryFactory().create().signOut();
+    if (!mounted) return;
+    result.fold(
+      onSuccess: (_) {
+        unawaited(NotificationScheduler.instance.clearAll());
+        Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(AppRouter.auth, (_) => false);
+      },
+      onFailure: (error) {
+        setState(() => _signingOut = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+      },
+    );
+  }
+
+  void _showPlans() {
+    final target = _plansKey.currentContext;
+    if (target != null) unawaited(Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 250), alignment: 0.02));
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -104,14 +145,14 @@ class _PaywallPageState extends State<PaywallPage> {
         body: SafeArea(
           child: ListenableBuilder(
             listenable: _store,
-            builder: (context, _) => ListView(
+            builder: (context, _) => SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.xl,
                 AppSpacing.xl,
                 AppSpacing.xl,
                 AppSpacing.xxxl,
               ),
-              children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 const Center(child: QuokkaHeadRound(size: 82)),
                 const SizedBox(height: 18),
                 Text(context.l10n.billingPaywallTitle,
@@ -122,24 +163,15 @@ class _PaywallPageState extends State<PaywallPage> {
                   textAlign: TextAlign.center, style: AppTextStyles.body),
                 const SizedBox(height: AppSpacing.lg),
                 const _EmergencyNote(),
-                const SizedBox(height: AppSpacing.lg),
-                const IncludedInAllPlansCard(),
-                const SizedBox(height: AppSpacing.xl),
-                const BillingAccountPanel(),
-                const CancelSubscriptionSection(),
-                StoreSubscriptionSection(
-                  onAccessGranted: () => Navigator.of(context)
-                      .pushNamedAndRemoveUntil(AppRouter.homeShell, (route) => false),
-                ),
-                if (BillingAccountPanel.demoEnabled)
-                  for (final plan in BillingDemoStore.plans) ...[
-                  _PaywallPlanCard(
-                    plan: plan,
-                    features: _store.limitFeaturesFor(plan.tier),
-                    isLoading: _selecting == plan.tier,
-                    onSelect: () => _selectPlan(plan.tier),
-                  ),
+                if (StoreBillingController.platformSupported || BillingAccountPanel.demoEnabled ||
+                    (kIsWeb && BillingAccountPanel.accountUrl != null)) ...[
                   const SizedBox(height: AppSpacing.md),
+                  FilledButton.icon(
+                    key: const ValueKey('paywall-show-plans'),
+                    onPressed: _showPlans,
+                    icon: const Icon(Icons.arrow_forward_rounded),
+                    label: Text(context.l10n.billingTrialDialogSeePlans),
+                  ),
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 _DataActionRow(
@@ -178,7 +210,33 @@ class _PaywallPageState extends State<PaywallPage> {
                   color: AppColors.danger,
                   onTap: () => _open(const DeleteAccountPage()),
                 ),
-              ],
+                _DataActionRow(
+                  key: const ValueKey('paywall-logout'),
+                  icon: Icons.logout_rounded,
+                  label: context.l10n.settingsLogout,
+                  onTap: () => unawaited(_signOut()),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Container(key: _plansKey, child: const IncludedInAllPlansCard()),
+                const SizedBox(height: AppSpacing.xl),
+                const BillingAccountPanel(),
+                const CancelSubscriptionSection(),
+                StoreSubscriptionSection(
+                  onAccessGranted: () => Navigator.of(context)
+                      .pushNamedAndRemoveUntil(AppRouter.homeShell, (route) => false),
+                ),
+                if (BillingAccountPanel.demoEnabled)
+                  for (final plan in BillingDemoStore.plans) ...[
+                  _PaywallPlanCard(
+                    plan: plan,
+                    features: _store.limitFeaturesFor(plan.tier),
+                    isLoading: _selecting == plan.tier,
+                    onSelect: () => _selectPlan(plan.tier),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+              ]),
             ),
           ),
         ),

@@ -24,6 +24,7 @@ import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
 import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:vet_app_mobile/features/auth/presentation/pages/auth_placeholder_page.dart';
 import 'package:vet_app_mobile/features/chat/data/chat_demo_store.dart';
 import 'package:vet_app_mobile/features/chat/presentation/pages/chat_conversation_detail_page.dart';
 import 'package:vet_app_mobile/features/home/presentation/pages/home_dashboard_page.dart';
@@ -338,6 +339,19 @@ void main() {
           await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
           await _tap(tester,find.descendant(of:find.byType(PopupMenuItem<String>),matching:find.text('Milo')));
         }
+        if(name.endsWith('-login')) {
+          await _tap(tester,find.widgetWithText(ElevatedButton,appL10n.authLoginButton));
+          expect(find.byType(LoginPage),findsOneWidget);
+          final fields=find.byType(TextFormField);
+          await tester.enterText(fields.at(0),'demo@vetapp.local');
+          await tester.enterText(fields.at(1),'QA-not-sent');
+          final remember=find.byType(SwitchListTile);
+          if(tester.widget<SwitchListTile>(remember).value) await _tap(tester,remember);
+          expect(tester.widget<SwitchListTile>(remember).value,isFalse);
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pump();
+          // Only local form entry. Do not send or contact any auth backend.
+        }
         // Allow asynchronous asset decoding before taking the real widget image.
         await tester.runAsync(() async => Future<void>.delayed(const Duration(milliseconds: 150)));
         await tester.pump();
@@ -377,7 +391,7 @@ void main() {
         expect(BillingDemoStore.instance.isOnTrial, isTrue);
         expect(find.text('demo@vetapp.local'), findsOneWidget);
         expect(find.textContaining('Prova · scade il'), findsOneWidget);
-        await capture('$name-login', _app(const LoginPage(),visualFrame:true));
+        await capture('$name-login', _app(const AuthPlaceholderPage(),visualFrame:true));
       }
       AppColors.use(AppPalette.light);
     });

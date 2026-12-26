@@ -74,7 +74,7 @@ class _TutorialPageState extends State<TutorialPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
               child: Row(children: [
-                const QuokkaHeadRound(size: 48),
+                const QuokkaHeadRound(size: 44),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Align(
@@ -132,9 +132,9 @@ class _SlideView extends StatelessWidget {
     // Scrolls instead of overflowing on a small phone or a large system text scale.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 52, AppSpacing.page, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 44, AppSpacing.page, 24),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: (constraints.maxHeight - 76).clamp(0.0, double.infinity).toDouble()),
+          constraints: BoxConstraints(minHeight: (constraints.maxHeight - 68).clamp(0.0, double.infinity).toDouble()),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.start,
@@ -155,26 +155,31 @@ class _SlideView extends StatelessWidget {
               const SizedBox(height: 14),
               Text(slide.description, style: AppTextStyles.body),
               const SizedBox(height: 26),
-              Row(
+              Semantics(
+                label: context.l10n.petsWizardStepSemantics(index + 1, count),
+                excludeSemantics: true,
+                child: Row(
                 children: [
                   for (var i = 0; i < count; i++)
                     Container(
                       margin: const EdgeInsets.only(right: 8),
                       width: 22,
-                      height: 8,
+                      height: 6,
                       decoration: BoxDecoration(
                         color: i == index ? AppColors.primary : AppColors.secondaryMid,
                         borderRadius: BorderRadius.circular(AppRadii.pill),
                       ),
                     ),
                 ],
-              ),
-              const SizedBox(height: 28),
+              )),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: FilledButton.icon(
+                  key: ValueKey('tutorial-next-$index'),
                   onPressed: onNext,
-                  child: Text(nextLabel, textAlign: TextAlign.center),
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  label: Text(nextLabel, textAlign: TextAlign.center),
                 ),
               ),
             ],
