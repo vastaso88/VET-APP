@@ -28,6 +28,7 @@ Future<DateTime?> askPostponeMoment(
   return showModalBottomSheet<DateTime>(
     context: context,
     isScrollControlled: true,
+    showDragHandle: true,
     useRootNavigator: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
@@ -137,7 +138,17 @@ class _PostponeSheetState extends State<_PostponeSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: Text(l10n.remindersPostponeTitle, style: AppTextStyles.heading),
+              child: Row(
+                children: [
+                  Expanded(child: Text(l10n.remindersPostponeTitle,
+                      style: AppTextStyles.heading)),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             if (!_canRing)
@@ -180,8 +191,19 @@ class _Option extends StatelessWidget {
     final when = this.when;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: Icon(icon, color: AppColors.primary),
-      title: Text(label, style: AppTextStyles.body.copyWith(color: AppColors.text)),
+      leading: ExcludeSemantics(
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppColors.secondarySoft,
+            borderRadius: BorderRadius.circular(AppRadii.medium),
+          ),
+          child: Icon(icon, color: AppColors.primary, size: 21),
+        ),
+      ),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      title: Text(label, style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600)),
       subtitle: when == null ? null : Text(when, style: AppTextStyles.bodySmall),
       onTap: onTap,
     );
