@@ -1289,22 +1289,20 @@ class _ChoiceRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _IconBadge(icon: icon, color: iconColor),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-            ),
-          ),
-          _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
-          const SizedBox(width: AppSpacing.xs),
-          _ChoicePill(label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
+          Row(children: [
+            _IconBadge(icon: icon, color: iconColor),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: Text(title,
+              style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600))),
+          ]),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+            _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
+            _ChoicePill(label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
+          ]),
         ],
       ),
     );

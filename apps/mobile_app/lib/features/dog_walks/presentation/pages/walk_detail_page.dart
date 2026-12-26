@@ -106,6 +106,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
     final pauseCount = segments.isEmpty ? 0 : segments.length - 1;
     final markers = computeWalkRouteMarkers(walk.route, isFinished: true);
     final pet = PetDemoStore.instance.byId(walk.petId);
+    final pace = walkPace(walk.distanceMeters, walk.durationSeconds ?? walkActiveDurationSeconds(walk));
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -122,7 +123,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
               (width * 0.62).clamp(180.0, 340.0).toDouble(),
             );
             final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-            final columns = scale > 1.5 ? 1 : (width >= 640 ? 4 : 2);
+            final columns = scale > 1.5 ? 1 : (width >= 640 ? 4 : width >= 320 && scale <= 1.2 ? 3 : 2);
             final statWidth = (width - (columns - 1) * AppSpacing.sm) / columns;
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
@@ -156,6 +157,9 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                         label: context.l10n.walksStatDuration,
                         value: walkDurationLabel(walk.durationSeconds),
                       ),
+                      if (pace != null)
+                        _StatColumn(key: const ValueKey('walk-average-pace'),
+                          label: '${context.l10n.walksStatPace} · ${pace.$2}', value: pace.$1),
                       if (pauseCount > 0)
                         _StatColumn(
                           label: context.l10n.walksStatPauses(pauseCount),
@@ -198,7 +202,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
 }
 
 class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value});
+  const _StatColumn({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
@@ -206,7 +210,7 @@ class _StatColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border.all(color: AppColors.border),

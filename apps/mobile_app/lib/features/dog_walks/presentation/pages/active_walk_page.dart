@@ -349,6 +349,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
           builder: (context, _) {
             final walk = _controller.walk;
             final activeSeconds = walk != null ? walkActiveDurationSeconds(walk) : null;
+            final pace = walk == null ? null : walkPace(walk.distanceMeters, activeSeconds!);
             final prominentTimer = MediaQuery.sizeOf(context).height >= 650 &&
                 MediaQuery.textScalerOf(context).scale(14) <= 18;
             final showSpinner = _loadingInitialPosition && (walk == null || walk.route.isEmpty);
@@ -440,10 +441,18 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                             prominent: true,
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          _StatColumn(
-                            label: context.l10n.walksStatDistance,
-                            value: walkDistanceLabel(walk.distanceMeters),
-                          ),
+                          Row(children: [
+                            Expanded(child: _StatColumn(
+                              label: context.l10n.walksStatDistance,
+                              value: walkDistanceLabel(walk.distanceMeters),
+                            )),
+                            if (pace != null)
+                              Expanded(child: _StatColumn(
+                                key: const ValueKey('live-average-pace'),
+                                label: '${context.l10n.walksStatPace} · ${pace.$2}',
+                                value: pace.$1,
+                              )),
+                          ]),
                         ] else
                           Row(
                             children: [
@@ -531,7 +540,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
 }
 
 class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value, this.prominent = false});
+  const _StatColumn({super.key, required this.label, required this.value, this.prominent = false});
 
   final String label;
   final String value;

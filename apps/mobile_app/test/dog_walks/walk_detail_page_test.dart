@@ -60,6 +60,7 @@ void main() {
     expect(find.text('Foto'), findsNWidgets(2)); // count and thumbnail section
     expect(find.byKey(const ValueKey('walk-photo-preview-during')), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('walk-average-pace')), matching: find.text('22:27')), findsOneWidget);
   });
 
   testWidgets('several photos give several pins', (tester) async {

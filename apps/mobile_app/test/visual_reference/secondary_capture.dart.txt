@@ -753,7 +753,8 @@ void main(){
         ('upload',()=>MedicalRecordUploadPage(petName:milo.name,petId:milo.id,initialCategory:RecordCategory.exam),null),
         ('travelinfo',()=>TravelGuidePage(repository:_FixtureTravelCards()),null),
         if(prefix=='light') ('switch',()=>homeState([game,brush]),0),
-        ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3),1),
+        ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3,monitoringNow:()=>visualDate),1), // roberto-only
+        ('dogmonitor',()=>PetDetailPage(pet:nina,initialTab:3),1), // francesco-only
         ('fav',()=>PetDetailPage(pet:nina,initialTab:4),1),
         ('live',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
         ('control',()=>ActiveWalkPage(pet:nina,photosLoader:(_)async=>const [],positionStreamProvider:()=>const Stream<GpsFix>.empty()),null),
@@ -779,6 +780,7 @@ void main(){
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
+    'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event',
     'layout', 'alerts', 'location', 'privacy', 'help',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
@@ -847,20 +849,41 @@ void main(){
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
       if (id == 'dogmonitor' || id == 'fav' || id == 'walks') {
-        // restoreWalk is explicitly local-only; never write a fixture to Supabase.
-        DogWalksRepository().restoreWalk(walk.copyWith(isFavorite:true));
-        if (id == 'walks') {
-          expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
-          for (final (index, km, minutes) in [(1,2700.0,38),(2,1300.0,28)]) {
-            final start=walkStart.subtract(Duration(days:index));
-            DogWalksRepository().restoreWalk(WalkSession(id:'canvas-walk-$index',ownerId:walk.ownerId,
+        // Real repository in offline QA, with isolated synthetic rows. All
+        // changes remain local; no backend configuration or session is allowed.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final repository=DogWalksRepository();
+        void restore(WalkSession entry) {
+          repository.restoreWalk(entry);
+          addTearDown(() async {
+            expect(await repository.deleteWalk(entry.ownerId,entry.id,notifyFailure:false),isTrue);
+          });
+        }
+        restore(walk.copyWith(isFavorite:true));
+        if (id == 'walks' || id == 'dogmonitor') {
+          // Precisely three completed test walks within the reference week.
+          for (final (index, meters, minutes, hour) in [(1,2700.0,38,7),(2,1300.0,28,10)]) {
+            final start=DateTime(2026,12,22,hour);
+            restore(WalkSession(id:'canvas-walk-$index',ownerId:walk.ownerId,
               petId:nina.id,status:WalkStatus.completed,startedAt:start,
-              endedAt:start.add(Duration(minutes:minutes)),distanceMeters:km,durationSeconds:minutes*60));
+              endedAt:start.add(Duration(minutes:minutes)),distanceMeters:meters,durationSeconds:minutes*60));
+          }
+        }
+        if (id == 'dogmonitor') {
+          // Twelve prior synthetic weekly summaries, actual aggregate+chart,
+          // no made-up GPS tracks, labels, or production activity.
+          for (var index=1;index<=12;index++) {
+            final start=walkStart.subtract(Duration(days:7*index));
+            final meters=1800.0+(index%5)*700;
+            final minutes=22+(index%5)*7;
+            restore(WalkSession(id:'canvas-history-$index',ownerId:walk.ownerId,
+              petId:nina.id,status:WalkStatus.completed,startedAt:start,
+              endedAt:start.add(Duration(minutes:minutes)),distanceMeters:meters,durationSeconds:minutes*60));
           }
         }
         if (id == 'fav') {
           // Record walks are intentionally omitted from the favorites section.
-          DogWalksRepository().restoreWalk(WalkSession(id:'canvas-record',ownerId:walk.ownerId,
+          restore(WalkSession(id:'canvas-record',ownerId:walk.ownerId,
             petId:nina.id,status:WalkStatus.completed,startedAt:visualDate.subtract(const Duration(days:2)),
             endedAt:visualDate.subtract(const Duration(days:2,hours:-1)),distanceMeters:4800,durationSeconds:3600));
         }
@@ -1047,7 +1070,7 @@ void main(){
         expect(find.byType(InteractiveViewer),findsOneWidget);
       }
       if(id=='walks') { // roberto-only
-        expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '1'); // roberto-only
+        expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '3'); // roberto-only
       } // roberto-only
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
@@ -1161,6 +1184,9 @@ void main(){
         }
         await _tap(tester, finder.first);
       }
+      if (id == 'dogmonitor' && prefix == 'light') { // roberto-only
+        expect(tester.widget<Text>(find.byKey(const ValueKey('activity-current-week'))).data,'6,4 km'); // roberto-only
+      } // roberto-only
       if (id == 'billing' && prefix == 'light') { // roberto-only
         expect(BillingDemoStore.instance.isOnTrial,isTrue); // roberto-only
         expect(find.text(appL10n.billingTrialBannerDaysLeft(8)),findsOneWidget); // roberto-only
@@ -1209,7 +1235,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only

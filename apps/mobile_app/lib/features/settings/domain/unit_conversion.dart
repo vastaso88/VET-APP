@@ -54,6 +54,18 @@ String formatSpeedIn(double meters, int seconds, UnitSystem system) {
   return '${formatDecimal(metersPerHour / _metersPerMile)} mph';
 }
 
+/// Average active time per unit of distance, in minutes:seconds.
+/// A missing/invalid distance or duration never becomes a fictitious pace.
+String? averagePaceIn(double meters, int seconds, UnitSystem system) {
+  if (!meters.isFinite || meters < 1 || seconds <= 0) return null;
+  final perUnit = seconds * (system.usesMiles ? _metersPerMile : 1000) / meters;
+  if (!perUnit.isFinite || perUnit < .5) return null;
+  final rounded = perUnit.round();
+  return '${rounded ~/ 60}:${(rounded % 60).toString().padLeft(2, '0')}';
+}
+
+String paceUnitLabel(UnitSystem system) => system.usesMiles ? 'min/mi' : 'min/km';
+
 double kgToDisplay(double kg, UnitSystem system) => system.usesPounds ? kg / _kgPerPound : kg;
 
 double displayToKg(double value, UnitSystem system) =>

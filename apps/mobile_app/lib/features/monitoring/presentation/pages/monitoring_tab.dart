@@ -674,8 +674,6 @@ class _ActivityCard extends StatelessWidget {
             style: AppTextStyles.bodySmall,
           )
         else ...[
-          _ActivityTotals(weeks: weeks, system: system),
-          const SizedBox(height: AppSpacing.md),
           SegmentedButton<ActivityMetric>(
             key: const ValueKey('activity-metric'),
             showSelectedIcon: false,
@@ -692,12 +690,35 @@ class _ActivityCard extends StatelessWidget {
             onSelectionChanged: (selection) => onMetric(selection.first),
           ),
           const SizedBox(height: AppSpacing.md),
-          ActivityChartView(
-            key: const ValueKey('activity-chart'),
-            weeks: weeks,
-            metric: metric,
-            system: system,
+          AppCard(
+            canvasStyle: CanvasCardStyle.mint,
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  metric == ActivityMetric.distance
+                    ? formatDistanceIn(weeks.last.distanceMeters, system)
+                    : walkDurationLabel(weeks.last.durationSeconds),
+                  key: const ValueKey('activity-current-week'),
+                  style: AppTextStyles.display,
+                ),
+                Text(l10n.monitoringActivityWeekOf(formatAppDate(weeks.last.weekStart, 'd MMM')),
+                  style: AppTextStyles.caption),
+                const SizedBox(height: AppSpacing.sm),
+                ActivityChartView(
+                  key: const ValueKey('activity-chart'),
+                  weeks: weeks,
+                  metric: metric,
+                  system: system,
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.monitoringActivityPeriodTotal, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          _ActivityTotals(weeks: weeks, system: system),
         ],
       ],
     );

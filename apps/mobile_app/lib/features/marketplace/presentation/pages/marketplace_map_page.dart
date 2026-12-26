@@ -16,6 +16,7 @@ import '../../../location/domain/coordinates.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/listing_filters.dart';
 import '../marketplace_labels.dart';
+import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 
@@ -240,7 +241,7 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
                   final listing = match.listing;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(listingCategoryIcon(listing.category), color: AppColors.primary),
+                    leading: ListingCategoryArtwork(listing: listing, size: 36),
                     title: Text(listing.title),
                     subtitle: Text([
                       listingPriceLabel(listing.priceCents, country: listing.country),

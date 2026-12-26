@@ -4864,5 +4864,7 @@
   "canvasReadOriginal": "Leggi alla fonte originale",
   "canvasTypography": "Tipografia",
   "marketplaceSearchNearby": "Cerca negli annunci vicini",
-  "marketplaceSearchClear": "Azzera la ricerca"
+  "marketplaceSearchClear": "Azzera la ricerca",
+  "walksStatPace": "Passo medio",
+  "monitoringActivityPeriodTotal": "Totale del periodo"
 }

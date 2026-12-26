@@ -38,6 +38,7 @@ import 'my_listings_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// The user's position for distances: the Località preference (its mode
 /// decides between current position and residence), or null when neither
@@ -306,12 +307,13 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     const SizedBox(height: AppSpacing.lg),
                   ] else ...[
                     if (data.referenceLocation != null) ...[
-                      TextField(
+                      AppField(
+                        label: context.l10n.marketplaceSearchNearby,
+                        child: TextField(
                         key: const ValueKey('marketplace-search'),
                         controller: _queryController,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
-                          labelText: context.l10n.marketplaceSearchNearby,
                           prefixIcon: const Icon(Icons.search_rounded),
                           suffixIcon: _filter.query.isEmpty ? null : IconButton(
                             tooltip: context.l10n.marketplaceSearchClear,
@@ -323,6 +325,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                           ),
                         ),
                         onChanged: (query) => setState(() => _filter = _filter.withQuery(query)),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                     ],

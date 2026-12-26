@@ -217,7 +217,8 @@ void main() {
     expect(find.descendant(of: totals, matching: find.text('1h 40min')),
         findsOneWidget);
 
-    await tester.tap(find.text('Tempo').last);
+    expect(find.byKey(const ValueKey('activity-current-week')), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('activity-metric')), matching: find.text('Tempo')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey('activity-chart')), findsOneWidget);

@@ -22138,5 +22138,23 @@
       "de": "063930499a6c513f46fa740c257171cd4a049df49e414406ded30f8f28450bef",
       "fr": "6bfb52573b463b3037ff6079b7a3f9a4c553e3c8008369ce99ee12fd3830b80f"
     }
+  },
+  "ui:walksStatPace": {
+    "source": "da660224b2a7c8b122cb98ee1e1dd641626fee1b297308fca13e5ddb6e32ea68",
+    "targets": {
+      "en": "e784a1ed9e3859cdb6dd99982744edede35615aa809b9090790164261731df1a",
+      "es": "33f2828f120bde6c46a26416dd28a2dd5c7adb9aa2a631589767628038350b44",
+      "de": "cf9388bacdeabd114be527fa28c28c44b9673980619f70a3db5816e82f9a907c",
+      "fr": "7b6e01538a7bb706e1b83c3c0b0a4e7ea33be37f4e7923793687e281896a6ac5"
+    }
+  },
+  "ui:monitoringActivityPeriodTotal": {
+    "source": "0f42cc7e14e22eba18160cefaacd20699deacb7cb55b065153d84aeb7cfb3cb1",
+    "targets": {
+      "en": "283ec5206fed2b03cb0c43f14a9079ec1ce632056397e91fe57673bc231e8b52",
+      "es": "2645ef266d5a126bc7b75572eaa8cc04b1e2cc755aaf9ff9e6393f75836a8308",
+      "de": "948de968c434e8be875e830b495210fcacb467bb42a7792235fd81d393eed50f",
+      "fr": "a4490017b42560a785580357ecf822024f59bd7f819ee80e4f4cdf21747adb2f"
+    }
   }
 }
