@@ -81,7 +81,12 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   }
 
   Future<void> _pickCountry({required bool origin}) async {
-    final picked = await showTravelCountrySheet(context, selected: origin ? _from : _to);
+    final l10n = context.l10n;
+    final picked = await showTravelCountrySheet(
+      context,
+      selected: origin ? _from : _to,
+      title: origin ? l10n.aroundWorldFromLabel : l10n.aroundWorldToLabel,
+    );
     if (picked == null || !mounted) return;
     setState(() {
       if (origin) {
@@ -264,7 +269,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       child: PickerField(
         text: country == null
             ? context.l10n.aroundWorldCountryHint
-            : '${country.flag}  ${country.name}',
+            : country.name,
         placeholder: country == null,
         onTap: () => _pickCountry(origin: origin),
         trailing: Icon(Icons.search, color: AppColors.mutedText),

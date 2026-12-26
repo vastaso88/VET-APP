@@ -786,7 +786,7 @@ void main(){
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
-    'layout', 'alerts', 'location', 'privacy', 'help',
+    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1226,7 +1226,8 @@ void main(){
           now:()=>visualDate,alertsCanRing:(_)async=>true));
       }
       if (id == 'country') {
-        unawaited(showTravelCountrySheet(tester.element(find.byType(TravelGuidePage))));
+        await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
+        unawaited(showTravelCountrySheet(tester.element(find.byType(TravelGuidePage)))); // francesco-only
       }
       if (id == 'chatpick') {
         unawaited(showPetPicker(tester.element(find.byType(HomeDashboardPage)),[milo,nina]));
@@ -1299,7 +1300,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1318,6 +1319,26 @@ void main(){
           expect(find.text('Ambulatorio dimostrativo'),findsNothing); // roberto-only
           await _tap(tester,find.text(park.name)); // roberto-only
           expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='country') { // roberto-only
+          final search=find.byKey(const ValueKey('travel-country-search')); // roberto-only
+          await tester.enterText(search,'germania'); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          final result=find.byKey(const ValueKey('travel-country-DE')); // roberto-only
+          await _tap(tester,result); // roberto-only
+          expect(find.byType(BottomSheet),findsNothing); // roberto-only
+          await tester.scrollUntilVisible(find.text('Germania'),200,scrollable:find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(find.text('Germania'),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='marketinfo') { // roberto-only
+          final list=find.byKey(const ValueKey('marketplace-info')); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.marketplaceInfoTerms),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:100); // roberto-only
+          expect(find.text(appL10n.marketplaceInfoTerms),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='sources') { // roberto-only
+          final list=find.byKey(const ValueKey('radar-source-list')); // roberto-only
+          await tester.scrollUntilVisible(find.text('Comune di Milano'),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='firstpet') { // roberto-only
           await _tap(tester,find.text(appL10n.firstRunAddPetLater)); // roberto-only
