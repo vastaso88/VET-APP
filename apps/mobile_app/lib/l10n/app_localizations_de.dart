@@ -8234,4 +8234,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'Das Profil wurde nicht erstellt: Ihr Tarif erlaubt $limit Tiere, und alle Plätze sind bereits belegt. Sie können einen Platz freimachen (unter Andenken ablegen oder ein Tier löschen) oder in den Einstellungen → Abonnement und Zahlungen zum Tarif $plan wechseln.';
   }
+
+  @override
+  String get homeFamilyChooserTitle => 'Auf der Startseite anzeigen';
 }

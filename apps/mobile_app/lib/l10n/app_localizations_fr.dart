@@ -8246,4 +8246,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'Le profil n\'a pas été créé : votre offre permet $limit animaux et ils sont déjà tous là. Vous pouvez libérer une place (Souvenirs ou suppression d\'un animal) ou passer à l\'offre $plan dans Réglages → Abonnement et paiements.';
   }
+
+  @override
+  String get homeFamilyChooserTitle => 'Afficher sur l’accueil';
 }

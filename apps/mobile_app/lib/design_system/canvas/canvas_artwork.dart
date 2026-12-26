@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 
 /// Two-tone illustrations from the mobile Canvas atlas.
-enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl, condition, memoryPlant }
+enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl, condition, memoryPlant, guardianHeart }
 
 class CanvasArtwork extends StatelessWidget {
   const CanvasArtwork(this.art, {super.key, this.size = 76});
@@ -39,6 +39,9 @@ class _Art extends CustomPainter {
       ..color=c..style=PaintingStyle.stroke..strokeWidth=w
       ..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round);
     switch (art) {
+      case CanvasArt.guardianHeart:
+        path(Path()..moveTo(50,91)..cubicTo(29,73,4,52,4,31)..cubicTo(4,8,31,2,50,24)..cubicTo(69,2,96,8,96,31)..cubicTo(96,52,71,73,50,91)..close(),teal);
+        line(Path()..moveTo(18,49)..lineTo(39,49)..lineTo(45,34)..lineTo(55,63)..lineTo(62,49)..lineTo(82,49),paper,4);
       case CanvasArt.pin:
         path(Path()..moveTo(50,93)..quadraticBezierTo(9,55,17,31)
           ..quadraticBezierTo(21,9,50,8)..quadraticBezierTo(79,9,83,35)

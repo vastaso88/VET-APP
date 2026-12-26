@@ -340,7 +340,7 @@ void main() {
         await _load(tester);
         if(name.endsWith('-home')) {
           await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker')));
-          await _tap(tester,find.descendant(of:find.byType(PopupMenuItem<String>),matching:find.text('Milo')));
+          await _tap(tester,find.byKey(const ValueKey('home-family-pet-milo')));
         }
         if(name.endsWith('-login')) {
           await _tap(tester,find.widgetWithText(ElevatedButton,appL10n.authLoginButton));
@@ -406,7 +406,7 @@ void main() {
     await tester.pumpWidget(_home());
     await _load(tester);
     await _tap(tester, find.byKey(const ValueKey('canvas-home-family-picker')));
-    await _tap(tester, find.descendant(of: find.byType(PopupMenuItem<String>), matching: find.text('Ciuffo')));
+    await _tap(tester, find.byKey(ValueKey('home-family-pet-${_ciuffo.id}')));
     final card = find.byKey(const ValueKey('home-now'));
     expect(find.descendant(of: card, matching: find.text('Visita di controllo')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('Spazzolata')), findsNothing);

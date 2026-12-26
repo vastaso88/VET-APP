@@ -49,7 +49,12 @@ class AuthScreenScaffold extends StatelessWidget {
       backgroundColor: AppColors.surface,
       body: SafeArea(
         child: LayoutBuilder(
-          builder: (ctx, viewport) => SingleChildScrollView(
+          builder: (ctx, viewport) {
+            // Preserve a directly visible language control on compact/short or
+            // large-text forms; the spacious welcome/login can use the footer.
+            final footerLanguage = languageAtBottom && (pageTitle == null ||
+              (viewport.maxHeight >= 820 && viewport.maxWidth >= 380 && MediaQuery.textScalerOf(context).scale(16) <= 21));
+            return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.page,
               AppSpacing.sm,
@@ -88,17 +93,17 @@ class AuthScreenScaffold extends StatelessWidget {
                           if (allowBack && Navigator.of(context).canPop())
                             IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
                           Expanded(child: Text(pageTitle!, style: AppTextStyles.display)),
-                          if (!languageAtBottom && constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
+                          if (!footerLanguage && constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
                             const Flexible(child: LanguageSelector()),
                         ]);
-                        if (!languageAtBottom && (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23)) {
+                        if (!footerLanguage && (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23)) {
                           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             header, const SizedBox(height: 8),
                             const Align(alignment: Alignment.centerRight, child: LanguageSelector()),
                           ]);
                         }
                         return header;
-                      }) else if (!languageAtBottom) _BrandRow(
+                      }) else if (!footerLanguage) _BrandRow(
                         onBack: allowBack && Navigator.of(context).canPop()
                             ? () => Navigator.of(context).pop()
                             : null,
@@ -119,7 +124,7 @@ class AuthScreenScaffold extends StatelessWidget {
                       const SizedBox(height: 16),
                       ],
                       child,
-                      if (compactForm || languageAtBottom) ...[
+                      if (compactForm || footerLanguage) ...[
                         const SizedBox(height: AppSpacing.lg),
                         const Align(alignment: Alignment.center, child: LanguageSelector()),
                       ],
@@ -129,7 +134,8 @@ class AuthScreenScaffold extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          );
+          },
         ),
       ),
     );

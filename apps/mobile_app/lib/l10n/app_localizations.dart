@@ -13555,6 +13555,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi liberare un posto (Ricordi o eliminazione di un animale) oppure passare al piano {plan} da Impostazioni → Abbonamento e pagamenti.'**
   String petsCreateRefusedLimitUpgrade(int limit, String plan);
+
+  /// No description provided for @homeFamilyChooserTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra in Home'**
+  String get homeFamilyChooserTitle;
 }
 
 class _AppLocalizationsDelegate

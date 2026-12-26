@@ -187,6 +187,83 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     _syncHomeWidget();
   }
 
+  Future<void> _showFamilyChooser(List<PetProfile> pets) async {
+    final selectedId = pets.any((pet) => pet.id == _selectedPetId) ? _selectedPetId : null;
+    final choice = await showModalBottomSheet<({String? petId, bool add})>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * .78),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [
+                  Expanded(child: Semantics(header: true, child: Text(
+                    sheetContext.l10n.homeFamilyChooserTitle, style: AppTextStyles.heading,
+                  ))),
+                  IconButton(
+                    tooltip: sheetContext.l10n.commonClose,
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ]),
+                ListTile(
+                  key: const ValueKey('home-family-all'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(backgroundColor: AppColors.secondarySoft,
+                    child: Icon(Icons.pets_outlined, color: AppColors.primary)),
+                  title: Text(sheetContext.l10n.marketplaceFilterAllSpecies,
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text)),
+                  subtitle: Text(pets.map((pet) => pet.name).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  selected: selectedId == null,
+                  trailing: selectedId == null ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                  onTap: () => Navigator.of(sheetContext).pop((petId: null, add: false)),
+                ),
+                for (final pet in pets) ...[
+                  Divider(height: 1, color: AppColors.border),
+                  ListTile(
+                    key: ValueKey('home-family-pet-${pet.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: SpeciesFigure(species: pet.species, breed: pet.breed, size: 44, showBackground: false),
+                    title: Text(pet.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,color: AppColors.text)),
+                    subtitle: Text(localizedSpeciesLabel(pet.species)),
+                    selected: selectedId == pet.id,
+                    trailing: selectedId == pet.id ? Icon(Icons.check_rounded,color:AppColors.primary) : null,
+                    onTap: () => Navigator.of(sheetContext).pop((petId: pet.id, add: false)),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                FilledButton.tonalIcon(
+                  key: const ValueKey('home-family-add'),
+                  onPressed: () => Navigator.of(sheetContext).pop((petId: null, add: true)),
+                  icon: const Icon(Icons.add),
+                  label: Text(sheetContext.l10n.petsListEmptyOnlyMemoriesAction),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice.add) {
+      await _addPet();
+      return;
+    }
+    final id = choice.petId;
+    if (id == null || PetDemoStore.instance.list().any((pet) => pet.id == id)) {
+      setState(() => _selectedPetId = id);
+    }
+  }
+
   /// The phone's home-screen widget lists the animals too (as the Animali page
   /// does after the same two pages).
   void _syncHomeWidget() =>
@@ -332,15 +409,12 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                   todayLine: todayLine,
                   compact: compact,
                   showMascot: !firstPetHero,
-                  trailing: allPets.isEmpty ? null : PopupMenuButton<String>(
+                  trailing: allPets.isEmpty ? null : Tooltip(
+                    message: l10n.homeFamilyChooserTitle,
+                    child: InkWell(
                     key: const ValueKey('canvas-home-family-picker'),
-                    tooltip: l10n.remindersChoosePet,
-                    initialValue: selectedPet?.id ?? '',
-                    onSelected: (value) => setState(() => _selectedPetId = value.isEmpty ? null : value),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: '', child: Text(localizedSpeciesLabel('Tutti'))),
-                      for (final pet in allPets) PopupMenuItem(value: pet.id, child: Text(pet.name)),
-                    ],
+                    borderRadius: BorderRadius.circular(24),
+                    onTap: () => unawaited(_showFamilyChooser(allPets)),
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 140, minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -352,7 +426,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                         Icon(Icons.expand_more_rounded, color: AppColors.primary, size: 18),
                       ]),
                     ),
-                  ),
+                  )),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),

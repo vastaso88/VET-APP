@@ -4711,5 +4711,6 @@
   "eventsOfficialSource": "Official website",
   "petsDetailChatRecent": "Recent",
   "walksBadgeCollection": "Collection",
-  "petsDetailWalksOpen": "Go to walks"
+  "petsDetailWalksOpen": "Go to walks",
+  "homeFamilyChooserTitle": "Show on Home"
 }

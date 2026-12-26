@@ -8157,4 +8157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'The profile was not created: your plan allows $limit pets and all of them are already there. You can free up a spot (Memories or deleting a pet) or switch to the $plan plan in Settings → Subscription and payments.';
   }
+
+  @override
+  String get homeFamilyChooserTitle => 'Show on Home';
 }

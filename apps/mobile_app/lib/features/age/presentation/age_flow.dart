@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../design_system/tokens/app_colors.dart';
+import '../../../design_system/canvas/canvas_artwork.dart';
 import '../../../design_system/tokens/app_text_styles.dart';
 import '../../../shared/errors/app_error.dart';
 import '../../account/data/account_deletion_remote_data_source.dart';
@@ -70,7 +71,7 @@ Future<bool> ensureCanChoosePaidPlan(BuildContext context) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => Dialog.fullscreen(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -82,7 +83,7 @@ Future<bool> ensureCanChoosePaidPlan(BuildContext context) async {
                 child: BackButton(onPressed: () => Navigator.of(dialogContext).pop(false)),
               ),
               const SizedBox(height: 32),
-              ExcludeSemantics(child: Icon(Icons.monitor_heart_rounded, size: 96, color: AppColors.primary)),
+              const Center(child: CanvasArtwork(CanvasArt.guardianHeart, size: 96)),
               const SizedBox(height: 20),
               Semantics(
                 header: true,

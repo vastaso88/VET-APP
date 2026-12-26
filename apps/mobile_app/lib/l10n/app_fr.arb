@@ -4711,5 +4711,6 @@
   "eventsOfficialSource": "Site officiel",
   "petsDetailChatRecent": "Récentes",
   "walksBadgeCollection": "Collection",
-  "petsDetailWalksOpen": "Voir les promenades"
+  "petsDetailWalksOpen": "Voir les promenades",
+  "homeFamilyChooserTitle": "Afficher sur l’accueil"
 }
