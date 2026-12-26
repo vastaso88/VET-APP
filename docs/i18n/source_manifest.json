@@ -22059,5 +22059,50 @@
       "de": "fdc7ad3a69adf7e9b82a6224810d489951aa4404d756171d5d21ac76417218a2",
       "fr": "c8418f7355dcdf7e63fc2d60932eaf5a1ebaa11e77f8af1de440d2d4128ec90c"
     }
+  },
+  "ui:remindersCalendarWeek": {
+    "source": "1d42baca0c002c6f845b074c58cadd9c72634978256445236a7eaf1387e27267",
+    "targets": {
+      "en": "200d3b47e800b27d2c70fe9726f4a1dad08f2892c4d7a19f963f19b053823cfd",
+      "es": "9d212fd1a30703fc2637db7ebfa732b98c5002665a7be3c6752eb453159bce21",
+      "de": "076b91c369333de4ddc71533b2c5396032b090a122d5e277b1ecc11f4e1e81b9",
+      "fr": "9bf729781b95121f91e5210991a6c3b35123ca07c280ba78ead8dca74ac3eea2"
+    }
+  },
+  "ui:remindersCalendarMonth": {
+    "source": "9f1e820facee910d0abbe836d446e85dfae1bbd59479f1fd9e1ed319ef5b1c8a",
+    "targets": {
+      "en": "84e37a928e8ebb3635ba03ca35c599cff9928b9eba35523f970790b8029a6354",
+      "es": "7672865b1421ee7c626085ef878e8ae7c875f0e0a52bcf6eae17348921eb1d89",
+      "de": "bf4137b3b9eed0d318bb3e60364f613a138e6f5b01584b3150d276beb83bbadf",
+      "fr": "75f63200505895c3dac20e6ce6841fec3107599892ff6076d990ed5aaa0852c2"
+    }
+  },
+  "ui:remindersPreviousWeek": {
+    "source": "b1eb42590797e20bd05061d040fc26b74ed399e3e5726215f3dc750f48f28cf9",
+    "targets": {
+      "en": "a759b75448bd0bc81650b8bd155b41d1d9a6d24c3ec0b35f9794a58ecfbfc93c",
+      "es": "fefc8c7cbab15d9b43362a02e203847778947bc40fe8c761fd4411c8ac072471",
+      "de": "d986a30d35a352b5b0504b6035174d457ab209559dd803a13371f447de038341",
+      "fr": "18f6b6b5b1cbb041baa8931380e8022bf3c8e7f774d03cc0122667675d2d4cf8"
+    }
+  },
+  "ui:remindersNextWeek": {
+    "source": "2edacbf52cae0146d0674773fdb1cac1c7bb436cbc687700344c3023e975f4d5",
+    "targets": {
+      "en": "d01e81537aa9cb83c1478c32231faeabae251a672d4ecf0c4cd3f61330ac76c5",
+      "es": "cf0f4bb2fde061a3317bdde321be55be38e07dbee2e9dd568eee35684523ec61",
+      "de": "36b3ce4fe14177069c66736200a42599c1157c38241d5301e95e933c0d0418ed",
+      "fr": "1e754399279e118b167cff785b674c3b205eb637c3f125960ae3d608b670e941"
+    }
+  },
+  "ui:remindersUpcomingDays": {
+    "source": "c3a38b17363e5c4a7542474f4f669f62b17adccfdb3617f93ebace1ed50aa5e2",
+    "targets": {
+      "en": "1547ef780a648c7f7e1b9ec271f74c60c4ba5be53a3c2085d4c19d3176a4de76",
+      "es": "179b3b8970d338e1d74bea4031c6c985a50c87d157d741552484f40697977320",
+      "de": "b17540fc7e97e50db050aef6f9fee2cb439bd7b74a2cd4c0890cabdd1d7b42a0",
+      "fr": "de7e54b30db771eb95d66adacf4dd516d299b6c3a5d7805d9aed7e5ba17d3643"
+    }
   }
 }
