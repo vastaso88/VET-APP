@@ -14,6 +14,7 @@ import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.
 import 'package:vet_app_mobile/features/marketplace/data/listing_radius_store.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketplace_page.dart';
+import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 const center = Coordinates(latitude: 45.58, longitude: 9.27);
@@ -68,6 +69,16 @@ void main() {
       final target = find.text(listing.title);
       await tester.scrollUntilVisible(target, 180, scrollable: find.byType(Scrollable).first);
       expect(target, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(app(MyListingsPage(
+        currentOwnerId: listing.ownerId,
+        repository: MarketplaceRepository.inMemory([listing]),
+      )));
+      await tester.pumpAndSettle();
+      final ownListing = find.byKey(ValueKey('my-listing-${listing.id}'));
+      expect(ownListing.hitTestable(), findsOneWidget);
+      expect(find.descendant(of: ownListing, matching: find.text(listing.title)),
+          findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(app(LocalActivityDetailPage(
         activity: LocalActivity(
