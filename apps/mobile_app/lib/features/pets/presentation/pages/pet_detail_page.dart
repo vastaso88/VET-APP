@@ -1036,7 +1036,7 @@ class _WalksTabState extends State<_WalksTab> {
                   _WalkWeekCard(week: week),
                   const SizedBox(height: AppSpacing.md),
                   if (history.longestDistance != null || history.longestDuration != null) ...[
-                    _WalksSectionLabel(context.l10n.petsDetailWalksRecords),
+                    _WalksSectionLabel(context.l10n.petsDetailWalksRecords, icon: Icons.emoji_events_outlined),
                     if (history.longestDistance != null)
                       _WalkCard(
                         key: ValueKey('record-distance-${history.longestDistance!.id}'),
@@ -1063,7 +1063,7 @@ class _WalksTabState extends State<_WalksTab> {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   if (history.favorites.isNotEmpty) ...[
-                    _WalksSectionLabel(context.l10n.petsDetailWalksFavorites),
+                    _WalksSectionLabel(context.l10n.petsDetailWalksFavorites, icon: Icons.star_outline_rounded),
                     for (final walk in history.favorites) ...[
                       _WalkCard(
                           key: ValueKey('favorite-${walk.id}'),
@@ -1110,7 +1110,7 @@ class _WalkWeekCard extends StatelessWidget {
     final metrics = <(String, String)>[
       (walkDistanceLabel(week.distanceMeters), context.l10n.walksStatDistance),
       (walkDurationLabel(week.durationSeconds), context.l10n.walksStatDuration),
-      (context.l10n.monitoringActivityWalkCount(week.walkCount), context.l10n.petsDetailTabWalks),
+      (week.walkCount.toString(), context.l10n.petsDetailTabWalks),
     ];
     return AppCard(
       canvasStyle: CanvasCardStyle.mint,
@@ -1130,12 +1130,13 @@ class _WalkWeekCard extends StatelessWidget {
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
               children: [
-                for (final (value, label) in metrics)
+                for (final (index, metric) in metrics.indexed)
                   SizedBox(width: width, child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: AppTextStyles.caption),
-                      Text(value, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                      Text(metric.$1, key: index == 2 ? const ValueKey('walk-week-count') : null,
+                        style: AppTextStyles.body.copyWith(fontSize: 20, fontWeight: FontWeight.w700)),
+                      Text(metric.$2, style: AppTextStyles.caption),
                     ],
                   )),
               ],
@@ -1219,21 +1220,19 @@ class _WalkStatusLabelState extends State<_WalkStatusLabel> {
 /// up in app.dart's MaterialApp.builder - multiplying the fontSize by
 /// appScaleOf too would scale it a second time.
 class _WalksSectionLabel extends StatelessWidget {
-  const _WalksSectionLabel(this.text);
+  const _WalksSectionLabel(this.text, {this.icon});
 
   final String text;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Text(
-        text,
-        style: AppTextStyles.body.copyWith(
-          fontWeight: FontWeight.w700,
-          color: AppColors.text,
-        ),
-      ),
+      child: Semantics(header: true, child: Row(children: [
+        Expanded(child: Text(text, style: AppTextStyles.title)),
+        if (icon != null) ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.secondaryStrong)),
+      ])),
     );
   }
 }

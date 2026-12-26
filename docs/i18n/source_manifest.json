@@ -5643,21 +5643,21 @@
     }
   },
   "ui:petsDetailWalksRecords": {
-    "source": "8977d7738bcb471b3ba6bc52eb62909329f1377e570e26ac961be3ee9ca8f848",
+    "source": "4a8db9c94c29b449906bdd3abf8a7413593fcea39ad33884132d3b440623e04f",
     "targets": {
-      "en": "9b64090a4657e44b601e9e316bf4febc0c78efeaceb3a60cc1c22cc56da41e5d",
-      "es": "3bddcc36e2be160321f5acfb0597346cab74458b6fde61292f54d7dc087538de",
-      "de": "1d240633b35706eca013784e96f264e3a62b16ccbd74868b696351b0bf5c714a",
-      "fr": "9b64090a4657e44b601e9e316bf4febc0c78efeaceb3a60cc1c22cc56da41e5d"
+      "en": "079b962f34b8d3d57508383c9b5669e6818b1c65dc9beeaf43609f12a46d34b9",
+      "es": "6bfa2288572da7618b6b8e7817bf9fa451e49bd96751a1ff5e376e719e87bc2e",
+      "de": "1b18ca6b00a2fe3def0741452bd7b3c9b0c4a163b146215b920bf2477d61ca42",
+      "fr": "079b962f34b8d3d57508383c9b5669e6818b1c65dc9beeaf43609f12a46d34b9"
     }
   },
   "ui:petsDetailWalksFavorites": {
-    "source": "79687aa0ee5c5e8c28956752952bdf4755bd7b8b19a239a2778935d931869de3",
+    "source": "90f346e304b34443639fd686b27f1811b5a335af63d5e978cae0c0516c3d9c51",
     "targets": {
-      "en": "4e9a0b8ba612366d2951563c66c19836e914ad79de38c83b627e9947b837a96c",
-      "es": "4fe3bf40063366dfa9cf4989f67c321a3ee6ee2f298cc9f685594068e4424075",
-      "de": "f0837699690a04604b2177329c0d9f72d5409bfc81264b5f6321aec6e178b706",
-      "fr": "4e9a0b8ba612366d2951563c66c19836e914ad79de38c83b627e9947b837a96c"
+      "en": "fe1f8148e322a164f80228629f9dbd9cc0a6ebaae2d9f60fcffdc309701b23a8",
+      "es": "53a4f6d027ee0197b25ad08a3cc0e9d95787b864a6d86a210e2eaff39d722f39",
+      "de": "0532921f381436cecb05611af9add8d9ec59291da0dc2a9e52cf525d0562fbaa",
+      "fr": "fe1f8148e322a164f80228629f9dbd9cc0a6ebaae2d9f60fcffdc309701b23a8"
     }
   },
   "ui:petsDetailWalksRecent": {
@@ -21922,8 +21922,7 @@
       "de": "eff3cec5ceb1000f4f36fb4bb1011111d5bccb473f875c5effeb55938a332d55",
       "fr": "976a403a9f176a4d2d24d53676ce351c9b7863838a9b43de156b45ee713e05fb"
     }
-  }
-,
+  },
   "ui:canvasDiscover": {
     "source": "5644d6044adbfcda3d946c3aeb4d2b65a5f330b38517faa039af1d05510bcd19",
     "targets": {
@@ -21932,8 +21931,7 @@
       "de": "c29631e9ddb89e8cd4f875bf1cc644b4ec0c0bf88757bf0e915924d078f89409",
       "fr": "f9b057bc7d7938c0ec2369f878ac534656c6c68ecf856d552c1dff42dccbc5bd"
     }
-  }
-,
+  },
   "ui:canvasIdentity": {
     "source": "881b0e9f4e277461a6831e8f4493435bbabd52196df4b75f34c9620614bbdcb8",
     "targets": {

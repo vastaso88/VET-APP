@@ -776,6 +776,7 @@ void main(){
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
+    'choosemem', 'move', 'movecheck', 'memorial',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1036,7 +1037,7 @@ void main(){
         expect(find.byType(InteractiveViewer),findsOneWidget);
       }
       if(id=='walks') { // roberto-only
-        expect(find.text(appL10n.monitoringActivityWalkCount(1)),findsOneWidget); // roberto-only
+        expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '1'); // roberto-only
       } // roberto-only
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
@@ -1185,7 +1186,16 @@ void main(){
         Navigator.of(tester.element(heading)).pop();
         await tester.pump(const Duration(milliseconds: 400));
       }
-      if (prefix == 'light' && ['gallery','timeline','legal'].contains(id)) { // roberto-only
+      if (prefix == 'light' && id == 'memories') { // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('memories-move-pet'))); // roberto-only
+        expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
+        await _tap(tester,find.byKey(ValueKey('memorial-choose-${milo.id}'))); // roberto-only
+        expect(find.byType(MemorialMovePage),findsOneWidget); // roberto-only
+        await _tap(tester,find.text(appL10n.commonCancel)); // roberto-only
+        expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
+        expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
+      } // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only

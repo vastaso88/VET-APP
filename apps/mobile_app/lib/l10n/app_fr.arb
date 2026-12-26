@@ -1390,8 +1390,8 @@
       }
     }
   },
-  "petsDetailWalksRecords": "Records 🏆",
-  "petsDetailWalksFavorites": "Favorites ⭐",
+  "petsDetailWalksRecords": "Records",
+  "petsDetailWalksFavorites": "Favorites",
   "petsDetailWalksRecent": "Récentes",
   "petsDetailWalkLongest": "La plus longue",
   "petsDetailWalkLongestDuration": "La plus durable",

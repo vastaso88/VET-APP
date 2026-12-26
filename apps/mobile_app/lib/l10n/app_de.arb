@@ -1390,8 +1390,8 @@
       }
     }
   },
-  "petsDetailWalksRecords": "Rekorde 🏆",
-  "petsDetailWalksFavorites": "Favoriten ⭐",
+  "petsDetailWalksRecords": "Rekorde",
+  "petsDetailWalksFavorites": "Favoriten",
   "petsDetailWalksRecent": "Zuletzt",
   "petsDetailWalkLongest": "Längste Strecke",
   "petsDetailWalkLongestDuration": "Längste Dauer",
