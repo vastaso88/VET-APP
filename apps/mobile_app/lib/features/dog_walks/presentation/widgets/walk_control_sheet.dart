@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../walk_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../pets/domain/pet_models.dart';
@@ -19,10 +23,33 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
 
   final action = await showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
     builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.md),
         children: [
+          Row(children: [
+            Expanded(child: Semantics(header: true, child: Text(context.l10n.walksNotifTitleWithPet(pet.name), style: AppTextStyles.title))),
+            IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+          ]),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.medium)),
+            child: LayoutBuilder(builder: (context, constraints) {
+              final metrics = [
+                _WalkSheetMetric(label: context.l10n.walksStatDistance, value: walkDistanceLabel(walk.distanceMeters)),
+                _WalkSheetMetric(label: context.l10n.walksStatDuration, value: walkDurationLabel(ActiveWalkController.instance.activeSeconds)),
+              ];
+              if (constraints.maxWidth < 220 || MediaQuery.textScalerOf(context).scale(14) > 18) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: metrics);
+              }
+              return Row(children: [for (final metric in metrics) Expanded(child: metric)]);
+            }),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           ListTile(
             leading: const Icon(Icons.map_outlined),
             title: Text(context.l10n.walksSheetOpen),
@@ -81,6 +108,21 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
     case 'finish':
       await _finishWithProgress(context, pet);
   }
+}
+
+class _WalkSheetMetric extends StatelessWidget {
+  const _WalkSheetMetric({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(value, style: AppTextStyles.title),
+      Text(label, style: AppTextStyles.caption),
+    ]),
+  );
 }
 
 /// "Termina" on the walk notification (WalkTrackingService.kt): the app

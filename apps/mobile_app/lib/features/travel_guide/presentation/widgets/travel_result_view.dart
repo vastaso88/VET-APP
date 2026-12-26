@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -37,11 +38,19 @@ class TravelResultView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final section in sections) ...[
-          Text(section.title, style: AppTextStyles.title),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.large)),
+            child: Row(children: [
+              Expanded(child: Semantics(header: true, child: Text(section.title, style: AppTextStyles.title))),
+              const SizedBox(width: AppSpacing.sm),
+              const CanvasArtwork(CanvasArt.plane, size: 56),
+            ]),
+          ),
           const SizedBox(height: AppSpacing.sm),
           _AnswerView(answer: section.answer, onReportError: onReportError),
           const SizedBox(height: AppSpacing.lg),
-          _Fixed(l10n.aroundWorldFinal),
+          _Box(text: l10n.aroundWorldFinal, warning: true),
           const Divider(height: AppSpacing.xxl),
         ],
         // Not a trip, transport companies, local customs: said once at the end.
@@ -147,7 +156,15 @@ class _BlockView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_title(context), style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          Row(children: [
+            ExcludeSemantics(child: Container(
+              width: 36, height: 36,
+              decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
+              child: Icon(_timedBlocks.contains(block.kind) ? Icons.event_outlined : Icons.description_outlined, color: AppColors.primary),
+            )),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Semantics(header: true, child: Text(_title(context), style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)))),
+          ]),
           const SizedBox(height: AppSpacing.xs),
           for (final sentence in block.sentences)
             Padding(
@@ -224,7 +241,9 @@ class _OfficialLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uri = Uri.tryParse(url);
-    if (uri == null || !uri.hasScheme) return const SizedBox.shrink();
+    if (uri == null || !const {'http', 'https'}.contains(uri.scheme) || uri.host.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(

@@ -284,9 +284,9 @@ class _Reminders extends RemindersRepository {
 class _FixtureTravelCards implements TravelCardsRepository {
   @override
   Future<List<TravelCard>> fetchAll() async => [
-    TravelCard(id:'canvas-fr-cat',country:'FR',species:TravelSpecies.cat,
+    TravelCard(id:'canvas-eu-cat',country:'EU',species:TravelSpecies.cat,
       title:'Scheda dimostrativa',checkedOn:DateTime(2026,12,22),
-      officialUrl:'https://example.com/canvas-fixture',visibility:TravelCardVisibility.fresh,
+      officialUrl:'',visibility:TravelCardVisibility.fresh,
       blocks:const [TravelBlock(kind:'documenti',sentences:[
         TravelSentence(text:'Dati sintetici per verifica grafica, non regole di viaggio.')
       ])]),
@@ -786,7 +786,7 @@ void main(){
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
-    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload',
+    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1311,7 +1311,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1366,6 +1366,29 @@ void main(){
           await tester.pump(const Duration(milliseconds:200)); // roberto-only
           expect(attach.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='control') { // roberto-only
+          final sheet=find.byType(BottomSheet); // roberto-only
+          expect(find.descendant(of:sheet,matching:find.text(appL10n.walksStatDistance)),findsOneWidget); // roberto-only
+          final finish=find.descendant(of:sheet,matching:find.text(appL10n.walksSheetFinish)); // roberto-only
+          await tester.scrollUntilVisible(finish,180,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(finish,findsOneWidget); // roberto-only
+          Navigator.of(tester.element(sheet)).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(ActiveWalkController.instance.isActive,isTrue); // roberto-only
+        } // roberto-only
+        if(id=='travelinfo') { // roberto-only
+          expect(find.text('Dati sintetici per verifica grafica, non regole di viaggio.'),findsOneWidget); // roberto-only
+          expect(find.text(appL10n.aroundWorldOpenOfficial),findsNothing); // roberto-only
+          final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.aroundWorldLocalCustoms),220,scrollable:scroll,maxScrolls:50); // roberto-only
+          expect(find.text(appL10n.aroundWorldLocalCustoms),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='marketmap') { // roberto-only
+          final item=find.byKey(const ValueKey('market-map-listing-a')); // roberto-only
+          await tester.scrollUntilVisible(item,120,scrollable:find.descendant(of:find.byType(MarketplaceMapPage),matching:find.byType(Scrollable)),maxScrolls:20); // roberto-only
+          await _tap(tester,item); // roberto-only
+          expect(find.byType(ListingDetailPage),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='upload') { // roberto-only
           final submit=find.widgetWithText(FilledButton,appL10n.medicalUploadAction); // roberto-only

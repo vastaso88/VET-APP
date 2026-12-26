@@ -239,18 +239,31 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
                 itemBuilder: (context, index) {
                   final match = widget.matches[index];
                   final listing = match.listing;
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: ListingCategoryArtwork(listing: listing, size: 36),
-                    title: Text(listing.title),
-                    subtitle: Text([
-                      listingPriceLabel(listing.priceCents, country: listing.country),
-                      walkDistanceLabel(match.distanceMeters),
-                      if (isForeignListing(listing)) countryFlag(listing.country),
-                    ].join(' · ')),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => _openListing(match),
-                  );
+                  return LayoutBuilder(builder: (context, rowConstraints) {
+                    final compact = rowConstraints.maxWidth < 310 ||
+                        MediaQuery.textScalerOf(context).scale(14) > 18;
+                    final price = listingPriceLabel(listing.priceCents, country: listing.country);
+                    final distance = walkDistanceLabel(match.distanceMeters);
+                    return ListTile(
+                      key: ValueKey('market-map-listing-${listing.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: ListingCategoryArtwork(listing: listing, size: 36),
+                      title: Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                      subtitle: Text([
+                        if (compact) price,
+                        distance,
+                        if (isForeignListing(listing)) listing.country.toUpperCase(),
+                      ].join(' · ')),
+                      trailing: compact
+                          ? const Icon(Icons.chevron_right_rounded)
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text(price, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+                              const SizedBox(width: AppSpacing.xs),
+                              const Icon(Icons.chevron_right_rounded),
+                            ]),
+                      onTap: () => _openListing(match),
+                    );
+                  });
                 },
               ),
             ),
