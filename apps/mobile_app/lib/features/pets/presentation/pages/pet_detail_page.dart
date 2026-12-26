@@ -514,6 +514,7 @@ class _HabitatSummaryRow extends StatelessWidget {
                 _HabitatDetailRow(sheetContext.l10n.petsFormHabitatEquipment, habitat.notes),
             ],
           ),
+          ),
         ),
       ),
     );

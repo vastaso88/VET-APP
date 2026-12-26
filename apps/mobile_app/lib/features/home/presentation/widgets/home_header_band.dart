@@ -9,7 +9,7 @@ import '../../../../shared/widgets/quokka_logo.dart';
 class HomeHeaderBand extends StatelessWidget {
   const HomeHeaderBand({super.key, required this.date, required this.greeting,
     required this.name, this.todayLine, this.compact = false, this.trailing,
-    this.title});
+    this.title, this.showMascot = true});
 
   static Color get ground => AppColors.surface;
   static const overlap = 0.0;
@@ -18,6 +18,7 @@ class HomeHeaderBand extends StatelessWidget {
   final String date, greeting, name;
   final String? title, todayLine;
   final bool compact;
+  final bool showMascot;
   final Widget? trailing;
 
   @override
@@ -40,7 +41,7 @@ class HomeHeaderBand extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(date, key: const ValueKey('home-header-date'), style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600)),
                 ])),
-                if (trailing != null) trailing! else const QuokkaHeadRound(size: mascotSize),
+                if (trailing != null) trailing! else if (showMascot) const QuokkaHeadRound(size: mascotSize),
               ]),
               // The original daily masthead contains only title, date and pet picker.
               // Greeting and status remain available to assistive technology.

@@ -285,6 +285,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
 
     final now = widget.clock();
     final allPets = PetDemoStore.instance.list();
+    final firstPetHero = _petsChecked && allPets.isEmpty &&
+        !PetDemoStore.instance.lastHydrationFailed && PetDemoStore.instance.memorialPets().isEmpty;
     final selectedPet = allPets.where((pet) => pet.id == _selectedPetId).firstOrNull;
     final loaded = reminders.data;
     final scoped = selectedPet == null ? loaded : loaded?.where((r) => petOfReminder([selectedPet], r) != null).toList();
@@ -325,6 +327,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                   name: ownerName,
                   todayLine: todayLine,
                   compact: compact,
+                  showMascot: !firstPetHero,
                   trailing: allPets.isEmpty ? null : PopupMenuButton<String>(
                     key: const ValueKey('canvas-home-family-picker'),
                     tooltip: l10n.remindersChoosePet,
@@ -414,7 +417,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                           ),
                           sectionGap,
                         ],
-                        if (allPets.isEmpty) ...[_petsPanel(context), sectionGap],
+                        if (allPets.isEmpty) ...[_petsPanel(context, firstPetHero: firstPetHero), sectionGap],
                         HomeNewsSection(
                           news: _petNewsFuture, onRetry: _retryPetNews,
                           onOpen: _openNews,
@@ -434,13 +437,13 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     );
   }
 
-  Widget _petsPanel(BuildContext context) {
+  Widget _petsPanel(BuildContext context, {bool firstPetHero = false}) {
     final store = PetDemoStore.instance;
     return Container(
       key: const ValueKey('home-pets-card'),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: firstPetHero ? EdgeInsets.zero : const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.secondarySoft,
+        color: firstPetHero ? AppColors.surface : AppColors.secondarySoft,
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
       child: HomePetsSection(
@@ -448,6 +451,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         loading: !_petsChecked,
         failed: store.lastHydrationFailed,
         onlyMemories: store.memorialPets().isNotEmpty,
+        firstPetHero: firstPetHero,
+        ownerName: CurrentUser.firstName(fallback: ''),
         onOpenPet: (pet) => unawaited(_openPet(pet)),
         onAdd: () => unawaited(_addPet()),
         onRetry: _retryPets,

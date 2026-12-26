@@ -713,6 +713,7 @@ void main() {
       await tester.pumpWidget(_home());
       await _load(tester);
 
+      expect(find.byKey(const ValueKey('home-first-pet-hero')), findsOneWidget);
       expect(find.text('Nessun pet ancora'), findsOneWidget);
       expect(find.text('Aggiungi un animale'), findsOneWidget);
       expect(find.byType(HomeAskQuokkaBand), findsNothing);
@@ -729,6 +730,7 @@ void main() {
       await _load(tester);
 
       expect(find.text('Quando vorrai, potrai aggiungere un nuovo profilo.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-first-pet-hero')), findsNothing);
       expect(find.text('Nessun pet ancora'), findsNothing);
       expect(find.byType(FilledButton), findsNothing);
       expect(find.byType(HomeAskQuokkaBand), findsNothing);
@@ -765,6 +767,7 @@ void main() {
       await _load(tester);
 
       expect(find.text('Al momento non riesco a caricare i profili pet.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-first-pet-hero')), findsNothing);
       expect(find.text('Nessun pet ancora'), findsNothing);
 
       fail = false;
