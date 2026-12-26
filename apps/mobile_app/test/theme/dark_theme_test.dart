@@ -141,6 +141,16 @@ void main() {
             '${offenders.join('\n')}');
   });
 
+  test('transparent thumbnail backing distinguishes light and dark brand artwork', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance();
+      final y = b.computeLuminance();
+      return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
+    }
+    expect(contrast(AppColors.mediaThumbnailBacking, AppColors.brandDeep), greaterThanOrEqualTo(3));
+    expect(contrast(AppColors.mediaThumbnailBacking, AppColors.brandPaper), greaterThanOrEqualTo(3));
+  });
+
   test('the two palettes name the same roles, and the dark one is dark', () {
     expect(AppPalette.light.brightness, Brightness.light);
     expect(AppPalette.dark.brightness, Brightness.dark);

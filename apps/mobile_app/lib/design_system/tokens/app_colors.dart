@@ -111,6 +111,9 @@ class AppColors {
   /// Transparent media in a detail card keeps a neutral, legible backing on
   /// dark screens; light screens retain their normal soft panel colour.
   static Color get mediaDetailBacking => isDark ? brandPaper : secondarySoft;
+  /// Neutral mid-tone behind transparent gallery thumbnails, not a filter on
+  /// the original media. Both dark and pale artwork stay distinguishable.
+  static const mediaThumbnailBacking = Color(0xFF7B8C88);
   static const scrim = Color(0x8A000000);
   static const scrimSoft = Color(0x59000000);
   static const scrimLight = Color(0x26000000);

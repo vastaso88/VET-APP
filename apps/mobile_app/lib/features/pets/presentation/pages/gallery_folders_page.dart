@@ -197,11 +197,11 @@ class _FolderCard extends StatelessWidget {
       child: Center(child: PetRingAvatar(pet: pet.copyWith(clearPhoto: true), size: 72)),
     );
     if (pet.photoBytes case final bytes?) {
-      return ColoredBox(color: AppColors.mediaDetailBacking,
+      return ColoredBox(color: AppColors.mediaThumbnailBacking,
         child: PetPhoto(key: ObjectKey(bytes), bytes: bytes, side: _coverHeight, fallback: figure));
     }
     if (pet.photoPath case final path?) {
-      return ColoredBox(color: AppColors.mediaDetailBacking, child: StoredPetPhoto(
+      return ColoredBox(color: AppColors.mediaThumbnailBacking, child: StoredPetPhoto(
         key: ValueKey(path),
         path: path,
         side: _coverHeight,

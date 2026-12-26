@@ -9,6 +9,7 @@ import '../../data/legal_texts_remote_data_source.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
+import '../../../../shared/widgets/app_card.dart';
 
 /// Shows a legal text (terms of service / privacy policy) from the public
 /// consent catalog, so the wording is maintained in one place.
@@ -40,7 +41,7 @@ class LegalTextPage extends StatefulWidget {
 }
 
 class _LegalTextPageState extends State<LegalTextPage> {
-  late final Future<String?> _text =
+  late Future<String?> _text =
       (widget.loadText ?? LegalTextsRemoteDataSource().fetchText)(widget.consentKey);
 
   @override
@@ -82,6 +83,11 @@ class _LegalTextPageState extends State<LegalTextPage> {
               child: EmptyState.icon(
                 icon: Icons.cloud_off_outlined,
                 text: context.l10n.authLegalLoadError,
+                action: OutlinedButton(
+                  onPressed: () => setState(() => _text =
+                      (widget.loadText ?? LegalTextsRemoteDataSource().fetchText)(widget.consentKey)),
+                  child: Text(context.l10n.commonRetry),
+                ),
               ),
             );
           }
@@ -98,14 +104,27 @@ class _LegalTextPageState extends State<LegalTextPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (preparing) ...[
-                  Text(
-                    context.l10n.authLegalPreparingNotice,
-                    style: AppTextStyles.body
-                        .copyWith(fontWeight: FontWeight.w700),
+                  AppCard(
+                    canvasStyle: CanvasCardStyle.mint,
+                    child: Text(
+                      context.l10n.authLegalPreparingNotice,
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
-                SelectableText(text, style: AppTextStyles.body.copyWith(height: 1.55)),
+                AppCard(
+                  canvasStyle: CanvasCardStyle.paper,
+                  child: SelectableText.rich(legalReadingSpan(text)),
+                ),
+                if (Navigator.of(context).canPop()) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: Text(context.l10n.commonBack),
+                  )),
+                ],
               ],
             ),
           );
@@ -113,4 +132,24 @@ class _LegalTextPageState extends State<LegalTextPage> {
       ),
     );
   }
+}
+
+/// Style only explicit Markdown or numbered section headings. Do not remove
+/// markers, insert a summary or change anything supplied by the catalog.
+/// The exact original text remains selectable and separately shareable.
+TextSpan legalReadingSpan(String original) {
+  final lines = original.split('\n');
+  final heading = RegExp(r'^\s*(?:#{1,6}\s+\S|(?:\d+\.)+\s+\S)');
+  return TextSpan(
+    style: AppTextStyles.body.copyWith(height: 1.55, color: AppColors.text),
+    children: [
+      for (var index = 0; index < lines.length; index++)
+        TextSpan(
+          text: lines[index] + (index + 1 < lines.length ? '\n' : ''),
+          style: heading.hasMatch(lines[index]) && lines[index].length <= 100
+              ? AppTextStyles.title.copyWith(height: 1.45)
+              : null,
+        ),
+    ],
+  );
 }

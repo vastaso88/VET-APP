@@ -566,7 +566,7 @@ void main(){
   final galleryEntries = [
     for (final (index, path) in gallerySamples.keys.indexed)
       PetPhotoEntry(id:'canvas-gallery-$index',petId:nina.id,storagePath:path,
-        createdAt:DateTime(2026,12,21-index,12),isProfile:index==0),
+        createdAt:DateTime(2026,12,21-(index~/2)*3,12),isProfile:index==0),
   ];
   final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
   final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
@@ -775,7 +775,7 @@ void main(){
     'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
-    'memories', 'gallery', 'folders', 'walks', 'near', 'report',
+    'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1040,7 +1040,8 @@ void main(){
       } // roberto-only
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
-        expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget);
+        expect(tester.widget<SelectableText>(find.byType(SelectableText)).textSpan!.toPlainText(), _legalFixture); // roberto-only
+        expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget); // francesco-only
       }
       if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
       if(id=='market') {
@@ -1184,6 +1185,21 @@ void main(){
         Navigator.of(tester.element(heading)).pop();
         await tester.pump(const Duration(milliseconds: 400));
       }
+      if (prefix == 'light' && ['gallery','timeline','legal'].contains(id)) { // roberto-only
+        _size(tester, const Size(320,568), text:2); // roberto-only
+        await tester.pump(const Duration(milliseconds: 150)); // roberto-only
+        expect(tester.takeException(), isNull); // roberto-only
+        if(id=='gallery') { // roberto-only
+          await _tap(tester,find.text(appL10n.petsMediaTimelineView)); // roberto-only
+          expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='legal') { // roberto-only
+          await tester.drag(find.byType(SingleChildScrollView).first,const Offset(0,-300)); // roberto-only
+          await tester.pump(const Duration(milliseconds: 200)); // roberto-only
+          expect(tester.widget<SelectableText>(find.byType(SelectableText)).textSpan!.toPlainText(), _legalFixture); // roberto-only
+        } // roberto-only
+        expect(tester.takeException(), isNull); // roberto-only
+      } // roberto-only
       await tester.pumpWidget(const SizedBox());
       if (id == 'live' || id == 'control') {
         await tester.runAsync(() => ActiveWalkController.instance.stop().timeout(const Duration(seconds:15)));
