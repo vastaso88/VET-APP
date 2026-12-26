@@ -1024,7 +1024,7 @@ void main(){
       }
       if (id == 'reminder' || id == 'brush') {
         expect(find.byType(ReminderDetailPage), findsOneWidget);
-        if (prefix == 'light') expect(find.widgetWithText(OutlinedButton, 'Rimanda'), findsOneWidget); // roberto-only
+        if (prefix == 'light') expect(find.text('Rimanda'), findsOneWidget); // roberto-only
       }
       if (id == 'complete') {
         unawaited(askToCompleteReminder(tester.element(find.byType(ReminderDetailPage)),game,
@@ -1078,6 +1078,20 @@ void main(){
           File('${folder.path}/$capturePrefix-$id.png').writeAsBytesSync(data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes));
         }finally{image.dispose();}
       });
+      if (prefix == 'light' && (id == 'reminder' || id == 'brush')) {
+        // After the standard native image, exercise the actual detail action
+        // in a narrow 2× layout, and cancel without writing fixture data.
+        _size(tester, const Size(320,568), text:2);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.takeException(), isNull);
+        final postpone = find.text('Rimanda');
+        await _tap(tester, postpone);
+        final heading = find.text('Quando vuoi che te lo ricordi?');
+        expect(heading, findsOneWidget);
+        expect(tester.takeException(), isNull);
+        Navigator.of(tester.element(heading)).pop();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
       await tester.pumpWidget(const SizedBox());
       if (id == 'live' || id == 'control') {
         await tester.runAsync(() => ActiveWalkController.instance.stop().timeout(const Duration(seconds:15)));
