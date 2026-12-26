@@ -781,7 +781,7 @@ void main(){
     'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
     'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
-    'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
+    'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
@@ -1312,10 +1312,27 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
+        if(id=='newrem'||id=='editrem') { // roberto-only
+          final scroll=find.byType(Scrollable).first; // roberto-only
+          final pet=find.byKey(const ValueKey('reminder-pet-context')); // roberto-only
+          expect(find.descendant(of:pet,matching:find.text(milo.name)),findsOneWidget); // roberto-only
+          final recurring=find.byKey(const ValueKey('reminder-kind-recurring')); // roberto-only
+          await tester.scrollUntilVisible(recurring.hitTestable(),140,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,recurring); // roberto-only
+          expect(find.text(appL10n.remindersRepeats),findsOneWidget); // roberto-only
+          final course=find.byKey(const ValueKey('reminder-kind-course')); // roberto-only
+          await tester.scrollUntilVisible(course.hitTestable(),140,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,course); // roberto-only
+          expect(find.text(appL10n.remindersDoseTimes),findsOneWidget); // roberto-only
+          final cancel=find.widgetWithText(OutlinedButton,appL10n.commonCancel); // roberto-only
+          await tester.scrollUntilVisible(cancel.hitTestable(),160,scrollable:scroll,maxScrolls:40); // roberto-only
+          expect(cancel.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
         if(id=='data') { // roberto-only
           final portrait=find.byKey(const ValueKey('pet-data-portrait')); // roberto-only
           await _tap(tester,portrait); // roberto-only

@@ -283,6 +283,27 @@ class _ReminderFormState extends State<ReminderForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (widget.petName.trim().isNotEmpty) ...[
+              AppField(
+                label: context.l10n.remindersSummaryPet,
+                child: Container(
+                  key: const ValueKey('reminder-pet-context'),
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border.all(color: AppColors.borderStrong),
+                    borderRadius: BorderRadius.circular(AppRadii.medium),
+                  ),
+                  child: Row(children: [
+                    Icon(Icons.pets_outlined, size: 20, color: AppColors.primary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: Text(widget.petName, style: AppTextStyles.body)),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
             FieldLabel(context.l10n.remindersFormKind),
             _KindSelector(
                 value: _kind,
@@ -473,18 +494,24 @@ class _ReminderFormState extends State<ReminderForm> {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            Row(
-              children: [
-                Expanded(
-                    child: FilledButton(
-                        onPressed: _save, child: Text(context.l10n.commonSave))),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: OutlinedButton(
-                      onPressed: widget.onCancel, child: Text(context.l10n.commonCancel)),
-                ),
-              ],
-            ),
+            LayoutBuilder(builder: (context, box) {
+              final save = FilledButton(
+                onPressed: _save,
+                child: Text(context.l10n.commonSave),
+              );
+              final cancel = OutlinedButton(
+                onPressed: widget.onCancel,
+                child: Text(context.l10n.commonCancel),
+              );
+              if (box.maxWidth < MediaQuery.textScalerOf(context).scale(240)) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  save, const SizedBox(height: AppSpacing.sm), cancel,
+                ]);
+              }
+              return Row(children: [
+                Expanded(child: save), const SizedBox(width: AppSpacing.sm), Expanded(child: cancel),
+              ]);
+            }),
           ],
         ),
       ),
@@ -492,11 +519,8 @@ class _ReminderFormState extends State<ReminderForm> {
   }
 }
 
-/// A `SegmentedButton` here used to force all three options into equal
-/// thirds regardless of label length — at narrow widths "Ricorrente" had no
-/// room and wrapped one character per line. This lays out icon-over-label
-/// instead, each option sized by [Expanded] with the label capped to one
-/// line, so it never wraps no matter how tight the screen is.
+/// Equal icon-over-label options when all localized names fit. At narrow
+/// widths / larger system text, use full-width rows rather than shrinking text.
 class _KindSelector extends StatelessWidget {
   const _KindSelector({required this.value, required this.onChanged});
 
@@ -517,75 +541,91 @@ class _KindSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
+    return LayoutBuilder(builder: (context, box) {
+      final cellWidth = (box.maxWidth - 2 * AppSpacing.xs) / 3 - 2 * AppSpacing.xs;
+      final stacked = _options.any((option) {
+        final painter = TextPainter(
+          text: TextSpan(text: _label(context, option.$1), style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final tooWide = painter.width > cellWidth;
+        painter.dispose();
+        return tooWide;
+      });
+      Widget button((EventKind, IconData) option) => _KindOption(
+        key: ValueKey('reminder-kind-${option.$1.name}'),
+        icon: option.$2,
+        label: _label(context, option.$1),
+        selected: value == option.$1,
+        stacked: stacked,
+        onTap: () => onChanged(option.$1),
+      );
+      if (stacked) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < _options.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.xs),
+            button(_options[i]),
+          ],
+        ]);
+      }
+      return Row(children: [
         for (var i = 0; i < _options.length; i++) ...[
           if (i > 0) const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: _KindOption(
-              icon: _options[i].$2,
-              label: _label(context, _options[i].$1),
-              selected: value == _options[i].$1,
-              onTap: () => onChanged(_options[i].$1),
-            ),
-          ),
+          Expanded(child: button(_options[i])),
         ],
-      ],
-    );
+      ]);
+    });
   }
 }
 
 class _KindOption extends StatelessWidget {
   const _KindOption({
+    super.key,
     required this.icon,
     required this.label,
     required this.selected,
+    required this.stacked,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
+  final bool stacked;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadii.medium),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadii.medium),
-          border: Border.all(
-              color: selected ? AppColors.primary : AppColors.borderStrong),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon,
-                size: 18,
-                color:
-                    selected ? AppColors.onPrimary : AppColors.secondaryText),
-            const SizedBox(height: 4),
-            // The same height for the three, whatever each name takes.
-            SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(14) * 1.4,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: AppTextStyles.caption.copyWith(
-                    color: selected ? AppColors.onPrimary : AppColors.secondaryText,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+    final color = selected ? AppColors.onPrimary : AppColors.secondaryText;
+    final symbol = Icon(icon, size: 18, color: color);
+    final text = Text(label, style: AppTextStyles.caption.copyWith(
+      color: color,
+      fontWeight: FontWeight.w700,
+    ));
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.medium),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.sm,
+            horizontal: stacked ? AppSpacing.md : AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primary : AppColors.background,
+            borderRadius: BorderRadius.circular(AppRadii.medium),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+          ),
+          child: stacked
+              ? Row(children: [symbol, const SizedBox(width: AppSpacing.sm), Expanded(child: text)])
+              : Column(mainAxisSize: MainAxisSize.min, children: [
+                  symbol, const SizedBox(height: 4), text,
+                ]),
         ),
       ),
     );

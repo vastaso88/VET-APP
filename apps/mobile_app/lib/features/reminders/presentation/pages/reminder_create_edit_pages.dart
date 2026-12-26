@@ -75,7 +75,7 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
     return ReminderPageShell(
       title: widget.petName.isEmpty
           ? context.l10n.remindersCreateTitle
-          : context.l10n.remindersCreateTitleForPet(widget.petName),
+          : context.l10n.petsDetailRemindersNew,
       subtitle: context.l10n.remindersCreateSubtitle,
       petName: widget.petName,
       petId: widget.petId,
