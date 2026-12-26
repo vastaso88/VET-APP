@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -54,20 +56,35 @@ class _EmergencyNoticeGatePageState extends State<EmergencyNoticeGatePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Do not push the mandatory disclosure or controls below the fold on
+    // shorter screens. The decorative art is only shown on taller layouts.
+    final showArt = MediaQuery.sizeOf(context).height >= 780 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 16;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            const SizedBox(height: AppSpacing.lg),
+            if (showArt) ...[
+              const Center(child: CanvasArtwork(CanvasArt.chat, size: 72)),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             Semantics(
               header: true,
-              child: Text(l10n.firstChatTitle, style: AppTextStyles.title),
+              child: Text(l10n.firstChatTitle, style: AppTextStyles.title,
+                textAlign: showArt ? TextAlign.center : TextAlign.start),
             ),
             const SizedBox(height: AppSpacing.md),
             // The short version, always in view: not behind a link.
-            Text(_body(l10n), style: AppTextStyles.body),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.secondarySoft,
+                borderRadius: BorderRadius.circular(AppRadii.medium),
+              ),
+              child: Text(_body(l10n), style: AppTextStyles.body),
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(

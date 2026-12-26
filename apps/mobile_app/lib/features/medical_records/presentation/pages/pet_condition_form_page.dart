@@ -324,12 +324,12 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
                           _StatusChip(
                             label: l10n.medCondOngoing,
                             selected: _ongoing,
-                            onTap: _readOnly ? () {} : () => setState(() => _ongoing = true),
+                            onTap: _readOnly ? null : () => setState(() => _ongoing = true),
                           ),
                           _StatusChip(
                             label: l10n.medCondResolved,
                             selected: !_ongoing,
-                            onTap: _readOnly ? () {} : () => setState(() => _ongoing = false),
+                            onTap: _readOnly ? null : () => setState(() => _ongoing = false),
                           ),
                         ],
                       ),
@@ -364,36 +364,39 @@ class _PetConditionFormPageState extends State<PetConditionFormPage> {
                       AppCard(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         width: double.infinity,
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.attach_file_rounded,
-                              color: AppColors.secondaryStrong,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                fileName ?? l10n.medFieldTypeNone,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.text,
-                                ),
-                              ),
-                            ),
-                            if (_pickedFile == null && _attachmentId != null)
-                              TextButton(
-                                onPressed: _openAttachment,
-                                child: Text(l10n.medCondOpenFile),
-                              ),
-                            if (!_readOnly)
-                              TextButton(
-                                onPressed: _pickFile,
-                                child: Text(
-                                  hasFile ? l10n.medAttachChange : l10n.medAttachAdd,
-                                ),
-                              ),
-                          ],
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final narrow = constraints.maxWidth < 280 ||
+                                MediaQuery.textScalerOf(context).scale(14) > 18;
+                            final fileLabel = Row(
+                              children: [
+                                Icon(Icons.attach_file_rounded, color: AppColors.secondaryStrong),
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(child: Text(
+                                  fileName ?? l10n.medFieldTypeNone,
+                                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                                )),
+                              ],
+                            );
+                            final actions = Wrap(
+                              spacing: AppSpacing.xs,
+                              children: [
+                                if (_pickedFile == null && _attachmentId != null)
+                                  TextButton(
+                                    onPressed: _openAttachment,
+                                    child: Text(l10n.medCondOpenFile),
+                                  ),
+                                if (!_readOnly)
+                                  TextButton(
+                                    onPressed: _pickFile,
+                                    child: Text(hasFile ? l10n.medAttachChange : l10n.medAttachAdd),
+                                  ),
+                              ],
+                            );
+                            return narrow
+                                ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [fileLabel, actions])
+                                : Row(children: [Expanded(child: fileLabel), actions]);
+                          },
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -483,15 +486,16 @@ class _StatusChip extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
-      onSelected: (_) => onTap(),
+      onSelected: onTap == null ? null : (_) => onTap!(),
       showCheckmark: false,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       labelStyle: TextStyle(
         color: selected ? AppColors.onPrimary : AppColors.secondaryText,
         fontWeight: FontWeight.w700,

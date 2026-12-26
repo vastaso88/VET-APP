@@ -786,7 +786,7 @@ void main(){
     'choosemem', 'move', 'movecheck', 'memorial',
     'account', 'email', 'password', 'delete', 'export', 'billing',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
-    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources',
+    'layout', 'alerts', 'location', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1300,7 +1300,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1339,6 +1339,32 @@ void main(){
           final list=find.byKey(const ValueKey('radar-source-list')); // roberto-only
           await tester.scrollUntilVisible(find.text('Comune di Milano'),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
           expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='conditions') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('condition-add'))); // roberto-only
+          expect(find.byType(PetConditionFormPage),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='condition') { // roberto-only
+          await _tap(tester,find.widgetWithText(ChoiceChip,appL10n.medCondResolved)); // roberto-only
+          expect(find.text(appL10n.medCondEnded),findsOneWidget); // roberto-only
+          final attach=find.text(appL10n.medAttachAdd); // roberto-only
+          await tester.ensureVisible(attach); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(attach.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='notice') { // roberto-only
+          final box=find.byType(CheckboxListTile); // roberto-only
+          final accept=find.widgetWithText(FilledButton,appL10n.firstChatAccept); // roberto-only
+          final scroll=find.descendant(of:find.byType(EmergencyNoticeGatePage),matching:find.byType(Scrollable)); // roberto-only
+          await tester.scrollUntilVisible(box,200,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(tester.widget<CheckboxListTile>(box).value,isFalse); // roberto-only
+          await tester.scrollUntilVisible(accept,150,scrollable:scroll,maxScrolls:20); // roberto-only
+          expect(tester.widget<FilledButton>(accept).onPressed,isNull); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.emergencyNoticeDecline),100,scrollable:scroll,maxScrolls:20); // roberto-only
+          await _tap(tester,find.text(appL10n.emergencyNoticeDecline)); // roberto-only
+          expect(find.byType(EmergencyNoticeGatePage),findsNothing); // roberto-only
         } // roberto-only
         if(id=='firstpet') { // roberto-only
           await _tap(tester,find.text(appL10n.firstRunAddPetLater)); // roberto-only

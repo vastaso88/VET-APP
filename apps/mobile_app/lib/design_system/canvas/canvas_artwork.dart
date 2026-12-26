@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 
 /// Two-tone illustrations from the mobile Canvas atlas.
-enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl }
+enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl, condition }
 
 class CanvasArtwork extends StatelessWidget {
   const CanvasArtwork(this.art, {super.key, this.size = 76});
@@ -72,6 +72,14 @@ class _Art extends CustomPainter {
         path(Path()..moveTo(30,52)..lineTo(16,92)..lineTo(39,85)..lineTo(47,98)..lineTo(57,60)..moveTo(64,49)..lineTo(85,90)..lineTo(64,85)..lineTo(55,96)..lineTo(47,55)..close(),teal);
         circle(50,39,33,sage);circle(50,39,26,mid);
         path(Path()..moveTo(50,18)..lineTo(56,32)..lineTo(72,32)..lineTo(60,43)..lineTo(64,59)..lineTo(50,50)..lineTo(36,59)..lineTo(40,43)..lineTo(28,32)..lineTo(44,32)..close(),teal);
+      case CanvasArt.condition:
+        canvas.save();canvas.translate(50,50);canvas.rotate(-0.15);canvas.translate(-50,-50);
+        rect(15,9,69,82,8,teal);rect(21,8,64,76,6,paper);rect(27,12,56,66,5,mid);
+        path(Path()..moveTo(55,63)..cubicTo(48,55,33,45,38,34)
+          ..cubicTo(41,26,51,27,55,35)..cubicTo(59,27,69,26,72,34)
+          ..cubicTo(77,45,62,55,55,63)..close(),paper);
+        line(Path()..moveTo(29,84)..lineTo(75,84),sage,4);
+        canvas.restore();
       case CanvasArt.med:
         line(Path()..moveTo(33,26)..lineTo(33,15)..lineTo(67,15)..lineTo(67,26),ink,7);
         rect(7,25,86,63,13,teal);
