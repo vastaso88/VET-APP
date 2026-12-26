@@ -18,6 +18,7 @@ import '../../data/reminders_repository.dart';
 import '../../domain/reminder_category.dart';
 import '../../domain/reminder_completion.dart';
 import 'reminder_category_picker.dart';
+import '../reminder_category_labels.dart';
 import 'reminder_postpone_sheet.dart';
 import '../../../../shared/widgets/app_field.dart';
 
@@ -81,6 +82,7 @@ Future<bool> askToCompleteReminder(
   final answer = await showModalBottomSheet<ReminderAnswer>(
     context: context,
     isScrollControlled: true,
+    showDragHandle: true,
     useRootNavigator: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
@@ -244,11 +246,40 @@ class _CompletionSheetState extends State<_CompletionSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.remindersDoneTitle, style: AppTextStyles.heading),
+              Row(
+                children: [
+                  Expanded(child: Text(l10n.remindersDoneTitle,
+                      style: AppTextStyles.heading)),
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
-                style: AppTextStyles.body,
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.secondarySoft,
+                        borderRadius: BorderRadius.circular(AppRadii.medium),
+                      ),
+                      child: Icon(reminder.effectiveCategory.icon,
+                          color: AppColors.primary),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
