@@ -609,10 +609,20 @@ void main() {
 
       expect(find.text('Come funziona il Mercatino'), findsOneWidget);
       expect(find.textContaining('non è parte di nessun accordo'), findsOneWidget);
-      expect(find.textContaining("guarda l'oggetto prima di pagare"), findsOneWidget);
-      await tester.scrollUntilVisible(find.textContaining('Termini di Servizio'), 200);
-      expect(find.textContaining('scorretto, segnalalo'), findsOneWidget);
-      expect(find.textContaining('chiede conferma per cibo, integratori'), findsOneWidget);
+      final list = find.byKey(const ValueKey('marketplace-info'));
+      final scroll = find.descendant(of: list, matching: find.byType(Scrollable));
+      // All of the original legal disclosures remain available in reading
+      // order. The illustrated list builds later rows lazily.
+      for (final clause in [
+        "guarda l'oggetto prima di pagare",
+        'scorretto, segnalalo',
+        'chiede conferma per cibo, integratori',
+        'Termini di Servizio',
+      ]) {
+        final paragraph = find.textContaining(clause);
+        await tester.scrollUntilVisible(paragraph, 180, scrollable: scroll, maxScrolls: 50);
+        expect(paragraph, findsOneWidget);
+      }
     });
 
     testWidgets('without a plan an ad can still be reported, and says it is from a private',
