@@ -399,7 +399,13 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                           ),
                           sectionGap,
                         ],
-                        if (today != null && allPets.isNotEmpty) ...[
+                        // The actual free-day hero already explains an empty
+                        // day. A single reminder shown in Adesso must not
+                        // create a contradictory "no activities" agenda.
+                        if (today != null && allPets.isNotEmpty &&
+                            (today.todayOpen.any((r) => r.id != next?.id) ||
+                              (today.todayOpen.isEmpty &&
+                               (today.completedToday.isNotEmpty || next != null)))) ...[
                           HomeAgendaRows(
                             today: today,
                             excludeReminderId: next?.id,
@@ -556,6 +562,8 @@ class _HomeDayStateCard extends StatelessWidget {
               children: [
                 Text(done ? t.canvasTasksLeft(0) : t.homeTodayLine(0),
                   style: AppTextStyles.heading),
+                if (!done)
+                  Text(t.remindersNothingThisDay, style: AppTextStyles.bodySmall),
                 TextButton(
                   onPressed: onOpenCalendar,
                   child: Text(t.remindersViewCalendar),
