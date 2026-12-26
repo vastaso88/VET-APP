@@ -7418,6 +7418,12 @@ abstract class AppLocalizations {
   /// **'Oggi'**
   String get remindersTodayCapitalized;
 
+  /// No description provided for @remindersPreviousDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni precedenti'**
+  String get remindersPreviousDays;
+
   /// No description provided for @remindersEditTitle.
   ///
   /// In it, this message translates to:

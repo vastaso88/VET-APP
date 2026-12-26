@@ -365,11 +365,13 @@ void main() {
         expect(find.text('Monza'), findsOneWidget);
         await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
         expect(find.text('Ricordi'), findsOneWidget);
-        await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersRepository:_Reminders(() async=>[
+        await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersNow:()=>visualDate,remindersRepository:_Reminders(() async=>[
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
           _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
           _reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9)),
         ])),visualFrame:true,visualTab:1));
+        expect(find.text(appL10n.sharedComingSoon), findsOneWidget);
+        expect(find.textContaining('4 giorni fa'), findsNothing);
         await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
         expect(BillingDemoStore.instance.isOnTrial, isTrue);
         expect(find.text('demo@vetapp.local'), findsOneWidget);
@@ -433,6 +435,31 @@ void main() {
       RemindersRepository.changes.value++;
       await _load(tester);
       expect(reminders.reads, 2);
+    });
+
+    testWidgets('pet reminders separate previous days, today and future with one clock', (tester) async {
+      _size(tester, _tall);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_app(PetDetailPage(
+        pet: _lilla,
+        remindersNow: () => _now,
+        remindersRepository: _Reminders(() async => [
+          _reminder('past', 'Da ieri', _lilla, DateTime(2026, 11, 24, 9)),
+          _reminder('today', 'Per oggi', _lilla, DateTime(2026, 11, 25, 17)),
+          _reminder('next', 'Per domani', _lilla, DateTime(2026, 11, 26, 10)),
+        ]),
+      )));
+      await _load(tester);
+      final order = [
+        appL10n.remindersPreviousDays, 'Da ieri',
+        appL10n.remindersTodayCapitalized, 'Per oggi',
+        appL10n.sharedComingSoon, 'Per domani',
+      ].map((text) => tester.getTopLeft(find.text(text).first).dy).toList();
+      expect(order, orderedEquals(List<double>.of(order)..sort()));
+      expect(find.textContaining('ieri · 09:00'), findsOneWidget);
+      expect(find.textContaining('oggi · 17:00'), findsOneWidget);
+      expect(find.textContaining('domani · 10:00'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('Activities uses chosen home city only, never the address or stale location', (tester) async {

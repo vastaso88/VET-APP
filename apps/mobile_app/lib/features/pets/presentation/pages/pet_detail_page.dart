@@ -71,6 +71,7 @@ class PetDetailPage extends StatefulWidget {
     this.recordsRepository,
     this.measurementsRepository,
     this.monitoringNow,
+    this.remindersNow,
   });
 
   final PetProfile? pet;
@@ -78,6 +79,7 @@ class PetDetailPage extends StatefulWidget {
   final MedicalRecordsRepository? recordsRepository;
   final WeightMeasurementsRepository? measurementsRepository;
   final DateTime Function()? monitoringNow;
+  final DateTime Function()? remindersNow;
 
   /// Which card opens first (reminders, chat, records...): used when the page
   /// is restored after the app was killed in the background.
@@ -173,6 +175,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
               recordsRepository: _recordsRepository,
               measurementsRepository: widget.measurementsRepository,
               monitoringNow: widget.monitoringNow,
+              remindersNow: widget.remindersNow,
               remindersRepository: _remindersRepository,
               walksRepository: _walksRepository,
               initialTab: _openTab,
@@ -225,6 +228,7 @@ class _PetDetailContent extends StatefulWidget {
     required this.walksRepository,
     this.measurementsRepository,
     this.monitoringNow,
+    this.remindersNow,
     this.initialTab = 0,
     this.onTabChanged,
     this.onEdit,
@@ -236,6 +240,7 @@ class _PetDetailContent extends StatefulWidget {
   final DogWalksRepository walksRepository;
   final WeightMeasurementsRepository? measurementsRepository;
   final DateTime Function()? monitoringNow;
+  final DateTime Function()? remindersNow;
   final int initialTab;
   final ValueChanged<int>? onTabChanged;
   final VoidCallback? onEdit;
@@ -385,6 +390,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
         _RemindersTab(
           pet: widget.pet,
           repository: widget.remindersRepository,
+          now: widget.remindersNow,
           walkSummary: _showsWalks ? _DogWalkSummary(
             key: ValueKey(widget.pet.id),
             petId: widget.pet.id,
@@ -684,11 +690,12 @@ class _AquariumStockCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _RemindersTab extends StatefulWidget {
-  const _RemindersTab({required this.pet, required this.repository, this.walkSummary});
+  const _RemindersTab({required this.pet, required this.repository, this.walkSummary, this.now});
 
   final PetProfile pet;
   final RemindersRepository repository;
   final Widget? walkSummary;
+  final DateTime Function()? now;
 
   @override
   State<_RemindersTab> createState() => _RemindersTabState();
@@ -764,25 +771,39 @@ class _RemindersTabState extends State<_RemindersTab> {
                     Expanded(child:_PetEmptyTab(pet:widget.pet,text:context.l10n.petsDetailRemindersEmpty(widget.pet.name))),
                   ]);
                 }
-                final now=DateTime.now();
-                final tomorrow=DateTime(now.year,now.month,now.day+1);
-                final upcoming=reminders.where((r)=>!r.dueAt.isBefore(tomorrow)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
-                final today=reminders.where((r)=>r.dueAt.isBefore(tomorrow)).toList()..sort((a,b)=>a.dueAt.compareTo(b.dueAt));
+                // The same calendar reference drives the grouping and the row's label.
+                final now = (widget.now ?? DateTime.now)();
+                final start = DateTime(now.year, now.month, now.day);
+                final tomorrow = DateTime(now.year, now.month, now.day + 1);
+                final dayOrder = reminders.toList()..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+                final previous = dayOrder.where((r) => r.dueAt.isBefore(start));
+                final today = dayOrder.where((r) => !r.dueAt.isBefore(start) && r.dueAt.isBefore(tomorrow));
+                final upcoming = dayOrder.where((r) => !r.dueAt.isBefore(tomorrow));
                 return ListView(children:[
                   if (widget.walkSummary != null) ...[
                     widget.walkSummary!,
                     const SizedBox(height: AppSpacing.md),
                   ],
                   Row(children:[
-                    Expanded(child:Text(context.l10n.remindersTodayCapitalized,style:AppTextStyles.heading)),
+                    Expanded(child:Text(previous.isNotEmpty
+                        ? context.l10n.remindersPreviousDays
+                        : today.isNotEmpty
+                            ? context.l10n.remindersTodayCapitalized
+                            : context.l10n.remindersTitle, style:AppTextStyles.heading)),
                     TextButton.icon(onPressed:_openCreate,icon:const Icon(Icons.add,size:16),label:Text(context.l10n.commonAdd)),
                   ]),
-                  for(final r in today) _ReminderRow(reminder:r,repository:widget.repository,onTap:()=>_openDetail(r)),
+                  for (final r in previous) _ReminderRow(reminder:r,repository:widget.repository,now:now,onTap:()=>_openDetail(r)),
+                  if (previous.isNotEmpty && today.isNotEmpty) ...[
+                    const SizedBox(height:18),
+                    Text(context.l10n.remindersTodayCapitalized,style:AppTextStyles.heading),
+                    const SizedBox(height:8),
+                  ],
+                  for(final r in today) _ReminderRow(reminder:r,repository:widget.repository,now:now,onTap:()=>_openDetail(r)),
                   if(upcoming.isNotEmpty)...[
                     const SizedBox(height:18),
                     Text(context.l10n.sharedComingSoon,style:AppTextStyles.heading),
                     const SizedBox(height:8),
-                    for(final r in upcoming) _ReminderRow(reminder:r,repository:widget.repository,onTap:()=>_openDetail(r)),
+                    for(final r in upcoming) _ReminderRow(reminder:r,repository:widget.repository,now:now,onTap:()=>_openDetail(r)),
                   ],
                   const SizedBox(height:10),
                   FilledButton.tonalIcon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),style:FilledButton.styleFrom(backgroundColor:AppColors.primarySoft,foregroundColor:AppColors.primary),icon:const Icon(Icons.calendar_today_outlined),label:Text(context.l10n.commonOpenCalendar)),
@@ -890,15 +911,16 @@ class _DogWalkSummaryState extends State<_DogWalkSummary> {
 
 class _ReminderRow extends StatelessWidget {
   const _ReminderRow(
-      {required this.reminder, required this.repository, required this.onTap});
+      {required this.reminder, required this.repository, required this.onTap, required this.now});
 
   final ReminderEntry reminder;
   final RemindersRepository repository;
   final VoidCallback onTap;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
-    final presentation = ReminderPresentation.of(reminder);
+    final presentation = ReminderPresentation.of(reminder, now: now);
     return _CompactRow(
       onTap: onTap,
       leading: _RowIcon(icon: presentation.icon),

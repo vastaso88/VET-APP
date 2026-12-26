@@ -4526,6 +4526,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get remindersTodayCapitalized => 'Oggi';
 
   @override
+  String get remindersPreviousDays => 'Giorni precedenti';
+
+  @override
   String get remindersEditTitle => 'Modifica promemoria';
 
   @override

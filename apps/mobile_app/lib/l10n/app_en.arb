@@ -2778,6 +2778,7 @@
   "remindersViewCalendar": "Calendar",
   "remindersNothingThisDay": "No activity on this day.",
   "remindersTodayCapitalized": "Today",
+  "remindersPreviousDays": "Previous days",
   "remindersEditTitle": "Edit reminder",
   "remindersEditSubtitle": "Update the type, date and notes.",
   "remindersDosePickerHelp": "Dose time",

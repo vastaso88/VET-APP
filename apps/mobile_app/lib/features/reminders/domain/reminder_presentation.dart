@@ -45,7 +45,7 @@ class ReminderPresentation {
           icon: reminder.effectiveCategory.icon,
           kindLabel: appL10n.remindersKindEvent,
           isSingleEvent: true,
-          dateLabel: _withTime(relativeDayLabel(reminder.dueAt), reminder.dueAt),
+          dateLabel: _withTime(relativeDayLabel(reminder.dueAt, now: today), reminder.dueAt),
           tone: _urgencyTone(reminder.dueAt, startOfToday),
         );
       case EventKind.recurring:
@@ -55,7 +55,7 @@ class ReminderPresentation {
             _intervalLabel(reminder),
             _recurrenceEndLabel(reminder),
           ),
-          dateLabel: _withTime(relativeDayLabel(reminder.dueAt), reminder.dueAt),
+          dateLabel: _withTime(relativeDayLabel(reminder.dueAt, now: today), reminder.dueAt),
           tone: _urgencyTone(reminder.dueAt, startOfToday),
         );
       case EventKind.course:
@@ -71,7 +71,7 @@ class ReminderPresentation {
     final String dateLabel;
     final DashboardTone tone;
     if (dayNumber < 1) {
-      dateLabel = appL10n.remindersCourseStarts(relativeDayLabel(reminder.dueAt));
+      dateLabel = appL10n.remindersCourseStarts(relativeDayLabel(reminder.dueAt, now: startOfToday));
       tone = DashboardTone.neutral;
     } else if (dayNumber > duration) {
       dateLabel = appL10n.remindersCourseCompleted;
