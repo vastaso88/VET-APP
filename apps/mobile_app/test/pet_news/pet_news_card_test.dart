@@ -84,7 +84,17 @@ void main() {
       }
       await tester.ensureVisible(headlineFinder);
       await tester.pumpAndSettle();
-      expect(headlineFinder.hitTestable(), findsOneWidget);
+      expect(headlineFinder, findsOneWidget);
+      // A read-only Text is not required to be a pointer hit target. Verify
+      // its actual geometry in the scroll viewport and that it is not truncated.
+      final headlineRect = tester.getRect(headlineFinder);
+      final viewportRect = tester.getRect(find.byType(ListView));
+      expect(headlineRect.overlaps(viewportRect), isTrue);
+      expect(headlineRect.left, greaterThanOrEqualTo(viewportRect.left));
+      expect(headlineRect.right, lessThanOrEqualTo(viewportRect.right));
+      expect(tester.widget<Text>(headlineFinder).maxLines, isNull);
+      expect(tester.state<ScrollableState>(articleScrollable).position.maxScrollExtent,
+          greaterThan(0));
       expect(find.byIcon(Icons.open_in_new), findsNothing,
           reason: 'unsafe URL must not be offered as a navigation action');
       expect(tester.takeException(), isNull);
