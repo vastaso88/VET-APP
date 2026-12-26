@@ -73,6 +73,10 @@ PROVIDER_NAME = "anthropic"
 MIN_THINKING_HEADROOM_TOKENS = 1200
 # Below this many seconds left of the caller's deadline, no second attempt is started.
 MIN_SECONDS_FOR_A_SECOND_WRITING = 3
+# The models that refuse thinking «disabled» with a 400 and take «between_tools» instead; every
+# other model refuses «between_tools» (platform.claude.com, thinking/reference/configuration,
+# read 26/12/2026). By model, not by class: ANTHROPIC_MODEL_STRONG can name another one.
+_OFF_IS_BETWEEN_TOOLS = frozenset({"claude-sonnet-5-5"})
 # The pause before the second attempt after a failure that came at once.
 _PAUSE_SECONDS = 0.4
 JSON_ONLY_INSTRUCTION = "\n\nReply with one JSON object only: no other text, no code fence."
@@ -324,7 +328,8 @@ class AnthropicLLMClient(LLMClient):
         if no_thinking:
             # Accepted at effort high or below; never at xhigh/max
             # (settings.py keeps the light effort within that range).
-            body["thinking"] = {"type": "disabled"}
+            off = "between_tools" if body["model"] in _OFF_IS_BETWEEN_TOOLS else "disabled"
+            body["thinking"] = {"type": off}
         return body
 
     def _response(self, message: Any, req: LLMGenerationRequest) -> LLMResponse:
