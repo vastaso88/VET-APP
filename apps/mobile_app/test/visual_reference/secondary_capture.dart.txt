@@ -736,6 +736,7 @@ void main(){
     'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
     'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
+    'reminder', 'brush', 'complete', 'postpone', 'agenda',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -1011,6 +1012,19 @@ void main(){
         // With a full birth date the next step only opens reminder choices.
         expect(parsePetBirthdayLabel(milo.birthDateLabel), isNotNull);
         await _tap(tester, find.text('Continua'));
+      }
+      if (id == 'agenda') {
+        // The Canvas reference is the calendar, not the default list.
+        await _tap(tester, find.text('Calendario').first);
+        await tester.pump(const Duration(milliseconds: 300));
+        final day = find.text('22');
+        if (day.evaluate().length == 1) {
+          await _tap(tester, day);
+        }
+      }
+      if (id == 'reminder' || id == 'brush') {
+        expect(find.byType(ReminderDetailPage), findsOneWidget);
+        if (prefix == 'light') expect(find.widgetWithText(OutlinedButton, 'Rimanda'), findsOneWidget); // roberto-only
       }
       if (id == 'complete') {
         unawaited(askToCompleteReminder(tester.element(find.byType(ReminderDetailPage)),game,
