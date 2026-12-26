@@ -429,7 +429,12 @@ void main() {
       await tester.pumpWidget(_home(reminders: _Reminders(() async => const [])));
       await _load(tester);
       expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi niente in calendario'), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-day-free')), findsOneWidget);
+      final quietCard = find.byKey(const ValueKey('home-day-free'));
+      expect(quietCard, findsOneWidget);
+      expect(find.descendant(of: quietCard,
+        matching: find.text('Nessuna attività in questo giorno.')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-today')), findsNothing,
+        reason: 'free day is explained once by the actual day-state card');
       expect(find.byKey(const ValueKey('home-day-completed')), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
