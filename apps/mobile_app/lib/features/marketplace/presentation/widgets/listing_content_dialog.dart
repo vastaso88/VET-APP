@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/listing_content.dart';
@@ -39,7 +41,10 @@ class _ListingContentDialogState extends State<ListingContentDialog> {
     // One notice: its title is the dialog's. Two: each keeps its own.
     return AlertDialog(
       scrollable: true,
-      title: notices.length == 1 ? Text(_title(l10n, notices.single)) : null,
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+      title: notices.length == 1
+          ? Semantics(header: true, child: Text(_title(l10n, notices.single)))
+          : null,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,9 +57,16 @@ class _ListingContentDialogState extends State<ListingContentDialog> {
             Text(_body(l10n, notice), style: AppTextStyles.bodySmall),
             if (widget.required.words[notice] case final words?) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.marketplaceContentFoundWords(words.join(', ')),
-                style: AppTextStyles.caption,
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: AppColors.warningSoft,
+                  borderRadius: BorderRadius.circular(AppRadii.small),
+                ),
+                child: Text(
+                  l10n.marketplaceContentFoundWords(words.join(', ')),
+                  style: AppTextStyles.caption.copyWith(color: AppColors.text),
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.sm),

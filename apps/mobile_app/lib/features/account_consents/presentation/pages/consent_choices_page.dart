@@ -196,7 +196,7 @@ class _ChoiceTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          title: Text(title, style: AppTextStyles.title),
+          title: Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           secondary: MediaQuery.sizeOf(context).width >= 360 &&
                   MediaQuery.textScalerOf(context).scale(16) <= 22
               ? ExcludeSemantics(

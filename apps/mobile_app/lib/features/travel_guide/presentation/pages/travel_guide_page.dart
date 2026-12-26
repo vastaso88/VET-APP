@@ -11,6 +11,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../age/data/age_store.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../data/travel_cards_repository.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_countries.dart';
@@ -203,6 +204,14 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                 children: [
                   for (final pet in _pets)
                     FilterChip(
+                      avatar: ExcludeSemantics(
+                        child: SpeciesFigure(
+                          species: pet.species,
+                          breed: pet.breed,
+                          size: 24,
+                          portraitTone: AppIdentityColors.shown(pet.identityColor),
+                        ),
+                      ),
                       label: Text(pet.name),
                       selected: _petIds.contains(pet.id),
                       onSelected: (on) => setState(() {
@@ -232,9 +241,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
+            FilledButton.icon(
               onPressed: _loading ? null : _show,
-              child: Text(l10n.aroundWorldShow),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: Text(l10n.aroundWorldShow),
             ),
             if (_message != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -272,7 +282,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
             : country.name,
         placeholder: country == null,
         onTap: () => _pickCountry(origin: origin),
-        trailing: Icon(Icons.search, color: AppColors.mutedText),
+        icon: origin ? Icons.location_on_outlined : Icons.public_rounded,
       ),
     );
   }

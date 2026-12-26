@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
@@ -168,9 +169,31 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.eventsSuggestIntro, style: AppTextStyles.body),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l10n.eventsSuggestPrivacy, style: AppTextStyles.caption),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(AppRadii.medium),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.eventsSuggestIntro, style: AppTextStyles.body),
+                      const SizedBox(height: AppSpacing.sm),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.privacy_tip_outlined, size: 18, color: AppColors.secondaryStrong),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(l10n.eventsSuggestPrivacy, style: AppTextStyles.caption),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppField(
                   label: l10n.eventsSuggestFieldTitle,
@@ -288,6 +311,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
                   child: TextFormField(
                     controller: _link,
                     keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(hintText: 'https://'),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) return l10n.eventsSuggestRequired;
                       return isValidEventLink(value) ? null : l10n.eventsSuggestInvalidLink;
