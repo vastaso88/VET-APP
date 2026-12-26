@@ -74,6 +74,7 @@ import 'package:vet_app_mobile/features/auth/data/auth_repository_factory.dart';
 import 'package:vet_app_mobile/shared/auth/auth_credentials.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/legal_text_page.dart';
 import 'package:vet_app_mobile/features/billing/domain/subscription_status.dart';
+import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
 import 'package:vet_app_mobile/features/billing/presentation/trial_countdown_dialog.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
@@ -777,6 +778,8 @@ void main(){
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
+    'account', 'email', 'password', 'delete', 'export', 'billing',
+    'layout', 'alerts', 'location', 'privacy', 'help',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -819,19 +822,26 @@ void main(){
         });
         addTearDown(PetPhotoRepository.resetMemoryForTests);
       }
-      if(id=='trial') {
+      const accountQaIds = ['account','email','password','delete','export','billing','layout','alerts','location','privacy','help'];
+      if(id=='trial' || accountQaIds.contains(id)) {
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
         final auth=const AuthRepositoryFactory().create();
         await tester.runAsync(() => auth.signInWithPassword(const AuthEmailPasswordCredentials(
           email:'demo@vetapp.local',password:'VETAPP'),rememberMe:false).timeout(const Duration(seconds:15)));
         expect(auth.currentContext.user?.id,'user_demo');
         addTearDown(() async { await auth.signOut().timeout(const Duration(seconds:15)); });
+        if (accountQaIds.contains(id)) {
+          BillingDemoStore.instance.applyStatus(SubscriptionStatus(
+            trialEndsAt:DateTime.now().add(const Duration(days:7,hours:12)),
+            plan:null,isDeveloper:false,hasAccess:true));
+          addTearDown(BillingDemoStore.instance.reset);
+        }
       }
-      if (id == 'near') {
+      if (id == 'near' || id == 'location') {
         // Explicit synthetic saved city; no GPS or real account data.
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
         await LocationPreferenceStore.instance.update(const UserLocationPreference(
-          mode:LocationMode.homeResidence,home:monza,homeCity:'Monza',homeCountryCode:'IT'));
+          mode:LocationMode.homeResidence,home:monza,homeCity:'Monza',homeLabel:'Monza',homeCountryCode:'IT'));
         addTearDown(LocationPreferenceStore.instance.clear);
       }
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
@@ -1151,6 +1161,10 @@ void main(){
         }
         await _tap(tester, finder.first);
       }
+      if (id == 'billing' && prefix == 'light') { // roberto-only
+        expect(BillingDemoStore.instance.isOnTrial,isTrue); // roberto-only
+        expect(find.text(appL10n.billingTrialBannerDaysLeft(8)),findsOneWidget); // roberto-only
+      } // roberto-only
       if (id == 'choices') {
         expect(find.byType(ConsentChoicesPage),findsOneWidget);
         expect(find.byKey(const ValueKey('consent-choices-save')),findsOneWidget);
@@ -1195,7 +1209,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only

@@ -8,6 +8,13 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/features/auth/data/auth_repository_factory.dart';
+import 'package:vet_app_mobile/shared/auth/auth_credentials.dart';
+import 'package:vet_app_mobile/shared/config/app_runtime_config_loader.dart';
+import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
+import 'package:vet_app_mobile/features/billing/domain/subscription_status.dart';
+import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
+import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
@@ -316,7 +323,28 @@ void main() {
           await local.saveReminder(reminder);
         }
         await capture('$name-profile', _app(PetDetailPage(pet: milo),visualFrame:true,visualTab:1));
+        // Comparable signed-in demo state: never read a real account or send a backend mutation.
+        expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+        final auth=const AuthRepositoryFactory().create();
+        await tester.runAsync(() => auth.signInWithPassword(const AuthEmailPasswordCredentials(
+          email:'demo@vetapp.local',password:'VETAPP'),rememberMe:false).timeout(const Duration(seconds:15)));
+        expect(auth.currentContext.user?.id,'user_demo');
+        addTearDown(() async { await auth.signOut().timeout(const Duration(seconds:15)); });
+        BillingDemoStore.instance.applyStatus(SubscriptionStatus(
+          trialEndsAt:DateTime.now().add(const Duration(days:7,hours:12)),
+          plan:null,isDeveloper:false,hasAccess:true));
+        addTearDown(BillingDemoStore.instance.reset);
+        await LocationPreferenceStore.instance.update(const UserLocationPreference(
+          mode:LocationMode.homeResidence,home:Coordinates(latitude:45.58,longitude:9.27),
+          homeCity:'Monza',homeLabel:'Monza',homeCountryCode:'IT'));
+        addTearDown(LocationPreferenceStore.instance.clear);
         await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
+        expect(find.text('demo@vetapp.local'),findsOneWidget);
+        expect(BillingDemoStore.instance.isOnTrial,isTrue);
+        await tester.pumpWidget(const SizedBox());
+        await tester.runAsync(() => auth.signOut().timeout(const Duration(seconds:15)));
+        BillingDemoStore.instance.reset();
+        await LocationPreferenceStore.instance.clear();
         await capture('$name-login', _app(const LoginPage(),visualFrame:true));
       }
 
