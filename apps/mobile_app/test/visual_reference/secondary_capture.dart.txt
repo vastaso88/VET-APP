@@ -1320,7 +1320,7 @@ void main(){
           final scroll=find.descendant(of:find.byType(SubmitEventPage),matching:find.byType(Scrollable)).first; // roberto-only
           await tester.scrollUntilVisible(find.byKey(const ValueKey('event-link')),180,scrollable:scroll,maxScrolls:30); // roberto-only
           expect(find.byKey(const ValueKey('event-link')),findsOneWidget); // roberto-only
-          await tester.scrollUntilVisible(find.text(appL10n.eventsSuggestSend),180,scrollable:scroll,maxScrolls:30); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.eventsSuggestSend).hitTestable(),180,scrollable:scroll,maxScrolls:30); // roberto-only
           expect(find.text(appL10n.eventsSuggestSend).hitTestable(),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='travel') { // roberto-only
@@ -1335,8 +1335,10 @@ void main(){
         if(id=='post') { // roberto-only
           expect(find.text(appL10n.marketplaceTakePhoto),findsOneWidget); // roberto-only
           await tester.ensureVisible(find.text(appL10n.marketplaceFromGallery)); // roberto-only
+          await tester.pump(); // roberto-only
           expect(find.text(appL10n.marketplaceFromGallery).hitTestable(),findsOneWidget); // roberto-only
           await tester.ensureVisible(find.text(appL10n.marketplacePhotosPrivacy)); // roberto-only
+          await tester.pump(); // roberto-only
           expect(find.text(appL10n.marketplacePhotosPrivacy).hitTestable(),findsOneWidget); // roberto-only
           final seller=find.byKey(const ValueKey('marketplace-private-seller')); // roberto-only
           await tester.ensureVisible(seller); // roberto-only
@@ -1357,8 +1359,9 @@ void main(){
           for (final tile in tester.widgetList<SwitchListTile>(find.byType(SwitchListTile))) { // roberto-only
             expect(tile.value, isFalse); // roberto-only
           } // roberto-only
-          await tester.scrollUntilVisible(find.byKey(const ValueKey('consent-choices-not-now')), 100, scrollable:find.byType(Scrollable).first); // roberto-only
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('consent-choices-not-now')).hitTestable(), 100, scrollable:find.byType(Scrollable).first); // roberto-only
           expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('consent-choices-not-now'))).onPressed, isNotNull); // roberto-only
+          expect(find.byKey(const ValueKey('consent-choices-not-now')).hitTestable(),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='terms') { // roberto-only
           await tester.scrollUntilVisible(find.byType(CheckboxListTile),100,scrollable:find.byType(Scrollable).first); // roberto-only

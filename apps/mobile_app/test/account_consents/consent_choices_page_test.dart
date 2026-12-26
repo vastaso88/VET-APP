@@ -129,7 +129,10 @@ void main() {
     await _open(tester, isAdult: true, source: source, largeText: true);
     expect(tester.takeException(), isNull);
     final skip = find.byKey(const ValueKey('consent-choices-not-now'));
-    await tester.scrollUntilVisible(skip, 100, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(skip.hitTestable(), 100,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(skip.hitTestable(), findsOneWidget);
     await tester.tap(skip);
     await tester.pumpAndSettle();
     expect(source.saved, isEmpty);
