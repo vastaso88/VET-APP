@@ -69,9 +69,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(PetNewsArticlePage), findsOneWidget);
-      await tester.scrollUntilVisible(find.text(headline), 120);
-      expect(find.text(headline), findsOneWidget);
       expect(find.text('Fonte autorizzata'), findsOneWidget);
+      final headlineFinder = find.text(headline);
+      final articleScrollable = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ).first;
+      if (headlineFinder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(headlineFinder, 120,
+            scrollable: articleScrollable);
+      }
+      await tester.ensureVisible(headlineFinder);
+      await tester.pumpAndSettle();
+      expect(headlineFinder.hitTestable(), findsOneWidget);
       expect(find.byIcon(Icons.open_in_new), findsNothing,
           reason: 'unsafe URL must not be offered as a navigation action');
       expect(tester.takeException(), isNull);
