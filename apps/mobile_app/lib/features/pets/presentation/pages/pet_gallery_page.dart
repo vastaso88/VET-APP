@@ -544,7 +544,14 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                         return InteractiveViewer(
                           minScale: 1, maxScale: 4,
                           child: SizedBox.expand(
-                            child: Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
+                            child: ColoredBox(
+                              // Transparent media must remain legible on dark
+                              // screens. Opaque photos retain their real colours.
+                              color: AppColors.isDark
+                                  ? AppColors.brandPaper
+                                  : AppColors.secondarySoft,
+                              child: Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
+                            ),
                           ),
                         );
                       },
