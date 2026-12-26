@@ -200,9 +200,13 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       final pets = PetDemoStore.instance.list();
       final selected = pets.where((p) => p.id == _selectedPetId).firstOrNull;
       if (pets.isEmpty) return;
-      final pet = selected ??
-          (pets.length == 1 ? pets.single : await showPetPicker(context, pets));
-      if (pet == null || !mounted) return;
+      final picked = selected ??
+          (pets.length == 1 ? pets.single : await showChatPetPicker(context, pets, now: widget.clock()));
+      if (picked == null || !mounted) return;
+      // A stale picker selection cannot start a chat after a profile is moved
+      // or the active account changes while that route is open.
+      final pet = PetDemoStore.instance.list().where((p) => p.id == picked.id).firstOrNull;
+      if (pet == null) return;
       setState(() => _openingChat = true);
       try {
         await ChatDemoStore.instance.ensureHydrated().timeout(_chatsWait);

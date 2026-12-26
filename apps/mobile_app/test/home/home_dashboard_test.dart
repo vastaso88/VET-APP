@@ -34,6 +34,7 @@ import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_picker.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pets_list_page.dart';
@@ -949,7 +950,8 @@ void main() {
       expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Per quale animale?'), findsOneWidget);
 
       await _tap(tester, find.byKey(const ValueKey('home-ask-quokka')));
-      expect(find.byType(SimpleDialog), findsOneWidget);
+      expect(find.byType(ChatPetPickerPage), findsOneWidget);
+      expect(find.byType(SimpleDialog), findsNothing);
       expect(find.byType(ChatConversationDetailPage), findsNothing);
 
       await _tap(tester, find.byKey(const ValueKey('pick-pet-lilla-2')));
@@ -967,9 +969,9 @@ void main() {
       final before = ChatDemoStore.instance.conversations.length;
 
       await _tap(tester, find.byKey(const ValueKey('home-ask-quokka')));
-      await tester.tapAt(const Offset(5, 5));
-      await _load(tester);
-
+      expect(find.byType(ChatPetPickerPage), findsOneWidget);
+      await _tap(tester, find.byTooltip('Indietro'));
+      expect(find.byType(ChatPetPickerPage), findsNothing);
       expect(find.byType(SimpleDialog), findsNothing);
       expect(find.byType(ChatConversationDetailPage), findsNothing);
       expect(ChatDemoStore.instance.conversations.length, before);

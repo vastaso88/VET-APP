@@ -780,7 +780,7 @@ void main(){
         ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
   const darkQaIds = {
-    'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor',
+    'illustrated', 'avatar', 'article', 'licenses', 'photo', 'monitor', 'chatpick',
     'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
@@ -1236,7 +1236,12 @@ void main(){
         unawaited(showTravelCountrySheet(tester.element(find.byType(TravelGuidePage)))); // francesco-only
       }
       if (id == 'chatpick') {
-        unawaited(showPetPicker(tester.element(find.byType(HomeDashboardPage)),[milo,nina]));
+        await _tap(tester,find.byKey(const ValueKey('home-ask-quokka'))); // roberto-only
+        expect(find.byType(ChatPetPickerPage),findsOneWidget); // roberto-only
+        expect(find.byKey(ValueKey('pick-pet-${milo.id}')),findsOneWidget); // roberto-only
+        expect(find.byKey(ValueKey('pick-pet-${nina.id}')),findsOneWidget); // roberto-only
+        expect(find.byKey(ValueKey('pick-pet-${neve.id}')),findsNothing); // roberto-only
+        unawaited(showPetPicker(tester.element(find.byType(HomeDashboardPage)),[milo,nina])); // francesco-only
       }
       if (['complete','postpone','country','chatpick'].contains(id)) {
         for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
@@ -1321,10 +1326,21 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','billing','layout','alerts','location','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
+        if(id=='chatpick') { // roberto-only
+          final before=ChatDemoStore.instance.conversations.length; // roberto-only
+          expect(find.byType(ChatPetPickerPage),findsOneWidget); // roberto-only
+          final row=find.byKey(ValueKey('pick-pet-${nina.id}')); // roberto-only
+          await tester.scrollUntilVisible(row.hitTestable(),140,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(row.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,find.byTooltip(appL10n.commonBack)); // roberto-only
+          expect(find.byType(ChatPetPickerPage),findsNothing); // roberto-only
+          expect(find.byType(HomeDashboardPage),findsOneWidget); // roberto-only
+          expect(ChatDemoStore.instance.conversations.length,before); // roberto-only
+        } // roberto-only
         if(id=='movecheck') { // roberto-only
           final birthday=find.byKey(const ValueKey('memorial-switch-birthday')); // roberto-only
           final scroll=find.byType(Scrollable).first; // roberto-only
