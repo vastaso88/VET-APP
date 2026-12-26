@@ -134,7 +134,11 @@ class _MyListingsPageState extends State<MyListingsPage> {
                 child: ListTile(
                 key: ValueKey('my-listing-${listing.id}'),
                 onTap: () => _open(listing),
-                leading: ExcludeSemantics(child: Container(
+                contentPadding: index == 0
+                    ? const EdgeInsets.symmetric(horizontal: AppSpacing.lg)
+                    : null,
+                minVerticalPadding: index == 0 ? AppSpacing.lg : null,
+                leading: index == 0 ? null : ExcludeSemantics(child: Container(
                   width: 44, height: 44,
                   decoration: BoxDecoration(color: AppColors.secondarySoft,
                     borderRadius: BorderRadius.circular(AppRadii.medium)),
@@ -154,7 +158,16 @@ class _MyListingsPageState extends State<MyListingsPage> {
                   ].join(' · '),
                   style: AppTextStyles.bodySmall,
                 ),
-                trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+                trailing: index == 0
+                    ? ExcludeSemantics(
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
+                            size: 44, color: AppColors.primary),
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+                        ]),
+                      )
+                    : Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
                 ),
               ),
               if (listing.removal case final removal?)
