@@ -547,9 +547,7 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                             child: ColoredBox(
                               // Transparent media must remain legible on dark
                               // screens. Opaque photos retain their real colours.
-                              color: AppColors.isDark
-                                  ? AppColors.brandPaper
-                                  : AppColors.secondarySoft,
+                              color: AppColors.mediaDetailBacking,
                               child: Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
                             ),
                           ),
