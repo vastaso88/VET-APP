@@ -30,6 +30,7 @@ import '../widgets/limited_marketplace_notice.dart';
 import '../widgets/marketplace_messages_button.dart';
 import 'marketplace_info_page.dart';
 import '../widgets/listing_photo.dart';
+import '../widgets/listing_category_artwork.dart';
 import 'create_listing_page.dart';
 import 'listing_detail_page.dart';
 import 'marketplace_map_page.dart';
@@ -72,6 +73,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
   // then; there is no "everywhere". Always km, whatever unit is shown.
   late ListingFilter _filter = ListingFilter(maxDistanceKm: ListingRadiusStore.instance.radiusKm);
   late Future<_MarketplaceViewData> _dataFuture;
+  final _queryController = TextEditingController();
 
   // Set when the moderation team kept this owner out of the Mercatino: the page
   // says so and offers no new ad. Asked once; a failure leaves the page as it is.
@@ -108,6 +110,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
 
   @override
   void dispose() {
+    _queryController.dispose();
     LocationPreferenceStore.instance.removeListener(_onLocationChanged);
     super.dispose();
   }
@@ -275,14 +278,23 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     key: const ValueKey('marketplace-rules'),
                     style: AppTextStyles.caption,
                   ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      key: const ValueKey('marketplace-my-listings'),
-                      onPressed: _openMyListings,
-                      icon: const Icon(Icons.inventory_2_outlined),
-                      label: Text(context.l10n.marketplaceMyListings),
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: AppSpacing.sm,
+                    children: [
+                      TextButton.icon(
+                        key: const ValueKey('marketplace-my-listings'),
+                        onPressed: _openMyListings,
+                        icon: const Icon(Icons.inventory_2_outlined),
+                        label: Text(context.l10n.marketplaceMyListings),
+                      ),
+                      if (!limited)
+                        TextButton.icon(
+                          onPressed: () => _openMap(data),
+                          icon: const Icon(Icons.map_outlined),
+                          label: Text(context.l10n.marketplaceMapAction),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (_restriction case final restriction?) ...[
@@ -293,16 +305,27 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     const LimitedMarketplaceNotice(),
                     const SizedBox(height: AppSpacing.lg),
                   ] else ...[
-                    // Not in the app bar: with the info and messages icons it
-                    // left the title only "Merca...".
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton.icon(
-                        onPressed: () => _openMap(data),
-                        icon: const Icon(Icons.map_outlined),
-                        label: Text(context.l10n.marketplaceMapAction),
+                    if (data.referenceLocation != null) ...[
+                      TextField(
+                        key: const ValueKey('marketplace-search'),
+                        controller: _queryController,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          labelText: context.l10n.marketplaceSearchNearby,
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _filter.query.isEmpty ? null : IconButton(
+                            tooltip: context.l10n.marketplaceSearchClear,
+                            icon: const Icon(Icons.clear_rounded),
+                            onPressed: () {
+                              _queryController.clear();
+                              setState(() => _filter = _filter.withQuery(''));
+                            },
+                          ),
+                        ),
+                        onChanged: (query) => setState(() => _filter = _filter.withQuery(query)),
                       ),
-                    ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                     _CategoryFilterRow(
                       selected: _filter.category,
                       onSelected: (category) =>
@@ -425,10 +448,7 @@ class _ListingRow extends StatelessWidget {
                       ? ListingPhoto(url: listing.photoUrls.first)
                       : ColoredBox(
                           color: AppColors.secondarySoft,
-                          child: Icon(
-                            listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
-                            color: AppColors.primary,
-                          ),
+                          child: Center(child: ListingCategoryArtwork(listing: listing, size: 44)),
                         ),
                 ),
               ),

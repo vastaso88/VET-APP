@@ -1390,8 +1390,8 @@
       }
     }
   },
-  "petsDetailWalksRecords": "Rekorde",
-  "petsDetailWalksFavorites": "Favoriten",
+  "petsDetailWalksRecords": "Rekorde 🏆",
+  "petsDetailWalksFavorites": "Favoriten ⭐",
   "petsDetailWalksRecent": "Zuletzt",
   "petsDetailWalkLongest": "Längste Strecke",
   "petsDetailWalkLongestDuration": "Längste Dauer",
@@ -4696,5 +4696,7 @@
   "canvasHomeIllustrated": "Illustriert",
   "canvasPortraitTitle": "Porträt",
   "canvasReadOriginal": "Bei der Originalquelle lesen",
-  "canvasTypography": "Typografie"
+  "canvasTypography": "Typografie",
+  "marketplaceSearchNearby": "Angebote in der Nähe suchen",
+  "marketplaceSearchClear": "Suche löschen"
 }

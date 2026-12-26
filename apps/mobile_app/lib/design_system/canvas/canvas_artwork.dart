@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 
 /// Two-tone illustrations from the mobile Canvas atlas.
-enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush }
+enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl }
 
 class CanvasArtwork extends StatelessWidget {
   const CanvasArtwork(this.art, {super.key, this.size = 76});
@@ -96,6 +96,12 @@ class _Art extends CustomPainter {
         rect(40,39,18,59,9,teal);rect(24,7,52,58,18,teal);rect(29,12,42,45,13,mid);
         for(final x in [37.0,50.0,63.0]) {for(final y in [23.0,34.0,45.0]) {circle(x,y,3,teal);}}
         canvas.restore();
+      case CanvasArt.bowl:
+        path(Path()..moveTo(13,40)..lineTo(24,78)..quadraticBezierTo(50,91,76,78)..lineTo(87,40)..close(),teal);
+        canvas.drawOval(Rect.fromLTWH(13,24,74,32),Paint()..color=sage);
+        canvas.drawOval(Rect.fromLTWH(22,31,56,18),Paint()..color=paper);
+        for (final (x,y) in [(39.0,41.0),(52.0,38.0),(63.0,42.0)]) {circle(x,y,5,mid);}
+        rect(41,63,18,8,4,mid);
       case CanvasArt.chat:
         rect(6,16,88,59,18,teal);
         path(Path()..moveTo(17,66)..lineTo(17,92)..lineTo(43,71)..close(),teal);

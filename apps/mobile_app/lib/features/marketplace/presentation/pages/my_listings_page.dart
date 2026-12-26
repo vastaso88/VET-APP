@@ -12,6 +12,7 @@ import '../../data/marketplace_repository.dart';
 import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/listing_removal_notice.dart';
+import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -142,8 +143,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                   width: 44, height: 44,
                   decoration: BoxDecoration(color: AppColors.secondarySoft,
                     borderRadius: BorderRadius.circular(AppRadii.medium)),
-                  child: Icon(listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
-                    color: AppColors.primary),
+                  child: ListingCategoryArtwork(listing: listing, size: 38),
                 )),
                 title: Text(
                   listing.title,
@@ -161,8 +161,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                 trailing: index == 0
                     ? ExcludeSemantics(
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
-                            size: 44, color: AppColors.primary),
+                          ListingCategoryArtwork(listing: listing, size: 50),
                           const SizedBox(width: AppSpacing.xs),
                           Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
                         ]),

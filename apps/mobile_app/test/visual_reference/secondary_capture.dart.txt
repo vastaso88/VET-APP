@@ -532,9 +532,9 @@ class _FixturePhotoObjects implements PetPhotoObjectStore {
 }
 
 const _legalFixture = 'ANTEPRIMA GRAFICA — testo sintetico, non informativa legale.\n\n'
-    'Finalità e contatti\n'
+    '1. Finalità e contatti\n'
     'Questo contenuto serve unicamente a verificare la leggibilità del documento e la gerarchia dei paragrafi.\n\n'
-    'Le tue scelte\n'
+    '2. Le tue scelte\n'
     'La pagina reale carica il testo ufficiale dal catalogo pubblico dei consensi.';
 
 // One real widget test per screen. No production service or distribution.

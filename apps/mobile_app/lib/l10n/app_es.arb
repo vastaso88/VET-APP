@@ -1390,8 +1390,8 @@
       }
     }
   },
-  "petsDetailWalksRecords": "Récords",
-  "petsDetailWalksFavorites": "Favoritos",
+  "petsDetailWalksRecords": "Récords 🏆",
+  "petsDetailWalksFavorites": "Favoritos ⭐",
   "petsDetailWalksRecent": "Recientes",
   "petsDetailWalkLongest": "Más largo",
   "petsDetailWalkLongestDuration": "Mayor duración",
@@ -4696,5 +4696,7 @@
   "canvasHomeIllustrated": "Ilustrado",
   "canvasPortraitTitle": "Retrato",
   "canvasReadOriginal": "Leer en la fuente original",
-  "canvasTypography": "Tipografía"
+  "canvasTypography": "Tipografía",
+  "marketplaceSearchNearby": "Buscar anuncios cercanos",
+  "marketplaceSearchClear": "Borrar búsqueda"
 }

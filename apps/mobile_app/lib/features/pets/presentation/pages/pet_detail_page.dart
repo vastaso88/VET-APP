@@ -1036,7 +1036,7 @@ class _WalksTabState extends State<_WalksTab> {
                   _WalkWeekCard(week: week),
                   const SizedBox(height: AppSpacing.md),
                   if (history.longestDistance != null || history.longestDuration != null) ...[
-                    _WalksSectionLabel(context.l10n.petsDetailWalksRecords, icon: Icons.emoji_events_outlined),
+                    _WalksSectionLabel(context.l10n.petsDetailWalksRecords),
                     if (history.longestDistance != null)
                       _WalkCard(
                         key: ValueKey('record-distance-${history.longestDistance!.id}'),
@@ -1063,7 +1063,7 @@ class _WalksTabState extends State<_WalksTab> {
                     const SizedBox(height: AppSpacing.md),
                   ],
                   if (history.favorites.isNotEmpty) ...[
-                    _WalksSectionLabel(context.l10n.petsDetailWalksFavorites, icon: Icons.star_outline_rounded),
+                    _WalksSectionLabel(context.l10n.petsDetailWalksFavorites),
                     for (final walk in history.favorites) ...[
                       _WalkCard(
                           key: ValueKey('favorite-${walk.id}'),
@@ -1220,19 +1220,14 @@ class _WalkStatusLabelState extends State<_WalkStatusLabel> {
 /// up in app.dart's MaterialApp.builder - multiplying the fontSize by
 /// appScaleOf too would scale it a second time.
 class _WalksSectionLabel extends StatelessWidget {
-  const _WalksSectionLabel(this.text, {this.icon});
+  const _WalksSectionLabel(this.text);
 
   final String text;
-  final IconData? icon;
-
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Semantics(header: true, child: Row(children: [
-        Expanded(child: Text(text, style: AppTextStyles.title)),
-        if (icon != null) ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.secondaryStrong)),
-      ])),
+      child: Semantics(header: true, child: Text(text, style: AppTextStyles.title)),
     );
   }
 }

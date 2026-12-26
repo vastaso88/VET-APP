@@ -91,6 +91,22 @@ void main() {
         isFalse);
   });
 
+  testWidgets('title search and clear preserve the chosen radius', (tester) async {
+    await _pumpPage(tester, reference: _me);
+    await tester.tap(find.widgetWithText(ChoiceChip, '10 km'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('marketplace-search')), 'GIOCO 8');
+    await tester.pumpAndSettle();
+    expect(find.text('Gioco a 8 km'), findsOneWidget);
+    expect(find.text('Pallina vicina'), findsNothing);
+    expect(find.text('Gioco a 40 km'), findsNothing);
+    await tester.tap(find.byTooltip('Azzera la ricerca'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pallina vicina'), findsOneWidget);
+    expect(find.text('Gioco a 40 km'), findsNothing);
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '10 km')).selected, isTrue);
+  });
+
   testWidgets('the distance filter narrows and widens the list', (tester) async {
     await _pumpPage(tester, reference: _me);
 
@@ -256,6 +272,7 @@ void main() {
 
     expect(find.text('Pallina vicina'), findsNothing);
     expect(find.text('Gioco lontano'), findsNothing);
+    expect(find.byKey(const ValueKey('marketplace-search')), findsNothing);
     expect(find.textContaining('Imposta la tua posizione'), findsOneWidget);
     // Nothing to measure from: the distances are not there, rather than pale.
     expect(find.widgetWithText(ChoiceChip, '10 km'), findsNothing);
