@@ -4270,6 +4270,11 @@
     }
   },
   "remindersDoneTooltip": "Segna come fatto",
+  "remindersCalendarWeek": "Settimana",
+  "remindersCalendarMonth": "Mese",
+  "remindersPreviousWeek": "Settimana precedente",
+  "remindersNextWeek": "Settimana successiva",
+  "remindersUpcomingDays": "Prossimi giorni",
   "remindersPreviousMonth": "Mese precedente",
   "remindersNextMonth": "Mese successivo",
   "remindersDayActivities": "{count, plural, =1{1 promemoria} other{{count} promemoria}}",

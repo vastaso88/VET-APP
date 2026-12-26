@@ -1036,10 +1036,14 @@ void main(){
         // The Canvas reference is the calendar, not the default list.
         await _tap(tester, find.text('Calendario').first);
         await tester.pump(const Duration(milliseconds: 300));
+        if (prefix == 'light') await _tap(tester, find.text('Settimana')); // roberto-only
         final day = find.text('22');
         if (day.evaluate().length == 1) {
           await _tap(tester, day);
         }
+        // Ensure the header is shown after selecting a day lower in the scroll view.
+        await tester.drag(find.byType(Scrollable).first,const Offset(0,700));
+        await tester.pump(const Duration(milliseconds: 300));
       }
       if (id == 'reminder' || id == 'brush') {
         expect(find.byType(ReminderDetailPage), findsOneWidget);

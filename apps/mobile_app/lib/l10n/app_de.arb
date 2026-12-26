@@ -4270,6 +4270,11 @@
     }
   },
   "remindersDoneTooltip": "Als erledigt markieren",
+  "remindersCalendarWeek": "Woche",
+  "remindersCalendarMonth": "Monat",
+  "remindersPreviousWeek": "Vorherige Woche",
+  "remindersNextWeek": "Nächste Woche",
+  "remindersUpcomingDays": "Nächste Tage",
   "remindersPreviousMonth": "Vorheriger Monat",
   "remindersNextMonth": "Nächster Monat",
   "remindersDayActivities": "{count, plural, =1{1 Erinnerung} other{{count} Erinnerungen}}",
