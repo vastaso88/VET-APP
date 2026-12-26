@@ -8,6 +8,13 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/shared/config/app_runtime_config_loader.dart';
+import 'package:vet_app_mobile/features/auth/data/auth_repository_factory.dart';
+import 'package:vet_app_mobile/shared/auth/auth_credentials.dart';
+import 'package:vet_app_mobile/features/billing/data/billing_demo_store.dart';
+import 'package:vet_app_mobile/features/billing/domain/subscription_status.dart';
+import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
+import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/app/shell/shell_bottom_bar.dart';
 import 'package:vet_app_mobile/design_system/app_text_scaler.dart';
 import 'package:vet_app_mobile/design_system/atoms/animal_figure.dart';
@@ -151,6 +158,24 @@ class _Reminders extends RemindersRepository {
   }
 }
 
+class _VisualTravelCards implements TravelCardsRepository {
+  @override
+  Future<List<TravelCard>> fetchAll() async => [
+    TravelCard(
+      id: 'canvas-demo-travel',
+      country: 'EU',
+      species: TravelSpecies.cat,
+      title: 'Scheda dimostrativa',
+      checkedOn: DateTime(2026, 12, 22),
+      officialUrl: '',
+      visibility: TravelCardVisibility.fresh,
+      blocks: const [TravelBlock(kind: 'documenti', sentences: [
+        TravelSentence(text: 'Dati sintetici per verifica grafica, non regole di viaggio.')
+      ])],
+    ),
+  ];
+}
+
 class _NoTravelCards implements TravelCardsRepository {
   @override
   Future<List<TravelCard>> fetchAll() async => const [];
@@ -282,10 +307,27 @@ void main() {
               ..addFont(Future.value(bytes.buffer.asByteData(bytes.offsetInBytes, bytes.lengthInBytes))))
             .load();
       });
-      final milo = _pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'2023');
-      final nina = _pet('nina','Nina',species:'Cane',birthDateLabel:'2021');
+      // Same offline demo account lifecycle as the secondary harness. Do not
+      // access a real account or persist any identity/location to the backend.
+      expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials, isFalse);
+      final auth = const AuthRepositoryFactory().create();
+      await tester.runAsync(() => auth.signInWithPassword(const AuthEmailPasswordCredentials(
+        email: 'demo@vetapp.local', password: 'VETAPP'), rememberMe: false).timeout(const Duration(seconds: 15)));
+      expect(auth.currentContext.user?.id, 'user_demo');
+      addTearDown(() async { await auth.signOut().timeout(const Duration(seconds: 15)); });
+      BillingDemoStore.instance.applyStatus(SubscriptionStatus(
+        trialEndsAt: DateTime.now().add(const Duration(days: 7, hours: 12)),
+        plan: null, isDeveloper: false, hasAccess: true));
+      addTearDown(BillingDemoStore.instance.reset);
+      await LocationPreferenceStore.instance.update(const UserLocationPreference(
+        mode: LocationMode.homeResidence, home: Coordinates(latitude: 45.58, longitude: 9.27),
+        homeCity: 'Monza', homeLabel: 'Monza', homeCountryCode: 'IT'));
+      addTearDown(LocationPreferenceStore.instance.clear);
+      final milo = _pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'2023',identityColor:AppIdentityColors.teal);
+      final nina = _pet('nina','Nina',species:'Cane',birthDateLabel:'2021',identityColor:AppIdentityColors.green);
+      final neve = _pet('neve','Neve',isMemorial:true);
       final visualDate=DateTime(2026,12,22,12,30);
-      _seedPets([milo,nina]);
+      _seedPets([milo,nina,neve]);
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       Future<void> capture(String name, Widget page) async {
         const key = ValueKey('canvas-render');
@@ -313,19 +355,25 @@ void main() {
       }
       for (final (name, palette) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
         AppColors.use(palette);
-        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,news:_NewsRepository({'Gatto':[_story('Gatto','Giochi di caccia in casa')], 'Cane':[_story('Cane','Passeggiate nella natura')]}),reminders:_Reminders(() async=>[
+        await capture('$name-home', _home(visualFrame:true,visualDate:visualDate,news:_NewsRepository({'Gatto':[_story('Gatto','Giochi di caccia in casa',at:visualDate)], 'Cane':[_story('Cane','Passeggiate nella natura',at:visualDate.subtract(const Duration(days:1)))]}),reminders:_Reminders(() async=>[
           _reminder('m1','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true),
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
           _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
         ])));
-        await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _NoTravelCards()), visualFrame:true,visualTab:2));
+        await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _VisualTravelCards()), visualFrame:true,visualTab:2));
+        expect(find.text(appL10n.aroundWorldTitle), findsOneWidget);
+        expect(find.text('Monza'), findsOneWidget);
         await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
+        expect(find.text('Ricordi'), findsOneWidget);
         await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersRepository:_Reminders(() async=>[
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
           _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
           _reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9)),
         ])),visualFrame:true,visualTab:1));
         await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
+        expect(BillingDemoStore.instance.isOnTrial, isTrue);
+        expect(find.text('demo@vetapp.local'), findsOneWidget);
+        expect(find.textContaining('Prova · scade il'), findsOneWidget);
         await capture('$name-login', _app(const LoginPage(),visualFrame:true));
       }
       AppColors.use(AppPalette.light);
@@ -385,6 +433,28 @@ void main() {
       RemindersRepository.changes.value++;
       await _load(tester);
       expect(reminders.reads, 2);
+    });
+
+    testWidgets('Activities uses chosen home city only, never the address or stale location', (tester) async {
+      _size(tester, _tall);
+      final location = LocationPreferenceStore.instance;
+      addTearDown(location.clear);
+      await location.update(const UserLocationPreference(
+        mode: LocationMode.homeResidence,
+        home: Coordinates(latitude: 45.58, longitude: 9.27),
+        homeCity: 'Monza',
+        homeLabel: 'Via dimostrativa, Monza',
+      ));
+      await tester.pumpWidget(_app(ActivitiesPage(travelCardsRepository: _VisualTravelCards())));
+      await _load(tester);
+      expect(find.text('Monza'), findsOneWidget);
+      expect(find.textContaining('Via dimostrativa'), findsNothing);
+      expect(find.byKey(const ValueKey('canvas-activity-travel')), findsOneWidget);
+      await location.update(location.preference.copyWith(mode: LocationMode.currentPosition));
+      await _load(tester);
+      expect(find.text('Monza'), findsNothing);
+      expect(find.text(appL10n.activitiesNearbySubtitle), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('"Vicino a me" is not on Home any more; it is in Attività', (tester) async {

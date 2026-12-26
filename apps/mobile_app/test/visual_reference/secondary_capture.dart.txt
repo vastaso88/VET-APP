@@ -1328,9 +1328,11 @@ void main(){
           await tester.scrollUntilVisible(find.text(appL10n.aroundWorldCountryHint),180,scrollable:scroll,maxScrolls:30); // roberto-only
           await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
           expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
-          Navigator.of(tester.element(find.byType(BottomSheet))).pop(); // roberto-only
-          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          await tester.enterText(find.descendant(of:find.byType(BottomSheet),matching:find.byType(TextField)).first,'Francia'); // roberto-only
+          await tester.pump(const Duration(milliseconds:300)); // roberto-only
+          await _tap(tester,find.descendant(of:find.byType(BottomSheet),matching:find.widgetWithText(ListTile,'Francia')).first); // roberto-only
           expect(find.byType(BottomSheet),findsNothing); // roberto-only
+          expect(find.text('Francia'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='post') { // roberto-only
           expect(find.text(appL10n.marketplaceTakePhoto),findsOneWidget); // roberto-only

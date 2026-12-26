@@ -88,11 +88,32 @@ class HomeNewsCarousel extends StatefulWidget {
   /// Room between two cards.
   static const gap = AppSpacing.md;
 
-  /// Height of the card, so that a title of three lines and the source of two
-  /// fit at the text size in use.
-  static double heightOf(BuildContext context) {
+  /// Fit the actual title, category and source of every story; short cards
+  /// don't need the space for three maximum-length lines of every field.
+  static double heightOf(BuildContext context, List<PetNewsItem> items, double width) {
     final text = MediaQuery.textScalerOf(context);
-    return math.max(118.0, 28 + text.scale(17) * 1.25 * 3 + text.scale(14) * 1.35 * 3);
+    final textWidth = math.max(1.0, width - 28 - 8 - 65);
+    double measure(String value, TextStyle style, int lines) {
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: text,
+        maxLines: lines,
+        ellipsis: '…',
+      )..layout(maxWidth: textWidth);
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+    var height = 112.0;
+    for (final item in items) {
+      final source = newsSourceLine(item);
+      final content = measure(item.title, AppTextStyles.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700), 3) +
+          measure(petNewsCategoryLabel(context, item.species), AppTextStyles.caption, 1) +
+          (source.isEmpty ? 0.0 : measure(source, AppTextStyles.bodySmall, 2));
+      height = math.max(height, 32 + content);
+    }
+    return height;
   }
 
   @override
@@ -127,7 +148,6 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
   @override
   Widget build(BuildContext context) {
     final items = widget.items;
-    final height = HomeNewsCarousel.heightOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -136,8 +156,9 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
             final available = constraints.maxWidth;
             final card = math.min(HomeNewsCarousel.cardWidth, available * 0.92);
             final fraction = ((card + HomeNewsCarousel.gap) / available).clamp(0.05, 1.0);
+            final actualCardWidth = available * fraction - HomeNewsCarousel.gap;
             return SizedBox(
-              height: height,
+              height: HomeNewsCarousel.heightOf(context, items, actualCardWidth),
               child: NotificationListener<ScrollUpdateNotification>(
                 // The dot of the card at the start; at the end of the row (on a
                 // wide page several cards fit) the last one, so it can light too.
@@ -155,7 +176,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
                   key: const ValueKey('home-news-cards'),
                   controller: _controllerFor(fraction),
                   padEnds: false,
-                  clipBehavior: Clip.none,
+                  clipBehavior: Clip.hardEdge,
                   itemCount: items.length,
                   itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: HomeNewsCarousel.gap),
