@@ -11,6 +11,7 @@ import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/center_pin_map_picker.dart';
 import '../../../nearby_places/data/reverse_geocoder.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// Pick a point by panning the map under a fixed pin — same interaction as
 /// "Segnala un luogo mancante" (report_missing_place_page.dart). Only one
@@ -119,21 +120,25 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
 
   Widget _searchPanel(BuildContext context) {
     final t = context.l10n;
-    final city = TextField(
+    final city = AppField(
+      label: t.settingsHomeAddressCity,
+      child: TextField(
       key: const ValueKey('location-city-search'),
       controller: _city,
       enabled: !_searching && !_confirming,
       textInputAction: TextInputAction.search,
       onSubmitted: (_) => _searchCity(),
-      decoration: InputDecoration(labelText: t.settingsHomeAddressCity),
+      ),
     );
-    final country = TextField(
+    final country = AppField(
+      label: t.settingsHomeAddressCountry,
+      child: TextField(
       key: const ValueKey('location-country-search'),
       controller: _country,
       enabled: !_searching && !_confirming,
       textInputAction: TextInputAction.search,
       onSubmitted: (_) => _searchCity(),
-      decoration: InputDecoration(labelText: t.settingsHomeAddressCountry),
+      ),
     );
     final matched = _matched;
     return Padding(

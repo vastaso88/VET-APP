@@ -668,6 +668,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     const SizedBox(height: 18),
                     Text(context.l10n.settingsSectionPhotosVideos, style: AppTextStyles.heading),
                     _ToggleRow(
+                       key: const ValueKey('settings-alerts-gallery'),
                       icon: Icons.photo_library_outlined,
                       iconColor: AppColors.secondaryStrong,
                       title: context.l10n.settingsGallerySaveTitle,
@@ -694,9 +695,9 @@ class _SettingsPageState extends State<SettingsPage> {
                       selected: layout.illustratedHome,
                       onSelected:(value)=>_updateLayout(layout.copyWith(illustratedHome:value)),
                     ),
-                    const SizedBox(height:12),
+                    const SizedBox(height:6),
                     Text(context.l10n.remindersViewCalendar, style: AppTextStyles.heading),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     _OptionsRow<int>(
                       title: context.l10n.settingsLayoutWeeksTitle,
                       options: [for (var week = 1; week <= 4; week++) (value: week, label: '$week')],
@@ -712,7 +713,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       selected: layout.weekStartDay,
                       onSelected: (day) => _updateLayout(layout.copyWith(weekStartDay: day)),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 6),
                     _OptionsRow<ChatTextSize>(
                       heading: true,
                       title: context.l10n.settingsLayoutChatTextSizeTitle,
@@ -724,7 +725,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       preview: Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: AppColors.primarySoft,
                             borderRadius: const BorderRadiusDirectional.only(
@@ -738,7 +739,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 6),
                     ListenableBuilder(
                       listenable: UnitSettingsStore.instance,
                       builder: (context, _) => _OptionsRow<UnitSystem>(
@@ -754,8 +755,8 @@ class _SettingsPageState extends State<SettingsPage> {
                             style: AppTextStyles.bodySmall),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(onPressed: () => _toggleSection('layout'),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(key: const ValueKey('settings-layout-save'), onPressed: () => _toggleSection('layout'),
                       icon: const Icon(Icons.check_rounded), label: Text(context.l10n.commonSave)),
                   ],
                 ),
@@ -860,12 +861,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   expanded: _openSection == 'assistenza',
                   onToggle: _toggleSection,
                   title: context.l10n.canvasHelp,
+                  detailTitle: context.l10n.settingsSectionSupport,
                   children: [
                     Center(child: Column(children: [
                       const SizedBox(height: 18),
                       const QuokkaHeadRound(size: 82),
                       const SizedBox(height: 14),
                       Text(context.l10n.appTitle, style: AppTextStyles.display.copyWith(fontSize: 33)),
+                      const SizedBox(height: 4),
+                      Text(context.l10n.canvasHelp, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
                       const SizedBox(height: 20),
                     ])),
                     _Row(
@@ -1172,6 +1176,7 @@ class _Row extends StatelessWidget {
 
 class _ToggleRow extends StatelessWidget {
   const _ToggleRow({
+    super.key,
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -1189,7 +1194,7 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return MergeSemantics(child: Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -1214,7 +1219,7 @@ class _ToggleRow extends StatelessWidget {
           Switch(value: value, onChanged: onChanged),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -1325,10 +1330,10 @@ class _OptionsRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: const EdgeInsets.symmetric(vertical: 4),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title, style: heading ? AppTextStyles.heading : AppTextStyles.bodySmall),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       Wrap(spacing: 6, runSpacing: 4, children: [
         for (final option in options)
           _ChoicePill(label: option.label, selected: option.value == selected,

@@ -22,6 +22,7 @@ class CollapsibleSection extends StatefulWidget {
     required this.expanded,
     required this.onToggle,
     this.subtitle,
+    this.detailTitle,
     this.detail = false,
   });
 
@@ -29,6 +30,8 @@ class CollapsibleSection extends StatefulWidget {
   final String sectionId;
   final String title;
   final String? subtitle;
+  /// Optional shorter heading for the opened detail, distinct from the menu label.
+  final String? detailTitle;
   final bool detail;
   final List<Widget> children;
   final bool expanded;
@@ -75,7 +78,7 @@ class _CollapsibleSectionState extends State<CollapsibleSection> {
       return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PageHeader(title: widget.title, showBack: true, onBack: () => widget.onToggle(widget.sectionId), padding: EdgeInsets.zero),
+        PageHeader(title: widget.detailTitle ?? widget.title, showBack: true, onBack: () => widget.onToggle(widget.sectionId), padding: EdgeInsets.zero),
         const SizedBox(height: 16),
         ...widget.children,
       ],

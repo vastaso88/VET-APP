@@ -26,6 +26,7 @@ class HomeNowCard extends StatelessWidget {
     required this.onDone,
     this.beforeReminder,
     this.showPetIdentity=true,
+    this.familyOverview=false,
     this.onOpenCalendar,
   });
 
@@ -37,6 +38,7 @@ class HomeNowCard extends StatelessWidget {
   final VoidCallback onDone;
   final Widget? beforeReminder;
   final bool showPetIdentity;
+  final bool familyOverview;
   final VoidCallback? onOpenCalendar;
 
   /// Side of the animal's picture.
@@ -63,10 +65,11 @@ class HomeNowCard extends StatelessWidget {
           listenable: LayoutSettingsStore.instance,
           builder: (context, _) {
             final illustrated = LayoutSettingsStore.instance.settings.illustratedHome;
+            final compactFamily = familyOverview && !illustrated;
             return Container(
               key: ValueKey(illustrated ? 'home-progress-illustrated' : 'home-progress-essential'),
-          decoration:BoxDecoration(color:AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
-          padding:const EdgeInsets.fromLTRB(12,4,4,4),
+          decoration:BoxDecoration(color:compactFamily ? AppColors.backgroundDeep : AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
+          padding:compactFamily ? const EdgeInsets.all(12) : const EdgeInsets.fromLTRB(12,4,4,4),
           child:Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[Row(children:[
             HomeTodayProgressRing(done:doneToday,total:totalToday,colour:AppColors.primary),
             const SizedBox(width:12),
@@ -75,7 +78,14 @@ class HomeNowCard extends StatelessWidget {
               const SizedBox(height:3),
               Text(l10n.canvasTasksLeft(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
             ])),
-            if (!illustrated) SizedBox(width:104,height:100,child:Stack(alignment:Alignment.center,children:[
+            if (compactFamily && onOpenCalendar != null)
+              IconButton(
+                key: const ValueKey('home-family-progress-calendar'),
+                onPressed: onOpenCalendar,
+                tooltip: l10n.remindersViewCalendar,
+                icon: Icon(Icons.calendar_month_outlined, color: AppColors.primary),
+              )
+            else if (!illustrated && !compactFamily) SizedBox(width:104,height:100,child:Stack(alignment:Alignment.center,children:[
               Positioned(right:4,bottom:3,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:90,showBackground:false)),
               Positioned(bottom:0,right:0,child:CanvasArtwork(CanvasArt.ball,size:38)),
             ])),

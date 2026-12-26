@@ -448,6 +448,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
         ),
         const SizedBox(height: AppSpacing.md),
         if (_species != null) OutlinedButton.icon(
+          key: const ValueKey('pet-form-portrait'),
           icon:const Icon(Icons.pets),
           label:Text(context.l10n.canvasPortraitTitle),
           onPressed:() async {
@@ -899,20 +900,30 @@ class _PetProfileFormState extends State<PetProfileForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The profile identity fields lead the edit page. Keep all existing
+            // species-dependent fields in the same form and never persist
+            // draft changes until the explicit save.
+            if (widget.initialPet == null) ...[
+              Text(widget.title, style: AppTextStyles.heading),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            _fields([
+              _speciesDropdown(),
+              _profileTypeField(),
+              _nameField(),
+              _breedOrStockField(),
+              _birthDateField(),
+              _sexField(),
+              _photoField(),
+            ]),
+            const SizedBox(height: AppSpacing.lg),
             PetSection(
-              title: widget.title,
+              flat: true,
+              title: context.l10n.petsWizardStep3Title,
               children: [
-                _photoField(),
-                const SizedBox(height: AppSpacing.lg),
                 _fields([
-                  _nameField(),
-                  _speciesDropdown(),
-                  _profileTypeField(),
-                  _breedOrStockField(),
                   _dogSizeField(),
                   _habitatField(),
-                  _birthDateField(),
-                  _sexField(),
                   _sterilizedField(),
                   _weightField(),
                   _bodyConditionField(),
@@ -927,6 +938,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
+                key: const ValueKey('pet-form-save'),
                 onPressed: _submitting ? null : _submit,
                 icon: _submitting
                     ? PetLoader.small(color: AppColors.onPrimary)
@@ -979,6 +991,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
               PetStepDots(current: _step, total: _kWizardSteps),
               const SizedBox(height: AppSpacing.md),
               PetSection(
+                flat: true,
                 title: titles[_step],
                 subtitle: subtitles[_step],
                 children: [_stepFields(_step)],
