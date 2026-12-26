@@ -26,19 +26,19 @@ void main() {
   });
   tearDown(LanguageStore.instance.resetForTest);
 
-  testWidgets('settings header shows flag and language even when collapsed',
+  testWidgets('settings header shows native language even when collapsed',
       (tester) async {
     await tester.pumpWidget(_app(Scaffold(
       body: LanguageSettingsSection(expanded: false, onToggle: (_) {}),
     )));
     await tester.pumpAndSettle();
-    expect(find.text('🇮🇹 LINGUA · ITALIANO'), findsOneWidget);
+    expect(find.text('LINGUA · ITALIANO'), findsOneWidget);
     await LanguageStore.instance.choose(languageVariantById('es')!);
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(LanguageSettingsSection));
     expect(
         find.text(
-            '🇪🇸 ${context.l10n.languageSectionTitle.toUpperCase()} · ESPAÑOL'),
+            '${context.l10n.languageSectionTitle.toUpperCase()} · ESPAÑOL'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -84,17 +84,16 @@ void main() {
         expect(
             find.descendant(
                 of: find.byType(LanguageSelector),
-                matching: find.text(LanguageStore.instance.variant.flag)),
+                matching: find.byIcon(Icons.public_rounded)),
             findsOneWidget);
+        final current = LanguageStore.instance.variant;
+        expect(find.text('${current.nativeName.split(' (').first} · ${current.countryCode}'), findsWidgets);
         await tester.tap(find.byType(LanguageSelector));
         await tester.pumpAndSettle();
         expect(find.text('Italiano'), findsWidgets);
         expect(find.text('English'), findsWidgets);
         expect(find.text('Español'), findsWidgets);
-        expect(find.text('🇮🇹'), findsWidgets);
-        expect(find.text(LanguageStore.instance.variantForLanguage('en').flag),
-            findsWidgets);
-        expect(find.text('🇪🇸'), findsWidgets);
+        expect(find.byIcon(Icons.public_rounded), findsWidgets);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });

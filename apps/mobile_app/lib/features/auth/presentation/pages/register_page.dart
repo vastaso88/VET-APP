@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 
@@ -308,6 +309,7 @@ class _RegisterPageState extends State<RegisterPage> {
       return AuthScreenScaffold(
         compactForm: true,
         title: context.l10n.ageStepTitle,
+        headerArtwork: const CanvasArtwork(CanvasArt.calendar, size: 90),
         subtitle: context.l10n.ageStepBody,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -38,7 +38,7 @@ class LanguageSettingsSection extends StatelessWidget {
           expanded: expanded,
           detail: detail,
           onToggle: onToggle,
-          title: detail ? l10n.languageSectionTitle : '${store.variant.flag} ${l10n.languageSectionTitle} · ${store.variant.nativeName.split(' (').first}',
+          title: detail ? l10n.languageSectionTitle : '${l10n.languageSectionTitle} · ${store.variant.nativeName}',
           subtitle: detail ? store.variant.nativeName.split(' (').first : null,
           children: [
             const Align(

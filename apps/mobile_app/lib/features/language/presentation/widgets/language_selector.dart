@@ -59,8 +59,7 @@ class LanguageSelector extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(store.variantForLanguage(code).flag,
-                      style: const TextStyle(fontSize: 24)),
+                  Icon(Icons.public_rounded, color: AppColors.primary),
                   const SizedBox(width: 12),
                   Text(store
                       .variantForLanguage(code)
@@ -83,12 +82,11 @@ class LanguageSelector extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                child: Text(store.variant.flag,
-                    style: const TextStyle(fontSize: 24)),
+                child: Icon(Icons.public_rounded, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(store.variant.nativeName.split(' (').first,
+                child: Text(store.variant.nativeName.split(' (').first + (store.variant.countryCode == null ? '' : ' · ${store.variant.countryCode}'),
                     maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
               const Icon(Icons.arrow_drop_down_rounded),

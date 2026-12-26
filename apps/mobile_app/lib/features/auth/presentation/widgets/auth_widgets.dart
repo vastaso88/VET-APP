@@ -30,6 +30,7 @@ class AuthScreenScaffold extends StatelessWidget {
     this.allowBack = true,
     this.pageTitle,
     this.compactForm = false,
+    this.headerArtwork,
   });
 
   final String title;
@@ -38,6 +39,7 @@ class AuthScreenScaffold extends StatelessWidget {
   final bool allowBack;
   final String? pageTitle;
   final bool compactForm;
+  final Widget? headerArtwork;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,10 @@ class AuthScreenScaffold extends StatelessWidget {
                           if (allowBack && Navigator.of(context).canPop()) IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
                           Expanded(child: Text(pageTitle ?? title, style: AppTextStyles.display.copyWith(fontSize: 33))),
                         ]),
+                        if (headerArtwork != null && viewport.maxHeight >= 580 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Center(child: headerArtwork!),
+                        ],
                         if (subtitle.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Text(subtitle, style: AppTextStyles.bodySmall),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../data/language_store.dart';
@@ -52,7 +53,7 @@ class LanguagePickerPage extends StatelessWidget {
   }
 }
 
-/// A flag + name row, shared by the first-run page and the Settings section.
+/// A readable country-code + language row, shared by the first-run page and the Settings section.
 class LanguageVariantTile extends StatelessWidget {
   const LanguageVariantTile({
     super.key,
@@ -76,13 +77,18 @@ class LanguageVariantTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Row(
               children: [
-                Text(variant.flag, style: const TextStyle(fontSize: 28)),
+                ExcludeSemantics(child: Container(
+                  width: 44, height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(variant.countryCode ?? variant.languageCode.toUpperCase(), style: AppTextStyles.bodySmall.copyWith(color: AppColors.text, fontWeight: FontWeight.w700))),
+                )),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
