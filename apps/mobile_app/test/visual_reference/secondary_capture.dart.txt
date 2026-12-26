@@ -1352,7 +1352,9 @@ void main(){
           expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='conditions') { // roberto-only
-          await _tap(tester,find.byKey(const ValueKey('condition-add'))); // roberto-only
+          final add=find.byKey(const ValueKey('condition-add')); // roberto-only
+          await tester.scrollUntilVisible(add,180,scrollable:find.descendant(of:find.byType(PetConditionsPage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          await _tap(tester,add); // roberto-only
           expect(find.byType(PetConditionFormPage),findsOneWidget); // roberto-only
           expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
         } // roberto-only
