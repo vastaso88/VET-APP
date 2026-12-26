@@ -5413,6 +5413,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Get a file with all the data of your account: profile, pets, medical record, chats, reminders, walks, consents and listings. It includes links to your files (photos, attachments), valid for 15 minutes.';
 
   @override
+  String get accountExportOverview => 'Receive a copy of your account data.';
+
+  @override
+  String get accountExportFileLinks => 'Links to photos and attachments are valid for 15 minutes.';
+
+  @override
   String get accountExportSensitive =>
       'The file may contain sensitive data about you and your pets: keep it safe and don\'t share it.';
 

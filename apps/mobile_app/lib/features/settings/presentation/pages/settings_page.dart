@@ -901,6 +901,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       onTap: _openDataSources,
                     ),
                     _Row(
+                         key: const ValueKey('settings-help-sources'),
                         icon: Icons.description_outlined,
                         iconColor: AppColors.primary,
                         title: context.l10n.settingsSourcesLicencesTitle,
@@ -1088,6 +1089,7 @@ class _IconBadge extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({
+    super.key,
     this.leading,
     this.icon,
     this.iconColor,

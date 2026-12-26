@@ -11978,6 +11978,24 @@
       "fr": "18f4bfb1d2a5eef45b00886d3825a1d0ea40023f1d543725782747b484e640ee"
     }
   },
+  "ui:accountExportOverview": {
+    "source": "26fb617bce560ef9de401da50bd6951c25bcaf9b9acc0879af2c4cf7f9eb8071",
+    "targets": {
+      "en": "262be7a99cf428b83a1ed6dfea04be6cce6b13acc2528aad7575633ec9f6820e",
+      "es": "2295d9caefb89f50d7b08265d5c7ad28b86e644084275ce345106692e1f65eab",
+      "de": "d6d528617d22d73d7c4b00a3fd8cc6ed6a5a10aa334bfaea312a801ab75ee9d3",
+      "fr": "07e14cb18a538f77b163ec7f2905c162f1b14a2d6b9bf0386d55cb754e113a26"
+    }
+  },
+  "ui:accountExportFileLinks": {
+    "source": "5888922c027ca8091057dd05a39da2f60f91f944230c039888f76658519abab4",
+    "targets": {
+      "en": "ae70543ab142d01c52dde46b594239ffade2ef763c34f450343bd28c71109f15",
+      "es": "c289ea373aa5fb4ed7d0724dc6aa430008752a8e7c5010cf7eaa9ac0fc0ead64",
+      "de": "602878dd176c94877b1096f2c33dbf94469d52fd6ec900996fbda70daae76c17",
+      "fr": "24b3a7f50e5dc4bd9ce3bca6674c909b30f3f1dbc1ce7296dcdb14b075e954ca"
+    }
+  },
   "ui:accountExportSensitive": {
     "source": "ebac298a79eced87058f4b758fd702e01290c03ad8cf50693e433e8e00839471",
     "targets": {

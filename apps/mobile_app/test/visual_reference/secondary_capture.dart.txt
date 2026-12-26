@@ -798,7 +798,7 @@ void main(){
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
     'memories', 'gallery', 'folders', 'walks', 'near', 'report', 'timeline', 'legal',
     'choosemem', 'move', 'movecheck', 'memorial',
-    'account', 'email', 'password', 'delete', 'export', 'billing',
+    'account', 'email', 'password', 'delete', 'export', 'restore', 'billing',
     'market', 'listing', 'outing', 'dogmonitor', 'badge', 'event', 'chats', 'dog', 'habitat', 'empty', 'newpet', 'editpet', 'newchat', 'chat', 'ninachat', 'firstpet', 'permission',
     'layout', 'alerts', 'location', 'pickloc', 'privacy', 'help', 'country', 'marketinfo', 'sources', 'notice', 'conditions', 'condition', 'upload', 'control', 'travelinfo', 'language', 'birth', 'closed', 'welcome', 'login', 'choices', 'terms', 'submit', 'travel', 'post', 'rules', 'data',
   };
@@ -871,7 +871,7 @@ void main(){
         });
         addTearDown(PetPhotoRepository.resetMemoryForTests);
       }
-      const accountQaIds = ['account','email','password','delete','export','billing','layout','alerts','location','privacy','help'];
+      const accountQaIds = ['account','email','password','delete','export','restore','billing','layout','alerts','location','privacy','help'];
       if(id=='trial' || id=='empty' || accountQaIds.contains(id)) {
         expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
         final auth=const AuthRepositoryFactory().create();
@@ -1379,6 +1379,59 @@ void main(){
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
         } // roberto-only
+        if(id=='account') { // roberto-only
+          final password=find.byKey(const ValueKey('profile-change-password')); // roberto-only
+          await tester.scrollUntilVisible(password.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:40); // roberto-only
+          await _tap(tester,password); // roberto-only
+          expect(find.byType(ChangePasswordPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ChangePasswordPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(find.byType(ProfileEditPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='email') { // roberto-only
+          final field=find.byType(TextFormField); // roberto-only
+          await tester.enterText(field,'invalid'); // roberto-only
+          final submit=find.byKey(const ValueKey('change-email-submit')); // roberto-only
+          await tester.scrollUntilVisible(submit.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await _tap(tester,submit); // roberto-only
+          expect(find.text(appL10n.authEmailInvalid),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='password') { // roberto-only
+          final submit=find.byKey(const ValueKey('change-password-submit')); // roberto-only
+          await tester.scrollUntilVisible(submit.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await _tap(tester,submit); // roberto-only
+          expect(find.text(appL10n.accountPasswordCurrentRequired),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='delete') { // roberto-only
+          final export=find.byKey(const ValueKey('delete-export-first')); // roberto-only
+          await tester.scrollUntilVisible(export.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await _tap(tester,export); // roberto-only
+          expect(find.byType(ExportDataPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ExportDataPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          final confirm=find.byKey(const ValueKey('delete-account-confirm')); // roberto-only
+          await tester.scrollUntilVisible(confirm.hitTestable(),160,scrollable:find.byType(Scrollable).first,maxScrolls:40); // roberto-only
+          expect(tester.widget<FilledButton>(confirm).onPressed,isNull); // roberto-only
+          expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,isFalse); // roberto-only
+        } // roberto-only
+        if(id=='export') { // roberto-only
+          final action=find.byKey(const ValueKey('export-data-button')); // roberto-only
+          await tester.scrollUntilVisible(action.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(action.hitTestable(),findsOneWidget); // roberto-only
+          // No account data request in visual QA. // roberto-only
+        } // roberto-only
+        if(id=='restore') { // roberto-only
+          final restore=find.byKey(const ValueKey('restore-account-button')); // roberto-only
+          await tester.scrollUntilVisible(restore.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(restore.hitTestable(),findsOneWidget); // roberto-only
+          final delete=find.byKey(const ValueKey('restore-delete-now')); // roberto-only
+          await tester.scrollUntilVisible(delete.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,delete); // roberto-only
+          expect(find.byType(AlertDialog),findsOneWidget); // roberto-only
+          await _tap(tester,find.widgetWithText(TextButton,appL10n.commonCancel)); // roberto-only
+          expect(find.byType(AlertDialog),findsNothing); // roberto-only
+          expect(find.byType(RestoreAccountPage),findsOneWidget); // roberto-only
+        } // roberto-only
         if(id=='layout') { // roberto-only
           final save=find.byKey(const ValueKey('settings-layout-save')); // roberto-only
           await tester.scrollUntilVisible(save.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
@@ -1394,8 +1447,8 @@ void main(){
           expect(GallerySaveSettingsStore.instance.enabled,isFalse); // roberto-only
         } // roberto-only
         if(id=='help') { // roberto-only
-          final sources=find.text(appL10n.settingsSourcesLicencesTitle).hitTestable(); // roberto-only
-          await tester.scrollUntilVisible(sources,150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          final sources=find.byKey(const ValueKey('settings-help-sources')); // roberto-only
+          await tester.scrollUntilVisible(sources.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           await _tap(tester,sources.first); // roberto-only
           expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
           Navigator.of(tester.element(find.byType(SourcesLicencesPage))).pop(); // roberto-only

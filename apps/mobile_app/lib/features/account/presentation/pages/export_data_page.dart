@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -285,8 +286,30 @@ class _ExportDataPageState extends State<ExportDataPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_step == _Step.idle || _step == _Step.fetching) ...[
+            const SizedBox(height: AppSpacing.md),
+            const Center(child: CanvasArtwork(CanvasArt.condition, size: 82)),
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.accountExportReadmeTitle, style: AppTextStyles.display.copyWith(fontSize: 28), textAlign: TextAlign.center),
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.accountExportOverview, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
+            const SizedBox(height: AppSpacing.lg),
+            _scopeRow(Icons.person_outline_rounded, [
+              l10n.accountExportReadmeSectionAccount, l10n.accountExportReadmeSectionPets,
+              l10n.accountExportReadmeConsents, l10n.accountExportReadmeSubscription,
+            ]),
+            _scopeRow(Icons.chat_bubble_outline_rounded, [l10n.accountExportReadmeChat]),
+            _scopeRow(Icons.description_outlined, [
+              l10n.accountExportReadmeClinicalRecord, l10n.accountExportReadmeReminders,
+              l10n.accountExportReadmeWalks, l10n.accountExportReadmeMedia, l10n.accountExportReadmeAttachments,
+            ]),
+            _scopeRow(Icons.place_outlined, [
+              l10n.accountExportReadmeLocation, l10n.accountExportReadmeMarketplace, l10n.accountExportReadmeOther,
+            ]),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           Container(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: AppColors.secondarySoft,
               borderRadius: BorderRadius.circular(AppRadii.large),
@@ -294,18 +317,13 @@ class _ExportDataPageState extends State<ExportDataPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.download_rounded, color: AppColors.secondaryStrong),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l10n.accountExportIntro, style: AppTextStyles.bodySmall),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.accountExportSensitive,
-                  style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700),
-                ),
+                Text(l10n.accountExportFileLinks, style: AppTextStyles.bodySmall),
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.accountExportSensitive, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           if (_step == _Step.idle || _step == _Step.fetching)
             FilledButton(
               key: const ValueKey('export-data-button'),
@@ -379,6 +397,20 @@ class _ExportDataPageState extends State<ExportDataPage> {
       ),
     );
   }
+
+  Widget _scopeRow(IconData icon, List<String> labels) => Container(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+    child: Row(children: [
+      ExcludeSemantics(child: Container(
+        width: 44, height: 44,
+        decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(14)),
+        child: Icon(icon, color: AppColors.primary),
+      )),
+      const SizedBox(width: AppSpacing.md),
+      Expanded(child: Text(labels.join(' · '), style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600))),
+    ]),
+  );
 
   Widget _busyLabel(String text) => Row(
         mainAxisAlignment: MainAxisAlignment.center,

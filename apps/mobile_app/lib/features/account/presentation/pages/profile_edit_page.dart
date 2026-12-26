@@ -20,6 +20,8 @@ import '../../data/profile_photo_repository.dart';
 import '../widgets/account_page_scaffold.dart';
 import '../widgets/profile_avatar.dart';
 import 'change_email_page.dart';
+import 'change_password_page.dart';
+import 'export_data_page.dart';
 
 /// "Il tuo profilo": name, surname, optional phone and photo. Stored in the
 /// sign-in account's own metadata (no separate profile table): the data is
@@ -165,33 +167,6 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: ProfileAvatar(
-                letter: letter,
-                avatarPath: _removePhoto ? null : _avatarPath,
-                previewBytes: _pickedPhoto,
-                size: 96,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              alignment: WrapAlignment.center,
-              children: [
-                TextButton.icon(
-                  onPressed: _saving ? null : _pickPhoto,
-                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                  label: Text(
-                    hasPhoto ? l10n.accountProfilePhotoChange : l10n.accountProfilePhotoAdd,
-                  ),
-                ),
-                if (hasPhoto)
-                  TextButton(
-                    onPressed: _saving ? null : _clearPhoto,
-                    child: Text(l10n.accountProfilePhotoRemove),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
             AuthInputField(
               controller: _firstName,
               label: l10n.accountProfileFirstName,
@@ -215,31 +190,58 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
               label: l10n.accountProfilePhone,
               helperText: l10n.authPhoneHelp,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            Text(l10n.accountProfileEmailLabel, style: AppTextStyles.caption),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.md),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    user?.email ?? '',
-                    style: AppTextStyles.body.copyWith(color: AppColors.text),
-                  ),
+                ProfileAvatar(
+                  letter: letter,
+                  avatarPath: _removePhoto ? null : _avatarPath,
+                  previewBytes: _pickedPhoto,
+                  size: 64,
                 ),
-                TextButton(
-                  onPressed: _saving
-                      ? null
-                      : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => const ChangeEmailPage()),
-                          ),
-                  child: Text(l10n.accountProfileEmailChange),
-                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(child: Wrap(
+                  children: [
+                    TextButton.icon(
+                      onPressed: _saving ? null : _pickPhoto,
+                      icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                      label: Text(hasPhoto ? l10n.accountProfilePhotoChange : l10n.accountProfilePhotoAdd),
+                    ),
+                    if (hasPhoto) TextButton(
+                      onPressed: _saving ? null : _clearPhoto,
+                      child: Text(l10n.accountProfilePhotoRemove),
+                    ),
+                  ],
+                )),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
             FilledButton(
+              key: const ValueKey('profile-save'),
               onPressed: _saving ? null : () => unawaited(_save()),
               child: _saving ? const PetLoader.small() : Text(l10n.commonSave),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.settingsSectionAccount, style: AppTextStyles.heading),
+            _accountRow(
+              icon: Icons.mail_outline_rounded,
+              title: l10n.accountEmailTitle,
+              subtitle: user?.email,
+              page: const ChangeEmailPage(),
+              key: const ValueKey('profile-change-email'),
+            ),
+            _accountRow(
+              icon: Icons.lock_outline,
+              title: l10n.accountPasswordTitle,
+              page: const ChangePasswordPage(),
+              key: const ValueKey('profile-change-password'),
+            ),
+            _accountRow(
+              icon: Icons.download_outlined,
+              title: l10n.accountExportTitle,
+              page: const ExportDataPage(),
+              key: const ValueKey('profile-export'),
             ),
             const SizedBox(height: AppSpacing.xxl),
             // The optional consents, here too: same words, same decision as in Settings.
@@ -249,4 +251,27 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       ),
     );
   }
+  Widget _accountRow({
+    required IconData icon,
+    required String title,
+    required Widget page,
+    required Key key,
+    String? subtitle,
+  }) => Container(
+    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+    child: ListTile(
+      key: key,
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 44, height: 44,
+        decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(14)),
+        child: Icon(icon, color: AppColors.primary),
+      ),
+      title: Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+      subtitle: subtitle == null || subtitle.isEmpty ? null : Text(subtitle, style: AppTextStyles.bodySmall),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: _saving ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)),
+    ),
+  );
+
 }

@@ -3318,6 +3318,8 @@
   "settingsAccountExportSubtitle": "Alle Ihre Daten in einer Datei",
   "accountExportTitle": "Meine Daten herunterladen",
   "accountExportIntro": "Sie erhalten eine Datei mit allen Daten Ihres Kontos: Profil, Tiere, Krankenakte, Chats, Erinnerungen, Spaziergänge, Einwilligungen und Anzeigen. Sie enthält Links zu Ihren Dateien (Fotos, Anhänge), die 15 Minuten gültig sind.",
+  "accountExportOverview": "Sie erhalten eine Datei mit den Daten Ihres Kontos.",
+  "accountExportFileLinks": "Links zu Fotos und Anhängen sind 15 Minuten gültig.",
   "accountExportSensitive": "Die Datei kann sensible Daten über Sie und Ihre Tiere enthalten: Bewahren Sie sie sorgfältig auf und geben Sie sie nicht weiter.",
   "accountExportButton": "Meine Daten herunterladen",
   "accountExportWorking": "Ihre Daten werden vorbereitet…",

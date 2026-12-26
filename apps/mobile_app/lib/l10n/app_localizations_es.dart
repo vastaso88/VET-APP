@@ -5449,6 +5449,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recibe un archivo con todos los datos de tu cuenta: perfil, animales, historial clínico, chats, recordatorios, paseos, consentimientos y anuncios. Incluye enlaces a tus archivos (fotos, adjuntos), válidos durante 15 minutos.';
 
   @override
+  String get accountExportOverview => 'Recibe una copia de los datos de tu cuenta.';
+
+  @override
+  String get accountExportFileLinks => 'Los enlaces a fotos y archivos adjuntos son válidos durante 15 minutos.';
+
+  @override
   String get accountExportSensitive =>
       'El archivo puede contener datos sensibles tuyos y de tus animales: guárdalo con cuidado y no lo compartas.';
 

@@ -136,6 +136,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             ),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
+              key: const ValueKey('change-password-submit'),
               onPressed: _saving ? null : () => unawaited(_submit()),
               child: _saving ? const PetLoader.small() : Text(l10n.accountPasswordSubmit),
             ),

@@ -9002,6 +9002,18 @@ abstract class AppLocalizations {
   /// **'Ricevi un file con tutti i dati del tuo account: profilo, animali, cartella clinica, chat, promemoria, passeggiate, consensi e annunci. Include i link ai tuoi file (foto, allegati), validi 15 minuti.'**
   String get accountExportIntro;
 
+  /// No description provided for @accountExportOverview.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevi una copia dei dati del tuo account.'**
+  String get accountExportOverview;
+
+  /// No description provided for @accountExportFileLinks.
+  ///
+  /// In it, this message translates to:
+  /// **'I link a foto e allegati sono validi 15 minuti.'**
+  String get accountExportFileLinks;
+
   /// No description provided for @accountExportSensitive.
   ///
   /// In it, this message translates to:
