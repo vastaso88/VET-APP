@@ -237,131 +237,164 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     final clinical = _category.isClinical;
     final petName = reminderPetName(reminder);
 
+    final fields = <Widget>[
+      Row(
+        children: [
+          Expanded(child: Text(l10n.remindersDoneTitle,
+              style: AppTextStyles.heading)),
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Row(
+        children: [
+          ExcludeSemantics(
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.secondarySoft,
+                borderRadius: BorderRadius.circular(AppRadii.medium),
+              ),
+              child: Icon(reminder.effectiveCategory.icon,
+                  color: AppColors.primary),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Text(
+        clinical && petName.isNotEmpty
+            ? l10n.remindersDoneRecordHint(petName)
+            : l10n.remindersDonePlainHint,
+        style: AppTextStyles.bodySmall,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      ReminderCategoryPicker(
+        offered: _offered,
+        category: _category,
+        subtype: _subtype,
+        showSubtypes: clinical,
+        onCategory: (category) => setState(() {
+          _category = category;
+          if (!category.subtypes.contains(_subtype)) _subtype = null;
+        }),
+        onSubtype: (subtype) => setState(() => _subtype = subtype),
+      ),
+      if (clinical) ...[
+        const SizedBox(height: AppSpacing.md),
+        AppField(
+          label: l10n.remindersDoneFieldTitle,
+          child: TextField(controller: _title, decoration: _decoration()),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppField(
+          label: l10n.remindersDoneFieldDate,
+          child: TypedDateField(
+            controller: _date,
+            onPick: _pickDate,
+            pickIcon: Icon(Icons.calendar_today_outlined,
+                size: 18, color: AppColors.primary),
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+            decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
+            onChanged: (_) {
+              if (_dateError != null) setState(() => _dateError = null);
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppField(
+          label: l10n.remindersDoneFieldNotes,
+          child: TextField(
+            controller: _notes,
+            minLines: 1,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: _decoration(),
+          ),
+        ),
+      ],
+    ];
+    final actions = <Widget>[
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: _confirm,
+          child: Text(clinical
+              ? l10n.remindersDoneConfirmRecord
+              : l10n.remindersDoneConfirmPlain),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Row(
+        children: [
+          Expanded(
+            child: TextButton(
+              onPressed: _postpone,
+              child: Text(l10n.remindersDonePostpone),
+            ),
+          ),
+          Expanded(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(const ReminderNotDone()),
+              child: Text(l10n.remindersDoneNotDone),
+            ),
+          ),
+        ],
+      ),
+    ];
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text(l10n.remindersDoneTitle,
-                      style: AppTextStyles.heading)),
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.secondarySoft,
-                        borderRadius: BorderRadius.circular(AppRadii.medium),
-                      ),
-                      child: Icon(reminder.effectiveCategory.icon,
-                          color: AppColors.primary),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Keep the genuine clinical decision actions visible even with
+            // long clinical fields. Under a small keyboard viewport, let
+            // the entire sheet scroll rather than overflow.
+            if (constraints.maxHeight < 320) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [...fields, const SizedBox(height: AppSpacing.lg), ...actions],
+                ),
+              );
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: fields,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                clinical && petName.isNotEmpty
-                    ? l10n.remindersDoneRecordHint(petName)
-                    : l10n.remindersDonePlainHint,
-                style: AppTextStyles.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ReminderCategoryPicker(
-                offered: _offered,
-                category: _category,
-                subtype: _subtype,
-                showSubtypes: clinical,
-                onCategory: (category) => setState(() {
-                  _category = category;
-                  if (!category.subtypes.contains(_subtype)) _subtype = null;
-                }),
-                onSubtype: (subtype) => setState(() => _subtype = subtype),
-              ),
-              if (clinical) ...[
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldTitle,
-                  child: TextField(controller: _title, decoration: _decoration()),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldDate,
-                  child: TypedDateField(
-                    controller: _date,
-                    onPick: _pickDate,
-                    pickIcon: Icon(Icons.calendar_today_outlined,
-                        size: 18, color: AppColors.primary),
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                    decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
-                    onChanged: (_) {
-                      if (_dateError != null) setState(() => _dateError = null);
-                    },
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldNotes,
-                  child: TextField(
-                    controller: _notes,
-                    minLines: 1,
-                    maxLines: 3,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: _decoration(),
-                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: actions),
                 ),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _confirm,
-                  child: Text(clinical
-                      ? l10n.remindersDoneConfirmRecord
-                      : l10n.remindersDoneConfirmPlain),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: _postpone,
-                      child: Text(l10n.remindersDonePostpone),
-                    ),
-                  ),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(const ReminderNotDone()),
-                      child: Text(l10n.remindersDoneNotDone),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
