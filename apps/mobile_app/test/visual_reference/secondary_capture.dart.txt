@@ -662,7 +662,8 @@ void main(){
         ('records',()=>PetDetailPage(pet:milo,initialTab:2,recordsRepository:_FixtureMedicalRecords(milo)),1), // roberto-only
         ('records',()=>PetDetailPage(pet:milo,initialTab:2),1), // francesco-only
         ('category',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null),
-        ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1),
+        ('walks',()=>PetDetailPage(pet:nina,initialTab:4,monitoringNow:()=>visualDate),1), // roberto-only
+        ('walks',()=>PetDetailPage(pet:nina,initialTab:4),1), // francesco-only
         ('near',()=>LocalEventsPage(radarPlacesRepository:_FixtureRadarPlaces([
           park,
           const RadarPlace(id:'canvas-vet',type:RadarPlaceType.veterinary,name:'Ambulatorio dimostrativo',
@@ -1034,6 +1035,9 @@ void main(){
         if(prefix=='light') expect(find.text(walkPhotoLabel(walk)),findsOneWidget);
         expect(find.byType(InteractiveViewer),findsOneWidget);
       }
+      if(id=='walks') { // roberto-only
+        expect(find.text(appL10n.monitoringActivityWalkCount(1)),findsOneWidget); // roberto-only
+      } // roberto-only
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
         expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget);

@@ -12,6 +12,7 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../chat/data/chat_demo_store.dart';
 import '../../../chat/domain/chat_models.dart';
 import '../../../chat/presentation/pages/chat_conversation_detail_page.dart';
@@ -32,6 +33,7 @@ import '../../../dog_walks/presentation/widgets/walk_mini_map.dart';
 import '../../../medical_records/data/medical_records_repository.dart';
 import '../../../medical_records/presentation/pet_medical_records_tab.dart';
 import '../../../monitoring/domain/weight_measurement.dart';
+import '../../../monitoring/domain/weekly_activity.dart';
 import '../../../monitoring/data/weight_measurements_repository.dart';
 import '../../../monitoring/domain/weight_units.dart';
 import '../../domain/pet_details.dart';
@@ -356,7 +358,8 @@ class _PetDetailContentState extends State<_PetDetailContent>
         _ChatTab(pet: widget.pet),
         PetMedicalRecordsTab(pet: widget.pet, repository: widget.recordsRepository),
         if (_showsMonitoring) MonitoringTab(pet: widget.pet, repository: widget.measurementsRepository, now: widget.monitoringNow),
-        if (_showsWalks) _WalksTab(pet: widget.pet, repository: widget.walksRepository),
+        if (_showsWalks) _WalksTab(pet: widget.pet, repository: widget.walksRepository,
+          now: widget.monitoringNow),
       ],
     );
     // The card fills what the header leaves. Only when that is too little to be
@@ -887,10 +890,11 @@ class _DeleteSwipeBackground extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _WalksTab extends StatefulWidget {
-  const _WalksTab({required this.pet, required this.repository});
+  const _WalksTab({required this.pet, required this.repository, this.now});
 
   final PetProfile pet;
   final DogWalksRepository repository;
+  final DateTime Function()? now;
 
   @override
   State<_WalksTab> createState() => _WalksTabState();
@@ -1023,8 +1027,14 @@ class _WalksTabState extends State<_WalksTab> {
               }
 
               final history = buildWalkHistoryView(walks);
+              // Same owner/pet-scoped aggregation used by Monitoraggio. No
+              // second store or synthetic statistics; retained routes are not required.
+              final week = aggregateWeeklyActivity(walks,
+                now: (widget.now ?? DateTime.now)(), weeks: 1).single;
               return ListView(
                 children: [
+                  _WalkWeekCard(week: week),
+                  const SizedBox(height: AppSpacing.md),
                   if (history.longestDistance != null || history.longestDuration != null) ...[
                     _WalksSectionLabel(context.l10n.petsDetailWalksRecords),
                     if (history.longestDistance != null)
@@ -1084,6 +1094,55 @@ class _WalksTabState extends State<_WalksTab> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Compact real summary, using the same week boundary and unit settings as
+/// the monitoring chart. Wrap instead of truncating at large text sizes.
+class _WalkWeekCard extends StatelessWidget {
+  const _WalkWeekCard({required this.week});
+
+  final WeeklyActivity week;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = <(String, String)>[
+      (walkDistanceLabel(week.distanceMeters), context.l10n.walksStatDistance),
+      (walkDurationLabel(week.durationSeconds), context.l10n.walksStatDuration),
+      (context.l10n.monitoringActivityWalkCount(week.walkCount), context.l10n.petsDetailTabWalks),
+    ];
+    return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Text(
+            context.l10n.monitoringActivityWeekOf(formatAppDate(week.weekStart, 'd MMM')),
+            style: AppTextStyles.title,
+          )),
+          const SizedBox(height: AppSpacing.sm),
+          LayoutBuilder(builder: (context, constraints) {
+            final compact = constraints.maxWidth < 300 ||
+                MediaQuery.textScalerOf(context).scale(14) > 20;
+            final width = compact ? constraints.maxWidth : (constraints.maxWidth - 2 * AppSpacing.sm) / 3;
+            return Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                for (final (value, label) in metrics)
+                  SizedBox(width: width, child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: AppTextStyles.caption),
+                      Text(value, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                    ],
+                  )),
+              ],
+            );
+          }),
+        ],
+      ),
     );
   }
 }
@@ -1290,10 +1349,19 @@ class _WalkCard extends StatelessWidget {
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 150,
-              child: WalkMiniMap(walk: walk, photoPoints: photoPoints),
-            ),
+            if (walk.route.isNotEmpty)
+              SizedBox(
+                height: 150,
+                child: WalkMiniMap(walk: walk, photoPoints: photoPoints),
+              ) else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+                child: Row(children: [
+                  Icon(Icons.map_outlined, size: 18, color: AppColors.mutedText),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(child: Text(context.l10n.walksMapUnavailable, style: AppTextStyles.caption)),
+                ]),
+              ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
