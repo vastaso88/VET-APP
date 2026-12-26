@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
@@ -149,8 +150,8 @@ class _MemorialMovePageState extends State<MemorialMovePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: PetRingAvatar(pet: pet, size: 96),
+        const Center(
+          child: CanvasArtwork(CanvasArt.memoryPlant, size: 100),
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
@@ -196,7 +197,7 @@ class _MemorialMovePageState extends State<MemorialMovePage> {
           child: Text(context.l10n.memorialMoveContinue),
         ),
         const SizedBox(height: AppSpacing.sm),
-        TextButton(
+        OutlinedButton(
           onPressed: _saving ? null : () => Navigator.of(context).maybePop(),
           child: Text(context.l10n.commonCancel),
         ),
@@ -212,7 +213,9 @@ class _MemorialMovePageState extends State<MemorialMovePage> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l10n.memorialRemindTitle, style: AppTextStyles.title),
+            const Center(child: CanvasArtwork(CanvasArt.memoryPlant, size: 104)),
+            const SizedBox(height: AppSpacing.lg),
+            Text(context.l10n.memorialRemindTitle, textAlign: TextAlign.center, style: AppTextStyles.heading),
             const SizedBox(height: AppSpacing.sm),
             Text(
               context.l10n.memorialRemindBody,
@@ -243,7 +246,7 @@ class _MemorialMovePageState extends State<MemorialMovePage> {
               child: Text(context.l10n.memorialMoveConfirm),
             ),
             const SizedBox(height: AppSpacing.sm),
-            TextButton(
+            OutlinedButton(
               onPressed: _saving ? null : () => setState(() => _onRemindersStep = false),
               child: Text(context.l10n.commonBack),
             ),
