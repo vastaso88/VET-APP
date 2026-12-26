@@ -534,7 +534,7 @@ void main(){
   const prefix=String.fromEnvironment('QUOKKA_VISUAL_PREFIX',defaultValue:'light');
   final milo=_pet('milo','Milo',breed:'Gatto europeo',birthDateLabel:'12 mag 2023').copyWith(sex:'Maschio',weightLabel:'4,6 kg',coatColor:'Bicolore',microchipNumber:'380260000004182');
   final nina=_pet('nina','Nina',species:'Cane',birthDateLabel:'2021');
-  final neve=_pet('neve','Neve',isMemorial:true,birthDateLabel:'2013');
+  final neve=_pet('neve','Neve',species:'Piccoli mammiferi',breed:'Coniglio nano',isMemorial:true,birthDateLabel:'2017').copyWith(memorialDate:DateTime(2025,5,12));
   final tank=_pet('canvas-tank','Vasca grande',species:'Pesce',breed:'Acquario').copyWith(
     habitat:const HabitatDetails(lengthCm:75,widthCm:30,heightCm:40,volumeLiters:90,temperatureLabel:'25 °C',notes:'Illuminazione 8 ore'),
     aquariumStock:const [FishStock(species:'Pesci',maleCount:3,femaleCount:3),FishStock(species:'Invertebrati',maleCount:2)]);
@@ -642,7 +642,7 @@ void main(){
         ('news',()=>const NewsFeedPage(),null), // francesco-only
         ('travel',()=>TravelGuidePage(repository:_NoTravelCards()),null),
         ('folders',()=>const GalleryFoldersPage(),null),
-        ('gallery',()=>PetGalleryPage(pet:milo),null),
+        ('gallery',()=>PetGalleryPage(pet:photoPet),null),
         ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza),null),
         ('sources',()=>const DataSourcesPage(),null),
         ('account',()=>const ProfileEditPage(),null),
@@ -739,6 +739,7 @@ void main(){
     'badges', 'events', 'radar', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news',
+    'memories', 'gallery', 'folders', 'walks',
   };
   final capturePrefix = _captureDark ? 'dark' : prefix;
   for(final (id,make,tab) in routes){
@@ -757,8 +758,13 @@ void main(){
       PetDemoStore.instance.reset();
       ChatDemoStore.instance.reset();
       _seedPets(id == 'empty' ? [] : id=='habitat' ? [tank] :
-        id=='timeline' || id=='photo' ? [photoPet] : [milo,nina,neve]);
-      if(id=='timeline' || id=='photo' || id=='outing') {
+        id=='timeline' || id=='photo' || id=='gallery' ? [photoPet] :
+        id=='folders' ? [milo,photoPet,neve] : [milo,nina,neve]);
+      if (id == 'memories') {
+        await PetDemoStore.instance.ensureHydrated();
+        expect(PetDemoStore.instance.memorialPets().single.id, 'neve');
+      }
+      if(id=='timeline' || id=='photo' || id=='outing' || id=='gallery' || id=='folders') {
         // Use the bundled brand sample as deterministic media, never a customer photo.
         // Prime the real memory cache through its read-only object-store seam.
         await tester.runAsync(() async {
@@ -779,9 +785,18 @@ void main(){
       }
       await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1));
       if(id=='illustrated') await LayoutSettingsStore.instance.update(const LayoutSettings(weeksShown:1,illustratedHome:true)); // roberto-only
-      if (id == 'dogmonitor' || id == 'fav') {
+      if (id == 'dogmonitor' || id == 'fav' || id == 'walks') {
         // restoreWalk is explicitly local-only; never write a fixture to Supabase.
         DogWalksRepository().restoreWalk(walk.copyWith(isFavorite:true));
+        if (id == 'walks') {
+          expect(const AppRuntimeConfigLoader().load().hasSupabaseCredentials,isFalse);
+          for (final (index, km, minutes) in [(1,2700.0,38),(2,1300.0,28)]) {
+            final start=walkStart.subtract(Duration(days:index));
+            DogWalksRepository().restoreWalk(WalkSession(id:'canvas-walk-$index',ownerId:walk.ownerId,
+              petId:nina.id,status:WalkStatus.completed,startedAt:start,
+              endedAt:start.add(Duration(minutes:minutes)),distanceMeters:km,durationSeconds:minutes*60));
+          }
+        }
         if (id == 'fav') {
           // Record walks are intentionally omitted from the favorites section.
           DogWalksRepository().restoreWalk(WalkSession(id:'canvas-record',ownerId:walk.ownerId,
@@ -928,6 +943,7 @@ void main(){
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
+      if(id=='memories') expect(find.text('Neve'), findsOneWidget);
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if (id == 'compact') {
         expect(find.byType(HomeDashboardPage),findsOneWidget);
