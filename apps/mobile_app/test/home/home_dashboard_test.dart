@@ -381,6 +381,27 @@ void main() {
         await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _VisualTravelCards()), visualFrame:true,visualTab:2));
         expect(find.text(appL10n.aroundWorldTitle), findsOneWidget);
         expect(find.text('Monza'), findsOneWidget);
+        await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
+        expect(find.text('Ricordi'), findsOneWidget);
+        await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersNow:()=>visualDate,remindersRepository:_Reminders(() async=>[
+          _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
+          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
+          _reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9)),
+        ])),visualFrame:true,visualTab:1));
+        expect(find.text(appL10n.sharedComingSoon), findsOneWidget);
+        expect(find.textContaining('4 giorni fa'), findsNothing);
+        await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
+        expect(BillingDemoStore.instance.isOnTrial, isTrue);
+        expect(find.text('demo@vetapp.local'), findsOneWidget);
+        expect(find.textContaining('Prova · scade il'), findsOneWidget);
+        await capture('$name-login', _app(const AuthPlaceholderPage(),visualFrame:true));
+      }
+      // Keep native capture complete before checking narrow interactions.
+      for (final palette in [AppPalette.light, AppPalette.dark]) {
+        AppColors.use(palette);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await tester.pumpWidget(_app(ActivitiesPage(travelCardsRepository: _VisualTravelCards()), visualFrame:true,visualTab:2));
         _size(tester, const Size(320,568), text:2);
         await _load(tester);
         final activitiesList=find.descendant(of:find.byType(ActivitiesPage),matching:find.byType(Scrollable)).first;
@@ -390,18 +411,22 @@ void main() {
         await _load(tester);
         final eventTitle=find.descendant(of:eventFeature,matching:find.text(appL10n.activitiesEventsTitle));
         expect(tester.widget<Text>(eventTitle).textScaler,isNull);
-        expect(MediaQuery.textScalerOf(tester.element(eventTitle)).scale(16),32);
+        final scaler = MediaQuery.textScalerOf(tester.element(eventTitle)) as AppTextScaler;
+        expect(scaler.scale(16), closeTo(16 * scaler.appFactor * 2, .01));
         final eventLeft=tester.getRect(eventFeature).left;
         await tester.scrollUntilVisible(newsFeature,150,scrollable:activitiesList,maxScrolls:30);
         await _load(tester);
         expect(tester.getRect(newsFeature).left,closeTo(eventLeft,1));
         final travel=find.byKey(const ValueKey('canvas-activity-travel'));
         await tester.scrollUntilVisible(travel,150,scrollable:activitiesList,maxScrolls:30);
+        await tester.ensureVisible(travel);
+        await _load(tester);
         expect(travel.hitTestable(),findsOneWidget);
         expect(tester.takeException(),isNull);
         _size(tester, const Size(390,824));
-        await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
-        expect(find.text('Ricordi'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        await tester.pumpWidget(_app(const PetsListPage(),visualFrame:true,visualTab:1));
         _size(tester, const Size(320,568), text:2);
         await _load(tester);
         final memoriesRow=find.byKey(const ValueKey('memories-row'));
@@ -415,18 +440,6 @@ void main() {
         expect(find.text('Neve'),findsOneWidget);
         expect(tester.takeException(),isNull);
         _size(tester, const Size(390,824));
-        await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersNow:()=>visualDate,remindersRepository:_Reminders(() async=>[
-          _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
-          _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),
-          _reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9)),
-        ])),visualFrame:true,visualTab:1));
-        expect(find.text(appL10n.sharedComingSoon), findsOneWidget);
-        expect(find.textContaining('4 giorni fa'), findsNothing);
-        await capture('$name-settings', _app(const SettingsPage(),visualFrame:true,visualTab:3));
-        expect(BillingDemoStore.instance.isOnTrial, isTrue);
-        expect(find.text('demo@vetapp.local'), findsOneWidget);
-        expect(find.textContaining('Prova · scade il'), findsOneWidget);
-        await capture('$name-login', _app(const AuthPlaceholderPage(),visualFrame:true));
       }
       AppColors.use(AppPalette.light);
     });

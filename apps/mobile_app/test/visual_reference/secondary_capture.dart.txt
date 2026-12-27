@@ -2309,6 +2309,10 @@ void main(){
         } // roberto-only
         if(id=='place') { // roberto-only
           final sheet=find.byType(BottomSheet); // roberto-only
+          final address=find.byKey(const ValueKey('radar-place-address')); // roberto-only
+          expect(address,findsOneWidget); // roberto-only
+          expect(tester.widget<Text>(address).data,isNotEmpty); // roberto-only
+          expect(tester.widget<Text>(address).maxLines,isNull); // roberto-only
           final directions=find.byKey(const ValueKey('radar-place-directions')); // roberto-only
           await tester.ensureVisible(directions); // roberto-only
           await tester.pump(); // roberto-only

@@ -233,6 +233,10 @@ class AppTheme {
         modalBarrierColor: p.brightness == Brightness.dark ? AppColors.scrim : p.primary.withValues(alpha: .36),
         backgroundColor: p.surface,
         modalBackgroundColor: p.surface,
+        // A visible sage handle aligns native draggable sheets with Canvas.
+        // The interactive-border token preserves contrast against the sheet.
+        dragHandleColor: p.borderStrong,
+        dragHandleSize: const Size(44, 4),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       ),
       cardTheme: CardThemeData(

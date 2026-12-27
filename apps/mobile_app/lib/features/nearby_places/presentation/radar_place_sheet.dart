@@ -428,7 +428,31 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
             ],
             if (address != null) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(address, style: AppTextStyles.body),
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.secondarySoft,
+                        borderRadius: BorderRadius.circular(AppRadii.medium),
+                      ),
+                      child: Icon(Icons.location_on_outlined,
+                          color: AppColors.secondaryStrong, size: 19),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      address,
+                      key: const ValueKey('radar-place-address'),
+                      style: AppTextStyles.body,
+                    ),
+                  ),
+                ],
+              ),
             ],
             if (place.openingHours != null) ...[
               const SizedBox(height: AppSpacing.sm),

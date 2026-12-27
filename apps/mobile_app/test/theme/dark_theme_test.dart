@@ -121,13 +121,16 @@ void main() {
     testWidgets('native modal barriers follow the active palette and block the background (dark=$dark)', (tester) async {
       final theme = dark ? AppTheme.dark() : AppTheme.light();
       final expected = dark ? AppColors.scrim : AppPalette.light.primary.withValues(alpha: .36);
+      final palette = dark ? AppPalette.dark : AppPalette.light;
+      expect(theme.bottomSheetTheme.dragHandleColor, palette.borderStrong);
+      expect(theme.bottomSheetTheme.dragHandleSize, const Size(44, 4));
       var backgroundTaps = 0;
       await tester.pumpWidget(MaterialApp(
         theme: theme,
         home: Scaffold(body: Builder(builder: (context) => Column(children: [
           TextButton(onPressed: () => backgroundTaps++, child: const Text('Background action')),
           TextButton(onPressed: () => showModalBottomSheet<void>(
-            context: context, isDismissible: false,
+            context: context, isDismissible: false, showDragHandle: true,
             builder: (_) => const SizedBox(height: 180, child: Text('Sheet')),
           ), child: const Text('Open sheet')),
           TextButton(onPressed: () => showDialog<void>(
