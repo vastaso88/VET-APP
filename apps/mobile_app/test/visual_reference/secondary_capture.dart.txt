@@ -1829,7 +1829,10 @@ void main(){
         } // roberto-only
         if (id == 'article') { // roberto-only
           final original=find.byKey(const ValueKey('news-article-original')); // roberto-only
-          await tester.scrollUntilVisible(original,130,scrollable:find.descendant(of:find.byType(PetNewsArticlePage),matching:find.byType(Scrollable)).first,maxScrolls:30); // roberto-only
+          final articleScroll=find.descendant(of:find.descendant(of:find.byType(PetNewsArticlePage),matching:find.byType(ListView)),matching:find.byType(Scrollable)).first; // roberto-only
+          await tester.scrollUntilVisible(original.hitTestable(),100,scrollable:articleScroll,maxScrolls:30); // roberto-only
+          await tester.ensureVisible(original); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
           expect(original.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.widget<FilledButton>(original).onPressed,isNotNull); // roberto-only
         } // roberto-only
