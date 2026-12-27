@@ -108,6 +108,7 @@ class _PetPortraitPageState extends State<PetPortraitPage> {
               const SizedBox(height: AppSpacing.sm),
               FilledButton.tonalIcon(
                 key: const ValueKey('pet-portrait-choose-photo'),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text),
                 onPressed: () {
                   widget.onChoosePhoto!();
                   Navigator.of(context).pop();
