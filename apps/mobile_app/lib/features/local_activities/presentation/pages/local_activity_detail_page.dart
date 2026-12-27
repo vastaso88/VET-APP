@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart' as latlong;
+import '../../../../shared/maps/map_tiles.dart';
+import '../../../../shared/maps/map_attribution.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../../../../l10n/l10n.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -26,8 +32,11 @@ class LocalActivityDetailPage extends StatelessWidget {
       TimeOfDay.fromDateTime(start).format(context),
       if (end != null) TimeOfDay.fromDateTime(end).format(context),
     ].join(' – ');
+    final shortServiceDescription = !isEvent && activity.description != null && activity.description!.trim().isNotEmpty && activity.description!.length <= 100;
+    final validLocation = activity.location.latitude.isFinite && activity.location.longitude.isFinite &&
+      activity.location.latitude.abs() <= 85 && activity.location.longitude.abs() <= 180;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(title: localActivityKindLabel(activity.kind)),
       body: SafeArea(
         child: ListView(
@@ -58,16 +67,45 @@ class LocalActivityDetailPage extends StatelessWidget {
             ] else
               AppCard(
                 canvasStyle: CanvasCardStyle.mint,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(activity.title, style: AppTextStyles.title),
+                        if (dateLabel != null || timeLabel != null) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text([if (dateLabel != null) dateLabel, if (timeLabel != null) timeLabel].join(' · '), style: AppTextStyles.bodySmall),
+                        ],
+                        if (shortServiceDescription) ...[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(activity.description!, style: AppTextStyles.bodySmall),
+                        ],
+                        const SizedBox(height: AppSpacing.sm),
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          label: Text(context.l10n.commonBack),
+                        ),
+                      ],
+                    )),
+                    const SizedBox(width: AppSpacing.sm),
                     ExcludeSemantics(child: Icon(Icons.groups_rounded,
-                      size: 44, color: AppColors.primary)),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(activity.title, style: AppTextStyles.title),
+                      size: 46, color: AppColors.primary)),
                   ],
                 ),
               ),
+            if (!isEvent && validLocation) ...[
+              const SizedBox(height: AppSpacing.md),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.large),
+                child: SizedBox(
+                  height: 190,
+                  child: _ServiceLocationMap(activity: activity),
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             if (activity.category != null || distanceMeters != null) Wrap(
               spacing: AppSpacing.sm,
@@ -84,14 +122,14 @@ class LocalActivityDetailPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            if (timeLabel != null || (!isEvent && dateLabel != null)) ...[
+            if (isEvent && timeLabel != null) ...[
               _DetailLine(icon: Icons.schedule_rounded,
-                label: isEvent ? timeLabel! : [if (dateLabel != null) dateLabel, if (timeLabel != null) timeLabel].join(' · ')),
+                label: timeLabel),
               const SizedBox(height: AppSpacing.sm),
             ],
             if (activity.addressLabel != null)
               _DetailLine(icon: Icons.place_outlined, label: activity.addressLabel!),
-            if (activity.description != null) ...[
+            if (activity.description != null && !shortServiceDescription) ...[
               const SizedBox(height: AppSpacing.xl),
               AppCard(canvasStyle: CanvasCardStyle.paper,
                 child: Text(activity.description!, style: AppTextStyles.body)),
@@ -99,6 +137,41 @@ class LocalActivityDetailPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A public venue's actual coordinate, never a fabricated surrounding POI or
+/// a route. The marker is visible without map gestures and address stays text.
+class _ServiceLocationMap extends StatelessWidget {
+  const _ServiceLocationMap({required this.activity});
+  final LocalActivity activity;
+
+  @override
+  Widget build(BuildContext context) {
+    final point = latlong.LatLng(activity.location.latitude, activity.location.longitude);
+    return FlutterMap(
+      key: const ValueKey('service-location-map'),
+      options: MapOptions(
+        initialCenter: point,
+        initialZoom: 15,
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+      ),
+      children: [
+        quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        MarkerLayer(markers: [
+          Marker(
+            point: point,
+            width: 44,
+            height: 44,
+            child: Semantics(
+              label: activity.title,
+              child: Icon(Icons.location_on_rounded, color: AppColors.map.primary, size: 40),
+            ),
+          ),
+        ]),
+        const QuokkaMapAttribution(),
+      ],
     );
   }
 }

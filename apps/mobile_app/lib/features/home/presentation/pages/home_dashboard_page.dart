@@ -192,6 +192,8 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     final choice = await showModalBottomSheet<({String? petId, bool add})>(
       context: context,
       useSafeArea: true,
+      useRootNavigator: true,
+      barrierColor: AppColors.isDark ? Colors.black54 : AppColors.primary.withValues(alpha: .36),
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
@@ -241,8 +243,9 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                FilledButton.tonalIcon(
+                OutlinedButton.icon(
                   key: const ValueKey('home-family-add'),
+                  style: OutlinedButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text, side: BorderSide.none),
                   onPressed: () => Navigator.of(sheetContext).pop((petId: null, add: true)),
                   icon: const Icon(Icons.add),
                   label: Text(sheetContext.l10n.petsListEmptyOnlyMemoriesAction),

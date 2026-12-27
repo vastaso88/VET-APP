@@ -96,6 +96,7 @@ import 'package:vet_app_mobile/features/account/presentation/pages/delete_accoun
 import 'package:vet_app_mobile/features/auth/presentation/pages/recover_account_page.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
+import 'package:vet_app_mobile/features/medical_records/data/medical_record_file_cache.dart'; // roberto-only
 
 import 'package:vet_app_mobile/features/account/presentation/pages/export_data_page.dart';
 import 'package:vet_app_mobile/features/language/presentation/pages/language_picker_page.dart';
@@ -800,7 +801,8 @@ void main(){
         ('avatar',()=>PetPortraitPage(species:milo.species,breed:milo.breed,initialColor:milo.identityColor),null), // roberto-only
         ('article',()=>PetNewsArticlePage(item:_news['Gatto']!.first),null), // roberto-only
         ('licenses',()=>const SourcesLicencesPage(onlineAvailable:true),null), // roberto-only
-        ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null),
+        ('document',()=>RecordCategoryPage(pet:milo,category:RecordCategory.exam,repository:_FixtureMedicalRecords(milo)),null), // roberto-only
+        ('document',()=>RecordImageViewer(bytes:documentBytes,title:'Documento di prova'),null), // francesco-only
         ('habitat',()=>PetDetailPage(pet:tank),1),
         ('timeline',()=>PetGalleryPage(pet:photoPet,initialGrid:false,photosLoader:(_)async=>galleryEntries),null), // roberto-only
         ('timeline',()=>PetGalleryPage(pet:photoPet),null), // francesco-only
@@ -810,7 +812,7 @@ void main(){
         ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
   const darkQaIds = {
-    'illustrated', 'avatar', 'article', 'licenses', 'switch', 'photo', 'monitor', 'chatpick', 'multi',
+    'illustrated', 'avatar', 'article', 'licenses', 'document', 'service', 'switch', 'photo', 'monitor', 'chatpick', 'multi',
     'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
@@ -1014,6 +1016,7 @@ void main(){
           try {final data=(await image.toByteData(format:ui.ImageByteFormat.png))!;return data.buffer.asUint8List(data.offsetInBytes,data.lengthInBytes);}
           finally {image.dispose();picture.dispose();}
         }))!;
+        MedicalRecordFileCache.instance.put('qa-annual',documentBytes,'qa-annual.png',mimeType:'image/png'); // roberto-only
       }
       await tester.runAsync(()async{
         await loadBundledAppFonts();
@@ -1032,8 +1035,8 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
-      if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
-      if (['outing','radar','marketmap','live','place','fav','near','report'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report','service'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report','service'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
       if (id == 'event') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('event-details-e1'))); // roberto-only
         expect(find.byType(EventDetailPage),findsOneWidget); // roberto-only
@@ -1144,10 +1147,22 @@ void main(){
         expect(find.byType(HomeDashboardPage),findsOneWidget);
         expect(MediaQuery.sizeOf(tester.element(find.byType(HomeDashboardPage))).width,closeTo(360,0.01));
       }
+      if (id == 'service') { // roberto-only
+        final map=tester.widget<FlutterMap>(find.byKey(const ValueKey('service-location-map'))); // roberto-only
+        expect(map.options.initialCenter.latitude,monza.latitude); // roberto-only
+        expect(map.options.initialCenter.longitude,monza.longitude); // roberto-only
+        expect(find.textContaining('OpenStreetMap contributors'),findsOneWidget); // roberto-only
+      } // roberto-only
       if (id == 'document') {
-        expect(find.byType(RecordImageViewer),findsOneWidget);
-        expect(find.text('Documento di prova'),findsOneWidget);
-        expect(find.descendant(of:find.byType(RecordImageViewer),matching:find.byType(Image)),findsOneWidget);
+        await _tap(tester,find.text('Controllo annuale')); // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('record-details-action'))); // roberto-only
+        expect(find.byType(RecordDetailsPage),findsOneWidget); // roberto-only
+        expect(find.textContaining('Milo · 12 dic'),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('record-details-open-file')),findsOneWidget); // roberto-only
+        expect(find.byType(RecordImageViewer),findsNothing); // roberto-only
+        expect(find.byType(RecordImageViewer),findsOneWidget); // francesco-only
+        expect(find.text('Documento di prova'),findsOneWidget); // francesco-only
+        expect(find.descendant(of:find.byType(RecordImageViewer),matching:find.byType(Image)),findsOneWidget); // francesco-only
       }
       if (id == 'habitat') {
         expect(find.text(tank.name),findsWidgets);
@@ -1384,7 +1399,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1401,6 +1416,24 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='service') { // roberto-only
+          final map=find.byKey(const ValueKey('service-location-map')); // roberto-only
+          await tester.scrollUntilVisible(map.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(map.hitTestable(),findsOneWidget); // roberto-only
+          final address=find.text('Ingresso del parco'); // roberto-only
+          await tester.scrollUntilVisible(address.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(address.hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='document') { // roberto-only
+          final open=find.byKey(const ValueKey('record-details-open-file')); // roberto-only
+          await tester.scrollUntilVisible(open.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,open); // roberto-only
+          expect(find.byType(RecordImageViewer),findsOneWidget); // roberto-only
+          expect(find.descendant(of:find.byType(RecordImageViewer),matching:find.byType(Image)),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(RecordImageViewer))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds: 400)); // roberto-only
+          expect(find.byType(RecordDetailsPage),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='switch') { // roberto-only
           final all=find.byKey(const ValueKey('home-family-all')); // roberto-only
