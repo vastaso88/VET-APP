@@ -207,6 +207,10 @@ class _ChatConversationDetailPageState extends State<ChatConversationDetailPage>
                   ),
                   child: _Header(conversation: conversation),
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: Divider(height: 1, color: AppColors.border),
+                ),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),

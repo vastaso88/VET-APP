@@ -503,49 +503,31 @@ class _CurrentConditionCard extends StatelessWidget {
     final l10n = context.l10n;
     final withCondition = latestWithBodyCondition(measurements);
     return AppCard(
-      canvasStyle: CanvasCardStyle.mint,
+      key: const ValueKey('monitoring-assess-bcs'),
+      onTap: onAssess,
+      canvasStyle: CanvasCardStyle.row,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(l10n.monitoringBcsTitle.toUpperCase(),
-                            style: AppTextStyles.caption),
-                      ),
-                      if (withCondition != null) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        Flexible(
-                          child: Text(
-                            '${withCondition.bodyCondition!.score}/5 · ${withCondition.bodyCondition!.label}',
-                            key: const ValueKey('current-bcs'),
-                            textAlign: TextAlign.end,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.text,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  BodyConditionBar(selected: withCondition?.bodyCondition),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    withCondition == null
-                        ? l10n.monitoringBcsNone
-                        : l10n.monitoringBcsAsOf(
-                            formatAppDate(withCondition.measuredOn, 'd MMM y')),
-                    style: AppTextStyles.caption
-                        .copyWith(fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    key: const ValueKey('monitoring-assess-bcs'),
-                    onPressed: onAssess,
-                    icon: const Icon(Icons.straighten_rounded, size: 18),
-                    label: Text(l10n.monitoringBcsAssess),
-                  ),
-
+        Row(children: [
+          Expanded(child: Text(l10n.monitoringBcsAssess, style: AppTextStyles.title)),
+          const SizedBox(width: AppSpacing.xs),
+          Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+        ]),
+        if (withCondition != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text('${withCondition.bodyCondition!.score}/5 · ${withCondition.bodyCondition!.label}',
+            key: const ValueKey('current-bcs'), style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.text, fontWeight: FontWeight.w800)),
+        ],
+        const SizedBox(height: AppSpacing.xs),
+        BodyConditionBar(selected: withCondition?.bodyCondition),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          withCondition == null
+              ? l10n.monitoringBcsNone
+              : l10n.monitoringBcsAsOf(formatAppDate(withCondition.measuredOn, 'd MMM y')),
+          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500),
+        ),
       ]),
     );
   }

@@ -410,6 +410,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
     // used (large text on a small phone) it takes a screen of its own and the
     // header scrolls away above it.
     return CustomScrollView(
+      key: const ValueKey('pet-detail-scroll'),
       primary: false,
       slivers: [
         SliverToBoxAdapter(child: header),

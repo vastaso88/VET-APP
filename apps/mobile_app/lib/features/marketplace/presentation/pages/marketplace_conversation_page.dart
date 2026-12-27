@@ -375,9 +375,17 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                   )
                 : const SizedBox.shrink(),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+          Container(
+            key: const ValueKey('marketplace-composer-frame'),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceElevated,
+              border: Border.all(color: AppColors.borderStrong),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
               Expanded(
                 child: TextField(
                   key: const ValueKey('marketplace-messages-field'),
@@ -389,17 +397,34 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                   decoration: InputDecoration(
                     hintText: context.l10n.marketplaceMessagesHint,
                     counterText: '',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      borderSide: BorderSide(color: AppColors.primary),
+                    ),
+                    filled: false,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+
                   ),
                 ),
               ),
-              IconButton(
+              IconButton.filled(
                 key: const ValueKey('marketplace-messages-send'),
                 tooltip: context.l10n.marketplaceMessagesSend,
                 onPressed: _busy ? null : _send,
-                color: AppColors.primary,
-                icon: const Icon(Icons.send_rounded),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  fixedSize: const Size(40, 40),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
+                ),
+                icon: const Icon(Icons.send_rounded, size: 18),
               ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

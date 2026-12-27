@@ -804,12 +804,14 @@ class _QuickCategoryBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      key: const ValueKey('nearby-quick-categories'),
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: RadarChip(
+              compact: true,
               label: context.l10n.localEventsAll,
               selected: selected.isEmpty && !exoticOnly,
               onTap: onClear,
@@ -817,8 +819,9 @@ class _QuickCategoryBar extends StatelessWidget {
           ),
           ...categories.map(
             (category) => Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: RadarChip(
+              compact: true,
                 label: category.label,
                 icon: category.icon,
                 iconColor: category.color,
@@ -828,8 +831,9 @@ class _QuickCategoryBar extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: RadarChip(
+              compact: true,
               label: context.l10n.localEventsExoticChip,
               icon: Icons.cruelty_free_outlined,
               iconColor: RadarCategory.veterinary.color,

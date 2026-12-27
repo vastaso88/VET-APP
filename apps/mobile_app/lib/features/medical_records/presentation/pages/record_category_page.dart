@@ -203,6 +203,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                   FilledButton.tonalIcon(
                     key: const ValueKey('record-category-add'),
                     onPressed: _add,
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primarySoft, foregroundColor: AppColors.primary),
                     icon: const Icon(Icons.add_rounded),
                     label: Text(l10n.medAddAction),
                   ),
