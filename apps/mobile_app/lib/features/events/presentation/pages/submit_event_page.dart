@@ -169,33 +169,28 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Text(l10n.eventsSuggestIntro, style: AppTextStyles.bodySmall),
+                const SizedBox(height: AppSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
+                  padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    border: Border.all(color: AppColors.border),
                     borderRadius: BorderRadius.circular(AppRadii.medium),
                   ),
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.eventsSuggestIntro, style: AppTextStyles.body),
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.privacy_tip_outlined, size: 18, color: AppColors.secondaryStrong),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(l10n.eventsSuggestPrivacy, style: AppTextStyles.caption),
-                          ),
-                        ],
+                      Icon(Icons.privacy_tip_outlined, size: 18, color: AppColors.secondaryStrong),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(l10n.eventsSuggestPrivacy, style: AppTextStyles.caption),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.sm),
                 AppField(
+                  key: const ValueKey('event-title'),
                   label: l10n.eventsSuggestFieldTitle,
                   child: TextFormField(
                     controller: _title,
@@ -217,14 +212,30 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
                     onChanged: (value) => setState(() => _eventType = value ?? _eventType),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                OutlinedButton.icon(
-                  onPressed: _pickDates,
-                  icon: const Icon(Icons.event_outlined),
-                  label: Text(
-                    _dates == null
-                        ? l10n.eventsSuggestFieldDates
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  // Keys: the fields below keep their own state when the region or the
+                  // province comes and goes with the country.
+                  key: const ValueKey('event-city'),
+                  label: l10n.eventsSuggestFieldCity,
+                  child: TextFormField(
+                    controller: _city,
+                    maxLength: 80,
+                    textCapitalization: TextCapitalization.words,
+                    validator: required,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  key: const ValueKey('event-dates'),
+                  label: l10n.eventsSuggestFieldDates,
+                  child: PickerField(
+                    text: _dates == null
+                        ? l10n.eventsSuggestPickDates
                         : eventDateRangeLabel(_dates!.start, _dates!.end),
+                    placeholder: _dates == null,
+                    onTap: _pickDates,
+                    icon: Icons.event_outlined,
                   ),
                 ),
                 if (_datesMissing)
@@ -235,7 +246,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
                       style: AppTextStyles.caption.copyWith(color: AppColors.danger),
                     ),
                   ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 AppField(
                   key: const ValueKey('event-country'),
                   label: l10n.eventsSuggestFieldCountry,
@@ -266,19 +277,7 @@ class _SubmitEventPageState extends State<SubmitEventPage> {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  // Keys: the fields below keep their own state when the region or the
-                  // province comes and goes with the country.
-                  key: const ValueKey('event-city'),
-                  label: l10n.eventsSuggestFieldCity,
-                  child: TextFormField(
-                    controller: _city,
-                    maxLength: 80,
-                    textCapitalization: TextCapitalization.words,
-                    validator: required,
-                  ),
-                ),
+                const SizedBox(height: AppSpacing.sm),
                 if (_asksProvince)
                   AppField(
                     key: const ValueKey('event-province'),

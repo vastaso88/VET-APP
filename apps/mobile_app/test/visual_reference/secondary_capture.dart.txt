@@ -1455,7 +1455,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1769,8 +1769,25 @@ void main(){
           expect(find.byType(PetConditionsPage),findsOneWidget); // roberto-only
           expect(tester.widget<PetConditionsPage>(find.byType(PetConditionsPage)).pet.id,milo.id); // roberto-only
         } // roberto-only
+        if(id=='report') { // roberto-only
+          final scroll=find.descendant(of:find.byType(ReportMissingPlacePage),matching:find.byType(Scrollable)).first; // roberto-only
+          final name=find.byKey(const ValueKey('report-name')); // roberto-only
+          await tester.scrollUntilVisible(name,160,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(find.text(appL10n.placesReportNameHelper),findsOneWidget); // roberto-only
+          final map=find.byKey(const ValueKey('report-map')); // roberto-only
+          await tester.scrollUntilVisible(map,160,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(map,findsOneWidget); // roberto-only
+          final send=find.widgetWithText(FilledButton,appL10n.placesReportSubmit); // roberto-only
+          await tester.ensureVisible(send); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(send.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
         if(id=='submit') { // roberto-only
           final scroll=find.descendant(of:find.byType(SubmitEventPage),matching:find.byType(Scrollable)).first; // roberto-only
+          final dates=find.byKey(const ValueKey('event-dates')); // roberto-only
+          await tester.scrollUntilVisible(dates,160,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(dates,findsOneWidget); // roberto-only
           await tester.scrollUntilVisible(find.byKey(const ValueKey('event-link')),180,scrollable:scroll,maxScrolls:30); // roberto-only
           expect(find.byKey(const ValueKey('event-link')),findsOneWidget); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.eventsSuggestSend).hitTestable(),180,scrollable:scroll,maxScrolls:30); // roberto-only
@@ -1912,6 +1929,10 @@ void main(){
           Navigator.of(tester.element(find.byType(ReminderDetailPage))).pop(); // roberto-only
           await tester.pump(const Duration(milliseconds:400)); // roberto-only
           final create=find.byKey(const ValueKey('reminder-calendar-create')); // roberto-only
+          for(var attempt=0;attempt<15&&create.evaluate().isEmpty;attempt++) { // roberto-only
+            await tester.pump(const Duration(milliseconds:100)); // roberto-only
+          } // roberto-only
+          expect(create,findsOneWidget); // roberto-only
           await tester.ensureVisible(create); // roberto-only
           await tester.pump(const Duration(milliseconds:200)); // roberto-only
           expect(create.hitTestable(),findsOneWidget); // roberto-only

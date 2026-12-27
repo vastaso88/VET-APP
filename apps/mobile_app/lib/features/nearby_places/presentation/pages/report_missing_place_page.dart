@@ -148,8 +148,9 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
             );
           }).toList(),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.md),
         AppField(
+          key: const ValueKey('report-name'),
           label: _nameIsOptional
                 ? context.l10n.placesReportNameOptional
                 : context.l10n.placesReportNameLabel,
@@ -158,12 +159,10 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
             maxLength: _maxNameLength,
             textCapitalization: TextCapitalization.words,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              helperText: context.l10n.placesReportNameHelper,
-            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
+        Text(context.l10n.placesReportNameHelper, style: AppTextStyles.caption),
+        const SizedBox(height: AppSpacing.md),
         Text(context.l10n.placesReportWhere,
             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: AppSpacing.xs),
@@ -175,14 +174,15 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadii.xl),
           child: AspectRatio(
-            aspectRatio: 1.2,
+            aspectRatio: 1.5,
             child: CenterPinMapPicker(
+              key: const ValueKey('report-map'),
               initialPosition: widget.initialPosition,
               onCenterChanged: (center) => _position = center,
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.md),
         FilledButton(
           onPressed: _canSend ? _send : null,
           child: _sending ? const PetLoader.small() : Text(context.l10n.placesReportSubmit),

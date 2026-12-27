@@ -205,6 +205,20 @@ void main() {
       expect(find.text('Occitanie'), findsNothing);
     });
 
+    testWidgets('the labelled date field opens the real range picker without sending', (tester) async {
+      final repository = _FakeRepository(const EventSubmissionSent());
+      await pump(tester, repository);
+      final dates = find.byKey(const ValueKey('event-dates'));
+      await tester.ensureVisible(dates);
+      await tester.tap(dates);
+      await tester.pumpAndSettle();
+      expect(find.byType(DateRangePickerDialog), findsOneWidget);
+      Navigator.of(tester.element(find.byType(DateRangePickerDialog))).pop();
+      await tester.pumpAndSettle();
+      expect(repository.received, isNull);
+      expect(dates, findsOneWidget);
+    });
+
     testWidgets('a link that is not http(s) is refused before sending', (tester) async {
       final repository = _FakeRepository(const EventSubmissionSent());
       await pump(tester, repository);

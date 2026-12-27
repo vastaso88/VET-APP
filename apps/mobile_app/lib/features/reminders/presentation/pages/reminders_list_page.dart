@@ -135,7 +135,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
             builder: (context, _, __) => FutureBuilder<List<ReminderEntry>>(
               future: _repository.loadActiveReminders(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
                     child: Center(
