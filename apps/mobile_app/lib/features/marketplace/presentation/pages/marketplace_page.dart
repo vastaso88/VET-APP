@@ -190,7 +190,8 @@ class _MarketplacePageState extends State<MarketplacePage> {
   }
 
   Future<void> _openSection(MarketplaceSection section) async {
-    while (mounted && section != MarketplaceSection.listings) {
+    final navigator = Navigator.of(context);
+    while (mounted && navigator.mounted && section != MarketplaceSection.listings) {
       final current = section;
       var next = MarketplaceSection.listings;
       void select(MarketplaceSection value) => next = value;
@@ -207,9 +208,9 @@ class _MarketplacePageState extends State<MarketplacePage> {
           } catch (_) {
             return; // the existing list displays the load error and retry
           }
-          if (!mounted) return;
+          if (!mounted || !navigator.mounted) return;
           final reference = data.referenceLocation;
-          changed = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+          changed = await navigator.push<bool>(MaterialPageRoute<bool>(
             builder: (_) => MarketplaceMapPage(
               matches: applyListingFilter(data.listings, _filter, reference: reference),
               reference: reference,
@@ -219,13 +220,13 @@ class _MarketplacePageState extends State<MarketplacePage> {
             ),
           ));
         case MarketplaceSection.mine:
-          changed = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+          changed = await navigator.push<bool>(MaterialPageRoute<bool>(
             builder: (_) => MyListingsPage(
               repository: _repository, onSectionSelected: select, showMap: showMap,
             ),
           ));
         case MarketplaceSection.inbox:
-          await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+          await navigator.push<void>(MaterialPageRoute<void>(
             builder: (_) => MarketplaceConversationsPage(
               repository: widget.messagesRepository, onSectionSelected: select, showMap: showMap,
             ),
