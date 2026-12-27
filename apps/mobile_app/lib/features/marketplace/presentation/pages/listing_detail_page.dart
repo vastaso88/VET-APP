@@ -227,7 +227,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
     final isOwner = canManageListing(listing, _currentOwnerId);
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: PageHeader(title: listing.title),
+      appBar: PageHeader(title: context.l10n.canvasListingTitle),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -251,10 +251,34 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                   child: ListingCategoryArtwork(listing: listing, size: 120),
                 ),
               ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
+            LayoutBuilder(builder: (context, constraints) {
+              final title = Semantics(header: true, child: Text(listing.title,
+                key: const ValueKey('listing-title'), style: AppTextStyles.heading));
+              final price = Text(listingPriceLabel(listing.priceCents, country: listing.country),
+                key: const ValueKey('listing-price'), style: AppTextStyles.title);
+              if (constraints.maxWidth < 290 || MediaQuery.textScalerOf(context).scale(14) > 19) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  title, const SizedBox(height: AppSpacing.xs), price,
+                ]);
+              }
+              return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: title), const SizedBox(width: AppSpacing.md),
+                Flexible(child: price),
+              ]);
+            }),
+            const SizedBox(height: AppSpacing.sm),
+            if (listingPlaceLabel(listing) case final place?) ...[
+              Text(
+                listing.cityLabel == null ? place : context.l10n.marketplaceDetailApproxZone(place),
+                key: const ValueKey('listing-place'),
+                style: AppTextStyles.bodySmall,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             Wrap(
               spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
               children: [
                 if (!listing.isLimited) ...[
                   DashboardBadge(
@@ -274,18 +298,6 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(listingPriceLabel(listing.priceCents, country: listing.country),
-                style: AppTextStyles.title),
-            const SizedBox(height: AppSpacing.sm),
-            if (listingPlaceLabel(listing) case final place?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                listing.cityLabel == null ? place : context.l10n.marketplaceDetailApproxZone(place),
-                key: const ValueKey('listing-place'),
-                style: AppTextStyles.bodySmall,
-              ),
-            ],
             if (listing.species.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -296,7 +308,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               ),
             ],
             if (listing.description != null) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.md),
               Text(listing.description!, style: AppTextStyles.body),
             ],
             const SizedBox(height: AppSpacing.md),
@@ -320,7 +332,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               const SizedBox(height: AppSpacing.xl),
               const LimitedMarketplaceNotice(),
             ],
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.lg),
             // Without a plan the only action left is reporting (owner decision
             // 2026-11-08): the backend accepts it from everyone.
             if (listing.isLimited && !isOwner)

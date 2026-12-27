@@ -282,9 +282,12 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.surface,
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * .75),
+          child: ListView(
+          shrinkWrap: true,
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
@@ -313,6 +316,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
               },
             ),
           ],
+          ),
         ),
       ),
     );
@@ -335,11 +339,17 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
       onBack: () => Navigator.of(context).maybePop(),
       actions: [
         if (!_readOnly)
-          IconButton(
-            key: const ValueKey('gallery-add-media'),
-            tooltip: context.l10n.commonAdd,
-            onPressed: _busy || _capture.busy ? null : _showAddSheet,
-            icon: const Icon(Icons.add_a_photo_outlined),
+          FutureBuilder<List<PetPhotoEntry>>(
+            future: _photosFuture,
+            builder: (context, snapshot) {
+              if (snapshot.data?.isNotEmpty != true) return const SizedBox.shrink();
+              return IconButton(
+                key: const ValueKey('gallery-add-media'),
+                tooltip: context.l10n.commonAdd,
+                onPressed: _busy || _capture.busy ? null : _showAddSheet,
+                icon: const Icon(Icons.add_a_photo_outlined),
+              );
+            },
           ),
       ],
       body: Stack(

@@ -5237,6 +5237,15 @@
       "fr": "2e4e9c5c2fc76bf9aa5b116064cafbb77ef29fd26cc4b12e716548203793b89b"
     }
   },
+  "ui:canvasListingTitle": {
+    "source": "9f300e389a88f7b065ef63055be00f113b095a6af5ced006f12ab06ce0a450a8",
+    "targets": {
+      "en": "13e45ea29d72219c0eb9551531fa7a0f1f1d3d5ffedf09a5129da574e8426086",
+      "es": "3b8d6d41b0dae188927527f1bc36f6874135f68fdc8498e638ce8e66e39d8855",
+      "de": "a6865f55201ff82945654c056f7b4714e8b6c1bcb2abb84cb9df635dd9aa26e6",
+      "fr": "7b69ea4c0feecf9f89d2c6864e39a6100ce698d20e441c9f7243568899bf5a27"
+    }
+  },
   "ui:canvasLocation": {
     "source": "96a88ffe0b240b395ea0cf17b3c348545898e0b90af52f33969e66e7fe2087de",
     "targets": {

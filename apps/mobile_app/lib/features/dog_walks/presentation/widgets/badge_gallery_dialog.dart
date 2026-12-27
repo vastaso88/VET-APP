@@ -258,7 +258,7 @@ class _LatestBadgeCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 64)),
+          const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 78)),
         ],
       ),
     );
@@ -279,7 +279,7 @@ class _BadgeTile extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: earned ? AppColors.secondarySoft : AppColors.surface,
-        border: Border.all(color: earned ? AppColors.primary : AppColors.border, width: earned ? 2 : 1),
+        border: Border.all(color: earned ? AppColors.secondaryMid : AppColors.border),
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
       child: Column(
@@ -287,20 +287,25 @@ class _BadgeTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: earned ? AppColors.primary : AppColors.border,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              earned ? entry.icon : Icons.lock_outline_rounded,
-              color: earned ? AppColors.onPrimary : AppColors.secondaryText,
-              size: 24,
-            ),
-          ),
+          Row(children: [
+            ExcludeSemantics(child: Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: earned ? AppColors.secondaryMid : AppColors.backgroundDeep,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                earned ? entry.icon : Icons.lock_outline_rounded,
+                color: earned ? AppColors.text : AppColors.secondaryText,
+                size: 24,
+              ),
+            )),
+            const Spacer(),
+            ExcludeSemantics(child: Icon(Icons.north_east_rounded,
+              size: 17, color: AppColors.secondaryText)),
+          ]),
           const SizedBox(height: AppSpacing.sm),
           Text(
             entry.name(context.l10n),

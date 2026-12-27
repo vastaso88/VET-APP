@@ -574,6 +574,7 @@ class _FixtureEvents extends EventsRepository {
           endsOn:DateTime(month==12?2026:2027,month,day),
           city:city,region:'Lombardia',
           venueName:id=='e1'?'Ingresso principale':null,
+          sourceUrl:id=='e1'?'https://example.com/qa-event':null, // roberto-only
           description:id=='e1'?'Anteprima con dati sintetici per la verifica grafica.':null),
     ]);
 }
@@ -625,6 +626,7 @@ void main(){
   const photoPath='canvas-fixture/nina/sample.png';
   final photoPet=nina.copyWith(photoPath:photoPath);
   final visualDate=DateTime(2026,12,22,12,30);
+  Uri? openedEventSource; // roberto-only
   final gallerySamples = <String,String>{
     photoPath:'assets/brand/quokka_head.png',
     'canvas-fixture/nina/sample-paper.png':'assets/brand/quokka_head_paper.png',
@@ -699,7 +701,7 @@ void main(){
           PetPhotoEntry(id:'canvas-walk-photo',petId:nina.id,storagePath:photoPath,
             createdAt:walkStart.add(const Duration(minutes:6)),takenAt:walkStart.add(const Duration(minutes:5)),isProfile:false),
         ]),null),
-        ('event',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents()),null), // roberto-only
+        ('event',()=>EventsPage(now:()=>visualDate,repository:_FixtureEvents(),launcher:(url) async {openedEventSource=url;}),null), // roberto-only
         ('event',()=>LocalActivityDetailPage(activity:LocalActivity(id:'demo-event',kind:LocalActivityKind.event, // francesco-only
           title:'Una giornata al parco',location:monza,addressLabel:'Monza · Ingresso principale', // francesco-only
           startsAt:DateTime(2026,12,27,10),endsAt:DateTime(2026,12,27,16), // francesco-only
@@ -1122,7 +1124,7 @@ void main(){
         await _tap(tester,find.byKey(const ValueKey('event-details-e1'))); // roberto-only
         expect(find.byType(EventDetailPage),findsOneWidget); // roberto-only
         expect(find.text('Una giornata al parco'),findsOneWidget); // roberto-only
-        expect(find.byKey(const ValueKey('event-official-source')),findsNothing); // roberto-only
+        expect(find.byKey(const ValueKey('event-official-source')),findsOneWidget); // roberto-only
       } // roberto-only
       if (id == 'newchat') {
         expect(find.text(appL10n.chatExamplePlayIndoors(milo.name)),findsOneWidget);
@@ -1514,7 +1516,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage','compact'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage','compact','badge','listing'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1531,6 +1533,34 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if (id == 'badge') { // roberto-only
+          final dismiss=find.text(appL10n.walksBadgeEarnedAction); // roberto-only
+          await tester.scrollUntilVisible(dismiss,150,scrollable:find.byType(Scrollable).last,maxScrolls:30); // roberto-only
+          await _tap(tester,dismiss); // roberto-only
+          expect(find.byType(Dialog),findsNothing); // roberto-only
+        } // roberto-only
+        if (id == 'event') { // roberto-only
+          final source=find.byKey(const ValueKey('event-official-source')); // roberto-only
+          await tester.scrollUntilVisible(source,150,scrollable:find.byType(Scrollable).last,maxScrolls:30); // roberto-only
+          openedEventSource=null; // roberto-only
+          await _tap(tester,source); // roberto-only
+          expect(openedEventSource,Uri.parse('https://example.com/qa-event')); // roberto-only
+        } // roberto-only
+        if (id == 'listing') { // roberto-only
+          final title=find.byKey(const ValueKey('listing-title')); // roberto-only
+          final price=find.byKey(const ValueKey('listing-price')); // roberto-only
+          await tester.scrollUntilVisible(title,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(title.hitTestable(),findsOneWidget); // roberto-only
+          await tester.scrollUntilVisible(price,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(price.hitTestable(),findsOneWidget); // roberto-only
+          final seller=find.byKey(const ValueKey('listing-private-seller')); // roberto-only
+          await tester.scrollUntilVisible(seller,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(seller.hitTestable(),findsOneWidget); // roberto-only
+          final info=find.text(appL10n.marketplaceInfoTitle); // roberto-only
+          await tester.scrollUntilVisible(info,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await _tap(tester,info); // roberto-only
+          expect(find.byType(MarketplaceInfoPage),findsOneWidget); // roberto-only
         } // roberto-only
         if (id == 'badges') { // roberto-only
           final hero = find.byKey(const ValueKey('walk-achievement-latest-open')); // roberto-only
@@ -1915,11 +1945,15 @@ void main(){
           final add=find.byKey(const ValueKey('gallery-add-media')); // roberto-only
           await _tap(tester,add); // roberto-only
           expect(find.text(appL10n.petsMediaTakePhoto),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.petsMediaRecordVideo),100,scrollable:find.descendant(of:find.byType(BottomSheet),matching:find.byType(Scrollable)),maxScrolls:15); // roberto-only
+          expect(find.text(appL10n.petsMediaRecordVideo).hitTestable(),findsOneWidget); // roberto-only
           Navigator.of(tester.element(find.byType(BottomSheet))).pop(); // roberto-only
           await tester.pump(const Duration(milliseconds:400)); // roberto-only
           final first=find.byKey(ValueKey(photoPath)); // roberto-only
           await _tap(tester,first); // roberto-only
           expect(find.byType(PetPhotoViewerPage),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
           Navigator.of(tester.element(find.byType(PetPhotoViewerPage))).pop(); // roberto-only
           await tester.pump(const Duration(milliseconds:400)); // roberto-only
           await _tap(tester,find.text(appL10n.petsMediaTimelineView)); // roberto-only

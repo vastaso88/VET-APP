@@ -700,11 +700,11 @@ class EventDetailPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
           children: [
-            const Center(child: CanvasArtwork(CanvasArt.calendar, size: 104)),
+            const Center(child: ExcludeSemantics(child: CanvasArtwork(CanvasArt.calendar, size: 116))),
             const SizedBox(height: AppSpacing.md),
             Semantics(
               header: true,
-              child: Text(event.title, style: AppTextStyles.title, textAlign: TextAlign.center),
+              child: Text(event.title, style: AppTextStyles.display, textAlign: TextAlign.center),
             ),
             const SizedBox(height: AppSpacing.xs),
             Center(

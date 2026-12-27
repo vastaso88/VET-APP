@@ -4730,5 +4730,6 @@
   "placesMapShortTitle": "Karte",
   "placesShowListOnly": "Nur Liste anzeigen",
   "placesShowMapAndList": "Karte und Liste anzeigen",
-  "canvasUsePortrait": "Dieses Porträt verwenden"
+  "canvasUsePortrait": "Dieses Porträt verwenden",
+  "canvasListingTitle": "Anzeige"
 }

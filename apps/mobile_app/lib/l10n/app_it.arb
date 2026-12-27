@@ -4896,5 +4896,6 @@
   "placesMapShortTitle": "Mappa",
   "placesShowListOnly": "Mostra solo elenco",
   "placesShowMapAndList": "Mostra mappa ed elenco",
-  "canvasUsePortrait": "Usa questo ritratto"
+  "canvasUsePortrait": "Usa questo ritratto",
+  "canvasListingTitle": "Annuncio"
 }

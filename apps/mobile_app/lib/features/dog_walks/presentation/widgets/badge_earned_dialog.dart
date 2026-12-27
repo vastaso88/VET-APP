@@ -8,7 +8,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../walk_labels.dart';
-import '../../../../shared/widgets/page_header.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 
 /// Celebrates newly-unlocked badges right after a walk ends. This is the
 /// in-app "animation on achievement" the user asked for; push
@@ -49,12 +49,15 @@ class _BadgeEarnedDialog extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.page),
           children: [
-            PageHeader(
-              title: context.l10n.walksBadgeEarnedTitle(badgeIds.length),
-              showBack: true,
-              padding: EdgeInsets.zero,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlineIconButton(
+                tooltip: context.l10n.commonBack,
+                onPressed: () => Navigator.of(context).maybePop(),
+                icon: Icons.arrow_back_rounded,
+              ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.md),
             Center(child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
               duration: MediaQuery.disableAnimationsOf(context)
@@ -63,16 +66,19 @@ class _BadgeEarnedDialog extends StatelessWidget {
               builder: (context, value, child) =>
                   Transform.scale(scale: value, child: child),
               child: Container(
-                width: 112,
-                height: 112,
+                width: 128,
+                height: 128,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    color: AppColors.secondarySoft, shape: BoxShape.circle),
-                child: const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 94)),
+                child: const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 124)),
               ),
             )),
-            const SizedBox(height: AppSpacing.lg),
             const SizedBox(height: AppSpacing.md),
+            Semantics(header: true, child: Text(
+              context.l10n.walksBadgeEarnedTitle(badgeIds.length),
+              style: AppTextStyles.bodySmall,
+              textAlign: TextAlign.center,
+            )),
+            const SizedBox(height: AppSpacing.sm),
             for (final badgeId in badgeIds)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -122,7 +128,7 @@ class _AchievementText extends StatelessWidget {
     final (title, description) = _content(context.l10n);
     return Column(
       children: [
-        Text(title, style: AppTextStyles.heading, textAlign: TextAlign.center),
+        Semantics(header: true, child: Text(title, style: AppTextStyles.display, textAlign: TextAlign.center)),
         if (description.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(description, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
