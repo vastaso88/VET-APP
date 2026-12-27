@@ -2522,7 +2522,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petsDetailWalksRecords => 'Records 🏆';
 
   @override
-  String get petsDetailWalksFavorites => 'Favorites ⭐';
+  String get petsDetailWalksFavorites => 'Favorites';
 
   @override
   String get petsDetailWalksRecent => 'Recent';
@@ -8160,4 +8160,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeFamilyChooserTitle => 'Show on Home';
+
+  @override
+  String get walksFavoritesEmpty => 'No favorite walks yet.';
 }

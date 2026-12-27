@@ -1391,7 +1391,7 @@
     }
   },
   "petsDetailWalksRecords": "Rekorde 🏆",
-  "petsDetailWalksFavorites": "Favoriten ⭐",
+  "petsDetailWalksFavorites": "Favoriten",
   "petsDetailWalksRecent": "Zuletzt",
   "petsDetailWalkLongest": "Längste Strecke",
   "petsDetailWalkLongestDuration": "Längste Dauer",
@@ -4712,5 +4712,6 @@
   "petsDetailChatRecent": "Zuletzt",
   "walksBadgeCollection": "Sammlung",
   "petsDetailWalksOpen": "Zu den Spaziergängen",
-  "homeFamilyChooserTitle": "Auf der Startseite anzeigen"
+  "homeFamilyChooserTitle": "Auf der Startseite anzeigen",
+  "walksFavoritesEmpty": "Noch keine Lieblingsspaziergänge."
 }

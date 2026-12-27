@@ -24,6 +24,7 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
   final action = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
+    backgroundColor: AppColors.surface,
     showDragHandle: true,
     builder: (context) => SafeArea(
       child: ListView(
@@ -50,34 +51,40 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
             }),
           ),
           const SizedBox(height: AppSpacing.sm),
-          ListTile(
-            leading: const Icon(Icons.map_outlined),
-            title: Text(context.l10n.walksSheetOpen),
-            onTap: () => Navigator.of(context).pop('open'),
+          FilledButton.icon(
+            key: const ValueKey('walk-control-finish'),
+            onPressed: () => Navigator.of(context).pop('finish'),
+            icon: const Icon(Icons.stop_circle_outlined),
+            label: Text(context.l10n.walksSheetFinish),
           ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const ValueKey('walk-control-pause-resume'),
+            style: OutlinedButton.styleFrom(backgroundColor: AppColors.secondarySoft,
+              foregroundColor: AppColors.text, side: BorderSide.none),
+            onPressed: () => Navigator.of(context).pop(walk.isPaused ? 'resume' : 'pause'),
+            icon: Icon(walk.isPaused ? Icons.play_circle_outline : Icons.pause_circle_outline),
+            label: Text(walk.isPaused ? context.l10n.walksActionResume : context.l10n.walksActionPause),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const ValueKey('walk-control-open'),
+            onPressed: () => Navigator.of(context).pop('open'),
+            icon: const Icon(Icons.map_outlined),
+            label: Text(context.l10n.walksSheetOpen),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           ListTile(
+            contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.photo_camera_outlined),
             title: Text(context.l10n.walksCaptureTakePhoto),
             onTap: () => Navigator.of(context).pop('photo'),
           ),
           ListTile(
+            contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.videocam_outlined),
             title: Text(context.l10n.walksCaptureRecordVideo),
             onTap: () => Navigator.of(context).pop('video'),
-          ),
-          ListTile(
-            leading: Icon(
-              walk.isPaused ? Icons.play_circle_outline : Icons.pause_circle_outline,
-            ),
-            title: Text(
-              walk.isPaused ? context.l10n.walksActionResume : context.l10n.walksActionPause,
-            ),
-            onTap: () => Navigator.of(context).pop(walk.isPaused ? 'resume' : 'pause'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.stop_circle_outlined),
-            title: Text(context.l10n.walksSheetFinish),
-            onTap: () => Navigator.of(context).pop('finish'),
           ),
         ],
       ),

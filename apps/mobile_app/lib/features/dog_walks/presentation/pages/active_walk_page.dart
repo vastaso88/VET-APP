@@ -338,7 +338,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
 
   Widget _buildPage(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: context.l10n.walksPageTitle(widget.pet.name),
         badge: PetRingAvatar(pet: widget.pet, size: PetRingAvatar.headerSize),
@@ -353,10 +353,7 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
             final prominentTimer = MediaQuery.sizeOf(context).height >= 650 &&
                 MediaQuery.textScalerOf(context).scale(14) <= 18;
             final showSpinner = _loadingInitialPosition && (walk == null || walk.route.isEmpty);
-            return Column(
-              children: [
-                Expanded(
-                  child: showSpinner
+            final map = showSpinner
                       ? const Center(child: PetLoader())
                       : Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
@@ -427,16 +424,17 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                           ],
                             ),
                           ),
-                        ),
-                ),
-                Padding(
+                        );
+            final controls = Padding(
                   padding: const EdgeInsets.all(AppSpacing.page),
                   child: Column(
                     children: [
                       if (walk != null)
                         if (prominentTimer) ...[
                           _StatColumn(
-                            label: context.l10n.walksStatDuration,
+                            label: _controller.isActive
+                                ? (walk.isPaused ? context.l10n.walksStatusPaused : context.l10n.walksStatusInProgress)
+                                : context.l10n.walksStatDuration,
                             value: walkElapsedLabel(activeSeconds!),
                             prominent: true,
                           ),
@@ -476,42 +474,31 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                       ],
                       const SizedBox(height: AppSpacing.lg),
                       if (_controller.isActive)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _togglingPause || _stopping ? null : _togglePause,
-                                icon: _togglingPause
-                                    ? const PetLoader.small()
-                                    : Icon(
-                                        walk!.isPaused
-                                            ? Icons.play_arrow_rounded
-                                            : Icons.pause_rounded,
-                                      ),
-                                label: Text(
-                                  walk!.isPaused
-                                      ? context.l10n.walksActionResume
-                                      : context.l10n.walksActionPause,
-                                ),
-                              ),
+                        LayoutBuilder(builder: (context, constraints) {
+                          final pause = OutlinedButton.icon(
+                            key: const ValueKey('active-walk-pause'),
+                            onPressed: _togglingPause || _stopping ? null : _togglePause,
+                            icon: _togglingPause ? const PetLoader.small() : Icon(
+                              walk!.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
                             ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _stopping || _togglingPause ? null : _stop,
-                                style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-                                icon: _stopping
-                                    ? const PetLoader.small()
-                                    : const Icon(Icons.stop_rounded),
-                                label: Text(
-                                  _stopping
-                                      ? context.l10n.walksActionSaving
-                                      : context.l10n.walksActionFinish,
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
+                            label: Text(walk!.isPaused ? context.l10n.walksActionResume : context.l10n.walksActionPause),
+                          );
+                          final finish = FilledButton.icon(
+                            key: const ValueKey('active-walk-finish'),
+                            onPressed: _stopping || _togglingPause ? null : _stop,
+                            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+                            icon: _stopping ? const PetLoader.small() : const Icon(Icons.stop_rounded),
+                            label: Text(_stopping ? context.l10n.walksActionSaving : context.l10n.walksActionFinish),
+                          );
+                          if (constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(14) > 20) {
+                            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              pause, const SizedBox(height: AppSpacing.sm), finish,
+                            ]);
+                          }
+                          return Row(children: [
+                            Expanded(child: pause), const SizedBox(width: AppSpacing.sm), Expanded(child: finish),
+                          ]);
+                        })
                       else
                         SizedBox(
                           width: double.infinity,
@@ -529,9 +516,24 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                         ),
                     ],
                   ),
-                ),
-              ],
-            );
+                );
+            return LayoutBuilder(builder: (context, constraints) {
+              final compact = constraints.maxHeight < 540 || MediaQuery.textScalerOf(context).scale(14) > 18;
+              final mapHeight = math.min(constraints.maxWidth > 600 ? 480.0 : 390.0,
+                math.max(220.0, constraints.maxHeight * .55));
+              final mapPane = SizedBox(
+                key: const ValueKey('active-walk-map-pane'),
+                height: mapHeight,
+                child: map,
+              );
+              if (compact) {
+                return ListView(children: [mapPane, controls]);
+              }
+              return Column(children: [
+                Flexible(fit: FlexFit.loose, child: mapPane),
+                controls,
+              ]);
+            });
           },
         ),
       ),

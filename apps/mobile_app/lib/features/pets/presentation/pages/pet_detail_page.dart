@@ -60,6 +60,7 @@ import 'pet_data_page.dart';
 import 'pet_edit_page.dart';
 import 'pet_gallery_page.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 
 class PetDetailPage extends StatefulWidget {
@@ -1291,8 +1292,18 @@ class _WalksTabState extends State<_WalksTab> {
                     ],
                     const SizedBox(height: AppSpacing.md),
                   ],
-                  if (history.favorites.isNotEmpty) ...[
-                    _WalksSectionLabel(context.l10n.petsDetailWalksFavorites),
+                  if (walks.any((walk) => walk.isFavorite)) ...[
+                    TextButton(
+                      key: const ValueKey('walks-open-favorites'),
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: AlignmentDirectional.centerStart),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => _WalkFavoritesPage(petName: widget.pet.name, history: _history),
+                      )),
+                      child: Row(children: [
+                        Expanded(child: Semantics(header: true, child: Text(context.l10n.petsDetailWalksFavorites, style: AppTextStyles.title))),
+                        const Icon(Icons.chevron_right_rounded),
+                      ]),
+                    ),
                     for (final walk in history.favorites) ...[
                       _WalkCard(
                           key: ValueKey('favorite-${walk.id}'),
@@ -1323,6 +1334,75 @@ class _WalksTabState extends State<_WalksTab> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// All actual favorites for the selected pet, including a favorite that is
+/// also a record. No extra storage or independent filter; the existing history
+/// controller remains the source of truth and the existing detail opens on tap.
+class _WalkFavoritesPage extends StatelessWidget {
+  const _WalkFavoritesPage({required this.petName, required this.history});
+  final String petName;
+  final WalkHistoryController history;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: t.petsDetailWalksFavorites),
+      body: SafeArea(
+        child: AnimatedBuilder(
+          animation: history,
+          builder: (context, _) {
+            final favorites = (history.walks ?? const <WalkSession>[])
+              .where((walk) => walk.isFavorite).toList();
+            return ListView(
+              padding: const EdgeInsets.all(AppSpacing.page),
+              children: [
+                Text(petName, style: AppTextStyles.bodySmall),
+                const SizedBox(height: AppSpacing.md),
+                for (final walk in favorites) ...[
+                  ListTile(
+                    key: ValueKey('walk-favorite-row-${walk.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: AppColors.secondarySoft,
+                      child: Icon(Icons.favorite_border_rounded, color: AppColors.primary),
+                    ),
+                    title: Text(walkDateLabel(walk.startedAt),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text)),
+                    subtitle: Text([
+                      walkDistanceLabel(walk.distanceMeters),
+                      if (walk.durationSeconds != null) walkDurationLabel(walk.durationSeconds),
+                    ].join(' · '), style: AppTextStyles.bodySmall),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => WalkDetailPage(walk: walk, petName: petName),
+                    )),
+                  ),
+                  const Divider(height: 1),
+                ],
+                if (favorites.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                    child: Text(t.walksFavoritesEmpty, style: AppTextStyles.bodySmall),
+                  ),
+                const SizedBox(height: AppSpacing.lg),
+                OutlinedButton.icon(
+                  key: const ValueKey('walk-favorites-back'),
+                  style: OutlinedButton.styleFrom(backgroundColor: AppColors.secondarySoft,
+                    foregroundColor: AppColors.text, side: BorderSide.none),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: Text(t.commonBack),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }

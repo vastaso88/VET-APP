@@ -1391,7 +1391,7 @@
     }
   },
   "petsDetailWalksRecords": "Records 🏆",
-  "petsDetailWalksFavorites": "Favorites ⭐",
+  "petsDetailWalksFavorites": "Favorites",
   "petsDetailWalksRecent": "Recent",
   "petsDetailWalkLongest": "Longest",
   "petsDetailWalkLongestDuration": "Longest duration",
@@ -4712,5 +4712,6 @@
   "petsDetailChatRecent": "Recent",
   "walksBadgeCollection": "Collection",
   "petsDetailWalksOpen": "Go to walks",
-  "homeFamilyChooserTitle": "Show on Home"
+  "homeFamilyChooserTitle": "Show on Home",
+  "walksFavoritesEmpty": "No favorite walks yet."
 }

@@ -4313,7 +4313,7 @@ abstract class AppLocalizations {
   /// No description provided for @petsDetailWalksFavorites.
   ///
   /// In it, this message translates to:
-  /// **'Preferite ⭐'**
+  /// **'Preferite'**
   String get petsDetailWalksFavorites;
 
   /// No description provided for @petsDetailWalksRecent.
@@ -13561,6 +13561,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Mostra in Home'**
   String get homeFamilyChooserTitle;
+
+  /// No description provided for @walksFavoritesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna passeggiata preferita.'**
+  String get walksFavoritesEmpty;
 }
 
 class _AppLocalizationsDelegate

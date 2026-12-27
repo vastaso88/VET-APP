@@ -2553,7 +2553,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsDetailWalksRecords => 'Records 🏆';
 
   @override
-  String get petsDetailWalksFavorites => 'Favorites ⭐';
+  String get petsDetailWalksFavorites => 'Favorites';
 
   @override
   String get petsDetailWalksRecent => 'Récentes';
@@ -8249,4 +8249,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeFamilyChooserTitle => 'Afficher sur l’accueil';
+
+  @override
+  String get walksFavoritesEmpty => 'Aucune promenade favorite pour le moment.';
 }

@@ -812,7 +812,7 @@ void main(){
         ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
   const darkQaIds = {
-    'illustrated', 'avatar', 'article', 'licenses', 'document', 'service', 'switch', 'photo', 'monitor', 'chatpick', 'multi',
+    'illustrated', 'avatar', 'article', 'licenses', 'document', 'service', 'fav', 'switch', 'photo', 'monitor', 'chatpick', 'multi',
     'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
     'reminder', 'brush', 'complete', 'postpone', 'agenda', 'news', 'newrem', 'editrem',
@@ -956,7 +956,7 @@ void main(){
           // Record walks are intentionally omitted from the favorites section.
           restore(WalkSession(id:'canvas-record',ownerId:walk.ownerId,
             petId:nina.id,status:WalkStatus.completed,startedAt:visualDate.subtract(const Duration(days:2)),
-            endedAt:visualDate.subtract(const Duration(days:2,hours:-1)),distanceMeters:4800,durationSeconds:3600));
+            endedAt:visualDate.subtract(const Duration(days:2,hours:-1)),distanceMeters:4800,durationSeconds:3600,isFavorite:prefix=='light'));
         }
       }
       if (id == 'live' || id == 'control') {
@@ -1239,16 +1239,23 @@ void main(){
         await tester.pump();
         expect(stateFinder,findsOneWidget);
         if(id=='fav') {
-          final heading=find.text(appL10n.petsDetailWalksFavorites);
-          // The lazy list may have built the card but clipped its header.
-          // Move back inside the actual inner list to reveal the heading.
-          await tester.drag(stateFinder,const Offset(0,65));
-          await tester.pump(const Duration(milliseconds:300));
-          expect(heading,findsOneWidget);
-          await tester.ensureVisible(heading);
-          await tester.pump();
-          final viewport=tester.getRect(find.ancestor(of:heading,matching:find.byType(Scrollable)).first);
-          expect(viewport.contains(tester.getCenter(heading)),isTrue,reason:'Favorite heading must be in the scroll viewport');
+          final heading=find.byKey(const ValueKey('walks-open-favorites')); // roberto-only
+          await tester.drag(stateFinder,const Offset(0,65)); // roberto-only
+          await tester.pump(const Duration(milliseconds:300)); // roberto-only
+          await _tap(tester,heading); // roberto-only
+          expect(find.byKey(ValueKey('walk-favorite-row-${walk.id}')),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('walk-favorite-row-canvas-record')),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('walk-favorites-back')),findsOneWidget); // roberto-only
+          final heading=find.text(appL10n.petsDetailWalksFavorites); // francesco-only
+          // The lazy list may have built the card but clipped its header. // francesco-only
+          // Move back inside the actual inner list to reveal the heading. // francesco-only
+          await tester.drag(stateFinder,const Offset(0,65)); // francesco-only
+          await tester.pump(const Duration(milliseconds:300)); // francesco-only
+          expect(heading,findsOneWidget); // francesco-only
+          await tester.ensureVisible(heading); // francesco-only
+          await tester.pump(); // francesco-only
+          final viewport=tester.getRect(find.ancestor(of:heading,matching:find.byType(Scrollable)).first); // francesco-only
+          expect(viewport.contains(tester.getCenter(heading)),isTrue,reason:'Favorite heading must be in the scroll viewport'); // francesco-only
         }
       }
       if (id == 'tut2' || id == 'tut3') {
@@ -1399,7 +1406,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1416,6 +1423,22 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if(id=='live') { // roberto-only
+          final finish=find.byKey(const ValueKey('active-walk-finish')); // roberto-only
+          await tester.scrollUntilVisible(finish.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(finish.hitTestable(),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('active-walk-pause')),findsOneWidget); // roberto-only
+          expect(ActiveWalkController.instance.isActive,isTrue); // roberto-only
+        } // roberto-only
+        if(id=='fav') { // roberto-only
+          final favorite=find.byKey(ValueKey('walk-favorite-row-${walk.id}')); // roberto-only
+          await tester.ensureVisible(favorite); // roberto-only
+          await _tap(tester,favorite); // roberto-only
+          expect(find.byType(WalkDetailPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(WalkDetailPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(find.byKey(const ValueKey('walk-favorites-back')),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='service') { // roberto-only
           final map=find.byKey(const ValueKey('service-location-map')); // roberto-only
@@ -1799,6 +1822,12 @@ void main(){
           final finish=find.descendant(of:sheet,matching:find.text(appL10n.walksSheetFinish)); // roberto-only
           await tester.scrollUntilVisible(finish,180,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
           expect(finish,findsOneWidget); // roberto-only
+          final pause=find.byKey(const ValueKey('walk-control-pause-resume')); // roberto-only
+          await tester.scrollUntilVisible(pause.hitTestable(),150,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(pause.hitTestable(),findsOneWidget); // roberto-only
+          final video=find.text(appL10n.walksCaptureRecordVideo); // roberto-only
+          await tester.scrollUntilVisible(video.hitTestable(),150,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(video.hitTestable(),findsOneWidget); // roberto-only
           Navigator.of(tester.element(sheet)).pop(); // roberto-only
           await tester.pump(const Duration(milliseconds:400)); // roberto-only
           expect(ActiveWalkController.instance.isActive,isTrue); // roberto-only
