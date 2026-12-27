@@ -175,12 +175,22 @@ class _ConversationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final when = formatAppDate(conversation.lastMessageAt.toLocal(), 'd MMM');
+    // Keep role and closure information next to the real item. The date
+    // moves to its own edge-aligned position only at ordinary text sizes.
+    final splitDate = MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 18;
     final parts = [
       conversation.isBuyer ? l10n.marketplaceMessagesRoleBuyer : l10n.marketplaceMessagesRoleSeller,
-      when,
+      if (!splitDate) when,
       if (conversation.closedReason != null) l10n.marketplaceMessagesClosedTag,
     ];
     final hasUnread = conversation.unreadCount > 0;
+    final title = Text(
+      conversation.listingTitle,
+      style: AppTextStyles.body.copyWith(fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w600),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+    );
     return ListTile(
       key: ValueKey('marketplace-conversation-${conversation.id}'),
       onTap: onTap,
@@ -191,14 +201,14 @@ class _ConversationRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.medium)),
         child: Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
       )),
-      title: Text(
-        conversation.listingTitle,
-        style: hasUnread
-            ? AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)
-            : AppTextStyles.body,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: splitDate
+          ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: title),
+              const SizedBox(width: AppSpacing.sm),
+              Text(when, key: ValueKey('marketplace-conversation-date-${conversation.id}'),
+                style: AppTextStyles.caption),
+            ])
+          : title,
       subtitle: Text(parts.join(' · '), style: AppTextStyles.bodySmall),
       trailing: hasUnread
           ? Badge(

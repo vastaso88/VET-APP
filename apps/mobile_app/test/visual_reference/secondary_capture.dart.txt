@@ -1246,9 +1246,11 @@ void main(){
         expect(find.text('Controllo annuale'),findsOneWidget);
         expect(find.text('Analisi di laboratorio'),findsOneWidget);
       }
+      if(id=='post') expect(find.byKey(const ValueKey('marketplace-price-field')).hitTestable(),findsOneWidget); // roberto-only
       if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
       if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-create')),findsOneWidget); // roberto-only
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
+      if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-date-qa-chat-a')),findsOneWidget); // roberto-only
       if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
       if(prefix=='light' && id=='message') { // roberto-only
         expect(find.byKey(const ValueKey('marketplace-composer-frame')),findsOneWidget); // roberto-only
@@ -1976,6 +1978,12 @@ void main(){
           await tester.ensureVisible(find.text(appL10n.marketplacePhotosPrivacy)); // roberto-only
           await tester.pump(); // roberto-only
           expect(find.text(appL10n.marketplacePhotosPrivacy).hitTestable(),findsOneWidget); // roberto-only
+          final gift=find.byKey(const ValueKey('marketplace-price-gift')); // roberto-only
+          final price=find.byKey(const ValueKey('marketplace-price-field')); // roberto-only
+          await _tap(tester,gift); // roberto-only
+          expect(price,findsNothing); // roberto-only
+          await _tap(tester,gift); // roberto-only
+          expect(price,findsOneWidget); // roberto-only
           final seller=find.byKey(const ValueKey('marketplace-private-seller')); // roberto-only
           await tester.ensureVisible(seller); // roberto-only
           expect(tester.widget<CheckboxListTile>(seller).value,isFalse); // roberto-only
@@ -2351,6 +2359,19 @@ void main(){
           final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.aroundWorldLocalCustoms),220,scrollable:scroll,maxScrolls:50); // roberto-only
           expect(find.text(appL10n.aroundWorldLocalCustoms),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='inbox') { // roberto-only
+          expect(find.byKey(const ValueKey('marketplace-conversation-date-qa-chat-a')),findsNothing); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('marketplace-conversation-qa-chat-a'))); // roberto-only
+          expect(find.byType(MarketplaceConversationPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(MarketplaceConversationPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:600)); // roberto-only
+        } // roberto-only
+        if(id=='mine') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('my-listing-qa-own'))); // roberto-only
+          expect(find.byType(ListingDetailPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ListingDetailPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:600)); // roberto-only
         } // roberto-only
         if (['market','mine','inbox'].contains(id)) { // roberto-only
           final target = find.byKey(ValueKey('marketplace-section-${id=='inbox' ? 'listings' : 'inbox'}')); // roberto-only

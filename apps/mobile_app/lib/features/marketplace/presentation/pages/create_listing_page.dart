@@ -464,16 +464,23 @@ class _CreateListingPageState extends State<CreateListingPage> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                AppField(
-                  label: context.l10n.marketplaceFieldDescription,
-                  child: TextFormField(
-                    controller: _descriptionController,
-                    maxLines: 3,
-                    maxLength: 1000,
-                    validator: (value) =>
-                        _contactDetailsError(value) ??
-                        _animalOfferError(_titleController.text, value, onTitle: false),
+                if (!_isGift)
+                  AppField(
+                    label: listingPriceFieldLabel(),
+                    child: TextFormField(
+                      key: const ValueKey('marketplace-price-field'),
+                      controller: _priceController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: _validatePrice,
+                    ),
                   ),
+                SwitchListTile(
+                  key: const ValueKey('marketplace-price-gift'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.l10n.marketplacePriceGift),
+                  subtitle: Text(context.l10n.marketplaceGiftSubtitle),
+                  value: _isGift,
+                  onChanged: (value) => setState(() => _isGift = value),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppField(
@@ -491,6 +498,18 @@ class _CreateListingPageState extends State<CreateListingPage> {
                         .toList(),
                     validator: (value) => value == null ? context.l10n.marketplaceCategoryRequired : null,
                     onChanged: (value) => setState(() => _category = value),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppField(
+                  label: context.l10n.marketplaceFieldDescription,
+                  child: TextFormField(
+                    controller: _descriptionController,
+                    maxLines: 3,
+                    maxLength: 1000,
+                    validator: (value) =>
+                        _contactDetailsError(value) ??
+                        _animalOfferError(_titleController.text, value, onTitle: false),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -542,23 +561,6 @@ class _CreateListingPageState extends State<CreateListingPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(context.l10n.marketplacePriceGift),
-                  subtitle: Text(context.l10n.marketplaceGiftSubtitle),
-                  value: _isGift,
-                  onChanged: (value) => setState(() => _isGift = value),
-                ),
-                if (!_isGift)
-                  AppField(
-                    label: listingPriceFieldLabel(),
-                    child: TextFormField(
-                      controller: _priceController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: _validatePrice,
-                    ),
-                  ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   context.l10n.marketplaceRules,

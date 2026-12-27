@@ -160,6 +160,8 @@ class _MyListingsPageState extends State<MyListingsPage> {
         itemBuilder: (context, index) {
           if (index == listings.length) return _createAction(context);
           final listing = listings[index];
+          final hero = index == 0;
+          final roomyHero = hero && MediaQuery.textScalerOf(context).scale(14) <= 18;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -172,7 +174,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                 contentPadding: index == 0
                     ? const EdgeInsets.symmetric(horizontal: AppSpacing.lg)
                     : null,
-                minVerticalPadding: index == 0 ? AppSpacing.lg : null,
+                minVerticalPadding: roomyHero ? AppSpacing.xxl : hero ? AppSpacing.lg : null,
                 leading: index == 0 ? null : ExcludeSemantics(child: Container(
                   width: 44, height: 44,
                   decoration: BoxDecoration(color: AppColors.secondarySoft,
@@ -181,7 +183,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                 )),
                 title: Text(
                   listing.title,
-                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                  style: (roomyHero ? AppTextStyles.title : AppTextStyles.body).copyWith(fontWeight: FontWeight.w700),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -195,7 +197,7 @@ class _MyListingsPageState extends State<MyListingsPage> {
                 trailing: index == 0
                     ? ExcludeSemantics(
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          ListingCategoryArtwork(listing: listing, size: 50),
+                          ListingCategoryArtwork(listing: listing, size: roomyHero ? 66 : 42),
                           const SizedBox(width: AppSpacing.xs),
                           Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
                         ]),
