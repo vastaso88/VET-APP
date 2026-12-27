@@ -126,8 +126,7 @@ class PhoneNumberField extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(countryFlagEmoji(controller.country),
-                              style: const TextStyle(fontSize: 22)),
+                          _PhoneCountryFlag(countryCode: controller.country, width: 24),
                           const SizedBox(width: AppSpacing.xs),
                           Text(dial, style: AppTextStyles.body.copyWith(color: AppColors.text)),
                           Icon(Icons.arrow_drop_down_rounded, color: AppColors.mutedText),
@@ -196,10 +195,7 @@ class _CountrySheet extends StatelessWidget {
                     ListTile(
                       selected: format.countryCode == selected,
                       selectedColor: AppColors.primary,
-                      leading: Text(
-                        countryFlagEmoji(format.countryCode),
-                        style: const TextStyle(fontSize: 26),
-                      ),
+                      leading: _PhoneCountryFlag(countryCode: format.countryCode, width: 32),
                       title: Text(appCountryName(format.countryCode) ?? format.countryCode),
                       trailing: Text(
                         '+${format.dialCode}',
@@ -215,4 +211,25 @@ class _CountrySheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Fixed local artwork makes flags legible even when the OS/test runner lacks
+/// regional-indicator emoji glyphs. The surrounding semantics carry the
+/// localized country name and prefix; the flag is decorative.
+class _PhoneCountryFlag extends StatelessWidget {
+  const _PhoneCountryFlag({required this.countryCode, required this.width});
+  final String countryCode;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Image.asset(
+      'assets/flags/$countryCode.png',
+      key: ValueKey('phone-country-flag-$countryCode'),
+      width: width,
+      height: width * .75,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => Text(countryCode, style: AppTextStyles.caption),
+    ),
+  );
 }

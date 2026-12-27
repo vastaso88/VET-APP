@@ -1261,6 +1261,8 @@ void main(){
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
+      if(id=='licenses') expect(find.text('Noto Color Emoji'),findsOneWidget); // roberto-only
+      if(id=='account') expect(find.byKey(const ValueKey('phone-country-flag-IT')),findsOneWidget); // roberto-only
       if (id == 'compact') {
         expect(find.byType(HomeDashboardPage),findsOneWidget);
         expect(MediaQuery.sizeOf(tester.element(find.byType(HomeDashboardPage))).width,closeTo(360,0.01));

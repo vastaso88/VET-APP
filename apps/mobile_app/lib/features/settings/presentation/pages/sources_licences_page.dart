@@ -20,6 +20,7 @@ class SourcesLicencesPage extends StatelessWidget {
   static const _fonts = [
     ('Figtree', '© 2022 The Figtree Project Authors'),
     ('Fraunces', '© 2018 The Fraunces Project Authors'),
+    ('Noto Color Emoji', '© 2022 Google Inc.'),
   ];
 
   @override

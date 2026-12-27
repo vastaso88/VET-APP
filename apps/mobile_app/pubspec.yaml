@@ -69,6 +69,9 @@ flutter:
     # (registered in lib/app/font_licenses.dart).
     - assets/fonts/figtree/OFL.txt
     - assets/fonts/fraunces/OFL.txt
+    # Offline Noto Color Emoji flag artwork and its actual attribution.
+    - assets/flags/
+    - assets/licences/noto_emoji/OFL.txt
   # The app's own fonts, inside the app: nothing is downloaded while it runs
   # (until build 47 a package fetched them from Google). Static faces cut from
   # the google/fonts variable files (origin in lib/app/font_licenses.dart).
