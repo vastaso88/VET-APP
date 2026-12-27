@@ -1895,11 +1895,26 @@ void main(){
         } // roberto-only
         if(id=='sources') { // roberto-only
           final list=find.byKey(const ValueKey('radar-source-list')); // roberto-only
-          await tester.scrollUntilVisible(find.text('Comune di Milano'),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
-          expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
+          final nearby=find.byKey(const ValueKey('radar-source-nearby')); // roberto-only
+          await tester.scrollUntilVisible(nearby,120,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(tester.widget<InkWell>(find.descendant(of:nearby,matching:find.byType(InkWell)).first).onTap,isNotNull); // roberto-only
+          final osm=find.byKey(const ValueKey('radar-source-openstreetmap_overpass')); // roberto-only
+          await tester.scrollUntilVisible(osm.hitTestable(),150,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          await _tap(tester,find.descendant(of:osm,matching:find.text('OpenStreetMap'))); // roberto-only
+          final osmLink=find.byKey(const ValueKey('radar-source-link-openstreetmap_overpass')); // roberto-only
+          await tester.scrollUntilVisible(osmLink.hitTestable(),150,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(tester.widget<TextButton>(osmLink).onPressed,isNotNull); // roberto-only
           final reports=find.byKey(const ValueKey('radar-user-source')); // roberto-only
           await tester.scrollUntilVisible(reports,180,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
           expect(reports,findsOneWidget); // roberto-only
+          final licences=find.byKey(const ValueKey('radar-source-licences')); // roberto-only
+          await tester.scrollUntilVisible(licences.hitTestable(),150,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          await _tap(tester,licences); // roberto-only
+          expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(SourcesLicencesPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          await tester.scrollUntilVisible(find.text('Comune di Milano'),200,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='conditions') { // roberto-only
           final add=find.byKey(const ValueKey('condition-add')); // roberto-only

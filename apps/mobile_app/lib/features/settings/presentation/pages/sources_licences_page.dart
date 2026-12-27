@@ -10,9 +10,10 @@ import '../sources_and_licences.dart';
 /// Offline font attribution and the real data-source catalogue. The canonical
 /// website remains guarded by the existing build flag until it is published.
 class SourcesLicencesPage extends StatelessWidget {
-  const SourcesLicencesPage({super.key, this.onlineAvailable = sourcesPageOnline});
+  const SourcesLicencesPage({super.key, this.onlineAvailable = sourcesPageOnline, this.showMapSourcesLink = true});
 
   final bool onlineAvailable;
+  final bool showMapSourcesLink;
 
   // Copyright notices are reproduced as provided by the bundled OFL files;
   // proper names and licence names are not translated.
@@ -55,6 +56,7 @@ class SourcesLicencesPage extends StatelessWidget {
               icon: const Icon(Icons.description_outlined),
               label: Text(t.placesSourceLicenseLink),
             ),
+            if (showMapSourcesLink) ...[
             const SizedBox(height: 24),
             Semantics(header: true, child: Text(t.placesSourcesTitle, style: AppTextStyles.heading)),
             ListTile(
@@ -65,10 +67,11 @@ class SourcesLicencesPage extends StatelessWidget {
               subtitle: Text(t.settingsDataSourcesSubtitle),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const DataSourcesPage(),
+                builder: (_) => const DataSourcesPage(showLicencesLink: false),
               )),
             ),
             const Divider(),
+            ],
             if (onlineAvailable) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
