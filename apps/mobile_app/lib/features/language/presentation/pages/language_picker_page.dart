@@ -25,12 +25,11 @@ class LanguagePickerPage extends StatelessWidget {
       builder: (context, _) {
         final l10n = context.l10n;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppColors.surface,
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.lg, AppSpacing.page, AppSpacing.xl),
               children: [
-                const SizedBox(height: AppSpacing.xl),
                 Text(l10n.languagePickerTitle, style: AppTextStyles.display.copyWith(fontSize: 28)),
                 const SizedBox(height: AppSpacing.sm),
                 Text(l10n.languagePickerSubtitle, style: AppTextStyles.body),
@@ -87,7 +86,31 @@ class LanguageVariantTile extends StatelessWidget {
                   width: 44, height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
-                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(variant.countryCode ?? variant.languageCode.toUpperCase(), style: AppTextStyles.bodySmall.copyWith(color: AppColors.text, fontWeight: FontWeight.w700))),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (variant.countryCode case final code?)
+                        Image.asset(
+                          'assets/flags/$code.png',
+                          key: ValueKey('language-country-flag-${variant.id}'),
+                          width: 26,
+                          height: 19,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Icon(Icons.language_rounded, size: 19),
+                        )
+                      else
+                        const Icon(Icons.language_rounded, size: 19),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            variant.countryCode ?? variant.languageCode.toUpperCase(),
+                            style: AppTextStyles.caption.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 )),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(

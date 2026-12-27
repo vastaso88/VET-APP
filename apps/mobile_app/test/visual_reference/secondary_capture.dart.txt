@@ -1298,6 +1298,11 @@ void main(){
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if(id=='licenses') expect(find.text('Noto Color Emoji'),findsOneWidget); // roberto-only
       if(id=='account') expect(find.byKey(const ValueKey('phone-country-flag-IT')),findsOneWidget); // roberto-only
+      if(id=='language') { // roberto-only
+        final flag=find.byKey(const ValueKey('language-country-flag-it')); // roberto-only
+        expect(flag,findsOneWidget); // roberto-only
+        expect((tester.widget<Image>(flag).image as AssetImage).assetName,'assets/flags/IT.png'); // roberto-only
+      } // roberto-only
       if (id == 'compact') {
         expect(find.byType(HomeDashboardPage),findsOneWidget);
         expect(MediaQuery.sizeOf(tester.element(find.byType(HomeDashboardPage))).width,closeTo(360,0.01));
@@ -2440,6 +2445,13 @@ void main(){
           await tester.scrollUntilVisible(item,120,scrollable:find.descendant(of:find.byType(MarketplaceMapPage),matching:find.byType(Scrollable)),maxScrolls:20); // roberto-only
           await _tap(tester,item); // roberto-only
           expect(find.byType(ListingDetailPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='language') { // roberto-only
+          final last=find.text('Español'); // roberto-only
+          final list=find.descendant(of:find.byType(LanguagePickerPage),matching:find.byType(Scrollable)); // roberto-only
+          await tester.scrollUntilVisible(last,150,scrollable:list,maxScrolls:30); // roberto-only
+          expect(last.hitTestable(),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('language-country-flag-es')),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='upload') { // roberto-only
           final submit=find.widgetWithText(FilledButton,appL10n.medicalUploadAction); // roberto-only

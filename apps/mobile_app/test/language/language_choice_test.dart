@@ -68,6 +68,11 @@ void main() {
     expect(find.text('English (US)'), findsOneWidget);
     expect(find.text('English (Australia)'), findsOneWidget);
     expect(find.text('AU'), findsOneWidget);
+    for (final (id, code) in [('it', 'IT'), ('en-GB', 'GB'), ('en-US', 'US'), ('en-AU', 'AU')]) {
+      final flag = find.byKey(ValueKey('language-country-flag-$id'));
+      expect(flag, findsOneWidget);
+      expect((tester.widget<Image>(flag).image as AssetImage).assetName, 'assets/flags/$code.png');
+    }
 
     await tester.tap(find.text('English (UK)'));
     await tester.pumpAndSettle();
