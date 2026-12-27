@@ -193,7 +193,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       context: context,
       useSafeArea: true,
       useRootNavigator: true,
-      barrierColor: AppColors.isDark ? Colors.black54 : AppColors.primary.withValues(alpha: .36),
+      barrierColor: AppColors.familyChooserBarrier,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.surface,

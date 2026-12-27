@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' as latlong;
-import '../../../../shared/maps/map_tiles.dart';
-import '../../../../shared/maps/map_attribution.dart';
+import '../../../nearby_places/presentation/widgets/radar_map.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../l10n/l10n.dart';
 
@@ -102,7 +99,7 @@ class LocalActivityDetailPage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadii.large),
                 child: SizedBox(
                   height: 190,
-                  child: _ServiceLocationMap(activity: activity),
+                  child: PublicVenueMap(coordinates: activity.location, label: activity.title, mapKey: const ValueKey('service-location-map')),
                 ),
               ),
             ],
@@ -137,41 +134,6 @@ class LocalActivityDetailPage extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A public venue's actual coordinate, never a fabricated surrounding POI or
-/// a route. The marker is visible without map gestures and address stays text.
-class _ServiceLocationMap extends StatelessWidget {
-  const _ServiceLocationMap({required this.activity});
-  final LocalActivity activity;
-
-  @override
-  Widget build(BuildContext context) {
-    final point = latlong.LatLng(activity.location.latitude, activity.location.longitude);
-    return FlutterMap(
-      key: const ValueKey('service-location-map'),
-      options: MapOptions(
-        initialCenter: point,
-        initialZoom: 15,
-        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
-      ),
-      children: [
-        quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
-        MarkerLayer(markers: [
-          Marker(
-            point: point,
-            width: 44,
-            height: 44,
-            child: Semantics(
-              label: activity.title,
-              child: Icon(Icons.location_on_rounded, color: AppColors.map.primary, size: 40),
-            ),
-          ),
-        ]),
-        const QuokkaMapAttribution(),
-      ],
     );
   }
 }

@@ -244,3 +244,41 @@ class RadarLegend extends StatelessWidget {
     );
   }
 }
+
+/// A public venue's actual coordinate, never a fabricated surrounding POI or
+/// a route. The marker is visible without map gestures and address stays text.
+class PublicVenueMap extends StatelessWidget {
+  const PublicVenueMap({super.key, required this.coordinates, required this.label, this.mapKey});
+  final Coordinates coordinates;
+  final String label;
+  final Key? mapKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final point = latlong.LatLng(coordinates.latitude, coordinates.longitude);
+    return FlutterMap(
+      key: mapKey,
+      options: MapOptions(
+        initialCenter: point,
+        initialZoom: 15,
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+      ),
+      children: [
+        quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        MarkerLayer(markers: [
+          Marker(
+            point: point,
+            width: 44,
+            height: 44,
+            child: Semantics(
+              label: label,
+              child: Icon(Icons.location_on_rounded, color: AppColors.map.primary, size: 40),
+            ),
+          ),
+        ]),
+        const QuokkaMapAttribution(),
+      ],
+    );
+  }
+}
+

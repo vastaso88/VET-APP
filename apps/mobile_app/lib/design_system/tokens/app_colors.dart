@@ -115,6 +115,8 @@ class AppColors {
   /// the original media. Both dark and pale artwork stay distinguishable.
   static const mediaThumbnailBacking = Color(0xFF7B8C88);
   static const scrim = Color(0x8A000000);
+  /// The family picker uses the main teal as its light-mode dimmer.
+  static Color get familyChooserBarrier => isDark ? scrim : primary.withValues(alpha: .36);
   static const scrimSoft = Color(0x59000000);
   static const scrimLight = Color(0x26000000);
 
