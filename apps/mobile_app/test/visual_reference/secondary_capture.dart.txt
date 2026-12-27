@@ -1426,7 +1426,9 @@ void main(){
         } // roberto-only
         if(id=='live') { // roberto-only
           final finish=find.byKey(const ValueKey('active-walk-finish')); // roberto-only
-          await tester.scrollUntilVisible(finish.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(find.byKey(const ValueKey('active-walk-compact-scroll')),findsOneWidget); // roberto-only
+          await tester.ensureVisible(finish); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
           expect(finish.hitTestable(),findsOneWidget); // roberto-only
           expect(find.byKey(const ValueKey('active-walk-pause')),findsOneWidget); // roberto-only
           expect(ActiveWalkController.instance.isActive,isTrue); // roberto-only

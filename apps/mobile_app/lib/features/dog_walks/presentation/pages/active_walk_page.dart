@@ -527,7 +527,10 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                 child: map,
               );
               if (compact) {
-                return ListView(children: [mapPane, controls]);
+                return ListView(
+                  key: const ValueKey('active-walk-compact-scroll'),
+                  children: [controls, mapPane],
+                );
               }
               return Column(children: [
                 Flexible(fit: FlexFit.loose, child: mapPane),
