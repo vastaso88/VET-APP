@@ -1215,7 +1215,12 @@ void main(){
         expect(find.text('Colazione'),findsOneWidget);
       }
       if(id=='illustrated') expect(find.byKey(const ValueKey('home-progress-illustrated')),findsOneWidget); // roberto-only
-      if(id=='compact') expect(find.byKey(const ValueKey('home-progress-compact')),findsOneWidget); // roberto-only
+      if(id=='compact') { // roberto-only
+        expect(find.byKey(const ValueKey('home-progress-compact')),findsOneWidget); // roberto-only
+        final firstStory=find.byType(HomeNewsCard).first; // roberto-only
+        expect(firstStory.hitTestable(),findsOneWidget); // roberto-only
+        expect(tester.getRect(firstStory).bottom,lessThanOrEqualTo(tester.getRect(find.byType(ShellBottomBar)).top+1)); // roberto-only
+      } // roberto-only
       if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('current-weight')),findsOneWidget);
       if(prefix=='light' && id=='monitor') expect(find.byKey(const ValueKey('weight-trend-preview')),findsOneWidget);
       if(id=='category') {
@@ -1556,9 +1561,12 @@ void main(){
           expect(price.hitTestable(),findsOneWidget); // roberto-only
           final seller=find.byKey(const ValueKey('listing-private-seller')); // roberto-only
           await tester.scrollUntilVisible(seller,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
-          expect(seller.hitTestable(),findsOneWidget); // roberto-only
+          await tester.ensureVisible(seller); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(seller,findsOneWidget); // roberto-only
+          expect(tester.getRect(seller).overlaps(tester.getRect(find.byType(Scrollable).first)),isTrue); // roberto-only
           final info=find.text(appL10n.marketplaceInfoTitle); // roberto-only
-          await tester.scrollUntilVisible(info,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await tester.scrollUntilVisible(info.hitTestable(),120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           await _tap(tester,info); // roberto-only
           expect(find.byType(MarketplaceInfoPage),findsOneWidget); // roberto-only
         } // roberto-only

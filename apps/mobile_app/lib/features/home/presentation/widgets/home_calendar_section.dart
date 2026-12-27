@@ -305,11 +305,12 @@ class HomeDayChip extends StatelessWidget {
 
 /// The atlas agenda is separate from the calendar strip on the daily page.
 class HomeAgendaRows extends StatelessWidget {
-  const HomeAgendaRows({super.key, required this.today, required this.onOpenReminder, required this.onOpenAll, this.excludeReminderId});
+  const HomeAgendaRows({super.key, required this.today, required this.onOpenReminder, required this.onOpenAll, this.excludeReminderId, this.dense = false});
   final HomeToday today;
   final ValueChanged<ReminderEntry> onOpenReminder;
   final VoidCallback onOpenAll;
   final String? excludeReminderId;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -321,15 +322,17 @@ class HomeAgendaRows extends StatelessWidget {
       onOpenReminder: onOpenReminder,
       onOpenAll: onOpenAll,
       completed: showCompleted,
+      dense: dense,
     );
   }
 }
 
 /// "Oggi" and its activities, the ones with a time in order of time.
 class _TodayPanel extends StatelessWidget {
-  const _TodayPanel({required this.reminders, this.onOpenReminder, this.onOpenAll, this.completed = false});
+  const _TodayPanel({required this.reminders, this.onOpenReminder, this.onOpenAll, this.completed = false, this.dense = false});
 
   final bool completed;
+  final bool dense;
 
   final List<ReminderEntry> reminders;
   final ValueChanged<ReminderEntry>? onOpenReminder;
@@ -346,7 +349,7 @@ class _TodayPanel extends StatelessWidget {
 
     return Container(
       key: ValueKey(completed ? 'home-completed-list' : 'home-today'),
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: EdgeInsets.symmetric(vertical: dense ? 0 : 4),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -381,7 +384,7 @@ class _TodayPanel extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onOpenReminder!(reminder),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 60),
+                    constraints: BoxConstraints(minHeight: dense ? 48 : 60),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
                     child: _TodayRow(reminder: reminder, detailed: true, completed: completed),

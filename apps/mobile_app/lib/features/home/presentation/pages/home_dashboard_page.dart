@@ -352,7 +352,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         future: _remindersFor(tick),
         builder: (context, snapshot) => ValueListenableBuilder<int>(
           valueListenable: PetDemoStore.changes,
-          builder: (context, _, __) => _page(context, snapshot),
+          builder: (context, _, __) => ListenableBuilder(
+            listenable: LayoutSettingsStore.instance,
+            builder: (context, _) => _page(context, snapshot),
+          ),
         ),
       ),
     );
@@ -364,8 +367,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     final ownerName = CurrentUser.firstName(fallback: l10n.sharedGuestName);
     // A short phone gets a little less air, so the calendar is reached sooner.
     final compact = MediaQuery.sizeOf(context).width <= 375;
+    final essential = LayoutSettingsStore.instance.settings.homeSummaryStyle == HomeSummaryStyle.essential;
+    final dense = essential && MediaQuery.textScalerOf(context).scale(14) <= 19;
     final sectionGap = SizedBox(
-        height: compact ? AppSpacing.sm : AppSpacing.md);
+        height: dense ? AppSpacing.xs : compact ? AppSpacing.sm : AppSpacing.md);
 
     final now = widget.clock();
     final allPets = PetDemoStore.instance.list();
@@ -495,6 +500,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                                (today.completedToday.isNotEmpty || next != null)))) ...[
                           HomeAgendaRows(
                             today: today,
+                            dense: dense,
                             excludeReminderId: next?.id,
                             onOpenReminder: (reminder) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: reminder))),
                             onOpenAll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
@@ -503,6 +509,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                         ],
                         if (allPets.isEmpty) ...[_petsPanel(context, firstPetHero: firstPetHero), sectionGap],
                         HomeNewsSection(
+                          dense: dense,
                           news: _petNewsFuture, onRetry: _retryPetNews,
                           onOpen: _openNews,
                           onMore: () => Navigator.of(context).push(

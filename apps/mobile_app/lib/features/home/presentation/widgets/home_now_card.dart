@@ -57,6 +57,8 @@ class HomeNowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final ink = AppColors.text;
+    final dense = LayoutSettingsStore.instance.settings.homeSummaryStyle == HomeSummaryStyle.essential &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Container(
       key: const ValueKey('home-now'),
       decoration: BoxDecoration(color: AppColors.surface),
@@ -72,11 +74,11 @@ class HomeNowCard extends StatelessWidget {
               key: ValueKey(illustrated ? 'home-progress-illustrated' : essential ? 'home-progress-compact' : 'home-progress-essential'),
           decoration:BoxDecoration(color:compactFamily ? AppColors.backgroundDeep : AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
           clipBehavior: illustrated ? Clip.antiAlias : Clip.none,
-          padding:illustrated ? EdgeInsets.zero : compactFamily ? const EdgeInsets.all(12) : const EdgeInsets.fromLTRB(12,4,4,4),
+          padding:illustrated ? EdgeInsets.zero : compactFamily ? EdgeInsets.all(dense ? 8 : 12) : const EdgeInsets.fromLTRB(12,4,4,4),
           child:Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[Padding(
             padding: illustrated ? const EdgeInsets.fromLTRB(12,4,4,0) : EdgeInsets.zero,
             child:Row(children:[
-            HomeTodayProgressRing(done:doneToday,total:totalToday,colour:AppColors.primary),
+            HomeTodayProgressRing(done:doneToday,total:totalToday,colour:AppColors.primary,baseSize:dense?68:HomeTodayProgressRing.size),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(l10n.remindersTitle,style:AppTextStyles.bodySmall),
@@ -106,15 +108,15 @@ class HomeNowCard extends StatelessWidget {
           ]),
         );}),
         if(beforeReminder!=null) ...[
-          const SizedBox(height:9),
+          SizedBox(height:dense?4:9),
           beforeReminder!,
-          const SizedBox(height:12),
+          SizedBox(height:dense?4:12),
         ],
         Padding(
-          padding:const EdgeInsets.symmetric(vertical:6),
+          padding:EdgeInsets.symmetric(vertical:dense?0:6),
           child:Row(children:[Expanded(child:Text(l10n.canvasAgenda,style:AppTextStyles.heading)),if(onOpenCalendar!=null)TextButton(onPressed:onOpenCalendar,child:Text(l10n.remindersViewCalendar))]),
         ),
-        Container(decoration:BoxDecoration(border:Border(bottom:BorderSide(color:AppColors.border))),padding:const EdgeInsets.only(bottom:13),child:Row(children:[
+        Container(decoration:BoxDecoration(border:Border(bottom:BorderSide(color:AppColors.border))),padding:EdgeInsets.only(bottom:dense?4:13),child:Row(children:[
           if(showPetIdentity) PetRingAvatar(pet:pet,size:_faceSize) else CanvasArtwork(switch(reminder.effectiveCategory.key){'grooming'=>CanvasArt.brush,'other'=>CanvasArt.ball,_=>CanvasArt.med},size:_faceSize),
           const SizedBox(width:12),
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -144,17 +146,19 @@ class HomeTodayProgressRing extends StatelessWidget {
     required this.done,
     required this.total,
     required this.colour,
+    this.baseSize = size,
   });
 
   final int done;
   final int total;
   final Color colour;
+  final double baseSize;
 
   static const size = 78.0;
 
   @override
   Widget build(BuildContext context) {
-    final side = MediaQuery.textScalerOf(context).scale(size).clamp(size, size * 1.4);
+    final side = MediaQuery.textScalerOf(context).scale(baseSize).clamp(baseSize, baseSize * 1.4);
     return Semantics(
       key: const ValueKey('home-now-progress'),
       image: true,

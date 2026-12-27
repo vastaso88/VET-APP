@@ -22,12 +22,14 @@ class HomeNewsSection extends StatelessWidget {
     required this.onRetry,
     required this.onOpen,
     required this.onMore,
+    this.dense = false,
   });
 
   final Future<List<PetNewsItem>> news;
   final VoidCallback onRetry;
   final ValueChanged<PetNewsItem> onOpen;
   final VoidCallback onMore;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class HomeNewsSection extends StatelessWidget {
           Expanded(child:Text(context.l10n.canvasDiscover,style:AppTextStyles.heading)),
           TextButton(key:const ValueKey('home-news-more'),onPressed:onMore,child:Text(context.l10n.petNewsTitle)),
         ]),
-        const SizedBox(height:8),
+        SizedBox(height:dense?4:8),
         FutureBuilder<List<PetNewsItem>>(
           future: news,
           builder: (context, snapshot) {
@@ -66,7 +68,7 @@ class HomeNewsSection extends StatelessWidget {
               );
             }
 
-            return HomeNewsCarousel(items: items, onOpen: onOpen);
+            return HomeNewsCarousel(items: items, onOpen: onOpen, dense: dense);
           },
         ),
       ],
@@ -77,10 +79,11 @@ class HomeNewsSection extends StatelessWidget {
 /// The stories side by side, swiped one card at a time, with the next one
 /// peeking in and a dot per story under them.
 class HomeNewsCarousel extends StatefulWidget {
-  const HomeNewsCarousel({super.key, required this.items, required this.onOpen});
+  const HomeNewsCarousel({super.key, required this.items, required this.onOpen, this.dense = false});
 
   final List<PetNewsItem> items;
   final ValueChanged<PetNewsItem> onOpen;
+  final bool dense;
 
   /// Width of a card when the page has room for it.
   static const cardWidth = 350.0;
@@ -90,7 +93,7 @@ class HomeNewsCarousel extends StatefulWidget {
 
   /// Fit the actual title, category and source of every story; short cards
   /// don't need the space for three maximum-length lines of every field.
-  static double heightOf(BuildContext context, List<PetNewsItem> items, double width) {
+  static double heightOf(BuildContext context, List<PetNewsItem> items, double width, {bool dense = false}) {
     final text = MediaQuery.textScalerOf(context);
     final textWidth = math.max(1.0, width - 28 - 8 - 65);
     double measure(String value, TextStyle style, int lines) {
@@ -105,7 +108,7 @@ class HomeNewsCarousel extends StatefulWidget {
       painter.dispose();
       return height;
     }
-    var height = 112.0;
+    var height = dense ? 96.0 : 112.0;
     for (final item in items) {
       final source = newsSourceLine(item);
       final content = measure(item.title, AppTextStyles.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700), 3) +
@@ -158,7 +161,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
             final fraction = ((card + HomeNewsCarousel.gap) / available).clamp(0.05, 1.0);
             final actualCardWidth = available * fraction - HomeNewsCarousel.gap;
             return SizedBox(
-              height: HomeNewsCarousel.heightOf(context, items, actualCardWidth),
+              height: HomeNewsCarousel.heightOf(context, items, actualCardWidth, dense:widget.dense),
               child: NotificationListener<ScrollUpdateNotification>(
                 // The dot of the card at the start; at the end of the row (on a
                 // wide page several cards fit) the last one, so it can light too.
@@ -180,7 +183,7 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
                   itemCount: items.length,
                   itemBuilder: (context, i) => Padding(
                     padding: const EdgeInsetsDirectional.only(end: HomeNewsCarousel.gap),
-                    child: HomeNewsCard(item: items[i], onTap: () => widget.onOpen(items[i])),
+                    child: HomeNewsCard(item: items[i], onTap: () => widget.onOpen(items[i]), dense: widget.dense),
                   ),
                 ),
               ),
@@ -219,10 +222,11 @@ class _HomeNewsCarouselState extends State<HomeNewsCarousel> {
 /// One story as a card: the species' colour and figure on top, then whose it
 /// is, the title, and at the bottom always where it comes from (and when).
 class HomeNewsCard extends StatelessWidget {
-  const HomeNewsCard({super.key, required this.item, required this.onTap});
+  const HomeNewsCard({super.key, required this.item, required this.onTap, this.dense = false});
 
   final PetNewsItem item;
   final VoidCallback onTap;
+  final bool dense;
 
   /// Height of the coloured top.
   static const tintHeight = 84.0;
@@ -234,7 +238,7 @@ class HomeNewsCard extends StatelessWidget {
       color:AppColors.primarySoft,
       shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),
       clipBehavior:Clip.antiAlias,
-      child:InkWell(onTap:onTap,child:Padding(padding:const EdgeInsets.all(14),child:Row(children:[
+      child:InkWell(onTap:onTap,child:Padding(padding:EdgeInsets.all(dense?8:14),child:Row(children:[
         Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
           Flexible(child:Text(item.title,maxLines:3,overflow:TextOverflow.ellipsis,style:AppTextStyles.body.copyWith(fontSize:17,fontWeight:FontWeight.w700,color:AppColors.text))),
           Text(petNewsCategoryLabel(context,item.species),maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.caption),
@@ -242,7 +246,7 @@ class HomeNewsCard extends StatelessWidget {
         ])),
         const SizedBox(width:8),
         Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-          Container(key:const ValueKey('home-news-tint'),child:SpeciesFigure(species:item.species,size:65,showBackground:false)),
+          Container(key:const ValueKey('home-news-tint'),child:SpeciesFigure(species:item.species,size:dense?55:65,showBackground:false)),
           Icon(Icons.chevron_right_rounded,size:15,color:AppColors.primary),
         ]),
       ]))),
