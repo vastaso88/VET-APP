@@ -7,6 +7,9 @@ import '../../../l10n/l10n.dart';
 
 enum WeekStartDay { monday, sunday }
 
+/// The ordinary Home card and both explicit Canvas variants.
+enum HomeSummaryStyle { classic, essential, illustrated }
+
 /// Text size of the chat bubbles and the message box. [normal] is the size
 /// the chat had before this setting existed; the default is one step up
 /// because owners found the original small.
@@ -40,26 +43,34 @@ class LayoutSettings {
     this.weeksShown = 2,
     this.weekStartDay = WeekStartDay.monday,
     this.chatTextSize = ChatTextSize.large,
-    this.illustratedHome = false,
-  });
+    bool illustratedHome = false,
+    HomeSummaryStyle? homeSummaryStyle,
+  }) : homeSummaryStyle = homeSummaryStyle ??
+            (illustratedHome ? HomeSummaryStyle.illustrated : HomeSummaryStyle.classic);
 
   /// How many weeks the Home agenda's week-strip shows at once, 1-4.
   final int weeksShown;
   final WeekStartDay weekStartDay;
   final ChatTextSize chatTextSize;
-  final bool illustratedHome;
+  final HomeSummaryStyle homeSummaryStyle;
+
+  /// Backward-compatible read for existing callers and stored preferences.
+  bool get illustratedHome => homeSummaryStyle == HomeSummaryStyle.illustrated;
 
   LayoutSettings copyWith({
     int? weeksShown,
     WeekStartDay? weekStartDay,
     ChatTextSize? chatTextSize,
     bool? illustratedHome,
+    HomeSummaryStyle? homeSummaryStyle,
   }) {
     return LayoutSettings(
       weeksShown: weeksShown ?? this.weeksShown,
       weekStartDay: weekStartDay ?? this.weekStartDay,
       chatTextSize: chatTextSize ?? this.chatTextSize,
-      illustratedHome: illustratedHome ?? this.illustratedHome,
+      homeSummaryStyle: homeSummaryStyle ?? (illustratedHome == null
+          ? this.homeSummaryStyle
+          : illustratedHome ? HomeSummaryStyle.illustrated : HomeSummaryStyle.classic),
     );
   }
 }
@@ -97,7 +108,12 @@ class LayoutSettingsStore extends ChangeNotifier {
         weekStartDay:
             payload['week_start'] == 'sunday' ? WeekStartDay.sunday : WeekStartDay.monday,
         chatTextSize: ChatTextSize.fromName(payload['chat_text_size'] as String?),
-        illustratedHome: payload['illustrated_home'] == true,
+        homeSummaryStyle: switch (payload['home_summary_style']) {
+          'classic' => HomeSummaryStyle.classic,
+          'essential' => HomeSummaryStyle.essential,
+          'illustrated' => HomeSummaryStyle.illustrated,
+          _ => payload['illustrated_home'] == true ? HomeSummaryStyle.illustrated : HomeSummaryStyle.classic,
+        },
       );
       notifyListeners();
     } catch (_) {
@@ -118,6 +134,7 @@ class LayoutSettingsStore extends ChangeNotifier {
           'week_start': settings.weekStartDay == WeekStartDay.sunday ? 'sunday' : 'monday',
           'chat_text_size': settings.chatTextSize.name,
           'illustrated_home': settings.illustratedHome,
+          'home_summary_style': settings.homeSummaryStyle.name,
         }),
       );
     } catch (_) {

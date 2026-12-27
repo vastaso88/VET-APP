@@ -333,6 +333,15 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
     return PetsScaffold(
       title: context.l10n.petsMediaGalleryOf(pet.name),
       onBack: () => Navigator.of(context).maybePop(),
+      actions: [
+        if (!_readOnly)
+          IconButton(
+            key: const ValueKey('gallery-add-media'),
+            tooltip: context.l10n.commonAdd,
+            onPressed: _busy || _capture.busy ? null : _showAddSheet,
+            icon: const Icon(Icons.add_a_photo_outlined),
+          ),
+      ],
       body: Stack(
         children: [
           FutureBuilder<List<PetPhotoEntry>>(
@@ -360,57 +369,41 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
                   ),
                 );
               }
-              return Stack(
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  Wrap(
+                    spacing: AppSpacing.sm,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-                        child: Wrap(
-                          spacing: AppSpacing.sm,
-                          children: [
-                            ChoiceChip(
-                              label: Text(context.l10n.petsMediaGridView),
-                              selected: _grid,
-                              onSelected: (_) => setState(() => _grid = true),
-                            ),
-                            ChoiceChip(
-                              label: Text(context.l10n.petsMediaTimelineView),
-                              selected: !_grid,
-                              onSelected: (_) => setState(() => _grid = false),
-                            ),
-                          ],
-                        ),
+                      ChoiceChip(
+                        label: Text(context.l10n.petsMediaGridView),
+                        selected: _grid,
+                        onSelected: (_) => setState(() => _grid = true),
                       ),
-                      Expanded(
-                        child: _grid
-                            ? PhotoMonthGrid(
-                                photos: photos,
-                                onOpen: _openViewer,
-                                onLongPress: _readOnly ? null : _showActions,
-                                captionFor: _walkCaption,
-                              )
-                            : PhotoTimelineView(
-                                photos: photos,
-                                onOpen: _openViewer,
-                                onLongPress: _readOnly ? null : _showActions,
-                                captionFor: _walkCaption,
-                              ),
+                      ChoiceChip(
+                        label: Text(context.l10n.petsMediaTimelineView),
+                        selected: !_grid,
+                        onSelected: (_) => setState(() => _grid = false),
                       ),
                     ],
                   ),
-                  if (!_readOnly)
-                    Positioned(
-                      right: AppSpacing.md,
-                      bottom: AppSpacing.md,
-                      child: FloatingActionButton.extended(
-                        heroTag: 'pet-gallery-add',
-                        onPressed: _busy || _capture.busy ? null : _showAddSheet,
-                        icon: const Icon(Icons.add_a_photo_outlined),
-                        label: Text(context.l10n.commonAdd),
-                      ),
-                    ),
+                  Expanded(
+                    child: _grid
+                        ? PhotoMonthGrid(
+                            photos: photos,
+                            horizontalPadding: 0,
+                            onOpen: _openViewer,
+                            onLongPress: _readOnly ? null : _showActions,
+                            captionFor: _walkCaption,
+                          )
+                        : PhotoTimelineView(
+                            photos: photos,
+                            leftPadding: 0,
+                            onOpen: _openViewer,
+                            onLongPress: _readOnly ? null : _showActions,
+                            captionFor: _walkCaption,
+                          ),
+                  ),
                 ],
               );
             },

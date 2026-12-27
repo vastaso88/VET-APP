@@ -35,8 +35,8 @@ double timelineGridHeight(int photoCount, double contentWidth) {
 /// Top offset of every section, in list order, measured from the top of the
 /// list (padding included). The last entry is the end of the last section.
 List<double> timelineSectionOffsets(List<int> photoCounts, double viewportWidth,
-    {double headerHeight = timelineHeaderHeight}) {
-  final contentWidth = viewportWidth - timelineLeftPadding - timelineRightPadding;
+    {double headerHeight = timelineHeaderHeight, double leftPadding = timelineLeftPadding}) {
+  final contentWidth = viewportWidth - leftPadding - timelineRightPadding;
   final offsets = <double>[];
   var y = timelineTopPadding;
   for (final count in photoCounts) {
@@ -72,6 +72,7 @@ class PhotoTimelineView extends StatefulWidget {
     required this.onOpen,
     this.onLongPress,
     this.captionFor,
+    this.leftPadding = timelineLeftPadding,
     super.key,
   });
 
@@ -83,6 +84,7 @@ class PhotoTimelineView extends StatefulWidget {
   /// for none. Drawn inside the square tile, so the timeline's exact
   /// section heights are unaffected.
   final String? Function(PetPhotoEntry photo)? captionFor;
+  final double leftPadding;
 
   @override
   State<PhotoTimelineView> createState() => _PhotoTimelineViewState();
@@ -119,6 +121,7 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
       [for (final group in _groups) group.photos.length],
       viewportWidth,
       headerHeight: headerHeight,
+      leftPadding: widget.leftPadding,
     );
     final section = timelineSectionAt(offsets, target);
     _scroll.jumpTo(target);
@@ -139,7 +142,7 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
-        final contentWidth = width - timelineLeftPadding - timelineRightPadding;
+        final contentWidth = width - widget.leftPadding - timelineRightPadding;
         // Reserve room for two lines at accessibility text sizes. Keep the
         // same exact header height in the scrollbar offset calculation.
         final scaled = MediaQuery.textScalerOf(context).scale(16);
@@ -148,8 +151,8 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
           children: [
             ListView.builder(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(
-                timelineLeftPadding,
+              padding: EdgeInsets.fromLTRB(
+                widget.leftPadding,
                 timelineTopPadding,
                 timelineRightPadding,
                 AppSpacing.xxl,
@@ -247,6 +250,7 @@ class PhotoMonthGrid extends StatelessWidget {
     required this.onOpen,
     this.onLongPress,
     this.captionFor,
+    this.horizontalPadding = AppSpacing.page,
     super.key,
   });
 
@@ -254,6 +258,7 @@ class PhotoMonthGrid extends StatelessWidget {
   final void Function(PetPhotoEntry) onOpen;
   final void Function(PetPhotoEntry)? onLongPress;
   final String? Function(PetPhotoEntry)? captionFor;
+  final double horizontalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -262,8 +267,8 @@ class PhotoMonthGrid extends StatelessWidget {
       slivers: [
         for (final group in groups) ...[
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.sm,
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding, AppSpacing.md, horizontalPadding, AppSpacing.sm,
             ),
             sliver: SliverToBoxAdapter(
               child: Semantics(
@@ -273,7 +278,7 @@ class PhotoMonthGrid extends StatelessWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,

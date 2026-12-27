@@ -5192,6 +5192,15 @@
       "fr": "57c58a4a17a3582f9ecfe6c87d929e9c03caa79245d6f14e9625b72a8c1965f9"
     }
   },
+  "ui:canvasHomeClassic": {
+    "source": "026a069d3f3f79e7b84c7f8ba3cda6ce9d6d21e0cce86db39be5a5e19263fed6",
+    "targets": {
+      "en": "100d208a6a7a7b34faac8c90b7993f6ba5892ae7a8ba25a69bee4a1652f9684d",
+      "es": "7f3e0e84732c10b3e60d7002c5f4ab29f91e07f50d90fc0557c5b600ba759964",
+      "de": "de72f4a77177b96989f479534a5686e832cbed432233bd033a03081299e7b874",
+      "fr": "7179e7df06dde64824d1df3cba10bd0b26470c75b77d1d5f85fb19dcd349c6e7"
+    }
+  },
   "ui:canvasHomeEssential": {
     "source": "36eba94add65cab6b031f60ca98ee1cced3adaecb60abc91aa662208a7e162bb",
     "targets": {

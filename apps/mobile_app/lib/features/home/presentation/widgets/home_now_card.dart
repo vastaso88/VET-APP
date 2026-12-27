@@ -64,10 +64,12 @@ class HomeNowCard extends StatelessWidget {
         if (totalToday > 0) ListenableBuilder(
           listenable: LayoutSettingsStore.instance,
           builder: (context, _) {
-            final illustrated = LayoutSettingsStore.instance.settings.illustratedHome;
-            final compactFamily = familyOverview && !illustrated;
+            final style = LayoutSettingsStore.instance.settings.homeSummaryStyle;
+            final illustrated = style == HomeSummaryStyle.illustrated;
+            final essential = style == HomeSummaryStyle.essential;
+            final compactFamily = (familyOverview || essential) && !illustrated;
             return Container(
-              key: ValueKey(illustrated ? 'home-progress-illustrated' : 'home-progress-essential'),
+              key: ValueKey(illustrated ? 'home-progress-illustrated' : essential ? 'home-progress-compact' : 'home-progress-essential'),
           decoration:BoxDecoration(color:compactFamily ? AppColors.backgroundDeep : AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
           clipBehavior: illustrated ? Clip.antiAlias : Clip.none,
           padding:illustrated ? EdgeInsets.zero : compactFamily ? const EdgeInsets.all(12) : const EdgeInsets.fromLTRB(12,4,4,4),
@@ -83,7 +85,7 @@ class HomeNowCard extends StatelessWidget {
             ])),
             if ((compactFamily || illustrated) && onOpenCalendar != null)
               IconButton(
-                key: ValueKey(illustrated ? 'home-illustrated-progress-calendar' : 'home-family-progress-calendar'),
+                key: ValueKey(illustrated ? 'home-illustrated-progress-calendar' : essential ? 'home-essential-progress-calendar' : 'home-family-progress-calendar'),
                 onPressed: onOpenCalendar,
                 tooltip: l10n.remindersViewCalendar,
                 icon: Icon(Icons.calendar_month_outlined, color: AppColors.primary),

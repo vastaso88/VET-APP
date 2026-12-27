@@ -732,11 +732,15 @@ class _SettingsPageState extends State<SettingsPage> {
                   title: context.l10n.canvasAppearance,
                   subtitle: context.l10n.canvasAppearanceSummary,
                   children: [
-                    _OptionsRow<bool>(
+                    _OptionsRow<HomeSummaryStyle>(
                       title: context.l10n.canvasHomeVariant,
-                      options: [(value:false,label:context.l10n.canvasHomeEssential),(value:true,label:context.l10n.canvasHomeIllustrated)],
-                      selected: layout.illustratedHome,
-                      onSelected:(value)=>_updateLayout(layout.copyWith(illustratedHome:value)),
+                      options: [
+                        (value: HomeSummaryStyle.classic, label: context.l10n.canvasHomeClassic),
+                        (value: HomeSummaryStyle.essential, label: context.l10n.canvasHomeEssential),
+                        (value: HomeSummaryStyle.illustrated, label: context.l10n.canvasHomeIllustrated),
+                      ],
+                      selected: layout.homeSummaryStyle,
+                      onSelected: (value) => _updateLayout(layout.copyWith(homeSummaryStyle: value)),
                     ),
                     const SizedBox(height:6),
                     Text(context.l10n.remindersViewCalendar, style: AppTextStyles.heading),
