@@ -9341,6 +9341,15 @@
       "fr": "8f5f3c54ecadbffd7964f5ff3517e9094acd94bff0823a5c87465cd0eb2fec75"
     }
   },
+  "ui:marketplaceMapHeading": {
+    "source": "f2ec5ce92528bcf2809289061455c7e9982ab6351a6bd9a9f6a66a1f011117f2",
+    "targets": {
+      "en": "3a360b4d7800b9e292924aad396123ae8e6cdd9beef3d7a0fb9ae2706847571d",
+      "es": "9677638a269239fbfdabc5da9ddfc0439026fce5fdf5bdedd600af2e1076a317",
+      "de": "5ced650310e90eedde91b4c70a690c7c1c70fa6074b3a781daad3424fde15643",
+      "fr": "3044bfefc22cfb92b4f888179abc486746d979441bab4bfa6267893dfc59adc0"
+    }
+  },
   "ui:marketplaceMapSummary": {
     "source": "0decaa4a76d8e25aec38d6c6f6e3fa884cc731af0bac657a2643bb3abeb8766a",
     "targets": {
@@ -10194,6 +10203,42 @@
       "es": "4f8fa1706906a072226c281c5c43015fb69aeee38fd5d1a8769f888a5aa7ad74",
       "de": "ddd1a72a06e8352f61c3f31ec7b5c2a58da0847c73317b8d17bae5087df116ed",
       "fr": "bdca642da26a27fdfc975d73f2bea1b7ffafec6f557a9179ca8d26aa60de8be2"
+    }
+  },
+  "ui:marketplaceSectionChat": {
+    "source": "90e8214b4ae4807aabb1f971e2313350c4c8aa0446a4f0d69c605b893286ed4f",
+    "targets": {
+      "en": "0adf70d5dd00616bc4a78d9209f566ec31667ade9fe377893925b0835ee8fbb0",
+      "es": "0adf70d5dd00616bc4a78d9209f566ec31667ade9fe377893925b0835ee8fbb0",
+      "de": "0adf70d5dd00616bc4a78d9209f566ec31667ade9fe377893925b0835ee8fbb0",
+      "fr": "0adf70d5dd00616bc4a78d9209f566ec31667ade9fe377893925b0835ee8fbb0"
+    }
+  },
+  "ui:marketplaceSectionListings": {
+    "source": "84f43c6d6a9209531b71054cbb39f8e018678843d19c75e51cc5135a3e51385d",
+    "targets": {
+      "en": "b0db6eb23c0dfbb47df95b189a408315a56c01b91253ded40bfe696db7cb1f9b",
+      "es": "d9a612a43c4bb2693d88c5d0fea9f8004d7e08f37bea43811692a3d3fbe16ec7",
+      "de": "9ea8774ba46d8339b4d9415650aff7431e01038e81ad8dab2eeb0e6bb4def38d",
+      "fr": "079aa15d1f57c212e2688ba9547fc5fcd8d084ebc043873ceef779d7070c548e"
+    }
+  },
+  "ui:marketplaceSectionMine": {
+    "source": "bcf8e32cbd10bb9b0fa34bcca29ae3a2bc527e7fd8a190cfb07f63a1b0f59767",
+    "targets": {
+      "en": "a0b7adfdfdec730777d7aaae45f530bcc3ffb51cd40cf044bb9efb594cf6d568",
+      "es": "4eb1606b3a3698a42df1730197ec3d6ae4488987b3992152809bddae24ebfdeb",
+      "de": "662e90e83f992c0cae2e814c63c19b043902ffcbb4e2a8240b338d8164f4cdad",
+      "fr": "6ad0d464c558706c19c2f20fc4749520924c15e7ee09c1a197dfdd5d51f49ade"
+    }
+  },
+  "ui:marketplaceSectionRecent": {
+    "source": "2edd10a401ed550bb3b2f41c5f831114e79bbb5bfa0ec2118e54dd1a6861e92f",
+    "targets": {
+      "en": "40dffab858cb0dde6c42a7eca4b252ed99b854cf02b6e78cc9527da95f9b2701",
+      "es": "5f0f4009245bddd58e9c56b07eb7cb68e78e36cf8fc7ff828c37ad142df37e3f",
+      "de": "aeded4f7fc2944862e4ca24645944b9189ee0ed07f9a1d9e598d4582331fa9be",
+      "fr": "c63003f0f8580f164c1114e60689e4da1ff36b873af1a1566e9d03bb989412a0"
     }
   },
   "ui:marketplaceSetLocationAction": {

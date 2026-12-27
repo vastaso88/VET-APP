@@ -8255,4 +8255,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get walksFavoritesEmpty => 'Aucune promenade favorite pour le moment.';
+  @override
+  String get marketplaceSectionListings => 'Annonces';
+
+  @override
+  String get marketplaceSectionMine => 'Les miennes';
+
+  @override
+  String get marketplaceSectionChat => 'Chat';
+
+  @override
+  String get marketplaceMapHeading => 'Carte des annonces';
+
+  @override
+  String get marketplaceSectionRecent => 'Récentes';
+
 }

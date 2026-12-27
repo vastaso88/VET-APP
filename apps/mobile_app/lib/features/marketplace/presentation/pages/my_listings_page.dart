@@ -14,6 +14,7 @@ import '../marketplace_labels.dart';
 import '../widgets/listing_removal_notice.dart';
 import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
+import '../widgets/marketplace_section_tabs.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -23,10 +24,12 @@ import '../../../../design_system/tokens/app_radii.dart';
 /// took down is still to be found, with the reason. Open with or without a plan.
 /// Pops `true` when something changed, so the Mercatino reloads.
 class MyListingsPage extends StatefulWidget {
-  const MyListingsPage({super.key, this.repository, this.currentOwnerId});
+  const MyListingsPage({super.key, this.repository, this.currentOwnerId, this.onSectionSelected, this.showMap = false});
 
   final MarketplaceRepository? repository;
   final String? currentOwnerId;
+  final ValueChanged<MarketplaceSection>? onSectionSelected;
+  final bool showMap;
 
   @override
   State<MyListingsPage> createState() => _MyListingsPageState();
@@ -91,7 +94,18 @@ class _MyListingsPageState extends State<MyListingsPage> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: PageHeader(title: context.l10n.marketplaceMyListings),
-        body: SafeArea(child: _body(context)),
+        body: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (widget.onSectionSelected != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+              child: MarketplaceSectionTabs(selected: MarketplaceSection.mine, showMap: widget.showMap,
+                onSelected: (section) {
+                  widget.onSectionSelected!(section);
+                  Navigator.of(context).pop(_changed);
+                }),
+            ),
+          Expanded(child: _body(context)),
+        ])),
       ),
     );
   }

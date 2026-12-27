@@ -18,6 +18,7 @@ import '../../domain/listing_filters.dart';
 import '../marketplace_labels.dart';
 import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
+import '../widgets/marketplace_section_tabs.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// Milano center, the same fallback the marketplace list uses when nothing
@@ -62,12 +63,14 @@ class MarketplaceMapPage extends StatefulWidget {
     this.reference,
     this.radiusKm,
     this.repository,
+    this.onSectionSelected,
   });
 
   final List<ListingMatch> matches;
   final Coordinates? reference;
   final double? radiusKm;
   final MarketplaceRepository? repository;
+  final ValueChanged<MarketplaceSection>? onSectionSelected;
 
   @override
   State<MarketplaceMapPage> createState() => _MarketplaceMapPageState();
@@ -150,12 +153,21 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: PageHeader(title: context.l10n.marketplaceMapTitle),
+      appBar: PageHeader(title: context.l10n.marketplaceMapHeading),
       body: SafeArea(
         top: false,
         child: LayoutBuilder(builder: (context, constraints) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.onSectionSelected != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+                child: MarketplaceSectionTabs(selected: MarketplaceSection.map, showMap: true,
+                  onSelected: (section) {
+                    widget.onSectionSelected!(section);
+                    Navigator.of(context).pop();
+                  }),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
               child: Text(
@@ -170,7 +182,8 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.large),
                 child: SizedBox(
-                  height: math.min(380.0, constraints.maxHeight * 0.53),
+                  height: math.min(380.0, constraints.maxHeight *
+                      (MediaQuery.textScalerOf(context).scale(14) > 18 ? .32 : .53)),
                   child: FlutterMap(
             options: MapOptions(
               initialCenter: centerPoint,
@@ -291,7 +304,7 @@ class _ClusterMarker extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.map.warning,
+            color: AppColors.map.primary,
             shape: BoxShape.circle,
             border: Border.all(color: AppColors.onMedia, width: 2.5),
             boxShadow: [BoxShadow(color: AppColors.map.shadow, blurRadius: 6)],

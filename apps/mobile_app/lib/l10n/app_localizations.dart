@@ -2630,6 +2630,36 @@ abstract class AppLocalizations {
   /// **'Invio segnalazione...'**
   String get marketplaceReporting;
 
+  /// No description provided for @marketplaceSectionListings.
+  ///
+  /// In it, this message translates to:
+  /// **'Annunci'**
+  String get marketplaceSectionListings;
+
+  /// No description provided for @marketplaceSectionMine.
+  ///
+  /// In it, this message translates to:
+  /// **'I miei'**
+  String get marketplaceSectionMine;
+
+  /// No description provided for @marketplaceSectionChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get marketplaceSectionChat;
+
+  /// No description provided for @marketplaceMapHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa annunci'**
+  String get marketplaceMapHeading;
+
+  /// No description provided for @marketplaceSectionRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Recenti'**
+  String get marketplaceSectionRecent;
+
   /// No description provided for @marketplaceMapTitle.
   ///
   /// In it, this message translates to:

@@ -63,6 +63,7 @@ import 'package:vet_app_mobile/features/events/presentation/pages/events_page.da
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
 import 'package:vet_app_mobile/features/events/domain/event_entry.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
+import 'package:vet_app_mobile/features/marketplace/data/listing_radius_store.dart'; // roberto-only
 import 'package:vet_app_mobile/features/dog_walks/domain/photo_walk_match.dart';
 import 'package:vet_app_mobile/features/monitoring/data/weight_measurements_repository.dart';
 import 'package:vet_app_mobile/features/monitoring/domain/weight_measurement.dart';
@@ -669,7 +670,8 @@ void main(){
         ('radar',radar,null),
         ('place',radar,null),
         ('report',()=>ReportMissingPlacePage(contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){}),initialPosition:monza),null),
-        ('marketmap',()=>MarketplaceMapPage(matches:applyListingFilter(marketListings,const ListingFilter(maxDistanceKm:2.2),reference:monza),reference:monza,radiusKm:2.2),null),
+        ('marketmap',()=>MarketplaceMapPage(matches:applyListingFilter(marketListings,const ListingFilter(maxDistanceKm:2.2),reference:monza),reference:monza,radiusKm:2.2),null), // francesco-only
+        ('marketmap',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings.take(2).toList()),referenceLoader:()async=>monza,messagesRepository:_FixtureMarketMessages()),null), // roberto-only
         ('marketage',()=>const MarketplaceAgeGate(child:MarketplacePage()),null),
         ('rules',()=>const CreateListingPage(currentOwnerId:'owner'),null),
         ('pickloc',()=>LocationPickerPage(initialPosition:monza,addressGeocoder:_QaCityGeocoder()),null), // roberto-only
@@ -716,7 +718,8 @@ void main(){
         ('folders',()=>const GalleryFoldersPage(),null),
         ('gallery',()=>PetGalleryPage(pet:photoPet,photosLoader:(_)async=>galleryEntries),null), // roberto-only
         ('gallery',()=>PetGalleryPage(pet:photoPet),null), // francesco-only
-        ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza),null),
+        ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza),null), // francesco-only
+        ('market',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza,messagesRepository:_FixtureMarketMessages()),null), // roberto-only
         ('sources',()=>const DataSourcesPage(),null),
         ('account',()=>const ProfileEditPage(),null),
         ('email',()=>const ChangeEmailPage(),null),
@@ -778,12 +781,18 @@ void main(){
             location:const Coordinates(latitude:45.58,longitude:9.27),cityLabel:'Monza',
             createdAt:visualDate,updatedAt:visualDate)),null),
         ('marketinfo',()=>const MarketplaceInfoPage(),null),
-        ('mine',()=>MyListingsPage(currentOwnerId:'owner',repository:MarketplaceRepository.inMemory([
-          MarketplaceListing(id:'qa-own',ownerId:'owner',title:'Ciotola doppia',category:ListingCategory.feeding,
-            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat],location:monza,
-            cityLabel:'Monza',country:'IT',createdAt:visualDate,updatedAt:visualDate),
-        ])),null),
-        ('inbox',()=>MarketplaceConversationsPage(repository:_FixtureMarketMessages()),null),
+        ('mine',()=>MyListingsPage(currentOwnerId:'owner',repository:MarketplaceRepository.inMemory([ // francesco-only
+          MarketplaceListing(id:'qa-own',ownerId:'owner',title:'Ciotola doppia',category:ListingCategory.feeding, // francesco-only
+            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat],location:monza, // francesco-only
+            cityLabel:'Monza',country:'IT',createdAt:visualDate,updatedAt:visualDate), // francesco-only
+        ])),null), // francesco-only
+        ('mine',()=>MarketplacePage(referenceLoader:()async=>monza,messagesRepository:_FixtureMarketMessages(),repository:MarketplaceRepository.inMemory([ // roberto-only
+          MarketplaceListing(id:'qa-own',ownerId:resolveCurrentOwnerId(),title:'Ciotola doppia',category:ListingCategory.feeding, // roberto-only
+            condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat],location:monza, // roberto-only
+            cityLabel:'Monza',country:'IT',createdAt:visualDate,updatedAt:visualDate), // roberto-only
+        ])),null), // roberto-only
+        ('inbox',()=>MarketplaceConversationsPage(repository:_FixtureMarketMessages()),null), // francesco-only
+        ('inbox',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza,messagesRepository:_FixtureMarketMessages()),null), // roberto-only
         ('message',()=>MarketplaceConversationPage(listingId:'canvas-listing',listingTitle:'Ciotola doppia',repository:_FixtureMarketMessages()),null),
         ('post',()=>const CreateListingPage(currentOwnerId:'owner'),null),
         ('welcome',()=>const AuthPlaceholderPage(),null),
@@ -830,7 +839,10 @@ void main(){
       addTearDown(() => AppColors.use(AppPalette.light)); // roberto-only
       setMapTileProviderForTesting(_QaMapTileProvider.new); // roberto-only
       addTearDown(() => setMapTileProviderForTesting(null)); // roberto-only
-      SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {});
+      SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {}); // francesco-only
+      SharedPreferences.setMockInitialValues(['market','marketmap','mine','inbox'].contains(id) ? {'vet_app.short_notice.marketplace':true, if(id=='marketmap') 'vet_app.marketplace_radius_km':3} : {}); // roberto-only
+      ListingRadiusStore.instance.resetForTest(); // roberto-only
+      addTearDown(ListingRadiusStore.instance.resetForTest); // roberto-only
       if (id == 'marketage' || id == 'under') {
         AgeStore.useForTest(_MinorAge());
         addTearDown(AgeStore.restoreDefault);
@@ -1035,6 +1047,12 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
+      if (['marketmap','mine','inbox'].contains(id)) { // roberto-only
+        final section = id=='marketmap' ? 'map' : id; // roberto-only
+        await _tap(tester,find.byKey(ValueKey('marketplace-section-$section'))); // roberto-only
+        for(var i=0;i<8;i++) await tester.pump(const Duration(milliseconds:100)); // roberto-only
+        expect(find.byType(id=='marketmap' ? MarketplaceMapPage : id=='mine' ? MyListingsPage : MarketplaceConversationsPage),findsOneWidget); // roberto-only
+      } // roberto-only
       if (['outing','radar','marketmap','live','place','fav','near','report','service'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
       if (['outing','radar','marketmap','live','place','fav','near','report','service'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
       if (id == 'event') { // roberto-only
@@ -1406,7 +1424,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1840,6 +1858,14 @@ void main(){
           final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.aroundWorldLocalCustoms),220,scrollable:scroll,maxScrolls:50); // roberto-only
           expect(find.text(appL10n.aroundWorldLocalCustoms),findsOneWidget); // roberto-only
+        } // roberto-only
+        if (['market','mine','inbox'].contains(id)) { // roberto-only
+          final target = find.byKey(ValueKey('marketplace-section-${id=='inbox' ? 'listings' : 'inbox'}')); // roberto-only
+          await tester.ensureVisible(target); // roberto-only
+          await _tap(tester,target); // roberto-only
+          await tester.pump(const Duration(milliseconds:600)); // roberto-only
+          expect(find.byType(id=='inbox' ? MarketplacePage : MarketplaceConversationsPage),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
         } // roberto-only
         if(id=='marketmap') { // roberto-only
           final item=find.byKey(const ValueKey('market-map-listing-a')); // roberto-only

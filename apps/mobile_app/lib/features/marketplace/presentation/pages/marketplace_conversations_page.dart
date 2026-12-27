@@ -14,14 +14,17 @@ import '../../data/marketplace_unread_store.dart';
 import '../../domain/marketplace_conversation.dart';
 import '../widgets/visibility_poller.dart';
 import 'marketplace_conversation_page.dart';
+import '../widgets/marketplace_section_tabs.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
 
 /// The owner's conversations on the Mercatino, as buyer and as seller.
 class MarketplaceConversationsPage extends StatefulWidget {
-  const MarketplaceConversationsPage({super.key, this.repository});
+  const MarketplaceConversationsPage({super.key, this.repository, this.onSectionSelected, this.showMap = false});
 
   final MarketplaceMessagesRepository? repository;
+  final ValueChanged<MarketplaceSection>? onSectionSelected;
+  final bool showMap;
 
   @override
   State<MarketplaceConversationsPage> createState() => _MarketplaceConversationsPageState();
@@ -99,8 +102,25 @@ class _MarketplaceConversationsPageState extends State<MarketplaceConversationsP
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: PageHeader(title: context.l10n.marketplaceMessagesTitle),
-      body: SafeArea(child: _body(context)),
+      appBar: PageHeader(title: context.l10n.marketplaceMessagesOpen(0)),
+      body: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (widget.onSectionSelected != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+            child: MarketplaceSectionTabs(selected: MarketplaceSection.inbox, showMap: widget.showMap,
+              onSelected: (section) {
+                widget.onSectionSelected!(section);
+                Navigator.of(context).pop();
+              }),
+          ),
+        if (_conversations?.isNotEmpty ?? false)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, 0),
+            child: Semantics(header: true, child: Text(context.l10n.marketplaceSectionRecent,
+              style: AppTextStyles.title)),
+          ),
+        Expanded(child: _body(context)),
+      ])),
     );
   }
 

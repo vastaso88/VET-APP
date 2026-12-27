@@ -8213,4 +8213,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get walksFavoritesEmpty => 'Todavía no hay paseos favoritos.';
+  @override
+  String get marketplaceSectionListings => 'Anuncios';
+
+  @override
+  String get marketplaceSectionMine => 'Mis anuncios';
+
+  @override
+  String get marketplaceSectionChat => 'Chat';
+
+  @override
+  String get marketplaceMapHeading => 'Mapa de anuncios';
+
+  @override
+  String get marketplaceSectionRecent => 'Recientes';
+
 }

@@ -4714,5 +4714,10 @@
   "walksBadgeCollection": "Colección",
   "petsDetailWalksOpen": "Ir a los paseos",
   "homeFamilyChooserTitle": "Mostrar en Inicio",
-  "walksFavoritesEmpty": "Todavía no hay paseos favoritos."
+  "walksFavoritesEmpty": "Todavía no hay paseos favoritos.",
+  "marketplaceSectionListings": "Anuncios",
+  "marketplaceSectionMine": "Mis anuncios",
+  "marketplaceSectionChat": "Chat",
+  "marketplaceMapHeading": "Mapa de anuncios",
+  "marketplaceSectionRecent": "Recientes"
 }

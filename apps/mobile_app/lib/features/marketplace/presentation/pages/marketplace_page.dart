@@ -34,6 +34,8 @@ import '../widgets/listing_category_artwork.dart';
 import 'create_listing_page.dart';
 import 'listing_detail_page.dart';
 import 'marketplace_map_page.dart';
+import 'marketplace_conversations_page.dart';
+import '../widgets/marketplace_section_tabs.dart';
 import 'my_listings_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
@@ -173,13 +175,6 @@ class _MarketplacePageState extends State<MarketplacePage> {
     if (created == true) await _reload();
   }
 
-  Future<void> _openMyListings() async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => MyListingsPage(repository: _repository)),
-    );
-    if (changed == true) await _reload();
-  }
-
   Future<void> _openListing(ListingMatch match) async {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -194,19 +189,58 @@ class _MarketplacePageState extends State<MarketplacePage> {
     if (changed == true) await _reload();
   }
 
-  Future<void> _openMap(_MarketplaceViewData data) async {
-    final reference = data.referenceLocation;
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => MarketplaceMapPage(
-          matches: applyListingFilter(data.listings, _filter, reference: reference),
-          reference: reference,
-          radiusKm: reference == null ? null : _filter.maxDistanceKm,
-          repository: _repository,
-        ),
-      ),
-    );
-    if (changed == true) await _reload();
+  Future<void> _openSection(MarketplaceSection section) async {
+    while (mounted && section != MarketplaceSection.listings) {
+      final current = section;
+      var next = MarketplaceSection.listings;
+      void select(MarketplaceSection value) => next = value;
+      bool? changed;
+      final showMap = BillingDemoStore.instance.hasAccess;
+      switch (current) {
+        case MarketplaceSection.listings:
+          return;
+        case MarketplaceSection.map:
+          if (!showMap) return;
+          final _MarketplaceViewData data;
+          try {
+            data = await _dataFuture;
+          } catch (_) {
+            return; // the existing list displays the load error and retry
+          }
+          if (!mounted) return;
+          final reference = data.referenceLocation;
+          changed = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+            builder: (_) => MarketplaceMapPage(
+              matches: applyListingFilter(data.listings, _filter, reference: reference),
+              reference: reference,
+              radiusKm: reference == null ? null : _filter.maxDistanceKm,
+              repository: _repository,
+              onSectionSelected: select,
+            ),
+          ));
+        case MarketplaceSection.mine:
+          changed = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+            builder: (_) => MyListingsPage(
+              repository: _repository, onSectionSelected: select, showMap: showMap,
+            ),
+          ));
+        case MarketplaceSection.inbox:
+          await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+            builder: (_) => MarketplaceConversationsPage(
+              repository: widget.messagesRepository, onSectionSelected: select, showMap: showMap,
+            ),
+          ));
+      }
+      if (!mounted) return;
+      if (changed == true) {
+        try {
+          await _reload();
+        } catch (_) {
+          return; // list retains the normal retry path
+        }
+      }
+      section = next;
+    }
   }
 
   @override
@@ -219,10 +253,11 @@ class _MarketplacePageState extends State<MarketplacePage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
-        title: context.l10n.marketplacePageTitle,
+        title: context.l10n.canvasMarket,
         actions: [
           const MarketplaceInfoButton(),
-          MarketplaceMessagesButton(repository: widget.messagesRepository),
+          MarketplaceMessagesButton(repository: widget.messagesRepository,
+            onOpen: () => _openSection(MarketplaceSection.inbox)),
         ],
       ),
       floatingActionButton: !canCreate || _hasReference == false
@@ -259,7 +294,15 @@ class _MarketplacePageState extends State<MarketplacePage> {
               reference: data.referenceLocation,
             );
 
-            return RefreshIndicator(
+            final pinTabs = MediaQuery.viewInsetsOf(context).bottom == 0;
+            final tabs = MarketplaceSectionTabs(selected: MarketplaceSection.listings,
+              onSelected: _openSection, showMap: !limited);
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (pinTabs) Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+                child: tabs,
+              ),
+              Expanded(child: RefreshIndicator(
               onRefresh: _reload,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -269,6 +312,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                   AppSpacing.xxxxl + AppSpacing.xl,
                 ),
                 children: [
+                  if (!pinTabs) ...[tabs, const SizedBox(height: AppSpacing.sm)],
                   Text(
                     context.l10n.marketplaceIntro,
                     style: AppTextStyles.bodySmall,
@@ -278,24 +322,6 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     context.l10n.marketplaceRules,
                     key: const ValueKey('marketplace-rules'),
                     style: AppTextStyles.caption,
-                  ),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: AppSpacing.sm,
-                    children: [
-                      TextButton.icon(
-                        key: const ValueKey('marketplace-my-listings'),
-                        onPressed: _openMyListings,
-                        icon: const Icon(Icons.inventory_2_outlined),
-                        label: Text(context.l10n.marketplaceMyListings),
-                      ),
-                      if (!limited)
-                        TextButton.icon(
-                          onPressed: () => _openMap(data),
-                          icon: const Icon(Icons.map_outlined),
-                          label: Text(context.l10n.marketplaceMapAction),
-                        ),
-                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (_restriction case final restriction?) ...[
@@ -401,7 +427,8 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     }),
                 ],
               ),
-            );
+            )),
+            ]);
           },
         ),
       ),

@@ -4714,5 +4714,10 @@
   "walksBadgeCollection": "Collection",
   "petsDetailWalksOpen": "Go to walks",
   "homeFamilyChooserTitle": "Show on Home",
-  "walksFavoritesEmpty": "No favorite walks yet."
+  "walksFavoritesEmpty": "No favorite walks yet.",
+  "marketplaceSectionListings": "Listings",
+  "marketplaceSectionMine": "Mine",
+  "marketplaceSectionChat": "Chat",
+  "marketplaceMapHeading": "Listing map",
+  "marketplaceSectionRecent": "Recent"
 }
