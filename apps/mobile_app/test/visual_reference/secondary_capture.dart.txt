@@ -1808,6 +1808,13 @@ void main(){
           await _tap(tester,find.byKey(const ValueKey('dog-walk-summary'))); // roberto-only
           expect(find.text(appL10n.petsDetailWalksStart),findsOneWidget); // roberto-only
         } // roberto-only
+        if (id == 'events') { // roberto-only
+          final suggest=find.byKey(const ValueKey('events-suggest-inline')); // roberto-only
+          await tester.scrollUntilVisible(suggest,180,scrollable:find.descendant(of:find.byType(EventsPage),matching:find.byType(Scrollable)),maxScrolls:40); // roberto-only
+          await _tap(tester,suggest); // roberto-only
+          expect(find.byType(SubmitEventPage),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
         if(id=='near') { // roberto-only
           await _tap(tester,find.byKey(const ValueKey('nearby-list-mode'))); // roberto-only
           expect(find.byTooltip(appL10n.placesShowByDistance),findsOneWidget); // roberto-only

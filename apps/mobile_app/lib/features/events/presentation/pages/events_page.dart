@@ -295,11 +295,12 @@ class _EventsPageState extends State<EventsPage> {
                           ),
                         ),
                       _EventCard(event: visible[index], launcher: widget.launcher, featured: index == 0),
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.xs),
                     ],
                   const SizedBox(height: AppSpacing.sm),
                   if (visible.isNotEmpty) ...[
                     FilledButton.tonalIcon(
+                      key: const ValueKey('events-suggest-inline'),
                       onPressed: _openSuggest,
                       icon: const Icon(Icons.add_circle_outline_rounded),
                       label: Text(context.l10n.eventsSuggestAction),
@@ -317,6 +318,7 @@ class _EventsPageState extends State<EventsPage> {
                     Align(
                       alignment: Alignment.center,
                       child: TextButton.icon(
+                        key: const ValueKey('events-suggest-inline'),
                         onPressed: _openSuggest,
                         icon: const Icon(Icons.add_circle_outline_rounded),
                         label: Text(context.l10n.eventsSuggestAction),
@@ -458,6 +460,50 @@ class _EventCard extends StatelessWidget {
     void openDetails() => Navigator.of(context).push<void>(MaterialPageRoute(
       builder: (_) => EventDetailPage(event: event, launcher: launcher),
     ));
+    // Retain every published field and the separate official-link/detail
+    // actions. Compact the normal list; large text keeps the roomy layout.
+    final compact = !featured && MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
+    if (compact) {
+      return AppCard(
+        canvasStyle: CanvasCardStyle.row,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        onTap: url == null ? null : () => launcher(url),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 30, color: AppColors.primary)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(event.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,
+              decoration: cancelled ? TextDecoration.lineThrough : null)),
+            const SizedBox(height: 2),
+            Wrap(spacing: AppSpacing.xs, runSpacing: 2, children: [
+              Text(eventDateRangeLabel(event.startsOn, event.endsOn),
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary)),
+              if (place.isNotEmpty)
+                Text([place, ...around].join(' · '), style: AppTextStyles.bodySmall),
+            ]),
+            if (event.venueName != null)
+              Text(event.venueName!, style: AppTextStyles.bodySmall),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(spacing: AppSpacing.xs, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (cancelled || postponed)
+                _Pill(label: cancelled ? context.l10n.eventsStatusCancelled : context.l10n.eventsStatusPostponed, danger: true),
+              _Pill(label: eventTypeLabel(event.eventType)),
+              _Pill(label: event.level.label, emphasized: true),
+              if (url != null) Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
+            ]),
+            if (event.organizerName != null)
+              Text(context.l10n.eventsOrganizedBy(event.organizerName!), style: AppTextStyles.caption),
+          ])),
+          IconButton(
+            key: ValueKey('event-details-${event.id}'),
+            tooltip: context.l10n.eventsDetails,
+            onPressed: openDetails,
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+        ]),
+      );
+    }
     return AppCard(
       canvasStyle: featured ? CanvasCardStyle.mint : CanvasCardStyle.row,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: featured ? AppSpacing.md : AppSpacing.sm),
@@ -559,12 +605,19 @@ class _EventCard extends StatelessWidget {
               ),
               if (url != null)
                 Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
-              if (featured) IconButton(
-                key: ValueKey('event-details-${event.id}'),
-                tooltip: context.l10n.eventsDetails,
-                onPressed: openDetails,
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
+              if (featured)
+                if (MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 19)
+                  TextButton(
+                    key: ValueKey('event-details-${event.id}'),
+                    onPressed: openDetails,
+                    child: Text(context.l10n.eventsDetails),
+                  )
+                else IconButton(
+                  key: ValueKey('event-details-${event.id}'),
+                  tooltip: context.l10n.eventsDetails,
+                  onPressed: openDetails,
+                  icon: const Icon(Icons.chevron_right_rounded),
+                ),
             ],
           ),
           if (event.organizerName != null) ...[
