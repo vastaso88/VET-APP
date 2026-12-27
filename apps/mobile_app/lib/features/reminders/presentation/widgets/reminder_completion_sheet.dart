@@ -20,7 +20,6 @@ import '../../data/reminders_repository.dart';
 import '../../domain/reminder_category.dart';
 import '../../domain/reminder_completion.dart';
 import 'reminder_category_picker.dart';
-import '../reminder_category_labels.dart';
 import 'reminder_postpone_sheet.dart';
 import '../../../../shared/widgets/app_field.dart';
 

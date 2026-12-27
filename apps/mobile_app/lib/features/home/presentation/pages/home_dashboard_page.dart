@@ -442,7 +442,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                             today: today, failed: failed, now: now, showSchedule: false,
                             onRetry: _retryReminders,
                             onOpenReminders: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
+                              MaterialPageRoute<void>(builder: (_) => RemindersListPage(initialCalendar: true, repository: _remindersRepository, clock: widget.clock))),
                           ),
                           sectionGap,
                         ],
@@ -453,7 +453,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                             familyOverview: selectedPet == null && today.todayOpen
                                 .map((r) => petOfReminder(allPets, r)?.id)
                                 .whereType<String>().toSet().length > 1,
-                            onOpenCalendar:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),
+                            onOpenCalendar:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>RemindersListPage(initialCalendar: true, repository: _remindersRepository, clock: widget.clock))),
                             beforeReminder: HomeAskQuokkaBand(
                               subtitle: selectedPet != null
                                   ? l10n.chatComposerHint(selectedPet.name)
@@ -470,7 +470,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                             _HomeDayStateCard(
                               today: today,
                               onOpenCalendar: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(builder: (_) => const RemindersListPage()),
+                                MaterialPageRoute<void>(builder: (_) => RemindersListPage(initialCalendar: true, repository: _remindersRepository, clock: widget.clock)),
                               ),
                             ),
                             sectionGap,

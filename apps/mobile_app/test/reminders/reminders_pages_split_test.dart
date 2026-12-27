@@ -16,6 +16,13 @@ ReminderEntry _reminder() => ReminderEntry(
       dueAt: DateTime.now().add(const Duration(days: 3)),
     );
 
+class _CalendarFixture extends RemindersRepository {
+  _CalendarFixture(this.reminders);
+  final List<ReminderEntry> reminders;
+  @override
+  Future<List<ReminderEntry>> loadActiveReminders() async => reminders;
+}
+
 Widget _app(Widget home) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -62,6 +69,36 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ReminderForm), findsOneWidget);
+  });
+
+  testWidgets('weekly calendar fits 320px and 2x, preserves real day and detail navigation', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+    final now = DateTime(2026, 12, 22, 12);
+    final reminder = ReminderEntry(id: 'calendar-fixture', petName: 'Moka', title: 'Gioco',
+        kind: EventKind.spot, dueAt: DateTime(2026, 12, 22, 18, 30));
+    await tester.pumpWidget(_app(RemindersListPage(initialCalendar: true,
+        repository: _CalendarFixture([reminder]), clock: () => now)));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final day = find.byKey(const ValueKey('reminder-calendar-day-2026-12-22'));
+    await tester.ensureVisible(day);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(day).width, greaterThanOrEqualTo(48));
+    expect(day.hitTestable(), findsOneWidget);
+    final title = find.text('Gioco');
+    await tester.ensureVisible(title);
+    await tester.pumpAndSettle();
+    await tester.tap(title);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReminderDetailPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('saving from the form refreshes the reminders once', (tester) async {

@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
+import '../../domain/clock_time.dart';
+import '../../domain/reminder_category.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 
 import 'package:flutter/material.dart';
 
@@ -47,19 +51,25 @@ enum _KindFilterOption {
 }
 
 class RemindersListPage extends StatefulWidget {
-  const RemindersListPage({super.key});
+  const RemindersListPage({super.key, this.initialCalendar = false, this.repository, this.clock = DateTime.now});
+
+  /// The Home calendar opens the weekly view, while existing list entries
+  /// still default to the full reminder list.
+  final bool initialCalendar;
+  final RemindersRepository? repository;
+  final DateTime Function() clock;
 
   @override
   State<RemindersListPage> createState() => _RemindersListPageState();
 }
 
 class _RemindersListPageState extends State<RemindersListPage> {
-  final RemindersRepository _repository = RemindersRepository();
+  late final RemindersRepository _repository = widget.repository ?? RemindersRepository();
 
   _KindFilterOption _kindFilter = _KindFilterOption.all;
   /// The id of the pet the list is filtered on (two pets may share a name).
   String? _petFilter;
-  _ViewMode _viewMode = _ViewMode.list;
+  late _ViewMode _viewMode = widget.initialCalendar ? _ViewMode.calendar : _ViewMode.list;
 
   Future<void> _reload() async {
     // The list already rebuilds on its own via RemindersRepository.changes
@@ -88,7 +98,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
       Navigator.of(context)
           .push(
         MaterialPageRoute<void>(
-            builder: (_) => ReminderDetailPage(reminder: reminder)),
+            builder: (_) => ReminderDetailPage(reminder: reminder, clock: widget.clock)),
       )
           .then((_) {
         if (mounted) {
@@ -100,7 +110,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
 
   /// Asks "Fatto? Registralo nello storico" and does what the owner answers.
   Future<void> _markDone(ReminderEntry reminder) async {
-    await askToCompleteReminder(context, reminder);
+    await askToCompleteReminder(context, reminder, now: widget.clock);
     if (!mounted) return;
     await _reload();
   }
@@ -108,8 +118,8 @@ class _RemindersListPageState extends State<RemindersListPage> {
   @override
   Widget build(BuildContext context) {
     return ReminderPageShell(
-          title: context.l10n.remindersTitle,
-          subtitle: context.l10n.remindersSubtitle,
+          title: _viewMode == _ViewMode.calendar ? context.l10n.remindersViewCalendar : context.l10n.remindersTitle,
+          subtitle: _viewMode == _ViewMode.calendar ? '' : context.l10n.remindersSubtitle,
           actions: [
             IconButton(
               tooltip: context.l10n.remindersCreateTitle,
@@ -178,25 +188,36 @@ class _RemindersListPageState extends State<RemindersListPage> {
                       value: _viewMode,
                       onChanged: (mode) => setState(() => _viewMode = mode),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.sm),
                     _KindFilterBar(
                       selected: _kindFilter,
                       onSelect: (kind) => setState(() => _kindFilter = kind),
                     ),
+                    if (pets.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      _PetFilterBar(
+                        pets: pets,
+                        selected: filterPet?.id,
+                        onSelect: (petId) => setState(() => _petFilter = petId),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.sm),
-                    _PetFilterBar(
-                      pets: pets,
-                      selected: filterPet?.id,
-                      onSelect: (petId) =>
-                          setState(() => _petFilter = petId),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    if (_viewMode == _ViewMode.calendar)
+                    if (_viewMode == _ViewMode.calendar) ...[
                       _MonthCalendarView(
                         reminders: filtered,
                         onOpenReminder: _openDetail,
                         onMarkDone: _markDone,
-                      )
+                        initialWeekly: widget.initialCalendar,
+                        clock: widget.clock,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(width: double.infinity, child: FilledButton.icon(
+                        key: const ValueKey('reminder-calendar-create'),
+                        onPressed: _openCreate,
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(context.l10n.remindersCreateTitle),
+                      )),
+                    ]
                     else if (filtered.isEmpty)
                       EmptyState.icon(
                         icon: Icons.filter_alt_off_outlined,
@@ -211,6 +232,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                           return <Widget>[
                             _ReminderTile(
                               reminder: reminder,
+                              clock: widget.clock,
                               onTap: () => _openDetail(reminder),
                               onMarkDone: () => _markDone(reminder),
                             ),
@@ -379,8 +401,12 @@ class _MonthCalendarView extends StatefulWidget {
     required this.reminders,
     required this.onOpenReminder,
     required this.onMarkDone,
+    required this.clock,
+    this.initialWeekly = false,
   });
 
+  final DateTime Function() clock;
+  final bool initialWeekly;
   final List<ReminderEntry> reminders;
   final ValueChanged<ReminderEntry> onOpenReminder;
   final ValueChanged<ReminderEntry> onMarkDone;
@@ -391,10 +417,10 @@ class _MonthCalendarView extends StatefulWidget {
 
 class _MonthCalendarViewState extends State<_MonthCalendarView> {
   late DateTime _visibleMonth =
-      DateTime(DateTime.now().year, DateTime.now().month);
-  DateTime? _selectedDay = DateTime.now();
-  bool _weekly = false;
-  DateTime _weekAnchor = DateTime.now();
+      DateTime(widget.clock().year, widget.clock().month);
+  late DateTime? _selectedDay = widget.clock();
+  late bool _weekly = widget.initialWeekly;
+  late DateTime _weekAnchor = widget.clock();
 
   static String _capitalized(String text) =>
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
@@ -458,7 +484,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
         DateUtils.getDaysInMonth(_visibleMonth.year, _visibleMonth.month);
     final totalWeeks = _weekly ? 1 : ((firstOffset + daysInMonth) / 7).ceil();
 
-    final today = DateTime.now();
+    final today = widget.clock();
     final startOfToday = DateTime(today.year, today.month, today.day);
     final selectedDay = _selectedDay;
 
@@ -482,8 +508,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
       }
     }
 
-    return AppCard(
-      child: Column(
+    final content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
@@ -496,7 +521,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                   if (!selected) return;
                   setState(() {
                     _weekly = true;
-                    _weekAnchor = _selectedDay ?? DateTime.now();
+                    _weekAnchor = _selectedDay ?? widget.clock();
                     _selectedDay ??= _weekAnchor;
                   });
                 },
@@ -538,7 +563,13 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
+          LayoutBuilder(builder: (context, constraints) {
+            // Seven real day targets at least 48 px wide remain reachable
+            // by horizontal scroll on narrow layouts rather than shrinking.
+            return SingleChildScrollView(scrollDirection: Axis.horizontal,
+              child: SizedBox(width: math.max(constraints.maxWidth, 348.0),
+                child: Column(children: [
+Row(
             children: [
               for (final label in labels)
                 Expanded(
@@ -563,6 +594,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                       final day = addCalendarDays(gridStart, week * 7 + i);
                       return Expanded(
                         child: _MonthDayCell(
+                          key: ValueKey('reminder-calendar-day-${day.year}-${day.month}-${day.day}'),
                           day: day,
                           inMonth: _weekly || day.month == _visibleMonth.month,
                           isToday: isSameDay(day, startOfToday),
@@ -579,6 +611,10 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
               ],
             ),
           ],
+                ]),
+              ),
+            );
+          }),
           const SizedBox(height: AppSpacing.lg),
           if (selectedDay != null) ...[
             Text(
@@ -598,6 +634,7 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
                 return <Widget>[
                   _ReminderTile(
                     reminder: reminder,
+                    clock: widget.clock,
                     compact: true,
                     onTap: () => widget.onOpenReminder(reminder),
                     onMarkDone: () => widget.onMarkDone(reminder),
@@ -614,24 +651,26 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
             for (final (day, reminder) in upcoming)
               _ReminderTile(
                 reminder: reminder,
+                clock: widget.clock,
                 compact: true,
-                dateLabel: formatAppWeekdayDayMonth(day),
+                dateLabel: [formatAppWeekdayDayMonth(day), if (reminder.dueAt.hour != 0 || reminder.dueAt.minute != 0) formatClockTime(reminder.dueAt.hour, reminder.dueAt.minute)].join(' · '),
                 onTap: () => widget.onOpenReminder(reminder),
               ),
           ],
         ],
-      ),
-    );
+      );
+    return _weekly ? content : AppCard(child: content);
   }
 
   String _selectedDayLabel(DateTime day) {
-    if (isSameDay(day, DateTime.now())) return context.l10n.remindersTodayCapitalized;
+    if (isSameDay(day, widget.clock())) return context.l10n.remindersTodayCapitalized;
     return '${_weekdayNames()[day.weekday - 1]} ${day.day} ${_monthNames()[day.month - 1]}';
   }
 }
 
 class _MonthDayCell extends StatelessWidget {
   const _MonthDayCell({
+    super.key,
     required this.day,
     required this.inMonth,
     required this.isToday,
@@ -671,6 +710,7 @@ class _MonthDayCell extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.medium),
           onTap: onTap,
           child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               color: background,
@@ -715,8 +755,10 @@ class _ReminderTile extends StatelessWidget {
     this.compact = false,
     this.onMarkDone,
     this.dateLabel,
+    this.clock = DateTime.now,
   });
 
+  final DateTime Function() clock;
   final ReminderEntry reminder;
   final VoidCallback onTap;
   final bool compact;
@@ -725,7 +767,7 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final presentation = ReminderPresentation.of(reminder);
+    final presentation = ReminderPresentation.of(reminder, now: clock());
     final palette = DashboardPrimitivePalette.colorsFor(presentation.tone);
     final iconSize = (compact ? 40.0 : 52.0) * appScaleOf(context);
 
@@ -736,7 +778,11 @@ class _ReminderTile extends StatelessWidget {
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
       child: Row(
         children: [
-          Container(
+          if (compact) ExcludeSemantics(child: CanvasArtwork(switch(reminder.effectiveCategory) {
+            ReminderCategory.grooming => CanvasArt.brush,
+            ReminderCategory.other => CanvasArt.ball,
+            _ => CanvasArt.med,
+          }, size: iconSize)) else Container(
             width: iconSize,
             height: iconSize,
             decoration: BoxDecoration(
@@ -755,8 +801,7 @@ class _ReminderTile extends StatelessWidget {
                   reminder.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.title
-                      .copyWith(fontSize: compact ? 15 : 17),
+                  style: compact ? AppTextStyles.body.copyWith(fontWeight: FontWeight.w700) : AppTextStyles.title.copyWith(fontSize: 17),
                 ),
                 if (reminder.petName.isNotEmpty || (!compact && presentation.listKindLabel != null)) ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -770,9 +815,8 @@ class _ReminderTile extends StatelessWidget {
                     style: AppTextStyles.bodySmall,
                   ),
                 ],
-                const SizedBox(height: AppSpacing.sm),
-                // Under the title, so that neither is cut or made smaller.
-                DashboardBadge(
+                const SizedBox(height: AppSpacing.xs),
+                if (compact) Text(dateLabel ?? presentation.dateLabel, style: AppTextStyles.bodySmall.copyWith(color: dateLabel == null ? palette.foreground : AppColors.text)) else DashboardBadge(
                     label: dateLabel ?? presentation.dateLabel,
                     tone: dateLabel == null ? presentation.tone : DashboardTone.neutral,
                     compact: true),
@@ -786,7 +830,7 @@ class _ReminderTile extends StatelessWidget {
               icon: const Icon(Icons.check_circle_outline, size: 22),
               style: IconButton.styleFrom(backgroundColor: AppColors.secondarySoft, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
               color: AppColors.successStrong,
-            ),
+            ) else if (compact) Icon(Icons.chevron_right_rounded, color: AppColors.primary),
         ],
       ),
     )));
