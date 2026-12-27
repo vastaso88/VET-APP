@@ -4722,5 +4722,11 @@
   "marketplaceSectionRecent": "Récentes",
   "walksAchievementsTitle": "Réussites",
   "walksAchievementLocked": "Pas encore débloqué",
-  "walksAchievementOpen": "Ouvrir"
+  "walksAchievementOpen": "Ouvrir",
+  "placesShowByDistance": "Liste par distance",
+  "placesShowByCategory": "Grouper par catégorie",
+  "placesNearbyListTitle": "Lieux",
+  "placesMapShortTitle": "Carte",
+  "placesShowListOnly": "Afficher seulement la liste",
+  "placesShowMapAndList": "Afficher la carte et la liste"
 }

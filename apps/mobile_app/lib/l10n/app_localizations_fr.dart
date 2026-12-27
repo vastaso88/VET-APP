@@ -8279,4 +8279,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get walksAchievementOpen => 'Ouvrir';
 
+  @override
+  String get placesShowByDistance => 'Liste par distance';
+
+  @override
+  String get placesShowByCategory => 'Grouper par catégorie';
+
+  @override
+  String get placesNearbyListTitle => 'Lieux';
+
+  @override
+  String get placesMapShortTitle => 'Carte';
+
+  @override
+  String get placesShowListOnly => 'Afficher seulement la liste';
+
+  @override
+  String get placesShowMapAndList => 'Afficher la carte et la liste';
+
 }

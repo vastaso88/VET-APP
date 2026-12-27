@@ -1087,6 +1087,9 @@ void main(){
         final radius = find.text('5 km');
         if (radius.evaluate().length == 1) await _tap(tester,radius);
         expect(find.byType(RadarMap),findsOneWidget);
+        await _tap(tester,find.byKey(const ValueKey('nearby-list-mode'))); // roberto-only
+        expect(find.byTooltip(appL10n.placesShowByCategory),findsOneWidget); // roberto-only
+        expect(find.text(park.name),findsOneWidget); // roberto-only
       }
       final sections = {
         'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
@@ -1426,7 +1429,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1805,11 +1808,22 @@ void main(){
           await _tap(tester,find.byKey(const ValueKey('dog-walk-summary'))); // roberto-only
           expect(find.text(appL10n.petsDetailWalksStart),findsOneWidget); // roberto-only
         } // roberto-only
+        if(id=='near') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('nearby-list-mode'))); // roberto-only
+          expect(find.byTooltip(appL10n.placesShowByDistance),findsOneWidget); // roberto-only
+          expect(find.byType(RadarMap),findsOneWidget); // roberto-only
+          expect(tester.takeException(),isNull); // roberto-only
+        } // roberto-only
         if(id=='radar') { // roberto-only
           await _tap(tester,find.byKey(const ValueKey('radar-filter-dogPark'))); // roberto-only
           final map = tester.widget<RadarMap>(find.byType(RadarMap)); // roberto-only
           expect(map.items.single.category,RadarCategory.dogPark); // roberto-only
           expect(find.text('Ambulatorio dimostrativo'),findsNothing); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('radar-map-list-toggle'))); // roberto-only
+          expect(find.byType(RadarMap),findsNothing); // roberto-only
+          expect(find.text(park.name),findsOneWidget); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('radar-map-list-toggle'))); // roberto-only
+          expect(tester.widget<RadarMap>(find.byType(RadarMap)).items.single.category,RadarCategory.dogPark); // roberto-only
           await _tap(tester,find.text(park.name)); // roberto-only
           expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
         } // roberto-only

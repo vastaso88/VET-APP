@@ -4888,5 +4888,11 @@
   "marketplaceSectionRecent": "Recenti",
   "walksAchievementsTitle": "Traguardi",
   "walksAchievementLocked": "Non ancora sbloccato",
-  "walksAchievementOpen": "Apri"
+  "walksAchievementOpen": "Apri",
+  "placesShowByDistance": "Elenco per distanza",
+  "placesShowByCategory": "Raggruppa per categoria",
+  "placesNearbyListTitle": "Luoghi",
+  "placesMapShortTitle": "Mappa",
+  "placesShowListOnly": "Mostra solo elenco",
+  "placesShowMapAndList": "Mostra mappa ed elenco"
 }

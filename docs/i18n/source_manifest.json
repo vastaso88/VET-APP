@@ -18161,6 +18161,15 @@
       "fr": "53c0fbba2cd7b7d4568edc50ae46a989e4157b8e1d9764d916486aec3f9948bd"
     }
   },
+  "ui:placesMapShortTitle": {
+    "source": "6f397512e53c4266e38ef6135cddf248e7fbd05699852b925721cce0026239b9",
+    "targets": {
+      "en": "af8156ce27f173343c173962b83bc0e51ca46cd637f5b51a9ff643d8a378a550",
+      "es": "5907153e7100b42ffba8fb704dc34d1b7888ff8b19f90ca6adf217daadbcc2bf",
+      "de": "9444f43fdcedc5e94616f6e56477ce1cacff830355e1f50a6a2f25f964d3dc29",
+      "fr": "ee842a88a18f68b6f792646bb222418e6b52de144e5496d08dcdb06ebb78ddda"
+    }
+  },
   "ui:placesMapTitle": {
     "source": "c5cd4c59003689fb00ab7d6dd74782e81c514fa25c4f4035ef1b86ead28bc636",
     "targets": {
@@ -18168,6 +18177,15 @@
       "es": "4e3c43b89be4aeba93ede702b83e3d06ab6cde9d863b18b6c644e2a1fd32f298",
       "de": "297c82b00e896e9e712a1594e8b7262bb985886dc2164e4fa9a755321313dcce",
       "fr": "6183605530f6c68caf507e6b8604f9829fa231b2e20bd79af02dbf8119c44908"
+    }
+  },
+  "ui:placesNearbyListTitle": {
+    "source": "bc82ce3c3c0c9184dfba20608dd115a557eb37f5666c732c187c4ea2454e6edb",
+    "targets": {
+      "en": "c4d3010e78fdc5d29c33dfe059e1c4756ce103285cf52552cffbe406a2f0d0da",
+      "es": "8df1537f1e33d42c696ff2d98c671a895f51062a14b8acc1cbf9ea312b0d8af3",
+      "de": "2b1275cdd6f9538e24c081e165d94b2adf25f367be5aeeb81602e796bddd08cf",
+      "fr": "2c34e9f6208029f7968ba56d323ef97aebaf4881726975bc7da324f40e3d49cc"
     }
   },
   "ui:placesPendingDogPark": {
@@ -18510,6 +18528,42 @@
       "es": "f9496f1554eb5100dc4bea6f1d8c288394df1e6d6aa52cf106a29a0cb46a0eaf",
       "de": "f2fcc003db5a2f955c45ba8b483a75f5af8f0048b9e0f72ed902916d0d183746",
       "fr": "40da3300fb51b69e53648ab646aa32774b96d1e1961b1a82c46803b1e9ae3934"
+    }
+  },
+  "ui:placesShowByCategory": {
+    "source": "a631e8bcf40c176571b06c2f79aa4b37d4895a3ba18117bef255d2efd500550d",
+    "targets": {
+      "en": "4e4ea5bd8dd2b48417451dc41bd4e000bf5e2360ebec196977bef3a751224b05",
+      "es": "59722d07ddeb0dd9d113f282b25e6195282e0edd2dea632c7821670c7e9410a2",
+      "de": "f356eb23f28c2bd3d36d00ed22575e7ce6e40866bbbecd876e8733f091d7eff8",
+      "fr": "13c02334fa4df62ff50f513615c1f802f158f79cf039f7648c9b7f0ab086d93e"
+    }
+  },
+  "ui:placesShowByDistance": {
+    "source": "f854b52d7f9fd1df2ad42303d30fe6e75ddea845c263b492ad9c0d8c0cc509bf",
+    "targets": {
+      "en": "3e7a0333141ad8d2cf03a62d702e95ead785da60b3d0f729616e9816864741ca",
+      "es": "78daaa045005e5d4eb92fff3bfdff92d804dfa3856f4608142c440df8e7d44e5",
+      "de": "c57feaec8931ee0db3d7b89a2bdad2fa9239adc5c6b79d6898c21363fa5061c0",
+      "fr": "febdedba72bcc6352f7c87433bb1966b760fb778d2ace4b55f0c84117ead450a"
+    }
+  },
+  "ui:placesShowListOnly": {
+    "source": "7f0d9eb7eb49ea788bf8a39355178133c0ccfcd264c60a908db999dc75bda74b",
+    "targets": {
+      "en": "09e6c04140a997adb41f7f7ee065e0e53740b6fde04d7ac6e90d976931885f76",
+      "es": "1c09ac84edcc624276f0def43c33b7ea044de532bc90a3fb0f76eff701348831",
+      "de": "8c240ef9dafa76c2b8ee2a5968bb9cffe8a8b4d74bedf0d5bda88fcd7e4f6482",
+      "fr": "fba427bc6d254e741a004d98a2009edf4bfda391df43b77e3e22c98c148ff7d9"
+    }
+  },
+  "ui:placesShowMapAndList": {
+    "source": "af1de339af68c557b28f0f31facfa913fab050cf78328b8facbf80df6aed7429",
+    "targets": {
+      "en": "171f1d050e3c571b459d085a9d2d96b4750436887b98943dbc3c3bfe9ba9eb6c",
+      "es": "9ac5c314840770d6372126eb3e47f5b4021eab6198e4c069e38ffc161463d414",
+      "de": "776927b5d4e803985d153e0892f0bcdb30a93403ccac7ba087e6ea7a65083595",
+      "fr": "67b070795eab9226ed070ee746876c39bd847e8e3d4e728b5526871ef25c5fc1"
     }
   },
   "ui:placesSourceBolognaAttribution": {

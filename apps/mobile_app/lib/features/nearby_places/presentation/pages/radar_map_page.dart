@@ -37,6 +37,7 @@ class RadarMapPage extends StatefulWidget {
 
 class _RadarMapPageState extends State<RadarMapPage> {
   RadarCategory? _category;
+  bool _listOnly = false;
 
   @override
   Widget build(BuildContext context) {
@@ -54,12 +55,19 @@ class _RadarMapPageState extends State<RadarMapPage> {
         title: t.placesMapTitle(
           formatKilometersIn(widget.radiusKm, UnitSettingsStore.instance.system),
         ),
+        actions: [IconButton(
+          key: const ValueKey('radar-map-list-toggle'),
+          tooltip: _listOnly ? t.placesShowMapAndList : t.placesShowListOnly,
+          icon: Icon(_listOnly ? Icons.map_outlined : Icons.list_rounded),
+          onPressed: () => setState(() => _listOnly = !_listOnly),
+        )],
       ),
       body: SafeArea(
         top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final mapHeight = math.min(350.0, constraints.maxHeight * 0.53);
+            final mapHeight = math.min(350.0, constraints.maxHeight *
+              (MediaQuery.textScalerOf(context).scale(14) > 18 ? .36 : .53));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -87,7 +95,7 @@ class _RadarMapPageState extends State<RadarMapPage> {
                       ],
                     ),
                   ),
-                Padding(
+                if (!_listOnly) Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.sm,
                   ),

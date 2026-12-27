@@ -109,6 +109,10 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   /// Service categories whose list is expanded past the first rows.
   final Set<RadarCategory> _expandedCategories = {};
   bool _showAllClinics = false;
+  // The grouped view remains the default to avoid hiding scarce categories.
+  // The owner can explicitly choose the same filtered results by distance.
+  bool _flatPlaces = false;
+  bool _flatExpanded = false;
   late Future<_LocalEventsViewData?> _dataFuture;
 
   /// False until the first radar answer (success or failure) arrived:
@@ -353,6 +357,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       _categories = categories ?? _categories;
       _expandedCategories.clear();
       _showAllClinics = false;
+      _flatExpanded = false;
     });
   }
 
@@ -426,6 +431,11 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       appBar: PageHeader(
         title: context.l10n.localEventsTitle,
         actions: [IconButton(
+          key: const ValueKey('nearby-list-mode'),
+          tooltip: _flatPlaces ? context.l10n.placesShowByCategory : context.l10n.placesShowByDistance,
+          onPressed: () => setState(() => _flatPlaces = !_flatPlaces),
+          icon: Icon(_flatPlaces ? Icons.view_agenda_outlined : Icons.list_rounded),
+        ), IconButton(
           tooltip: context.l10n.localEventsOpenSettings,
           onPressed: _openSettings,
           icon: const Icon(Icons.settings_outlined),
@@ -583,6 +593,28 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           const SizedBox(height: AppSpacing.md),
           _RadarStatus(result: radarResult, radiusKm: _radiusKm, onRetry: _retryRadarPlaces),
           const SizedBox(height: AppSpacing.md),
+          if (_flatPlaces && entries.isNotEmpty) ...[
+            DashboardSectionHeader(
+              title: context.l10n.placesNearbyListTitle,
+              actionLabel: context.l10n.placesMapShortTitle,
+              onActionPressed: () => _openMap(data.referenceLocation, mapItems),
+            ),
+            if (clinics.isNotEmpty) ...[
+              Text(context.l10n.placesDisclaimerClinic, style: AppTextStyles.caption),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            _EntryList(
+              entries: entries,
+              expanded: _flatExpanded,
+              collapsedRows: _collapsedRows,
+              emptyLabel: context.l10n.localEventsNoServices,
+              onToggleExpanded: () => setState(() => _flatExpanded = !_flatExpanded),
+              rowBuilder: (entry) => entry.category == RadarCategory.veterinary
+                  ? _ClinicRow(entry: entry, onTap: () => _openEntry(entry))
+                  : _ServiceRow(entry: entry, onTap: () => _openEntry(entry)),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
@@ -591,6 +623,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
               label: Text(context.l10n.localEventsReportMissing),
             ),
           ),
+          if (!_flatPlaces || entries.isEmpty) ...[
           const SizedBox(height: AppSpacing.xxl),
           DashboardSectionHeader(title: context.l10n.localEventsServicesHeader),
           const SizedBox(height: AppSpacing.md),
@@ -641,6 +674,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
                 ],
               ),
             ),
+          ],
         ],
       ),
     );

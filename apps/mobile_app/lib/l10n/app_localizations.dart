@@ -6134,6 +6134,42 @@ abstract class AppLocalizations {
   /// **'Segnalato dagli utenti Quokka'**
   String get placesSourceUsersAttribution;
 
+  /// No description provided for @placesShowByDistance.
+  ///
+  /// In it, this message translates to:
+  /// **'Elenco per distanza'**
+  String get placesShowByDistance;
+
+  /// No description provided for @placesShowByCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Raggruppa per categoria'**
+  String get placesShowByCategory;
+
+  /// No description provided for @placesNearbyListTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Luoghi'**
+  String get placesNearbyListTitle;
+
+  /// No description provided for @placesMapShortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa'**
+  String get placesMapShortTitle;
+
+  /// No description provided for @placesShowListOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra solo elenco'**
+  String get placesShowListOnly;
+
+  /// No description provided for @placesShowMapAndList.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra mappa ed elenco'**
+  String get placesShowMapAndList;
+
   /// No description provided for @placesMapTitle.
   ///
   /// In it, this message translates to:
