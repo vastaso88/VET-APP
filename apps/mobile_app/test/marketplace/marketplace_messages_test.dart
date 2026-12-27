@@ -608,14 +608,21 @@ void main() {
       await tester.pump();
 
       expect(find.text('Come funziona il Mercatino'), findsOneWidget);
-      expect(find.textContaining('non è parte di nessun accordo'), findsOneWidget);
+      expect(find.textContaining('solo per maggiorenni'), findsOneWidget);
       final list = find.byKey(const ValueKey('marketplace-info'));
       final scroll = find.descendant(of: list, matching: find.byType(Scrollable));
-      // All of the original legal disclosures remain available in reading
-      // order. The illustrated list builds later rows lazily.
+      // Expand each native section, then verify every original legal topic.
+      Future<void> open(String key) async {
+        final section = find.byKey(ValueKey(key));
+        await tester.scrollUntilVisible(section.hitTestable(), 160, scrollable: scroll, maxScrolls: 50);
+        await tester.tap(find.descendant(of: section, matching: find.byType(ExpansionTile)));
+        await tester.pumpAndSettle();
+      }
+      await open('market-info-access');
+      expect(find.textContaining('non è parte di nessun accordo'), findsOneWidget);
+      await open('market-info-rules');
       for (final clause in [
         "guarda l'oggetto prima di pagare",
-        'scorretto, segnalalo',
         'chiede conferma per cibo, integratori',
         'Termini di Servizio',
       ]) {
@@ -623,6 +630,11 @@ void main() {
         await tester.scrollUntilVisible(paragraph, 180, scrollable: scroll, maxScrolls: 50);
         expect(paragraph, findsOneWidget);
       }
+      await open('market-info-messages');
+      final report = find.textContaining('scorretto, segnalalo');
+      await tester.scrollUntilVisible(report, 180, scrollable: scroll, maxScrolls: 50);
+      expect(report, findsOneWidget);
+      expect(find.byKey(const ValueKey('market-info-return-listings')), findsNothing);
     });
 
     testWidgets('without a plan an ad can still be reported, and says it is from a private',

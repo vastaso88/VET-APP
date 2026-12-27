@@ -14,25 +14,17 @@ import '../../../../design_system/atoms/outline_icon_button.dart';
 /// (docs/compliance/11_esclusioni_responsabilita.md §4 B), reachable from the
 /// Mercatino's bar and from every conversation, with or without a plan.
 class MarketplaceInfoPage extends StatelessWidget {
-  const MarketplaceInfoPage({super.key});
+  const MarketplaceInfoPage({super.key, this.returnToListings = false});
+
+  /// Only the market's own listing route enables this return action.
+  final bool returnToListings;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final points = [
-      (Icons.person_outline_rounded, l10n.marketplaceInfoPrivateOnly),
-      (Icons.handshake_outlined, l10n.marketplaceInfoDeal),
-      (Icons.verified_user_outlined, l10n.marketplaceInfoChecks),
-      (Icons.gavel_rounded, l10n.marketplaceInfoPrivateSale),
-      (Icons.chat_bubble_outline_rounded, l10n.marketplaceInfoContacts),
-      (Icons.flag_outlined, l10n.marketplaceInfoReports),
-      (Icons.block_rounded, l10n.marketplaceInfoForbidden),
-      (Icons.lock_outline_rounded, l10n.marketplaceInfoPrivacy),
-      (Icons.description_outlined, l10n.marketplaceInfoTerms),
-    ];
+    final t = context.l10n;
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(title: l10n.marketplaceInfoTitle),
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: t.canvasMarket),
       body: SafeArea(
         top: false,
         child: ListView(
@@ -41,33 +33,42 @@ class MarketplaceInfoPage extends StatelessWidget {
           children: [
             const Center(child: CanvasArtwork(CanvasArt.bag, size: 96)),
             const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: AppColors.secondarySoft,
-                borderRadius: BorderRadius.circular(AppRadii.large),
-              ),
-              child: Text(l10n.marketplaceInfoWhat, style: AppTextStyles.body),
-            ),
+            Semantics(header: true, child: Text(t.marketplaceInfoTitle,
+                textAlign: TextAlign.center, style: AppTextStyles.heading)),
+            const SizedBox(height: AppSpacing.sm),
+            Text(t.noticeMarketplace, textAlign: TextAlign.center,
+                style: AppTextStyles.bodySmall),
             const SizedBox(height: AppSpacing.md),
-            for (final (icon, point) in points) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ExcludeSemantics(child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
-                      child: Icon(icon, size: 22, color: AppColors.primary),
-                    )),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(child: Text(point, style: AppTextStyles.body)),
-                  ],
-                ),
+            _InfoSection(
+              key: const ValueKey('market-info-access'),
+              icon: Icons.person_outline_rounded,
+              title: t.ageMarketplaceTitle,
+              paragraphs: [t.marketplaceInfoWhat, t.marketplaceInfoPrivateOnly],
+            ),
+            _InfoSection(
+              key: const ValueKey('market-info-rules'),
+              icon: Icons.description_outlined,
+              title: t.marketplaceRulesTitle,
+              paragraphs: [
+                t.marketplaceInfoDeal, t.marketplaceInfoChecks,
+                t.marketplaceInfoPrivateSale, t.marketplaceInfoForbidden,
+                t.marketplaceInfoTerms,
+              ],
+            ),
+            _InfoSection(
+              key: const ValueKey('market-info-messages'),
+              icon: Icons.chat_bubble_outline_rounded,
+              title: t.marketplaceMessagesTitle,
+              paragraphs: [t.marketplaceInfoContacts, t.marketplaceInfoReports, t.marketplaceInfoPrivacy],
+            ),
+            if (returnToListings) ...[
+              const SizedBox(height: AppSpacing.md),
+              FilledButton.icon(
+                key: const ValueKey('market-info-return-listings'),
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: Text(t.marketplaceSectionListings),
               ),
-              Divider(height: 1, color: AppColors.border),
             ],
           ],
         ),
@@ -76,9 +77,44 @@ class MarketplaceInfoPage extends StatelessWidget {
   }
 }
 
+/// Every legal paragraph remains available without network access or plan.
+/// The compact index is informational; the actual publish/accept flows and
+/// their mandatory notices are not changed.
+class _InfoSection extends StatelessWidget {
+  const _InfoSection({super.key, required this.icon, required this.title, required this.paragraphs});
+  final IconData icon;
+  final String title;
+  final List<String> paragraphs;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+    ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(left: 48, bottom: AppSpacing.md),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      leading: ExcludeSemantics(child: Container(
+        width: 40, height: 40,
+        decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
+        child: Icon(icon, size: 22, color: AppColors.primary),
+      )),
+      title: Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+      children: [
+        for (final paragraph in paragraphs)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Align(alignment: Alignment.centerLeft, child: Text(paragraph, style: AppTextStyles.body)),
+          ),
+      ],
+    ),
+    Divider(height: 1, color: AppColors.border),
+  ]);
+}
+
 /// Opens [MarketplaceInfoPage]; the same button everywhere it appears.
 class MarketplaceInfoButton extends StatelessWidget {
-  const MarketplaceInfoButton({super.key});
+  const MarketplaceInfoButton({super.key, this.returnToListings = false});
+  final bool returnToListings;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +123,7 @@ class MarketplaceInfoButton extends StatelessWidget {
       tooltip: context.l10n.marketplaceInfoTitle,
       icon: Icons.info_outline_rounded,
       onPressed: () => Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const MarketplaceInfoPage()),
+        MaterialPageRoute<void>(builder: (_) => MarketplaceInfoPage(returnToListings: returnToListings)),
       ),
     );
   }

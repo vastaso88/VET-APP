@@ -781,7 +781,8 @@ void main(){
             condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat,ListingSpecies.dog],
             location:const Coordinates(latitude:45.58,longitude:9.27),cityLabel:'Monza',
             createdAt:visualDate,updatedAt:visualDate)),null),
-        ('marketinfo',()=>const MarketplaceInfoPage(),null),
+        ('marketinfo',()=>const MarketplaceInfoPage(),null), // francesco-only
+        ('marketinfo',()=>MarketplacePage(repository:MarketplaceRepository.inMemory(marketListings),referenceLoader:()async=>monza,messagesRepository:_FixtureMarketMessages()),null), // roberto-only
         ('mine',()=>MyListingsPage(currentOwnerId:'owner',repository:MarketplaceRepository.inMemory([ // francesco-only
           MarketplaceListing(id:'qa-own',ownerId:'owner',title:'Ciotola doppia',category:ListingCategory.feeding, // francesco-only
             condition:ListingCondition.good,priceCents:800,species:const [ListingSpecies.cat],location:monza, // francesco-only
@@ -841,7 +842,7 @@ void main(){
       setMapTileProviderForTesting(_QaMapTileProvider.new); // roberto-only
       addTearDown(() => setMapTileProviderForTesting(null)); // roberto-only
       SharedPreferences.setMockInitialValues(id=='market' ? {'vet_app.short_notice.marketplace':true} : {}); // francesco-only
-      SharedPreferences.setMockInitialValues(['market','marketmap','mine','inbox'].contains(id) ? {'vet_app.short_notice.marketplace':true, if(id=='marketmap') 'vet_app.marketplace_radius_km':3} : {}); // roberto-only
+      SharedPreferences.setMockInitialValues(['market','marketmap','mine','inbox','marketinfo'].contains(id) ? {'vet_app.short_notice.marketplace':true, if(id=='marketmap') 'vet_app.marketplace_radius_km':3} : {}); // roberto-only
       ListingRadiusStore.instance.resetForTest(); // roberto-only
       addTearDown(ListingRadiusStore.instance.resetForTest); // roberto-only
       if (id == 'marketage' || id == 'under') {
@@ -1228,6 +1229,10 @@ void main(){
         expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget); // francesco-only
       }
       if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
+      if(id=='marketinfo') { // roberto-only
+        await _tap(tester,find.byKey(const ValueKey('marketplace-info-button'))); // roberto-only
+        expect(find.byType(MarketplaceInfoPage),findsOneWidget); // roberto-only
+      } // roberto-only
       if(id=='market') {
         final first=find.text('Ciotola doppia');
         if(first.evaluate().isEmpty) await tester.scrollUntilVisible(first,160,scrollable:find.byType(Scrollable).first);
@@ -1890,8 +1895,20 @@ void main(){
         } // roberto-only
         if(id=='marketinfo') { // roberto-only
           final list=find.byKey(const ValueKey('marketplace-info')); // roberto-only
+          final rules=find.text(appL10n.marketplaceRulesTitle); // roberto-only
+          await tester.scrollUntilVisible(rules.hitTestable(),150,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          await _tap(tester,rules); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.marketplaceInfoTerms),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:100); // roberto-only
           expect(find.text(appL10n.marketplaceInfoTerms),findsOneWidget); // roberto-only
+          final messages=find.text(appL10n.marketplaceMessagesTitle); // roberto-only
+          await tester.scrollUntilVisible(messages.hitTestable(),150,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          await _tap(tester,messages); // roberto-only
+          await tester.scrollUntilVisible(find.text(appL10n.marketplaceInfoPrivacy),200,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(find.text(appL10n.marketplaceInfoPrivacy),findsOneWidget); // roberto-only
+          final back=find.byKey(const ValueKey('market-info-return-listings')); // roberto-only
+          await tester.scrollUntilVisible(back.hitTestable(),200,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          await _tap(tester,back); // roberto-only
+          expect(find.byType(MarketplacePage),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='sources') { // roberto-only
           final list=find.byKey(const ValueKey('radar-source-list')); // roberto-only

@@ -260,7 +260,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
       appBar: PageHeader(
         title: context.l10n.canvasMarket,
         actions: [
-          const MarketplaceInfoButton(),
+          const MarketplaceInfoButton(returnToListings: true),
           MarketplaceMessagesButton(repository: widget.messagesRepository,
             onOpen: () => _openSection(MarketplaceSection.inbox)),
         ],
