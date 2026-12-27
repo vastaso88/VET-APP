@@ -1250,6 +1250,7 @@ void main(){
       if(id=='post') expect(find.byKey(const ValueKey('marketplace-price-field')).hitTestable(),findsOneWidget); // roberto-only
       if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
       if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-create')),findsOneWidget); // roberto-only
+      if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-messages')),findsOneWidget); // roberto-only
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-date-qa-chat-a')),findsOneWidget); // roberto-only
       if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
@@ -2437,7 +2438,8 @@ void main(){
           await tester.pump(const Duration(milliseconds:600)); // roberto-only
         } // roberto-only
         if (['market','mine','inbox'].contains(id)) { // roberto-only
-          final target = find.byKey(ValueKey('marketplace-section-${id=='inbox' ? 'listings' : 'inbox'}')); // roberto-only
+          final target = id=='mine' ? find.byKey(const ValueKey('marketplace-mine-messages')) : find.byKey(ValueKey('marketplace-section-${id=='inbox' ? 'listings' : 'inbox'}')); // roberto-only
+          if(id=='mine') await tester.scrollUntilVisible(target,120,scrollable:find.descendant(of:find.byType(MyListingsPage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
           await tester.ensureVisible(target); // roberto-only
           await _tap(tester,target); // roberto-only
           await tester.pump(const Duration(milliseconds:600)); // roberto-only

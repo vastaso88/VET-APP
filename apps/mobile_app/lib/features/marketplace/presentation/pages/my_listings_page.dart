@@ -9,6 +9,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../data/marketplace_repository.dart';
+import '../../data/marketplace_unread_store.dart';
 import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/listing_removal_notice.dart';
@@ -102,6 +103,33 @@ class _MyListingsPageState extends State<MyListingsPage> {
     label: Text(context.l10n.marketplaceNewListing),
   ));
 
+  Widget _messagesAction(BuildContext context) => AppCard(
+    canvasStyle: CanvasCardStyle.row,
+    padding: EdgeInsets.zero,
+    child: ValueListenableBuilder<int>(
+      valueListenable: MarketplaceUnreadStore.instance.count,
+      builder: (context, unread, _) => ListTile(
+        key: const ValueKey('marketplace-mine-messages'),
+        onTap: () {
+          widget.onSectionSelected!(MarketplaceSection.inbox);
+          Navigator.of(context).pop(_changed);
+        },
+        leading: ExcludeSemantics(child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppColors.secondarySoft,
+            borderRadius: BorderRadius.circular(AppRadii.medium),
+          ),
+          child: Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
+        )),
+        title: Text(context.l10n.marketplaceMessagesOpen(unread),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
+        trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return PopScope<bool>(
@@ -151,14 +179,18 @@ class _MyListingsPageState extends State<MyListingsPage> {
               action: widget.onCreate == null ? null : _createAction(context)),
       );
     }
+    final hasMessagesAction = widget.onSectionSelected != null;
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
-        itemCount: listings.length + (widget.onCreate == null ? 0 : 1),
+        itemCount: listings.length + (hasMessagesAction ? 1 : 0) + (widget.onCreate == null ? 0 : 1),
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
-          if (index == listings.length) return _createAction(context);
+          if (index >= listings.length) {
+            if (hasMessagesAction && index == listings.length) return _messagesAction(context);
+            return _createAction(context);
+          }
           final listing = listings[index];
           final hero = index == 0;
           final roomyHero = hero && MediaQuery.textScalerOf(context).scale(14) <= 18;

@@ -209,7 +209,7 @@ Widget _app(Widget page, {Locale locale = const Locale('it'), int? visualTab, bo
       },
       home: !visualFrame ? page : Scaffold(
         body:Padding(padding:const EdgeInsets.only(top:39),child:page),
-        bottomNavigationBar:visualTab==null?null:Builder(builder:(context)=>ShellBottomBar(width:390,selectedIndex:visualTab,onDestinationSelected:(_){},destinations:[
+        bottomNavigationBar:visualTab==null?null:Builder(builder:(context)=>ShellBottomBar(width:MediaQuery.sizeOf(context).width,selectedIndex:visualTab,onDestinationSelected:(_){},destinations:[
           NavigationDestination(icon:const Icon(Icons.home_outlined),selectedIcon:const Icon(Icons.home_rounded),label:context.l10n.shellTabHome),
           NavigationDestination(icon:const Icon(Icons.pets_outlined),selectedIcon:const Icon(Icons.pets_rounded),label:context.l10n.shellTabPets),
           NavigationDestination(icon:const Icon(Icons.explore_outlined),selectedIcon:const Icon(Icons.explore_rounded),label:context.l10n.shellTabActivities),
