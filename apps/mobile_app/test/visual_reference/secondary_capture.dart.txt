@@ -867,7 +867,8 @@ void main(){
         ('photo',()=>PetPhotoViewerPage(storagePath:photoPath,entry:PetPhotoEntry(id:'qa-photo-detail',petId:nina.id,storagePath:photoPath,createdAt:walkStart,takenAt:walkStart,isProfile:false),petName:nina.name,caption:walkPhotoLabel(walk)),null), // roberto-only
         ('photo',()=>const PetPhotoViewerPage(storagePath:photoPath),null), // francesco-only
         ('legal',()=>LegalTextPage(consentKey:AccountConsentKeys.privacyPolicy,title:appL10n.settingsPrivacyPolicyFullTitle,loadText:(_)async=>_legalFixture),null),
-        ('trial',()=>homeState([game,brush,upcoming]),0),
+        ('trial',()=>homeState([breakfast,game,brush,upcoming]),0), // roberto-only
+        ('trial',()=>homeState([game,brush,upcoming]),0), // francesco-only
   ];
   const darkQaIds = {
     'compact', 'measure', 'guide', 'marketage', 'trial', 'splash',
@@ -1208,6 +1209,11 @@ void main(){
         }
       }
       if (id == 'trial') {
+        if(prefix=='light') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker'))); // roberto-only
+          await _tap(tester,find.byKey(ValueKey('home-family-pet-${milo.id}'))); // roberto-only
+          expect(find.text('1/3'),findsOneWidget); // roberto-only
+        } // roberto-only
         unawaited(showTrialCountdownIfDue(tester.element(find.byType(HomeDashboardPage)),
           SubscriptionStatus(trialEndsAt:DateTime.now().add(const Duration(days:7,hours:12)),
             plan:null,isDeveloper:false,hasAccess:true)));
@@ -1241,7 +1247,10 @@ void main(){
       if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-create')),findsOneWidget); // roberto-only
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
       if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
-      if(prefix=='light' && id=='message') expect(find.byKey(const ValueKey('marketplace-composer-frame')),findsOneWidget); // roberto-only
+      if(prefix=='light' && id=='message') { // roberto-only
+        expect(find.byKey(const ValueKey('marketplace-composer-frame')),findsOneWidget); // roberto-only
+        expect(find.text(appL10n.marketplaceMessagesRoleBuyer),findsOneWidget); // roberto-only
+      } // roberto-only
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only

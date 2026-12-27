@@ -26,6 +26,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.showBack,
     this.onBack,
     this.root = false,
+    this.compactTitle = false,
     this.padding = defaultPadding,
   });
 
@@ -46,6 +47,9 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   /// A page of the bar at the bottom: a bigger title, at the same height on all.
   final bool root;
+
+  /// Conversation headers leave more vertical space for the actual thread.
+  final bool compactTitle;
 
   final EdgeInsetsGeometry padding;
 
@@ -105,7 +109,7 @@ class PageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _build(BuildContext context, double width, bool back) {
     final style =
-        badge == null ? AppTextStyles.display.copyWith(fontSize: 33) : AppTextStyles.heading;
+        badge == null && !compactTitle ? AppTextStyles.display.copyWith(fontSize: 33) : AppTextStyles.heading;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTitleScale);
     var beside = width - actions.length * _command;
     if (back) beside -= _command + AppSpacing.sm;

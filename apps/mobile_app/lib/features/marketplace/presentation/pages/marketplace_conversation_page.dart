@@ -235,6 +235,10 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
       backgroundColor: AppColors.background,
       appBar: PageHeader(
         title: conversation?.listingTitle ?? widget.listingTitle,
+        compactTitle: true,
+        subtitle: conversation == null ? null : conversation.isBuyer
+            ? context.l10n.marketplaceMessagesRoleBuyer
+            : context.l10n.marketplaceMessagesRoleSeller,
         actions: [
           const MarketplaceInfoButton(),
           if (conversation != null) _menu(context, conversation),
