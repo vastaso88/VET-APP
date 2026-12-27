@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/responsive.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -97,10 +98,13 @@ class _GalleryFoldersPageState extends State<GalleryFoldersPage> {
                 AppSpacing.page,
                 AppSpacing.lg,
               ),
-              itemCount: (pets.length / columns).ceil(),
+              itemCount: 1 + (pets.length / columns).ceil(),
               separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
               // As tall as their texts need, the same in a row.
-              itemBuilder: (context, row) => IntrinsicHeight(
+              itemBuilder: (context, index) {
+                if (index == 0) return _GalleryOverview(pets: pets, counts: counts);
+                final row = index - 1;
+                return IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.md,
@@ -113,7 +117,8 @@ class _GalleryFoldersPageState extends State<GalleryFoldersPage> {
                       ),
                   ],
                 ),
-              ),
+              );
+              },
             );
           },
         ),
@@ -138,6 +143,53 @@ String galleryCountLabelFor(PetMediaCounts counts) {
   return l10n.petsMediaCountPhotosAndVideos(
     l10n.petsMediaCountPhotos(photos),
     l10n.petsMediaCountVideos(videos),
+  );
+}
+
+/// Sum the same visible folder counts. A legacy stored profile photo counts
+/// once when it is the only persisted photo, just as on its own folder.
+PetMediaCounts galleryVisibleCounts(List<PetProfile> pets, Map<String, PetMediaCounts> counts) {
+  var photos = 0;
+  var videos = 0;
+  for (final pet in pets) {
+    final count = counts[pet.id] ?? const PetMediaCounts();
+    photos += count.photos == 0 && count.videos == 0 && pet.photoPath != null ? 1 : count.photos;
+    videos += count.videos;
+  }
+  return PetMediaCounts(photos: photos, videos: videos);
+}
+
+class _GalleryOverview extends StatelessWidget {
+  const _GalleryOverview({required this.pets, required this.counts});
+  final List<PetProfile> pets;
+  final Future<Map<String, PetMediaCounts>> counts;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Map<String, PetMediaCounts>>(
+    future: counts,
+    builder: (context, snapshot) {
+      final all = snapshot.data;
+      final total = all == null ? null : galleryVisibleCounts(pets, all);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (pets.length > 1 && total != null && total.photos + total.videos > 0) ...[
+          AppCard(
+            key: const ValueKey('gallery-folders-overview'),
+            canvasStyle: CanvasCardStyle.mint,
+            child: Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(context.l10n.settingsSectionPhotosVideos, style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.xs),
+                Text(galleryCountLabelFor(total), style: AppTextStyles.bodySmall),
+              ])),
+              const SizedBox(width: AppSpacing.sm),
+              const CanvasArtwork(CanvasArt.gallery, size: 66),
+            ]),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        Semantics(header: true, child: Text(context.l10n.petsListTitle, style: AppTextStyles.title)),
+      ]);
+    },
   );
 }
 

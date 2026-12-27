@@ -1261,6 +1261,10 @@ void main(){
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
+      if(id=='folders') { // roberto-only
+        final overview=find.byKey(const ValueKey('gallery-folders-overview')); // roberto-only
+        expect(find.descendant(of:overview,matching:find.text('8 foto')),findsOneWidget); // roberto-only
+      } // roberto-only
       if(id=='records') { // roberto-only
         final visit=find.byKey(const ValueKey('record-category-row-visit')); // roberto-only
         final exam=find.byKey(const ValueKey('record-category-row-exam')); // roberto-only
@@ -2027,6 +2031,8 @@ void main(){
           expect(tester.widget<TextButton>(find.byKey(const Key('consentGateOtherOptions'))).onPressed,isNotNull); // roberto-only
         } // roberto-only
         if(id=='folders') { // roberto-only
+          final scroll=find.descendant(of:find.byType(GalleryFoldersPage),matching:find.byType(Scrollable)).first; // roberto-only
+          await tester.scrollUntilVisible(find.text(nina.name),120,scrollable:scroll,maxScrolls:20); // roberto-only
           await _tap(tester,find.text(nina.name)); // roberto-only
           expect(find.byType(PetGalleryPage),findsOneWidget); // roberto-only
           expect(find.byType(PhotoThumb),findsWidgets); // roberto-only
