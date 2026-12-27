@@ -117,6 +117,40 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => AppColors.use(AppPalette.light));
 
+  for (final dark in [false, true]) {
+    testWidgets('native modal barriers follow the active palette and block the background (dark=$dark)', (tester) async {
+      final theme = dark ? AppTheme.dark() : AppTheme.light();
+      final expected = dark ? AppColors.scrim : AppPalette.light.primary.withValues(alpha: .36);
+      var backgroundTaps = 0;
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Scaffold(body: Builder(builder: (context) => Column(children: [
+          TextButton(onPressed: () => backgroundTaps++, child: const Text('Background action')),
+          TextButton(onPressed: () => showModalBottomSheet<void>(
+            context: context, isDismissible: false,
+            builder: (_) => const SizedBox(height: 180, child: Text('Sheet')),
+          ), child: const Text('Open sheet')),
+          TextButton(onPressed: () => showDialog<void>(
+            context: context, barrierDismissible: false,
+            builder: (_) => const AlertDialog(content: Text('Dialog')),
+          ), child: const Text('Open dialog')),
+        ]))),
+      ));
+      final underneath = tester.getCenter(find.text('Background action'));
+      for (final entry in ['Open sheet', 'Open dialog']) {
+        await tester.tap(find.text(entry));
+        await tester.pumpAndSettle();
+        final barrier = find.byWidgetPredicate((w) => w is ModalBarrier && w.color == expected);
+        expect(barrier, findsOneWidget);
+        await tester.tapAt(underneath);
+        await tester.pumpAndSettle();
+        expect(backgroundTaps, 0);
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
   test('colours that do not change with the theme are written only where they belong', () {
     final offenders = <String>[];
     for (final (path, line, text) in _lines()) {

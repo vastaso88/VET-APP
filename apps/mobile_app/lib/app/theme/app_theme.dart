@@ -226,7 +226,11 @@ class AppTheme {
         errorBorder: _fieldBorder(p.danger, 2),
         focusedErrorBorder: _fieldBorder(p.danger, 2),
       ),
+      dialogTheme: DialogThemeData(
+        barrierColor: p.brightness == Brightness.dark ? AppColors.scrim : p.primary.withValues(alpha: .36),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
+        modalBarrierColor: p.brightness == Brightness.dark ? AppColors.scrim : p.primary.withValues(alpha: .36),
         backgroundColor: p.surface,
         modalBackgroundColor: p.surface,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),

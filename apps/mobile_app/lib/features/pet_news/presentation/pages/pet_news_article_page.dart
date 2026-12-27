@@ -69,12 +69,26 @@ class PetNewsArticlePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          if (original != null)
-            Text(t.placesSourceLine(original.host), style: AppTextStyles.caption),
-          if (source.isNotEmpty)
-            SelectableText(source, style: AppTextStyles.caption),
-          if (published != null)
-            Text(formatAppDate(published, 'd MMM yyyy'), style: AppTextStyles.caption),
+          if (source.isNotEmpty || published != null)
+            Wrap(
+              key: const ValueKey('news-article-metadata'),
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (source.isNotEmpty)
+                  SelectableText(source, style: AppTextStyles.caption),
+                if (published != null)
+                  Text(formatAppDate(published, 'd MMM yyyy'),
+                      key: const ValueKey('news-article-published'), style: AppTextStyles.caption),
+              ],
+            ),
+          if (original != null) ...[
+            const SizedBox(height: 4),
+            Text(t.placesSourceLine(original.host),
+                key: const ValueKey('news-article-source-host'),
+                style: AppTextStyles.caption),
+          ],
           const SizedBox(height: 8),
           Semantics(header: true, child: Text(item.title, style: AppTextStyles.display)),
           const SizedBox(height: 24),

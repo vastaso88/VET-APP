@@ -36,7 +36,16 @@ void main() {
     await tester.tap(find.text(title));
     await tester.pumpAndSettle();
     expect(find.byType(PetNewsArticlePage), findsOneWidget);
-    expect(find.text('Fonte di esempio'), findsOneWidget);
+    final publisher = find.text('Fonte di esempio');
+    final metadata = find.byKey(const ValueKey('news-article-metadata'));
+    final date = find.byKey(const ValueKey('news-article-published'));
+    final host = find.byKey(const ValueKey('news-article-source-host'));
+    expect(publisher, findsOneWidget);
+    expect(date, findsOneWidget);
+    expect(host, findsOneWidget);
+    expect(tester.widget<Text>(host).data, contains('example.com'));
+    expect(tester.getRect(publisher).top, closeTo(tester.getRect(date).top, 4));
+    expect(tester.getRect(host).top, greaterThan(tester.getRect(metadata).top));
     expect(find.byIcon(Icons.open_in_new), findsOneWidget);
     expect(tester.takeException(), isNull);
     handle.dispose();

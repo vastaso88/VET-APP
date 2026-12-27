@@ -1264,7 +1264,15 @@ void main(){
         expect(tester.getRect(thread).bottom,lessThan(tester.getRect(find.byKey(const ValueKey('marketplace-composer-frame'))).top-40)); // roberto-only
       } // roberto-only
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
-      if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
+      if(id=='article') { // roberto-only
+        expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
+        final metadata=find.byKey(const ValueKey('news-article-metadata')); // roberto-only
+        final host=find.byKey(const ValueKey('news-article-source-host')); // roberto-only
+        final date=find.byKey(const ValueKey('news-article-published')); // roberto-only
+        expect(find.descendant(of:metadata,matching:find.text('Fonte di esempio')),findsOneWidget); // roberto-only
+        expect(tester.getRect(find.text('Fonte di esempio')).top,closeTo(tester.getRect(date).top,4)); // roberto-only
+        expect(tester.getRect(host).top,greaterThan(tester.getRect(metadata).top)); // roberto-only
+      } // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
       if(id=='empty') { // roberto-only

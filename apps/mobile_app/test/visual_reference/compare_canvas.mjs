@@ -21,16 +21,28 @@ async function captureEvidence(file){
   return {file,present:true,valid:png&&width===390&&height===824,width,height,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
 }
 if(process.argv.includes('--compare')){
+  // The PR head and the CI checkout/merge SHA are distinct evidence.
+  const verifiedSha=value=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value)?value:null;
+  let branchHead=null;
+  if(process.env.GITHUB_EVENT_PATH){
+    try{
+      const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));
+      branchHead=verifiedSha(event.pull_request?.head?.sha);
+    }catch{ /* Local runs and non-PR events may not have a PR head. */ }
+  }
+  const workflowSha=verifiedSha(process.env.GITHUB_SHA);
+  const runNumber=/^\d+$/.test(process.env.GITHUB_RUN_NUMBER??'')?process.env.GITHUB_RUN_NUMBER:null;
+  const evidenceLabel=[runNumber?'CI #'+runNumber:null,branchHead?'branch '+branchHead.slice(0,8):null,workflowSha?'checkout '+workflowSha.slice(0,8):null].filter(Boolean).join(' · ');
   const atlas=JSON.parse(await readFile(join(out,'atlas.json'),'utf8'));
   const cols=[['reference','Mockup · Canvas originale'],['light','Nuovo Roberto'],['francesco','Francesco · 93bb522']];
-  let complete=0,partial=0,unpaired=0,roberto=0,francesco=0; const sections=[],missing=[],screens=[];
+  let complete=0,partial=0,unpaired=0,roberto=0,francesco=0,dark=0; const sections=[],missing=[],screens=[];
   for(const screen of atlas){
     const entries=await Promise.all([...cols.map(([key])=>key),'dark'].map(async key=>[key,await captureEvidence(key+'-'+filename(screen.id)+'.png')]));
     const captures=Object.fromEntries(entries);
     screens.push({id:screen.id,name:screen.name,captures});
     const files=cols.map(([key])=>captures[key].valid?captures[key].file:null);
     const native=files.slice(1).filter(Boolean).length;
-    if(files[1])roberto++; if(files[2])francesco++;
+    if(files[1])roberto++; if(files[2])francesco++; if(captures.dark.valid)dark++;
     if(native===2&&files[0])complete++;else if(native)partial++;else unpaired++;
     const figures=[];
     for(let i=0;i<cols.length;i++){
@@ -42,13 +54,15 @@ if(process.argv.includes('--compare')){
   }
   const doc='<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quokka — confronto grafico</title><style>'+
   'body{font:15px system-ui;margin:0;background:#eeeae4;color:#213134}header{position:sticky;top:0;z-index:5;background:#fcfaf7;border-bottom:1px solid #e6ddd2;padding:12px 16px}header h1{font-size:21px;margin:0 0 8px}.controls{display:flex;flex-wrap:wrap;gap:12px}label{display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:650}input[role=switch]{appearance:none;width:36px;height:21px;background:#a6aaa7;border-radius:20px;position:relative;margin:0;cursor:pointer}input[role=switch]:before{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:white;top:3px;left:3px}input[role=switch]:checked{background:#2e686a}input[role=switch]:checked:before{left:18px}input:focus-visible{outline:2px solid #0e3b47;outline-offset:3px}main{max-width:1220px;margin:auto;padding:16px;box-sizing:border-box}section{margin:0 0 25px}h2{font-size:19px;margin:6px 0 10px}.scroll{overflow-x:auto}.pair{display:grid;grid-template-columns:repeat(var(--visible,2),minmax(0,390px));gap:10px;align-items:start;min-width:calc(var(--visible,2)*250px)}figure{margin:0;min-width:0}img{width:100%;height:auto;display:block;border:1px solid #d6cec4;border-radius:8px;box-sizing:border-box}figcaption{padding:7px 0;font-weight:650}.off-reference .col-reference,.off-light .col-light,.off-francesco .col-francesco{display:none}.unavailable{aspect-ratio:390/824;display:grid;place-items:center;text-align:center;background:#f6f1ea;border:1px dashed #cadbd0;border-radius:8px;color:#52645f;padding:12px;box-sizing:border-box}.off-reference #unpaired{display:none}summary{cursor:pointer;font-weight:700;margin:18px 0}#all-off{display:none}.all-off #all-off{display:block}.all-off main section,.all-off #unpaired{display:none}.note{font-size:13px;color:#52645f;margin:6px 0 14px}</style>'+
-  '<body class="off-reference" style="--visible:2"><header><h1>Quokka — confronto grafico</h1><div class="controls"><label><input id="toggle-reference" type="checkbox" role="switch">Mockup</label><label><input id="toggle-light" type="checkbox" role="switch" checked>Nuovo Roberto</label><label><input id="toggle-francesco" type="checkbox" role="switch" checked>Francesco</label></div><p style="margin:9px 0 0;font-size:12px">Roberto '+roberto+'/'+atlas.length+' · '+complete+' triple complete · '+partial+' parziali · '+unpaired+' solo mockup</p></header><main><p class="note">Catture 390 × 824, widget Flutter reali e HTML originale. Dati sintetici; nelle catture Roberto i riquadri cartografici con dicitura QA SCHEMATIC sono tile originali di prova, non dati geografici né immagini sostitutive delle schermate. Marker, percorsi e interazioni sono widget Flutter reali. Le pagine dipendenti da servizi (mappe, documenti, notizie, abbonamenti) possono mostrare stati vuoti o non disponibili. La presenza di tre immagini non equivale alla conformità grafica; alcune route hanno funzionalità e contenuti diversi dal mockup. La barra di sistema non è renderizzata dai widget. Le immagini non sono ritoccate.</p><p id="all-off">Attiva almeno una colonna.</p>'+sections.join('')+'<details id="unpaired"><summary>Viste del Canvas senza catture Flutter ('+unpaired+')</summary>'+missing.join('')+'</details></main><script>const keys=["reference","light","francesco"];function update(){let n=0;for(const k of keys){const on=document.getElementById("toggle-"+k).checked;document.body.classList.toggle("off-"+k,!on);n+=on?1:0}document.body.style.setProperty("--visible",Math.max(1,n));document.body.classList.toggle("all-off",!n)}for(const k of keys)document.getElementById("toggle-"+k).addEventListener("change",update);update();</script></body></html>';
+  '<body class="off-reference" style="--visible:2"><header><h1>Quokka — confronto grafico</h1><div class="controls"><label><input id="toggle-reference" type="checkbox" role="switch">Mockup</label><label><input id="toggle-light" type="checkbox" role="switch" checked>Nuovo Roberto</label><label><input id="toggle-francesco" type="checkbox" role="switch" checked>Francesco</label></div><p style="margin:9px 0 0;font-size:12px">Roberto '+roberto+'/'+atlas.length+' · '+complete+' triple complete · '+partial+' parziali · '+unpaired+' solo mockup · Dark '+dark+'/'+atlas.length+' (atlas ZIP)</p>'+(evidenceLabel?'<p style="margin:4px 0 0;font-size:12px">'+escape(evidenceLabel)+'</p>':'')+'</header><main><p class="note">Catture 390 × 824, widget Flutter reali e HTML originale. Dati sintetici; nelle catture Roberto i riquadri cartografici con dicitura QA SCHEMATIC sono tile originali di prova, non dati geografici né immagini sostitutive delle schermate. Marker, percorsi e interazioni sono widget Flutter reali. Le pagine dipendenti da servizi (mappe, documenti, notizie, abbonamenti) possono mostrare stati vuoti o non disponibili. La presenza di tre immagini non equivale alla conformità grafica; alcune route hanno funzionalità e contenuti diversi dal mockup. La barra di sistema non è renderizzata dai widget. Le immagini non sono ritoccate.</p><p id="all-off">Attiva almeno una colonna.</p>'+sections.join('')+'<details id="unpaired"><summary>Viste del Canvas senza catture Flutter ('+unpaired+')</summary>'+missing.join('')+'</details></main><script>const keys=["reference","light","francesco"];function update(){let n=0;for(const k of keys){const on=document.getElementById("toggle-"+k).checked;document.body.classList.toggle("off-"+k,!on);n+=on?1:0}document.body.style.setProperty("--visible",Math.max(1,n));document.body.classList.toggle("all-off",!n)}for(const k of keys)document.getElementById("toggle-"+k).addEventListener("change",update);update();</script></body></html>';
   await writeFile(join(out,'Quokka_confronto_3_colonne.html'),doc);
   await writeFile(join(out,'coverage.json'),JSON.stringify({complete,partial,unpaired,roberto,francesco,total:atlas.length},null,2));
   await writeFile(join(out,'capture_manifest.json'),JSON.stringify({
     workflow_run_id:process.env.GITHUB_RUN_ID??null,
     workflow_run_number:process.env.GITHUB_RUN_NUMBER??null,
-    workflow_sha:process.env.GITHUB_SHA??null,
+    workflow_sha:workflowSha,
+    pr_head_sha:branchHead,
+    francesco_baseline_sha:'93bb5222898d814693ab02e8107c30eea2c060db',
     note:'PNG header dimensions and byte identity only; no visual acceptance, successful route test, or pixel content claim. Read QA_REGISTER and the CI capture outcomes.',
     screens,
   },null,2));
