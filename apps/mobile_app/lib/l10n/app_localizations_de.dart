@@ -8258,4 +8258,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get marketplaceSectionRecent => 'Neueste';
 
+  @override
+  String get walksAchievementsTitle => 'Erfolge';
+
+  @override
+  String get walksAchievementLocked => 'Noch nicht freigeschaltet';
+
+  @override
+  String get walksAchievementOpen => 'Öffnen';
+
 }

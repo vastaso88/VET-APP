@@ -4719,5 +4719,8 @@
   "marketplaceSectionMine": "Les miennes",
   "marketplaceSectionChat": "Chat",
   "marketplaceMapHeading": "Carte des annonces",
-  "marketplaceSectionRecent": "Récentes"
+  "marketplaceSectionRecent": "Récentes",
+  "walksAchievementsTitle": "Réussites",
+  "walksAchievementLocked": "Pas encore débloqué",
+  "walksAchievementOpen": "Ouvrir"
 }

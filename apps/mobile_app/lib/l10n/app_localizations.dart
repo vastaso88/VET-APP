@@ -8870,6 +8870,24 @@ abstract class AppLocalizations {
   /// **'Evviva!'**
   String get walksBadgeEarnedAction;
 
+  /// No description provided for @walksAchievementsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Traguardi'**
+  String get walksAchievementsTitle;
+
+  /// No description provided for @walksAchievementLocked.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ancora sbloccato'**
+  String get walksAchievementLocked;
+
+  /// No description provided for @walksAchievementOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get walksAchievementOpen;
+
   /// No description provided for @walksBadgeGalleryTitle.
   ///
   /// In it, this message translates to:

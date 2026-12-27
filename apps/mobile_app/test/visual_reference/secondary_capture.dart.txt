@@ -154,6 +154,7 @@ import 'package:vet_app_mobile/shared/auth/current_owner.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/pages/walk_detail_page.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_earned_dialog.dart';
 import 'package:vet_app_mobile/features/dog_walks/presentation/widgets/badge_gallery_dialog.dart';
+import 'package:vet_app_mobile/features/dog_walks/presentation/walk_labels.dart'; // roberto-only
 import 'package:vet_app_mobile/features/local_activities/domain/local_activity.dart';
 import 'package:vet_app_mobile/features/local_activities/presentation/pages/local_activity_detail_page.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/listing_filters.dart';
@@ -1154,6 +1155,7 @@ void main(){
         expect(find.text('Analisi di laboratorio'),findsOneWidget);
       }
       if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
+      if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-create')),findsOneWidget); // roberto-only
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
       if(id=='message') expect(find.text('Sì, è disponibile.'),findsOneWidget);
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
@@ -1441,6 +1443,17 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if (id == 'badges') { // roberto-only
+          final hero = find.byKey(const ValueKey('walk-achievement-latest-open')); // roberto-only
+          await tester.ensureVisible(hero); // roberto-only
+          await _tap(tester,hero); // roberto-only
+          final details=find.byType(AlertDialog); // roberto-only
+          expect(details,findsOneWidget); // roberto-only
+          expect(find.descendant(of:details,matching:find.text(appL10n.walksBadgeNameFirstWalk)),findsOneWidget); // roberto-only
+          expect(find.descendant(of:details,matching:find.text(walkDateLabel(walk.startedAt))),findsWidgets); // roberto-only
+          await _tap(tester,find.descendant(of:details,matching:find.text(appL10n.commonClose))); // roberto-only
+          expect(details,findsNothing); // roberto-only
         } // roberto-only
         if(id=='live') { // roberto-only
           final finish=find.byKey(const ValueKey('active-walk-finish')); // roberto-only

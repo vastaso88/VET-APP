@@ -21572,6 +21572,33 @@
       "fr": "22220876a62687e2c7ae917993d518e54797189e5cf343fc90656cf76b0362bc"
     }
   },
+  "ui:walksAchievementLocked": {
+    "source": "85800130b03ac046abcbcb517ceb6c81c2217d1a6874b97f43df789dada4972a",
+    "targets": {
+      "en": "4beea1905524885aff8eb63be428c8a8223d6f6cda7c909a17607e7e33053989",
+      "es": "40b2aeab8c7e1c78aca10b5b2da2e7aa91ad54e833cc2f9010d4240e8c0e0eca",
+      "de": "65346b974adc98923a2429b7b391af7217c81c9f0b82ad0bb861c2b8572d5f28",
+      "fr": "f83b5554755ba7f59f195256ca87d954d93729ceb734d8b013530c5b6d445c27"
+    }
+  },
+  "ui:walksAchievementOpen": {
+    "source": "0f708dfa76822f6ede5014c7cf67d1dbace4e2c3d435e47d4670efb54e3ce582",
+    "targets": {
+      "en": "3e52f04f92e08070a6a4ea9721ad715dd53f2bfced6dab220fbd379613a796d0",
+      "es": "48a789f56e3ebe98bca159d99f8812ace895471355eb933bb757204d7dfcdcb8",
+      "de": "379dcfca05356e17095758979ce19a9472f91740ffaa4767bf75455fe6aada03",
+      "fr": "f5fd2a0626a0f0a92396135049b21a573d7caf400d9b763511f82687d22ce8aa"
+    }
+  },
+  "ui:walksAchievementsTitle": {
+    "source": "093c76216bc98e1374bce4f0c4181103f31d78d744f00c9ba5dcd0d17d264b70",
+    "targets": {
+      "en": "90c9f0c0489570544792a7ca4c7e65912bbd691ec263ffa17eb62ec1c32a3957",
+      "es": "b935e721dc9aee426e4b3b483d6d2cb75780e3998febe93e808570813f4277e6",
+      "de": "c37a92d3093789b923988f104d01f8aa92843e1858d6d359faa78f3feefb2fb1",
+      "fr": "d57d9b1eb2eac2297f74bdfa42ac1f27dc587e29afa66be70f9876547818be89"
+    }
+  },
   "ui:walksActionFinish": {
     "source": "5b1a36e59c1d3b1b867bf62f245af67a8605549f2db2e0b155381b9f3cc3e500",
     "targets": {

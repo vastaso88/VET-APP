@@ -166,13 +166,16 @@ class _MarketplacePageState extends State<MarketplacePage> {
     if (km != null) _selectRadius(km);
   }
 
-  Future<void> _openCreateListing() async {
+  Future<bool> _openCreateListing() async {
     // Publishing needs the accepted rules (browsing does not).
-    if (!await ensureMarketplaceRulesAccepted(context) || !mounted) return;
+    if (!BillingDemoStore.instance.hasAccess || _restriction != null) return false;
+    if (!await ensureMarketplaceRulesAccepted(context) || !mounted) return false;
+    if (!BillingDemoStore.instance.hasAccess || _restriction != null) return false;
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(builder: (_) => CreateListingPage(repository: _repository)),
     );
-    if (created == true) await _reload();
+    if (created == true && mounted) await _reload();
+    return created == true;
   }
 
   Future<void> _openListing(ListingMatch match) async {
@@ -223,6 +226,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
           changed = await navigator.push<bool>(MaterialPageRoute<bool>(
             builder: (_) => MyListingsPage(
               repository: _repository, onSectionSelected: select, showMap: showMap,
+              onCreate: showMap && _restriction == null ? _openCreateListing : null,
             ),
           ));
         case MarketplaceSection.inbox:

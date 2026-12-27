@@ -8270,4 +8270,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get marketplaceSectionRecent => 'Récentes';
 
+  @override
+  String get walksAchievementsTitle => 'Réussites';
+
+  @override
+  String get walksAchievementLocked => 'Pas encore débloqué';
+
+  @override
+  String get walksAchievementOpen => 'Ouvrir';
+
 }

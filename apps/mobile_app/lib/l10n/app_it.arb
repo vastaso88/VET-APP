@@ -4885,5 +4885,8 @@
   "marketplaceSectionMine": "I miei",
   "marketplaceSectionChat": "Chat",
   "marketplaceMapHeading": "Mappa annunci",
-  "marketplaceSectionRecent": "Recenti"
+  "marketplaceSectionRecent": "Recenti",
+  "walksAchievementsTitle": "Traguardi",
+  "walksAchievementLocked": "Non ancora sbloccato",
+  "walksAchievementOpen": "Apri"
 }

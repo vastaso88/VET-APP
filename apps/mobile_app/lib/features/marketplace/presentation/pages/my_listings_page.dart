@@ -24,12 +24,13 @@ import '../../../../design_system/tokens/app_radii.dart';
 /// took down is still to be found, with the reason. Open with or without a plan.
 /// Pops `true` when something changed, so the Mercatino reloads.
 class MyListingsPage extends StatefulWidget {
-  const MyListingsPage({super.key, this.repository, this.currentOwnerId, this.onSectionSelected, this.showMap = false});
+  const MyListingsPage({super.key, this.repository, this.currentOwnerId, this.onSectionSelected, this.showMap = false, this.onCreate});
 
   final MarketplaceRepository? repository;
   final String? currentOwnerId;
   final ValueChanged<MarketplaceSection>? onSectionSelected;
   final bool showMap;
+  final Future<bool> Function()? onCreate;
 
   @override
   State<MyListingsPage> createState() => _MyListingsPageState();
@@ -84,6 +85,23 @@ class _MyListingsPageState extends State<MyListingsPage> {
     await _load();
   }
 
+  Future<void> _create() async {
+    final create = widget.onCreate;
+    if (create == null) return;
+    final changed = await create();
+    if (changed && mounted) {
+      _changed = true;
+      await _load();
+    }
+  }
+
+  Widget _createAction(BuildContext context) => SizedBox(width: double.infinity, child: FilledButton.icon(
+    key: const ValueKey('marketplace-mine-create'),
+    onPressed: _create,
+    icon: const Icon(Icons.add_rounded),
+    label: Text(context.l10n.marketplaceNewListing),
+  ));
+
   @override
   Widget build(BuildContext context) {
     return PopScope<bool>(
@@ -129,16 +147,18 @@ class _MyListingsPageState extends State<MyListingsPage> {
                   child: Text(context.l10n.commonRetry),
                 ),
               )
-            : EmptyState(text: context.l10n.marketplaceMyListingsEmpty),
+            : EmptyState(text: context.l10n.marketplaceMyListingsEmpty,
+              action: widget.onCreate == null ? null : _createAction(context)),
       );
     }
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.sm),
-        itemCount: listings.length,
+        itemCount: listings.length + (widget.onCreate == null ? 0 : 1),
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
+          if (index == listings.length) return _createAction(context);
           final listing = listings[index];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,

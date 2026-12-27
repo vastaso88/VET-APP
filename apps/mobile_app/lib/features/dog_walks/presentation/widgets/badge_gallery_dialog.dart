@@ -107,6 +107,10 @@ Future<void> showBadgeGalleryDialog(
     ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
   final earned = evaluateBadges(completed).toSet();
   final recent = _latestUnlock(completed, earned);
+  final unlockDates = <String, DateTime>{
+    for (final id in earned)
+      if (_latestUnlock(completed, {id}) case final unlock?) id: unlock.$2,
+  };
   // Keep the entire threshold catalogue, with achieved badges first.
   final orderedCatalog = [
     for (final entry in _walkBadgeCatalog)
@@ -123,7 +127,7 @@ Future<void> showBadgeGalleryDialog(
         child: SafeArea(
           child: Column(
             children: [
-              PageHeader(title: context.l10n.walksBadgeGalleryTitle, showBack: true),
+              PageHeader(title: context.l10n.walksAchievementsTitle, showBack: true),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
@@ -139,6 +143,9 @@ Future<void> showBadgeGalleryDialog(
                             entries: _walkBadgeCatalog.where((entry) =>
                                 recent.$1.contains('${entry.idPrefix}$petId')).toList(),
                             date: recent.$2,
+                            onOpen: () => _showBadgeDetails(context,
+                              _walkBadgeCatalog.where((entry) => recent.$1.contains('${entry.idPrefix}$petId')).toList(),
+                              unlockDates, petId),
                           ),
                           const SizedBox(height: AppSpacing.lg),
                         ],
@@ -157,6 +164,8 @@ Future<void> showBadgeGalleryDialog(
                                         ? _BadgeTile(
                                             entry: orderedCatalog[start + column],
                                             earned: earned.contains('${orderedCatalog[start + column].idPrefix}$petId'),
+                                            date: unlockDates['${orderedCatalog[start + column].idPrefix}$petId'],
+                                            onOpen: () => _showBadgeDetails(context, [orderedCatalog[start + column]], unlockDates, petId),
                                           )
                                         : null,
                                   ),
@@ -199,11 +208,34 @@ Future<void> showBadgeGalleryDialog(
   return (all.difference(before), ordered[low - 1].startedAt);
 }
 
+Future<void> _showBadgeDetails(BuildContext context, List<_BadgeCatalogEntry> entries,
+    Map<String, DateTime> unlockDates, String petId) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    scrollable: true,
+    title: Text(context.l10n.walksAchievementsTitle),
+    content: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      for (final entry in entries) ...[
+        Text(entry.name(context.l10n), style: AppTextStyles.title),
+        const SizedBox(height: AppSpacing.xs),
+        Text(entry.description(context.l10n)),
+        const SizedBox(height: AppSpacing.xs),
+        if (unlockDates['${entry.idPrefix}$petId'] case final date?)
+          Text(walkDateLabel(date), style: AppTextStyles.bodySmall)
+        else Text(context.l10n.walksAchievementLocked, style: AppTextStyles.bodySmall),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ]),
+    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonClose))],
+  ),
+);
+
 class _LatestBadgeCard extends StatelessWidget {
-  const _LatestBadgeCard({required this.entries, required this.date});
+  const _LatestBadgeCard({required this.entries, required this.date, required this.onOpen});
 
   final List<_BadgeCatalogEntry> entries;
   final DateTime date;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +251,9 @@ class _LatestBadgeCard extends StatelessWidget {
                   Text(entry.name(context.l10n), style: AppTextStyles.title),
                 const SizedBox(height: AppSpacing.xs),
                 Text(walkDateLabel(date), style: AppTextStyles.bodySmall),
+                TextButton.icon(key: const ValueKey('walk-achievement-latest-open'),
+                  onPressed: onOpen, icon: const Icon(Icons.arrow_forward_rounded),
+                  label: Text(context.l10n.walksAchievementOpen)),
               ],
             ),
           ),
@@ -231,10 +266,12 @@ class _LatestBadgeCard extends StatelessWidget {
 }
 
 class _BadgeTile extends StatelessWidget {
-  const _BadgeTile({required this.entry, required this.earned});
+  const _BadgeTile({required this.entry, required this.earned, required this.date, required this.onOpen});
 
   final _BadgeCatalogEntry entry;
   final bool earned;
+  final DateTime? date;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +312,7 @@ class _BadgeTile extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            entry.description(context.l10n),
+            date == null ? entry.description(context.l10n) : walkDateLabel(date!),
             textAlign: TextAlign.start,
             style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
           ),
@@ -283,6 +320,11 @@ class _BadgeTile extends StatelessWidget {
       ),
     );
 
-    return Semantics(checked: earned, child: tile);
+    return Semantics(checked: earned, button: true, child: InkWell(
+      key: ValueKey('walk-achievement-${entry.idPrefix}'),
+      borderRadius: BorderRadius.circular(AppRadii.large),
+      onTap: onOpen,
+      child: tile,
+    ));
   }
 }
