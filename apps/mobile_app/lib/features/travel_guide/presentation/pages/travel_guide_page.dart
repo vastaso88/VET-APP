@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -188,11 +189,11 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
             _NoticeBox(text: l10n.aroundWorldNotice),
             const SizedBox(height: AppSpacing.md),
             _InfoTile(title: l10n.aroundWorldInfoTitle, body: l10n.aroundWorldInfoBody),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.sm),
             _countryField(l10n.aroundWorldFromLabel, _from, origin: true),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             _countryField(l10n.aroundWorldToLabel, _to, origin: false),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.aroundWorldWhoLabel, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpacing.sm),
             if (_pets.isNotEmpty) ...[
@@ -296,7 +297,7 @@ class _NoticeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.warningSoft,
         borderRadius: BorderRadius.circular(AppRadii.medium),
@@ -326,11 +327,17 @@ class _InfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        title: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-        children: [Text(body, style: AppTextStyles.bodySmall)],
+      child: Material(
+        color: AppColors.secondarySoft,
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+          leading: const ExcludeSemantics(child: CanvasArtwork(CanvasArt.plane, size: 40)),
+          title: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+          children: [Text(body, style: AppTextStyles.bodySmall)],
+        ),
       ),
     );
   }

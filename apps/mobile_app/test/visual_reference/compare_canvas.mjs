@@ -3,18 +3,32 @@ import { dirname,resolve,join } from 'node:path';
 import { fileURLToPath,pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 const here=dirname(fileURLToPath(import.meta.url));
 const out=resolve(here,'../../build/canvas-qa');
 await mkdir(out,{recursive:true});
 const filename=id=>id==='activity'?'activities':id;
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const exists=async file=>{try{await access(join(out,file));return true;}catch{return false;}};
+// Preserve exact artifact identity, and exclude files with an invalid PNG
+// signature or unexpected viewport from coverage. This is not a visual pass.
+const signature=Buffer.from([137,80,78,71,13,10,26,10]);
+async function captureEvidence(file){
+  if(!(await exists(file)))return {file,present:false,valid:false};
+  const bytes=await readFile(join(out,file));
+  const png=bytes.length>=33&&bytes.subarray(0,8).equals(signature)&&bytes.toString('ascii',12,16)==='IHDR';
+  const width=png?bytes.readUInt32BE(16):null,height=png?bytes.readUInt32BE(20):null;
+  return {file,present:true,valid:png&&width===390&&height===824,width,height,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+}
 if(process.argv.includes('--compare')){
   const atlas=JSON.parse(await readFile(join(out,'atlas.json'),'utf8'));
   const cols=[['reference','Mockup · Canvas originale'],['light','Nuovo Roberto'],['francesco','Francesco · 93bb522']];
-  let complete=0,partial=0,unpaired=0,roberto=0,francesco=0; const sections=[],missing=[];
+  let complete=0,partial=0,unpaired=0,roberto=0,francesco=0; const sections=[],missing=[],screens=[];
   for(const screen of atlas){
-    const files=await Promise.all(cols.map(async ([key])=>{const file=key+'-'+filename(screen.id)+'.png';return (await exists(file))?file:null;}));
+    const entries=await Promise.all([...cols.map(([key])=>key),'dark'].map(async key=>[key,await captureEvidence(key+'-'+filename(screen.id)+'.png')]));
+    const captures=Object.fromEntries(entries);
+    screens.push({id:screen.id,name:screen.name,captures});
+    const files=cols.map(([key])=>captures[key].valid?captures[key].file:null);
     const native=files.slice(1).filter(Boolean).length;
     if(files[1])roberto++; if(files[2])francesco++;
     if(native===2&&files[0])complete++;else if(native)partial++;else unpaired++;
@@ -31,7 +45,27 @@ if(process.argv.includes('--compare')){
   '<body class="off-reference" style="--visible:2"><header><h1>Quokka — confronto grafico</h1><div class="controls"><label><input id="toggle-reference" type="checkbox" role="switch">Mockup</label><label><input id="toggle-light" type="checkbox" role="switch" checked>Nuovo Roberto</label><label><input id="toggle-francesco" type="checkbox" role="switch" checked>Francesco</label></div><p style="margin:9px 0 0;font-size:12px">Roberto '+roberto+'/'+atlas.length+' · '+complete+' triple complete · '+partial+' parziali · '+unpaired+' solo mockup</p></header><main><p class="note">Catture 390 × 824, widget Flutter reali e HTML originale. Dati sintetici; nelle catture Roberto i riquadri cartografici con dicitura QA SCHEMATIC sono tile originali di prova, non dati geografici né immagini sostitutive delle schermate. Marker, percorsi e interazioni sono widget Flutter reali. Le pagine dipendenti da servizi (mappe, documenti, notizie, abbonamenti) possono mostrare stati vuoti o non disponibili. La presenza di tre immagini non equivale alla conformità grafica; alcune route hanno funzionalità e contenuti diversi dal mockup. La barra di sistema non è renderizzata dai widget. Le immagini non sono ritoccate.</p><p id="all-off">Attiva almeno una colonna.</p>'+sections.join('')+'<details id="unpaired"><summary>Viste del Canvas senza catture Flutter ('+unpaired+')</summary>'+missing.join('')+'</details></main><script>const keys=["reference","light","francesco"];function update(){let n=0;for(const k of keys){const on=document.getElementById("toggle-"+k).checked;document.body.classList.toggle("off-"+k,!on);n+=on?1:0}document.body.style.setProperty("--visible",Math.max(1,n));document.body.classList.toggle("all-off",!n)}for(const k of keys)document.getElementById("toggle-"+k).addEventListener("change",update);update();</script></body></html>';
   await writeFile(join(out,'Quokka_confronto_3_colonne.html'),doc);
   await writeFile(join(out,'coverage.json'),JSON.stringify({complete,partial,unpaired,roberto,francesco,total:atlas.length},null,2));
+  await writeFile(join(out,'capture_manifest.json'),JSON.stringify({
+    workflow_run_id:process.env.GITHUB_RUN_ID??null,
+    workflow_run_number:process.env.GITHUB_RUN_NUMBER??null,
+    workflow_sha:process.env.GITHUB_SHA??null,
+    note:'PNG header dimensions and byte identity only; no visual acceptance, successful route test, or pixel content claim. Read QA_REGISTER and the CI capture outcomes.',
+    screens,
+  },null,2));
   console.log('Canvas coverage:',complete,partial,unpaired,atlas.length);
+  // Only enforce this particular approved PR's frozen atlas contract.
+  // Diagnostics have already been written and CI uploads them even on failure.
+  if(process.env.GITHUB_HEAD_REF==='issue/140-canvas-fidelity-roberto'&&process.env.GITHUB_BASE_REF==='roberto'){
+    const missing=[];
+    for(const key of ['reference','light','dark']){
+      for(const row of screens)if(!row.captures[key].valid)missing.push(key+':'+row.id);
+    }
+    const contract=atlas.length===117&&new Set(atlas.map(s=>s.id)).size===117&&roberto===117&&francesco===112&&complete===112&&partial===5&&unpaired===0;
+    if(!contract||missing.length){
+      console.error('Atlas contract incomplete; missing/invalid viewport:',missing.join(', '));
+      process.exitCode=1;
+    }else console.log('117 distinct Canvas IDs in light and dark; 112 pinned Francesco. No fidelity acceptance implied.');
+  }
 }else{
   const require=createRequire(import.meta.url);
   const { chromium }=require(join(process.env.RUNNER_TEMP,'canvas-browser/node_modules/playwright'));

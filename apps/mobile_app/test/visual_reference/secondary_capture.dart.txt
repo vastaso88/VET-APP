@@ -830,6 +830,7 @@ void main(){
         ('trial',()=>homeState([game,brush,upcoming]),0),
   ];
   const darkQaIds = {
+    'compact', 'measure', 'guide', 'marketage', 'trial', 'splash',
     'illustrated', 'avatar', 'article', 'licenses', 'document', 'service', 'fav', 'switch', 'photo', 'monitor', 'chatpick', 'multi',
     'badges', 'events', 'radar', 'place', 'marketmap', 'live', 'quiet', 'done',
     'mine', 'inbox', 'message', 'category', 'records',
@@ -1773,11 +1774,18 @@ void main(){
           final scroll=find.descendant(of:find.byType(ReportMissingPlacePage),matching:find.byType(Scrollable)).first; // roberto-only
           final name=find.byKey(const ValueKey('report-name')); // roberto-only
           await tester.scrollUntilVisible(name,160,scrollable:scroll,maxScrolls:30); // roberto-only
-          expect(find.text(appL10n.placesReportNameHelper),findsOneWidget); // roberto-only
+          final privacy=find.text(appL10n.placesReportNameHelper); // roberto-only
+          await tester.scrollUntilVisible(privacy,120,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(privacy,findsOneWidget); // roberto-only
           final map=find.byKey(const ValueKey('report-map')); // roberto-only
           await tester.scrollUntilVisible(map,160,scrollable:scroll,maxScrolls:30); // roberto-only
           expect(map,findsOneWidget); // roberto-only
           final send=find.widgetWithText(FilledButton,appL10n.placesReportSubmit); // roberto-only
+          for(var attempt=0;attempt<12&&send.evaluate().isEmpty;attempt++) { // roberto-only
+            await tester.dragFrom(const Offset(8,450),const Offset(0,-160)); // roberto-only
+            await tester.pump(const Duration(milliseconds:150)); // roberto-only
+          } // roberto-only
+          expect(send,findsOneWidget); // roberto-only
           await tester.ensureVisible(send); // roberto-only
           await tester.pump(); // roberto-only
           expect(send.hitTestable(),findsOneWidget); // roberto-only
@@ -1794,6 +1802,8 @@ void main(){
           expect(find.text(appL10n.eventsSuggestSend).hitTestable(),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='travel') { // roberto-only
+          expect(find.text(appL10n.aroundWorldNotice),findsOneWidget); // roberto-only
+          expect(tester.widget<Text>(find.text(appL10n.aroundWorldNotice)).maxLines,isNull); // roberto-only
           final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.aroundWorldCountryHint),180,scrollable:scroll,maxScrolls:30); // roberto-only
           await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
@@ -1918,6 +1928,20 @@ void main(){
           expect(find.text('Germania'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='agenda') { // roberto-only
+          final kind=find.byKey(const ValueKey('calendar-kind-filter')); // roberto-only
+          await _tap(tester,kind); // roberto-only
+          await _tap(tester,find.text(appL10n.remindersFilterCourses).last); // roberto-only
+          expect(find.text('Gioco con Milo'),findsNothing); // roberto-only
+          await _tap(tester,kind); // roberto-only
+          await _tap(tester,find.text(appL10n.remindersFilterAll).last); // roberto-only
+          expect(find.text('Gioco con Milo'),findsOneWidget); // roberto-only
+          final petFilter=find.byKey(const ValueKey('calendar-pet-filter')); // roberto-only
+          await _tap(tester,petFilter); // roberto-only
+          await _tap(tester,find.text(nina.name).last); // roberto-only
+          expect(find.text('Gioco con Milo'),findsNothing); // roberto-only
+          await _tap(tester,petFilter); // roberto-only
+          await _tap(tester,find.text(appL10n.remindersFilterAll).last); // roberto-only
+          expect(find.text('Gioco con Milo'),findsOneWidget); // roberto-only
           final day=find.byKey(const ValueKey('reminder-calendar-day-2026-12-22')); // roberto-only
           await tester.ensureVisible(day); // roberto-only
           await tester.pump(const Duration(milliseconds:200)); // roberto-only
@@ -2037,6 +2061,8 @@ void main(){
           expect(ActiveWalkController.instance.isActive,isTrue); // roberto-only
         } // roberto-only
         if(id=='travelinfo') { // roberto-only
+          expect(find.text('Scheda dimostrativa'),findsOneWidget); // roberto-only
+          expect(find.textContaining(appL10n.aroundWorldCheckedOn('')).first,findsOneWidget); // roberto-only
           expect(find.text('Dati sintetici per verifica grafica, non regole di viaggio.'),findsOneWidget); // roberto-only
           expect(find.text(appL10n.aroundWorldOpenOfficial),findsNothing); // roberto-only
           final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only

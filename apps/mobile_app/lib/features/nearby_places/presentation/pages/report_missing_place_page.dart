@@ -149,19 +149,24 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
           }).toList(),
         ),
         const SizedBox(height: AppSpacing.md),
-        AppField(
-          key: const ValueKey('report-name'),
-          label: _nameIsOptional
-                ? context.l10n.placesReportNameOptional
-                : context.l10n.placesReportNameLabel,
-          child: TextField(
-            controller: _nameController,
-            maxLength: _maxNameLength,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (_) => setState(() {}),
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppField(
+              key: const ValueKey('report-name'),
+              label: _nameIsOptional
+                  ? context.l10n.placesReportNameOptional
+                  : context.l10n.placesReportNameLabel,
+              child: TextField(
+                controller: _nameController,
+                maxLength: _maxNameLength,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            Text(context.l10n.placesReportNameHelper, style: AppTextStyles.caption),
+          ],
         ),
-        Text(context.l10n.placesReportNameHelper, style: AppTextStyles.caption),
         const SizedBox(height: AppSpacing.md),
         Text(context.l10n.placesReportWhere,
             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),

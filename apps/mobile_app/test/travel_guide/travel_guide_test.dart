@@ -311,6 +311,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('da Italia a Germania'), findsOneWidget);
+      expect(find.text('Titolo'), findsOneWidget);
+      expect(find.text('Apri la fonte ufficiale'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('Titolo')).dy, lessThan(tester.getTopLeft(find.text('Frase per tutti.')).dy));
       expect(find.text('Frase per tutti.'), findsOneWidget);
       expect(find.text('Solo da UE.'), findsOneWidget);
       expect(find.text('Solo da fuori UE.'), findsNothing);
@@ -360,6 +363,7 @@ void main() {
       await tester.tap(find.text('Mostra le informazioni'));
       await tester.pumpAndSettle();
       expect(find.textContaining('non la mostriamo'), findsOneWidget);
+      expect(find.text('Titolo'), findsNothing, reason: 'A hidden card must not reveal stale content');
       expect(find.text('Apri la fonte ufficiale'), findsOneWidget);
     });
 

@@ -189,6 +189,15 @@ class _RemindersListPageState extends State<RemindersListPage> {
                       onChanged: (mode) => setState(() => _viewMode = mode),
                     ),
                     const SizedBox(height: AppSpacing.sm),
+                    if (_viewMode == _ViewMode.calendar)
+                      _CalendarFilters(
+                        selectedKind: _kindFilter,
+                        pets: pets,
+                        selectedPet: filterPet,
+                        onKind: (kind) => setState(() => _kindFilter = kind),
+                        onPet: (id) => setState(() => _petFilter = id),
+                      )
+                    else ...[
                     _KindFilterBar(
                       selected: _kindFilter,
                       onSelect: (kind) => setState(() => _kindFilter = kind),
@@ -200,6 +209,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                         selected: filterPet?.id,
                         onSelect: (petId) => setState(() => _petFilter = petId),
                       ),
+                    ],
                     ],
                     const SizedBox(height: AppSpacing.sm),
                     if (_viewMode == _ViewMode.calendar) ...[
@@ -248,6 +258,86 @@ class _RemindersListPageState extends State<RemindersListPage> {
           ),
         );
   }
+}
+
+/// Calendar filters share one compact, wrapping row. The full list keeps
+/// its existing chips; both views use the same selected values and predicate.
+class _CalendarFilters extends StatelessWidget {
+  const _CalendarFilters({
+    required this.selectedKind,
+    required this.pets,
+    required this.selectedPet,
+    required this.onKind,
+    required this.onPet,
+  });
+
+  final _KindFilterOption selectedKind;
+  final List<PetProfile> pets;
+  final PetProfile? selectedPet;
+  final ValueChanged<_KindFilterOption> onKind;
+  final ValueChanged<String?> onPet;
+
+  String _kindLabel(BuildContext context, _KindFilterOption kind) => switch (kind) {
+        _KindFilterOption.all => context.l10n.remindersFilterAll,
+        _KindFilterOption.events => context.l10n.remindersFilterEvents,
+        _KindFilterOption.courses => context.l10n.remindersFilterCourses,
+      };
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.xs,
+        children: [
+          PopupMenuButton<_KindFilterOption>(
+            key: const ValueKey('calendar-kind-filter'),
+            tooltip: context.l10n.remindersFormKind,
+            initialValue: selectedKind,
+            onSelected: onKind,
+            itemBuilder: (context) => [
+              for (final kind in _KindFilterOption.values)
+                PopupMenuItem(value: kind, child: Text(_kindLabel(context, kind))),
+            ],
+            child: _CalendarFilterLabel(
+              label: '${context.l10n.remindersFormKind}: ${_kindLabel(context, selectedKind)}',
+            ),
+          ),
+          if (pets.isNotEmpty)
+            PopupMenuButton<String>(
+              key: const ValueKey('calendar-pet-filter'),
+              tooltip: context.l10n.remindersSummaryPet,
+              initialValue: selectedPet?.id ?? '',
+              onSelected: (id) => onPet(id.isEmpty ? null : id),
+              itemBuilder: (context) => [
+                PopupMenuItem(value: '', child: Text(context.l10n.remindersFilterAll)),
+                for (final pet in pets)
+                  PopupMenuItem(value: pet.id, child: Text(pet.name)),
+              ],
+              child: _CalendarFilterLabel(
+                label: '${context.l10n.remindersSummaryPet}: ${selectedPet?.name ?? context.l10n.remindersFilterAll}',
+              ),
+            ),
+        ],
+      );
+}
+
+class _CalendarFilterLabel extends StatelessWidget {
+  const _CalendarFilterLabel({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.borderStrong),
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(child: Text(label, style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700))),
+          Icon(Icons.arrow_drop_down, color: AppColors.primary),
+        ]),
+      );
 }
 
 class _KindFilterBar extends StatelessWidget {
@@ -619,7 +709,7 @@ Row(
           if (selectedDay != null) ...[
             Text(
               _selectedDayLabel(selectedDay),
-              style: AppTextStyles.caption.copyWith(
+              style: _weekly ? AppTextStyles.title : AppTextStyles.caption.copyWith(
                 fontWeight: FontWeight.w700,
                 color: AppColors.secondaryText,
               ),
@@ -663,7 +753,7 @@ Row(
   }
 
   String _selectedDayLabel(DateTime day) {
-    if (isSameDay(day, widget.clock())) return context.l10n.remindersTodayCapitalized;
+    if (isSameDay(day, widget.clock()) && !_weekly) return context.l10n.remindersTodayCapitalized;
     return '${_weekdayNames()[day.weekday - 1]} ${day.day} ${_monthNames()[day.month - 1]}';
   }
 }
@@ -774,7 +864,7 @@ class _ReminderTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(onTap: onTap, child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      padding: EdgeInsets.symmetric(vertical: compact ? AppSpacing.sm : AppSpacing.md, horizontal: 4),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
       child: Row(
         children: [
@@ -799,11 +889,11 @@ class _ReminderTile extends StatelessWidget {
               children: [
                 Text(
                   reminder.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: compact ? null : 2,
+                  overflow: compact ? TextOverflow.visible : TextOverflow.ellipsis,
                   style: compact ? AppTextStyles.body.copyWith(fontWeight: FontWeight.w700) : AppTextStyles.title.copyWith(fontSize: 17),
                 ),
-                if (reminder.petName.isNotEmpty || (!compact && presentation.listKindLabel != null)) ...[
+                if (!compact && (reminder.petName.isNotEmpty || presentation.listKindLabel != null)) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     [
@@ -816,7 +906,19 @@ class _ReminderTile extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.xs),
-                if (compact) Text(dateLabel ?? presentation.dateLabel, style: AppTextStyles.bodySmall.copyWith(color: dateLabel == null ? palette.foreground : AppColors.text)) else DashboardBadge(
+                if (compact)
+                  Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                        text: dateLabel ?? presentation.dateLabel,
+                        style: TextStyle(color: dateLabel == null ? palette.foreground : AppColors.text),
+                      ),
+                      if (reminder.petName.isNotEmpty)
+                        TextSpan(text: ' · ${reminder.petName}', style: TextStyle(color: AppColors.mutedText)),
+                    ]),
+                    style: AppTextStyles.bodySmall,
+                  )
+                else DashboardBadge(
                     label: dateLabel ?? presentation.dateLabel,
                     tone: dateLabel == null ? presentation.tone : DashboardTone.neutral,
                     compact: true),

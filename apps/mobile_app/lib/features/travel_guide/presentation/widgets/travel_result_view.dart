@@ -98,16 +98,34 @@ class _AnswerView extends StatelessWidget {
                 text: l10n.aroundWorldOldCard(_date(context, card.checkedOn)),
                 warning: true,
               ),
-            for (final block in blocks) _BlockView(block: block),
-            const SizedBox(height: AppSpacing.sm),
-            if (card.checkedOn != null)
-              Text(l10n.aroundWorldCheckedOn(_date(context, card.checkedOn)), style: AppTextStyles.caption),
-            for (final source in card.sources)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(source.citation, style: AppTextStyles.caption),
+            // The real source, title and verification date are shown before
+            // the content, not buried after a potentially lengthy guide.
+            if (card.title.trim().isNotEmpty || card.checkedOn != null || card.sources.isNotEmpty || card.officialUrl.isNotEmpty) Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(AppRadii.medium),
               ),
-            _OfficialLink(url: card.officialUrl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (card.title.trim().isNotEmpty)
+                    Semantics(header: true, child: Text(card.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700))),
+                  if (card.checkedOn != null)
+                    Text(l10n.aroundWorldCheckedOn(_date(context, card.checkedOn)), style: AppTextStyles.caption),
+                  for (final source in card.sources)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(source.citation, style: AppTextStyles.caption),
+                    ),
+                  _OfficialLink(url: card.officialUrl),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            for (final block in blocks) _BlockView(block: block),
             if (onReportError != null)
               TextButton(
                 onPressed: () => onReportError!(card),
