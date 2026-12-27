@@ -127,7 +127,8 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadii.small),
               onTap: () => setState(() => _expanded = !_expanded),
-              child: Padding(
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Row(
                   children: [
@@ -137,8 +138,6 @@ class _MedicalRecordConsentCardState extends State<MedicalRecordConsentCard> {
                         children: [
                           Text(
                             context.l10n.petsConsentCardTitle(name),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
                               color: AppColors.text,
                               fontWeight: FontWeight.w700,

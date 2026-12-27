@@ -92,6 +92,7 @@ import 'package:vet_app_mobile/features/auth/presentation/pages/reset_password_p
 import 'package:vet_app_mobile/features/nearby_places/presentation/pages/data_sources_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_memorial_page.dart';
 import 'package:vet_app_mobile/features/medical_records/presentation/pages/record_category_page.dart';
+import 'package:vet_app_mobile/features/medical_records/presentation/pet_medical_records_tab.dart'; // roberto-only
 import 'package:vet_app_mobile/features/medical_records/presentation/record_file_actions.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/change_email_page.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/change_password_page.dart';
@@ -1260,6 +1261,14 @@ void main(){
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
+      if(id=='records') { // roberto-only
+        final visit=find.byKey(const ValueKey('record-category-row-visit')); // roberto-only
+        final exam=find.byKey(const ValueKey('record-category-row-exam')); // roberto-only
+        expect(visit,findsOneWidget); // roberto-only
+        expect(exam,findsOneWidget); // roberto-only
+        expect(tester.getRect(exam).left,closeTo(tester.getRect(visit).left,1)); // roberto-only
+        expect(tester.getRect(exam).top,greaterThan(tester.getRect(visit).top)); // roberto-only
+      } // roberto-only
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if(id=='licenses') expect(find.text('Noto Color Emoji'),findsOneWidget); // roberto-only
       if(id=='account') expect(find.byKey(const ValueKey('phone-country-flag-IT')),findsOneWidget); // roberto-only
@@ -1583,7 +1592,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage','compact','badge','listing','monitor','category','message','folders'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage','compact','badge','listing','monitor','records','category','message','folders'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -2304,6 +2313,18 @@ void main(){
           await _tap(tester,assess); // roberto-only
           expect(find.byKey(const ValueKey('bcs-guide')),findsOneWidget); // roberto-only
           await _tap(tester,find.byKey(const ValueKey('bcs-guide-close'))); // roberto-only
+        } // roberto-only
+        if(id=='records') { // roberto-only
+          final outer=find.byKey(const ValueKey('pet-detail-scroll')); // roberto-only
+          final outerScroll=find.descendant(of:outer,matching:find.byType(Scrollable)).first; // roberto-only
+          await tester.scrollUntilVisible(find.byType(TabBarView),180,scrollable:outerScroll,maxScrolls:15); // roberto-only
+          await tester.pump(); // roberto-only
+          final exam=find.byKey(const ValueKey('record-category-row-exam')); // roberto-only
+          final scroll=find.descendant(of:find.byType(PetMedicalRecordsTab),matching:find.byType(Scrollable)).first; // roberto-only
+          await tester.scrollUntilVisible(exam,120,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,exam); // roberto-only
+          expect(find.byType(RecordCategoryPage),findsOneWidget); // roberto-only
+          expect(find.text('Controllo annuale'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='category') { // roberto-only
           final add=find.byKey(const ValueKey('record-category-add')); // roberto-only

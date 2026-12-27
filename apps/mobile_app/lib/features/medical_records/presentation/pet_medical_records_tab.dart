@@ -27,7 +27,7 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/empty_state.dart';
 
 /// The "Cartella clinica" tab of a pet: the consent switch for the chat, an
-/// "Aggiungi" button and a grid with one tile per category (Visite, Esami,
+/// "Aggiungi" button and a list with one row per category (Visite, Esami,
 /// Vaccini, Terapie, Documenti, Patologie), each with how many entries it
 /// holds. A tile opens that category's list.
 class PetMedicalRecordsTab extends StatefulWidget {
@@ -304,12 +304,14 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
                 breed: widget.pet.breed) ||
             countOf(category) > 0)
           _CategoryTile(
+            key: ValueKey('record-category-row-${category.name}'),
             icon: category.icon,
             label: category.tileLabel(l10n),
             countText: l10n.medCatCount(countOf(category)),
             onTap: () => _openCategory(category),
           ),
       _CategoryTile(
+        key: const ValueKey('record-category-row-conditions'),
         icon: conditionIcon,
         label: l10n.medCatCondition,
         countText:
@@ -327,43 +329,33 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
           MedicalRecordConsentCard(pet: widget.pet),
           const SizedBox(height: AppSpacing.md),
         ],
-        Row(
-          children: [
-            if (!_readOnly) ...[
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _showAddSheet,
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: Text(l10n.medAddAction),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _showSendSheet(records),
-                icon: const Icon(Icons.ios_share_rounded, size: 18),
-                label: Text(l10n.petsDetailRecordsSend),
-              ),
-            ),
-          ],
-        ),
+        LayoutBuilder(builder: (context, constraints) {
+          final add = FilledButton.icon(
+            onPressed: _showAddSheet,
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(l10n.medAddAction),
+          );
+          final send = OutlinedButton.icon(
+            onPressed: () => _showSendSheet(records),
+            icon: const Icon(Icons.ios_share_rounded, size: 18),
+            label: Text(l10n.petsDetailRecordsSend),
+          );
+          final stacked = constraints.maxWidth < 280 || MediaQuery.textScalerOf(context).scale(14) > 18;
+          if (stacked) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (!_readOnly) ...[add, const SizedBox(height: AppSpacing.sm)],
+              send,
+            ]);
+          }
+          return Row(children: [
+            if (!_readOnly) ...[Expanded(child: add), const SizedBox(width: AppSpacing.sm)],
+            Expanded(child: send),
+          ]);
+        }),
         const SizedBox(height: AppSpacing.md),
-        // Rows sized by their tallest tile (not a fixed ratio), so a
-        // larger text size makes the tiles taller instead of overflowing.
-        for (var i = 0; i < tiles.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.sm),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[i]),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink()),
-              ],
-            ),
-          ),
-        ],
+        // Full-width, individually tappable rows leave the record name,
+        // genuine count and next affordance intact even at enlarged text.
+        ...tiles,
         const SizedBox(height: AppSpacing.lg),
         PetHistorySection(
           events: buildHistoryEvents(
@@ -380,6 +372,7 @@ class _PetMedicalRecordsTabState extends State<PetMedicalRecordsTab> {
 
 class _CategoryTile extends StatelessWidget {
   const _CategoryTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.countText,
@@ -394,40 +387,31 @@ class _CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      canvasStyle: CanvasCardStyle.row,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
+          ExcludeSemantics(child: Container(
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.secondarySoft,
               borderRadius: BorderRadius.circular(AppRadii.medium),
             ),
-            child: Icon(icon, size: 28, color: AppColors.secondaryStrong),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  countText,
-                  style: AppTextStyles.caption,
-                ),
-              ],
-            ),
+            child: Icon(icon, size: 22, color: AppColors.secondaryStrong),
+          )),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+              Text(countText, style: AppTextStyles.bodySmall),
+            ],
+          )),
+          const SizedBox(width: AppSpacing.sm),
+          ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText)),
         ],
       ),
     );
