@@ -4313,8 +4313,14 @@ abstract class AppLocalizations {
   /// No description provided for @petsDetailWalksFavorites.
   ///
   /// In it, this message translates to:
-  /// **'Preferite'**
+  /// **'Preferite ⭐'**
   String get petsDetailWalksFavorites;
+
+  /// No description provided for @petsDetailWalksFavoritesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Preferite'**
+  String get petsDetailWalksFavoritesTitle;
 
   /// No description provided for @petsDetailWalksRecent.
   ///

@@ -1391,7 +1391,8 @@
     }
   },
   "petsDetailWalksRecords": "Records 🏆",
-  "petsDetailWalksFavorites": "Favorites",
+  "petsDetailWalksFavorites": "Favorites ⭐",
+  "petsDetailWalksFavoritesTitle": "Favorites",
   "petsDetailWalksRecent": "Recent",
   "petsDetailWalkLongest": "Longest",
   "petsDetailWalkLongestDuration": "Longest duration",

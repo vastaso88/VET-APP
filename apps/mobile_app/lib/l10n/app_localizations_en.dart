@@ -2522,7 +2522,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petsDetailWalksRecords => 'Records 🏆';
 
   @override
-  String get petsDetailWalksFavorites => 'Favorites';
+  String get petsDetailWalksFavorites => 'Favorites ⭐';
+
+  @override
+  String get petsDetailWalksFavoritesTitle => 'Favorites';
 
   @override
   String get petsDetailWalksRecent => 'Recent';

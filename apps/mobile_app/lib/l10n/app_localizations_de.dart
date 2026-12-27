@@ -2553,7 +2553,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get petsDetailWalksRecords => 'Rekorde 🏆';
 
   @override
-  String get petsDetailWalksFavorites => 'Favoriten';
+  String get petsDetailWalksFavorites => 'Favoriten ⭐';
+
+  @override
+  String get petsDetailWalksFavoritesTitle => 'Favoriten';
 
   @override
   String get petsDetailWalksRecent => 'Zuletzt';

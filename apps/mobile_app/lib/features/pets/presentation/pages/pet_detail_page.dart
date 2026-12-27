@@ -1300,7 +1300,9 @@ class _WalksTabState extends State<_WalksTab> {
                         builder: (_) => _WalkFavoritesPage(petName: widget.pet.name, history: _history),
                       )),
                       child: Row(children: [
-                        Expanded(child: Semantics(header: true, child: Text(context.l10n.petsDetailWalksFavorites, style: AppTextStyles.title))),
+                        const Icon(Icons.star_rounded),
+                        const SizedBox(width: 8),
+                        Expanded(child: Semantics(header: true, child: Text(context.l10n.petsDetailWalksFavoritesTitle, style: AppTextStyles.title))),
                         const Icon(Icons.chevron_right_rounded),
                       ]),
                     ),
@@ -1351,7 +1353,7 @@ class _WalkFavoritesPage extends StatelessWidget {
     final t = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: PageHeader(title: t.petsDetailWalksFavorites),
+      appBar: PageHeader(title: t.petsDetailWalksFavoritesTitle),
       body: SafeArea(
         child: AnimatedBuilder(
           animation: history,

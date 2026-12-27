@@ -2541,7 +2541,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get petsDetailWalksRecords => 'Record 🏆';
 
   @override
-  String get petsDetailWalksFavorites => 'Preferite';
+  String get petsDetailWalksFavorites => 'Preferite ⭐';
+
+  @override
+  String get petsDetailWalksFavoritesTitle => 'Preferite';
 
   @override
   String get petsDetailWalksRecent => 'Recenti';
