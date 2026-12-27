@@ -1491,6 +1491,14 @@ void main(){
       } // roberto-only
       if(id=='layout' && prefix=='light') expect(find.byKey(const ValueKey('settings-layout-save')).hitTestable(),findsOneWidget); // roberto-only
       await captureNative(id);
+      if(prefix == 'light' && ['dog','profile'].contains(id)) { // roberto-only
+        final calendar=find.byKey(const ValueKey('pet-reminders-calendar')); // roberto-only
+        expect(calendar.hitTestable(),findsOneWidget,reason:'The genuine calendar action belongs in the standard populated profile viewport'); // roberto-only
+        await _tap(tester,calendar); // roberto-only
+        expect(find.byType(RemindersListPage),findsOneWidget); // roberto-only
+        Navigator.of(tester.element(find.byType(RemindersListPage))).pop(); // roberto-only
+        await tester.pump(const Duration(milliseconds:400)); // roberto-only
+      } // roberto-only
       if(prefix == 'light' && ['newchat','chat','ninachat'].contains(id)) { // roberto-only
         expect(find.byKey(const ValueKey('chat-composer-compact')),findsOneWidget); // roberto-only
         if(id=='ninachat') expect(find.byKey(const ValueKey('chat-first-exchange-context')),findsOneWidget); // roberto-only

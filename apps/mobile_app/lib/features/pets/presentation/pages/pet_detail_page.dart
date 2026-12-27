@@ -361,8 +361,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
             PetRingAvatar(pet: widget.pet, size: 100, showRing:false),
           ]),
         ),
-        const SizedBox(height: 8),
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: widget.pet.isAquarium || MediaQuery.textScalerOf(context).scale(14)>19 ? 16 : 6),
         if (habitat != null && !habitat.isEmpty) ...[
           _HabitatSummaryRow(pet: widget.pet, habitat: habitat),
           const SizedBox(height: AppSpacing.sm),
@@ -382,7 +381,7 @@ class _PetDetailContentState extends State<_PetDetailContent>
             if (_showsWalks) context.l10n.petsDetailTabWalks,
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: MediaQuery.textScalerOf(context).scale(14)>19 ? AppSpacing.md : AppSpacing.xs),
       ],
     );
     final tabs = TabBarView(
@@ -731,6 +730,7 @@ class _RemindersTabState extends State<_RemindersTab> {
 
   @override
   Widget build(BuildContext context) {
+    final dense = MediaQuery.textScalerOf(context).scale(14)<=19;
     return Column(
       children: [
         // Shown only while the phone does not let reminders ring.
@@ -783,7 +783,7 @@ class _RemindersTabState extends State<_RemindersTab> {
                 return ListView(children:[
                   if (widget.walkSummary != null) ...[
                     widget.walkSummary!,
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: dense ? AppSpacing.xs : AppSpacing.md),
                   ],
                   Row(children:[
                     Expanded(child:Text(previous.isNotEmpty
@@ -795,19 +795,19 @@ class _RemindersTabState extends State<_RemindersTab> {
                   ]),
                   for (final r in previous) _ReminderRow(reminder:r,repository:widget.repository,now:now,onTap:()=>_openDetail(r)),
                   if (previous.isNotEmpty && today.isNotEmpty) ...[
-                    const SizedBox(height:18),
+                    SizedBox(height:dense?8:18),
                     Text(context.l10n.remindersTodayCapitalized,style:AppTextStyles.heading),
-                    const SizedBox(height:8),
+                    SizedBox(height:dense?4:8),
                   ],
                   for(final r in today) _ReminderRow(reminder:r,repository:widget.repository,now:now,onTap:()=>_openDetail(r)),
                   if(upcoming.isNotEmpty)...[
-                    const SizedBox(height:18),
+                    SizedBox(height:dense?8:18),
                     Text(context.l10n.sharedComingSoon,style:AppTextStyles.heading),
-                    const SizedBox(height:8),
+                    SizedBox(height:dense?4:8),
                     for(final r in upcoming) _ReminderRow(reminder:r,repository:widget.repository,now:now,onTap:()=>_openDetail(r)),
                   ],
-                  const SizedBox(height:10),
-                  FilledButton.tonalIcon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),style:FilledButton.styleFrom(backgroundColor:AppColors.primarySoft,foregroundColor:AppColors.primary),icon:const Icon(Icons.calendar_today_outlined),label:Text(context.l10n.commonOpenCalendar)),
+                  SizedBox(height:dense?4:10),
+                  FilledButton.tonalIcon(key:const ValueKey('pet-reminders-calendar'),onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const RemindersListPage())),style:FilledButton.styleFrom(backgroundColor:AppColors.primarySoft,foregroundColor:AppColors.primary),icon:const Icon(Icons.calendar_today_outlined),label:Text(context.l10n.commonOpenCalendar)),
                 ]);
               },
             ),
@@ -924,7 +924,12 @@ class _ReminderRow extends StatelessWidget {
     final presentation = ReminderPresentation.of(reminder, now: now);
     return _CompactRow(
       onTap: onTap,
-      leading: _RowIcon(icon: presentation.icon),
+      dense: MediaQuery.textScalerOf(context).scale(14) <= 19,
+      leading: CanvasArtwork(switch(reminder.effectiveCategory.key) {
+        'grooming' => CanvasArt.brush,
+        'other' => CanvasArt.calendar,
+        _ => CanvasArt.med,
+      }, size: 40),
       title: reminder.title,
       subtitle: presentation.listKindLabel ?? '',
       trailingText: presentation.dateLabel,
@@ -1759,6 +1764,7 @@ class _CompactRow extends StatelessWidget {
     this.trailingText,
     this.trailingAction,
     this.badgeCount = 0,
+    this.dense = false,
   });
 
   final Widget leading;
@@ -1768,12 +1774,13 @@ class _CompactRow extends StatelessWidget {
   final String? trailingText;
   final Widget? trailingAction;
   final int badgeCount;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       canvasStyle: CanvasCardStyle.row,
-      padding: const EdgeInsets.symmetric(vertical: 13),
+      padding: EdgeInsets.symmetric(vertical: dense ? 5 : 13),
       onTap: onTap,
       child: Row(
         children: [
