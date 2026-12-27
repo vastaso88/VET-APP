@@ -381,8 +381,40 @@ void main() {
         await capture('$name-activities', _app(ActivitiesPage(travelCardsRepository: _VisualTravelCards()), visualFrame:true,visualTab:2));
         expect(find.text(appL10n.aroundWorldTitle), findsOneWidget);
         expect(find.text('Monza'), findsOneWidget);
+        _size(tester, const Size(320,568), text:2);
+        await _load(tester);
+        final activitiesList=find.descendant(of:find.byType(ActivitiesPage),matching:find.byType(Scrollable)).first;
+        final eventFeature=find.byKey(const ValueKey('canvas-activity-events'));
+        final newsFeature=find.byKey(const ValueKey('canvas-activity-news'));
+        await tester.scrollUntilVisible(eventFeature,150,scrollable:activitiesList,maxScrolls:30);
+        await _load(tester);
+        final eventTitle=find.descendant(of:eventFeature,matching:find.text(appL10n.activitiesEventsTitle));
+        expect(tester.widget<Text>(eventTitle).textScaler,isNull);
+        expect(MediaQuery.textScalerOf(tester.element(eventTitle)).scale(16),32);
+        final eventLeft=tester.getRect(eventFeature).left;
+        await tester.scrollUntilVisible(newsFeature,150,scrollable:activitiesList,maxScrolls:30);
+        await _load(tester);
+        expect(tester.getRect(newsFeature).left,closeTo(eventLeft,1));
+        final travel=find.byKey(const ValueKey('canvas-activity-travel'));
+        await tester.scrollUntilVisible(travel,150,scrollable:activitiesList,maxScrolls:30);
+        expect(travel.hitTestable(),findsOneWidget);
+        expect(tester.takeException(),isNull);
+        _size(tester, const Size(390,824));
         await capture('$name-pets', _app(const PetsListPage(),visualFrame:true,visualTab:1));
         expect(find.text('Ricordi'), findsOneWidget);
+        _size(tester, const Size(320,568), text:2);
+        await _load(tester);
+        final memoriesRow=find.byKey(const ValueKey('memories-row'));
+        final list=find.descendant(of:find.byType(PetsListPage),matching:find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(memoriesRow,150,scrollable:list,maxScrolls:30);
+        await _load(tester);
+        final subtitle=find.text(appL10n.petsListMemoriesRowSubtitle);
+        expect(tester.renderObject<RenderParagraph>(subtitle).didExceedMaxLines,isFalse);
+        expect(tester.getRect(subtitle).bottom,lessThanOrEqualTo(tester.getRect(memoriesRow).bottom));
+        await _tap(tester,memoriesRow);
+        expect(find.text('Neve'),findsOneWidget);
+        expect(tester.takeException(),isNull);
+        _size(tester, const Size(390,824));
         await capture('$name-profile', _app(PetDetailPage(pet: milo,remindersNow:()=>visualDate,remindersRepository:_Reminders(() async=>[
           _reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30)),
           _reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming),

@@ -2447,11 +2447,13 @@ void main(){
           expect(find.byType(ListingDetailPage),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='language') { // roberto-only
-          final last=find.text('Español'); // roberto-only
+          final last=find.widgetWithText(InkWell,'Español'); // roberto-only
           final list=find.descendant(of:find.byType(LanguagePickerPage),matching:find.byType(Scrollable)); // roberto-only
           await tester.scrollUntilVisible(last,150,scrollable:list,maxScrolls:30); // roberto-only
+          await tester.ensureVisible(last); // roberto-only
+          await tester.pump(const Duration(milliseconds:300)); // roberto-only
           expect(last.hitTestable(),findsOneWidget); // roberto-only
-          expect(find.byKey(const ValueKey('language-country-flag-es')),findsOneWidget); // roberto-only
+          expect(find.descendant(of:last,matching:find.byKey(const ValueKey('language-country-flag-es'))),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='upload') { // roberto-only
           final submit=find.widgetWithText(FilledButton,appL10n.medicalUploadAction); // roberto-only

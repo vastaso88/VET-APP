@@ -19,8 +19,7 @@ class CanvasFeature extends StatelessWidget {
     final ink = AppColors.text;
     final text=Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children:[
       Text(title,style:AppTextStyles.body.copyWith(fontSize:compact?17:18,
-        color:ink,fontWeight:FontWeight.w700,height:1.26),
-        textScaler:MediaQuery.textScalerOf(context).clamp(maxScaleFactor:1.5)),
+        color:ink,fontWeight:FontWeight.w700,height:1.26)),
       const SizedBox(height:4),
       Text(subtitle,style:AppTextStyles.bodySmall),
       if (actionLabel != null) ...[

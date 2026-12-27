@@ -270,8 +270,6 @@ class MemoriesListRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       context.l10n.petsListMemoriesRowSubtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption.copyWith(color: AppColors.mutedText),
                     ),
                   ],
