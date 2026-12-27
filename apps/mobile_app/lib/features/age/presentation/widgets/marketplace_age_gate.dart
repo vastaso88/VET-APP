@@ -105,7 +105,7 @@ class _MarketplaceAgeGateState extends State<MarketplaceAgeGate> {
             );
           case AgeBand.minor:
             return AccountPageScaffold(
-              title: l10n.ageMarketplaceTitle,
+              title: '',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -115,7 +115,12 @@ class _MarketplaceAgeGateState extends State<MarketplaceAgeGate> {
                     decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(32)),
                     child: Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 48),
                   ))),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.lg),
+                  Semantics(
+                    header: true,
+                    child: Text(l10n.ageMarketplaceTitle, textAlign: TextAlign.center, style: AppTextStyles.heading),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.ageMarketplaceBody,
                     textAlign: TextAlign.center,

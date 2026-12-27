@@ -371,13 +371,19 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(place.name, style: AppTextStyles.title),
+                      Semantics(header: true, child: Text(place.name, style: AppTextStyles.title)),
                       Text(
                         '${radarPlaceTypeLabel(place.type)} · ${formatDistance(place.distanceMeters)}',
                         style: AppTextStyles.bodySmall,
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: context.l10n.commonClose,
+                  key: const ValueKey('radar-place-close'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
                 ),
               ],
             ),
@@ -455,31 +461,6 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
                 onRate: canContribute && !_busy ? _rate : null,
               ),
             ],
-            const SizedBox(height: AppSpacing.lg),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                if (place.phone != null)
-                  FilledButton.icon(
-                    onPressed: () => callRadarPlace(place),
-                    icon: const Icon(Icons.call),
-                    label: Text(context.l10n.placesActionCall),
-                  ),
-                OutlinedButton.icon(
-                  onPressed: () => openDirections(place.location),
-                  icon: const Icon(Icons.directions_outlined),
-                  label: Text(context.l10n.placesActionDirections),
-                ),
-                if (place.websiteUrl != null)
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        launchUrl(Uri.parse(place.websiteUrl!), webOnlyWindowName: '_blank'),
-                    icon: const Icon(Icons.public),
-                    label: Text(context.l10n.placesActionWebsite),
-                  ),
-              ],
-            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               community != null
@@ -496,6 +477,40 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
                 if (confirmedBy.isNotEmpty) context.l10n.placesAlsoIn(confirmedBy),
               ].join('. '),
               style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                if (place.phone != null)
+                  FilledButton.icon(
+                    onPressed: () => callRadarPlace(place),
+                    icon: const Icon(Icons.call),
+                    label: Text(context.l10n.placesActionCall),
+                  ),
+                if (place.phone == null)
+                  FilledButton.icon(
+                    key: const ValueKey('radar-place-directions'),
+                    onPressed: () => openDirections(place.location),
+                    icon: const Icon(Icons.directions_outlined),
+                    label: Text(context.l10n.placesActionDirections),
+                  )
+                else
+                  OutlinedButton.icon(
+                    key: const ValueKey('radar-place-directions'),
+                    onPressed: () => openDirections(place.location),
+                    icon: const Icon(Icons.directions_outlined),
+                    label: Text(context.l10n.placesActionDirections),
+                  ),
+                if (place.websiteUrl != null)
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        launchUrl(Uri.parse(place.websiteUrl!), webOnlyWindowName: '_blank'),
+                    icon: const Icon(Icons.public),
+                    label: Text(context.l10n.placesActionWebsite),
+                  ),
+              ],
             ),
             // A user report is corrected with "Non è così", not with a
             // second report about the report.

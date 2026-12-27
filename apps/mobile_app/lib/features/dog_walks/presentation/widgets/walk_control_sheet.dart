@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../walk_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -36,10 +35,7 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
             IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
           ]),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.medium)),
-            child: LayoutBuilder(builder: (context, constraints) {
+          LayoutBuilder(builder: (context, constraints) {
               final metrics = [
                 _WalkSheetMetric(label: context.l10n.walksStatDistance, value: walkDistanceLabel(walk.distanceMeters)),
                 _WalkSheetMetric(label: context.l10n.walksStatDuration, value: walkDurationLabel(ActiveWalkController.instance.activeSeconds)),
@@ -49,7 +45,6 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
               }
               return Row(children: [for (final metric in metrics) Expanded(child: metric)]);
             }),
-          ),
           const SizedBox(height: AppSpacing.sm),
           FilledButton.icon(
             key: const ValueKey('walk-control-finish'),
@@ -74,17 +69,23 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
             label: Text(context.l10n.walksSheetOpen),
           ),
           const SizedBox(height: AppSpacing.sm),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(context.l10n.walksCaptureTakePhoto),
-            onTap: () => Navigator.of(context).pop('photo'),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.videocam_outlined),
-            title: Text(context.l10n.walksCaptureRecordVideo),
-            onTap: () => Navigator.of(context).pop('video'),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              TextButton.icon(
+                key: const ValueKey('walk-control-photo'),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(context.l10n.walksCaptureTakePhoto),
+                onPressed: () => Navigator.of(context).pop('photo'),
+              ),
+              TextButton.icon(
+                key: const ValueKey('walk-control-video'),
+                icon: const Icon(Icons.videocam_outlined),
+                label: Text(context.l10n.walksCaptureRecordVideo),
+                onPressed: () => Navigator.of(context).pop('video'),
+              ),
+            ],
           ),
         ],
       ),

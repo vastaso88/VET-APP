@@ -1363,6 +1363,17 @@ void main(){
         if (id == 'guide') {
           await _tap(tester, find.byKey(const ValueKey('bcs-picker-open')));
         }
+        if (id == 'measure' && prefix == 'light') { // roberto-only
+          final weight=find.byKey(const ValueKey('measurement-weight')); // roberto-only
+          await tester.enterText(weight,'4,6'); // roberto-only
+          FocusManager.instance.primaryFocus?.unfocus(); // roberto-only
+          await tester.pump(const Duration(milliseconds:300)); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('bcs-picker-open'))); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('bcs-guide-confirm'))); // roberto-only
+          expect(tester.widget<Text>(find.byKey(const ValueKey('bcs-picker-value'))).data,startsWith('3/5')); // roberto-only
+          expect(tester.widget<EditableText>(find.descendant(of:weight,matching:find.byType(EditableText))).controller.text,'4,6'); // roberto-only
+          await tester.pump(const Duration(milliseconds:300)); // roberto-only
+        } // roberto-only
       }
       if (sections.containsKey(id)) {
         Finder finder = find.text(prefix == 'francesco' ? sections[id]!.toUpperCase() : sections[id]!);
@@ -1456,7 +1467,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -2044,6 +2055,55 @@ void main(){
           expect(attach.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.commonSave)).onPressed,isNull); // roberto-only
         } // roberto-only
+        if(id=='place') { // roberto-only
+          final sheet=find.byType(BottomSheet); // roberto-only
+          final directions=find.byKey(const ValueKey('radar-place-directions')); // roberto-only
+          await tester.ensureVisible(directions); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(directions.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(directions).onPressed,isNotNull); // roberto-only
+          final close=find.byKey(const ValueKey('radar-place-close')); // roberto-only
+          await _tap(tester,close); // roberto-only
+          expect(sheet,findsNothing); // roberto-only
+          expect(find.byType(RadarMapPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='marketage') { // roberto-only
+          expect(find.text(appL10n.ageMarketplaceTitle),findsOneWidget); // roberto-only
+          expect(find.byType(MarketplacePage),findsNothing); // roberto-only
+          final back=find.widgetWithText(FilledButton,appL10n.commonBack); // roberto-only
+          await tester.ensureVisible(back); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(back.hitTestable(),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='trial') { // roberto-only
+          final sheet=find.byType(BottomSheet); // roberto-only
+          final scroll=find.descendant(of:sheet,matching:find.byType(Scrollable)); // roberto-only
+          final plans=find.text(appL10n.billingTrialDialogSeePlans); // roberto-only
+          await tester.scrollUntilVisible(plans.hitTestable(),150,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(plans.hitTestable(),findsOneWidget); // roberto-only
+          final later=find.text(appL10n.billingTrialDialogLater); // roberto-only
+          await tester.scrollUntilVisible(later.hitTestable(),150,scrollable:scroll,maxScrolls:30); // roberto-only
+          await _tap(tester,later); // roberto-only
+          expect(sheet,findsNothing); // roberto-only
+        } // roberto-only
+        if(id=='measure'||id=='guide') { // roberto-only
+          if(id=='guide') { // roberto-only
+            final guide=find.byKey(const ValueKey('bcs-guide')); // roberto-only
+            expect(guide,findsOneWidget); // roberto-only
+            final confirm=find.byKey(const ValueKey('bcs-guide-confirm')); // roberto-only
+            await tester.ensureVisible(confirm); // roberto-only
+            await tester.pump(); // roberto-only
+            expect(confirm.hitTestable(),findsOneWidget); // roberto-only
+            await _tap(tester,find.byKey(const ValueKey('bcs-guide-close'))); // roberto-only
+            expect(guide,findsNothing); // roberto-only
+          } // roberto-only
+          final save=find.byKey(const ValueKey('measurement-save')); // roberto-only
+          await tester.ensureVisible(save); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(save.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('measurement-close'))); // roberto-only
+          expect(find.byKey(const ValueKey('measurement-weight')),findsNothing); // roberto-only
+        } // roberto-only
         if(id=='control') { // roberto-only
           final sheet=find.byType(BottomSheet); // roberto-only
           expect(find.descendant(of:sheet,matching:find.text(appL10n.walksStatDistance)),findsOneWidget); // roberto-only
@@ -2053,6 +2113,9 @@ void main(){
           final pause=find.byKey(const ValueKey('walk-control-pause-resume')); // roberto-only
           await tester.scrollUntilVisible(pause.hitTestable(),150,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
           expect(pause.hitTestable(),findsOneWidget); // roberto-only
+          final photo=find.byKey(const ValueKey('walk-control-photo')); // roberto-only
+          await tester.scrollUntilVisible(photo.hitTestable(),150,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
+          expect(photo.hitTestable(),findsOneWidget); // roberto-only
           final video=find.text(appL10n.walksCaptureRecordVideo); // roberto-only
           await tester.scrollUntilVisible(video.hitTestable(),150,scrollable:find.descendant(of:sheet,matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
           expect(video.hitTestable(),findsOneWidget); // roberto-only

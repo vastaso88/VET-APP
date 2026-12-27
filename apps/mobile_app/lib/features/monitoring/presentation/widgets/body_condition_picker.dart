@@ -20,6 +20,7 @@ class BodyConditionPicker extends StatelessWidget {
     required this.petName,
     required this.value,
     required this.onChanged,
+    this.compact = false,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class BodyConditionPicker extends StatelessWidget {
   final String petName;
   final BodyCondition? value;
   final ValueChanged<BodyCondition?> onChanged;
+  final bool compact;
 
   Future<void> _open(BuildContext context) async {
     final choice = await showBodyConditionGuide(
@@ -44,7 +46,7 @@ class BodyConditionPicker extends StatelessWidget {
     final condition = value;
     return AppCard(
       key: const ValueKey('bcs-picker'),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

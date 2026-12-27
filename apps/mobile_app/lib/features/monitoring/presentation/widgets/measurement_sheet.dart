@@ -223,12 +223,14 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                       widget.initial == null
                           ? l10n.monitoringSheetTitleNew
                           : l10n.monitoringSheetTitleEdit,
-                      style: AppTextStyles.heading,
+                      style: AppTextStyles.title,
                     ),
                   ),
-                  TextButton(
+                  IconButton(
+                    key: const ValueKey('measurement-close'),
+                    tooltip: l10n.commonClose,
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.commonClose),
+                    icon: const Icon(Icons.close_rounded),
                   ),
                 ],
               ),
@@ -270,15 +272,16 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                   decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               if (_guide != null) ...[
                 BodyConditionPicker(
                   kind: _guide!,
+                  compact: true,
                   petName: widget.pet.name,
                   value: _bodyCondition,
                   onChanged: (value) => setState(() => _bodyCondition = value),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
               ],
               AppField(
                 key: const ValueKey('measurement-note'),

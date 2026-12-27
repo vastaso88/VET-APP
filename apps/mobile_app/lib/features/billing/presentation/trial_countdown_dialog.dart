@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../design_system/tokens/app_colors.dart';
+import '../../../design_system/canvas/canvas_artwork.dart';
 import '../../../design_system/tokens/app_spacing.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../design_system/tokens/app_text_styles.dart';
@@ -59,27 +60,40 @@ Future<void> showTrialCountdownIfDue(
             const SizedBox(height: AppSpacing.sm),
             AppCard(
               canvasStyle: CanvasCardStyle.mint,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ExcludeSemantics(child: Icon(Icons.emoji_events_outlined,
-                    size: 40, color: AppColors.primary)),
+              child: LayoutBuilder(builder: (layoutContext, constraints) {
+                final info = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(sheetContext.l10n.billingTrialDialogBody, style: AppTextStyles.bodySmall),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton.icon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        if (context.mounted) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const BillingPage()),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                      label: Text(sheetContext.l10n.billingTrialDialogSeePlans),
+                    ),
+                  ],
+                );
+                const medal = CanvasArtwork(CanvasArt.award, size: 68);
+                if (constraints.maxWidth >= 240 && MediaQuery.textScalerOf(layoutContext).scale(14) <= 18) {
+                  return Row(children: [
+                    Expanded(child: info),
+                    const SizedBox(width: AppSpacing.sm),
+                    medal,
+                  ]);
+                }
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const CanvasArtwork(CanvasArt.award, size: 44),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(sheetContext.l10n.billingTrialDialogBody, style: AppTextStyles.bodySmall),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(sheetContext).pop();
-                      if (context.mounted) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const BillingPage()),
-                        );
-                      }
-                    },
-                    child: Text(sheetContext.l10n.billingTrialDialogSeePlans),
-                  ),
-                ],
-              ),
+                  info,
+                ]);
+              }),
             ),
             const SizedBox(height: AppSpacing.md),
             FilledButton(
