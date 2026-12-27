@@ -290,6 +290,25 @@ void main() {
       expect(find.byKey(const ValueKey('marketplace-messages-safety-notice')), findsOneWidget);
     });
 
+    testWidgets('a longer thread retains its reverse scroll anchor at the latest actual message', (tester) async {
+      final backend = _Backend((request) {
+        if (request.url.path.endsWith('/read')) return _json({'ok': true});
+        if (request.url.path.endsWith('/unread-count')) return _json({'unread_total': 0});
+        return _json({
+          'conversation': _conversation(role: 'seller'),
+          'messages': [
+            for (var i = 0; i < 20; i++) _message('Messaggio $i', mine: i.isEven, id: 'm$i'),
+          ],
+        });
+      });
+      await pump(tester, backend, conversationId: 'c1');
+      final thread = find.byKey(const ValueKey('marketplace-thread-list'));
+      expect(tester.widget<ListView>(thread).reverse, isTrue);
+      expect(tester.widget<ListView>(thread).shrinkWrap, isFalse);
+      expect(find.text('Messaggio 19').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('what people write is shown as it is', (tester) async {
       const markup = '<b>grassetto</b> <a href="https://example.com">x</a>';
       final backend = _Backend((request) {

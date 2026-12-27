@@ -95,11 +95,14 @@ class HomeNewsCarousel extends StatefulWidget {
   /// don't need the space for three maximum-length lines of every field.
   static double heightOf(BuildContext context, List<PetNewsItem> items, double width, {bool dense = false}) {
     final text = MediaQuery.textScalerOf(context);
-    final textWidth = math.max(1.0, width - 28 - 8 - 65);
+    final padding = dense ? 8.0 : 14.0;
+    final figureSize = dense ? 55.0 : 65.0;
+    final textWidth = math.max(1.0, width - 2 * padding - 8 - figureSize);
     double measure(String value, TextStyle style, int lines) {
       final painter = TextPainter(
-        text: TextSpan(text: value, style: style),
+        text: TextSpan(text: value, style: DefaultTextStyle.of(context).style.merge(style)),
         textDirection: Directionality.of(context),
+        locale: Localizations.maybeLocaleOf(context),
         textScaler: text,
         maxLines: lines,
         ellipsis: '…',
@@ -108,13 +111,14 @@ class HomeNewsCarousel extends StatefulWidget {
       painter.dispose();
       return height;
     }
-    var height = dense ? 96.0 : 112.0;
+    var height = math.max(dense ? 96.0 : 112.0, figureSize + 15 + 2 * padding);
     for (final item in items) {
       final source = newsSourceLine(item);
       final content = measure(item.title, AppTextStyles.body.copyWith(fontSize: 17, fontWeight: FontWeight.w700), 3) +
           measure(petNewsCategoryLabel(context, item.species), AppTextStyles.caption, 1) +
           (source.isEmpty ? 0.0 : measure(source, AppTextStyles.bodySmall, 2));
-      height = math.max(height, 32 + content);
+      // Give each text its own measured height, not an equal flexible share.
+      height = math.max(height, 2 * padding + content + 8);
     }
     return height;
   }
@@ -240,9 +244,9 @@ class HomeNewsCard extends StatelessWidget {
       clipBehavior:Clip.antiAlias,
       child:InkWell(onTap:onTap,child:Padding(padding:EdgeInsets.all(dense?8:14),child:Row(children:[
         Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Flexible(child:Text(item.title,maxLines:3,overflow:TextOverflow.ellipsis,style:AppTextStyles.body.copyWith(fontSize:17,fontWeight:FontWeight.w700,color:AppColors.text))),
-          Text(petNewsCategoryLabel(context,item.species),maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.caption),
-          if(source.isNotEmpty) Flexible(child:Text(source,key:const ValueKey('home-news-source'),maxLines:2,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall)),
+          Text(item.title,key:const ValueKey('home-news-title'),maxLines:3,overflow:TextOverflow.ellipsis,style:AppTextStyles.body.copyWith(fontSize:17,fontWeight:FontWeight.w700,color:AppColors.text)),
+          Text(petNewsCategoryLabel(context,item.species),key:const ValueKey('home-news-category'),maxLines:1,overflow:TextOverflow.ellipsis,style:AppTextStyles.caption),
+          if(source.isNotEmpty) Text(source,key:const ValueKey('home-news-source'),maxLines:2,overflow:TextOverflow.ellipsis,style:AppTextStyles.bodySmall),
         ])),
         const SizedBox(width:8),
         Column(mainAxisAlignment:MainAxisAlignment.center,children:[

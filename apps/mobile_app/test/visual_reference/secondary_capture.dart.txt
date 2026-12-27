@@ -1256,11 +1256,25 @@ void main(){
       if(prefix=='light' && id=='message') { // roberto-only
         expect(find.byKey(const ValueKey('marketplace-composer-frame')),findsOneWidget); // roberto-only
         expect(find.text(appL10n.marketplaceMessagesRoleBuyer),findsOneWidget); // roberto-only
+        final thread=find.byKey(const ValueKey('marketplace-thread-list')); // roberto-only
+        expect(tester.widget<ListView>(thread).reverse,isTrue); // roberto-only
+        expect(tester.widget<ListView>(thread).shrinkWrap,isTrue); // roberto-only
+        final safety=find.byKey(const ValueKey('marketplace-messages-safety-notice')); // roberto-only
+        expect(tester.getRect(safety).top,lessThan(tester.getRect(find.text('Sì, è disponibile.')).top)); // roberto-only
+        expect(tester.getRect(thread).bottom,lessThan(tester.getRect(find.byKey(const ValueKey('marketplace-composer-frame'))).top-40)); // roberto-only
       } // roberto-only
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
       if(id=='article') expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
+      if(id=='empty') { // roberto-only
+        final headline=find.text('Il giorno dedicato agli animali'); // roberto-only
+        final paragraph=tester.renderObject<RenderParagraph>(headline); // roberto-only
+        expect(paragraph.didExceedMaxLines,isFalse); // roberto-only
+        final boxes=paragraph.getBoxesForSelection(const TextSelection(baseOffset:0,extentOffset:31)); // roberto-only
+        expect(boxes,isNotEmpty); // roberto-only
+        expect(boxes.every((box)=>box.bottom<=paragraph.size.height+1),isTrue); // roberto-only
+      } // roberto-only
       if(id=='folders') { // roberto-only
         final overview=find.byKey(const ValueKey('gallery-folders-overview')); // roberto-only
         expect(find.descendant(of:overview,matching:find.text('8 foto')),findsOneWidget); // roberto-only
@@ -1303,7 +1317,7 @@ void main(){
         expect(find.textContaining('90'),findsWidgets);
       }
       if (id == 'folders' && prefix=='light') { // roberto-only
-        expect(find.text(appL10n.petsMediaCountPhotos(galleryEntries.length)),findsOneWidget); // roberto-only
+        expect(find.text(appL10n.petsMediaCountPhotos(galleryEntries.length)),findsNWidgets(2)); // roberto-only
         expect(find.text(appL10n.petsFormPhotoAdd),findsOneWidget); // roberto-only
       } // roberto-only
       if (id == 'gallery') { // roberto-only

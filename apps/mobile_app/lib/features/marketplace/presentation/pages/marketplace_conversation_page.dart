@@ -302,13 +302,20 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
     final reversed = _messages.reversed.toList();
     // One reminder, under the latest message that needs it, whoever wrote it.
     final cautionAt = reversed.indexWhere((message) => message.caution);
+    final shortThread = reversed.length <= 8;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Column(
       children: [
         Expanded(
-          // Reversed, so the newest message sits above the composer and the list
-          // stays there when the keyboard opens. The last item is the top one.
-          child: ListView.builder(
+          // Keep the reverse anchor for long threads and when typing. A
+          // genuinely short conversation can sit at the top when the keyboard
+          // is closed, with its safety notice before the first message.
+          child: Align(
+            alignment: keyboardOpen ? Alignment.bottomCenter : Alignment.topCenter,
+            child: ListView.builder(
+            key: const ValueKey('marketplace-thread-list'),
             reverse: true,
+            shrinkWrap: shortThread,
             padding: const EdgeInsets.all(AppSpacing.md),
             itemCount: reversed.length + 1,
             itemBuilder: (context, index) {
@@ -332,7 +339,7 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                 ],
               );
             },
-          ),
+          )),
         ),
         _footer(context),
       ],

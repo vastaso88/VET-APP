@@ -1254,6 +1254,35 @@ void main() {
       expect(title.style?.fontFamily, AppTextStyles.sans);
     });
 
+    for (final (width, scale) in [(390.0, 1.0), (320.0, 2.0)]) {
+      testWidgets('news title lines are not vertically cut at $width / $scale', (tester) async {
+        _size(tester, Size(width, 824));
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const title = 'Il giorno dedicato agli animali';
+        final item = PetNewsItem(species: 'Generale', title: title, extract: 'Fonte di esempio',
+          sourceUrl: 'https://example.com/news', publishedAt: DateTime(2026, 12, 22));
+        await tester.pumpWidget(MaterialApp(
+          locale: const Locale('it'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: Padding(
+            padding: const EdgeInsets.all(20),
+            child: HomeNewsCarousel(items: [item], onOpen: (_) {}),
+          )),
+        ));
+        await tester.pump();
+        final titleFinder = find.byKey(const ValueKey('home-news-title'));
+        final paragraph = tester.renderObject<RenderParagraph>(titleFinder);
+        final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: title.length));
+        expect(boxes, isNotEmpty);
+        if (scale == 1.0) expect(paragraph.didExceedMaxLines, isFalse);
+        expect(boxes.every((box) => box.bottom <= paragraph.size.height + 1), isTrue);
+        expect(tester.getRect(titleFinder).bottom, lessThanOrEqualTo(tester.getRect(find.byKey(const ValueKey('home-news-category'))).top + 1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('on a wide page the last dot lights when the row reaches its end', (tester) async {
       _size(tester, const Size(900, 2400));
       _seedPets([_lilla, _ciuffo]);
