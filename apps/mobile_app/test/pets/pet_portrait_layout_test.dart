@@ -22,6 +22,7 @@ void main() {
       });
       Color? saved;
       var completed = false;
+      var photoRequested = false;
       await tester.pumpWidget(MaterialApp(
         theme: dark ? AppTheme.dark() : AppTheme.light(),
         locale: const Locale('it'),
@@ -33,6 +34,7 @@ void main() {
               saved = await Navigator.of(context).push<Color>(
                 MaterialPageRoute(builder: (_) => PetPortraitPage(
                   species: 'cat', initialColor: petIdentityColors.first,
+                  onChoosePhoto: () => photoRequested = true,
                 )),
               );
               completed = true;
@@ -54,7 +56,7 @@ void main() {
       await tester.tap(amber);
       await tester.pumpAndSettle();
       expect(tester.widget<ChoiceChip>(amber).selected, isTrue);
-      final save = find.byType(FilledButton);
+      final save = find.byKey(const ValueKey('pet-portrait-use'));
       await tester.scrollUntilVisible(save.hitTestable(), 100,
         scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(save);
@@ -72,6 +74,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(completed, isTrue);
       expect(saved, isNull);
+      expect(photoRequested, isFalse);
+      expect(tester.takeException(), isNull);
+      completed = false;
+      await tester.tap(find.text('Open QA portrait'));
+      await tester.pumpAndSettle();
+      final photo = find.byKey(const ValueKey('pet-portrait-choose-photo'));
+      await tester.scrollUntilVisible(photo.hitTestable(), 100, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(photo);
+      await tester.pumpAndSettle();
+      await tester.tap(photo);
+      await tester.pumpAndSettle();
+      expect(completed, isTrue);
+      expect(saved, isNull);
+      expect(photoRequested, isTrue);
       expect(tester.takeException(), isNull);
     });
   }

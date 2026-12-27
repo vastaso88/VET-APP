@@ -8255,4 +8255,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get placesShowMapAndList => 'Mostrar mapa y lista';
 
+  @override
+  String get canvasUsePortrait => 'Usar este retrato';
+
 }

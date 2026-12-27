@@ -279,7 +279,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
       withData: true,
     );
     final bytes = result?.files.single.bytes;
-    if (bytes == null) return;
+    if (bytes == null || !mounted) return;
     setState(() {
       _photoBytes = bytes;
       _photoTouched = true;
@@ -452,8 +452,14 @@ class _PetProfileFormState extends State<PetProfileForm> {
           icon:const Icon(Icons.pets),
           label:Text(context.l10n.canvasPortraitTitle),
           onPressed:() async {
-            final color=await Navigator.of(context).push<Color>(MaterialPageRoute<Color>(builder:(_)=>PetPortraitPage(species:_species!,breed:_breed,initialColor:_identityColor)));
-            if(mounted && color!=null) setState(()=>_identityColor=color);
+            var choosePhoto = false;
+            final color=await Navigator.of(context).push<Color>(MaterialPageRoute<Color>(builder:(_)=>PetPortraitPage(
+              species:_species!,breed:_breed,initialColor:_identityColor,
+              onChoosePhoto: () => choosePhoto = true,
+            )));
+            if (!mounted) return;
+            if (color != null) setState(()=>_identityColor=color);
+            if (choosePhoto) await _pickPhoto();
           }),
         FieldLabel(context.l10n.petsFormIdentityColor),
         _IdentityColorPicker(

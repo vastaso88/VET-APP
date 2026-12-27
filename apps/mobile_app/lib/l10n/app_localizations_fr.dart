@@ -8297,4 +8297,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get placesShowMapAndList => 'Afficher la carte et la liste';
 
+  @override
+  String get canvasUsePortrait => 'Utiliser ce portrait';
+
 }

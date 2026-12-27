@@ -69,8 +69,11 @@ class HomeNowCard extends StatelessWidget {
             return Container(
               key: ValueKey(illustrated ? 'home-progress-illustrated' : 'home-progress-essential'),
           decoration:BoxDecoration(color:compactFamily ? AppColors.backgroundDeep : AppColors.secondarySoft,borderRadius:BorderRadius.circular(23)),
-          padding:compactFamily ? const EdgeInsets.all(12) : const EdgeInsets.fromLTRB(12,4,4,4),
-          child:Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[Row(children:[
+          clipBehavior: illustrated ? Clip.antiAlias : Clip.none,
+          padding:illustrated ? EdgeInsets.zero : compactFamily ? const EdgeInsets.all(12) : const EdgeInsets.fromLTRB(12,4,4,4),
+          child:Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[Padding(
+            padding: illustrated ? const EdgeInsets.fromLTRB(12,4,4,0) : EdgeInsets.zero,
+            child:Row(children:[
             HomeTodayProgressRing(done:doneToday,total:totalToday,colour:AppColors.primary),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -78,9 +81,9 @@ class HomeNowCard extends StatelessWidget {
               const SizedBox(height:3),
               Text(l10n.canvasTasksLeft(totalToday-doneToday),style:AppTextStyles.heading.copyWith(fontSize:20)),
             ])),
-            if (compactFamily && onOpenCalendar != null)
+            if ((compactFamily || illustrated) && onOpenCalendar != null)
               IconButton(
-                key: const ValueKey('home-family-progress-calendar'),
+                key: ValueKey(illustrated ? 'home-illustrated-progress-calendar' : 'home-family-progress-calendar'),
                 onPressed: onOpenCalendar,
                 tooltip: l10n.remindersViewCalendar,
                 icon: Icon(Icons.calendar_month_outlined, color: AppColors.primary),
@@ -89,14 +92,14 @@ class HomeNowCard extends StatelessWidget {
               Positioned(right:4,bottom:3,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:90,showBackground:false)),
               Positioned(bottom:0,right:0,child:CanvasArtwork(CanvasArt.ball,size:38)),
             ])),
-          ]),
+          ])),
           if (illustrated) ...[
-            const SizedBox(height:8),
-            SizedBox(height:118, child: Stack(fit:StackFit.expand,children:[
-              CustomPaint(painter:_HomeLandscape(AppColors.primarySoft,AppColors.secondary,AppColors.secondaryMid)),
-              Align(alignment:Alignment.bottomCenter,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:100,showBackground:false)),
-              const Align(alignment:Alignment.bottomRight,child:CanvasArtwork(CanvasArt.ball,size:42)),
-            ])),
+            const SizedBox(height:4),
+            ExcludeSemantics(child: SizedBox(height:106, child: Stack(fit:StackFit.expand,children:[
+              CustomPaint(painter:_HomeLandscape(AppColors.secondarySoft,AppColors.secondary,AppColors.secondaryMid,AppColors.primary,AppColors.surface)),
+              Align(alignment:Alignment.bottomCenter,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:92,showBackground:false)),
+              const Align(alignment:Alignment(.48,1),child:CanvasArtwork(CanvasArt.ball,size:38)),
+            ]))),
           ],
           ]),
         );}),
@@ -215,16 +218,25 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.fraction != fraction || old.colour != colour;
 }
 class _HomeLandscape extends CustomPainter {
-  const _HomeLandscape(this.sky,this.hill,this.foreground);
-  final Color sky,hill,foreground;
+  const _HomeLandscape(this.sky,this.hill,this.foreground,this.trees,this.sun);
+  final Color sky,hill,foreground,trees,sun;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size,Paint()..color=sky);
     final w=size.width,h=size.height;
-    canvas.drawCircle(Offset(w*.78,h*.24),h*.15,Paint()..color=foreground);
+    canvas.drawCircle(Offset(w*.82,h*.23),h*.17,Paint()..color=sun);
+    final bird = Paint()..color=trees..style=PaintingStyle.stroke..strokeWidth=1.5..strokeCap=StrokeCap.round;
+    for (final (x,y) in [(0.23,0.17),(0.31,0.11),(0.36,0.21)]) {
+      final px=w*x, py=h*y;
+      canvas.drawPath(Path()..moveTo(px-5,py)..quadraticBezierTo(px-2,py-4,px,py)..quadraticBezierTo(px+2,py-4,px+5,py),bird);
+    }
     canvas.drawPath(Path()..moveTo(0,h*.75)..quadraticBezierTo(w*.25,h*.18,w*.56,h*.65)..quadraticBezierTo(w*.8,h*.34,w,h*.62)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=hill);
+    void tree(double x,double base,double height,double width) => canvas.drawPath(Path()..moveTo(w*x,h*(base-height))..lineTo(w*(x-width),h*base)..lineTo(w*(x+width),h*base)..close(),Paint()..color=trees);
+    tree(.05,.79,.51,.048);
+    tree(.13,.82,.39,.042);
+    tree(.89,.82,.53,.065);
     canvas.drawPath(Path()..moveTo(0,h*.9)..quadraticBezierTo(w*.45,h*.68,w,h*.9)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=foreground);
   }
   @override
-  bool shouldRepaint(_HomeLandscape old)=>sky!=old.sky||hill!=old.hill||foreground!=old.foreground;
+  bool shouldRepaint(_HomeLandscape old)=>sky!=old.sky||hill!=old.hill||foreground!=old.foreground||trees!=old.trees||sun!=old.sun;
 }

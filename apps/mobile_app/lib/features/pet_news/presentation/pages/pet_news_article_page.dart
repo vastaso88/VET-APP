@@ -34,7 +34,7 @@ class PetNewsArticlePage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: t.petNewsTitle),
-      body: ListView(
+      body: SafeArea(top: false, child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           ExcludeSemantics(
@@ -76,10 +76,11 @@ class PetNewsArticlePage extends StatelessWidget {
           if (published != null)
             Text(formatAppDate(published, 'd MMM yyyy'), style: AppTextStyles.caption),
           const SizedBox(height: 8),
-          Text(item.title, style: AppTextStyles.display),
+          Semantics(header: true, child: Text(item.title, style: AppTextStyles.display)),
           const SizedBox(height: 24),
           if (original != null)
             FilledButton.icon(
+              key: const ValueKey('news-article-original'),
               onPressed: () async {
                 var opened = false;
                 try {
@@ -101,7 +102,7 @@ class PetNewsArticlePage extends StatelessWidget {
               label: Text(t.canvasReadOriginal),
             ),
         ],
-      ),
+      )),
     );
   }
 }

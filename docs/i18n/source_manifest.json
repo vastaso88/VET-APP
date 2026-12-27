@@ -5345,6 +5345,15 @@
       "fr": "c8418f7355dcdf7e63fc2d60932eaf5a1ebaa11e77f8af1de440d2d4128ec90c"
     }
   },
+  "ui:canvasUsePortrait": {
+    "source": "e932a3e32a7ecc21962501a785009169d76c79e129cdbaed3bc2dea63bf86f26",
+    "targets": {
+      "en": "481e5f0178ce17b59fb9acc6a016baf15aaa320c2620ba86f582bc01122ab9f6",
+      "es": "2caf892116dc0c70765986e5834bb216f193bc0c4be2b803d4117c7a07b916a5",
+      "de": "3233dc40af0f26e4e343807e82514f09c4905f4899ff9940eb909c019dda86c9",
+      "fr": "9df12a73d516c42fc5e76683625470b0b883682824ab8b2fbeb4513ceb62cc7b"
+    }
+  },
   "ui:canvasUsedItems": {
     "source": "d1214842a29ca4df0f7ec69ee49dd937168fc9c35015c0beb49ba26b6b32d93c",
     "targets": {

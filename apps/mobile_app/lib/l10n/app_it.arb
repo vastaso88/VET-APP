@@ -4894,5 +4894,6 @@
   "placesNearbyListTitle": "Luoghi",
   "placesMapShortTitle": "Mappa",
   "placesShowListOnly": "Mostra solo elenco",
-  "placesShowMapAndList": "Mostra mappa ed elenco"
+  "placesShowMapAndList": "Mostra mappa ed elenco",
+  "canvasUsePortrait": "Usa questo ritratto"
 }

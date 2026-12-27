@@ -19,11 +19,14 @@ class PetPortraitPage extends StatefulWidget {
     required this.species,
     this.breed,
     required this.initialColor,
+    this.onChoosePhoto,
   });
 
   final String species;
   final String? breed;
   final Color initialColor;
+  /// Requests the existing parent form's photo picker; never stores a photo here.
+  final VoidCallback? onChoosePhoto;
 
   @override
   State<PetPortraitPage> createState() => _PetPortraitPageState();
@@ -95,10 +98,24 @@ class _PetPortraitPageState extends State<PetPortraitPage> {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            FilledButton(
+            FilledButton.icon(
+              key: const ValueKey('pet-portrait-use'),
               onPressed: () => Navigator.of(context).pop(_color),
-              child: Text(t.commonSave),
+              icon: const Icon(Icons.check_rounded),
+              label: Text(t.canvasUsePortrait),
             ),
+            if (widget.onChoosePhoto != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              FilledButton.tonalIcon(
+                key: const ValueKey('pet-portrait-choose-photo'),
+                onPressed: () {
+                  widget.onChoosePhoto!();
+                  Navigator.of(context).pop();
+                },
+                icon: const Icon(Icons.photo_outlined),
+                label: Text(t.petsFormPhotoAdd),
+              ),
+            ],
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(t.commonCancel),

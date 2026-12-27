@@ -4728,5 +4728,6 @@
   "placesNearbyListTitle": "Places",
   "placesMapShortTitle": "Map",
   "placesShowListOnly": "Show list only",
-  "placesShowMapAndList": "Show map and list"
+  "placesShowMapAndList": "Show map and list",
+  "canvasUsePortrait": "Use this portrait"
 }

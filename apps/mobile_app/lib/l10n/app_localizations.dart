@@ -8924,6 +8924,12 @@ abstract class AppLocalizations {
   /// **'Apri'**
   String get walksAchievementOpen;
 
+  /// No description provided for @canvasUsePortrait.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa questo ritratto'**
+  String get canvasUsePortrait;
+
   /// No description provided for @walksBadgeGalleryTitle.
   ///
   /// In it, this message translates to:

@@ -32,7 +32,7 @@ class SourcesLicencesPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text(t.canvasTypography, style: AppTextStyles.heading),
+            Semantics(header: true, child: Text(t.canvasTypography, style: AppTextStyles.heading)),
             for (final (name, attribution) in _fonts) ...[
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -50,13 +50,15 @@ class SourcesLicencesPage extends StatelessWidget {
             ],
             const SizedBox(height: 12),
             OutlinedButton.icon(
+              key: const ValueKey('sources-licences-offline'),
               onPressed: () => showLicensePage(context: context, applicationName: 'Quokka'),
               icon: const Icon(Icons.description_outlined),
               label: Text(t.placesSourceLicenseLink),
             ),
             const SizedBox(height: 24),
-            Text(t.placesSourcesTitle, style: AppTextStyles.heading),
+            Semantics(header: true, child: Text(t.placesSourcesTitle, style: AppTextStyles.heading)),
             ListTile(
+              key: const ValueKey('sources-licences-map'),
               contentPadding: EdgeInsets.zero,
               leading: _LicenceIcon(Icons.map_outlined),
               title: Text(t.settingsDataSourcesTitle),
@@ -70,6 +72,7 @@ class SourcesLicencesPage extends StatelessWidget {
             if (onlineAvailable) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
+                key: const ValueKey('sources-licences-website'),
                 onPressed: () async {
                   if (!await openSourcesAndLicences() && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
