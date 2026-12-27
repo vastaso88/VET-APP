@@ -12,7 +12,6 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
 import '../../data/pet_news_repository.dart';
 import '../../domain/pet_news_item.dart';
@@ -229,15 +228,13 @@ class _CategoryBar extends StatelessWidget {
       children: [
         _CategoryChip(
           label: context.l10n.petNewsCategoryAll,
-          isAll: true,
           selected: selected == null,
           onTap: () => onSelect(null),
         ),
-        for (final category in categories) ...[
+        for (final category in ['Gatto', 'Cane', 'Generale', ...categories.where((c) => !['Gatto', 'Cane', 'Generale'].contains(c))].where(categories.contains)) ...[
           const SizedBox(width: AppSpacing.sm),
           _CategoryChip(
             label: petNewsCategoryLabel(context, category),
-            species: category,
             selected: selected == category,
             onTap: () => onSelect(category),
           ),
@@ -269,27 +266,19 @@ class _CategoryChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.species,
-    this.isAll = false,
   });
 
   final String label;
 
-  /// The technical category (also the species key); null for the "all" chip.
-  final String? species;
-  final bool isAll;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final isGenerale = species == 'Generale';
-    final isTutti = isAll;
-
     return MinTapTarget(
       onTap: onTap,
-      child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
+      child: Semantics(selected: selected, button: true, child: Material(
+      color: selected ? AppColors.primary : AppColors.secondarySoft,
       borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -298,34 +287,17 @@ class _CategoryChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isTutti)
-                Icon(Icons.apps_rounded, size: 15, color: selected ? AppColors.onPrimary : AppColors.text)
-              else if (isGenerale)
-                Icon(Icons.campaign_outlined, size: 15, color: selected ? AppColors.onPrimary : AppColors.text)
-              else
-                SpeciesFigure.glyph(
-                  species: species ?? label,
-                  size: 20,
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppTextStyles.caption.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: selected ? AppColors.onPrimary : AppColors.text,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
-    ),
+    )),
     );
   }
 }

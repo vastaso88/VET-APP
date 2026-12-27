@@ -1436,7 +1436,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1878,6 +1878,13 @@ void main(){
           await tester.scrollUntilVisible(find.text('Germania'),200,scrollable:find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
           expect(find.text('Germania'),findsOneWidget); // roberto-only
         } // roberto-only
+        if(id=='news') { // roberto-only
+          final featured=find.byKey(const ValueKey('news-featured-card')); // roberto-only
+          expect(featured,findsOneWidget); // roberto-only
+          await tester.ensureVisible(featured); // roberto-only
+          await _tap(tester,featured); // roberto-only
+          expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
+        } // roberto-only
         if(id=='marketinfo') { // roberto-only
           final list=find.byKey(const ValueKey('marketplace-info')); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.marketplaceInfoTerms),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:100); // roberto-only
@@ -1887,6 +1894,9 @@ void main(){
           final list=find.byKey(const ValueKey('radar-source-list')); // roberto-only
           await tester.scrollUntilVisible(find.text('Comune di Milano'),250,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
           expect(find.text('Comune di Milano'),findsOneWidget); // roberto-only
+          final reports=find.byKey(const ValueKey('radar-user-source')); // roberto-only
+          await tester.scrollUntilVisible(reports,180,scrollable:find.descendant(of:list,matching:find.byType(Scrollable)),maxScrolls:60); // roberto-only
+          expect(reports,findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='conditions') { // roberto-only
           final add=find.byKey(const ValueKey('condition-add')); // roberto-only

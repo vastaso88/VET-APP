@@ -64,6 +64,8 @@ class _DataSourcesPageState extends State<DataSourcesPage> {
                   _SourceCard(info: info, imported: imported[info.source]),
                   const SizedBox(height: AppSpacing.md),
                 ],
+                const _ContributionCard(),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   contact == null
                       ? context.l10n.placesSourcesNoContact
@@ -134,4 +136,22 @@ class _SourceCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ContributionCard extends StatelessWidget {
+  const _ContributionCard();
+  @override
+  Widget build(BuildContext context) => AppCard(
+    key: const ValueKey('radar-user-source'),
+    canvasStyle: CanvasCardStyle.row,
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ExcludeSemantics(child: Icon(Icons.person_outline_rounded, color: AppColors.primary, size: 28)),
+      const SizedBox(width: AppSpacing.md),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(header: true, child: Text(radarUserSourceInfo.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700))),
+        Text(radarUserSourceInfo.description, style: AppTextStyles.bodySmall),
+        Text(radarUserSourceInfo.attribution, style: AppTextStyles.caption),
+      ])),
+    ]),
+  );
 }
