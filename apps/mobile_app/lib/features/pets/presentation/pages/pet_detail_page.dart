@@ -534,6 +534,7 @@ class _HabitatSummaryRow extends StatelessWidget {
       return AppCard(
         key: const ValueKey('aquarium-habitat-preview'),
         canvasStyle: CanvasCardStyle.row,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         onTap: () => _openDetails(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -586,8 +587,11 @@ class _HabitatPreviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.sm),
-    child: LayoutBuilder(builder: (context, constraints) {
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Divider(height: 1, color: AppColors.border),
+      const SizedBox(height: AppSpacing.xs),
+      LayoutBuilder(builder: (context, constraints) {
       final stacked = constraints.maxWidth < 240 || MediaQuery.textScalerOf(context).scale(14) > 20;
       final title = Text(label, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700));
       final detail = Text(value, maxLines: maxLines, overflow: maxLines == null ? null : TextOverflow.ellipsis,
@@ -597,7 +601,8 @@ class _HabitatPreviewRow extends StatelessWidget {
         : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: title), const SizedBox(width: AppSpacing.sm), Expanded(child: detail),
           ]);
-    }),
+      }),
+    ]),
   );
 }
 
@@ -633,7 +638,8 @@ class _AquariumStockCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      canvasStyle: CanvasCardStyle.row,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -655,12 +661,16 @@ class _AquariumStockCard extends StatelessWidget {
               physics: const ClampingScrollPhysics(),
               itemCount: stock.length,
               separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.xs),
+                  Divider(height: AppSpacing.sm, color: AppColors.border),
               itemBuilder: (context, index) {
                 final item = stock[index];
                 return Row(
                   children: [
-                    ExcludeSemantics(child: Icon(Icons.pets_outlined, color: AppColors.primary, size: 20)),
+                    ExcludeSemantics(child: Container(
+                      width: 32, height: 32,
+                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(12)),
+                      child: Icon(Icons.pets_outlined, color: AppColors.primary, size: 18),
+                    )),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(

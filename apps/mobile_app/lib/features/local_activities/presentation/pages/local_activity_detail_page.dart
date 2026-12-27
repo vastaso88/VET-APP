@@ -88,8 +88,11 @@ class LocalActivityDetailPage extends StatelessWidget {
                       ],
                     )),
                     const SizedBox(width: AppSpacing.sm),
-                    ExcludeSemantics(child: Icon(Icons.groups_rounded,
-                      size: 46, color: AppColors.primary)),
+                    ExcludeSemantics(child: Container(
+                      width: 70, height: 70,
+                      decoration: BoxDecoration(color: AppColors.secondaryMid, shape: BoxShape.circle),
+                      child: Icon(Icons.groups_rounded, size: 48, color: AppColors.primary),
+                    )),
                   ],
                 ),
               ),
@@ -98,7 +101,7 @@ class LocalActivityDetailPage extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.large),
                 child: SizedBox(
-                  height: 190,
+                  height: 244,
                   child: PublicVenueMap(coordinates: activity.location, label: activity.title, mapKey: const ValueKey('service-location-map')),
                 ),
               ),

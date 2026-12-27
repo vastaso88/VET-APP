@@ -1141,6 +1141,9 @@ void main(){
         expect(find.byKey(const ValueKey('aquarium-habitat-preview')),findsOneWidget); // roberto-only
         expect(find.text('Illuminazione 8 ore'),findsOneWidget); // roberto-only
         expect(find.text('Pesci'),findsWidgets); // roberto-only
+        expect(find.text('× 6'),findsOneWidget); // roberto-only
+        expect(find.text('× 2'),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('aquarium-stock-edit')),findsOneWidget); // roberto-only
       } // roberto-only
       if (id == 'dog') { // roberto-only
         expect(find.byKey(const ValueKey('dog-walk-summary')),findsOneWidget); // roberto-only
@@ -1264,6 +1267,7 @@ void main(){
         final map=tester.widget<FlutterMap>(find.byKey(const ValueKey('service-location-map'))); // roberto-only
         expect(map.options.initialCenter.latitude,monza.latitude); // roberto-only
         expect(map.options.initialCenter.longitude,monza.longitude); // roberto-only
+        expect(tester.getSize(find.byKey(const ValueKey('service-location-map'))).height,244); // roberto-only
         expect(find.textContaining('OpenStreetMap contributors'),findsOneWidget); // roberto-only
       } // roberto-only
       if (id == 'document') {
