@@ -18,7 +18,12 @@ import '../../../../shared/widgets/app_card.dart';
 /// Attività > Galleria: one folder per pet, two columns. The cover is the pet's
 /// photo; a pet without photos is an invitation to add one.
 class GalleryFoldersPage extends StatefulWidget {
-  const GalleryFoldersPage({super.key});
+  const GalleryFoldersPage({super.key, this.repository, this.photosLoader});
+
+  /// Optional isolated repository and media reader, for native fixture tests.
+  /// Production uses the existing owner-scoped repository on both routes.
+  final PetPhotoRepository? repository;
+  final Future<List<PetPhotoEntry>> Function(String)? photosLoader;
 
   @override
   State<GalleryFoldersPage> createState() => _GalleryFoldersPageState();
@@ -43,12 +48,13 @@ class _GalleryFoldersPageState extends State<GalleryFoldersPage> {
   }
 
   void _petsChanged() {
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _counts = null);
   }
 
   Future<void> _open(PetProfile pet, {bool adding = false}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => PetGalleryPage(pet: pet, startAdding: adding)),
+      MaterialPageRoute<void>(builder: (_) => PetGalleryPage(
+        pet: pet, startAdding: adding, photosLoader: widget.photosLoader)),
     );
     // Photos may have been added or removed there.
     if (mounted) setState(() => _counts = null);
@@ -82,7 +88,7 @@ class _GalleryFoldersPageState extends State<GalleryFoldersPage> {
             }
             // One request for all the folders, not one full list per pet.
             final counts = _counts ??=
-                PetPhotoRepository().countsForPets([for (final pet in pets) pet.id]);
+                (widget.repository ?? PetPhotoRepository()).countsForPets([for (final pet in pets) pet.id]);
             final columns = _columns(context);
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(
@@ -251,8 +257,6 @@ class _FolderCard extends StatelessWidget {
         children: [
           Text(
             pet.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.title.copyWith(fontSize: 16),
           ),
           if (caption != null) ...[const SizedBox(height: AppSpacing.xs), caption],

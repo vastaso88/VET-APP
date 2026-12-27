@@ -379,7 +379,7 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
             key: const ValueKey('marketplace-composer-frame'),
             decoration: BoxDecoration(
               color: AppColors.surfaceElevated,
-              border: Border.all(color: AppColors.borderStrong),
+              border: Border.all(color: AppColors.borderStrong, width: 1.5),
               borderRadius: BorderRadius.circular(24),
             ),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
@@ -399,10 +399,7 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                     counterText: '',
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide(color: AppColors.primary),
-                    ),
+                    focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
                     filled: false,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.sm, vertical: AppSpacing.md),
