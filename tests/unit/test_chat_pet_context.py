@@ -244,10 +244,24 @@ def test_reminder_summary_keeps_only_active_relevant_reminders_of_this_pet() -> 
     summary = ReminderContextRetriever(repository).summarize_for_pet("owner-1", "pet-1", TODAY)
 
     assert summary is not None
-    assert "Antibiotico (terapia in corso dal 2026-10-01 al 2026-10-08) — 2 volte" in summary
+    assert "Antibiotico (terapia in corso dal 2026-10-01 al 2026-10-07) — 2 volte" in summary
     assert "Vaccino di richiamo (previsto per il 2026-10-13)" in summary
     for excluded in ("Già fatto", "Vecchio", "Lontano", "Altro pet"):
         assert excluded not in summary
+
+
+def test_a_course_ends_on_its_last_day_as_in_the_app_calendar() -> None:
+    # Seven days from the 1st are the 1st to the 7th; the chat used to say the 8th.
+    repository = InMemoryReminderRepository()
+    start = date(2026, 12, 1)
+    repository.save(_reminder("Antibiotico", start, kind="course", course_duration_days=7))
+    retriever = ReminderContextRetriever(repository)
+
+    last_day = retriever.summarize_for_pet("owner-1", "pet-1", date(2026, 12, 7))
+    day_after = retriever.summarize_for_pet("owner-1", "pet-1", date(2026, 12, 8))
+
+    assert last_day is not None and "dal 2026-12-01 al 2026-12-07" in last_day
+    assert day_after is None or "terapia in corso" not in day_after
 
 
 def test_reminder_summary_is_none_when_nothing_is_relevant() -> None:
