@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -109,14 +110,14 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
     final category = widget.category;
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: PageHeader(title: category.tileLabel(l10n)),
-      floatingActionButton: _readOnly
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _add,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.medAddAction),
-            ),
+      appBar: PageHeader(title: category.tileLabel(l10n), actions: [
+        if (!_readOnly)
+          OutlineIconButton(
+            tooltip: l10n.medAddAction,
+            icon: Icons.add_rounded,
+            onPressed: _add,
+          ),
+      ]),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _controller,
@@ -153,7 +154,12 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                   icon: category.icon,
                   title: category.emptyTitle(l10n),
                   text: category.emptyBody(l10n, widget.pet.name),
-                  // No button here: the "Aggiungi" button floating over the page is the one.
+                  action: _readOnly ? null : FilledButton.icon(
+                    key: const ValueKey('record-category-add'),
+                    onPressed: _add,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.medAddAction),
+                  ),
                 ),
               );
             }
@@ -163,7 +169,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                 AppSpacing.page,
                 0,
                 AppSpacing.page,
-                96,
+                AppSpacing.xl,
               ),
               children: [
                 Text(
@@ -193,6 +199,13 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
+                if (!_readOnly)
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('record-category-add'),
+                    onPressed: _add,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.medAddAction),
+                  ),
               ],
             );
           },

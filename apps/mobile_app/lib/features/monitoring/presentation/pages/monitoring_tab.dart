@@ -335,12 +335,15 @@ class _MonitoringTabState extends State<MonitoringTab> {
           pet: pet,
           measurements: measurements,
           system: system,
-          onAssess: _assessBodyCondition,
           chart: chart,
         ),
         if (measurements.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           addButton,
+          if (supportsBodyCondition(pet)) ...[
+            const SizedBox(height: AppSpacing.md),
+            _CurrentConditionCard(measurements: measurements, onAssess: _assessBodyCondition),
+          ],
         ],
         if (chart != null) ...[
           const SizedBox(height: AppSpacing.md),
@@ -412,7 +415,6 @@ class _CurrentWeightCard extends StatelessWidget {
     required this.pet,
     required this.measurements,
     required this.system,
-    required this.onAssess,
     this.chart,
   });
 
@@ -420,14 +422,10 @@ class _CurrentWeightCard extends StatelessWidget {
   final PetProfile pet;
   final List<WeightMeasurement> measurements;
   final UnitSystem system;
-  final VoidCallback onAssess;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hasBodyCondition = supportsBodyCondition(pet);
     final latest = latestMeasurement(measurements);
-    final withCondition = latestWithBodyCondition(measurements);
     final change = weightChangeKg(measurements);
     final sorted = sortedByDate(measurements);
     final alwaysKg = isAlwaysWeighedInKg(pet.species, pet.breed);
@@ -454,24 +452,7 @@ class _CurrentWeightCard extends StatelessWidget {
                     Text(formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg), key: const ValueKey('current-weight'), style: AppTextStyles.display),
                   ])),
                   const SizedBox(width: 8),
-                  if (chart case final preview?
-                    when preview.mode == WeightChartMode.overTime &&
-                        preview.points.length > 1)
-                    ExcludeSemantics(
-                      child: SizedBox(
-                        key: const ValueKey('weight-trend-preview'),
-                        width: 96,
-                        height: 66,
-                        child: CustomPaint(
-                          painter: _WeightTrendPreview(
-                            preview,
-                            AppColors.primary,
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    const CanvasArtwork(CanvasArt.scale, size: 76),
+                  const CanvasArtwork(CanvasArt.scale, size: 62),
                 ]),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -491,8 +472,39 @@ class _CurrentWeightCard extends StatelessWidget {
                       style: AppTextStyles.bodySmall,
                     ),
                   ),
-                if (hasBodyCondition) ...[
-                  const SizedBox(height: AppSpacing.lg),
+                if (chart case final preview? when preview.mode == WeightChartMode.overTime && preview.points.length > 1) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  ExcludeSemantics(child: SizedBox(
+                    key: const ValueKey('weight-trend-preview'),
+                    height: 74,
+                    width: double.infinity,
+                    child: CustomPaint(painter: _WeightTrendPreview(preview, AppColors.primary)),
+                  )),
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Flexible(child: Text(formatAppDate(sorted.first.measuredOn, 'd MMM'), style: AppTextStyles.caption)),
+                    Flexible(child: Text(formatAppDate(sorted.last.measuredOn, 'd MMM'), textAlign: TextAlign.end, style: AppTextStyles.caption)),
+                  ]),
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+/// Separate real body-condition panel; keep body condition and date independent
+/// of the decorative weight trend. The guide and existing save flow are unchanged.
+class _CurrentConditionCard extends StatelessWidget {
+  const _CurrentConditionCard({required this.measurements, required this.onAssess});
+  final List<WeightMeasurement> measurements;
+  final VoidCallback onAssess;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final withCondition = latestWithBodyCondition(measurements);
+    return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(
                     children: [
                       Flexible(
@@ -533,9 +545,8 @@ class _CurrentWeightCard extends StatelessWidget {
                     icon: const Icon(Icons.straighten_rounded, size: 18),
                     label: Text(l10n.monitoringBcsAssess),
                   ),
-                ],
-              ],
-            ),
+
+      ]),
     );
   }
 }

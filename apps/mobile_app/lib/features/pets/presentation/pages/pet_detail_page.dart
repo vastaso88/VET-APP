@@ -754,7 +754,7 @@ class _RemindersTabState extends State<_RemindersTab> {
 
                 if (reminders.isEmpty) {
                   if (widget.walkSummary != null) {
-                    return ListView(children: [
+                    return ListView(key: const ValueKey('pet-reminders-list'), children: [
                       widget.walkSummary!,
                       const SizedBox(height: AppSpacing.md),
                       FilledButton.icon(onPressed: _openCreate, icon: const Icon(Icons.add_rounded),
@@ -780,7 +780,7 @@ class _RemindersTabState extends State<_RemindersTab> {
                 final previous = dayOrder.where((r) => r.dueAt.isBefore(start));
                 final today = dayOrder.where((r) => !r.dueAt.isBefore(start) && r.dueAt.isBefore(tomorrow));
                 final upcoming = dayOrder.where((r) => !r.dueAt.isBefore(tomorrow));
-                return ListView(children:[
+                return ListView(key: const ValueKey('pet-reminders-list'), children:[
                   if (widget.walkSummary != null) ...[
                     widget.walkSummary!,
                     SizedBox(height: dense ? AppSpacing.xs : AppSpacing.md),
