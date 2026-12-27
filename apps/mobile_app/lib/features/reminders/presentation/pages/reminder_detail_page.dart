@@ -21,9 +21,11 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
 
 class ReminderDetailPage extends StatefulWidget {
-  const ReminderDetailPage({super.key, this.reminder});
+  const ReminderDetailPage({super.key, this.reminder, this.clock = DateTime.now, this.alertsCanRing});
 
   final ReminderEntry? reminder;
+  final DateTime Function() clock;
+  final Future<bool> Function(ReminderEntry reminder)? alertsCanRing;
 
   @override
   State<ReminderDetailPage> createState() => _ReminderDetailPageState();
@@ -82,7 +84,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
   }
 
   Future<void> _postpone(ReminderEntry reminder) async {
-    final until = await askPostponeMoment(context, reminder);
+    final until = await askPostponeMoment(context, reminder, now: widget.clock, alertsCanRing: widget.alertsCanRing);
     if (until == null || !mounted) return;
     try {
       await ReminderCompletionService().postpone(reminder, until);
@@ -93,7 +95,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(context.l10n.remindersPostponedTo(
-        postponeMomentLabel(until, DateTime.now()),
+        postponeMomentLabel(until, widget.clock()),
       )),
     ));
     await maybeAskExactAlarmPermission(context);
@@ -120,7 +122,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
       );
     }
 
-    final presentation = ReminderPresentation.of(reminder);
+    final presentation = ReminderPresentation.of(reminder, now: widget.clock());
 
     return ReminderPageShell(
       title: context.l10n.remindersTitle,
@@ -141,7 +143,10 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
           const SizedBox(height: AppSpacing.lg),
           _DetailRow(
             icon: Icons.schedule_rounded,
-            label: context.l10n.remindersSummaryStatus,
+            label: reminder.kind == EventKind.course
+                ? context.l10n.remindersSummaryStatus
+                : reminder.dueAt.hour == 0 && reminder.dueAt.minute == 0
+                    ? context.l10n.remindersFieldDate : context.l10n.remindersFieldTime,
             value: presentation.dateLabel,
           ),
           _DetailRow(
@@ -165,9 +170,10 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
+                key: const ValueKey('reminder-detail-complete'),
                 onPressed: () async {
                   final navigator = Navigator.of(context);
-                  final handled = await askToCompleteReminder(context, reminder);
+                  final handled = await askToCompleteReminder(context, reminder, now: widget.clock, alertsCanRing: widget.alertsCanRing);
                   if (handled && mounted) navigator.pop();
                 },
                 icon: const Icon(Icons.check_circle_outline, size: 18),
@@ -178,6 +184,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
+                key: const ValueKey('reminder-detail-postpone'),
                 onPressed: () => _postpone(reminder),
                 icon: const Icon(Icons.schedule_rounded, size: 18),
                 label: Text(context.l10n.remindersDonePostpone),
@@ -222,7 +229,7 @@ class _ReminderHero extends StatelessWidget {
       ReminderCategory.grooming => CanvasArt.brush,
       ReminderCategory.visit || ReminderCategory.exam ||
       ReminderCategory.vaccine || ReminderCategory.therapy => CanvasArt.med,
-      ReminderCategory.other => CanvasArt.calendar,
+      ReminderCategory.other => CanvasArt.ball,
     };
     final date = formatAppWeekdayDayMonth(reminder.dueAt);
     final petName = reminderPetName(reminder);
@@ -230,7 +237,7 @@ class _ReminderHero extends StatelessWidget {
       width: double.infinity,
       child: Column(
         children: [
-          CanvasArtwork(art, size: 96),
+          CanvasArtwork(art, size: 108),
           const SizedBox(height: AppSpacing.sm),
           Text(reminder.title,
               textAlign: TextAlign.center,
@@ -281,7 +288,7 @@ class _DetailRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             flex: 2,
-            child: Text(label, style: AppTextStyles.body),
+            child: Text(label, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

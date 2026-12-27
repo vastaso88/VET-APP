@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../domain/clock_time.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -90,6 +92,7 @@ Future<bool> askToCompleteReminder(
     ),
     builder: (_) => _CompletionSheet(
       reminder: reminder,
+      now: now,
       askPostpone: (sheetContext) => askPostponeMoment(
         sheetContext,
         reminder,
@@ -100,7 +103,7 @@ Future<bool> askToCompleteReminder(
   );
   if (answer == null) return false;
 
-  final completion = service ?? ReminderCompletionService();
+  final completion = service ?? ReminderCompletionService(now: now);
   final l10n = appL10n;
   String? message;
   var handled = true;
@@ -146,10 +149,11 @@ Future<bool> askToCompleteReminder(
 }
 
 class _CompletionSheet extends StatefulWidget {
-  const _CompletionSheet({required this.reminder, required this.askPostpone});
+  const _CompletionSheet({required this.reminder, required this.askPostpone, required this.now});
 
   final ReminderEntry reminder;
   final Future<DateTime?> Function(BuildContext context) askPostpone;
+  final DateTime Function() now;
 
   @override
   State<_CompletionSheet> createState() => _CompletionSheetState();
@@ -161,7 +165,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   String? _subtype;
   late final TextEditingController _title = TextEditingController(text: widget.reminder.title);
   late final TextEditingController _date = TextEditingController(
-    text: formatDateForInput(defaultEventDay(widget.reminder, DateTime.now())),
+    text: formatDateForInput(defaultEventDay(widget.reminder, widget.now())),
   );
   final TextEditingController _notes = TextEditingController();
   String? _dateError;
@@ -190,12 +194,12 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   }
 
   Future<void> _pickDate() async {
-    final current = parseStrictDate(_date.text) ?? DateTime.now();
+    final current = parseStrictDate(_date.text) ?? widget.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: current,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: widget.now(),
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) {
@@ -215,7 +219,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     Navigator.of(context).pop(
       ReminderDone(
         category: _category,
-        eventDate: date ?? DateTime.now(),
+        eventDate: date ?? widget.now(),
         title: _title.text.trim(),
         subtype: _subtype,
         notes: _notes.text.trim(),
@@ -236,7 +240,11 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     final reminder = widget.reminder;
     final clinical = _category.isClinical;
     final petName = reminderPetName(reminder);
-
+    final art = switch (reminder.effectiveCategory) {
+      ReminderCategory.grooming => CanvasArt.brush,
+      ReminderCategory.other => CanvasArt.ball,
+      _ => CanvasArt.med,
+    };
     final fields = <Widget>[
       Row(
         children: [
@@ -252,25 +260,16 @@ class _CompletionSheetState extends State<_CompletionSheet> {
       const SizedBox(height: AppSpacing.xs),
       Row(
         children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.secondarySoft,
-                borderRadius: BorderRadius.circular(AppRadii.medium),
-              ),
-              child: Icon(reminder.effectiveCategory.icon,
-                  color: AppColors.primary),
-            ),
-          ),
+          ExcludeSemantics(child: CanvasArtwork(art, size: 48)),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
               petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
             ),
-          ),
+            if (reminder.dueAt.hour != 0 || reminder.dueAt.minute != 0)
+              Text(formatClockTime(reminder.dueAt.hour, reminder.dueAt.minute), style: AppTextStyles.bodySmall),
+          ])),
         ],
       ),
       const SizedBox(height: AppSpacing.xs),
@@ -337,14 +336,18 @@ class _CompletionSheetState extends State<_CompletionSheet> {
         ),
       ),
       const SizedBox(height: AppSpacing.xs),
+      SizedBox(width: double.infinity, child: FilledButton.tonalIcon(
+        style: FilledButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text),
+        onPressed: _postpone, icon: const Icon(Icons.schedule_rounded),
+        label: Text(l10n.remindersDonePostpone),
+      )),
       Row(
         children: [
-          Expanded(
-            child: TextButton(
-              onPressed: _postpone,
-              child: Text(l10n.remindersDonePostpone),
-            ),
-          ),
+          Expanded(child: TextButton(
+            key: const ValueKey('reminder-complete-cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
+          )),
           Expanded(
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(const ReminderNotDone()),

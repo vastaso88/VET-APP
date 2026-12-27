@@ -232,6 +232,19 @@ void main() {
     expect(_recordsOf('sheet-narrow'), isEmpty);
   });
 
+  testWidgets('explicit cancel closes without completing or postponing', (tester) async {
+    final reminder = _reminder('sheet-cancel', category: ReminderCategory.other);
+    final repository = RemindersRepository();
+    await repository.saveReminder(reminder);
+    await _open(tester, reminder);
+    await tester.tap(find.byKey(const ValueKey('reminder-complete-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fatto?'), findsNothing);
+    expect(_recordsOf('sheet-cancel'), isEmpty);
+    expect(await ReminderCompletionService().postponedUntil(reminder), isNull);
+    expect((await repository.loadReminders()).firstWhere((r) => r.id == reminder.id).isDone, isFalse);
+  });
+
   testWidgets('a non-clinical reminder only asks to tick it, no record fields', (tester) async {
     final reminder = _reminder('sheet-groom', category: ReminderCategory.grooming);
     await RemindersRepository().saveReminder(reminder);

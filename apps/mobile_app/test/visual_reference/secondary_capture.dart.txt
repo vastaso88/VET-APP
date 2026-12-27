@@ -135,8 +135,8 @@ import 'package:vet_app_mobile/features/events/presentation/pages/submit_event_p
 import 'package:vet_app_mobile/features/billing/presentation/pages/paywall_page.dart';
 import 'package:vet_app_mobile/features/first_run/presentation/pages/tutorial_page.dart';
 import 'package:vet_app_mobile/features/account_consents/presentation/pages/emergency_notice_gate_page.dart';
-import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_completion_sheet.dart';
-import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_postpone_sheet.dart';
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_completion_sheet.dart'; // francesco-only
+import 'package:vet_app_mobile/features/reminders/presentation/widgets/reminder_postpone_sheet.dart'; // francesco-only
 import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_country_sheet.dart';
 import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_picker.dart';
 import 'package:vet_app_mobile/features/chat/domain/chat_models.dart';
@@ -605,6 +605,8 @@ void main(){
   ];
   final game=_reminder('m2','Gioco con Milo',milo,DateTime(2026,12,22,18,30));
   final brush=_reminder('m3','Spazzolata',milo,DateTime(2026,12,22,21)).copyWith(category:ReminderCategory.grooming);
+  final detailGame=ReminderEntry(id:game.id,petId:milo.id,petName:milo.name,title:game.title,kind:EventKind.recurring,dueAt:game.dueAt,intervalUnit:IntervalUnit.days,intervalValue:1,category:ReminderCategory.other); // roberto-only
+  final detailBrush=ReminderEntry(id:brush.id,petId:milo.id,petName:milo.name,title:brush.title,kind:EventKind.recurring,dueAt:brush.dueAt,intervalUnit:IntervalUnit.days,intervalValue:1,category:ReminderCategory.grooming); // roberto-only
   final upcoming=_reminder('m4','Controllo peso',milo,DateTime(2026,12,24,9));
   final breakfast=_reminder('m1-done','Colazione',milo,DateTime(2026,12,22,8)).copyWith(isDone:true);
   Widget homeState(List<ReminderEntry> reminders) => HomeDashboardPage(
@@ -684,8 +686,10 @@ void main(){
         ('multi',()=>homeState([breakfast,game,brush,_reminder('n1','Giro al parco',nina,DateTime(2026,12,22,19))]),0),
         ('empty',()=>homeState([]),0),
         ('agenda',()=>const RemindersListPage(),null),
-        ('reminder',()=>ReminderDetailPage(reminder:game),null),
-        ('brush',()=>ReminderDetailPage(reminder:brush),null),
+        ('reminder',()=>ReminderDetailPage(reminder:game),null), // francesco-only
+        ('reminder',()=>ReminderDetailPage(reminder:detailGame,clock:()=>visualDate,alertsCanRing:(_)async=>true),null), // roberto-only
+        ('brush',()=>ReminderDetailPage(reminder:brush),null), // francesco-only
+        ('brush',()=>ReminderDetailPage(reminder:detailBrush,clock:()=>visualDate,alertsCanRing:(_)async=>true),null), // roberto-only
         ('newrem',()=>ReminderCreatePage(petName:milo.name,petId:milo.id),null),
         ('dog',()=>PetDetailPage(pet:nina,monitoringNow:()=>visualDate),1), // roberto-only
         ('dog',()=>PetDetailPage(pet:nina),1), // francesco-only
@@ -753,8 +757,10 @@ void main(){
         ('choosemem',()=>const MemorialChoosePage(),null),
         ('move',()=>MemorialMovePage(pet:milo,today:visualDate,loadMoments:(_)async=>const MemorialMoments()),null),
         ('movecheck',()=>MemorialMovePage(pet:milo,today:visualDate,loadMoments:(_)async=>const MemorialMoments()),null),
-        ('complete',()=>ReminderDetailPage(reminder:game),null),
-        ('postpone',()=>ReminderDetailPage(reminder:game),null),
+        ('complete',()=>ReminderDetailPage(reminder:game),null), // francesco-only
+        ('complete',()=>ReminderDetailPage(reminder:detailGame,clock:()=>visualDate,alertsCanRing:(_)async=>true),null), // roberto-only
+        ('postpone',()=>ReminderDetailPage(reminder:game),null), // francesco-only
+        ('postpone',()=>ReminderDetailPage(reminder:detailGame,clock:()=>visualDate,alertsCanRing:(_)async=>true),null), // roberto-only
         ('country',()=>TravelGuidePage(repository:_NoTravelCards()),null),
         ('chatpick',()=>homeState([game,brush]),0),
         ('newchat',()=>chatState(milo,'canvas-empty'),null),
@@ -1320,12 +1326,14 @@ void main(){
         if (prefix == 'light') expect(find.text('Rimanda'), findsOneWidget); // roberto-only
       }
       if (id == 'complete') {
-        unawaited(askToCompleteReminder(tester.element(find.byType(ReminderDetailPage)),game,
-          now:()=>visualDate,alertsCanRing:(_)async=>true));
+        if(prefix=='light') await _tap(tester,find.byKey(const ValueKey('reminder-detail-complete'))); // roberto-only
+        unawaited(askToCompleteReminder(tester.element(find.byType(ReminderDetailPage)),game, // francesco-only
+          now:()=>visualDate,alertsCanRing:(_)async=>true)); // francesco-only
       }
       if (id == 'postpone') {
-        unawaited(askPostponeMoment(tester.element(find.byType(ReminderDetailPage)),game,
-          now:()=>visualDate,alertsCanRing:(_)async=>true));
+        if(prefix=='light') await _tap(tester,find.byKey(const ValueKey('reminder-detail-postpone'))); // roberto-only
+        unawaited(askPostponeMoment(tester.element(find.byType(ReminderDetailPage)),game, // francesco-only
+          now:()=>visualDate,alertsCanRing:(_)async=>true)); // francesco-only
       }
       if (id == 'country') {
         await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
@@ -1441,7 +1449,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1885,6 +1893,25 @@ void main(){
           expect(find.byType(BottomSheet),findsNothing); // roberto-only
           await tester.scrollUntilVisible(find.text('Germania'),200,scrollable:find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)),maxScrolls:30); // roberto-only
           expect(find.text('Germania'),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='reminder'||id=='brush') { // roberto-only
+          final complete=find.byKey(const ValueKey('reminder-detail-complete')); // roberto-only
+          await tester.ensureVisible(complete); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(complete.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<FilledButton>(complete).onPressed,isNotNull); // roberto-only
+          final postpone=find.byKey(const ValueKey('reminder-detail-postpone')); // roberto-only
+          await tester.ensureVisible(postpone); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(postpone.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<OutlinedButton>(postpone).onPressed,isNotNull); // roberto-only
+        } // roberto-only
+        if(id=='complete') { // roberto-only
+          final cancel=find.byKey(const ValueKey('reminder-complete-cancel')); // roberto-only
+          expect(cancel.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,cancel); // roberto-only
+          expect(find.byType(ReminderDetailPage),findsOneWidget); // roberto-only
+          expect(find.byType(BottomSheet),findsNothing); // roberto-only
         } // roberto-only
         if(id=='news') { // roberto-only
           final featured=find.byKey(const ValueKey('news-featured-card')); // roberto-only
