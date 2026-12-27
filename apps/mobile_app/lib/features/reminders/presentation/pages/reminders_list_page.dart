@@ -188,7 +188,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                       value: _viewMode,
                       onChanged: (mode) => setState(() => _viewMode = mode),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: _viewMode == _ViewMode.calendar ? AppSpacing.xs : AppSpacing.sm),
                     if (_viewMode == _ViewMode.calendar)
                       _CalendarFilters(
                         selectedKind: _kindFilter,
@@ -211,7 +211,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                       ),
                     ],
                     ],
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: _viewMode == _ViewMode.calendar ? AppSpacing.xs : AppSpacing.sm),
                     if (_viewMode == _ViewMode.calendar) ...[
                       _MonthCalendarView(
                         reminders: filtered,
@@ -220,7 +220,7 @@ class _RemindersListPageState extends State<RemindersListPage> {
                         initialWeekly: widget.initialCalendar,
                         clock: widget.clock,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
                       SizedBox(width: double.infinity, child: FilledButton.icon(
                         key: const ValueKey('reminder-calendar-create'),
                         onPressed: _openCreate,
@@ -705,7 +705,7 @@ Row(
               ),
             );
           }),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
           if (selectedDay != null) ...[
             Text(
               _selectedDayLabel(selectedDay),
@@ -714,7 +714,7 @@ Row(
                 color: AppColors.secondaryText,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             if (selectedReminders.isEmpty)
               Text(context.l10n.remindersNothingThisDay, style: AppTextStyles.bodySmall)
             else
@@ -730,14 +730,14 @@ Row(
                     onMarkDone: () => widget.onMarkDone(reminder),
                   ),
                   if (index != selectedReminders.length - 1)
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: AppSpacing.xs),
                 ];
               }),
           ],
           if (_weekly && upcoming.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text(context.l10n.remindersUpcomingDays, style: AppTextStyles.title),
             const SizedBox(height: AppSpacing.sm),
+            Text(context.l10n.remindersUpcomingDays, style: AppTextStyles.title),
+            const SizedBox(height: AppSpacing.xs),
             for (final (day, reminder) in upcoming)
               _ReminderTile(
                 reminder: reminder,
@@ -864,13 +864,13 @@ class _ReminderTile extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(onTap: onTap, child: Container(
-      padding: EdgeInsets.symmetric(vertical: compact ? AppSpacing.sm : AppSpacing.md, horizontal: 4),
+      padding: EdgeInsets.symmetric(vertical: compact ? AppSpacing.xs : AppSpacing.md, horizontal: 4),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
       child: Row(
         children: [
           if (compact) ExcludeSemantics(child: CanvasArtwork(switch(reminder.effectiveCategory) {
             ReminderCategory.grooming => CanvasArt.brush,
-            ReminderCategory.other => CanvasArt.ball,
+            ReminderCategory.other => CanvasArt.calendar,
             _ => CanvasArt.med,
           }, size: iconSize)) else Container(
             width: iconSize,

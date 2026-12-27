@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -23,6 +24,7 @@ class RecoverAccountPage extends StatelessWidget {
       compactForm: true,
       title: l10n.authRecoverTitle,
       subtitle: l10n.authRecoverSubtitle,
+      headerArtwork: const CanvasArtwork(CanvasArt.condition, size: 78),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

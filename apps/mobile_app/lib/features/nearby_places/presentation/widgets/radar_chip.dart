@@ -32,7 +32,7 @@ class RadarChip extends StatelessWidget {
     final foreground = selected ? AppColors.onPrimary : AppColors.text;
     return ChoiceChip(
       label: Text(label),
-      padding: compact ? const EdgeInsets.symmetric(horizontal: 5, vertical: 3) : null,
+      padding: compact ? const EdgeInsets.symmetric(horizontal: 2, vertical: 3) : null,
       labelPadding: compact ? const EdgeInsets.symmetric(horizontal: 3) : null,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       labelStyle: (Theme.of(context).chipTheme.labelStyle ?? const TextStyle()).copyWith(

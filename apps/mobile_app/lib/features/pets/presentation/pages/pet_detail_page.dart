@@ -1544,7 +1544,16 @@ class _WalksSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Semantics(header: true, child: Text(text, style: AppTextStyles.title)),
+      child: text.contains('🏆')
+          ? Semantics(header: true, label: text, child: ExcludeSemantics(child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              children: [
+                Text(text.replaceAll('🏆', '').trim(), style: AppTextStyles.title),
+                Icon(Icons.emoji_events_outlined, size: 20, color: AppColors.primary),
+              ],
+            )))
+          : Semantics(header: true, child: Text(text, style: AppTextStyles.title)),
     );
   }
 }

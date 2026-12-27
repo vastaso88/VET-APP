@@ -108,21 +108,41 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
   Widget _buildPage(BuildContext context) {
     final l10n = context.l10n;
     final category = widget.category;
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      appBar: PageHeader(title: category.tileLabel(l10n), actions: [
-        if (!_readOnly)
-          OutlineIconButton(
-            tooltip: l10n.medAddAction,
-            icon: Icons.add_rounded,
-            onPressed: _add,
-          ),
-      ]),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) {
-            if (_controller.records == null && !_controller.recordsFailed) {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final records =
+            (_controller.records ?? const <MedicalRecordEntry>[])
+                .where(
+                  (record) =>
+                      recordIsOfPet(record, widget.pet) &&
+                      record.category == category,
+                )
+                .toList()
+              ..sort((a, b) => b.sortDate.compareTo(a.sortDate));
+
+        return Scaffold(
+          backgroundColor: AppColors.surface,
+          appBar: PageHeader(title: category.tileLabel(l10n), actions: [
+            if (!_readOnly && records.isNotEmpty)
+              OutlineIconButton(
+                tooltip: l10n.medAddAction,
+                icon: Icons.add_rounded,
+                onPressed: _add,
+              ),
+          ]),
+          // Keep the original sole floating action for an empty category.
+          floatingActionButton: _readOnly || records.isNotEmpty
+              ? null
+              : FloatingActionButton.extended(
+                  key: const ValueKey('record-category-add'),
+                  onPressed: _add,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.medAddAction),
+                ),
+          body: SafeArea(
+            child: Builder(builder: (context) {
+              if (_controller.records == null && !_controller.recordsFailed) {
               return const Center(child: PetLoader());
             }
             if (_controller.recordsFailed) {
@@ -138,28 +158,12 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
               );
             }
 
-            final records =
-                (_controller.records ?? const <MedicalRecordEntry>[])
-                    .where(
-                      (record) =>
-                          recordIsOfPet(record, widget.pet) &&
-                          record.category == category,
-                    )
-                    .toList()
-                  ..sort((a, b) => b.sortDate.compareTo(a.sortDate));
-
             if (records.isEmpty) {
               return CenteredPageState(
                 child: EmptyState.icon(
                   icon: category.icon,
                   title: category.emptyTitle(l10n),
                   text: category.emptyBody(l10n, widget.pet.name),
-                  action: _readOnly ? null : FilledButton.icon(
-                    key: const ValueKey('record-category-add'),
-                    onPressed: _add,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.medAddAction),
-                  ),
                 ),
               );
             }
@@ -209,9 +213,10 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                   ),
               ],
             );
-          },
-        ),
-      ),
+            }),
+          ),
+        );
+      },
     );
   }
 }
