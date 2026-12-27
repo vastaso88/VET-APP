@@ -39,7 +39,7 @@ if(process.argv.includes('--compare')){
   for(const screen of atlas){
     const entries=await Promise.all([...cols.map(([key])=>key),'dark'].map(async key=>[key,await captureEvidence(key+'-'+filename(screen.id)+'.png')]));
     const captures=Object.fromEntries(entries);
-    screens.push({id:screen.id,name:screen.name,captures});
+    screens.push({id:screen.id,name:screen.name,html_anchor:'screen-'+screen.id,captures});
     const files=cols.map(([key])=>captures[key].valid?captures[key].file:null);
     const native=files.slice(1).filter(Boolean).length;
     if(files[1])roberto++; if(files[2])francesco++; if(captures.dark.valid)dark++;
@@ -49,7 +49,7 @@ if(process.argv.includes('--compare')){
       const [key,label]=cols[i],file=files[i];
       figures.push('<figure class="col-'+key+'"><figcaption>'+escape(label)+'</figcaption>'+(file?'<img loading="lazy" alt="'+escape(screen.name+' — '+label)+'" src="data:image/png;base64,'+(await readFile(join(out,file))).toString('base64')+'">':'<div class="unavailable">Cattura non disponibile</div>')+'</figure>');
     }
-    const section='<section data-native="'+native+'" data-id="'+escape(screen.id)+'"><h2>'+escape(screen.name)+'</h2><div class="scroll"><div class="pair">'+figures.join('')+'</div></div></section>';
+    const section='<section id="screen-'+escape(screen.id)+'" data-native="'+native+'" data-id="'+escape(screen.id)+'"><h2>'+escape(screen.name)+'</h2><div class="scroll"><div class="pair">'+figures.join('')+'</div></div></section>';
     (native?sections:missing).push(section);
   }
   const doc='<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quokka — confronto grafico</title><style>'+

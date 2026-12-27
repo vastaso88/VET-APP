@@ -1543,6 +1543,9 @@ void main(){
         await _tap(tester,notice); // roberto-only
         expect(find.byType(AlertDialog),findsNothing); // roberto-only
         expect(find.byType(MedicalRecordUploadPage),findsOneWidget); // roberto-only
+        final pick=find.byKey(const ValueKey('medical-record-pick-file')); // roberto-only
+        expect(pick.hitTestable(),findsOneWidget); // roberto-only
+        expect(tester.getRect(pick).bottom,lessThanOrEqualTo(tester.getRect(find.text(appL10n.medFieldCategory)).top)); // roberto-only
       } // roberto-only
       if (id == 'pickloc' && prefix == 'light') { // roberto-only
         await tester.enterText(find.byKey(const ValueKey('location-city-search')),'Monza'); // roberto-only
