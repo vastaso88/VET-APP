@@ -6,19 +6,25 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/travel_countries.dart';
 
-/// The search sheet to pick a country: type a few letters, tap the country.
-Future<TravelCountry?> showTravelCountrySheet(BuildContext context, {TravelCountry? selected}) {
+/// The sheet to pick a country: the whole list, shorter with every letter typed. The
+/// keyboard comes only when the search is tapped, or it would cover the list.
+Future<TravelCountry?> showTravelCountrySheet(
+  BuildContext context, {
+  required String title,
+  TravelCountry? selected,
+}) {
   return showModalBottomSheet<TravelCountry>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.background,
-    builder: (_) => _CountrySheet(selected: selected),
+    builder: (_) => _CountrySheet(title: title, selected: selected),
   );
 }
 
 class _CountrySheet extends StatefulWidget {
-  const _CountrySheet({this.selected});
+  const _CountrySheet({required this.title, this.selected});
 
+  final String title;
   final TravelCountry? selected;
 
   @override
@@ -31,7 +37,8 @@ class _CountrySheetState extends State<_CountrySheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final results = searchTravelCountries(_query);
+    final language = Localizations.localeOf(context).languageCode;
+    final results = searchTravelCountries(_query, languageCode: language);
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -40,9 +47,16 @@ class _CountrySheetState extends State<_CountrySheet> {
           child: Column(
             children: [
               Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(widget.title, style: AppTextStyles.title),
+                ),
+              ),
+              Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: TextField(
-                  autofocus: true,
                   decoration: InputDecoration(
                     hintText: l10n.aroundWorldCountryHint,
                     prefixIcon: const Icon(Icons.search),
@@ -59,7 +73,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                           final country = results[index];
                           return ListTile(
                             leading: Text(country.flag, style: const TextStyle(fontSize: 22)),
-                            title: Text(country.name),
+                            title: Text(country.nameIn(language)),
                             selected: country.code == widget.selected?.code,
                             onTap: () => Navigator.of(context).pop(country),
                           );

@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -15,67 +15,45 @@ import '../../../travel_guide/presentation/pages/travel_guide_page.dart';
 /// The "Pet friend" entry is frozen: set to true to bring it back.
 const _petFriendEnabled = false;
 
-/// What there is to do outside the animals' pages: one band of colour each.
-class ActivitiesPage extends StatefulWidget {
+/// What there is to do outside the animals' pages: one band of colour each, all of them
+/// on one screen (owner, 2026-12-28). Only very large text, or a very small phone,
+/// makes the page scroll.
+class ActivitiesPage extends StatelessWidget {
   const ActivitiesPage({super.key, this.travelCardsRepository});
 
   /// Tests pass a fake; the app reads the real backend.
   final TravelCardsRepository? travelCardsRepository;
 
-  @override
-  State<ActivitiesPage> createState() => _ActivitiesPageState();
-}
-
-class _ActivitiesPageState extends State<ActivitiesPage> {
-  /// "Around the world": shown only once at least one approved travel card exists
-  /// (docs/product/18 §9): a section without verified cards would be an offer of
-  /// information nobody has checked. While the cards load, or if they cannot be
-  /// reached, the row is simply not there.
-  bool _aroundWorld = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_lookForTravelCards());
-  }
-
-  Future<void> _lookForTravelCards() async {
-    try {
-      final cards =
-          await (widget.travelCardsRepository ?? BackendTravelCardsRepository()).fetchAll();
-      if (mounted && cards.isNotEmpty) setState(() => _aroundWorld = true);
-    } on TravelCardsUnavailable {
-      // No row.
-    }
-  }
-
-  void _open(String name) => Navigator.of(context).push(restorableRoute<void>(name));
-
-  void _push(Widget page) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  /// A band is never lower than this, nor higher.
+  static const _lowest = 58.0;
+  static const _highest = 124.0;
 
   @override
   Widget build(BuildContext context) {
+    void open(String name) => Navigator.of(context).push(restorableRoute<void>(name));
+    void push(Widget page) =>
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
     final l10n = context.l10n;
     final entries = <_Entry>[
       _Entry(
         color: AppBandColors.shown(AppBandColors.coral),
         icon: Icons.calendar_month_outlined,
         title: l10n.calendarTitle,
-        onTap: () => _open('calendar'),
+        onTap: () => open('calendar'),
         face: true,
       ),
       _Entry(
         color: AppBandColors.shown(AppBandColors.lagoon),
         icon: Icons.place_outlined,
         title: l10n.activitiesNearbyTitle,
-        onTap: () => _open('local_events'),
+        onTap: () => open('local_events'),
       ),
       _Entry(
         color: AppBandColors.shown(AppBandColors.sunny),
         icon: Icons.event_outlined,
         title: l10n.activitiesEventsTitle,
-        onTap: () => _open('events'),
+        onTap: () => open('events'),
       ),
       _Entry(
         color: AppColors.background,
@@ -84,29 +62,28 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
         onDisc: AppColors.text,
         icon: Icons.newspaper_outlined,
         title: l10n.petNewsTitle,
-        onTap: () => _open('news_feed'),
+        onTap: () => open('news_feed'),
       ),
       _Entry(
         color: AppBandColors.shown(AppBandColors.leaf),
         icon: Icons.photo_library_outlined,
         title: l10n.activitiesGalleryTitle,
-        onTap: () => _open('gallery_folders'),
+        onTap: () => open('gallery_folders'),
       ),
       _Entry(
         color: AppBandColors.shown(AppBandColors.coral),
         icon: Icons.storefront_outlined,
         title: l10n.activitiesMarketplaceTitle,
-        onTap: () => _open('marketplace'),
+        onTap: () => open('marketplace'),
       ),
-      if (_aroundWorld)
-        _Entry(
-          color: AppColors.brandBand,
-          on: AppColors.onInk,
-          disc: AppBandColors.sunny,
-          icon: Icons.public,
-          title: l10n.aroundWorldTitle,
-          onTap: () => _push(TravelGuidePage(repository: widget.travelCardsRepository)),
-        ),
+      _Entry(
+        color: AppColors.brandBand,
+        on: AppColors.onInk,
+        disc: AppBandColors.sunny,
+        icon: Icons.public,
+        title: l10n.aroundWorldTitle,
+        onTap: () => push(TravelGuidePage(repository: travelCardsRepository)),
+      ),
       // Frozen (owner, 2026-11-16): the code stays, nothing reaches it.
       if (_petFriendEnabled)
         _Entry(
@@ -115,49 +92,68 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
           icon: Icons.favorite_outline,
           title: l10n.activitiesPetFriendTitle,
           subtitle: l10n.activitiesComingSoonBadge,
-          onTap: () => _push(ComingSoonPage(
+          onTap: () => push(ComingSoonPage(
             title: l10n.activitiesPetFriendTitle,
             icon: Icons.favorite_outline,
             description: l10n.activitiesPetFriendDescription,
           )),
         ),
     ];
-    return IslandPage(
+    return IslandPage.sliver(
       header: PageHeader(
         title: l10n.activitiesTitle,
         root: true,
         showBack: false,
         waveColor: entries.first.color,
       ),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (index, entry) in entries.indexed)
-            IslandBand(
-              color: entry.color,
-              on: entry.on ?? AppBandColors.on,
-              next: index + 1 < entries.length ? entries[index + 1].color : AppColors.background,
-              waveSecond: index.isEven,
-              minHeight: 107,
-              title: entry.title,
-              subtitle: entry.subtitle,
-              onTap: entry.onTap,
-              face: entry.face
-                  ? QuokkaFace(
-                      mood: QuokkaMood.curious,
-                      hat: QuokkaHat.of(AppColors.scene.scene),
-                      width: 58,
-                    )
-                  : null,
-              trailing: CircleAvatar(
-                radius: 28,
-                backgroundColor: entry.disc ?? AppColors.onInk,
-                child: Icon(entry.icon, size: 27, color: entry.onDisc ?? AppColors.ink),
-              ),
-            ),
-        ],
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.viewportMainAxisExtent -
+              constraints.precedingScrollExtent -
+              MediaQuery.paddingOf(context).bottom;
+          // Whole pixels, or seven roundings make a page that scrolls by a hair.
+          final height = (room / entries.length).floorToDouble().clamp(_lowest, _highest);
+          return SliverToBoxAdapter(child: _bands(entries, height));
+        },
       ),
+    );
+  }
+
+  static Widget _bands(List<_Entry> entries, double height) {
+    // 0 on the smallest phone, 1 where there is room for the full measures.
+    final roomy = ((height - _lowest) / (107 - _lowest)).clamp(0.0, 1.0);
+    double between(double low, double high) => low + (high - low) * roomy;
+    final wave = between(14, 26);
+    final radius = math.min(28.0, (height - wave - 10) / 2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, entry) in entries.indexed)
+          IslandBand(
+            color: entry.color,
+            on: entry.on ?? AppBandColors.on,
+            next: index + 1 < entries.length ? entries[index + 1].color : AppColors.background,
+            waveSecond: index.isEven,
+            wave: wave,
+            minHeight: height,
+            titleSize: between(20, 26),
+            title: entry.title,
+            subtitle: entry.subtitle,
+            onTap: entry.onTap,
+            face: entry.face
+                ? QuokkaFace(
+                    mood: QuokkaMood.curious,
+                    hat: QuokkaHat.of(AppColors.scene.scene),
+                    width: between(40, 58),
+                  )
+                : null,
+            trailing: CircleAvatar(
+              radius: radius,
+              backgroundColor: entry.disc ?? AppColors.onInk,
+              child: Icon(entry.icon, size: radius * 0.96, color: entry.onDisc ?? AppColors.ink),
+            ),
+          ),
+      ],
     );
   }
 }

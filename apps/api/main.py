@@ -22,6 +22,7 @@ from apps.api.routes.admin_notifications import router as admin_notifications_ro
 from apps.api.routes.admin_pets import router as admin_pets_router
 from apps.api.routes.admin_pricing import router as admin_pricing_router
 from apps.api.routes.admin_support_erasure import router as admin_support_erasure_router
+from apps.api.routes.admin_travel import router as admin_travel_router
 from apps.api.routes.admin_user_actions import router as admin_user_actions_router
 from apps.api.routes.admin_users import router as admin_users_router
 from apps.api.routes.auth import router as auth_router
@@ -421,6 +422,7 @@ app.include_router(auth_pages_router)
 app.include_router(admin_router)
 app.include_router(admin_age_router)
 app.include_router(admin_llm_usage_router)
+app.include_router(admin_travel_router)
 app.include_router(admin_notifications_router)
 app.include_router(admin_users_router)
 app.include_router(admin_pets_router)

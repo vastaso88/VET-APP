@@ -18729,12 +18729,12 @@
     }
   },
   "ui:aroundWorldTitle": {
-    "source": "195d1953302959b0f3c48277db247f2e8780d009100b0746bb575521792fb762",
+    "source": "bba589bba58d8a43c976aee02cf0d7560d087e6008675cdcb9134f6556c6919e",
     "targets": {
-      "en": "4d1f376c50ae5ede41d6f748576dfb06f72f8eddf4a85b168caaa626d3fc6e49",
-      "es": "4d1f376c50ae5ede41d6f748576dfb06f72f8eddf4a85b168caaa626d3fc6e49",
-      "de": "4d1f376c50ae5ede41d6f748576dfb06f72f8eddf4a85b168caaa626d3fc6e49",
-      "fr": "4d1f376c50ae5ede41d6f748576dfb06f72f8eddf4a85b168caaa626d3fc6e49"
+      "en": "68f263144dba900f623414e210bd6bc6b7224b34808925c9a455526a26637fe1",
+      "es": "5b76091ccb3950b3eebee24cbc5fffd0f45a6220a4d6b4f024d04b4a86cd7907",
+      "de": "06f01c6752dd26b33cc38abe38f1fb22ca0ed087145f2a75a2af741d7ff14fba",
+      "fr": "1df8e4c5506db5703dd6ca7ca4b324ea798d56781c981471a884f3d172bd5647"
     }
   },
   "ui:aroundWorldNotice": {
@@ -18981,12 +18981,12 @@
     }
   },
   "ui:aroundWorldInfoTitle": {
-    "source": "603a081487eff5ae48b2bdc0664aa277fdc30a7390d1d706cea82e03591ad3c7",
+    "source": "9e78ae3488704e100bfb7fb26a84a4ed1605b1108610682adfa37cab0a7b0b55",
     "targets": {
-      "en": "3aa33cfff196c2438a7b86342c66f647e870f5ddf3e87b4090d9844a7c0659c8",
-      "es": "0d3e1855494abd170602c258be6cce23aa68f2963e699f6d6c50415ee7d1556b",
-      "de": "0d7e3d7ee6b6480a61763d0178145b1cc64a8d42a22d91de92acf80b3c41d3b8",
-      "fr": "b0389debd3ef910413e731774dfa7cea4e32e153c19cd572bf6e8d357eade267"
+      "en": "9095482091348f40377d461f64f4e289d59da026ce78e1411b39a7df8353eda1",
+      "es": "74a61888efd238e4b1883999a3c277b4f66ba939d5c99e688e0adb6ab7ce4081",
+      "de": "e93cbaf679177105b0980cd13b8d9082dbf6b1aec40d2bdcee80fca709b2e500",
+      "fr": "78a2a5185b4ea4ab1ad2562c5a2a9787934abd65745b77e5c6464e737e864e65"
     }
   },
   "ui:aroundWorldInfoBody": {
@@ -21930,6 +21930,339 @@
       "es": "8accbdb634019303290948fc6ce313be1ba70c2979d4de006059c40b0a5b3876",
       "de": "e630beb201ba819d82113c32b89335a0123e856e89f77572e00f7410782b1b24",
       "fr": "c2cb40e4dd0e56073266f0439adc53b1a1391b09c77453409e23f71f25a4ab18"
+    }
+  },
+  "ui:aroundWorldToHint": {
+    "source": "6ef5957e8ecd683a2bab95c15a99b03dfb83b978320b7fc51e857c41592e6f89",
+    "targets": {
+      "en": "6fb137c1d6dfc5ed348714411b03308939ac5af230bcf083dd11e84a635c9197",
+      "es": "0297bc6ab01e6004ea9e3672adf227c4f5170dad6c1c9314696fad25f434284b",
+      "de": "1a4534312c6bb4ab3df25a64208d2f14721b0a4cc44778aa8cb996968e563a26",
+      "fr": "960ac526098ec700978039d9ce7e6e63ce4c7515eccefdb1825368c7a9f97f2b"
+    }
+  },
+  "ui:aroundWorldFromResidence": {
+    "source": "992a13beb38c4b6e63253fb9de202066a71cf24981121faf6fd194531ee2f416",
+    "targets": {
+      "en": "871fce2adde70d315577b97d9819b748823217c3207c23a4d549f526bf1a4edc",
+      "es": "f364c47906ce118041f9f9dcd6a503bb87490b7c32842ca2babf1bd98d4c061b",
+      "de": "bff9afb258d8eadc5aaa71b32d2e427678d3009106b616796af44fa416838e92",
+      "fr": "1f0906246683eb8f3e3a9d45c32bbb6e10a4e201eac98cc807815e6a423c7caf"
+    }
+  },
+  "ui:aroundWorldPickHint": {
+    "source": "ccdff27b9201f1c06e989712f240bf536fdfe73c84cbddc96bed39085ff250fe",
+    "targets": {
+      "en": "7fbdbfc3f340b5e0ccff90234dbd07d9092a68f5675bc5d75a83bd1d8bef522e",
+      "es": "47954af7a8f6869732cf8edf713174de16fa8680aac9bfbe9ecc8f85cacdadf8",
+      "de": "253cc34c1cb0f29ae4233089124d9c6c8e3c0191f571d90923f6e42fd9e3e550",
+      "fr": "e243ea56af3790f4417f1e0d240bde4851eee0667a1056515648fb63879f2c44"
+    }
+  },
+  "ui:aroundWorldWarning": {
+    "source": "98aef3fbe20053b9cbddfb5e8826d1f399cb5029e2375ef3d36b38537be28d79",
+    "targets": {
+      "en": "855ed40cc972e0f3e40ea5dc21d6683289ea6749b736b8197dfeae2888fe5d1a",
+      "es": "4d9d8dea9724abd2a6bba368b325e9934e5ef3ca44e9dcba97d8a16deb29ae08",
+      "de": "d0f44067abf9f1317ca0c0256366b99b47d010b8636fe63bc9fea93fec6f6fba",
+      "fr": "753e0d1ae145b315dbe935bff921198e31be3a8df5d7f7b344c318150f8afea3"
+    }
+  },
+  "ui:aroundWorldThereTitle": {
+    "source": "952192e706b4cd8646703cf42b1157a6dce9b13f8ca8f3ffef00771c07b8cb6d",
+    "targets": {
+      "en": "3bcc369c525db44511bf3b466e2bae1bdc1ef72c23884618be93565ca5e3e7f3",
+      "es": "1ef1c9389ccbe3cb9de6c9275494b4762294f32c003a9fe3b6f1df550f5e8aa1",
+      "de": "01fca6f49d31bcd5c2f1276639a768155e37e4e4e7c1bbe32dc8b1c22694bd6b",
+      "fr": "6aa8e8179fb411e7e32b764975ac90952cd88c59b69d0f0ae6dacce86d7cae79"
+    }
+  },
+  "ui:aroundWorldBackTitle": {
+    "source": "66ef04740c75899ca23c99592c19a3708ee4ac395ae6348328e71639776a33f6",
+    "targets": {
+      "en": "599e4975a7bda6f458568e79a23bd5beaaf8369638e79ce9b62c44e48af1b740",
+      "es": "eb33363419a4be4837ce17ebff2b25a93ffa45a98f8db8d48b60f60274c4de21",
+      "de": "4cab9c69ffdba53985fdc36cffd43aa7684101025736658587ffc3dce4743626",
+      "fr": "8b0e1aeb19e408e1fe00b6fd1521af960f44e3d229d82b4290766b8f31eac65c"
+    }
+  },
+  "ui:aroundWorldSitesTitle": {
+    "source": "3053f1d068f5d7cd7f678a9ac8357bd739e721cdbaca5a8575daceb3e55d30c4",
+    "targets": {
+      "en": "541a80a1eaf6c5eda1f0502959cded4584bc71dfb0c2617597aa968150fdee6f",
+      "es": "0f20d6b861491555728322e01ec76e31d973b88c81b8bac55f80298a7e208289",
+      "de": "275d7820265a11619276a7140bc17e7969d5e232813d0baa8e3e1017bc28c975",
+      "fr": "0319cbe6265f066b2a9bdc343f522f047a4026d8f7d58b5fdbb1cc583b9842bc"
+    }
+  },
+  "ui:aroundWorldSiteChecked": {
+    "source": "c04a3474038b031220ffe17ae0d45940800260348a8fd54302fa4705741d498b",
+    "targets": {
+      "en": "f3996289377090dc7ba3c4db0854696ac48cbfa187c5d51ffced844b3de95ccf",
+      "es": "02ef3071968f518860b3ad697b2bc57f993b624eaf6742412fac4fbba6da1ad7",
+      "de": "8963cee1c942b2b51d9bab21d802bb2256997c676651301e275ff5f43127dd8c",
+      "fr": "49c203091ce995dd33081f77c055c78c48c275db23f3a0fe1b8e3bf2859885a7"
+    }
+  },
+  "ui:aroundWorldSiteEu": {
+    "source": "8996d9f51d8c521d305712a692d09c1cdc88b8882c36611c9cdbfc0754ec69d8",
+    "targets": {
+      "en": "bc94fde1aab26dad9a0b73199800095bbcd43741dd354be171fad5df9510a466",
+      "es": "99b9937c4a080c0d7cdc94171fca7aa4192224660b0c0613fadc667ad9827060",
+      "de": "720088cba14a1d8ecd28ee6b116972b26a1763e5012bc149bc5c7d5577301cde",
+      "fr": "f4970d3e25112c4171188b9280a96f6ce7fa6c72b50b87adbaef58bcb162825d"
+    }
+  },
+  "ui:aroundWorldSiteLeaving": {
+    "source": "c5a455037307ca6a74925a157a75f7a1010f5f447b94d28489023746bfbf2311",
+    "targets": {
+      "en": "7810f96d52c8e5497643a1ab1fce13aaee1efe26a655b10d1ad7a0a29df55fb9",
+      "es": "362d3509934300b85cb6c288b145f1a8df424823500fc796817f0f2f1be39da4",
+      "de": "6f2b83d7ab5b5d299bd1c2f2777f8222457a990ba487726faf107a748e09cd89",
+      "fr": "b0401692186754d3780aaa83433df589378f438c8fc2071486ed717bb60eafe5"
+    }
+  },
+  "ui:aroundWorldSiteNorthernIreland": {
+    "source": "5a4bd7d591a251ce1baff28db82237fca96f227195206820fceae1b8bf4b409d",
+    "targets": {
+      "en": "7592ca774e0a6dafa04acedfdd8b0dd2f31efe99a973d8f0eb7630c39e5ec3fe",
+      "es": "993bfefae5903bea2fb7ed0c9eaa9df5cd768b273b2f329b4017587052257f37",
+      "de": "596516543d605aacbc6fd9e49c214d74240aecb7ebfee2d625b99ee61ab68d92",
+      "fr": "c9020c18d86c3f692fbe89107c43b1cd4b8014f597b2265f7946ed3180eea79c"
+    }
+  },
+  "ui:aroundWorldSiteRecentChange": {
+    "source": "6f83f25c19cf1e1347dcb9f59a49e042b066dc72ab84f9202bddd2c4b69b193d",
+    "targets": {
+      "en": "c714d896d0cdf7f8be20979d4d26494b385f856be53b4c1891f06f9bfcff94d8",
+      "es": "88f8e6ce470656021e59bed36d3d05efba2a725a8ce727b1ef16738252d6a965",
+      "de": "2a4b8936cf3f7ce00c5ce4f391e0cf8efb95657e6a90f30dd972a4e33d8f7d9e",
+      "fr": "421bd270826d30afa29f53d18ae98ccc6f5ef0ab4b9ab2a45b615d1326d10aca"
+    }
+  },
+  "ui:aroundWorldSiteNone": {
+    "source": "82afbaa368cd31c43ae4362a58cdaf5f1bb6419d6a40b2997f759d89c06aa51d",
+    "targets": {
+      "en": "9df2834e7edc6e15f3f5251d0fd53591c55a5f182d71fdd7613abc902f6ffec8",
+      "es": "ec96ff1283b2a1c59877995ecabb4b32effe9f908451820141ddedc58129f12f",
+      "de": "283118fbbbdb1803721080064cd39d96fa85d11b0ac1787a7ed3819d5cfa23ca",
+      "fr": "8cdfe2c6942508f0cdd00bcafc8e69be3c07e9886aaf9951a33a8a07b5220941"
+    }
+  },
+  "ui:aroundWorldRulesSource": {
+    "source": "3754db51afe02f4ace7e5bb7186d1aacfa2997bf645518c8bdc3c93f531b52e2",
+    "targets": {
+      "en": "fcdb14ed01fdfc70862cd0cdf6cca3aef1953a42ed346c68f52e06791d2a9609",
+      "es": "3ae1ee361b5098df82b6305308591e93c726ac3d9d52dce39a89ecd362a2abeb",
+      "de": "e1a9383ac11e8493ac5941dadcf7f17df1a1faa7cf9b542fb19bdd58eb014e7b",
+      "fr": "7ba31600a7c4f18600241867e2bc7901765c6bdd9c37965df2d873dbbb7be909"
+    }
+  },
+  "ui:aroundWorldRulesTooOld": {
+    "source": "9ebeb55fe106e6b2653f23675549264ba6468234674cb514fb97647214425889",
+    "targets": {
+      "en": "059c94adae43b62947c4c882089e0ecd71da72c5925db161c4d241e148f72665",
+      "es": "a27340aca7e13aa3f0f54cadafb4d926eede1de0d5b997a42a24b9add0701608",
+      "de": "eedb15b485663ab775974ff62937ef19590e24aa1111dc94a40644aaa0c08cbe",
+      "fr": "65a9c7bd3bd9a9e064681cab2db694e95f7a25c145b592f93c556a17a1f08525"
+    }
+  },
+  "ui:aroundWorldPointNationalRules": {
+    "source": "aba82ffb88e3f8ac57ec32b346789f58575bd9a04e413322b0d77d569a111d4b",
+    "targets": {
+      "en": "96c6a498ecdaab81dd5bf699009680bfe8974d18956b53ef9dc4f986ddeb01f0",
+      "es": "601c8012b74c2ba04f23fae49ee0be9b3fa2bb107d7df9d28682be41452b2b9c",
+      "de": "1d6d64fd308afdf61ce30dd36bf29be53c298f5e278fa63de0b30d0cfd883055",
+      "fr": "cd5ff91b3874e13645a08765aecce0271f472c41ee8b5425d4735d591e24c3cc"
+    }
+  },
+  "ui:aroundWorldPointChip": {
+    "source": "516716dfb15d5f0e5f3b36e3fd2a679d93135da7d3837227222ab084cd81c2b0",
+    "targets": {
+      "en": "4e0d10bcbd3fb9d05e3106b88e3a3d444c40feb62d5e60d48f8cf46b43331989",
+      "es": "7c3f9610410e00f205172735a4d6f53ae908fdb73f50b32512930b49e64d3018",
+      "de": "9056bc1f0988e08828e4ccbd846552ecb21c6d0c899ea9c1100a2121d19b3f34",
+      "fr": "53af016b52e64e0e9f1aee22a74bf633215746caa024edd4922532637ac3aeb7"
+    }
+  },
+  "ui:aroundWorldPointRabies": {
+    "source": "20cc3073645d99e36f05c8e7c1491dfc0307b979d7452404bb22e489ee778e80",
+    "targets": {
+      "en": "bcfed39025f4fdb071ede7c07a85e98b5cb48325314b127a9ecdf88f022e455b",
+      "es": "30b407d314a5e48d9b4060989c3d93742a9408a6186076bd91be47935dcb5847",
+      "de": "bdeaaaa870f06e9589dfdd7231cd66cf9ad7a78ec24f4037e1368c720174d16f",
+      "fr": "513260efc61140cddcb08f5d0cadb78a731ae84f274ff275d034651f3d2fd7b4"
+    }
+  },
+  "ui:aroundWorldPointPassport": {
+    "source": "3ae05363f944beadd39a6d95f0ab771fc5ad7910356ca8d631bcdaba7581be48",
+    "targets": {
+      "en": "f86cebae1ff1d9fd9878be2c94b80a57de0fb57e05662b7ab2791caf1d085822",
+      "es": "4f0c7ba88442bc84e1c3b92b7a1da2456bb04e4be2f260b71910eb941010fef3",
+      "de": "de7a304f5f86e36d070f75818f7a72b7e9b71fd29dc5d0e54366acac2746dfee",
+      "fr": "e12f5b2eda2dfc81ac8cb78b18a6761849c0e42e39f936cc4aeb55686f4863ca"
+    }
+  },
+  "ui:aroundWorldPointCertificate": {
+    "source": "addc4b897ff0bf19ed70e1e09e649ca98ba3a065306db6e44f9645bfbfe7cbd2",
+    "targets": {
+      "en": "7871c6a70f1d7608a6df70ea78b0e5c07266629aaab306cdbdfbe09d4153bfb4",
+      "es": "0a42e5b44d31ed2d667c34890a4edf85c54e920707bb766402bcdee283bb394e",
+      "de": "777b7af7663ae58215377b0217c74c56acae3f502f2fcf6e0ef5e06a953876db",
+      "fr": "6d2f24556f11174b04a3eee2148127d6b09032a895386bc9391af7b7fcd09f30"
+    }
+  },
+  "ui:aroundWorldPointEntry": {
+    "source": "a6c1f1dac633d06f0605f2207fd0f3d7925a3ad410f2922ac9377a3db975e93f",
+    "targets": {
+      "en": "69504334aa5fc6ab50ef7c5a2e195642aba7f795595aa49e43f6842e7a062adb",
+      "es": "9bb613781768642238dae0b75b4b0b00a981914a6a3e431c42a05d9450dc9a1b",
+      "de": "03f5354c5cb800fbfde357f225102cd4b7663dac992ae448a1b5657f217f380b",
+      "fr": "c22d558c10844ca1e987be036749702f68390d6ac21695b029498be0b12ded34"
+    }
+  },
+  "ui:aroundWorldPointAntibodyNeeded": {
+    "source": "32f4318a620cecad3972cad1a1a5daabb34da5b619649eefa9ea96ebec81d313",
+    "targets": {
+      "en": "4c94a720662f23f0c88643df5c90d036b5301ec750ea9cf9f89017d5ea0e4e76",
+      "es": "9483fd47094bde7e5b85632f886ebe68c1b2b7aa52e60bfa43a8ecf1c5c2a2ea",
+      "de": "ca1d27779ca3ac2383053d3cd92189f8357e8ff86f621a46b396d6bfcded0085",
+      "fr": "986b78a4ba2311b9824eb558e907fabda8da6c8754e1be6ab4704548299679c5"
+    }
+  },
+  "ui:aroundWorldPointAntibodyListed": {
+    "source": "95a6dcd48f4d56765b619d9514b64e34f2d0908950cfb9b6fbfdd05456cb541b",
+    "targets": {
+      "en": "10b289aa02b9789ae8a0f2d12754c5dff885c75f1a877dfe8135f3c8165c8248",
+      "es": "48e614c8595719de76d8b89375d4d0c5a0875a64493ad906d35123749681af7c",
+      "de": "a0397d1d000db327a27d5fabbf723c0d9ebdac7fecd587a14102253ebad47eae",
+      "fr": "03fb4786a9abd66599242acda74ed24c14048c2540a2dc2f15b9b9f078f5a534"
+    }
+  },
+  "ui:aroundWorldPointAntibodyUnclear": {
+    "source": "ab9ed317c231bdd28906eed69b904bc834d11dcb57a64a3eecc445bda348d294",
+    "targets": {
+      "en": "4e93e5a4d848db4f33e503e4f35763c2e98e56dbace9c31151781d95002e7f06",
+      "es": "f04896cc34faf83f0083a85fde1539973bf9a154459a8b0c51b9ccd4d0560e20",
+      "de": "86dba4c76e2ccc71bc873404979121350b7892f2093b04315d0e2bf0299abb82",
+      "fr": "5cbc1f7c53d57bfb6bf0482dd3f47f8ad92dffe931a52dadaa38254fa377dbce"
+    }
+  },
+  "ui:aroundWorldPointTapeworm": {
+    "source": "1a855513160c3f04ed6fa8af0595f5080849114ee7f3706ce6ca96ff524e6fa5",
+    "targets": {
+      "en": "730ef593781e764176d043c41748736b6c4b39e86362fbabf851786bca3a1b9e",
+      "es": "3cc3d0c7a844666b9902a9e3e4c2cfe93f244da33f48875d42ed74b02fc06dca",
+      "de": "8a36fc35a5af3fece6c5fc41b8e00cd166503ea1ee16c3f327dfff1cda170f84",
+      "fr": "611d3737f2075aa63e185b3b8407378415cd025f43c523bab11309aa5fb32e4b"
+    }
+  },
+  "ui:aroundWorldPointPuppies": {
+    "source": "eb426e40447dc0f2621dc02fa607307db23bcee002454a01a5de8443ac9ca759",
+    "targets": {
+      "en": "822253c2600a318faa22c8e1212982409cdf8f79b2d1ad859b38f69b612578a8",
+      "es": "6be0d621d522e5214d41252e44d25ecf621961cce6a22b49b132a023028fbc75",
+      "de": "0a52908f8b5a45efbbe2d97e59fb5c61e0b5a8ef2aa94eb54c81c1b2025b8baf",
+      "fr": "3528b4c8b4b005bf2f15c3268da56ea26f5c3ddc682b46d039c394b498786bc0"
+    }
+  },
+  "ui:aroundWorldPointManyAnimals": {
+    "source": "5bb156a6b6e209b73574ef41cbb64cdbecc9f782cda6ba79a158b607bdd5e882",
+    "targets": {
+      "en": "74df562b5b7e212ca98e79d312a2a58e9077fb89a8f1eb1d98feb5b90a5f9050",
+      "es": "b72281d79d890d49b15ffaaaae7ed0ec35bc403a13ea02dd7747594d24559455",
+      "de": "9e7d31b73f5b08b18a6e18ff0fa8a396e9e320a20271be65c687c9b30cfd2a2e",
+      "fr": "242570d09dad108d0b4240a956739d2641531c35b0852258662b8111198466e3"
+    }
+  },
+  "ui:aroundWorldPointCountryDecides": {
+    "source": "e4e31748632081b7e6fee14fb042267067e056f0a2fbcdc07c9d9cd4d67ba2df",
+    "targets": {
+      "en": "5367aeecba3d4aaf221ee5d134aa1843afd82c5616f114c2870f44c8dd9a1064",
+      "es": "4b55f246fc6cf08a70052cefce62a6e49b18575371d98fcab7736367bc7d7a4a",
+      "de": "6a1314e1f4a1c403c43b2e3c6061bc8b07e92163167c21e7ce5283c36fa359f1",
+      "fr": "fb12e8a375c58f5abe5b1a96b4dc0d96f05f42674e19792cd8f3403a048ba4bd"
+    }
+  },
+  "ui:aroundWorldPointGbRoute": {
+    "source": "48996438f987aa59ed3afcde1add9c3fda052df5f6ac5fe0353281e166ff020e",
+    "targets": {
+      "en": "a5a84a54506fe9ff898ff8312c117105c6fc5060ef1a081c87c240a6b5321d4c",
+      "es": "e69f9fcc8b3fc51488ec0c43f9fab129bdb9177d9f44d31fdf81fe4baf59cb24",
+      "de": "1930250e4d1cf0a29cafc0333ee0ad6e9299dbe378466e026215f517d4748df8",
+      "fr": "f40ba8bf753b0249a0fedce3ec7fef39f9e39b3747bc857d76f91717dee696e9"
+    }
+  },
+  "ui:aroundWorldPointGbDocument": {
+    "source": "21b029b775b9da9619e97b5079e975634a4df94b472819c7af0a659d43e8fa16",
+    "targets": {
+      "en": "adf8b59b7f90c0b33ddefaf207de102de8d93011aca3b6a75b6b202937ab78cc",
+      "es": "61124ca5f996c7593665b2817e3bff716c9f828290e448df6e5bf69fa9f5bc72",
+      "de": "a0d4f182224193537f19435d33ea49038ca302452b62b84028b1f406db855d5b",
+      "fr": "e49e79e580111b427245f48917364785ee2c4cc55e4fd6cd294b72d7447d18f7"
+    }
+  },
+  "ui:aroundWorldPointGbBannedDogs": {
+    "source": "558c00156593fabab39c91bf2adc7afbe14536ab9550c2ff7b546e8937a50800",
+    "targets": {
+      "en": "025ffbc3f33b3ebd199d799e7a4bfe8e72995a630066501cf3b2124d0762fb29",
+      "es": "cbed5941a445db7ba2264ccd3a900d195ca6672a5037aad14652cb893ceaf5a9",
+      "de": "3b6e4b8265e7c6b54758621b5eab814af9795d3c9e7001682ae17a8b242a81e7",
+      "fr": "ae70a6e05b2d23dae7666adbe73b9f6a75a0fa97ecc9ae025283e00f73918428"
+    }
+  },
+  "ui:aroundWorldPointReturnPassport": {
+    "source": "a047c6a8ffc11567d8f1832c0ea542d3bb2f58050232921d58ab07f9835091e5",
+    "targets": {
+      "en": "f15773c3a722adafa83fa4d21933ef6e27b76673d6ff7ec2b5b0546296f64830",
+      "es": "6f697f444ecfb2d692601c7cf08f78d9a89d698916202ab33d7cd9898eb9c8a5",
+      "de": "5be9fd3fe7b724613e6ffc35ff38048cbbec62b347f3b55fc3f9d7338bc77aac",
+      "fr": "93ec35adfad99447775ee0d242ec19b988e48b58a0d91b29ec7b7f48dcaee04a"
+    }
+  },
+  "ui:aroundWorldPointReturnAntibodyNeeded": {
+    "source": "2d2192337e67d7c71ba2bb9b51e344e9ae8b0afd4e6b5d8fcfcaf3b0ab4a23ed",
+    "targets": {
+      "en": "92584f942ca1ec7c064a911f5eb6d7473841389303420a89e6213e5dd97f4b1f",
+      "es": "a44184036b8b90d6ee1bdc691ea43c7f8f0159f354c3b6b9b5c09a8c8e5aa36d",
+      "de": "11da8482803e5368b42e3ac7a4e51440d844e4d96c5256e5e9b24c44ec15bca5",
+      "fr": "12ed20253946b699673b59258b60e7f80599d3f8de3b02af964e37dd2b3a1b64"
+    }
+  },
+  "ui:aroundWorldPointReturnCountryDecides": {
+    "source": "8b9ca59c1cd50a2916a229de927f4afb403060e1b8e69c92ce844e53766d9d04",
+    "targets": {
+      "en": "e5ca283de3b1cfe84eda8c2d52dc2f53cf71120b2f8ccc43425366c78a7e19c8",
+      "es": "3fd2e02504b24b56b8d3b701cde99049466512698e1b163cc7f22666018e2ca2",
+      "de": "835df0c6d3ad40e4a6d3a859140a83c8674f2be374d4b94dff31c870b2df6fd0",
+      "fr": "16f990684768d16596771b6b774bef7f001cc472a47e07a55867f44aaa68bc61"
+    }
+  },
+  "ui:aroundWorldPointOtherSpecies": {
+    "source": "e362c5e9c62262ee2e662048b8eb85eb3f57ad7f162bd2b336b64a8ddebab0bf",
+    "targets": {
+      "en": "fa5c6f626584aa736b4c0fc648ea847eedcf410fc67db02b5238efbee1cadf3f",
+      "es": "a6eb453f4d03c2a84a37dc2c9250b0c534bdfade75b0b6b6f2b7e2d12f39e723",
+      "de": "37227346a9f37453c5ee1c96a2b54bcca97f5cfb643232334e12280069a0bdb3",
+      "fr": "fafd24e783601532cb35bc0ccd5e359cc5de223bc52e29b0535f2721145a138b"
+    }
+  },
+  "ui:aroundWorldPointProtectedSpecies": {
+    "source": "bec1e9a0e059bf28cb6a5679160155fc7bddf6395fdcbffa15c5be98f055cabb",
+    "targets": {
+      "en": "8c06592f4b07178a5c94032c6ac55d1a39b951f2b8eef5cd3dc6248dd7fcb67d",
+      "es": "09c686ae069c7b4e4d3b7473f9e6f1763835a3263f23a786082a5587ff8cd9bc",
+      "de": "1b60c2227ff7324dc2db7597e1d1bad7dd45f14f1076ddc58a8b26efad5987da",
+      "fr": "1d57c711d631ca69cb775429be75f653af75a3a176fe421e15699a70c8591bab"
+    }
+  },
+  "ui:aroundWorldSpeciesOther": {
+    "source": "b27dc9e002e4c5201d01fa31a1a6d9be66534e98c837f5d12016a81adf115385",
+    "targets": {
+      "en": "bffbedcd07b64f9e0e4cc97bab3cdf0a8b8051626cae7ff13730499fd7af4e40",
+      "es": "025ae1472e769dec5a8886b884c375356188880c77b018db2a9e574f70ff51a4",
+      "de": "d36273be77b519192770b34df150c891d763bf94b69323e484d74edf692a9eb8",
+      "fr": "2a3abf0dbf4c85fe471e5d7dabc02db85d2d8c2924d608c9a6c7320f2facec08"
     }
   }
 }

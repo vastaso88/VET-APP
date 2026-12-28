@@ -7787,7 +7787,162 @@ class AppLocalizationsIt extends AppLocalizations {
       'Non siamo riusciti a registrare la tua accettazione. Riprova tra poco.';
 
   @override
-  String get aroundWorldTitle => 'Around the world';
+  String get aroundWorldTitle => 'Stai partendo?';
+
+  @override
+  String get aroundWorldToHint => 'Cerca o scegli dall\'elenco';
+
+  @override
+  String get aroundWorldFromResidence =>
+      'È la tua residenza. Puoi cambiarla per questo viaggio.';
+
+  @override
+  String get aroundWorldPickHint =>
+      'Scegli chi viene con te e dove vai: qui sotto trovi le indicazioni principali e i siti ufficiali.';
+
+  @override
+  String get aroundWorldWarning =>
+      'Queste indicazioni sono un riassunto e potrebbero non essere aggiornate: le regole cambiano, a volte da un giorno all\'altro. Prima di partire informati sui siti ufficiali indicati qui sotto: vale quello che dicono loro.';
+
+  @override
+  String aroundWorldThereTitle(String country) {
+    return 'Per arrivare: $country';
+  }
+
+  @override
+  String aroundWorldBackTitle(String country) {
+    return 'Per tornare: $country';
+  }
+
+  @override
+  String get aroundWorldSitesTitle => 'Siti ufficiali da controllare';
+
+  @override
+  String aroundWorldSiteChecked(String date) {
+    return 'Pagina aperta da noi il $date';
+  }
+
+  @override
+  String get aroundWorldSiteEu => 'Unione europea';
+
+  @override
+  String get aroundWorldSiteLeaving => 'per uscire dalla Gran Bretagna';
+
+  @override
+  String get aroundWorldSiteNorthernIreland =>
+      'per l\'Irlanda del Nord, che ha regole sue';
+
+  @override
+  String aroundWorldSiteRecentChange(String date) {
+    return 'Le regole di questo Paese sono cambiate il $date: la pagina potrebbe non dirlo ancora. Chiedi conferma all\'autorità.';
+  }
+
+  @override
+  String aroundWorldSiteNone(String country) {
+    return '$country: non abbiamo ancora un sito ufficiale controllato. Chiedi all\'autorità veterinaria o all\'ambasciata di quel Paese.';
+  }
+
+  @override
+  String aroundWorldRulesSource(String date) {
+    return 'Regolamenti dell\'Unione europea e GOV.UK (Open Government Licence v3.0), letti il $date e riassunti con parole nostre.';
+  }
+
+  @override
+  String get aroundWorldRulesTooOld =>
+      'Non abbiamo ricontrollato le indicazioni da troppo tempo e per ora non le mostriamo. Le regole ufficiali sono qui:';
+
+  @override
+  String get aroundWorldPointNationalRules =>
+      'Tra questi due Paesi valgono le loro regole nazionali, non quelle generali dell\'Unione europea: chiedile a tutti e due.';
+
+  @override
+  String get aroundWorldPointChip =>
+      'Microchip: va messo prima del vaccino antirabbico.';
+
+  @override
+  String get aroundWorldPointRabies =>
+      'Vaccino antirabbico valido. Dopo la prima vaccinazione, o se un richiamo è saltato, bisogna aspettare prima di partire: parlane presto con il veterinario.';
+
+  @override
+  String get aroundWorldPointPassport =>
+      'Passaporto europeo per animali da compagnia: lo rilascia un veterinario autorizzato e lo firmi tu.';
+
+  @override
+  String get aroundWorldPointCertificate =>
+      'Certificato sanitario per entrare nell\'Unione europea, compilato da un veterinario ufficiale o autorizzato. La pagina della Commissione europea indica le eccezioni.';
+
+  @override
+  String get aroundWorldPointEntry =>
+      'Si entra da un punto di ingresso per viaggiatori scelto dal Paese di arrivo, dove controllano i documenti: verifica qual è il tuo.';
+
+  @override
+  String aroundWorldPointAntibodyNeeded(String country) {
+    return 'Test degli anticorpi contro la rabbia: da $country serve, e va fatto mesi prima di partire.';
+  }
+
+  @override
+  String aroundWorldPointAntibodyListed(String country) {
+    return 'Test degli anticorpi contro la rabbia: $country è nell\'elenco dei Paesi per cui l\'Unione europea di norma non lo chiede, se l\'animale non è stato in Paesi fuori elenco. L\'elenco cambia: controllalo prima di partire.';
+  }
+
+  @override
+  String aroundWorldPointAntibodyUnclear(String country) {
+    return 'Test degli anticorpi contro la rabbia: per $country chiedi all\'autorità veterinaria se serve.';
+  }
+
+  @override
+  String get aroundWorldPointTapeworm =>
+      'Cane: trattamento contro la tenia fatto dal veterinario pochi giorni prima dell\'arrivo e scritto sul documento di viaggio.';
+
+  @override
+  String get aroundWorldPointPuppies =>
+      'Cuccioli troppo piccoli per il vaccino: possono entrare solo nei Paesi che lo permettono. Chiedi prima di partire.';
+
+  @override
+  String get aroundWorldPointManyAnimals =>
+      'Con molti animali insieme valgono regole più severe: controlla il numero massimo.';
+
+  @override
+  String aroundWorldPointCountryDecides(String country) {
+    return 'Le regole le decide il Paese di arrivo ($country): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia dal sito ufficiale.';
+  }
+
+  @override
+  String get aroundWorldPointGbRoute =>
+      'Tragitto approvato per gli animali: controlla che la tua nave, il tuo treno o il tuo volo lo sia.';
+
+  @override
+  String get aroundWorldPointGbDocument =>
+      'Documento di viaggio rilasciato dal veterinario: quale, dipende dal Paese da cui parti. Serve anche la dichiarazione che non vendi né cedi l\'animale.';
+
+  @override
+  String get aroundWorldPointGbBannedDogs =>
+      'Cane di una razza vietata in Gran Bretagna: non può entrare senza un certificato di esenzione già valido.';
+
+  @override
+  String get aroundWorldPointReturnPassport =>
+      'Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall\'Unione europea e ancora valido al rientro.';
+
+  @override
+  String aroundWorldPointReturnAntibodyNeeded(String country) {
+    return 'Test degli anticorpi contro la rabbia: per rientrare da $country serve. Fallo fare prima di uscire dall\'Unione europea, con largo anticipo, e fallo scrivere sul passaporto.';
+  }
+
+  @override
+  String aroundWorldPointReturnCountryDecides(String country) {
+    return 'Le regole le decide il Paese in cui torni ($country): controllale prima di partire, non al momento del rientro.';
+  }
+
+  @override
+  String get aroundWorldPointOtherSpecies =>
+      'Conigli, roditori, uccelli, rettili, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all\'autorità veterinaria del Paese di arrivo.';
+
+  @override
+  String get aroundWorldPointProtectedSpecies =>
+      'Specie protette, come molti pappagalli e tartarughe: per passare un confine possono servire permessi, anche solo per una vacanza.';
+
+  @override
+  String get aroundWorldSpeciesOther => 'Altro animale';
 
   @override
   String get aroundWorldNotice =>
@@ -7809,12 +7964,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aroundWorldCountryNone => 'Nessun paese trovato.';
 
   @override
-  String get aroundWorldMyPets => 'I tuoi animali';
-
-  @override
-  String get aroundWorldBySpecies => 'Oppure scegli una specie';
-
-  @override
   String get aroundWorldSpeciesDog => 'Cane';
 
   @override
@@ -7824,31 +7973,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aroundWorldSpeciesFerret => 'Furetto';
 
   @override
-  String get aroundWorldShow => 'Mostra le informazioni';
-
-  @override
-  String get aroundWorldPickAll =>
-      'Scegli da dove parti, dove vai e chi porti con te.';
-
-  @override
   String get aroundWorldSameCountry =>
       'Hai scelto lo stesso paese di partenza e di arrivo: scegli un\'altra destinazione.';
-
-  @override
-  String get aroundWorldLoadError =>
-      'Non riesco a caricare le schede. Controlla la connessione e riprova.';
-
-  @override
-  String get aroundWorldRetry => 'Riprova';
 
   @override
   String aroundWorldResultHeader(String species, String from, String to) {
     return '$species: da $from a $to';
   }
-
-  @override
-  String get aroundWorldNoCard =>
-      'Per questa combinazione non abbiamo ancora una scheda verificata. Non vuol dire che non ci siano regole: controlla con l\'autorità veterinaria del paese di destinazione e con il Servizio veterinario della tua ASL.';
 
   @override
   String aroundWorldOldCard(String date) {
@@ -7867,10 +7998,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questa sezione riguarda gli animali da compagnia che viaggiano con il loro proprietario, senza scopo commerciale. Se l\'animale non viaggia con te, se viene spostato per essere venduto, adottato o affidato, o se sono molti animali insieme, valgono regole diverse e più severe: rivolgiti al Servizio veterinario della tua ASL o all\'autorità veterinaria del paese di destinazione. Qui non possiamo darti indicazioni.';
 
   @override
-  String get aroundWorldOtherSpecies =>
-      'Per questo caso valgono regole diverse. Rivolgiti all\'autorità veterinaria competente: qui non possiamo darti indicazioni.';
-
-  @override
   String get aroundWorldTransport =>
       'Le regole delle compagnie di trasporto (aerei, navi, treni, autobus) e degli alloggi sono diverse da quelle ufficiali e cambiano spesso: non le riportiamo. Chiedi sempre alla compagnia prima di prenotare. Quokka non è un\'agenzia di viaggi e non vende né organizza viaggi.';
 
@@ -7887,7 +8014,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le regole ufficiali prevalgono su questo riassunto. Prima di partire controlla con il Servizio veterinario della tua ASL, con l\'autorità veterinaria del paese di destinazione e con la compagnia di trasporto.';
 
   @override
-  String get aroundWorldInfoTitle => 'Cosa fa e cosa non fa Around the world';
+  String get aroundWorldInfoTitle => 'Cosa fa e cosa non fa questa pagina';
 
   @override
   String get aroundWorldInfoBody =>

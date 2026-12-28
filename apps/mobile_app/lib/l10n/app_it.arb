@@ -2655,8 +2655,41 @@
   "didYouKnowSourceArticle": "Fonte: {authors} ({year}), «{title}», {journal}, {licence}, letta il {date}; testo riassunto e tradotto da Quokka (modificato).",
   "didYouKnowOpenSource": "Apri la fonte",
   "didYouKnowOpenLicence": "Leggi la licenza",
-  "@didYouKnowSource": { "placeholders": {"publisher": { "type": "String" }, "title": { "type": "String" }, "date": { "type": "String" }} },
-  "@didYouKnowSourceArticle": { "placeholders": {"authors": { "type": "String" }, "year": { "type": "String" }, "title": { "type": "String" }, "journal": { "type": "String" }, "date": { "type": "String" }, "licence": { "type": "String" }} },
+  "@didYouKnowSource": {
+    "placeholders": {
+      "publisher": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@didYouKnowSourceArticle": {
+    "placeholders": {
+      "authors": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "journal": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "licence": {
+        "type": "String"
+      }
+    }
+  },
   "activitiesTitle": "Attività",
   "activitiesNearbyTitle": "Vicino a me",
   "activitiesEventsTitle": "Eventi",
@@ -2809,8 +2842,12 @@
   "remindersNumberRange": "Scrivi un numero da {min} a {max}.",
   "@remindersNumberRange": {
     "placeholders": {
-      "min": {"type": "int"},
-      "max": {"type": "int"}
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "remindersCourseDuration": "Durata del ciclo",
@@ -4625,23 +4662,138 @@
   "consentGateBody": "Per usare Quokka serve accettare i Termini di Servizio e l'Informativa Privacy, nella versione attuale. Puoi leggerli prima di accettare.",
   "consentGateContinue": "Accetta e continua",
   "consentGateFailed": "Non siamo riusciti a registrare la tua accettazione. Riprova tra poco.",
-  "aroundWorldTitle": "Around the world",
+  "aroundWorldTitle": "Stai partendo?",
+  "aroundWorldToHint": "Cerca o scegli dall'elenco",
+  "aroundWorldFromResidence": "È la tua residenza. Puoi cambiarla per questo viaggio.",
+  "aroundWorldPickHint": "Scegli chi viene con te e dove vai: qui sotto trovi le indicazioni principali e i siti ufficiali.",
+  "aroundWorldWarning": "Queste indicazioni sono un riassunto e potrebbero non essere aggiornate: le regole cambiano, a volte da un giorno all'altro. Prima di partire informati sui siti ufficiali indicati qui sotto: vale quello che dicono loro.",
+  "aroundWorldThereTitle": "Per arrivare: {country}",
+  "@aroundWorldThereTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldBackTitle": "Per tornare: {country}",
+  "@aroundWorldBackTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSitesTitle": "Siti ufficiali da controllare",
+  "aroundWorldSiteChecked": "Pagina aperta da noi il {date}",
+  "@aroundWorldSiteChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteEu": "Unione europea",
+  "aroundWorldSiteLeaving": "per uscire dalla Gran Bretagna",
+  "aroundWorldSiteNorthernIreland": "per l'Irlanda del Nord, che ha regole sue",
+  "aroundWorldSiteRecentChange": "Le regole di questo Paese sono cambiate il {date}: la pagina potrebbe non dirlo ancora. Chiedi conferma all'autorità.",
+  "@aroundWorldSiteRecentChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteNone": "{country}: non abbiamo ancora un sito ufficiale controllato. Chiedi all'autorità veterinaria o all'ambasciata di quel Paese.",
+  "@aroundWorldSiteNone": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesSource": "Regolamenti dell'Unione europea e GOV.UK (Open Government Licence v3.0), letti il {date} e riassunti con parole nostre.",
+  "@aroundWorldRulesSource": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesTooOld": "Non abbiamo ricontrollato le indicazioni da troppo tempo e per ora non le mostriamo. Le regole ufficiali sono qui:",
+  "aroundWorldPointNationalRules": "Tra questi due Paesi valgono le loro regole nazionali, non quelle generali dell'Unione europea: chiedile a tutti e due.",
+  "aroundWorldPointChip": "Microchip: va messo prima del vaccino antirabbico.",
+  "aroundWorldPointRabies": "Vaccino antirabbico valido. Dopo la prima vaccinazione, o se un richiamo è saltato, bisogna aspettare prima di partire: parlane presto con il veterinario.",
+  "aroundWorldPointPassport": "Passaporto europeo per animali da compagnia: lo rilascia un veterinario autorizzato e lo firmi tu.",
+  "aroundWorldPointCertificate": "Certificato sanitario per entrare nell'Unione europea, compilato da un veterinario ufficiale o autorizzato. La pagina della Commissione europea indica le eccezioni.",
+  "aroundWorldPointEntry": "Si entra da un punto di ingresso per viaggiatori scelto dal Paese di arrivo, dove controllano i documenti: verifica qual è il tuo.",
+  "aroundWorldPointAntibodyNeeded": "Test degli anticorpi contro la rabbia: da {country} serve, e va fatto mesi prima di partire.",
+  "@aroundWorldPointAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyListed": "Test degli anticorpi contro la rabbia: {country} è nell'elenco dei Paesi per cui l'Unione europea di norma non lo chiede, se l'animale non è stato in Paesi fuori elenco. L'elenco cambia: controllalo prima di partire.",
+  "@aroundWorldPointAntibodyListed": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyUnclear": "Test degli anticorpi contro la rabbia: per {country} chiedi all'autorità veterinaria se serve.",
+  "@aroundWorldPointAntibodyUnclear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointTapeworm": "Cane: trattamento contro la tenia fatto dal veterinario pochi giorni prima dell'arrivo e scritto sul documento di viaggio.",
+  "aroundWorldPointPuppies": "Cuccioli troppo piccoli per il vaccino: possono entrare solo nei Paesi che lo permettono. Chiedi prima di partire.",
+  "aroundWorldPointManyAnimals": "Con molti animali insieme valgono regole più severe: controlla il numero massimo.",
+  "aroundWorldPointCountryDecides": "Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia dal sito ufficiale.",
+  "@aroundWorldPointCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointGbRoute": "Tragitto approvato per gli animali: controlla che la tua nave, il tuo treno o il tuo volo lo sia.",
+  "aroundWorldPointGbDocument": "Documento di viaggio rilasciato dal veterinario: quale, dipende dal Paese da cui parti. Serve anche la dichiarazione che non vendi né cedi l'animale.",
+  "aroundWorldPointGbBannedDogs": "Cane di una razza vietata in Gran Bretagna: non può entrare senza un certificato di esenzione già valido.",
+  "aroundWorldPointReturnPassport": "Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall'Unione europea e ancora valido al rientro.",
+  "aroundWorldPointReturnAntibodyNeeded": "Test degli anticorpi contro la rabbia: per rientrare da {country} serve. Fallo fare prima di uscire dall'Unione europea, con largo anticipo, e fallo scrivere sul passaporto.",
+  "@aroundWorldPointReturnAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointReturnCountryDecides": "Le regole le decide il Paese in cui torni ({country}): controllale prima di partire, non al momento del rientro.",
+  "@aroundWorldPointReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointOtherSpecies": "Conigli, roditori, uccelli, rettili, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all'autorità veterinaria del Paese di arrivo.",
+  "aroundWorldPointProtectedSpecies": "Specie protette, come molti pappagalli e tartarughe: per passare un confine possono servire permessi, anche solo per una vacanza.",
+  "aroundWorldSpeciesOther": "Altro animale",
   "aroundWorldNotice": "Informazioni generali sulle regole per viaggiare con il tuo animale. Le regole cambiano e ogni paese decide per sé: prima di partire controlla sempre con le autorità veterinarie del paese di partenza e di arrivo e con la compagnia di trasporto. Quokka non garantisce che siano complete o aggiornate e non incoraggia a spostare né a importare animali: valuta il viaggio con il tuo veterinario, pensando prima di tutto al benessere del tuo animale.",
   "aroundWorldFromLabel": "Da dove parti",
   "aroundWorldToLabel": "Dove vai",
   "aroundWorldWhoLabel": "Chi porti con te",
   "aroundWorldCountryHint": "Cerca un paese",
   "aroundWorldCountryNone": "Nessun paese trovato.",
-  "aroundWorldMyPets": "I tuoi animali",
-  "aroundWorldBySpecies": "Oppure scegli una specie",
   "aroundWorldSpeciesDog": "Cane",
   "aroundWorldSpeciesCat": "Gatto",
   "aroundWorldSpeciesFerret": "Furetto",
-  "aroundWorldShow": "Mostra le informazioni",
-  "aroundWorldPickAll": "Scegli da dove parti, dove vai e chi porti con te.",
   "aroundWorldSameCountry": "Hai scelto lo stesso paese di partenza e di arrivo: scegli un'altra destinazione.",
-  "aroundWorldLoadError": "Non riesco a caricare le schede. Controlla la connessione e riprova.",
-  "aroundWorldRetry": "Riprova",
   "aroundWorldResultHeader": "{species}: da {from} a {to}",
   "@aroundWorldResultHeader": {
     "placeholders": {
@@ -4656,7 +4808,6 @@
       }
     }
   },
-  "aroundWorldNoCard": "Per questa combinazione non abbiamo ancora una scheda verificata. Non vuol dire che non ci siano regole: controlla con l'autorità veterinaria del paese di destinazione e con il Servizio veterinario della tua ASL.",
   "aroundWorldOldCard": "Questa scheda è stata verificata il {date} e potrebbe essere cambiata. Controlla la fonte ufficiale prima di decidere qualunque cosa.",
   "@aroundWorldOldCard": {
     "placeholders": {
@@ -4668,12 +4819,11 @@
   "aroundWorldHiddenCard": "Questa scheda non è aggiornata e per ora non la mostriamo. Le regole ufficiali sono qui:",
   "aroundWorldOpenOfficial": "Apri la fonte ufficiale",
   "aroundWorldNotATrip": "Questa sezione riguarda gli animali da compagnia che viaggiano con il loro proprietario, senza scopo commerciale. Se l'animale non viaggia con te, se viene spostato per essere venduto, adottato o affidato, o se sono molti animali insieme, valgono regole diverse e più severe: rivolgiti al Servizio veterinario della tua ASL o all'autorità veterinaria del paese di destinazione. Qui non possiamo darti indicazioni.",
-  "aroundWorldOtherSpecies": "Per questo caso valgono regole diverse. Rivolgiti all'autorità veterinaria competente: qui non possiamo darti indicazioni.",
   "aroundWorldTransport": "Le regole delle compagnie di trasporto (aerei, navi, treni, autobus) e degli alloggi sono diverse da quelle ufficiali e cambiano spesso: non le riportiamo. Chiedi sempre alla compagnia prima di prenotare. Quokka non è un'agenzia di viaggi e non vende né organizza viaggi.",
   "aroundWorldLocalCustoms": "Usanze e consuetudini locali: qui non le copriamo. Per la conduzione degli animali (guinzaglio, museruola, razze vietate, locali pubblici) riportiamo solo le regole con una fonte ufficiale; per il resto informati presso le autorità o le strutture del luogo.",
   "aroundWorldTimes": "Questi passaggi hanno tempi precisi e alcuni richiedono settimane o mesi: fissali con il tuo veterinario con largo anticipo e controlla le date con l'autorità del paese di arrivo.",
   "aroundWorldFinal": "Le regole ufficiali prevalgono su questo riassunto. Prima di partire controlla con il Servizio veterinario della tua ASL, con l'autorità veterinaria del paese di destinazione e con la compagnia di trasporto.",
-  "aroundWorldInfoTitle": "Cosa fa e cosa non fa Around the world",
+  "aroundWorldInfoTitle": "Cosa fa e cosa non fa questa pagina",
   "aroundWorldInfoBody": "Riassume le regole ufficiali per viaggiare con cani, gatti e furetti, con la fonte e la data di verifica. Non è una consulenza veterinaria o legale, non sostituisce la ASL né le autorità del paese di destinazione e non garantisce di essere completo o aggiornato. Non indica farmaci né dosi e non copre usanze locali senza fonte ufficiale, compagnie di trasporto, vendita, adozione o più animali insieme. Non incoraggiamo a spostare né a importare animali.",
   "aroundWorldReportError": "Segnala un errore",
   "aroundWorldMailSubject": "Errore in una scheda di viaggio ({code})",

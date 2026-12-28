@@ -22,6 +22,7 @@ class IslandBand extends StatelessWidget {
     this.titleSize = 26,
     this.minHeight = 92,
     this.waveSecond = false,
+    this.wave = fullWave,
   });
 
   final Color color;
@@ -42,7 +43,10 @@ class IslandBand extends StatelessWidget {
   final bool waveSecond;
   final VoidCallback onTap;
 
-  static const wave = 26.0;
+  /// How high the wave at its foot is: lower when many bands share a screen.
+  final double wave;
+
+  static const fullWave = 26.0;
 
   @override
   Widget build(BuildContext context) {
@@ -62,10 +66,10 @@ class IslandBand extends StatelessWidget {
                 child: IslandWave(color: next, height: wave, second: waveSecond),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                     AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, wave + 2),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: minHeight - wave - AppSpacing.sm),
+                  constraints: BoxConstraints(minHeight: minHeight - wave - 2 - AppSpacing.sm),
                   child: Row(
                     children: [
                       Expanded(

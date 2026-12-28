@@ -322,8 +322,11 @@ class AppTheme {
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
         ),
+        // A FilterChip takes this style selected or not: the colour follows the state.
         labelStyle: caption.copyWith(
-          color: p.primary,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? p.onPrimary : p.primary,
+          ),
         ),
         // Selected chips fill with `selectedColor` (dark primary), so their
         // label and checkmark must be the light on-primary tone.

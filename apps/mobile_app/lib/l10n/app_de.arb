@@ -2807,8 +2807,12 @@
   "remindersNumberRange": "Geben Sie eine Zahl von {min} bis {max} ein.",
   "@remindersNumberRange": {
     "placeholders": {
-      "min": {"type": "int"},
-      "max": {"type": "int"}
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "remindersCourseDuration": "Dauer der Kur",
@@ -4512,23 +4516,138 @@
   "consentGateBody": "Um Quokka zu nutzen, müssen Sie die Nutzungsbedingungen und die Datenschutzerklärung in der aktuellen Fassung akzeptieren. Sie können sie vor der Zustimmung lesen.",
   "consentGateContinue": "Akzeptieren und fortfahren",
   "consentGateFailed": "Wir konnten Ihre Zustimmung nicht speichern. Bitte versuchen Sie es gleich noch einmal.",
-  "aroundWorldTitle": "Around the world",
+  "aroundWorldTitle": "Sie verreisen?",
+  "aroundWorldToHint": "Suchen oder aus der Liste wählen",
+  "aroundWorldFromResidence": "Das ist Ihr Wohnsitz. Sie können ihn für diese Reise ändern.",
+  "aroundWorldPickHint": "Wählen Sie, wer mitkommt und wohin Sie reisen: Hier unten erscheinen dann die wichtigsten Hinweise und die offiziellen Websites.",
+  "aroundWorldWarning": "Diese Hinweise sind eine Zusammenfassung und möglicherweise nicht aktuell: Regeln ändern sich, manchmal von einem Tag auf den anderen. Informieren Sie sich vor der Abreise auf den unten genannten offiziellen Websites: Es gilt, was dort steht.",
+  "aroundWorldThereTitle": "Hinreise: {country}",
+  "@aroundWorldThereTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldBackTitle": "Rückreise: {country}",
+  "@aroundWorldBackTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSitesTitle": "Offizielle Websites zum Nachprüfen",
+  "aroundWorldSiteChecked": "Von uns geöffnet am {date}",
+  "@aroundWorldSiteChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteEu": "Europäische Union",
+  "aroundWorldSiteLeaving": "für die Ausreise aus Großbritannien",
+  "aroundWorldSiteNorthernIreland": "für Nordirland, das eigene Regeln hat",
+  "aroundWorldSiteRecentChange": "Die Regeln dieses Landes haben sich am {date} geändert: Möglicherweise steht das noch nicht auf der Seite. Fragen Sie bei der Behörde nach.",
+  "@aroundWorldSiteRecentChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteNone": "{country}: Hier haben wir noch keine geprüfte offizielle Website. Fragen Sie die Veterinärbehörde oder die Botschaft dieses Landes.",
+  "@aroundWorldSiteNone": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesSource": "Verordnungen der Europäischen Union und GOV.UK (Open Government Licence v3.0), gelesen am {date} und in eigenen Worten zusammengefasst.",
+  "@aroundWorldRulesSource": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesTooOld": "Wir haben diese Hinweise zu lange nicht überprüft und zeigen sie vorerst nicht an. Die offiziellen Regeln finden Sie hier:",
+  "aroundWorldPointNationalRules": "Zwischen diesen beiden Ländern gelten deren nationale Regeln, nicht die allgemeinen der Europäischen Union: Fragen Sie in beiden nach.",
+  "aroundWorldPointChip": "Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden.",
+  "aroundWorldPointRabies": "Gültige Tollwutimpfung. Nach der ersten Impfung oder bei einer versäumten Auffrischung gilt eine Wartezeit vor der Reise: Sprechen Sie frühzeitig mit Ihrem Tierarzt.",
+  "aroundWorldPointPassport": "EU-Heimtierausweis: Ein ermächtigter Tierarzt stellt ihn aus, Sie unterschreiben ihn.",
+  "aroundWorldPointCertificate": "Gesundheitsbescheinigung für die Einreise in die Europäische Union, ausgefüllt von einem amtlichen oder ermächtigten Tierarzt. Die Ausnahmen stehen auf der Seite der Europäischen Kommission.",
+  "aroundWorldPointEntry": "Die Einreise erfolgt über einen vom Zielland benannten Einreiseort für Reisende, an dem die Dokumente geprüft werden: Klären Sie, welcher für Sie gilt.",
+  "aroundWorldPointAntibodyNeeded": "Test auf Tollwut-Antikörper: Bei der Einreise aus diesem Land ({country}) ist er nötig und muss Monate vor der Reise erfolgen.",
+  "@aroundWorldPointAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyListed": "Test auf Tollwut-Antikörper: {country} steht auf der Liste der Länder, für die die Europäische Union ihn in der Regel nicht verlangt, sofern das Tier nicht in Ländern außerhalb der Liste war. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.",
+  "@aroundWorldPointAntibodyListed": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyUnclear": "Test auf Tollwut-Antikörper: Fragen Sie für dieses Land ({country}) bei der Veterinärbehörde nach, ob er nötig ist.",
+  "@aroundWorldPointAntibodyUnclear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointTapeworm": "Hund: Bandwurmbehandlung durch den Tierarzt wenige Tage vor der Ankunft, eingetragen im Reisedokument.",
+  "aroundWorldPointPuppies": "Jungtiere, die für die Impfung zu jung sind: Sie dürfen nur in Länder einreisen, die das erlauben. Fragen Sie vor der Abreise nach.",
+  "aroundWorldPointManyAnimals": "Für viele Tiere zusammen gelten strengere Regeln: Prüfen Sie die Höchstzahl.",
+  "aroundWorldPointCountryDecides": "Die Regeln legt das Zielland ({country}) fest: Es kann eine Bescheinigung, eine Einfuhrgenehmigung, Untersuchungen oder Quarantäne verlangen. Manche Schritte können Monate dauern: Beginnen Sie mit der offiziellen Website.",
+  "@aroundWorldPointCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointGbRoute": "Für Tiere zugelassene Strecke: Prüfen Sie, ob Ihre Fähre, Ihr Zug oder Ihr Flug dazugehört.",
+  "aroundWorldPointGbDocument": "Vom Tierarzt ausgestelltes Reisedokument: Welches, hängt vom Abreiseland ab. Außerdem brauchen Sie die Erklärung, dass Sie das Tier weder verkaufen noch abgeben.",
+  "aroundWorldPointGbBannedDogs": "Hund einer in Großbritannien verbotenen Rasse: Ohne bereits gültige Ausnahmebescheinigung darf er nicht einreisen.",
+  "aroundWorldPointReturnPassport": "EU-Heimtierausweis mit einer Tollwutimpfung, die vor der Ausreise aus der Europäischen Union erfolgt und bei der Rückkehr noch gültig ist.",
+  "aroundWorldPointReturnAntibodyNeeded": "Test auf Tollwut-Antikörper: Für die Rückkehr aus diesem Land ({country}) ist er nötig. Lassen Sie ihn frühzeitig vor der Ausreise aus der Europäischen Union machen und in den Heimtierausweis eintragen.",
+  "@aroundWorldPointReturnAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointReturnCountryDecides": "Die Regeln legt das Land fest, in das Sie zurückkehren ({country}): Prüfen Sie sie vor der Abreise, nicht erst bei der Rückkehr.",
+  "@aroundWorldPointReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointOtherSpecies": "Kaninchen, Nagetiere, Vögel, Reptilien, Fische: Es gelten andere Regeln, die oft jedes Land selbst festlegt. Fragen Sie die Veterinärbehörde des Ziellandes.",
+  "aroundWorldPointProtectedSpecies": "Geschützte Arten wie viele Papageien und Schildkröten: Für einen Grenzübertritt können Genehmigungen nötig sein, auch nur für einen Urlaub.",
+  "aroundWorldSpeciesOther": "Anderes Tier",
   "aroundWorldNotice": "Allgemeine Informationen zu den Regeln für Reisen mit Ihrem Tier. Die Regeln ändern sich und jedes Land entscheidet selbst: Prüfen Sie vor der Abreise immer bei den Veterinärbehörden des Herkunfts- und des Ziellandes und beim Transportunternehmen. Quokka übernimmt keine Gewähr für Vollständigkeit oder Aktualität und ermutigt weder dazu, Tiere zu verbringen noch sie einzuführen: Besprechen Sie die Reise mit Ihrer Tierärztin oder Ihrem Tierarzt und denken Sie zuallererst an das Wohl Ihres Tieres.",
   "aroundWorldFromLabel": "Wo Sie abreisen",
   "aroundWorldToLabel": "Wohin Sie reisen",
   "aroundWorldWhoLabel": "Wen Sie mitnehmen",
   "aroundWorldCountryHint": "Land suchen",
   "aroundWorldCountryNone": "Kein Land gefunden.",
-  "aroundWorldMyPets": "Ihre Tiere",
-  "aroundWorldBySpecies": "Oder wählen Sie eine Tierart",
   "aroundWorldSpeciesDog": "Hund",
   "aroundWorldSpeciesCat": "Katze",
   "aroundWorldSpeciesFerret": "Frettchen",
-  "aroundWorldShow": "Informationen anzeigen",
-  "aroundWorldPickAll": "Wählen Sie, wo Sie abreisen, wohin Sie reisen und wen Sie mitnehmen.",
   "aroundWorldSameCountry": "Sie haben dasselbe Land für Abreise und Ankunft gewählt: Wählen Sie ein anderes Ziel.",
-  "aroundWorldLoadError": "Die Merkblätter konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-  "aroundWorldRetry": "Erneut versuchen",
   "aroundWorldResultHeader": "{species}: von {from} nach {to}",
   "@aroundWorldResultHeader": {
     "placeholders": {
@@ -4543,7 +4662,6 @@
       }
     }
   },
-  "aroundWorldNoCard": "Für diese Kombination haben wir noch kein geprüftes Merkblatt. Das heißt nicht, dass es keine Regeln gibt: Fragen Sie bei der Veterinärbehörde des Ziellandes und beim amtlichen Veterinärdienst Ihres Landes nach (in Italien bei der ASL).",
   "aroundWorldOldCard": "Dieses Merkblatt wurde am {date} geprüft und könnte sich geändert haben. Prüfen Sie die offizielle Quelle, bevor Sie etwas entscheiden.",
   "@aroundWorldOldCard": {
     "placeholders": {
@@ -4555,12 +4673,11 @@
   "aroundWorldHiddenCard": "Dieses Merkblatt ist nicht mehr aktuell und wird vorerst nicht angezeigt. Die offiziellen Regeln finden Sie hier:",
   "aroundWorldOpenOfficial": "Offizielle Quelle öffnen",
   "aroundWorldNotATrip": "Dieser Bereich betrifft Heimtiere, die ohne gewerblichen Zweck mit ihrem Besitzer reisen. Reist das Tier nicht mit Ihnen, wird es zum Verkauf, zur Adoption oder zur Weitergabe an eine andere Person verbracht oder reisen viele Tiere zusammen, gelten andere, strengere Regeln: Wenden Sie sich an den amtlichen Veterinärdienst Ihres Landes (in Italien die ASL) oder an die Veterinärbehörde des Ziellandes. Hier können wir Ihnen keine Hinweise geben.",
-  "aroundWorldOtherSpecies": "In diesem Fall gelten andere Regeln. Wenden Sie sich an die zuständige Veterinärbehörde: Hier können wir Ihnen keine Hinweise geben.",
   "aroundWorldTransport": "Die Regeln von Transportunternehmen (Flugzeuge, Schiffe, Züge, Busse) und Unterkünften unterscheiden sich von den offiziellen und ändern sich oft: Wir geben sie nicht wieder. Fragen Sie vor dem Buchen immer beim Unternehmen nach. Quokka ist kein Reisebüro und verkauft oder organisiert keine Reisen.",
   "aroundWorldLocalCustoms": "Örtliche Bräuche und Gewohnheiten: Diese behandeln wir hier nicht. Zum Führen von Tieren (Leine, Maulkorb, verbotene Rassen, öffentliche Orte) geben wir nur Regeln mit offizieller Quelle wieder; für alles andere informieren Sie sich bei den Behörden oder Einrichtungen vor Ort.",
   "aroundWorldTimes": "Diese Schritte haben genaue Fristen und manche dauern Wochen oder Monate: Planen Sie sie frühzeitig mit Ihrem Tierarzt und prüfen Sie die Daten bei der Behörde des Ziellandes.",
   "aroundWorldFinal": "Die offiziellen Regeln haben Vorrang vor dieser Zusammenfassung. Prüfen Sie vor der Abreise beim amtlichen Veterinärdienst Ihres Landes (in Italien die ASL), bei der Veterinärbehörde des Ziellandes und beim Transportunternehmen.",
-  "aroundWorldInfoTitle": "Was Around the world leistet und was nicht",
+  "aroundWorldInfoTitle": "Was diese Seite leistet und was nicht",
   "aroundWorldInfoBody": "Es fasst die offiziellen Regeln für Reisen mit Hunden, Katzen und Frettchen zusammen, mit Quelle und Prüfdatum. Es ist keine tierärztliche oder rechtliche Beratung, ersetzt weder den amtlichen Veterinärdienst noch die Behörden des Ziellandes und garantiert nicht, vollständig oder aktuell zu sein. Es nennt keine Arzneimittel oder Dosierungen und deckt weder örtliche Bräuche ohne offizielle Quelle noch Transportunternehmen, Verkauf, Adoption oder mehrere gemeinsam reisende Tiere ab. Wir ermutigen weder dazu, Tiere zu verbringen noch sie einzuführen.",
   "aroundWorldReportError": "Fehler melden",
   "aroundWorldMailSubject": "Fehler in einem Reisemerkblatt ({code})",

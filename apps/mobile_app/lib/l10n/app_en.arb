@@ -2807,8 +2807,12 @@
   "remindersNumberRange": "Enter a number from {min} to {max}.",
   "@remindersNumberRange": {
     "placeholders": {
-      "min": {"type": "int"},
-      "max": {"type": "int"}
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "remindersCourseDuration": "Course duration",
@@ -4512,23 +4516,138 @@
   "consentGateBody": "To use Quokka you need to accept the Terms of service and the Privacy policy in their current version. You can read them before accepting.",
   "consentGateContinue": "Accept and continue",
   "consentGateFailed": "We couldn't record your acceptance. Please try again in a moment.",
-  "aroundWorldTitle": "Around the world",
+  "aroundWorldTitle": "Going away?",
+  "aroundWorldToHint": "Search or pick from the list",
+  "aroundWorldFromResidence": "This is where you live. You can change it for this trip.",
+  "aroundWorldPickHint": "Choose who is coming and where you are going: the main points and the official websites appear here below.",
+  "aroundWorldWarning": "These points are a summary and may not be up to date: rules change, sometimes overnight. Before you leave, read the official websites listed below: what they say is what counts.",
+  "aroundWorldThereTitle": "To get there: {country}",
+  "@aroundWorldThereTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldBackTitle": "To come back: {country}",
+  "@aroundWorldBackTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSitesTitle": "Official websites to check",
+  "aroundWorldSiteChecked": "Page opened by us on {date}",
+  "@aroundWorldSiteChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteEu": "European Union",
+  "aroundWorldSiteLeaving": "for leaving Great Britain",
+  "aroundWorldSiteNorthernIreland": "for Northern Ireland, which has its own rules",
+  "aroundWorldSiteRecentChange": "This country's rules changed on {date}: the page may not say so yet. Ask the authority to confirm.",
+  "@aroundWorldSiteRecentChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteNone": "{country}: we do not have a checked official website yet. Ask that country's veterinary authority or embassy.",
+  "@aroundWorldSiteNone": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesSource": "European Union regulations and GOV.UK (Open Government Licence v3.0), read on {date} and summarised in our own words.",
+  "@aroundWorldRulesSource": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldRulesTooOld": "We have not rechecked these points for too long, so we are not showing them for now. The official rules are here:",
+  "aroundWorldPointNationalRules": "Between these two countries their own national rules apply, not the general European Union ones: ask both of them.",
+  "aroundWorldPointChip": "Microchip: it must be fitted before the rabies vaccination.",
+  "aroundWorldPointRabies": "Valid rabies vaccination. After the first one, or if a booster was missed, there is a waiting time before you can travel: talk to your vet early.",
+  "aroundWorldPointPassport": "European pet passport: an authorised vet issues it and you sign it.",
+  "aroundWorldPointCertificate": "Health certificate for entering the European Union, completed by an official or authorised vet. The European Commission page lists the exceptions.",
+  "aroundWorldPointEntry": "You enter through a travellers' entry point chosen by the destination country, where documents are checked: find out which one is yours.",
+  "aroundWorldPointAntibodyNeeded": "Rabies antibody test: it is required from {country}, and must be done months before you leave.",
+  "@aroundWorldPointAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyListed": "Rabies antibody test: {country} is on the list of countries for which the European Union does not normally ask for it, provided your pet has not been in countries off the list. The list changes: check it before you leave.",
+  "@aroundWorldPointAntibodyListed": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointAntibodyUnclear": "Rabies antibody test: for {country}, ask the veterinary authority whether it is required.",
+  "@aroundWorldPointAntibodyUnclear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointTapeworm": "Dog: tapeworm treatment given by the vet a few days before arrival and recorded in the travel document.",
+  "aroundWorldPointPuppies": "Puppies and kittens too young for the vaccine: they may only enter countries that allow it. Ask before you leave.",
+  "aroundWorldPointManyAnimals": "Stricter rules apply to many animals together: check the maximum number.",
+  "aroundWorldPointCountryDecides": "The destination country ({country}) sets the rules: it may ask for a certificate, an import permit, tests or quarantine. Some steps can take months: start from the official website.",
+  "@aroundWorldPointCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointGbRoute": "Route approved for pets: check that your ferry, train or flight is one.",
+  "aroundWorldPointGbDocument": "Travel document issued by the vet: which one depends on the country you are leaving from. You also need to declare that you are not selling or giving away your pet.",
+  "aroundWorldPointGbBannedDogs": "Dog of a breed banned in Great Britain: it cannot enter without an exemption certificate that is already valid.",
+  "aroundWorldPointReturnPassport": "European pet passport, with a rabies vaccination done before leaving the European Union and still valid on your return.",
+  "aroundWorldPointReturnAntibodyNeeded": "Rabies antibody test: you need it to come back from {country}. Have it done before leaving the European Union, well in advance, and recorded in the passport.",
+  "@aroundWorldPointReturnAntibodyNeeded": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointReturnCountryDecides": "The country you return to ({country}) sets the rules: check them before you leave, not when it is time to come back.",
+  "@aroundWorldPointReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointOtherSpecies": "Rabbits, rodents, birds, reptiles, fish: the rules are different and often set by each country. Ask the veterinary authority of the destination country.",
+  "aroundWorldPointProtectedSpecies": "Protected species, such as many parrots and tortoises: crossing a border may require permits, even just for a holiday.",
+  "aroundWorldSpeciesOther": "Another animal",
   "aroundWorldNotice": "General information on the rules for traveling with your pet. Rules change and every country decides for itself: before you leave, always check with the veterinary authorities of the country you leave from and the one you go to, and with the transport company. Quokka does not guarantee that the information is complete or up to date and does not encourage moving or importing animals: assess the trip with your vet, thinking first of all of your pet's well-being.",
   "aroundWorldFromLabel": "Where you are leaving from",
   "aroundWorldToLabel": "Where you are going",
   "aroundWorldWhoLabel": "Who you are taking with you",
   "aroundWorldCountryHint": "Search for a country",
   "aroundWorldCountryNone": "No country found.",
-  "aroundWorldMyPets": "Your pets",
-  "aroundWorldBySpecies": "Or choose a species",
   "aroundWorldSpeciesDog": "Dog",
   "aroundWorldSpeciesCat": "Cat",
   "aroundWorldSpeciesFerret": "Ferret",
-  "aroundWorldShow": "Show the information",
-  "aroundWorldPickAll": "Choose where you leave from, where you are going and who you are taking with you.",
   "aroundWorldSameCountry": "You chose the same country to leave from and to go to: choose another destination.",
-  "aroundWorldLoadError": "I can't load the cards. Check your connection and try again.",
-  "aroundWorldRetry": "Try again",
   "aroundWorldResultHeader": "{species}: from {from} to {to}",
   "@aroundWorldResultHeader": {
     "placeholders": {
@@ -4543,7 +4662,6 @@
       }
     }
   },
-  "aroundWorldNoCard": "We do not have a verified card for this combination yet. That does not mean there are no rules: check with the veterinary authority of the destination country and with the official veterinary service of your country (in Italy, your ASL).",
   "aroundWorldOldCard": "This card was verified on {date} and may have changed. Check the official source before deciding anything.",
   "@aroundWorldOldCard": {
     "placeholders": {
@@ -4555,12 +4673,11 @@
   "aroundWorldHiddenCard": "This card is out of date and we are not showing it for now. The official rules are here:",
   "aroundWorldOpenOfficial": "Open the official source",
   "aroundWorldNotATrip": "This section is about pets traveling with their owner, with no commercial purpose. If the animal is not traveling with you, is being moved to be sold, adopted or entrusted to someone, or if many animals travel together, different and stricter rules apply: contact the official veterinary service of your country (in Italy, your ASL) or the veterinary authority of the destination country. We cannot give you any guidance here.",
-  "aroundWorldOtherSpecies": "Different rules apply in this case. Contact the competent veterinary authority: we cannot give you any guidance here.",
   "aroundWorldTransport": "The rules of transport companies (planes, ships, trains, buses) and of accommodation are different from the official ones and change often: we do not report them. Always ask the company before booking. Quokka is not a travel agency and does not sell or organize trips.",
   "aroundWorldLocalCustoms": "Local customs and habits: we do not cover them here. For how animals must be handled (leash, muzzle, banned breeds, public places) we report only rules with an official source; for anything else, ask the authorities or businesses on the spot.",
   "aroundWorldTimes": "These steps have precise timings and some take weeks or months: arrange them with your vet well in advance and check the dates with the authority of the country you are going to.",
   "aroundWorldFinal": "Official rules prevail over this summary. Before you leave, check with the official veterinary service of your country (in Italy, your ASL), with the veterinary authority of the destination country and with the transport company.",
-  "aroundWorldInfoTitle": "What Around the world does and does not do",
+  "aroundWorldInfoTitle": "What this page does and does not do",
   "aroundWorldInfoBody": "It summarizes the official rules for traveling with dogs, cats and ferrets, with the source and the date of verification. It is not veterinary or legal advice, it does not replace your official veterinary service or the authorities of the destination country, and it does not guarantee to be complete or up to date. It does not name medicines or doses and does not cover local customs without an official source, transport companies, sale, adoption or several animals traveling together. We do not encourage moving or importing animals.",
   "aroundWorldReportError": "Report an error",
   "aroundWorldMailSubject": "Error in a travel card ({code})",

@@ -7737,7 +7737,162 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t record your acceptance. Please try again in a moment.';
 
   @override
-  String get aroundWorldTitle => 'Around the world';
+  String get aroundWorldTitle => 'Going away?';
+
+  @override
+  String get aroundWorldToHint => 'Search or pick from the list';
+
+  @override
+  String get aroundWorldFromResidence =>
+      'This is where you live. You can change it for this trip.';
+
+  @override
+  String get aroundWorldPickHint =>
+      'Choose who is coming and where you are going: the main points and the official websites appear here below.';
+
+  @override
+  String get aroundWorldWarning =>
+      'These points are a summary and may not be up to date: rules change, sometimes overnight. Before you leave, read the official websites listed below: what they say is what counts.';
+
+  @override
+  String aroundWorldThereTitle(String country) {
+    return 'To get there: $country';
+  }
+
+  @override
+  String aroundWorldBackTitle(String country) {
+    return 'To come back: $country';
+  }
+
+  @override
+  String get aroundWorldSitesTitle => 'Official websites to check';
+
+  @override
+  String aroundWorldSiteChecked(String date) {
+    return 'Page opened by us on $date';
+  }
+
+  @override
+  String get aroundWorldSiteEu => 'European Union';
+
+  @override
+  String get aroundWorldSiteLeaving => 'for leaving Great Britain';
+
+  @override
+  String get aroundWorldSiteNorthernIreland =>
+      'for Northern Ireland, which has its own rules';
+
+  @override
+  String aroundWorldSiteRecentChange(String date) {
+    return 'This country\'s rules changed on $date: the page may not say so yet. Ask the authority to confirm.';
+  }
+
+  @override
+  String aroundWorldSiteNone(String country) {
+    return '$country: we do not have a checked official website yet. Ask that country\'s veterinary authority or embassy.';
+  }
+
+  @override
+  String aroundWorldRulesSource(String date) {
+    return 'European Union regulations and GOV.UK (Open Government Licence v3.0), read on $date and summarised in our own words.';
+  }
+
+  @override
+  String get aroundWorldRulesTooOld =>
+      'We have not rechecked these points for too long, so we are not showing them for now. The official rules are here:';
+
+  @override
+  String get aroundWorldPointNationalRules =>
+      'Between these two countries their own national rules apply, not the general European Union ones: ask both of them.';
+
+  @override
+  String get aroundWorldPointChip =>
+      'Microchip: it must be fitted before the rabies vaccination.';
+
+  @override
+  String get aroundWorldPointRabies =>
+      'Valid rabies vaccination. After the first one, or if a booster was missed, there is a waiting time before you can travel: talk to your vet early.';
+
+  @override
+  String get aroundWorldPointPassport =>
+      'European pet passport: an authorised vet issues it and you sign it.';
+
+  @override
+  String get aroundWorldPointCertificate =>
+      'Health certificate for entering the European Union, completed by an official or authorised vet. The European Commission page lists the exceptions.';
+
+  @override
+  String get aroundWorldPointEntry =>
+      'You enter through a travellers\' entry point chosen by the destination country, where documents are checked: find out which one is yours.';
+
+  @override
+  String aroundWorldPointAntibodyNeeded(String country) {
+    return 'Rabies antibody test: it is required from $country, and must be done months before you leave.';
+  }
+
+  @override
+  String aroundWorldPointAntibodyListed(String country) {
+    return 'Rabies antibody test: $country is on the list of countries for which the European Union does not normally ask for it, provided your pet has not been in countries off the list. The list changes: check it before you leave.';
+  }
+
+  @override
+  String aroundWorldPointAntibodyUnclear(String country) {
+    return 'Rabies antibody test: for $country, ask the veterinary authority whether it is required.';
+  }
+
+  @override
+  String get aroundWorldPointTapeworm =>
+      'Dog: tapeworm treatment given by the vet a few days before arrival and recorded in the travel document.';
+
+  @override
+  String get aroundWorldPointPuppies =>
+      'Puppies and kittens too young for the vaccine: they may only enter countries that allow it. Ask before you leave.';
+
+  @override
+  String get aroundWorldPointManyAnimals =>
+      'Stricter rules apply to many animals together: check the maximum number.';
+
+  @override
+  String aroundWorldPointCountryDecides(String country) {
+    return 'The destination country ($country) sets the rules: it may ask for a certificate, an import permit, tests or quarantine. Some steps can take months: start from the official website.';
+  }
+
+  @override
+  String get aroundWorldPointGbRoute =>
+      'Route approved for pets: check that your ferry, train or flight is one.';
+
+  @override
+  String get aroundWorldPointGbDocument =>
+      'Travel document issued by the vet: which one depends on the country you are leaving from. You also need to declare that you are not selling or giving away your pet.';
+
+  @override
+  String get aroundWorldPointGbBannedDogs =>
+      'Dog of a breed banned in Great Britain: it cannot enter without an exemption certificate that is already valid.';
+
+  @override
+  String get aroundWorldPointReturnPassport =>
+      'European pet passport, with a rabies vaccination done before leaving the European Union and still valid on your return.';
+
+  @override
+  String aroundWorldPointReturnAntibodyNeeded(String country) {
+    return 'Rabies antibody test: you need it to come back from $country. Have it done before leaving the European Union, well in advance, and recorded in the passport.';
+  }
+
+  @override
+  String aroundWorldPointReturnCountryDecides(String country) {
+    return 'The country you return to ($country) sets the rules: check them before you leave, not when it is time to come back.';
+  }
+
+  @override
+  String get aroundWorldPointOtherSpecies =>
+      'Rabbits, rodents, birds, reptiles, fish: the rules are different and often set by each country. Ask the veterinary authority of the destination country.';
+
+  @override
+  String get aroundWorldPointProtectedSpecies =>
+      'Protected species, such as many parrots and tortoises: crossing a border may require permits, even just for a holiday.';
+
+  @override
+  String get aroundWorldSpeciesOther => 'Another animal';
 
   @override
   String get aroundWorldNotice =>
@@ -7759,12 +7914,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aroundWorldCountryNone => 'No country found.';
 
   @override
-  String get aroundWorldMyPets => 'Your pets';
-
-  @override
-  String get aroundWorldBySpecies => 'Or choose a species';
-
-  @override
   String get aroundWorldSpeciesDog => 'Dog';
 
   @override
@@ -7774,31 +7923,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aroundWorldSpeciesFerret => 'Ferret';
 
   @override
-  String get aroundWorldShow => 'Show the information';
-
-  @override
-  String get aroundWorldPickAll =>
-      'Choose where you leave from, where you are going and who you are taking with you.';
-
-  @override
   String get aroundWorldSameCountry =>
       'You chose the same country to leave from and to go to: choose another destination.';
-
-  @override
-  String get aroundWorldLoadError =>
-      'I can\'t load the cards. Check your connection and try again.';
-
-  @override
-  String get aroundWorldRetry => 'Try again';
 
   @override
   String aroundWorldResultHeader(String species, String from, String to) {
     return '$species: from $from to $to';
   }
-
-  @override
-  String get aroundWorldNoCard =>
-      'We do not have a verified card for this combination yet. That does not mean there are no rules: check with the veterinary authority of the destination country and with the official veterinary service of your country (in Italy, your ASL).';
 
   @override
   String aroundWorldOldCard(String date) {
@@ -7817,10 +7948,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This section is about pets traveling with their owner, with no commercial purpose. If the animal is not traveling with you, is being moved to be sold, adopted or entrusted to someone, or if many animals travel together, different and stricter rules apply: contact the official veterinary service of your country (in Italy, your ASL) or the veterinary authority of the destination country. We cannot give you any guidance here.';
 
   @override
-  String get aroundWorldOtherSpecies =>
-      'Different rules apply in this case. Contact the competent veterinary authority: we cannot give you any guidance here.';
-
-  @override
   String get aroundWorldTransport =>
       'The rules of transport companies (planes, ships, trains, buses) and of accommodation are different from the official ones and change often: we do not report them. Always ask the company before booking. Quokka is not a travel agency and does not sell or organize trips.';
 
@@ -7837,8 +7964,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Official rules prevail over this summary. Before you leave, check with the official veterinary service of your country (in Italy, your ASL), with the veterinary authority of the destination country and with the transport company.';
 
   @override
-  String get aroundWorldInfoTitle =>
-      'What Around the world does and does not do';
+  String get aroundWorldInfoTitle => 'What this page does and does not do';
 
   @override
   String get aroundWorldInfoBody =>

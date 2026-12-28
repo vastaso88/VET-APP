@@ -199,7 +199,7 @@ class _PetsListContent extends StatelessWidget {
             child: _empty(context),
           )
         else ...[
-          if (showsFilter) IslandWave(color: band(0), height: IslandBand.wave),
+          if (showsFilter) IslandWave(color: band(0), height: IslandBand.fullWave),
           for (final (index, pet) in pets.indexed)
             IslandBand(
               key: ValueKey('pets-band-${pet.id}'),

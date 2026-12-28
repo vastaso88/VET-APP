@@ -7808,7 +7808,162 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wir konnten Ihre Zustimmung nicht speichern. Bitte versuchen Sie es gleich noch einmal.';
 
   @override
-  String get aroundWorldTitle => 'Around the world';
+  String get aroundWorldTitle => 'Sie verreisen?';
+
+  @override
+  String get aroundWorldToHint => 'Suchen oder aus der Liste wählen';
+
+  @override
+  String get aroundWorldFromResidence =>
+      'Das ist Ihr Wohnsitz. Sie können ihn für diese Reise ändern.';
+
+  @override
+  String get aroundWorldPickHint =>
+      'Wählen Sie, wer mitkommt und wohin Sie reisen: Hier unten erscheinen dann die wichtigsten Hinweise und die offiziellen Websites.';
+
+  @override
+  String get aroundWorldWarning =>
+      'Diese Hinweise sind eine Zusammenfassung und möglicherweise nicht aktuell: Regeln ändern sich, manchmal von einem Tag auf den anderen. Informieren Sie sich vor der Abreise auf den unten genannten offiziellen Websites: Es gilt, was dort steht.';
+
+  @override
+  String aroundWorldThereTitle(String country) {
+    return 'Hinreise: $country';
+  }
+
+  @override
+  String aroundWorldBackTitle(String country) {
+    return 'Rückreise: $country';
+  }
+
+  @override
+  String get aroundWorldSitesTitle => 'Offizielle Websites zum Nachprüfen';
+
+  @override
+  String aroundWorldSiteChecked(String date) {
+    return 'Von uns geöffnet am $date';
+  }
+
+  @override
+  String get aroundWorldSiteEu => 'Europäische Union';
+
+  @override
+  String get aroundWorldSiteLeaving => 'für die Ausreise aus Großbritannien';
+
+  @override
+  String get aroundWorldSiteNorthernIreland =>
+      'für Nordirland, das eigene Regeln hat';
+
+  @override
+  String aroundWorldSiteRecentChange(String date) {
+    return 'Die Regeln dieses Landes haben sich am $date geändert: Möglicherweise steht das noch nicht auf der Seite. Fragen Sie bei der Behörde nach.';
+  }
+
+  @override
+  String aroundWorldSiteNone(String country) {
+    return '$country: Hier haben wir noch keine geprüfte offizielle Website. Fragen Sie die Veterinärbehörde oder die Botschaft dieses Landes.';
+  }
+
+  @override
+  String aroundWorldRulesSource(String date) {
+    return 'Verordnungen der Europäischen Union und GOV.UK (Open Government Licence v3.0), gelesen am $date und in eigenen Worten zusammengefasst.';
+  }
+
+  @override
+  String get aroundWorldRulesTooOld =>
+      'Wir haben diese Hinweise zu lange nicht überprüft und zeigen sie vorerst nicht an. Die offiziellen Regeln finden Sie hier:';
+
+  @override
+  String get aroundWorldPointNationalRules =>
+      'Zwischen diesen beiden Ländern gelten deren nationale Regeln, nicht die allgemeinen der Europäischen Union: Fragen Sie in beiden nach.';
+
+  @override
+  String get aroundWorldPointChip =>
+      'Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden.';
+
+  @override
+  String get aroundWorldPointRabies =>
+      'Gültige Tollwutimpfung. Nach der ersten Impfung oder bei einer versäumten Auffrischung gilt eine Wartezeit vor der Reise: Sprechen Sie frühzeitig mit Ihrem Tierarzt.';
+
+  @override
+  String get aroundWorldPointPassport =>
+      'EU-Heimtierausweis: Ein ermächtigter Tierarzt stellt ihn aus, Sie unterschreiben ihn.';
+
+  @override
+  String get aroundWorldPointCertificate =>
+      'Gesundheitsbescheinigung für die Einreise in die Europäische Union, ausgefüllt von einem amtlichen oder ermächtigten Tierarzt. Die Ausnahmen stehen auf der Seite der Europäischen Kommission.';
+
+  @override
+  String get aroundWorldPointEntry =>
+      'Die Einreise erfolgt über einen vom Zielland benannten Einreiseort für Reisende, an dem die Dokumente geprüft werden: Klären Sie, welcher für Sie gilt.';
+
+  @override
+  String aroundWorldPointAntibodyNeeded(String country) {
+    return 'Test auf Tollwut-Antikörper: Bei der Einreise aus diesem Land ($country) ist er nötig und muss Monate vor der Reise erfolgen.';
+  }
+
+  @override
+  String aroundWorldPointAntibodyListed(String country) {
+    return 'Test auf Tollwut-Antikörper: $country steht auf der Liste der Länder, für die die Europäische Union ihn in der Regel nicht verlangt, sofern das Tier nicht in Ländern außerhalb der Liste war. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.';
+  }
+
+  @override
+  String aroundWorldPointAntibodyUnclear(String country) {
+    return 'Test auf Tollwut-Antikörper: Fragen Sie für dieses Land ($country) bei der Veterinärbehörde nach, ob er nötig ist.';
+  }
+
+  @override
+  String get aroundWorldPointTapeworm =>
+      'Hund: Bandwurmbehandlung durch den Tierarzt wenige Tage vor der Ankunft, eingetragen im Reisedokument.';
+
+  @override
+  String get aroundWorldPointPuppies =>
+      'Jungtiere, die für die Impfung zu jung sind: Sie dürfen nur in Länder einreisen, die das erlauben. Fragen Sie vor der Abreise nach.';
+
+  @override
+  String get aroundWorldPointManyAnimals =>
+      'Für viele Tiere zusammen gelten strengere Regeln: Prüfen Sie die Höchstzahl.';
+
+  @override
+  String aroundWorldPointCountryDecides(String country) {
+    return 'Die Regeln legt das Zielland ($country) fest: Es kann eine Bescheinigung, eine Einfuhrgenehmigung, Untersuchungen oder Quarantäne verlangen. Manche Schritte können Monate dauern: Beginnen Sie mit der offiziellen Website.';
+  }
+
+  @override
+  String get aroundWorldPointGbRoute =>
+      'Für Tiere zugelassene Strecke: Prüfen Sie, ob Ihre Fähre, Ihr Zug oder Ihr Flug dazugehört.';
+
+  @override
+  String get aroundWorldPointGbDocument =>
+      'Vom Tierarzt ausgestelltes Reisedokument: Welches, hängt vom Abreiseland ab. Außerdem brauchen Sie die Erklärung, dass Sie das Tier weder verkaufen noch abgeben.';
+
+  @override
+  String get aroundWorldPointGbBannedDogs =>
+      'Hund einer in Großbritannien verbotenen Rasse: Ohne bereits gültige Ausnahmebescheinigung darf er nicht einreisen.';
+
+  @override
+  String get aroundWorldPointReturnPassport =>
+      'EU-Heimtierausweis mit einer Tollwutimpfung, die vor der Ausreise aus der Europäischen Union erfolgt und bei der Rückkehr noch gültig ist.';
+
+  @override
+  String aroundWorldPointReturnAntibodyNeeded(String country) {
+    return 'Test auf Tollwut-Antikörper: Für die Rückkehr aus diesem Land ($country) ist er nötig. Lassen Sie ihn frühzeitig vor der Ausreise aus der Europäischen Union machen und in den Heimtierausweis eintragen.';
+  }
+
+  @override
+  String aroundWorldPointReturnCountryDecides(String country) {
+    return 'Die Regeln legt das Land fest, in das Sie zurückkehren ($country): Prüfen Sie sie vor der Abreise, nicht erst bei der Rückkehr.';
+  }
+
+  @override
+  String get aroundWorldPointOtherSpecies =>
+      'Kaninchen, Nagetiere, Vögel, Reptilien, Fische: Es gelten andere Regeln, die oft jedes Land selbst festlegt. Fragen Sie die Veterinärbehörde des Ziellandes.';
+
+  @override
+  String get aroundWorldPointProtectedSpecies =>
+      'Geschützte Arten wie viele Papageien und Schildkröten: Für einen Grenzübertritt können Genehmigungen nötig sein, auch nur für einen Urlaub.';
+
+  @override
+  String get aroundWorldSpeciesOther => 'Anderes Tier';
 
   @override
   String get aroundWorldNotice =>
@@ -7830,12 +7985,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aroundWorldCountryNone => 'Kein Land gefunden.';
 
   @override
-  String get aroundWorldMyPets => 'Ihre Tiere';
-
-  @override
-  String get aroundWorldBySpecies => 'Oder wählen Sie eine Tierart';
-
-  @override
   String get aroundWorldSpeciesDog => 'Hund';
 
   @override
@@ -7845,31 +7994,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aroundWorldSpeciesFerret => 'Frettchen';
 
   @override
-  String get aroundWorldShow => 'Informationen anzeigen';
-
-  @override
-  String get aroundWorldPickAll =>
-      'Wählen Sie, wo Sie abreisen, wohin Sie reisen und wen Sie mitnehmen.';
-
-  @override
   String get aroundWorldSameCountry =>
       'Sie haben dasselbe Land für Abreise und Ankunft gewählt: Wählen Sie ein anderes Ziel.';
-
-  @override
-  String get aroundWorldLoadError =>
-      'Die Merkblätter konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.';
-
-  @override
-  String get aroundWorldRetry => 'Erneut versuchen';
 
   @override
   String aroundWorldResultHeader(String species, String from, String to) {
     return '$species: von $from nach $to';
   }
-
-  @override
-  String get aroundWorldNoCard =>
-      'Für diese Kombination haben wir noch kein geprüftes Merkblatt. Das heißt nicht, dass es keine Regeln gibt: Fragen Sie bei der Veterinärbehörde des Ziellandes und beim amtlichen Veterinärdienst Ihres Landes nach (in Italien bei der ASL).';
 
   @override
   String aroundWorldOldCard(String date) {
@@ -7888,10 +8019,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Bereich betrifft Heimtiere, die ohne gewerblichen Zweck mit ihrem Besitzer reisen. Reist das Tier nicht mit Ihnen, wird es zum Verkauf, zur Adoption oder zur Weitergabe an eine andere Person verbracht oder reisen viele Tiere zusammen, gelten andere, strengere Regeln: Wenden Sie sich an den amtlichen Veterinärdienst Ihres Landes (in Italien die ASL) oder an die Veterinärbehörde des Ziellandes. Hier können wir Ihnen keine Hinweise geben.';
 
   @override
-  String get aroundWorldOtherSpecies =>
-      'In diesem Fall gelten andere Regeln. Wenden Sie sich an die zuständige Veterinärbehörde: Hier können wir Ihnen keine Hinweise geben.';
-
-  @override
   String get aroundWorldTransport =>
       'Die Regeln von Transportunternehmen (Flugzeuge, Schiffe, Züge, Busse) und Unterkünften unterscheiden sich von den offiziellen und ändern sich oft: Wir geben sie nicht wieder. Fragen Sie vor dem Buchen immer beim Unternehmen nach. Quokka ist kein Reisebüro und verkauft oder organisiert keine Reisen.';
 
@@ -7908,8 +8035,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die offiziellen Regeln haben Vorrang vor dieser Zusammenfassung. Prüfen Sie vor der Abreise beim amtlichen Veterinärdienst Ihres Landes (in Italien die ASL), bei der Veterinärbehörde des Ziellandes und beim Transportunternehmen.';
 
   @override
-  String get aroundWorldInfoTitle =>
-      'Was Around the world leistet und was nicht';
+  String get aroundWorldInfoTitle => 'Was diese Seite leistet und was nicht';
 
   @override
   String get aroundWorldInfoBody =>

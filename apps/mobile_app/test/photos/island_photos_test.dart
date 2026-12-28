@@ -50,6 +50,8 @@ import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_p
 import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
+import 'package:vet_app_mobile/features/travel_guide/domain/travel_countries.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
 import 'package:vet_app_mobile/shared/widgets/page_header.dart';
@@ -493,6 +495,28 @@ _Page _home({Future<void> Function(WidgetTester tester)? then, List<PetProfile>?
       pets: pets,
     );
 
+/// Every animal of the photographs, from the residence to [to].
+Future<void> _trip(WidgetTester tester, String to) async {
+  Future<void> settle() async {
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final chip in find.byType(FilterChip).evaluate().toList()) {
+    await tester.tap(find.byWidget(chip.widget));
+    await settle();
+  }
+  await tester.tap(find.text(appL10n.aroundWorldToHint).last);
+  await settle();
+  final name = travelCountryByCode(to)!.nameIn(_lang);
+  await tester.enterText(find.byType(TextField), name);
+  await settle();
+  await tester.tap(find.widgetWithText(ListTile, name).first);
+  await settle();
+}
+
 Future<void> _scroll(WidgetTester tester, double down) async {
   final finger = await tester.startGesture(Offset(_width / 2, _height * 0.7));
   await finger.moveBy(const Offset(0, -20));
@@ -561,6 +585,10 @@ final _pages = <String, _Page>{
       (_) => LocalEventsPage(radarPlacesRepository: _Radar(), locationSampler: const _NoGps()),
       tab: 2),
   'attivita': _page((_) => ActivitiesPage(travelCardsRepository: _NoTravelCards()), tab: 2),
+  'stai_partendo': _page((_) => TravelGuidePage(repository: _NoTravelCards()), tab: 2),
+  for (final to in ['FR', 'MA', 'NO', 'GB', 'FI'])
+    'stai_partendo_$to': _page((_) => TravelGuidePage(repository: _NoTravelCards()),
+        tab: 2, then: (tester) => _trip(tester, to)),
   'animali': _page((_) => const PetsListPage(), tab: 1),
   ..._didYouKnowPages('geco', _pet('gigi', 'Gigi', 'Rettili e anfibi', 'Gecko leopardino', AppIdentityColors.coral)),
   ..._didYouKnowPages('pappagallo', _pet('pippo', 'Pippo', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.coral)),
@@ -609,6 +637,7 @@ void main() {
                 const UserLocationPreference(
                   mode: LocationMode.homeResidence,
                   home: Coordinates(latitude: 45.4642, longitude: 9.1900),
+                  homeCountryCode: 'IT',
                 ),
               ));
           // The map keeps its tiles in the phone's cache folder.

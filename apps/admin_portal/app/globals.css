@@ -964,6 +964,44 @@ button, input, select { font: inherit; }
   }
 }
 
+/* Viaggi: documenti (components/travel-documentation-*.tsx) */
+.travel-documentation-map {
+  height: 460px;
+}
+
+.travel-documentation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.travel-documentation-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.travel-documentation-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.travel-documentation-dot.is-ring {
+  border-color: #0b3c49;
+  background: white;
+}
+
+.travel-documentation-table .table-row {
+  grid-template-columns: 1fr 2.4fr 1fr 1fr;
+}
+
 /* Consumi IA (app/ai-usage/page.tsx) */
 .usage-table .table-row {
   grid-template-columns: 1.5fr repeat(6, minmax(0, 1fr));

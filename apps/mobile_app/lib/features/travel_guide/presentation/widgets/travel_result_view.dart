@@ -15,7 +15,7 @@ class TravelResultSection {
   const TravelResultSection({required this.title, required this.answer});
 
   final String title;
-  final TravelAnswer answer;
+  final TravelCardAnswer answer;
 }
 
 /// The blocks that carry steps with timings or serious consequences: they get
@@ -44,12 +44,6 @@ class TravelResultView extends StatelessWidget {
           _Fixed(l10n.aroundWorldFinal),
           const Divider(height: AppSpacing.xxl),
         ],
-        // Not a trip, transport companies, local customs: said once at the end.
-        _Fixed(l10n.aroundWorldNotATrip),
-        const SizedBox(height: AppSpacing.sm),
-        _Fixed(l10n.aroundWorldTransport),
-        const SizedBox(height: AppSpacing.sm),
-        _Fixed(l10n.aroundWorldLocalCustoms),
       ],
     );
   }
@@ -58,55 +52,48 @@ class TravelResultView extends StatelessWidget {
 class _AnswerView extends StatelessWidget {
   const _AnswerView({required this.answer, required this.onReportError});
 
-  final TravelAnswer answer;
+  final TravelCardAnswer answer;
   final void Function(TravelCard card)? onReportError;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (answer) {
-      case NoTravelCardAnswer():
-        return _Box(text: l10n.aroundWorldNoCard);
-      case OtherSpeciesAnswer():
-        return _Box(text: l10n.aroundWorldOtherSpecies);
-      case final TravelCardAnswer answer:
-        final card = answer.card;
-        if (card.isHidden) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Box(text: l10n.aroundWorldHiddenCard),
-              _OfficialLink(url: card.officialUrl),
-            ],
-          );
-        }
-        final blocks = answer.blocks;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (card.visibility == TravelCardVisibility.old)
-              _Box(
-                text: l10n.aroundWorldOldCard(_date(context, card.checkedOn)),
-                warning: true,
-              ),
-            for (final block in blocks) _BlockView(block: block),
-            const SizedBox(height: AppSpacing.sm),
-            if (card.checkedOn != null)
-              Text(l10n.aroundWorldCheckedOn(_date(context, card.checkedOn)), style: AppTextStyles.caption),
-            for (final source in card.sources)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(source.citation, style: AppTextStyles.caption),
-              ),
-            _OfficialLink(url: card.officialUrl),
-            if (onReportError != null)
-              TextButton(
-                onPressed: () => onReportError!(card),
-                child: Text(l10n.aroundWorldReportError),
-              ),
-          ],
-        );
+    final card = answer.card;
+    if (card.isHidden) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Box(text: l10n.aroundWorldHiddenCard),
+          _OfficialLink(url: card.officialUrl),
+        ],
+      );
     }
+    final blocks = answer.blocks;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (card.visibility == TravelCardVisibility.old)
+          _Box(
+            text: l10n.aroundWorldOldCard(_date(context, card.checkedOn)),
+            warning: true,
+          ),
+        for (final block in blocks) _BlockView(block: block),
+        const SizedBox(height: AppSpacing.sm),
+        if (card.checkedOn != null)
+          Text(l10n.aroundWorldCheckedOn(_date(context, card.checkedOn)), style: AppTextStyles.caption),
+        for (final source in card.sources)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(source.citation, style: AppTextStyles.caption),
+          ),
+        _OfficialLink(url: card.officialUrl),
+        if (onReportError != null)
+          TextButton(
+            onPressed: () => onReportError!(card),
+            child: Text(l10n.aroundWorldReportError),
+          ),
+      ],
+    );
   }
 
   String _date(BuildContext context, DateTime? value) {

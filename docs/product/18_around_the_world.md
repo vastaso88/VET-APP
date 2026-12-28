@@ -1,6 +1,6 @@
 # 18 - "Around the world": viaggiare e spostarsi con un animale
 
-Data: 2026-11-16 (versione 3, dopo il parere della Normativa `docs/compliance/17_nuove_sezioni_around_the_world_e_ricordi.md`, parte A, anche §A.11-A.14: risposte, testi A-I, bozze di richiesta, note sulla privacy). Fase 1 (progetto, nessun codice). **Bozza da approvare**: la fase 2 (costruzione) parte solo dopo il sì del proprietario. Il nome resta «Around the world», come l'ha scritto lui.
+Data: 2026-11-16 (versione 3, dopo il parere della Normativa `docs/compliance/17_nuove_sezioni_around_the_world_e_ricordi.md`, parte A, anche §A.11-A.14: risposte, testi A-I, bozze di richiesta, note sulla privacy). Fase 1 (progetto, nessun codice). **Bozza da approvare**: la fase 2 (costruzione) parte solo dopo il sì del proprietario. Il nome resta «Around the world», come l'ha scritto lui. **Aggiornamento del 28/12/2026: §13** (la sezione si chiama «Stai partendo?», è sempre visibile e dà le indicazioni principali e i siti ufficiali).
 
 Riusa lo schema delle schede salute (`data/manuale/`, `scripts/manuale/check_manuale.py`), il catalogo delle fonti (`docs/product/15_catalogo_fonti_approvate.md`) e il semaforo della Normativa.
 
@@ -165,7 +165,7 @@ Cane, gatto, furetto per tutte le ondate. Quanto va veloce dipende dalla lettura
 3. **Responsabile della manutenzione** delle schede (scadenza a 90 giorni): chi?
 4. **Richieste di permesso** (WOAH, autorità e ministeri): le bozze sono pronte (Normativa A.13); partono solo se servono e dopo l'approvazione della fase 2; il nome e la firma li metti tu fuori dal repository. Le vuoi inviare?
 
-Già deciso (da te o dalla Normativa, non più da chiedere): perimetro (cane, gatto, furetto, non commerciale); cultura locale solo con fonte ufficiale; farmaci senza prodotti né dosi; nessun viaggio salvato; **riga del menu nascosta finché non c'è almeno una scheda approvata** (consiglio condiviso con la Normativa; se vuoi diversamente dimmelo); nome «Around the world» in inglese in tutte le lingue (nome proprio, nessun problema legale); **nessun calcolatore di date nella v1** (serve un parere a parte).
+Già deciso (da te o dalla Normativa, non più da chiedere): perimetro (cane, gatto, furetto, non commerciale); cultura locale solo con fonte ufficiale; farmaci senza prodotti né dosi; nessun viaggio salvato; ~~riga del menu nascosta finché non c'è almeno una scheda approvata; nome «Around the world» in inglese in tutte le lingue~~ (superati dal proprietario il 28/12/2026: §13); **nessun calcolatore di date nella v1** (serve un parere a parte).
 
 ## 10. Per la Normativa
 
@@ -187,3 +187,31 @@ Costruito e provato; **nessuna scheda è approvata**, quindi in produzione la ri
 - **App**: `features/travel_guide/` (pagina con i tre campi, ricerca paese con 195 paesi, animali propri o specie, risultato filtrato per origine UE/fuori UE, scheda mancante, scheda vecchia o nascosta, «Segnala un errore» per e-mail al supporto), una riga in Attività che compare solo se esiste almeno una scheda approvata. Le scelte non si salvano e non partono dal telefono.
 - **Non fatto in questa versione**: l'avviso breve con «Ho capito» alla prima apertura (`compliance/15`, lo decide la Normativa insieme ai consensi); nomi dei paesi in altre lingue; schede in altre lingue (si traducono dopo l'approvazione dell'italiano); la risposta fissa della chat sui viaggi (§3 punto 7, spetta alla sessione Chat).
 - **Testi**: 47 chiavi `aroundWorld*` in `app_it.arb` (testi A-I della Normativa tali e quali) e bozze EN/ES/DE/FR da rivedere (sessione «Revisione traduzioni»).
+
+## 13. «Stai partendo?» (richiesta del proprietario, 28/12/2026)
+
+Parole sue: «parti come "Stai partendo?" selezione degli animali che ti porti, da dove parti (la propria residenza segnalata di default) e dove stai andando (ricerca con introduzione assistita o per elenco delle nazioni). Sotto apre delle indicazioni principali e i siti e link in cui verificare lo stato delle cose. Avvertenza su aggiornamenti non per forza allineati ed esortazione a documentarsi sui siti ufficiali (suggerendo quelli linkati). Sulla dashboard admin segnala la mappa di cui abbiamo la documentazione.» E: Attività in una schermata unica.
+
+**Nell'app**
+- Attività: sette fasce, tutte in una schermata; la fascia si abbassa fino a 58 punti sui telefoni piccoli. Scorre solo con caratteri molto grandi.
+- La riga c'è sempre, anche senza schede approvate.
+- Tre scelte: animali (di chi non ne ha ancora: la specie), partenza (la residenza di Impostazioni → Località, cambiabile per quel viaggio), arrivo (elenco intero, che si accorcia scrivendo, in cinque lingue). La risposta si apre da sola, senza pulsante. Nulla si salva e nulla va al server (`docs/compliance/17` A.14).
+- Sotto, in ordine: avvertenza, indicazioni per arrivare, indicazioni per tornare, siti ufficiali, testo A della Normativa (invariato). Se un giorno una scheda è approvata, compare sotto con i suoi dettagli.
+
+**Le indicazioni principali** (`travel_briefing.dart`)
+- Scritte con parole nostre, **senza numeri di giorni o settimane** (quelli restano nelle schede da approvare), dai testi letti il 28/12/2026: regolamenti (UE) 2016/429, 2020/688, 2020/692, 2021/620, 2026/131, 2026/636 e GOV.UK.
+- Tre casi con regole nostre: verso un Paese dell'Unione, verso la Gran Bretagna, coppie con regole nazionali (per esempio Italia e San Marino). In tutti gli altri «decide il Paese di arrivo», con il sito.
+- Non si scrive mai che un documento **non** serve: per il test degli anticorpi si dice in quale elenco ufficiale sta il Paese e di ricontrollarlo.
+- Dopo 180 giorni dalla lettura le indicazioni si nascondono e restano i siti.
+
+**I siti** (`data/manuale/viaggi/paesi.json`, copiato identico in `apps/mobile_app/assets/travel/countries.json`)
+- L'app mostra solo le pagine aperte da una persona (`checked_on` con la data). Quelle trovate ma non aperte si vedono solo nel pannello admin.
+- I dati stanno dentro l'app: la pagina si apre anche senza rete. Per aggiornarli serve una versione nuova; leggerli dal server è un passo per dopo.
+
+**Pannello admin**: mappa nella pagina Overview e pagina «Viaggi: documenti» (`/data/travel`, `GET /admin/travel/documentation`), con siti controllati, siti da aprire, leggi raccolte e schede.
+
+**Da sapere sulle schede in bozza** (confronto con i testi letti il 28/12/2026; le schede non sono state toccate)
+- Microchip senza codice del Paese: la bozza dice «impiantato prima del 22 aprile 2026»; l'art. 7(2) del regolamento 2026/131 dice prima del 1° gennaio 2028.
+- La Norvegia non è più nell'elenco dei Paesi senza tenia dell'allegato XIX (versione consolidata del 1° novembre 2026) e ha cambiato le sue regole il 17 dicembre 2026.
+
+**Per la Normativa**: la sezione è visibile a chi usa l'app; restano da decidere la clausola dei Termini e l'avviso «Ho capito» alla prima apertura; da rileggere l'avvertenza nuova.

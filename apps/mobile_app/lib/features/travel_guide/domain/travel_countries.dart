@@ -1,18 +1,41 @@
 /// The countries a person can pick in "Around the world" (docs/product/18).
 ///
 /// Names are data, not interface text: they are written in Italian here (the
-/// app's source language) and matched without accents or capitals, with a few
-/// aliases people really type (USA, UK, Emirati). Translating the names to the
-/// other languages is a later step with the translation review.
+/// app's source language) and in the other four languages in
+/// travel_country_names.dart. A search looks in all of them, without accents or
+/// capitals, with a few aliases people really type (USA, UK, Emirati).
 library;
+
+import 'travel_country_names.dart';
 
 class TravelCountry {
   const TravelCountry(this.code, this.name, [this.aliases = const []]);
 
   /// ISO 3166-1 alpha-2.
   final String code;
+  /// In Italian.
   final String name;
   final List<String> aliases;
+
+  /// The name in the language of the app.
+  String nameIn(String languageCode) {
+    final names = travelCountryNames[code];
+    if (names == null) return name;
+    return switch (languageCode) {
+      'en' => names.$1,
+      'de' => names.$2,
+      'es' => names.$3,
+      'fr' => names.$4,
+      _ => name,
+    };
+  }
+
+  Iterable<String> get _allNames sync* {
+    yield name;
+    final names = travelCountryNames[code];
+    if (names != null) yield* [names.$1, names.$2, names.$3, names.$4];
+    yield* aliases;
+  }
 
   /// The flag emoji, built from the two letters of the code.
   String get flag => String.fromCharCodes([
@@ -22,8 +45,7 @@ class TravelCountry {
   bool matches(String query) {
     final needle = normalizeCountryText(query);
     if (needle.isEmpty) return true;
-    if (normalizeCountryText(name).contains(needle)) return true;
-    return aliases.any((alias) => normalizeCountryText(alias).contains(needle));
+    return _allNames.any((known) => normalizeCountryText(known).contains(needle));
   }
 }
 
@@ -60,19 +82,27 @@ TravelCountry? travelCountryByCode(String code) {
   return null;
 }
 
-/// Countries whose name matches [query], best first (names that start with the
-/// query before names that only contain it).
-List<TravelCountry> searchTravelCountries(String query) {
+/// Countries whose name matches [query], best first: the names of [languageCode]
+/// that start with the query, then those that only contain it, then the countries
+/// found by a name in another language.
+List<TravelCountry> searchTravelCountries(String query, {String languageCode = 'it'}) {
   final needle = normalizeCountryText(query);
   final found = travelCountries.where((country) => country.matches(query)).toList();
-  if (needle.isEmpty) return found;
-  int rank(TravelCountry c) =>
-      normalizeCountryText(c.name).startsWith(needle) || c.aliases.any((a) => normalizeCountryText(a) == needle)
-          ? 0
-          : 1;
+  int rank(TravelCountry c) {
+    final shown = normalizeCountryText(c.nameIn(languageCode));
+    if (shown.startsWith(needle)) return 0;
+    if (c.aliases.any((alias) => normalizeCountryText(alias) == needle)) return 0;
+    return shown.contains(needle) ? 1 : 2;
+  }
+
+  // The list is read by its shown names: Austria is under O in German.
+  final keys = {
+    for (final c in found) c.code: (rank(c), normalizeCountryText(c.nameIn(languageCode))),
+  };
   found.sort((a, b) {
-    final byRank = rank(a).compareTo(rank(b));
-    return byRank != 0 ? byRank : a.name.compareTo(b.name);
+    final (rankA, nameA) = keys[a.code]!;
+    final (rankB, nameB) = keys[b.code]!;
+    return rankA != rankB ? rankA.compareTo(rankB) : nameA.compareTo(nameB);
   });
   return found;
 }
@@ -273,4 +303,8 @@ const travelCountries = <TravelCountry>[
   TravelCountry('YE', 'Yemen'),
   TravelCountry('ZM', 'Zambia'),
   TravelCountry('ZW', 'Zimbabwe'),
+  TravelCountry('HK', 'Hong Kong'),
+  TravelCountry('GI', 'Gibilterra'),
+  TravelCountry('FO', 'Isole Faroe', ['Faer Oer', 'Far Oer']),
+  TravelCountry('GL', 'Groenlandia'),
 ];

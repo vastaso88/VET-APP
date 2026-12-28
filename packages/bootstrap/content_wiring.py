@@ -12,6 +12,10 @@ from packages.core.application.services.list_events import ListEventsService
 from packages.core.application.services.list_travel_cards import ListTravelCardsService
 from packages.core.application.services.submit_event import SubmitEventService
 from packages.core.domain.travel.cards import load_travel_cards
+from packages.core.domain.travel.documentation import (
+    CountryDocumentation,
+    load_travel_documentation,
+)
 from packages.infrastructure.events.submission_events import precheck_submission
 from packages.infrastructure.news.feed_reader import HttpPetNewsFeedReader
 from packages.infrastructure.persistence.in_memory_event_catalog import (
@@ -80,6 +84,10 @@ class ContentWiring(ContainerState):
                     return InMemoryEventSubmissionRepository()
                 raise
         return InMemoryEventSubmissionRepository()
+
+    def travel_documentation(self) -> list[CountryDocumentation]:
+        """The countries we have documents for, drafts included (admin portal only)."""
+        return load_travel_documentation(load_travel_cards(include_drafts=True))
 
     def travel_cards_service(self) -> ListTravelCardsService:
         """Around the world: the approved travel cards (files in the repository,
