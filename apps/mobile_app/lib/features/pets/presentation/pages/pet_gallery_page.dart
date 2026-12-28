@@ -15,6 +15,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
@@ -608,25 +609,24 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (petName != null)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.pets_rounded, color: AppColors.primary),
-                          title: Text(petName, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-                          subtitle: date == null ? null : Text(formatAppDate(date.toLocal(), 'HH:mm')),
+                        _PhotoMetadataCard(
+                          icon: Icons.pets_rounded,
+                          title: petName,
+                          subtitle: date == null ? null : formatAppDate(date.toLocal(), 'HH:mm'),
                         ),
-                      if (petName != null) const Divider(height: 1),
+                      if (petName != null && caption != null)
+                        const SizedBox(height: AppSpacing.xs),
                       if (caption != null)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.directions_walk_rounded, color: AppColors.primary),
-                          title: Text(caption),
+                        _PhotoMetadataCard(
+                          icon: Icons.directions_walk_rounded,
+                          title: caption,
                         ),
-                      if (caption != null) const Divider(height: 1),
                       const SizedBox(height: AppSpacing.sm),
                       OutlinedButton.icon(
+                        key: const ValueKey('photo-return-gallery'),
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        label: Text(context.l10n.commonBack),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(context.l10n.petsMediaGalleryTitle),
                       ),
                     ],
                   ),
@@ -639,6 +639,33 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
     );
   }
 
+}
+
+/// Read-only, real photo metadata. No tap affordance for a walk unless a
+/// destination is actually available; the single gallery action returns.
+class _PhotoMetadataCard extends StatelessWidget {
+  const _PhotoMetadataCard({required this.icon, required this.title, this.subtitle});
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+    child: Row(children: [
+      ExcludeSemantics(child: Container(
+        width: 36, height: 36,
+        decoration: BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle),
+        child: Icon(icon, size: 20, color: AppColors.primary),
+      )),
+      const SizedBox(width: AppSpacing.sm),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+        if (subtitle != null) Text(subtitle!, style: AppTextStyles.caption),
+      ])),
+    ]),
+  );
 }
 
 /// Fullscreen video, streamed from a short-lived signed link (the bucket is

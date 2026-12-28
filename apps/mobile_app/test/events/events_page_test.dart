@@ -256,6 +256,9 @@ void main() {
     final source = find.byKey(const ValueKey('event-official-source'));
     final detailScroll = find.descendant(of: find.byType(EventDetailPage), matching: find.byType(Scrollable));
     await tester.scrollUntilVisible(source, 180, scrollable: detailScroll);
+    await tester.ensureVisible(source);
+    await tester.pumpAndSettle();
+    expect(source.hitTestable(), findsOneWidget);
     await tester.tap(source);
     await tester.pump();
     expect(launched, [Uri.parse('https://example.com/event')]);

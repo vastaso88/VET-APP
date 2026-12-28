@@ -1287,6 +1287,7 @@ void main(){
       if(id=='folders') { // roberto-only
         final overview=find.byKey(const ValueKey('gallery-folders-overview')); // roberto-only
         expect(find.descendant(of:overview,matching:find.text('8 foto')),findsOneWidget); // roberto-only
+        expect(find.descendant(of:find.byType(GalleryFoldersPage),matching:find.byIcon(Icons.chevron_right_rounded)),findsWidgets); // roberto-only
       } // roberto-only
       if(id=='records') { // roberto-only
         final visit=find.byKey(const ValueKey('record-category-row-visit')); // roberto-only
@@ -1627,7 +1628,7 @@ void main(){
         expect(find.byType(MemorialChoosePage),findsOneWidget); // roberto-only
         expect(PetDemoStore.instance.byId(milo.id)?.isMemorial,isFalse); // roberto-only
       } // roberto-only
-      if (prefix == 'light' && ['gallery','timeline','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage','compact','badge','listing','monitor','records','category','message','folders'].contains(id)) { // roberto-only
+      if (prefix == 'light' && ['gallery','timeline','photo','legal','choosemem','move','movecheck','memorial','walks','account','email','password','delete','export','restore','billing','layout','alerts','location','pickloc','privacy','help','dogmonitor','outing','event','events','chats','dog','badges','habitat','empty','newpet','editpet','newchat','chat','ninachat','firstpet','permission','radar','country','marketinfo','sources','notice','conditions','condition','upload','control','travelinfo','marketmap','language','birth','closed','welcome','login','choices','terms','submit','travel','post','rules','data','newrem','editrem','chatpick','multi','paywall','intro','tut1','tut2','tut3','splash','register','recover','reset','newpass','under','switch','document','service','fav','live','market','mine','inbox','near','illustrated','avatar','article','licenses','news','reminder','brush','complete','postpone','agenda','report','place','trial','measure','guide','marketage','compact','badge','listing','monitor','records','category','message','folders'].contains(id)) { // roberto-only
         _size(tester, const Size(320,568), text:2); // roberto-only
         await tester.pump(const Duration(milliseconds: 150)); // roberto-only
         expect(tester.takeException(), isNull); // roberto-only
@@ -1644,6 +1645,12 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if (id == 'photo') { // roberto-only
+          final back=find.byKey(const ValueKey('photo-return-gallery')); // roberto-only
+          await tester.scrollUntilVisible(back,100,scrollable:find.byType(Scrollable).last,maxScrolls:20); // roberto-only
+          expect(back.hitTestable(),findsOneWidget); // roberto-only
+          expect(find.descendant(of:back,matching:find.text(appL10n.petsMediaGalleryTitle)),findsOneWidget); // roberto-only
         } // roberto-only
         if (id == 'badge') { // roberto-only
           final dismiss=find.text(appL10n.walksBadgeEarnedAction); // roberto-only
@@ -2084,7 +2091,10 @@ void main(){
           await _tap(tester,first); // roberto-only
           expect(find.byType(PetPhotoViewerPage),findsOneWidget); // roberto-only
           expect(tester.takeException(),isNull); // roberto-only
-          Navigator.of(tester.element(find.byType(PetPhotoViewerPage))).pop(); // roberto-only
+          final returnGallery=find.byKey(const ValueKey('photo-return-gallery')); // roberto-only
+          await tester.scrollUntilVisible(returnGallery,100,scrollable:find.byType(Scrollable).last,maxScrolls:20); // roberto-only
+          await _tap(tester,returnGallery); // roberto-only
+          expect(find.byType(PetGalleryPage),findsOneWidget); // roberto-only
           await tester.pump(const Duration(milliseconds:400)); // roberto-only
           await _tap(tester,find.text(appL10n.petsMediaTimelineView)); // roberto-only
           expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only

@@ -242,6 +242,7 @@ class _FolderCard extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: _texts(
               caption == null ? null : Text(caption, style: AppTextStyles.caption),
+              navigable: true,
             ),
           ),
         ],
@@ -304,13 +305,21 @@ class _FolderCard extends StatelessWidget {
     );
   }
 
-  Widget _texts(Widget? caption) => Column(
+  Widget _texts(Widget? caption, {bool navigable = false}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            pet.name,
-            style: AppTextStyles.title.copyWith(fontSize: 16),
-          ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Text(
+              pet.name,
+              style: AppTextStyles.title.copyWith(fontSize: 16),
+            )),
+            if (navigable) ...[
+              const SizedBox(width: AppSpacing.xs),
+              const ExcludeSemantics(child: Icon(
+                Icons.chevron_right_rounded, size: 18, color: AppColors.primary,
+              )),
+            ],
+          ]),
           if (caption != null) ...[const SizedBox(height: AppSpacing.xs), caption],
         ],
       );
