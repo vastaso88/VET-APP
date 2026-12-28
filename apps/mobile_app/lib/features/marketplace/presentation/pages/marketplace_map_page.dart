@@ -20,6 +20,7 @@ import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
 import '../widgets/marketplace_section_tabs.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/maps/map_point_pin.dart';
 
 /// Milano center, the same fallback the marketplace list uses when nothing
 /// else gives the map a center.
@@ -230,6 +231,9 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
                       point: latlong.LatLng(cluster.location.latitude, cluster.location.longitude),
                       width: 44,
                       height: 44,
+                      // Single listings point to their existing privacy-snapped cell.
+                      alignment: cluster.matches.length == 1 ? Alignment.topCenter : Alignment.center,
+                      rotate: true,
                       child: _ClusterMarker(
                         cluster: cluster,
                         onTap: () => _openCluster(cluster),
@@ -301,22 +305,28 @@ class _ClusterMarker extends StatelessWidget {
       button: true,
       label: single?.title ?? context.l10n.marketplaceListingsCount(count),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.map.primary,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.onMedia, width: 2.5),
-            boxShadow: [BoxShadow(color: AppColors.map.shadow, blurRadius: 6)],
-          ),
-          alignment: Alignment.center,
-          child: single != null
-              ? Icon(listingCategoryIcon(single.category), color: AppColors.onMedia, size: 20)
-              : Text(
+        child: single != null
+            ? Align(alignment: Alignment.bottomCenter, child: MapPointPin(
+                fill: AppColors.map.primary,
+                outline: AppColors.onMedia,
+                ink: AppColors.onMedia,
+                icon: listingCategoryIcon(single.category),
+              ))
+            : Container(
+                decoration: BoxDecoration(
+                  color: AppColors.map.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.onMedia, width: 2.5),
+                  boxShadow: [BoxShadow(color: AppColors.map.shadow, blurRadius: 6)],
+                ),
+                alignment: Alignment.center,
+                child: Text(
                   '$count',
                   style: AppTextStyles.button.copyWith(color: AppColors.onMedia),
                 ),
-        ),
+              ),
       ),
     );
   }
