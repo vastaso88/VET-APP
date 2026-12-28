@@ -1362,6 +1362,12 @@ void main(){
         if(prefix=='light') expect(find.text(walkPhotoLabel(walk)),findsOneWidget);
         expect(find.byType(InteractiveViewer),findsOneWidget);
       }
+      if(id=='complete') { // roberto-only
+        final summary=find.byKey(const ValueKey('reminder-complete-summary')); // roberto-only
+        expect(find.descendant(of:summary,matching:find.text('Gioco con Milo')),findsOneWidget); // roberto-only
+        expect(find.descendant(of:summary,matching:find.text('Milo')),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('reminder-complete-confirm')).hitTestable(),findsOneWidget); // roberto-only
+      } // roberto-only
       if(id=='walks') { // roberto-only
         expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '3'); // roberto-only
         expect(find.byKey(const ValueKey('walks-compact-actions')),findsOneWidget); // roberto-only
@@ -2343,6 +2349,7 @@ void main(){
           expect(find.byType(ReminderDetailPage),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='complete') { // roberto-only
+          expect(find.byKey(const ValueKey('reminder-complete-confirm')).hitTestable(),findsOneWidget); // roberto-only
           final cancel=find.byKey(const ValueKey('reminder-complete-cancel')); // roberto-only
           expect(cancel.hitTestable(),findsOneWidget); // roberto-only
           await _tap(tester,cancel); // roberto-only

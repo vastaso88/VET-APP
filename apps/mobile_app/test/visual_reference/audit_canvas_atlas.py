@@ -3,6 +3,7 @@
 Usage: python audit_canvas_atlas.py atlas.zip --output triage.json
 Requires Pillow. No network access, no extracted images, no production data.
 """
+
 import argparse
 import hashlib
 import io
@@ -46,7 +47,7 @@ def differences(reference, actual):
     return {
         "mean_absolute_rgb_0_255": round(mean, 3),
         "pixels_any_channel_gt_40_pct": round(
-            100 * sum(histogram[THRESHOLD + 1:]) / sum(histogram), 3
+            100 * sum(histogram[THRESHOLD + 1 :]) / sum(histogram), 3
         ),
     }
 
@@ -66,15 +67,17 @@ def audit(path):
             for kind, image in images.items():
                 if image is not None:
                     counts[kind] += 1
-            results.append({
-                "id": row["id"],
-                "html_anchor": row["html_anchor"],
-                "sha256": {kind: captures[kind].get("sha256") for kind in KINDS},
-                "roberto_light_vs_reference": differences(images["reference"], images["light"]),
-                "francesco_vs_reference": differences(images["reference"], images["francesco"]),
-                # The Canvas reference is light-only, so dark is integrity-checked but not scored.
-                "dark_valid": images["dark"] is not None,
-            })
+            results.append(
+                {
+                    "id": row["id"],
+                    "html_anchor": row["html_anchor"],
+                    "sha256": {kind: captures[kind].get("sha256") for kind in KINDS},
+                    "roberto_light_vs_reference": differences(images["reference"], images["light"]),
+                    "francesco_vs_reference": differences(images["reference"], images["francesco"]),
+                    # The Canvas reference is light-only, so dark is integrity-checked but not scored.
+                    "dark_valid": images["dark"] is not None,
+                }
+            )
         return {
             "pr_head_sha": manifest["pr_head_sha"],
             "workflow_sha": manifest["workflow_sha"],

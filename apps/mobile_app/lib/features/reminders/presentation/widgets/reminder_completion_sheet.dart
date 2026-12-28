@@ -258,16 +258,26 @@ class _CompletionSheetState extends State<_CompletionSheet> {
       ),
       const SizedBox(height: AppSpacing.xs),
       Row(
+        key: const ValueKey('reminder-complete-summary'),
         children: [
           ExcludeSemantics(child: CanvasArtwork(art, size: 48)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
-              petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
+              reminder.title,
+              key: const ValueKey('reminder-complete-title'),
               style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
             ),
-            if (reminder.dueAt.hour != 0 || reminder.dueAt.minute != 0)
-              Text(formatClockTime(reminder.dueAt.hour, reminder.dueAt.minute), style: AppTextStyles.bodySmall),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                if (petName.isNotEmpty)
+                  Text(petName, style: AppTextStyles.bodySmall),
+                if (reminder.dueAt.hour != 0 || reminder.dueAt.minute != 0)
+                  Text(formatClockTime(reminder.dueAt.hour, reminder.dueAt.minute), style: AppTextStyles.bodySmall),
+              ],
+            ),
           ])),
         ],
       ),
@@ -327,9 +337,11 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     final actions = <Widget>[
       SizedBox(
         width: double.infinity,
-        child: FilledButton(
+        child: FilledButton.icon(
+          key: const ValueKey('reminder-complete-confirm'),
           onPressed: _confirm,
-          child: Text(clinical
+          icon: const Icon(Icons.check_rounded),
+          label: Text(clinical
               ? l10n.remindersDoneConfirmRecord
               : l10n.remindersDoneConfirmPlain),
         ),
