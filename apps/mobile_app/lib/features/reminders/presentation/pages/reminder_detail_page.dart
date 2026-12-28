@@ -192,23 +192,35 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
+          LayoutBuilder(builder: (context, constraints) {
+            final edit = OutlinedButton(
+              key: const ValueKey('reminder-detail-edit-footer'),
               onPressed: _openEdit,
-              child: Text(context.l10n.commonEdit),
-            ),
-          ),
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
+              child: Text(context.l10n.commonEdit, textAlign: TextAlign.center),
+            );
+            final delete = TextButton.icon(
+              key: const ValueKey('reminder-detail-delete'),
               onPressed: _delete,
               icon: Icon(Icons.delete_outline_rounded,
                   size: 18, color: AppColors.danger),
               label: Text(context.l10n.remindersDeleteButton,
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.danger)),
-            ),
-          ),
+            );
+            // Keep both existing actions explicit; on compact or high-scale
+            // layouts they retain full-width targets rather than truncating.
+            final sideBySide = constraints.maxWidth >= 340 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 17;
+            return sideBySide
+                ? Row(key: const ValueKey('reminder-detail-footer-inline'), children: [
+                    Expanded(child: edit),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: delete),
+                  ])
+                : Column(key: const ValueKey('reminder-detail-footer-stacked'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [edit, delete]);
+          }),
         ],
       ),
     );

@@ -1461,6 +1461,7 @@ void main(){
       if (id == 'reminder' || id == 'brush') {
         expect(find.byType(ReminderDetailPage), findsOneWidget);
         if (prefix == 'light') expect(find.text('Rimanda'), findsOneWidget); // roberto-only
+        if(prefix=='light') expect(find.byKey(const ValueKey('reminder-detail-footer-inline')),findsOneWidget); // roberto-only
       }
       if (id == 'complete') {
         if(prefix=='light') await _tap(tester,find.byKey(const ValueKey('reminder-detail-complete'))); // roberto-only
@@ -2261,6 +2262,23 @@ void main(){
           await tester.pump(const Duration(milliseconds:200)); // roberto-only
           expect(postpone.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.widget<OutlinedButton>(postpone).onPressed,isNotNull); // roberto-only
+          expect(find.byKey(const ValueKey('reminder-detail-footer-stacked')),findsOneWidget); // roberto-only
+          final edit=find.byKey(const ValueKey('reminder-detail-edit-footer')); // roberto-only
+          await tester.ensureVisible(edit); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(edit.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,edit); // roberto-only
+          expect(find.byType(ReminderEditPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ReminderEditPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          final delete=find.byKey(const ValueKey('reminder-detail-delete')); // roberto-only
+          await tester.ensureVisible(delete); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(delete.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,delete); // roberto-only
+          expect(find.text(appL10n.remindersDeleteConfirmTitle),findsOneWidget); // roberto-only
+          await _tap(tester,find.descendant(of:find.byType(AlertDialog),matching:find.text(appL10n.commonCancel))); // roberto-only
+          expect(find.byType(ReminderDetailPage),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='complete') { // roberto-only
           final cancel=find.byKey(const ValueKey('reminder-complete-cancel')); // roberto-only
