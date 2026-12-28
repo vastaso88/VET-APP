@@ -1570,7 +1570,14 @@ void main(){
         expect(find.text(appL10n.petsWizardMixedBreed),findsOneWidget); // roberto-only
       } // roberto-only
       if(id=='layout' && prefix=='light') expect(find.byKey(const ValueKey('settings-layout-save')).hitTestable(),findsOneWidget); // roberto-only
-      if(prefix=='light' && id=='recover') expect(find.byType(CanvasArtwork),findsOneWidget); // roberto-only
+      if(prefix=='light' && (id=='recover'||id=='birth')) { // roberto-only
+        final art=find.byType(CanvasArtwork); // roberto-only
+        final heading=find.byKey(const ValueKey('auth-artwork-heading')); // roberto-only
+        expect(art,findsOneWidget); // roberto-only
+        expect(heading,findsOneWidget); // roberto-only
+        expect(tester.getRect(heading).top,greaterThan(tester.getRect(art).bottom)); // roberto-only
+        expect(tester.getRect(heading).center.dx,closeTo(tester.getRect(art).center.dx,1)); // roberto-only
+      } // roberto-only
       if(prefix=='light' && id=='agenda') { // roberto-only
         final create=find.byKey(const ValueKey('reminder-calendar-create')); // roberto-only
         expect(create.hitTestable(),findsOneWidget); // roberto-only
@@ -1647,6 +1654,29 @@ void main(){
           await tester.enterText(find.byType(TextField),''); // roberto-only
           await tester.pump(); // roberto-only
           expect(tester.widget<IconButton>(send).onPressed,isNull); // roberto-only
+        } // roberto-only
+        if (id == 'recover') { // roberto-only
+          expect(find.byKey(const ValueKey('auth-artwork-heading')),findsNothing); // roberto-only
+          final reset=find.text(appL10n.authRecoverReset); // roberto-only
+          await tester.scrollUntilVisible(reset,120,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          await tester.ensureVisible(reset); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(reset.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,reset); // roberto-only
+          expect(find.byType(ResetPasswordPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if (id == 'birth') { // roberto-only
+          expect(find.byKey(const ValueKey('auth-artwork-heading')),findsNothing); // roberto-only
+        } // roberto-only
+        if (id == 'register') { // roberto-only
+          final footer=find.widgetWithText(TextButton,appL10n.authHaveAccountLoginLink); // roberto-only
+          await tester.scrollUntilVisible(footer,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          await tester.ensureVisible(footer); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(footer.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.getSize(footer).height,greaterThanOrEqualTo(48)); // roberto-only
+          await _tap(tester,footer); // roberto-only
+          expect(find.byType(LoginPage),findsOneWidget); // roberto-only
         } // roberto-only
         if (id == 'photo') { // roberto-only
           final back=find.byKey(const ValueKey('photo-return-gallery')); // roberto-only

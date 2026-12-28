@@ -24,6 +24,7 @@ class RecoverAccountPage extends StatelessWidget {
       compactForm: true,
       title: l10n.authRecoverTitle,
       subtitle: l10n.authRecoverSubtitle,
+      centeredArtworkHeader: true,
       headerArtwork: const CanvasArtwork(CanvasArt.condition, size: 78),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

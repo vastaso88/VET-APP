@@ -31,6 +31,7 @@ class AuthScreenScaffold extends StatelessWidget {
     this.pageTitle,
     this.compactForm = false,
     this.headerArtwork,
+    this.centeredArtworkHeader = false,
     this.languageAtBottom = false,
   });
 
@@ -41,6 +42,7 @@ class AuthScreenScaffold extends StatelessWidget {
   final String? pageTitle;
   final bool compactForm;
   final Widget? headerArtwork;
+  final bool centeredArtworkHeader;
   final bool languageAtBottom;
 
   @override
@@ -74,17 +76,44 @@ class AuthScreenScaffold extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (compactForm) ...[
-                        Row(children: [
-                          if (allowBack && Navigator.of(context).canPop()) IconButton(tooltip: context.l10n.commonBack, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
-                          Expanded(child: Text(pageTitle ?? title, style: AppTextStyles.display.copyWith(fontSize: 33))),
-                        ]),
-                        if (headerArtwork != null && viewport.maxHeight >= 580 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                        if (centeredArtworkHeader && headerArtwork != null &&
+                            viewport.maxWidth >= 360 && viewport.maxHeight >= 580 &&
+                            MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                          if (allowBack && Navigator.of(context).canPop())
+                            IconButton(
+                              tooltip: context.l10n.commonBack,
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(Icons.arrow_back_rounded),
+                            ),
                           const SizedBox(height: AppSpacing.md),
                           Center(child: headerArtwork!),
-                        ],
-                        if (subtitle.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(subtitle, style: AppTextStyles.bodySmall),
+                          const SizedBox(height: AppSpacing.sm),
+                          Semantics(
+                            header: true,
+                            child: Center(child: Text(title,
+                              key: const ValueKey('auth-artwork-heading'),
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.display.copyWith(fontSize: 33),
+                            )),
+                          ),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Center(child: Text(subtitle, textAlign: TextAlign.center,
+                              style: AppTextStyles.bodySmall)),
+                          ],
+                        ] else ...[
+                          Row(children: [
+                            if (allowBack && Navigator.of(context).canPop()) IconButton(tooltip: context.l10n.commonBack, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                            Expanded(child: Text(pageTitle ?? title, style: AppTextStyles.display.copyWith(fontSize: 33))),
+                          ]),
+                          if (headerArtwork != null && viewport.maxHeight >= 580 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Center(child: headerArtwork!),
+                          ],
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(subtitle, style: AppTextStyles.bodySmall),
+                          ],
                         ],
                         const SizedBox(height: 18),
                       ] else ...[
@@ -281,28 +310,34 @@ class AuthFooterLink extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.panel = false,
   });
 
   final String label;
   final VoidCallback onTap;
+  final bool panel;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton(
-        style: TextButton.styleFrom(
-            padding: EdgeInsets.zero, minimumSize: Size.zero),
-        onPressed: onTap,
-        child: Text(
-          label,
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w700,
-          ),
+    final button = TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        backgroundColor: panel ? AppColors.secondarySoft : null,
+      ),
+      onPressed: onTap,
+      child: Text(
+        label,
+        textAlign: panel ? TextAlign.center : TextAlign.start,
+        style: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
+    return panel
+        ? SizedBox(width: double.infinity, child: button)
+        : Align(alignment: Alignment.centerLeft, child: button);
   }
 }
 

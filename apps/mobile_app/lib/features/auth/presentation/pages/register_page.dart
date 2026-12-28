@@ -309,6 +309,7 @@ class _RegisterPageState extends State<RegisterPage> {
       return AuthScreenScaffold(
         compactForm: true,
         title: context.l10n.ageStepTitle,
+        centeredArtworkHeader: true,
         headerArtwork: const CanvasArtwork(CanvasArt.calendar, size: 90),
         subtitle: context.l10n.ageStepBody,
         child: Column(
@@ -446,6 +447,7 @@ class _RegisterPageState extends State<RegisterPage> {
             ),
             const SizedBox(height: AppSpacing.md),
             AuthFooterLink(
+              panel: true,
               label: context.l10n.authHaveAccountLoginLink,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const LoginPage()),
