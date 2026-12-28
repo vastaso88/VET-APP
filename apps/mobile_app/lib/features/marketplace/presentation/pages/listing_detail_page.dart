@@ -245,12 +245,21 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               _PhotoCarousel(urls: listing.photoUrls)
             else if (!listing.isLimited)
               // A category symbol, not a purported photo of the seller's item.
-              AppCard(
-                canvasStyle: CanvasCardStyle.mint,
-                child: Center(
-                  child: ListingCategoryArtwork(listing: listing, size: 120),
-                ),
-              ),
+              LayoutBuilder(builder: (context, constraints) {
+                final compact = constraints.maxWidth < 310 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 19;
+                return AppCard(
+                  canvasStyle: CanvasCardStyle.mint,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Center(
+                    child: ListingCategoryArtwork(
+                      key: const ValueKey('listing-category-hero'),
+                      listing: listing,
+                      size: compact ? 116 : 156,
+                    ),
+                  ),
+                );
+              }),
             const SizedBox(height: AppSpacing.md),
             LayoutBuilder(builder: (context, constraints) {
               final title = Semantics(header: true, child: Text(listing.title,

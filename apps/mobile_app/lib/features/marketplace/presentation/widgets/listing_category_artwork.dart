@@ -14,7 +14,7 @@ class ListingCategoryArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final art = listing.isLimited ? null : switch (listing.category) {
-      ListingCategory.feeding => CanvasArt.bowl,
+      ListingCategory.feeding => CanvasArt.marketBowl,
       ListingCategory.toys => CanvasArt.ball,
       ListingCategory.leashesCollars => CanvasArt.walk,
       ListingCategory.hygieneGrooming => CanvasArt.brush,

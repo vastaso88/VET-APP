@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_colors.dart';
 
 /// Two-tone illustrations from the mobile Canvas atlas.
-enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl, condition, memoryPlant, guardianHeart }
+enum CanvasArt { pin, news, calendar, gallery, bag, plane, award, chat, med, scale, walk, ball, brush, bowl, marketBowl, condition, memoryPlant, guardianHeart }
 
 class CanvasArtwork extends StatelessWidget {
   const CanvasArtwork(this.art, {super.key, this.size = 76});
@@ -122,6 +122,19 @@ class _Art extends CustomPainter {
         canvas.drawOval(Rect.fromLTWH(22,31,56,18),Paint()..color=paper);
         for (final (x,y) in [(39.0,41.0),(52.0,38.0),(63.0,42.0)]) {circle(x,y,5,mid);}
         rect(41,63,18,8,4,mid);
+      case CanvasArt.marketBowl:
+        // Marketplace category symbol: illustrative, never a seller photo.
+        // Broad silhouette and a small heart echo the original Canvas motif.
+        path(Path()..moveTo(18,42)..quadraticBezierTo(18,25,32,28)
+          ..quadraticBezierTo(36,12,50,21)..quadraticBezierTo(60,12,69,28)
+          ..quadraticBezierTo(82,25,84,42)..close(),mid);
+        path(Path()..moveTo(10,42)..quadraticBezierTo(10,38,16,38)
+          ..lineTo(84,38)..quadraticBezierTo(90,38,90,42)
+          ..lineTo(80,76)..quadraticBezierTo(77,84,68,84)
+          ..lineTo(32,84)..quadraticBezierTo(23,84,20,76)..close(),teal);
+        path(Path()..moveTo(50,72)..cubicTo(44,68,32,60,37,53)
+          ..cubicTo(40,47,47,50,50,55)..cubicTo(53,50,60,47,63,53)
+          ..cubicTo(68,60,56,68,50,72)..close(),paper);
       case CanvasArt.chat:
         rect(6,16,88,59,18,teal);
         path(Path()..moveTo(17,66)..lineTo(17,92)..lineTo(43,71)..close(),teal);

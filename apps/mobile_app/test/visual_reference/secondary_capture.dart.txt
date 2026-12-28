@@ -1250,6 +1250,8 @@ void main(){
       }
       if(id=='post') expect(find.byKey(const ValueKey('marketplace-price-field')).hitTestable(),findsOneWidget); // roberto-only
       if(id=='mine') expect(find.byKey(const ValueKey('my-listing-qa-own')),findsOneWidget);
+      if(id=='mine') expect(tester.getSize(find.byKey(const ValueKey('my-listing-category-hero'))),const Size(82,82)); // roberto-only
+      if(id=='listing') expect(tester.getSize(find.byKey(const ValueKey('listing-category-hero'))),const Size(156,156)); // roberto-only
       if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-create')),findsOneWidget); // roberto-only
       if(id=='mine') expect(find.byKey(const ValueKey('marketplace-mine-messages')),findsOneWidget); // roberto-only
       if(id=='inbox') expect(find.byKey(const ValueKey('marketplace-conversation-qa-chat-a')),findsOneWidget);
@@ -1698,6 +1700,8 @@ void main(){
           expect(openedEventSource,Uri.parse('https://example.com/qa-event')); // roberto-only
         } // roberto-only
         if (id == 'listing') { // roberto-only
+          final art=find.byKey(const ValueKey('listing-category-hero')); // roberto-only
+          expect(tester.getSize(art),const Size(116,116)); // roberto-only
           final title=find.byKey(const ValueKey('listing-title')); // roberto-only
           final price=find.byKey(const ValueKey('listing-price')); // roberto-only
           await tester.scrollUntilVisible(title,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
@@ -2504,6 +2508,7 @@ void main(){
           await tester.pump(const Duration(milliseconds:600)); // roberto-only
         } // roberto-only
         if(id=='mine') { // roberto-only
+          expect(tester.getSize(find.byKey(const ValueKey('my-listing-category-hero'))),const Size(44,44)); // roberto-only
           await _tap(tester,find.byKey(const ValueKey('my-listing-qa-own'))); // roberto-only
           expect(find.byType(ListingDetailPage),findsOneWidget); // roberto-only
           Navigator.of(tester.element(find.byType(ListingDetailPage))).pop(); // roberto-only

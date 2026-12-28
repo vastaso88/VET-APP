@@ -193,50 +193,63 @@ class _MyListingsPageState extends State<MyListingsPage> {
           }
           final listing = listings[index];
           final hero = index == 0;
-          final roomyHero = hero && MediaQuery.textScalerOf(context).scale(14) <= 18;
+          final roomyHero = hero && MediaQuery.sizeOf(context).width >= 360 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 18;
+          final subtitle = [
+            listingStatusLabel(listing),
+            listingPriceLabel(listing.priceCents, country: listing.country),
+          ].join(' · ');
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppCard(
-                canvasStyle: index == 0 ? CanvasCardStyle.mint : CanvasCardStyle.row,
-                padding: EdgeInsets.zero,
-                child: ListTile(
-                key: ValueKey('my-listing-${listing.id}'),
-                onTap: () => _open(listing),
-                contentPadding: index == 0
-                    ? const EdgeInsets.symmetric(horizontal: AppSpacing.lg)
-                    : null,
-                minVerticalPadding: roomyHero ? AppSpacing.xxl : hero ? AppSpacing.lg : null,
-                leading: index == 0 ? null : ExcludeSemantics(child: Container(
-                  width: 44, height: 44,
-                  decoration: BoxDecoration(color: AppColors.secondarySoft,
-                    borderRadius: BorderRadius.circular(AppRadii.medium)),
-                  child: ListingCategoryArtwork(listing: listing, size: 38),
-                )),
-                title: Text(
-                  listing.title,
-                  style: (roomyHero ? AppTextStyles.title : AppTextStyles.body).copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+              if (hero)
+                AppCard(
+                  key: ValueKey('my-listing-${listing.id}'),
+                  canvasStyle: CanvasCardStyle.mint,
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  onTap: () => _open(listing),
+                  child: Row(children: [
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(listing.title, style: (roomyHero ? AppTextStyles.title : AppTextStyles.body)
+                            .copyWith(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(subtitle, style: AppTextStyles.bodySmall),
+                      ],
+                    )),
+                    const SizedBox(width: AppSpacing.sm),
+                    ListingCategoryArtwork(
+                      key: const ValueKey('my-listing-category-hero'),
+                      listing: listing, size: roomyHero ? 82 : 44,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText)),
+                  ]),
+                )
+              else
+                AppCard(
+                  canvasStyle: CanvasCardStyle.row,
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    key: ValueKey('my-listing-${listing.id}'),
+                    onTap: () => _open(listing),
+                    leading: ExcludeSemantics(child: Container(
+                      width: 44, height: 44,
+                      decoration: BoxDecoration(color: AppColors.secondarySoft,
+                        borderRadius: BorderRadius.circular(AppRadii.medium)),
+                      child: ListingCategoryArtwork(listing: listing, size: 38),
+                    )),
+                    title: Text(
+                      listing.title,
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(subtitle, style: AppTextStyles.bodySmall),
+                    trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+                  ),
                 ),
-                subtitle: Text(
-                  [
-                    listingStatusLabel(listing),
-                    listingPriceLabel(listing.priceCents, country: listing.country),
-                  ].join(' · '),
-                  style: AppTextStyles.bodySmall,
-                ),
-                trailing: index == 0
-                    ? ExcludeSemantics(
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          ListingCategoryArtwork(listing: listing, size: roomyHero ? 66 : 42),
-                          const SizedBox(width: AppSpacing.xs),
-                          Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
-                        ]),
-                      )
-                    : Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
-                ),
-              ),
               if (listing.removal case final removal?)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
