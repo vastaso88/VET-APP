@@ -355,6 +355,12 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
     final rating =
         place.rating?.withViewerStars(_savingStars ?? widget.contributions?.starsGivenTo(place));
     final canContribute = widget.contributions != null;
+    // Established places with a real address can group that address and its
+    // category below the title. Pending reports retain their existing status
+    // badge and warning-first layout.
+    final addressHeader = address != null && community == null && pendingClosure == null;
+    final kindAndDistance =
+        '${radarPlaceTypeLabel(place.type)} · ${formatDistance(place.distanceMeters)}';
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -365,17 +371,22 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
           children: [
             Row(
               children: [
-                RadarCategoryBadge(category: category, pending: place.isPendingReport),
-                const SizedBox(width: AppSpacing.md),
+                if (!addressHeader) ...[
+                  RadarCategoryBadge(category: category, pending: place.isPendingReport),
+                  const SizedBox(width: AppSpacing.md),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Semantics(header: true, child: Text(place.name, style: AppTextStyles.title)),
-                      Text(
-                        '${radarPlaceTypeLabel(place.type)} · ${formatDistance(place.distanceMeters)}',
-                        style: AppTextStyles.bodySmall,
+                      Semantics(
+                        header: true,
+                        child: Text(place.name, key: const ValueKey('radar-place-title'),
+                            style: AppTextStyles.title),
                       ),
+                      if (!addressHeader)
+                        Text(kindAndDistance, key: const ValueKey('radar-place-kind-distance'),
+                            style: AppTextStyles.bodySmall),
                     ],
                   ),
                 ),
@@ -427,28 +438,35 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
               ),
             ],
             if (address != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              SizedBox(height: addressHeader ? AppSpacing.xs : AppSpacing.md),
               Row(
                 children: [
                   ExcludeSemantics(
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.secondarySoft,
-                        borderRadius: BorderRadius.circular(AppRadii.medium),
-                      ),
-                      child: Icon(Icons.location_on_outlined,
-                          color: AppColors.secondaryStrong, size: 19),
-                    ),
+                    child: addressHeader
+                        ? RadarCategoryBadge(category: category)
+                        : Container(
+                            width: 32,
+                            height: 32,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppColors.secondarySoft,
+                              borderRadius: BorderRadius.circular(AppRadii.medium),
+                            ),
+                            child: Icon(Icons.location_on_outlined,
+                                color: AppColors.secondaryStrong, size: 19),
+                          ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(
-                      address,
-                      key: const ValueKey('radar-place-address'),
-                      style: AppTextStyles.body,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(address, key: const ValueKey('radar-place-address'),
+                            style: AppTextStyles.body),
+                        if (addressHeader)
+                          Text(kindAndDistance, key: const ValueKey('radar-place-kind-distance'),
+                              style: AppTextStyles.bodySmall),
+                      ],
                     ),
                   ),
                 ],

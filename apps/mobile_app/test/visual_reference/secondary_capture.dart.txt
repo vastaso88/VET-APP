@@ -1200,6 +1200,11 @@ void main(){
         for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
         if (id == 'place') {
           expect(find.byType(BottomSheet),findsOneWidget);
+          final placeTitle=find.byKey(const ValueKey('radar-place-title')); // roberto-only
+          final placeAddress=find.byKey(const ValueKey('radar-place-address')); // roberto-only
+          final kindDistance=find.byKey(const ValueKey('radar-place-kind-distance')); // roberto-only
+          expect(tester.getRect(placeTitle).bottom,lessThanOrEqualTo(tester.getRect(placeAddress).top)); // roberto-only
+          expect(tester.getRect(placeAddress).bottom,lessThanOrEqualTo(tester.getRect(kindDistance).top)); // roberto-only
         } else {
           expect(find.byType(Dialog),findsWidgets);
         }
@@ -1521,6 +1526,7 @@ void main(){
           await _tap(tester,find.byKey(const ValueKey('bcs-picker-open'))); // roberto-only
           await _tap(tester,find.byKey(const ValueKey('bcs-guide-confirm'))); // roberto-only
           expect(tester.widget<Text>(find.byKey(const ValueKey('bcs-picker-value'))).data,startsWith('3/5')); // roberto-only
+          expect(find.byKey(const ValueKey('bcs-picker-inline')),findsOneWidget); // roberto-only
           expect(tester.widget<EditableText>(find.descendant(of:weight,matching:find.byType(EditableText))).controller.text,'4,6'); // roberto-only
           await tester.pump(const Duration(milliseconds:300)); // roberto-only
         } // roberto-only
@@ -2496,6 +2502,7 @@ void main(){
           await tester.pump(const Duration(milliseconds:400)); // roberto-only
         } // roberto-only
         if(id=='measure'||id=='guide') { // roberto-only
+          expect(find.byKey(const ValueKey('bcs-picker-inline')),findsNothing); // roberto-only
           if(id=='guide') { // roberto-only
             final guide=find.byKey(const ValueKey('bcs-guide')); // roberto-only
             expect(guide,findsOneWidget); // roberto-only

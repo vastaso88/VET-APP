@@ -44,6 +44,35 @@ class BodyConditionPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final condition = value;
+    final status = Row(
+      children: [
+        if (condition != null)
+          Container(
+            width: 10,
+            height: 10,
+            margin: const EdgeInsets.only(right: AppSpacing.sm),
+            decoration: BoxDecoration(color: condition.color, shape: BoxShape.circle),
+          ),
+        Expanded(
+          child: Text(
+            condition == null
+                ? l10n.monitoringBcsNotAssessed
+                : '${condition.score}/5 · ${condition.label}',
+            key: const ValueKey('bcs-picker-value'),
+            style: AppTextStyles.bodySmall.copyWith(
+              color: condition == null ? AppColors.mutedText : AppColors.text,
+              fontWeight: condition == null ? FontWeight.w500 : FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+    final guideAction = OutlinedButton.icon(
+      key: const ValueKey('bcs-picker-open'),
+      onPressed: () => _open(context),
+      icon: const Icon(Icons.straighten_rounded, size: 18),
+      label: Text(condition == null ? l10n.monitoringBcsAssess : l10n.monitoringBcsReassess),
+    );
     return AppCard(
       key: const ValueKey('bcs-picker'),
       padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
@@ -52,46 +81,31 @@ class BodyConditionPicker extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FieldLabel(l10n.petsFormBodyConditionLabel),
-          Row(
-            children: [
-              if (condition != null)
-                Container(
-                  width: 10,
-                  height: 10,
-                  margin: const EdgeInsets.only(right: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: condition.color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              Expanded(
-                child: Text(
-                  condition == null
-                      ? l10n.monitoringBcsNotAssessed
-                      : '${condition.score}/5 · ${condition.label}',
-                  key: const ValueKey('bcs-picker-value'),
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: condition == null
-                        ? AppColors.mutedText
-                        : AppColors.text,
-                    fontWeight:
-                        condition == null ? FontWeight.w500 : FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          OutlinedButton.icon(
-            key: const ValueKey('bcs-picker-open'),
-            onPressed: () => _open(context),
-            icon: const Icon(Icons.straighten_rounded, size: 18),
-            label: Text(
-              condition == null
-                  ? l10n.monitoringBcsAssess
-                  : l10n.monitoringBcsReassess,
-            ),
-          ),
+          LayoutBuilder(builder: (context, constraints) {
+            // The chosen clinical assessment and the real guide action share
+            // a row only when both can use normal text in a comfortable sheet.
+            // New/unknown assessments and large text retain the stacked flow.
+            final inline = compact && condition != null && constraints.maxWidth >= 310 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 17;
+            if (inline) {
+              return Row(
+                key: const ValueKey('bcs-picker-inline'),
+                children: [
+                  Expanded(flex: 2, child: status),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(flex: 3, child: guideAction),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                status,
+                const SizedBox(height: AppSpacing.sm),
+                guideAction,
+              ],
+            );
+          }),
         ],
       ),
     );

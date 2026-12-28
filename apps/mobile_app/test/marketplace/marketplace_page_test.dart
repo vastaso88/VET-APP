@@ -322,8 +322,12 @@ void main() {
   });
 
   testWidgets('standard mobile create action spans the content and price precedes metadata', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 824));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.physicalSize = const Size(390, 824);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     await tester.pumpWidget(MaterialApp(
       home: MarketplacePage(
         repository: MarketplaceRepository.inMemory(_listings()),
