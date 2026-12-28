@@ -2195,7 +2195,7 @@ void main(){
           expect(marker.height,44); // roberto-only
           final camera=MapCamera.of(tester.element(pin)); // roberto-only
           final target=tester.getTopLeft(find.byType(FlutterMap))+camera.latLngToScreenOffset(marker.point); // roberto-only
-          expect((tester.getBottomCenter(pin)-target).distance,lessThan(2)); // roberto-only
+          expect((tester.getRect(pin).bottomCenter-target).distance,lessThan(2)); // roberto-only
           expect(find.text('Ambulatorio dimostrativo'),findsNothing); // roberto-only
           await _tap(tester,find.byKey(const ValueKey('radar-map-list-toggle'))); // roberto-only
           expect(find.byType(RadarMap),findsNothing); // roberto-only

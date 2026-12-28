@@ -640,6 +640,10 @@ class _HomeDayStateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.l10n;
     final done = today.doneToday > 0;
+    // Keep the decorative ball larger at standard phone sizes, but leave
+    // the real state and calendar action room at narrow/high text scales.
+    final compactArt = MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(14) > 19;
     return Container(
       key: ValueKey(done ? 'home-day-completed' : 'home-day-free'),
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -649,9 +653,11 @@ class _HomeDayStateCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (done)
+          if (done) ...[
             HomeTodayProgressRing(done: today.doneToday, total: today.totalToday,
               colour: AppColors.primary),
+            const SizedBox(width: AppSpacing.sm),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,8 +673,13 @@ class _HomeDayStateCard extends StatelessWidget {
               ],
             ),
           ),
-          if (!done)
-            const ExcludeSemantics(child: CanvasArtwork(CanvasArt.ball, size: 60)),
+          if (!done) ...[
+            const SizedBox(width: AppSpacing.xs),
+            ExcludeSemantics(child: CanvasArtwork(
+              CanvasArt.ball, key: const ValueKey('home-free-day-art'),
+              size: compactArt ? 48 : 78,
+            )),
+          ],
         ],
       ),
     );

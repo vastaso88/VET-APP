@@ -591,6 +591,7 @@ void main() {
       expect(find.byWidgetPredicate((w)=>w is Semantics && w.properties.label=='Oggi niente in calendario'), findsOneWidget);
       final quietCard = find.byKey(const ValueKey('home-day-free'));
       expect(quietCard, findsOneWidget);
+      expect(tester.getSize(find.byKey(const ValueKey('home-free-day-art'))), const Size(78,78));
       expect(find.descendant(of: quietCard,
         matching: find.text('Nessuna attività in questo giorno.')), findsOneWidget);
       expect(find.byKey(const ValueKey('home-today')), findsNothing,
@@ -618,6 +619,27 @@ void main() {
       expect(find.byKey(const ValueKey('home-header-today')), findsNothing);
       expect(find.byKey(const ValueKey('home-day-free')), findsNothing);
       expect(find.byKey(const ValueKey('home-day-completed')), findsNothing);
+    });
+
+    testWidgets('free day art scales down and real calendar action remains reachable at 2x', (tester) async {
+      _size(tester, const Size(320,568), text:2);
+      _seedPets([_lilla]);
+      await tester.pumpWidget(_home(reminders: _Reminders(() async => const [])));
+      await _load(tester);
+      final card = find.byKey(const ValueKey('home-day-free'));
+      final scroll = find.descendant(of: find.byType(HomeDashboardPage),
+        matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(card, 120, scrollable: scroll, maxScrolls: 20);
+      expect(tester.getSize(find.byKey(const ValueKey('home-free-day-art'))), const Size(48,48));
+      final calendar = find.descendant(of: card,
+        matching: find.widgetWithText(TextButton, appL10n.remindersViewCalendar));
+      await tester.scrollUntilVisible(calendar, 120, scrollable: scroll, maxScrolls: 20);
+      await tester.ensureVisible(calendar);
+      await tester.pump();
+      expect(calendar.hitTestable(), findsOneWidget);
+      await _tap(tester,calendar);
+      expect(find.byType(RemindersListPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the calendar starts below the neutral daily masthead', (tester) async {
