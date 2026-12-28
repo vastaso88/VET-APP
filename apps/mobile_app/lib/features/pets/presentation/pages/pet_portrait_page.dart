@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/atoms/animal_figure.dart';
+import '../../../../design_system/responsive.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -45,6 +46,8 @@ class _PetPortraitPageState extends State<PetPortraitPage> {
     // editor show the full portrait, not its circular list thumbnail. Other
     // species keep the ring so the chosen colour is still visible.
     final portraitUsesColor = figure == AnimalFigure.cat || figure == AnimalFigure.dog;
+    final spacious = MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: t.canvasPortraitTitle),
@@ -66,7 +69,10 @@ class _PetPortraitPageState extends State<PetPortraitPage> {
                       breed: widget.breed,
                       color: _color,
                       showRing: !portraitUsesColor,
-                      size: constraints.maxWidth.clamp(1.0, 184.0).toDouble(),
+                      // Keep the full face prominent at normal size; retain
+                      // more viewport for actual labeled choices at large text.
+                      size: (constraints.maxWidth / appScaleOf(context))
+                          .clamp(1.0, spacious ? 196.0 : 144.0).toDouble(),
                     ),
                   ),
                 ),

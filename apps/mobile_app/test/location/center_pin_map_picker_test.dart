@@ -82,7 +82,7 @@ void main() {
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.initialCenter.latitude, _milan.latitude);
     expect(map.options.initialCenter.longitude, _milan.longitude);
-    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.byKey(const ValueKey('map-picker-fixed-pin')), findsOneWidget);
     // OSM's tile policy: the credit is on screen without any tap.
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     expect(find.text('Segnala un errore della mappa'), findsOneWidget);
@@ -94,13 +94,16 @@ void main() {
       _app(CenterPinMapPicker(initialPosition: _milan, onCenterChanged: centres.add)),
     );
     await _settle(tester);
-    final pinBefore = tester.getCenter(find.byIcon(Icons.location_on));
+    final pin = find.byKey(const ValueKey('map-picker-fixed-pin'));
+    final pinBefore = tester.getRect(pin).bottomCenter;
+    final mapCenter = tester.getCenter(find.byType(FlutterMap));
+    expect((pinBefore - mapCenter).distance, lessThan(1.0));
 
     await _pan(tester);
 
     expect(centres, isNotEmpty);
     expect(_movedFromMilan(centres.last), isTrue);
-    expect(tester.getCenter(find.byIcon(Icons.location_on)), pinBefore);
+    expect(tester.getRect(pin).bottomCenter, pinBefore);
   });
 
   group('home-address picker (Impostazioni)', () {
@@ -211,7 +214,7 @@ void main() {
       await _settle(tester);
 
       expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
-      expect(find.byIcon(Icons.location_on), findsOneWidget);
+      expect(find.byKey(const ValueKey('map-picker-fixed-pin')), findsOneWidget);
     });
   });
 }

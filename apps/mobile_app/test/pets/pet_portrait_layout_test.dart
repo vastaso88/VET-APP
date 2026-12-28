@@ -48,6 +48,7 @@ void main() {
       await tester.pumpAndSettle();
       final preview = find.byType(PetRingAvatar);
       expect(tester.widget<PetRingAvatar>(preview).showRing, isFalse);
+      expect(tester.widget<PetRingAvatar>(preview).size, 144);
       expect(tester.widget<PetRingAvatar>(preview).color, petIdentityColors.first);
       // The chips are lazily built below the first viewport at 2x.
       final amber = find.widgetWithText(ChoiceChip, 'Ambra');

@@ -1268,6 +1268,7 @@ void main(){
         expect(tester.getRect(thread).bottom,lessThan(tester.getRect(find.byKey(const ValueKey('marketplace-composer-frame'))).top-40)); // roberto-only
       } // roberto-only
       if(id=='avatar') expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
+      if(id=='avatar') expect(tester.widget<PetRingAvatar>(find.descendant(of:find.byType(PetPortraitPage),matching:find.byType(PetRingAvatar))).size,196); // roberto-only
       if(id=='article') { // roberto-only
         expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
         final metadata=find.byKey(const ValueKey('news-article-metadata')); // roberto-only
@@ -1566,6 +1567,8 @@ void main(){
         await _tap(tester,find.byKey(const ValueKey('location-search-city'))); // roberto-only
         final match=find.byKey(const ValueKey('location-search-match')); // roberto-only
         expect(find.descendant(of:match,matching:find.text('Monza, Lombardia, Italia')),findsOneWidget); // roberto-only
+        final pin=find.byKey(const ValueKey('map-picker-fixed-pin')); // roberto-only
+        expect((tester.getRect(pin).bottomCenter-tester.getCenter(find.byType(FlutterMap))).distance,lessThan(1)); // roberto-only
         expect(find.byKey(const ValueKey('location-confirm-point')).hitTestable(),findsOneWidget); // roberto-only
       } // roberto-only
       if(id=='newpet' && prefix=='light') { // roberto-only
@@ -1944,6 +1947,8 @@ void main(){
           expect(tester.takeException(),isNull); // roberto-only
         } // roberto-only
         if(id=='pickloc') { // roberto-only
+          final pin=find.byKey(const ValueKey('map-picker-fixed-pin')); // roberto-only
+          expect((tester.getRect(pin).bottomCenter-tester.getCenter(find.byType(FlutterMap))).distance,lessThan(1)); // roberto-only
           final confirm=find.byKey(const ValueKey('location-confirm-point')); // roberto-only
           expect(confirm.hitTestable(),findsOneWidget); // roberto-only
           await tester.scrollUntilVisible(find.byKey(const ValueKey('location-search-city')).hitTestable(),120,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
