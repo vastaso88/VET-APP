@@ -697,7 +697,8 @@ class _RemindersTabState extends State<_RemindersTab> {
             builder: (context, _, __) => FutureBuilder<List<ReminderEntry>>(
               future: widget.repository.loadReminders(),
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+                // Read again after a change: what is on screen stays meanwhile.
+                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                   return const _TabLoader();
                 }
 

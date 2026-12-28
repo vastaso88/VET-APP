@@ -10,7 +10,7 @@ class _OfflineRepository extends RemindersRepository {
   bool offline = true;
 
   @override
-  Future<void> saveReminder(ReminderEntry reminder) async {
+  Future<void> saveReminder(ReminderEntry reminder, {Future<void> Function()? first}) async {
     attempts++;
     if (offline) throw const ReminderSyncException('offline');
   }

@@ -85,6 +85,11 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     Navigator.of(context).pop();
   }
 
+  /// Dealt with: should the server refuse it, the notice says so over any page.
+  void _close() {
+    if (mounted) Navigator.of(context).pop();
+  }
+
   Future<void> _reopen(ReminderEntry reminder) async {
     final l10n = context.l10n;
     try {
@@ -209,11 +214,8 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () async {
-                  final navigator = Navigator.of(context);
-                  final handled = await askToCompleteReminder(context, reminder);
-                  if (handled && mounted) navigator.pop();
-                },
+                onPressed: () => unawaited(askToCompleteReminder(context, reminder,
+                    onDealtWith: _close)),
                 icon: const Icon(Icons.check_circle_outline, size: 18),
                 label: Text(context.l10n.homeNowDone),
               ),
@@ -223,10 +225,8 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
               SizedBox(
                 width: double.infinity,
                 child: TextButton(
-                  onPressed: () async {
-                    final navigator = Navigator.of(context);
-                    if (await askToConcludeCourse(context, reminder) && mounted) navigator.pop();
-                  },
+                  onPressed: () => unawaited(
+                      askToConcludeCourse(context, reminder, onDealtWith: _close)),
                   child: Text(context.l10n.remindersCourseEnd),
                 ),
               ),

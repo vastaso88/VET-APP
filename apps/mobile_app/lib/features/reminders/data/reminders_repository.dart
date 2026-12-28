@@ -265,6 +265,12 @@ class RemindersRepository {
           loaded.add(entry);
         }
       }
+      // A change still on its way to the server: this answer may be older than it.
+      for (final (:owner, :change) in _onTheirWay.values) {
+        if (owner != ownerId) continue;
+        final index = loaded.indexWhere((r) => r.id == change.id);
+        index == -1 ? loaded.insert(0, change) : loaded[index] = change;
+      }
       _localReminders = loaded;
       _hydratedOwnerId = ownerId;
       changes.value++;
@@ -320,10 +326,20 @@ class RemindersRepository {
     _localReminders.addAll(_seedReminders);
   }
 
+  /// What the owner already sees and the server does not have yet, by reminder id.
+  static final Map<String, ({String? owner, ReminderEntry change})> _onTheirWay = {};
+
+  /// The last write of each reminder: the next one waits for it, or the slower of
+  /// two would win.
+  static final Map<String, Future<void>> _writes = {};
+
   /// Applies the change locally at once, so lists and the calendar update
   /// before the server answers. If the server refuses it, the previous state
   /// comes back and a [ReminderSyncException] says so.
-  Future<void> saveReminder(ReminderEntry reminder) async {
+  ///
+  /// [first] is written before the reminder (the entry of the medical record of a
+  /// «Fatto»): its failure too puts the previous state back, and goes up as it is.
+  Future<void> saveReminder(ReminderEntry reminder, {Future<void> Function()? first}) async {
     final index = _localReminders.indexWhere((r) => r.id == reminder.id);
     final previous = index == -1 ? null : _localReminders[index];
     if (index == -1) {
@@ -333,9 +349,29 @@ class RemindersRepository {
     }
     changes.value++;
 
+    final owner = CurrentUser.get()?.id;
+    _onTheirWay[reminder.id] = (owner: owner, change: reminder);
+    final before = _writes[reminder.id];
+    final done = Completer<void>();
+    _writes[reminder.id] = done.future;
+    try {
+      if (before != null) await before;
+      if (first != null) await first();
+      await _write(reminder, owner);
+    } catch (_) {
+      _restore(reminder, previous);
+      rethrow;
+    } finally {
+      if (identical(_onTheirWay[reminder.id]?.change, reminder)) _onTheirWay.remove(reminder.id);
+      if (identical(_writes[reminder.id], done.future)) _writes.remove(reminder.id);
+      done.complete();
+    }
+  }
+
+  /// Nothing is written when [ownerId], whose change it is, has signed out meanwhile.
+  Future<void> _write(ReminderEntry reminder, String? ownerId) async {
     final client = _resolveClient();
-    final ownerId = CurrentUser.get()?.id;
-    if (client == null || ownerId == null) {
+    if (client == null || ownerId == null || CurrentUser.get()?.id != ownerId) {
       return;
     }
 
@@ -385,7 +421,6 @@ class RemindersRepository {
         },
       );
     } catch (error) {
-      _restore(reminder.id, previous);
       if (error is ReminderSyncException) rethrow;
       final refusal = handlePlanRefusal(error);
       throw ReminderSyncException(refusal?.message ?? appL10n.remindersErrorSaveFailed);
@@ -397,26 +432,32 @@ class RemindersRepository {
     final index = _localReminders.indexWhere((r) => r.id == id);
     final previous = index == -1 ? null : _localReminders[index];
     _localReminders.removeWhere((r) => r.id == id);
+    _onTheirWay.remove(id);
     changes.value++;
 
     final client = _resolveClient();
     if (client == null) {
       return;
     }
+    // A change still being written would bring it back.
+    await _writes[id];
 
     try {
       await client.from('reminders').delete().eq('id', id);
     } catch (_) {
-      _restore(id, previous);
+      if (previous != null) {
+        _localReminders.insert(index.clamp(0, _localReminders.length), previous);
+      }
+      changes.value++;
       throw ReminderSyncException(appL10n.remindersErrorDeleteFailed);
     }
   }
 
-  void _restore(String id, ReminderEntry? previous) {
-    _localReminders.removeWhere((r) => r.id == id);
-    if (previous != null) {
-      _localReminders.insert(0, previous);
-    }
+  /// [refused] is not the reminder any more; what was changed after it stays.
+  void _restore(ReminderEntry refused, ReminderEntry? previous) {
+    final index = _localReminders.indexWhere((r) => identical(r, refused));
+    if (index == -1) return;
+    previous == null ? _localReminders.removeAt(index) : _localReminders[index] = previous;
     changes.value++;
   }
 

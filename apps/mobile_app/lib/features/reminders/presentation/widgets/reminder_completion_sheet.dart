@@ -74,6 +74,9 @@ String reminderPetName(ReminderEntry reminder) {
 /// for by [askPostponeMoment]), dismissed, or about a course still under way,
 /// which keeps its days after «Fatto» as after "non fatto".
 ///
+/// [onDealtWith] is called when it is going to return true, without waiting for the
+/// server: a page about this reminder can close at once.
+///
 /// Used by the reminders list and detail, the pet's Promemoria tab, the app's
 /// own question when a reminder falls due and the notification tap, so all of
 /// them behave the same.
@@ -83,6 +86,7 @@ Future<bool> askToCompleteReminder(
   ReminderCompletionService? service,
   DateTime Function() now = DateTime.now,
   Future<bool> Function(ReminderEntry reminder)? alertsCanRing,
+  VoidCallback? onDealtWith,
 }) async {
   final answer = await showModalBottomSheet<ReminderAnswer>(
     context: context,
@@ -104,7 +108,7 @@ Future<bool> askToCompleteReminder(
     ),
   );
   if (answer == null) return false;
-  return _carryOut(answer, reminder, service: service, now: now);
+  return _carryOut(answer, reminder, service: service, now: now, onDealtWith: onDealtWith);
 }
 
 /// «Concludi il ciclo» for the course [reminder]: asks first, saying how many
@@ -114,9 +118,11 @@ Future<bool> askToConcludeCourse(
   ReminderEntry reminder, {
   ReminderCompletionService? service,
   DateTime Function() now = DateTime.now,
+  VoidCallback? onDealtWith,
 }) async {
   if (!await _confirmCourseEnd(context, reminder, now())) return false;
-  return _carryOut(const ReminderCourseEnded(), reminder, service: service, now: now);
+  return _carryOut(const ReminderCourseEnded(), reminder,
+      service: service, now: now, onDealtWith: onDealtWith);
 }
 
 Future<bool> _confirmCourseEnd(BuildContext context, ReminderEntry course, DateTime now) async =>
@@ -144,6 +150,7 @@ Future<bool> _carryOut(
   ReminderEntry reminder, {
   required ReminderCompletionService? service,
   required DateTime Function() now,
+  VoidCallback? onDealtWith,
 }) async {
   final completion = service ?? ReminderCompletionService();
   final l10n = appL10n;
@@ -152,6 +159,14 @@ Future<bool> _carryOut(
   MedicalRecordEntry? written;
   var undoable = false;
   var handled = true;
+  if (switch (answer) {
+    ReminderDone() => !goesOn,
+    ReminderNotDone() => !keepsRunningWhenNotDone(reminder, now()),
+    ReminderCourseEnded() => true,
+    ReminderPostponed() => false,
+  }) {
+    onDealtWith?.call();
+  }
   try {
     switch (answer) {
       case ReminderDone():

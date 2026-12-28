@@ -54,7 +54,8 @@ class ReminderCompletionService {
   /// The record written for [reminder]'s current occurrence, or null when its
   /// category is not clinical (nothing is written then).
   ///
-  /// The record goes first: if it cannot be saved the reminder is untouched and
+  /// The owner sees it done at once, without waiting for the server. There the
+  /// record goes first: if it cannot be saved the reminder is as it was again and
   /// the owner can try again; if the reminder then fails to save, trying again
   /// rewrites the same record (its id is fixed, see [completedRecordId]).
   /// Throws [MedicalRecordSaveException] / [ReminderSyncException].
@@ -89,10 +90,8 @@ class ReminderCompletionService {
         createdOn: now,
         timeline: const [],
       );
-      final sameDay = courseGoesOn(reminder, now) ? await _recordWithId(record.id) : null;
-      await _records.saveRecord(record);
-      if (sameDay != null) _writtenOver[record.id] = sameDay;
     }
+    final entry = record;
 
     final confirmed = reminder.copyWith(
       category: category,
@@ -107,6 +106,14 @@ class ReminderCompletionService {
           ? DateTime(eventDate.year, eventDate.month, eventDate.day, now.hour, now.minute)
           : now,
       done: true,
+      first: entry == null
+          ? null
+          : () async {
+              final sameDay =
+                  courseGoesOn(reminder, now) ? await _recordWithId(entry.id) : null;
+              await _records.saveRecord(entry);
+              if (sameDay != null) _writtenOver[entry.id] = sameDay;
+            },
     );
     await _forgetPostponement(reminder);
     return record;
@@ -114,13 +121,14 @@ class ReminderCompletionService {
 
   /// Saves [after] with the answer about [before] noted first: the save tells the
   /// pages at once, and Home would lose sight of what was just done.
+  /// [first]: see [RemindersRepository.saveReminder].
   Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime at,
-      {required bool done}) async {
+      {required bool done, Future<void> Function()? first}) async {
     await _answers.add(AnsweredOccurrence(
         reminderId: before.id, dueAt: before.dueAt, at: at, done: done));
     _noted.add(before.id);
     try {
-      await _reminders.saveReminder(after);
+      await _reminders.saveReminder(after, first: first);
     } catch (_) {
       await _forgetAnswer(before);
       rethrow;

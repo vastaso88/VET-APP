@@ -32,7 +32,7 @@ class _Repository extends RemindersRepository {
   int known = -1;
 
   @override
-  Future<void> saveReminder(ReminderEntry reminder) async {
+  Future<void> saveReminder(ReminderEntry reminder, {Future<void> Function()? first}) async {
     known = _store.answers.length;
     if (fails) throw ReminderSyncException('offline');
     saved = reminder;
