@@ -39,16 +39,30 @@ void main() {
         locale: const Locale('it'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: Builder(builder: (context) => Scaffold(
-          body: TextButton(
-            onPressed: () => unawaited(showTrialCountdownIfDue(context, status)),
-            child: const Text('open'),
+        home: Scaffold(
+          bottomNavigationBar: SizedBox(
+            height: 64,
+            child: TextButton(onPressed: () {}, child: const Text('other tab')),
           ),
-        )),
+          body: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => unawaited(showTrialCountdownIfDue(context, status)),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
       ));
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsOneWidget);
+      // A root modal also covers the enclosing tab bar, not just its child route.
+      expect(find.text('other tab').hitTestable(), findsNothing);
+      expect(tester.getRect(find.byType(BottomSheet)).bottom,
+          closeTo(tester.view.physicalSize.height, 1));
       expect(find.text(appL10n.billingTrialDialogTitle(8)), findsOneWidget);
       expect(find.text(appL10n.billingTrialDialogSeePlans), findsOneWidget);
       if (!compact) {
@@ -67,6 +81,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('other tab').hitTestable(), findsOneWidget);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);

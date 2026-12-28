@@ -32,6 +32,9 @@ Future<void> showTrialCountdownIfDue(
   final daysLeft = TrialReminderRule.daysLeftFor(day);
   await showModalBottomSheet<void>(
     context: context,
+    // The countdown belongs to the whole app, not to one tab's navigator.
+    // Cover underlying navigation while it is modal, then return to the tab.
+    useRootNavigator: true,
     backgroundColor: AppColors.surface,
     isScrollControlled: true,
     showDragHandle: true,
@@ -40,14 +43,17 @@ Future<void> showTrialCountdownIfDue(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.9),
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.md),
           children: [
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    sheetContext.l10n.billingTrialDialogTitle(daysLeft),
-                    style: AppTextStyles.title,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      sheetContext.l10n.billingTrialDialogTitle(daysLeft),
+                      style: AppTextStyles.title,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -60,6 +66,7 @@ Future<void> showTrialCountdownIfDue(
             const SizedBox(height: AppSpacing.sm),
             AppCard(
               canvasStyle: CanvasCardStyle.mint,
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: LayoutBuilder(builder: (layoutContext, constraints) {
                 final info = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +88,7 @@ Future<void> showTrialCountdownIfDue(
                     ),
                   ],
                 );
-                const medal = CanvasArtwork(CanvasArt.award, size: 76);
+                const medal = CanvasArtwork(CanvasArt.award, size: 64);
                 if (constraints.maxWidth >= 240 && MediaQuery.textScalerOf(layoutContext).scale(14) <= 18) {
                   return Row(children: [
                     Expanded(child: info),
@@ -96,7 +103,7 @@ Future<void> showTrialCountdownIfDue(
                 ]);
               }),
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             FilledButton(
               onPressed: () => Navigator.of(sheetContext).pop(),
               child: Text(sheetContext.l10n.billingTrialDialogLater),
