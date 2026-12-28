@@ -59,7 +59,6 @@ def differences(reference: Any, actual: Any) -> dict[str, float] | None:
     }
 
 
-
 HTML_COLUMNS = ("reference", "light", "francesco")
 
 
@@ -185,7 +184,6 @@ def audit(path: Path) -> dict[str, Any]:
             ),
             "screens": results,
         }
-
 
 
 def compare_atlases(previous: Path, current: Path) -> dict[str, Any]:

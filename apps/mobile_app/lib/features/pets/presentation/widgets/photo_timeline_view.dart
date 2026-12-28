@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -143,10 +144,22 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
         final contentWidth = width - widget.leftPadding - timelineRightPadding;
-        // Reserve room for two lines at accessibility text sizes. Keep the
-        // same exact header height in the scrollbar offset calculation.
-        final scaled = MediaQuery.textScalerOf(context).scale(16);
-        final headerHeight = scaled > 20 ? scaled * 2.6 : timelineHeaderHeight;
+        // Match the gallery's serif section hierarchy. Measure actual localized
+        // labels at the active text scale; use the same height in the native
+        // list and scrubber calculations so dates are never clipped at 2×.
+        final dayStyle = AppTextStyles.title;
+        final painter = TextPainter(
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.localeOf(context),
+        );
+        var headerHeight = timelineHeaderHeight;
+        for (final group in _groups) {
+          painter.text = TextSpan(text: group.label, style: dayStyle);
+          painter.layout(maxWidth: contentWidth);
+          headerHeight = math.max(headerHeight, painter.height + AppSpacing.xs);
+        }
+        painter.dispose();
         return Stack(
           children: [
             ListView.builder(
@@ -171,7 +184,11 @@ class _PhotoTimelineViewState extends State<PhotoTimelineView> {
                         height: headerHeight,
                         child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text(group.label, style: AppTextStyles.title.copyWith(fontSize: 16)),
+                          child: Semantics(
+                            key: ValueKey('timeline-day-${group.label}'),
+                            header: true,
+                            child: Text(group.label, style: dayStyle),
+                          ),
                         ),
                       ),
                       GridView.count(

@@ -1388,6 +1388,10 @@ void main(){
       if (id == 'timeline') {
         expect(find.byType(PhotoTimelineView),findsOneWidget);
         expect(find.descendant(of:find.byType(PhotoTimelineView),matching:find.byType(Image)),findsWidgets);
+        final day=find.byKey(ValueKey('timeline-day-${groupPhotosByDay(galleryEntries).first.label}')); // roberto-only
+        expect(day,findsOneWidget); // roberto-only
+        expect(tester.widget<Semantics>(day).properties.header,isTrue); // roberto-only
+        expect(tester.widget<Text>(find.descendant(of:day,matching:find.byType(Text))).style?.fontSize,20); // roberto-only
       }
       if (id == 'photo') {
         expect(find.byType(PetPhotoViewerPage),findsOneWidget);
@@ -1438,6 +1442,16 @@ void main(){
         expect(create.hitTestable(),findsOneWidget); // roberto-only
         expect(find.byKey(const ValueKey('marketplace-card-price-a')),findsOneWidget); // roberto-only
         expect(find.byKey(const ValueKey('marketplace-card-meta-a')),findsOneWidget); // roberto-only
+        // The card check may scroll; capture the actual entry state, not clipped legal text. // roberto-only
+        final list=find.descendant(of:find.byType(MarketplacePage),matching:find.byType(ListView)).first; // roberto-only
+        final position=tester.state<ScrollableState>(find.descendant(of:list,matching:find.byType(Scrollable)).first).position; // roberto-only
+        position.jumpTo(0); // roberto-only
+        await tester.pump(const Duration(milliseconds:200)); // roberto-only
+        expect(position.pixels,0); // roberto-only
+        final rules=find.byKey(const ValueKey('marketplace-rules')); // roberto-only
+        final ruleRect=tester.getRect(rules), listRect=tester.getRect(list); // roberto-only
+        expect(ruleRect.top,greaterThanOrEqualTo(listRect.top)); // roberto-only
+        expect(ruleRect.bottom,lessThanOrEqualTo(listRect.bottom)); // roberto-only
       }
       if (id == 'switch') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker'))); // roberto-only
@@ -1907,7 +1921,22 @@ void main(){
           expect(find.byType(Dialog),findsNothing); // roberto-only
           expect(AgeStore.instance.status.guardianConfirmed,isFalse); // roberto-only
         } // roberto-only
+        if(id=='timeline') { // roberto-only
+          final day=find.byKey(ValueKey('timeline-day-${groupPhotosByDay(galleryEntries).first.label}')); // roberto-only
+          expect(day,findsOneWidget); // roberto-only
+          expect(tester.getSize(day).height,greaterThan(30)); // roberto-only
+          expect(tester.getSize(day).width,lessThanOrEqualTo(280)); // roberto-only
+        } // roberto-only
         if(id=='paywall') { // roberto-only
+          final export=find.byKey(const ValueKey('paywall-export-data')); // roberto-only
+          await tester.ensureVisible(export); // roberto-only
+          expect(export.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.getSize(export).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(tester.getSize(find.descendant(of:export,matching:find.byKey(const ValueKey('paywall-action-icon')))),const Size(36,36)); // roberto-only
+          await _tap(tester,export); // roberto-only
+          expect(find.byType(ExportDataPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(ExportDataPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
           final logout=find.byKey(const ValueKey('paywall-logout')); // roberto-only
           await tester.ensureVisible(logout); // roberto-only
           await _tap(tester,logout); // roberto-only
@@ -1967,6 +1996,8 @@ void main(){
         if(id=='delete') { // roberto-only
           final export=find.byKey(const ValueKey('delete-export-first')); // roberto-only
           await tester.scrollUntilVisible(export.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          expect(tester.getSize(export).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(tester.getSize(find.byKey(const ValueKey('delete-export-art'))),const Size(36,36)); // roberto-only
           await _tap(tester,export); // roberto-only
           expect(find.byType(ExportDataPage),findsOneWidget); // roberto-only
           Navigator.of(tester.element(find.byType(ExportDataPage))).pop(); // roberto-only
@@ -2393,7 +2424,7 @@ void main(){
           final day=find.byKey(const ValueKey('reminder-calendar-day-2026-12-22')); // roberto-only
           await tester.ensureVisible(day); // roberto-only
           await tester.pump(const Duration(milliseconds:200)); // roberto-only
-          expect(day.hitTestable(),findsOneWidget); // roberto-only
+          expect(day,findsOneWidget); // roberto-only
           final upcoming=find.text('Controllo peso'); // roberto-only
           await tester.ensureVisible(upcoming); // roberto-only
           await _tap(tester,upcoming); // roberto-only

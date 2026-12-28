@@ -20,6 +20,81 @@ async function captureEvidence(file){
   const width=png?bytes.readUInt32BE(16):null,height=png?bytes.readUInt32BE(20):null;
   return {file,present:true,valid:png&&width===390&&height===824,width,height,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
 }
+async function verifyStandaloneHtml(){
+  // CI already installs this exact Chromium/Playwright pair for the Canvas.
+  const require=createRequire(import.meta.url);
+  const { chromium }=require(join(process.env.RUNNER_TEMP,'canvas-browser/node_modules/playwright'));
+  let executablePath;
+  for(const name of ['google-chrome','chromium']){
+    try{executablePath=execFileSync('which',[name],{encoding:'utf8'}).trim();break;}catch{}
+  }
+  const browser=await chromium.launch({executablePath,args:['--no-sandbox','--allow-file-access-from-files']});
+  const page=await browser.newPage({viewport:{width:1220,height:824},deviceScaleFactor:1});
+  const errors=[],network=[];
+  page.on('pageerror',error=>errors.push(String(error)));
+  page.on('request',request=>{if(/^https?:/i.test(request.url()))network.push(request.url());});
+  await page.route(/^https?:\/\//i,route=>route.abort());
+  const keys=['reference','light','francesco'];
+  const controls=keys.map(key=>page.locator('#toggle-'+key));
+  const assert=(condition,message)=>{if(!condition)throw new Error(message);};
+  const verified=[];
+  try{
+    await page.goto(pathToFileURL(join(out,'Quokka_confronto_3_colonne.html')).href,{waitUntil:'load'});
+    const initial=await Promise.all(controls.map(control=>control.isChecked()));
+    assert(JSON.stringify(initial)===JSON.stringify([false,true,true]),'Wrong standalone switch defaults');
+    assert(await page.locator('main section[data-id]').count()===117,'Wrong standalone screen count');
+    // Real keyboard activation is independent of the other two switches.
+    await controls[0].focus();
+    await controls[0].press('Space');
+    assert(await controls[0].isChecked()&&await controls[1].isChecked()&&await controls[2].isChecked(),'Keyboard switch activation was not independent');
+    for(let mask=0;mask<8;mask++){
+      const on=keys.map((_,index)=>Boolean(mask&(1<<index)));
+      for(let index=0;index<keys.length;index++){
+        await controls[index].setChecked(on[index]);
+      }
+      const result=await page.evaluate(({keys,on})=>{
+        const sections=[...document.querySelectorAll('main section[data-id]')];
+        const shown=element=>Boolean(element&&element.getClientRects().length);
+        const mismatched=sections.filter(section=>keys.some((key,index)=>shown(section.querySelector('.col-'+key))!==on[index])).map(section=>section.dataset.id);
+        return {count:sections.length,mismatched,
+          allOff:shown(document.getElementById('all-off')),
+          checked:keys.map(key=>document.getElementById('toggle-'+key).checked),
+          visibleColumns:Number(document.body.style.getPropertyValue('--visible'))};
+      },{keys,on});
+      assert(result.count===117&&result.mismatched.length===0,'Column visibility mismatch in state '+mask+': '+result.mismatched.join(','));
+      assert(JSON.stringify(result.checked)===JSON.stringify(on),'Switch state mismatch '+mask);
+      const n=on.filter(Boolean).length;
+      assert(result.allOff===(n===0)&&result.visibleColumns===Math.max(1,n),'All-off/grid mismatch '+mask);
+      verified.push({mask,enabled:keys.filter((_,index)=>on[index]),sections:result.count});
+    }
+    // With all columns enabled, verify real visible PNG decode in the first
+    // triple and the final one that has all three screenshots.
+    const triples=page.locator('main section[data-native="2"]');
+    for(const section of [triples.first(),triples.last()]){
+      await section.scrollIntoViewIfNeeded();
+      for(const key of keys){
+        const decoded=await section.locator('.col-'+key+' img').evaluate(async img=>{
+          img.loading='eager';
+          await img.decode();
+          return [img.naturalWidth,img.naturalHeight];
+        });
+        assert(decoded[0]===390&&decoded[1]===824,'Standalone browser decoded wrong viewport');
+      }
+    }
+    await controls[0].setChecked(false);
+    await page.setViewportSize({width:390,height:824});
+    const scroll=await triples.first().locator('.scroll').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth}));
+    assert(scroll.scrollWidth>scroll.width,'Mobile two-column comparison must scroll horizontally');
+    assert(errors.length===0&&network.length===0,'Standalone browser errors or external requests');
+    await writeFile(join(out,'html_browser_qa.json'),JSON.stringify({
+      engine:'Chromium/Playwright',screen_count:117,initial,keyboard_switch:true,
+      states:verified,mobile_horizontal_scroll:scroll,decoded_sample_images:6,
+      external_requests:network.length,page_errors:errors.length,
+      note:'Standalone HTML interaction and sampled browser image decode, not native fidelity acceptance.',
+    },null,2));
+    console.log('Standalone Chromium QA: 8/8 independent switch states, 117 sections, keyboard and mobile scroll, 6 decoded images.');
+  }finally{await browser.close();}
+}
 if(process.argv.includes('--compare')){
   // The PR head and the CI checkout/merge SHA are distinct evidence.
   const verifiedSha=value=>typeof value==='string'&&/^[a-f0-9]{40}$/.test(value)?value:null;
@@ -78,7 +153,10 @@ if(process.argv.includes('--compare')){
     if(!contract||missing.length){
       console.error('Atlas contract incomplete; missing/invalid viewport:',missing.join(', '));
       process.exitCode=1;
-    }else console.log('117 distinct Canvas IDs in light and dark; 112 pinned Francesco. No fidelity acceptance implied.');
+    }else{
+      console.log('117 distinct Canvas IDs in light and dark; 112 pinned Francesco. No fidelity acceptance implied.');
+      if(process.env.GITHUB_ACTIONS==='true'||process.argv.includes('--verify-html'))await verifyStandaloneHtml();
+    }
   }
 }else{
   const require=createRequire(import.meta.url);

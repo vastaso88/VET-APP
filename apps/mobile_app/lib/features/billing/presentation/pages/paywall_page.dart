@@ -175,6 +175,7 @@ class _PaywallPageState extends State<PaywallPage> {
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 _DataActionRow(
+                  key: const ValueKey('paywall-browse-marketplace'),
                   icon: Icons.storefront_outlined,
                   label: context.l10n.billingPaywallBrowseMarketplace,
                   onTap: () => _open(const MarketplaceAgeGate(child: MarketplacePage())),
@@ -200,11 +201,13 @@ class _PaywallPageState extends State<PaywallPage> {
                         ),
                 ),
                 _DataActionRow(
+                  key: const ValueKey('paywall-export-data'),
                   icon: Icons.download_outlined,
                   label: context.l10n.settingsAccountExport,
                   onTap: () => _open(const ExportDataPage()),
                 ),
                 _DataActionRow(
+                  key: const ValueKey('paywall-delete-account'),
                   icon: Icons.delete_outline_rounded,
                   label: context.l10n.settingsAccountDelete,
                   color: AppColors.danger,
@@ -269,13 +272,25 @@ class _DataActionRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: color),
+              ExcludeSemantics(child: Container(
+                key: const ValueKey('paywall-action-icon'),
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: this.color == null
+                      ? AppColors.secondarySoft
+                      : color.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppRadii.medium),
+                ),
+                child: Icon(icon, size: 20, color: this.color ?? AppColors.secondaryStrong),
+              )),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -283,7 +298,7 @@ class _DataActionRow extends StatelessWidget {
                   style: AppTextStyles.body.copyWith(color: color, fontWeight: FontWeight.w600),
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+              ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText)),
             ],
           ),
         ),
