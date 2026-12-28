@@ -248,6 +248,8 @@ void main() {
     expect(find.byType(EventDetailPage), findsOneWidget);
     expect(launched, isEmpty);
     expect(find.text('Evento di prova'), findsOneWidget);
+    expect(find.text(appL10n.eventsSuggestFieldDates), findsOneWidget);
+    expect(find.text(appL10n.settingsSectionLocation), findsOneWidget);
     expect(find.text('17-18 ott 2026'), findsOneWidget);
     expect(find.textContaining('Ingresso principale'), findsOneWidget);
     expect(find.text('Descrizione di prova'), findsOneWidget);

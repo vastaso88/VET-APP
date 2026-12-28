@@ -728,10 +728,11 @@ class EventDetailPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             _EventDetailRow(
               icon: Icons.calendar_today_outlined,
+              label: context.l10n.eventsSuggestFieldDates,
               value: eventDateRangeLabel(event.startsOn, event.endsOn),
             ),
             const SizedBox(height: AppSpacing.sm),
-            _EventDetailRow(icon: Icons.place_outlined, value: location.join(' · ')),
+            _EventDetailRow(icon: Icons.place_outlined, label: context.l10n.settingsSectionLocation, value: location.join(' · ')),
             if (event.organizerName != null && event.organizerName!.trim().isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               _EventDetailRow(
@@ -762,14 +763,16 @@ class EventDetailPage extends StatelessWidget {
 }
 
 class _EventDetailRow extends StatelessWidget {
-  const _EventDetailRow({required this.icon, required this.value});
+  const _EventDetailRow({required this.icon, required this.value, this.label});
 
   final IconData icon;
   final String value;
+  final String? label;
 
   @override
   Widget build(BuildContext context) => AppCard(
     canvasStyle: CanvasCardStyle.row,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
     child: Row(
       children: [
         ExcludeSemantics(
@@ -780,7 +783,14 @@ class _EventDetailRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.md),
-        Expanded(child: Text(value, style: AppTextStyles.body)),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (label != null) ...[
+            Text(label!, style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.text, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+          ],
+          Text(value, style: label == null ? AppTextStyles.body : AppTextStyles.bodySmall),
+        ])),
       ],
     ),
   );

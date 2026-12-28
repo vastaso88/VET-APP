@@ -34,7 +34,7 @@ void main() {
             onPressed: () async {
               saved = await Navigator.of(context).push<Color>(
                 MaterialPageRoute(builder: (_) => PetPortraitPage(
-                  species: 'cat', initialColor: petIdentityColors.first,
+                  species: 'Gatto', initialColor: petIdentityColors.first,
                   onChoosePhoto: () => photoRequested = true,
                 )),
               );
@@ -92,6 +92,19 @@ void main() {
       expect(completed, isTrue);
       expect(saved, isNull);
       expect(photoRequested, isTrue);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(MaterialApp(
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
+        locale: const Locale('it'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: PetPortraitPage(species: 'Pesce', initialColor: petIdentityColors.first),
+      ));
+      await tester.pumpAndSettle();
+      final fishPreview = tester.widget<PetRingAvatar>(find.byType(PetRingAvatar));
+      expect(fishPreview.showRing, isTrue);
+      expect(fishPreview.color, petIdentityColors.first);
       expect(tester.takeException(), isNull);
     });
   }
