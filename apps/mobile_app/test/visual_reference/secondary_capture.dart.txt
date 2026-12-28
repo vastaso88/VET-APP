@@ -1208,6 +1208,10 @@ void main(){
         } else {
           expect(find.byType(Dialog),findsWidgets);
         }
+        if(id=='badges') { // roberto-only
+          final more=find.byKey(const ValueKey('walk-achievement-latest-more')); // roberto-only
+          expect(tester.widget<Text>(more).data,'+2'); // roberto-only
+        } // roberto-only
       }
       if (id == 'live' || id == 'control') {
         expect(find.byType(ActiveWalkPage),findsOneWidget);
@@ -1282,7 +1286,9 @@ void main(){
         final date=find.byKey(const ValueKey('news-article-published')); // roberto-only
         expect(find.descendant(of:metadata,matching:find.text('Fonte di esempio')),findsOneWidget); // roberto-only
         expect(tester.getRect(find.text('Fonte di esempio')).top,closeTo(tester.getRect(date).top,4)); // roberto-only
-        expect(tester.getRect(host).top,greaterThan(tester.getRect(metadata).top)); // roberto-only
+        final title=find.byKey(const ValueKey('news-article-title')); // roberto-only
+        expect(tester.getRect(title).top,greaterThanOrEqualTo(tester.getRect(metadata).bottom)); // roberto-only
+        expect(tester.getRect(host).top,greaterThanOrEqualTo(tester.getRect(title).bottom)); // roberto-only
       } // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
@@ -1763,6 +1769,8 @@ void main(){
           final details=find.byType(AlertDialog); // roberto-only
           expect(details,findsOneWidget); // roberto-only
           expect(find.descendant(of:details,matching:find.text(appL10n.walksBadgeNameFirstWalk)),findsOneWidget); // roberto-only
+          expect(find.descendant(of:details,matching:find.text(appL10n.walksBadgeNameKm('1'))),findsOneWidget); // roberto-only
+          expect(find.descendant(of:details,matching:find.text(appL10n.walksBadgeName30Min)),findsOneWidget); // roberto-only
           expect(find.descendant(of:details,matching:find.text(walkDateLabel(walk.startedAt))),findsWidgets); // roberto-only
           await _tap(tester,find.descendant(of:details,matching:find.text(appL10n.commonClose))); // roberto-only
           expect(details,findsNothing); // roberto-only

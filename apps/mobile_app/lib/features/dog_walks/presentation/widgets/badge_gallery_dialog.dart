@@ -251,12 +251,28 @@ class _LatestBadgeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final entry in entries)
-                  Text(entry.name(context.l10n), style: AppTextStyles.title),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (entries.isNotEmpty)
+                      Text(entries.first.name(context.l10n),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                    if (entries.length > 1)
+                      Tooltip(
+                        message: entries.skip(1).map((entry) => entry.name(context.l10n)).join(', '),
+                        child: Text('+${entries.length - 1}',
+                            key: const ValueKey('walk-achievement-latest-more'),
+                            style: AppTextStyles.bodySmall),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(walkDateLabel(date), style: AppTextStyles.bodySmall),
                 TextButton.icon(key: const ValueKey('walk-achievement-latest-open'),
-                  onPressed: onOpen, icon: const Icon(Icons.arrow_forward_rounded),
+                  onPressed: onOpen, iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                   label: Text(context.l10n.walksAchievementOpen)),
               ],
             ),

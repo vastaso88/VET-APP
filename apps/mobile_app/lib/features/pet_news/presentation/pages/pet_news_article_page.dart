@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
@@ -39,7 +40,8 @@ class PetNewsArticlePage extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: t.petNewsTitle),
       body: SafeArea(top: false, child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.page),
         children: [
           ExcludeSemantics(
             child: ClipRRect(
@@ -94,16 +96,18 @@ class PetNewsArticlePage extends StatelessWidget {
                       key: const ValueKey('news-article-published'), style: AppTextStyles.caption),
               ],
             ),
+          const SizedBox(height: AppSpacing.sm),
+          Semantics(
+            header: true,
+            child: Text(item.title, key: const ValueKey('news-article-title'),
+                style: AppTextStyles.display),
+          ),
           if (original != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.md),
             Text(t.placesSourceLine(original.host),
                 key: const ValueKey('news-article-source-host'),
-                style: AppTextStyles.caption),
-          ],
-          const SizedBox(height: 8),
-          Semantics(header: true, child: Text(item.title, style: AppTextStyles.display)),
-          const SizedBox(height: 24),
-          if (original != null)
+                style: AppTextStyles.bodySmall),
+            const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
               key: const ValueKey('news-article-original'),
               onPressed: () async {
@@ -126,6 +130,7 @@ class PetNewsArticlePage extends StatelessWidget {
               icon: const Icon(Icons.open_in_new),
               label: Text(t.canvasReadOriginal),
             ),
+          ],
         ],
       )),
     );
