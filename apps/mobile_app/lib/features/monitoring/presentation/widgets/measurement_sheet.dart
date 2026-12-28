@@ -45,6 +45,9 @@ Future<MeasurementDraft?> showMeasurementSheet(
 }) {
   return showModalBottomSheet<MeasurementDraft>(
     context: context,
+    // A measurement is a modal data-entry task. Cover the tab shell so
+    // navigation cannot be activated underneath the unfinished form.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: AppColors.surface,
@@ -209,7 +212,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
@@ -219,11 +222,14 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      widget.initial == null
-                          ? l10n.monitoringSheetTitleNew
-                          : l10n.monitoringSheetTitleEdit,
-                      style: AppTextStyles.title,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        widget.initial == null
+                            ? l10n.monitoringSheetTitleNew
+                            : l10n.monitoringSheetTitleEdit,
+                        style: AppTextStyles.title,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -234,7 +240,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               AppField(
                 key: const ValueKey('measurement-weight'),
                 label: switch (weightEntryUnit(widget.system, small: _small)) {
@@ -258,7 +264,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                     }),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               AppField(
                 key: const ValueKey('measurement-date'),
                 label: l10n.monitoringFieldDate,
@@ -272,7 +278,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                   decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               if (_guide != null) ...[
                 BodyConditionPicker(
                   kind: _guide!,
@@ -281,7 +287,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                   value: _bodyCondition,
                   onChanged: (value) => setState(() => _bodyCondition = value),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
               ],
               AppField(
                 key: const ValueKey('measurement-note'),

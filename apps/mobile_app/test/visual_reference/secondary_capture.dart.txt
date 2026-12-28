@@ -1565,6 +1565,14 @@ void main(){
         expect(find.byType(ReminderDetailPage), findsOneWidget);
         if (prefix == 'light') expect(find.text('Rimanda'), findsOneWidget); // roberto-only
         if(prefix=='light') expect(find.byKey(const ValueKey('reminder-detail-footer-inline')),findsOneWidget); // roberto-only
+        if(prefix=='light') { // roberto-only
+          final complete=find.byKey(const ValueKey('reminder-detail-complete')); // roberto-only
+          final postpone=find.byKey(const ValueKey('reminder-detail-postpone')); // roberto-only
+          expect(complete.hitTestable(),findsOneWidget); // roberto-only
+          expect(postpone.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.getSize(complete).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(tester.getSize(postpone).height,greaterThanOrEqualTo(48)); // roberto-only
+        } // roberto-only
       }
       if (id == 'complete') {
         if(prefix=='light') await _tap(tester,find.byKey(const ValueKey('reminder-detail-complete'))); // roberto-only

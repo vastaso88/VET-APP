@@ -37,18 +37,29 @@ Future<void> _open(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: Builder(
-        builder: (context) => TextButton(
-          onPressed: () async => _saved.add(
-            await showMeasurementSheet(context, pet: pet, system: system),
+      bottomNavigationBar: SizedBox(
+        height: 64,
+        child: TextButton(onPressed: () {}, child: const Text('other tab')),
+      ),
+      body: Navigator(
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => _saved.add(
+                await showMeasurementSheet(context, pet: pet, system: system),
+              ),
+              child: const Text('apri'),
+            ),
           ),
-          child: const Text('apri'),
         ),
       ),
     ),
   ));
   await tester.tap(find.text('apri'));
   await tester.pumpAndSettle();
+  expect(find.text('other tab').hitTestable(), findsNothing);
+  expect(tester.getRect(find.byType(BottomSheet)).bottom,
+      closeTo(tester.view.physicalSize.height, 1));
 }
 
 Future<void> _type(WidgetTester tester, String weight) async {
@@ -63,6 +74,7 @@ void main() {
     expect(find.text('Peso (g)'), findsOneWidget);
     await _type(tester, '385');
     expect(_saved.single!.weightKg, 0.385);
+    expect(find.text('other tab').hitTestable(), findsOneWidget);
   });
 
   testWidgets('with no weight yet the species decides', (tester) async {

@@ -177,11 +177,11 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
                   final handled = await askToCompleteReminder(context, reminder, now: widget.clock, alertsCanRing: widget.alertsCanRing);
                   if (handled && mounted) navigator.pop();
                 },
-                icon: const Icon(Icons.check_circle_outline, size: 18),
+                icon: const Icon(Icons.check_rounded, size: 18),
                 label: Text(context.l10n.remindersDoneTitle),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.sm),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -250,11 +250,14 @@ class _ReminderHero extends StatelessWidget {
       width: double.infinity,
       child: Column(
         children: [
-          CanvasArtwork(art, size: 108),
+          CanvasArtwork(art, size: 128),
           const SizedBox(height: AppSpacing.sm),
-          Text(reminder.title,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.display.copyWith(fontSize: 28)),
+          Semantics(
+            header: true,
+            child: Text(reminder.title,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.display.copyWith(fontSize: 28)),
+          ),
           const SizedBox(height: AppSpacing.xs),
           Text(petName.isEmpty ? date : '$petName · $date',
               textAlign: TextAlign.center,
@@ -281,7 +284,7 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
