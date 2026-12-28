@@ -14,7 +14,13 @@ class CanvasArtwork extends StatelessWidget {
     child: SizedBox.square(
       dimension: size,
       child: CustomPaint(painter: _Art(
-        art, AppColors.primary, AppColors.secondary, AppColors.secondaryMid,
+        art, AppColors.primary, AppColors.secondary,
+        // The small book cover needs a readable silhouette on dark paper.
+        // Keep the original light illustration and use the existing stronger
+        // sage only for this artwork in the dark palette.
+        art == CanvasArt.condition && AppColors.isDark
+            ? AppColors.secondary
+            : AppColors.secondaryMid,
         AppColors.surface, AppColors.text,
       )),
     ),

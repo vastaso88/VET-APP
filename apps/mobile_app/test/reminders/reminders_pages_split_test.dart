@@ -65,7 +65,11 @@ void main() {
     expect(find.byType(ReminderForm), findsNothing);
     expect(find.text('Vaccino di prova'), findsWidgets);
 
-    await tester.tap(find.text('Modifica').first);
+    final edit = find.byKey(const ValueKey('reminder-detail-edit-footer'));
+    await tester.ensureVisible(edit);
+    await tester.pumpAndSettle();
+    expect(edit.hitTestable(), findsOneWidget);
+    await tester.tap(edit);
     await tester.pumpAndSettle();
 
     expect(find.byType(ReminderForm), findsOneWidget);

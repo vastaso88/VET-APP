@@ -1426,6 +1426,16 @@ void main(){
         if(prefix=='light') expect(find.text(nina.name),findsOneWidget);
         if(prefix=='light') expect(find.text(walkPhotoLabel(walk)),findsOneWidget);
         expect(find.byType(InteractiveViewer),findsOneWidget);
+        if(prefix=='light') { // roberto-only
+          final panel=tester.getRect(find.byKey(const ValueKey('photo-media-panel'))); // roberto-only
+          final media=tester.getRect(find.byKey(const ValueKey('photo-media-backing'))); // roberto-only
+          expect(media.width,greaterThan(0)); // roberto-only
+          expect(media.height,greaterThan(0)); // roberto-only
+          expect(media.width,lessThanOrEqualTo(panel.width+1)); // roberto-only
+          expect(media.height,lessThanOrEqualTo(panel.height+1)); // roberto-only
+          expect(media.center.dx,closeTo(panel.center.dx,1)); // roberto-only
+          expect(media.center.dy,closeTo(panel.center.dy,1)); // roberto-only
+        } // roberto-only
       }
       if(id=='walks') { // roberto-only
         expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '3'); // roberto-only

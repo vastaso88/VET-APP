@@ -567,6 +567,7 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                   child: ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadii.large),
                   child: ColoredBox(
+                    key: const ValueKey('photo-media-panel'),
                     color: AppColors.secondarySoft,
                     child: FutureBuilder<Uint8List?>(
                       future: _bytes,
@@ -590,11 +591,20 @@ class _PetPhotoViewerPageState extends State<PetPhotoViewerPage> {
                         return InteractiveViewer(
                           minScale: 1, maxScale: 4,
                           child: SizedBox.expand(
-                            child: ColoredBox(
-                              // Transparent media must remain legible on dark
-                              // screens. Opaque photos retain their real colours.
-                              color: AppColors.mediaDetailBacking,
-                              child: Image.memory(bytes, fit: BoxFit.contain, gaplessPlayback: true),
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.contain,
+                                child: ColoredBox(
+                                  // Keep the readable backing behind the media
+                                  // itself, not across the whole letterbox.
+                                  // The surrounding panel uses the page's
+                                  // tonal surface; image bytes and zoom stay
+                                  // unchanged, with no cropping.
+                                  key: const ValueKey('photo-media-backing'),
+                                  color: AppColors.mediaDetailBacking,
+                                  child: Image.memory(bytes, gaplessPlayback: true),
+                                ),
+                              ),
                             ),
                           ),
                         );

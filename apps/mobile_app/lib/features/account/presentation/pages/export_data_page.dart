@@ -288,9 +288,14 @@ class _ExportDataPageState extends State<ExportDataPage> {
         children: [
           if (_step == _Step.idle || _step == _Step.fetching) ...[
             const SizedBox(height: AppSpacing.md),
-            const Center(child: CanvasArtwork(CanvasArt.condition, size: 82)),
+            const Center(child: CanvasArtwork(CanvasArt.condition, size: 100)),
             const SizedBox(height: AppSpacing.sm),
-            Text(l10n.accountExportReadmeTitle, style: AppTextStyles.display.copyWith(fontSize: 28), textAlign: TextAlign.center),
+            Semantics(
+              header: true,
+              child: Text(l10n.accountExportReadmeTitle,
+                  style: AppTextStyles.display.copyWith(fontSize: 28),
+                  textAlign: TextAlign.center),
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(l10n.accountExportOverview, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.lg),
