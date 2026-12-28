@@ -3263,6 +3263,8 @@
     }
   },
   "walksBadgeEarnedAction": "Hourra !",
+  "walksBadgeReviewWalk": "Revoir la promenade",
+  "walksBadgeAllAchievements": "Toutes les réussites",
   "walksBadgeGalleryTitle": "Badges",
   "walksBadgeNameFirstWalk": "Première promenade",
   "walksBadgeDescFirstWalk": "Terminez votre première promenade avec cet animal.",

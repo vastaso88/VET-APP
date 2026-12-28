@@ -3263,6 +3263,8 @@
     }
   },
   "walksBadgeEarnedAction": "Hooray!",
+  "walksBadgeReviewWalk": "Review the walk",
+  "walksBadgeAllAchievements": "All achievements",
   "walksBadgeGalleryTitle": "Badges",
   "walksBadgeNameFirstWalk": "First walk",
   "walksBadgeDescFirstWalk": "Complete your first walk with this pet.",

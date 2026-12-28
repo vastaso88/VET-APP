@@ -100,12 +100,12 @@ class AtlasHTMLParser(HTMLParser):
             data = base64.b64decode(source.split(",", 1)[1], validate=True)
             self.embedded[key] = hashlib.sha256(data).hexdigest()
         if tag == "input" and (attr.get("id") or "").startswith("toggle-"):
-            key = attr["id"]
-            if key is None or attr.get("type") != "checkbox" or attr.get("role") != "switch":
+            switch_id = attr["id"]
+            if switch_id is None or attr.get("type") != "checkbox" or attr.get("role") != "switch":
                 raise ValueError("Standalone column control is not an accessible switch")
-            if key in self.switches:
-                raise ValueError(f"Duplicate standalone column switch: {key}")
-            self.switches[key] = "checked" in attr
+            if switch_id in self.switches:
+                raise ValueError(f"Duplicate standalone column switch: {switch_id}")
+            self.switches[switch_id] = "checked" in attr
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "section":

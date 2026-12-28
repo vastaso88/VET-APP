@@ -1127,8 +1127,8 @@ void main(){
         for(var i=0;i<8;i++) await tester.pump(const Duration(milliseconds:100)); // roberto-only
         expect(find.byType(id=='marketmap' ? MarketplaceMapPage : id=='mine' ? MyListingsPage : MarketplaceConversationsPage),findsOneWidget); // roberto-only
       } // roberto-only
-      if (['outing','radar','marketmap','live','place','fav','near','report','service'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
-      if (['outing','radar','marketmap','live','place','fav','near','report','service'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report','service','badge'].contains(id)) await tester.runAsync(() => precacheImage(_qaMapTile,tester.element(find.byKey(key))).timeout(const Duration(seconds:10))); // roberto-only
+      if (['outing','radar','marketmap','live','place','fav','near','report','service','badge'].contains(id)) await tester.pump(const Duration(milliseconds:300)); // roberto-only
       if (id == 'event') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('event-details-e1'))); // roberto-only
         expect(find.byType(EventDetailPage),findsOneWidget); // roberto-only
@@ -1185,7 +1185,8 @@ void main(){
       };
       // Only open real flows; no confirmation, save, payment or chat send.
       if (id == 'badge') {
-        unawaited(showBadgeEarnedDialog(tester.element(find.byType(PetDetailPage)),['first_walk_pet_${nina.id}']));
+        unawaited(showBadgeEarnedDialog(tester.element(find.byType(PetDetailPage)),['first_walk_pet_${nina.id}'],reviewWalk:walk,petName:nina.name,walksForPet:[walk])); // roberto-only
+        unawaited(showBadgeEarnedDialog(tester.element(find.byType(PetDetailPage)),['first_walk_pet_${nina.id}'])); // francesco-only
       }
       if (id == 'badges') {
         unawaited(showBadgeGalleryDialog(tester.element(find.byType(PetDetailPage)),petId:nina.id,walksForPet:[walk]));
@@ -1221,6 +1222,10 @@ void main(){
       if (id == 'live' || id == 'control') {
         expect(find.byType(ActiveWalkPage),findsOneWidget);
         expect(ActiveWalkController.instance.isActive,isTrue);
+        final clock=find.byKey(const ValueKey('live-elapsed-clock')); // roberto-only
+        expect(clock,findsOneWidget); // roberto-only
+        final clockText=tester.widget<Text>(find.descendant(of:clock,matching:find.byType(Text)).first).data; // roberto-only
+        expect(clockText,matches(RegExp(r'^\d{2,}:\d{2}:\d{2}$'))); // roberto-only
         if(id=='control') {
           unawaited(showWalkControlSheet(tester.element(find.byType(ActiveWalkPage)),pet:nina));
           for(var i=0;i<10;i++) await tester.pump(const Duration(milliseconds:100));
@@ -1799,6 +1804,18 @@ void main(){
           expect(find.descendant(of:back,matching:find.text(appL10n.petsMediaGalleryTitle)),findsOneWidget); // roberto-only
         } // roberto-only
         if (id == 'badge') { // roberto-only
+          final review=find.byKey(const ValueKey('badge-review-walk')); // roberto-only
+          await tester.scrollUntilVisible(review.hitTestable(),150,scrollable:find.byType(Scrollable).last,maxScrolls:30); // roberto-only
+          await _tap(tester,review); // roberto-only
+          expect(tester.widget<WalkDetailPage>(find.byType(WalkDetailPage)).walk.id,walk.id); // roberto-only
+          Navigator.of(tester.element(find.byType(WalkDetailPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          final all=find.byKey(const ValueKey('badge-all-achievements')); // roberto-only
+          await tester.scrollUntilVisible(all.hitTestable(),150,scrollable:find.byType(Scrollable).last,maxScrolls:30); // roberto-only
+          await _tap(tester,all); // roberto-only
+          expect(find.text(appL10n.walksAchievementsTitle),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.text(appL10n.walksAchievementsTitle))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
           final dismiss=find.text(appL10n.walksBadgeEarnedAction); // roberto-only
           await tester.scrollUntilVisible(dismiss,150,scrollable:find.byType(Scrollable).last,maxScrolls:30); // roberto-only
           await _tap(tester,dismiss); // roberto-only
@@ -1863,6 +1880,7 @@ void main(){
         if(id=='live') { // roberto-only
           final finish=find.byKey(const ValueKey('active-walk-finish')); // roberto-only
           expect(find.byKey(const ValueKey('active-walk-compact-scroll')),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('live-elapsed-clock')),findsNothing); // roberto-only
           await tester.ensureVisible(finish); // roberto-only
           await tester.pump(const Duration(milliseconds:200)); // roberto-only
           expect(finish.hitTestable(),findsOneWidget); // roberto-only

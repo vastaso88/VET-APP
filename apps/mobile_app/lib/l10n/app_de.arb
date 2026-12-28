@@ -3263,6 +3263,8 @@
     }
   },
   "walksBadgeEarnedAction": "Hurra!",
+  "walksBadgeReviewWalk": "Spaziergang ansehen",
+  "walksBadgeAllAchievements": "Alle Erfolge",
   "walksBadgeGalleryTitle": "Abzeichen",
   "walksBadgeNameFirstWalk": "Erster Spaziergang",
   "walksBadgeDescFirstWalk": "Schließen Sie Ihren ersten Spaziergang mit diesem Tier ab.",

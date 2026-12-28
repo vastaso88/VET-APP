@@ -432,10 +432,11 @@ class _ActiveWalkPageState extends State<ActiveWalkPage> {
                       if (walk != null)
                         if (prominentTimer) ...[
                           _StatColumn(
+                            key: const ValueKey('live-elapsed-clock'),
                             label: _controller.isActive
                                 ? (walk.isPaused ? context.l10n.walksStatusPaused : context.l10n.walksStatusInProgress)
                                 : context.l10n.walksStatDuration,
-                            value: walkElapsedLabel(activeSeconds!),
+                            value: walkElapsedLabel(activeSeconds!, paddedHours: true),
                             prominent: true,
                           ),
                           const SizedBox(height: AppSpacing.md),

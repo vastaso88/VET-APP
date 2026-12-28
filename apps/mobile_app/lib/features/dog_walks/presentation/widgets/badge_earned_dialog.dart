@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../domain/badges.dart';
+import '../../domain/walk_session.dart';
+import '../pages/walk_detail_page.dart';
+import 'badge_gallery_dialog.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -15,7 +18,11 @@ import '../../../../design_system/atoms/outline_icon_button.dart';
 /// notifications are separate, undecided infrastructure (docs/maps/) and
 /// are not part of this dialog.
 Future<void> showBadgeEarnedDialog(
-    BuildContext context, List<String> earnedBadgeIds) {
+    BuildContext context, List<String> earnedBadgeIds, {
+    WalkSession? reviewWalk,
+    String? petName,
+    List<WalkSession> walksForPet = const [],
+}) {
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -24,7 +31,8 @@ Future<void> showBadgeEarnedDialog(
     transitionDuration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero : const Duration(milliseconds: 300),
     pageBuilder: (context, _, __) =>
-        _BadgeEarnedDialog(badgeIds: earnedBadgeIds),
+        _BadgeEarnedDialog(badgeIds: earnedBadgeIds, reviewWalk: reviewWalk,
+          petName: petName, walksForPet: walksForPet),
     transitionBuilder: (context, animation, _, child) {
       final curved =
           CurvedAnimation(parent: animation, curve: Curves.easeOutBack);
@@ -37,12 +45,17 @@ Future<void> showBadgeEarnedDialog(
 }
 
 class _BadgeEarnedDialog extends StatelessWidget {
-  const _BadgeEarnedDialog({required this.badgeIds});
+  const _BadgeEarnedDialog({required this.badgeIds, required this.reviewWalk,
+    required this.petName, required this.walksForPet});
 
   final List<String> badgeIds;
+  final WalkSession? reviewWalk;
+  final String? petName;
+  final List<WalkSession> walksForPet;
 
   @override
   Widget build(BuildContext context) {
+    final completed = reviewWalk;
     return Dialog.fullscreen(
       backgroundColor: AppColors.background,
       child: SafeArea(
@@ -85,13 +98,41 @@ class _BadgeEarnedDialog extends StatelessWidget {
                 child: _AchievementText(badgeId: badgeId),
               ),
             const SizedBox(height: AppSpacing.lg),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
+            if (completed != null && completed.status == WalkStatus.completed &&
+                petName != null && walksForPet.any((walk) => walk.id == completed.id &&
+                  walk.petId == completed.petId && walk.status == WalkStatus.completed)) ...[
+              // These open the already-saved native detail and achievement catalogue.
+              // Returning keeps the celebration open; dismissing continues the
+              // existing completion/favorite prompt, never saves a second walk.
+              FilledButton.icon(
+                key: const ValueKey('badge-review-walk'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => WalkDetailPage(walk: completed, petName: petName!),
+                )),
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: Text(context.l10n.walksBadgeReviewWalk),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
+                key: const ValueKey('badge-all-achievements'),
+                onPressed: () => showBadgeGalleryDialog(context,
+                  petId: completed.petId, walksForPet: walksForPet),
+                icon: const Icon(Icons.emoji_events_outlined),
+                label: Text(context.l10n.walksBadgeAllAchievements),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(context.l10n.walksBadgeEarnedAction),
               ),
-            ),
+            ] else
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(context.l10n.walksBadgeEarnedAction),
+                ),
+              ),
           ],
         ),
       ),

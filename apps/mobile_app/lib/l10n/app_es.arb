@@ -3263,6 +3263,8 @@
     }
   },
   "walksBadgeEarnedAction": "¡Genial!",
+  "walksBadgeReviewWalk": "Revisa el paseo",
+  "walksBadgeAllAchievements": "Todos los logros",
   "walksBadgeGalleryTitle": "Insignias",
   "walksBadgeNameFirstWalk": "Primer paseo",
   "walksBadgeDescFirstWalk": "Completa tu primer paseo con esta mascota.",
