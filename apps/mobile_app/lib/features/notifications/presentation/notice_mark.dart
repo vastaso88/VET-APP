@@ -13,7 +13,7 @@ class NoticeMarked extends StatelessWidget {
     required this.count,
     required this.child,
     this.dot = false,
-    this.offset = const Offset(12, -5),
+    this.offset = const Offset(14, -7),
   });
 
   final int Function(ArrivedNotices notices) count;
@@ -67,7 +67,7 @@ class NoticeMark extends StatelessWidget {
       child: dot
           ? Container(width: 13, height: 13, decoration: decoration)
           : Container(
-              constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+              constraints: const BoxConstraints(minWidth: 23, minHeight: 23),
               padding: const EdgeInsets.symmetric(horizontal: 4),
               alignment: Alignment.center,
               decoration: decoration,
@@ -75,8 +75,8 @@ class NoticeMark extends StatelessWidget {
                 count > 9 ? '9+' : '$count',
                 textScaler: TextScaler.noScaling,
                 style: AppTextStyles.label.copyWith(
-                  fontSize: 11.5,
-                  height: 1.1,
+                  fontSize: 14,
+                  height: 1,
                   letterSpacing: 0,
                   fontWeight: FontWeight.w800,
                   color: AppColors.background,

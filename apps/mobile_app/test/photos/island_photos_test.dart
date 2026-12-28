@@ -738,9 +738,11 @@ void main() {
                   .add(AnsweredOccurrence(reminderId: id, dueAt: at, at: at, done: true));
             }
           });
-          // What has arrived today and waits, with a birthday and a dose in the shade.
+          // With ISOLA_NOTICES: what has arrived today and waits, a birthday and a dose in
+          // the shade.
           final evening = DateTime.now();
-          ArrivedNotices.instance.debugShow(readNotices(
+          final marked = Platform.environment['ISOLA_NOTICES'] != null;
+          ArrivedNotices.instance.debugShow(!marked ? const {} : readNotices(
             shown: const [
               ShownNotice(id: 1, tag: 'pet:kiwi#course:q'),
               ShownNotice(id: 2, tag: 'pet:dante#birthday'),

@@ -896,7 +896,7 @@ class MonthDayCell extends StatelessWidget {
               children: [
                 NoticeMarked(
                   count: (_) => waiting,
-                  offset: const Offset(11, -4),
+                  offset: const Offset(13, -6),
                   child: Container(
                     width: _disc,
                     height: _disc,
