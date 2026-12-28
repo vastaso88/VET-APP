@@ -19,6 +19,7 @@ class _BadgeCatalogEntry {
     required this.icon,
     required this.name,
     required this.description,
+    this.art,
   });
 
   /// Matched against an earned badge id as `'$idPrefix$petId'` - exact
@@ -27,6 +28,7 @@ class _BadgeCatalogEntry {
   /// than one pet's walks.
   final String idPrefix;
   final IconData icon;
+  final CanvasArt? art;
   final String Function(AppLocalizations l10n) name;
   final String Function(AppLocalizations l10n) description;
 }
@@ -36,6 +38,7 @@ final List<_BadgeCatalogEntry> _walkBadgeCatalog = [
   _BadgeCatalogEntry(
     idPrefix: firstWalkBadgePrefix,
     icon: Icons.pets_rounded,
+    art: CanvasArt.walk,
     name: (l10n) => l10n.walksBadgeNameFirstWalk,
     description: (l10n) => l10n.walksBadgeDescFirstWalk,
   ),
@@ -83,6 +86,7 @@ final List<_BadgeCatalogEntry> _walkBadgeCatalog = [
 _BadgeCatalogEntry _kmEntry(int km, IconData icon) => _BadgeCatalogEntry(
       idPrefix: 'distance_${km}km_pet_',
       icon: icon,
+      art: CanvasArt.pin,
       name: (l10n) => l10n.walksBadgeNameKm('$km'),
       description: (l10n) => l10n.walksBadgeDescKm('$km'),
     );
@@ -288,7 +292,10 @@ class _BadgeTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Row(children: [
-            ExcludeSemantics(child: Container(
+            if (earned && entry.art != null)
+              CanvasArtwork(entry.art!, size: 42)
+            else
+              ExcludeSemantics(child: Container(
               width: 42,
               height: 42,
               alignment: Alignment.center,
