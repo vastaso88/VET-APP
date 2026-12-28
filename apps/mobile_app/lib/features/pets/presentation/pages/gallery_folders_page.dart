@@ -315,7 +315,7 @@ class _FolderCard extends StatelessWidget {
             )),
             if (navigable) ...[
               const SizedBox(width: AppSpacing.xs),
-              const ExcludeSemantics(child: Icon(
+              ExcludeSemantics(child: Icon(
                 Icons.chevron_right_rounded, size: 18, color: AppColors.primary,
               )),
             ],
