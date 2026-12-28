@@ -22435,5 +22435,23 @@
       "de": "7fbb594bf9acc0f199be347e5c612d9db56336b1b749dbfb7a181a8f037f4449",
       "fr": "841a1662646cd6bd42a8920553730be329e0508fe790b07f2d4bc1e095b0b256"
     }
+  },
+  "ui:walksBadgeReviewWalk": {
+    "source": "6514ba9e0d496b2d8a4985276e0799cb307a157200a28960f410acf6c57448bb",
+    "targets": {
+      "en": "69c5cd97d856985a36ec42e38b7067a9ec3039a9f0a9d3d98ccfcdfdecc07620",
+      "es": "1d0a74c89f1dcfd8f07915d8ad9f72cfeaf9ec6102677738188048c1fba65c0d",
+      "de": "62c82b2de084ef5bf757d5f03635e8dc19abd11bd8573c12a1d9a8efbd29d0d7",
+      "fr": "dbc41b4c809f4fcafad0439a7a020a969c56f4402457bcb67dd271dc2b3d4b63"
+    }
+  },
+  "ui:walksBadgeAllAchievements": {
+    "source": "3105178c9d96ad76faa77ab06cf71453f54ee4e4ab0770f9553496a36f93c2cf",
+    "targets": {
+      "en": "00c3558e02fbb2ff65d1404473447e2ff4f3512b0bf6a2dd8c226cb9f8009fcb",
+      "es": "c65dec4ecbcd337881e9a9f82a88023c352860ea89de9babfd599f7d793840fd",
+      "de": "7b1ac05226c09293f2e1c528617fc7f751d2d17918efd2f70c93f5d123f41ed6",
+      "fr": "1d5c281079a348b8c661d935c08c0f7209a4131208d6ec352ce24ddee1128c9b"
+    }
   }
 }
