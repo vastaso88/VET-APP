@@ -832,29 +832,44 @@ class _SettingsPageState extends State<SettingsPage> {
                       onSelectRight: () =>
                           _updateLocation(location.copyWith(mode: LocationMode.homeResidence)),
                     ),
-                    _Row(
-                      icon: Icons.gps_fixed_rounded,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsLocationCurrentTitle,
-                      subtitle: _capturingLocation
-                          ? context.l10n.settingsLocationDetecting
-                          : location.current != null
-                              ? _formatCoordinates(location.current!)
-                              : context.l10n.settingsLocationCurrentNotSet,
-                      trailingText: _capturingLocation ? null : context.l10n.settingsLocationRefresh,
-                      onTap: _captureCurrentPosition,
-                    ),
-                    _Row(
-                      icon: Icons.home_outlined,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsLocationHomeTitle,
-                      subtitle: location.home != null
-                          ? _shortPlaceLabel(
-                              location.homeLabel ?? _formatCoordinates(location.home!))
-                          : context.l10n.settingsLocationHomeNotSet,
-                      trailingText: location.home != null ? context.l10n.commonEdit : context.l10n.settingsLocationSet,
-                      onTap: () => _showSetHomeLocationDialog(location),
-                    ),
+                    // Prioritize the configured reference without automatically
+                    // requesting GPS or loading location-bearing map tiles.
+                    for (final mode in [
+                      location.mode,
+                      location.mode == LocationMode.currentPosition
+                          ? LocationMode.homeResidence
+                          : LocationMode.currentPosition,
+                    ]) ...[
+                      if (mode == LocationMode.currentPosition)
+                        _Row(
+                          key: const ValueKey('settings-location-current'),
+                          emphasized: mode == location.mode && location.current != null,
+                          icon: Icons.gps_fixed_rounded,
+                          iconColor: AppColors.secondaryStrong,
+                          title: context.l10n.settingsLocationCurrentTitle,
+                          subtitle: _capturingLocation
+                              ? context.l10n.settingsLocationDetecting
+                              : location.current != null
+                                  ? _formatCoordinates(location.current!)
+                                  : context.l10n.settingsLocationCurrentNotSet,
+                          trailingText: _capturingLocation ? null : context.l10n.settingsLocationRefresh,
+                          onTap: _captureCurrentPosition,
+                        )
+                      else
+                        _Row(
+                          key: const ValueKey('settings-location-home'),
+                          emphasized: mode == location.mode && location.home != null,
+                          icon: Icons.home_outlined,
+                          iconColor: AppColors.secondaryStrong,
+                          title: context.l10n.settingsLocationHomeTitle,
+                          subtitle: location.home != null
+                              ? _shortPlaceLabel(
+                                  location.homeLabel ?? _formatCoordinates(location.home!))
+                              : context.l10n.settingsLocationHomeNotSet,
+                          trailingText: location.home != null ? context.l10n.commonEdit : context.l10n.settingsLocationSet,
+                          onTap: () => _showSetHomeLocationDialog(location),
+                        ),
+                    ],
                     if (_locationError != null) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(_locationError!,
@@ -1136,6 +1151,7 @@ class _Row extends StatelessWidget {
   const _Row({
     super.key,
     this.leading,
+    this.emphasized = false,
     this.icon,
     this.iconColor,
     required this.title,
@@ -1146,6 +1162,7 @@ class _Row extends StatelessWidget {
   });
 
   final Widget? leading;
+  final bool emphasized;
   final IconData? icon;
   final Color? iconColor;
   final String title;
@@ -1178,12 +1195,17 @@ class _Row extends StatelessWidget {
         (icon != null ? _IconBadge(icon: icon!, color: iconColor ?? AppColors.primary) : null);
 
     return Material(
-      color: Colors.transparent,
+      color: emphasized ? AppColors.secondarySoft : Colors.transparent,
+      borderRadius: emphasized ? BorderRadius.circular(AppRadii.large) : null,
+      clipBehavior: emphasized ? Clip.antiAlias : Clip.none,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: emphasized ? AppSpacing.md : 0,
+          ),
+          decoration: emphasized ? null : BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(

@@ -15,9 +15,10 @@ class _Records extends MedicalRecordsRepository {
     for (final (id, petId, title) in [
       ('a', 'qa-pet', _title),
       ('b', 'other-pet', 'Non mostrare questo documento'),
+      ('c', 'qa-pet', 'Solo titolo.pdf'),
     ]) MedicalRecordEntry(
       id: id, petId: petId, petName: 'Milo', title: title,
-      subtitle: '', meta: '', badge: '', detailSource: '', createdAt: '',
+      subtitle: id == 'a' ? 'PDF · 12 KB' : '', meta: '', badge: '', detailSource: '', createdAt: '',
       timeline: const [], category: RecordCategory.document,
       createdOn: DateTime(2026, 12, 12),
     ),
@@ -55,6 +56,10 @@ void main() {
       expect(title, findsOneWidget);
       expect(tester.widget<Text>(title).maxLines, isNull);
       expect(find.text('Non mostrare questo documento'), findsNothing);
+      final meta = find.byKey(const ValueKey('record-category-meta-a'));
+      expect(tester.widget<Text>(meta).data, endsWith(' · PDF'));
+      final unknown = find.byKey(const ValueKey('record-category-meta-c'));
+      expect(tester.widget<Text>(unknown).data, isNot(contains('PDF')));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

@@ -209,7 +209,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                     onPressed: _add,
                     style: FilledButton.styleFrom(backgroundColor: AppColors.primarySoft, foregroundColor: AppColors.primary),
                     icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.medAddAction),
+                    label: Text(l10n.medicalUploadAction),
                   ),
               ],
             );
@@ -238,9 +238,16 @@ class _EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final subtype = record.subtype;
+    // Upload stores extension and size in subtitle. Do not claim a file
+    // format (or availability) from a free-form document title.
+    final format = RegExp(
+      r'^(PDF|JPG|JPEG|PNG|WEBP)\s+(?:·|-)\s',
+      caseSensitive: false,
+    ).firstMatch(record.subtitle.trim())?.group(1)?.toUpperCase();
     final subtitle = [
       formatAppDate(record.sortDate, 'd MMM y'),
       if (subtype != null) recordSubtypeLabel(l10n, subtype),
+      if (format != null) format,
     ].join(' · ');
     // Only a proposal, shown for a plain document whose title says more.
     final suggestion = record.category == RecordCategory.document
@@ -269,8 +276,10 @@ class _EntryRow extends StatelessWidget {
             child: Icon(
               selected
                   ? Icons.check_circle_rounded
-                  : isPdfFileName(record.title)
+                  : format == 'PDF' || (format == null && isPdfFileName(record.title))
                   ? Icons.picture_as_pdf_outlined
+                  : format != null
+                  ? Icons.image_outlined
                   : record.category.icon,
               size: 17,
               color: AppColors.secondaryStrong,
@@ -288,7 +297,8 @@ class _EntryRow extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(subtitle, style: AppTextStyles.caption),
+                Text(subtitle, key: ValueKey('record-category-meta-${record.id}'),
+                  style: AppTextStyles.caption),
                 if (suggestion != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Container(

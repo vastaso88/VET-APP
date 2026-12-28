@@ -1623,6 +1623,18 @@ void main(){
         expect(find.byKey(const ValueKey('monitoring-add')).hitTestable(),findsOneWidget); // roberto-only
         expect(find.byKey(const ValueKey('monitoring-assess-bcs')).hitTestable(),findsOneWidget); // roberto-only
       } // roberto-only
+      if(id == 'location') { // roberto-only
+        final home=find.byKey(const ValueKey('settings-location-home')); // roberto-only
+        final current=find.byKey(const ValueKey('settings-location-current')); // roberto-only
+        expect(home.hitTestable(),findsOneWidget); // roberto-only
+        expect(current.hitTestable(),findsOneWidget); // roberto-only
+        expect(tester.getTopLeft(home).dy,lessThan(tester.getTopLeft(current).dy)); // roberto-only
+        final stored=LocationPreferenceStore.instance.preference; // roberto-only
+        expect(stored.mode,LocationMode.homeResidence); // roberto-only
+        expect(stored.home?.latitude,monza.latitude); // roberto-only
+        expect(stored.home?.longitude,monza.longitude); // roberto-only
+        expect(stored.current,isNull); // roberto-only
+      } // roberto-only
       if(prefix == 'light' && id == 'category') { // roberto-only
         final add=find.byKey(const ValueKey('record-category-add')); // roberto-only
         expect(add.hitTestable(),findsOneWidget); // roberto-only
