@@ -1224,35 +1224,43 @@ class _WalksTabState extends State<_WalksTab> {
             final controller = ActiveWalkController.instance;
             final activeForThisPet =
                 controller.isActive && controller.walk?.petId == widget.pet.id;
-            // While active for this pet, the button IS the live status - no
-            // separate "Avvia" alongside it (owner request, 2026-09-30):
-            // tapping it always opens the page, never the Fine/Pausa sheet
-            // (that moved to the shell banner - walk_control_sheet.dart).
-            return SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _openWalkPage,
-                icon: Icon(
-                  activeForThisPet && controller.walk!.isPaused
-                      ? Icons.pause_circle_filled_rounded
-                      : Icons.directions_walk_rounded,
-                  size: 18,
-                ),
-                label: activeForThisPet
-                    ? _WalkStatusLabel(walk: controller.walk!)
-                    : Text(context.l10n.petsDetailWalksStart),
+            // Keep the live status full width, with no second start action.
+            final start = FilledButton.icon(
+              key: const ValueKey('walks-start-action'),
+              onPressed: _openWalkPage,
+              icon: Icon(
+                activeForThisPet && controller.walk!.isPaused
+                    ? Icons.pause_circle_filled_rounded
+                    : Icons.directions_walk_rounded,
+                size: 18,
               ),
+              label: activeForThisPet
+                  ? _WalkStatusLabel(walk: controller.walk!)
+                  : Text(context.l10n.petsDetailWalksStart),
             );
+            final badges = OutlinedButton.icon(
+              key: const ValueKey('walks-badges-action'),
+              onPressed: _showBadges,
+              icon: const Icon(Icons.emoji_events_outlined, size: 18),
+              label: Text(context.l10n.petsDetailWalksBadges),
+            );
+            return LayoutBuilder(builder: (context, constraints) {
+              final together = !activeForThisPet && constraints.maxWidth >= 340 &&
+                  MediaQuery.textScalerOf(context).scale(14) <= 16;
+              if (together) {
+                return Row(key: const ValueKey('walks-compact-actions'), children: [
+                  Expanded(flex: 2, child: start),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(child: badges),
+                ]);
+              }
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                start,
+                const SizedBox(height: AppSpacing.sm),
+                badges,
+              ]);
+            });
           },
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: _showBadges,
-            icon: const Icon(Icons.emoji_events_outlined, size: 18),
-            label: Text(context.l10n.petsDetailWalksBadges),
-          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Expanded(
