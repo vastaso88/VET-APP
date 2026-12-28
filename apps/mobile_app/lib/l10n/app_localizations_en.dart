@@ -7840,7 +7840,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aroundWorldSiteNone(String country) {
-    return '$country: we do not have a checked official website yet. Ask through the contacts above.';
+    return '$country: we do not have a checked official website yet. For now, ask the offices above.';
   }
 
   @override
@@ -7883,7 +7883,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aroundWorldPointAntibodyListed(String country) {
-    return 'Rabies antibody test: $country is on the European Commission\'s list of countries from which the test is normally not required. The list changes: check it before you leave.';
+    return 'Rabies antibody test: $country is on the European Commission\'s list of countries from which the test is normally not required. The list changes: check it before you leave. If you also pass through other countries, ask whether you need the test.';
   }
 
   @override
@@ -8098,7 +8098,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aroundWorldPointFormQuarantine(String country) {
-    return '$country: quarantine may be needed (not confirmed). Ask whether it applies to your animal, how long it lasts and how to book it.';
+    return '$country: there may be a quarantine (not confirmed). Ask whether it applies to your animal, how long it lasts and how to book it.';
   }
 
   @override
@@ -8123,7 +8123,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aroundWorldPointFormBreeds(String country) {
-    return '$country: a ban on some breeds or crosses may be needed (not confirmed). Ask whether your animal can enter.';
+    return '$country: some breeds or crosses may not be allowed in (not confirmed). Ask whether your animal can enter.';
   }
 
   @override
@@ -8178,7 +8178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get travelTripPartLeaving => 'In the last 10 days';
+  String get travelTripPartLeaving => 'In the last few days';
 
   @override
   String get travelTripPartBack => 'To come back';

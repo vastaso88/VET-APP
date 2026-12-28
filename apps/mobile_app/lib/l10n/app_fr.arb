@@ -4598,7 +4598,7 @@
       }
     }
   },
-  "aroundWorldSiteNone": "{country} : nous n'avons pas encore de site officiel vérifié. Demandez via les contacts ci-dessus.",
+  "aroundWorldSiteNone": "{country} : nous n'avons pas encore de site officiel vérifié. Pour l'instant, demandez aux services ci-dessus.",
   "@aroundWorldSiteNone": {
     "placeholders": {
       "country": {
@@ -4629,7 +4629,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyListed": "Test des anticorps contre la rage : {country} figure sur la liste de la Commission européenne des pays depuis lesquels le test n'est normalement pas exigé. La liste change : vérifiez-la avant de partir.",
+  "aroundWorldPointAntibodyListed": "Test des anticorps contre la rage : {country} figure sur la liste de la Commission européenne des pays depuis lesquels le test n'est normalement pas exigé. La liste change : vérifiez-la avant de partir. Si vous passez aussi par d'autres pays, demandez si le test est nécessaire.",
   "@aroundWorldPointAntibodyListed": {
     "placeholders": {
       "country": {
@@ -4754,7 +4754,7 @@
       }
     }
   },
-  "aroundWorldPointFormQuarantine": "{country} : la quarantaine pourrait être nécessaire (non confirmé). Demandez si elle concerne votre animal, combien de temps elle dure et comment la réserver.",
+  "aroundWorldPointFormQuarantine": "{country} : une quarantaine pourrait être prévue (non confirmé). Demandez si elle concerne votre animal, combien de temps elle dure et comment la réserver.",
   "@aroundWorldPointFormQuarantine": {
     "placeholders": {
       "country": {
@@ -4770,7 +4770,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherVaccines": "{country} : d'autres vaccins en plus de l'antirabique pourrait être nécessaire (non confirmé). Demandez lesquels au vétérinaire et à l'autorité vétérinaire.",
+  "aroundWorldPointFormOtherVaccines": "{country} : d'autres vaccins, en plus de l'antirabique, pourraient être nécessaires (non confirmé). Demandez lesquels au vétérinaire et à l'autorité vétérinaire.",
   "@aroundWorldPointFormOtherVaccines": {
     "placeholders": {
       "country": {
@@ -4778,7 +4778,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherTests": "{country} : des examens pour d'autres maladies pourrait être nécessaire (non confirmé). Demandez lesquels et combien de temps à l'avance les faire.",
+  "aroundWorldPointFormOtherTests": "{country} : des examens pour d'autres maladies pourraient être nécessaires (non confirmé). Demandez lesquels et combien de temps à l'avance les faire.",
   "@aroundWorldPointFormOtherTests": {
     "placeholders": {
       "country": {
@@ -4794,7 +4794,7 @@
       }
     }
   },
-  "aroundWorldPointFormBreeds": "{country} : l'interdiction de certaines races ou croisements pourrait être nécessaire (non confirmé). Demandez si votre animal peut entrer.",
+  "aroundWorldPointFormBreeds": "{country} : certaines races ou certains croisements pourraient ne pas être admis (non confirmé). Demandez si votre animal peut entrer.",
   "@aroundWorldPointFormBreeds": {
     "placeholders": {
       "country": {
@@ -4856,7 +4856,7 @@
       }
     }
   },
-  "travelTripPartLeaving": "Dans les 10 derniers jours",
+  "travelTripPartLeaving": "Dans les derniers jours",
   "travelTripPartBack": "Pour rentrer",
   "travelTripPartOwn": "Vos lignes",
   "travelTripAddRow": "Ajouter une ligne",

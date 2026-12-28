@@ -108,12 +108,19 @@ String? travelPointWhen(AppLocalizations l10n, TravelPoint point) => switch (poi
       TravelPoint.formPermit ||
       TravelPoint.formQuarantine ||
       TravelPoint.formCertificate ||
-      TravelPoint.formExam ||
       TravelPoint.formOtherVaccines ||
       TravelPoint.formOtherTests ||
       TravelPoint.formParasites =>
         l10n.aroundWorldWhenAsk,
       _ => null,
+    };
+
+/// The name of a step of the trip.
+String travelPartTitle(AppLocalizations l10n, TripPart part) => switch (part) {
+      TripPart.first => l10n.travelTripPartFirst,
+      TripPart.prepare => l10n.travelTripPartPrepare,
+      TripPart.leaving => l10n.travelTripPartLeaving,
+      TripPart.back => l10n.travelTripPartBack,
     };
 
 /// What a point is about, at a glance.
@@ -253,8 +260,7 @@ class _TravelPointRowState extends State<TravelPointRow> {
     final onChanged = widget.onChanged;
     final icon = widget.icon;
     final info = IconButton(
-      tooltip:
-          '${l10n.commonMoreInfo}: ${widget.owner == null ? '' : '${widget.owner}: '}${widget.title}',
+      tooltip: [l10n.commonMoreInfo, widget.owner, widget.title].nonNulls.join(': '),
       icon: Icon(
         _open ? Icons.info_rounded : Icons.info_outline_rounded,
         size: 20,

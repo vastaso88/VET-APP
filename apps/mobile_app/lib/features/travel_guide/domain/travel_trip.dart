@@ -256,7 +256,12 @@ TripPart tripPartOf(TravelPoint point, {required bool onTheWayBack}) {
           TravelPoint.formAntibody ||
           TravelPoint.formPermit ||
           TravelPoint.formQuarantine ||
-          TravelPoint.formBreeds:
+          TravelPoint.formBreeds ||
+          // Asked at once, since the country decides how early they are done.
+          TravelPoint.formCertificate ||
+          TravelPoint.formParasites ||
+          TravelPoint.formOtherVaccines ||
+          TravelPoint.formOtherTests:
       return TripPart.first;
     case TravelPoint.chip ||
           TravelPoint.rabies ||
@@ -265,9 +270,7 @@ TripPart tripPartOf(TravelPoint point, {required bool onTheWayBack}) {
           TravelPoint.antibodyNeeded ||
           TravelPoint.antibodyListed ||
           TravelPoint.antibodyUnclear ||
-          TravelPoint.returnAntibodyNeeded ||
-          TravelPoint.formOtherVaccines ||
-          TravelPoint.formOtherTests:
+          TravelPoint.returnAntibodyNeeded:
       return TripPart.prepare;
     default:
       return onTheWayBack ? TripPart.back : TripPart.leaving;

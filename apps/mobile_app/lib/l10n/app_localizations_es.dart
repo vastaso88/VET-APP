@@ -7883,7 +7883,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldSiteNone(String country) {
-    return '$country: aún no tenemos un sitio oficial comprobado. Pregunta a través de los contactos de arriba.';
+    return '$country: aún no tenemos un sitio oficial comprobado. Por ahora, pregunta en las oficinas de arriba.';
   }
 
   @override
@@ -7926,7 +7926,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldPointAntibodyListed(String country) {
-    return 'Prueba de anticuerpos contra la rabia: $country figura en la lista de la Comisión Europea de países desde los que normalmente no se exige la prueba. La lista cambia: compruébala antes de salir.';
+    return 'Prueba de anticuerpos contra la rabia: $country figura en la lista de la Comisión Europea de países desde los que normalmente no se exige la prueba. La lista cambia: compruébala antes de salir. Si pasas también por otros países, pregunta si hace falta la prueba.';
   }
 
   @override
@@ -8145,7 +8145,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldPointFormQuarantine(String country) {
-    return '$country: podría hacer falta la cuarentena (no confirmado). Pregunta si afecta a tu animal, cuánto dura y cómo se reserva.';
+    return '$country: podría haber una cuarentena (no confirmado). Pregunta si afecta a tu animal, cuánto dura y cómo se reserva.';
   }
 
   @override
@@ -8155,12 +8155,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldPointFormOtherVaccines(String country) {
-    return '$country: podría hacer falta otras vacunas además de la antirrábica (no confirmado). Pregunta cuáles al veterinario y a la autoridad veterinaria.';
+    return '$country: podrían hacer falta otras vacunas además de la antirrábica (no confirmado). Pregunta cuáles al veterinario y a la autoridad veterinaria.';
   }
 
   @override
   String aroundWorldPointFormOtherTests(String country) {
-    return '$country: podría hacer falta análisis de otras enfermedades (no confirmado). Pregunta cuáles y con qué antelación hay que hacerlos.';
+    return '$country: podrían hacer falta análisis de otras enfermedades (no confirmado). Pregunta cuáles y con qué antelación hay que hacerlos.';
   }
 
   @override
@@ -8170,7 +8170,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldPointFormBreeds(String country) {
-    return '$country: podría hacer falta la prohibición de algunas razas o cruces (no confirmado). Pregunta si tu animal puede entrar.';
+    return '$country: algunas razas o cruces podrían no estar admitidos (no confirmado). Pregunta si tu animal puede entrar.';
   }
 
   @override
@@ -8225,7 +8225,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get travelTripPartLeaving => 'En los últimos 10 días';
+  String get travelTripPartLeaving => 'En los últimos días';
 
   @override
   String get travelTripPartBack => 'Para volver';

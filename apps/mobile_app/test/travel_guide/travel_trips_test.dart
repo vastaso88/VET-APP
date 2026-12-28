@@ -177,6 +177,16 @@ void main() {
       expect(row.key, 'back:returnAntibodyNeeded');
     });
 
+    test('what the country of arrival decides is asked at once, not in the last days', () {
+      final asked = today(trip('AU')).rows.where((r) => r.point.name.startsWith('form'));
+      expect(asked, isNotEmpty);
+      for (final row in asked) {
+        // Only the visit just before leaving belongs to the last days.
+        expect(row.part, row.point == TravelPoint.formExam ? TripPart.leaving : TripPart.first,
+            reason: row.key);
+      }
+    });
+
     test('a rule that is there since the last time is new, a tick of one gone counts no more', () {
       final before = today(trip('FR')).rows.map((row) => row.key).toSet();
       final now = today(trip('FR',

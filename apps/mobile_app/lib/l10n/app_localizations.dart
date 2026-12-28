@@ -13026,7 +13026,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldSiteNone.
   ///
   /// In it, this message translates to:
-  /// **'{country}: non abbiamo ancora un sito ufficiale controllato. Chiedi tramite i contatti qui sopra.'**
+  /// **'{country}: non abbiamo ancora un sito ufficiale controllato. Per ora chiedi agli uffici qui sopra.'**
   String aroundWorldSiteNone(String country);
 
   /// No description provided for @aroundWorldRulesSource.
@@ -13086,7 +13086,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointAntibodyListed.
   ///
   /// In it, this message translates to:
-  /// **'Test degli anticorpi contro la rabbia: {country} è nell\'elenco della Commissione europea dei Paesi da cui il test di norma non è richiesto. L\'elenco cambia: controllalo prima di partire.'**
+  /// **'Test degli anticorpi contro la rabbia: {country} è nell\'elenco della Commissione europea dei Paesi da cui il test di norma non è richiesto. L\'elenco cambia: controllalo prima di partire. Se passi anche da altri Paesi, chiedi se il test serve.'**
   String aroundWorldPointAntibodyListed(String country);
 
   /// No description provided for @aroundWorldPointAntibodyUnclear.
@@ -13416,7 +13416,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointFormQuarantine.
   ///
   /// In it, this message translates to:
-  /// **'{country}: potrebbe servire la quarantena (non confermato). Chiedi se riguarda il tuo animale, quanto dura e come si prenota.'**
+  /// **'{country}: potrebbe essere prevista una quarantena (non confermato). Chiedi se riguarda il tuo animale, quanto dura e come si prenota.'**
   String aroundWorldPointFormQuarantine(String country);
 
   /// No description provided for @aroundWorldPointFormParasites.
@@ -13428,13 +13428,13 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointFormOtherVaccines.
   ///
   /// In it, this message translates to:
-  /// **'{country}: potrebbe servire altri vaccini oltre all\'antirabbica (non confermato). Chiedi quali al veterinario e all\'autorità veterinaria.'**
+  /// **'{country}: potrebbero servire altri vaccini oltre all\'antirabbica (non confermato). Chiedi quali al veterinario e all\'autorità veterinaria.'**
   String aroundWorldPointFormOtherVaccines(String country);
 
   /// No description provided for @aroundWorldPointFormOtherTests.
   ///
   /// In it, this message translates to:
-  /// **'{country}: potrebbe servire esami per altre malattie (non confermato). Chiedi quali e con che anticipo vanno fatti.'**
+  /// **'{country}: potrebbero servire esami per altre malattie (non confermato). Chiedi quali e con che anticipo vanno fatti.'**
   String aroundWorldPointFormOtherTests(String country);
 
   /// No description provided for @aroundWorldPointFormExam.
@@ -13446,7 +13446,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointFormBreeds.
   ///
   /// In it, this message translates to:
-  /// **'{country}: potrebbe servire il divieto di alcune razze o incroci (non confermato). Chiedi se il tuo animale può entrare.'**
+  /// **'{country}: alcune razze o incroci potrebbero non essere ammessi (non confermato). Chiedi se il tuo animale può entrare.'**
   String aroundWorldPointFormBreeds(String country);
 
   /// No description provided for @aroundWorldFormsSource.
@@ -13530,7 +13530,7 @@ abstract class AppLocalizations {
   /// No description provided for @travelTripPartLeaving.
   ///
   /// In it, this message translates to:
-  /// **'Negli ultimi 10 giorni'**
+  /// **'Negli ultimi giorni'**
   String get travelTripPartLeaving;
 
   /// No description provided for @travelTripPartBack.

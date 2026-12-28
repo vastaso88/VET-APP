@@ -4598,7 +4598,7 @@
       }
     }
   },
-  "aroundWorldSiteNone": "{country}: Wir haben noch keine geprüfte offizielle Website. Fragen Sie über die Kontakte oben.",
+  "aroundWorldSiteNone": "{country}: Wir haben noch keine geprüfte offizielle Website. Fragen Sie vorerst bei den Stellen oben.",
   "@aroundWorldSiteNone": {
     "placeholders": {
       "country": {
@@ -4629,7 +4629,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyListed": "Tollwut-Antikörpertest: {country} steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.",
+  "aroundWorldPointAntibodyListed": "Tollwut-Antikörpertest: {country} steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise. Wenn Sie auch durch andere Länder reisen, fragen Sie, ob der Test nötig ist.",
   "@aroundWorldPointAntibodyListed": {
     "placeholders": {
       "country": {
@@ -4730,7 +4730,7 @@
   "aroundWorldShortVetVisit": "Mit dem Tierarzt über die Reise sprechen",
   "aroundWorldShortTransport": "Regeln bei Transportunternehmen und Unterkunft erfragen",
   "aroundWorldShortLastCheck": "Offizielle Websites noch einmal prüfen",
-  "aroundWorldPointFormCertificate": "{country}: möglicherweise nötig: ein von einer amtlichen Tierärztin oder einem amtlichen Tierarzt unterzeichnetes Zeugnis (nicht bestätigt). Das zu verwendende Muster legt {country} fest: Fragen Sie die Veterinärbehörde.",
+  "aroundWorldPointFormCertificate": "{country}: Möglicherweise brauchen Sie ein Zeugnis mit der Unterschrift einer amtlichen Tierärztin oder eines amtlichen Tierarztes (nicht bestätigt). Das zu verwendende Muster legt {country} fest: Fragen Sie die Veterinärbehörde.",
   "@aroundWorldPointFormCertificate": {
     "placeholders": {
       "country": {
@@ -4738,7 +4738,7 @@
       }
     }
   },
-  "aroundWorldPointFormAntibody": "{country}: möglicherweise nötig: der Tollwut-Antikörpertest (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.",
+  "aroundWorldPointFormAntibody": "{country}: Möglicherweise ist der Tollwut-Antikörpertest nötig (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.",
   "@aroundWorldPointFormAntibody": {
     "placeholders": {
       "country": {
@@ -4746,7 +4746,7 @@
       }
     }
   },
-  "aroundWorldPointFormPermit": "{country}: möglicherweise nötig: eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.",
+  "aroundWorldPointFormPermit": "{country}: Möglicherweise brauchen Sie eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.",
   "@aroundWorldPointFormPermit": {
     "placeholders": {
       "country": {
@@ -4754,7 +4754,7 @@
       }
     }
   },
-  "aroundWorldPointFormQuarantine": "{country}: möglicherweise nötig: Quarantäne (nicht bestätigt). Fragen Sie, ob es Ihr Tier betrifft, wie lange es dauert und wie man sie bucht.",
+  "aroundWorldPointFormQuarantine": "{country}: Möglicherweise ist eine Quarantäne vorgesehen (nicht bestätigt). Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.",
   "@aroundWorldPointFormQuarantine": {
     "placeholders": {
       "country": {
@@ -4762,7 +4762,7 @@
       }
     }
   },
-  "aroundWorldPointFormParasites": "{country}: möglicherweise nötig: eine Parasitenbehandlung, im Zeugnis eingetragen (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.",
+  "aroundWorldPointFormParasites": "{country}: Möglicherweise ist eine Behandlung gegen Parasiten nötig, die im Zeugnis eingetragen wird (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.",
   "@aroundWorldPointFormParasites": {
     "placeholders": {
       "country": {
@@ -4770,7 +4770,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherVaccines": "{country}: möglicherweise nötig: weitere Impfungen außer Tollwut (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.",
+  "aroundWorldPointFormOtherVaccines": "{country}: Möglicherweise sind außer der Tollwutimpfung weitere Impfungen nötig (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.",
   "@aroundWorldPointFormOtherVaccines": {
     "placeholders": {
       "country": {
@@ -4778,7 +4778,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherTests": "{country}: möglicherweise nötig: Untersuchungen auf andere Krankheiten (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.",
+  "aroundWorldPointFormOtherTests": "{country}: Möglicherweise sind Untersuchungen auf andere Krankheiten nötig (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.",
   "@aroundWorldPointFormOtherTests": {
     "placeholders": {
       "country": {
@@ -4786,7 +4786,7 @@
       }
     }
   },
-  "aroundWorldPointFormExam": "{country}: möglicherweise nötig: eine tierärztliche Untersuchung kurz vor der Abreise (nicht bestätigt). Fragen Sie, wie viele Tage vorher.",
+  "aroundWorldPointFormExam": "{country}: Möglicherweise ist kurz vor der Abreise eine tierärztliche Untersuchung nötig (nicht bestätigt). Fragen Sie, wie viele Tage vorher.",
   "@aroundWorldPointFormExam": {
     "placeholders": {
       "country": {
@@ -4794,7 +4794,7 @@
       }
     }
   },
-  "aroundWorldPointFormBreeds": "{country}: möglicherweise nötig: ein Verbot bestimmter Rassen oder Kreuzungen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.",
+  "aroundWorldPointFormBreeds": "{country}: Bestimmte Rassen oder Kreuzungen dürfen möglicherweise nicht einreisen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.",
   "@aroundWorldPointFormBreeds": {
     "placeholders": {
       "country": {
@@ -4856,7 +4856,7 @@
       }
     }
   },
-  "travelTripPartLeaving": "In den letzten 10 Tagen",
+  "travelTripPartLeaving": "In den letzten Tagen",
   "travelTripPartBack": "Für die Rückreise",
   "travelTripPartOwn": "Ihre Zeilen",
   "travelTripAddRow": "Zeile hinzufügen",

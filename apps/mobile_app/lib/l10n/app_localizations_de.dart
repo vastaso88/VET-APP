@@ -7911,7 +7911,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldSiteNone(String country) {
-    return '$country: Wir haben noch keine geprüfte offizielle Website. Fragen Sie über die Kontakte oben.';
+    return '$country: Wir haben noch keine geprüfte offizielle Website. Fragen Sie vorerst bei den Stellen oben.';
   }
 
   @override
@@ -7954,7 +7954,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldPointAntibodyListed(String country) {
-    return 'Tollwut-Antikörpertest: $country steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.';
+    return 'Tollwut-Antikörpertest: $country steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise. Wenn Sie auch durch andere Länder reisen, fragen Sie, ob der Test nötig ist.';
   }
 
   @override
@@ -8159,47 +8159,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldPointFormCertificate(String country) {
-    return '$country: möglicherweise nötig: ein von einer amtlichen Tierärztin oder einem amtlichen Tierarzt unterzeichnetes Zeugnis (nicht bestätigt). Das zu verwendende Muster legt $country fest: Fragen Sie die Veterinärbehörde.';
+    return '$country: Möglicherweise brauchen Sie ein Zeugnis mit der Unterschrift einer amtlichen Tierärztin oder eines amtlichen Tierarztes (nicht bestätigt). Das zu verwendende Muster legt $country fest: Fragen Sie die Veterinärbehörde.';
   }
 
   @override
   String aroundWorldPointFormAntibody(String country) {
-    return '$country: möglicherweise nötig: der Tollwut-Antikörpertest (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.';
+    return '$country: Möglicherweise ist der Tollwut-Antikörpertest nötig (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.';
   }
 
   @override
   String aroundWorldPointFormPermit(String country) {
-    return '$country: möglicherweise nötig: eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.';
+    return '$country: Möglicherweise brauchen Sie eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.';
   }
 
   @override
   String aroundWorldPointFormQuarantine(String country) {
-    return '$country: möglicherweise nötig: Quarantäne (nicht bestätigt). Fragen Sie, ob es Ihr Tier betrifft, wie lange es dauert und wie man sie bucht.';
+    return '$country: Möglicherweise ist eine Quarantäne vorgesehen (nicht bestätigt). Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.';
   }
 
   @override
   String aroundWorldPointFormParasites(String country) {
-    return '$country: möglicherweise nötig: eine Parasitenbehandlung, im Zeugnis eingetragen (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.';
+    return '$country: Möglicherweise ist eine Behandlung gegen Parasiten nötig, die im Zeugnis eingetragen wird (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.';
   }
 
   @override
   String aroundWorldPointFormOtherVaccines(String country) {
-    return '$country: möglicherweise nötig: weitere Impfungen außer Tollwut (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.';
+    return '$country: Möglicherweise sind außer der Tollwutimpfung weitere Impfungen nötig (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.';
   }
 
   @override
   String aroundWorldPointFormOtherTests(String country) {
-    return '$country: möglicherweise nötig: Untersuchungen auf andere Krankheiten (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.';
+    return '$country: Möglicherweise sind Untersuchungen auf andere Krankheiten nötig (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.';
   }
 
   @override
   String aroundWorldPointFormExam(String country) {
-    return '$country: möglicherweise nötig: eine tierärztliche Untersuchung kurz vor der Abreise (nicht bestätigt). Fragen Sie, wie viele Tage vorher.';
+    return '$country: Möglicherweise ist kurz vor der Abreise eine tierärztliche Untersuchung nötig (nicht bestätigt). Fragen Sie, wie viele Tage vorher.';
   }
 
   @override
   String aroundWorldPointFormBreeds(String country) {
-    return '$country: möglicherweise nötig: ein Verbot bestimmter Rassen oder Kreuzungen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.';
+    return '$country: Bestimmte Rassen oder Kreuzungen dürfen möglicherweise nicht einreisen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.';
   }
 
   @override
@@ -8254,7 +8254,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get travelTripPartLeaving => 'In den letzten 10 Tagen';
+  String get travelTripPartLeaving => 'In den letzten Tagen';
 
   @override
   String get travelTripPartBack => 'Für die Rückreise';

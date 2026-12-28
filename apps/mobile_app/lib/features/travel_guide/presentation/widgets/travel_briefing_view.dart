@@ -48,6 +48,7 @@ class TravelBriefingView extends StatelessWidget {
     final toName = to.nameIn(language);
     final fromName = from.nameIn(language);
     final tooOld = data.rulesTooOld(today);
+    final goesBack = tripRows(briefing).any((row) => row.part == TripPart.back);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,37 +61,80 @@ class TravelBriefingView extends StatelessWidget {
             child: TravelNotice(text: l10n.aroundWorldRulesTooOld),
           )
         else ...[
-          _points(
-              l10n, l10n.aroundWorldThereTitle(toName), [TravelPoint.vetVisit, ...briefing.there]),
-          if (briefing.back.isNotEmpty)
-            _points(l10n, l10n.aroundWorldBackTitle(fromName), briefing.back),
+          _steps(context, l10n.aroundWorldThereTitle(toName),
+              TripPart.values.where((part) => part != TripPart.back)),
+          if (goesBack)
+            _steps(context, l10n.aroundWorldBackTitle(fromName), const [TripPart.back]),
         ],
         TravelSites(briefing: briefing, to: to),
       ],
     );
   }
 
-  Widget _points(AppLocalizations l10n, String title, List<TravelPoint> points) => Builder(
-        builder: (context) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(header: true, child: Text(title, style: AppTextStyles.title)),
-              const SizedBox(height: AppSpacing.xs),
-              for (final point in points)
-                () {
-                  final country = travelPointCountry(context, point, from: from, to: to);
-                  return TravelPointRow(
-                    key: ValueKey('$title-${point.name}'),
-                    title: travelPointTitle(l10n, point, country),
-                    detail: travelPointDetail(l10n, point, country),
-                    icon: travelPointIcon(point),
-                    who: travelPointFor(point, briefing, travellers, nameOf),
-                    when: travelPointWhen(l10n, point),
-                  );
-                }(),
+  /// The points in the order they are done, step by step: the same as in the saved list.
+  Widget _steps(BuildContext context, String title, Iterable<TripPart> parts) {
+    final l10n = context.l10n;
+    // What there is to know rather than to do comes before the steps.
+    final notes = [
+      if (!parts.contains(TripPart.back))
+        for (final point in briefing.there)
+          if (travelNotesOnly.contains(point)) point,
+    ];
+    final rows = tripRows(briefing);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(header: true, child: Text(title, style: AppTextStyles.title)),
+          const SizedBox(height: AppSpacing.xs),
+          for (final point in notes) _point(context, point),
+          for (final part in parts)
+            if (rows.any((row) => row.part == part)) ...[
+              if (parts.length > 1) TravelStepTitle(travelPartTitle(l10n, part)),
+              for (final row in rows)
+                if (row.part == part) _point(context, row.point, back: row.onTheWayBack),
             ],
+        ],
+      ),
+    );
+  }
+
+  Widget _point(BuildContext context, TravelPoint point, {bool back = false}) {
+    final l10n = context.l10n;
+    final country = travelPointCountry(context, point, from: from, to: to);
+    return TravelPointRow(
+      key: ValueKey('${back ? 'back' : 'there'}-${point.name}'),
+      title: travelPointTitle(l10n, point, country),
+      detail: travelPointDetail(l10n, point, country),
+      icon: travelPointIcon(point),
+      who: travelPointFor(point, briefing, travellers, nameOf),
+      when: travelPointWhen(l10n, point),
+    );
+  }
+}
+
+/// The name of a step under a title. With an [owner] a screen reader says it with the
+/// name, «Luna: Negli ultimi giorni», not the same title again and again.
+class TravelStepTitle extends StatelessWidget {
+  const TravelStepTitle(this.text, {super.key, this.owner});
+
+  final String text;
+  final String? owner;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.md),
+        child: Semantics(
+          header: true,
+          label: owner == null ? text : '$owner: $text',
+          excludeSemantics: true,
+          child: Text(
+            text,
+            style: AppTextStyles.body.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.secondaryStrong,
+            ),
           ),
         ),
       );

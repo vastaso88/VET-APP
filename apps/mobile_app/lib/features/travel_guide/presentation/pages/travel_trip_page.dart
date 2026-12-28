@@ -422,30 +422,9 @@ class _TravelTripPageState extends State<TravelTripPage> {
   }
 
   Widget _partTitle(AppLocalizations l10n, TripPart part, {required bool small, String? owner}) {
-    final text = switch (part) {
-      TripPart.first => l10n.travelTripPartFirst,
-      TripPart.prepare => l10n.travelTripPartPrepare,
-      TripPart.leaving => l10n.travelTripPartLeaving,
-      TripPart.back => l10n.travelTripPartBack,
-    };
+    final text = travelPartTitle(l10n, part);
     if (!small) return _heading(text);
-    // With a name above it: a screen reader says it with the name, «Luna: Negli ultimi
-    // giorni», not the same title again and again.
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: Semantics(
-        header: true,
-        label: owner == null ? text : '$owner: $text',
-        excludeSemantics: true,
-        child: Text(
-          text,
-          style: AppTextStyles.body.copyWith(
-            fontWeight: FontWeight.w800,
-            color: AppColors.secondaryStrong,
-          ),
-        ),
-      ),
-    );
+    return TravelStepTitle(text, owner: owner);
   }
 
   Widget _heading(String text) => Padding(

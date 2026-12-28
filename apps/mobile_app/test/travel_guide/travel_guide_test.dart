@@ -741,6 +741,19 @@ void main() {
       expect(find.textContaining('Per tempo'), findsNothing);
     });
 
+    testWidgets('the points are under the same steps as in the saved list', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Cane'));
+      await goTo(tester, 'alban', 'Albania');
+      double y(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(y('Subito: chiedi e decidi'), lessThan(y('Certificato ufficiale: chiedi quale serve')));
+      expect(y('Certificato ufficiale: chiedi quale serve'),
+          lessThan(y('Mesi o settimane prima: microchip, vaccino, analisi')));
+      expect(y('Mesi o settimane prima: microchip, vaccino, analisi'),
+          lessThan(y('Microchip, prima del vaccino')));
+      expect(y('Microchip, prima del vaccino'), lessThan(y('Negli ultimi giorni')));
+    });
+
     testWidgets('animals with and without rules are told apart', (tester) async {
       await open(tester);
       await tester.tap(find.text('Gatto'));
