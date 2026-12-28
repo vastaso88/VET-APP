@@ -546,7 +546,15 @@ class _EventCard extends StatelessWidget {
               ),
               if (featured) ...[
                 const SizedBox(width: AppSpacing.sm),
-                ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 48, color: AppColors.primary)),
+                if (cancelled || postponed)
+                  ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 48, color: AppColors.primary))
+                else
+                  CanvasArtwork(
+                    CanvasArt.calendar,
+                    key: const ValueKey('events-feature-artwork'),
+                    size: MediaQuery.sizeOf(context).width >= 360 &&
+                        MediaQuery.textScalerOf(context).scale(14) <= 19 ? 72 : 48,
+                  ),
               ] else IconButton(
                 key: ValueKey('event-details-${event.id}'),
                 tooltip: context.l10n.eventsDetails,

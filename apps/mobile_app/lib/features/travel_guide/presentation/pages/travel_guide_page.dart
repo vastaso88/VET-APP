@@ -334,8 +334,18 @@ class _InfoTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
-          leading: const ExcludeSemantics(child: CanvasArtwork(CanvasArt.plane, size: 40)),
-          title: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+          title: Row(
+            children: [
+              Expanded(child: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700))),
+              const SizedBox(width: AppSpacing.xs),
+              CanvasArtwork(
+                CanvasArt.plane,
+                key: const ValueKey('travel-info-artwork'),
+                size: MediaQuery.sizeOf(context).width >= 360 &&
+                    MediaQuery.textScalerOf(context).scale(14) <= 19 ? 52 : 36,
+              ),
+            ],
+          ),
           children: [Text(body, style: AppTextStyles.bodySmall)],
         ),
       ),

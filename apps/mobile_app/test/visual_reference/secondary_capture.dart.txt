@@ -1368,6 +1368,8 @@ void main(){
         expect(find.textContaining('ANTEPRIMA GRAFICA'),findsOneWidget); // francesco-only
       }
       if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
+      if(id=='events') expect(tester.getSize(find.byKey(const ValueKey('events-feature-artwork'))),const Size(72,72)); // roberto-only
+      if(id=='travel') expect(tester.getSize(find.byKey(const ValueKey('travel-info-artwork'))),const Size(52,52)); // roberto-only
       if(id=='marketinfo') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('marketplace-info-button'))); // roberto-only
         expect(find.byType(MarketplaceInfoPage),findsOneWidget); // roberto-only
@@ -2050,6 +2052,12 @@ void main(){
           expect(find.text(appL10n.aroundWorldNotice),findsOneWidget); // roberto-only
           expect(tester.widget<Text>(find.text(appL10n.aroundWorldNotice)).maxLines,isNull); // roberto-only
           final scroll=find.descendant(of:find.byType(TravelGuidePage),matching:find.byType(Scrollable)); // roberto-only
+          final info=find.text(appL10n.aroundWorldInfoTitle); // roberto-only
+          await tester.scrollUntilVisible(info,180,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(tester.getSize(find.byKey(const ValueKey('travel-info-artwork'))),const Size(36,36)); // roberto-only
+          await _tap(tester,info); // roberto-only
+          expect(find.text(appL10n.aroundWorldInfoBody),findsOneWidget); // roberto-only
+          await _tap(tester,info); // roberto-only
           await tester.scrollUntilVisible(find.text(appL10n.aroundWorldCountryHint),180,scrollable:scroll,maxScrolls:30); // roberto-only
           await _tap(tester,find.text(appL10n.aroundWorldCountryHint)); // roberto-only
           expect(find.byType(BottomSheet),findsOneWidget); // roberto-only
@@ -2183,6 +2191,7 @@ void main(){
           expect(find.byType(DataSourcesPage),findsOneWidget); // roberto-only
         } // roberto-only
         if (id == 'events') { // roberto-only
+          expect(tester.getSize(find.byKey(const ValueKey('events-feature-artwork'))),const Size(48,48)); // roberto-only
           final suggest=find.byKey(const ValueKey('events-suggest-inline')); // roberto-only
           await tester.scrollUntilVisible(suggest,180,scrollable:find.descendant(of:find.byType(EventsPage),matching:find.byType(Scrollable)),maxScrolls:40); // roberto-only
           await _tap(tester,suggest); // roberto-only
