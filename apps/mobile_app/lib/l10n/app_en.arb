@@ -4427,7 +4427,7 @@
   "ageClosedBody": "You entered an age under 14, so you can't use Quokka and access is closed. You can delete the account and all its data with the button below, or write to us and we will delete them. If you typed the date by mistake, write to us: we can correct it.",
   "ageClosedContact": "Write to support",
   "ageClosedMailSubject": "Date of birth correction",
-  "ageMarketplaceTitle": "Second-hand marketplace: 18+",
+  "ageMarketplaceTitle": "The second-hand marketplace is for people aged 18 and over",
   "ageMarketplaceBody": "Everything else in Quokka is available to you. The marketplace will open by itself when you turn 18.",
   "ageGuardianTitle": "A parent's authorization",
   "ageGuardianBody": "You are under 18: to subscribe to a plan you need the authorization of a parent or of whoever has parental responsibility. Go ahead only if you have it.",

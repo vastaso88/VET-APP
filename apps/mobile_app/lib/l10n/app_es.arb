@@ -4427,7 +4427,7 @@
   "ageClosedBody": "Indicaste una edad inferior a 14 años, así que no puedes usar Quokka y el acceso está cerrado. Puedes eliminar la cuenta y todos sus datos con el botón de abajo, o escribirnos y los borramos nosotros. Si escribiste la fecha por error, escríbenos: podemos corregirla.",
   "ageClosedContact": "Escribir a soporte",
   "ageClosedMailSubject": "Corrección de la fecha de nacimiento",
-  "ageMarketplaceTitle": "Mercadillo a partir de los 18 años",
+  "ageMarketplaceTitle": "El mercadillo de segunda mano es para personas de 18 años o más",
   "ageMarketplaceBody": "Todo lo demás de Quokka está a tu disposición. El mercadillo se abrirá solo cuando cumplas 18 años.",
   "ageGuardianTitle": "Autorización de un progenitor",
   "ageGuardianBody": "Eres menor de 18 años: para suscribirte a un plan necesitas la autorización de un progenitor o de quien ejerza la patria potestad. Continúa solo si la tienes.",

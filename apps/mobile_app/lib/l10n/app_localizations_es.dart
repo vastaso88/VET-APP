@@ -7639,7 +7639,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ageClosedMailSubject => 'Corrección de la fecha de nacimiento';
 
   @override
-  String get ageMarketplaceTitle => 'Mercadillo a partir de los 18 años';
+  String get ageMarketplaceTitle =>
+      'El mercadillo de segunda mano es para personas de 18 años o más';
 
   @override
   String get ageMarketplaceBody =>

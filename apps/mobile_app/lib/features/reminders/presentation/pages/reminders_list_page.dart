@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../domain/clock_time.dart';
 import '../../domain/reminder_category.dart';
 import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 
 import 'package:flutter/material.dart';
 
@@ -121,12 +122,12 @@ class _RemindersListPageState extends State<RemindersListPage> {
           title: _viewMode == _ViewMode.calendar ? context.l10n.remindersViewCalendar : context.l10n.remindersTitle,
           subtitle: _viewMode == _ViewMode.calendar ? '' : context.l10n.remindersSubtitle,
           actions: [
-            IconButton(
+            OutlineIconButton(
+              key: const ValueKey('reminders-header-create'),
+              tonal: true,
               tooltip: context.l10n.remindersCreateTitle,
               onPressed: _openCreate,
-              icon: const Icon(Icons.add_rounded),
-              color: AppColors.onPrimary,
-              style: IconButton.styleFrom(backgroundColor: AppColors.primary),
+              icon: Icons.add_rounded,
             ),
           ],
           showNotificationsBanner: true,

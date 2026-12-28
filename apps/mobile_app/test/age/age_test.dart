@@ -300,7 +300,7 @@ void main() {
     testWidgets('a minor is told it opens at 18', (tester) async {
       await openGate(tester, _status(AgeBand.minor));
       expect(find.text('IL MERCATINO'), findsNothing);
-      expect(find.text('Mercatino dai 18 anni'), findsOneWidget);
+      expect(find.text('Il Mercatino è per chi ha almeno 18 anni'), findsOneWidget);
       expect(find.textContaining('quando compirai 18 anni'), findsOneWidget);
     });
 

@@ -1118,6 +1118,10 @@ void main(){
       if (id == 'data') { // roberto-only
         expect(find.text('•••• 4182'),findsOneWidget); // roberto-only
         expect(find.text('380 2600 0000 4182'),findsNothing); // roberto-only
+        final edit=find.byKey(const ValueKey('pet-data-edit')); // roberto-only
+        expect(edit.hitTestable(),findsOneWidget); // roberto-only
+        final editIcon=find.descendant(of:edit,matching:find.byType(IconButton)); // roberto-only
+        expect(tester.widget<IconButton>(editIcon).style?.backgroundColor?.resolve({}),AppColors.secondarySoft); // roberto-only
         final chip=find.byKey(const ValueKey('pet-data-microchip')); // roberto-only
         expect(tester.getSize(chip).height,greaterThanOrEqualTo(48)); // roberto-only
       } // roberto-only
@@ -1561,6 +1565,10 @@ void main(){
         expect(find.text('Gioco con Milo'),findsOneWidget); // roberto-only
         expect(find.text('Spazzolata'),findsOneWidget); // roberto-only
         expect(find.text('Controllo peso'),findsOneWidget); // roberto-only
+        final header=find.byKey(const ValueKey('reminders-header-create')); // roberto-only
+        expect(header.hitTestable(),findsOneWidget); // roberto-only
+        final addIcon=find.descendant(of:header,matching:find.byType(IconButton)); // roberto-only
+        expect(tester.widget<IconButton>(addIcon).style?.backgroundColor?.resolve({}),AppColors.secondarySoft); // roberto-only
       } // roberto-only
       if (id == 'agenda') { // francesco-only
         await _tap(tester, find.text('Calendario').first); // francesco-only
@@ -2204,6 +2212,11 @@ void main(){
           expect(tester.takeException(),isNull); // roberto-only
         } // roberto-only
         if(id=='data') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('pet-data-edit'))); // roberto-only
+          expect(find.byType(PetEditPage),findsOneWidget); // roberto-only
+          Navigator.of(tester.element(find.byType(PetEditPage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
+          expect(find.byType(PetDataPage),findsOneWidget); // roberto-only
           final portrait=find.byKey(const ValueKey('pet-data-portrait')); // roberto-only
           await _tap(tester,portrait); // roberto-only
           expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
@@ -2480,6 +2493,14 @@ void main(){
           expect(find.text('Germania'),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='agenda') { // roberto-only
+          await _tap(tester,find.byKey(const ValueKey('reminders-header-create'))); // roberto-only
+          final picker=find.byType(SimpleDialog); // roberto-only
+          expect(picker,findsOneWidget); // roberto-only
+          final petChoice=find.descendant(of:picker,matching:find.byKey(ValueKey('pick-pet-${milo.id}'))); // roberto-only
+          await _tap(tester,petChoice); // roberto-only
+          expect(tester.widget<ReminderCreatePage>(find.byType(ReminderCreatePage)).petId,milo.id); // roberto-only
+          Navigator.of(tester.element(find.byType(ReminderCreatePage))).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
           final kind=find.byKey(const ValueKey('calendar-kind-filter')); // roberto-only
           await _tap(tester,kind); // roberto-only
           await _tap(tester,find.text(appL10n.remindersFilterCourses).last); // roberto-only

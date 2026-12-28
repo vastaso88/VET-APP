@@ -200,6 +200,8 @@ class _PetDataPageState extends State<PetDataPage> {
       actions: [
         if (!pet.isMemorial)
           OutlineIconButton(
+            key: const ValueKey('pet-data-edit'),
+            tonal: true,
             tooltip: t.commonEdit,
             onPressed: _edit,
             icon: Icons.edit_outlined,
