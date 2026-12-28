@@ -75,12 +75,13 @@ Future<void> showTrialCountdownIfDue(
                           );
                         }
                       },
+                      iconAlignment: IconAlignment.end,
                       icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                       label: Text(sheetContext.l10n.billingTrialDialogSeePlans),
                     ),
                   ],
                 );
-                const medal = CanvasArtwork(CanvasArt.award, size: 68);
+                const medal = CanvasArtwork(CanvasArt.award, size: 76);
                 if (constraints.maxWidth >= 240 && MediaQuery.textScalerOf(layoutContext).scale(14) <= 18) {
                   return Row(children: [
                     Expanded(child: info),
