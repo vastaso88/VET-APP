@@ -693,7 +693,8 @@ void main(){
   ];
   Widget radar()=>Builder(builder:(context)=>RadarMapPage(center:monza,radiusKm:2,items:[
     RadarMapItem(category:RadarCategory.dogPark,location:park.location,label:park.name,
-      onTap:()=>unawaited(showRadarPlaceSheet(context,park))),
+      onTap:()=>unawaited(showRadarPlaceSheet(context,park,contributions:RadarContributions(repository:_ReportOptions(),onChanged:(){})))), // roberto-only
+      onTap:()=>unawaited(showRadarPlaceSheet(context,park))), // francesco-only
     const RadarMapItem(category:RadarCategory.veterinary,location:Coordinates(latitude:45.577,longitude:9.279),label:'Ambulatorio dimostrativo',onTap:_qaNoop),
     const RadarMapItem(category:RadarCategory.shop,location:Coordinates(latitude:45.576,longitude:9.261),label:'Negozio dimostrativo',onTap:_qaNoop),
   ]));
@@ -1221,6 +1222,11 @@ void main(){
           final kindDistance=find.byKey(const ValueKey('radar-place-kind-distance')); // roberto-only
           expect(tester.getRect(placeTitle).bottom,lessThanOrEqualTo(tester.getRect(placeAddress).top)); // roberto-only
           expect(tester.getRect(placeAddress).bottom,lessThanOrEqualTo(tester.getRect(kindDistance).top)); // roberto-only
+          final report=find.byKey(const ValueKey('radar-place-report-problem')); // roberto-only
+          final directions=find.byKey(const ValueKey('radar-place-directions')); // roberto-only
+          expect(report.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.getSize(report).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(tester.getRect(report).top,greaterThan(tester.getRect(directions).bottom)); // roberto-only
         } else {
           expect(find.byType(Dialog),findsWidgets);
         }
@@ -2585,7 +2591,19 @@ void main(){
           await tester.pump(); // roberto-only
           expect(directions.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.widget<FilledButton>(directions).onPressed,isNotNull); // roberto-only
+          final report=find.byKey(const ValueKey('radar-place-report-problem')); // roberto-only
+          await tester.ensureVisible(report); // roberto-only
+          await tester.pump(); // roberto-only
+          expect(report.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,report); // roberto-only
+          final problemDialog=find.byType(SimpleDialog); // roberto-only
+          expect(problemDialog,findsOneWidget); // roberto-only
+          expect(find.descendant(of:problemDialog,matching:find.byType(SimpleDialogOption)),findsNWidgets(3)); // roberto-only
+          Navigator.of(tester.element(problemDialog)).pop(); // roberto-only
+          await tester.pump(const Duration(milliseconds:400)); // roberto-only
           final close=find.byKey(const ValueKey('radar-place-close')); // roberto-only
+          await tester.ensureVisible(close); // roberto-only
+          await tester.pump(); // roberto-only
           await _tap(tester,close); // roberto-only
           expect(sheet,findsNothing); // roberto-only
           expect(find.byType(RadarMapPage),findsOneWidget); // roberto-only

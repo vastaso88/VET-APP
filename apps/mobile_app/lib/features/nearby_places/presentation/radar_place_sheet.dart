@@ -556,16 +556,15 @@ class _RadarPlaceSheetState extends State<_RadarPlaceSheet> {
             ),
             // A user report is corrected with "Non è così", not with a
             // second report about the report.
-            if (canContribute && community == null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  onPressed: _busy ? null : _reportProblem,
-                  icon: const Icon(Icons.flag_outlined, size: 18),
-                  label: Text(context.l10n.placesReportProblemAction),
-                ),
+            if (canContribute && community == null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton.icon(
+                key: const ValueKey('radar-place-report-problem'),
+                onPressed: _busy ? null : _reportProblem,
+                icon: const Icon(Icons.flag_outlined, size: 18),
+                label: Text(context.l10n.placesReportProblemAction),
               ),
+            ],
             if (canContribute && community == null && isClinic)
               Align(
                 alignment: Alignment.centerLeft,
