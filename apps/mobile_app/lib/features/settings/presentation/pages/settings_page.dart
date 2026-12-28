@@ -33,6 +33,7 @@ import '../../../location/data/location_preference_store.dart';
 import '../../../location/data/location_repository.dart';
 import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/home_address_dialog.dart';
+import '../../../location/presentation/location_failure_message.dart';
 import '../../../notifications/application/notification_scheduler.dart';
 import '../../../notifications/data/notification_preferences_store.dart';
 import '../../../nearby_places/data/radar_places_repository.dart';
@@ -213,7 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     setState(() => _capturingLocation = false);
     if (!result.isSuccess) {
-      setState(() => _locationError = _locationErrorMessage(result.failure!));
+      setState(() => _locationError = locationFailureMessage(context.l10n, result.failure!));
       return;
     }
     final preference = LocationPreferenceStore.instance.preference;
@@ -225,20 +226,6 @@ class _SettingsPageState extends State<SettingsPage> {
         currentCapturedAt: DateTime.now(),
       ),
     );
-  }
-
-  String _locationErrorMessage(LocationRequestFailure failure) {
-    switch (failure) {
-      case LocationRequestFailure.permissionDenied:
-      case LocationRequestFailure.permissionDeniedForever:
-        return context.l10n.settingsLocationErrorPermissionDenied;
-      case LocationRequestFailure.serviceDisabled:
-        return context.l10n.settingsLocationErrorServiceDisabled;
-      case LocationRequestFailure.timeout:
-        return context.l10n.settingsLocationErrorTimeout;
-      case LocationRequestFailure.unsupported:
-        return context.l10n.settingsLocationErrorUnsupported;
-    }
   }
 
   String _formatCoordinates(Coordinates coordinates) =>

@@ -45,7 +45,22 @@ Future<void> setHomeResidence(
 }
 
 class HomeAddressDialog extends StatefulWidget {
-  const HomeAddressDialog({super.key, this.geocoder});
+  const HomeAddressDialog({super.key, this.geocoder})
+      : title = null,
+        confirmLabel = null;
+
+  /// Only an address to look at, not the residence: without the way to the map, which
+  /// is offered beside it.
+  const HomeAddressDialog.elsewhere({
+    super.key,
+    required String this.title,
+    required String this.confirmLabel,
+    this.geocoder,
+  });
+
+  /// Null for the residence.
+  final String? title;
+  final String? confirmLabel;
 
   /// Injectable for widget tests.
   final AddressGeocoder? geocoder;
@@ -153,7 +168,7 @@ class _HomeAddressDialogState extends State<HomeAddressDialog> {
     return AlertDialog(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
-      title: Text(context.l10n.settingsLocationHomeTitle, style: AppTextStyles.title.copyWith(fontSize: 17)),
+      title: Text(widget.title ?? context.l10n.settingsLocationHomeTitle, style: AppTextStyles.title.copyWith(fontSize: 17)),
       content: Form(
         key: _formKey,
         // A red «Inserisci la città» goes away as soon as it is written.
@@ -163,15 +178,17 @@ class _HomeAddressDialogState extends State<HomeAddressDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              OutlinedButton.icon(
-                onPressed: _submitting ? null : _pickOnMap,
-                icon: const Icon(Icons.map_outlined, size: 18),
-                label: Text(context.l10n.settingsLocationPickerTitle),
-                style: OutlinedButton.styleFrom(minimumSize: Size.zero),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(context.l10n.settingsHomeAddressOrType, style: AppTextStyles.bodySmall),
-              const SizedBox(height: AppSpacing.sm),
+              if (widget.title == null) ...[
+                OutlinedButton.icon(
+                  onPressed: _submitting ? null : _pickOnMap,
+                  icon: const Icon(Icons.map_outlined, size: 18),
+                  label: Text(context.l10n.settingsLocationPickerTitle),
+                  style: OutlinedButton.styleFrom(minimumSize: Size.zero),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(context.l10n.settingsHomeAddressOrType, style: AppTextStyles.bodySmall),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               AppField(
                 label: context.l10n.settingsHomeAddressStreet,
                 child: TextFormField(controller: _streetController),
@@ -207,7 +224,9 @@ class _HomeAddressDialogState extends State<HomeAddressDialog> {
         TextButton(
           onPressed: _submitting ? null : _submit,
           child: Text(
-            _submitting ? context.l10n.settingsHomeAddressSearching : context.l10n.commonSave,
+            _submitting
+                ? context.l10n.settingsHomeAddressSearching
+                : widget.confirmLabel ?? context.l10n.commonSave,
           ),
         ),
       ],

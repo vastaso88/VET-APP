@@ -36,11 +36,19 @@ export default async function TravelDocumentationPage() {
               <div className="table-row" key={country.code}>
                 <strong>{countryName(country.code)}</strong>
                 <span>
-                  {country.pages.length === 0 && "—"}
+                  {country.pages.length === 0 && !country.forms?.length && "—"}
                   {country.pages.map((page) => (
                     <span key={page.url} style={{ display: "block" }}>
                       <a href={page.url} target="_blank" rel="noreferrer">{page.name}</a>
                       {page.checked_on ? ` · controllata il ${day(page.checked_on)}` : " · da aprire a mano"}
+                    </span>
+                  ))}
+                  {country.forms?.map((form) => (
+                    <span key={form.url} style={{ display: "block" }}>
+                      <a href={form.url} target="_blank" rel="noreferrer">
+                        Certificato usato dalla Slovenia{form.year ? ` (${form.year})` : ""}
+                      </a>
+                      {` · letto il ${day(form.read_on)}`}
                     </span>
                   ))}
                 </span>

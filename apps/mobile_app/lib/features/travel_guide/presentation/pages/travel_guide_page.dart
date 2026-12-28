@@ -9,28 +9,31 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/pet_loader.dart';
 import '../../../age/data/age_store.dart';
 import '../../../location/data/home_country.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../data/travel_cards_repository.dart';
-import '../../domain/travel_briefing.dart';
+import '../../data/travel_trips_store.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_countries.dart';
 import '../../domain/travel_guide_data.dart';
-import '../../domain/travel_pet_species.dart';
 import '../../domain/travel_resolver.dart';
+import '../../domain/travel_trip.dart';
 import '../widgets/travel_briefing_view.dart';
 import '../widgets/travel_country_sheet.dart';
 import '../widgets/travel_result_view.dart';
+import '../widgets/travel_trips_list.dart';
+import 'travel_trip_page.dart';
 
 /// «Stai partendo?»: the rules for travelling with a pet (docs/product/18).
 ///
 /// Three choices (who comes along, where from, where to) and, under them, the main
-/// points and the official pages, with the approved cards when there are any. All of
-/// it is picked here, on the phone: nothing about the trip is sent to the server,
-/// nothing is saved.
+/// points and the official pages, with the approved cards when there are any. A trip can
+/// be kept, with its checklist ([TravelTripPage]). All of it stays on the phone: nothing
+/// about a trip is sent to the server.
 class TravelGuidePage extends StatefulWidget {
   const TravelGuidePage({super.key, this.repository, this.data, this.today});
 
@@ -46,9 +49,6 @@ class TravelGuidePage extends StatefulWidget {
   State<TravelGuidePage> createState() => _TravelGuidePageState();
 }
 
-/// One traveller: a pet of the owner, or a species when there are no pets yet.
-typedef _Traveller = ({String label, TravelSpecies? species});
-
 class _TravelGuidePageState extends State<TravelGuidePage> {
   late final TravelCardsRepository _repository = widget.repository ?? BackendTravelCardsRepository();
 
@@ -58,6 +58,8 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   bool _fromIsResidence = false;
   final Set<String> _petIds = {};
   final _toField = GlobalKey();
+  final _scroll = ScrollController();
+  bool _saving = false;
 
   /// Null is any animal that is not a dog, a cat or a ferret.
   final Set<TravelSpecies?> _species = {};
@@ -72,6 +74,13 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     unawaited(_loadResidence());
     unawaited(_loadCards());
     if (_data == null) unawaited(_loadData());
+    unawaited(TravelTripsStore.instance.ensureLoaded());
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -120,21 +129,42 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     }
   }
 
-  String _speciesLabel(TravelSpecies? species) {
-    final l10n = context.l10n;
-    return switch (species) {
-      TravelSpecies.dog => l10n.aroundWorldSpeciesDog,
-      TravelSpecies.cat => l10n.aroundWorldSpeciesCat,
-      TravelSpecies.ferret => l10n.aroundWorldSpeciesFerret,
-      null => l10n.aroundWorldSpeciesOther,
-    };
+  List<TripTraveller> get _travellers => [
+        for (final pet in _pets)
+          if (_petIds.contains(pet.id)) TripTraveller.ofPet(pet),
+        for (final species in _species) TripTraveller(species: species),
+      ];
+
+  DateTime get _today => widget.today ?? DateTime.now();
+
+  Future<void> _openTrip(String id) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TravelTripPage(tripId: id, data: _data, today: widget.today),
+      ),
+    );
+    // The trip may have been deleted: the button offers to keep it again.
+    if (mounted) setState(() {});
   }
 
-  List<_Traveller> get _travellers => [
-        for (final pet in _pets)
-          if (_petIds.contains(pet.id)) (label: pet.name, species: travelSpeciesOfPet(pet)),
-        for (final species in _species) (label: _speciesLabel(species), species: species),
-      ];
+  Future<void> _saveTrip(TravelCountry from, TravelCountry to) async {
+    if (_saving) return;
+    _saving = true;
+    final trip = await TravelTripsStore.instance
+        .add(fromCode: from.code, toCode: to.code, travellers: _travellers);
+    _saving = false;
+    if (!mounted) return;
+    if (trip == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.travelTripsFull)));
+      return;
+    }
+    final opened = _openTrip(trip.id);
+    // Behind, the page is ready for another trip, with this one in the list.
+    setState(() => _to = null);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    await opened;
+  }
 
   Future<void> _pickCountry({required bool origin}) async {
     final picked = await showTravelCountrySheet(
@@ -180,6 +210,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       appBar: PageHeader(title: l10n.aroundWorldTitle),
       body: SafeArea(
         child: ListView(
+          controller: _scroll,
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.page,
             AppSpacing.sm,
@@ -187,6 +218,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
             AppSpacing.xxxl,
           ),
           children: [
+            TravelTripsList(data: _data, pets: _pets, today: _today, onOpen: _openTrip),
             FieldLabel(l10n.aroundWorldWhoLabel),
             Wrap(
               spacing: AppSpacing.sm,
@@ -220,7 +252,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                 if (_pets.isEmpty)
                   for (final species in <TravelSpecies?>[...TravelSpecies.values, null])
                     FilterChip(
-                      label: Text(_speciesLabel(species)),
+                      label: Text(travelSpeciesName(l10n, species)),
                       selected: _species.contains(species),
                       onSelected: (on) => setState(
                           () => on ? _species.add(species) : _species.remove(species)),
@@ -240,21 +272,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
               child: _countryField(l10n.aroundWorldToLabel, _to, origin: false),
             ),
             const SizedBox(height: AppSpacing.xl),
-            ..._answer(context),
-            const SizedBox(height: AppSpacing.xl),
             // Always there, with or without an answer (docs/compliance/17 A.11, level 1).
-            TravelNotice(text: l10n.aroundWorldNotice),
-            const SizedBox(height: AppSpacing.md),
-            for (final text in [
-              l10n.aroundWorldNotATrip,
-              l10n.aroundWorldTransport,
-              l10n.aroundWorldLocalCustoms,
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Text(text, style: AppTextStyles.caption),
-              ),
-            _InfoTile(title: l10n.aroundWorldInfoTitle, body: l10n.aroundWorldInfoBody),
+            TravelShortNotice(rulesCheckedOn: _data?.rulesCheckedOn),
+            const SizedBox(height: AppSpacing.lg),
+            ..._answer(context),
           ],
         ),
       ),
@@ -291,7 +312,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
         ),
       ];
     }
-    if (data == null) return const [Center(child: CircularProgressIndicator())];
+    if (data == null) return const [Center(child: PetLoader())];
     final language = Localizations.localeOf(context).languageCode;
     final canReport = (AgeStore.instance.status.supportContactEmail ?? '').isNotEmpty;
     final cards = [
@@ -305,30 +326,60 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
             case final answer?)
           TravelResultSection(
             title: l10n.aroundWorldResultHeader(
-                traveller.label, from.nameIn(language), to.nameIn(language)),
+                travellerName(l10n, traveller), from.nameIn(language), to.nameIn(language)),
             answer: answer,
           ),
     ];
     return [
       TravelBriefingView(
         data: data,
-        covered: [for (final t in travellers) if (t.species != null) t.label],
-        others: [for (final t in travellers) if (t.species == null) t.label],
-        briefing: travelBriefing(
+        travellers: travellers,
+        nameOf: (one) => travellerName(l10n, one),
+        briefing: briefingFor(
           data: data,
           fromCode: from.code,
           toCode: to.code,
-          species: {for (final traveller in travellers) traveller.species},
+          travellers: travellers,
+          today: _today,
         ),
         from: from,
         to: to,
-        today: widget.today ?? DateTime.now(),
+        today: _today,
+        save: _saveButtons(from, to, travellers),
       ),
       if (cards.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xl),
         TravelResultView(sections: cards, onReportError: canReport ? _reportError : null),
       ],
     ];
+  }
+
+  Widget _saveButtons(TravelCountry from, TravelCountry to, List<TripTraveller> travellers) {
+    final l10n = context.l10n;
+    final same = TravelTripsStore.instance.trips
+        .where((trip) => trip.sameTripAs(from.code, to.code, travellers))
+        .firstOrNull;
+    if (same == null) {
+      return FilledButton.icon(
+        onPressed: () => _saveTrip(from, to),
+        icon: const Icon(Icons.checklist_rounded),
+        label: Text(l10n.travelTripSave),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton.icon(
+          onPressed: () => _openTrip(same.id),
+          icon: const Icon(Icons.checklist_rounded),
+          label: Text(l10n.travelTripOpen),
+        ),
+        TextButton(
+          onPressed: () => _saveTrip(from, to),
+          child: Text(l10n.travelTripSaveAnother),
+        ),
+      ],
+    );
   }
 
   Widget _countryField(String label, TravelCountry? country, {required bool origin}) {
@@ -341,26 +392,6 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
         placeholder: country == null,
         onTap: () => _pickCountry(origin: origin),
         trailing: Icon(Icons.search, color: AppColors.mutedText),
-      ),
-    );
-  }
-}
-
-class _InfoTile extends StatelessWidget {
-  const _InfoTile({required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        title: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-        children: [Text(body, style: AppTextStyles.bodySmall)],
       ),
     );
   }

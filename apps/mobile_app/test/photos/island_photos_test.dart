@@ -49,8 +49,10 @@ import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart
 import 'package:vet_app_mobile/features/reminders/presentation/pages/reminders_pages.dart';
 import 'package:vet_app_mobile/features/settings/presentation/pages/settings_page.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
+import 'package:vet_app_mobile/features/travel_guide/data/travel_trips_store.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_countries.dart';
+import 'package:vet_app_mobile/features/travel_guide/domain/travel_trip.dart';
 import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
@@ -524,6 +526,36 @@ Future<void> _trip(WidgetTester tester, String from, String to) async {
   await pick(find.text(appL10n.aroundWorldToHint).last, to);
 }
 
+/// A trip saved from the page, with two things done and a row of one's own; [list] stays
+/// on its checklist, otherwise it goes back to the page with the saved trips.
+Future<void> _savedTrip(WidgetTester tester, String to, {required bool list}) async {
+  TravelTripsStore.instance.debugReset();
+  await _trip(tester, 'IT', to);
+  final save = find.text(appL10n.travelTripSave);
+  await tester.ensureVisible(save);
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.tap(save);
+  Future<void> settle() async {
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  await settle();
+  await tester.runAsync(() => TravelTripsStore.instance.update(
+        TravelTripsStore.instance.trips.first.id,
+        (trip) => trip.copyWith(
+          done: {'there:vetVisit', 'there:chip'},
+          ownRows: const [TripOwnRow(id: 'a', text: 'Trasportino')],
+        ),
+      ));
+  await settle();
+  if (list) return;
+  await tester.tap(find.byTooltip(appL10n.commonBack));
+  await settle();
+}
+
 Future<void> _scroll(WidgetTester tester, double down) async {
   final finger = await tester.startGesture(Offset(_width / 2, _height * 0.7));
   await finger.moveBy(const Offset(0, -20));
@@ -604,6 +636,7 @@ final _pages = <String, _Page>{
   for (final (from, to) in [
     ('IT', 'FR'),
     ('IT', 'MA'),
+    ('IT', 'AL'),
     ('IT', 'NO'),
     ('IT', 'GB'),
     ('IT', 'FI'),
@@ -611,6 +644,12 @@ final _pages = <String, _Page>{
   ])
     'stai_partendo_${from}_$to': _page((_) => TravelGuidePage(repository: _NoTravelCards()),
         tab: 2, then: (tester) => _trip(tester, from, to)),
+  for (final to in ['FR', 'AL', 'GB']) ...{
+    'viaggio_lista_$to': _page((_) => TravelGuidePage(repository: _NoTravelCards()),
+        tab: 2, then: (tester) => _savedTrip(tester, to, list: true)),
+    'viaggi_salvati_$to': _page((_) => TravelGuidePage(repository: _NoTravelCards()),
+        tab: 2, then: (tester) => _savedTrip(tester, to, list: false)),
+  },
   'animali': _page((_) => const PetsListPage(), tab: 1),
   ..._didYouKnowPages('geco', _pet('gigi', 'Gigi', 'Rettili e anfibi', 'Gecko leopardino', AppIdentityColors.coral)),
   ..._didYouKnowPages('pappagallo', _pet('pippo', 'Pippo', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.coral)),

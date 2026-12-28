@@ -195,7 +195,7 @@ Parole sue: «parti come "Stai partendo?" selezione degli animali che ti porti, 
 **Nell'app**
 - Attività: sette fasce, tutte in una schermata; la fascia si abbassa fino a 58 punti sui telefoni piccoli. Scorre solo con caratteri molto grandi.
 - La riga c'è sempre, anche senza schede approvate.
-- Tre scelte: animali (di chi non ne ha ancora: la specie), partenza (la residenza di Impostazioni → Località, cambiabile per quel viaggio), arrivo (elenco intero, che si accorcia scrivendo, in cinque lingue). La risposta si apre da sola, senza pulsante. Nulla si salva e nulla va al server (`docs/compliance/17` A.14).
+- (Superato da §14: ora un viaggio si può salvare, solo sul telefono.) Tre scelte: animali (di chi non ne ha ancora: la specie), partenza (la residenza di Impostazioni → Località, cambiabile per quel viaggio), arrivo (elenco intero, che si accorcia scrivendo, in cinque lingue). La risposta si apre da sola, senza pulsante. Nulla si salva e nulla va al server (`docs/compliance/17` A.14).
 - Se manca una scelta, la pagina dice quale. Animali con regole e senza regole nostre insieme: le indicazioni sono divise per nome. L'orologio segna ciò che si fa mesi prima. La ricerca capisce anche un nome scritto con un errore.
 - La residenza scelta sulla mappa ora salva anche il Paese; a chi l'aveva già scelta così, il Paese si aggiunge da solo alla prima apertura della pagina.
 - Sotto, in ordine: avvertenza, indicazioni per arrivare, indicazioni per tornare, siti ufficiali, testo A della Normativa (invariato). Se un giorno una scheda è approvata, compare sotto con i suoi dettagli.
@@ -219,3 +219,24 @@ Parole sue: «parti come "Stai partendo?" selezione degli animali che ti porti, 
 - La Norvegia non è più nell'elenco dei Paesi senza tenia dell'allegato XIX (versione consolidata del 1° novembre 2026) e ha cambiato le sue regole il 17 dicembre 2026.
 
 **Per la Normativa**: la sezione è visibile a chi usa l'app; restano da decidere la clausola dei Termini e l'avviso «Ho capito» alla prima apertura; da rileggere l'avvertenza nuova.
+
+## 14. Pagina corta, viaggi salvati e Paesi fuori dall'Unione (richieste del proprietario, 28/12/2026, sera)
+
+Parole sue: «Ci sono scritte troppe cose, molte sono informazioni di come funziona l'app. Meglio un riassunto […] e una estensione toccando una "i" per sapere di più»; «Ho selezionato Albania e non mi dice nulla di più che il messaggio generico»; «una check list semplice da tenere (con righe da aggiungere) per quello specifico viaggio»; «Dai la possibilità di salvare più viaggi con le check list per ognuna. Ne clicchi una e apri la checklist».
+
+**Pagina corta**
+- Una riga di avviso sempre in vista, con la «i» che apre i testi A, B, D, E, F e H della Normativa (invariati), dove restano i dati e le fonti. La riga corta è un testo nuovo dell'Orchestratore: **proposta, da rileggere dalla Normativa**.
+- Ogni indicazione è un titolo di poche parole; la «i» accanto apre il testo intero, che non è cambiato.
+- «Molti animali» compare solo da quattro animali in su, «Cuccioli» solo se di un animale non si sa che ha più di un anno. Il testo D, dietro la «i», li copre comunque.
+
+**Viaggi salvati** (`travel_trip.dart`, `travel_trips_store.dart`, `travel_trip_page.dart`)
+- «I tuoi viaggi» in cima alla pagina, con quante voci sono fatte; un tocco apre la lista. Nome facoltativo, cambio degli animali, eliminazione con conferma. Al massimo 30 viaggi e 60 righe proprie.
+- La lista è in ordine di tempo: per tempo, prima di partire, per tornare, le tue righe.
+- Si salvano le voci spuntate, **mai i nostri testi**: una regola corretta arriva anche ai viaggi già salvati, una voce nuova è segnata, e dopo 180 giorni senza rilettura le indicazioni spariscono anche lì.
+- Tutto resta sul telefono (memoria privata, senza copia di riserva Android), non passa dal server né dai registri degli errori, e si cancella uscendo dall'account. Nessuna data e nessun calcolo di date (`docs/compliance/17` A.11).
+
+**Paesi fuori dall'Unione: `entry_forms`** (in `paesi.json`)
+- La Slovenia pubblica i certificati per cani e gatti Paese per Paese (gov.si). Sono stati letti uno per uno il 28/12/2026 dal programma del progetto. Il sito non ha divieti né riserve; si usano solo i fatti.
+- Un modulo sloveno **non è la legge del Paese di arrivo**: se ne dicono solo gli argomenti («Quarantena: chiedi se è prevista»), senza numeri di giorni, con il collegamento e l'anno. Vale solo per chi parte dall'Unione e per la specie del modulo.
+- Ciò che un modulo non nomina **non** si dice «non serve». La prima voce resta sempre «Chiedi le regole di ingresso».
+- Non si applicano alla Gran Bretagna, che ha regole nostre.

@@ -24,6 +24,7 @@ function popup(country: CountryDocumentation): HTMLElement {
   root.append(title);
   line(PAGE_STATES[pageState(country)].label);
   for (const page of country.pages) line(page.name);
+  for (const form of country.forms ?? []) line(`Certificato sloveno${form.year ? ` del ${form.year}` : ""}`);
   if (country.laws) {
     line(`Leggi raccolte: ${country.laws.files}${country.laws.ready ? "" : " (da controllare)"}`);
   }

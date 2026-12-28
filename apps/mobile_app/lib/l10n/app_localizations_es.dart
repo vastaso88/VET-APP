@@ -4097,6 +4097,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get localEventsTitle => 'Cerca de mí';
 
   @override
+  String get localEventsAround => 'Buscar alrededor de';
+
+  @override
+  String get localEventsAroundHere => 'Mi posición ahora';
+
+  @override
+  String get localEventsAroundAddress => 'Otra dirección';
+
+  @override
+  String get localEventsAroundMap => 'Un punto en el mapa';
+
+  @override
+  String get localEventsAroundNote =>
+      'Vale mientras sigas en esta página: tu residencia no cambia.';
+
+  @override
+  String get localEventsAroundSearch => 'Buscar aquí';
+
+  @override
   String get localEventsLocating => 'Buscando tu ubicación…';
 
   @override
@@ -4738,6 +4757,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsLocationPickerHint =>
       'Mueve el mapa hasta el punto correcto.';
+
+  @override
+  String get mapCenterOnMe => 'Centrar en mi posición';
 
   @override
   String get settingsLocationPickerConfirm => 'Confirmar este punto';
@@ -7817,10 +7839,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aroundWorldMissingTo => 'a dónde vas';
 
   @override
-  String get aroundWorldWarning =>
-      'Estas indicaciones son un resumen y pueden no estar actualizadas: las normas cambian, a veces de un día para otro. Antes de salir, infórmate en las webs oficiales de aquí abajo: vale lo que digan ellas.';
-
-  @override
   String aroundWorldThereTitle(String country) {
     return 'Para llegar: $country';
   }
@@ -7967,6 +7985,307 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aroundWorldPointProtectedSpecies =>
       'Especies protegidas, como muchos loros y tortugas: para cruzar una frontera pueden hacer falta permisos, aunque sea solo por vacaciones.';
+
+  @override
+  String get aroundWorldShortNotice =>
+      'Resumen, quizá no actualizado: vale lo que dicen las webs oficiales.';
+
+  @override
+  String get aroundWorldShortNationalRules =>
+      'Pregunta las normas a los dos países';
+
+  @override
+  String get aroundWorldShortChip => 'Microchip, antes de la vacuna';
+
+  @override
+  String get aroundWorldShortRabies => 'Vacuna contra la rabia en vigor';
+
+  @override
+  String get aroundWorldShortPassport => 'Pasaporte europeo del animal';
+
+  @override
+  String get aroundWorldShortCertificate =>
+      'Certificado sanitario para la Unión Europea';
+
+  @override
+  String get aroundWorldShortEntry => 'Punto de entrada de viajeros';
+
+  @override
+  String get aroundWorldShortAntibodyNeeded =>
+      'Prueba de anticuerpos de la rabia';
+
+  @override
+  String get aroundWorldShortAntibodyListed =>
+      'Prueba de anticuerpos: vuelve a mirar la lista';
+
+  @override
+  String get aroundWorldShortAntibodyUnclear =>
+      'Prueba de anticuerpos: pregunta si hace falta';
+
+  @override
+  String get aroundWorldShortTapeworm => 'Tratamiento contra la tenia';
+
+  @override
+  String get aroundWorldShortPuppies => 'Cachorros: pregunta si pueden entrar';
+
+  @override
+  String get aroundWorldShortManyAnimals =>
+      'Muchos animales: comprueba el número máximo';
+
+  @override
+  String aroundWorldShortCountryDecides(String country) {
+    return 'Pregunta las normas de entrada: $country';
+  }
+
+  @override
+  String get aroundWorldShortGbScope => 'Para Inglaterra, Escocia y Gales';
+
+  @override
+  String get aroundWorldShortGbRoute => 'Ruta aprobada para animales';
+
+  @override
+  String get aroundWorldShortGbDocument => 'Documento de viaje y declaración';
+
+  @override
+  String get aroundWorldShortGbBannedDogs =>
+      'Razas prohibidas: comprueba la lista';
+
+  @override
+  String get aroundWorldShortReturnSame => 'Los mismos documentos que a la ida';
+
+  @override
+  String get aroundWorldShortReturnPassport =>
+      'Pasaporte para la vuelta, con la vacuna aún en vigor';
+
+  @override
+  String get aroundWorldShortReturnAntibodyNeeded =>
+      'Prueba de anticuerpos para la vuelta, antes de salir';
+
+  @override
+  String aroundWorldShortReturnCountryDecides(String country) {
+    return 'Pregunta las normas para volver: $country';
+  }
+
+  @override
+  String get aroundWorldShortOtherSpecies =>
+      'Otras especies: pregunta las normas';
+
+  @override
+  String get aroundWorldShortProtectedSpecies =>
+      'Especies protegidas: pregunta si hacen falta permisos';
+
+  @override
+  String get aroundWorldShortFormCertificate =>
+      'Certificado oficial: pide el formulario';
+
+  @override
+  String get aroundWorldShortFormAntibody =>
+      'Prueba de anticuerpos para entrar: pregunta si hace falta';
+
+  @override
+  String get aroundWorldEarlyLabel => 'Con tiempo';
+
+  @override
+  String get aroundWorldShortFormPermit =>
+      'Permiso de entrada: pregunta cómo obtenerlo';
+
+  @override
+  String get aroundWorldShortFormQuarantine =>
+      'Cuarentena: pregunta si está prevista';
+
+  @override
+  String get aroundWorldShortFormParasites =>
+      'Tratamiento contra los parásitos: pregunta cuál';
+
+  @override
+  String get aroundWorldShortFormOtherVaccines =>
+      'Otras vacunas: pregunta cuáles';
+
+  @override
+  String get aroundWorldShortFormOtherTests =>
+      'Pruebas de otras enfermedades: pregunta cuáles';
+
+  @override
+  String get aroundWorldShortFormExam =>
+      'Visita al veterinario poco antes de salir';
+
+  @override
+  String get aroundWorldShortFormBreeds =>
+      'Razas no admitidas: pregunta cuáles';
+
+  @override
+  String get aroundWorldShortVetVisit => 'Habla del viaje con el veterinario';
+
+  @override
+  String get aroundWorldShortTransport =>
+      'Pregunta las normas a la compañía y al alojamiento';
+
+  @override
+  String get aroundWorldShortLastCheck => 'Vuelve a mirar las webs oficiales';
+
+  @override
+  String aroundWorldPointFormCertificate(String country) {
+    return '$country: el formulario oficial que usa Eslovenia es un certificado firmado por un veterinario oficial. El de tu país puede ser distinto: pídelo a la autoridad veterinaria.';
+  }
+
+  @override
+  String aroundWorldPointFormAntibody(String country) {
+    return '$country: el formulario que usa Eslovenia menciona la prueba de anticuerpos de la rabia, siempre o solo en algunos casos. Si hace falta, hay que hacerla con mucha antelación: pregunta a la autoridad veterinaria.';
+  }
+
+  @override
+  String aroundWorldPointFormPermit(String country) {
+    return '$country: el formulario que usa Eslovenia menciona un permiso de entrada. Normalmente se pide antes de salir: sin él, el animal puede quedar retenido en la frontera.';
+  }
+
+  @override
+  String aroundWorldPointFormQuarantine(String country) {
+    return '$country: el formulario que usa Eslovenia menciona la cuarentena. Pregunta si afecta a tu animal, cuánto dura y cómo se reserva.';
+  }
+
+  @override
+  String aroundWorldPointFormParasites(String country) {
+    return '$country: el formulario que usa Eslovenia tiene una parte sobre el tratamiento contra los parásitos, hecho por el veterinario y anotado en el certificado. Pregunta qué parásitos y cuándo.';
+  }
+
+  @override
+  String aroundWorldPointFormOtherVaccines(String country) {
+    return '$country: además de la vacuna contra la rabia, el formulario que usa Eslovenia menciona otras vacunas. Pregunta cuáles al veterinario y a la autoridad del país.';
+  }
+
+  @override
+  String aroundWorldPointFormOtherTests(String country) {
+    return '$country: el formulario que usa Eslovenia menciona pruebas de otras enfermedades. Pregunta cuáles y con cuánta antelación.';
+  }
+
+  @override
+  String aroundWorldPointFormExam(String country) {
+    return '$country: en el formulario que usa Eslovenia el veterinario declara que ha examinado al animal poco antes de la salida. Pregunta cuántos días antes.';
+  }
+
+  @override
+  String aroundWorldPointFormBreeds(String country) {
+    return '$country: el formulario que usa Eslovenia menciona razas o cruces no admitidos. Pregunta si el tuyo puede entrar.';
+  }
+
+  @override
+  String get aroundWorldFormsSource =>
+      'Para muchos países fuera de la Unión Europea leemos el certificado que el gobierno de Eslovenia (gov.si) usa para quien sale de allí, y solo decimos de qué trata, con nuestras palabras: sirve para saber qué preguntar.';
+
+  @override
+  String aroundWorldSiteForm(String country) {
+    return '$country: ejemplo de certificado, para quien sale de Eslovenia';
+  }
+
+  @override
+  String aroundWorldSiteRead(String date) {
+    return 'Leído por nosotros el $date';
+  }
+
+  @override
+  String aroundWorldSiteFormYear(String country, String year) {
+    return '$country: ejemplo de certificado de $year, para quien sale de Eslovenia';
+  }
+
+  @override
+  String get travelTripsTitle => 'Tus viajes';
+
+  @override
+  String get travelTripNew => 'Nuevo viaje';
+
+  @override
+  String travelTripsShowAll(int count) {
+    return 'Mostrar todos ($count)';
+  }
+
+  @override
+  String get travelTripsShowLess => 'Mostrar menos';
+
+  @override
+  String get travelTripsFull =>
+      'Ya tienes muchos viajes guardados: elimina uno para guardar otro.';
+
+  @override
+  String get travelTripSave => 'Crear la lista del viaje';
+
+  @override
+  String get travelTripOpen => 'Abrir la lista de este viaje';
+
+  @override
+  String get travelTripSaveAnother => 'Nueva lista para el mismo viaje';
+
+  @override
+  String travelTripProgress(int done, int total) {
+    return '$done de $total hechas';
+  }
+
+  @override
+  String get travelTripPartEarly => 'Con tiempo, incluso meses antes';
+
+  @override
+  String get travelTripPartLeaving => 'Antes de salir';
+
+  @override
+  String get travelTripPartBack => 'Para volver';
+
+  @override
+  String get travelTripPartOwn => 'Tus líneas';
+
+  @override
+  String get travelTripAddRow => 'Añadir una línea';
+
+  @override
+  String get travelTripAddRowHint => 'Por ejemplo: transportín, cuenco';
+
+  @override
+  String get travelTripRowLabel => 'Texto de la línea';
+
+  @override
+  String get travelTripEditRow => 'Editar la línea';
+
+  @override
+  String get travelTripRowDeleted => 'Línea eliminada';
+
+  @override
+  String get travelTripUndo => 'Deshacer';
+
+  @override
+  String get travelTripMenu => 'Opciones del viaje';
+
+  @override
+  String get travelTripRename => 'Poner nombre al viaje';
+
+  @override
+  String get travelTripNameLabel => 'Nombre del viaje';
+
+  @override
+  String get travelTripChangeWho => 'Cambiar quién viaja';
+
+  @override
+  String get travelTripDelete => 'Eliminar el viaje';
+
+  @override
+  String get travelTripDeleteTitle => '¿Eliminar el viaje?';
+
+  @override
+  String get travelTripDeleteBody =>
+      'También se borra su lista, con las líneas que has añadido. No se puede recuperar.';
+
+  @override
+  String get travelTripNewRow => 'Línea nueva';
+
+  @override
+  String travelTripRowsReopened(String names) {
+    return 'Las líneas sobre $names están otra vez por hacer.';
+  }
+
+  @override
+  String get travelTripRulesChanged =>
+      'Las indicaciones han cambiado desde la última vez: mira las líneas nuevas.';
+
+  @override
+  String get travelTripOnlyHere =>
+      'Los viajes guardados y sus listas se quedan solo en este dispositivo: no llegan a Quokka y se borran cuando cierras sesión.';
 
   @override
   String get aroundWorldSpeciesOther => 'Otro animal';

@@ -2512,6 +2512,12 @@
   "localActivitiesKindEvent": "Veranstaltung",
   "localActivitiesKindService": "Service",
   "localEventsTitle": "In meiner Nähe",
+  "localEventsAround": "Suchen in der Nähe von",
+  "localEventsAroundHere": "Mein aktueller Standort",
+  "localEventsAroundAddress": "Eine andere Adresse",
+  "localEventsAroundMap": "Ein Punkt auf der Karte",
+  "localEventsAroundNote": "Gilt nur, solange Sie auf dieser Seite bleiben: Ihr Wohnort ändert sich nicht.",
+  "localEventsAroundSearch": "Hier suchen",
   "localEventsLocating": "Ich suche Ihren Standort…",
   "localEventsConsentTitle": "Ihren Standort verwenden?",
   "localEventsConsentBody": "Um Ihnen zu zeigen, was in der Nähe ist, nutzt Quokka den Standort Ihres Telefons nur, solange Sie die App verwenden. Alternativ können Sie eine Adresse angeben.",
@@ -2923,6 +2929,7 @@
   "settingsTextSizeExtraLarge": "Sehr groß",
   "settingsLocationPickerTitle": "Auf der Karte wählen",
   "settingsLocationPickerHint": "Verschieben Sie die Karte auf den richtigen Punkt.",
+  "mapCenterOnMe": "Auf meinen Standort zentrieren",
   "settingsLocationPickerConfirm": "Diesen Punkt bestätigen",
   "settingsTitle": "Einstellungen",
   "settingsNumericDatePattern": "dd.MM.yyyy",
@@ -4547,7 +4554,6 @@
   "aroundWorldMissingWho": "wer mitkommt",
   "aroundWorldMissingFrom": "von wo Sie abreisen",
   "aroundWorldMissingTo": "wohin Sie reisen",
-  "aroundWorldWarning": "Diese Hinweise sind eine Zusammenfassung und möglicherweise nicht aktuell: Regeln ändern sich, manchmal von einem Tag auf den anderen. Informieren Sie sich vor der Abreise auf den unten genannten offiziellen Websites: Es gilt, was dort steht.",
   "aroundWorldThereTitle": "Hinreise: {country}",
   "@aroundWorldThereTitle": {
     "placeholders": {
@@ -4667,6 +4673,205 @@
   },
   "aroundWorldPointOtherSpecies": "Kaninchen, Nagetiere, Vögel, Reptilien, Amphibien, Fische: Es gelten andere Regeln, die oft jedes Land selbst festlegt. Fragen Sie die Veterinärbehörde des Ziellandes und für die Rückreise die des Landes, aus dem Sie abreisen.",
   "aroundWorldPointProtectedSpecies": "Geschützte Arten wie viele Papageien und Schildkröten: Für einen Grenzübertritt können Genehmigungen nötig sein, auch nur für einen Urlaub.",
+  "aroundWorldShortNotice": "Zusammenfassung, vielleicht nicht aktuell: Es gilt, was auf den offiziellen Websites steht.",
+  "aroundWorldShortNationalRules": "Regeln bei beiden Ländern erfragen",
+  "aroundWorldShortChip": "Mikrochip, vor der Impfung",
+  "aroundWorldShortRabies": "Gültige Tollwutimpfung",
+  "aroundWorldShortPassport": "EU-Heimtierausweis",
+  "aroundWorldShortCertificate": "Gesundheitsbescheinigung für die Europäische Union",
+  "aroundWorldShortEntry": "Einreiseort für Reisende",
+  "aroundWorldShortAntibodyNeeded": "Tollwut-Antikörpertest",
+  "aroundWorldShortAntibodyListed": "Antikörpertest: Liste noch einmal prüfen",
+  "aroundWorldShortAntibodyUnclear": "Antikörpertest: fragen, ob er nötig ist",
+  "aroundWorldShortTapeworm": "Bandwurmbehandlung",
+  "aroundWorldShortPuppies": "Jungtiere: fragen, ob sie einreisen dürfen",
+  "aroundWorldShortManyAnimals": "Viele Tiere: Höchstzahl prüfen",
+  "aroundWorldShortCountryDecides": "Einreiseregeln erfragen: {country}",
+  "@aroundWorldShortCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortGbScope": "Hinweise für England, Schottland und Wales",
+  "aroundWorldShortGbRoute": "Für Tiere zugelassene Strecke",
+  "aroundWorldShortGbDocument": "Reisedokument und Erklärung",
+  "aroundWorldShortGbBannedDogs": "Verbotene Rassen: Liste prüfen",
+  "aroundWorldShortReturnSame": "Dieselben Dokumente wie auf der Hinreise",
+  "aroundWorldShortReturnPassport": "Heimtierausweis für die Rückreise, mit noch gültiger Impfung",
+  "aroundWorldShortReturnAntibodyNeeded": "Antikörpertest für die Rückreise, vor der Abreise",
+  "aroundWorldShortReturnCountryDecides": "Regeln für die Rückkehr erfragen: {country}",
+  "@aroundWorldShortReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortOtherSpecies": "Andere Arten: Regeln erfragen",
+  "aroundWorldShortProtectedSpecies": "Geschützte Arten: fragen, ob Genehmigungen nötig sind",
+  "aroundWorldShortFormCertificate": "Amtliche Bescheinigung: Formular erfragen",
+  "aroundWorldShortFormAntibody": "Antikörpertest für die Einreise: fragen, ob er nötig ist",
+  "aroundWorldEarlyLabel": "Rechtzeitig",
+  "aroundWorldShortFormPermit": "Einfuhrgenehmigung: fragen, wie man sie bekommt",
+  "aroundWorldShortFormQuarantine": "Quarantäne: fragen, ob sie vorgesehen ist",
+  "aroundWorldShortFormParasites": "Behandlung gegen Parasiten: fragen, welche",
+  "aroundWorldShortFormOtherVaccines": "Weitere Impfungen: fragen, welche",
+  "aroundWorldShortFormOtherTests": "Tests auf andere Krankheiten: fragen, welche",
+  "aroundWorldShortFormExam": "Tierärztliche Untersuchung kurz vor der Abreise",
+  "aroundWorldShortFormBreeds": "Nicht zugelassene Rassen: fragen, welche",
+  "aroundWorldShortVetVisit": "Mit dem Tierarzt über die Reise sprechen",
+  "aroundWorldShortTransport": "Regeln bei Transportunternehmen und Unterkunft erfragen",
+  "aroundWorldShortLastCheck": "Offizielle Websites noch einmal prüfen",
+  "aroundWorldPointFormCertificate": "{country}: Das amtliche Formular, das Slowenien verwendet, ist eine von einem amtlichen Tierarzt unterschriebene Bescheinigung. Die Bescheinigung Ihres Landes kann anders sein: Fragen Sie die Veterinärbehörde.",
+  "@aroundWorldPointFormCertificate": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormAntibody": "{country}: Das Formular, das Slowenien verwendet, nennt den Tollwut-Antikörpertest, immer oder nur in bestimmten Fällen. Falls er nötig ist, muss er lange vorher gemacht werden: Fragen Sie die Veterinärbehörde.",
+  "@aroundWorldPointFormAntibody": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormPermit": "{country}: Das Formular, das Slowenien verwendet, nennt eine Einfuhrgenehmigung. Man beantragt sie in der Regel vor der Abreise: Ohne sie kann das Tier an der Grenze aufgehalten werden.",
+  "@aroundWorldPointFormPermit": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormQuarantine": "{country}: Das Formular, das Slowenien verwendet, nennt eine Quarantäne. Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.",
+  "@aroundWorldPointFormQuarantine": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormParasites": "{country}: Das Formular, das Slowenien verwendet, enthält einen Teil zur Behandlung gegen Parasiten, die der Tierarzt durchführt und in die Bescheinigung einträgt. Fragen Sie, welche Parasiten und wann.",
+  "@aroundWorldPointFormParasites": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherVaccines": "{country}: Neben der Tollwutimpfung nennt das Formular, das Slowenien verwendet, weitere Impfungen. Fragen Sie den Tierarzt und die Behörde des Landes, welche.",
+  "@aroundWorldPointFormOtherVaccines": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherTests": "{country}: Das Formular, das Slowenien verwendet, nennt Tests auf andere Krankheiten. Fragen Sie, welche und wie lange vorher.",
+  "@aroundWorldPointFormOtherTests": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormExam": "{country}: Im Formular, das Slowenien verwendet, bestätigt der Tierarzt, dass er das Tier kurz vor der Abreise untersucht hat. Fragen Sie, wie viele Tage vorher.",
+  "@aroundWorldPointFormExam": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormBreeds": "{country}: Das Formular, das Slowenien verwendet, nennt nicht zugelassene Rassen oder Kreuzungen. Fragen Sie, ob Ihr Tier einreisen darf.",
+  "@aroundWorldPointFormBreeds": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldFormsSource": "Für viele Länder außerhalb der Europäischen Union lesen wir die Bescheinigung, die die Regierung Sloweniens (gov.si) für Reisende ab Slowenien verwendet, und nennen nur ihre Themen in eigenen Worten: So wissen Sie, wonach Sie fragen sollten.",
+  "aroundWorldSiteForm": "{country}: Beispiel einer Bescheinigung, für Reisende ab Slowenien",
+  "@aroundWorldSiteForm": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteRead": "Von uns gelesen am {date}",
+  "@aroundWorldSiteRead": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteFormYear": "{country}: Beispiel einer Bescheinigung aus {year}, für Reisende ab Slowenien",
+  "@aroundWorldSiteFormYear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "travelTripsTitle": "Ihre Reisen",
+  "travelTripNew": "Neue Reise",
+  "travelTripsShowAll": "Alle anzeigen ({count})",
+  "@travelTripsShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripsShowLess": "Weniger anzeigen",
+  "travelTripsFull": "Sie haben schon viele gespeicherte Reisen: Löschen Sie eine, um eine neue zu speichern.",
+  "travelTripSave": "Checkliste erstellen",
+  "travelTripOpen": "Liste dieser Reise öffnen",
+  "travelTripSaveAnother": "Neue Liste für dieselbe Reise",
+  "travelTripProgress": "{done} von {total} erledigt",
+  "@travelTripProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripPartEarly": "Rechtzeitig, auch Monate vorher",
+  "travelTripPartLeaving": "Vor der Abreise",
+  "travelTripPartBack": "Für die Rückreise",
+  "travelTripPartOwn": "Ihre Zeilen",
+  "travelTripAddRow": "Zeile hinzufügen",
+  "travelTripAddRowHint": "Zum Beispiel: Transportbox, Napf",
+  "travelTripRowLabel": "Text der Zeile",
+  "travelTripEditRow": "Zeile bearbeiten",
+  "travelTripRowDeleted": "Zeile gelöscht",
+  "travelTripUndo": "Rückgängig",
+  "travelTripMenu": "Optionen der Reise",
+  "travelTripRename": "Reise benennen",
+  "travelTripNameLabel": "Name der Reise",
+  "travelTripChangeWho": "Ändern, wer mitkommt",
+  "travelTripDelete": "Reise löschen",
+  "travelTripDeleteTitle": "Reise löschen?",
+  "travelTripDeleteBody": "Auch die Liste mit Ihren Zeilen wird gelöscht. Das lässt sich nicht rückgängig machen.",
+  "travelTripNewRow": "Neue Zeile",
+  "travelTripRowsReopened": "Die Zeilen zu {names} sind wieder zu erledigen.",
+  "@travelTripRowsReopened": {"placeholders": {"names": {"type": "String"}}},
+  "travelTripRulesChanged": "Die Hinweise haben sich seit dem letzten Mal geändert: Sehen Sie sich die neuen Zeilen an.",
+  "travelTripOnlyHere": "Gespeicherte Reisen und ihre Listen bleiben nur auf diesem Gerät: Sie gelangen nicht zu Quokka und werden gelöscht, wenn Sie sich abmelden.",
   "aroundWorldSpeciesOther": "Anderes Tier",
   "aroundWorldNotice": "Allgemeine Informationen zu den Regeln für Reisen mit Ihrem Tier. Die Regeln ändern sich und jedes Land entscheidet selbst: Prüfen Sie vor der Abreise immer bei den Veterinärbehörden des Herkunfts- und des Ziellandes und beim Transportunternehmen. Quokka übernimmt keine Gewähr für Vollständigkeit oder Aktualität und ermutigt weder dazu, Tiere zu verbringen noch sie einzuführen: Besprechen Sie die Reise mit Ihrer Tierärztin oder Ihrem Tierarzt und denken Sie zuallererst an das Wohl Ihres Tieres.",
   "aroundWorldFromLabel": "Wo Sie abreisen",

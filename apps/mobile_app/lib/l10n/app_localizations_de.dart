@@ -4119,6 +4119,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get localEventsTitle => 'In meiner Nähe';
 
   @override
+  String get localEventsAround => 'Suchen in der Nähe von';
+
+  @override
+  String get localEventsAroundHere => 'Mein aktueller Standort';
+
+  @override
+  String get localEventsAroundAddress => 'Eine andere Adresse';
+
+  @override
+  String get localEventsAroundMap => 'Ein Punkt auf der Karte';
+
+  @override
+  String get localEventsAroundNote =>
+      'Gilt nur, solange Sie auf dieser Seite bleiben: Ihr Wohnort ändert sich nicht.';
+
+  @override
+  String get localEventsAroundSearch => 'Hier suchen';
+
+  @override
   String get localEventsLocating => 'Ich suche Ihren Standort…';
 
   @override
@@ -4759,6 +4778,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsLocationPickerHint =>
       'Verschieben Sie die Karte auf den richtigen Punkt.';
+
+  @override
+  String get mapCenterOnMe => 'Auf meinen Standort zentrieren';
 
   @override
   String get settingsLocationPickerConfirm => 'Diesen Punkt bestätigen';
@@ -7845,10 +7867,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aroundWorldMissingTo => 'wohin Sie reisen';
 
   @override
-  String get aroundWorldWarning =>
-      'Diese Hinweise sind eine Zusammenfassung und möglicherweise nicht aktuell: Regeln ändern sich, manchmal von einem Tag auf den anderen. Informieren Sie sich vor der Abreise auf den unten genannten offiziellen Websites: Es gilt, was dort steht.';
-
-  @override
   String aroundWorldThereTitle(String country) {
     return 'Hinreise: $country';
   }
@@ -7995,6 +8013,308 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aroundWorldPointProtectedSpecies =>
       'Geschützte Arten wie viele Papageien und Schildkröten: Für einen Grenzübertritt können Genehmigungen nötig sein, auch nur für einen Urlaub.';
+
+  @override
+  String get aroundWorldShortNotice =>
+      'Zusammenfassung, vielleicht nicht aktuell: Es gilt, was auf den offiziellen Websites steht.';
+
+  @override
+  String get aroundWorldShortNationalRules =>
+      'Regeln bei beiden Ländern erfragen';
+
+  @override
+  String get aroundWorldShortChip => 'Mikrochip, vor der Impfung';
+
+  @override
+  String get aroundWorldShortRabies => 'Gültige Tollwutimpfung';
+
+  @override
+  String get aroundWorldShortPassport => 'EU-Heimtierausweis';
+
+  @override
+  String get aroundWorldShortCertificate =>
+      'Gesundheitsbescheinigung für die Europäische Union';
+
+  @override
+  String get aroundWorldShortEntry => 'Einreiseort für Reisende';
+
+  @override
+  String get aroundWorldShortAntibodyNeeded => 'Tollwut-Antikörpertest';
+
+  @override
+  String get aroundWorldShortAntibodyListed =>
+      'Antikörpertest: Liste noch einmal prüfen';
+
+  @override
+  String get aroundWorldShortAntibodyUnclear =>
+      'Antikörpertest: fragen, ob er nötig ist';
+
+  @override
+  String get aroundWorldShortTapeworm => 'Bandwurmbehandlung';
+
+  @override
+  String get aroundWorldShortPuppies =>
+      'Jungtiere: fragen, ob sie einreisen dürfen';
+
+  @override
+  String get aroundWorldShortManyAnimals => 'Viele Tiere: Höchstzahl prüfen';
+
+  @override
+  String aroundWorldShortCountryDecides(String country) {
+    return 'Einreiseregeln erfragen: $country';
+  }
+
+  @override
+  String get aroundWorldShortGbScope =>
+      'Hinweise für England, Schottland und Wales';
+
+  @override
+  String get aroundWorldShortGbRoute => 'Für Tiere zugelassene Strecke';
+
+  @override
+  String get aroundWorldShortGbDocument => 'Reisedokument und Erklärung';
+
+  @override
+  String get aroundWorldShortGbBannedDogs => 'Verbotene Rassen: Liste prüfen';
+
+  @override
+  String get aroundWorldShortReturnSame =>
+      'Dieselben Dokumente wie auf der Hinreise';
+
+  @override
+  String get aroundWorldShortReturnPassport =>
+      'Heimtierausweis für die Rückreise, mit noch gültiger Impfung';
+
+  @override
+  String get aroundWorldShortReturnAntibodyNeeded =>
+      'Antikörpertest für die Rückreise, vor der Abreise';
+
+  @override
+  String aroundWorldShortReturnCountryDecides(String country) {
+    return 'Regeln für die Rückkehr erfragen: $country';
+  }
+
+  @override
+  String get aroundWorldShortOtherSpecies => 'Andere Arten: Regeln erfragen';
+
+  @override
+  String get aroundWorldShortProtectedSpecies =>
+      'Geschützte Arten: fragen, ob Genehmigungen nötig sind';
+
+  @override
+  String get aroundWorldShortFormCertificate =>
+      'Amtliche Bescheinigung: Formular erfragen';
+
+  @override
+  String get aroundWorldShortFormAntibody =>
+      'Antikörpertest für die Einreise: fragen, ob er nötig ist';
+
+  @override
+  String get aroundWorldEarlyLabel => 'Rechtzeitig';
+
+  @override
+  String get aroundWorldShortFormPermit =>
+      'Einfuhrgenehmigung: fragen, wie man sie bekommt';
+
+  @override
+  String get aroundWorldShortFormQuarantine =>
+      'Quarantäne: fragen, ob sie vorgesehen ist';
+
+  @override
+  String get aroundWorldShortFormParasites =>
+      'Behandlung gegen Parasiten: fragen, welche';
+
+  @override
+  String get aroundWorldShortFormOtherVaccines =>
+      'Weitere Impfungen: fragen, welche';
+
+  @override
+  String get aroundWorldShortFormOtherTests =>
+      'Tests auf andere Krankheiten: fragen, welche';
+
+  @override
+  String get aroundWorldShortFormExam =>
+      'Tierärztliche Untersuchung kurz vor der Abreise';
+
+  @override
+  String get aroundWorldShortFormBreeds =>
+      'Nicht zugelassene Rassen: fragen, welche';
+
+  @override
+  String get aroundWorldShortVetVisit =>
+      'Mit dem Tierarzt über die Reise sprechen';
+
+  @override
+  String get aroundWorldShortTransport =>
+      'Regeln bei Transportunternehmen und Unterkunft erfragen';
+
+  @override
+  String get aroundWorldShortLastCheck =>
+      'Offizielle Websites noch einmal prüfen';
+
+  @override
+  String aroundWorldPointFormCertificate(String country) {
+    return '$country: Das amtliche Formular, das Slowenien verwendet, ist eine von einem amtlichen Tierarzt unterschriebene Bescheinigung. Die Bescheinigung Ihres Landes kann anders sein: Fragen Sie die Veterinärbehörde.';
+  }
+
+  @override
+  String aroundWorldPointFormAntibody(String country) {
+    return '$country: Das Formular, das Slowenien verwendet, nennt den Tollwut-Antikörpertest, immer oder nur in bestimmten Fällen. Falls er nötig ist, muss er lange vorher gemacht werden: Fragen Sie die Veterinärbehörde.';
+  }
+
+  @override
+  String aroundWorldPointFormPermit(String country) {
+    return '$country: Das Formular, das Slowenien verwendet, nennt eine Einfuhrgenehmigung. Man beantragt sie in der Regel vor der Abreise: Ohne sie kann das Tier an der Grenze aufgehalten werden.';
+  }
+
+  @override
+  String aroundWorldPointFormQuarantine(String country) {
+    return '$country: Das Formular, das Slowenien verwendet, nennt eine Quarantäne. Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.';
+  }
+
+  @override
+  String aroundWorldPointFormParasites(String country) {
+    return '$country: Das Formular, das Slowenien verwendet, enthält einen Teil zur Behandlung gegen Parasiten, die der Tierarzt durchführt und in die Bescheinigung einträgt. Fragen Sie, welche Parasiten und wann.';
+  }
+
+  @override
+  String aroundWorldPointFormOtherVaccines(String country) {
+    return '$country: Neben der Tollwutimpfung nennt das Formular, das Slowenien verwendet, weitere Impfungen. Fragen Sie den Tierarzt und die Behörde des Landes, welche.';
+  }
+
+  @override
+  String aroundWorldPointFormOtherTests(String country) {
+    return '$country: Das Formular, das Slowenien verwendet, nennt Tests auf andere Krankheiten. Fragen Sie, welche und wie lange vorher.';
+  }
+
+  @override
+  String aroundWorldPointFormExam(String country) {
+    return '$country: Im Formular, das Slowenien verwendet, bestätigt der Tierarzt, dass er das Tier kurz vor der Abreise untersucht hat. Fragen Sie, wie viele Tage vorher.';
+  }
+
+  @override
+  String aroundWorldPointFormBreeds(String country) {
+    return '$country: Das Formular, das Slowenien verwendet, nennt nicht zugelassene Rassen oder Kreuzungen. Fragen Sie, ob Ihr Tier einreisen darf.';
+  }
+
+  @override
+  String get aroundWorldFormsSource =>
+      'Für viele Länder außerhalb der Europäischen Union lesen wir die Bescheinigung, die die Regierung Sloweniens (gov.si) für Reisende ab Slowenien verwendet, und nennen nur ihre Themen in eigenen Worten: So wissen Sie, wonach Sie fragen sollten.';
+
+  @override
+  String aroundWorldSiteForm(String country) {
+    return '$country: Beispiel einer Bescheinigung, für Reisende ab Slowenien';
+  }
+
+  @override
+  String aroundWorldSiteRead(String date) {
+    return 'Von uns gelesen am $date';
+  }
+
+  @override
+  String aroundWorldSiteFormYear(String country, String year) {
+    return '$country: Beispiel einer Bescheinigung aus $year, für Reisende ab Slowenien';
+  }
+
+  @override
+  String get travelTripsTitle => 'Ihre Reisen';
+
+  @override
+  String get travelTripNew => 'Neue Reise';
+
+  @override
+  String travelTripsShowAll(int count) {
+    return 'Alle anzeigen ($count)';
+  }
+
+  @override
+  String get travelTripsShowLess => 'Weniger anzeigen';
+
+  @override
+  String get travelTripsFull =>
+      'Sie haben schon viele gespeicherte Reisen: Löschen Sie eine, um eine neue zu speichern.';
+
+  @override
+  String get travelTripSave => 'Checkliste erstellen';
+
+  @override
+  String get travelTripOpen => 'Liste dieser Reise öffnen';
+
+  @override
+  String get travelTripSaveAnother => 'Neue Liste für dieselbe Reise';
+
+  @override
+  String travelTripProgress(int done, int total) {
+    return '$done von $total erledigt';
+  }
+
+  @override
+  String get travelTripPartEarly => 'Rechtzeitig, auch Monate vorher';
+
+  @override
+  String get travelTripPartLeaving => 'Vor der Abreise';
+
+  @override
+  String get travelTripPartBack => 'Für die Rückreise';
+
+  @override
+  String get travelTripPartOwn => 'Ihre Zeilen';
+
+  @override
+  String get travelTripAddRow => 'Zeile hinzufügen';
+
+  @override
+  String get travelTripAddRowHint => 'Zum Beispiel: Transportbox, Napf';
+
+  @override
+  String get travelTripRowLabel => 'Text der Zeile';
+
+  @override
+  String get travelTripEditRow => 'Zeile bearbeiten';
+
+  @override
+  String get travelTripRowDeleted => 'Zeile gelöscht';
+
+  @override
+  String get travelTripUndo => 'Rückgängig';
+
+  @override
+  String get travelTripMenu => 'Optionen der Reise';
+
+  @override
+  String get travelTripRename => 'Reise benennen';
+
+  @override
+  String get travelTripNameLabel => 'Name der Reise';
+
+  @override
+  String get travelTripChangeWho => 'Ändern, wer mitkommt';
+
+  @override
+  String get travelTripDelete => 'Reise löschen';
+
+  @override
+  String get travelTripDeleteTitle => 'Reise löschen?';
+
+  @override
+  String get travelTripDeleteBody =>
+      'Auch die Liste mit Ihren Zeilen wird gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get travelTripNewRow => 'Neue Zeile';
+
+  @override
+  String travelTripRowsReopened(String names) {
+    return 'Die Zeilen zu $names sind wieder zu erledigen.';
+  }
+
+  @override
+  String get travelTripRulesChanged =>
+      'Die Hinweise haben sich seit dem letzten Mal geändert: Sehen Sie sich die neuen Zeilen an.';
+
+  @override
+  String get travelTripOnlyHere =>
+      'Gespeicherte Reisen und ihre Listen bleiben nur auf diesem Gerät: Sie gelangen nicht zu Quokka und werden gelöscht, wenn Sie sich abmelden.';
 
   @override
   String get aroundWorldSpeciesOther => 'Anderes Tier';

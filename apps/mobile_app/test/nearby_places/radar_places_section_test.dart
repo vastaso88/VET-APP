@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:vet_app_mobile/features/local_activities/data/local_activities_repository.dart';
 import 'package:vet_app_mobile/features/local_activities/domain/local_activity.dart';
 import 'package:vet_app_mobile/features/local_events/presentation/pages/local_events_page.dart';
+import 'package:vet_app_mobile/features/location/data/address_geocoder.dart';
 import 'package:vet_app_mobile/features/location/data/device_location_service.dart';
 import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
@@ -83,6 +84,31 @@ class _SilentRadarPlacesRepository extends RadarPlacesRepository {
   }) {
     requests++;
     return Completer<Result<RadarPlacesResult>>().future;
+  }
+}
+
+class _Turin implements AddressGeocoder {
+  @override
+  Future<GeocodedAddress?> geocode({
+    required String street,
+    required String postalCode,
+    required String city,
+    required String country,
+  }) async =>
+      const GeocodedAddress(coordinates: _turin, displayLabel: 'Torino');
+}
+
+/// Remembers where the page asked to look.
+class _RecordingRadar extends RadarPlacesRepository {
+  final centres = <Coordinates>[];
+
+  @override
+  Future<Result<RadarPlacesResult>> loadNearby({
+    required Coordinates center,
+    required double radiusKm,
+  }) async {
+    centres.add(center);
+    return _success(const [_clinic]);
   }
 }
 
@@ -307,6 +333,61 @@ void main() {
 
     expect(find.text('Chiama'), findsOneWidget);
     expect(find.text('Indicazioni'), findsOneWidget);
+  });
+
+  group('cerca intorno a', () {
+    Future<void> choose(WidgetTester tester, String option) async {
+      await tester.tap(find.text('Residenza abituale').first);
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(ListTile, option));
+      await _settle(tester);
+    }
+
+    testWidgets('another address moves the page, the residence stays', (tester) async {
+      final repository = _RecordingRadar();
+      await tester.binding.setSurfaceSize(const Size(420, 2600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(MaterialApp(
+        home: LocalEventsPage(
+          radarPlacesRepository: repository,
+          locationSampler: _noGps,
+          geocoder: _Turin(),
+        ),
+      ));
+      await _settle(tester);
+      expect(repository.centres, [_milan]);
+
+      await choose(tester, 'Un altro indirizzo');
+      expect(find.text('Scegli sulla mappa'), findsNothing);
+      await tester.enterText(find.byType(TextFormField).at(1), 'Torino');
+      await tester.enterText(find.byType(TextFormField).at(2), 'Torino');
+      await tester.tap(find.text('Cerca qui'));
+      await _settle(tester);
+
+      expect(repository.centres.last, _turin);
+      expect(find.text('Torino'), findsOneWidget);
+      expect(LocationPreferenceStore.instance.preference.home, _milan);
+
+      // A new position of the phone does not take the page away from there.
+      await LocationPreferenceStore.instance.update(LocationPreferenceStore.instance.preference
+          .copyWith(current: const Coordinates(latitude: 41.9, longitude: 12.5)));
+      await _settle(tester);
+      expect(repository.centres.last, _turin);
+
+      await tester.tap(find.text('Torino'));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(ListTile, 'Residenza abituale'));
+      await _settle(tester);
+      expect(repository.centres.last, _milan);
+    });
+
+    testWidgets('without a GPS position it says why and stays where it is', (tester) async {
+      final repository = _RecordingRadar();
+      await _pumpPage(tester, repository);
+      await choose(tester, 'La mia posizione adesso');
+      expect(find.textContaining('Permesso di localizzazione negato'), findsOneWidget);
+      expect(repository.centres, [_milan]);
+    });
   });
 
   testWidgets('scarce categories stay visible next to abundant ones', (tester) async {

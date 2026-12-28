@@ -37,8 +37,26 @@ def test_the_common_pages_of_the_union_are_checked() -> None:
     assert all(page["checked_on"] for page in DATA["eu_pages"].values())
 
 
+def test_the_certificates_are_the_official_ones_and_say_no_more_than_their_subjects() -> None:
+    subjects = {
+        *("chip", "rabies", "certificate", "antibody", "permit", "quarantine", "parasites"),
+        *("other_vaccines", "other_tests", "exam", "breeds"),
+    }
+    for code, forms in DATA["entry_forms"].items():
+        species = [one for form in forms for one in form["asks"]]
+        assert len(species) == len(set(species)), f"{code}: two certificates for one species"
+        for form in forms:
+            assert set(form) <= {"name", "url", "read_on", "year", "asks"}, code
+            assert form["url"].startswith("https://www.gov.si/"), code
+            assert date.fromisoformat(form["read_on"]) <= date.today(), code
+            assert 2000 < form.get("year", 2026) <= date.today().year, code
+            assert set(form["asks"]) <= {"dog", "cat", "ferret"}, code
+            for asked in form["asks"].values():
+                assert asked and set(asked) <= subjects and len(asked) == len(set(asked)), code
+
+
 def test_codes_are_two_capital_letters_and_every_country_has_its_dot() -> None:
-    codes = {*DATA["countries"], *DATA["laws"]} - {"EU"}
+    codes = {*DATA["countries"], *DATA["entry_forms"], *DATA["laws"]} - {"EU"}
     assert all(re.fullmatch(r"[A-Z]{2}", code) for code in codes)
     dots = set(re.findall(r"^  ([A-Z]{2}): \[", PORTAL_FILE.read_text("utf-8"), re.MULTILINE))
     assert codes == dots

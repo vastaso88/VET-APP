@@ -6806,6 +6806,42 @@ abstract class AppLocalizations {
   /// **'Vicino a me'**
   String get localEventsTitle;
 
+  /// No description provided for @localEventsAround.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca intorno a'**
+  String get localEventsAround;
+
+  /// No description provided for @localEventsAroundHere.
+  ///
+  /// In it, this message translates to:
+  /// **'La mia posizione adesso'**
+  String get localEventsAroundHere;
+
+  /// No description provided for @localEventsAroundAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro indirizzo'**
+  String get localEventsAroundAddress;
+
+  /// No description provided for @localEventsAroundMap.
+  ///
+  /// In it, this message translates to:
+  /// **'Un punto sulla mappa'**
+  String get localEventsAroundMap;
+
+  /// No description provided for @localEventsAroundNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale finché resti in questa pagina: la tua residenza non cambia.'**
+  String get localEventsAroundNote;
+
+  /// No description provided for @localEventsAroundSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca qui'**
+  String get localEventsAroundSearch;
+
   /// No description provided for @localEventsLocating.
   ///
   /// In it, this message translates to:
@@ -7850,6 +7886,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sposta la mappa sul punto giusto.'**
   String get settingsLocationPickerHint;
+
+  /// No description provided for @mapCenterOnMe.
+  ///
+  /// In it, this message translates to:
+  /// **'Centra sulla mia posizione'**
+  String get mapCenterOnMe;
 
   /// No description provided for @settingsLocationPickerConfirm.
   ///
@@ -12927,12 +12969,6 @@ abstract class AppLocalizations {
   /// **'dove vai'**
   String get aroundWorldMissingTo;
 
-  /// No description provided for @aroundWorldWarning.
-  ///
-  /// In it, this message translates to:
-  /// **'Queste indicazioni sono un riassunto e potrebbero non essere aggiornate: le regole cambiano, a volte da un giorno all\'altro. Prima di partire informati sui siti ufficiali indicati qui sotto: vale quello che dicono loro.'**
-  String get aroundWorldWarning;
-
   /// No description provided for @aroundWorldThereTitle.
   ///
   /// In it, this message translates to:
@@ -13142,6 +13178,486 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Specie protette, come molti pappagalli e tartarughe: per passare un confine possono servire permessi, anche solo per una vacanza.'**
   String get aroundWorldPointProtectedSpecies;
+
+  /// No description provided for @aroundWorldShortNotice.
+  ///
+  /// In it, this message translates to:
+  /// **'Riassunto, forse non aggiornato: vale quello che dicono i siti ufficiali.'**
+  String get aroundWorldShortNotice;
+
+  /// No description provided for @aroundWorldShortNationalRules.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole ai due Paesi'**
+  String get aroundWorldShortNationalRules;
+
+  /// No description provided for @aroundWorldShortChip.
+  ///
+  /// In it, this message translates to:
+  /// **'Microchip, prima del vaccino'**
+  String get aroundWorldShortChip;
+
+  /// No description provided for @aroundWorldShortRabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Vaccino antirabbico valido'**
+  String get aroundWorldShortRabies;
+
+  /// No description provided for @aroundWorldShortPassport.
+  ///
+  /// In it, this message translates to:
+  /// **'Passaporto europeo dell\'animale'**
+  String get aroundWorldShortPassport;
+
+  /// No description provided for @aroundWorldShortCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Certificato sanitario per l\'Unione europea'**
+  String get aroundWorldShortCertificate;
+
+  /// No description provided for @aroundWorldShortEntry.
+  ///
+  /// In it, this message translates to:
+  /// **'Punto di ingresso per viaggiatori'**
+  String get aroundWorldShortEntry;
+
+  /// No description provided for @aroundWorldShortAntibodyNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi contro la rabbia'**
+  String get aroundWorldShortAntibodyNeeded;
+
+  /// No description provided for @aroundWorldShortAntibodyListed.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi: ricontrolla l\'elenco'**
+  String get aroundWorldShortAntibodyListed;
+
+  /// No description provided for @aroundWorldShortAntibodyUnclear.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi: chiedi se serve'**
+  String get aroundWorldShortAntibodyUnclear;
+
+  /// No description provided for @aroundWorldShortTapeworm.
+  ///
+  /// In it, this message translates to:
+  /// **'Trattamento contro la tenia'**
+  String get aroundWorldShortTapeworm;
+
+  /// No description provided for @aroundWorldShortPuppies.
+  ///
+  /// In it, this message translates to:
+  /// **'Cuccioli: chiedi se possono entrare'**
+  String get aroundWorldShortPuppies;
+
+  /// No description provided for @aroundWorldShortManyAnimals.
+  ///
+  /// In it, this message translates to:
+  /// **'Molti animali: controlla il numero massimo'**
+  String get aroundWorldShortManyAnimals;
+
+  /// No description provided for @aroundWorldShortCountryDecides.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole di ingresso: {country}'**
+  String aroundWorldShortCountryDecides(String country);
+
+  /// No description provided for @aroundWorldShortGbScope.
+  ///
+  /// In it, this message translates to:
+  /// **'Indicazioni per Inghilterra, Scozia e Galles'**
+  String get aroundWorldShortGbScope;
+
+  /// No description provided for @aroundWorldShortGbRoute.
+  ///
+  /// In it, this message translates to:
+  /// **'Tragitto approvato per animali'**
+  String get aroundWorldShortGbRoute;
+
+  /// No description provided for @aroundWorldShortGbDocument.
+  ///
+  /// In it, this message translates to:
+  /// **'Documento di viaggio e dichiarazione'**
+  String get aroundWorldShortGbDocument;
+
+  /// No description provided for @aroundWorldShortGbBannedDogs.
+  ///
+  /// In it, this message translates to:
+  /// **'Razze vietate: controlla l\'elenco'**
+  String get aroundWorldShortGbBannedDogs;
+
+  /// No description provided for @aroundWorldShortReturnSame.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli stessi documenti dell\'andata'**
+  String get aroundWorldShortReturnSame;
+
+  /// No description provided for @aroundWorldShortReturnPassport.
+  ///
+  /// In it, this message translates to:
+  /// **'Passaporto per il ritorno, con vaccino ancora valido'**
+  String get aroundWorldShortReturnPassport;
+
+  /// No description provided for @aroundWorldShortReturnAntibodyNeeded.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi per il ritorno, prima di partire'**
+  String get aroundWorldShortReturnAntibodyNeeded;
+
+  /// No description provided for @aroundWorldShortReturnCountryDecides.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole per rientrare: {country}'**
+  String aroundWorldShortReturnCountryDecides(String country);
+
+  /// No description provided for @aroundWorldShortOtherSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre specie: chiedi le regole'**
+  String get aroundWorldShortOtherSpecies;
+
+  /// No description provided for @aroundWorldShortProtectedSpecies.
+  ///
+  /// In it, this message translates to:
+  /// **'Specie protette: chiedi se servono permessi'**
+  String get aroundWorldShortProtectedSpecies;
+
+  /// No description provided for @aroundWorldShortFormCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Certificato ufficiale: chiedi il modulo'**
+  String get aroundWorldShortFormCertificate;
+
+  /// No description provided for @aroundWorldShortFormAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'Test degli anticorpi per entrare: chiedi se serve'**
+  String get aroundWorldShortFormAntibody;
+
+  /// No description provided for @aroundWorldEarlyLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tempo'**
+  String get aroundWorldEarlyLabel;
+
+  /// No description provided for @aroundWorldShortFormPermit.
+  ///
+  /// In it, this message translates to:
+  /// **'Permesso di ingresso: chiedi come averlo'**
+  String get aroundWorldShortFormPermit;
+
+  /// No description provided for @aroundWorldShortFormQuarantine.
+  ///
+  /// In it, this message translates to:
+  /// **'Quarantena: chiedi se è prevista'**
+  String get aroundWorldShortFormQuarantine;
+
+  /// No description provided for @aroundWorldShortFormParasites.
+  ///
+  /// In it, this message translates to:
+  /// **'Trattamento contro i parassiti: chiedi quale'**
+  String get aroundWorldShortFormParasites;
+
+  /// No description provided for @aroundWorldShortFormOtherVaccines.
+  ///
+  /// In it, this message translates to:
+  /// **'Altri vaccini: chiedi quali'**
+  String get aroundWorldShortFormOtherVaccines;
+
+  /// No description provided for @aroundWorldShortFormOtherTests.
+  ///
+  /// In it, this message translates to:
+  /// **'Esami per altre malattie: chiedi quali'**
+  String get aroundWorldShortFormOtherTests;
+
+  /// No description provided for @aroundWorldShortFormExam.
+  ///
+  /// In it, this message translates to:
+  /// **'Visita del veterinario poco prima di partire'**
+  String get aroundWorldShortFormExam;
+
+  /// No description provided for @aroundWorldShortFormBreeds.
+  ///
+  /// In it, this message translates to:
+  /// **'Razze non ammesse: chiedi quali'**
+  String get aroundWorldShortFormBreeds;
+
+  /// No description provided for @aroundWorldShortVetVisit.
+  ///
+  /// In it, this message translates to:
+  /// **'Parla del viaggio con il veterinario'**
+  String get aroundWorldShortVetVisit;
+
+  /// No description provided for @aroundWorldShortTransport.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedi le regole a compagnia e alloggio'**
+  String get aroundWorldShortTransport;
+
+  /// No description provided for @aroundWorldShortLastCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricontrolla i siti ufficiali'**
+  String get aroundWorldShortLastCheck;
+
+  /// No description provided for @aroundWorldPointFormCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo ufficiale che usa la Slovenia è un certificato firmato da un veterinario ufficiale. Quello del tuo Paese può essere diverso: chiedilo all\'autorità veterinaria.'**
+  String aroundWorldPointFormCertificate(String country);
+
+  /// No description provided for @aroundWorldPointFormAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo che usa la Slovenia parla del test degli anticorpi contro la rabbia, sempre o solo in alcuni casi. Se serve, va fatto con largo anticipo: chiedi all\'autorità veterinaria.'**
+  String aroundWorldPointFormAntibody(String country);
+
+  /// No description provided for @aroundWorldPointFormPermit.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo che usa la Slovenia nomina un permesso di ingresso. Di solito si chiede prima di partire: senza, l\'animale può essere fermato alla frontiera.'**
+  String aroundWorldPointFormPermit(String country);
+
+  /// No description provided for @aroundWorldPointFormQuarantine.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo che usa la Slovenia parla di quarantena. Chiedi se riguarda il tuo animale, quanto dura e come si prenota.'**
+  String aroundWorldPointFormQuarantine(String country);
+
+  /// No description provided for @aroundWorldPointFormParasites.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo che usa la Slovenia ha una parte sul trattamento contro i parassiti, fatto dal veterinario e scritto sul certificato. Chiedi quali parassiti e quando.'**
+  String aroundWorldPointFormParasites(String country);
+
+  /// No description provided for @aroundWorldPointFormOtherVaccines.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: oltre all\'antirabbica, il modulo che usa la Slovenia nomina altri vaccini. Chiedi quali al veterinario e all\'autorità del Paese.'**
+  String aroundWorldPointFormOtherVaccines(String country);
+
+  /// No description provided for @aroundWorldPointFormOtherTests.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo che usa la Slovenia nomina esami per altre malattie. Chiedi quali e quanto prima vanno fatti.'**
+  String aroundWorldPointFormOtherTests(String country);
+
+  /// No description provided for @aroundWorldPointFormExam.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: nel modulo che usa la Slovenia il veterinario dichiara di aver visitato l\'animale poco prima della partenza. Chiedi quanti giorni prima.'**
+  String aroundWorldPointFormExam(String country);
+
+  /// No description provided for @aroundWorldPointFormBreeds.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: il modulo che usa la Slovenia parla di razze o incroci non ammessi. Chiedi se il tuo può entrare.'**
+  String aroundWorldPointFormBreeds(String country);
+
+  /// No description provided for @aroundWorldFormsSource.
+  ///
+  /// In it, this message translates to:
+  /// **'Per molti Paesi fuori dall\'Unione europea leggiamo il certificato che il governo della Slovenia (gov.si) usa per chi parte da lì, e ne diciamo solo gli argomenti, con parole nostre: servono a sapere che cosa chiedere.'**
+  String get aroundWorldFormsSource;
+
+  /// No description provided for @aroundWorldSiteForm.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: esempio di certificato, per chi parte dalla Slovenia'**
+  String aroundWorldSiteForm(String country);
+
+  /// No description provided for @aroundWorldSiteRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Letto da noi il {date}'**
+  String aroundWorldSiteRead(String date);
+
+  /// No description provided for @aroundWorldSiteFormYear.
+  ///
+  /// In it, this message translates to:
+  /// **'{country}: esempio di certificato del {year}, per chi parte dalla Slovenia'**
+  String aroundWorldSiteFormYear(String country, String year);
+
+  /// No description provided for @travelTripsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi viaggi'**
+  String get travelTripsTitle;
+
+  /// No description provided for @travelTripNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo viaggio'**
+  String get travelTripNew;
+
+  /// No description provided for @travelTripsShowAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra tutti ({count})'**
+  String travelTripsShowAll(int count);
+
+  /// No description provided for @travelTripsShowLess.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra meno'**
+  String get travelTripsShowLess;
+
+  /// No description provided for @travelTripsFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già molti viaggi salvati: eliminane uno per salvarne un altro.'**
+  String get travelTripsFull;
+
+  /// No description provided for @travelTripSave.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea la lista del viaggio'**
+  String get travelTripSave;
+
+  /// No description provided for @travelTripOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri la lista di questo viaggio'**
+  String get travelTripOpen;
+
+  /// No description provided for @travelTripSaveAnother.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova lista per lo stesso viaggio'**
+  String get travelTripSaveAnother;
+
+  /// No description provided for @travelTripProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} fatte'**
+  String travelTripProgress(int done, int total);
+
+  /// No description provided for @travelTripPartEarly.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tempo, anche mesi prima'**
+  String get travelTripPartEarly;
+
+  /// No description provided for @travelTripPartLeaving.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di partire'**
+  String get travelTripPartLeaving;
+
+  /// No description provided for @travelTripPartBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tornare'**
+  String get travelTripPartBack;
+
+  /// No description provided for @travelTripPartOwn.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue righe'**
+  String get travelTripPartOwn;
+
+  /// No description provided for @travelTripAddRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una riga'**
+  String get travelTripAddRow;
+
+  /// No description provided for @travelTripAddRowHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Per esempio: trasportino, ciotola'**
+  String get travelTripAddRowHint;
+
+  /// No description provided for @travelTripRowLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo della riga'**
+  String get travelTripRowLabel;
+
+  /// No description provided for @travelTripEditRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica la riga'**
+  String get travelTripEditRow;
+
+  /// No description provided for @travelTripRowDeleted.
+  ///
+  /// In it, this message translates to:
+  /// **'Riga eliminata'**
+  String get travelTripRowDeleted;
+
+  /// No description provided for @travelTripUndo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get travelTripUndo;
+
+  /// No description provided for @travelTripMenu.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni del viaggio'**
+  String get travelTripMenu;
+
+  /// No description provided for @travelTripRename.
+  ///
+  /// In it, this message translates to:
+  /// **'Dai un nome al viaggio'**
+  String get travelTripRename;
+
+  /// No description provided for @travelTripNameLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del viaggio'**
+  String get travelTripNameLabel;
+
+  /// No description provided for @travelTripChangeWho.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia chi parte'**
+  String get travelTripChangeWho;
+
+  /// No description provided for @travelTripDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina il viaggio'**
+  String get travelTripDelete;
+
+  /// No description provided for @travelTripDeleteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il viaggio?'**
+  String get travelTripDeleteTitle;
+
+  /// No description provided for @travelTripDeleteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Si cancella anche la sua lista, con le righe che hai aggiunto. Non si può recuperare.'**
+  String get travelTripDeleteBody;
+
+  /// No description provided for @travelTripNewRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Riga nuova'**
+  String get travelTripNewRow;
+
+  /// No description provided for @travelTripRowsReopened.
+  ///
+  /// In it, this message translates to:
+  /// **'Le righe che riguardano {names} sono di nuovo da fare.'**
+  String travelTripRowsReopened(String names);
+
+  /// No description provided for @travelTripRulesChanged.
+  ///
+  /// In it, this message translates to:
+  /// **'Le indicazioni sono cambiate dall\'ultima volta: guarda le righe nuove.'**
+  String get travelTripRulesChanged;
+
+  /// No description provided for @travelTripOnlyHere.
+  ///
+  /// In it, this message translates to:
+  /// **'I viaggi salvati e le loro liste restano solo su questo dispositivo: non arrivano a Quokka e si cancellano quando esci dall\'account.'**
+  String get travelTripOnlyHere;
 
   /// No description provided for @aroundWorldSpeciesOther.
   ///

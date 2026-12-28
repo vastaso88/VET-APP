@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/location/data/address_geocoder.dart';
+import 'package:vet_app_mobile/features/location/data/device_location_service.dart';
 import 'package:vet_app_mobile/features/location/data/home_country.dart';
 import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
@@ -28,6 +29,17 @@ class _RecordingGeocoder extends ReverseGeocoder {
     return (label: 'Via Esempio 10, Milano', countryCode: 'IT', city: 'Milano');
   }
 }
+
+class _Gps implements LocationSampler {
+  const _Gps(this.result);
+
+  final DeviceLocationResult result;
+
+  @override
+  Future<DeviceLocationResult> requestCurrentPosition() async => result;
+}
+
+const _rome = Coordinates(latitude: 41.9028, longitude: 12.4964);
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
@@ -163,6 +175,54 @@ void main() {
       expect(_movedFromMilan(result!.coordinates), isTrue);
       expect(geocoder.asked!.latitude, result.coordinates.latitude);
       expect(geocoder.asked!.longitude, result.coordinates.longitude);
+    });
+
+    testWidgets('one tap brings the pin to where the phone is, and it is confirmed as usual',
+        (tester) async {
+      final geocoder = _RecordingGeocoder();
+      GeocodedAddress? result;
+      await tester.pumpWidget(_app(Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => result = await Navigator.of(context).push<GeocodedAddress>(
+            MaterialPageRoute(
+              builder: (_) => LocationPickerPage(
+                initialPosition: _milan,
+                reverseGeocoder: geocoder,
+                locationSampler: const _Gps(DeviceLocationResult.success(_rome)),
+              ),
+            ),
+          ),
+          child: const Text('apri'),
+        ),
+      )));
+      await tester.tap(find.text('apri'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+
+      await tester.tap(find.byTooltip('Centra sulla mia posizione'));
+      await _settle(tester);
+      expect(geocoder.asked, isNull, reason: 'the position alone sends nothing');
+
+      await tester.tap(find.byType(FilledButton));
+      await _settle(tester);
+      expect(result!.coordinates.latitude, closeTo(_rome.latitude, 1e-6));
+      expect(result!.coordinates.longitude, closeTo(_rome.longitude, 1e-6));
+    });
+
+    testWidgets('without a position it says why and the map stays', (tester) async {
+      final centres = <Coordinates>[];
+      await tester.pumpWidget(_app(Scaffold(
+        body: CenterPinMapPicker(
+          initialPosition: _milan,
+          onCenterChanged: centres.add,
+          locationSampler: const _Gps(
+              DeviceLocationResult.failure(LocationRequestFailure.serviceDisabled)),
+        ),
+      )));
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Centra sulla mia posizione'));
+      await _settle(tester);
+      expect(find.text('La localizzazione è disattivata sul dispositivo.'), findsOneWidget);
+      expect(centres.where(_movedFromMilan), isEmpty);
     });
 
     testWidgets('going back without confirming gives nothing and asks nothing', (tester) async {

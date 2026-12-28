@@ -2512,6 +2512,12 @@
   "localActivitiesKindEvent": "Événement",
   "localActivitiesKindService": "Service",
   "localEventsTitle": "Près de chez moi",
+  "localEventsAround": "Chercher autour de",
+  "localEventsAroundHere": "Ma position actuelle",
+  "localEventsAroundAddress": "Une autre adresse",
+  "localEventsAroundMap": "Un point sur la carte",
+  "localEventsAroundNote": "Valable tant que vous restez sur cette page : votre résidence ne change pas.",
+  "localEventsAroundSearch": "Chercher ici",
   "localEventsLocating": "Je cherche votre position…",
   "localEventsConsentTitle": "Utiliser votre position ?",
   "localEventsConsentBody": "Pour vous montrer ce qu'il y a près de chez vous, Quokka utilise la position du téléphone uniquement pendant que vous utilisez l'application. Vous pouvez aussi indiquer une adresse.",
@@ -2923,6 +2929,7 @@
   "settingsTextSizeExtraLarge": "Très grand",
   "settingsLocationPickerTitle": "Choisir sur la carte",
   "settingsLocationPickerHint": "Déplacez la carte au bon endroit.",
+  "mapCenterOnMe": "Centrer sur ma position",
   "settingsLocationPickerConfirm": "Confirmer ce point",
   "settingsTitle": "Paramètres",
   "settingsNumericDatePattern": "dd/MM/yyyy",
@@ -4533,10 +4540,10 @@
   "consentGateBody": "Pour utiliser Quokka, vous devez accepter les Conditions d'utilisation et la Politique de confidentialité dans leur version actuelle. Vous pouvez les lire avant d'accepter.",
   "consentGateContinue": "Accepter et continuer",
   "consentGateFailed": "Nous n'avons pas pu enregistrer votre acceptation. Réessayez dans un instant.",
-  "aroundWorldTitle": "Vous partez ?",
+  "aroundWorldTitle": "Vous partez ?",
   "aroundWorldToHint": "Recherchez ou choisissez dans la liste",
   "aroundWorldFromResidence": "C'est votre résidence. Vous pouvez la changer pour ce voyage.",
-  "aroundWorldPickHint": "Les indications principales et les sites officiels s'afficheront ici. Il manque encore : {missing}.",
+  "aroundWorldPickHint": "Les indications principales et les sites officiels s'afficheront ici. Il manque encore : {missing}.",
   "@aroundWorldPickHint": {
     "placeholders": {
       "missing": {
@@ -4547,8 +4554,7 @@
   "aroundWorldMissingWho": "qui vous accompagne",
   "aroundWorldMissingFrom": "d'où vous partez",
   "aroundWorldMissingTo": "où vous allez",
-  "aroundWorldWarning": "Ces indications sont un résumé et ne sont peut-être pas à jour : les règles changent, parfois du jour au lendemain. Avant de partir, renseignez-vous sur les sites officiels ci-dessous : ce sont eux qui font foi.",
-  "aroundWorldThereTitle": "Pour arriver : {country}",
+  "aroundWorldThereTitle": "Pour arriver : {country}",
   "@aroundWorldThereTitle": {
     "placeholders": {
       "country": {
@@ -4556,7 +4562,7 @@
       }
     }
   },
-  "aroundWorldBackTitle": "Pour revenir : {country}",
+  "aroundWorldBackTitle": "Pour revenir : {country}",
   "@aroundWorldBackTitle": {
     "placeholders": {
       "country": {
@@ -4577,7 +4583,7 @@
   "aroundWorldSiteEuName": "Commission européenne",
   "aroundWorldSiteLeaving": "pour quitter la Grande-Bretagne",
   "aroundWorldSiteNorthernIreland": "pour l'Irlande du Nord, qui a ses propres règles",
-  "aroundWorldSiteRecentChange": "Les règles de ce pays ont changé le {date} : la page ne le dit peut-être pas encore. Demandez confirmation à l'autorité.",
+  "aroundWorldSiteRecentChange": "Les règles de ce pays ont changé le {date} : la page ne le dit peut-être pas encore. Demandez confirmation à l'autorité.",
   "@aroundWorldSiteRecentChange": {
     "placeholders": {
       "date": {
@@ -4585,7 +4591,7 @@
       }
     }
   },
-  "aroundWorldSiteNone": "{country} : nous n'avons pas encore de site officiel vérifié. Adressez-vous à l'autorité vétérinaire ou à l'ambassade de ce pays.",
+  "aroundWorldSiteNone": "{country} : nous n'avons pas encore de site officiel vérifié. Adressez-vous à l'autorité vétérinaire ou à l'ambassade de ce pays.",
   "@aroundWorldSiteNone": {
     "placeholders": {
       "country": {
@@ -4601,14 +4607,14 @@
       }
     }
   },
-  "aroundWorldRulesTooOld": "Nous n'avons pas revérifié ces indications depuis trop longtemps et ne les affichons pas pour l'instant. Les règles officielles sont ici :",
-  "aroundWorldPointNationalRules": "Entre ces deux pays, ce sont leurs règles nationales qui s'appliquent, et non les règles générales de l'Union européenne : renseignez-vous auprès des deux.",
-  "aroundWorldPointChip": "Puce électronique : elle doit être posée avant le vaccin contre la rage.",
-  "aroundWorldPointRabies": "Vaccin contre la rage valide. Après la première vaccination, ou si un rappel a été manqué, il faut attendre avant de partir : parlez-en tôt à votre vétérinaire.",
-  "aroundWorldPointPassport": "Passeport européen pour animal de compagnie : un vétérinaire habilité le délivre et vous le signez.",
+  "aroundWorldRulesTooOld": "Nous n'avons pas revérifié ces indications depuis trop longtemps et ne les affichons pas pour l'instant. Les règles officielles sont ici :",
+  "aroundWorldPointNationalRules": "Entre ces deux pays, ce sont leurs règles nationales qui s'appliquent, et non les règles générales de l'Union européenne : renseignez-vous auprès des deux.",
+  "aroundWorldPointChip": "Puce électronique : elle doit être posée avant le vaccin contre la rage.",
+  "aroundWorldPointRabies": "Vaccin contre la rage valide. Après la première vaccination, ou si un rappel a été manqué, il faut attendre avant de partir : parlez-en tôt à votre vétérinaire.",
+  "aroundWorldPointPassport": "Passeport européen pour animal de compagnie : un vétérinaire habilité le délivre et vous le signez.",
   "aroundWorldPointCertificate": "Certificat sanitaire pour entrer dans l'Union européenne, rempli par un vétérinaire officiel ou habilité. La page de la Commission européenne indique les exceptions.",
-  "aroundWorldPointEntry": "On entre dans l'Union européenne par un point d'entrée des voyageurs, où les documents sont contrôlés : vérifiez lequel vous concerne.",
-  "aroundWorldPointAntibodyNeeded": "Test des anticorps contre la rage : il est exigé depuis ce pays ({country}) et doit être fait des mois avant le départ.",
+  "aroundWorldPointEntry": "On entre dans l'Union européenne par un point d'entrée des voyageurs, où les documents sont contrôlés : vérifiez lequel vous concerne.",
+  "aroundWorldPointAntibodyNeeded": "Test des anticorps contre la rage : il est exigé depuis ce pays ({country}) et doit être fait des mois avant le départ.",
   "@aroundWorldPointAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4616,7 +4622,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyListed": "Test des anticorps contre la rage : {country} figure sur la liste des pays pour lesquels l'Union européenne ne le demande normalement pas, si l'animal n'est pas allé dans des pays hors liste. La liste change : vérifiez-la avant de partir.",
+  "aroundWorldPointAntibodyListed": "Test des anticorps contre la rage : {country} figure sur la liste des pays pour lesquels l'Union européenne ne le demande normalement pas, si l'animal n'est pas allé dans des pays hors liste. La liste change : vérifiez-la avant de partir.",
   "@aroundWorldPointAntibodyListed": {
     "placeholders": {
       "country": {
@@ -4624,7 +4630,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyUnclear": "Test des anticorps contre la rage : pour ce pays ({country}), demandez à l'autorité vétérinaire s'il est exigé.",
+  "aroundWorldPointAntibodyUnclear": "Test des anticorps contre la rage : pour ce pays ({country}), demandez à l'autorité vétérinaire s'il est exigé.",
   "@aroundWorldPointAntibodyUnclear": {
     "placeholders": {
       "country": {
@@ -4632,10 +4638,10 @@
       }
     }
   },
-  "aroundWorldPointTapeworm": "Chien : traitement contre le ténia effectué par le vétérinaire quelques jours avant l'arrivée et noté sur le document de voyage.",
-  "aroundWorldPointPuppies": "Animaux trop jeunes pour le vaccin : ils ne peuvent entrer que dans les pays qui l'autorisent. Renseignez-vous avant de partir.",
-  "aroundWorldPointManyAnimals": "Avec beaucoup d'animaux ensemble, des règles plus strictes s'appliquent : vérifiez le nombre maximal.",
-  "aroundWorldPointCountryDecides": "C'est le pays d'arrivée ({country}) qui fixe les règles : il peut demander un certificat, un permis d'entrée, des analyses ou une quarantaine. Certaines étapes peuvent prendre des mois : commencez tôt.",
+  "aroundWorldPointTapeworm": "Chien : traitement contre le ténia effectué par le vétérinaire quelques jours avant l'arrivée et noté sur le document de voyage.",
+  "aroundWorldPointPuppies": "Animaux trop jeunes pour le vaccin : ils ne peuvent entrer que dans les pays qui l'autorisent. Renseignez-vous avant de partir.",
+  "aroundWorldPointManyAnimals": "Avec beaucoup d'animaux ensemble, des règles plus strictes s'appliquent : vérifiez le nombre maximal.",
+  "aroundWorldPointCountryDecides": "C'est le pays d'arrivée ({country}) qui fixe les règles : il peut demander un certificat, un permis d'entrée, des analyses ou une quarantaine. Certaines étapes peuvent prendre des mois : commencez tôt.",
   "@aroundWorldPointCountryDecides": {
     "placeholders": {
       "country": {
@@ -4643,13 +4649,13 @@
       }
     }
   },
-  "aroundWorldPointGbScope": "Ces indications valent pour l'Angleterre, l'Écosse et le pays de Galles. L'Irlande du Nord a ses propres règles : consultez son site ci-dessous.",
-  "aroundWorldPointGbRoute": "Trajet autorisé pour les animaux : vérifiez que votre bateau, votre train ou votre vol en fait partie.",
-  "aroundWorldPointGbDocument": "Document de voyage délivré par le vétérinaire : demandez-lui lequel il faut pour votre voyage. Il faut aussi signer une déclaration selon laquelle vous ne vendez ni ne cédez l'animal.",
-  "aroundWorldPointGbBannedDogs": "Chien d'une race interdite en Grande-Bretagne : il ne peut pas entrer sans un certificat d'exemption déjà valide.",
-  "aroundWorldPointReturnSame": "Comme à l'aller : puce électronique, vaccin contre la rage encore valide et passeport.",
+  "aroundWorldPointGbScope": "Ces indications valent pour l'Angleterre, l'Écosse et le pays de Galles. L'Irlande du Nord a ses propres règles : consultez son site ci-dessous.",
+  "aroundWorldPointGbRoute": "Trajet autorisé pour les animaux : vérifiez que votre bateau, votre train ou votre vol en fait partie.",
+  "aroundWorldPointGbDocument": "Document de voyage délivré par le vétérinaire : demandez-lui lequel il faut pour votre voyage. Il faut aussi signer une déclaration selon laquelle vous ne vendez ni ne cédez l'animal.",
+  "aroundWorldPointGbBannedDogs": "Chien d'une race interdite en Grande-Bretagne : il ne peut pas entrer sans un certificat d'exemption déjà valide.",
+  "aroundWorldPointReturnSame": "Comme à l'aller : puce électronique, vaccin contre la rage encore valide et passeport.",
   "aroundWorldPointReturnPassport": "Passeport européen, avec un vaccin contre la rage fait avant de quitter l'Union européenne et encore valide au retour.",
-  "aroundWorldPointReturnAntibodyNeeded": "Test des anticorps contre la rage : il est exigé pour revenir de ce pays ({country}). Faites-le faire avant de quitter l'Union européenne, longtemps à l'avance, et faites-le noter sur le passeport.",
+  "aroundWorldPointReturnAntibodyNeeded": "Test des anticorps contre la rage : il est exigé pour revenir de ce pays ({country}). Faites-le faire avant de quitter l'Union européenne, longtemps à l'avance, et faites-le noter sur le passeport.",
   "@aroundWorldPointReturnAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4657,7 +4663,7 @@
       }
     }
   },
-  "aroundWorldPointReturnCountryDecides": "C'est le pays où vous rentrez ({country}) qui fixe les règles : vérifiez-les avant de partir, pas au moment du retour.",
+  "aroundWorldPointReturnCountryDecides": "C'est le pays où vous rentrez ({country}) qui fixe les règles : vérifiez-les avant de partir, pas au moment du retour.",
   "@aroundWorldPointReturnCountryDecides": {
     "placeholders": {
       "country": {
@@ -4665,8 +4671,207 @@
       }
     }
   },
-  "aroundWorldPointOtherSpecies": "Lapins, rongeurs, oiseaux, reptiles, amphibiens, poissons : les règles sont différentes et souvent fixées par chaque pays. Adressez-vous à l'autorité vétérinaire du pays d'arrivée et, pour le retour, à celle du pays de départ.",
-  "aroundWorldPointProtectedSpecies": "Espèces protégées, comme beaucoup de perroquets et de tortues : passer une frontière peut nécessiter des permis, même pour de simples vacances.",
+  "aroundWorldPointOtherSpecies": "Lapins, rongeurs, oiseaux, reptiles, amphibiens, poissons : les règles sont différentes et souvent fixées par chaque pays. Adressez-vous à l'autorité vétérinaire du pays d'arrivée et, pour le retour, à celle du pays de départ.",
+  "aroundWorldPointProtectedSpecies": "Espèces protégées, comme beaucoup de perroquets et de tortues : passer une frontière peut nécessiter des permis, même pour de simples vacances.",
+  "aroundWorldShortNotice": "Résumé, peut-être pas à jour : ce sont les sites officiels qui font foi.",
+  "aroundWorldShortNationalRules": "Demandez les règles aux deux pays",
+  "aroundWorldShortChip": "Puce électronique, avant le vaccin",
+  "aroundWorldShortRabies": "Vaccin contre la rage en cours de validité",
+  "aroundWorldShortPassport": "Passeport européen de l'animal",
+  "aroundWorldShortCertificate": "Certificat sanitaire pour l'Union européenne",
+  "aroundWorldShortEntry": "Point d'entrée des voyageurs",
+  "aroundWorldShortAntibodyNeeded": "Test des anticorps contre la rage",
+  "aroundWorldShortAntibodyListed": "Test des anticorps : vérifiez de nouveau la liste",
+  "aroundWorldShortAntibodyUnclear": "Test des anticorps : demandez s'il est exigé",
+  "aroundWorldShortTapeworm": "Traitement contre le ténia",
+  "aroundWorldShortPuppies": "Jeunes animaux : demandez s'ils peuvent entrer",
+  "aroundWorldShortManyAnimals": "Beaucoup d'animaux : vérifiez le nombre maximum",
+  "aroundWorldShortCountryDecides": "Demandez les règles d'entrée : {country}",
+  "@aroundWorldShortCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortGbScope": "Pour l'Angleterre, l'Écosse et le pays de Galles",
+  "aroundWorldShortGbRoute": "Trajet autorisé pour les animaux",
+  "aroundWorldShortGbDocument": "Document de voyage et déclaration",
+  "aroundWorldShortGbBannedDogs": "Races interdites : vérifiez la liste",
+  "aroundWorldShortReturnSame": "Les mêmes documents qu'à l'aller",
+  "aroundWorldShortReturnPassport": "Passeport pour le retour, avec un vaccin encore valide",
+  "aroundWorldShortReturnAntibodyNeeded": "Test des anticorps pour le retour, avant de partir",
+  "aroundWorldShortReturnCountryDecides": "Demandez les règles pour rentrer : {country}",
+  "@aroundWorldShortReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortOtherSpecies": "Autres espèces : demandez les règles",
+  "aroundWorldShortProtectedSpecies": "Espèces protégées : demandez s'il faut des permis",
+  "aroundWorldShortFormCertificate": "Certificat officiel : demandez le formulaire",
+  "aroundWorldShortFormAntibody": "Test des anticorps pour entrer : demandez s'il est exigé",
+  "aroundWorldEarlyLabel": "À l'avance",
+  "aroundWorldShortFormPermit": "Permis d'entrée : demandez comment l'obtenir",
+  "aroundWorldShortFormQuarantine": "Quarantaine : demandez si elle est prévue",
+  "aroundWorldShortFormParasites": "Traitement contre les parasites : demandez lequel",
+  "aroundWorldShortFormOtherVaccines": "Autres vaccins : demandez lesquels",
+  "aroundWorldShortFormOtherTests": "Tests pour d'autres maladies : demandez lesquels",
+  "aroundWorldShortFormExam": "Visite chez le vétérinaire peu avant le départ",
+  "aroundWorldShortFormBreeds": "Races non admises : demandez lesquelles",
+  "aroundWorldShortVetVisit": "Parlez du voyage avec le vétérinaire",
+  "aroundWorldShortTransport": "Demandez les règles à la compagnie et au logement",
+  "aroundWorldShortLastCheck": "Vérifiez de nouveau les sites officiels",
+  "aroundWorldPointFormCertificate": "{country} : le formulaire officiel utilisé par la Slovénie est un certificat signé par un vétérinaire officiel. Celui de votre pays peut être différent : demandez-le à l'autorité vétérinaire.",
+  "@aroundWorldPointFormCertificate": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormAntibody": "{country} : le formulaire utilisé par la Slovénie mentionne le test des anticorps contre la rage, toujours ou seulement dans certains cas. S'il est exigé, il se fait longtemps à l'avance : demandez à l'autorité vétérinaire.",
+  "@aroundWorldPointFormAntibody": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormPermit": "{country} : le formulaire utilisé par la Slovénie mentionne un permis d'entrée. Il se demande en général avant le départ : sans lui, l'animal peut être bloqué à la frontière.",
+  "@aroundWorldPointFormPermit": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormQuarantine": "{country} : le formulaire utilisé par la Slovénie mentionne une quarantaine. Demandez si elle concerne votre animal, combien de temps elle dure et comment la réserver.",
+  "@aroundWorldPointFormQuarantine": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormParasites": "{country} : le formulaire utilisé par la Slovénie comporte une partie sur le traitement contre les parasites, fait par le vétérinaire et noté sur le certificat. Demandez quels parasites et quand.",
+  "@aroundWorldPointFormParasites": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherVaccines": "{country} : en plus du vaccin contre la rage, le formulaire utilisé par la Slovénie mentionne d'autres vaccins. Demandez lesquels au vétérinaire et à l'autorité du pays.",
+  "@aroundWorldPointFormOtherVaccines": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherTests": "{country} : le formulaire utilisé par la Slovénie mentionne des tests pour d'autres maladies. Demandez lesquels et combien de temps avant.",
+  "@aroundWorldPointFormOtherTests": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormExam": "{country} : dans le formulaire utilisé par la Slovénie, le vétérinaire déclare avoir examiné l'animal peu avant le départ. Demandez combien de jours avant.",
+  "@aroundWorldPointFormExam": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormBreeds": "{country} : le formulaire utilisé par la Slovénie mentionne des races ou croisements non admis. Demandez si le vôtre peut entrer.",
+  "@aroundWorldPointFormBreeds": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldFormsSource": "Pour beaucoup de pays hors de l'Union européenne, nous lisons le certificat que le gouvernement de Slovénie (gov.si) utilise pour ceux qui partent de Slovénie, et nous n'en citons que les sujets, avec nos mots : cela sert à savoir quoi demander.",
+  "aroundWorldSiteForm": "{country} : exemple de certificat, pour ceux qui partent de Slovénie",
+  "@aroundWorldSiteForm": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteRead": "Lu par nous le {date}",
+  "@aroundWorldSiteRead": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteFormYear": "{country} : exemple de certificat de {year}, pour ceux qui partent de Slovénie",
+  "@aroundWorldSiteFormYear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "travelTripsTitle": "Vos voyages",
+  "travelTripNew": "Nouveau voyage",
+  "travelTripsShowAll": "Tout afficher ({count})",
+  "@travelTripsShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripsShowLess": "Afficher moins",
+  "travelTripsFull": "Vous avez déjà beaucoup de voyages enregistrés : supprimez-en un pour en enregistrer un autre.",
+  "travelTripSave": "Créer la liste du voyage",
+  "travelTripOpen": "Ouvrir la liste de ce voyage",
+  "travelTripSaveAnother": "Nouvelle liste pour le même voyage",
+  "travelTripProgress": "{done} sur {total} faites",
+  "@travelTripProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripPartEarly": "À l'avance, même des mois avant",
+  "travelTripPartLeaving": "Avant de partir",
+  "travelTripPartBack": "Pour rentrer",
+  "travelTripPartOwn": "Vos lignes",
+  "travelTripAddRow": "Ajouter une ligne",
+  "travelTripAddRowHint": "Par exemple : caisse de transport, gamelle",
+  "travelTripRowLabel": "Texte de la ligne",
+  "travelTripEditRow": "Modifier la ligne",
+  "travelTripRowDeleted": "Ligne supprimée",
+  "travelTripUndo": "Annuler",
+  "travelTripMenu": "Options du voyage",
+  "travelTripRename": "Donner un nom au voyage",
+  "travelTripNameLabel": "Nom du voyage",
+  "travelTripChangeWho": "Changer qui part",
+  "travelTripDelete": "Supprimer le voyage",
+  "travelTripDeleteTitle": "Supprimer le voyage ?",
+  "travelTripDeleteBody": "Sa liste est aussi supprimée, avec les lignes que vous avez ajoutées. C'est irréversible.",
+  "travelTripNewRow": "Nouvelle ligne",
+  "travelTripRowsReopened": "Les lignes concernant {names} sont de nouveau à faire.",
+  "@travelTripRowsReopened": {"placeholders": {"names": {"type": "String"}}},
+  "travelTripRulesChanged": "Les indications ont changé depuis la dernière fois : regardez les nouvelles lignes.",
+  "travelTripOnlyHere": "Les voyages enregistrés et leurs listes restent uniquement sur cet appareil : ils n'arrivent pas à Quokka et sont supprimés quand vous vous déconnectez.",
   "aroundWorldSpeciesOther": "Autre animal",
   "aroundWorldNotice": "Informations générales sur les règles pour voyager avec votre animal. Les règles changent et chaque pays décide pour lui-même : avant de partir, vérifiez toujours auprès des autorités vétérinaires du pays de départ et du pays d'arrivée et auprès de la compagnie de transport. Quokka ne garantit pas que ces informations soient complètes ou à jour et n'encourage ni à déplacer ni à importer des animaux : évaluez le voyage avec votre vétérinaire, en pensant avant tout au bien-être de votre animal.",
   "aroundWorldFromLabel": "D'où vous partez",

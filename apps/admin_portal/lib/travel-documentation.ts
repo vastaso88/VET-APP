@@ -5,21 +5,25 @@ export type DocumentedPage = { name: string; url: string; checked_on: string | n
 export type CountryDocumentation = {
   code: string;
   pages: DocumentedPage[];
+  // Missing until the API with the forms is released.
+  forms?: { name: string; url: string; read_on: string; year: number | null }[];
   laws: { files: number; checked_on: string; ready: boolean } | null;
   cards_approved: number;
   cards_draft: number;
 };
 
-export type PageState = "checked" | "waiting" | "none";
+export type PageState = "checked" | "form" | "waiting" | "none";
 
 export const PAGE_STATES: Record<PageState, { label: string; color: string }> = {
   checked: { label: "Sito ufficiale controllato: è nell'app", color: "#1f8a5b" },
+  form: { label: "Solo il certificato usato dalla Slovenia: è nell'app", color: "#3f7fb5" },
   waiting: { label: "Sito trovato, da aprire a mano: non è nell'app", color: "#e39b16" },
   none: { label: "Solo leggi, nessun sito per i viaggi", color: "#7a8790" },
 };
 
 export function pageState(country: CountryDocumentation): PageState {
   if (country.pages.some((page) => page.checked_on !== null)) return "checked";
+  if (country.forms?.length) return "form";
   return country.pages.length > 0 ? "waiting" : "none";
 }
 
@@ -33,42 +37,91 @@ export function countryName(code: string): string {
 // asks for one per country of the list). The Union has none: it is in the table.
 export const COUNTRY_CENTERS: Record<string, [number, number]> = {
   AE: [24, 54],
+  AL: [41.1, 20],
+  AM: [40.3, 45],
+  AR: [-35, -65],
   AT: [47.6, 14.1],
   AU: [-25, 134],
+  BA: [44.2, 17.8],
   BE: [50.6, 4.6],
+  BG: [42.7, 25.3],
+  BR: [-10, -53],
+  BY: [53.5, 28],
   CA: [57, -106],
   CH: [46.8, 8.2],
   CL: [-33.5, -70.9],
+  CN: [35.5, 103.5],
   CO: [4, -73],
+  CR: [9.9, -84.2],
+  CU: [21.7, -79.3],
+  CY: [35, 33.2],
+  CZ: [49.8, 15.4],
   DE: [51.1, 10.4],
   DK: [56, 9.5],
+  DO: [18.9, -70.5],
+  EC: [-1.4, -78.4],
   EE: [58.7, 25.5],
   ES: [40.2, -3.6],
   FI: [63, 26.5],
   FR: [46.6, 2.5],
   GB: [53, -1.6],
+  GE: [42.2, 43.5],
   GR: [39.3, 22.3],
   HK: [22.35, 114.15],
   HR: [45.3, 16],
   HU: [47.2, 19.4],
+  ID: [-2.2, 117.3],
   IE: [53.2, -8],
+  IL: [31.4, 35],
+  IN: [22.9, 79.6],
+  IR: [32.6, 54.3],
   IS: [65, -18.6],
   IT: [42.8, 12.6],
+  JO: [31.3, 36.8],
   JP: [36.5, 138],
+  KE: [0.6, 37.8],
+  KG: [41.5, 74.6],
+  KH: [12.7, 104.9],
   KR: [36.4, 127.9],
+  KW: [29.3, 47.6],
+  KZ: [48.2, 67.3],
+  LB: [33.9, 35.9],
+  LI: [47.14, 9.55],
   LT: [55.3, 23.9],
   LU: [49.8, 6.1],
   LV: [56.9, 24.9],
   MA: [31.8, -6.5],
+  MD: [47.2, 28.5],
+  ME: [42.8, 19.2],
+  MK: [41.6, 21.7],
+  MT: [35.9, 14.4],
+  MX: [23.9, -102.5],
+  MY: [3.8, 109.7],
+  NA: [-22.1, 17.2],
   NL: [52.2, 5.5],
   NO: [61.5, 9],
   NZ: [-41.5, 172.8],
+  OM: [20.6, 56.1],
+  PE: [-9.2, -74.4],
+  PH: [11.8, 122.9],
+  PK: [29.9, 69.3],
   PL: [52, 19.3],
   PT: [39.6, -8],
+  QA: [25.3, 51.2],
   RO: [45.9, 25],
+  RS: [44.2, 20.8],
+  RU: [61.9, 96.7],
+  SA: [24.1, 44.5],
   SE: [62, 15.5],
+  SG: [1.36, 103.8],
   SI: [46.1, 14.8],
   SK: [48.7, 19.5],
+  TH: [15.1, 101],
+  TN: [34.1, 9.6],
   TR: [39, 35],
+  TW: [23.8, 121],
+  UA: [49, 31.4],
   US: [39.5, -98.5],
+  UY: [-32.8, -56],
+  ZA: [-29, 25.1],
 };

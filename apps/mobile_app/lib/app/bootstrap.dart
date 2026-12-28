@@ -43,6 +43,7 @@ import '../features/settings/data/layout_settings_store.dart';
 import '../features/settings/data/theme_choice_store.dart';
 import '../features/settings/data/unit_settings_store.dart';
 import '../features/marketplace/data/marketplace_unread_store.dart';
+import '../features/travel_guide/data/travel_trips_store.dart';
 import '../shared/cache/owner_json_cache.dart';
 import '../shared/crash/crash_reporting.dart';
 import '../shared/config/app_runtime_config_loader.dart';
@@ -153,6 +154,8 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // (NotificationScheduler clears them when the account signs out).
           unawaited(ReminderPostponementStore.instance.clear());
           unawaited(ReminderAnswersStore.instance.clear());
+          // Where one goes and with whom.
+          unawaited(TravelTripsStore.instance.clear());
           unawaited(FestiveBackgroundsStore.instance.clear());
           unawaited(ThemeChoiceStore.instance.clear());
           unawaited(forgetExactAlarmAsk());

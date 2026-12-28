@@ -2,8 +2,18 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import 'travel_briefing.dart';
+import 'travel_card.dart';
+
 /// What a page of an official site is about, when a country has more than one.
-enum TravelPageAbout { arriving, leaving, northernIreland }
+enum TravelPageAbout {
+  arriving,
+  leaving,
+  northernIreland,
+
+  /// Not a page of the country itself: the certificate another one uses to go there.
+  entryForm,
+}
 
 /// One page of an official site, opened and checked by a person on [checkedOn].
 class TravelOfficialPage {
@@ -13,6 +23,7 @@ class TravelOfficialPage {
     required this.checkedOn,
     this.about = TravelPageAbout.arriving,
     this.rulesChangedOn,
+    this.formYear,
   });
 
   final String name;
@@ -22,6 +33,9 @@ class TravelOfficialPage {
 
   /// The country has just changed its rules: the page may not say so yet.
   final DateTime? rulesChangedOn;
+
+  /// The year written on a certificate, when it has one.
+  final int? formYear;
 
   /// Null when nobody has opened the page yet: the app never shows it.
   static TravelOfficialPage? tryParse(Map<String, dynamic> json) {
@@ -42,6 +56,50 @@ class TravelOfficialPage {
   }
 }
 
+/// The certificate that Slovenia, the member state that publishes them country by
+/// country, uses for a destination that has no rules of ours: which subjects it is about
+/// for each species, in our words.
+class TravelEntryForm {
+  const TravelEntryForm({required this.page, required this.asks});
+
+  static TravelEntryForm fromJson(Map<String, dynamic> json) => TravelEntryForm(
+        page: TravelOfficialPage(
+          name: json['name'] as String,
+          url: Uri.parse(json['url'] as String),
+          checkedOn: DateTime.parse(json['read_on'] as String),
+          about: TravelPageAbout.entryForm,
+          formYear: json['year'] as int?,
+        ),
+        asks: {
+          for (final MapEntry(key: species, :value)
+              in (json['asks'] as Map<String, dynamic>).entries)
+            if (TravelSpecies.values.where((s) => s.wire == species).firstOrNull
+                case final known?)
+              known: {
+                for (final subject in value as List<dynamic>)
+                  if (_subjects[subject] case final point?) point,
+              },
+        },
+      );
+
+  static const _subjects = {
+    'chip': TravelPoint.chip,
+    'rabies': TravelPoint.rabies,
+    'certificate': TravelPoint.formCertificate,
+    'antibody': TravelPoint.formAntibody,
+    'permit': TravelPoint.formPermit,
+    'quarantine': TravelPoint.formQuarantine,
+    'parasites': TravelPoint.formParasites,
+    'other_vaccines': TravelPoint.formOtherVaccines,
+    'other_tests': TravelPoint.formOtherTests,
+    'exam': TravelPoint.formExam,
+    'breeds': TravelPoint.formBreeds,
+  };
+
+  final TravelOfficialPage page;
+  final Map<TravelSpecies, Set<TravelPoint>> asks;
+}
+
 /// The official pages and the few official lists behind «Stai partendo?». They are
 /// inside the app (the same file the admin panel reads): the trip a person thinks of
 /// stays on the phone, and the page opens without a network.
@@ -57,6 +115,7 @@ class TravelGuideData {
     required this.withinEu,
     required this.intoEu,
     required this.pages,
+    this.entryForms = const {},
   });
 
   factory TravelGuideData.fromJson(Map<String, dynamic> json) {
@@ -84,6 +143,14 @@ class TravelGuideData {
           code: [
             for (final raw in (value as Map<String, dynamic>)['pages'] as List<dynamic>)
               if (TravelOfficialPage.tryParse(raw as Map<String, dynamic>) case final page?) page,
+          ],
+      },
+      entryForms: {
+        for (final MapEntry(key: code, :value)
+            in ((json['entry_forms'] as Map<String, dynamic>?) ?? const {}).entries)
+          code: [
+            for (final form in value as List<dynamic>)
+              TravelEntryForm.fromJson(form as Map<String, dynamic>),
           ],
       },
     );
@@ -121,6 +188,9 @@ class TravelGuideData {
   final TravelOfficialPage withinEu;
   final TravelOfficialPage intoEu;
   final Map<String, List<TravelOfficialPage>> pages;
+
+  /// By destination: one for all the species, or one each.
+  final Map<String, List<TravelEntryForm>> entryForms;
 
   bool rulesTooOld(DateTime today) => today.difference(rulesCheckedOn).inDays > hiddenAfterDays;
 }

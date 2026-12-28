@@ -2512,6 +2512,12 @@
   "localActivitiesKindEvent": "Evento",
   "localActivitiesKindService": "Servizio",
   "localEventsTitle": "Vicino a me",
+  "localEventsAround": "Cerca intorno a",
+  "localEventsAroundHere": "La mia posizione adesso",
+  "localEventsAroundAddress": "Un altro indirizzo",
+  "localEventsAroundMap": "Un punto sulla mappa",
+  "localEventsAroundNote": "Vale finché resti in questa pagina: la tua residenza non cambia.",
+  "localEventsAroundSearch": "Cerca qui",
   "localEventsLocating": "Cerco la tua posizione…",
   "localEventsConsentTitle": "Usare la tua posizione?",
   "localEventsConsentBody": "Per mostrarti cosa c'è vicino a te Quokka usa la posizione del telefono solo mentre usi l'app. In alternativa puoi indicare un indirizzo.",
@@ -2958,6 +2964,7 @@
   "settingsTextSizeExtraLarge": "Molto grande",
   "settingsLocationPickerTitle": "Scegli sulla mappa",
   "settingsLocationPickerHint": "Sposta la mappa sul punto giusto.",
+  "mapCenterOnMe": "Centra sulla mia posizione",
   "settingsLocationPickerConfirm": "Conferma questo punto",
   "settingsTitle": "Impostazioni",
   "settingsNumericDatePattern": "dd/MM/yyyy",
@@ -4693,7 +4700,6 @@
   "aroundWorldMissingWho": "chi porti con te",
   "aroundWorldMissingFrom": "da dove parti",
   "aroundWorldMissingTo": "dove vai",
-  "aroundWorldWarning": "Queste indicazioni sono un riassunto e potrebbero non essere aggiornate: le regole cambiano, a volte da un giorno all'altro. Prima di partire informati sui siti ufficiali indicati qui sotto: vale quello che dicono loro.",
   "aroundWorldThereTitle": "Per arrivare: {country}",
   "@aroundWorldThereTitle": {
     "placeholders": {
@@ -4813,6 +4819,205 @@
   },
   "aroundWorldPointOtherSpecies": "Conigli, roditori, uccelli, rettili, anfibi, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all'autorità veterinaria del Paese di arrivo e, per il ritorno, a quella del Paese da cui parti.",
   "aroundWorldPointProtectedSpecies": "Specie protette, come molti pappagalli e tartarughe: per passare un confine possono servire permessi, anche solo per una vacanza.",
+  "aroundWorldShortNotice": "Riassunto, forse non aggiornato: vale quello che dicono i siti ufficiali.",
+  "aroundWorldShortNationalRules": "Chiedi le regole ai due Paesi",
+  "aroundWorldShortChip": "Microchip, prima del vaccino",
+  "aroundWorldShortRabies": "Vaccino antirabbico valido",
+  "aroundWorldShortPassport": "Passaporto europeo dell'animale",
+  "aroundWorldShortCertificate": "Certificato sanitario per l'Unione europea",
+  "aroundWorldShortEntry": "Punto di ingresso per viaggiatori",
+  "aroundWorldShortAntibodyNeeded": "Test degli anticorpi contro la rabbia",
+  "aroundWorldShortAntibodyListed": "Test degli anticorpi: ricontrolla l'elenco",
+  "aroundWorldShortAntibodyUnclear": "Test degli anticorpi: chiedi se serve",
+  "aroundWorldShortTapeworm": "Trattamento contro la tenia",
+  "aroundWorldShortPuppies": "Cuccioli: chiedi se possono entrare",
+  "aroundWorldShortManyAnimals": "Molti animali: controlla il numero massimo",
+  "aroundWorldShortCountryDecides": "Chiedi le regole di ingresso: {country}",
+  "@aroundWorldShortCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortGbScope": "Indicazioni per Inghilterra, Scozia e Galles",
+  "aroundWorldShortGbRoute": "Tragitto approvato per animali",
+  "aroundWorldShortGbDocument": "Documento di viaggio e dichiarazione",
+  "aroundWorldShortGbBannedDogs": "Razze vietate: controlla l'elenco",
+  "aroundWorldShortReturnSame": "Gli stessi documenti dell'andata",
+  "aroundWorldShortReturnPassport": "Passaporto per il ritorno, con vaccino ancora valido",
+  "aroundWorldShortReturnAntibodyNeeded": "Test degli anticorpi per il ritorno, prima di partire",
+  "aroundWorldShortReturnCountryDecides": "Chiedi le regole per rientrare: {country}",
+  "@aroundWorldShortReturnCountryDecides": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldShortOtherSpecies": "Altre specie: chiedi le regole",
+  "aroundWorldShortProtectedSpecies": "Specie protette: chiedi se servono permessi",
+  "aroundWorldShortFormCertificate": "Certificato ufficiale: chiedi il modulo",
+  "aroundWorldShortFormAntibody": "Test degli anticorpi per entrare: chiedi se serve",
+  "aroundWorldEarlyLabel": "Per tempo",
+  "aroundWorldShortFormPermit": "Permesso di ingresso: chiedi come averlo",
+  "aroundWorldShortFormQuarantine": "Quarantena: chiedi se è prevista",
+  "aroundWorldShortFormParasites": "Trattamento contro i parassiti: chiedi quale",
+  "aroundWorldShortFormOtherVaccines": "Altri vaccini: chiedi quali",
+  "aroundWorldShortFormOtherTests": "Esami per altre malattie: chiedi quali",
+  "aroundWorldShortFormExam": "Visita del veterinario poco prima di partire",
+  "aroundWorldShortFormBreeds": "Razze non ammesse: chiedi quali",
+  "aroundWorldShortVetVisit": "Parla del viaggio con il veterinario",
+  "aroundWorldShortTransport": "Chiedi le regole a compagnia e alloggio",
+  "aroundWorldShortLastCheck": "Ricontrolla i siti ufficiali",
+  "aroundWorldPointFormCertificate": "{country}: il modulo ufficiale che usa la Slovenia è un certificato firmato da un veterinario ufficiale. Quello del tuo Paese può essere diverso: chiedilo all'autorità veterinaria.",
+  "@aroundWorldPointFormCertificate": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormAntibody": "{country}: il modulo che usa la Slovenia parla del test degli anticorpi contro la rabbia, sempre o solo in alcuni casi. Se serve, va fatto con largo anticipo: chiedi all'autorità veterinaria.",
+  "@aroundWorldPointFormAntibody": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormPermit": "{country}: il modulo che usa la Slovenia nomina un permesso di ingresso. Di solito si chiede prima di partire: senza, l'animale può essere fermato alla frontiera.",
+  "@aroundWorldPointFormPermit": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormQuarantine": "{country}: il modulo che usa la Slovenia parla di quarantena. Chiedi se riguarda il tuo animale, quanto dura e come si prenota.",
+  "@aroundWorldPointFormQuarantine": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormParasites": "{country}: il modulo che usa la Slovenia ha una parte sul trattamento contro i parassiti, fatto dal veterinario e scritto sul certificato. Chiedi quali parassiti e quando.",
+  "@aroundWorldPointFormParasites": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherVaccines": "{country}: oltre all'antirabbica, il modulo che usa la Slovenia nomina altri vaccini. Chiedi quali al veterinario e all'autorità del Paese.",
+  "@aroundWorldPointFormOtherVaccines": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormOtherTests": "{country}: il modulo che usa la Slovenia nomina esami per altre malattie. Chiedi quali e quanto prima vanno fatti.",
+  "@aroundWorldPointFormOtherTests": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormExam": "{country}: nel modulo che usa la Slovenia il veterinario dichiara di aver visitato l'animale poco prima della partenza. Chiedi quanti giorni prima.",
+  "@aroundWorldPointFormExam": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldPointFormBreeds": "{country}: il modulo che usa la Slovenia parla di razze o incroci non ammessi. Chiedi se il tuo può entrare.",
+  "@aroundWorldPointFormBreeds": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldFormsSource": "Per molti Paesi fuori dall'Unione europea leggiamo il certificato che il governo della Slovenia (gov.si) usa per chi parte da lì, e ne diciamo solo gli argomenti, con parole nostre: servono a sapere che cosa chiedere.",
+  "aroundWorldSiteForm": "{country}: esempio di certificato, per chi parte dalla Slovenia",
+  "@aroundWorldSiteForm": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteRead": "Letto da noi il {date}",
+  "@aroundWorldSiteRead": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldSiteFormYear": "{country}: esempio di certificato del {year}, per chi parte dalla Slovenia",
+  "@aroundWorldSiteFormYear": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "travelTripsTitle": "I tuoi viaggi",
+  "travelTripNew": "Nuovo viaggio",
+  "travelTripsShowAll": "Mostra tutti ({count})",
+  "@travelTripsShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripsShowLess": "Mostra meno",
+  "travelTripsFull": "Hai già molti viaggi salvati: eliminane uno per salvarne un altro.",
+  "travelTripSave": "Crea la lista del viaggio",
+  "travelTripOpen": "Apri la lista di questo viaggio",
+  "travelTripSaveAnother": "Nuova lista per lo stesso viaggio",
+  "travelTripProgress": "{done} di {total} fatte",
+  "@travelTripProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripPartEarly": "Per tempo, anche mesi prima",
+  "travelTripPartLeaving": "Prima di partire",
+  "travelTripPartBack": "Per tornare",
+  "travelTripPartOwn": "Le tue righe",
+  "travelTripAddRow": "Aggiungi una riga",
+  "travelTripAddRowHint": "Per esempio: trasportino, ciotola",
+  "travelTripRowLabel": "Testo della riga",
+  "travelTripEditRow": "Modifica la riga",
+  "travelTripRowDeleted": "Riga eliminata",
+  "travelTripUndo": "Annulla",
+  "travelTripMenu": "Opzioni del viaggio",
+  "travelTripRename": "Dai un nome al viaggio",
+  "travelTripNameLabel": "Nome del viaggio",
+  "travelTripChangeWho": "Cambia chi parte",
+  "travelTripDelete": "Elimina il viaggio",
+  "travelTripDeleteTitle": "Eliminare il viaggio?",
+  "travelTripDeleteBody": "Si cancella anche la sua lista, con le righe che hai aggiunto. Non si può recuperare.",
+  "travelTripNewRow": "Riga nuova",
+  "travelTripRowsReopened": "Le righe che riguardano {names} sono di nuovo da fare.",
+  "@travelTripRowsReopened": {"placeholders": {"names": {"type": "String"}}},
+  "travelTripRulesChanged": "Le indicazioni sono cambiate dall'ultima volta: guarda le righe nuove.",
+  "travelTripOnlyHere": "I viaggi salvati e le loro liste restano solo su questo dispositivo: non arrivano a Quokka e si cancellano quando esci dall'account.",
   "aroundWorldSpeciesOther": "Altro animale",
   "aroundWorldNotice": "Informazioni generali sulle regole per viaggiare con il tuo animale. Le regole cambiano e ogni paese decide per sé: prima di partire controlla sempre con le autorità veterinarie del paese di partenza e di arrivo e con la compagnia di trasporto. Quokka non garantisce che siano complete o aggiornate e non incoraggia a spostare né a importare animali: valuta il viaggio con il tuo veterinario, pensando prima di tutto al benessere del tuo animale.",
   "aroundWorldFromLabel": "Da dove parti",
