@@ -59,6 +59,12 @@ void main() {
       final meta = find.byKey(const ValueKey('record-category-meta-a'));
       expect(tester.widget<Text>(meta).data, endsWith(' · PDF'));
       final unknown = find.byKey(const ValueKey('record-category-meta-c'));
+      // The second row is lazily built below the first long 2x record.
+      await tester.scrollUntilVisible(unknown, 120,
+        scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(unknown);
+      await tester.pumpAndSettle();
+      expect(unknown.hitTestable(), findsOneWidget);
       expect(tester.widget<Text>(unknown).data, isNot(contains('PDF')));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
