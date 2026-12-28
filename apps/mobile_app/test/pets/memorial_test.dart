@@ -292,6 +292,7 @@ void main() {
       expect(find.descendant(of: rexCard, matching: find.text('Rex')), findsOneWidget);
       expect(find.text('Briciola'), findsNothing);
       expect(find.byKey(const ValueKey('memories-row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pets-memories-shortcut-artwork')), findsOneWidget);
       expect(find.text('Gli animali che hanno condiviso la tua strada'), findsOneWidget);
       expect(find.byTooltip('Ricordi'), findsNothing);
       final rexY = tester.getTopLeft(rexCard).dy;
@@ -328,6 +329,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Nessun animale nella lista'), findsOneWidget);
       expect(find.byKey(const ValueKey('memories-row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pets-memories-shortcut-artwork')), findsNothing);
     });
 
     testWidgets('no memories, no row', (tester) async {

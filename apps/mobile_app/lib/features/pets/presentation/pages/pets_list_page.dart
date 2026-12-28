@@ -188,7 +188,7 @@ class _PetsListContent extends StatelessWidget {
                           const SizedBox(height:8),
                           if(pets.any(supportsWeightMonitoring)) _Shortcut(art:CanvasArt.scale,title:context.l10n.monitoringAddMeasurement,subtitle:pets.firstWhere(supportsWeightMonitoring).name,onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDetailPage(pet:pets.firstWhere(supportsWeightMonitoring),initialTab:3)))),
                           if(pets.any((p)=>isDogSpecies(p.species))) _Shortcut(art:CanvasArt.walk,title:context.l10n.petsDetailTabWalks,subtitle:pets.firstWhere((p)=>isDogSpecies(p.species)).name,onTap:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>PetDetailPage(pet:pets.firstWhere((p)=>isDogSpecies(p.species)),initialTab:supportsWeightMonitoring(pets.firstWhere((p)=>isDogSpecies(p.species)))?4:3)))),
-                          if(memorialCount>0) MemoriesListRow(count:memorialCount,onTap:onOpenMemories),
+                          if(memorialCount>0) MemoriesListRow(count:memorialCount,onTap:onOpenMemories,illustrated:true),
                         ]),
                       );
                     }
@@ -240,10 +240,13 @@ class _PetsListContent extends StatelessWidget {
 /// The entry to Ricordi at the very bottom of Animali: muted colours, no
 /// badge, the count in plain grey (doc 17 §2).
 class MemoriesListRow extends StatelessWidget {
-  const MemoriesListRow({super.key, required this.count, required this.onTap});
+  const MemoriesListRow({super.key, required this.count, required this.onTap, this.illustrated = false});
 
   final int count;
   final VoidCallback onTap;
+  /// The populated shortcut uses the same memorial plant as the actual move
+  /// flow; the empty memorial-only state remains quiet and unillustrated.
+  final bool illustrated;
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +260,12 @@ class MemoriesListRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
           child: Row(
             children: [
-              Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
+              if (illustrated)
+                CanvasArtwork(CanvasArt.memoryPlant, key: const ValueKey('pets-memories-shortcut-artwork'),
+                  size: MediaQuery.sizeOf(context).width >= 360 &&
+                      MediaQuery.textScalerOf(context).scale(14) <= 19 ? 44 : 32)
+              else
+                Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

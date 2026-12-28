@@ -74,7 +74,7 @@ def audit(path):
                     "sha256": {kind: captures[kind].get("sha256") for kind in KINDS},
                     "roberto_light_vs_reference": differences(images["reference"], images["light"]),
                     "francesco_vs_reference": differences(images["reference"], images["francesco"]),
-                    # The Canvas reference is light-only, so dark is integrity-checked but not scored.
+                    # Dark is checked for integrity, not scored against the light-only Canvas.
                     "dark_valid": images["dark"] is not None,
                 }
             )
