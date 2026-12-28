@@ -155,6 +155,15 @@ Future<void> _submit(WidgetTester tester, {bool editing = false}) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapNotice(WidgetTester tester, String key) async {
+  final control = find.byKey(ValueKey(key));
+  await tester.ensureVisible(control);
+  await tester.pumpAndSettle();
+  expect(control.hitTestable(), findsOneWidget);
+  await tester.tap(control);
+  await tester.pumpAndSettle();
+}
+
 OutlinedButton _publishButton(WidgetTester tester) => tester.widget<OutlinedButton>(
       find.byKey(const ValueKey('marketplace-content-publish')),
     );
@@ -185,9 +194,9 @@ void main() {
       expect(box.value, isFalse);
       expect(_publishButton(tester).onPressed, isNull);
 
-      await tester.tap(find.byKey(const ValueKey('marketplace-content-food')));
+      await _tapNotice(tester, 'marketplace-content-food');
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('marketplace-content-publish')));
+      await _tapNotice(tester, 'marketplace-content-publish');
       await tester.pumpAndSettle();
 
       expect(backend.bodies.map((body) => body['content_confirmations']), [
@@ -202,7 +211,7 @@ void main() {
       await _openForm(tester, backend);
       await _submit(tester);
 
-      await tester.tap(find.byKey(const ValueKey('marketplace-content-edit')));
+      await _tapNotice(tester, 'marketplace-content-edit');
       await tester.pumpAndSettle();
 
       expect(backend.bodies, hasLength(1));
@@ -216,10 +225,10 @@ void main() {
       await _submit(tester);
 
       expect(find.text('Principi attivi?'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('marketplace-content-food')));
+      await _tapNotice(tester, 'marketplace-content-food');
       await tester.pump();
       expect(_publishButton(tester).onPressed, isNull);
-      await tester.tap(find.byKey(const ValueKey('marketplace-content-active_substance')));
+      await _tapNotice(tester, 'marketplace-content-active_substance');
       await tester.pump();
       expect(_publishButton(tester).onPressed, isNotNull);
     });
