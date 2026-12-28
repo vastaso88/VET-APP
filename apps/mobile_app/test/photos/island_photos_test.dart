@@ -495,8 +495,8 @@ _Page _home({Future<void> Function(WidgetTester tester)? then, List<PetProfile>?
       pets: pets,
     );
 
-/// Every animal of the photographs, from the residence to [to].
-Future<void> _trip(WidgetTester tester, String to) async {
+/// Every animal of the photographs, from [from] (Italy is the residence) to [to].
+Future<void> _trip(WidgetTester tester, String from, String to) async {
   Future<void> settle() async {
     for (var i = 0; i < 8; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -508,13 +508,20 @@ Future<void> _trip(WidgetTester tester, String to) async {
     await tester.tap(find.byWidget(chip.widget));
     await settle();
   }
-  await tester.tap(find.text(appL10n.aroundWorldToHint).last);
-  await settle();
-  final name = travelCountryByCode(to)!.nameIn(_lang);
-  await tester.enterText(find.byType(TextField), name);
-  await settle();
-  await tester.tap(find.widgetWithText(ListTile, name).first);
-  await settle();
+  Future<void> pick(Finder field, String code) async {
+    await tester.tap(field);
+    await settle();
+    final name = travelCountryByCode(code)!.nameIn(_lang);
+    await tester.enterText(find.byType(TextField), name);
+    await settle();
+    await tester.tap(find.widgetWithText(ListTile, name).first);
+    await settle();
+  }
+
+  if (from != 'IT') {
+    await pick(find.textContaining(travelCountryByCode('IT')!.nameIn(_lang)).first, from);
+  }
+  await pick(find.text(appL10n.aroundWorldToHint).last, to);
 }
 
 Future<void> _scroll(WidgetTester tester, double down) async {
@@ -586,9 +593,16 @@ final _pages = <String, _Page>{
       tab: 2),
   'attivita': _page((_) => ActivitiesPage(travelCardsRepository: _NoTravelCards()), tab: 2),
   'stai_partendo': _page((_) => TravelGuidePage(repository: _NoTravelCards()), tab: 2),
-  for (final to in ['FR', 'MA', 'NO', 'GB', 'FI'])
-    'stai_partendo_$to': _page((_) => TravelGuidePage(repository: _NoTravelCards()),
-        tab: 2, then: (tester) => _trip(tester, to)),
+  for (final (from, to) in [
+    ('IT', 'FR'),
+    ('IT', 'MA'),
+    ('IT', 'NO'),
+    ('IT', 'GB'),
+    ('IT', 'FI'),
+    ('MA', 'IT'),
+  ])
+    'stai_partendo_${from}_$to': _page((_) => TravelGuidePage(repository: _NoTravelCards()),
+        tab: 2, then: (tester) => _trip(tester, from, to)),
   'animali': _page((_) => const PetsListPage(), tab: 1),
   ..._didYouKnowPages('geco', _pet('gigi', 'Gigi', 'Rettili e anfibi', 'Gecko leopardino', AppIdentityColors.coral)),
   ..._didYouKnowPages('pappagallo', _pet('pippo', 'Pippo', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.coral)),

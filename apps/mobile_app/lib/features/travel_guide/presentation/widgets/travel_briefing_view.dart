@@ -78,6 +78,9 @@ class TravelBriefingView extends StatelessWidget {
             page: link.page,
             country: link.country == null ? null : travelCountryByCode(link.country!),
           ),
+        const SizedBox(height: AppSpacing.sm),
+        // Under every answer (docs/compliance/17 A.12, text B).
+        Text(l10n.aroundWorldFinal, style: AppTextStyles.bodySmall),
       ],
     );
   }
@@ -113,6 +116,7 @@ class _Points extends StatelessWidget {
         TravelPoint.puppies => l10n.aroundWorldPointPuppies,
         TravelPoint.manyAnimals => l10n.aroundWorldPointManyAnimals,
         TravelPoint.countryDecides => l10n.aroundWorldPointCountryDecides(country),
+        TravelPoint.gbScope => l10n.aroundWorldPointGbScope,
         TravelPoint.gbRoute => l10n.aroundWorldPointGbRoute,
         TravelPoint.gbDocument => l10n.aroundWorldPointGbDocument,
         TravelPoint.gbBannedDogs => l10n.aroundWorldPointGbBannedDogs,

@@ -56,6 +56,23 @@ void main() {
     expect(_contrast(style.color!, AppColors.primary), greaterThanOrEqualTo(4.5));
   });
 
+  testWidgets('a FilterChip can be read selected and not', (tester) async {
+    for (final selected in [false, true]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: FilterChip(label: const Text('Gatto'), selected: selected, onSelected: (_) {}),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final style = DefaultTextStyle.of(tester.element(find.text('Gatto'))).style;
+      final chip = AppTheme.light().chipTheme;
+      final fill = selected ? chip.selectedColor! : chip.backgroundColor!;
+      expect(_contrast(style.color!, fill), greaterThanOrEqualTo(4.5), reason: '$selected');
+    }
+  });
+
   testWidgets('a selected SegmentedButton segment is legible on its selected fill', (tester) async {
     final theme = AppTheme.light();
     await tester.pumpWidget(

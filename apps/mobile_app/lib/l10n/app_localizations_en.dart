@@ -7858,6 +7858,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get aroundWorldPointGbScope =>
+      'These points are for England, Scotland and Wales. Northern Ireland has its own rules: see its website below.';
+
+  @override
   String get aroundWorldPointGbRoute =>
       'Route approved for pets: check that your ferry, train or flight is one.';
 

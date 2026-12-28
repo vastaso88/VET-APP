@@ -7929,6 +7929,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get aroundWorldPointGbScope =>
+      'Diese Hinweise gelten für England, Schottland und Wales. Nordirland hat eigene Regeln: Sehen Sie auf der Website unten nach.';
+
+  @override
   String get aroundWorldPointGbRoute =>
       'Für Tiere zugelassene Strecke: Prüfen Sie, ob Ihre Fähre, Ihr Zug oder Ihr Flug dazugehört.';
 

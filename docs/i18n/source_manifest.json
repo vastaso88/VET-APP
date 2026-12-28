@@ -22264,5 +22264,14 @@
       "de": "d36273be77b519192770b34df150c891d763bf94b69323e484d74edf692a9eb8",
       "fr": "2a3abf0dbf4c85fe471e5d7dabc02db85d2d8c2924d608c9a6c7320f2facec08"
     }
+  },
+  "ui:aroundWorldPointGbScope": {
+    "source": "a8dcfb9f3a190a471ee00d3e7968bac2671b844c730c52d8c94aae49fd5ea5a8",
+    "targets": {
+      "en": "8df7f50d54ea08d61922904c6b2e84618fec43931c07e3f82df9ce2732f38575",
+      "es": "f10188d8edcf2645373a034b25b0af303b0bbab193d64575e28cd7648f50f542",
+      "de": "18114c64fdb9671fdfc0582cdce5587610992ede6e1bcac403fd1a8f1b8ae078",
+      "fr": "89a3070bf325f4886e9c868bec7dfa66caf5a8975c5465ab349ee36b6feaaa3d"
+    }
   }
 }

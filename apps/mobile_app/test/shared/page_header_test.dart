@@ -184,7 +184,7 @@ void main() {
       'lib/features/settings/presentation/pages/settings_page.dart',
     ]) {
       final source = File(path).readAsStringSync();
-      expect(source, contains('IslandPage('), reason: path);
+      expect(source, matches(RegExp(r'IslandPage(\.sliver)?\(')), reason: path);
     }
   });
 

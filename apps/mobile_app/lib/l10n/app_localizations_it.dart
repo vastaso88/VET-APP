@@ -7908,6 +7908,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get aroundWorldPointGbScope =>
+      'Queste indicazioni valgono per Inghilterra, Scozia e Galles. L\'Irlanda del Nord ha regole sue: guarda il suo sito qui sotto.';
+
+  @override
   String get aroundWorldPointGbRoute =>
       'Tragitto approvato per gli animali: controlla che la tua nave, il tuo treno o il tuo volo lo sia.';
 

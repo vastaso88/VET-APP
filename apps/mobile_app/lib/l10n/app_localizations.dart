@@ -13041,6 +13041,12 @@ abstract class AppLocalizations {
   /// **'Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia dal sito ufficiale.'**
   String aroundWorldPointCountryDecides(String country);
 
+  /// No description provided for @aroundWorldPointGbScope.
+  ///
+  /// In it, this message translates to:
+  /// **'Queste indicazioni valgono per Inghilterra, Scozia e Galles. L\'Irlanda del Nord ha regole sue: guarda il suo sito qui sotto.'**
+  String get aroundWorldPointGbScope;
+
   /// No description provided for @aroundWorldPointGbRoute.
   ///
   /// In it, this message translates to:

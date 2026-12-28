@@ -4615,6 +4615,7 @@
       }
     }
   },
+  "aroundWorldPointGbScope": "Ces indications valent pour l'Angleterre, l'Écosse et le pays de Galles. L'Irlande du Nord a ses propres règles : consultez son site ci-dessous.",
   "aroundWorldPointGbRoute": "Trajet autorisé pour les animaux : vérifiez que votre bateau, votre train ou votre vol en fait partie.",
   "aroundWorldPointGbDocument": "Document de voyage délivré par le vétérinaire : lequel, cela dépend du pays de départ. Il faut aussi déclarer que vous ne vendez ni ne cédez l'animal.",
   "aroundWorldPointGbBannedDogs": "Chien d'une race interdite en Grande-Bretagne : il ne peut pas entrer sans un certificat d'exemption déjà valide.",

@@ -192,6 +192,7 @@ PUBLIC_NAMES = [
     "submit_event_service",
     "submit_radar_report_service",
     "travel_cards_service",
+    "travel_documentation",
     "underage_review_dry_run_service",
     "update_listing_service",
     "update_pet_profile_service",

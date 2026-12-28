@@ -330,8 +330,9 @@ void main() {
         TravelPoint.manyAnimals,
       ]);
       expect(plan.back, isEmpty);
-      expect(plan.links.map((l) => l.country), ['FR', null]);
-      expect(plan.links.last.page, data.withinEu);
+      // The country of arrival, the Union, then home.
+      expect(plan.links.map((l) => l.country), ['FR', null, 'IT']);
+      expect(plan.links[1].page, data.withinEu);
     });
 
     test('the tapeworm: dogs only, to the member states free of it, not between them', () {
@@ -380,7 +381,16 @@ void main() {
         ]),
       );
       expect(plan.links.map((l) => l.page.about),
-          [TravelPageAbout.arriving, TravelPageAbout.northernIreland, TravelPageAbout.arriving]);
+          // England, Scotland and Wales; Northern Ireland; back to the Union; home.
+          [
+            TravelPageAbout.arriving,
+            TravelPageAbout.northernIreland,
+            TravelPageAbout.arriving,
+            TravelPageAbout.arriving,
+          ]);
+      expect(plan.there.first, TravelPoint.gbScope);
+      expect(plan.there, isNot(contains(TravelPoint.countryDecides)));
+      expect(trip('MA', 'GB').there, contains(TravelPoint.countryDecides));
       expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.gbTapeworm)));
       expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.gbRoute)));
       expect(trip('IT', 'GB', {TravelSpecies.cat}).there,
@@ -480,13 +490,16 @@ void main() {
       await goTo(tester, 'maro', 'Marocco');
 
       expect(find.textContaining('potrebbero non essere aggiornate'), findsOneWidget);
+      expect(find.textContaining('Le regole ufficiali prevalgono'), findsOneWidget);
       expect(find.text('Per arrivare: Marocco'), findsOneWidget);
       expect(find.text('Per tornare: Italia'), findsOneWidget);
       expect(find.textContaining('per rientrare da Marocco serve'), findsOneWidget);
       expect(find.text('Marocco: ONSSA'), findsOneWidget);
       expect(find.text('Unione europea: Commissione europea'), findsOneWidget);
+      expect(find.text('Italia: Ministero della Salute'), findsOneWidget);
 
-      await goTo(tester, 'svizz', 'Svizzera');
+      // No page of its own in the list.
+      await goTo(tester, 'alban', 'Albania');
       expect(find.textContaining('non abbiamo ancora un sito ufficiale controllato'), findsOneWidget);
     });
 

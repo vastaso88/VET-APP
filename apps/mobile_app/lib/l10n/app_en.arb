@@ -4615,6 +4615,7 @@
       }
     }
   },
+  "aroundWorldPointGbScope": "These points are for England, Scotland and Wales. Northern Ireland has its own rules: see its website below.",
   "aroundWorldPointGbRoute": "Route approved for pets: check that your ferry, train or flight is one.",
   "aroundWorldPointGbDocument": "Travel document issued by the vet: which one depends on the country you are leaving from. You also need to declare that you are not selling or giving away your pet.",
   "aroundWorldPointGbBannedDogs": "Dog of a breed banned in Great Britain: it cannot enter without an exemption certificate that is already valid.",

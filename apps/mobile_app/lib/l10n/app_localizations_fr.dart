@@ -7942,6 +7942,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get aroundWorldPointGbScope =>
+      'Ces indications valent pour l\'Angleterre, l\'Écosse et le pays de Galles. L\'Irlande du Nord a ses propres règles : consultez son site ci-dessous.';
+
+  @override
   String get aroundWorldPointGbRoute =>
       'Trajet autorisé pour les animaux : vérifiez que votre bateau, votre train ou votre vol en fait partie.';
 

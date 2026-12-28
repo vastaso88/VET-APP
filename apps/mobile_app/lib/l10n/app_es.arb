@@ -4615,6 +4615,7 @@
       }
     }
   },
+  "aroundWorldPointGbScope": "Estas indicaciones valen para Inglaterra, Escocia y Gales. Irlanda del Norte tiene normas propias: consulta su web aquí abajo.",
   "aroundWorldPointGbRoute": "Ruta autorizada para animales: comprueba que tu barco, tren o vuelo lo sea.",
   "aroundWorldPointGbDocument": "Documento de viaje expedido por el veterinario: cuál, depende del país desde el que sales. También hace falta la declaración de que no vendes ni cedes al animal.",
   "aroundWorldPointGbBannedDogs": "Perro de una raza prohibida en Gran Bretaña: no puede entrar sin un certificado de exención ya válido.",

@@ -22,6 +22,7 @@ enum TravelPoint {
   puppies,
   manyAnimals,
   countryDecides,
+  gbScope,
   gbRoute,
   gbDocument,
   gbTapeworm,
@@ -85,6 +86,8 @@ TravelBriefing travelBriefing({
         if (fromEu) TravelPoint.puppies,
         TravelPoint.manyAnimals,
       ] else if (to == 'GB') ...[
+        // The country is the United Kingdom, the rules are Great Britain's.
+        TravelPoint.gbScope,
         TravelPoint.chip,
         TravelPoint.rabies,
         TravelPoint.gbDocument,
@@ -92,6 +95,8 @@ TravelBriefing travelBriefing({
         if (from != 'IE') TravelPoint.gbRoute,
         if (dog && !data.gbTapewormExempt.contains(from)) TravelPoint.gbTapeworm,
         if (dog) TravelPoint.gbBannedDogs,
+        // From outside the Union it can also ask for a test done months before.
+        if (!fromEu) TravelPoint.countryDecides,
         TravelPoint.manyAnimals,
       ] else
         TravelPoint.countryDecides,

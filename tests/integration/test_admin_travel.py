@@ -48,6 +48,6 @@ def test_an_admin_sees_what_each_country_has(
     assert countries["FR"]["pages"][0]["checked_on"] == "2026-12-28"
     assert countries["FR"]["laws"]["files"] > 0
     # The pages nobody has opened yet are here, and only here.
-    assert countries["CH"]["pages"][0]["checked_on"] is None
+    assert countries["TR"]["pages"][0]["checked_on"] is None
     # The drafts are counted: the portal shows what is still to approve.
     assert countries["EU"]["cards_draft"] + countries["EU"]["cards_approved"] == 3
