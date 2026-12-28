@@ -342,13 +342,48 @@ class _PetDataPageState extends State<PetDataPage> {
     ];
   }
 
+  // Keep the unique identifier out of the default profile overview. The owner
+  // can still inspect and select the complete stored number on demand.
+  Future<void> _showMicrochip(String chip) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(dialogContext.l10n.petsFormMicrochipLabel),
+        content: SelectableText(
+          formatMicrochip(chip),
+          key: const ValueKey('pet-data-microchip-full'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(dialogContext.l10n.commonClose),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _maskedMicrochip(String chip) {
+    final normalized = normalizeMicrochip(chip);
+    return normalized.length > 4
+        ? '•••• ${normalized.substring(normalized.length - 4)}'
+        : '••••';
+  }
+
   List<Widget> _documentRows(BuildContext context, PetProfile pet) {
     final t = context.l10n;
     final chip = (pet.microchipNumber ?? '').trim();
     return [
       if (speciesHasMicrochip(pet.species, breed: pet.breed))
         chip.isNotEmpty
-            ? PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: formatMicrochip(chip))
+            ? PetInfoRow(
+                key: const ValueKey('pet-data-microchip'),
+                flat: true,
+                label: t.petsFormMicrochipLabel,
+                value: _maskedMicrochip(chip),
+                onTap: () => _showMicrochip(chip),
+              )
             // No "mandatory, add it" nudge for a pet that passed away.
             : pet.isMemorial
             ? PetInfoRow(flat: true, label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided)

@@ -7,6 +7,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
 import '../../../account/presentation/widgets/account_page_scaffold.dart';
 import '../../data/age_store.dart';
 import '../../domain/age_status.dart';
@@ -109,12 +110,11 @@ class _MarketplaceAgeGateState extends State<MarketplaceAgeGate> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: AppSpacing.xxl),
-                  Center(child: ExcludeSemantics(child: Container(
-                    width: 96, height: 96,
-                    decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(32)),
-                    child: Icon(Icons.lock_outline_rounded, color: AppColors.primary, size: 48),
-                  ))),
+                  const SizedBox(height: AppSpacing.lg),
+                  const Center(child: QuokkaHeadRound(
+                    key: ValueKey('marketplace-age-brand'),
+                    size: 96,
+                  )),
                   const SizedBox(height: AppSpacing.lg),
                   Semantics(
                     header: true,

@@ -87,12 +87,22 @@ void main() {
       'Leggermente sovrappeso',
       'Attivo',
       'Nero e focato',
-      '380 2600 0012 3456',
+      '•••• 3456',
       'Sì',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     expect(find.text('Mancante'), findsNothing);
+    expect(find.text('380 2600 0012 3456'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('pet-data-microchip')));
+    await tester.pumpAndSettle();
+    final full = find.byKey(const ValueKey('pet-data-microchip-full'));
+    expect(tester.widget<SelectableText>(full).data, '380 2600 0012 3456');
+    await tester.tap(find.text('Chiudi'));
+    await tester.pumpAndSettle();
+    expect(full, findsNothing);
+    expect(find.text('380 2600 0012 3456'), findsNothing);
+    expect(find.text('•••• 3456'), findsOneWidget);
   });
 
   testWidgets('Dati animale shows the corporatura of the latest weighing over the profile one',

@@ -42,12 +42,14 @@ class PetInfoRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.flat = false,
+    this.onTap,
     super.key,
-  });
+  }) : assert(onTap == null || flat);
 
   final String label;
   final String value;
   final bool flat;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +68,24 @@ class PetInfoRow extends StatelessWidget {
     // Large text: one under the other, the words stay whole.
     final stacked = MediaQuery.textScalerOf(context).scale(14) > 20;
     if (flat) {
-      return Container(
-      constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-      child: stacked ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [labelText, valueText]) : Row(children: [Expanded(child: labelText), const SizedBox(width: 12), Expanded(child: valueText)]),
+      final values = stacked
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [labelText, valueText])
+          : Row(children: [Expanded(child: labelText), const SizedBox(width: 12), Expanded(child: valueText)]);
+      final row = Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
+        child: onTap == null
+            ? values
+            : Row(children: [
+                Expanded(child: values),
+                const SizedBox(width: AppSpacing.xs),
+                Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.secondaryStrong),
+              ]),
       );
+      return onTap == null
+          ? row
+          : Semantics(button: true, child: InkWell(onTap: onTap, child: row));
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),

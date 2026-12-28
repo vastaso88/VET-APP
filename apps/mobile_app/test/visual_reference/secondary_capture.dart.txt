@@ -1115,6 +1115,12 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
+      if (id == 'data') { // roberto-only
+        expect(find.text('•••• 4182'),findsOneWidget); // roberto-only
+        expect(find.text('380 2600 0000 4182'),findsNothing); // roberto-only
+        final chip=find.byKey(const ValueKey('pet-data-microchip')); // roberto-only
+        expect(tester.getSize(chip).height,greaterThanOrEqualTo(48)); // roberto-only
+      } // roberto-only
       if (id == 'editpet') { // roberto-only
         final photo=find.byKey(const ValueKey('pet-form-photo')); // roberto-only
         final portrait=find.byKey(const ValueKey('pet-form-portrait')); // roberto-only
@@ -2187,6 +2193,15 @@ void main(){
           await _tap(tester,cancel); // roberto-only
           expect(find.byType(PetDataPage),findsOneWidget); // roberto-only
           expect(PetDemoStore.instance.byId(milo.id)?.identityColor,milo.identityColor); // roberto-only
+          final microchip=find.byKey(const ValueKey('pet-data-microchip')); // roberto-only
+          await tester.scrollUntilVisible(microchip.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(find.text('•••• 4182'),findsOneWidget); // roberto-only
+          expect(find.text('380 2600 0000 4182'),findsNothing); // roberto-only
+          await _tap(tester,microchip); // roberto-only
+          final full=find.byKey(const ValueKey('pet-data-microchip-full')); // roberto-only
+          expect(tester.widget<SelectableText>(full).data,'380 2600 0000 4182'); // roberto-only
+          await _tap(tester,find.widgetWithText(TextButton,appL10n.commonClose)); // roberto-only
+          expect(full,findsNothing); // roberto-only
           final weight=find.byKey(const ValueKey('pet-data-weight')); // roberto-only
           final weightText=find.descendant(of:weight,matching:find.text('4,6 kg')); // roberto-only
           expect(weightText,findsOneWidget); // roberto-only
@@ -2610,6 +2625,7 @@ void main(){
         } // roberto-only
         if(id=='marketage') { // roberto-only
           expect(find.text(appL10n.ageMarketplaceTitle),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('marketplace-age-brand')),findsOneWidget); // roberto-only
           expect(find.byType(MarketplacePage),findsNothing); // roberto-only
           final back=find.widgetWithText(FilledButton,appL10n.commonBack); // roberto-only
           await tester.ensureVisible(back); // roberto-only
