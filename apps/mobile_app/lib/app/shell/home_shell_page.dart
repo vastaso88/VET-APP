@@ -35,6 +35,7 @@ import '../../features/account/application/account_session_guard.dart';
 import '../../features/account_consents/application/consent_gate.dart';
 import '../router/app_router.dart';
 import '../launch/route_restoration.dart';
+import '../../features/notifications/presentation/notice_mark.dart';
 import 'shell_bottom_bar.dart';
 
 class HomeShellPage extends StatefulWidget {
@@ -523,6 +524,10 @@ class _HomeShellPageState extends State<HomeShellPage> {
     });
   }
 
+  /// With how many things wait, as on the app's own icon.
+  static Widget _petsIcon(IconData icon) =>
+      NoticeMarked(count: (notices) => notices.ofPets, child: Icon(icon));
+
   List<NavigationRailDestination> get _destinations => [
         NavigationRailDestination(
           icon: const Icon(Icons.home_outlined),
@@ -530,8 +535,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: Text(context.l10n.shellTabHome),
         ),
         NavigationRailDestination(
-          icon: const Icon(Icons.pets_outlined),
-          selectedIcon: const Icon(Icons.pets_rounded),
+          icon: _petsIcon(Icons.pets_outlined),
+          selectedIcon: _petsIcon(Icons.pets_rounded),
           label: Text(context.l10n.shellTabPets),
         ),
         NavigationRailDestination(
@@ -553,8 +558,8 @@ class _HomeShellPageState extends State<HomeShellPage> {
           label: context.l10n.shellTabHome,
         ),
         NavigationDestination(
-          icon: const Icon(Icons.pets_outlined),
-          selectedIcon: const Icon(Icons.pets_rounded),
+          icon: _petsIcon(Icons.pets_outlined),
+          selectedIcon: _petsIcon(Icons.pets_rounded),
           label: context.l10n.shellTabPets,
         ),
         NavigationDestination(

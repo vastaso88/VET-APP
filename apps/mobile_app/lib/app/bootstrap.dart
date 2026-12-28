@@ -47,6 +47,7 @@ import '../features/travel_guide/data/travel_trips_store.dart';
 import '../shared/cache/owner_json_cache.dart';
 import '../shared/crash/crash_reporting.dart';
 import '../shared/config/app_runtime_config_loader.dart';
+import '../features/notifications/application/arrived_notices.dart';
 import 'launch/route_restoration.dart';
 import 'launch/restorable_pages.dart';
 
@@ -154,6 +155,7 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
           // (NotificationScheduler clears them when the account signs out).
           unawaited(ReminderPostponementStore.instance.clear());
           unawaited(ReminderAnswersStore.instance.clear());
+          ArrivedNotices.instance.clear();
           // Where one goes and with whom.
           unawaited(TravelTripsStore.instance.clear());
           unawaited(FestiveBackgroundsStore.instance.clear());
@@ -236,7 +238,11 @@ Future<void> bootstrap({Future<void> Function()? afterSupabaseReady}) async {
   PhoneSurfacesSync.instance.start();
   // Reminder, medicine and birthday notifications on the phone (no-op on web).
   unawaited(initNotificationTimeZone()
-      .then((_) => NotificationScheduler.instance.start()));
+      .then((_) {
+    NotificationScheduler.instance.start();
+    // The red marks that lead to what has arrived.
+    ArrivedNotices.instance.start(NotificationScheduler.instance);
+  }));
 }
 
 /// On a cold start the recovery link can arrive before the first frame, when

@@ -24,6 +24,7 @@ import 'pet_detail_page.dart';
 import 'pet_memories_page.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../widgets/species_figure.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 class PetsListPage extends StatefulWidget {
   const PetsListPage({super.key});
@@ -213,7 +214,11 @@ class _PetsListContent extends StatelessWidget {
               title: pet.name,
               subtitle: '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
               onTap: () => onOpenPet(pet),
-              trailing: PetRingAvatar(pet: pet, size: pets.length <= 3 ? 108 : 76),
+              trailing: NoticeMarked(
+                count: (notices) => notices.ofPet(pet.id),
+                offset: Offset(pets.length <= 3 ? -10 : -4, pets.length <= 3 ? 6 : 2),
+                child: PetRingAvatar(pet: pet, size: pets.length <= 3 ? 108 : 76),
+              ),
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -269,8 +274,8 @@ class _PetsListContent extends StatelessWidget {
   }
 }
 
-/// The entry to Ricordi at the very bottom of Animali: muted colours, no
-/// badge, the count in plain grey (doc 17 §2).
+/// The entry to Ricordi at the very bottom of Animali: muted colours, the count in
+/// plain grey (doc 17 §2); a small dot only while a memory of today is unopened.
 class MemoriesListRow extends StatelessWidget {
   const MemoriesListRow({super.key, required this.count, required this.onTap});
 
@@ -289,7 +294,13 @@ class MemoriesListRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
           child: Row(
             children: [
-              Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
+              NoticeMarked(
+                count: (notices) => [
+                  for (final pet in PetDemoStore.instance.memorialPets()) notices.ofPet(pet.id),
+                ].fold(0, (sum, count) => sum + count),
+                dot: true,
+                child: Icon(Icons.auto_awesome_outlined, size: 20, color: AppColors.mutedText),
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(

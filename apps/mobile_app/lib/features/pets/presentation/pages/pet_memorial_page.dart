@@ -31,6 +31,7 @@ import 'memorial_move_page.dart';
 import 'pet_data_page.dart';
 import 'pet_gallery_page.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../notifications/application/arrived_notices.dart';
 
 /// One pet in Ricordi (docs/product/17_ricordi_animali.md §6): its photo and
 /// dates, "moved by mistake? bring back", photos, favourite walks, the memory
@@ -74,6 +75,7 @@ class _PetMemorialPageState extends State<PetMemorialPage> {
   void initState() {
     super.initState();
     PetDemoStore.changes.addListener(_refreshPet);
+    unawaited(ArrivedNotices.instance.openedPet(widget.pet.id));
     if (widget.focus?.kind == 'walk') {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => unawaited(_openFocusedWalk()),

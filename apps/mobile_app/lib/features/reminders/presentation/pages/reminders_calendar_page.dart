@@ -39,6 +39,8 @@ import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../notifications/application/arrived_notices.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 /// The three kinds of the form, one filter each.
 enum _KindFilterOption {
@@ -752,13 +754,17 @@ class _MonthCalendarViewState extends State<_MonthCalendarView> {
   }
 
   Widget _monthCell(DateTime day, CalendarDay shown, DateTime month, DateTime today) =>
-      MonthDayCell(
-        day: day,
-        inMonth: day.month == month.month,
-        isToday: isSameDay(day, today),
-        isSelected: _selectedDay != null && isSameDay(day, _selectedDay!),
-        shown: shown,
-        onTap: () => _tapDay(day),
+      ListenableBuilder(
+        listenable: ArrivedNotices.instance,
+        builder: (context, _) => MonthDayCell(
+          day: day,
+          inMonth: day.month == month.month,
+          isToday: isSameDay(day, today),
+          isSelected: _selectedDay != null && isSameDay(day, _selectedDay!),
+          shown: shown,
+          waiting: ArrivedNotices.instance.onDay(day),
+          onTap: () => _tapDay(day),
+        ),
       );
 
   Widget _dayList(BuildContext context, DateTime day) {
@@ -837,7 +843,11 @@ class MonthDayCell extends StatelessWidget {
     required this.isSelected,
     required this.shown,
     required this.onTap,
+    this.waiting = 0,
   });
+
+  /// How many of its activities have arrived and wait: a red mark on the number.
+  final int waiting;
 
   final DateTime day;
   final bool inMonth;
@@ -868,7 +878,10 @@ class MonthDayCell extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: calendarDaySpoken(context.l10n, day, shown.markers),
+      label: [
+        calendarDaySpoken(context.l10n, day, shown.markers),
+        if (waiting > 0) context.l10n.noticesWaiting(waiting),
+      ].join('. '),
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
@@ -881,28 +894,32 @@ class MonthDayCell extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: _disc,
-                  height: _disc,
-                  padding: const EdgeInsets.all(4),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: disc,
-                    shape: BoxShape.circle,
-                    // Today stays told apart when it is the chosen day too.
-                    border: isToday && isSelected
-                        ? Border.all(color: AppColors.sun, width: 3)
-                        : null,
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${day.day}',
-                      maxLines: 1,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: foreground,
-                        fontWeight: disc == null ? FontWeight.w600 : FontWeight.w800,
-                        fontSize: 16,
+                NoticeMarked(
+                  count: (_) => waiting,
+                  offset: const Offset(11, -4),
+                  child: Container(
+                    width: _disc,
+                    height: _disc,
+                    padding: const EdgeInsets.all(4),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: disc,
+                      shape: BoxShape.circle,
+                      // Today stays told apart when it is the chosen day too.
+                      border: isToday && isSelected
+                          ? Border.all(color: AppColors.sun, width: 3)
+                          : null,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${day.day}',
+                        maxLines: 1,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: foreground,
+                          fontWeight: disc == null ? FontWeight.w600 : FontWeight.w800,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ),
@@ -981,12 +998,17 @@ class _ReminderTile extends StatelessWidget {
     // With a large text the title has the whole width under the face, and grows a
     // little less: beside it, long words were broken in two.
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
-    final face = pet != null
-        ? PetRingAvatar(pet: pet, size: size)
-        : SizedBox(
-            width: size * appScaleOf(context),
-            child: Icon(presentation.icon, color: AppColors.text, size: 26),
-          );
+    final face = NoticeMarked(
+      count: (notices) => done ? 0 : notices.about(reminder.id),
+      dot: true,
+      offset: const Offset(2, -1),
+      child: pet != null
+          ? PetRingAvatar(pet: pet, size: size)
+          : SizedBox(
+              width: size * appScaleOf(context),
+              child: Icon(presentation.icon, color: AppColors.text, size: 26),
+            ),
+    );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -13,6 +13,7 @@ import '../widgets/pets_scaffold.dart';
 import 'pet_memorial_page.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 /// Pets moved to Ricordi (docs/product/17_ricordi_animali.md §6). A row
 /// opens the pet's memorial page; deleting forever happens only there, with
@@ -104,7 +105,12 @@ class _MemoryRow extends StatelessWidget {
       child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              PetRingAvatar(pet: pet, size: 48),
+              NoticeMarked(
+                count: (notices) => notices.ofPet(pet.id),
+                dot: true,
+                offset: const Offset(1, -1),
+                child: PetRingAvatar(pet: pet, size: 48),
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

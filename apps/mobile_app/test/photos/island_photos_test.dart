@@ -40,6 +40,9 @@ import 'package:vet_app_mobile/features/pet_news/data/pet_news_repository.dart';
 import 'package:vet_app_mobile/features/pet_news/domain/pet_news_item.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/pages/news_feed_page.dart';
 import 'package:vet_app_mobile/features/pet_news/presentation/widgets/did_you_know_card.dart';
+import 'package:vet_app_mobile/features/notifications/application/arrived_notices.dart';
+import 'package:vet_app_mobile/features/notifications/data/local_notifications_gateway.dart';
+import 'package:vet_app_mobile/features/notifications/presentation/notice_mark.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_detail_page.dart';
@@ -410,12 +413,19 @@ class _Phone extends StatelessWidget {
                   (Icons.settings_outlined, Icons.settings_rounded, l10n.shellTabSettings),
                 ])
                   NavigationDestination(
-                      icon: Icon(icon), selectedIcon: Icon(selected), label: label),
+                    icon: _waiting(icon, on: label == l10n.shellTabPets),
+                    selectedIcon: _waiting(selected, on: label == l10n.shellTabPets),
+                    label: label,
+                  ),
               ],
             ),
     );
   }
 }
+
+/// As the shell does.
+Widget _waiting(IconData icon, {required bool on}) =>
+    NoticeMarked(count: (notices) => on ? notices.ofPets : 0, child: Icon(icon));
 
 typedef _Page = ({
   Widget Function(DateTime now) build,
@@ -728,6 +738,19 @@ void main() {
                   .add(AnsweredOccurrence(reminderId: id, dueAt: at, at: at, done: true));
             }
           });
+          // What has arrived today and waits, with a birthday and a dose in the shade.
+          final evening = DateTime.now();
+          ArrivedNotices.instance.debugShow(readNotices(
+            shown: const [
+              ShownNotice(id: 1, tag: 'pet:kiwi#course:q'),
+              ShownNotice(id: 2, tag: 'pet:dante#birthday'),
+            ],
+            reminders: _remindersOn(evening),
+            pets: [_luna, _dante, _kiwi],
+            postponedUntil: const {},
+            answers: const [],
+            now: DateTime(evening.year, evening.month, evening.day, 18, 45),
+          ).notices);
           final palette = dark ? AppPalette.dark : AppPalette.light;
           final scene = islandSceneFor(now, countryCode: country);
           AppColors.use(palette, scene: ScenePalette.of(scene, dark: dark));

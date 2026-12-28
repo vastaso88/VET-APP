@@ -3152,6 +3152,14 @@
       }
     }
   },
+  "noticesWaiting": "{count, plural, =1{1 avviso da vedere} other{{count} avvisi da vedere}}",
+  "@noticesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsBirthdayTitle": "Buon compleanno, {petName}!",
   "@notificationsBirthdayTitle": {
     "placeholders": {

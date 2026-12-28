@@ -17,6 +17,8 @@ import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/presentation/widgets/done_mark.dart';
 import '../../../reminders/presentation/widgets/kind_sign.dart';
 import '../../application/home_today.dart';
+import '../../../notifications/application/arrived_notices.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 /// Today, in one block: on the accent the next thing to do, with a big «Fatto»
 /// that asks "Fatto?" exactly as the reminders list does; under it the rest of
@@ -72,6 +74,7 @@ class HomeTodayBlock extends StatelessWidget {
           late: late,
           done: done,
           // One that comes again today is among the done and among those to do.
+          waiting: done ? null : (notices) => notices.about(reminder.id),
           tapKey: ValueKey('home-today-${done ? 'done-' : ''}${reminder.id}'),
           onTap: onOpenReminder == null ? null : () => onOpenReminder!(reminder),
           onDone: done ? null : () => onDone(reminder),
@@ -241,7 +244,12 @@ class _NextHead extends StatelessWidget {
         height: _Head.faceSide,
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
-        child: FittedBox(child: PetRingAvatar(pet: pet, size: _Head.faceSide - 10)),
+        child: NoticeMarked(
+          count: (notices) => notices.about(reminder.id),
+          dot: true,
+          offset: const Offset(-6, 3),
+          child: FittedBox(child: PetRingAvatar(pet: pet, size: _Head.faceSide - 10)),
+        ),
       ),
       children: [
         Padding(
@@ -401,6 +409,7 @@ class _Row extends StatelessWidget {
     this.late = false,
     this.done = false,
     this.birthday = false,
+    this.waiting,
     this.tapKey,
     this.onTap,
     this.onDone,
@@ -420,6 +429,9 @@ class _Row extends StatelessWidget {
   final bool late;
   final bool done;
   final bool birthday;
+
+  /// Whether it has arrived and waits: see [NoticeMarked].
+  final int Function(ArrivedNotices notices)? waiting;
   final Key? tapKey;
 
   /// Opens the activity; null for a birthday, which has no page.
@@ -436,11 +448,16 @@ class _Row extends StatelessWidget {
     final face = pet;
     final words = Row(
       children: [
-        SizedBox.square(
-          dimension: 40,
-          child: face == null
-              ? Icon(Icons.pets_rounded, color: AppColors.secondaryText)
-              : FittedBox(child: PetRingAvatar(pet: face, size: 40)),
+        NoticeMarked(
+          count: waiting ?? (_) => 0,
+          dot: true,
+          offset: const Offset(2, -1),
+          child: SizedBox.square(
+            dimension: 40,
+            child: face == null
+                ? Icon(Icons.pets_rounded, color: AppColors.secondaryText)
+                : FittedBox(child: PetRingAvatar(pet: face, size: 40)),
+          ),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(

@@ -33,12 +33,45 @@ abstract class LocalNotificationsGateway {
   /// (moved to Ricordi: no vaccine or dose left on the screen).
   Future<void> cancelShownForPet(String petId);
 
+  /// The app's notices about an animal now in the notification shade: they are the
+  /// number on the app's icon.
+  Future<List<ShownNotice>> shown();
+
+  Future<void> cancelShown(ShownNotice notice);
+
   Future<void> schedule(int id, PlannedNotification notification);
 }
 
-/// Android tag of a notification about a pet, see
-/// [LocalNotificationsGateway.cancelShownForPet].
-String notificationPetTag(String petId) => 'pet:$petId';
+/// A notification in the shade, as its tag tells it (see [notificationTag]).
+@immutable
+class ShownNotice {
+  const ShownNotice({required this.id, required this.tag});
+
+  final int id;
+  final String tag;
+
+  /// Null when it is not about an animal of the app.
+  String? get petId {
+    if (!tag.startsWith(_petTagPrefix)) return null;
+    final end = tag.indexOf('#');
+    return tag.substring(_petTagPrefix.length, end == -1 ? null : end);
+  }
+
+  /// [PlannedNotification.subject]; null on one put there by build 59 or older.
+  String? get subject {
+    final start = tag.indexOf('#');
+    return start == -1 ? null : tag.substring(start + 1);
+  }
+}
+
+const _petTagPrefix = 'pet:';
+
+/// Android tag of a notification: the animal and what it is about.
+String? notificationTag(PlannedNotification notification) {
+  final petId = notification.petId, subject = notification.subject;
+  if (petId == null && subject == null) return null;
+  return '$_petTagPrefix${petId ?? ''}${subject == null ? '' : '#$subject'}';
+}
 
 /// Web (and any platform without local notifications): nothing to schedule.
 class NoopNotificationsGateway implements LocalNotificationsGateway {
@@ -55,6 +88,12 @@ class NoopNotificationsGateway implements LocalNotificationsGateway {
 
   @override
   Future<void> cancelShownForPet(String petId) async {}
+
+  @override
+  Future<List<ShownNotice>> shown() async => const [];
+
+  @override
+  Future<void> cancelShown(ShownNotice notice) async {}
 
   @override
   Future<void> schedule(int id, PlannedNotification notification) async {}
@@ -164,15 +203,24 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
 
   @override
   Future<void> cancelShownForPet(String petId) async {
-    await _ensureInitialized();
-    final tag = notificationPetTag(petId);
-    for (final shown in await _plugin.getActiveNotifications()) {
-      final id = shown.id;
-      if (id != null && shown.tag == tag) {
-        await _plugin.cancel(id: id, tag: tag);
-      }
+    for (final notice in await shown()) {
+      if (notice.petId == petId) await cancelShown(notice);
     }
   }
+
+  @override
+  Future<List<ShownNotice>> shown() async {
+    await _ensureInitialized();
+    return [
+      for (final active in await _plugin.getActiveNotifications())
+        if ((active.id, active.tag) case (final id?, final tag?))
+          if (tag.startsWith(_petTagPrefix)) ShownNotice(id: id, tag: tag),
+    ];
+  }
+
+  @override
+  Future<void> cancelShown(ShownNotice notice) =>
+      _plugin.cancel(id: notice.id, tag: notice.tag);
 
   @override
   Future<void> schedule(int id, PlannedNotification notification) async {
@@ -197,7 +245,6 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
     final channel = _channels[notification.category]!;
     // A memory is a quiet thought, not an alert: no pop-up over the screen.
     final gentle = notification.category == NotificationCategory.memories;
-    final petId = notification.petId;
     final l10n = appL10n;
     Future<void> put({required bool pictures}) => _plugin.zonedSchedule(
       id: id,
@@ -213,7 +260,7 @@ class FlutterLocalNotificationsGateway implements LocalNotificationsGateway {
           channelDescription: channel.description,
           importance: gentle ? Importance.defaultImportance : Importance.high,
           priority: gentle ? Priority.defaultPriority : Priority.high,
-          tag: petId == null ? null : notificationPetTag(petId),
+          tag: notificationTag(notification),
           color: AppColors.brandDeep,
           largeIcon: pictures
               ? DrawableResourceAndroidBitmap(facePictureOf(notification.figure))

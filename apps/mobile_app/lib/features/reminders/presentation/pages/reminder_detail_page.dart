@@ -23,6 +23,7 @@ import 'reminder_create_edit_pages.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
+import '../../../notifications/application/arrived_notices.dart';
 
 class ReminderDetailPage extends StatefulWidget {
   const ReminderDetailPage({super.key, this.reminder});
@@ -36,6 +37,14 @@ class ReminderDetailPage extends StatefulWidget {
 class _ReminderDetailPageState extends State<ReminderDetailPage> {
   final _repository = RemindersRepository();
   late ReminderEntry? _reminder = widget.reminder;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.reminder case final reminder?) {
+      unawaited(ArrivedNotices.instance.openedReminder(reminder.id));
+    }
+  }
 
   Future<void> _openEdit() async {
     final updated = await Navigator.of(context).push<ReminderEntry>(

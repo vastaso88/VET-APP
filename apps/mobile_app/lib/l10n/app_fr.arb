@@ -3117,6 +3117,14 @@
       }
     }
   },
+  "noticesWaiting": "{count, plural, =1{1 avis à voir} other{{count} avis à voir}}",
+  "@noticesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsBirthdayTitle": "Joyeux anniversaire, {petName} !",
   "@notificationsBirthdayTitle": {
     "placeholders": {

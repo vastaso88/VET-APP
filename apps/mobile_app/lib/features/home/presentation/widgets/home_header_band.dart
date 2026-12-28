@@ -14,6 +14,9 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../notifications/application/arrived_notices.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 class _SunClip extends CustomClipper<Path> {
   const _SunClip(this.sun);
@@ -279,7 +282,13 @@ class HomeHeaderBand extends StatelessWidget {
             width: dateWidth,
             top: _dayTop + up,
             height: _dayBottom - _dayTop,
-            child: Opacity(opacity: day, child: _date(context, ink)),
+            child: Opacity(
+              opacity: day,
+              child: ListenableBuilder(
+                listenable: ArrivedNotices.instance,
+                builder: (context, _) => _date(context, ink),
+              ),
+            ),
           ),
       ],
     );
@@ -295,7 +304,13 @@ class HomeHeaderBand extends StatelessWidget {
       );
 
   Widget _date(BuildContext context, Color ink) {
-    final spoken = [formatAppWeekdayDayMonth(now), if (todayLine != null) todayLine!].join('. ');
+    // The calendar behind the date is where what has arrived is.
+    final waiting = ArrivedNotices.instance.ofActivities;
+    final spoken = [
+      formatAppWeekdayDayMonth(now),
+      if (todayLine != null) todayLine!,
+      if (waiting > 0) context.l10n.noticesWaiting(waiting),
+    ].join('. ');
     String part(DateFormat Function(String) format) => format(appIntlLocale).format(now);
     final month = part(DateFormat.yMMMM);
     // The numbers are already as large as they can be: only the words around
@@ -326,14 +341,18 @@ class HomeHeaderBand extends StatelessWidget {
                 part(DateFormat.EEEE).toUpperCase(),
                 AppTextStyles.label.copyWith(fontSize: 14 * grow, letterSpacing: 2.4),
               ),
-              line(
-                '${now.day}',
-                AppTextStyles.display.copyWith(
-                  fontFamily: AppTextStyles.sans,
-                  fontSize: 90,
-                  height: 0.86,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -3,
+              NoticeMarked(
+                count: (notices) => notices.ofActivities,
+                offset: const Offset(20, -2),
+                child: line(
+                  '${now.day}',
+                  AppTextStyles.display.copyWith(
+                    fontFamily: AppTextStyles.sans,
+                    fontSize: 90,
+                    height: 0.86,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -3,
+                  ),
                 ),
               ),
               line(

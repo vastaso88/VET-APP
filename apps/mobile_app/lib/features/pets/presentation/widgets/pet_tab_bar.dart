@@ -6,15 +6,20 @@ import 'package:flutter/semantics.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../notifications/application/arrived_notices.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 /// The tabs of the animal's page: all of them always in view across the full
 /// width, every title whole and at the same size. One row when the titles fit,
 /// otherwise the same tabs on two (four: 2 + 2; a dog's five: 3 + 2).
 class PetTabBar extends StatelessWidget {
-  const PetTabBar({super.key, required this.controller, required this.labels});
+  const PetTabBar({super.key, required this.controller, required this.labels, this.waiting});
 
   final TabController controller;
   final List<String> labels;
+
+  /// How many things wait for the owner on the first tab: a red dot by its title.
+  final int Function(ArrivedNotices notices)? waiting;
 
   /// As few rows as the titles need, as even as possible. [widths] are what
   /// each title takes; the result holds the index of the tabs of each row.
@@ -129,7 +134,16 @@ class PetTabBar extends StatelessWidget {
                   color: selected ? AppColors.primary : AppColors.mutedText,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                 ),
-                child: PetTabLabel(labels[index]),
+                child: index == 0 && waiting != null
+                    ? Center(
+                        child: NoticeMarked(
+                          count: waiting!,
+                          dot: true,
+                          offset: const Offset(11, 5),
+                          child: PetTabLabel(labels[index]),
+                        ),
+                      )
+                    : PetTabLabel(labels[index]),
               ),
             ),
           ),

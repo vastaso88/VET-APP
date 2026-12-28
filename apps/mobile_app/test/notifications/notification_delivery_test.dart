@@ -104,6 +104,12 @@ class _FakeGateway implements LocalNotificationsGateway {
   final List<String> shownCancelledForPets = [];
 
   @override
+  Future<List<ShownNotice>> shown() async => const [];
+
+  @override
+  Future<void> cancelShown(ShownNotice notice) async {}
+
+  @override
   Future<void> cancelShownForPet(String petId) async => shownCancelledForPets.add(petId);
 
   @override
@@ -179,8 +185,8 @@ void main() {
     test('a tap on a button is passed on and takes the notification away', () async {
       final plugin = _FakePlugin()
         ..shown = [
-          const ActiveNotification(id: 7, tag: 'pet:pet-1'),
-          const ActiveNotification(id: 8, tag: 'pet:pet-1'),
+          const ActiveNotification(id: 7, tag: 'pet:pet-1#reminder:r1'),
+          const ActiveNotification(id: 8, tag: 'pet:pet-1#reminder:r1'),
         ];
       final gateway = FlutterLocalNotificationsGateway(plugin: plugin);
       await gateway.ensureInitialized();
@@ -193,7 +199,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(NotificationTaps.instance.takePostpone(), 'r1');
       expect(NotificationTaps.instance.take(), isNull);
-      expect(plugin.cancelled, [(7, 'pet:pet-1')]);
+      expect(plugin.cancelled, [(7, 'pet:pet-1#reminder:r1')]);
     });
   });
 

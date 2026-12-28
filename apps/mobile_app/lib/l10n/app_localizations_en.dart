@@ -5047,6 +5047,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String noticesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notices to look at',
+      one: '1 notice to look at',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String notificationsBirthdayTitle(String petName) {
     return 'Happy birthday, $petName!';
   }

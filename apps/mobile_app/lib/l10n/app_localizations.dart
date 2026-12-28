@@ -8445,6 +8445,12 @@ abstract class AppLocalizations {
   /// **'{title} · dose delle {time}'**
   String notificationsMedicineDoseBody(String title, String time);
 
+  /// No description provided for @noticesWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 avviso da vedere} other{{count} avvisi da vedere}}'**
+  String noticesWaiting(int count);
+
   /// No description provided for @notificationsBirthdayTitle.
   ///
   /// In it, this message translates to:

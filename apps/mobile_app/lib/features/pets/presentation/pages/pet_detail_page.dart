@@ -58,6 +58,8 @@ import 'pet_gallery_page.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/content_width.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../notifications/application/arrived_notices.dart';
+import '../../../notifications/presentation/notice_mark.dart';
 
 class PetDetailPage extends StatefulWidget {
   const PetDetailPage({
@@ -93,6 +95,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
     super.initState();
     _pet = widget.pet ?? PetDemoStore.instance.list().firstOrNull;
     PetDemoStore.changes.addListener(_refresh);
+    if (_pet case final pet?) unawaited(ArrivedNotices.instance.openedPet(pet.id));
   }
 
   @override
@@ -370,7 +373,11 @@ class _PetDetailContentState extends State<_PetDetailContent>
     final tab = _framed(KeyedSubtree(key: ValueKey(_tab), child: tabs[_tab]()));
     final bar = ColoredBox(
       color: AppColors.background,
-      child: _framed(PetTabBar(controller: _tabController, labels: labels)),
+      child: _framed(PetTabBar(
+        controller: _tabController,
+        labels: labels,
+        waiting: (notices) => notices.ofPet(widget.pet.id),
+      )),
     );
     // One scroll for the whole page: the header folds into its bar, the tabs stop
     // under it, the rest goes up.
@@ -703,10 +710,12 @@ class _RemindersTabState extends State<_RemindersTab> {
                 }
 
                 // Only the open ones, by the same rule as the reminders list
-                // and the calendars (isOpenReminder).
+                // and the calendars (isOpenReminder), the earliest first: what waits for
+                // the owner must not be at the bottom.
                 final reminders = openReminders(snapshot.data ?? const <ReminderEntry>[])
                     .where((reminder) => reminderIsOfPet(reminder, widget.pet))
-                    .toList(growable: false);
+                    .toList()
+                  ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
 
                 if (reminders.isEmpty) {
                   return _PetEmptyTab(
@@ -753,7 +762,12 @@ class _ReminderRow extends StatelessWidget {
         petColor: reminderColor(reminder, PetDemoStore.instance.list(includeMemorial: true)),
       ),
       onTap: onTap,
-      leading: _RowIcon(icon: presentation.icon),
+      leading: NoticeMarked(
+        count: (notices) => notices.about(reminder.id),
+        dot: true,
+        offset: const Offset(4, -4),
+        child: _RowIcon(icon: presentation.icon),
+      ),
       title: reminder.title,
       subtitle: presentation.listKindLabel ?? '',
       trailingText: presentation.dateLabel,

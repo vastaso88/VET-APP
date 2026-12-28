@@ -3117,6 +3117,14 @@
       }
     }
   },
+  "noticesWaiting": "{count, plural, =1{1 notice to look at} other{{count} notices to look at}}",
+  "@noticesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsBirthdayTitle": "Happy birthday, {petName}!",
   "@notificationsBirthdayTitle": {
     "placeholders": {

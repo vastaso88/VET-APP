@@ -3117,6 +3117,14 @@
       }
     }
   },
+  "noticesWaiting": "{count, plural, =1{1 Hinweis offen} other{{count} Hinweise offen}}",
+  "@noticesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "notificationsBirthdayTitle": "Alles Gute zum Geburtstag, {petName}!",
   "@notificationsBirthdayTitle": {
     "placeholders": {

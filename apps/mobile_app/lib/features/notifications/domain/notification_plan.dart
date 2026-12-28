@@ -63,6 +63,7 @@ class PlannedNotification {
     required this.body,
     required this.category,
     this.payload,
+    this.about,
     this.petId,
     this.figure = AnimalFigure.paw,
   });
@@ -92,6 +93,7 @@ class PlannedNotification {
         body: body,
         category: category,
         payload: payload,
+        about: about,
         petId: petId,
         figure: figure,
       );
@@ -100,6 +102,13 @@ class PlannedNotification {
   /// arrives when a reminder is due, or at the moment it was postponed to (it
   /// asks "Fatto?"), nothing otherwise.
   final String? payload;
+
+  /// What it is about when a tap only opens the app ([payload] is null).
+  final String? about;
+
+  /// Written in its tag, so that the app knows what each notification in the shade
+  /// is about (Android does not give the payload back).
+  String? get subject => payload ?? about;
 
   @override
   String toString() => '$at · $title · $body';
@@ -112,6 +121,12 @@ const kReminderPayloadPrefix = 'reminder:';
 /// the course's page, where its days are, and not "Fatto?" (which, for a course
 /// under way, is about today only).
 const kCoursePayloadPrefix = 'course:';
+
+/// Start of [PlannedNotification.about] on the one of the evening before.
+const kTomorrowSubjectPrefix = 'tomorrow:';
+
+/// [PlannedNotification.about] of a birthday and of its heads-up.
+const kBirthdaySubject = 'birthday';
 
 /// The id each notification of [plan] is given on the phone: the same for the
 /// same notification at every re-plan, different between notifications. Android
@@ -334,6 +349,7 @@ Iterable<PlannedNotification> _eventNotifications(
           ? reminder.petName
           : l10n.notificationsReminderTomorrowBody(reminder.petName, time),
       category: NotificationCategory.reminders,
+      about: '$kTomorrowSubjectPrefix${reminder.id}',
       petId: petId,
     );
   }
@@ -411,6 +427,7 @@ Iterable<PlannedNotification> _birthdayNotifications(PetProfile pet, DateTime no
       title: l10n.notificationsBirthdayTitle(pet.name),
       body: l10n.notificationsBirthdayBody(years),
       category: NotificationCategory.birthdays,
+      about: kBirthdaySubject,
       petId: pet.id,
     );
   }
@@ -423,6 +440,7 @@ Iterable<PlannedNotification> _birthdayNotifications(PetProfile pet, DateTime no
     title: l10n.notificationsBirthdayUpcomingTitle,
     body: l10n.notificationsBirthdayUpcomingBody(pet.name),
     category: NotificationCategory.birthdays,
+    about: kBirthdaySubject,
     petId: pet.id,
   );
 }

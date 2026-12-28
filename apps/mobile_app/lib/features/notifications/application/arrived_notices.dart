@@ -1,0 +1,261 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import '../../../shared/auth/current_user.dart';
+import '../../../shared/date/calendar_days.dart';
+import '../../pets/data/pet_demo_store.dart';
+import '../../pets/domain/pet_models.dart';
+import '../../reminders/data/reminder_answers_store.dart';
+import '../../reminders/data/reminder_postponement_store.dart';
+import '../../reminders/data/reminders_repository.dart';
+import '../../reminders/domain/clock_time.dart';
+import '../../reminders/domain/reminder_calendar.dart';
+import '../../reminders/domain/reminder_completion.dart';
+import '../data/local_notifications_gateway.dart';
+import '../domain/notification_plan.dart';
+import '../domain/notification_time_zone.dart';
+import 'notification_scheduler.dart';
+
+/// Something that arrived and waits for the owner: a red mark leads to it.
+@immutable
+class ArrivedNotice {
+  const ArrivedNotice({this.petId, this.reminderId, this.day});
+
+  /// The animal it is about; null when it is not known on this phone.
+  final String? petId;
+
+  /// The activity it is about; null for a birthday, a memory, or a notification put in
+  /// the shade by an older version, which does not say.
+  final String? reminderId;
+
+  /// The day of the calendar the activity is under.
+  final DateTime? day;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ArrivedNotice &&
+      other.petId == petId &&
+      other.reminderId == reminderId &&
+      other.day == day;
+
+  @override
+  int get hashCode => Object.hash(petId, reminderId, day);
+}
+
+/// What the number on the app's icon is about (owner, 28 Dec: «quando apro l'app non ho
+/// nulla che mi guidi a quale sia la notifica segnalata»): the notifications in the shade
+/// and the activities whose time has come, each until it is dealt with.
+///
+/// * an activity: until it is answered, postponed or deleted;
+/// * a dose of a course, «Domani: …»: until the activity is opened or answered;
+/// * a birthday, a memory: until the animal's page is opened.
+///
+/// What is dealt with leaves the shade too, and with it the number: Android removes only
+/// what is tapped there. Nothing is stored: the shade itself is the memory.
+class ArrivedNotices extends ChangeNotifier {
+  ArrivedNotices._();
+
+  static final ArrivedNotices instance = ArrivedNotices._();
+
+  LocalNotificationsGateway _gateway = const NoopNotificationsGateway();
+  Set<ArrivedNotice> _notices = const {};
+  ValueListenable<List<DateTime>>? _arrivals;
+  Timer? _nextArrival;
+  Timer? _debounce;
+
+  /// Each sign-out: an answer asked for before it is thrown away.
+  int _session = 0;
+
+  Set<ArrivedNotice> get notices => _notices;
+
+  int ofPet(String petId) => _notices.where((notice) => notice.petId == petId).length;
+
+  /// Those the page of an animal leads to.
+  int get ofPets => _notices.where((notice) => notice.petId != null).length;
+
+  /// Those the calendar leads to.
+  int get ofActivities => _notices.where((notice) => notice.reminderId != null).length;
+
+  int about(String reminderId) =>
+      _notices.where((notice) => notice.reminderId == reminderId).length;
+
+  int onDay(DateTime day) => _notices
+      .where((notice) => notice.day != null && isSameDay(notice.day!, day))
+      .length;
+
+  void start(NotificationScheduler scheduler) {
+    if (_arrivals != null) return;
+    _gateway = scheduler.gateway;
+    Listenable.merge([
+      RemindersRepository.changes,
+      ReminderPostponementStore.instance,
+      ReminderAnswersStore.instance,
+      PetDemoStore.changes,
+    ]).addListener(_refreshSoon);
+    _arrivals = scheduler.arrivals..addListener(_waitForNext);
+    AppLifecycleListener(onResume: _refreshSoon);
+    _refreshSoon();
+  }
+
+  /// One «Fatto» ticks more than one of the stores.
+  void _refreshSoon() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 60), () => unawaited(refresh()));
+  }
+
+  /// With the app open too, the mark comes when the notification does.
+  void _waitForNext() {
+    _nextArrival?.cancel();
+    final now = notificationNow();
+    final next = _arrivals!.value.where((at) => at.isAfter(now)).firstOrNull;
+    if (next == null) return;
+    _nextArrival = Timer(next.difference(now) + const Duration(seconds: 3), () {
+      _waitForNext();
+      unawaited(refresh());
+    });
+  }
+
+  Future<void> refresh() async {
+    final session = _session;
+    if (CurrentUser.get() == null) return;
+    try {
+      final reminders = await RemindersRepository().loadActiveReminders();
+      await PetDemoStore.instance.ensureHydrated();
+      await ReminderAnswersStore.instance.ensureLoaded();
+      final read = readNotices(
+        shown: await _gateway.shown(),
+        reminders: reminders,
+        pets: PetDemoStore.instance.list(includeMemorial: true),
+        postponedUntil: await ReminderPostponementStore.instance.forReminders(reminders),
+        answers: ReminderAnswersStore.instance.answers,
+        now: notificationNow(),
+      );
+      if (session != _session) return;
+      _set(read.notices);
+      for (final notice in read.dealtWith) {
+        await _gateway.cancelShown(notice);
+      }
+    } catch (_) {
+      // The activities could not be read, or the phone does not answer: what was
+      // known stays, and nothing leaves the shade.
+    }
+  }
+
+  /// The page of the activity is open.
+  Future<void> openedReminder(String id) => _opened((notice) => switch (notice.subject) {
+        final subject? =>
+          subject == '$kCoursePayloadPrefix$id' || subject == '$kTomorrowSubjectPrefix$id',
+        null => false,
+      });
+
+  /// The page of the animal is open, or that of its memories.
+  Future<void> openedPet(String petId) => _opened((notice) =>
+      notice.petId == petId &&
+      switch (notice.subject) {
+        null || kBirthdaySubject => true,
+        final subject => subject.startsWith(kMemoryPayloadPrefix),
+      });
+
+  Future<void> _opened(bool Function(ShownNotice notice) seen) async {
+    if (_arrivals == null) return;
+    try {
+      for (final notice in await _gateway.shown()) {
+        if (seen(notice)) await _gateway.cancelShown(notice);
+      }
+    } catch (_) {
+      // It stays until it is swiped away.
+    }
+    await refresh();
+  }
+
+  void _set(Set<ArrivedNotice> notices) {
+    if (setEquals(notices, _notices)) return;
+    _notices = notices;
+    notifyListeners();
+  }
+
+  /// Sign-out: the shade is emptied by [NotificationScheduler.clearAll].
+  void clear() {
+    _session++;
+    _debounce?.cancel();
+    _nextArrival?.cancel();
+    _set(const {});
+  }
+
+  @visibleForTesting
+  void debugShow(Set<ArrivedNotice> notices) => _set(notices);
+
+  @visibleForTesting
+  set debugGateway(LocalNotificationsGateway gateway) => _gateway = gateway;
+}
+
+/// What waits for the owner, and what of the [shown] has been dealt with already.
+/// [reminders] are those of the animals not in Ricordi, done ones included.
+({Set<ArrivedNotice> notices, List<ShownNotice> dealtWith}) readNotices({
+  required List<ShownNotice> shown,
+  required List<ReminderEntry> reminders,
+  required List<PetProfile> pets,
+  required Map<String, DateTime> postponedUntil,
+  required List<AnsweredOccurrence> answers,
+  required DateTime now,
+}) {
+  final today = dayOnly(now), tomorrow = addCalendarDays(today, 1);
+  final open = {for (final reminder in openReminders(reminders)) reminder.id: reminder};
+  bool waits(ReminderEntry reminder) =>
+      isAwaitingConfirmation(reminder, now) &&
+      !(postponedUntil[reminder.id]?.isAfter(now) ?? false);
+  ArrivedNotice about(ReminderEntry reminder, DateTime day) => ArrivedNotice(
+        petId: petOfReminder(pets, reminder)?.id,
+        reminderId: reminder.id,
+        day: day,
+      );
+
+  /// The doses of today whose time has come were all answered.
+  bool answeredToday(ReminderEntry course) {
+    final given = answers
+        .where((answer) => answer.reminderId == course.id && isSameDay(answer.at, now))
+        .length;
+    final come = course.doseTimes
+        .map(parseClockTime)
+        .nonNulls
+        .where((time) => time.hour * 60 + time.minute <= now.hour * 60 + now.minute)
+        .length;
+    return given > 0 && given >= come;
+  }
+
+  /// Null when it has been dealt with.
+  ArrivedNotice? read(ShownNotice notice) {
+    final subject = notice.subject;
+    String? idAfter(String prefix) =>
+        subject != null && subject.startsWith(prefix) ? subject.substring(prefix.length) : null;
+
+    if (idAfter(kTomorrowSubjectPrefix) case final id?) {
+      final reminder = open[id];
+      return reminder != null && isSameDay(reminder.dueAt, tomorrow)
+          ? about(reminder, tomorrow)
+          : null;
+    }
+    if (idAfter(kCoursePayloadPrefix) ?? idAfter(kReminderPayloadPrefix) case final id?) {
+      final reminder = open[id];
+      if (reminder == null) return null;
+      if (reminder.kind == EventKind.course && keepsRunningWhenNotDone(reminder, now)) {
+        return answeredToday(reminder) ? null : about(reminder, today);
+      }
+      return waits(reminder) ? about(reminder, today) : null;
+    }
+    return ArrivedNotice(petId: notice.petId);
+  }
+
+  final notices = {
+    for (final reminder in open.values)
+      if (waits(reminder)) about(reminder, today),
+  };
+  final dealtWith = <ShownNotice>[];
+  for (final notice in shown) {
+    final arrived = read(notice);
+    arrived == null ? dealtWith.add(notice) : notices.add(arrived);
+  }
+  return (notices: notices, dealtWith: dealtWith);
+}
