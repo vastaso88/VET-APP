@@ -1238,6 +1238,7 @@ void main(){
           expect(tester.getSize(report).height,greaterThanOrEqualTo(48)); // roberto-only
           expect(tester.getRect(report).top,greaterThan(tester.getRect(directions).bottom)); // roberto-only
         } else {
+          if(id=='rules') { expect(find.byType(BottomSheet),findsOneWidget); } else // roberto-only
           expect(find.byType(Dialog),findsWidgets);
         }
         if(id=='badges') { // roberto-only
@@ -2324,6 +2325,12 @@ void main(){
           await tester.ensureVisible(box); // roberto-only
           expect(tester.widget<CheckboxListTile>(box).value,isFalse); // roberto-only
           final publish=find.byKey(const ValueKey('marketplace-content-publish')); // roberto-only
+          expect(tester.widget<OutlinedButton>(publish).onPressed,isNull); // roberto-only
+          await _tap(tester,box); // roberto-only
+          expect(tester.widget<CheckboxListTile>(box).value,isTrue); // roberto-only
+          expect(tester.widget<OutlinedButton>(publish).onPressed,isNotNull); // roberto-only
+          await _tap(tester,box); // roberto-only
+          expect(tester.widget<CheckboxListTile>(box).value,isFalse); // roberto-only
           expect(tester.widget<OutlinedButton>(publish).onPressed,isNull); // roberto-only
           await _tap(tester,find.byKey(const ValueKey('marketplace-content-edit'))); // roberto-only
           expect(dialog,findsNothing); // roberto-only

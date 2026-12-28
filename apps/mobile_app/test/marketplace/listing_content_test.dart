@@ -170,7 +170,13 @@ void main() {
       await _openForm(tester, backend);
       await _submit(tester);
 
+      expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.text('Cibo o integratori?'), findsOneWidget);
+      // A scrim tap cannot dismiss or confirm this moderation decision.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(backend.bodies, hasLength(1));
       expect(find.text('Parole trovate nel testo: crocchette'), findsOneWidget);
       expect(find.textContaining('Una conferma falsa'), findsOneWidget);
       final box = tester.widget<CheckboxListTile>(
