@@ -6,12 +6,17 @@ Requires Pillow. No network access, no extracted images, no production data.
 
 import argparse
 import hashlib
+import importlib
 import io
 import json
 import zipfile
 from pathlib import Path
+from typing import Any
 
-from PIL import Image, ImageChops, ImageStat
+# Pillow is an optional dependency of this standalone diagnostic, not of the app.
+Image: Any = importlib.import_module("PIL.Image")
+ImageChops: Any = importlib.import_module("PIL.ImageChops")
+ImageStat: Any = importlib.import_module("PIL.ImageStat")
 
 VIEWPORT = (390, 824)
 CROP = (0, 35, 390, 800)
@@ -19,7 +24,7 @@ THRESHOLD = 40
 KINDS = ("reference", "light", "dark", "francesco")
 
 
-def read_capture(archive, capture):
+def read_capture(archive: zipfile.ZipFile, capture: dict[str, Any]) -> Any:
     if not capture["present"]:
         return None
     data = archive.read(capture["file"])
@@ -36,7 +41,7 @@ def read_capture(archive, capture):
     return rgb
 
 
-def differences(reference, actual):
+def differences(reference: Any, actual: Any) -> dict[str, float] | None:
     if reference is None or actual is None:
         return None
     diff = ImageChops.difference(reference.crop(CROP), actual.crop(CROP))
@@ -52,12 +57,12 @@ def differences(reference, actual):
     }
 
 
-def audit(path):
+def audit(path: Path) -> dict[str, Any]:
     with zipfile.ZipFile(path) as archive:
-        manifest = json.loads(archive.read("capture_manifest.json"))
+        manifest: dict[str, Any] = json.loads(archive.read("capture_manifest.json"))
         counts = dict.fromkeys(KINDS, 0)
-        results = []
-        ids = set()
+        results: list[dict[str, Any]] = []
+        ids: set[str] = set()
         for row in manifest["screens"]:
             if row["id"] in ids:
                 raise ValueError(f"Duplicate screen: {row['id']}")
@@ -94,7 +99,7 @@ def audit(path):
         }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("atlas", type=Path)
     parser.add_argument("--output", type=Path, required=True)

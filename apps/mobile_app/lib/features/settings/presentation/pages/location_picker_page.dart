@@ -118,7 +118,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     );
   }
 
-  Widget _searchPanel(BuildContext context) {
+  Widget _searchPanel(BuildContext context, {required bool showMatch}) {
     final t = context.l10n;
     final city = AppField(
       label: t.settingsHomeAddressCity,
@@ -161,30 +161,40 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           padding: const EdgeInsets.only(top: AppSpacing.sm),
           child: Text(_error!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
         ),
-        if (matched != null) Container(
-          key: const ValueKey('location-search-match'),
-          margin: const EdgeInsets.only(top: AppSpacing.sm),
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(14)),
-          child: Row(children: [
-            Icon(Icons.location_on_outlined, color: AppColors.secondaryStrong),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (matched.city != null && matched.city!.isNotEmpty)
-                Text(matched.city!, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
-              Text(matched.displayLabel, style: AppTextStyles.bodySmall),
-            ])),
-          ]),
-        ),
+        if (showMatch && matched != null) _matchCard(matched),
         const SizedBox(height: AppSpacing.sm),
         Text(t.settingsLocationPickerHint, style: AppTextStyles.bodySmall),
       ]),
     );
   }
 
+  Widget _matchCard(GeocodedAddress matched) => Container(
+    key: const ValueKey('location-search-match'),
+    margin: const EdgeInsets.only(top: AppSpacing.sm),
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    decoration: BoxDecoration(
+      color: AppColors.secondarySoft,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(children: [
+      Icon(Icons.location_on_outlined, color: AppColors.secondaryStrong),
+      const SizedBox(width: AppSpacing.sm),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (matched.city != null && matched.city!.isNotEmpty)
+          Text(matched.city!, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+        Text(matched.displayLabel, style: AppTextStyles.bodySmall),
+      ])),
+    ]),
+  );
+
   @override
   Widget build(BuildContext context) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final matched = _matched;
+    final size = MediaQuery.sizeOf(context);
+    final belowMapMatch = !keyboard && matched != null && size.width >= 360 && size.height >= 650 &&
+        matched.displayLabel.length <= 120 && MediaQuery.textScalerOf(context).scale(14) <= 19
+        ? matched : null;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.settingsLocationChooseTitle),
@@ -193,7 +203,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             Flexible(
               flex: keyboard ? 1 : 3,
               fit: keyboard ? FlexFit.tight : FlexFit.loose,
-              child: SingleChildScrollView(child: _searchPanel(context)),
+              child: SingleChildScrollView(child: _searchPanel(context, showMatch: belowMapMatch == null)),
             ),
             if (!keyboard) ...[
               Expanded(flex: 4, child: Padding(
@@ -211,6 +221,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   ),
                 ),
               )),
+              if (belowMapMatch != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                  child: _matchCard(belowMapMatch),
+                ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.page),
                 child: SizedBox(

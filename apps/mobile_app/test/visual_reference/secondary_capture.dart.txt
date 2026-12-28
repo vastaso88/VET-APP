@@ -1576,6 +1576,7 @@ void main(){
         await _tap(tester,find.byKey(const ValueKey('location-search-city'))); // roberto-only
         final match=find.byKey(const ValueKey('location-search-match')); // roberto-only
         expect(find.descendant(of:match,matching:find.text('Monza, Lombardia, Italia')),findsOneWidget); // roberto-only
+        expect(tester.getRect(match).top,greaterThanOrEqualTo(tester.getRect(find.byType(FlutterMap)).bottom)); // roberto-only
         final pin=find.byKey(const ValueKey('map-picker-fixed-pin')); // roberto-only
         expect((tester.getRect(pin).bottomCenter-tester.getCenter(find.byType(FlutterMap))).distance,lessThan(1)); // roberto-only
         expect(find.byKey(const ValueKey('location-confirm-point')).hitTestable(),findsOneWidget); // roberto-only
