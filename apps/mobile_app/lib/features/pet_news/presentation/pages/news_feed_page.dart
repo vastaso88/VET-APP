@@ -16,8 +16,11 @@ import '../../../../shared/widgets/min_tap_target.dart';
 import '../../data/pet_news_repository.dart';
 import '../../domain/pet_news_item.dart';
 import '../widgets/pet_news_card.dart';
+import '../pet_news_category_label.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
+
+export '../pet_news_category_label.dart' show petNewsCategoryLabel;
 
 class NewsFeedPage extends StatefulWidget {
   const NewsFeedPage({super.key, this.repository, this.random});
@@ -242,23 +245,6 @@ class _CategoryBar extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Display name of a news category; [category] stays the technical value
-/// (species key used by the repository and the picking logic).
-String petNewsCategoryLabel(BuildContext context, String category) {
-  final l10n = context.l10n;
-  return switch (category) {
-    'Cane' => l10n.petNewsCategoryDog,
-    'Gatto' => l10n.petNewsCategoryCat,
-    'Piccoli mammiferi' => l10n.petNewsCategorySmallMammals,
-    'Uccello' => l10n.petNewsCategoryBird,
-    'Rettili e anfibi' => l10n.petNewsCategoryReptiles,
-    'Pesce' => l10n.petNewsCategoryFish,
-    'Altro' => l10n.petNewsCategoryOther,
-    'Generale' => l10n.petNewsCategoryGeneral,
-    _ => category,
-  };
 }
 
 class _CategoryChip extends StatelessWidget {

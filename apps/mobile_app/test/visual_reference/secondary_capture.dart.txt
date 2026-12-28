@@ -1272,6 +1272,7 @@ void main(){
       if(id=='article') { // roberto-only
         expect(find.byType(PetNewsArticlePage),findsOneWidget); // roberto-only
         final metadata=find.byKey(const ValueKey('news-article-metadata')); // roberto-only
+        expect(find.descendant(of:metadata,matching:find.text(appL10n.petNewsCategoryCat)),findsOneWidget); // roberto-only
         final host=find.byKey(const ValueKey('news-article-source-host')); // roberto-only
         final date=find.byKey(const ValueKey('news-article-published')); // roberto-only
         expect(find.descendant(of:metadata,matching:find.text('Fonte di esempio')),findsOneWidget); // roberto-only
@@ -1303,6 +1304,7 @@ void main(){
       } // roberto-only
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if(id=='licenses') expect(find.text('Noto Color Emoji'),findsOneWidget); // roberto-only
+      if(id=='licenses') expect(find.text('© OpenStreetMap contributors'),findsOneWidget); // roberto-only
       if(id=='account') expect(find.byKey(const ValueKey('phone-country-flag-IT')),findsOneWidget); // roberto-only
       if(id=='language') { // roberto-only
         final flag=find.byKey(const ValueKey('language-country-flag-it')); // roberto-only

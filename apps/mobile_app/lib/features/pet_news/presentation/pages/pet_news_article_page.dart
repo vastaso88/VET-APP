@@ -10,6 +10,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../domain/pet_news_item.dart';
+import '../pet_news_category_label.dart';
 
 /// Displays only the headline and source supplied by our news feed.
 /// PetNewsItem.extract currently contains the publisher's name, not article
@@ -75,13 +76,17 @@ class PetNewsArticlePage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          if (source.isNotEmpty || published != null)
+          if (item.species.isNotEmpty || source.isNotEmpty || published != null)
             Wrap(
               key: const ValueKey('news-article-metadata'),
               spacing: 10,
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                if (item.species.isNotEmpty)
+                  Text(petNewsCategoryLabel(context, item.species),
+                    key: const ValueKey('news-article-category'),
+                    style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
                 if (source.isNotEmpty)
                   SelectableText(source, style: AppTextStyles.caption),
                 if (published != null)

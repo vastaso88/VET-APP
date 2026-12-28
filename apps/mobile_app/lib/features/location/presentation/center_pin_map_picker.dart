@@ -77,8 +77,8 @@ class _CenterPinMapPickerState extends State<CenterPinMapPicker> {
             child: MapPointPin(
               key: const ValueKey('map-picker-fixed-pin'),
               fill: AppColors.map.primary,
-              outline: AppColors.onMedia,
-              ink: AppColors.onMedia,
+              outline: AppColors.map.onPrimary,
+              ink: AppColors.map.onPrimary,
               icon: Icons.gps_fixed,
             ),
           ),

@@ -5,6 +5,7 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../nearby_places/presentation/pages/data_sources_page.dart';
+import '../../../nearby_places/domain/radar_data_source.dart';
 import '../sources_and_licences.dart';
 
 /// Offline font attribution and the real data-source catalogue. The canonical
@@ -26,6 +27,7 @@ class SourcesLicencesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    final osm = radarSourceCatalog.firstWhere((source) => source.source == 'openstreetmap_overpass');
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: PageHeader(title: t.settingsSourcesLicencesTitle),
@@ -65,7 +67,14 @@ class SourcesLicencesPage extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: _LicenceIcon(Icons.map_outlined),
               title: Text(t.settingsDataSourcesTitle),
-              subtitle: Text(t.settingsDataSourcesSubtitle),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.settingsDataSourcesSubtitle),
+                  Text(osm.attribution, key: const ValueKey('sources-licences-osm-attribution'), style: AppTextStyles.caption),
+                  Text(t.placesSourceLicense(osm.license), style: AppTextStyles.caption),
+                ],
+              ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                 builder: (_) => const DataSourcesPage(showLicencesLink: false),
