@@ -911,6 +911,33 @@
   }
  },
  "entry_forms": {
+  "AE": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Azija/Zdruzeni-Arabski-Emirati/VS-40-12-4-ZAE.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
   "AL": [
    {
     "name": "gov.si",
@@ -968,6 +995,94 @@
     }
    }
   ],
+  "AR": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Argentina/VS-40-12-2-Argentina-sample.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "AU": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Oceanija/Avstralija/VHC-dog-Slovenia-SAMPLE.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "permit",
+      "quarantine",
+      "parasites",
+      "other_vaccines",
+      "other_tests",
+      "exam"
+     ]
+    }
+   },
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Oceanija/Avstralija/VHC-cat-Slovenia-SAMPLE.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "permit",
+      "quarantine",
+      "parasites",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "BR": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Brazilija/Brazilija_psi-in-macke.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
   "BY": [
    {
     "name": "gov.si",
@@ -997,6 +1112,60 @@
     }
    }
   ],
+  "BZ": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Belize/Belize_psi_spricevalo.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "CL": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Cile/Cile_pes_macka_beli_dihur_06-09-2011.pdf",
+    "read_on": "2026-12-28",
+    "year": 2011,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "exam"
+     ],
+     "ferret": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "exam"
+     ]
+    }
+   }
+  ],
   "CN": [
    {
     "name": "gov.si",
@@ -1016,6 +1185,186 @@
       "chip",
       "rabies",
       "antibody",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "CO": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Kolumbija/Kolumbija_psi_macke_21_11_2017.pdf",
+    "read_on": "2026-12-28",
+    "year": 2017,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "CR": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Kostarika/Kostarika_Izvoz-psov-in-mack_11.2.2021.pdf",
+    "read_on": "2026-12-28",
+    "year": 2021,
+    "asks": {
+     "dog": [
+      "certificate",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "CV": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Zelenortski-otoki-/Carpe-Verde/CAPE-VERDE_mednarodni_premiki_psov_mack_in_belih_dihurjev.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "quarantine",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "quarantine",
+      "exam"
+     ],
+     "ferret": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "quarantine",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "DO": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Dominikanska-republika/Dominikanska-Republika_pes_macka_4_5_2016.pdf",
+    "read_on": "2026-12-28",
+    "year": 2016,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "parasites",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "parasites",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "DZ": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Alzirija/VS_40_12-Alzirija_psi-in-macke_8.-10.-2026.pdf",
+    "read_on": "2026-12-28",
+    "year": 2026,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "EG": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Egipt/Egipt_-psi_macke_21_1_2013.pdf",
+    "read_on": "2026-12-28",
+    "year": 2013,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "ET": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Etiopija/Ethiopia_dog-cat_VS_40_12_1.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
       "exam"
      ]
     }
@@ -1047,6 +1396,24 @@
       "chip",
       "rabies",
       "antibody",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "GH": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Gana/Gana_-macka_18_9_2014.pdf",
+    "read_on": "2026-12-28",
+    "year": 2014,
+    "asks": {
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "other_vaccines",
       "exam"
      ]
     }
@@ -1246,6 +1613,30 @@
     }
    }
   ],
+  "KE": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Kenija/Kenija_pes_macka_29_01_2014.pdf",
+    "read_on": "2026-12-28",
+    "year": 2014,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
   "KG": [
    {
     "name": "gov.si",
@@ -1402,6 +1793,29 @@
     }
    }
   ],
+  "MA": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Maroko/MAROKO_zacasniuvoz_6.12.-FINAL-VERSION.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "exam"
+     ]
+    }
+   }
+  ],
   "MD": [
    {
     "name": "gov.si",
@@ -1460,6 +1874,30 @@
     }
    }
   ],
+  "MG": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Madagaskar/Madagaskar_psi-macke_15.9.2020.pdf",
+    "read_on": "2026-12-28",
+    "year": 2020,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
   "MK": [
    {
     "name": "gov.si",
@@ -1489,6 +1927,47 @@
     }
    }
   ],
+  "MW": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Malavi/Malawi-psI.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "MX": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Mehika/Mehika-psi-macke-13-12-2011.pdf",
+    "read_on": "2026-12-28",
+    "year": 2011,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "parasites",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "parasites",
+      "exam"
+     ]
+    }
+   }
+  ],
   "MY": [
    {
     "name": "gov.si",
@@ -1501,6 +1980,100 @@
       "chip",
       "rabies",
       "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "NA": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Namibija/Veterinarsko-zdravstveno-spricevalo-za-pse-namenjene-izvozu-v-Namibijo.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "quarantine",
+      "parasites",
+      "other_tests",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "NG": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Nigerija/PSI-in-MACKE-slo-ang-Nigerija-18-08-2011.pdf",
+    "read_on": "2026-12-28",
+    "year": 2011,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "NI": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Evropa-in-Carinska-unija/Turcija/VS-40-12-Nikaragva_vzorec.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "rabies",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "NZ": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Oceanija/Nova-Zelandija/Veterinarsko-spricevalo_-A_NZ_psi_macke_29_3_2018.pdf",
+    "read_on": "2026-12-28",
+    "year": 2018,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "parasites",
+      "other_tests",
+      "exam",
+      "breeds"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "antibody",
+      "parasites",
       "exam"
      ]
     }
@@ -1533,6 +2106,73 @@
       "chip",
       "rabies",
       "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "PA": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Panama/Panama_pes_macka_2_7_2024-splet.pdf",
+    "read_on": "2026-12-28",
+    "year": 2024,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "PE": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Peru/PERU_pes_macka_17_3_2014.pdf",
+    "read_on": "2026-12-28",
+    "year": 2014,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "PG": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Oceanija/Papua-Nova-Gvineja/Papua-Nova-Gvineja_psi_27_12_2019.pdf",
+    "read_on": "2026-12-28",
+    "year": 2019,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "parasites",
+      "other_vaccines",
       "exam"
      ]
     }
@@ -1575,6 +2215,28 @@
       "chip",
       "rabies",
       "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "PY": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Paragvaj/PY-za-pse-macke-06-01-2010.pdf",
+    "read_on": "2026-12-28",
+    "year": 2010,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
       "exam"
      ]
     }
@@ -1722,6 +2384,28 @@
     }
    }
   ],
+  "TN": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Tunizija/VS_40_12-Tunizija_psi-macke_8.-10.-2026.pdf",
+    "read_on": "2026-12-28",
+    "year": 2026,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ]
+    }
+   }
+  ],
   "TR": [
    {
     "name": "gov.si",
@@ -1753,6 +2437,32 @@
     }
    }
   ],
+  "TT": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Trinidad-in-Tobago/SAMPLE_TrinidadTobago_psi_macke_10_6_2015.pdf",
+    "read_on": "2026-12-28",
+    "year": 2015,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "permit",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "permit",
+      "parasites",
+      "other_vaccines",
+      "exam"
+     ]
+    }
+   }
+  ],
   "TW": [
    {
     "name": "gov.si",
@@ -1773,6 +2483,28 @@
       "rabies",
       "antibody",
       "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "TZ": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Tanzanija/Tanzanija_psi-in-macke_1_10_2021.pdf",
+    "read_on": "2026-12-28",
+    "year": 2021,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
       "exam"
      ]
     }
@@ -1802,6 +2534,95 @@
       "chip",
       "rabies",
       "antibody"
+     ]
+    }
+   }
+  ],
+  "VE": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Latinska-Amerika/Venezuela/Venezuela_pes_macka_beli-dihur_15_4_2014.pdf",
+    "read_on": "2026-12-28",
+    "year": 2014,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "exam"
+     ],
+     "ferret": [
+      "certificate",
+      "chip",
+      "rabies",
+      "parasites",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "VN": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Azija/Vietnam/Vietnam_psi_macke.pdf",
+    "read_on": "2026-12-28",
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ],
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
+     ]
+    }
+   }
+  ],
+  "ZA": [
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Republika-Juzna-Afrika/JAR_pes_28_10_11.pdf",
+    "read_on": "2026-12-28",
+    "year": 2011,
+    "asks": {
+     "dog": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "quarantine",
+      "parasites",
+      "other_tests",
+      "exam"
+     ]
+    }
+   },
+   {
+    "name": "gov.si",
+    "url": "https://www.gov.si/assets/organi-v-sestavi/UVHVVR/Mednarodni/Afrika/Republika-Juzna-Afrika/JAR_macka_07_05_12.pdf",
+    "read_on": "2026-12-28",
+    "year": 2012,
+    "asks": {
+     "cat": [
+      "certificate",
+      "chip",
+      "rabies",
+      "permit",
+      "exam"
      ]
     }
    }
