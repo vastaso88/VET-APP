@@ -321,6 +321,30 @@ void main() {
     expect(find.byKey(const ValueKey('marketplace-new-listing-inline')), findsNothing);
   });
 
+  testWidgets('standard mobile create action spans the content and price precedes metadata', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 824));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: MarketplacePage(
+        repository: MarketplaceRepository.inMemory(_listings()),
+        referenceLoader: () async => _me,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final create = find.byKey(const ValueKey('marketplace-create-floating'));
+    expect(tester.getRect(create).left, closeTo(20, 1));
+    expect(tester.getSize(create).width, closeTo(350, 1));
+    expect(create.hitTestable(), findsOneWidget);
+    final price = find.byKey(const ValueKey('marketplace-card-price-Pallina vicina'));
+    final meta = find.byKey(const ValueKey('marketplace-card-meta-Pallina vicina'));
+    await tester.scrollUntilVisible(price, 120,
+      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(price).bottom, lessThanOrEqualTo(tester.getRect(meta).top + 1));
+    expect(tester.widget<Text>(meta).data, contains('Buono'));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('with a position there is no set-location button', (tester) async {
     await _pumpPage(tester, reference: _me);
     expect(find.byKey(const ValueKey('marketplace-set-location')), findsNothing);

@@ -255,6 +255,10 @@ class _MarketplacePageState extends State<MarketplacePage> {
     // need the details it withholds.
     final limited = !BillingDemoStore.instance.hasAccess;
     final canCreate = !limited && _restriction == null;
+    final viewport = MediaQuery.sizeOf(context);
+    final fullWidthCreate = viewport.width >= 360 && viewport.width <= 500 &&
+        viewport.height >= 650 && MediaQuery.textScalerOf(context).scale(14) <= 18 &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
@@ -265,12 +269,21 @@ class _MarketplacePageState extends State<MarketplacePage> {
             onOpen: () => _openSection(MarketplaceSection.inbox)),
         ],
       ),
+      floatingActionButtonLocation: fullWidthCreate
+          ? FloatingActionButtonLocation.centerFloat
+          : FloatingActionButtonLocation.endFloat,
       floatingActionButton: !canCreate || _hasReference == false
           ? null
-          : FloatingActionButton.extended(
-              onPressed: _openCreateListing,
-              icon: const Icon(Icons.add),
-              label: Text(context.l10n.marketplaceNewListing),
+          : SizedBox(
+              width: fullWidthCreate
+                  ? viewport.width - MediaQuery.paddingOf(context).horizontal - 2 * AppSpacing.page
+                  : null,
+              child: FloatingActionButton.extended(
+                key: const ValueKey('marketplace-create-floating'),
+                onPressed: _openCreateListing,
+                icon: const Icon(Icons.add),
+                label: Text(context.l10n.marketplaceNewListing),
+              ),
             ),
       body: SafeArea(
         child: FutureBuilder<_MarketplaceViewData>(
@@ -458,13 +471,16 @@ class _ListingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final listing = match.listing;
-    final details = [
-      if (!listing.isLimited) listingConditionLabel(listing.condition),
+    final priceAndDistance = [
       listingPriceLabel(listing.priceCents, country: listing.country),
       listingDistanceLabel(match.distanceMeters),
+    ].join(' · ');
+    final details = [
+      if (!listing.isLimited) listingConditionLabel(listing.condition),
       if (listingPlaceLabel(listing) case final place?) place,
     ];
     return AppCard(
+      key: ValueKey('marketplace-card-${listing.id}'),
       canvasStyle: mint ? CanvasCardStyle.mint : CanvasCardStyle.standard,
       padding: const EdgeInsets.all(AppSpacing.md),
       onTap: onTap,
@@ -477,14 +493,11 @@ class _ListingRow extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.medium),
                 child: SizedBox(
-                  width: 52,
-                  height: 52,
+                  width: listing.photoUrls.isNotEmpty ? 52 : 44,
+                  height: listing.photoUrls.isNotEmpty ? 52 : 44,
                   child: listing.photoUrls.isNotEmpty
                       ? ListingPhoto(url: listing.photoUrls.first)
-                      : ColoredBox(
-                          color: AppColors.secondarySoft,
-                          child: Center(child: ListingCategoryArtwork(listing: listing, size: 44)),
-                        ),
+                      : ListingCategoryArtwork(listing: listing, size: 44),
                 ),
               ),
               const Spacer(),
@@ -494,7 +507,17 @@ class _ListingRow extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpacing.xs),
-          Text(details.join(' · '), style: AppTextStyles.bodySmall),
+          Text(
+            priceAndDistance,
+            key: ValueKey('marketplace-card-price-${listing.id}'),
+            style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (details.isNotEmpty)
+            Text(
+              details.join(' · '),
+              key: ValueKey('marketplace-card-meta-${listing.id}'),
+              style: AppTextStyles.caption,
+            ),
         ],
       ),
     );

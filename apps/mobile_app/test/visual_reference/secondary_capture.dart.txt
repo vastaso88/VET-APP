@@ -1384,6 +1384,11 @@ void main(){
         await tester.ensureVisible(first);
         await tester.pump();
         expect(first,findsOneWidget);
+        final create=find.byKey(const ValueKey('marketplace-create-floating')); // roberto-only
+        expect(tester.getSize(create).width,closeTo(350,1)); // roberto-only
+        expect(create.hitTestable(),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('marketplace-card-price-a')),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('marketplace-card-meta-a')),findsOneWidget); // roberto-only
       }
       if (id == 'switch') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker'))); // roberto-only
