@@ -203,9 +203,12 @@ class ArrivedNotices extends ChangeNotifier {
 }) {
   final today = dayOnly(now), tomorrow = addCalendarDays(today, 1);
   final open = {for (final reminder in openReminders(reminders)) reminder.id: reminder};
+  // The phone rings at the minute: a due time with seconds has come when its minute has,
+  // or the notification would leave the shade in the seconds between the two.
+  final endOfMinute = DateTime(now.year, now.month, now.day, now.hour, now.minute, 59, 999);
   bool waits(ReminderEntry reminder) =>
-      isAwaitingConfirmation(reminder, now) &&
-      !(postponedUntil[reminder.id]?.isAfter(now) ?? false);
+      isAwaitingConfirmation(reminder, endOfMinute) &&
+      !(postponedUntil[reminder.id]?.isAfter(endOfMinute) ?? false);
   ArrivedNotice about(ReminderEntry reminder, DateTime day) => ArrivedNotice(
         petId: petOfReminder(pets, reminder)?.id,
         reminderId: reminder.id,

@@ -104,6 +104,21 @@ void main() {
           {of('r1', _today)});
     });
 
+    test('the phone rings at the minute: the seconds of the due time take nothing away', () {
+      final notice = shown('reminder:r1');
+      final now = DateTime(2026, 12, 28, 20, 0, 6);
+      final late = activity('r1', DateTime(2026, 12, 28, 20, 0, 26));
+      expect(read(shade: [notice], reminders: [late], now: now).dealtWith, isEmpty);
+      final put = read(
+        shade: [notice],
+        reminders: [due],
+        postponedUntil: {'r1': DateTime(2026, 12, 28, 20, 0, 26)},
+        now: now,
+      );
+      expect(put.dealtWith, isEmpty);
+      expect(put.notices, {of('r1', _today)});
+    });
+
     test('«Domani: …» leads to its day, and is over when that day comes', () {
       final visit = activity('r3', DateTime(2026, 12, 29, 10));
       final notice = shown('tomorrow:r3');
