@@ -119,6 +119,7 @@ class MarketplaceInfoButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlineIconButton(
+      tonal: true,
       key: const ValueKey('marketplace-info-button'),
       tooltip: context.l10n.marketplaceInfoTitle,
       icon: Icons.info_outline_rounded,

@@ -129,6 +129,7 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
       subtitle: '',
       actions: [
         OutlineIconButton(
+          tonal: true,
           tooltip: context.l10n.commonEdit,
           onPressed: _openEdit,
           icon: Icons.edit_outlined,

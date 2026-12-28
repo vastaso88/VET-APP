@@ -70,7 +70,8 @@ class LocalActivityDetailPage extends StatelessWidget {
                     Expanded(child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(activity.title, style: AppTextStyles.title),
+                        Text(activity.title, style: AppTextStyles.body.copyWith(
+                          fontWeight: FontWeight.w700, color: AppColors.text)),
                         if (dateLabel != null || timeLabel != null) ...[
                           const SizedBox(height: AppSpacing.xs),
                           Text([if (dateLabel != null) dateLabel, if (timeLabel != null) timeLabel].join(' · '), style: AppTextStyles.bodySmall),

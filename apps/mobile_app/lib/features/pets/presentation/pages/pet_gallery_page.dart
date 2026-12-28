@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
+
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../widgets/photo_timeline_view.dart';
@@ -346,6 +348,7 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
               if (snapshot.data?.isNotEmpty != true) return const SizedBox.shrink();
               return IconButton(
                 key: const ValueKey('gallery-add-media'),
+                style: OutlineIconButton.tonalLook,
                 tooltip: context.l10n.commonAdd,
                 onPressed: _busy || _capture.busy ? null : _showAddSheet,
                 icon: const Icon(Icons.add_a_photo_outlined),

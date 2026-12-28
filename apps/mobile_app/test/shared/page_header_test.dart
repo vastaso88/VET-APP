@@ -12,8 +12,8 @@ import 'package:vet_app_mobile/design_system/tokens/app_spacing.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 
-Widget _app(Widget page) => MaterialApp(
-      theme: AppTheme.light(),
+Widget _app(Widget page, {bool dark = false}) => MaterialApp(
+      theme: dark ? AppTheme.dark() : AppTheme.light(),
       locale: const Locale('it'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -64,6 +64,30 @@ void main() {
     );
     expect(scaffold.color, AppColors.surface);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('tonal trailing action retains plain back and reachable command (dark=$dark)', (tester) async {
+      _phone(tester, const Size(320, 568), text: 2);
+      AppColors.use(dark ? AppPalette.dark : AppPalette.light);
+      addTearDown(() => AppColors.use(AppPalette.light));
+      var tapped = false;
+      await tester.pumpWidget(_app(_page('Eventi', actions: [
+        OutlineIconButton(icon: Icons.add_rounded, tooltip: 'Aggiungi',
+          tonal: true, onPressed: () => tapped = true),
+      ]), dark: dark));
+      await tester.pumpAndSettle();
+      final back = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.arrow_back_rounded));
+      final action = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add_rounded));
+      expect(back.style!.backgroundColor!.resolve({}), Colors.transparent);
+      expect(action.style!.backgroundColor!.resolve({}), AppColors.secondarySoft);
+      expect(action.style!.foregroundColor!.resolve({}), AppColors.secondaryStrong);
+      expect(action.style!.tapTargetSize, MaterialTapTargetSize.padded);
+      expect(tester.getSize(find.byTooltip('Aggiungi')).shortestSide, greaterThanOrEqualTo(40));
+      await tester.tap(find.byTooltip('Aggiungi'));
+      expect(tapped, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('the arrow goes back, and a page that asks first is still asked', (tester) async {
     var asked = 0;

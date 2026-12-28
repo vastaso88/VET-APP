@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
+
 import '../../../../app/shell/home_shell_page.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
@@ -436,6 +438,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           onPressed: () => setState(() => _flatPlaces = !_flatPlaces),
           icon: Icon(_flatPlaces ? Icons.view_agenda_outlined : Icons.list_rounded),
         ), IconButton(
+          style: OutlineIconButton.tonalLook,
           tooltip: context.l10n.localEventsOpenSettings,
           onPressed: _openSettings,
           icon: const Icon(Icons.settings_outlined),

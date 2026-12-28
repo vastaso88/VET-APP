@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
+
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -57,6 +59,7 @@ class _RadarMapPageState extends State<RadarMapPage> {
         ),
         actions: [IconButton(
           key: const ValueKey('radar-map-list-toggle'),
+          style: OutlineIconButton.tonalLook,
           tooltip: _listOnly ? t.placesShowMapAndList : t.placesShowListOnly,
           icon: Icon(_listOnly ? Icons.map_outlined : Icons.list_rounded),
           onPressed: () => setState(() => _listOnly = !_listOnly),

@@ -1407,6 +1407,21 @@ void main(){
       }
       if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
       if(id=='events') expect(tester.getSize(find.byKey(const ValueKey('events-feature-artwork'))),const Size(72,72)); // roberto-only
+      if(id=='events') expect(tester.widget<Text>(find.text('Una giornata al parco')).style?.fontFamily,AppTextStyles.sans); // roberto-only
+      if(id=='service') expect(tester.widget<Text>(find.text('Passeggiata di gruppo')).style?.fontFamily,AppTextStyles.sans); // roberto-only
+      final tonalAction=switch(id) { // roberto-only
+        'events'||'category' => find.widgetWithIcon(IconButton,Icons.add_rounded), // roberto-only
+        'reminder'||'brush' => find.widgetWithIcon(IconButton,Icons.edit_outlined), // roberto-only
+        'gallery' => find.byKey(const ValueKey('gallery-add-media')), // roberto-only
+        'radar' => find.byKey(const ValueKey('radar-map-list-toggle')), // roberto-only
+        'near' => find.widgetWithIcon(IconButton,Icons.settings_outlined), // roberto-only
+        'market' => find.descendant(of:find.byKey(const ValueKey('marketplace-info-button')),matching:find.byType(IconButton)), // roberto-only
+        _ => null, // roberto-only
+      }; // roberto-only
+      if(tonalAction!=null) { // roberto-only
+        expect(tonalAction.hitTestable(),findsOneWidget); // roberto-only
+        expect(tester.widget<IconButton>(tonalAction).style?.backgroundColor?.resolve({}),AppColors.secondarySoft); // roberto-only
+      } // roberto-only
       if(id=='travel') expect(tester.getSize(find.byKey(const ValueKey('travel-info-artwork'))),const Size(52,52)); // roberto-only
       if(id=='marketinfo') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('marketplace-info-button'))); // roberto-only

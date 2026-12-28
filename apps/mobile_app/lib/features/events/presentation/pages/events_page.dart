@@ -198,6 +198,7 @@ class _EventsPageState extends State<EventsPage> {
         title: context.l10n.eventsTitle,
         actions: [
           OutlineIconButton(
+            tonal: true,
             tooltip: context.l10n.eventsSuggestAction,
             icon: Icons.add_rounded,
             onPressed: _openSuggest,
@@ -524,8 +525,9 @@ class _EventCard extends StatelessWidget {
                   children: [
                     Text(
                       event.title,
-                      style: (featured ? AppTextStyles.title : AppTextStyles.body).copyWith(
+                      style: AppTextStyles.body.copyWith(
                         fontWeight: FontWeight.w700,
+                        color: AppColors.text,
                         decoration: cancelled ? TextDecoration.lineThrough : null,
                       ),
                     ),

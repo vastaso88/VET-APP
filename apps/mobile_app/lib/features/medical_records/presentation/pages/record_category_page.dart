@@ -126,6 +126,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
           appBar: PageHeader(title: category.tileLabel(l10n), actions: [
             if (!_readOnly && records.isNotEmpty)
               OutlineIconButton(
+                tonal: true,
                 tooltip: l10n.medAddAction,
                 icon: Icons.add_rounded,
                 onPressed: _add,
