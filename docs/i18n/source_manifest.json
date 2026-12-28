@@ -15705,21 +15705,21 @@
     }
   },
   "android:dog_walks_widget_description": {
-    "source": "a8d31f7ce58e08ce91ad2742d69886432e11870b61e1bf60e430d6dc01ef570c",
+    "source": "b56f3eea0465f633f14dd28ea5de83b2ee66edeb4eb41685b75bd483ca7f19ae",
     "targets": {
-      "en": "fbbf50929bc2e041b4c3d4ce25dbc954a65eb9b3fc8294e2d083de18d115986a",
-      "es": "98c98274487d5eccef32f899c172cfb3bd6a1447527d4b4ba3aa1e0f23416d84",
-      "de": "13e6803aa406d44a59cc17a93d679ee40761e1853632acdca8cba01605318608",
-      "fr": "ee1be030b5cb82e399aef2fdda7860a156267eba12881313822e028996b23059"
+      "en": "33e53a4f16a6d812dd94ab5d203e2d3580ddd3a2dd17995e55b5572b42c7cd12",
+      "es": "2121cc347b9fb7dc2d42be126163b864265fb7cd53bddc8970d3fa6b5676b79c",
+      "de": "72744d104e3e31e967e79210f3e670732bf323c7258b8887168e3c5df95df00f",
+      "fr": "1e1875e2423462f3c4185bacc22138e9cb9a2cd41ac52e16644154d1f5f99981"
     }
   },
   "android:dog_walks_widget_title": {
-    "source": "8c4a407ef8bc5845990853c6b441ff13738d3d29554e49ba167b1c2d08183829",
+    "source": "9cd6c4adc47454ec7c9474d86d51e5472407a8e0625891ce7f217bb26e280270",
     "targets": {
-      "en": "9258710a3266e635d5739acfb5f8b6a951a7cbf032adfd16445b4649b539f7f8",
-      "es": "5f8822e3c6bd71e18c214f1485551d91dc0dc50529b42527e8ff42b2d4f60feb",
-      "de": "6b9dff4fc93f75fa6e9dc0b17e38e7396c4bc7a6967bf3386b1248deadccfd1c",
-      "fr": "7d91da61fb85253bde8379ac89335e1c7b561dec1d59d09884a9ac212fcfde8a"
+      "en": "bffaedda3d18856f67802d9ba5ce7e378d07987168759e142d26c469bda713fd",
+      "es": "ee6da155f46966c74ab7ffa1a4cd051de6523bace0a7a253d4118e978e42bc29",
+      "de": "6f891fde99dedfdda0d988e9fba42cc6952e321ac0e6dbcf659cbf238becb314",
+      "fr": "e9130b2e67a45b771e0e6b0a59cb8809a92e2d88ccb05392b4217d823eb000bc"
     }
   },
   "android:dog_walks_widget_subtitle": {
@@ -21483,12 +21483,12 @@
     }
   },
   "android:today_widget_description": {
-    "source": "fdc4a75193226716d4ffc401e1492dac45c86b2c58d644c82e1602fa02e03c2a",
+    "source": "d83492d0f939e16e7a5da38eb256ce6954b03c4bd3ec1a8c0c1d178ec2cab7fd",
     "targets": {
-      "en": "cc0374106dda4d40bd2ecda4ea2e1313ea19fe89d3bb49779c288ee1556306c0",
-      "es": "4fb7b81a416ac0572ab146931b384b7d5e4f1642d22e1d07eb4e8183c5348f92",
-      "de": "3f11662fce6b3f73869c7194d4b77565f6f7ecaafc0d4ec7c9a15f78538b8f8b",
-      "fr": "f5168230557880a93f874f9144a224a92328b58b3460051384e0c232d6010078"
+      "en": "c8273a5b6b6af4130a9a06170b85971b60e64c0f21178c7ad2fc1c5b14a57219",
+      "es": "b450c4646054682a747dba622645f6ed38c679c33de82454654035c6d5ab4bd9",
+      "de": "426117894b4a5fe13402dd5f12c07568cf0d3dc6870dbbe472f3f010a728ad48",
+      "fr": "261440c6a10418e7b6f18c4789029eb90f93813537a5b36194fd45bed6fb4b06"
     }
   },
   "android:today_widget_nothing": {
@@ -22326,6 +22326,33 @@
       "es": "f47ea3707f4035da72cc48e5c483807d1bdb9d8f5e55ddad0e8b71afaad42bcb",
       "de": "178db64e4108c3c0b3804c870a3a9f751a8fc307b57d23bc66ad633e741855be",
       "fr": "42fc1065ed85e3120b0824cf7649443d25d9a7ad0431619cf751f02f3ea4b528"
+    }
+  },
+  "ui:petsDetailChatLimitChoose": {
+    "source": "a400bd2036115ad16eee9a931a3c234ea938bad03c3689cd68de6d64573a35e5",
+    "targets": {
+      "en": "ee1602c0da963d2a44300bec32426718657b5dcfc36c894219742dc9efc90e77",
+      "es": "d3be4db2145d6f7c9aa95228281aac16955e841aa2685921dbadb9d383000be2",
+      "de": "8be196d0d33e639c457f7b46d9d57f28c435ccdd8f0b7e78bf51136621b375ff",
+      "fr": "8e61e532c6aab3350c29a63156593d1862b87a8b9e496dbcace5e78875b53e53"
+    }
+  },
+  "ui:petsDetailChatFull": {
+    "source": "889885008e0af6999653ea6e2e6307d215ed3e113ba99b522b72854dac6fc567",
+    "targets": {
+      "en": "38c1e7f1ca3a2378191906bc2b9426a9a60d2b63cd782efb16d91e4799d5af4c",
+      "es": "08dc3671bdb682f576ce112295ef37f2544a1f68702519e074525e846873d41f",
+      "de": "9262a91de105a15941c305cc8ce231cace2065dba27b383f14406a9e03098ec7",
+      "fr": "bc6c01b19a4bd34d4c9dfb4a7ca934adb577901768a0f4e907e67b09eb77215d"
+    }
+  },
+  "android:dog_walks_widget_chat_cd": {
+    "source": "3ddf0968a7041f59c658a6186acc94d9ec3272918a2f1aff7f2c7209656a7e58",
+    "targets": {
+      "en": "4e4336da3509be7c330ce1fb8e64d5575628ea1f2d053eaf05b2ab2d75de6add",
+      "es": "daef8e8660f982398cdbb921bc84329331b33987b8fe1e41b4530385eda4de77",
+      "de": "a34b7180b923759fbedb3d1ec35687dbb41ddffd0f122b1d63518a4a11171360",
+      "fr": "5e634112c6db4e9101a35b2b48c18c9bce50188a83a0469e7c97213d0a9366d9"
     }
   }
 }

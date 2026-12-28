@@ -116,23 +116,11 @@ void main() {
               layers: layers,
             );
 
-        // Head of the «Passeggiate» list: laid from its right end, so that it
+        // Head of the lists of the two widgets: laid from its right end, so that it
         // is cut on the left where the widget is narrower.
         const head = Size(640, 66);
         await draw('isola_head_$name', head, 2,
             landscape(head, 53, .5, sun: (head.width - 122, 32), sunRadius: 12, left: false),
-            dark: dark);
-        // Its 4x1 strip: water with nothing on it, the «+1» goes there.
-        const side = Size(52, 88);
-        await draw(
-            'isola_side_$name',
-            side,
-            4,
-            Stack(children: [
-              landscape(side, 50, .44, sun: (34, 26), sunRadius: 9),
-              Positioned(
-                  left: 0, right: 0, top: 51, bottom: 0, child: ColoredBox(color: scene[SceneInk.water])),
-            ]),
             dark: dark);
         // «Oggi»: the way of the sun goes between the two.
         const today = Size(172, 92);

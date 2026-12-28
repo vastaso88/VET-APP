@@ -6,6 +6,7 @@
     <color name="isola_ground">#FFFCF5</color>
     <color name="isola_text">#0E3B47</color>
     <color name="isola_text_soft">#44626B</color>
+    <color name="isola_late">#8E2F27</color>
     <!-- On the accent of a scene, in both themes. -->
     <color name="isola_petrol">#0E3B47</color>
 </resources>

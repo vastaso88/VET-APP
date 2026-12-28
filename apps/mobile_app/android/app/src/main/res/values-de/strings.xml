@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dog_walks_widget_description">Neue Erinnerung und Spaziergang mit einem Tipp für Ihre Tiere</string>
-    <string name="dog_walks_widget_title">Spaziergänge</string>
+    <string name="dog_walks_widget_description">Alle Ihre Tiere: neuer Chat, Erinnerung und Spaziergang mit einem Tipp</string>
+    <string name="dog_walks_widget_title">Meine Tiere</string>
     <string name="dog_walks_widget_empty">Fügen Sie in der App Ihr erstes Tier hinzu, um loszulegen</string>
-    <string name="dog_walks_widget_more">+%1$d weitere</string>
     <string name="dog_walks_widget_reminder_cd">Neue Erinnerung</string>
+    <string name="dog_walks_widget_chat_cd">Neuer Chat</string>
     <string name="dog_walks_widget_walk_cd">Spaziergang</string>
     <string name="dog_walks_widget_pause_cd">Spaziergang pausieren</string>
     <string name="dog_walks_widget_resume_cd">Spaziergang fortsetzen</string>
@@ -14,7 +14,7 @@
 
     <!-- "Oggi" home-screen widget (TodayWidgetProvider.kt) -->
     <string name="today_widget_title">Heute</string>
-    <string name="today_widget_description">Was für Ihre Tiere als Nächstes ansteht, auf dem Tagesbogen</string>
+    <string name="today_widget_description">Was heute für Ihre Tiere zu tun ist, auch Überfälliges</string>
     <string name="today_widget_nothing">Heute steht nichts im Kalender</string>
     <string name="today_widget_open_app">Öffnen Sie Quokka, um den Tag zu sehen</string>
     <string name="walk_notif_channel_name">Spaziergang läuft</string>

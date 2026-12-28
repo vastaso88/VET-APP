@@ -1362,6 +1362,15 @@
     }
   },
   "petsDetailChatLimitOk": "J'ai compris",
+  "petsDetailChatLimitChoose": "Supprimer un ancien chat",
+  "petsDetailChatFull": "Vous avez {max} chats, le maximum par animal : faites glisser vers la gauche celui dont vous n'avez plus besoin pour le supprimer.",
+  "@petsDetailChatFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "petsDetailRecordsSendTitle": "Envoyer un fichier",
   "petsDetailRecordsSend": "Envoyer",
   "petsDetailRecordsLoadError": "Je n'arrive pas à lire les comptes rendus. Vérifiez votre connexion et réessayez.",

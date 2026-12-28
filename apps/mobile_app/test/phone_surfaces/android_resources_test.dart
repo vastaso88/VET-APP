@@ -8,7 +8,7 @@ import 'package:vet_app_mobile/features/phone_surfaces/domain/island_pictures.da
 
 const _app = 'android/app/src';
 const _res = '$_app/main/res';
-const _parts = ['head', 'side', 'today_back', 'today_front', 'strip'];
+const _parts = ['head', 'today_back', 'today_front', 'strip'];
 const _inks = ['accent', 'quiet', 'on_sky', 'sun', 'halo', 'crater'];
 
 String _read(String path) => File(path).readAsStringSync();
@@ -58,6 +58,7 @@ void main() {
 
   test('«Oggi» among the widgets of the phone has the whole landscape', () {
     expect(_read('$_res/layout/today_widget.xml'), contains('@drawable/isola_today_preview"'));
+    expect(_read('$_res/layout/today_widget_side.xml'), contains('@drawable/isola_today_preview"'));
     final preview = _read('$_res/drawable/isola_today_preview.xml');
     expect(preview, contains('@drawable/isola_today_back_base"'));
     expect(preview, contains('@drawable/isola_today_front_base"'));
@@ -78,6 +79,7 @@ void main() {
       final ground = colors['isola_ground']!;
       expect(_contrast(colors['isola_text']!, ground), greaterThan(4.5));
       expect(_contrast(colors['isola_text_soft']!, ground), greaterThan(4.5));
+      expect(_contrast(colors['isola_late']!, ground), greaterThan(4.5));
       for (final scene in pictureScenes) {
         expect(_contrast(colors['isola_petrol']!, colors['isola_accent_$scene']!), greaterThan(3),
             reason: 'accent of $scene');

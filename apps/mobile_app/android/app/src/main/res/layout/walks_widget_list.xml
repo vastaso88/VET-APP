@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «Passeggiate», list: the landscape with the title (walks_widget_head) and up
-     to four animals (walks_widget_row), added by DogWalksWidgetProvider. -->
+<!-- «I miei Pet»: the landscape with the title (walks_widget_head), the animal that
+     walks and the list of the others (walks_widget_row), filled by
+     DogWalksWidgetProvider. The head here is the one of the phone's picker. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -11,6 +12,15 @@
 
     <LinearLayout
         android:id="@+id/walks_widget_top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <include layout="@layout/walks_widget_head" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/walks_widget_walking"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical" />
@@ -24,13 +34,15 @@
         android:textColor="@color/isola_text"
         android:textSize="16sp" />
 
-    <LinearLayout
+    <ListView
         android:id="@+id/walks_widget_animals"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:listSelector="@android:color/transparent"
+        android:paddingBottom="8dp"
         android:visibility="gone" />
 </LinearLayout>

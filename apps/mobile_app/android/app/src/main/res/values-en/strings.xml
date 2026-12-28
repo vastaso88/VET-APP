@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dog_walks_widget_description">New reminder and one-tap walk for your pets</string>
-    <string name="dog_walks_widget_title">Walks</string>
+    <string name="dog_walks_widget_description">All your pets: new chat, reminder and walk in one tap</string>
+    <string name="dog_walks_widget_title">My pets</string>
     <string name="dog_walks_widget_empty">Add your first pet in the app to get started</string>
-    <string name="dog_walks_widget_more">+%1$d more</string>
     <string name="dog_walks_widget_reminder_cd">New reminder</string>
+    <string name="dog_walks_widget_chat_cd">New chat</string>
     <string name="dog_walks_widget_walk_cd">Walk</string>
     <string name="dog_walks_widget_pause_cd">Pause the walk</string>
     <string name="dog_walks_widget_resume_cd">Resume the walk</string>
@@ -14,7 +14,7 @@
 
     <!-- "Oggi" home-screen widget (TodayWidgetProvider.kt) -->
     <string name="today_widget_title">Today</string>
-    <string name="today_widget_description">What comes next for your pets on the arc of the day</string>
+    <string name="today_widget_description">What there is to do today for your pets, late things included</string>
     <string name="today_widget_nothing">Nothing on the calendar today</string>
     <string name="today_widget_open_app">Open Quokka to see your day</string>
     <string name="walk_notif_channel_name">Walk in progress</string>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- «Oggi», 2x2: the picture drawn by TodayWidgetProvider and the next thing to do. -->
+<!-- «Oggi», narrow: the picture drawn by TodayWidgetProvider and, under it, the one thing
+     to do or the list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -27,6 +28,18 @@
         android:paddingStart="14dp"
         android:paddingEnd="14dp"
         android:visibility="gone">
+
+        <TextView
+            android:id="@+id/today_widget_late"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/isola_late"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/today_widget_when"
@@ -77,4 +90,16 @@
         android:text="@string/today_widget_open_app"
         android:textColor="@color/isola_text"
         android:textSize="14sp" />
+
+    <ListView
+        android:id="@+id/today_widget_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:listSelector="@android:color/transparent"
+        android:paddingBottom="8dp"
+        android:visibility="gone" />
 </LinearLayout>

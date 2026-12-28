@@ -1362,6 +1362,15 @@
     }
   },
   "petsDetailChatLimitOk": "Got it",
+  "petsDetailChatLimitChoose": "Delete an old chat",
+  "petsDetailChatFull": "You have {max} chats, the most for each pet: swipe left on the one you no longer need to delete it.",
+  "@petsDetailChatFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "petsDetailRecordsSendTitle": "Send file",
   "petsDetailRecordsSend": "Send",
   "petsDetailRecordsLoadError": "Records cannot be loaded. Check your connection and try again.",

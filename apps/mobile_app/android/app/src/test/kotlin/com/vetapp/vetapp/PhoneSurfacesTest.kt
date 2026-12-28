@@ -3,8 +3,6 @@ package com.vetapp.vetapp
 import java.util.Calendar
 import java.util.GregorianCalendar
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The rules of the widgets that need no phone. The scenes themselves are decided and tested in Dart. */
@@ -32,64 +30,53 @@ class PhoneSurfacesTest {
   }
 
   @Test
-  fun `a list keeps all its animals and gives up the landscape first`() {
-    val full = WalksWidgetPlan.list(height = 300, rows = 4, hidden = 0)
-    assertEquals(WalksWidgetPlan.ListLayout(WalksWidgetPlan.Head.FULL, fixedRows = true), full)
-    val low = WalksWidgetPlan.list(height = 270, rows = 4, hidden = 0)
-    assertEquals(WalksWidgetPlan.ListLayout(WalksWidgetPlan.Head.LOW, fixedRows = true), low)
-    val shortest = WalksWidgetPlan.list(WalksWidgetPlan.LIST_MIN_HEIGHT, rows = 4, hidden = 0)
-    assertEquals(WalksWidgetPlan.ListLayout(WalksWidgetPlan.Head.NONE, fixedRows = false), shortest)
-    // «+2» is written in the head.
-    val more = WalksWidgetPlan.list(WalksWidgetPlan.LIST_MIN_HEIGHT, rows = 4, hidden = 2)
-    assertEquals(WalksWidgetPlan.Head.LOW, more.head)
+  fun `the animals get the room first, the landscape what is left`() {
+    assertEquals(WalksWidgetPlan.Head.FULL, WalksWidgetPlan.head(height = 300))
+    assertEquals(WalksWidgetPlan.Head.LOW, WalksWidgetPlan.head(height = 190))
+    // Placed when the widget could be one cell high.
+    assertEquals(WalksWidgetPlan.Head.NONE, WalksWidgetPlan.head(height = 84))
+  }
+
+  private fun row(kind: String, more: String = "") =
+      """{"kind":"$kind","when":"18:30","title":"Antiparassitario","pet":"Luna","figure":"cat"$more}"""
+
+  private fun plan(vararg rows: String) =
+      """{"until":"2026-12-31","days":{"2026-12-24":""" +
+          """{"line":"Oggi: 2 cose da fare","count":2,"rows":[${rows.joinToString()}]}}}"""
+
+  @Test
+  fun `a day has its line, its count and its rows in order`() {
+    val day = TodayWidgetPlan.at(
+        plan(row("late"), row("today", ""","minute":1110"""), row("next")),
+        "2026-12-24",
+    ) as TodayWidgetContent.Day
+    assertEquals("Oggi: 2 cose da fare", day.line)
+    assertEquals(2, day.count)
+    assertEquals(TodayWidgetContent.Kind.entries, day.rows.map { it.kind })
+    assertEquals(listOf(null, 1110, null), day.rows.map { it.minute })
+    assertEquals("Antiparassitario", day.rows.first().title)
   }
 
   @Test
-  fun `a strip shows the landscape only beside two whole animals`() {
-    assertTrue(WalksWidgetPlan.strip(width = 358, height = 88).picture)
-    assertFalse(WalksWidgetPlan.strip(width = 250, height = 88).picture)
-    assertFalse(WalksWidgetPlan.strip(width = 358, height = 45).nameBelow)
-    assertFalse(WalksWidgetPlan.isList(minHeight = 169))
-  }
-
-  private fun plan(days: String, courses: String = "") =
-      """{"until":"2026-12-31","days":{$days},"courses":[$courses]}"""
-
-  private fun day(day: String, minute: Int) =
-      """"$day":{"minute":$minute,"when":"18:30","tomorrow":"Domani, 18:30",""" +
-          """"title":"Antiparassitario","pet":"Luna","figure":"cat"}"""
-
-  private fun at(json: String?, minute: Int, today: String = "2026-12-24") =
-      TodayWidgetPlan.at(json, today, "2026-12-25", minute)
-
-  @Test
-  fun `today comes first, also when its hour has passed`() {
-    val json = plan(day("2026-12-24", 1110) + "," + day("2026-12-25", 480))
-    assertEquals(
-        TodayWidgetContent.Next(1110, "18:30", "Antiparassitario", "Luna", "cat"),
-        at(json, minute = 1300),
-    )
+  fun `signed out, too old, broken or of an older version - open the app`() {
+    val older = """{"until":"2026-12-31","days":{"2026-12-24":{"minute":1110,"when":"18:30"}},"courses":[]}"""
+    for (json in listOf(null, "", "{", older, """{"until":"2026-12-31","days":{},"courses":[]}""")) {
+      assertEquals(TodayWidgetContent.OpenApp, TodayWidgetPlan.at(json, "2026-12-24"))
+    }
+    assertEquals(TodayWidgetContent.OpenApp, TodayWidgetPlan.at(plan(), "2026-12-31"))
   }
 
   @Test
-  fun `tomorrow shows only within 24 hours`() {
-    val json = plan(day("2026-12-25", 1110))
-    assertEquals(TodayWidgetContent.Nothing, at(json, minute = 1109))
-    assertEquals("Domani, 18:30", (at(json, minute = 1110) as TodayWidgetContent.Next).label)
-  }
-
-  @Test
-  fun `a medicine course today sends to the app, never to «nothing»`() {
-    val json = plan(day("2026-12-25", 480), courses = "\"2026-12-24\"")
-    assertEquals(TodayWidgetContent.OpenApp, at(json, minute = 1200))
-  }
-
-  @Test
-  fun `signed out, too old or broken - open the app`() {
-    assertEquals(TodayWidgetContent.OpenApp, at(null, 600))
-    assertEquals(TodayWidgetContent.OpenApp, at("{", 600))
-    assertEquals(TodayWidgetContent.OpenApp, at(plan(""), 600, today = "2026-12-31"))
-    assertEquals(TodayWidgetContent.Nothing, at(plan(""), 600))
+  fun `the more there is to do, the smaller the landscape`() {
+    fun form(width: Int, height: Int, rows: Int) = TodayWidgetPlan.form(width, height, rows)
+    // 2x2: one thing under the picture, more in a list.
+    assertEquals(TodayWidgetPlan.Form.PICTURE, form(170, 190, 1))
+    assertEquals(TodayWidgetPlan.Form.STRIP, form(170, 190, 4))
+    assertEquals(TodayWidgetPlan.Form.PICTURE, form(170, 300, 4))
+    // 4x2 and 4x4.
+    assertEquals(TodayWidgetPlan.Form.SIDE, form(358, 190, 6))
+    assertEquals(TodayWidgetPlan.Form.SIDE, form(358, 400, 2))
+    assertEquals(TodayWidgetPlan.Form.STRIP, form(358, 400, 6))
   }
 
   @Test

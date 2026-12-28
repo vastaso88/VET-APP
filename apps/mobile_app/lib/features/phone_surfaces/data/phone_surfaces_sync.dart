@@ -9,6 +9,7 @@ import '../../../shared/auth/current_user.dart';
 import '../../language/data/language_store.dart';
 import '../../pets/data/pet_demo_store.dart';
 import '../../pets/domain/pet_models.dart';
+import '../../reminders/data/reminder_answers_store.dart';
 import '../../reminders/data/reminders_repository.dart';
 import '../../settings/data/festive_backgrounds_store.dart';
 import '../../territory/domain/territory.dart';
@@ -35,6 +36,7 @@ class PhoneSurfacesSync {
     Future<void> Function(String provider)? redraw,
     Future<List<ReminderEntry>> Function()? loadReminders,
     Future<List<PetProfile>> Function()? loadPets,
+    Future<List<AnsweredOccurrence>> Function()? loadAnswers,
     bool Function()? isSignedIn,
     DateTime Function()? now,
     this.debounce = const Duration(milliseconds: 500),
@@ -42,6 +44,7 @@ class PhoneSurfacesSync {
         _redraw = redraw ?? _redrawWidget,
         _loadReminders = loadReminders ?? (() => RemindersRepository().loadActiveReminders()),
         _loadPets = loadPets ?? _allPets,
+        _loadAnswers = loadAnswers ?? _allAnswers,
         _isSignedIn = isSignedIn ?? (() => CurrentUser.get() != null),
         _now = now ?? DateTime.now;
 
@@ -60,10 +63,16 @@ class PhoneSurfacesSync {
     return PetDemoStore.instance.list(includeMemorial: true);
   }
 
+  static Future<List<AnsweredOccurrence>> _allAnswers() async {
+    await ReminderAnswersStore.instance.ensureLoaded();
+    return ReminderAnswersStore.instance.answers;
+  }
+
   final Future<void> Function(String key, String? value) _save;
   final Future<void> Function(String provider) _redraw;
   final Future<List<ReminderEntry>> Function() _loadReminders;
   final Future<List<PetProfile>> Function() _loadPets;
+  final Future<List<AnsweredOccurrence>> Function() _loadAnswers;
   final bool Function() _isSignedIn;
   final DateTime Function() _now;
   final Duration debounce;
@@ -90,6 +99,7 @@ class PhoneSurfacesSync {
     if (!_isAndroid || _lifecycle != null) return;
     Listenable.merge([
       RemindersRepository.changes,
+      ReminderAnswersStore.instance,
       PetDemoStore.changes,
       LanguageStore.instance,
       FestiveBackgroundsStore.instance,
@@ -145,9 +155,15 @@ class PhoneSurfacesSync {
       // Throws when the reminders could not be read: the widget then keeps what
       // it has, instead of saying that there is nothing to do.
       final reminders = await _loadReminders();
+      final answers = await _loadAnswers();
       if (session != _session || !_isSignedIn()) return;
       plan = jsonEncode(
-        todayWidgetPlan(reminders: reminders, petsWithMemorial: pets, now: _now()),
+        todayWidgetPlan(
+          reminders: reminders,
+          petsWithMemorial: pets,
+          now: _now(),
+          answers: answers,
+        ),
       );
     }
     await _write({todayPlanKey: plan, sceneTableKey: _scenes()});

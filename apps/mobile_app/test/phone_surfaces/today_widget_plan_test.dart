@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/features/home/application/home_today.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
 import 'package:vet_app_mobile/features/phone_surfaces/domain/today_widget_plan.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
 
 PetProfile _pet(String name, {String species = 'Gatto', bool memorial = false}) => PetProfile(
@@ -51,75 +52,111 @@ void main() {
   final now = DateTime(2026, 12, 24, 15, 40);
   final pets = [_pet('Luna'), _pet('Dante', species: 'Cane'), _pet('Kira', memorial: true)];
 
-  Map<String, Object> plan(List<ReminderEntry> reminders) =>
-      todayWidgetPlan(reminders: reminders, petsWithMemorial: pets, now: now);
-  Map<String, Object> days(Map<String, Object> plan) => plan['days']! as Map<String, Object>;
+  Map<String, Object> plan(
+    List<ReminderEntry> reminders, {
+    List<AnsweredOccurrence> answers = const [],
+  }) =>
+      todayWidgetPlan(reminders: reminders, petsWithMemorial: pets, now: now, answers: answers);
+  Map<String, Object> day(Map<String, Object> plan, [String day = '2026-12-24']) =>
+      (plan['days']! as Map<String, Object>)[day]! as Map<String, Object>;
+  List<Map<String, Object>> rows(Map<String, Object> plan, [String on = '2026-12-24']) =>
+      day(plan, on)['rows']! as List<Map<String, Object>>;
+  List<String> shown(Map<String, Object> plan, [String on = '2026-12-24']) =>
+      [for (final row in rows(plan, on)) '${row['kind']} ${row['title']} (${row['when']})'];
 
-  test('the first of each day, with only what the widget writes', () {
+  test('all there is to do today, then what comes next, with only what the widget writes', () {
     final result = plan([
       _reminder('Vaccino', DateTime(2026, 12, 24, 20), pet: 'Dante'),
       _reminder('Antiparassitario', DateTime(2026, 12, 24, 18, 30)),
       _reminder('Visita', DateTime(2026, 12, 25, 10), pet: 'Dante'),
+      _reminder('Controllo', DateTime(2027, 1, 7, 10), pet: 'Dante'),
     ]);
     expect(result['until'], '2026-12-31');
-    expect(result['courses'], isEmpty);
-    expect(days(result).keys, ['2026-12-24', '2026-12-25']);
-    expect(days(result)['2026-12-24'], {
-      'minute': 18 * 60 + 30,
+    expect(day(result)['line'], 'Oggi: 2 cose da fare');
+    expect(day(result)['count'], 2);
+    expect(shown(result), [
+      'today Antiparassitario (18:30)',
+      'today Vaccino (20:00)',
+      'next Visita (Domani, 10:00)',
+      'next Controllo (gio 7 gen)',
+    ]);
+    expect(rows(result).first, {
+      'kind': 'today',
       'when': '18:30',
-      'tomorrow': 'Domani, 18:30',
       'title': 'Antiparassitario',
       'pet': 'Luna',
       'figure': 'cat',
+      'minute': 18 * 60 + 30,
     });
     expect('$result', isNot(anyOf(contains('nota'), contains('id-'), contains('pet-'))));
   });
 
-  test('no animals in Ricordi, nothing already done, nothing beyond the week', () {
+  test('what is late stays in sight, first, until it is done', () {
+    final late = _reminder('Antiparassitario', DateTime(2026, 12, 20, 9), pet: 'Dante');
+    final result = plan([late, _reminder('Visita', DateTime(2026, 12, 24, 18))]);
+    expect(shown(result), ['late Antiparassitario (In ritardo)', 'today Visita (18:00)']);
+    expect(day(result)['count'], 2);
+    // With the app closed, what was not done today is late tomorrow.
+    expect(shown(result, '2026-12-25'),
+        ['late Antiparassitario (In ritardo)', 'late Visita (In ritardo)']);
+  });
+
+  test('it never says «niente» while Home lists something, on any of its days', () {
+    for (final reminders in [
+      [_reminder('Ieri', DateTime(2026, 12, 23, 9))],
+      [
+        _reminder('Spazzola', DateTime(2026, 12, 22, 9),
+            kind: EventKind.recurring, unit: IntervalUnit.days),
+      ],
+      [_reminder('Ciclo finito', DateTime(2026, 12, 20, 9), kind: EventKind.course, days: 2)],
+      [_reminder('Di nessuno', DateTime(2026, 12, 24, 9), pet: 'Altro')],
+      <ReminderEntry>[],
+    ]) {
+      final result = plan(reminders);
+      for (var index = 0; index < todayWidgetDays; index++) {
+        final at = index == 0 ? now : DateTime(2026, 12, 24 + index);
+        final home = HomeToday.from(reminders, pets, at);
+        final on = day(result, '2026-12-${24 + index}');
+        expect(on['count'], home.toDoCount);
+        expect((on['rows']! as List).length, greaterThanOrEqualTo(home.toDoCount));
+        expect(on['line'] == 'Oggi niente in calendario', home.toDoCount == 0);
+      }
+    }
+  });
+
+  test('no animals in Ricordi, nothing already done', () {
     final result = plan([
       _reminder('Ricordo', DateTime(2026, 12, 24, 16), pet: 'Kira'),
       _reminder('Fatto', DateTime(2026, 12, 24, 17), done: true),
-      _reminder('Lontano', DateTime(2026, 12, 31, 9)),
-      _reminder('Ieri', DateTime(2026, 12, 23, 9)),
     ]);
-    expect(days(result), isEmpty);
+    expect(rows(result), isEmpty);
+    expect(day(result)['line'], 'Oggi: tutto fatto');
+    expect(day(result, '2026-12-25')['line'], 'Oggi niente in calendario');
   });
 
-  test('an all-day one is at nine and says so; a repeating one comes back each time', () {
+  test('an all-day one is at nine on the arc and says so; a repeating one comes back', () {
     final result = plan([
       _reminder('Spazzola', DateTime(2026, 12, 24),
           allDay: true, kind: EventKind.recurring, unit: IntervalUnit.days),
     ]);
-    expect(days(result), hasLength(todayWidgetDays));
-    final entry = days(result)['2026-12-30']! as Map<String, Object>;
-    expect(entry['minute'], 9 * 60);
-    expect(entry['when'], 'Tutto il giorno');
+    expect(rows(result).single, containsPair('minute', 9 * 60));
+    expect(shown(result), ['today Spazzola (In giornata)']);
+    expect(shown(result, '2026-12-30'), contains('today Spazzola (In giornata)'));
   });
 
-  test('a medicine course is never named: its days only send to the app', () {
-    final result = plan([
-      _reminder('Antibiotico', DateTime(2026, 12, 23, 8), kind: EventKind.course, days: 4),
-      _reminder('Visita', DateTime(2026, 12, 25, 10)),
-    ]);
-    expect(result['courses'], ['2026-12-24', '2026-12-26']);
+  test('a medicine course counts, and is never named', () {
+    final course =
+        _reminder('Antibiotico', DateTime(2026, 12, 23, 8), kind: EventKind.course, days: 4);
+    final result = plan([course]);
+    expect(day(result)['count'], 1);
+    expect(rows(result).single['title'], 'Terapia');
     expect('$result', isNot(contains('Antibiotico')));
-  });
-
-  test('it is the «next» of Home', () {
-    for (final reminders in [
-      [
-        _reminder('Mattina', DateTime(2026, 12, 24, 9)),
-        _reminder('Sera', DateTime(2026, 12, 24, 21)),
-      ],
-      [
-        _reminder('Tutto il giorno', DateTime(2026, 12, 24), allDay: true),
-        _reminder('Alle otto', DateTime(2026, 12, 24, 8)),
-      ],
-      [_reminder('Domani', DateTime(2026, 12, 25, 9))],
-    ]) {
-      final next = HomeToday.from(reminders, pets, now).next!;
-      final first = days(plan(reminders)).values.first as Map<String, Object>;
-      expect(first['title'], next.title);
-    }
+    // Given today: only the coming days still have it.
+    final given = plan([course], answers: [
+      AnsweredOccurrence(reminderId: course.id, dueAt: course.dueAt, at: now, done: true),
+    ]);
+    expect(day(given)['count'], 0);
+    expect(day(given)['line'], 'Oggi: tutto fatto');
+    expect(day(given, '2026-12-25')['count'], 1);
   });
 }

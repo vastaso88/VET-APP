@@ -35,6 +35,7 @@ void main() {
         redraw: redraw ?? (provider) async => redrawn.add(provider),
         loadReminders: () => load(),
         loadPets: () async => [_pet],
+        loadAnswers: () async => const [],
         isSignedIn: () => signedIn,
         now: () => now,
       );

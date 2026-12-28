@@ -1362,6 +1362,15 @@
     }
   },
   "petsDetailChatLimitOk": "Verstanden",
+  "petsDetailChatLimitChoose": "Alten Chat löschen",
+  "petsDetailChatFull": "Sie haben {max} Chats, das Maximum pro Tier: Wischen Sie den nicht mehr benötigten nach links, um ihn zu löschen.",
+  "@petsDetailChatFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "petsDetailRecordsSendTitle": "Datei senden",
   "petsDetailRecordsSend": "Senden",
   "petsDetailRecordsLoadError": "Die Befunde können nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",

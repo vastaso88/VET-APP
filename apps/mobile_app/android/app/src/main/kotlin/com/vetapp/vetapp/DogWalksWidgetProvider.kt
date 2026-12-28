@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
@@ -20,24 +19,24 @@ import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONArray
 
 /**
- * «Passeggiate», the home-screen widget of the owner's animals (owner request 2026-09-29; the island
- * look of 2026-12-24): each with its drawn figure and name, a bell for a new reminder and - dogs
- * only - a paw for a walk.
+ * «I miei Pet», the home-screen widget of the owner's animals (owner requests 2026-09-29 and
+ * 2026-12-28; the island look of 2026-12-24): a list that scrolls, under the landscape of the season,
+ * each animal with its drawn figure and name, a new chat, a bell for a new reminder and - dogs only -
+ * a paw for a walk. 4x2 at least; the height only decides how much landscape there is
+ * ([WalksWidgetPlan]).
  *
- * Two forms, by the widget's height ([WalksWidgetPlan]): a strip 4x1 (up to 2 animals and «+N») and,
- * made taller by the owner, a list of up to 4 under the landscape of the season.
- *
- * Both buttons deep-link into the app through home_widget's launch intent
+ * The buttons deep-link into the app through home_widget's launch intent
  * (`homewidget://<action>?petId=...`), handled in walk_home_widget.dart:
  *  - `start_walk`   -> opens a new walk for the pet (active_walk_page.dart)
  *  - `new_reminder` -> opens the reminder creation form for the pet
- * walk_home_widget.dart also keeps [KEY_PETS] / [KEY_TOTAL] fresh via
- * `HomeWidget.saveWidgetData`.
+ *  - `new_chat`     -> starts a chat about the pet, or leads to its chats when there is no room
+ * walk_home_widget.dart also keeps [KEY_PETS] fresh via `HomeWidget.saveWidgetData`.
  *
  * Active walk (owner request 2026-09-30): while [KEY_ACTIVE_WALK] is set
  * (walk_home_widget.dart mirrors ActiveWalkController into it, throttled) the
- * walking pet shows "In corso/In pausa - km - mm:ss" under its name and one
- * pause/resume button in place of its two and, in the strip, takes all of it.
+ * walking pet leaves the list and stays above it, where it is always in sight: "In corso/In pausa -
+ * km - mm:ss" under its name and one pause/resume button in place of its own. Only out of the list
+ * can a button send a broadcast instead of opening the app.
  * The mm:ss is a Chronometer, so it ticks with no widget updates. Taps:
  *  - the row -> `open_walk` (opens ActiveWalkPage for the pet)
  *  - the pause/resume button -> a broadcast to this provider; [WalkWidgetBridge]
@@ -66,7 +65,6 @@ class DogWalksWidgetProvider : HomeWidgetProvider() {
 
   companion object {
     private const val KEY_PETS = "dog_walks_widget_pets"
-    private const val KEY_TOTAL = "dog_walks_widget_total"
     const val KEY_ACTIVE_WALK = "dog_walks_widget_active_walk"
 
     /** Broadcast (to this provider) behind the pause/resume button. */
@@ -115,14 +113,41 @@ class DogWalksWidgetProvider : HomeWidgetProvider() {
      * no two pills can ever share (and FLAG_UPDATE_CURRENT overwrite) one
      * PendingIntent.
      */
-    fun actionIntent(context: Context, action: String, petId: String): PendingIntent {
-      val intent = Intent(context, MainActivity::class.java).apply {
-        this.action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
-        data = Uri.parse("homewidget://$action?petId=${Uri.encode(petId)}")
-      }
-      val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-      val requestCode = "$action:$petId".hashCode()
+    fun actionIntent(context: Context, action: String, petId: String): PendingIntent =
+        launchIntent(
+            context,
+            "$action:$petId".hashCode(),
+            Intent(context, MainActivity::class.java)
+                .setAction(HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION)
+                .setData(actionUri(action, petId)),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
 
+    /**
+     * What a tap in the list opens: the buttons of a row can only add to it which action and which
+     * animal ([fillIn]). Mutable for that, and closed to anyone else: it names the activity.
+     */
+    private fun rowsIntent(context: Context): PendingIntent =
+        launchIntent(
+            context,
+            "rows".hashCode(),
+            Intent(context, MainActivity::class.java)
+                .setAction(HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION),
+            if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0,
+        )
+
+    private fun fillIn(action: String, petId: String) = Intent().setData(actionUri(action, petId))
+
+    private fun actionUri(action: String, petId: String): Uri =
+        Uri.parse("homewidget://$action?petId=${Uri.encode(petId)}")
+
+    private fun launchIntent(
+        context: Context,
+        requestCode: Int,
+        intent: Intent,
+        mutability: Int,
+    ): PendingIntent {
+      val flags = PendingIntent.FLAG_UPDATE_CURRENT or mutability
       if (Build.VERSION.SDK_INT < 34) {
         return PendingIntent.getActivity(context, requestCode, intent, flags)
       }
@@ -136,6 +161,110 @@ class DogWalksWidgetProvider : HomeWidgetProvider() {
             ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
       }
       return PendingIntent.getActivity(context, requestCode, intent, flags, options.toBundle())
+    }
+
+    /** The rows of the list, as the launcher shows them: all the animals but the walking one. */
+    fun rows(baseContext: Context): List<RemoteViews> {
+      val context = AppLanguageContext.localized(baseContext)
+      val data = HomeWidgetPlugin.getData(context)
+      val walk = parseActiveWalk(data.getString(KEY_ACTIVE_WALK, null))
+      return rows(
+          context,
+          IslandScenes.today(context, data),
+          parsePets(data.getString(KEY_PETS, null)).filter { it.id != walk?.petId },
+      )
+    }
+
+    private fun rows(context: Context, scene: String, pets: List<WidgetPet>): List<RemoteViews> =
+        pets.map { pet ->
+          RemoteViews(context.packageName, R.layout.walks_widget_row).also {
+            bindPet(context, it, scene, pet)
+          }
+        }
+
+    private fun bindPet(context: Context, views: RemoteViews, scene: String, pet: WidgetPet) {
+      views.setImageViewResource(R.id.walks_widget_face, IslandScenes.face(context, pet.figure))
+      views.setTextViewText(R.id.walks_widget_name, pet.name)
+      // Outside the buttons the app opens on the page it was.
+      views.setOnClickFillInIntent(R.id.walks_widget_animal, Intent())
+
+      fun button(id: Int, circle: Int, look: String, description: Int, action: String) {
+        show(views, id, true)
+        views.setImageViewResource(circle, IslandScenes.picture(context, look, scene))
+        views.setContentDescription(id, "${context.getString(description)}, ${pet.name}")
+        views.setOnClickFillInIntent(id, fillIn(action, pet.id))
+      }
+      button(
+          R.id.walks_widget_chat,
+          R.id.walks_widget_chat_circle,
+          "button_quiet",
+          R.string.dog_walks_widget_chat_cd,
+          "new_chat",
+      )
+      button(
+          R.id.walks_widget_reminder,
+          R.id.walks_widget_reminder_circle,
+          "button_quiet",
+          R.string.dog_walks_widget_reminder_cd,
+          "new_reminder",
+      )
+      // The walk shortcut only makes sense for dogs. Said for the others too: scrolling, the row of
+      // a dog is used again for a cat.
+      if (!pet.isDog) {
+        show(views, R.id.walks_widget_walk, false)
+      } else {
+        button(
+            R.id.walks_widget_walk,
+            R.id.walks_widget_walk_circle,
+            "button_accent",
+            R.string.dog_walks_widget_walk_cd,
+            "start_walk",
+        )
+      }
+    }
+
+    private fun show(views: RemoteViews, id: Int, visible: Boolean) =
+        views.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+
+    private fun parseActiveWalk(json: String?): ActiveWalk? {
+      if (json.isNullOrEmpty()) return null
+      return try {
+        val entry = org.json.JSONObject(json)
+        val petId = entry.optString("petId")
+        if (petId.isEmpty()) return null
+        ActiveWalk(
+            petId = petId,
+            paused = entry.optBoolean("paused", false),
+            distanceLabel = entry.optString("distanceLabel", "0,0 km"),
+            activeSeconds = entry.optLong("activeSeconds", 0L),
+            updatedAtMs = entry.optLong("updatedAtMs", System.currentTimeMillis()),
+        )
+      } catch (_: Exception) {
+        null
+      }
+    }
+
+    /** Mirrors the shape walk_home_widget.dart's `syncPetsToHomeWidget` writes. */
+    private fun parsePets(json: String?): List<WidgetPet> {
+      if (json.isNullOrEmpty()) return emptyList()
+
+      return try {
+        val array = JSONArray(json)
+        (0 until array.length()).mapNotNull { i ->
+          val entry = array.optJSONObject(i) ?: return@mapNotNull null
+          val id = entry.optString("id")
+          if (id.isEmpty()) return@mapNotNull null
+          val name = entry.optString("name", "")
+          val isDog = if (entry.has("isDog")) {
+            entry.optBoolean("isDog", false)
+          } else {
+            entry.optString("species", "").trim().equals("cane", ignoreCase = true)
+          }
+          WidgetPet(id = id, name = name, isDog = isDog, figure = entry.optString("figure", "paw"))
+        }
+      } catch (_: Exception) {
+        emptyList()
+      }
     }
   }
 
@@ -178,7 +307,6 @@ class DogWalksWidgetProvider : HomeWidgetProvider() {
     IslandRefresh.setNext(context)
   }
 
-  /** Resizing across the height threshold swaps the strip and the list. */
   override fun onAppWidgetOptionsChanged(
       context: Context,
       appWidgetManager: AppWidgetManager,
@@ -197,173 +325,54 @@ class DogWalksWidgetProvider : HomeWidgetProvider() {
   ) {
     val context = AppLanguageContext.localized(baseContext)
     val options = appWidgetManager.getAppWidgetOptions(widgetId)
-    // MIN_HEIGHT is the height with the phone on its side: what chooses the form, as it always did.
-    // Within the form counts the room there is with the phone upright: MIN_WIDTH x MAX_HEIGHT.
-    val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-    val height = maxOf(minHeight, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0))
-    val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-    val list = WalksWidgetPlan.isList(minHeight)
+    // MAX_HEIGHT is the height with the phone upright.
+    val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
     val scene = IslandScenes.today(context, widgetData)
 
-    val allPets = parsePets(widgetData.getString(KEY_PETS, null))
-    val activeWalk = parseActiveWalk(widgetData.getString(KEY_ACTIVE_WALK, null))
-        ?.takeIf { walk -> allPets.any { it.id == walk.petId } }
-    val pets = when {
-      list -> allPets.take(WalksWidgetPlan.LIST_PETS)
-      // The strip is too narrow for the walk next to a second pet: the
-      // walking one takes all of it.
-      activeWalk != null -> allPets.filter { it.id == activeWalk.petId }
-      else -> allPets.take(WalksWidgetPlan.STRIP_PETS)
-    }
-    val total = maxOf(
-        allPets.size,
-        widgetData.getString(KEY_TOTAL, null)?.toIntOrNull() ?: 0,
-    )
-    val hidden = total - pets.size
+    val pets = parsePets(widgetData.getString(KEY_PETS, null))
+    val walk = parseActiveWalk(widgetData.getString(KEY_ACTIVE_WALK, null))
+    val walking = pets.firstOrNull { it.id == walk?.petId }
 
-    val views = if (list) {
-      listViews(context, scene, pets, activeWalk, height, hidden)
+    val views = RemoteViews(context.packageName, R.layout.walks_widget_list)
+    val head = WalksWidgetPlan.head(height)
+    if (head == WalksWidgetPlan.Head.NONE) {
+      views.removeAllViews(R.id.walks_widget_top)
     } else {
-      stripViews(context, scene, pets, activeWalk, width, height, hidden)
+      bindIslandHead(
+          context,
+          views,
+          R.id.walks_widget_top,
+          scene,
+          low = head == WalksWidgetPlan.Head.LOW,
+          title = context.getString(R.string.dog_walks_widget_title),
+      )
     }
+
+    views.removeAllViews(R.id.walks_widget_walking)
+    if (walk != null && walking != null) {
+      val row = RemoteViews(context.packageName, R.layout.walks_widget_row)
+      row.setImageViewResource(R.id.walks_widget_face, IslandScenes.face(context, walking.figure))
+      row.setTextViewText(R.id.walks_widget_name, walking.name)
+      bindActiveWalk(context, row, scene, walking, walk)
+      views.addView(R.id.walks_widget_walking, row)
+    }
+
     views.setTextViewText(R.id.walks_widget_empty, context.getString(R.string.dog_walks_widget_empty))
     show(views, R.id.walks_widget_empty, pets.isEmpty())
     show(views, R.id.walks_widget_animals, pets.isNotEmpty())
-    // Tapping anywhere that isn't a button (background, empty state, a
-    // row's name/figure, "+N") just opens the app.
+    views.setPendingIntentTemplate(R.id.walks_widget_animals, rowsIntent(context))
+    WidgetRows.set(
+        context,
+        views,
+        R.id.walks_widget_animals,
+        widgetId,
+        WidgetRows.Kind.PETS,
+        rows(context, scene, pets.filter { it.id != walking?.id }),
+    )
+    // Tapping anywhere that isn't an animal just opens the app.
     views.setOnClickPendingIntent(android.R.id.background, openAppIntent(context))
     appWidgetManager.updateAppWidget(widgetId, views)
-  }
-
-  private fun listViews(
-      context: Context,
-      scene: String,
-      pets: List<WidgetPet>,
-      walk: ActiveWalk?,
-      height: Int,
-      hidden: Int,
-  ): RemoteViews {
-    val views = RemoteViews(context.packageName, R.layout.walks_widget_list)
-    val layout = WalksWidgetPlan.list(height, pets.size, hidden)
-    views.removeAllViews(R.id.walks_widget_top)
-    if (layout.head != WalksWidgetPlan.Head.NONE) {
-      val head = RemoteViews(
-          context.packageName,
-          if (layout.head == WalksWidgetPlan.Head.FULL) R.layout.walks_widget_head
-          else R.layout.walks_widget_head_low,
-      )
-      head.setImageViewResource(R.id.walks_widget_picture, IslandScenes.picture(context, "head", scene))
-      head.setTextViewText(R.id.walks_widget_title, context.getString(R.string.dog_walks_widget_title))
-      val onSky = IslandScenes.color(context, "on_sky", scene)
-      if (Build.VERSION.SDK_INT >= 31) {
-        head.setColor(R.id.walks_widget_title, "setTextColor", onSky)
-      } else {
-        head.setTextColor(R.id.walks_widget_title, context.getColor(onSky))
-      }
-      show(head, R.id.walks_widget_more, hidden > 0)
-      if (hidden > 0) {
-        head.setTextViewText(
-            R.id.walks_widget_more,
-            context.getString(R.string.dog_walks_widget_more, hidden),
-        )
-      }
-      views.addView(R.id.walks_widget_top, head)
-    }
-
-    views.removeAllViews(R.id.walks_widget_animals)
-    for (pet in pets) {
-      val row = RemoteViews(
-          context.packageName,
-          if (layout.fixedRows) R.layout.walks_widget_row else R.layout.walks_widget_row_tight,
-      )
-      bindPet(context, row, scene, pet, walk?.takeIf { it.petId == pet.id })
-      if (!layout.fixedRows) {
-        row.setTextViewTextSize(R.id.walks_widget_name, TypedValue.COMPLEX_UNIT_SP, 14f)
-        row.setTextViewTextSize(R.id.walks_widget_status, TypedValue.COMPLEX_UNIT_SP, 12f)
-      }
-      views.addView(R.id.walks_widget_animals, row)
-    }
-    return views
-  }
-
-  private fun stripViews(
-      context: Context,
-      scene: String,
-      pets: List<WidgetPet>,
-      walk: ActiveWalk?,
-      width: Int,
-      height: Int,
-      hidden: Int,
-  ): RemoteViews {
-    val views = RemoteViews(context.packageName, R.layout.walks_widget_strip)
-    val layout = WalksWidgetPlan.strip(width, height)
-    views.setImageViewResource(R.id.walks_widget_picture, IslandScenes.picture(context, "side", scene))
-    show(views, R.id.walks_widget_side, layout.picture)
-    show(views, R.id.walks_widget_more, layout.picture && hidden > 0)
-    show(views, R.id.walks_widget_more_plain, !layout.picture && hidden > 0)
-    if (hidden > 0) {
-      for (more in intArrayOf(R.id.walks_widget_more, R.id.walks_widget_more_plain)) {
-        views.setTextViewText(more, "+$hidden")
-        views.setContentDescription(more, context.getString(R.string.dog_walks_widget_more, hidden))
-      }
-    }
-
-    views.removeAllViews(R.id.walks_widget_animals)
-    for (pet in pets) {
-      val slot = RemoteViews(
-          context.packageName,
-          when {
-            walk != null -> R.layout.walks_widget_slot_walk
-            layout.nameBelow -> R.layout.walks_widget_slot
-            else -> R.layout.walks_widget_slot_low
-          },
-      )
-      bindPet(context, slot, scene, pet, walk)
-      views.addView(R.id.walks_widget_animals, slot)
-    }
-    return views
-  }
-
-  private fun bindPet(
-      context: Context,
-      views: RemoteViews,
-      scene: String,
-      pet: WidgetPet,
-      walk: ActiveWalk?,
-  ) {
-    views.setImageViewResource(R.id.walks_widget_face, IslandScenes.face(context, pet.figure))
-    views.setTextViewText(R.id.walks_widget_name, pet.name)
-    if (walk != null) {
-      bindActiveWalk(context, views, scene, pet, walk)
-      return
-    }
-
-    show(views, R.id.walks_widget_reminder, true)
-    views.setImageViewResource(
-        R.id.walks_widget_reminder_circle,
-        IslandScenes.picture(context, "button_quiet", scene),
-    )
-    views.setContentDescription(
-        R.id.walks_widget_reminder,
-        "${context.getString(R.string.dog_walks_widget_reminder_cd)}, ${pet.name}",
-    )
-    views.setOnClickPendingIntent(
-        R.id.walks_widget_reminder,
-        actionIntent(context, "new_reminder", pet.id),
-    )
-
-    // The walk shortcut only makes sense for dogs.
-    if (!pet.isDog) return
-    show(views, R.id.walks_widget_walk, true)
-    views.setImageViewResource(
-        R.id.walks_widget_walk_circle,
-        IslandScenes.picture(context, "button_accent", scene),
-    )
-    views.setContentDescription(
-        R.id.walks_widget_walk,
-        "${context.getString(R.string.dog_walks_widget_walk_cd)}, ${pet.name}",
-    )
-    views.setOnClickPendingIntent(R.id.walks_widget_walk, actionIntent(context, "start_walk", pet.id))
+    WidgetRows.refresh(appWidgetManager, widgetId, R.id.walks_widget_animals)
   }
 
   /** Walking pet: live status under the name, pause/resume button, tap-to-open. */
@@ -424,47 +433,6 @@ class DogWalksWidgetProvider : HomeWidgetProvider() {
 
   private fun show(views: RemoteViews, id: Int, visible: Boolean) =
       views.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
-
-  private fun parseActiveWalk(json: String?): ActiveWalk? {
-    if (json.isNullOrEmpty()) return null
-    return try {
-      val entry = org.json.JSONObject(json)
-      val petId = entry.optString("petId")
-      if (petId.isEmpty()) return null
-      ActiveWalk(
-          petId = petId,
-          paused = entry.optBoolean("paused", false),
-          distanceLabel = entry.optString("distanceLabel", "0,0 km"),
-          activeSeconds = entry.optLong("activeSeconds", 0L),
-          updatedAtMs = entry.optLong("updatedAtMs", System.currentTimeMillis()),
-      )
-    } catch (_: Exception) {
-      null
-    }
-  }
-
-  /** Mirrors the shape walk_home_widget.dart's `syncPetsToHomeWidget` writes. */
-  private fun parsePets(json: String?): List<WidgetPet> {
-    if (json.isNullOrEmpty()) return emptyList()
-
-    return try {
-      val array = JSONArray(json)
-      (0 until array.length()).mapNotNull { i ->
-        val entry = array.optJSONObject(i) ?: return@mapNotNull null
-        val id = entry.optString("id")
-        if (id.isEmpty()) return@mapNotNull null
-        val name = entry.optString("name", "")
-        val isDog = if (entry.has("isDog")) {
-          entry.optBoolean("isDog", false)
-        } else {
-          entry.optString("species", "").trim().equals("cane", ignoreCase = true)
-        }
-        WidgetPet(id = id, name = name, isDog = isDog, figure = entry.optString("figure", "paw"))
-      }
-    } catch (_: Exception) {
-      emptyList()
-    }
-  }
 }
 
 /**
@@ -480,3 +448,35 @@ internal fun openAppIntent(context: Context): PendingIntent =
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+/** Puts the landscape of the season into [container], with [title] and, if any, a [pill] by it. */
+internal fun bindIslandHead(
+    context: Context,
+    views: RemoteViews,
+    container: Int,
+    scene: String,
+    low: Boolean,
+    title: String,
+    pill: String? = null,
+    pillDescription: String? = null,
+) {
+  val head = RemoteViews(
+      context.packageName,
+      if (low) R.layout.walks_widget_head_low else R.layout.walks_widget_head,
+  )
+  head.setImageViewResource(R.id.walks_widget_picture, IslandScenes.picture(context, "head", scene))
+  head.setTextViewText(R.id.walks_widget_title, title)
+  val onSky = IslandScenes.color(context, "on_sky", scene)
+  if (Build.VERSION.SDK_INT >= 31) {
+    head.setColor(R.id.walks_widget_title, "setTextColor", onSky)
+  } else {
+    head.setTextColor(R.id.walks_widget_title, context.getColor(onSky))
+  }
+  head.setViewVisibility(R.id.walks_widget_more, if (pill != null) View.VISIBLE else View.GONE)
+  if (pill != null) {
+    head.setTextViewText(R.id.walks_widget_more, pill)
+    head.setContentDescription(R.id.walks_widget_more, pillDescription)
+  }
+  views.removeAllViews(container)
+  views.addView(container, head)
+}

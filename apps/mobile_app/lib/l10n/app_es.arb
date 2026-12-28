@@ -1362,6 +1362,15 @@
     }
   },
   "petsDetailChatLimitOk": "Entendido",
+  "petsDetailChatLimitChoose": "Eliminar un chat antiguo",
+  "petsDetailChatFull": "Tienes {max} chats, el máximo por animal: desliza hacia la izquierda el que ya no necesites para eliminarlo.",
+  "@petsDetailChatFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "petsDetailRecordsSendTitle": "Enviar archivo",
   "petsDetailRecordsSend": "Enviar",
   "petsDetailRecordsLoadError": "No se pueden leer los informes. Comprueba la conexión e inténtalo de nuevo.",

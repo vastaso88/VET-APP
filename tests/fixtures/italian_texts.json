@@ -1436,6 +1436,8 @@
   "petsDetailChatDeleteMessage": "\"{title}\" verrà eliminata definitivamente.",
   "petsDetailChatDeleteTitle": "Eliminare questa chat?",
   "petsDetailChatEmpty": "Nessuna conversazione ancora per {petName}.",
+  "petsDetailChatFull": "Hai {max} chat, il massimo per ogni animale: scorri verso sinistra quella che non ti serve più per eliminarla.",
+  "petsDetailChatLimitChoose": "Elimina una vecchia chat",
   "petsDetailChatLimitMessage": "Puoi avere al massimo {max} conversazioni attive per {petName}. Elimina una chat esistente per aprirne una nuova.",
   "petsDetailChatLimitOk": "Ho capito",
   "petsDetailChatLimitTitle": "Limite chat raggiunto",

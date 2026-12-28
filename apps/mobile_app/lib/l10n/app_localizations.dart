@@ -4202,6 +4202,18 @@ abstract class AppLocalizations {
   /// **'Ho capito'**
   String get petsDetailChatLimitOk;
 
+  /// No description provided for @petsDetailChatLimitChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina una vecchia chat'**
+  String get petsDetailChatLimitChoose;
+
+  /// No description provided for @petsDetailChatFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai {max} chat, il massimo per ogni animale: scorri verso sinistra quella che non ti serve più per eliminarla.'**
+  String petsDetailChatFull(int max);
+
   /// No description provided for @petsDetailRecordsSendTitle.
   ///
   /// In it, this message translates to:

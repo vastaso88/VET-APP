@@ -1362,6 +1362,15 @@
     }
   },
   "petsDetailChatLimitOk": "Ho capito",
+  "petsDetailChatLimitChoose": "Elimina una vecchia chat",
+  "petsDetailChatFull": "Hai {max} chat, il massimo per ogni animale: scorri verso sinistra quella che non ti serve più per eliminarla.",
+  "@petsDetailChatFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "petsDetailRecordsSendTitle": "Invia file",
   "petsDetailRecordsSend": "Invia",
   "petsDetailRecordsLoadError": "Non riesco a leggere i referti. Controlla la connessione e riprova.",

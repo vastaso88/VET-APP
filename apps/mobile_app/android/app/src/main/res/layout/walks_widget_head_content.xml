@@ -8,7 +8,8 @@
         android:layout_height="66dp"
         android:layout_gravity="top|end"
         android:importantForAccessibility="no"
-        android:scaleType="fitXY" />
+        android:scaleType="fitXY"
+        android:src="@drawable/isola_head_base" />
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -25,6 +26,8 @@
             android:fontFamily="serif"
             android:includeFontPadding="false"
             android:maxLines="1"
+            android:text="@string/dog_walks_widget_title"
+            android:textColor="@color/isola_on_sky_base"
             android:textSize="21sp"
             android:textStyle="bold" />
 

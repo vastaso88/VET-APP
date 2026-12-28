@@ -72,6 +72,9 @@ class PetDetailPage extends StatefulWidget {
   /// is restored after the app was killed in the background.
   final int initialTab;
 
+  /// The place of the chats among the tabs, the same for every animal.
+  static const chatTab = 1;
+
   @override
   State<PetDetailPage> createState() => _PetDetailPageState();
 }
@@ -808,6 +811,13 @@ class _ChatTabState extends State<_ChatTab> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            if (conversations.length >= ChatDemoStore.maxConversationsPerPet) ...[
+              Text(
+                context.l10n.petsDetailChatFull(ChatDemoStore.maxConversationsPerPet),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             conversations.isEmpty
                   ? _PetEmptyTab(
                       pet: widget.pet,
@@ -883,7 +893,12 @@ class _ChatTabState extends State<_ChatTab> {
   Future<void> _startConversation(BuildContext context) async {
     setState(() => _starting = true);
     try {
-      await startChatWithPet(context, petId: widget.pet.id, petName: widget.pet.name);
+      await startChatWithPet(
+        context,
+        petId: widget.pet.id,
+        petName: widget.pet.name,
+        fromChats: true,
+      );
     } finally {
       if (mounted) setState(() => _starting = false);
     }

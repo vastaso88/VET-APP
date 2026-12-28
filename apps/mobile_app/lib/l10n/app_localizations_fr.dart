@@ -2469,6 +2469,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get petsDetailChatLimitOk => 'J\'ai compris';
 
   @override
+  String get petsDetailChatLimitChoose => 'Supprimer un ancien chat';
+
+  @override
+  String petsDetailChatFull(int max) {
+    return 'Vous avez $max chats, le maximum par animal : faites glisser vers la gauche celui dont vous n\'avez plus besoin pour le supprimer.';
+  }
+
+  @override
   String get petsDetailRecordsSendTitle => 'Envoyer un fichier';
 
   @override
