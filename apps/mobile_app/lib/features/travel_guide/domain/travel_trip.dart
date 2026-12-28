@@ -30,6 +30,10 @@ class TripTraveller {
   /// puppy in the trips already saved.
   final String? birthDateLabel;
 
+  /// What tells this traveller from the others in a list: the pet, or only the species
+  /// when there are no pets yet.
+  String get slot => petId ?? 'species-${species?.wire ?? 'other'}';
+
   /// As the pet is now, when it is still there.
   TripTraveller refreshed(Iterable<PetProfile> pets) {
     final pet = pets.where((pet) => pet.id == petId).firstOrNull;
@@ -144,77 +148,198 @@ class TravelTrip {
 
   bool sameTripAs(String from, String to, List<TripTraveller> who) =>
       fromCode == from && toCode == to && setEquals(travellers.toSet(), who.toSet());
+
+  /// Whether [row] is ticked. A list saved before the rows were split by animal has one
+  /// tick for everybody ([TripRow.baseKey]): it counts for each of them until one is
+  /// changed.
+  bool isDone(TripRow row) =>
+      done.contains(row.key) || (row.traveller != null && done.contains(row.baseKey));
+
+  /// Whether [row] was in the list at the last opening.
+  bool wasSeen(TripRow row) =>
+      seen.contains(row.key) || (row.traveller != null && seen.contains(row.baseKey));
+
+  /// The ticks after [row] is ticked or not. Ticks of the older kind are first spelled out
+  /// for each animal, so that changing one does not change the others.
+  Set<String> doneAfterTick(Iterable<TripRow> rows, TripRow row, {required bool on}) {
+    final next = {...done};
+    for (final one in rows) {
+      if (one.traveller != null && next.contains(one.baseKey)) {
+        for (final other in rows) {
+          if (other.baseKey == one.baseKey && other.traveller != null) next.add(other.key);
+        }
+        next.remove(one.baseKey);
+      }
+    }
+    return on ? (next..add(row.key)) : (next..remove(row.key));
+  }
+
+  /// The ticks once the travellers change to [now], with [before] and [after] the rows
+  /// of the list with the old and with the new travellers: what was done for an animal
+  /// that stays is still done, what was done for the others is not done for who joins.
+  /// Ticks of rows that no longer exist stay as they are.
+  Set<String> doneWhenTravellersChange(
+    Iterable<TripRow> before,
+    Iterable<TripRow> after,
+    List<TripTraveller> now,
+  ) {
+    final stays =
+        {for (final one in travellers) one.slot}.intersection({for (final one in now) one.slot});
+    final known = {
+      for (final row in before) ...{row.key, row.baseKey}
+    };
+    final next = {
+      for (final key in done)
+        if (!known.contains(key)) key
+    };
+    // A single animal that was not there before has none of the ticks that are about it.
+    final newcomer = now.length == 1 && !stays.contains(now.single.slot);
+    for (final row in after) {
+      if (newcomer && row.traveller == null && !tripRowIsForAll(row.point)) continue;
+      final slot = row.traveller?.slot;
+      final was = before.where((old) {
+        if (old.baseKey != row.baseKey) return false;
+        if (slot != null) {
+          // Of an animal that was there: its own row, or the one row of the old list.
+          return stays.contains(slot) && (old.traveller == null || old.traveller!.slot == slot);
+        }
+        return old.traveller == null || stays.contains(old.traveller!.slot);
+      });
+      if (was.any(isDone)) next.add(row.key);
+    }
+    return next;
+  }
 }
 
-/// When a row is done.
-enum TripPart { early, leaving, back }
+/// When a row is done, from the first thing to ask to the way back.
+enum TripPart { first, prepare, leaving, back }
 
-/// One of our rows in the checklist.
+/// One of our rows in the checklist: for everybody, or for one animal when several go.
 @immutable
 class TripRow {
-  const TripRow({required this.point, required this.part, required this.onTheWayBack});
+  const TripRow({
+    required this.point,
+    required this.part,
+    required this.onTheWayBack,
+    this.traveller,
+  });
 
   final TravelPoint point;
   final TripPart part;
   final bool onTheWayBack;
 
+  /// Null for a row that is for all, and for every row when one animal goes.
+  final TripTraveller? traveller;
+
+  /// What a list before the split by animal wrote: the names must not change.
+  String get baseKey => '${onTheWayBack ? 'back' : 'there'}:${point.name}';
+
   /// Written on the phone: the names must not change.
-  String get key => '${onTheWayBack ? 'back' : 'there'}:${point.name}';
+  String get key => traveller == null ? baseKey : '$baseKey@${traveller!.slot}';
 }
 
-/// The points to do well before leaving: they take time, or decide whether one goes.
-const _early = {
-  TravelPoint.nationalRules,
-  TravelPoint.chip,
-  TravelPoint.rabies,
-  TravelPoint.antibodyNeeded,
-  TravelPoint.antibodyListed,
-  TravelPoint.antibodyUnclear,
-  TravelPoint.puppies,
-  TravelPoint.manyAnimals,
-  TravelPoint.countryDecides,
-  TravelPoint.gbRoute,
-  TravelPoint.gbBannedDogs,
-  TravelPoint.otherSpecies,
-  TravelPoint.protectedSpecies,
-  TravelPoint.formAntibody,
-  TravelPoint.formPermit,
-  TravelPoint.formQuarantine,
-  TravelPoint.formOtherVaccines,
-  TravelPoint.formOtherTests,
-  TravelPoint.formBreeds,
-};
+/// The part of the list a point belongs to: what to ask and decide first, what is done
+/// with the vet over the months, what is done in the last days, what is for the way back.
+TripPart tripPartOf(TravelPoint point, {required bool onTheWayBack}) {
+  switch (point) {
+    case TravelPoint.vetVisit ||
+          TravelPoint.transport ||
+          TravelPoint.nationalRules ||
+          TravelPoint.countryDecides ||
+          TravelPoint.returnCountryDecides ||
+          TravelPoint.puppies ||
+          TravelPoint.manyAnimals ||
+          TravelPoint.gbRoute ||
+          TravelPoint.gbBannedDogs ||
+          TravelPoint.otherSpecies ||
+          TravelPoint.protectedSpecies ||
+          TravelPoint.formAntibody ||
+          TravelPoint.formPermit ||
+          TravelPoint.formQuarantine ||
+          TravelPoint.formBreeds:
+      return TripPart.first;
+    case TravelPoint.chip ||
+          TravelPoint.rabies ||
+          TravelPoint.passport ||
+          TravelPoint.returnPassport ||
+          TravelPoint.antibodyNeeded ||
+          TravelPoint.antibodyListed ||
+          TravelPoint.antibodyUnclear ||
+          TravelPoint.returnAntibodyNeeded ||
+          TravelPoint.formOtherVaccines ||
+          TravelPoint.formOtherTests:
+      return TripPart.prepare;
+    default:
+      return onTheWayBack ? TripPart.back : TripPart.leaving;
+  }
+}
 
 /// Nothing to do about these: they are said, not ticked.
 const travelNotesOnly = {TravelPoint.gbScope};
 
+/// The same for every animal: one row, not one per animal.
+const _forAll = {
+  TravelPoint.vetVisit,
+  TravelPoint.transport,
+  TravelPoint.lastCheck,
+  TravelPoint.nationalRules,
+  TravelPoint.countryDecides,
+  TravelPoint.returnCountryDecides,
+  TravelPoint.manyAnimals,
+  TravelPoint.entryPoint,
+  TravelPoint.gbRoute,
+};
+
+/// Whether the point is one row for all the animals, not one for each.
+bool tripRowIsForAll(TravelPoint point) => _forAll.contains(point);
+
 /// The rows of a trip in the order they are done. Without a [briefing] (the rules have
-/// not been rechecked for too long) only the ones that are no rule are left.
-List<TripRow> tripRows(TravelBriefing? briefing) {
+/// not been rechecked for too long) only the ones that are no rule are left. When more
+/// than one animal goes, what is about one animal has a row for each of them, after the
+/// rows for all.
+List<TripRow> tripRows(
+  TravelBriefing? briefing, {
+  List<TripTraveller> travellers = const [],
+  DateTime? today,
+}) {
   final there = briefing?.there ?? const <TravelPoint>[];
   final back = briefing?.back ?? const <TravelPoint>[];
-  // Done before leaving, even though it is for the way back.
-  const backButEarly = {TravelPoint.returnAntibodyNeeded, TravelPoint.returnCountryDecides};
-  // The vaccination must be there before leaving the Union: too late on the way home.
-  const backBeforeLeaving = {TravelPoint.returnPassport};
-  TripRow row(TravelPoint point, TripPart part, {bool back = false}) =>
-      TripRow(point: point, part: part, onTheWayBack: back);
+  final split = travellers.length > 1 && briefing != null;
+  TripRow row(TravelPoint point, bool onTheWayBack, [TripTraveller? one]) => TripRow(
+        point: point,
+        part: tripPartOf(point, onTheWayBack: onTheWayBack),
+        onTheWayBack: onTheWayBack,
+        traveller: one,
+      );
+  // The vet visit comes first, the last check closes what is done before leaving.
+  final points = [
+    (TravelPoint.vetVisit, false),
+    for (final point in there)
+      if (!travelNotesOnly.contains(point)) (point, false),
+    (TravelPoint.transport, false),
+    (TravelPoint.lastCheck, false),
+    for (final point in back) (point, true),
+  ];
+  List<TripRow> sorted(List<TripRow> rows) => [
+        for (final part in TripPart.values) ...rows.where((r) => r.part == part),
+      ];
+
+  if (!split) {
+    return sorted([for (final (point, back) in points) row(point, back)]);
+  }
   return [
-    row(TravelPoint.vetVisit, TripPart.early),
-    for (final point in there)
-      if (_early.contains(point)) row(point, TripPart.early),
-    for (final point in back)
-      if (backButEarly.contains(point)) row(point, TripPart.early, back: true),
-    row(TravelPoint.transport, TripPart.early),
-    for (final point in there)
-      if (!_early.contains(point) && !travelNotesOnly.contains(point))
-        row(point, TripPart.leaving),
-    for (final point in back)
-      if (backBeforeLeaving.contains(point)) row(point, TripPart.leaving, back: true),
-    row(TravelPoint.lastCheck, TripPart.leaving),
-    for (final point in back)
-      if (!backButEarly.contains(point) && !backBeforeLeaving.contains(point))
-        row(point, TripPart.back, back: true),
+    ...sorted([
+      for (final (point, back) in points)
+        if (_forAll.contains(point)) row(point, back),
+    ]),
+    for (final one in travellers)
+      ...sorted([
+        for (final (point, back) in points)
+          if (!_forAll.contains(point) &&
+              briefing.isAbout(point, one.species) &&
+              (point != TravelPoint.puppies || one.maybeTooYoung(today ?? DateTime.now())))
+            row(point, back, one),
+      ]),
   ];
 }
 
@@ -237,7 +362,8 @@ class TripToday {
       today: today,
     );
     final tooOld = data.rulesTooOld(today);
-    return TripToday._(trip, travellers, briefing, tripRows(tooOld ? null : briefing),
+    return TripToday._(trip, travellers, briefing,
+        tripRows(tooOld ? null : briefing, travellers: travellers, today: today),
         rulesTooOld: tooOld);
   }
 
@@ -251,12 +377,13 @@ class TripToday {
 
   int get total => rows.length + trip.ownRows.length;
 
-  int get done =>
-      rows.where((row) => trip.done.contains(row.key)).length +
-      trip.ownRows.where((row) => row.done).length;
+  int get done => rows.where(trip.isDone).length + trip.ownRows.where((row) => row.done).length;
 
   /// Rows that were not there at the last opening.
   Set<String> get newKeys => trip.seen.isEmpty || rulesTooOld
       ? const {}
-      : {for (final row in rows) if (!trip.seen.contains(row.key)) row.key};
+      : {
+          for (final row in rows)
+            if (!trip.wasSeen(row)) row.key
+        };
 }

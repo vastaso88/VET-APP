@@ -50,12 +50,12 @@ class TravelGuidePage extends StatefulWidget {
 }
 
 class _TravelGuidePageState extends State<TravelGuidePage> {
-  late final TravelCardsRepository _repository = widget.repository ?? BackendTravelCardsRepository();
+  late final TravelCardsRepository _repository =
+      widget.repository ?? BackendTravelCardsRepository();
 
   late TravelGuideData? _data = widget.data;
   TravelCountry? _from;
   TravelCountry? _to;
-  bool _fromIsResidence = false;
   final Set<String> _petIds = {};
   final _toField = GlobalKey();
   final _scroll = ScrollController();
@@ -112,10 +112,8 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final code = await homeCountry();
     final country = code == null ? null : travelCountryByCode(code);
     if (!mounted || country == null || _from != null) return;
-    setState(() {
-      _from = country;
-      _fromIsResidence = true;
-    });
+    // The residence is only where the trip starts from, unless the person changes it.
+    setState(() => _from = country);
   }
 
   /// The longer cards, once approved. Without them, or without a network, the page
@@ -176,7 +174,6 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     setState(() {
       if (origin) {
         _from = picked;
-        _fromIsResidence = false;
       } else {
         _to = picked;
       }
@@ -202,6 +199,69 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     } catch (_) {}
   }
 
+  /// Who goes: the chips wrap while they are few; with more pets they scroll sideways, in
+  /// one row, saying how many are chosen.
+  Widget _whoChips(AppLocalizations l10n) {
+    final chips = <Widget>[
+      for (final pet in _pets)
+        FilterChip(
+          avatar: PetRingAvatar(pet: pet, size: 24),
+          showCheckmark: false,
+          // Without a circle to fill the names looked like labels, not a choice
+          // (the owner, 28 December 2026).
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(pet.name)),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(
+                _petIds.contains(pet.id)
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                // The colour of the name, on the dark fill too.
+                color: _petIds.contains(pet.id) ? AppColors.onPrimary : AppColors.primary,
+              ),
+            ],
+          ),
+          selected: _petIds.contains(pet.id),
+          onSelected: (on) => setState(() => on ? _petIds.add(pet.id) : _petIds.remove(pet.id)),
+        ),
+      if (_pets.isEmpty)
+        for (final species in <TravelSpecies?>[...TravelSpecies.values, null])
+          FilterChip(
+            label: Text(travelSpeciesName(l10n, species)),
+            selected: _species.contains(species),
+            onSelected: (on) =>
+                setState(() => on ? _species.add(species) : _species.remove(species)),
+          ),
+    ];
+    if (_pets.length <= 3) {
+      return Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: chips);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          key: const ValueKey('travel-who-scroll'),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final chip in chips)
+                Padding(padding: const EdgeInsets.only(right: AppSpacing.sm), child: chip),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Semantics(
+          liveRegion: true,
+          child: Text(l10n.aroundWorldWhoCount(_petIds.length, _pets.length),
+              style: AppTextStyles.bodySmall),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -220,52 +280,9 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
           children: [
             TravelTripsList(data: _data, pets: _pets, today: _today, onOpen: _openTrip),
             FieldLabel(l10n.aroundWorldWhoLabel),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final pet in _pets)
-                  FilterChip(
-                    avatar: PetRingAvatar(pet: pet, size: 24),
-                    showCheckmark: false,
-                    // Without a circle to fill the names looked like labels, not a choice
-                    // (the owner, 28 December 2026).
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(child: Text(pet.name)),
-                        const SizedBox(width: AppSpacing.sm),
-                        Icon(
-                          _petIds.contains(pet.id)
-                              ? Icons.check_circle_rounded
-                              : Icons.radio_button_unchecked_rounded,
-                          size: 20,
-                          // The colour of the name, on the dark fill too.
-                          color: _petIds.contains(pet.id) ? AppColors.onPrimary : AppColors.primary,
-                        ),
-                      ],
-                    ),
-                    selected: _petIds.contains(pet.id),
-                    onSelected: (on) =>
-                        setState(() => on ? _petIds.add(pet.id) : _petIds.remove(pet.id)),
-                  ),
-                if (_pets.isEmpty)
-                  for (final species in <TravelSpecies?>[...TravelSpecies.values, null])
-                    FilterChip(
-                      label: Text(travelSpeciesName(l10n, species)),
-                      selected: _species.contains(species),
-                      onSelected: (on) => setState(
-                          () => on ? _species.add(species) : _species.remove(species)),
-                    ),
-              ],
-            ),
+            _whoChips(l10n),
             const SizedBox(height: AppSpacing.lg),
             _countryField(l10n.aroundWorldFromLabel, _from, origin: true),
-            if (_fromIsResidence)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Text(l10n.aroundWorldFromResidence, style: AppTextStyles.caption),
-              ),
             const SizedBox(height: AppSpacing.md),
             KeyedSubtree(
               key: _toField,

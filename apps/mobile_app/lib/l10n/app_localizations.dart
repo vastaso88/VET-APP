@@ -12945,12 +12945,6 @@ abstract class AppLocalizations {
   /// **'Cerca o scegli dall\'elenco'**
   String get aroundWorldToHint;
 
-  /// No description provided for @aroundWorldFromResidence.
-  ///
-  /// In it, this message translates to:
-  /// **'È la tua residenza. Puoi cambiarla per questo viaggio.'**
-  String get aroundWorldFromResidence;
-
   /// No description provided for @aroundWorldPickHint.
   ///
   /// In it, this message translates to:
@@ -13032,7 +13026,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldSiteNone.
   ///
   /// In it, this message translates to:
-  /// **'{country}: non abbiamo ancora un sito ufficiale controllato. Chiedi all\'autorità veterinaria o all\'ambasciata di quel Paese.'**
+  /// **'{country}: non abbiamo ancora un sito ufficiale controllato. Chiedi tramite i contatti qui sopra.'**
   String aroundWorldSiteNone(String country);
 
   /// No description provided for @aroundWorldRulesSource.
@@ -13056,43 +13050,43 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointChip.
   ///
   /// In it, this message translates to:
-  /// **'Microchip: va messo prima del vaccino antirabbico.'**
+  /// **'Microchip: va messo prima del vaccino antirabbico, perché il vaccino conta solo se il chip c\'era già (regola dell\'Unione europea).'**
   String get aroundWorldPointChip;
 
   /// No description provided for @aroundWorldPointRabies.
   ///
   /// In it, this message translates to:
-  /// **'Vaccino antirabbico valido. Dopo la prima vaccinazione, o se un richiamo è saltato, bisogna aspettare prima di partire: parlane presto con il veterinario.'**
+  /// **'Vaccino antirabbico valido. Per le regole dell\'Unione europea l\'animale deve avere almeno 12 settimane quando viene vaccinato e il vaccino vale dopo almeno 21 giorni dalla vaccinazione di base. Se un richiamo è saltato, chiedi al veterinario come ripartire.'**
   String get aroundWorldPointRabies;
 
   /// No description provided for @aroundWorldPointPassport.
   ///
   /// In it, this message translates to:
-  /// **'Passaporto europeo per animali da compagnia: lo rilascia un veterinario autorizzato e lo firmi tu.'**
+  /// **'Passaporto europeo per animali da compagnia, rilasciato da un veterinario autorizzato (regola UE). I vecchi passaporti restano validi in certi casi: chiedi al veterinario. Regola UE: se non puoi viaggiare con l\'animale, una persona autorizzata può portarlo se tu viaggi nei 5 giorni prima o dopo, con una dichiarazione scritta allegata al passaporto.'**
   String get aroundWorldPointPassport;
 
   /// No description provided for @aroundWorldPointCertificate.
   ///
   /// In it, this message translates to:
-  /// **'Certificato sanitario per entrare nell\'Unione europea, compilato da un veterinario ufficiale o autorizzato. La pagina della Commissione europea indica le eccezioni.'**
+  /// **'Certificato sanitario per entrare nell\'Unione europea: lo compila un veterinario ufficiale o autorizzato e poi lo vidima l\'autorità competente. Serve anche una tua dichiarazione scritta che il viaggio non è commerciale. Regola dell\'Unione europea: il certificato vale 10 giorni dal rilascio fino al controllo all\'ingresso (di più in nave). La pagina della Commissione europea indica le eccezioni.'**
   String get aroundWorldPointCertificate;
 
   /// No description provided for @aroundWorldPointEntry.
   ///
   /// In it, this message translates to:
-  /// **'Nell\'Unione europea si entra da un punto di ingresso per viaggiatori, dove controllano i documenti: verifica qual è il tuo.'**
+  /// **'Arrivando nell\'Unione europea da un Paese fuori devi passare da un punto di ingresso per viaggiatori e presentarti all\'autorità presente per i controlli sui documenti e sull\'identità. Alcuni Paesi, elencati dalla Commissione europea, ne sono esentati: verifica il tuo.'**
   String get aroundWorldPointEntry;
 
   /// No description provided for @aroundWorldPointAntibodyNeeded.
   ///
   /// In it, this message translates to:
-  /// **'Test degli anticorpi contro la rabbia: arrivando da questo Paese ({country}) serve, e va fatto mesi prima di partire.'**
+  /// **'Test degli anticorpi contro la rabbia: arrivando da questo Paese ({country}) serve. Regola dell\'Unione europea: prelievo dal veterinario almeno 30 giorni dopo il vaccino e almeno 90 giorni prima del certificato sanitario, in un laboratorio autorizzato, con risultato di almeno 0,5 UI/ml. Chiedi al veterinario di pianificarlo.'**
   String aroundWorldPointAntibodyNeeded(String country);
 
   /// No description provided for @aroundWorldPointAntibodyListed.
   ///
   /// In it, this message translates to:
-  /// **'Test degli anticorpi contro la rabbia: {country} è nell\'elenco dei Paesi per cui l\'Unione europea di norma non lo chiede, se l\'animale non è stato in Paesi fuori elenco. L\'elenco cambia: controllalo prima di partire.'**
+  /// **'Test degli anticorpi contro la rabbia: {country} è nell\'elenco della Commissione europea dei Paesi da cui il test di norma non è richiesto. L\'elenco cambia: controllalo prima di partire.'**
   String aroundWorldPointAntibodyListed(String country);
 
   /// No description provided for @aroundWorldPointAntibodyUnclear.
@@ -13104,25 +13098,25 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointTapeworm.
   ///
   /// In it, this message translates to:
-  /// **'Cane: trattamento contro la tenia fatto dal veterinario pochi giorni prima dell\'arrivo e scritto sul documento di viaggio.'**
+  /// **'Cane: dove è richiesto (per esempio Finlandia, Irlanda e Malta) il veterinario lo tratta contro la tenia (Echinococcus) e lo scrive sul documento di viaggio: secondo la Commissione europea da 24 a 120 ore prima dell\'ingresso. Controlla il tuo Paese sul sito ufficiale.'**
   String get aroundWorldPointTapeworm;
 
   /// No description provided for @aroundWorldPointPuppies.
   ///
   /// In it, this message translates to:
-  /// **'Cuccioli troppo piccoli per il vaccino: possono entrare solo nei Paesi che lo permettono. Chiedi prima di partire.'**
+  /// **'Cuccioli troppo piccoli per il vaccino (si fa dalle 12 settimane): tra Paesi dell\'Unione europea solo alcuni permettono lo spostamento, con condizioni. Per entrare nell\'Unione da un Paese fuori, la Commissione europea non indica questa eccezione. Chiedi prima di partire.'**
   String get aroundWorldPointPuppies;
 
   /// No description provided for @aroundWorldPointManyAnimals.
   ///
   /// In it, this message translates to:
-  /// **'Con molti animali insieme valgono regole più severe: controlla il numero massimo.'**
+  /// **'Regola UE: in un viaggio non commerciale, al massimo 5 animali per veicolo; di più solo per gare, mostre, eventi sportivi o addestramento, con prova di iscrizione e animali sopra i 6 mesi (tutte le condizioni insieme). Altrimenti valgono le regole per gli spostamenti commerciali.'**
   String get aroundWorldPointManyAnimals;
 
   /// No description provided for @aroundWorldPointCountryDecides.
   ///
   /// In it, this message translates to:
-  /// **'Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia per tempo.'**
+  /// **'Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Chiedile subito: alcuni passaggi richiedono mesi e quanti dipende dal Paese. Qui sopra trovi a chi chiedere.'**
   String aroundWorldPointCountryDecides(String country);
 
   /// No description provided for @aroundWorldPointGbScope.
@@ -13146,7 +13140,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointGbBannedDogs.
   ///
   /// In it, this message translates to:
-  /// **'Cane di una razza vietata in Gran Bretagna: non può entrare senza un certificato di esenzione già valido.'**
+  /// **'Alcune razze o tipi di cane sono vietati in Gran Bretagna: chiedi all\'autorità britannica, prima di partire, se il tuo cane può entrare.'**
   String get aroundWorldPointGbBannedDogs;
 
   /// No description provided for @aroundWorldPointReturnSame.
@@ -13158,13 +13152,13 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointReturnPassport.
   ///
   /// In it, this message translates to:
-  /// **'Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall\'Unione europea e ancora valido al rientro.'**
+  /// **'Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall\'Unione europea e ancora valido al rientro: se il richiamo scade durante il viaggio, fallo prima di partire.'**
   String get aroundWorldPointReturnPassport;
 
   /// No description provided for @aroundWorldPointReturnAntibodyNeeded.
   ///
   /// In it, this message translates to:
-  /// **'Test degli anticorpi contro la rabbia: per rientrare da questo Paese ({country}) serve. Fallo fare prima di uscire dall\'Unione europea, con largo anticipo, e fallo scrivere sul passaporto.'**
+  /// **'Test degli anticorpi contro la rabbia: per rientrare da questo Paese ({country}) serve. Regola dell\'Unione europea: se il test è fatto e scritto sul passaporto prima di uscire dall\'Unione, per il rientro non si aspettano i 90 giorni. Prelievo almeno 30 giorni dopo il vaccino, laboratorio autorizzato, risultato di almeno 0,5 UI/ml. Altrimenti il certificato sanitario può essere emesso solo almeno 90 giorni dopo il prelievo.'**
   String aroundWorldPointReturnAntibodyNeeded(String country);
 
   /// No description provided for @aroundWorldPointReturnCountryDecides.
@@ -13188,7 +13182,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortNotice.
   ///
   /// In it, this message translates to:
-  /// **'Riassunto, forse non aggiornato: vale quello che dicono i siti ufficiali.'**
+  /// **'Guida di orientamento, non una lista completa: le regole cambiano. Conferma tutto con le autorità.'**
   String get aroundWorldShortNotice;
 
   /// No description provided for @aroundWorldShortNationalRules.
@@ -13218,7 +13212,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortCertificate.
   ///
   /// In it, this message translates to:
-  /// **'Certificato sanitario per l\'Unione europea'**
+  /// **'Certificato sanitario per entrare nell\'UE'**
   String get aroundWorldShortCertificate;
 
   /// No description provided for @aroundWorldShortEntry.
@@ -13248,7 +13242,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortTapeworm.
   ///
   /// In it, this message translates to:
-  /// **'Trattamento contro la tenia'**
+  /// **'Cane: trattamento contro la tenia, solo dove richiesto'**
   String get aroundWorldShortTapeworm;
 
   /// No description provided for @aroundWorldShortPuppies.
@@ -13266,7 +13260,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortCountryDecides.
   ///
   /// In it, this message translates to:
-  /// **'Chiedi le regole di ingresso: {country}'**
+  /// **'Chiedi le regole di ingresso all\'autorità veterinaria ({country})'**
   String aroundWorldShortCountryDecides(String country);
 
   /// No description provided for @aroundWorldShortGbScope.
@@ -13302,7 +13296,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortReturnPassport.
   ///
   /// In it, this message translates to:
-  /// **'Passaporto per il ritorno, con vaccino ancora valido'**
+  /// **'Passaporto per il ritorno: vaccino (e test, se serve) fatti prima di partire'**
   String get aroundWorldShortReturnPassport;
 
   /// No description provided for @aroundWorldShortReturnAntibodyNeeded.
@@ -13314,7 +13308,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortReturnCountryDecides.
   ///
   /// In it, this message translates to:
-  /// **'Chiedi le regole per rientrare: {country}'**
+  /// **'Chiedi le regole per rientrare all\'autorità veterinaria ({country})'**
   String aroundWorldShortReturnCountryDecides(String country);
 
   /// No description provided for @aroundWorldShortOtherSpecies.
@@ -13332,7 +13326,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldShortFormCertificate.
   ///
   /// In it, this message translates to:
-  /// **'Certificato ufficiale: chiedi il modulo'**
+  /// **'Certificato ufficiale: chiedi quale serve'**
   String get aroundWorldShortFormCertificate;
 
   /// No description provided for @aroundWorldShortFormAntibody.
@@ -13340,12 +13334,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Test degli anticorpi per entrare: chiedi se serve'**
   String get aroundWorldShortFormAntibody;
-
-  /// No description provided for @aroundWorldEarlyLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Per tempo'**
-  String get aroundWorldEarlyLabel;
 
   /// No description provided for @aroundWorldShortFormPermit.
   ///
@@ -13410,55 +13398,55 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointFormCertificate.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo ufficiale che usa la Slovenia è un certificato firmato da un veterinario ufficiale. Quello del tuo Paese può essere diverso: chiedilo all\'autorità veterinaria.'**
+  /// **'{country}: potrebbe servire un certificato firmato da un veterinario ufficiale (non confermato). Il modello da usare lo decide {country}: chiedilo all\'autorità veterinaria.'**
   String aroundWorldPointFormCertificate(String country);
 
   /// No description provided for @aroundWorldPointFormAntibody.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo che usa la Slovenia parla del test degli anticorpi contro la rabbia, sempre o solo in alcuni casi. Se serve, va fatto con largo anticipo: chiedi all\'autorità veterinaria.'**
+  /// **'{country}: potrebbe servire il test degli anticorpi contro la rabbia (non confermato). Chiedi all\'autorità veterinaria se serve a te e quanto prima farlo.'**
   String aroundWorldPointFormAntibody(String country);
 
   /// No description provided for @aroundWorldPointFormPermit.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo che usa la Slovenia nomina un permesso di ingresso. Di solito si chiede prima di partire: senza, l\'animale può essere fermato alla frontiera.'**
+  /// **'{country}: potrebbe servire un permesso di ingresso (non confermato). Chiedi come averlo e con che anticipo. Se serve e non ce l\'hai, l\'animale può essere fermato alla frontiera.'**
   String aroundWorldPointFormPermit(String country);
 
   /// No description provided for @aroundWorldPointFormQuarantine.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo che usa la Slovenia parla di quarantena. Chiedi se riguarda il tuo animale, quanto dura e come si prenota.'**
+  /// **'{country}: potrebbe servire la quarantena (non confermato). Chiedi se riguarda il tuo animale, quanto dura e come si prenota.'**
   String aroundWorldPointFormQuarantine(String country);
 
   /// No description provided for @aroundWorldPointFormParasites.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo che usa la Slovenia ha una parte sul trattamento contro i parassiti, fatto dal veterinario e scritto sul certificato. Chiedi quali parassiti e quando.'**
+  /// **'{country}: potrebbe servire un trattamento contro i parassiti, scritto sul certificato (non confermato). Chiedi quale trattamento e quanto prima della partenza.'**
   String aroundWorldPointFormParasites(String country);
 
   /// No description provided for @aroundWorldPointFormOtherVaccines.
   ///
   /// In it, this message translates to:
-  /// **'{country}: oltre all\'antirabbica, il modulo che usa la Slovenia nomina altri vaccini. Chiedi quali al veterinario e all\'autorità del Paese.'**
+  /// **'{country}: potrebbe servire altri vaccini oltre all\'antirabbica (non confermato). Chiedi quali al veterinario e all\'autorità veterinaria.'**
   String aroundWorldPointFormOtherVaccines(String country);
 
   /// No description provided for @aroundWorldPointFormOtherTests.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo che usa la Slovenia nomina esami per altre malattie. Chiedi quali e quanto prima vanno fatti.'**
+  /// **'{country}: potrebbe servire esami per altre malattie (non confermato). Chiedi quali e con che anticipo vanno fatti.'**
   String aroundWorldPointFormOtherTests(String country);
 
   /// No description provided for @aroundWorldPointFormExam.
   ///
   /// In it, this message translates to:
-  /// **'{country}: nel modulo che usa la Slovenia il veterinario dichiara di aver visitato l\'animale poco prima della partenza. Chiedi quanti giorni prima.'**
+  /// **'{country}: potrebbe servire una visita del veterinario poco prima della partenza (non confermato). Chiedi quanti giorni prima.'**
   String aroundWorldPointFormExam(String country);
 
   /// No description provided for @aroundWorldPointFormBreeds.
   ///
   /// In it, this message translates to:
-  /// **'{country}: il modulo che usa la Slovenia parla di razze o incroci non ammessi. Chiedi se il tuo può entrare.'**
+  /// **'{country}: potrebbe servire il divieto di alcune razze o incroci (non confermato). Chiedi se il tuo animale può entrare.'**
   String aroundWorldPointFormBreeds(String country);
 
   /// No description provided for @aroundWorldFormsSource.
@@ -13470,7 +13458,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldSiteForm.
   ///
   /// In it, this message translates to:
-  /// **'{country}: esempio di certificato, per chi parte dalla Slovenia'**
+  /// **'Esempio pubblico di certificato per {country} (di un altro Paese dell\'UE)'**
   String aroundWorldSiteForm(String country);
 
   /// No description provided for @aroundWorldSiteRead.
@@ -13482,7 +13470,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldSiteFormYear.
   ///
   /// In it, this message translates to:
-  /// **'{country}: esempio di certificato del {year}, per chi parte dalla Slovenia'**
+  /// **'Esempio pubblico di certificato del {year} per {country} (di un altro Paese dell\'UE)'**
   String aroundWorldSiteFormYear(String country, String year);
 
   /// No description provided for @travelTripsTitle.
@@ -13539,16 +13527,10 @@ abstract class AppLocalizations {
   /// **'{done} di {total} fatte'**
   String travelTripProgress(int done, int total);
 
-  /// No description provided for @travelTripPartEarly.
-  ///
-  /// In it, this message translates to:
-  /// **'Per tempo, anche mesi prima'**
-  String get travelTripPartEarly;
-
   /// No description provided for @travelTripPartLeaving.
   ///
   /// In it, this message translates to:
-  /// **'Prima di partire'**
+  /// **'Negli ultimi 10 giorni'**
   String get travelTripPartLeaving;
 
   /// No description provided for @travelTripPartBack.
@@ -14162,6 +14144,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi liberare un posto (Ricordi o eliminazione di un animale) oppure passare al piano {plan} da Impostazioni → Abbonamento e pagamenti.'**
   String petsCreateRefusedLimitUpgrade(int limit, String plan);
+
+  /// No description provided for @aroundWorldAskHomeVetItaly.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizio veterinario della tua ASL: i documenti per partire e che cosa serve per il tuo animale.'**
+  String get aroundWorldAskHomeVetItaly;
+
+  /// No description provided for @aroundWorldAskHomeVet.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorità veterinaria ({country}), dove parti: i documenti per partire.'**
+  String aroundWorldAskHomeVet(String country);
+
+  /// No description provided for @aroundWorldAskDestination.
+  ///
+  /// In it, this message translates to:
+  /// **'Autorità veterinaria ({country}): decide che cosa serve per entrare.'**
+  String aroundWorldAskDestination(String country);
+
+  /// No description provided for @aroundWorldAskEmbassy.
+  ///
+  /// In it, this message translates to:
+  /// **'Ambasciata o consolato ({country}) nel tuo Paese: sanno indicarti l\'ufficio giusto.'**
+  String aroundWorldAskEmbassy(String country);
+
+  /// No description provided for @aroundWorldWhoCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{chosen} di {total} scelti'**
+  String aroundWorldWhoCount(int chosen, int total);
+
+  /// No description provided for @travelTripForAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tutti, una volta sola'**
+  String get travelTripForAll;
+
+  /// No description provided for @travelTripPartFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'Subito: chiedi e decidi'**
+  String get travelTripPartFirst;
+
+  /// No description provided for @travelTripPartPrepare.
+  ///
+  /// In it, this message translates to:
+  /// **'Mesi o settimane prima: microchip, vaccino, analisi'**
+  String get travelTripPartPrepare;
+
+  /// No description provided for @aroundWorldWhenVetVisit.
+  ///
+  /// In it, this message translates to:
+  /// **'Il primo passo, appena decidi di partire'**
+  String get aroundWorldWhenVetVisit;
+
+  /// No description provided for @aroundWorldWhenRabies.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalle 12 settimane di età; vale dopo almeno 21 giorni (regola UE)'**
+  String get aroundWorldWhenRabies;
+
+  /// No description provided for @aroundWorldWhenAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal vaccino al certificato almeno 4 mesi: prelievo dopo 30 giorni, poi 90 giorni (regola UE)'**
+  String get aroundWorldWhenAntibody;
+
+  /// No description provided for @aroundWorldWhenReturnAntibody.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di lasciare l\'UE: prelievo almeno 30 giorni dopo il vaccino (regola UE)'**
+  String get aroundWorldWhenReturnAntibody;
+
+  /// No description provided for @aroundWorldWhenCertificate.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo 10 giorni prima del controllo all\'ingresso (regola UE)'**
+  String get aroundWorldWhenCertificate;
+
+  /// No description provided for @aroundWorldWhenTapeworm.
+  ///
+  /// In it, this message translates to:
+  /// **'Da 24 a 120 ore prima dell\'ingresso, dove è richiesto (regola UE)'**
+  String get aroundWorldWhenTapeworm;
+
+  /// No description provided for @aroundWorldWhenPuppies.
+  ///
+  /// In it, this message translates to:
+  /// **'Il vaccino si fa dalle 12 settimane di età (regola UE)'**
+  String get aroundWorldWhenPuppies;
+
+  /// No description provided for @aroundWorldWhenTransport.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di prenotare'**
+  String get aroundWorldWhenTransport;
+
+  /// No description provided for @aroundWorldWhenAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiedilo subito: i tempi li decide il Paese'**
+  String get aroundWorldWhenAsk;
+
+  /// No description provided for @aroundWorldAskTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'A chi chiedere'**
+  String get aroundWorldAskTitle;
 }
 
 class _AppLocalizationsDelegate

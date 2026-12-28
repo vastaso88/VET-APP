@@ -4550,7 +4550,6 @@
   "consentGateFailed": "We couldn't record your acceptance. Please try again in a moment.",
   "aroundWorldTitle": "Going away?",
   "aroundWorldToHint": "Search or pick from the list",
-  "aroundWorldFromResidence": "This is where you live. You can change it for this trip.",
   "aroundWorldPickHint": "The main points and the official websites will appear here. Still missing: {missing}.",
   "@aroundWorldPickHint": {
     "placeholders": {
@@ -4599,7 +4598,7 @@
       }
     }
   },
-  "aroundWorldSiteNone": "{country}: we do not have a checked official website yet. Ask that country's veterinary authority or embassy.",
+  "aroundWorldSiteNone": "{country}: we do not have a checked official website yet. Ask through the contacts above.",
   "@aroundWorldSiteNone": {
     "placeholders": {
       "country": {
@@ -4617,12 +4616,12 @@
   },
   "aroundWorldRulesTooOld": "We have not rechecked these points for too long, so we are not showing them for now. The official rules are here:",
   "aroundWorldPointNationalRules": "Between these two countries their own national rules apply, not the general European Union ones: ask both of them.",
-  "aroundWorldPointChip": "Microchip: it must be fitted before the rabies vaccination.",
-  "aroundWorldPointRabies": "Valid rabies vaccination. After the first one, or if a booster was missed, there is a waiting time before you can travel: talk to your vet early.",
-  "aroundWorldPointPassport": "European pet passport: an authorised vet issues it and you sign it.",
-  "aroundWorldPointCertificate": "Health certificate for entering the European Union, completed by an official or authorised vet. The European Commission page lists the exceptions.",
-  "aroundWorldPointEntry": "You enter the European Union through a travellers' entry point, where documents are checked: find out which one is yours.",
-  "aroundWorldPointAntibodyNeeded": "Rabies antibody test: it is required from {country}, and must be done months before you leave.",
+  "aroundWorldPointChip": "Microchip: it must be placed before the rabies vaccine, because the vaccine only counts if the chip was already there (European Union rule).",
+  "aroundWorldPointRabies": "A valid rabies vaccine. Under European Union rules the animal must be at least 12 weeks old when vaccinated, and the vaccine is valid after at least 21 days from the primary vaccination. If a booster was missed, ask your vet how to start again.",
+  "aroundWorldPointPassport": "European pet passport, issued by an authorised vet (EU rule). Older passports stay valid in some cases: ask your vet. EU rule: if you cannot travel with the animal, an authorised person may carry it if you travel within 5 days before or after, with a written declaration attached to the passport.",
+  "aroundWorldPointCertificate": "Health certificate to enter the European Union: completed by an official or authorised vet and then endorsed by the competent authority. You also need your written declaration that the trip is not commercial. European Union rule: the certificate is valid for 10 days from issue until the check at entry (longer by sea). The European Commission page lists the exceptions.",
+  "aroundWorldPointEntry": "Arriving in the European Union from a country outside it, you must go through a travellers' point of entry and report to the authority there for the document and identity checks. Some countries, listed by the European Commission, are exempt: check yours.",
+  "aroundWorldPointAntibodyNeeded": "Rabies antibody test: it is required when arriving from this country ({country}). European Union rule: the vet takes the sample at least 30 days after the vaccine and at least 90 days before the health certificate, in an approved laboratory, with a result of at least 0.5 IU/ml. Ask your vet to plan it.",
   "@aroundWorldPointAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4630,7 +4629,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyListed": "Rabies antibody test: {country} is on the list of countries for which the European Union does not normally ask for it, provided your pet has not been in countries off the list. The list changes: check it before you leave.",
+  "aroundWorldPointAntibodyListed": "Rabies antibody test: {country} is on the European Commission's list of countries from which the test is normally not required. The list changes: check it before you leave.",
   "@aroundWorldPointAntibodyListed": {
     "placeholders": {
       "country": {
@@ -4646,10 +4645,10 @@
       }
     }
   },
-  "aroundWorldPointTapeworm": "Dog: tapeworm treatment given by the vet a few days before arrival and recorded in the travel document.",
-  "aroundWorldPointPuppies": "Animals too young for the vaccine: they may only enter countries that allow it. Ask before you leave.",
-  "aroundWorldPointManyAnimals": "Stricter rules apply to many animals together: check the maximum number.",
-  "aroundWorldPointCountryDecides": "The destination country ({country}) sets the rules: it may ask for a certificate, an import permit, tests or quarantine. Some steps can take months: start early.",
+  "aroundWorldPointTapeworm": "Dog: where it is required (for example Finland, Ireland and Malta) the vet treats it against tapeworm (Echinococcus) and writes it in the travel document: according to the European Commission 24 to 120 hours before entry. Check your country on the official site.",
+  "aroundWorldPointPuppies": "Puppies and kittens too young for the vaccine (it is given from 12 weeks): between European Union countries only some allow the move, with conditions. For entering the Union from a country outside it, the European Commission does not list this exception. Ask before you leave.",
+  "aroundWorldPointManyAnimals": "EU rule: on a non-commercial trip, at most 5 animals per vehicle; more only for competitions, shows, sporting events or training, with proof of entry and animals over 6 months old (all conditions together). Otherwise the rules for commercial movements apply.",
+  "aroundWorldPointCountryDecides": "The destination country ({country}) sets the rules: it may ask for a certificate, an entry permit, tests or quarantine. Ask right away: some steps take months, and how many depends on the country. Above you will find who to ask.",
   "@aroundWorldPointCountryDecides": {
     "placeholders": {
       "country": {
@@ -4660,10 +4659,10 @@
   "aroundWorldPointGbScope": "These points are for England, Scotland and Wales. Northern Ireland has its own rules: see its website below.",
   "aroundWorldPointGbRoute": "Route approved for pets: check that your ferry, train or flight is one.",
   "aroundWorldPointGbDocument": "Travel document issued by the vet: ask which one your trip needs. You also need to sign a declaration that you are not selling or giving away your pet.",
-  "aroundWorldPointGbBannedDogs": "Dog of a breed banned in Great Britain: it cannot enter without an exemption certificate that is already valid.",
+  "aroundWorldPointGbBannedDogs": "Some breeds or types of dog are banned in Great Britain: ask the British authority, before you leave, whether your dog can enter.",
   "aroundWorldPointReturnSame": "As on the way there: microchip, a rabies vaccination that is still valid, and the passport.",
-  "aroundWorldPointReturnPassport": "European pet passport, with a rabies vaccination done before leaving the European Union and still valid on your return.",
-  "aroundWorldPointReturnAntibodyNeeded": "Rabies antibody test: you need it to come back from {country}. Have it done before leaving the European Union, well in advance, and recorded in the passport.",
+  "aroundWorldPointReturnPassport": "European passport, with the rabies vaccine done before leaving the European Union and still valid on return: if the booster falls due during the trip, have it done before you leave.",
+  "aroundWorldPointReturnAntibodyNeeded": "Rabies antibody test: it is required to come back from this country ({country}). European Union rule: if the test is done and written in the passport before you leave the Union, the 90-day wait does not apply on the way back. Sample at least 30 days after the vaccine, approved laboratory, result of at least 0.5 IU/ml. Otherwise the health certificate can only be issued at least 90 days after the sample.",
   "@aroundWorldPointReturnAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4681,20 +4680,20 @@
   },
   "aroundWorldPointOtherSpecies": "Rabbits, rodents, birds, reptiles, amphibians, fish: the rules are different and often set by each country. Ask the veterinary authority of the destination country and, for the way back, that of the country you leave from.",
   "aroundWorldPointProtectedSpecies": "Protected species, such as many parrots and tortoises: crossing a border may require permits, even just for a holiday.",
-  "aroundWorldShortNotice": "A summary, perhaps out of date: what counts is what the official websites say.",
+  "aroundWorldShortNotice": "A guide to get your bearings, not a complete list: rules change. Confirm everything with the authorities.",
   "aroundWorldShortNationalRules": "Ask both countries for their rules",
   "aroundWorldShortChip": "Microchip, before the vaccination",
   "aroundWorldShortRabies": "Valid rabies vaccination",
   "aroundWorldShortPassport": "European pet passport",
-  "aroundWorldShortCertificate": "Health certificate for the European Union",
+  "aroundWorldShortCertificate": "Health certificate to enter the EU",
   "aroundWorldShortEntry": "Travellers' entry point",
   "aroundWorldShortAntibodyNeeded": "Rabies antibody test",
   "aroundWorldShortAntibodyListed": "Antibody test: recheck the list",
   "aroundWorldShortAntibodyUnclear": "Antibody test: ask whether it is required",
-  "aroundWorldShortTapeworm": "Tapeworm treatment",
+  "aroundWorldShortTapeworm": "Dog: tapeworm treatment, only where required",
   "aroundWorldShortPuppies": "Young animals: ask whether they may enter",
   "aroundWorldShortManyAnimals": "Many animals: check the maximum number",
-  "aroundWorldShortCountryDecides": "Ask for the entry rules: {country}",
+  "aroundWorldShortCountryDecides": "Ask the entry rules: veterinary authority of {country}",
   "@aroundWorldShortCountryDecides": {
     "placeholders": {
       "country": {
@@ -4707,9 +4706,9 @@
   "aroundWorldShortGbDocument": "Travel document and declaration",
   "aroundWorldShortGbBannedDogs": "Banned breeds: check the list",
   "aroundWorldShortReturnSame": "The same documents as on the way there",
-  "aroundWorldShortReturnPassport": "Passport for the way back, with a vaccination that is still valid",
+  "aroundWorldShortReturnPassport": "Passport for the way back: vaccine (and test, if needed) done before you leave",
   "aroundWorldShortReturnAntibodyNeeded": "Antibody test for the way back, before you leave",
-  "aroundWorldShortReturnCountryDecides": "Ask for the rules to come back: {country}",
+  "aroundWorldShortReturnCountryDecides": "Ask the rules to come back: veterinary authority of {country}",
   "@aroundWorldShortReturnCountryDecides": {
     "placeholders": {
       "country": {
@@ -4719,9 +4718,8 @@
   },
   "aroundWorldShortOtherSpecies": "Other species: ask for the rules",
   "aroundWorldShortProtectedSpecies": "Protected species: ask whether permits are required",
-  "aroundWorldShortFormCertificate": "Official certificate: ask for the form",
+  "aroundWorldShortFormCertificate": "Official certificate: ask which one is needed",
   "aroundWorldShortFormAntibody": "Antibody test to enter: ask whether it is required",
-  "aroundWorldEarlyLabel": "In good time",
   "aroundWorldShortFormPermit": "Import permit: ask how to get it",
   "aroundWorldShortFormQuarantine": "Quarantine: ask whether it applies",
   "aroundWorldShortFormParasites": "Parasite treatment: ask which one",
@@ -4732,7 +4730,7 @@
   "aroundWorldShortVetVisit": "Talk to your vet about the trip",
   "aroundWorldShortTransport": "Ask the carrier and the accommodation for their rules",
   "aroundWorldShortLastCheck": "Check the official websites again",
-  "aroundWorldPointFormCertificate": "{country}: the official form Slovenia uses is a certificate signed by an official vet. The one from your country may be different: ask its veterinary authority.",
+  "aroundWorldPointFormCertificate": "{country}: a certificate signed by an official vet may be needed (not confirmed). The model to use is set by {country}: ask the veterinary authority.",
   "@aroundWorldPointFormCertificate": {
     "placeholders": {
       "country": {
@@ -4740,7 +4738,7 @@
       }
     }
   },
-  "aroundWorldPointFormAntibody": "{country}: the form Slovenia uses mentions the rabies antibody test, always or only in some cases. If it is required, it must be done well in advance: ask the veterinary authority.",
+  "aroundWorldPointFormAntibody": "{country}: the rabies antibody test may be needed (not confirmed). Ask the veterinary authority whether you need it and how early to do it.",
   "@aroundWorldPointFormAntibody": {
     "placeholders": {
       "country": {
@@ -4748,7 +4746,7 @@
       }
     }
   },
-  "aroundWorldPointFormPermit": "{country}: the form Slovenia uses mentions an import permit. It is usually requested before leaving: without it your pet may be stopped at the border.",
+  "aroundWorldPointFormPermit": "{country}: an entry permit may be needed (not confirmed). Ask how to get it and how early. If it is needed and you do not have it, the animal can be stopped at the border.",
   "@aroundWorldPointFormPermit": {
     "placeholders": {
       "country": {
@@ -4756,7 +4754,7 @@
       }
     }
   },
-  "aroundWorldPointFormQuarantine": "{country}: the form Slovenia uses mentions quarantine. Ask whether it applies to your pet, how long it lasts and how to book it.",
+  "aroundWorldPointFormQuarantine": "{country}: quarantine may be needed (not confirmed). Ask whether it applies to your animal, how long it lasts and how to book it.",
   "@aroundWorldPointFormQuarantine": {
     "placeholders": {
       "country": {
@@ -4764,7 +4762,7 @@
       }
     }
   },
-  "aroundWorldPointFormParasites": "{country}: the form Slovenia uses has a section on parasite treatment, given by the vet and recorded on the certificate. Ask which parasites and when.",
+  "aroundWorldPointFormParasites": "{country}: a parasite treatment, written on the certificate may be needed (not confirmed). Ask which treatment and how long before leaving.",
   "@aroundWorldPointFormParasites": {
     "placeholders": {
       "country": {
@@ -4772,7 +4770,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherVaccines": "{country}: besides rabies, the form Slovenia uses mentions other vaccinations. Ask your vet and the country's authority which ones.",
+  "aroundWorldPointFormOtherVaccines": "{country}: vaccines other than rabies may be needed (not confirmed). Ask your vet and the veterinary authority which ones.",
   "@aroundWorldPointFormOtherVaccines": {
     "placeholders": {
       "country": {
@@ -4780,7 +4778,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherTests": "{country}: the form Slovenia uses mentions tests for other diseases. Ask which ones and how long before travelling.",
+  "aroundWorldPointFormOtherTests": "{country}: tests for other diseases may be needed (not confirmed). Ask which ones and how early they must be done.",
   "@aroundWorldPointFormOtherTests": {
     "placeholders": {
       "country": {
@@ -4788,7 +4786,7 @@
       }
     }
   },
-  "aroundWorldPointFormExam": "{country}: on the form Slovenia uses, the vet states that the animal was examined shortly before departure. Ask how many days before.",
+  "aroundWorldPointFormExam": "{country}: a vet's examination shortly before departure may be needed (not confirmed). Ask how many days before.",
   "@aroundWorldPointFormExam": {
     "placeholders": {
       "country": {
@@ -4796,7 +4794,7 @@
       }
     }
   },
-  "aroundWorldPointFormBreeds": "{country}: the form Slovenia uses mentions breeds or crosses that are not allowed. Ask whether yours may enter.",
+  "aroundWorldPointFormBreeds": "{country}: a ban on some breeds or crosses may be needed (not confirmed). Ask whether your animal can enter.",
   "@aroundWorldPointFormBreeds": {
     "placeholders": {
       "country": {
@@ -4805,7 +4803,7 @@
     }
   },
   "aroundWorldFormsSource": "For many countries outside the European Union we read the certificate the government of Slovenia (gov.si) uses for people leaving from there, and we only name its subjects, in our own words: they tell you what to ask about.",
-  "aroundWorldSiteForm": "{country}: example of a certificate, for people leaving from Slovenia",
+  "aroundWorldSiteForm": "Public example of a certificate for {country} (from another EU country)",
   "@aroundWorldSiteForm": {
     "placeholders": {
       "country": {
@@ -4821,7 +4819,7 @@
       }
     }
   },
-  "aroundWorldSiteFormYear": "{country}: example of a certificate from {year}, for people leaving from Slovenia",
+  "aroundWorldSiteFormYear": "Public example of a {year} certificate for {country} (from another EU country)",
   "@aroundWorldSiteFormYear": {
     "placeholders": {
       "country": {
@@ -4858,8 +4856,7 @@
       }
     }
   },
-  "travelTripPartEarly": "In good time, even months before",
-  "travelTripPartLeaving": "Before you leave",
+  "travelTripPartLeaving": "In the last 10 days",
   "travelTripPartBack": "To come back",
   "travelTripPartOwn": "Your own rows",
   "travelTripAddRow": "Add a row",
@@ -4877,7 +4874,13 @@
   "travelTripDeleteBody": "Its list goes too, with the rows you added. It cannot be recovered.",
   "travelTripNewRow": "New row",
   "travelTripRowsReopened": "The rows about {names} are to be done again.",
-  "@travelTripRowsReopened": {"placeholders": {"names": {"type": "String"}}},
+  "@travelTripRowsReopened": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "travelTripRulesChanged": "The points have changed since last time: see the new rows.",
   "travelTripOnlyHere": "Saved trips and their lists stay only on this device: they do not reach Quokka and are deleted when you sign out.",
   "aroundWorldSpeciesOther": "Another animal",
@@ -5034,5 +5037,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aroundWorldAskHomeVetItaly": "The veterinary service of your local health authority (ASL): the documents to leave and what your animal needs.",
+  "aroundWorldAskHomeVet": "The veterinary authority of {country}, where you leave from: the documents to leave.",
+  "@aroundWorldAskHomeVet": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskDestination": "The veterinary authority of {country}: it decides what is needed to enter.",
+  "@aroundWorldAskDestination": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskEmbassy": "The embassy or consulate of {country} in your country: they can point you to the right office.",
+  "@aroundWorldAskEmbassy": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldWhoCount": "{chosen} of {total} chosen",
+  "@aroundWorldWhoCount": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripForAll": "For everyone, just once",
+  "travelTripPartFirst": "Right away: ask and decide",
+  "travelTripPartPrepare": "Months or weeks before: microchip, vaccine, tests",
+  "aroundWorldWhenVetVisit": "The first step, as soon as you decide to go",
+  "aroundWorldWhenRabies": "From 12 weeks of age; valid after at least 21 days (EU rule)",
+  "aroundWorldWhenAntibody": "At least 4 months from the vaccine to the certificate: sample after 30 days, then 90 days (EU rule)",
+  "aroundWorldWhenReturnAntibody": "Before leaving the EU: sample at least 30 days after the vaccine (EU rule)",
+  "aroundWorldWhenCertificate": "At most 10 days before the check at entry (EU rule)",
+  "aroundWorldWhenTapeworm": "24 to 120 hours before entry, where it is required (EU rule)",
+  "aroundWorldWhenPuppies": "The vaccine is given from 12 weeks of age (EU rule)",
+  "aroundWorldWhenTransport": "Before you book",
+  "aroundWorldWhenAsk": "Ask right away: the country sets the timing",
+  "aroundWorldAskTitle": "Who to ask"
 }

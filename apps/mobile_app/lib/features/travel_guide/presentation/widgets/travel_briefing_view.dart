@@ -53,13 +53,15 @@ class TravelBriefingView extends StatelessWidget {
       children: [
         if (save case final save?)
           Padding(padding: const EdgeInsets.only(bottom: AppSpacing.lg), child: save),
+        TravelAsk(briefing: briefing, from: from, to: to),
         if (tooOld)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             child: TravelNotice(text: l10n.aroundWorldRulesTooOld),
           )
         else ...[
-          _points(l10n, l10n.aroundWorldThereTitle(toName), [TravelPoint.vetVisit, ...briefing.there]),
+          _points(
+              l10n, l10n.aroundWorldThereTitle(toName), [TravelPoint.vetVisit, ...briefing.there]),
           if (briefing.back.isNotEmpty)
             _points(l10n, l10n.aroundWorldBackTitle(fromName), briefing.back),
         ],
@@ -68,8 +70,7 @@ class TravelBriefingView extends StatelessWidget {
     );
   }
 
-  Widget _points(AppLocalizations l10n, String title, List<TravelPoint> points) =>
-      Builder(
+  Widget _points(AppLocalizations l10n, String title, List<TravelPoint> points) => Builder(
         builder: (context) => Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.lg),
           child: Column(
@@ -86,24 +87,13 @@ class TravelBriefingView extends StatelessWidget {
                     detail: travelPointDetail(l10n, point, country),
                     icon: travelPointIcon(point),
                     who: travelPointFor(point, briefing, travellers, nameOf),
-                    early: _monthsBefore.contains(point),
+                    when: travelPointWhen(l10n, point),
                   );
                 }(),
             ],
           ),
         ),
       );
-
-  /// Done months before.
-  static const _monthsBefore = {
-    TravelPoint.vetVisit,
-    TravelPoint.antibodyNeeded,
-    TravelPoint.returnAntibodyNeeded,
-    TravelPoint.countryDecides,
-    TravelPoint.formAntibody,
-    TravelPoint.formPermit,
-    TravelPoint.formQuarantine,
-  };
 }
 
 /// The country a point names: the one that decides, or the one beyond the Union's border.
@@ -121,6 +111,58 @@ String travelPointCountry(
   return named.nameIn(Localizations.localeOf(context).languageCode);
 }
 
+/// Whom to ask: where the documents to leave are made, where the rules to enter are
+/// decided, and who can tell where to ask. No number is given, only whom to look for.
+class TravelAsk extends StatelessWidget {
+  const TravelAsk({super.key, required this.briefing, required this.from, required this.to});
+
+  final TravelBriefing briefing;
+  final TravelCountry from;
+  final TravelCountry to;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final language = Localizations.localeOf(context).languageCode;
+    final toName = to.nameIn(language);
+    final hasPage = briefing.links
+        .any((link) => link.country == to.code && link.page.about != TravelPageAbout.entryForm);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.aroundWorldAskTitle, style: AppTextStyles.title),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final (icon, text) in [
+          (
+            Icons.medical_services_outlined,
+            from.code == 'IT'
+                ? l10n.aroundWorldAskHomeVetItaly
+                : l10n.aroundWorldAskHomeVet(from.nameIn(language)),
+          ),
+          (Icons.fact_check_outlined, l10n.aroundWorldAskDestination(toName)),
+          (Icons.account_balance_outlined, l10n.aroundWorldAskEmbassy(toName)),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.secondaryStrong)),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(child: Text(text, style: AppTextStyles.bodySmall)),
+              ],
+            ),
+          ),
+        if (!hasPage) Text(l10n.aroundWorldSiteNone(toName), style: AppTextStyles.bodySmall),
+        const SizedBox(height: AppSpacing.lg),
+      ],
+    );
+  }
+}
+
 /// The official pages for a trip, the destination's first.
 class TravelSites extends StatelessWidget {
   const TravelSites({super.key, required this.briefing, required this.to});
@@ -131,7 +173,6 @@ class TravelSites extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final toName = to.nameIn(Localizations.localeOf(context).languageCode);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -140,12 +181,6 @@ class TravelSites extends StatelessWidget {
           child: Text(l10n.aroundWorldSitesTitle, style: AppTextStyles.title),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (!briefing.links.any(
-            (link) => link.country == to.code && link.page.about != TravelPageAbout.entryForm))
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Text(l10n.aroundWorldSiteNone(toName), style: AppTextStyles.bodySmall),
-          ),
         for (final link in briefing.links)
           _SiteTile(
             page: link.page,
@@ -173,8 +208,8 @@ class _SiteTile extends StatelessWidget {
     // The certificate is Slovenia's, for that country: not a page of the country.
     final form = page.about == TravelPageAbout.entryForm;
     final country = form ? travelCountryByCode('SI') : this.country;
-    final place = country?.nameIn(Localizations.localeOf(context).languageCode) ??
-        l10n.aroundWorldSiteEu;
+    final place =
+        country?.nameIn(Localizations.localeOf(context).languageCode) ?? l10n.aroundWorldSiteEu;
     final forName = this.country?.nameIn(Localizations.localeOf(context).languageCode) ?? '';
     final about = switch (page.about) {
       TravelPageAbout.arriving => null,
@@ -197,43 +232,43 @@ class _SiteTile extends StatelessWidget {
             webOnlyWindowName: '_blank',
           ),
           child: Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Text(country?.flag ?? '\u{1F1EA}\u{1F1FA}',
-                        style: const TextStyle(fontSize: 24)),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        WholeWordsText(
-                          '$place: ${country == null ? l10n.aroundWorldSiteEuName : page.name}',
-                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        if (about != null) Text(about, style: AppTextStyles.bodySmall),
-                        if (!page.url.host.endsWith(page.name))
-                          WholeWordsText(page.url.host, style: AppTextStyles.bodySmall),
-                        Text(
-                          form
-                              ? l10n.aroundWorldSiteRead(travelDate(context, page.checkedOn))
-                              : l10n.aroundWorldSiteChecked(travelDate(context, page.checkedOn)),
-                          style: AppTextStyles.caption,
-                        ),
-                        if (changed != null)
-                          Text(
-                            l10n.aroundWorldSiteRecentChange(travelDate(context, changed)),
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.warningStrong,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                      ],
+            children: [
+              ExcludeSemantics(
+                child: Text(country?.flag ?? '\u{1F1EA}\u{1F1FA}',
+                    style: const TextStyle(fontSize: 24)),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WholeWordsText(
+                      '$place: ${country == null ? l10n.aroundWorldSiteEuName : page.name}',
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.mutedText),
-                ],
+                    if (about != null) Text(about, style: AppTextStyles.bodySmall),
+                    if (!page.url.host.endsWith(page.name))
+                      WholeWordsText(page.url.host, style: AppTextStyles.bodySmall),
+                    Text(
+                      form
+                          ? l10n.aroundWorldSiteRead(travelDate(context, page.checkedOn))
+                          : l10n.aroundWorldSiteChecked(travelDate(context, page.checkedOn)),
+                      style: AppTextStyles.caption,
+                    ),
+                    if (changed != null)
+                      Text(
+                        l10n.aroundWorldSiteRecentChange(travelDate(context, changed)),
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.warningStrong,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Icon(Icons.open_in_new_rounded, size: 20, color: AppColors.mutedText),
+            ],
           ),
         ),
       ),

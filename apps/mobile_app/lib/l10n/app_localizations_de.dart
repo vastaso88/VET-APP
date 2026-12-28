@@ -7860,10 +7860,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aroundWorldToHint => 'Suchen oder aus der Liste wählen';
 
   @override
-  String get aroundWorldFromResidence =>
-      'Das ist Ihr Wohnsitz. Sie können ihn für diese Reise ändern.';
-
-  @override
   String aroundWorldPickHint(String missing) {
     return 'Hier erscheinen die wichtigsten Hinweise und die offiziellen Websites. Es fehlt noch: $missing.';
   }
@@ -7915,7 +7911,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldSiteNone(String country) {
-    return '$country: Hier haben wir noch keine geprüfte offizielle Website. Fragen Sie die Veterinärbehörde oder die Botschaft dieses Landes.';
+    return '$country: Wir haben noch keine geprüfte offizielle Website. Fragen Sie über die Kontakte oben.';
   }
 
   @override
@@ -7933,32 +7929,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldPointChip =>
-      'Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden.';
+      'Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden, weil die Impfung nur zählt, wenn der Chip schon da war (Regel der Europäischen Union).';
 
   @override
   String get aroundWorldPointRabies =>
-      'Gültige Tollwutimpfung. Nach der ersten Impfung oder bei einer versäumten Auffrischung gilt eine Wartezeit vor der Reise: Sprechen Sie frühzeitig mit Ihrem Tierarzt.';
+      'Gültige Tollwutimpfung. Nach den Regeln der Europäischen Union muss das Tier bei der Impfung mindestens 12 Wochen alt sein, und die Impfung gilt nach mindestens 21 Tagen ab der Grundimpfung. Wurde eine Auffrischung versäumt, fragen Sie Ihre Tierärztin oder Ihren Tierarzt, wie es weitergeht.';
 
   @override
   String get aroundWorldPointPassport =>
-      'EU-Heimtierausweis: Ein ermächtigter Tierarzt stellt ihn aus, Sie unterschreiben ihn.';
+      'Europäischer Heimtierausweis, ausgestellt von einer zugelassenen Tierärztin oder einem zugelassenen Tierarzt (EU-Regel). Ältere Ausweise bleiben in bestimmten Fällen gültig: Fragen Sie Ihre Tierarztpraxis. EU-Regel: Können Sie nicht mit dem Tier reisen, darf eine bevollmächtigte Person es mitnehmen, wenn Sie innerhalb von 5 Tagen davor oder danach reisen, mit einer schriftlichen Erklärung im Ausweis.';
 
   @override
   String get aroundWorldPointCertificate =>
-      'Gesundheitsbescheinigung für die Einreise in die Europäische Union, ausgefüllt von einem amtlichen oder ermächtigten Tierarzt. Die Ausnahmen stehen auf der Seite der Europäischen Kommission.';
+      'Gesundheitszeugnis für die Einreise in die Europäische Union: Es wird von einer amtlichen oder zugelassenen Tierärztin oder einem Tierarzt ausgestellt und dann von der zuständigen Behörde beglaubigt. Dazu brauchen Sie Ihre schriftliche Erklärung, dass die Reise nicht gewerblich ist. Regel der Europäischen Union: Das Zeugnis gilt 10 Tage ab Ausstellung bis zur Kontrolle bei der Einreise (länger per Schiff). Die Seite der Europäischen Kommission nennt die Ausnahmen.';
 
   @override
   String get aroundWorldPointEntry =>
-      'In die Europäische Union reist man über einen Einreiseort für Reisende ein, an dem die Dokumente geprüft werden: Klären Sie, welcher für Sie gilt.';
+      'Bei der Einreise in die Europäische Union aus einem Drittland müssen Sie über eine Grenzkontrollstelle für Reisende einreisen und sich bei der dortigen Behörde für die Dokumenten- und Identitätskontrolle melden. Einige Länder, die die Europäische Kommission auflistet, sind ausgenommen: Prüfen Sie Ihres.';
 
   @override
   String aroundWorldPointAntibodyNeeded(String country) {
-    return 'Test auf Tollwut-Antikörper: Bei der Einreise aus diesem Land ($country) ist er nötig und muss Monate vor der Reise erfolgen.';
+    return 'Tollwut-Antikörpertest: Bei Einreise aus diesem Land ($country) ist er nötig. Regel der Europäischen Union: Die Probe nimmt die Tierärztin oder der Tierarzt mindestens 30 Tage nach der Impfung und mindestens 90 Tage vor dem Gesundheitszeugnis, in einem zugelassenen Labor, mit einem Ergebnis von mindestens 0,5 IE/ml. Lassen Sie ihn rechtzeitig einplanen.';
   }
 
   @override
   String aroundWorldPointAntibodyListed(String country) {
-    return 'Test auf Tollwut-Antikörper: $country steht auf der Liste der Länder, für die die Europäische Union ihn in der Regel nicht verlangt, sofern das Tier nicht in Ländern außerhalb der Liste war. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.';
+    return 'Tollwut-Antikörpertest: $country steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.';
   }
 
   @override
@@ -7968,19 +7964,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldPointTapeworm =>
-      'Hund: Bandwurmbehandlung durch den Tierarzt wenige Tage vor der Ankunft, eingetragen im Reisedokument.';
+      'Hund: Wo es verlangt wird (zum Beispiel Finnland, Irland und Malta), behandelt die Tierärztin oder der Tierarzt ihn gegen Bandwurm (Echinococcus) und trägt es ins Reisedokument ein: laut Europäischer Kommission 24 bis 120 Stunden vor der Einreise. Prüfen Sie Ihr Land auf der offiziellen Seite.';
 
   @override
   String get aroundWorldPointPuppies =>
-      'Jungtiere, die für die Impfung zu jung sind: Sie dürfen nur in Länder einreisen, die das erlauben. Fragen Sie vor der Abreise nach.';
+      'Welpen und Kätzchen, die für die Impfung zu jung sind (sie erfolgt ab 12 Wochen): Zwischen EU-Ländern erlauben nur einige die Reise, unter Bedingungen. Für die Einreise in die Union aus einem Drittland nennt die Europäische Kommission diese Ausnahme nicht. Fragen Sie vor der Abreise.';
 
   @override
   String get aroundWorldPointManyAnimals =>
-      'Für viele Tiere zusammen gelten strengere Regeln: Prüfen Sie die Höchstzahl.';
+      'EU-Regel: Auf einer nicht gewerblichen Reise höchstens 5 Tiere pro Fahrzeug; mehr nur für Wettbewerbe, Ausstellungen, Sportveranstaltungen oder Training, mit Nachweis der Anmeldung und Tieren über 6 Monaten (alle Bedingungen zusammen). Sonst gelten die Regeln für den gewerblichen Verkehr.';
 
   @override
   String aroundWorldPointCountryDecides(String country) {
-    return 'Die Regeln legt das Zielland ($country) fest: Es kann eine Bescheinigung, eine Einfuhrgenehmigung, Untersuchungen oder Quarantäne verlangen. Manche Schritte können Monate dauern: Fangen Sie früh an.';
+    return 'Die Regeln legt das Zielland fest ($country): Es kann ein Zeugnis, eine Einreisegenehmigung, Untersuchungen oder Quarantäne verlangen. Fragen Sie sofort: Manche Schritte dauern Monate, wie lange, hängt vom Land ab. Oben sehen Sie, wen Sie fragen können.';
   }
 
   @override
@@ -7997,7 +7993,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldPointGbBannedDogs =>
-      'Hund einer in Großbritannien verbotenen Rasse: Ohne bereits gültige Ausnahmebescheinigung darf er nicht einreisen.';
+      'Einige Hunderassen oder -typen sind in Großbritannien verboten: Fragen Sie vor der Abreise die britische Behörde, ob Ihr Hund einreisen darf.';
 
   @override
   String get aroundWorldPointReturnSame =>
@@ -8005,11 +8001,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldPointReturnPassport =>
-      'EU-Heimtierausweis mit einer Tollwutimpfung, die vor der Ausreise aus der Europäischen Union erfolgt und bei der Rückkehr noch gültig ist.';
+      'Europäischer Heimtierausweis, mit der Tollwutimpfung vor dem Verlassen der Europäischen Union und bei der Rückkehr noch gültig: Wird die Auffrischung während der Reise fällig, lassen Sie sie vor der Abreise machen.';
 
   @override
   String aroundWorldPointReturnAntibodyNeeded(String country) {
-    return 'Test auf Tollwut-Antikörper: Für die Rückkehr aus diesem Land ($country) ist er nötig. Lassen Sie ihn frühzeitig vor der Ausreise aus der Europäischen Union machen und in den Heimtierausweis eintragen.';
+    return 'Tollwut-Antikörpertest: Für die Rückkehr aus diesem Land ($country) ist er nötig. Regel der Europäischen Union: Ist der Test vor dem Verlassen der Union gemacht und im Heimtierausweis eingetragen, entfällt bei der Rückkehr die Wartezeit von 90 Tagen. Probe mindestens 30 Tage nach der Impfung, zugelassenes Labor, Ergebnis von mindestens 0,5 IE/ml. Sonst kann das Gesundheitszeugnis erst mindestens 90 Tage nach der Probe ausgestellt werden.';
   }
 
   @override
@@ -8027,7 +8023,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldShortNotice =>
-      'Zusammenfassung, vielleicht nicht aktuell: Es gilt, was auf den offiziellen Websites steht.';
+      'Eine Orientierungshilfe, keine vollständige Liste: Die Regeln ändern sich. Bestätigen Sie alles bei den Behörden.';
 
   @override
   String get aroundWorldShortNationalRules =>
@@ -8044,7 +8040,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldShortCertificate =>
-      'Gesundheitsbescheinigung für die Europäische Union';
+      'Gesundheitszeugnis für die Einreise in die EU';
 
   @override
   String get aroundWorldShortEntry => 'Einreiseort für Reisende';
@@ -8061,7 +8057,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Antikörpertest: fragen, ob er nötig ist';
 
   @override
-  String get aroundWorldShortTapeworm => 'Bandwurmbehandlung';
+  String get aroundWorldShortTapeworm =>
+      'Hund: Bandwurmbehandlung, nur wo verlangt';
 
   @override
   String get aroundWorldShortPuppies =>
@@ -8072,7 +8069,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldShortCountryDecides(String country) {
-    return 'Einreiseregeln erfragen: $country';
+    return 'Einreiseregeln erfragen: Veterinärbehörde von $country';
   }
 
   @override
@@ -8094,7 +8091,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldShortReturnPassport =>
-      'Heimtierausweis für die Rückreise, mit noch gültiger Impfung';
+      'Heimtierausweis für die Rückkehr: Impfung (und Test, falls nötig) vor der Abreise';
 
   @override
   String get aroundWorldShortReturnAntibodyNeeded =>
@@ -8102,7 +8099,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldShortReturnCountryDecides(String country) {
-    return 'Regeln für die Rückkehr erfragen: $country';
+    return 'Regeln für die Rückkehr erfragen: Veterinärbehörde von $country';
   }
 
   @override
@@ -8114,14 +8111,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aroundWorldShortFormCertificate =>
-      'Amtliche Bescheinigung: Formular erfragen';
+      'Amtliches Zeugnis: fragen, welches nötig ist';
 
   @override
   String get aroundWorldShortFormAntibody =>
       'Antikörpertest für die Einreise: fragen, ob er nötig ist';
-
-  @override
-  String get aroundWorldEarlyLabel => 'Rechtzeitig';
 
   @override
   String get aroundWorldShortFormPermit =>
@@ -8165,47 +8159,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldPointFormCertificate(String country) {
-    return '$country: Das amtliche Formular, das Slowenien verwendet, ist eine von einem amtlichen Tierarzt unterschriebene Bescheinigung. Die Bescheinigung Ihres Landes kann anders sein: Fragen Sie die Veterinärbehörde.';
+    return '$country: möglicherweise nötig: ein von einer amtlichen Tierärztin oder einem amtlichen Tierarzt unterzeichnetes Zeugnis (nicht bestätigt). Das zu verwendende Muster legt $country fest: Fragen Sie die Veterinärbehörde.';
   }
 
   @override
   String aroundWorldPointFormAntibody(String country) {
-    return '$country: Das Formular, das Slowenien verwendet, nennt den Tollwut-Antikörpertest, immer oder nur in bestimmten Fällen. Falls er nötig ist, muss er lange vorher gemacht werden: Fragen Sie die Veterinärbehörde.';
+    return '$country: möglicherweise nötig: der Tollwut-Antikörpertest (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.';
   }
 
   @override
   String aroundWorldPointFormPermit(String country) {
-    return '$country: Das Formular, das Slowenien verwendet, nennt eine Einfuhrgenehmigung. Man beantragt sie in der Regel vor der Abreise: Ohne sie kann das Tier an der Grenze aufgehalten werden.';
+    return '$country: möglicherweise nötig: eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.';
   }
 
   @override
   String aroundWorldPointFormQuarantine(String country) {
-    return '$country: Das Formular, das Slowenien verwendet, nennt eine Quarantäne. Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.';
+    return '$country: möglicherweise nötig: Quarantäne (nicht bestätigt). Fragen Sie, ob es Ihr Tier betrifft, wie lange es dauert und wie man sie bucht.';
   }
 
   @override
   String aroundWorldPointFormParasites(String country) {
-    return '$country: Das Formular, das Slowenien verwendet, enthält einen Teil zur Behandlung gegen Parasiten, die der Tierarzt durchführt und in die Bescheinigung einträgt. Fragen Sie, welche Parasiten und wann.';
+    return '$country: möglicherweise nötig: eine Parasitenbehandlung, im Zeugnis eingetragen (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.';
   }
 
   @override
   String aroundWorldPointFormOtherVaccines(String country) {
-    return '$country: Neben der Tollwutimpfung nennt das Formular, das Slowenien verwendet, weitere Impfungen. Fragen Sie den Tierarzt und die Behörde des Landes, welche.';
+    return '$country: möglicherweise nötig: weitere Impfungen außer Tollwut (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.';
   }
 
   @override
   String aroundWorldPointFormOtherTests(String country) {
-    return '$country: Das Formular, das Slowenien verwendet, nennt Tests auf andere Krankheiten. Fragen Sie, welche und wie lange vorher.';
+    return '$country: möglicherweise nötig: Untersuchungen auf andere Krankheiten (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.';
   }
 
   @override
   String aroundWorldPointFormExam(String country) {
-    return '$country: Im Formular, das Slowenien verwendet, bestätigt der Tierarzt, dass er das Tier kurz vor der Abreise untersucht hat. Fragen Sie, wie viele Tage vorher.';
+    return '$country: möglicherweise nötig: eine tierärztliche Untersuchung kurz vor der Abreise (nicht bestätigt). Fragen Sie, wie viele Tage vorher.';
   }
 
   @override
   String aroundWorldPointFormBreeds(String country) {
-    return '$country: Das Formular, das Slowenien verwendet, nennt nicht zugelassene Rassen oder Kreuzungen. Fragen Sie, ob Ihr Tier einreisen darf.';
+    return '$country: möglicherweise nötig: ein Verbot bestimmter Rassen oder Kreuzungen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.';
   }
 
   @override
@@ -8214,7 +8208,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldSiteForm(String country) {
-    return '$country: Beispiel einer Bescheinigung, für Reisende ab Slowenien';
+    return 'Öffentliches Beispiel eines Zeugnisses für $country (aus einem anderen EU-Land)';
   }
 
   @override
@@ -8224,7 +8218,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aroundWorldSiteFormYear(String country, String year) {
-    return '$country: Beispiel einer Bescheinigung aus $year, für Reisende ab Slowenien';
+    return 'Öffentliches Beispiel eines Zeugnisses von $year für $country (aus einem anderen EU-Land)';
   }
 
   @override
@@ -8260,10 +8254,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get travelTripPartEarly => 'Rechtzeitig, auch Monate vorher';
-
-  @override
-  String get travelTripPartLeaving => 'Vor der Abreise';
+  String get travelTripPartLeaving => 'In den letzten 10 Tagen';
 
   @override
   String get travelTripPartBack => 'Für die Rückreise';
@@ -8635,4 +8626,76 @@ class AppLocalizationsDe extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'Das Profil wurde nicht erstellt: Ihr Tarif erlaubt $limit Tiere, und alle Plätze sind bereits belegt. Sie können einen Platz freimachen (unter Andenken ablegen oder ein Tier löschen) oder in den Einstellungen → Abonnement und Zahlungen zum Tarif $plan wechseln.';
   }
+
+  @override
+  String get aroundWorldAskHomeVetItaly =>
+      'Der Veterinärdienst Ihrer ASL: die Dokumente für die Ausreise und was Ihr Tier braucht.';
+
+  @override
+  String aroundWorldAskHomeVet(String country) {
+    return 'Die Veterinärbehörde von $country, wo Sie abreisen: die Dokumente für die Ausreise.';
+  }
+
+  @override
+  String aroundWorldAskDestination(String country) {
+    return 'Die Veterinärbehörde von $country: Sie entscheidet, was für die Einreise nötig ist.';
+  }
+
+  @override
+  String aroundWorldAskEmbassy(String country) {
+    return 'Die Botschaft oder das Konsulat von $country in Ihrem Land: Sie nennen Ihnen die richtige Stelle.';
+  }
+
+  @override
+  String aroundWorldWhoCount(int chosen, int total) {
+    return '$chosen von $total ausgewählt';
+  }
+
+  @override
+  String get travelTripForAll => 'Für alle, nur einmal';
+
+  @override
+  String get travelTripPartFirst => 'Sofort: fragen und entscheiden';
+
+  @override
+  String get travelTripPartPrepare =>
+      'Monate oder Wochen vorher: Mikrochip, Impfung, Tests';
+
+  @override
+  String get aroundWorldWhenVetVisit =>
+      'Der erste Schritt, sobald Sie sich zur Reise entschließen';
+
+  @override
+  String get aroundWorldWhenRabies =>
+      'Ab 12 Wochen Alter; gültig nach mindestens 21 Tagen (EU-Regel)';
+
+  @override
+  String get aroundWorldWhenAntibody =>
+      'Von der Impfung bis zum Zeugnis mindestens 4 Monate: Probe nach 30 Tagen, dann 90 Tage (EU-Regel)';
+
+  @override
+  String get aroundWorldWhenReturnAntibody =>
+      'Vor dem Verlassen der EU: Probe mindestens 30 Tage nach der Impfung (EU-Regel)';
+
+  @override
+  String get aroundWorldWhenCertificate =>
+      'Höchstens 10 Tage vor der Kontrolle bei der Einreise (EU-Regel)';
+
+  @override
+  String get aroundWorldWhenTapeworm =>
+      '24 bis 120 Stunden vor der Einreise, wo es verlangt wird (EU-Regel)';
+
+  @override
+  String get aroundWorldWhenPuppies =>
+      'Die Impfung erfolgt ab 12 Wochen Alter (EU-Regel)';
+
+  @override
+  String get aroundWorldWhenTransport => 'Vor der Buchung';
+
+  @override
+  String get aroundWorldWhenAsk =>
+      'Fragen Sie sofort: Die Fristen setzt das Land';
+
+  @override
+  String get aroundWorldAskTitle => 'Wen Sie fragen';
 }

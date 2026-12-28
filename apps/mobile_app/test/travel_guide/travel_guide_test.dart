@@ -128,8 +128,17 @@ void main() {
 
     test('the usual names of the five languages find their country', () {
       const usual = {
-        'GB': ['England', 'Scotland', 'Wales', 'Northern Ireland', 'Inglaterra', 'Angleterre',
-          'Schottland', 'Großbritannien', 'Irlanda del Norte'],
+        'GB': [
+          'England',
+          'Scotland',
+          'Wales',
+          'Northern Ireland',
+          'Inglaterra',
+          'Angleterre',
+          'Schottland',
+          'Großbritannien',
+          'Irlanda del Norte'
+        ],
         'NL': ['Holland', 'Hollande'],
         'CZ': ['Czech Republic', 'República Checa'],
         'TR': ['Turkey'],
@@ -249,7 +258,12 @@ void main() {
               'kind': 'documenti',
               'title': 'Documenti',
               'sentences': [
-                {'text': 'Frase.', 'origins': ['EU'], 'own': false, 'source_ids': ['s']},
+                {
+                  'text': 'Frase.',
+                  'origins': ['EU'],
+                  'own': false,
+                  'source_ids': ['s']
+                },
               ],
             },
           ],
@@ -296,7 +310,8 @@ void main() {
 
       await expectLater(repo(client).fetchAll(), throwsA(isA<TravelCardsUnavailable>()));
       BackendTravelCardsRepository.resetCache();
-      await expectLater(repo(client, token: null).fetchAll(), throwsA(isA<TravelCardsUnavailable>()));
+      await expectLater(
+          repo(client, token: null).fetchAll(), throwsA(isA<TravelCardsUnavailable>()));
       expect(calls, 1);
     });
 
@@ -421,7 +436,8 @@ void main() {
           TravelPoint.gbBannedDogs,
         ]),
       );
-      expect(plan.links.map((l) => l.page.about),
+      expect(
+          plan.links.map((l) => l.page.about),
           // England, Scotland and Wales; Northern Ireland; back to the Union; home.
           [
             TravelPageAbout.arriving,
@@ -434,8 +450,8 @@ void main() {
       expect(trip('MA', 'GB').there, contains(TravelPoint.countryDecides));
       expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.tapeworm)));
       expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.gbRoute)));
-      expect(trip('IT', 'GB', {TravelSpecies.cat}).there,
-          isNot(contains(TravelPoint.gbBannedDogs)));
+      expect(
+          trip('IT', 'GB', {TravelSpecies.cat}).there, isNot(contains(TravelPoint.gbBannedDogs)));
       expect(trip('GB', 'IT').links.map((l) => l.page.about), contains(TravelPageAbout.leaving));
       // Leaving from Northern Ireland is leaving from GB in the list: it is said, with its site.
       expect(trip('GB', 'IE').there.first, TravelPoint.gbScope);
@@ -475,8 +491,8 @@ void main() {
       expect(trip('CH', 'AL').there, [TravelPoint.countryDecides]);
       expect(trip('CH', 'AL').links.map((l) => l.page.about),
           isNot(contains(TravelPageAbout.entryForm)));
-      expect(trip('IT', 'AL', {null}).there,
-          [TravelPoint.otherSpecies, TravelPoint.protectedSpecies]);
+      expect(
+          trip('IT', 'AL', {null}).there, [TravelPoint.otherSpecies, TravelPoint.protectedSpecies]);
       expect(trip('IT', 'AL', {null}).links.map((l) => l.page.about),
           isNot(contains(TravelPageAbout.entryForm)));
     });
@@ -493,7 +509,8 @@ void main() {
     });
 
     test('the certificates name only subjects and species the app knows', () {
-      final raw = jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
+      final raw =
+          jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
       final forms = raw['entry_forms'] as Map<String, dynamic>;
       expect(forms, isNotEmpty);
       for (final MapEntry(key: code, :value) in forms.entries) {
@@ -512,8 +529,8 @@ void main() {
     });
 
     test('other animals get no rule of dogs and cats, together they get both', () {
-      expect(trip('IT', 'FR', {null}).there,
-          [TravelPoint.otherSpecies, TravelPoint.protectedSpecies]);
+      expect(
+          trip('IT', 'FR', {null}).there, [TravelPoint.otherSpecies, TravelPoint.protectedSpecies]);
       expect(trip('IT', 'MA', {null}).back, isEmpty);
       // The Commission's pages are about dogs, cats and ferrets only.
       expect(trip('IT', 'FR', {null}).links.map((l) => l.country), ['FR', 'IT']);
@@ -522,7 +539,8 @@ void main() {
     });
 
     test('a page nobody has opened yet is never offered', () {
-      final raw = jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
+      final raw =
+          jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
       final countries = raw['countries'] as Map<String, dynamic>;
       for (final MapEntry(key: code, :value) in countries.entries) {
         final checked = [
@@ -576,10 +594,11 @@ void main() {
       await open(tester);
 
       expect(find.textContaining('Italia'), findsOneWidget);
-      expect(find.textContaining('È la tua residenza'), findsOneWidget);
+      // The residence is only the default: no sentence about it.
+      expect(find.textContaining('È la tua residenza'), findsNothing);
       expect(find.textContaining('Manca ancora: chi porti con te, dove vai.'), findsOneWidget);
       // One line in sight, everything else behind its «i».
-      expect(find.textContaining('vale quello che dicono i siti ufficiali'), findsOneWidget);
+      expect(find.textContaining('non una lista completa'), findsOneWidget);
       expect(find.textContaining('non incoraggia a spostare né a importare'), findsNothing);
 
       await tester.tap(find.byTooltip('Maggiori informazioni'));
@@ -627,7 +646,7 @@ void main() {
       await tester.tap(find.text('Cane'));
       await goTo(tester, 'maro', 'Marocco');
 
-      expect(find.textContaining('vale quello che dicono i siti ufficiali'), findsOneWidget);
+      expect(find.textContaining('non una lista completa'), findsOneWidget);
       expect(find.text('Per arrivare: Marocco'), findsOneWidget);
       expect(find.text('Per tornare: Italia'), findsOneWidget);
       // A few words, and all of it behind the «i».
@@ -643,7 +662,8 @@ void main() {
 
       // No page of its own in the list.
       await goTo(tester, 'alban', 'Albania');
-      expect(find.textContaining('non abbiamo ancora un sito ufficiale controllato'), findsOneWidget);
+      expect(
+          find.textContaining('non abbiamo ancora un sito ufficiale controllato'), findsOneWidget);
     });
 
     testWidgets('of several animals only the chosen ones travel', (tester) async {
@@ -680,15 +700,55 @@ void main() {
       expect(find.textContaining('Manca ancora: chi porti con te.'), findsOneWidget);
     });
 
+    testWidgets('with five animals the choice scrolls sideways and counts who goes',
+        (tester) async {
+      final pets = PetDemoStore.instance;
+      pets
+        ..debugOwnerId = (() => 'owner')
+        ..debugFetchRows = ((_) async => [
+              for (final (id, name, species) in [
+                ('a', 'Argo', 'Cane'),
+                ('b', 'Bea', 'Gatto'),
+                ('c', 'Ciro', 'Cane'),
+                ('d', 'Dora', 'Gatto'),
+                ('e', 'Ettore', 'Cane'),
+              ])
+                {'id': id, 'owner_id': 'owner', 'name': name, 'species': species},
+            ]);
+      addTearDown(() => pets
+        ..debugOwnerId = null
+        ..debugFetchRows = null
+        ..reset());
+      await tester.runAsync(pets.ensureHydrated);
+      await open(tester);
+
+      expect(find.byKey(const ValueKey('travel-who-scroll')), findsOneWidget);
+      expect(find.text('0 di 5 scelti'), findsOneWidget);
+      await tester.tap(find.text('Argo'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 di 5 scelti'), findsOneWidget);
+    });
+
+    testWidgets('who to ask is in the page, and the destination is not a Slovenian form',
+        (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Cane'));
+      await goTo(tester, 'alban', 'Albania');
+      expect(find.textContaining('Servizio veterinario della tua ASL'), findsOneWidget);
+      expect(find.textContaining('Autorità veterinaria (Albania)'), findsOneWidget);
+      expect(find.textContaining('Ambasciata o consolato (Albania)'), findsOneWidget);
+      // The page says how to start, not how many months.
+      expect(find.textContaining('Per tempo'), findsNothing);
+    });
+
     testWidgets('animals with and without rules are told apart', (tester) async {
       await open(tester);
       await tester.tap(find.text('Gatto'));
       await tester.tap(find.text('Altro animale'));
       await goTo(tester, 'franc', 'Francia');
 
-      String who(String title) => tester
-          .widget<TravelPointRow>(find.widgetWithText(TravelPointRow, title))
-          .who!;
+      String who(String title) =>
+          tester.widget<TravelPointRow>(find.widgetWithText(TravelPointRow, title)).who!;
       expect(who('Microchip, prima del vaccino'), 'Gatto');
       expect(who('Specie protette: chiedi se servono permessi'), 'Altro animale');
     });
@@ -703,7 +763,8 @@ void main() {
 
     testWidgets('points nobody has rechecked for too long are not shown, the pages are',
         (tester) async {
-      final json = jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
+      final json =
+          jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
       (json['rules'] as Map<String, dynamic>)['checked_on'] = '2020-01-01';
       await open(tester, old: TravelGuideData.fromJson(json));
       await tester.tap(find.text('Cane'));

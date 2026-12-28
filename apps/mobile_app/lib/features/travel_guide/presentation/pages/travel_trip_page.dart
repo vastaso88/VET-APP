@@ -95,9 +95,9 @@ class _TravelTripPageState extends State<TravelTripPage> {
     );
   }
 
-  void _tick(String key, bool on) => unawaited(_store.update(
+  void _tick(TripToday today, TripRow row, bool on) => unawaited(_store.update(
         widget.tripId,
-        (trip) => trip.copyWith(done: on ? {...trip.done, key} : ({...trip.done}..remove(key))),
+        (trip) => trip.copyWith(done: trip.doneAfterTick(today.rows, row, on: on)),
       ));
 
   void _changeRow(String id, TripOwnRow? Function(TripOwnRow row) change) =>
@@ -173,26 +173,27 @@ class _TravelTripPageState extends State<TravelTripPage> {
           for (final one in travellers)
             if (!trip.travellers.contains(one)) one,
         ];
+        final before = _todayOf(trip);
         final after = _todayOf(trip.copyWith(travellers: travellers));
+        final nextDone = before == null || after == null
+            ? trip.done
+            : trip.doneWhenTravellersChange(before.rows, after.rows, travellers);
         // What was done for the others is not done for who has just joined.
         final reopened = {
-          if (after != null)
+          if (before != null && after != null && joining.isNotEmpty)
             for (final row in after.rows)
-              if (trip.done.contains(row.key) &&
-                  joining.any((one) => after.briefing.isAbout(row.point, one.species)))
+              if (!nextDone.contains(row.key) &&
+                  before.rows.any((old) => old.baseKey == row.baseKey && trip.isDone(old)))
                 row.key,
         };
         await _store.update(
           trip.id,
-          (trip) => trip.copyWith(
-            travellers: travellers,
-            done: trip.done.difference(reopened),
-          ),
+          (trip) => trip.copyWith(travellers: travellers, done: nextDone),
         );
         if (reopened.isNotEmpty && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(l10n.travelTripRowsReopened(
-                joining.map((one) => travellerName(l10n, one)).join(', '))),
+            content: Text(l10n
+                .travelTripRowsReopened(joining.map((one) => travellerName(l10n, one)).join(', '))),
           ));
         }
         // The rows that come and go with them are their doing, not news.
@@ -269,9 +270,7 @@ class _TravelTripPageState extends State<TravelTripPage> {
             ],
           ),
           body: SafeArea(
-            child: today == null
-                ? const Center(child: PetLoader())
-                : _list(context, today),
+            child: today == null ? const Center(child: PetLoader()) : _list(context, today),
           ),
         );
       },
@@ -313,6 +312,8 @@ class _TravelTripPageState extends State<TravelTripPage> {
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Text(travelPointDetail(l10n, point, ''), style: AppTextStyles.bodySmall),
             ),
+        const SizedBox(height: AppSpacing.lg),
+        TravelAsk(briefing: today.briefing, from: from, to: to),
         if (newKeys.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -324,29 +325,7 @@ class _TravelTripPageState extends State<TravelTripPage> {
               ),
             ),
           ),
-        for (final part in TripPart.values)
-          if (today.rows.any((row) => row.part == part)) ...[
-            _heading(switch (part) {
-              TripPart.early => l10n.travelTripPartEarly,
-              TripPart.leaving => l10n.travelTripPartLeaving,
-              TripPart.back => l10n.travelTripPartBack,
-            }),
-            for (final row in today.rows)
-              if (row.part == part)
-                () {
-                  final country = travelPointCountry(context, row.point, from: from, to: to);
-                  return TravelPointRow(
-                    key: ValueKey(row.key),
-                    title: travelPointTitle(l10n, row.point, country),
-                    detail: travelPointDetail(l10n, row.point, country),
-                    who: travelPointFor(row.point, today.briefing, today.travellers,
-                        (one) => travellerName(l10n, one)),
-                    done: trip.done.contains(row.key),
-                    isNew: newKeys.contains(row.key),
-                    onChanged: (on) => _tick(row.key, on),
-                  );
-                }(),
-          ],
+        ..._sections(context, today, from, to, newKeys),
         _heading(l10n.travelTripPartOwn),
         for (final (index, row) in trip.ownRows.indexed) _ownRow(l10n, row, index),
         if (trip.ownRows.length < TravelTrip.maxOwnRows)
@@ -383,6 +362,89 @@ class _TravelTripPageState extends State<TravelTripPage> {
         const SizedBox(height: AppSpacing.xl),
         TravelSites(briefing: today.briefing, to: to),
       ],
+    );
+  }
+
+  /// All the rows of the trip by part; with several animals first the rows for all, then
+  /// the list of each animal.
+  List<Widget> _sections(
+    BuildContext context,
+    TripToday today,
+    TravelCountry from,
+    TravelCountry to,
+    Set<String> newKeys,
+  ) {
+    final l10n = context.l10n;
+    final split = today.rows.any((row) => row.traveller != null);
+    final lists = <(String?, List<TripRow>)>[
+      (
+        split ? l10n.travelTripForAll : null,
+        [
+          for (final row in today.rows)
+            if (row.traveller == null) row,
+        ]
+      ),
+      if (split)
+        for (final one in today.travellers)
+          (
+            travellerName(l10n, one),
+            [
+              for (final row in today.rows)
+                if (row.traveller == one) row,
+            ],
+          ),
+    ];
+    return [
+      for (final (title, rows) in lists)
+        if (rows.isNotEmpty) ...[
+          if (title != null) _heading(title),
+          for (final part in TripPart.values)
+            if (rows.any((row) => row.part == part)) ...[
+              _partTitle(l10n, part, small: split, owner: title),
+              for (final row in rows)
+                if (row.part == part)
+                  () {
+                    final country = travelPointCountry(context, row.point, from: from, to: to);
+                    return TravelPointRow(
+                      key: ValueKey(row.key),
+                      title: travelPointTitle(l10n, row.point, country),
+                      detail: travelPointDetail(l10n, row.point, country),
+                      when: travelPointWhen(l10n, row.point),
+                      owner: row.traveller == null ? null : title,
+                      done: today.trip.isDone(row),
+                      isNew: newKeys.contains(row.key),
+                      onChanged: (on) => _tick(today, row, on),
+                    );
+                  }(),
+            ],
+        ],
+    ];
+  }
+
+  Widget _partTitle(AppLocalizations l10n, TripPart part, {required bool small, String? owner}) {
+    final text = switch (part) {
+      TripPart.first => l10n.travelTripPartFirst,
+      TripPart.prepare => l10n.travelTripPartPrepare,
+      TripPart.leaving => l10n.travelTripPartLeaving,
+      TripPart.back => l10n.travelTripPartBack,
+    };
+    if (!small) return _heading(text);
+    // With a name above it: a screen reader says it with the name, «Luna: Negli ultimi
+    // giorni», not the same title again and again.
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Semantics(
+        header: true,
+        label: owner == null ? text : '$owner: $text',
+        excludeSemantics: true,
+        child: Text(
+          text,
+          style: AppTextStyles.body.copyWith(
+            fontWeight: FontWeight.w800,
+            color: AppColors.secondaryStrong,
+          ),
+        ),
+      ),
     );
   }
 

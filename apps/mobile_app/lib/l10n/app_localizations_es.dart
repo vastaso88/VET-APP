@@ -7832,10 +7832,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aroundWorldToHint => 'Busca o elige de la lista';
 
   @override
-  String get aroundWorldFromResidence =>
-      'Es tu residencia. Puedes cambiarla para este viaje.';
-
-  @override
   String aroundWorldPickHint(String missing) {
     return 'Aquí abajo verás las indicaciones principales y las webs oficiales. Todavía falta: $missing.';
   }
@@ -7887,7 +7883,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldSiteNone(String country) {
-    return '$country: todavía no tenemos una web oficial comprobada. Pregunta a la autoridad veterinaria o a la embajada de ese país.';
+    return '$country: aún no tenemos un sitio oficial comprobado. Pregunta a través de los contactos de arriba.';
   }
 
   @override
@@ -7905,32 +7901,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointChip =>
-      'Microchip: hay que ponerlo antes de la vacuna contra la rabia.';
+      'Microchip: debe ponerse antes de la vacuna antirrábica, porque la vacuna solo cuenta si el chip ya estaba (norma de la Unión Europea).';
 
   @override
   String get aroundWorldPointRabies =>
-      'Vacuna contra la rabia en vigor. Después de la primera, o si se saltó un refuerzo, hay que esperar antes de salir: háblalo pronto con el veterinario.';
+      'Vacuna antirrábica vigente. Según las normas de la Unión Europea, el animal debe tener al menos 12 semanas al vacunarse y la vacuna vale tras al menos 21 días desde la vacunación primaria. Si se ha saltado un refuerzo, pregunta al veterinario cómo retomarlo.';
 
   @override
   String get aroundWorldPointPassport =>
-      'Pasaporte europeo para animales de compañía: lo expide un veterinario autorizado y lo firmas tú.';
+      'Pasaporte europeo para animales de compañía, expedido por un veterinario autorizado (norma UE). Los pasaportes antiguos siguen siendo válidos en algunos casos: pregunta al veterinario. Norma UE: si no puedes viajar con el animal, una persona autorizada puede llevarlo si tú viajas en los 5 días anteriores o posteriores, con una declaración escrita adjunta al pasaporte.';
 
   @override
   String get aroundWorldPointCertificate =>
-      'Certificado sanitario para entrar en la Unión Europea, rellenado por un veterinario oficial o autorizado. La página de la Comisión Europea indica las excepciones.';
+      'Certificado sanitario para entrar en la Unión Europea: lo rellena un veterinario oficial o autorizado y luego lo refrenda la autoridad competente. También hace falta tu declaración escrita de que el viaje no es comercial. Norma de la Unión Europea: el certificado vale 10 días desde su emisión hasta el control a la entrada (más en barco). La página de la Comisión Europea indica las excepciones.';
 
   @override
   String get aroundWorldPointEntry =>
-      'En la Unión Europea se entra por un punto de entrada de viajeros, donde revisan los documentos: comprueba cuál es el tuyo.';
+      'Al llegar a la Unión Europea desde un país de fuera, debes pasar por un punto de entrada de viajeros y presentarte a la autoridad presente para los controles de documentos e identidad. Algunos países, indicados por la Comisión Europea, están exentos: comprueba el tuyo.';
 
   @override
   String aroundWorldPointAntibodyNeeded(String country) {
-    return 'Prueba de anticuerpos contra la rabia: desde $country es necesaria y hay que hacerla meses antes de salir.';
+    return 'Prueba de anticuerpos contra la rabia: llegando desde este país ($country) hace falta. Norma de la Unión Europea: toma de muestra por el veterinario al menos 30 días después de la vacuna y al menos 90 días antes del certificado sanitario, en un laboratorio autorizado, con un resultado de al menos 0,5 UI/ml. Pide al veterinario que lo planifique.';
   }
 
   @override
   String aroundWorldPointAntibodyListed(String country) {
-    return 'Prueba de anticuerpos contra la rabia: $country está en la lista de países para los que la Unión Europea normalmente no la pide, si el animal no ha estado en países fuera de la lista. La lista cambia: compruébala antes de salir.';
+    return 'Prueba de anticuerpos contra la rabia: $country figura en la lista de la Comisión Europea de países desde los que normalmente no se exige la prueba. La lista cambia: compruébala antes de salir.';
   }
 
   @override
@@ -7940,19 +7936,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointTapeworm =>
-      'Perro: tratamiento contra la tenia hecho por el veterinario pocos días antes de la llegada y anotado en el documento de viaje.';
+      'Perro: donde se exige (por ejemplo Finlandia, Irlanda y Malta) el veterinario lo trata contra la tenia (Echinococcus) y lo anota en el documento de viaje: según la Comisión Europea, de 24 a 120 horas antes de la entrada. Comprueba tu país en el sitio oficial.';
 
   @override
   String get aroundWorldPointPuppies =>
-      'Cachorros demasiado pequeños para la vacuna: solo pueden entrar en los países que lo permiten. Pregunta antes de salir.';
+      'Cachorros demasiado pequeños para la vacuna (se pone a partir de las 12 semanas): entre países de la Unión Europea solo algunos permiten el desplazamiento, con condiciones. Para entrar en la Unión desde un país de fuera, la Comisión Europea no indica esta excepción. Pregunta antes de salir.';
 
   @override
   String get aroundWorldPointManyAnimals =>
-      'Con muchos animales a la vez se aplican normas más estrictas: comprueba el número máximo.';
+      'Norma UE: en un viaje no comercial, como máximo 5 animales por vehículo; más solo para concursos, exposiciones, eventos deportivos o adiestramiento, con prueba de inscripción y animales de más de 6 meses (todas las condiciones a la vez). Si no, se aplican las normas de los movimientos comerciales.';
 
   @override
   String aroundWorldPointCountryDecides(String country) {
-    return 'Las normas las decide el país de llegada ($country): puede pedir un certificado, un permiso de entrada, análisis o cuarentena. Algunos pasos pueden llevar meses: empieza con tiempo.';
+    return 'Las normas las fija el país de llegada ($country): puede pedir un certificado, un permiso de entrada, análisis o cuarentena. Pregúntalo cuanto antes: algunos pasos llevan meses y cuántos depende del país. Arriba encontrarás a quién preguntar.';
   }
 
   @override
@@ -7969,7 +7965,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointGbBannedDogs =>
-      'Perro de una raza prohibida en Gran Bretaña: no puede entrar sin un certificado de exención ya válido.';
+      'Algunas razas o tipos de perro están prohibidos en Gran Bretaña: pregunta a la autoridad británica, antes de salir, si tu perro puede entrar.';
 
   @override
   String get aroundWorldPointReturnSame =>
@@ -7977,11 +7973,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointReturnPassport =>
-      'Pasaporte europeo, con la vacuna contra la rabia puesta antes de salir de la Unión Europea y aún en vigor a la vuelta.';
+      'Pasaporte europeo, con la vacuna antirrábica puesta antes de salir de la Unión Europea y aún vigente al volver: si el refuerzo caduca durante el viaje, ponlo antes de salir.';
 
   @override
   String aroundWorldPointReturnAntibodyNeeded(String country) {
-    return 'Prueba de anticuerpos contra la rabia: para volver desde $country es necesaria. Haz que se la hagan antes de salir de la Unión Europea, con mucha antelación, y que la anoten en el pasaporte.';
+    return 'Prueba de anticuerpos contra la rabia: para volver desde este país ($country) hace falta. Norma de la Unión Europea: si la prueba se hace y se anota en el pasaporte antes de salir de la Unión, al volver no se esperan los 90 días. Toma al menos 30 días después de la vacuna, laboratorio autorizado, resultado de al menos 0,5 UI/ml. Si no, el certificado sanitario solo puede emitirse al menos 90 días después de la toma.';
   }
 
   @override
@@ -7999,7 +7995,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldShortNotice =>
-      'Resumen, quizá no actualizado: vale lo que dicen las webs oficiales.';
+      'Una guía para orientarte, no una lista completa: las normas cambian. Confirma todo con las autoridades.';
 
   @override
   String get aroundWorldShortNationalRules =>
@@ -8016,7 +8012,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldShortCertificate =>
-      'Certificado sanitario para la Unión Europea';
+      'Certificado sanitario para entrar en la UE';
 
   @override
   String get aroundWorldShortEntry => 'Punto de entrada de viajeros';
@@ -8034,7 +8030,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Prueba de anticuerpos: pregunta si hace falta';
 
   @override
-  String get aroundWorldShortTapeworm => 'Tratamiento contra la tenia';
+  String get aroundWorldShortTapeworm =>
+      'Perro: tratamiento contra la tenia, solo donde se exige';
 
   @override
   String get aroundWorldShortPuppies => 'Cachorros: pregunta si pueden entrar';
@@ -8045,7 +8042,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldShortCountryDecides(String country) {
-    return 'Pregunta las normas de entrada: $country';
+    return 'Pregunta las normas de entrada: autoridad veterinaria de $country';
   }
 
   @override
@@ -8066,7 +8063,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldShortReturnPassport =>
-      'Pasaporte para la vuelta, con la vacuna aún en vigor';
+      'Pasaporte para la vuelta: vacuna (y prueba, si hace falta) hechas antes de salir';
 
   @override
   String get aroundWorldShortReturnAntibodyNeeded =>
@@ -8074,7 +8071,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldShortReturnCountryDecides(String country) {
-    return 'Pregunta las normas para volver: $country';
+    return 'Pregunta las normas para volver: autoridad veterinaria de $country';
   }
 
   @override
@@ -8087,14 +8084,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldShortFormCertificate =>
-      'Certificado oficial: pide el formulario';
+      'Certificado oficial: pregunta cuál hace falta';
 
   @override
   String get aroundWorldShortFormAntibody =>
       'Prueba de anticuerpos para entrar: pregunta si hace falta';
-
-  @override
-  String get aroundWorldEarlyLabel => 'Con tiempo';
 
   @override
   String get aroundWorldShortFormPermit =>
@@ -8136,47 +8130,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldPointFormCertificate(String country) {
-    return '$country: el formulario oficial que usa Eslovenia es un certificado firmado por un veterinario oficial. El de tu país puede ser distinto: pídelo a la autoridad veterinaria.';
+    return '$country: podría hacer falta un certificado firmado por un veterinario oficial (no confirmado). El modelo lo fija $country: pídelo a la autoridad veterinaria.';
   }
 
   @override
   String aroundWorldPointFormAntibody(String country) {
-    return '$country: el formulario que usa Eslovenia menciona la prueba de anticuerpos de la rabia, siempre o solo en algunos casos. Si hace falta, hay que hacerla con mucha antelación: pregunta a la autoridad veterinaria.';
+    return '$country: podría hacer falta la prueba de anticuerpos contra la rabia (no confirmado). Pregunta a la autoridad veterinaria si lo necesitas y con qué antelación hacerlo.';
   }
 
   @override
   String aroundWorldPointFormPermit(String country) {
-    return '$country: el formulario que usa Eslovenia menciona un permiso de entrada. Normalmente se pide antes de salir: sin él, el animal puede quedar retenido en la frontera.';
+    return '$country: podría hacer falta un permiso de entrada (no confirmado). Pregunta cómo conseguirlo y con qué antelación. Si hace falta y no lo tienes, el animal puede ser detenido en la frontera.';
   }
 
   @override
   String aroundWorldPointFormQuarantine(String country) {
-    return '$country: el formulario que usa Eslovenia menciona la cuarentena. Pregunta si afecta a tu animal, cuánto dura y cómo se reserva.';
+    return '$country: podría hacer falta la cuarentena (no confirmado). Pregunta si afecta a tu animal, cuánto dura y cómo se reserva.';
   }
 
   @override
   String aroundWorldPointFormParasites(String country) {
-    return '$country: el formulario que usa Eslovenia tiene una parte sobre el tratamiento contra los parásitos, hecho por el veterinario y anotado en el certificado. Pregunta qué parásitos y cuándo.';
+    return '$country: podría hacer falta un tratamiento antiparasitario, anotado en el certificado (no confirmado). Pregunta qué tratamiento y cuánto antes de la salida.';
   }
 
   @override
   String aroundWorldPointFormOtherVaccines(String country) {
-    return '$country: además de la vacuna contra la rabia, el formulario que usa Eslovenia menciona otras vacunas. Pregunta cuáles al veterinario y a la autoridad del país.';
+    return '$country: podría hacer falta otras vacunas además de la antirrábica (no confirmado). Pregunta cuáles al veterinario y a la autoridad veterinaria.';
   }
 
   @override
   String aroundWorldPointFormOtherTests(String country) {
-    return '$country: el formulario que usa Eslovenia menciona pruebas de otras enfermedades. Pregunta cuáles y con cuánta antelación.';
+    return '$country: podría hacer falta análisis de otras enfermedades (no confirmado). Pregunta cuáles y con qué antelación hay que hacerlos.';
   }
 
   @override
   String aroundWorldPointFormExam(String country) {
-    return '$country: en el formulario que usa Eslovenia el veterinario declara que ha examinado al animal poco antes de la salida. Pregunta cuántos días antes.';
+    return '$country: podría hacer falta una revisión del veterinario poco antes de la salida (no confirmado). Pregunta cuántos días antes.';
   }
 
   @override
   String aroundWorldPointFormBreeds(String country) {
-    return '$country: el formulario que usa Eslovenia menciona razas o cruces no admitidos. Pregunta si el tuyo puede entrar.';
+    return '$country: podría hacer falta la prohibición de algunas razas o cruces (no confirmado). Pregunta si tu animal puede entrar.';
   }
 
   @override
@@ -8185,7 +8179,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldSiteForm(String country) {
-    return '$country: ejemplo de certificado, para quien sale de Eslovenia';
+    return 'Ejemplo público de certificado para $country (de otro país de la UE)';
   }
 
   @override
@@ -8195,7 +8189,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldSiteFormYear(String country, String year) {
-    return '$country: ejemplo de certificado de $year, para quien sale de Eslovenia';
+    return 'Ejemplo público de certificado de $year para $country (de otro país de la UE)';
   }
 
   @override
@@ -8231,10 +8225,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get travelTripPartEarly => 'Con tiempo, incluso meses antes';
-
-  @override
-  String get travelTripPartLeaving => 'Antes de salir';
+  String get travelTripPartLeaving => 'En los últimos 10 días';
 
   @override
   String get travelTripPartBack => 'Para volver';
@@ -8607,4 +8598,76 @@ class AppLocalizationsEs extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'No se ha creado el perfil: tu plan permite $limit animales y ya están todos. Puedes liberar una plaza (Recuerdos o eliminar un animal) o pasar al plan $plan en Ajustes → Suscripción y pagos.';
   }
+
+  @override
+  String get aroundWorldAskHomeVetItaly =>
+      'El servicio veterinario de tu ASL: los documentos para salir y lo que necesita tu animal.';
+
+  @override
+  String aroundWorldAskHomeVet(String country) {
+    return 'La autoridad veterinaria de $country, de donde sales: los documentos para salir.';
+  }
+
+  @override
+  String aroundWorldAskDestination(String country) {
+    return 'La autoridad veterinaria de $country: decide qué hace falta para entrar.';
+  }
+
+  @override
+  String aroundWorldAskEmbassy(String country) {
+    return 'La embajada o el consulado de $country en tu país: pueden indicarte la oficina adecuada.';
+  }
+
+  @override
+  String aroundWorldWhoCount(int chosen, int total) {
+    return '$chosen de $total elegidos';
+  }
+
+  @override
+  String get travelTripForAll => 'Para todos, una sola vez';
+
+  @override
+  String get travelTripPartFirst => 'Ahora: pregunta y decide';
+
+  @override
+  String get travelTripPartPrepare =>
+      'Meses o semanas antes: microchip, vacuna, análisis';
+
+  @override
+  String get aroundWorldWhenVetVisit =>
+      'El primer paso, en cuanto decidas viajar';
+
+  @override
+  String get aroundWorldWhenRabies =>
+      'A partir de las 12 semanas de edad; vale tras al menos 21 días (norma UE)';
+
+  @override
+  String get aroundWorldWhenAntibody =>
+      'Al menos 4 meses de la vacuna al certificado: toma tras 30 días, luego 90 días (norma UE)';
+
+  @override
+  String get aroundWorldWhenReturnAntibody =>
+      'Antes de salir de la UE: toma al menos 30 días después de la vacuna (norma UE)';
+
+  @override
+  String get aroundWorldWhenCertificate =>
+      'Como máximo 10 días antes del control a la entrada (norma UE)';
+
+  @override
+  String get aroundWorldWhenTapeworm =>
+      'De 24 a 120 horas antes de la entrada, donde se exige (norma UE)';
+
+  @override
+  String get aroundWorldWhenPuppies =>
+      'La vacuna se pone a partir de las 12 semanas de edad (norma UE)';
+
+  @override
+  String get aroundWorldWhenTransport => 'Antes de reservar';
+
+  @override
+  String get aroundWorldWhenAsk =>
+      'Pregúntalo cuanto antes: los plazos los fija el país';
+
+  @override
+  String get aroundWorldAskTitle => 'A quién preguntar';
 }

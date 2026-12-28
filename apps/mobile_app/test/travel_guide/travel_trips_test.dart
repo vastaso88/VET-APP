@@ -116,7 +116,12 @@ void main() {
       await store.add(fromCode: 'IT', toCode: 'FR', travellers: [cat]);
       final preferences = await SharedPreferences.getInstance();
       final kept = jsonDecode(preferences.getString(TravelTripsStore.storageKey)!) as List<dynamic>;
-      await preferences.setString(TravelTripsStore.storageKey, jsonEncode([{'id': 3}, ...kept]));
+      await preferences.setString(
+          TravelTripsStore.storageKey,
+          jsonEncode([
+            {'id': 3},
+            ...kept
+          ]));
       await restart();
       expect(store.trips.single.toCode, 'FR');
 
@@ -140,8 +145,8 @@ void main() {
   });
 
   group('rows', () {
-    TripToday today(TravelTrip trip, [TravelGuideData? other]) => TripToday.of(trip,
-        data: other ?? data, pets: const [], today: data.rulesCheckedOn);
+    TripToday today(TravelTrip trip, [TravelGuideData? other]) =>
+        TripToday.of(trip, data: other ?? data, pets: const [], today: data.rulesCheckedOn);
     TravelTrip trip(String to, {Set<String> seen = const {}, Set<String> done = const {}}) =>
         TravelTrip(
             id: 'x', fromCode: 'IT', toCode: to, travellers: const [dog], seen: seen, done: done);
@@ -168,7 +173,7 @@ void main() {
     test('the test for the way back is among the things to do months before', () {
       final row =
           today(trip('MA')).rows.firstWhere((r) => r.point == TravelPoint.returnAntibodyNeeded);
-      expect(row.part, TripPart.early);
+      expect(row.part, TripPart.prepare);
       expect(row.key, 'back:returnAntibodyNeeded');
     });
 
@@ -219,6 +224,82 @@ void main() {
     });
   });
 
+  group('one list for each animal', () {
+    const thor = TripTraveller(petId: 'thor', name: 'Thor', species: TravelSpecies.dog);
+    const micio = TripTraveller(petId: 'micio', name: 'Micio', species: TravelSpecies.cat);
+    const luna = TripTraveller(petId: 'luna', name: 'Luna', species: TravelSpecies.dog);
+
+    TripToday today(TravelTrip trip) =>
+        TripToday.of(trip, data: data, pets: const [], today: data.rulesCheckedOn);
+    TravelTrip trip(List<TripTraveller> who, {Set<String> done = const {}, String to = 'AL'}) =>
+        TravelTrip(id: 'x', fromCode: 'IT', toCode: to, travellers: who, done: done);
+
+    test('one animal keeps the keys of the lists already saved', () {
+      final rows = today(trip([thor])).rows;
+      expect(rows.every((row) => row.traveller == null), isTrue);
+      expect(rows.map((row) => row.key), contains('back:returnAntibodyNeeded'));
+    });
+
+    test('several animals: what is for all once, the rest for each of them', () {
+      final rows = today(trip([thor, micio])).rows;
+      final forAll = rows.where((row) => row.traveller == null).map((row) => row.point);
+      expect(forAll, containsAll([TravelPoint.vetVisit, TravelPoint.countryDecides]));
+      expect(forAll, isNot(contains(TravelPoint.chip)));
+      Iterable<TravelPoint> of(TripTraveller one) =>
+          rows.where((row) => row.traveller == one).map((row) => row.point);
+      expect(of(thor), contains(TravelPoint.returnAntibodyNeeded));
+      expect(of(micio), contains(TravelPoint.returnAntibodyNeeded));
+      // Only the dog has a tapeworm row, if the country asks for it.
+      expect(of(micio), isNot(contains(TravelPoint.tapeworm)));
+      expect({for (final row in rows) row.key}, hasLength(rows.length));
+    });
+
+    test('a tick of the old list counts for each animal, and changing one keeps the others', () {
+      final saved = trip([thor, luna], done: {'there:chip', 'there:vetVisit'});
+      final now = today(saved);
+      final chips = now.rows.where((row) => row.point == TravelPoint.chip).toList();
+      expect(chips, hasLength(2));
+      expect(chips.every(saved.isDone), isTrue);
+      expect(saved.isDone(now.rows.firstWhere((row) => row.point == TravelPoint.vetVisit)), isTrue);
+
+      final after = saved.copyWith(done: saved.doneAfterTick(now.rows, chips.first, on: false));
+      expect(after.isDone(chips.first), isFalse);
+      expect(after.isDone(chips.last), isTrue);
+      expect(after.done, isNot(contains('there:chip')));
+    });
+
+    test('who is left keeps what was done for him, who joins has it all to do', () {
+      final one = trip([thor], done: {'there:chip', 'there:vetVisit'});
+      final both = one.copyWith(travellers: [thor, luna]);
+      final next = one.doneWhenTravellersChange(today(one).rows, today(both).rows, [thor, luna]);
+      expect(next, containsAll(['there:chip@thor', 'there:vetVisit']));
+      expect(next, isNot(contains('there:chip@luna')));
+
+      // Back to one: the animal that stays keeps its tick.
+      final twoDone = both.copyWith(done: {'there:chip@thor', 'there:vetVisit'});
+      final single = twoDone.copyWith(travellers: [luna]);
+      final after =
+          twoDone.doneWhenTravellersChange(today(twoDone).rows, today(single).rows, [luna]);
+      expect(after, contains('there:vetVisit'));
+      expect(after, isNot(contains('there:chip')));
+    });
+
+    test('a list of the older kind is not told to have new rows when it is opened', () {
+      final saved = trip([thor, luna], done: const {}).copyWith(seen: {
+        for (final row in today(trip([thor])).rows) row.key
+      });
+      expect(today(saved).newKeys, isEmpty);
+    });
+
+    test('the parts are in the order they are done, with their own words', () {
+      final rows = today(trip([thor])).rows;
+      final parts = rows.map((row) => row.part).toList();
+      expect(parts, orderedEquals([...parts]..sort((a, b) => a.index.compareTo(b.index))));
+      expect(rows.first.point, TravelPoint.vetVisit);
+      expect(rows.last.part, TripPart.back);
+    });
+  });
+
   group('screen', () {
     Future<void> tall(WidgetTester tester) async {
       tester.view.physicalSize = const Size(420, 4000);
@@ -228,8 +309,8 @@ void main() {
 
     Future<void> open(WidgetTester tester) async {
       await tall(tester);
-      await tester.pumpWidget(_app(
-          TravelGuidePage(repository: _NoCards(), data: data, today: data.rulesCheckedOn)));
+      await tester.pumpWidget(
+          _app(TravelGuidePage(repository: _NoCards(), data: data, today: data.rulesCheckedOn)));
       await tester.pumpAndSettle();
     }
 
@@ -371,10 +452,10 @@ void main() {
       await tall(tester);
       await PetDemoStore.instance.upsert(_luna);
       final trip = (await store.add(fromCode: 'IT', toCode: 'FR', travellers: [argo]))!;
-      await store.update(trip.id,
-          (trip) => trip.copyWith(done: {'there:chip', 'there:rabies', 'there:gone'}));
-      await tester.pumpWidget(_app(
-          TravelTripPage(tripId: trip.id, data: data, today: data.rulesCheckedOn)));
+      await store.update(
+          trip.id, (trip) => trip.copyWith(done: {'there:chip', 'there:rabies', 'there:gone'}));
+      await tester.pumpWidget(
+          _app(TravelTripPage(tripId: trip.id, data: data, today: data.rulesCheckedOn)));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Opzioni del viaggio'));
       await tester.pumpAndSettle();
@@ -385,9 +466,45 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Salva'));
       await tester.pumpAndSettle();
-      expect(store.byId(trip.id)!.travellers.map((one) => one.name), containsAll(['Argo', _luna.name]));
-      expect(store.byId(trip.id)!.done, {'there:gone'});
+      expect(store.byId(trip.id)!.travellers.map((one) => one.name),
+          containsAll(['Argo', _luna.name]));
+      // Argo keeps what was done for him, Luna has all still to do.
+      expect(store.byId(trip.id)!.done, {'there:gone', 'there:chip@argo', 'there:rabies@argo'});
       expect(find.textContaining('di nuovo da fare'), findsOneWidget);
+    });
+
+    testWidgets('two animals: a list for all and one for each, ticked apart', (tester) async {
+      await tall(tester);
+      const thor = TripTraveller(petId: 'thor', name: 'Thor', species: TravelSpecies.dog);
+      const micio = TripTraveller(petId: 'micio', name: 'Micio', species: TravelSpecies.cat);
+      final trip = (await store.add(fromCode: 'IT', toCode: 'AL', travellers: [thor, micio]))!;
+      // A list of build 60: one tick for everybody.
+      await store.update(trip.id, (trip) => trip.copyWith(done: {'there:chip'}));
+      await tester.pumpWidget(
+          _app(TravelTripPage(tripId: trip.id, data: data, today: data.rulesCheckedOn)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Per tutti, una volta sola'), findsOneWidget);
+      expect(find.text('Thor'), findsWidgets);
+      expect(find.text('Micio'), findsWidgets);
+      expect(find.textContaining('Per tempo'), findsNothing);
+      expect(find.text('Microchip, prima del vaccino'), findsNWidgets(2));
+      // Both start as done, from the old list.
+      expect(
+          tester
+              .widgetList<TravelPointRow>(row('Microchip, prima del vaccino'))
+              .every((r) => r.done),
+          isTrue);
+
+      await tester.tap(find.text('Microchip, prima del vaccino').first);
+      await tester.pumpAndSettle();
+      final done = store.byId(trip.id)!.done;
+      expect(done, contains('there:chip@micio'));
+      expect(done, isNot(contains('there:chip@thor')));
+      expect(done, isNot(contains('there:chip')));
+      await tester.scrollUntilVisible(find.textContaining('Ambasciata o consolato'), 200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining('Servizio veterinario della tua ASL'), findsOneWidget);
     });
 
     testWidgets('a trip outlives a pet that is deleted', (tester) async {
@@ -395,8 +512,8 @@ void main() {
       final trip = (await store.add(fromCode: 'IT', toCode: 'FR', travellers: [
         const TripTraveller(petId: 'gone', name: 'Moka', species: TravelSpecies.dog),
       ]))!;
-      await tester.pumpWidget(_app(
-          TravelTripPage(tripId: trip.id, data: data, today: data.rulesCheckedOn)));
+      await tester.pumpWidget(
+          _app(TravelTripPage(tripId: trip.id, data: data, today: data.rulesCheckedOn)));
       await tester.pumpAndSettle();
       expect(find.text('Moka'), findsOneWidget);
       expect(row('Vaccino antirabbico valido'), findsOneWidget);

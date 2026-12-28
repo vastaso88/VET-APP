@@ -90,12 +90,36 @@ String travelPointDetail(AppLocalizations l10n, TravelPoint point, String countr
       TravelPoint.lastCheck => l10n.aroundWorldFinal,
     };
 
+/// When it is done, with the numbers of the Commission's rules; null when the point has no
+/// time of its own.
+String? travelPointWhen(AppLocalizations l10n, TravelPoint point) => switch (point) {
+      TravelPoint.vetVisit => l10n.aroundWorldWhenVetVisit,
+      TravelPoint.rabies => l10n.aroundWorldWhenRabies,
+      TravelPoint.antibodyNeeded => l10n.aroundWorldWhenAntibody,
+      TravelPoint.returnAntibodyNeeded => l10n.aroundWorldWhenReturnAntibody,
+      TravelPoint.certificate => l10n.aroundWorldWhenCertificate,
+      TravelPoint.tapeworm => l10n.aroundWorldWhenTapeworm,
+      TravelPoint.puppies => l10n.aroundWorldWhenPuppies,
+      TravelPoint.transport => l10n.aroundWorldWhenTransport,
+      TravelPoint.countryDecides ||
+      TravelPoint.returnCountryDecides ||
+      TravelPoint.nationalRules ||
+      TravelPoint.formAntibody ||
+      TravelPoint.formPermit ||
+      TravelPoint.formQuarantine ||
+      TravelPoint.formCertificate ||
+      TravelPoint.formExam ||
+      TravelPoint.formOtherVaccines ||
+      TravelPoint.formOtherTests ||
+      TravelPoint.formParasites =>
+        l10n.aroundWorldWhenAsk,
+      _ => null,
+    };
+
 /// What a point is about, at a glance.
 IconData travelPointIcon(TravelPoint point) => switch (point) {
       TravelPoint.chip => Icons.sensors_rounded,
-      TravelPoint.rabies ||
-      TravelPoint.formOtherVaccines =>
-        Icons.vaccines_outlined,
+      TravelPoint.rabies || TravelPoint.formOtherVaccines => Icons.vaccines_outlined,
       TravelPoint.antibodyNeeded ||
       TravelPoint.antibodyListed ||
       TravelPoint.antibodyUnclear ||
@@ -159,7 +183,8 @@ class TravelPointRow extends StatefulWidget {
     required this.detail,
     this.icon,
     this.who,
-    this.early = false,
+    this.owner,
+    this.when,
     this.done = false,
     this.isNew = false,
     this.onChanged,
@@ -174,8 +199,11 @@ class TravelPointRow extends StatefulWidget {
   /// The names it is about, when not everyone.
   final String? who;
 
-  /// Months before: it is said under the title.
-  final bool early;
+  /// The animal a row of its own list is for: a screen reader says it with the title.
+  final String? owner;
+
+  /// When it is done, said under the title.
+  final String? when;
   final bool done;
 
   /// Not there the last time the trip was opened.
@@ -193,22 +221,25 @@ class _TravelPointRowState extends State<TravelPointRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final done = widget.done;
-    // In the checklist the part of the page already says it.
     final under = [
-      if (widget.early && widget.onChanged == null) l10n.aroundWorldEarlyLabel,
+      if (widget.when case final timing?) timing,
       if (widget.who case final who?) who,
     ];
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        WholeWordsText(
-          widget.title,
-          style: AppTextStyles.body.copyWith(
-            color: done ? AppColors.mutedText : AppColors.text,
-            fontWeight: FontWeight.w600,
+        Semantics(
+          label: widget.owner == null ? null : '${widget.owner}: ${widget.title}',
+          excludeSemantics: widget.owner != null,
+          child: WholeWordsText(
+            widget.title,
+            style: AppTextStyles.body.copyWith(
+              color: done ? AppColors.mutedText : AppColors.text,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-        if (under.isNotEmpty) Text(under.join(' · '), style: AppTextStyles.caption),
+        if (under.isNotEmpty) Text(under.join(' · '), style: AppTextStyles.bodySmall),
         if (widget.isNew)
           Text(
             l10n.travelTripNewRow,
@@ -222,7 +253,8 @@ class _TravelPointRowState extends State<TravelPointRow> {
     final onChanged = widget.onChanged;
     final icon = widget.icon;
     final info = IconButton(
-      tooltip: '${l10n.commonMoreInfo}: ${widget.title}',
+      tooltip:
+          '${l10n.commonMoreInfo}: ${widget.owner == null ? '' : '${widget.owner}: '}${widget.title}',
       icon: Icon(
         _open ? Icons.info_rounded : Icons.info_outline_rounded,
         size: 20,

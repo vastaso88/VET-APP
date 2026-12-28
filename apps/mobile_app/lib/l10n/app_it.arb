@@ -4696,7 +4696,6 @@
   "consentGateFailed": "Non siamo riusciti a registrare la tua accettazione. Riprova tra poco.",
   "aroundWorldTitle": "Stai partendo?",
   "aroundWorldToHint": "Cerca o scegli dall'elenco",
-  "aroundWorldFromResidence": "È la tua residenza. Puoi cambiarla per questo viaggio.",
   "aroundWorldPickHint": "Qui sotto trovi le indicazioni principali e i siti ufficiali. Manca ancora: {missing}.",
   "@aroundWorldPickHint": {
     "placeholders": {
@@ -4745,7 +4744,7 @@
       }
     }
   },
-  "aroundWorldSiteNone": "{country}: non abbiamo ancora un sito ufficiale controllato. Chiedi all'autorità veterinaria o all'ambasciata di quel Paese.",
+  "aroundWorldSiteNone": "{country}: non abbiamo ancora un sito ufficiale controllato. Chiedi tramite i contatti qui sopra.",
   "@aroundWorldSiteNone": {
     "placeholders": {
       "country": {
@@ -4763,12 +4762,12 @@
   },
   "aroundWorldRulesTooOld": "Non abbiamo ricontrollato le indicazioni da troppo tempo e per ora non le mostriamo. Le regole ufficiali sono qui:",
   "aroundWorldPointNationalRules": "Tra questi due Paesi valgono le loro regole nazionali, non quelle generali dell'Unione europea: chiedile a tutti e due.",
-  "aroundWorldPointChip": "Microchip: va messo prima del vaccino antirabbico.",
-  "aroundWorldPointRabies": "Vaccino antirabbico valido. Dopo la prima vaccinazione, o se un richiamo è saltato, bisogna aspettare prima di partire: parlane presto con il veterinario.",
-  "aroundWorldPointPassport": "Passaporto europeo per animali da compagnia: lo rilascia un veterinario autorizzato e lo firmi tu.",
-  "aroundWorldPointCertificate": "Certificato sanitario per entrare nell'Unione europea, compilato da un veterinario ufficiale o autorizzato. La pagina della Commissione europea indica le eccezioni.",
-  "aroundWorldPointEntry": "Nell'Unione europea si entra da un punto di ingresso per viaggiatori, dove controllano i documenti: verifica qual è il tuo.",
-  "aroundWorldPointAntibodyNeeded": "Test degli anticorpi contro la rabbia: arrivando da questo Paese ({country}) serve, e va fatto mesi prima di partire.",
+  "aroundWorldPointChip": "Microchip: va messo prima del vaccino antirabbico, perché il vaccino conta solo se il chip c'era già (regola dell'Unione europea).",
+  "aroundWorldPointRabies": "Vaccino antirabbico valido. Per le regole dell'Unione europea l'animale deve avere almeno 12 settimane quando viene vaccinato e il vaccino vale dopo almeno 21 giorni dalla vaccinazione di base. Se un richiamo è saltato, chiedi al veterinario come ripartire.",
+  "aroundWorldPointPassport": "Passaporto europeo per animali da compagnia, rilasciato da un veterinario autorizzato (regola UE). I vecchi passaporti restano validi in certi casi: chiedi al veterinario. Regola UE: se non puoi viaggiare con l'animale, una persona autorizzata può portarlo se tu viaggi nei 5 giorni prima o dopo, con una dichiarazione scritta allegata al passaporto.",
+  "aroundWorldPointCertificate": "Certificato sanitario per entrare nell'Unione europea: lo compila un veterinario ufficiale o autorizzato e poi lo vidima l'autorità competente. Serve anche una tua dichiarazione scritta che il viaggio non è commerciale. Regola dell'Unione europea: il certificato vale 10 giorni dal rilascio fino al controllo all'ingresso (di più in nave). La pagina della Commissione europea indica le eccezioni.",
+  "aroundWorldPointEntry": "Arrivando nell'Unione europea da un Paese fuori devi passare da un punto di ingresso per viaggiatori e presentarti all'autorità presente per i controlli sui documenti e sull'identità. Alcuni Paesi, elencati dalla Commissione europea, ne sono esentati: verifica il tuo.",
+  "aroundWorldPointAntibodyNeeded": "Test degli anticorpi contro la rabbia: arrivando da questo Paese ({country}) serve. Regola dell'Unione europea: prelievo dal veterinario almeno 30 giorni dopo il vaccino e almeno 90 giorni prima del certificato sanitario, in un laboratorio autorizzato, con risultato di almeno 0,5 UI/ml. Chiedi al veterinario di pianificarlo.",
   "@aroundWorldPointAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4776,7 +4775,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyListed": "Test degli anticorpi contro la rabbia: {country} è nell'elenco dei Paesi per cui l'Unione europea di norma non lo chiede, se l'animale non è stato in Paesi fuori elenco. L'elenco cambia: controllalo prima di partire.",
+  "aroundWorldPointAntibodyListed": "Test degli anticorpi contro la rabbia: {country} è nell'elenco della Commissione europea dei Paesi da cui il test di norma non è richiesto. L'elenco cambia: controllalo prima di partire.",
   "@aroundWorldPointAntibodyListed": {
     "placeholders": {
       "country": {
@@ -4792,10 +4791,10 @@
       }
     }
   },
-  "aroundWorldPointTapeworm": "Cane: trattamento contro la tenia fatto dal veterinario pochi giorni prima dell'arrivo e scritto sul documento di viaggio.",
-  "aroundWorldPointPuppies": "Cuccioli troppo piccoli per il vaccino: possono entrare solo nei Paesi che lo permettono. Chiedi prima di partire.",
-  "aroundWorldPointManyAnimals": "Con molti animali insieme valgono regole più severe: controlla il numero massimo.",
-  "aroundWorldPointCountryDecides": "Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia per tempo.",
+  "aroundWorldPointTapeworm": "Cane: dove è richiesto (per esempio Finlandia, Irlanda e Malta) il veterinario lo tratta contro la tenia (Echinococcus) e lo scrive sul documento di viaggio: secondo la Commissione europea da 24 a 120 ore prima dell'ingresso. Controlla il tuo Paese sul sito ufficiale.",
+  "aroundWorldPointPuppies": "Cuccioli troppo piccoli per il vaccino (si fa dalle 12 settimane): tra Paesi dell'Unione europea solo alcuni permettono lo spostamento, con condizioni. Per entrare nell'Unione da un Paese fuori, la Commissione europea non indica questa eccezione. Chiedi prima di partire.",
+  "aroundWorldPointManyAnimals": "Regola UE: in un viaggio non commerciale, al massimo 5 animali per veicolo; di più solo per gare, mostre, eventi sportivi o addestramento, con prova di iscrizione e animali sopra i 6 mesi (tutte le condizioni insieme). Altrimenti valgono le regole per gli spostamenti commerciali.",
+  "aroundWorldPointCountryDecides": "Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Chiedile subito: alcuni passaggi richiedono mesi e quanti dipende dal Paese. Qui sopra trovi a chi chiedere.",
   "@aroundWorldPointCountryDecides": {
     "placeholders": {
       "country": {
@@ -4806,10 +4805,10 @@
   "aroundWorldPointGbScope": "Queste indicazioni valgono per Inghilterra, Scozia e Galles. L'Irlanda del Nord ha regole sue: guarda il suo sito qui sotto.",
   "aroundWorldPointGbRoute": "Tragitto approvato per gli animali: controlla che la tua nave, il tuo treno o il tuo volo lo sia.",
   "aroundWorldPointGbDocument": "Documento di viaggio rilasciato dal veterinario: chiedigli quale serve per il tuo viaggio. Serve anche una dichiarazione, che firmi tu: che non vendi né cedi l'animale.",
-  "aroundWorldPointGbBannedDogs": "Cane di una razza vietata in Gran Bretagna: non può entrare senza un certificato di esenzione già valido.",
+  "aroundWorldPointGbBannedDogs": "Alcune razze o tipi di cane sono vietati in Gran Bretagna: chiedi all'autorità britannica, prima di partire, se il tuo cane può entrare.",
   "aroundWorldPointReturnSame": "Come all'andata: microchip, vaccino antirabbico ancora valido e passaporto.",
-  "aroundWorldPointReturnPassport": "Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall'Unione europea e ancora valido al rientro.",
-  "aroundWorldPointReturnAntibodyNeeded": "Test degli anticorpi contro la rabbia: per rientrare da questo Paese ({country}) serve. Fallo fare prima di uscire dall'Unione europea, con largo anticipo, e fallo scrivere sul passaporto.",
+  "aroundWorldPointReturnPassport": "Passaporto europeo, con il vaccino antirabbico fatto prima di uscire dall'Unione europea e ancora valido al rientro: se il richiamo scade durante il viaggio, fallo prima di partire.",
+  "aroundWorldPointReturnAntibodyNeeded": "Test degli anticorpi contro la rabbia: per rientrare da questo Paese ({country}) serve. Regola dell'Unione europea: se il test è fatto e scritto sul passaporto prima di uscire dall'Unione, per il rientro non si aspettano i 90 giorni. Prelievo almeno 30 giorni dopo il vaccino, laboratorio autorizzato, risultato di almeno 0,5 UI/ml. Altrimenti il certificato sanitario può essere emesso solo almeno 90 giorni dopo il prelievo.",
   "@aroundWorldPointReturnAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4827,20 +4826,20 @@
   },
   "aroundWorldPointOtherSpecies": "Conigli, roditori, uccelli, rettili, anfibi, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all'autorità veterinaria del Paese di arrivo e, per il ritorno, a quella del Paese da cui parti.",
   "aroundWorldPointProtectedSpecies": "Specie protette, come molti pappagalli e tartarughe: per passare un confine possono servire permessi, anche solo per una vacanza.",
-  "aroundWorldShortNotice": "Riassunto, forse non aggiornato: vale quello che dicono i siti ufficiali.",
+  "aroundWorldShortNotice": "Guida di orientamento, non una lista completa: le regole cambiano. Conferma tutto con le autorità.",
   "aroundWorldShortNationalRules": "Chiedi le regole ai due Paesi",
   "aroundWorldShortChip": "Microchip, prima del vaccino",
   "aroundWorldShortRabies": "Vaccino antirabbico valido",
   "aroundWorldShortPassport": "Passaporto europeo dell'animale",
-  "aroundWorldShortCertificate": "Certificato sanitario per l'Unione europea",
+  "aroundWorldShortCertificate": "Certificato sanitario per entrare nell'UE",
   "aroundWorldShortEntry": "Punto di ingresso per viaggiatori",
   "aroundWorldShortAntibodyNeeded": "Test degli anticorpi contro la rabbia",
   "aroundWorldShortAntibodyListed": "Test degli anticorpi: ricontrolla l'elenco",
   "aroundWorldShortAntibodyUnclear": "Test degli anticorpi: chiedi se serve",
-  "aroundWorldShortTapeworm": "Trattamento contro la tenia",
+  "aroundWorldShortTapeworm": "Cane: trattamento contro la tenia, solo dove richiesto",
   "aroundWorldShortPuppies": "Cuccioli: chiedi se possono entrare",
   "aroundWorldShortManyAnimals": "Molti animali: controlla il numero massimo",
-  "aroundWorldShortCountryDecides": "Chiedi le regole di ingresso: {country}",
+  "aroundWorldShortCountryDecides": "Chiedi le regole di ingresso all'autorità veterinaria ({country})",
   "@aroundWorldShortCountryDecides": {
     "placeholders": {
       "country": {
@@ -4853,9 +4852,9 @@
   "aroundWorldShortGbDocument": "Documento di viaggio e dichiarazione",
   "aroundWorldShortGbBannedDogs": "Razze vietate: controlla l'elenco",
   "aroundWorldShortReturnSame": "Gli stessi documenti dell'andata",
-  "aroundWorldShortReturnPassport": "Passaporto per il ritorno, con vaccino ancora valido",
+  "aroundWorldShortReturnPassport": "Passaporto per il ritorno: vaccino (e test, se serve) fatti prima di partire",
   "aroundWorldShortReturnAntibodyNeeded": "Test degli anticorpi per il ritorno, prima di partire",
-  "aroundWorldShortReturnCountryDecides": "Chiedi le regole per rientrare: {country}",
+  "aroundWorldShortReturnCountryDecides": "Chiedi le regole per rientrare all'autorità veterinaria ({country})",
   "@aroundWorldShortReturnCountryDecides": {
     "placeholders": {
       "country": {
@@ -4865,9 +4864,8 @@
   },
   "aroundWorldShortOtherSpecies": "Altre specie: chiedi le regole",
   "aroundWorldShortProtectedSpecies": "Specie protette: chiedi se servono permessi",
-  "aroundWorldShortFormCertificate": "Certificato ufficiale: chiedi il modulo",
+  "aroundWorldShortFormCertificate": "Certificato ufficiale: chiedi quale serve",
   "aroundWorldShortFormAntibody": "Test degli anticorpi per entrare: chiedi se serve",
-  "aroundWorldEarlyLabel": "Per tempo",
   "aroundWorldShortFormPermit": "Permesso di ingresso: chiedi come averlo",
   "aroundWorldShortFormQuarantine": "Quarantena: chiedi se è prevista",
   "aroundWorldShortFormParasites": "Trattamento contro i parassiti: chiedi quale",
@@ -4878,7 +4876,7 @@
   "aroundWorldShortVetVisit": "Parla del viaggio con il veterinario",
   "aroundWorldShortTransport": "Chiedi le regole a compagnia e alloggio",
   "aroundWorldShortLastCheck": "Ricontrolla i siti ufficiali",
-  "aroundWorldPointFormCertificate": "{country}: il modulo ufficiale che usa la Slovenia è un certificato firmato da un veterinario ufficiale. Quello del tuo Paese può essere diverso: chiedilo all'autorità veterinaria.",
+  "aroundWorldPointFormCertificate": "{country}: potrebbe servire un certificato firmato da un veterinario ufficiale (non confermato). Il modello da usare lo decide {country}: chiedilo all'autorità veterinaria.",
   "@aroundWorldPointFormCertificate": {
     "placeholders": {
       "country": {
@@ -4886,7 +4884,7 @@
       }
     }
   },
-  "aroundWorldPointFormAntibody": "{country}: il modulo che usa la Slovenia parla del test degli anticorpi contro la rabbia, sempre o solo in alcuni casi. Se serve, va fatto con largo anticipo: chiedi all'autorità veterinaria.",
+  "aroundWorldPointFormAntibody": "{country}: potrebbe servire il test degli anticorpi contro la rabbia (non confermato). Chiedi all'autorità veterinaria se serve a te e quanto prima farlo.",
   "@aroundWorldPointFormAntibody": {
     "placeholders": {
       "country": {
@@ -4894,7 +4892,7 @@
       }
     }
   },
-  "aroundWorldPointFormPermit": "{country}: il modulo che usa la Slovenia nomina un permesso di ingresso. Di solito si chiede prima di partire: senza, l'animale può essere fermato alla frontiera.",
+  "aroundWorldPointFormPermit": "{country}: potrebbe servire un permesso di ingresso (non confermato). Chiedi come averlo e con che anticipo. Se serve e non ce l'hai, l'animale può essere fermato alla frontiera.",
   "@aroundWorldPointFormPermit": {
     "placeholders": {
       "country": {
@@ -4902,7 +4900,7 @@
       }
     }
   },
-  "aroundWorldPointFormQuarantine": "{country}: il modulo che usa la Slovenia parla di quarantena. Chiedi se riguarda il tuo animale, quanto dura e come si prenota.",
+  "aroundWorldPointFormQuarantine": "{country}: potrebbe servire la quarantena (non confermato). Chiedi se riguarda il tuo animale, quanto dura e come si prenota.",
   "@aroundWorldPointFormQuarantine": {
     "placeholders": {
       "country": {
@@ -4910,7 +4908,7 @@
       }
     }
   },
-  "aroundWorldPointFormParasites": "{country}: il modulo che usa la Slovenia ha una parte sul trattamento contro i parassiti, fatto dal veterinario e scritto sul certificato. Chiedi quali parassiti e quando.",
+  "aroundWorldPointFormParasites": "{country}: potrebbe servire un trattamento contro i parassiti, scritto sul certificato (non confermato). Chiedi quale trattamento e quanto prima della partenza.",
   "@aroundWorldPointFormParasites": {
     "placeholders": {
       "country": {
@@ -4918,7 +4916,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherVaccines": "{country}: oltre all'antirabbica, il modulo che usa la Slovenia nomina altri vaccini. Chiedi quali al veterinario e all'autorità del Paese.",
+  "aroundWorldPointFormOtherVaccines": "{country}: potrebbe servire altri vaccini oltre all'antirabbica (non confermato). Chiedi quali al veterinario e all'autorità veterinaria.",
   "@aroundWorldPointFormOtherVaccines": {
     "placeholders": {
       "country": {
@@ -4926,7 +4924,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherTests": "{country}: il modulo che usa la Slovenia nomina esami per altre malattie. Chiedi quali e quanto prima vanno fatti.",
+  "aroundWorldPointFormOtherTests": "{country}: potrebbe servire esami per altre malattie (non confermato). Chiedi quali e con che anticipo vanno fatti.",
   "@aroundWorldPointFormOtherTests": {
     "placeholders": {
       "country": {
@@ -4934,7 +4932,7 @@
       }
     }
   },
-  "aroundWorldPointFormExam": "{country}: nel modulo che usa la Slovenia il veterinario dichiara di aver visitato l'animale poco prima della partenza. Chiedi quanti giorni prima.",
+  "aroundWorldPointFormExam": "{country}: potrebbe servire una visita del veterinario poco prima della partenza (non confermato). Chiedi quanti giorni prima.",
   "@aroundWorldPointFormExam": {
     "placeholders": {
       "country": {
@@ -4942,7 +4940,7 @@
       }
     }
   },
-  "aroundWorldPointFormBreeds": "{country}: il modulo che usa la Slovenia parla di razze o incroci non ammessi. Chiedi se il tuo può entrare.",
+  "aroundWorldPointFormBreeds": "{country}: potrebbe servire il divieto di alcune razze o incroci (non confermato). Chiedi se il tuo animale può entrare.",
   "@aroundWorldPointFormBreeds": {
     "placeholders": {
       "country": {
@@ -4951,7 +4949,7 @@
     }
   },
   "aroundWorldFormsSource": "Per molti Paesi fuori dall'Unione europea leggiamo il certificato che il governo della Slovenia (gov.si) usa per chi parte da lì, e ne diciamo solo gli argomenti, con parole nostre: servono a sapere che cosa chiedere.",
-  "aroundWorldSiteForm": "{country}: esempio di certificato, per chi parte dalla Slovenia",
+  "aroundWorldSiteForm": "Esempio pubblico di certificato per {country} (di un altro Paese dell'UE)",
   "@aroundWorldSiteForm": {
     "placeholders": {
       "country": {
@@ -4967,7 +4965,7 @@
       }
     }
   },
-  "aroundWorldSiteFormYear": "{country}: esempio di certificato del {year}, per chi parte dalla Slovenia",
+  "aroundWorldSiteFormYear": "Esempio pubblico di certificato del {year} per {country} (di un altro Paese dell'UE)",
   "@aroundWorldSiteFormYear": {
     "placeholders": {
       "country": {
@@ -5004,8 +5002,7 @@
       }
     }
   },
-  "travelTripPartEarly": "Per tempo, anche mesi prima",
-  "travelTripPartLeaving": "Prima di partire",
+  "travelTripPartLeaving": "Negli ultimi 10 giorni",
   "travelTripPartBack": "Per tornare",
   "travelTripPartOwn": "Le tue righe",
   "travelTripAddRow": "Aggiungi una riga",
@@ -5023,7 +5020,13 @@
   "travelTripDeleteBody": "Si cancella anche la sua lista, con le righe che hai aggiunto. Non si può recuperare.",
   "travelTripNewRow": "Riga nuova",
   "travelTripRowsReopened": "Le righe che riguardano {names} sono di nuovo da fare.",
-  "@travelTripRowsReopened": {"placeholders": {"names": {"type": "String"}}},
+  "@travelTripRowsReopened": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "travelTripRulesChanged": "Le indicazioni sono cambiate dall'ultima volta: guarda le righe nuove.",
   "travelTripOnlyHere": "I viaggi salvati e le loro liste restano solo su questo dispositivo: non arrivano a Quokka e si cancellano quando esci dall'account.",
   "aroundWorldSpeciesOther": "Altro animale",
@@ -5235,5 +5238,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aroundWorldAskHomeVetItaly": "Servizio veterinario della tua ASL: i documenti per partire e che cosa serve per il tuo animale.",
+  "aroundWorldAskHomeVet": "Autorità veterinaria ({country}), dove parti: i documenti per partire.",
+  "@aroundWorldAskHomeVet": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskDestination": "Autorità veterinaria ({country}): decide che cosa serve per entrare.",
+  "@aroundWorldAskDestination": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskEmbassy": "Ambasciata o consolato ({country}) nel tuo Paese: sanno indicarti l'ufficio giusto.",
+  "@aroundWorldAskEmbassy": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldWhoCount": "{chosen} di {total} scelti",
+  "@aroundWorldWhoCount": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripForAll": "Per tutti, una volta sola",
+  "travelTripPartFirst": "Subito: chiedi e decidi",
+  "travelTripPartPrepare": "Mesi o settimane prima: microchip, vaccino, analisi",
+  "aroundWorldWhenVetVisit": "Il primo passo, appena decidi di partire",
+  "aroundWorldWhenRabies": "Dalle 12 settimane di età; vale dopo almeno 21 giorni (regola UE)",
+  "aroundWorldWhenAntibody": "Dal vaccino al certificato almeno 4 mesi: prelievo dopo 30 giorni, poi 90 giorni (regola UE)",
+  "aroundWorldWhenReturnAntibody": "Prima di lasciare l'UE: prelievo almeno 30 giorni dopo il vaccino (regola UE)",
+  "aroundWorldWhenCertificate": "Al massimo 10 giorni prima del controllo all'ingresso (regola UE)",
+  "aroundWorldWhenTapeworm": "Da 24 a 120 ore prima dell'ingresso, dove è richiesto (regola UE)",
+  "aroundWorldWhenPuppies": "Il vaccino si fa dalle 12 settimane di età (regola UE)",
+  "aroundWorldWhenTransport": "Prima di prenotare",
+  "aroundWorldWhenAsk": "Chiedilo subito: i tempi li decide il Paese",
+  "aroundWorldAskTitle": "A chi chiedere"
 }

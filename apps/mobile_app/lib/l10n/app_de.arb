@@ -4550,7 +4550,6 @@
   "consentGateFailed": "Wir konnten Ihre Zustimmung nicht speichern. Bitte versuchen Sie es gleich noch einmal.",
   "aroundWorldTitle": "Sie verreisen?",
   "aroundWorldToHint": "Suchen oder aus der Liste wählen",
-  "aroundWorldFromResidence": "Das ist Ihr Wohnsitz. Sie können ihn für diese Reise ändern.",
   "aroundWorldPickHint": "Hier erscheinen die wichtigsten Hinweise und die offiziellen Websites. Es fehlt noch: {missing}.",
   "@aroundWorldPickHint": {
     "placeholders": {
@@ -4599,7 +4598,7 @@
       }
     }
   },
-  "aroundWorldSiteNone": "{country}: Hier haben wir noch keine geprüfte offizielle Website. Fragen Sie die Veterinärbehörde oder die Botschaft dieses Landes.",
+  "aroundWorldSiteNone": "{country}: Wir haben noch keine geprüfte offizielle Website. Fragen Sie über die Kontakte oben.",
   "@aroundWorldSiteNone": {
     "placeholders": {
       "country": {
@@ -4617,12 +4616,12 @@
   },
   "aroundWorldRulesTooOld": "Wir haben diese Hinweise zu lange nicht überprüft und zeigen sie vorerst nicht an. Die offiziellen Regeln finden Sie hier:",
   "aroundWorldPointNationalRules": "Zwischen diesen beiden Ländern gelten deren nationale Regeln, nicht die allgemeinen der Europäischen Union: Fragen Sie in beiden nach.",
-  "aroundWorldPointChip": "Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden.",
-  "aroundWorldPointRabies": "Gültige Tollwutimpfung. Nach der ersten Impfung oder bei einer versäumten Auffrischung gilt eine Wartezeit vor der Reise: Sprechen Sie frühzeitig mit Ihrem Tierarzt.",
-  "aroundWorldPointPassport": "EU-Heimtierausweis: Ein ermächtigter Tierarzt stellt ihn aus, Sie unterschreiben ihn.",
-  "aroundWorldPointCertificate": "Gesundheitsbescheinigung für die Einreise in die Europäische Union, ausgefüllt von einem amtlichen oder ermächtigten Tierarzt. Die Ausnahmen stehen auf der Seite der Europäischen Kommission.",
-  "aroundWorldPointEntry": "In die Europäische Union reist man über einen Einreiseort für Reisende ein, an dem die Dokumente geprüft werden: Klären Sie, welcher für Sie gilt.",
-  "aroundWorldPointAntibodyNeeded": "Test auf Tollwut-Antikörper: Bei der Einreise aus diesem Land ({country}) ist er nötig und muss Monate vor der Reise erfolgen.",
+  "aroundWorldPointChip": "Mikrochip: Er muss vor der Tollwutimpfung gesetzt werden, weil die Impfung nur zählt, wenn der Chip schon da war (Regel der Europäischen Union).",
+  "aroundWorldPointRabies": "Gültige Tollwutimpfung. Nach den Regeln der Europäischen Union muss das Tier bei der Impfung mindestens 12 Wochen alt sein, und die Impfung gilt nach mindestens 21 Tagen ab der Grundimpfung. Wurde eine Auffrischung versäumt, fragen Sie Ihre Tierärztin oder Ihren Tierarzt, wie es weitergeht.",
+  "aroundWorldPointPassport": "Europäischer Heimtierausweis, ausgestellt von einer zugelassenen Tierärztin oder einem zugelassenen Tierarzt (EU-Regel). Ältere Ausweise bleiben in bestimmten Fällen gültig: Fragen Sie Ihre Tierarztpraxis. EU-Regel: Können Sie nicht mit dem Tier reisen, darf eine bevollmächtigte Person es mitnehmen, wenn Sie innerhalb von 5 Tagen davor oder danach reisen, mit einer schriftlichen Erklärung im Ausweis.",
+  "aroundWorldPointCertificate": "Gesundheitszeugnis für die Einreise in die Europäische Union: Es wird von einer amtlichen oder zugelassenen Tierärztin oder einem Tierarzt ausgestellt und dann von der zuständigen Behörde beglaubigt. Dazu brauchen Sie Ihre schriftliche Erklärung, dass die Reise nicht gewerblich ist. Regel der Europäischen Union: Das Zeugnis gilt 10 Tage ab Ausstellung bis zur Kontrolle bei der Einreise (länger per Schiff). Die Seite der Europäischen Kommission nennt die Ausnahmen.",
+  "aroundWorldPointEntry": "Bei der Einreise in die Europäische Union aus einem Drittland müssen Sie über eine Grenzkontrollstelle für Reisende einreisen und sich bei der dortigen Behörde für die Dokumenten- und Identitätskontrolle melden. Einige Länder, die die Europäische Kommission auflistet, sind ausgenommen: Prüfen Sie Ihres.",
+  "aroundWorldPointAntibodyNeeded": "Tollwut-Antikörpertest: Bei Einreise aus diesem Land ({country}) ist er nötig. Regel der Europäischen Union: Die Probe nimmt die Tierärztin oder der Tierarzt mindestens 30 Tage nach der Impfung und mindestens 90 Tage vor dem Gesundheitszeugnis, in einem zugelassenen Labor, mit einem Ergebnis von mindestens 0,5 IE/ml. Lassen Sie ihn rechtzeitig einplanen.",
   "@aroundWorldPointAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4630,7 +4629,7 @@
       }
     }
   },
-  "aroundWorldPointAntibodyListed": "Test auf Tollwut-Antikörper: {country} steht auf der Liste der Länder, für die die Europäische Union ihn in der Regel nicht verlangt, sofern das Tier nicht in Ländern außerhalb der Liste war. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.",
+  "aroundWorldPointAntibodyListed": "Tollwut-Antikörpertest: {country} steht auf der Liste der Europäischen Kommission mit Ländern, aus denen der Test in der Regel nicht verlangt wird. Die Liste ändert sich: Prüfen Sie sie vor der Abreise.",
   "@aroundWorldPointAntibodyListed": {
     "placeholders": {
       "country": {
@@ -4646,10 +4645,10 @@
       }
     }
   },
-  "aroundWorldPointTapeworm": "Hund: Bandwurmbehandlung durch den Tierarzt wenige Tage vor der Ankunft, eingetragen im Reisedokument.",
-  "aroundWorldPointPuppies": "Jungtiere, die für die Impfung zu jung sind: Sie dürfen nur in Länder einreisen, die das erlauben. Fragen Sie vor der Abreise nach.",
-  "aroundWorldPointManyAnimals": "Für viele Tiere zusammen gelten strengere Regeln: Prüfen Sie die Höchstzahl.",
-  "aroundWorldPointCountryDecides": "Die Regeln legt das Zielland ({country}) fest: Es kann eine Bescheinigung, eine Einfuhrgenehmigung, Untersuchungen oder Quarantäne verlangen. Manche Schritte können Monate dauern: Fangen Sie früh an.",
+  "aroundWorldPointTapeworm": "Hund: Wo es verlangt wird (zum Beispiel Finnland, Irland und Malta), behandelt die Tierärztin oder der Tierarzt ihn gegen Bandwurm (Echinococcus) und trägt es ins Reisedokument ein: laut Europäischer Kommission 24 bis 120 Stunden vor der Einreise. Prüfen Sie Ihr Land auf der offiziellen Seite.",
+  "aroundWorldPointPuppies": "Welpen und Kätzchen, die für die Impfung zu jung sind (sie erfolgt ab 12 Wochen): Zwischen EU-Ländern erlauben nur einige die Reise, unter Bedingungen. Für die Einreise in die Union aus einem Drittland nennt die Europäische Kommission diese Ausnahme nicht. Fragen Sie vor der Abreise.",
+  "aroundWorldPointManyAnimals": "EU-Regel: Auf einer nicht gewerblichen Reise höchstens 5 Tiere pro Fahrzeug; mehr nur für Wettbewerbe, Ausstellungen, Sportveranstaltungen oder Training, mit Nachweis der Anmeldung und Tieren über 6 Monaten (alle Bedingungen zusammen). Sonst gelten die Regeln für den gewerblichen Verkehr.",
+  "aroundWorldPointCountryDecides": "Die Regeln legt das Zielland fest ({country}): Es kann ein Zeugnis, eine Einreisegenehmigung, Untersuchungen oder Quarantäne verlangen. Fragen Sie sofort: Manche Schritte dauern Monate, wie lange, hängt vom Land ab. Oben sehen Sie, wen Sie fragen können.",
   "@aroundWorldPointCountryDecides": {
     "placeholders": {
       "country": {
@@ -4660,10 +4659,10 @@
   "aroundWorldPointGbScope": "Diese Hinweise gelten für England, Schottland und Wales. Nordirland hat eigene Regeln: Sehen Sie auf der Website unten nach.",
   "aroundWorldPointGbRoute": "Für Tiere zugelassene Strecke: Prüfen Sie, ob Ihre Fähre, Ihr Zug oder Ihr Flug dazugehört.",
   "aroundWorldPointGbDocument": "Vom Tierarzt ausgestelltes Reisedokument: Fragen Sie, welches Sie für Ihre Reise brauchen. Außerdem unterschreiben Sie eine Erklärung, dass Sie das Tier weder verkaufen noch abgeben.",
-  "aroundWorldPointGbBannedDogs": "Hund einer in Großbritannien verbotenen Rasse: Ohne bereits gültige Ausnahmebescheinigung darf er nicht einreisen.",
+  "aroundWorldPointGbBannedDogs": "Einige Hunderassen oder -typen sind in Großbritannien verboten: Fragen Sie vor der Abreise die britische Behörde, ob Ihr Hund einreisen darf.",
   "aroundWorldPointReturnSame": "Wie auf der Hinreise: Mikrochip, noch gültige Tollwutimpfung und Heimtierausweis.",
-  "aroundWorldPointReturnPassport": "EU-Heimtierausweis mit einer Tollwutimpfung, die vor der Ausreise aus der Europäischen Union erfolgt und bei der Rückkehr noch gültig ist.",
-  "aroundWorldPointReturnAntibodyNeeded": "Test auf Tollwut-Antikörper: Für die Rückkehr aus diesem Land ({country}) ist er nötig. Lassen Sie ihn frühzeitig vor der Ausreise aus der Europäischen Union machen und in den Heimtierausweis eintragen.",
+  "aroundWorldPointReturnPassport": "Europäischer Heimtierausweis, mit der Tollwutimpfung vor dem Verlassen der Europäischen Union und bei der Rückkehr noch gültig: Wird die Auffrischung während der Reise fällig, lassen Sie sie vor der Abreise machen.",
+  "aroundWorldPointReturnAntibodyNeeded": "Tollwut-Antikörpertest: Für die Rückkehr aus diesem Land ({country}) ist er nötig. Regel der Europäischen Union: Ist der Test vor dem Verlassen der Union gemacht und im Heimtierausweis eingetragen, entfällt bei der Rückkehr die Wartezeit von 90 Tagen. Probe mindestens 30 Tage nach der Impfung, zugelassenes Labor, Ergebnis von mindestens 0,5 IE/ml. Sonst kann das Gesundheitszeugnis erst mindestens 90 Tage nach der Probe ausgestellt werden.",
   "@aroundWorldPointReturnAntibodyNeeded": {
     "placeholders": {
       "country": {
@@ -4681,20 +4680,20 @@
   },
   "aroundWorldPointOtherSpecies": "Kaninchen, Nagetiere, Vögel, Reptilien, Amphibien, Fische: Es gelten andere Regeln, die oft jedes Land selbst festlegt. Fragen Sie die Veterinärbehörde des Ziellandes und für die Rückreise die des Landes, aus dem Sie abreisen.",
   "aroundWorldPointProtectedSpecies": "Geschützte Arten wie viele Papageien und Schildkröten: Für einen Grenzübertritt können Genehmigungen nötig sein, auch nur für einen Urlaub.",
-  "aroundWorldShortNotice": "Zusammenfassung, vielleicht nicht aktuell: Es gilt, was auf den offiziellen Websites steht.",
+  "aroundWorldShortNotice": "Eine Orientierungshilfe, keine vollständige Liste: Die Regeln ändern sich. Bestätigen Sie alles bei den Behörden.",
   "aroundWorldShortNationalRules": "Regeln bei beiden Ländern erfragen",
   "aroundWorldShortChip": "Mikrochip, vor der Impfung",
   "aroundWorldShortRabies": "Gültige Tollwutimpfung",
   "aroundWorldShortPassport": "EU-Heimtierausweis",
-  "aroundWorldShortCertificate": "Gesundheitsbescheinigung für die Europäische Union",
+  "aroundWorldShortCertificate": "Gesundheitszeugnis für die Einreise in die EU",
   "aroundWorldShortEntry": "Einreiseort für Reisende",
   "aroundWorldShortAntibodyNeeded": "Tollwut-Antikörpertest",
   "aroundWorldShortAntibodyListed": "Antikörpertest: Liste noch einmal prüfen",
   "aroundWorldShortAntibodyUnclear": "Antikörpertest: fragen, ob er nötig ist",
-  "aroundWorldShortTapeworm": "Bandwurmbehandlung",
+  "aroundWorldShortTapeworm": "Hund: Bandwurmbehandlung, nur wo verlangt",
   "aroundWorldShortPuppies": "Jungtiere: fragen, ob sie einreisen dürfen",
   "aroundWorldShortManyAnimals": "Viele Tiere: Höchstzahl prüfen",
-  "aroundWorldShortCountryDecides": "Einreiseregeln erfragen: {country}",
+  "aroundWorldShortCountryDecides": "Einreiseregeln erfragen: Veterinärbehörde von {country}",
   "@aroundWorldShortCountryDecides": {
     "placeholders": {
       "country": {
@@ -4707,9 +4706,9 @@
   "aroundWorldShortGbDocument": "Reisedokument und Erklärung",
   "aroundWorldShortGbBannedDogs": "Verbotene Rassen: Liste prüfen",
   "aroundWorldShortReturnSame": "Dieselben Dokumente wie auf der Hinreise",
-  "aroundWorldShortReturnPassport": "Heimtierausweis für die Rückreise, mit noch gültiger Impfung",
+  "aroundWorldShortReturnPassport": "Heimtierausweis für die Rückkehr: Impfung (und Test, falls nötig) vor der Abreise",
   "aroundWorldShortReturnAntibodyNeeded": "Antikörpertest für die Rückreise, vor der Abreise",
-  "aroundWorldShortReturnCountryDecides": "Regeln für die Rückkehr erfragen: {country}",
+  "aroundWorldShortReturnCountryDecides": "Regeln für die Rückkehr erfragen: Veterinärbehörde von {country}",
   "@aroundWorldShortReturnCountryDecides": {
     "placeholders": {
       "country": {
@@ -4719,9 +4718,8 @@
   },
   "aroundWorldShortOtherSpecies": "Andere Arten: Regeln erfragen",
   "aroundWorldShortProtectedSpecies": "Geschützte Arten: fragen, ob Genehmigungen nötig sind",
-  "aroundWorldShortFormCertificate": "Amtliche Bescheinigung: Formular erfragen",
+  "aroundWorldShortFormCertificate": "Amtliches Zeugnis: fragen, welches nötig ist",
   "aroundWorldShortFormAntibody": "Antikörpertest für die Einreise: fragen, ob er nötig ist",
-  "aroundWorldEarlyLabel": "Rechtzeitig",
   "aroundWorldShortFormPermit": "Einfuhrgenehmigung: fragen, wie man sie bekommt",
   "aroundWorldShortFormQuarantine": "Quarantäne: fragen, ob sie vorgesehen ist",
   "aroundWorldShortFormParasites": "Behandlung gegen Parasiten: fragen, welche",
@@ -4732,7 +4730,7 @@
   "aroundWorldShortVetVisit": "Mit dem Tierarzt über die Reise sprechen",
   "aroundWorldShortTransport": "Regeln bei Transportunternehmen und Unterkunft erfragen",
   "aroundWorldShortLastCheck": "Offizielle Websites noch einmal prüfen",
-  "aroundWorldPointFormCertificate": "{country}: Das amtliche Formular, das Slowenien verwendet, ist eine von einem amtlichen Tierarzt unterschriebene Bescheinigung. Die Bescheinigung Ihres Landes kann anders sein: Fragen Sie die Veterinärbehörde.",
+  "aroundWorldPointFormCertificate": "{country}: möglicherweise nötig: ein von einer amtlichen Tierärztin oder einem amtlichen Tierarzt unterzeichnetes Zeugnis (nicht bestätigt). Das zu verwendende Muster legt {country} fest: Fragen Sie die Veterinärbehörde.",
   "@aroundWorldPointFormCertificate": {
     "placeholders": {
       "country": {
@@ -4740,7 +4738,7 @@
       }
     }
   },
-  "aroundWorldPointFormAntibody": "{country}: Das Formular, das Slowenien verwendet, nennt den Tollwut-Antikörpertest, immer oder nur in bestimmten Fällen. Falls er nötig ist, muss er lange vorher gemacht werden: Fragen Sie die Veterinärbehörde.",
+  "aroundWorldPointFormAntibody": "{country}: möglicherweise nötig: der Tollwut-Antikörpertest (nicht bestätigt). Fragen Sie die Veterinärbehörde, ob Sie ihn brauchen und wie früh er gemacht werden muss.",
   "@aroundWorldPointFormAntibody": {
     "placeholders": {
       "country": {
@@ -4748,7 +4746,7 @@
       }
     }
   },
-  "aroundWorldPointFormPermit": "{country}: Das Formular, das Slowenien verwendet, nennt eine Einfuhrgenehmigung. Man beantragt sie in der Regel vor der Abreise: Ohne sie kann das Tier an der Grenze aufgehalten werden.",
+  "aroundWorldPointFormPermit": "{country}: möglicherweise nötig: eine Einreisegenehmigung (nicht bestätigt). Fragen Sie, wie Sie sie bekommen und wie früh. Wenn sie nötig ist und Sie keine haben, kann das Tier an der Grenze aufgehalten werden.",
   "@aroundWorldPointFormPermit": {
     "placeholders": {
       "country": {
@@ -4756,7 +4754,7 @@
       }
     }
   },
-  "aroundWorldPointFormQuarantine": "{country}: Das Formular, das Slowenien verwendet, nennt eine Quarantäne. Fragen Sie, ob sie Ihr Tier betrifft, wie lange sie dauert und wie man sie bucht.",
+  "aroundWorldPointFormQuarantine": "{country}: möglicherweise nötig: Quarantäne (nicht bestätigt). Fragen Sie, ob es Ihr Tier betrifft, wie lange es dauert und wie man sie bucht.",
   "@aroundWorldPointFormQuarantine": {
     "placeholders": {
       "country": {
@@ -4764,7 +4762,7 @@
       }
     }
   },
-  "aroundWorldPointFormParasites": "{country}: Das Formular, das Slowenien verwendet, enthält einen Teil zur Behandlung gegen Parasiten, die der Tierarzt durchführt und in die Bescheinigung einträgt. Fragen Sie, welche Parasiten und wann.",
+  "aroundWorldPointFormParasites": "{country}: möglicherweise nötig: eine Parasitenbehandlung, im Zeugnis eingetragen (nicht bestätigt). Fragen Sie, welche Behandlung und wie lange vor der Abreise.",
   "@aroundWorldPointFormParasites": {
     "placeholders": {
       "country": {
@@ -4772,7 +4770,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherVaccines": "{country}: Neben der Tollwutimpfung nennt das Formular, das Slowenien verwendet, weitere Impfungen. Fragen Sie den Tierarzt und die Behörde des Landes, welche.",
+  "aroundWorldPointFormOtherVaccines": "{country}: möglicherweise nötig: weitere Impfungen außer Tollwut (nicht bestätigt). Fragen Sie Ihre Tierärztin oder Ihren Tierarzt und die Veterinärbehörde, welche.",
   "@aroundWorldPointFormOtherVaccines": {
     "placeholders": {
       "country": {
@@ -4780,7 +4778,7 @@
       }
     }
   },
-  "aroundWorldPointFormOtherTests": "{country}: Das Formular, das Slowenien verwendet, nennt Tests auf andere Krankheiten. Fragen Sie, welche und wie lange vorher.",
+  "aroundWorldPointFormOtherTests": "{country}: möglicherweise nötig: Untersuchungen auf andere Krankheiten (nicht bestätigt). Fragen Sie, welche und wie früh sie gemacht werden müssen.",
   "@aroundWorldPointFormOtherTests": {
     "placeholders": {
       "country": {
@@ -4788,7 +4786,7 @@
       }
     }
   },
-  "aroundWorldPointFormExam": "{country}: Im Formular, das Slowenien verwendet, bestätigt der Tierarzt, dass er das Tier kurz vor der Abreise untersucht hat. Fragen Sie, wie viele Tage vorher.",
+  "aroundWorldPointFormExam": "{country}: möglicherweise nötig: eine tierärztliche Untersuchung kurz vor der Abreise (nicht bestätigt). Fragen Sie, wie viele Tage vorher.",
   "@aroundWorldPointFormExam": {
     "placeholders": {
       "country": {
@@ -4796,7 +4794,7 @@
       }
     }
   },
-  "aroundWorldPointFormBreeds": "{country}: Das Formular, das Slowenien verwendet, nennt nicht zugelassene Rassen oder Kreuzungen. Fragen Sie, ob Ihr Tier einreisen darf.",
+  "aroundWorldPointFormBreeds": "{country}: möglicherweise nötig: ein Verbot bestimmter Rassen oder Kreuzungen (nicht bestätigt). Fragen Sie, ob Ihr Tier einreisen darf.",
   "@aroundWorldPointFormBreeds": {
     "placeholders": {
       "country": {
@@ -4805,7 +4803,7 @@
     }
   },
   "aroundWorldFormsSource": "Für viele Länder außerhalb der Europäischen Union lesen wir die Bescheinigung, die die Regierung Sloweniens (gov.si) für Reisende ab Slowenien verwendet, und nennen nur ihre Themen in eigenen Worten: So wissen Sie, wonach Sie fragen sollten.",
-  "aroundWorldSiteForm": "{country}: Beispiel einer Bescheinigung, für Reisende ab Slowenien",
+  "aroundWorldSiteForm": "Öffentliches Beispiel eines Zeugnisses für {country} (aus einem anderen EU-Land)",
   "@aroundWorldSiteForm": {
     "placeholders": {
       "country": {
@@ -4821,7 +4819,7 @@
       }
     }
   },
-  "aroundWorldSiteFormYear": "{country}: Beispiel einer Bescheinigung aus {year}, für Reisende ab Slowenien",
+  "aroundWorldSiteFormYear": "Öffentliches Beispiel eines Zeugnisses von {year} für {country} (aus einem anderen EU-Land)",
   "@aroundWorldSiteFormYear": {
     "placeholders": {
       "country": {
@@ -4858,8 +4856,7 @@
       }
     }
   },
-  "travelTripPartEarly": "Rechtzeitig, auch Monate vorher",
-  "travelTripPartLeaving": "Vor der Abreise",
+  "travelTripPartLeaving": "In den letzten 10 Tagen",
   "travelTripPartBack": "Für die Rückreise",
   "travelTripPartOwn": "Ihre Zeilen",
   "travelTripAddRow": "Zeile hinzufügen",
@@ -4877,7 +4874,13 @@
   "travelTripDeleteBody": "Auch die Liste mit Ihren Zeilen wird gelöscht. Das lässt sich nicht rückgängig machen.",
   "travelTripNewRow": "Neue Zeile",
   "travelTripRowsReopened": "Die Zeilen zu {names} sind wieder zu erledigen.",
-  "@travelTripRowsReopened": {"placeholders": {"names": {"type": "String"}}},
+  "@travelTripRowsReopened": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "travelTripRulesChanged": "Die Hinweise haben sich seit dem letzten Mal geändert: Sehen Sie sich die neuen Zeilen an.",
   "travelTripOnlyHere": "Gespeicherte Reisen und ihre Listen bleiben nur auf diesem Gerät: Sie gelangen nicht zu Quokka und werden gelöscht, wenn Sie sich abmelden.",
   "aroundWorldSpeciesOther": "Anderes Tier",
@@ -5034,5 +5037,54 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aroundWorldAskHomeVetItaly": "Der Veterinärdienst Ihrer ASL: die Dokumente für die Ausreise und was Ihr Tier braucht.",
+  "aroundWorldAskHomeVet": "Die Veterinärbehörde von {country}, wo Sie abreisen: die Dokumente für die Ausreise.",
+  "@aroundWorldAskHomeVet": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskDestination": "Die Veterinärbehörde von {country}: Sie entscheidet, was für die Einreise nötig ist.",
+  "@aroundWorldAskDestination": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldAskEmbassy": "Die Botschaft oder das Konsulat von {country} in Ihrem Land: Sie nennen Ihnen die richtige Stelle.",
+  "@aroundWorldAskEmbassy": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldWhoCount": "{chosen} von {total} ausgewählt",
+  "@aroundWorldWhoCount": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "travelTripForAll": "Für alle, nur einmal",
+  "travelTripPartFirst": "Sofort: fragen und entscheiden",
+  "travelTripPartPrepare": "Monate oder Wochen vorher: Mikrochip, Impfung, Tests",
+  "aroundWorldWhenVetVisit": "Der erste Schritt, sobald Sie sich zur Reise entschließen",
+  "aroundWorldWhenRabies": "Ab 12 Wochen Alter; gültig nach mindestens 21 Tagen (EU-Regel)",
+  "aroundWorldWhenAntibody": "Von der Impfung bis zum Zeugnis mindestens 4 Monate: Probe nach 30 Tagen, dann 90 Tage (EU-Regel)",
+  "aroundWorldWhenReturnAntibody": "Vor dem Verlassen der EU: Probe mindestens 30 Tage nach der Impfung (EU-Regel)",
+  "aroundWorldWhenCertificate": "Höchstens 10 Tage vor der Kontrolle bei der Einreise (EU-Regel)",
+  "aroundWorldWhenTapeworm": "24 bis 120 Stunden vor der Einreise, wo es verlangt wird (EU-Regel)",
+  "aroundWorldWhenPuppies": "Die Impfung erfolgt ab 12 Wochen Alter (EU-Regel)",
+  "aroundWorldWhenTransport": "Vor der Buchung",
+  "aroundWorldWhenAsk": "Fragen Sie sofort: Die Fristen setzt das Land",
+  "aroundWorldAskTitle": "Wen Sie fragen"
 }
