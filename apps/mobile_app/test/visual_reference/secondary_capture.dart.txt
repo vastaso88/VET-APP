@@ -1114,6 +1114,16 @@ void main(){
       for(var i=0;i<15;i++) await tester.pump(const Duration(milliseconds:100));
       await tester.runAsync(()=>Future<void>.delayed(const Duration(milliseconds:150)));
       await tester.pump();
+      if (id == 'editpet') { // roberto-only
+        final photo=find.byKey(const ValueKey('pet-form-photo')); // roberto-only
+        final portrait=find.byKey(const ValueKey('pet-form-portrait')); // roberto-only
+        expect(photo,findsOneWidget); // roberto-only
+        expect(portrait,findsOneWidget); // roberto-only
+        expect(tester.getSize(photo).height,greaterThanOrEqualTo(48)); // roberto-only
+        expect(tester.getSize(portrait).height,greaterThanOrEqualTo(48)); // roberto-only
+        expect(tester.getRect(photo).top,closeTo(tester.getRect(portrait).top,1)); // roberto-only
+        expect(tester.getRect(photo).right,lessThan(tester.getRect(portrait).left)); // roberto-only
+      } // roberto-only
       if (id == 'avatar') { // roberto-only
         final portrait=find.byKey(const ValueKey('pet-form-portrait')); // roberto-only
         if (portrait.evaluate().isEmpty) await tester.scrollUntilVisible(portrait,160,scrollable:find.byType(Scrollable).first); // roberto-only
@@ -2078,6 +2088,11 @@ void main(){
         if(id=='editpet') { // roberto-only
           final portrait=find.byKey(const ValueKey('pet-form-portrait')); // roberto-only
           final scroll=find.byType(Scrollable).first; // roberto-only
+          final photo=find.byKey(const ValueKey('pet-form-photo')); // roberto-only
+          await tester.scrollUntilVisible(photo.hitTestable(),150,scrollable:scroll,maxScrolls:40); // roberto-only
+          expect(photo.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.getSize(photo).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(tester.widget<OutlinedButton>(photo).onPressed,isNotNull); // roberto-only
           await tester.scrollUntilVisible(portrait.hitTestable(),150,scrollable:scroll,maxScrolls:40); // roberto-only
           await _tap(tester,portrait); // roberto-only
           expect(find.byType(PetPortraitPage),findsOneWidget); // roberto-only
