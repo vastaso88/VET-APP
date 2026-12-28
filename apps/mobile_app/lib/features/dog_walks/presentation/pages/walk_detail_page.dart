@@ -125,6 +125,8 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
             final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
             final columns = scale > 1.5 ? 1 : (width >= 640 ? 4 : width >= 320 && scale <= 1.2 ? 3 : 2);
             final statWidth = (width - (columns - 1) * AppSpacing.sm) / columns;
+            final photoColumns = scale > 1.5 || width < 310 ? 1 : (width >= 640 ? 3 : 2);
+            final photoWidth = (width - (photoColumns - 1) * AppSpacing.sm) / photoColumns;
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
               children: [
@@ -165,15 +167,22 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                           label: context.l10n.walksStatPauses(pauseCount),
                           value: '$pauseCount · ${walkDurationLabel(walk.pausedSeconds)}',
                         ),
-                      if (_pins.isNotEmpty)
-                        _StatColumn(label: context.l10n.walksStatPhotos, value: '${_pins.length}'),
                     ])
                       SizedBox(width: statWidth, child: stat),
                   ],
                 ),
                 if (_pins.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  Text(context.l10n.walksStatPhotos, style: AppTextStyles.heading),
+                  // Count the same actual mapped photos in their own section.
+                  // A fourth standalone statistic needlessly displaced the
+                  // usable photo preview on an ordinary phone.
+                  Row(
+                    children: [
+                      Expanded(child: Text(context.l10n.walksStatPhotos, style: AppTextStyles.heading)),
+                      Text('${_pins.length}', key: const ValueKey('walk-photo-count'),
+                        style: AppTextStyles.bodySmall),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
@@ -183,7 +192,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                         if (_photosById[pin.photoId] case final photo?)
                           SizedBox(
                             key: ValueKey('walk-photo-preview-${pin.photoId}'),
-                            width: statWidth,
+                            width: photoWidth,
                             child: _WalkPhotoPreview(
                               photo: photo,
                               onTap: () => _openPhoto(pin),

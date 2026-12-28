@@ -96,7 +96,12 @@ class _ReminderFormState extends State<ReminderForm> {
   late IntervalUnit _intervalUnit =
       widget.initial?.intervalUnit ?? IntervalUnit.days;
   late int _intervalValue = widget.initial?.intervalValue ?? 30;
-  bool _customInterval = false;
+  // Stored intervals not represented by the preset chips must be visible
+  // immediately (for example a genuine daily reminder has a value of 1).
+  late bool _customInterval = !(
+    (_intervalUnit == IntervalUnit.days && [7, 30].contains(_intervalValue)) ||
+    (_intervalUnit == IntervalUnit.months && [6, 12].contains(_intervalValue))
+  );
   late final _customIntervalController = TextEditingController(
       text: (widget.initial?.intervalValue ?? 30).toString());
   late int _courseDuration = widget.initial?.courseDurationDays ?? 5;
@@ -389,7 +394,10 @@ class _ReminderFormState extends State<ReminderForm> {
                   _intervalUnit = unit;
                   _intervalValue = value;
                 }),
-                onCustom: () => setState(() => _customInterval = true),
+                onCustom: () => setState(() {
+                  _customIntervalController.text = _intervalValue.toString();
+                  _customInterval = true;
+                }),
               ),
               if (_customInterval) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -397,6 +405,7 @@ class _ReminderFormState extends State<ReminderForm> {
                   children: [
                     Expanded(
                       child: _TextField(
+                        key: const ValueKey('reminder-custom-interval'),
                         controller: _customIntervalController,
                         hintText: context.l10n.remindersCustomNumberHint,
                         keyboardType: TextInputType.number,
@@ -857,6 +866,7 @@ class _DurationStepperState extends State<_DurationStepper> {
 
 class _TextField extends StatelessWidget {
   const _TextField({
+    super.key,
     required this.controller,
     this.hintText,
     this.validator,

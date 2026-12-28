@@ -57,9 +57,9 @@ void main() {
     await _pump(tester, (_) async => [_photo('during', _start.add(const Duration(minutes: 4)))]);
 
     expect(find.byKey(const ValueKey('walk-photo-pin-during')), findsOneWidget);
-    expect(find.text('Foto'), findsNWidgets(2)); // count and thumbnail section
+    expect(find.text('Foto'), findsOneWidget); // count belongs to the photo section
     expect(find.byKey(const ValueKey('walk-photo-preview-during')), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('walk-photo-count'))).data, '1');
     expect(find.descendant(of: find.byKey(const ValueKey('walk-average-pace')), matching: find.text('22:27')), findsOneWidget);
   });
 
@@ -74,7 +74,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('walk-photo-pin-a')), findsOneWidget);
     expect(find.byKey(const ValueKey('walk-photo-pin-b')), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('walk-photo-count'))).data, '2');
     expect(find.byKey(const ValueKey('walk-photo-preview-a')), findsOneWidget);
     expect(find.byKey(const ValueKey('walk-photo-preview-b')), findsOneWidget);
   });

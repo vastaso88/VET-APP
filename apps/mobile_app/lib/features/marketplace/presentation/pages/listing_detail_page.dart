@@ -264,16 +264,24 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
             LayoutBuilder(builder: (context, constraints) {
               final title = Semantics(header: true, child: Text(listing.title,
                 key: const ValueKey('listing-title'), style: AppTextStyles.heading));
-              final price = Text(listingPriceLabel(listing.priceCents, country: listing.country),
-                key: const ValueKey('listing-price'), style: AppTextStyles.title);
-              if (constraints.maxWidth < 290 || MediaQuery.textScalerOf(context).scale(14) > 19) {
+              final priceLabel = listingPriceLabel(listing.priceCents, country: listing.country);
+              final stacked = constraints.maxWidth < 290 || MediaQuery.textScalerOf(context).scale(14) > 19;
+              final price = Text(priceLabel, key: const ValueKey('listing-price'),
+                textAlign: stacked ? TextAlign.start : TextAlign.end,
+                style: AppTextStyles.title);
+              if (stacked) {
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   title, const SizedBox(height: AppSpacing.xs), price,
                 ]);
               }
               return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: title), const SizedBox(width: AppSpacing.md),
-                Flexible(child: price),
+                // Preserve the localized price at the trailing edge without
+                // allocating half the row to a short price.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.42),
+                  child: price,
+                ),
               ]);
             }),
             const SizedBox(height: AppSpacing.sm),
@@ -378,7 +386,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                 DashboardActionButton(
                   key: const ValueKey('marketplace-write-to-seller'),
                   label: context.l10n.marketplaceMessagesWriteToSeller,
-                  icon: Icons.mail_outline_rounded,
+                  icon: Icons.chat_bubble_outline_rounded,
                   onPressed: _busy ? null : _writeToSeller,
                 )
               else
