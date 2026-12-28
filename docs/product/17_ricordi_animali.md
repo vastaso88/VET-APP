@@ -58,6 +58,8 @@ Questa proposta sostituisce tutto questo.
 
 - **Dentro Animali, in fondo alla lista**, dopo l'ultimo animale: una riga
   sobria, colori tenui, senza badge o numeri colorati.
+  Dal 28/12/2026 un solo puntino, senza numero, finché la notifica di un ricordo del giorno
+  non è stata aperta: è la stessa regola di tutta l'app (`arrived_notices.dart`).
 
   ```
   ─────────────────────────────────────
