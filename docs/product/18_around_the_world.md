@@ -196,12 +196,16 @@ Parole sue: «parti come "Stai partendo?" selezione degli animali che ti porti, 
 - Attività: sette fasce, tutte in una schermata; la fascia si abbassa fino a 58 punti sui telefoni piccoli. Scorre solo con caratteri molto grandi.
 - La riga c'è sempre, anche senza schede approvate.
 - Tre scelte: animali (di chi non ne ha ancora: la specie), partenza (la residenza di Impostazioni → Località, cambiabile per quel viaggio), arrivo (elenco intero, che si accorcia scrivendo, in cinque lingue). La risposta si apre da sola, senza pulsante. Nulla si salva e nulla va al server (`docs/compliance/17` A.14).
+- Se manca una scelta, la pagina dice quale. Animali con regole e senza regole nostre insieme: le indicazioni sono divise per nome. L'orologio segna ciò che si fa mesi prima. La ricerca capisce anche un nome scritto con un errore.
+- La residenza scelta sulla mappa ora salva anche il Paese; a chi l'aveva già scelta così, il Paese si aggiunge da solo alla prima apertura della pagina.
 - Sotto, in ordine: avvertenza, indicazioni per arrivare, indicazioni per tornare, siti ufficiali, testo A della Normativa (invariato). Se un giorno una scheda è approvata, compare sotto con i suoi dettagli.
 
 **Le indicazioni principali** (`travel_briefing.dart`)
 - Scritte con parole nostre, **senza numeri di giorni o settimane** (quelli restano nelle schede da approvare), dai testi letti il 28/12/2026: regolamenti (UE) 2016/429, 2020/688, 2020/692, 2021/620, 2026/131, 2026/636 e GOV.UK.
 - Tre casi con regole nostre: verso un Paese dell'Unione, verso la Gran Bretagna, coppie con regole nazionali (per esempio Italia e San Marino). In tutti gli altri «decide il Paese di arrivo», con il sito.
 - Non si scrive mai che un documento **non** serve: per il test degli anticorpi si dice in quale elenco ufficiale sta il Paese e di ricontrollarlo.
+- Il punto di ingresso per viaggiatori si dice arrivando nell'Unione da fuori e anche rientrando; non per i Paesi dell'allegato I del 2026/636 (Svizzera, Islanda, San Marino e altri: 2026/131, art. 15), e per la Norvegia, che non sta negli elenchi, resta solo il rimando al sito.
+- Chi vive in Irlanda, Finlandia o Malta trova la tenia nel ritorno anche da un altro Paese dell'Unione. Da e verso il Regno Unito si dice che le regole sono quelle della Gran Bretagna e si dà il sito dell'Irlanda del Nord.
 - Dopo 180 giorni dalla lettura le indicazioni si nascondono e restano i siti.
 
 **I siti** (`data/manuale/viaggi/paesi.json`, copiato identico in `apps/mobile_app/assets/travel/countries.json`)

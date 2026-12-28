@@ -25,8 +25,8 @@ enum TravelPoint {
   gbScope,
   gbRoute,
   gbDocument,
-  gbTapeworm,
   gbBannedDogs,
+  returnSame,
   returnPassport,
   returnAntibodyNeeded,
   returnCountryDecides,
@@ -39,6 +39,9 @@ class TravelBriefing {
 
   /// To arrive.
   final List<TravelPoint> there;
+
+  /// The points of [there] for the animals without rules of their own here.
+  static const forOthers = {TravelPoint.otherSpecies, TravelPoint.protectedSpecies};
 
   /// To go home.
   final List<TravelPoint> back;
@@ -69,7 +72,14 @@ TravelBriefing travelBriefing({
     return needed;
   }
 
+  final comesFromFreeOfTapeworm = data.tapewormFree.contains(from);
+  // Asked at the border of the Union, except from the neighbours of annex I.
+  bool entryPoint(String code) =>
+      !data.entryPointExempt.contains(code) && !data.antibodyTestUnclear.contains(code);
+
   final there = <TravelPoint>[
+    // The country is the United Kingdom, the rules are Great Britain's.
+    if (covered && !national && from == 'GB') TravelPoint.gbScope,
     if (covered)
       if (national)
         TravelPoint.nationalRules
@@ -79,21 +89,20 @@ TravelBriefing travelBriefing({
         if (fromEu) TravelPoint.passport else TravelPoint.certificate,
         if (!fromEu) ...[
           antibody(from, TravelPoint.antibodyNeeded),
-          TravelPoint.entryPoint,
+          if (entryPoint(from)) TravelPoint.entryPoint,
         ],
-        if (dog && data.tapewormFree.contains(to) && !data.tapewormFree.contains(from))
+        if (dog && data.tapewormFree.contains(to) && !comesFromFreeOfTapeworm)
           TravelPoint.tapeworm,
         if (fromEu) TravelPoint.puppies,
         TravelPoint.manyAnimals,
       ] else if (to == 'GB') ...[
-        // The country is the United Kingdom, the rules are Great Britain's.
         TravelPoint.gbScope,
         TravelPoint.chip,
         TravelPoint.rabies,
         TravelPoint.gbDocument,
         // Not asked of whoever comes from Ireland.
         if (from != 'IE') TravelPoint.gbRoute,
-        if (dog && !data.gbTapewormExempt.contains(from)) TravelPoint.gbTapeworm,
+        if (dog && !data.gbTapewormExempt.contains(from)) TravelPoint.tapeworm,
         if (dog) TravelPoint.gbBannedDogs,
         // From outside the Union it can also ask for a test done months before.
         if (!fromEu) TravelPoint.countryDecides,
@@ -103,21 +112,28 @@ TravelBriefing travelBriefing({
     if (species.contains(null)) ...[TravelPoint.otherSpecies, TravelPoint.protectedSpecies],
   ];
 
+  final returnAntibody = antibody(to, TravelPoint.returnAntibodyNeeded);
   final back = <TravelPoint>[
-    // Between two member states the way back is the way there.
-    if (covered && !national && !(fromEu && toEu))
-      if (fromEu) ...[
+    // Between two member states the way back is the way there, but for the tapeworm.
+    if (covered && !national)
+      if (fromEu && toEu) ...[
+        TravelPoint.returnSame,
+        if (dog && comesFromFreeOfTapeworm && !data.tapewormFree.contains(to))
+          TravelPoint.tapeworm,
+      ] else if (fromEu) ...[
+        // First what is done months before, and before leaving.
+        if (returnAntibody == TravelPoint.returnAntibodyNeeded) returnAntibody,
         TravelPoint.returnPassport,
-        antibody(to, TravelPoint.returnAntibodyNeeded),
-        if (dog && data.tapewormFree.contains(from)) TravelPoint.tapeworm,
+        if (returnAntibody != TravelPoint.returnAntibodyNeeded) returnAntibody,
+        if (entryPoint(to)) TravelPoint.entryPoint,
+        if (dog && comesFromFreeOfTapeworm) TravelPoint.tapeworm,
       ] else
         TravelPoint.returnCountryDecides,
   ];
 
   List<TravelOfficialPage> pagesOf(String code, {required bool arriving}) => [
         for (final page in data.pages[code] ?? const <TravelOfficialPage>[])
-          if (page.about != (arriving ? TravelPageAbout.leaving : TravelPageAbout.northernIreland))
-            page,
+          if (!arriving || page.about != TravelPageAbout.leaving) page,
       ];
 
   return TravelBriefing(
@@ -125,8 +141,9 @@ TravelBriefing travelBriefing({
     back: back,
     links: [
       for (final page in pagesOf(to, arriving: true)) (country: to, page: page),
-      if (fromEu && toEu) (country: null, page: data.withinEu),
-      if (fromEu != toEu) (country: null, page: data.intoEu),
+      // The Commission's pages are about dogs, cats and ferrets.
+      if (covered && fromEu && toEu) (country: null, page: data.withinEu),
+      if (covered && fromEu != toEu) (country: null, page: data.intoEu),
       for (final page in pagesOf(from, arriving: false)) (country: from, page: page),
     ],
   );

@@ -113,13 +113,16 @@ class ActivitiesPage extends StatelessWidget {
               MediaQuery.paddingOf(context).bottom;
           // Whole pixels, or seven roundings make a page that scrolls by a hair.
           final height = (room / entries.length).floorToDouble().clamp(_lowest, _highest);
-          return SliverToBoxAdapter(child: _bands(entries, height));
+          // A long title («Mercadillo de segunda mano») stays on one line, or its band grows
+          // and the page scrolls. Not with very large text: it would undo the enlargement.
+          final lines = MediaQuery.textScalerOf(context).scale(10) > 15 ? 2 : 1;
+          return SliverToBoxAdapter(child: _bands(entries, height, lines));
         },
       ),
     );
   }
 
-  static Widget _bands(List<_Entry> entries, double height) {
+  static Widget _bands(List<_Entry> entries, double height, int titleLines) {
     // 0 on the smallest phone, 1 where there is room for the full measures.
     final roomy = ((height - _lowest) / (107 - _lowest)).clamp(0.0, 1.0);
     double between(double low, double high) => low + (high - low) * roomy;
@@ -137,10 +140,12 @@ class ActivitiesPage extends StatelessWidget {
             wave: wave,
             minHeight: height,
             titleSize: between(20, 26),
+            titleLines: titleLines,
             title: entry.title,
             subtitle: entry.subtitle,
             onTap: entry.onTap,
-            face: entry.face
+            // Very large text needs its room.
+            face: entry.face && titleLines == 1
                 ? QuokkaFace(
                     mood: QuokkaMood.curious,
                     hat: QuokkaHat.of(AppColors.scene.scene),

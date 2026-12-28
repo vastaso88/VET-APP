@@ -593,6 +593,14 @@ final _pages = <String, _Page>{
       tab: 2),
   'attivita': _page((_) => ActivitiesPage(travelCardsRepository: _NoTravelCards()), tab: 2),
   'stai_partendo': _page((_) => TravelGuidePage(repository: _NoTravelCards()), tab: 2),
+  'stai_partendo_scelti': _page((_) => TravelGuidePage(repository: _NoTravelCards()), tab: 2,
+      then: (tester) async {
+    await tester.tap(find.text('Luna'));
+    // The chip fills only once its animation is over.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }),
   for (final (from, to) in [
     ('IT', 'FR'),
     ('IT', 'MA'),

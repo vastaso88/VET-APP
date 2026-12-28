@@ -20,6 +20,7 @@ class IslandBand extends StatelessWidget {
     this.trailing,
     this.face,
     this.titleSize = 26,
+    this.titleLines = 2,
     this.minHeight = 92,
     this.waveSecond = false,
     this.wave = fullWave,
@@ -39,6 +40,9 @@ class IslandBand extends StatelessWidget {
   /// Half hidden by the wave below, left of [trailing].
   final Widget? face;
   final double titleSize;
+
+  /// On one line the title gets as much smaller as it needs.
+  final int titleLines;
   final double minHeight;
   final bool waveSecond;
   final VoidCallback onTap;
@@ -79,7 +83,7 @@ class IslandBand extends StatelessWidget {
                           children: [
                             WholeWordsText(
                               title,
-                              maxLines: 2,
+                              maxLines: titleLines,
                               style: AppTextStyles.display
                                   .copyWith(fontSize: titleSize, height: 1.15, color: on),
                             ),

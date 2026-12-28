@@ -36,13 +36,15 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
 
   Future<void> _confirm() async {
     setState(() => _confirming = true);
-    final label = await (widget.reverseGeocoder ?? ReverseGeocoder()).addressOf(_position);
+    final place = await (widget.reverseGeocoder ?? ReverseGeocoder()).placeOf(_position);
     if (!mounted) return;
     setState(() => _confirming = false);
     Navigator.of(context).pop(
       GeocodedAddress(
         coordinates: _position,
-        displayLabel: label ??
+        countryCode: place?.countryCode,
+        city: place?.city,
+        displayLabel: place?.label ??
             '${_position.latitude.toStringAsFixed(5)}, ${_position.longitude.toStringAsFixed(5)}',
       ),
     );

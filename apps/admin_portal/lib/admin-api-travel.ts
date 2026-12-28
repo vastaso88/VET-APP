@@ -1,6 +1,6 @@
 import {
-  AdminApiError,
   authenticatedAdminRequest,
+  isAdminApiUnavailable,
   requireAdminSession,
 } from "./admin-api-core";
 import type { CountryDocumentation } from "./travel-documentation";
@@ -15,7 +15,7 @@ export async function getTravelDocumentation(): Promise<CountryDocumentation[] |
     return body.countries;
   } catch (error) {
     // Only our own failures: anything else (a redirect to the sign-in page) must go through.
-    if (error instanceof AdminApiError || error instanceof TypeError) return null;
+    if (isAdminApiUnavailable(error)) return null;
     throw error;
   }
 }

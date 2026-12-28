@@ -261,7 +261,7 @@ def test_a_course_ends_on_its_last_day_as_in_the_app_calendar() -> None:
     day_after = retriever.summarize_for_pet("owner-1", "pet-1", date(2026, 12, 8))
 
     assert last_day is not None and "dal 2026-12-01 al 2026-12-07" in last_day
-    assert day_after is None or "terapia in corso" not in day_after
+    assert day_after == ("- Antibiotico (terapia finita il 2026-12-07, non segnata come fatta)")
 
 
 def test_reminder_summary_is_none_when_nothing_is_relevant() -> None:

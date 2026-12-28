@@ -50,6 +50,7 @@ class TravelGuideData {
     required this.rulesCheckedOn,
     required this.antibodyTestListed,
     required this.antibodyTestUnclear,
+    required this.entryPointExempt,
     required this.tapewormFree,
     required this.gbTapewormExempt,
     required this.nationalRules,
@@ -68,6 +69,7 @@ class TravelGuideData {
       rulesCheckedOn: DateTime.parse(rules['checked_on'] as String),
       antibodyTestListed: codes('antibody_test_listed'),
       antibodyTestUnclear: codes('antibody_test_unclear'),
+      entryPointExempt: codes('entry_point_exempt'),
       tapewormFree: codes('tapeworm_free'),
       gbTapewormExempt: codes('gb_tapeworm_exempt'),
       nationalRules: [
@@ -105,6 +107,10 @@ class TravelGuideData {
 
   /// In no list and not a plain third country either: we do not say.
   final Set<String> antibodyTestUnclear;
+
+  /// From these one enters the Union anywhere, not only at a travellers' entry point
+  /// (Regulations (EU) 2026/131, article 15, and 2026/636, annex I).
+  final Set<String> entryPointExempt;
 
   /// Member states free of the tapeworm (Regulation (EU) 2021/620, annex XIX).
   final Set<String> tapewormFree;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -21,6 +22,8 @@ class TravelBriefingView extends StatelessWidget {
     required this.from,
     required this.to,
     required this.today,
+    this.covered = const [],
+    this.others = const [],
   });
 
   final TravelGuideData data;
@@ -28,6 +31,11 @@ class TravelBriefingView extends StatelessWidget {
   final TravelCountry from;
   final TravelCountry to;
   final DateTime today;
+
+  /// Who the rules are about, and who has none of their own here: named only when
+  /// they travel together.
+  final List<String> covered;
+  final List<String> others;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +46,7 @@ class TravelBriefingView extends StatelessWidget {
     final tooOld = data.rulesTooOld(today);
     // The country the points are about: beyond the Union's border, or the one that decides.
     final abroad = isEuMemberState(to.code) ? fromName : toName;
+    final mixed = covered.isNotEmpty && others.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -47,14 +56,23 @@ class TravelBriefingView extends StatelessWidget {
           _Points(
             title: l10n.aroundWorldThereTitle(toName),
             icon: Icons.flight_takeoff_rounded,
-            points: briefing.there,
+            groups: [
+              for (final forOthers in [false, true])
+                (
+                  who: mixed ? (forOthers ? others : covered).join(', ') : null,
+                  points: [
+                    for (final point in briefing.there)
+                      if (TravelBriefing.forOthers.contains(point) == forOthers) point,
+                  ],
+                ),
+            ],
             country: abroad,
           ),
           if (briefing.back.isNotEmpty)
             _Points(
               title: l10n.aroundWorldBackTitle(fromName),
               icon: Icons.home_outlined,
-              points: briefing.back,
+              groups: [(who: mixed ? covered.join(', ') : null, points: briefing.back)],
               country: briefing.back.contains(TravelPoint.returnCountryDecides) ? fromName : toName,
             ),
           Text(
@@ -93,14 +111,21 @@ class _Points extends StatelessWidget {
   const _Points({
     required this.title,
     required this.icon,
-    required this.points,
+    required this.groups,
     required this.country,
   });
 
   final String title;
   final IconData icon;
-  final List<TravelPoint> points;
+  final List<({String? who, List<TravelPoint> points})> groups;
   final String country;
+
+  /// Done months before: with a clock, not with the dot of the others.
+  static const _early = {
+    TravelPoint.antibodyNeeded,
+    TravelPoint.returnAntibodyNeeded,
+    TravelPoint.countryDecides,
+  };
 
   static String _text(AppLocalizations l10n, TravelPoint point, String country) => switch (point) {
         TravelPoint.nationalRules => l10n.aroundWorldPointNationalRules,
@@ -112,7 +137,7 @@ class _Points extends StatelessWidget {
         TravelPoint.antibodyNeeded => l10n.aroundWorldPointAntibodyNeeded(country),
         TravelPoint.antibodyListed => l10n.aroundWorldPointAntibodyListed(country),
         TravelPoint.antibodyUnclear => l10n.aroundWorldPointAntibodyUnclear(country),
-        TravelPoint.tapeworm || TravelPoint.gbTapeworm => l10n.aroundWorldPointTapeworm,
+        TravelPoint.tapeworm => l10n.aroundWorldPointTapeworm,
         TravelPoint.puppies => l10n.aroundWorldPointPuppies,
         TravelPoint.manyAnimals => l10n.aroundWorldPointManyAnimals,
         TravelPoint.countryDecides => l10n.aroundWorldPointCountryDecides(country),
@@ -120,6 +145,7 @@ class _Points extends StatelessWidget {
         TravelPoint.gbRoute => l10n.aroundWorldPointGbRoute,
         TravelPoint.gbDocument => l10n.aroundWorldPointGbDocument,
         TravelPoint.gbBannedDogs => l10n.aroundWorldPointGbBannedDogs,
+        TravelPoint.returnSame => l10n.aroundWorldPointReturnSame,
         TravelPoint.returnPassport => l10n.aroundWorldPointReturnPassport,
         TravelPoint.returnAntibodyNeeded => l10n.aroundWorldPointReturnAntibodyNeeded(country),
         TravelPoint.returnCountryDecides => l10n.aroundWorldPointReturnCountryDecides(country),
@@ -144,23 +170,37 @@ class _Points extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          for (final point in points)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.check_circle_outline_rounded, size: 20, color: AppColors.mutedText),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      _text(context.l10n, point, country),
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                    ),
-                  ),
-                ],
+          for (final (:who, :points) in groups) ...[
+            if (who != null && points.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Text(who, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
               ),
-            ),
+            for (final point in points)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Not a tick: nothing here is done yet.
+                    SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: _early.contains(point)
+                          ? Icon(Icons.schedule_rounded, size: 20, color: AppColors.warningStrong)
+                          : Icon(Icons.circle, size: 7, color: AppColors.mutedText),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: WholeWordsText(
+                        _text(context.l10n, point, country),
+                        style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -216,12 +256,12 @@ class _SiteTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '$place: ${page.name}',
+                        WholeWordsText(
+                          '$place: ${country == null ? l10n.aroundWorldSiteEuName : page.name}',
                           style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                         ),
                         if (about != null) Text(about, style: AppTextStyles.bodySmall),
-                        Text(page.url.host, style: AppTextStyles.bodySmall),
+                        WholeWordsText(page.url.host, style: AppTextStyles.bodySmall),
                         Text(
                           l10n.aroundWorldSiteChecked(travelDate(context, page.checkedOn)),
                           style: AppTextStyles.caption,

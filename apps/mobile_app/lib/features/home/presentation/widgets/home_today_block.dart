@@ -328,7 +328,7 @@ class _QuietHead extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(right: _Head.faceSide),
-            child: Text(
+            child: WholeWordsText(
               text,
               key: const ValueKey('home-header-today'),
               style: AppTextStyles.display

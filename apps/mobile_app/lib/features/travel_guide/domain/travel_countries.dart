@@ -6,6 +6,8 @@
 /// capitals, with a few aliases people really type (USA, UK, Emirati).
 library;
 
+import 'dart:math' as math;
+
 import 'travel_country_names.dart';
 
 class TravelCountry {
@@ -45,7 +47,7 @@ class TravelCountry {
   bool matches(String query) {
     final needle = normalizeCountryText(query);
     if (needle.isEmpty) return true;
-    return _allNames.any((known) => normalizeCountryText(known).contains(needle));
+    return _searchKeys[code]!.any((known) => known.contains(needle));
   }
 }
 
@@ -57,6 +59,12 @@ const euMemberStates = <String>{
 };
 
 bool isEuMemberState(String code) => euMemberStates.contains(code.toUpperCase());
+
+/// Every name of every country as it is compared, worked out once.
+final Map<String, List<String>> _searchKeys = {
+  for (final country in travelCountries)
+    country.code: [for (final known in country._allNames) normalizeCountryText(known)],
+};
 
 /// Lower case, without accents, with single spaces: how both the query and the
 /// names are compared.
@@ -88,6 +96,7 @@ TravelCountry? travelCountryByCode(String code) {
 List<TravelCountry> searchTravelCountries(String query, {String languageCode = 'it'}) {
   final needle = normalizeCountryText(query);
   final found = travelCountries.where((country) => country.matches(query)).toList();
+  if (found.isEmpty) return _nearestCountries(needle, languageCode);
   int rank(TravelCountry c) {
     final shown = normalizeCountryText(c.nameIn(languageCode));
     if (shown.startsWith(needle)) return 0;
@@ -105,6 +114,40 @@ List<TravelCountry> searchTravelCountries(String query, {String languageCode = '
     return rankA != rankB ? rankA.compareTo(rankB) : nameA.compareTo(nameB);
   });
   return found;
+}
+
+/// The countries written almost like [needle] («frnacia», «marroco»), nearest first.
+List<TravelCountry> _nearestCountries(String needle, String languageCode) {
+  if (needle.length < 4) return const [];
+  final allowed = needle.length < 7 ? 1 : 2;
+  final near = <(int, String, TravelCountry)>[
+    for (final country in travelCountries)
+      if (_searchKeys[country.code]!.map((known) => _slips(needle, known)).reduce(math.min)
+          case final slips when slips <= allowed)
+        (slips, normalizeCountryText(country.nameIn(languageCode)), country),
+  ]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+  return [for (final (_, _, country) in near) country];
+}
+
+/// Letters missing, added, changed or swapped with the next one, from [a] to [b].
+int _slips(String a, String b) {
+  if ((a.length - b.length).abs() > 2) return 3;
+  var before = <int>[];
+  var above = List<int>.generate(b.length + 1, (i) => i);
+  for (var i = 1; i <= a.length; i++) {
+    final row = <int>[i];
+    for (var j = 1; j <= b.length; j++) {
+      var best = math.min(math.min(row[j - 1], above[j]) + 1,
+          above[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+        best = math.min(best, before[j - 2] + 1);
+      }
+      row.add(best);
+    }
+    before = above;
+    above = row;
+  }
+  return above.last;
 }
 
 const travelCountries = <TravelCountry>[
@@ -151,7 +194,7 @@ const travelCountries = <TravelCountry>[
   TravelCountry('CD', 'Repubblica Democratica del Congo', ['Congo RDC']),
   TravelCountry('KP', 'Corea del Nord'),
   TravelCountry('KR', 'Corea del Sud'),
-  TravelCountry('CI', 'Costa d\'Avorio'),
+  TravelCountry('CI', 'Costa d\'Avorio', ['Ivory Coast', 'Elfenbeinküste', 'Costa de Marfil']),
   TravelCountry('CR', 'Costa Rica'),
   TravelCountry('HR', 'Croazia'),
   TravelCountry('CU', 'Cuba'),
@@ -228,7 +271,7 @@ const travelCountries = <TravelCountry>[
   TravelCountry('MN', 'Mongolia'),
   TravelCountry('ME', 'Montenegro'),
   TravelCountry('MZ', 'Mozambico'),
-  TravelCountry('MM', 'Myanmar', ['Birmania']),
+  TravelCountry('MM', 'Myanmar', ['Birmania', 'Burma', 'Birmanie']),
   TravelCountry('NA', 'Namibia'),
   TravelCountry('NR', 'Nauru'),
   TravelCountry('NP', 'Nepal'),
@@ -238,18 +281,24 @@ const travelCountries = <TravelCountry>[
   TravelCountry('NO', 'Norvegia'),
   TravelCountry('NZ', 'Nuova Zelanda'),
   TravelCountry('OM', 'Oman'),
-  TravelCountry('NL', 'Paesi Bassi', ['Olanda']),
+  TravelCountry('NL', 'Paesi Bassi', ['Olanda', 'Holland', 'Holanda', 'Hollande']),
   TravelCountry('PK', 'Pakistan'),
   TravelCountry('PW', 'Palau'),
   TravelCountry('PA', 'Panama'),
   TravelCountry('PG', 'Papua Nuova Guinea'),
   TravelCountry('PY', 'Paraguay'),
-  TravelCountry('PE', 'Peru'),
+  TravelCountry('PE', 'Perù'),
   TravelCountry('PL', 'Polonia'),
   TravelCountry('PT', 'Portogallo'),
   TravelCountry('QA', 'Qatar'),
-  TravelCountry('GB', 'Regno Unito', ['UK', 'Inghilterra', 'Scozia', 'Galles', 'Irlanda del Nord', 'Gran Bretagna', 'Great Britain']),
-  TravelCountry('CZ', 'Repubblica Ceca', ['Cechia']),
+  TravelCountry('GB', 'Regno Unito', [
+    'UK', 'Gran Bretagna', 'Great Britain', 'Großbritannien', 'Gran Bretaña', 'Grande-Bretagne', //
+    'Inghilterra', 'England', 'Inglaterra', 'Angleterre',
+    'Scozia', 'Scotland', 'Schottland', 'Escocia', 'Écosse',
+    'Galles', 'Wales', 'Gales', 'Pays de Galles',
+    'Irlanda del Nord', 'Northern Ireland', 'Nordirland', 'Irlanda del Norte', 'Irlande du Nord',
+  ]),
+  TravelCountry('CZ', 'Repubblica Ceca', ['Cechia', 'Czech Republic', 'Tschechische Republik', 'República Checa', 'République tchèque']),
   TravelCountry('CF', 'Repubblica Centrafricana'),
   TravelCountry('DO', 'Repubblica Dominicana'),
   TravelCountry('RO', 'Romania'),
@@ -288,7 +337,7 @@ const travelCountries = <TravelCountry>[
   TravelCountry('TO', 'Tonga'),
   TravelCountry('TT', 'Trinidad e Tobago'),
   TravelCountry('TN', 'Tunisia'),
-  TravelCountry('TR', 'Turchia', ['Turkiye']),
+  TravelCountry('TR', 'Turchia', ['Turkiye', 'Turkey']),
   TravelCountry('TM', 'Turkmenistan'),
   TravelCountry('TV', 'Tuvalu'),
   TravelCountry('UA', 'Ucraina'),
@@ -297,7 +346,7 @@ const travelCountries = <TravelCountry>[
   TravelCountry('UY', 'Uruguay'),
   TravelCountry('UZ', 'Uzbekistan'),
   TravelCountry('VU', 'Vanuatu'),
-  TravelCountry('VA', 'Citta del Vaticano', ['Vaticano', 'Santa Sede']),
+  TravelCountry('VA', 'Città del Vaticano', ['Vaticano', 'Santa Sede']),
   TravelCountry('VE', 'Venezuela'),
   TravelCountry('VN', 'Vietnam'),
   TravelCountry('YE', 'Yemen'),

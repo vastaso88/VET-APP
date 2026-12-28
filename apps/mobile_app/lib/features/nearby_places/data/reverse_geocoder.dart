@@ -26,7 +26,12 @@ class ReverseGeocoder {
   final AppRuntimeConfigLoader _configLoader;
   final String? Function() _accessToken;
 
-  Future<String?> addressOf(Coordinates position) async {
+  Future<String?> addressOf(Coordinates position) async => (await placeOf(position))?.label;
+
+  /// The address with its country and city: a residence chosen on the map needs them
+  /// as much as one that was typed.
+  Future<({String? label, String? countryCode, String? city})?> placeOf(
+      Coordinates position) async {
     final json = await postToGeocodingBackend(
       _client,
       _configLoader,
@@ -48,6 +53,10 @@ class ReverseGeocoder {
       AddressParts.fromNominatim(address),
       address['country_code'] as String?,
     );
-    return label.isEmpty ? null : label;
+    return (
+      label: label.isEmpty ? null : label,
+      countryCode: (address['country_code'] as String?)?.toUpperCase(),
+      city: (address['city'] ?? address['town'] ?? address['village']) as String?,
+    );
   }
 }

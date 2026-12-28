@@ -2622,6 +2622,14 @@
   "remindersKindRecurring": "Recurrente · {interval}{end}",
   "remindersCourseStarts": "Empieza {day}",
   "remindersCourseCompleted": "Completado",
+  "remindersCourseLastDay": "Último día: {date}",
+  "@remindersCourseLastDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "remindersCourseDayOf": "Día {day} de {total}",
   "remindersKindCourse": "Tratamiento · {days} días",
   "remindersKindCourseWithTimes": "Tratamiento · {days} días · {times}",
@@ -4519,7 +4527,17 @@
   "aroundWorldTitle": "¿Te vas de viaje?",
   "aroundWorldToHint": "Busca o elige de la lista",
   "aroundWorldFromResidence": "Es tu residencia. Puedes cambiarla para este viaje.",
-  "aroundWorldPickHint": "Elige quién va contigo y a dónde vas: aquí abajo verás las indicaciones principales y las webs oficiales.",
+  "aroundWorldPickHint": "Aquí abajo verás las indicaciones principales y las webs oficiales. Todavía falta: {missing}.",
+  "@aroundWorldPickHint": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "aroundWorldMissingWho": "quién va contigo",
+  "aroundWorldMissingFrom": "desde dónde sales",
+  "aroundWorldMissingTo": "a dónde vas",
   "aroundWorldWarning": "Estas indicaciones son un resumen y pueden no estar actualizadas: las normas cambian, a veces de un día para otro. Antes de salir, infórmate en las webs oficiales de aquí abajo: vale lo que digan ellas.",
   "aroundWorldThereTitle": "Para llegar: {country}",
   "@aroundWorldThereTitle": {
@@ -4547,6 +4565,7 @@
     }
   },
   "aroundWorldSiteEu": "Unión Europea",
+  "aroundWorldSiteEuName": "Comisión Europea",
   "aroundWorldSiteLeaving": "para salir de Gran Bretaña",
   "aroundWorldSiteNorthernIreland": "para Irlanda del Norte, que tiene normas propias",
   "aroundWorldSiteRecentChange": "Las normas de este país cambiaron el {date}: puede que la página aún no lo diga. Pide confirmación a la autoridad.",
@@ -4579,7 +4598,7 @@
   "aroundWorldPointRabies": "Vacuna contra la rabia en vigor. Después de la primera, o si se saltó un refuerzo, hay que esperar antes de salir: háblalo pronto con el veterinario.",
   "aroundWorldPointPassport": "Pasaporte europeo para animales de compañía: lo expide un veterinario autorizado y lo firmas tú.",
   "aroundWorldPointCertificate": "Certificado sanitario para entrar en la Unión Europea, rellenado por un veterinario oficial o autorizado. La página de la Comisión Europea indica las excepciones.",
-  "aroundWorldPointEntry": "Se entra por un punto de entrada de viajeros designado por el país de llegada, donde revisan los documentos: comprueba cuál es el tuyo.",
+  "aroundWorldPointEntry": "En la Unión Europea se entra por un punto de entrada de viajeros, donde revisan los documentos: comprueba cuál es el tuyo.",
   "aroundWorldPointAntibodyNeeded": "Prueba de anticuerpos contra la rabia: desde {country} es necesaria y hay que hacerla meses antes de salir.",
   "@aroundWorldPointAntibodyNeeded": {
     "placeholders": {
@@ -4607,7 +4626,7 @@
   "aroundWorldPointTapeworm": "Perro: tratamiento contra la tenia hecho por el veterinario pocos días antes de la llegada y anotado en el documento de viaje.",
   "aroundWorldPointPuppies": "Cachorros demasiado pequeños para la vacuna: solo pueden entrar en los países que lo permiten. Pregunta antes de salir.",
   "aroundWorldPointManyAnimals": "Con muchos animales a la vez se aplican normas más estrictas: comprueba el número máximo.",
-  "aroundWorldPointCountryDecides": "Las normas las decide el país de llegada ({country}): puede pedir un certificado, un permiso de entrada, análisis o cuarentena. Algunos pasos pueden llevar meses: empieza por la web oficial.",
+  "aroundWorldPointCountryDecides": "Las normas las decide el país de llegada ({country}): puede pedir un certificado, un permiso de entrada, análisis o cuarentena. Algunos pasos pueden llevar meses: empieza con tiempo.",
   "@aroundWorldPointCountryDecides": {
     "placeholders": {
       "country": {
@@ -4617,8 +4636,9 @@
   },
   "aroundWorldPointGbScope": "Estas indicaciones valen para Inglaterra, Escocia y Gales. Irlanda del Norte tiene normas propias: consulta su web aquí abajo.",
   "aroundWorldPointGbRoute": "Ruta autorizada para animales: comprueba que tu barco, tren o vuelo lo sea.",
-  "aroundWorldPointGbDocument": "Documento de viaje expedido por el veterinario: cuál, depende del país desde el que sales. También hace falta la declaración de que no vendes ni cedes al animal.",
+  "aroundWorldPointGbDocument": "Documento de viaje expedido por el veterinario: pregúntale cuál necesitas para tu viaje. También hace falta una declaración, firmada por ti, de que no vendes ni cedes al animal.",
   "aroundWorldPointGbBannedDogs": "Perro de una raza prohibida en Gran Bretaña: no puede entrar sin un certificado de exención ya válido.",
+  "aroundWorldPointReturnSame": "Igual que a la ida: microchip, vacuna contra la rabia aún en vigor y pasaporte.",
   "aroundWorldPointReturnPassport": "Pasaporte europeo, con la vacuna contra la rabia puesta antes de salir de la Unión Europea y aún en vigor a la vuelta.",
   "aroundWorldPointReturnAntibodyNeeded": "Prueba de anticuerpos contra la rabia: para volver desde {country} es necesaria. Haz que se la hagan antes de salir de la Unión Europea, con mucha antelación, y que la anoten en el pasaporte.",
   "@aroundWorldPointReturnAntibodyNeeded": {
@@ -4636,7 +4656,7 @@
       }
     }
   },
-  "aroundWorldPointOtherSpecies": "Conejos, roedores, aves, reptiles, peces: las normas son distintas y a menudo las decide cada país. Pregunta a la autoridad veterinaria del país de llegada.",
+  "aroundWorldPointOtherSpecies": "Conejos, roedores, aves, reptiles, anfibios, peces: las normas son distintas y a menudo las decide cada país. Pregunta a la autoridad veterinaria del país de llegada y, para la vuelta, a la del país del que sales.",
   "aroundWorldPointProtectedSpecies": "Especies protegidas, como muchos loros y tortugas: para cruzar una frontera pueden hacer falta permisos, aunque sea solo por vacaciones.",
   "aroundWorldSpeciesOther": "Otro animal",
   "aroundWorldNotice": "Información general sobre las normas para viajar con tu mascota. Las normas cambian y cada país decide por sí mismo: antes de salir, consulta siempre con las autoridades veterinarias del país de partida y del de llegada y con la empresa de transporte. Quokka no garantiza que la información esté completa o actualizada y no anima a trasladar ni a importar animales: valora el viaje con tu veterinario, pensando ante todo en el bienestar de tu mascota.",
@@ -4644,7 +4664,7 @@
   "aroundWorldToLabel": "A dónde vas",
   "aroundWorldWhoLabel": "A quién llevas contigo",
   "aroundWorldCountryHint": "Busca un país",
-  "aroundWorldCountryNone": "No se ha encontrado ningún país.",
+  "aroundWorldCountryNone": "No se ha encontrado ningún país. Escribe el país, no la ciudad, o solo las primeras letras.",
   "aroundWorldSpeciesDog": "Perro",
   "aroundWorldSpeciesCat": "Gato",
   "aroundWorldSpeciesFerret": "Hurón",
@@ -4679,7 +4699,7 @@
   "aroundWorldTimes": "Estos pasos tienen plazos precisos y algunos requieren semanas o meses: acuérdalos con tu veterinario con mucha antelación y comprueba las fechas con la autoridad del país de llegada.",
   "aroundWorldFinal": "Las normas oficiales prevalecen sobre este resumen. Antes de salir, consulta con el servicio veterinario oficial de tu país (en Italia, el de la ASL), con la autoridad veterinaria del país de destino y con la empresa de transporte.",
   "aroundWorldInfoTitle": "Qué hace y qué no hace esta página",
-  "aroundWorldInfoBody": "Resume las normas oficiales para viajar con perros, gatos y hurones, con la fuente y la fecha de verificación. No es asesoramiento veterinario ni jurídico, no sustituye al servicio veterinario oficial ni a las autoridades del país de destino y no garantiza estar completo ni actualizado. No indica medicamentos ni dosis y no cubre costumbres locales sin fuente oficial, empresas de transporte, venta, adopción ni varios animales juntos. No animamos a trasladar ni a importar animales.",
+  "aroundWorldInfoBody": "Resume las normas oficiales para viajar con perros, gatos y hurones, con la fuente y la fecha de verificación. No es asesoramiento veterinario ni jurídico, no sustituye al servicio veterinario oficial ni a las autoridades del país de destino y no garantiza estar completo ni actualizado. No indica medicamentos ni dosis y no cubre costumbres locales sin fuente oficial, empresas de transporte, venta, adopción ni muchos animales juntos. No animamos a trasladar ni a importar animales.",
   "aroundWorldReportError": "Informar de un error",
   "aroundWorldMailSubject": "Error en una ficha de viaje ({code})",
   "@aroundWorldMailSubject": {

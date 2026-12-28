@@ -47,6 +47,20 @@ void main() {
         'Ciclo · 90 giorni · 08:00, 20:00');
   });
 
+  test('a course past its last day is completed only when it was marked done', () {
+    final today = DateTime.now();
+    final course = ReminderEntry(
+      id: 'c',
+      petName: 'Moka',
+      title: 'Antibiotico',
+      kind: EventKind.course,
+      dueAt: DateTime(today.year, today.month, today.day - 7),
+      courseDurationDays: 7,
+    );
+    expect(ReminderPresentation.of(course).dateLabel, 'Ultimo giorno: ieri');
+    expect(ReminderPresentation.of(course.copyWith(isDone: true)).dateLabel, 'Completato');
+  });
+
   test('a one-off reminder has no type label in a list ("Evento" on every row)', () {
     final presentation = ReminderPresentation.of(spot(DateTime(2026, 10, 8)), now: now);
     expect(presentation.kindLabel, 'Evento', reason: 'still there for the detail page');

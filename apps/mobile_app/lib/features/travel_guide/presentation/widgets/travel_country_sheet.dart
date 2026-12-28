@@ -16,6 +16,8 @@ Future<TravelCountry?> showTravelCountrySheet(
   return showModalBottomSheet<TravelCountry>(
     context: context,
     isScrollControlled: true,
+    // With the keyboard open the sheet is as tall as the screen.
+    useSafeArea: true,
     backgroundColor: AppColors.background,
     builder: (_) => _CountrySheet(title: title, selected: selected),
   );
@@ -33,27 +35,54 @@ class _CountrySheet extends StatefulWidget {
 
 class _CountrySheetState extends State<_CountrySheet> {
   String _query = '';
+  List<TravelCountry> _results = const [];
+
+  // Not in build: the keyboard sliding in rebuilds the sheet at every frame.
+  void _search() => _results =
+      searchTravelCountries(_query, languageCode: Localizations.localeOf(context).languageCode);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    if (language != _language) {
+      _language = language;
+      _search();
+    }
+  }
+
+  String? _language;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final language = Localizations.localeOf(context).languageCode;
-    final results = searchTravelCountries(_query, languageCode: language);
+    final media = MediaQuery.of(context);
+    // On a small phone the keyboard leaves little: it goes to the countries found.
+    final cramped = media.viewInsets.bottom > 0 && media.size.height - media.viewInsets.bottom < 480;
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
         child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.75,
+          height: media.size.height * 0.75,
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
-                child: Semantics(
-                  header: true,
-                  child: Text(widget.title, style: AppTextStyles.title),
+              if (!cramped)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg, AppSpacing.sm, AppSpacing.xs, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(widget.title, style: AppTextStyles.title),
+                        ),
+                      ),
+                      const CloseButton(),
+                    ],
+                  ),
                 ),
-              ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: TextField(
@@ -61,18 +90,23 @@ class _CountrySheetState extends State<_CountrySheet> {
                     hintText: l10n.aroundWorldCountryHint,
                     prefixIcon: const Icon(Icons.search),
                   ),
-                  onChanged: (value) => setState(() => _query = value),
+                  onChanged: (value) => setState(() {
+                    _query = value;
+                    _search();
+                  }),
                 ),
               ),
               Expanded(
-                child: results.isEmpty
+                child: _results.isEmpty
                     ? Center(child: Text(l10n.aroundWorldCountryNone, style: AppTextStyles.bodySmall))
                     : ListView.builder(
-                        itemCount: results.length,
+                        itemCount: _results.length,
                         itemBuilder: (context, index) {
-                          final country = results[index];
+                          final country = _results[index];
                           return ListTile(
-                            leading: Text(country.flag, style: const TextStyle(fontSize: 22)),
+                            leading: ExcludeSemantics(
+                              child: Text(country.flag, style: const TextStyle(fontSize: 22)),
+                            ),
                             title: Text(country.nameIn(language)),
                             selected: country.code == widget.selected?.code,
                             onTap: () => Navigator.of(context).pop(country),

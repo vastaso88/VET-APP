@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../design_system/atoms/whole_words_text.dart';
 import '../../../../design_system/island/island_landscape.dart';
 import '../../../../design_system/island/quokka_face.dart';
 import '../../../../design_system/responsive.dart';
@@ -286,10 +287,10 @@ class HomeHeaderBand extends StatelessWidget {
 
   static const _noFaces = <({HomeArcEvent event, double at, Offset point, Rect? time})>[];
 
-  Widget _greeting(Color color) => Text(
+  // As much smaller as it needs, or very large text cuts the name.
+  Widget _greeting(Color color) => WholeWordsText(
         '$greeting, $name',
         maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: color),
       );
 

@@ -112,6 +112,35 @@ void main() {
       expect(searchTravelCountries('').length, travelCountries.length);
     });
 
+    test('a slip of the keyboard still finds the country', () {
+      for (final (typed, code) in [
+        ('frnacia', 'FR'),
+        ('marroco', 'MA'),
+        ('Inghiltera', 'GB'),
+        ('grmania', 'DE'),
+        ('svizera', 'CH'),
+      ]) {
+        expect(searchTravelCountries(typed).first.code, code, reason: typed);
+      }
+      expect(searchTravelCountries('xyzxyz'), isEmpty);
+    });
+
+    test('the usual names of the five languages find their country', () {
+      const usual = {
+        'GB': ['England', 'Scotland', 'Wales', 'Northern Ireland', 'Inglaterra', 'Angleterre',
+          'Schottland', 'Großbritannien', 'Irlanda del Norte'],
+        'NL': ['Holland', 'Hollande'],
+        'CZ': ['Czech Republic', 'República Checa'],
+        'TR': ['Turkey'],
+        'CI': ['Ivory Coast', 'Costa de Marfil'],
+      };
+      for (final MapEntry(key: code, value: names) in usual.entries) {
+        for (final name in names) {
+          expect(searchTravelCountries(name).first.code, code, reason: name);
+        }
+      }
+    });
+
     test('the normalisation maps every accented letter to its plain one', () {
       expect(normalizeCountryText('Perù  Città-ñ'), 'peru citta n');
     });
@@ -329,7 +358,7 @@ void main() {
         TravelPoint.puppies,
         TravelPoint.manyAnimals,
       ]);
-      expect(plan.back, isEmpty);
+      expect(plan.back, [TravelPoint.returnSame]);
       // The country of arrival, the Union, then home.
       expect(plan.links.map((l) => l.country), ['FR', null, 'IT']);
       expect(plan.links[1].page, data.withinEu);
@@ -343,10 +372,17 @@ void main() {
       expect(trip('IT', 'DE').there, isNot(contains(TravelPoint.tapeworm)));
       // Home is one of them: it counts on the way back.
       expect(trip('IE', 'US').back, contains(TravelPoint.tapeworm));
+      expect(trip('IE', 'FR').back, [TravelPoint.returnSame, TravelPoint.tapeworm]);
+      expect(trip('IE', 'FR', {TravelSpecies.cat}).back, [TravelPoint.returnSame]);
+      expect(trip('IE', 'FI').back, [TravelPoint.returnSame]);
     });
 
     test('the antibody test on the way home is said before leaving, by the official list', () {
-      expect(trip('IT', 'MA').back, [TravelPoint.returnPassport, TravelPoint.returnAntibodyNeeded]);
+      expect(trip('IT', 'MA').back, [
+        TravelPoint.returnAntibodyNeeded,
+        TravelPoint.returnPassport,
+        TravelPoint.entryPoint,
+      ]);
       expect(trip('IT', 'TR').back, contains(TravelPoint.returnAntibodyNeeded));
       expect(trip('IT', 'CH').back, contains(TravelPoint.antibodyListed));
       expect(trip('IT', 'US').back, contains(TravelPoint.antibodyListed));
@@ -367,6 +403,10 @@ void main() {
       expect(plan.there, isNot(contains(TravelPoint.passport)));
       expect(plan.back, [TravelPoint.returnCountryDecides]);
       expect(trip('US', 'IT').there, contains(TravelPoint.antibodyListed));
+      expect(trip('US', 'IT').there, contains(TravelPoint.entryPoint));
+      // The neighbours of annex I enter anywhere, in both directions of the trip.
+      expect(trip('CH', 'IT').there, isNot(contains(TravelPoint.entryPoint)));
+      expect(trip('IT', 'CH').back, isNot(contains(TravelPoint.entryPoint)));
     });
 
     test('Great Britain has its own points and pages', () {
@@ -376,7 +416,7 @@ void main() {
         containsAll([
           TravelPoint.gbDocument,
           TravelPoint.gbRoute,
-          TravelPoint.gbTapeworm,
+          TravelPoint.tapeworm,
           TravelPoint.gbBannedDogs,
         ]),
       );
@@ -391,11 +431,15 @@ void main() {
       expect(plan.there.first, TravelPoint.gbScope);
       expect(plan.there, isNot(contains(TravelPoint.countryDecides)));
       expect(trip('MA', 'GB').there, contains(TravelPoint.countryDecides));
-      expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.gbTapeworm)));
+      expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.tapeworm)));
       expect(trip('IE', 'GB').there, isNot(contains(TravelPoint.gbRoute)));
       expect(trip('IT', 'GB', {TravelSpecies.cat}).there,
           isNot(contains(TravelPoint.gbBannedDogs)));
       expect(trip('GB', 'IT').links.map((l) => l.page.about), contains(TravelPageAbout.leaving));
+      // Leaving from Northern Ireland is leaving from GB in the list: it is said, with its site.
+      expect(trip('GB', 'IE').there.first, TravelPoint.gbScope);
+      expect(trip('GB', 'IE').links.map((l) => l.page.about),
+          contains(TravelPageAbout.northernIreland));
     });
 
     test('elsewhere the country decides, and neighbours with their own rules are told apart', () {
@@ -410,6 +454,8 @@ void main() {
       expect(trip('IT', 'FR', {null}).there,
           [TravelPoint.otherSpecies, TravelPoint.protectedSpecies]);
       expect(trip('IT', 'MA', {null}).back, isEmpty);
+      // The Commission's pages are about dogs, cats and ferrets only.
+      expect(trip('IT', 'FR', {null}).links.map((l) => l.country), ['FR', 'IT']);
       expect(trip('IT', 'FR', {null, TravelSpecies.cat}).there,
           containsAll([TravelPoint.passport, TravelPoint.otherSpecies]));
     });
@@ -441,10 +487,18 @@ void main() {
       ));
     });
 
-    Future<void> open(WidgetTester tester, {List<TravelCard> cards = const [], bool fail = false}) async {
+    Future<void> open(
+      WidgetTester tester, {
+      List<TravelCard> cards = const [],
+      bool fail = false,
+      TravelGuideData? old,
+    }) async {
       _tall(tester);
-      await tester.pumpWidget(
-          _app(TravelGuidePage(repository: _FakeRepository(cards, fail: fail), data: data)));
+      await tester.pumpWidget(_app(TravelGuidePage(
+        repository: _FakeRepository(cards, fail: fail),
+        data: old ?? data,
+        today: data.rulesCheckedOn,
+      )));
       await tester.pumpAndSettle();
     }
 
@@ -462,7 +516,7 @@ void main() {
 
       expect(find.textContaining('Italia'), findsOneWidget);
       expect(find.textContaining('È la tua residenza'), findsOneWidget);
-      expect(find.textContaining('Scegli chi viene con te e dove vai'), findsOneWidget);
+      expect(find.textContaining('Manca ancora: chi porti con te, dove vai.'), findsOneWidget);
       expect(find.textContaining('non incoraggia a spostare né a importare'), findsOneWidget);
     });
 
@@ -472,6 +526,11 @@ void main() {
 
       expect(find.text('Cerca o scegli dall\'elenco'), findsNWidgets(2));
       expect(find.textContaining('È la tua residenza'), findsNothing);
+
+      // Only what is missing is named.
+      await tester.tap(find.text('Cane'));
+      await goTo(tester, 'franc', 'Francia');
+      expect(find.textContaining('Manca ancora: da dove parti.'), findsOneWidget);
     });
 
     testWidgets('the whole list is there without typing', (tester) async {
@@ -493,7 +552,7 @@ void main() {
       expect(find.textContaining('Le regole ufficiali prevalgono'), findsOneWidget);
       expect(find.text('Per arrivare: Marocco'), findsOneWidget);
       expect(find.text('Per tornare: Italia'), findsOneWidget);
-      expect(find.textContaining('per rientrare da Marocco serve'), findsOneWidget);
+      expect(find.textContaining('per rientrare da questo Paese (Marocco) serve'), findsOneWidget);
       expect(find.text('Marocco: ONSSA'), findsOneWidget);
       expect(find.text('Unione europea: Commissione europea'), findsOneWidget);
       expect(find.text('Italia: Ministero della Salute'), findsOneWidget);
@@ -501,6 +560,55 @@ void main() {
       // No page of its own in the list.
       await goTo(tester, 'alban', 'Albania');
       expect(find.textContaining('non abbiamo ancora un sito ufficiale controllato'), findsOneWidget);
+    });
+
+    testWidgets('of several animals only the chosen ones travel', (tester) async {
+      final pets = PetDemoStore.instance;
+      pets
+        ..debugOwnerId = (() => 'owner')
+        ..debugFetchRows = ((_) async => [
+              for (final (id, name, species) in [
+                ('luna', 'Luna', 'Gatto'),
+                ('dante', 'Dante', 'Cane'),
+              ])
+                {'id': id, 'owner_id': 'owner', 'name': name, 'species': species},
+            ]);
+      addTearDown(() => pets
+        ..debugOwnerId = null
+        ..debugFetchRows = null
+        ..reset());
+      await tester.runAsync(pets.ensureHydrated);
+      await open(tester);
+      await goTo(tester, 'franc', 'Francia');
+
+      // Nobody is chosen for the owner, and each one shows a circle to fill.
+      expect(find.byIcon(Icons.radio_button_unchecked_rounded), findsNWidgets(2));
+      expect(find.textContaining('Manca ancora: chi porti con te.'), findsOneWidget);
+
+      await tester.tap(find.text('Luna'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.radio_button_unchecked_rounded), findsOneWidget);
+      expect(find.textContaining('Microchip'), findsWidgets);
+
+      await tester.tap(find.text('Luna'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Manca ancora: chi porti con te.'), findsOneWidget);
+    });
+
+    testWidgets('animals with and without rules are told apart', (tester) async {
+      await open(tester);
+      await tester.tap(find.text('Gatto'));
+      await tester.tap(find.text('Altro animale'));
+      await goTo(tester, 'franc', 'Francia');
+
+      // The chip and the headings over its points, there and back.
+      expect(find.text('Gatto'), findsNWidgets(3));
+      expect(find.text('Altro animale'), findsNWidgets(2));
+      expect(
+        tester.getTopLeft(find.text('Altro animale').last).dy,
+        greaterThan(tester.getTopLeft(find.textContaining('Microchip')).dy),
+      );
     });
 
     testWidgets('the same country twice is said', (tester) async {
@@ -515,8 +623,7 @@ void main() {
         (tester) async {
       final json = jsonDecode(File(TravelGuideData.asset).readAsStringSync()) as Map<String, dynamic>;
       (json['rules'] as Map<String, dynamic>)['checked_on'] = '2020-01-01';
-      data = TravelGuideData.fromJson(json);
-      await open(tester);
+      await open(tester, old: TravelGuideData.fromJson(json));
       await tester.tap(find.text('Cane'));
       await goTo(tester, 'franc', 'Francia');
 
@@ -556,12 +663,25 @@ void main() {
     // The test font is wider than any phone's.
     setUpAll(loadBundledAppFonts);
 
+    testWidgets('seven bands on one screen with the text a third larger', (tester) async {
+      tester.view.physicalSize = const Size(360, 560);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_app(ActivitiesPage(travelCardsRepository: _FakeRepository([]))));
+      await tester.pumpAndSettle();
+
+      final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+      expect(scroll.position.maxScrollExtent, 0);
+    });
+
     for (final (name, size) in [
       ('small', const Size(360, 560)),
       ('ordinary', const Size(390, 690)),
       ('tall', const Size(430, 830)),
     ]) {
-      for (final language in ['it', 'de', 'fr']) {
+      for (final language in ['it', 'en', 'es', 'de', 'fr']) {
         testWidgets('seven bands on one $name screen, $language', (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;

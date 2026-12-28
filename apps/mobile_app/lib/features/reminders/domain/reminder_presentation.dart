@@ -77,8 +77,12 @@ class ReminderPresentation {
       dateLabel = appL10n.remindersCourseStarts(datedDayLabel(reminder.dueAt));
       tone = DashboardTone.neutral;
     } else if (dayNumber > duration) {
-      dateLabel = appL10n.remindersCourseCompleted;
-      tone = DashboardTone.success;
+      // Its days are over, but only «Fatto» closes it: until then it is late, not completed.
+      dateLabel = reminder.isDone
+          ? appL10n.remindersCourseCompleted
+          : appL10n.remindersCourseLastDay(
+              datedDayLabel(addCalendarDays(startOfCourse, duration - 1)));
+      tone = reminder.isDone ? DashboardTone.success : DashboardTone.warning;
     } else {
       final dayLabel = appL10n.remindersCourseDayOf(dayNumber, duration);
       // "Giorno 2 di 4 · 08:00, 20:00": what is to be done that day.

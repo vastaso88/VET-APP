@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/location/data/address_geocoder.dart';
+import 'package:vet_app_mobile/features/location/data/home_country.dart';
+import 'package:vet_app_mobile/features/location/data/location_preference_store.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/features/location/presentation/center_pin_map_picker.dart';
 import 'package:vet_app_mobile/features/nearby_places/data/reverse_geocoder.dart';
@@ -19,9 +22,10 @@ class _RecordingGeocoder extends ReverseGeocoder {
   Coordinates? asked;
 
   @override
-  Future<String?> addressOf(Coordinates position) async {
+  Future<({String? label, String? countryCode, String? city})?> placeOf(
+      Coordinates position) async {
     asked = position;
-    return 'Via Esempio 10, Milano';
+    return (label: 'Via Esempio 10, Milano', countryCode: 'IT', city: 'Milano');
   }
 }
 
@@ -125,6 +129,28 @@ void main() {
       expect(result!.coordinates.latitude, _milan.latitude);
       expect(result.coordinates.longitude, _milan.longitude);
       expect(result.displayLabel, 'Via Esempio 10, Milano');
+      // «Stai partendo?» starts from the country of the residence.
+      expect(result.countryCode, 'IT');
+      expect(result.city, 'Milano');
+    });
+
+    test('a residence saved without its country gets it once', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = LocationPreferenceStore.instance;
+      await store.clear();
+      addTearDown(store.clear);
+      expect(await homeCountry(geocoder: _RecordingGeocoder()), isNull);
+
+      await store.update(const UserLocationPreference(home: _milan, homeLabel: 'Casa'));
+      final geocoder = _RecordingGeocoder();
+      expect(await homeCountry(geocoder: geocoder), 'IT');
+      expect(geocoder.asked, _milan);
+      expect(store.preference.homeCountryCode, 'IT');
+      expect(store.preference.homeLabel, 'Casa');
+
+      final again = _RecordingGeocoder();
+      expect(await homeCountry(geocoder: again), 'IT');
+      expect(again.asked, isNull);
     });
 
     testWidgets('after panning, the confirmed point is the one under the pin', (tester) async {

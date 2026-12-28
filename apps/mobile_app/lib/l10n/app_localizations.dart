@@ -7034,6 +7034,12 @@ abstract class AppLocalizations {
   /// **'Completato'**
   String get remindersCourseCompleted;
 
+  /// No description provided for @remindersCourseLastDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultimo giorno: {date}'**
+  String remindersCourseLastDay(String date);
+
   /// No description provided for @remindersCourseDayOf.
   ///
   /// In it, this message translates to:
@@ -12888,8 +12894,26 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPickHint.
   ///
   /// In it, this message translates to:
-  /// **'Scegli chi viene con te e dove vai: qui sotto trovi le indicazioni principali e i siti ufficiali.'**
-  String get aroundWorldPickHint;
+  /// **'Qui sotto trovi le indicazioni principali e i siti ufficiali. Manca ancora: {missing}.'**
+  String aroundWorldPickHint(String missing);
+
+  /// No description provided for @aroundWorldMissingWho.
+  ///
+  /// In it, this message translates to:
+  /// **'chi porti con te'**
+  String get aroundWorldMissingWho;
+
+  /// No description provided for @aroundWorldMissingFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'da dove parti'**
+  String get aroundWorldMissingFrom;
+
+  /// No description provided for @aroundWorldMissingTo.
+  ///
+  /// In it, this message translates to:
+  /// **'dove vai'**
+  String get aroundWorldMissingTo;
 
   /// No description provided for @aroundWorldWarning.
   ///
@@ -12926,6 +12950,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Unione europea'**
   String get aroundWorldSiteEu;
+
+  /// No description provided for @aroundWorldSiteEuName.
+  ///
+  /// In it, this message translates to:
+  /// **'Commissione europea'**
+  String get aroundWorldSiteEuName;
 
   /// No description provided for @aroundWorldSiteLeaving.
   ///
@@ -12996,13 +13026,13 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointEntry.
   ///
   /// In it, this message translates to:
-  /// **'Si entra da un punto di ingresso per viaggiatori scelto dal Paese di arrivo, dove controllano i documenti: verifica qual è il tuo.'**
+  /// **'Nell\'Unione europea si entra da un punto di ingresso per viaggiatori, dove controllano i documenti: verifica qual è il tuo.'**
   String get aroundWorldPointEntry;
 
   /// No description provided for @aroundWorldPointAntibodyNeeded.
   ///
   /// In it, this message translates to:
-  /// **'Test degli anticorpi contro la rabbia: da {country} serve, e va fatto mesi prima di partire.'**
+  /// **'Test degli anticorpi contro la rabbia: arrivando da questo Paese ({country}) serve, e va fatto mesi prima di partire.'**
   String aroundWorldPointAntibodyNeeded(String country);
 
   /// No description provided for @aroundWorldPointAntibodyListed.
@@ -13038,7 +13068,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointCountryDecides.
   ///
   /// In it, this message translates to:
-  /// **'Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia dal sito ufficiale.'**
+  /// **'Le regole le decide il Paese di arrivo ({country}): può chiedere un certificato, un permesso di ingresso, esami o la quarantena. Alcuni passaggi possono richiedere mesi: comincia per tempo.'**
   String aroundWorldPointCountryDecides(String country);
 
   /// No description provided for @aroundWorldPointGbScope.
@@ -13056,7 +13086,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointGbDocument.
   ///
   /// In it, this message translates to:
-  /// **'Documento di viaggio rilasciato dal veterinario: quale, dipende dal Paese da cui parti. Serve anche la dichiarazione che non vendi né cedi l\'animale.'**
+  /// **'Documento di viaggio rilasciato dal veterinario: chiedigli quale serve per il tuo viaggio. Serve anche una dichiarazione, che firmi tu: che non vendi né cedi l\'animale.'**
   String get aroundWorldPointGbDocument;
 
   /// No description provided for @aroundWorldPointGbBannedDogs.
@@ -13064,6 +13094,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Cane di una razza vietata in Gran Bretagna: non può entrare senza un certificato di esenzione già valido.'**
   String get aroundWorldPointGbBannedDogs;
+
+  /// No description provided for @aroundWorldPointReturnSame.
+  ///
+  /// In it, this message translates to:
+  /// **'Come all\'andata: microchip, vaccino antirabbico ancora valido e passaporto.'**
+  String get aroundWorldPointReturnSame;
 
   /// No description provided for @aroundWorldPointReturnPassport.
   ///
@@ -13074,7 +13110,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointReturnAntibodyNeeded.
   ///
   /// In it, this message translates to:
-  /// **'Test degli anticorpi contro la rabbia: per rientrare da {country} serve. Fallo fare prima di uscire dall\'Unione europea, con largo anticipo, e fallo scrivere sul passaporto.'**
+  /// **'Test degli anticorpi contro la rabbia: per rientrare da questo Paese ({country}) serve. Fallo fare prima di uscire dall\'Unione europea, con largo anticipo, e fallo scrivere sul passaporto.'**
   String aroundWorldPointReturnAntibodyNeeded(String country);
 
   /// No description provided for @aroundWorldPointReturnCountryDecides.
@@ -13086,7 +13122,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldPointOtherSpecies.
   ///
   /// In it, this message translates to:
-  /// **'Conigli, roditori, uccelli, rettili, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all\'autorità veterinaria del Paese di arrivo.'**
+  /// **'Conigli, roditori, uccelli, rettili, anfibi, pesci: le regole sono diverse e spesso le decide il singolo Paese. Chiedi all\'autorità veterinaria del Paese di arrivo e, per il ritorno, a quella del Paese da cui parti.'**
   String get aroundWorldPointOtherSpecies;
 
   /// No description provided for @aroundWorldPointProtectedSpecies.
@@ -13134,7 +13170,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldCountryNone.
   ///
   /// In it, this message translates to:
-  /// **'Nessun paese trovato.'**
+  /// **'Nessun Paese trovato. Scrivi il Paese, non la città, oppure solo le prime lettere.'**
   String get aroundWorldCountryNone;
 
   /// No description provided for @aroundWorldSpeciesDog.
@@ -13224,7 +13260,7 @@ abstract class AppLocalizations {
   /// No description provided for @aroundWorldInfoBody.
   ///
   /// In it, this message translates to:
-  /// **'Riassume le regole ufficiali per viaggiare con cani, gatti e furetti, con la fonte e la data di verifica. Non è una consulenza veterinaria o legale, non sostituisce la ASL né le autorità del paese di destinazione e non garantisce di essere completo o aggiornato. Non indica farmaci né dosi e non copre usanze locali senza fonte ufficiale, compagnie di trasporto, vendita, adozione o più animali insieme. Non incoraggiamo a spostare né a importare animali.'**
+  /// **'Riassume le regole ufficiali per viaggiare con cani, gatti e furetti, con la fonte e la data di verifica. Non è una consulenza veterinaria o legale, non sostituisce la ASL né le autorità del paese di destinazione e non garantisce di essere completo o aggiornato. Non indica farmaci né dosi e non copre usanze locali senza fonte ufficiale, compagnie di trasporto, vendita, adozione o molti animali insieme. Non incoraggiamo a spostare né a importare animali.'**
   String get aroundWorldInfoBody;
 
   /// No description provided for @aroundWorldReportError.

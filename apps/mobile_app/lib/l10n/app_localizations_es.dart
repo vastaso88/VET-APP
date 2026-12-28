@@ -4246,6 +4246,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersCourseCompleted => 'Completado';
 
   @override
+  String remindersCourseLastDay(String date) {
+    return 'Último día: $date';
+  }
+
+  @override
   String remindersCourseDayOf(int day, int total) {
     return 'Día $day de $total';
   }
@@ -7790,8 +7795,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'Es tu residencia. Puedes cambiarla para este viaje.';
 
   @override
-  String get aroundWorldPickHint =>
-      'Elige quién va contigo y a dónde vas: aquí abajo verás las indicaciones principales y las webs oficiales.';
+  String aroundWorldPickHint(String missing) {
+    return 'Aquí abajo verás las indicaciones principales y las webs oficiales. Todavía falta: $missing.';
+  }
+
+  @override
+  String get aroundWorldMissingWho => 'quién va contigo';
+
+  @override
+  String get aroundWorldMissingFrom => 'desde dónde sales';
+
+  @override
+  String get aroundWorldMissingTo => 'a dónde vas';
 
   @override
   String get aroundWorldWarning =>
@@ -7817,6 +7832,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldSiteEu => 'Unión Europea';
+
+  @override
+  String get aroundWorldSiteEuName => 'Comisión Europea';
 
   @override
   String get aroundWorldSiteLeaving => 'para salir de Gran Bretaña';
@@ -7866,7 +7884,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointEntry =>
-      'Se entra por un punto de entrada de viajeros designado por el país de llegada, donde revisan los documentos: comprueba cuál es el tuyo.';
+      'En la Unión Europea se entra por un punto de entrada de viajeros, donde revisan los documentos: comprueba cuál es el tuyo.';
 
   @override
   String aroundWorldPointAntibodyNeeded(String country) {
@@ -7897,7 +7915,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aroundWorldPointCountryDecides(String country) {
-    return 'Las normas las decide el país de llegada ($country): puede pedir un certificado, un permiso de entrada, análisis o cuarentena. Algunos pasos pueden llevar meses: empieza por la web oficial.';
+    return 'Las normas las decide el país de llegada ($country): puede pedir un certificado, un permiso de entrada, análisis o cuarentena. Algunos pasos pueden llevar meses: empieza con tiempo.';
   }
 
   @override
@@ -7910,11 +7928,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointGbDocument =>
-      'Documento de viaje expedido por el veterinario: cuál, depende del país desde el que sales. También hace falta la declaración de que no vendes ni cedes al animal.';
+      'Documento de viaje expedido por el veterinario: pregúntale cuál necesitas para tu viaje. También hace falta una declaración, firmada por ti, de que no vendes ni cedes al animal.';
 
   @override
   String get aroundWorldPointGbBannedDogs =>
       'Perro de una raza prohibida en Gran Bretaña: no puede entrar sin un certificado de exención ya válido.';
+
+  @override
+  String get aroundWorldPointReturnSame =>
+      'Igual que a la ida: microchip, vacuna contra la rabia aún en vigor y pasaporte.';
 
   @override
   String get aroundWorldPointReturnPassport =>
@@ -7932,7 +7954,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldPointOtherSpecies =>
-      'Conejos, roedores, aves, reptiles, peces: las normas son distintas y a menudo las decide cada país. Pregunta a la autoridad veterinaria del país de llegada.';
+      'Conejos, roedores, aves, reptiles, anfibios, peces: las normas son distintas y a menudo las decide cada país. Pregunta a la autoridad veterinaria del país de llegada y, para la vuelta, a la del país del que sales.';
 
   @override
   String get aroundWorldPointProtectedSpecies =>
@@ -7958,7 +7980,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aroundWorldCountryHint => 'Busca un país';
 
   @override
-  String get aroundWorldCountryNone => 'No se ha encontrado ningún país.';
+  String get aroundWorldCountryNone =>
+      'No se ha encontrado ningún país. Escribe el país, no la ciudad, o solo las primeras letras.';
 
   @override
   String get aroundWorldSpeciesDog => 'Perro';
@@ -8015,7 +8038,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aroundWorldInfoBody =>
-      'Resume las normas oficiales para viajar con perros, gatos y hurones, con la fuente y la fecha de verificación. No es asesoramiento veterinario ni jurídico, no sustituye al servicio veterinario oficial ni a las autoridades del país de destino y no garantiza estar completo ni actualizado. No indica medicamentos ni dosis y no cubre costumbres locales sin fuente oficial, empresas de transporte, venta, adopción ni varios animales juntos. No animamos a trasladar ni a importar animales.';
+      'Resume las normas oficiales para viajar con perros, gatos y hurones, con la fuente y la fecha de verificación. No es asesoramiento veterinario ni jurídico, no sustituye al servicio veterinario oficial ni a las autoridades del país de destino y no garantiza estar completo ni actualizado. No indica medicamentos ni dosis y no cubre costumbres locales sin fuente oficial, empresas de transporte, venta, adopción ni muchos animales juntos. No animamos a trasladar ni a importar animales.';
 
   @override
   String get aroundWorldReportError => 'Informar de un error';

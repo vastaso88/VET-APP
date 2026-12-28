@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
@@ -9,6 +8,7 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_resolver.dart';
+import 'travel_briefing_view.dart' show travelDate;
 
 /// The answer for one traveller: its heading and what was found.
 class TravelResultSection {
@@ -96,10 +96,8 @@ class _AnswerView extends StatelessWidget {
     );
   }
 
-  String _date(BuildContext context, DateTime? value) {
-    if (value == null) return '';
-    return DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(value);
-  }
+  String _date(BuildContext context, DateTime? value) =>
+      value == null ? '' : travelDate(context, value);
 }
 
 class _BlockView extends StatelessWidget {

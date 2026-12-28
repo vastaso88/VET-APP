@@ -78,6 +78,18 @@
   "antibody_test_unclear": [
    "NO"
   ],
+  "entry_point_exempt": [
+   "AD",
+   "CH",
+   "FO",
+   "GI",
+   "GL",
+   "IS",
+   "LI",
+   "MC",
+   "SM",
+   "VA"
+  ],
   "tapeworm_free": [
    "FI",
    "IE",

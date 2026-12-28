@@ -56,6 +56,8 @@ class ReminderContextRetriever:
             when = (
                 f"terapia in corso dal {reminder.due_date.isoformat()} al {course_end.isoformat()}"
             )
+        elif course_end is not None and course_end < today:
+            when = f"terapia finita il {course_end.isoformat()}, non segnata come fatta"
         elif reminder.due_date < today:
             when = f"scaduto il {reminder.due_date.isoformat()}"
         else:

@@ -10,7 +10,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../age/data/age_store.dart';
-import '../../../location/data/location_preference_store.dart';
+import '../../../location/data/home_country.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_avatar.dart';
@@ -32,12 +32,15 @@ import '../widgets/travel_result_view.dart';
 /// it is picked here, on the phone: nothing about the trip is sent to the server,
 /// nothing is saved.
 class TravelGuidePage extends StatefulWidget {
-  const TravelGuidePage({super.key, this.repository, this.data});
+  const TravelGuidePage({super.key, this.repository, this.data, this.today});
 
   final TravelCardsRepository? repository;
 
   /// Tests pass their own; the app reads the file it carries.
   final TravelGuideData? data;
+
+  /// The day the rules are read, for the tests.
+  final DateTime? today;
 
   @override
   State<TravelGuidePage> createState() => _TravelGuidePageState();
@@ -54,6 +57,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   TravelCountry? _to;
   bool _fromIsResidence = false;
   final Set<String> _petIds = {};
+  final _toField = GlobalKey();
 
   /// Null is any animal that is not a dog, a cat or a ferret.
   final Set<TravelSpecies?> _species = {};
@@ -63,6 +67,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   @override
   void initState() {
     super.initState();
+    _showPets();
     unawaited(_loadPets());
     unawaited(_loadResidence());
     unawaited(_loadCards());
@@ -79,16 +84,23 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       await PetDemoStore.instance.ensureHydrated();
     } catch (_) {}
     if (!mounted) return;
-    setState(() {
-      _pets = PetDemoStore.instance.list();
-      if (_pets.length == 1) _petIds.add(_pets.single.id);
-    });
+    setState(_showPets);
+  }
+
+  /// The pets already on the phone at once, the others when they arrive.
+  void _showPets() {
+    final pets = PetDemoStore.instance.list();
+    if (_pets.isEmpty && pets.isNotEmpty) {
+      // The kinds of animal are no longer on the page: none can stay chosen.
+      _species.clear();
+      if (pets.length == 1) _petIds.add(pets.single.id);
+    }
+    _pets = pets;
   }
 
   /// The country of the usual residence (Settings → Località), read on the phone.
   Future<void> _loadResidence() async {
-    await LocationPreferenceStore.instance.ensureLoaded();
-    final code = LocationPreferenceStore.instance.preference.homeCountryCode;
+    final code = await homeCountry();
     final country = code == null ? null : travelCountryByCode(code);
     if (!mounted || country == null || _from != null) return;
     setState(() {
@@ -139,6 +151,13 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
         _to = picked;
       }
     });
+    if (_from == null || _to == null || _travellers.isEmpty) return;
+    // On a small phone the answer opens below the screen: up to where one is going.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final field = _toField.currentContext;
+      if (field == null || !field.mounted) return;
+      unawaited(Scrollable.ensureVisible(field, duration: const Duration(milliseconds: 300)));
+    });
   }
 
   Future<void> _reportError(TravelCard card) async {
@@ -177,7 +196,23 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                   FilterChip(
                     avatar: PetRingAvatar(pet: pet, size: 24),
                     showCheckmark: false,
-                    label: Text(pet.name),
+                    // Without a circle to fill the names looked like labels, not a choice
+                    // (the owner, 28 December 2026).
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(child: Text(pet.name)),
+                        const SizedBox(width: AppSpacing.sm),
+                        Icon(
+                          _petIds.contains(pet.id)
+                              ? Icons.check_circle_rounded
+                              : Icons.radio_button_unchecked_rounded,
+                          size: 20,
+                          // The colour of the name, on the dark fill too.
+                          color: _petIds.contains(pet.id) ? AppColors.onPrimary : AppColors.primary,
+                        ),
+                      ],
+                    ),
                     selected: _petIds.contains(pet.id),
                     onSelected: (on) =>
                         setState(() => on ? _petIds.add(pet.id) : _petIds.remove(pet.id)),
@@ -200,7 +235,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                 child: Text(l10n.aroundWorldFromResidence, style: AppTextStyles.caption),
               ),
             const SizedBox(height: AppSpacing.md),
-            _countryField(l10n.aroundWorldToLabel, _to, origin: false),
+            KeyedSubtree(
+              key: _toField,
+              child: _countryField(l10n.aroundWorldToLabel, _to, origin: false),
+            ),
             const SizedBox(height: AppSpacing.xl),
             ..._answer(context),
             const SizedBox(height: AppSpacing.xl),
@@ -230,13 +268,26 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final data = _data;
     final travellers = _travellers;
     if (from == null || to == null || travellers.isEmpty) {
-      return [Text(l10n.aroundWorldPickHint, style: AppTextStyles.bodySmall)];
+      final missing = [
+        if (travellers.isEmpty) l10n.aroundWorldMissingWho,
+        if (from == null) l10n.aroundWorldMissingFrom,
+        if (to == null) l10n.aroundWorldMissingTo,
+      ].join(', ');
+      return [
+        Semantics(
+          liveRegion: true,
+          child: Text(l10n.aroundWorldPickHint(missing), style: AppTextStyles.bodySmall),
+        ),
+      ];
     }
     if (from.code == to.code) {
       return [
-        Text(
-          l10n.aroundWorldSameCountry,
-          style: AppTextStyles.bodySmall.copyWith(color: AppColors.dangerStrong),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.aroundWorldSameCountry,
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.dangerStrong),
+          ),
         ),
       ];
     }
@@ -261,6 +312,8 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     return [
       TravelBriefingView(
         data: data,
+        covered: [for (final t in travellers) if (t.species != null) t.label],
+        others: [for (final t in travellers) if (t.species == null) t.label],
         briefing: travelBriefing(
           data: data,
           fromCode: from.code,
@@ -269,7 +322,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
         ),
         from: from,
         to: to,
-        today: DateTime.now(),
+        today: widget.today ?? DateTime.now(),
       ),
       if (cards.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xl),

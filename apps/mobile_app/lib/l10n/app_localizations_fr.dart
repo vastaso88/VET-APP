@@ -4277,6 +4277,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get remindersCourseCompleted => 'Terminée';
 
   @override
+  String remindersCourseLastDay(String date) {
+    return 'Dernier jour : $date';
+  }
+
+  @override
   String remindersCourseDayOf(int day, int total) {
     return 'Jour $day sur $total';
   }
@@ -7831,8 +7836,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'C\'est votre résidence. Vous pouvez la changer pour ce voyage.';
 
   @override
-  String get aroundWorldPickHint =>
-      'Choisissez qui vous accompagne et où vous allez : les indications principales et les sites officiels s\'affichent ci-dessous.';
+  String aroundWorldPickHint(String missing) {
+    return 'Les indications principales et les sites officiels s\'afficheront ici. Il manque encore : $missing.';
+  }
+
+  @override
+  String get aroundWorldMissingWho => 'qui vous accompagne';
+
+  @override
+  String get aroundWorldMissingFrom => 'd\'où vous partez';
+
+  @override
+  String get aroundWorldMissingTo => 'où vous allez';
 
   @override
   String get aroundWorldWarning =>
@@ -7858,6 +7873,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aroundWorldSiteEu => 'Union européenne';
+
+  @override
+  String get aroundWorldSiteEuName => 'Commission européenne';
 
   @override
   String get aroundWorldSiteLeaving => 'pour quitter la Grande-Bretagne';
@@ -7907,7 +7925,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aroundWorldPointEntry =>
-      'On entre par un point d\'entrée des voyageurs désigné par le pays d\'arrivée, où les documents sont contrôlés : vérifiez lequel vous concerne.';
+      'On entre dans l\'Union européenne par un point d\'entrée des voyageurs, où les documents sont contrôlés : vérifiez lequel vous concerne.';
 
   @override
   String aroundWorldPointAntibodyNeeded(String country) {
@@ -7930,7 +7948,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aroundWorldPointPuppies =>
-      'Chiots et chatons trop jeunes pour le vaccin : ils ne peuvent entrer que dans les pays qui l\'autorisent. Renseignez-vous avant de partir.';
+      'Animaux trop jeunes pour le vaccin : ils ne peuvent entrer que dans les pays qui l\'autorisent. Renseignez-vous avant de partir.';
 
   @override
   String get aroundWorldPointManyAnimals =>
@@ -7938,7 +7956,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aroundWorldPointCountryDecides(String country) {
-    return 'C\'est le pays d\'arrivée ($country) qui fixe les règles : il peut demander un certificat, un permis d\'entrée, des analyses ou une quarantaine. Certaines étapes peuvent prendre des mois : commencez par le site officiel.';
+    return 'C\'est le pays d\'arrivée ($country) qui fixe les règles : il peut demander un certificat, un permis d\'entrée, des analyses ou une quarantaine. Certaines étapes peuvent prendre des mois : commencez tôt.';
   }
 
   @override
@@ -7951,11 +7969,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aroundWorldPointGbDocument =>
-      'Document de voyage délivré par le vétérinaire : lequel, cela dépend du pays de départ. Il faut aussi déclarer que vous ne vendez ni ne cédez l\'animal.';
+      'Document de voyage délivré par le vétérinaire : demandez-lui lequel il faut pour votre voyage. Il faut aussi signer une déclaration selon laquelle vous ne vendez ni ne cédez l\'animal.';
 
   @override
   String get aroundWorldPointGbBannedDogs =>
       'Chien d\'une race interdite en Grande-Bretagne : il ne peut pas entrer sans un certificat d\'exemption déjà valide.';
+
+  @override
+  String get aroundWorldPointReturnSame =>
+      'Comme à l\'aller : puce électronique, vaccin contre la rage encore valide et passeport.';
 
   @override
   String get aroundWorldPointReturnPassport =>
@@ -7973,7 +7995,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aroundWorldPointOtherSpecies =>
-      'Lapins, rongeurs, oiseaux, reptiles, poissons : les règles sont différentes et souvent fixées par chaque pays. Adressez-vous à l\'autorité vétérinaire du pays d\'arrivée.';
+      'Lapins, rongeurs, oiseaux, reptiles, amphibiens, poissons : les règles sont différentes et souvent fixées par chaque pays. Adressez-vous à l\'autorité vétérinaire du pays d\'arrivée et, pour le retour, à celle du pays de départ.';
 
   @override
   String get aroundWorldPointProtectedSpecies =>
@@ -7999,7 +8021,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aroundWorldCountryHint => 'Rechercher un pays';
 
   @override
-  String get aroundWorldCountryNone => 'Aucun pays trouvé.';
+  String get aroundWorldCountryNone =>
+      'Aucun pays trouvé. Écrivez le pays, pas la ville, ou seulement les premières lettres.';
 
   @override
   String get aroundWorldSpeciesDog => 'Chien';
@@ -8056,7 +8079,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aroundWorldInfoBody =>
-      'Il résume les règles officielles pour voyager avec des chiens, des chats et des furets, avec la source et la date de vérification. Ce n\'est pas un conseil vétérinaire ou juridique, il ne remplace ni le service vétérinaire officiel ni les autorités du pays de destination et ne garantit pas d\'être complet ou à jour. Il n\'indique ni médicaments ni doses et ne couvre ni les coutumes locales sans source officielle, ni les compagnies de transport, la vente, l\'adoption ou plusieurs animaux voyageant ensemble. Nous n\'encourageons ni à déplacer ni à importer des animaux.';
+      'Il résume les règles officielles pour voyager avec des chiens, des chats et des furets, avec la source et la date de vérification. Ce n\'est pas un conseil vétérinaire ou juridique, il ne remplace ni le service vétérinaire officiel ni les autorités du pays de destination et ne garantit pas d\'être complet ou à jour. Il n\'indique ni médicaments ni doses et ne couvre ni les coutumes locales sans source officielle, ni les compagnies de transport, la vente, l\'adoption ou de nombreux animaux voyageant ensemble. Nous n\'encourageons ni à déplacer ni à importer des animaux.';
 
   @override
   String get aroundWorldReportError => 'Signaler une erreur';

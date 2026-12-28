@@ -1,4 +1,4 @@
-import { AdminApiError, authenticatedAdminRequest, isAdminApiStatus, requireAdminSession } from "./admin-api-core";
+import { authenticatedAdminRequest, isAdminApiStatus, isAdminApiUnavailable, requireAdminSession } from "./admin-api-core";
 
 export type UserAccount = {
   id: string;
@@ -34,7 +34,7 @@ export async function getAdminUsers(q: string, page: number, country = ""): Prom
   try {
     return await authenticatedAdminRequest<AdminUsers>(`/admin/users?${params}`);
   } catch (error) {
-    if (error instanceof AdminApiError || error instanceof TypeError) return null;
+    if (isAdminApiUnavailable(error)) return null;
     throw error;
   }
 }
@@ -74,7 +74,7 @@ export async function getAdminPets(
   try {
     return await authenticatedAdminRequest<AdminPets>(`/admin/pets?${params}`);
   } catch (error) {
-    if (error instanceof AdminApiError || error instanceof TypeError) return null;
+    if (isAdminApiUnavailable(error)) return null;
     throw error;
   }
 }
