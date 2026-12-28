@@ -1784,7 +1784,13 @@ void main(){
         } // roberto-only
         if (id == 'outing') { // roberto-only
           final preview=find.byKey(const ValueKey('walk-photo-preview-canvas-walk-photo')); // roberto-only
-          await tester.scrollUntilVisible(preview,140,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          // Drag from the list's padding, not the native map which consumes pans. // roberto-only
+          final viewport=tester.getRect(find.byType(ListView).first); // roberto-only
+          for(var swipe=0;swipe<10&&preview.hitTestable().evaluate().isEmpty;swipe++) { // roberto-only
+            await tester.dragFrom(Offset(viewport.left+10,viewport.bottom-25),const Offset(0,-230)); // roberto-only
+            await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          } // roberto-only
+          expect(preview.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.getSize(preview).width,greaterThan(240)); // roberto-only
           await _tap(tester,preview); // roberto-only
           expect(find.byType(PetPhotoViewerPage),findsOneWidget); // roberto-only
