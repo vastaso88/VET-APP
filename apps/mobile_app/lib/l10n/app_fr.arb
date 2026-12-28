@@ -4427,7 +4427,7 @@
   "ageClosedBody": "Vous avez indiqué un âge inférieur à 14 ans : vous ne pouvez donc pas utiliser Quokka et l'accès est fermé. Vous pouvez supprimer le compte et toutes ses données avec le bouton ci-dessous, ou nous écrire : nous les supprimons. Si vous avez saisi la date par erreur, écrivez-nous : nous pouvons la corriger.",
   "ageClosedContact": "Écrire au support",
   "ageClosedMailSubject": "Correction de la date de naissance",
-  "ageMarketplaceTitle": "Le marché de l'occasion est réservé aux personnes de 18 ans et plus",
+  "ageMarketplaceTitle": "Marché d’occasion dès 18 ans",
   "ageMarketplaceBody": "Tout le reste de Quokka est à votre disposition. Le marché de l'occasion s'ouvrira tout seul à vos 18 ans.",
   "ageGuardianTitle": "Autorisation d'un parent",
   "ageGuardianBody": "Vous avez moins de 18 ans : pour souscrire à une offre, il faut l'autorisation d'un parent ou de la personne qui exerce l'autorité parentale. Ne continuez que si vous l'avez.",

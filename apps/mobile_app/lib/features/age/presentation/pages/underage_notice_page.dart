@@ -17,13 +17,21 @@ class UnderageNoticePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AccountPageScaffold(
-      title: l10n.ageClosedTitle,
+      title: '',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: AppSpacing.xl),
-          const Center(child: QuokkaHeadRound(size: 96)),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.lg),
+          const Center(child: QuokkaHeadRound(
+            key: ValueKey('underage-brand'), size: 96,
+          )),
+          const SizedBox(height: AppSpacing.lg),
+          Semantics(
+            header: true,
+            child: Text(l10n.ageClosedTitle,
+                textAlign: TextAlign.center, style: AppTextStyles.heading),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(l10n.ageUnderageBody, textAlign: TextAlign.center, style: AppTextStyles.body.copyWith(color: AppColors.text)),
           const SizedBox(height: AppSpacing.xl),
           FilledButton(

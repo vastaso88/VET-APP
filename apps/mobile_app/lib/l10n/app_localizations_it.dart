@@ -7643,7 +7643,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ageClosedMailSubject => 'Correzione della data di nascita';
 
   @override
-  String get ageMarketplaceTitle => 'Il Mercatino è per chi ha almeno 18 anni';
+  String get ageMarketplaceTitle => 'Mercatino dai 18 anni';
 
   @override
   String get ageMarketplaceBody =>

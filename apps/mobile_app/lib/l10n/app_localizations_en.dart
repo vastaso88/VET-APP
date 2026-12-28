@@ -7594,8 +7594,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ageClosedMailSubject => 'Date of birth correction';
 
   @override
-  String get ageMarketplaceTitle =>
-      'The second-hand marketplace is for people aged 18 and over';
+  String get ageMarketplaceTitle => 'Second-hand marketplace: 18+';
 
   @override
   String get ageMarketplaceBody =>

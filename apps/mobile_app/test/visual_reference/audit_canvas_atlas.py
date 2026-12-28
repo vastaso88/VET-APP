@@ -147,6 +147,7 @@ def audit(path: Path) -> dict[str, Any]:
     with zipfile.ZipFile(path) as archive:
         manifest: dict[str, Any] = json.loads(archive.read("capture_manifest.json"))
         counts = dict.fromkeys(KINDS, 0)
+        hash_groups: dict[str, dict[str, list[str]]] = {kind: {} for kind in KINDS}
         results: list[dict[str, Any]] = []
         ids: set[str] = set()
         for row in manifest["screens"]:
@@ -158,6 +159,7 @@ def audit(path: Path) -> dict[str, Any]:
             for kind, image in images.items():
                 if image is not None:
                     counts[kind] += 1
+                    hash_groups[kind].setdefault(captures[kind]["sha256"], []).append(row["id"])
             results.append(
                 {
                     "id": row["id"],
@@ -169,6 +171,18 @@ def audit(path: Path) -> dict[str, Any]:
                     "dark_valid": images["dark"] is not None,
                 }
             )
+        unique_hashes = {kind: len(groups) for kind, groups in hash_groups.items()}
+        duplicate_ids = {
+            kind: [group for group in groups.values() if len(group) > 1]
+            for kind, groups in hash_groups.items()
+        }
+        for kind in ("reference", "light", "dark"):
+            if duplicate_ids[kind]:
+                raise ValueError(f"Duplicate exact capture in {kind}: {duplicate_ids[kind]}")
+        if "unique_hashes" in manifest and manifest["unique_hashes"] != unique_hashes:
+            raise ValueError("Manifest unique image counts do not match decoded PNGs")
+        if "duplicate_ids" in manifest and manifest["duplicate_ids"] != duplicate_ids:
+            raise ValueError("Manifest duplicate image IDs do not match decoded PNGs")
         return {
             "pr_head_sha": manifest["pr_head_sha"],
             "workflow_sha": manifest["workflow_sha"],
@@ -176,6 +190,8 @@ def audit(path: Path) -> dict[str, Any]:
             "viewport": VIEWPORT,
             "comparison_crop": CROP,
             "valid_decoded_captures": counts,
+            "unique_hashes": unique_hashes,
+            "duplicate_ids": duplicate_ids,
             "standalone_html": audit_standalone_html(archive, manifest["screens"]),
             "note": (
                 "Raw pixel triage only, not a fidelity verdict. Text/legal/clinical "

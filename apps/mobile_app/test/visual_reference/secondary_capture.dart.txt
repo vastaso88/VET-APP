@@ -1433,6 +1433,7 @@ void main(){
           expect(media.height,greaterThan(0)); // roberto-only
           expect(media.width,lessThanOrEqualTo(panel.width+1)); // roberto-only
           expect(media.height,lessThanOrEqualTo(panel.height+1)); // roberto-only
+          expect(media.width>=panel.width-1||media.height>=panel.height-1,isTrue); // roberto-only
           expect(media.center.dx,closeTo(panel.center.dx,1)); // roberto-only
           expect(media.center.dy,closeTo(panel.center.dy,1)); // roberto-only
         } // roberto-only
@@ -2640,6 +2641,14 @@ void main(){
           await _tap(tester,close); // roberto-only
           expect(sheet,findsNothing); // roberto-only
           expect(find.byType(RadarMapPage),findsOneWidget); // roberto-only
+        } // roberto-only
+        if(id=='closed') { // roberto-only
+          expect(find.byType(UnderageNoticePage),findsOneWidget); // roberto-only
+          expect(find.text(appL10n.ageClosedTitle),findsOneWidget); // roberto-only
+          expect(find.byKey(const ValueKey('underage-brand')),findsOneWidget); // roberto-only
+          final close=find.widgetWithText(FilledButton,appL10n.commonClose); // roberto-only
+          await tester.scrollUntilVisible(close.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:20); // roberto-only
+          expect(close.hitTestable(),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='marketage') { // roberto-only
           expect(find.text(appL10n.ageMarketplaceTitle),findsOneWidget); // roberto-only

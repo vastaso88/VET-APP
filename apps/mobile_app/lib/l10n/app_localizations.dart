@@ -12737,7 +12737,7 @@ abstract class AppLocalizations {
   /// No description provided for @ageMarketplaceTitle.
   ///
   /// In it, this message translates to:
-  /// **'Il Mercatino è per chi ha almeno 18 anni'**
+  /// **'Mercatino dai 18 anni'**
   String get ageMarketplaceTitle;
 
   /// No description provided for @ageMarketplaceBody.
