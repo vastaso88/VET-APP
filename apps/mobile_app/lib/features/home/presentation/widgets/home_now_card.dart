@@ -230,18 +230,27 @@ class _HomeLandscape extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size,Paint()..color=sky);
     final w=size.width,h=size.height;
-    canvas.drawCircle(Offset(w*.82,h*.23),h*.17,Paint()..color=sun);
+    canvas.drawCircle(Offset(w*.82,h*.34),h*.17,Paint()..color=sun);
     final bird = Paint()..color=trees..style=PaintingStyle.stroke..strokeWidth=1.5..strokeCap=StrokeCap.round;
-    for (final (x,y) in [(0.23,0.17),(0.31,0.11),(0.36,0.21)]) {
+    for (final (x,y) in [(0.21,0.22),(0.30,0.15)]) {
       final px=w*x, py=h*y;
       canvas.drawPath(Path()..moveTo(px-5,py)..quadraticBezierTo(px-2,py-4,px,py)..quadraticBezierTo(px+2,py-4,px+5,py),bird);
     }
-    canvas.drawPath(Path()..moveTo(0,h*.75)..quadraticBezierTo(w*.25,h*.18,w*.56,h*.65)..quadraticBezierTo(w*.8,h*.34,w,h*.62)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=hill);
+    // Three original vector planes, keeping the landscape decorative and
+    // continuous with the actual reminder card in both themes.
+    canvas.drawPath(Path()..moveTo(0,h*.65)
+      ..quadraticBezierTo(w*.19,h*.43,w*.40,h*.69)
+      ..quadraticBezierTo(w*.69,h*.76,w,h*.34)
+      ..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=foreground);
+    canvas.drawPath(Path()..moveTo(0,h*.81)
+      ..quadraticBezierTo(w*.26,h*.96,w*.48,h*.68)
+      ..quadraticBezierTo(w*.72,h*.45,w,h*.72)
+      ..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=hill);
     void tree(double x,double base,double height,double width) => canvas.drawPath(Path()..moveTo(w*x,h*(base-height))..lineTo(w*(x-width),h*base)..lineTo(w*(x+width),h*base)..close(),Paint()..color=trees);
     tree(.05,.79,.51,.048);
     tree(.13,.82,.39,.042);
     tree(.89,.82,.53,.065);
-    canvas.drawPath(Path()..moveTo(0,h*.9)..quadraticBezierTo(w*.45,h*.68,w,h*.9)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=foreground);
+    canvas.drawPath(Path()..moveTo(0,h*.95)..quadraticBezierTo(w*.53,h*.8,w,h*.91)..lineTo(w,h)..lineTo(0,h)..close(),Paint()..color=trees);
   }
   @override
   bool shouldRepaint(_HomeLandscape old)=>sky!=old.sky||hill!=old.hill||foreground!=old.foreground||trees!=old.trees||sun!=old.sun;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -30,6 +31,8 @@ class PetNewsArticlePage extends StatelessWidget {
         : null;
     final published = item.publishedAt?.toLocal();
     final source = item.extract.trim();
+    final figure = SpeciesFigure.figureFor(item.species);
+    final companionArt = figure == AnimalFigure.cat || figure == AnimalFigure.dog;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -54,7 +57,7 @@ class PetNewsArticlePage extends StatelessWidget {
                       ),
                     ),
                     Align(
-                      alignment: Alignment.bottomCenter,
+                      alignment: companionArt ? const Alignment(.30, 1) : Alignment.bottomCenter,
                       child: item.species == 'Generale'
                           ? const CanvasArtwork(CanvasArt.news, size: 96)
                           : SpeciesFigure(
@@ -63,6 +66,9 @@ class PetNewsArticlePage extends StatelessWidget {
                               showBackground: false,
                             ),
                     ),
+                    if (companionArt)
+                      const Align(alignment: Alignment(-.25, .95),
+                        child: CanvasArtwork(CanvasArt.ball, size: 32)),
                   ],
                 ),
               ),

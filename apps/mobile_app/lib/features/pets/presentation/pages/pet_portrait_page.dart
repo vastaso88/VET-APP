@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/animal_figure.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -9,6 +10,7 @@ import '../../../../shared/widgets/page_header.dart';
 import '../../domain/pet_identity_colors.dart';
 import '../../domain/pet_value_labels.dart';
 import '../widgets/pet_avatar.dart';
+import '../widgets/species_figure.dart';
 
 /// Edits the existing, persisted identity colour for the pet's vector
 /// portrait. Species comes from the actual profile; no separate fake species
@@ -38,6 +40,11 @@ class _PetPortraitPageState extends State<PetPortraitPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    final figure = SpeciesFigure.figureFor(widget.species, widget.breed);
+    // Cat and dog artwork already carries the chosen identity colour. In the
+    // editor show the full portrait, not its circular list thumbnail. Other
+    // species keep the ring so the chosen colour is still visible.
+    final portraitUsesColor = figure == AnimalFigure.cat || figure == AnimalFigure.dog;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: t.canvasPortraitTitle),
@@ -58,6 +65,7 @@ class _PetPortraitPageState extends State<PetPortraitPage> {
                       species: widget.species,
                       breed: widget.breed,
                       color: _color,
+                      showRing: !portraitUsesColor,
                       size: constraints.maxWidth.clamp(1.0, 184.0).toDouble(),
                     ),
                   ),

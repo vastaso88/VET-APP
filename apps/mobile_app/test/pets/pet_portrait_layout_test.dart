@@ -4,6 +4,7 @@ import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_identity_colors.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_portrait_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
 
 void main() {
@@ -45,6 +46,9 @@ void main() {
       ));
       await tester.tap(find.text('Open QA portrait'));
       await tester.pumpAndSettle();
+      final preview = find.byType(PetRingAvatar);
+      expect(tester.widget<PetRingAvatar>(preview).showRing, isFalse);
+      expect(tester.widget<PetRingAvatar>(preview).color, petIdentityColors.first);
       // The chips are lazily built below the first viewport at 2x.
       final amber = find.widgetWithText(ChoiceChip, 'Ambra');
       await tester.scrollUntilVisible(amber.hitTestable(), 100,
