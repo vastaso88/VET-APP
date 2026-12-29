@@ -667,20 +667,31 @@ class _ActivityCard extends StatelessWidget {
             style: AppTextStyles.bodySmall,
           )
         else ...[
-          SegmentedButton<ActivityMetric>(
+          Wrap(
             key: const ValueKey('activity-metric'),
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: ActivityMetric.distance,
-                label: Text(l10n.monitoringActivityDistance),
-              ),
-              ButtonSegment(
-                  value: ActivityMetric.time,
-                  label: Text(l10n.monitoringActivityTime)),
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final (option, label) in [
+                (ActivityMetric.distance, l10n.monitoringActivityDistance),
+                (ActivityMetric.time, l10n.monitoringActivityTime),
+              ])
+                ChoiceChip(
+                  key: ValueKey('activity-metric-${option.name}'),
+                  label: Text(label),
+                  selected: metric == option,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
+                  selectedColor: AppColors.primary,
+                  backgroundColor: AppColors.secondarySoft,
+                  labelStyle: AppTextStyles.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: metric == option ? AppColors.onPrimary : AppColors.text,
+                  ),
+                  onSelected: (_) => onMetric(option),
+                ),
             ],
-            selected: {metric},
-            onSelectionChanged: (selection) => onMetric(selection.first),
           ),
           const SizedBox(height: AppSpacing.md),
           AppCard(

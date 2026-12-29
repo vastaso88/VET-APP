@@ -218,10 +218,13 @@ void main() {
         findsOneWidget);
 
     expect(find.byKey(const ValueKey('activity-current-week')), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('activity-metric-distance'))).selected, isTrue);
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('activity-metric')), matching: find.text('Tempo')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey('activity-chart')), findsOneWidget);
+    expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('activity-metric-time'))).selected, isTrue);
+    expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('activity-metric-distance'))).selected, isFalse);
     expect(tester.takeException(), isNull);
   });
 

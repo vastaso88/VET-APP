@@ -1624,6 +1624,18 @@ void main(){
         await tester.ensureVisible(stateFinder);
         await tester.pump();
         expect(stateFinder,findsOneWidget);
+        if(id=='dogmonitor') { // roberto-only
+          // Show the real scale selector with its actual graph, rather than // roberto-only
+          // scrolling to the chart alone and clipping the existing control. // roberto-only
+          final metric=find.byKey(const ValueKey('activity-metric')); // roberto-only
+          await tester.ensureVisible(metric); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          final distance=find.descendant(of:metric,matching:find.text(appL10n.monitoringActivityDistance)); // roberto-only
+          expect(distance.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('activity-metric-distance'))).selected,isTrue); // roberto-only
+          expect(tester.getSize(find.byKey(const ValueKey('activity-metric-distance'))).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(tester.getRect(stateFinder).overlaps(tester.getRect(find.byType(Scrollable).last)),isTrue); // roberto-only
+        } // roberto-only
         if(id=='fav') {
           final heading=find.byKey(const ValueKey('walks-open-favorites')); // roberto-only
           await tester.drag(stateFinder,const Offset(0,65)); // roberto-only
