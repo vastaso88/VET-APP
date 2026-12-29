@@ -152,10 +152,12 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
                   children: [
                     for (final stat in [
                       _StatColumn(
+                        key: const ValueKey('walk-detail-distance'),
                         label: context.l10n.walksStatDistance,
                         value: walkDistanceLabel(walk.distanceMeters),
                       ),
                       _StatColumn(
+                        key: const ValueKey('walk-detail-duration'),
                         label: context.l10n.walksStatDuration,
                         value: walkDurationLabel(walk.durationSeconds),
                       ),
@@ -218,21 +220,22 @@ class _StatColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(AppRadii.large),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: AppTextStyles.heading),
-          const SizedBox(height: AppSpacing.xs),
-          Text(label, style: AppTextStyles.caption),
-        ],
-      ),
+    // The completed-walk summary uses the same unframed factual metrics as
+    // the walk controls. Keep the existing adaptive columns and unit labels.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          value,
+          style: AppTextStyles.title.copyWith(
+            fontFamily: AppTextStyles.sans,
+            fontWeight: FontWeight.w700,
+            height: 1.2,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(label, style: AppTextStyles.caption),
+      ],
     );
   }
 }

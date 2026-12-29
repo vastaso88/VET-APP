@@ -1196,6 +1196,17 @@ void main(){
         await _tap(tester,find.byKey(const ValueKey('nearby-list-mode'))); // roberto-only
         expect(find.byTooltip(appL10n.placesShowByCategory),findsOneWidget); // roberto-only
         expect(find.text(park.name),findsOneWidget); // roberto-only
+        final list=find.descendant(of:find.byType(LocalEventsPage),matching:find.byType(ListView)).first; // roberto-only
+        final legend=find.byType(RadarLegend); // roberto-only
+        final heading=find.text(appL10n.placesNearbyListTitle); // roberto-only
+        expect(tester.getRect(heading).top-tester.getRect(legend).bottom,lessThan(40)); // roberto-only
+        expect(find.text(appL10n.placesDisclaimerClinic),findsOneWidget); // roberto-only
+        final shop=find.text('Negozio dimostrativo'); // roberto-only
+        await tester.ensureVisible(shop); // roberto-only
+        await tester.pump(); // roberto-only
+        expect(shop.hitTestable(),findsOneWidget); // roberto-only
+        tester.state<ScrollableState>(find.descendant(of:list,matching:find.byType(Scrollable)).first).position.jumpTo(0); // roberto-only
+        await tester.pump(const Duration(milliseconds:200)); // roberto-only
       }
       final sections = {
         'layout': prefix == 'light' ? 'Aspetto e unità' : 'Layout',
@@ -1311,6 +1322,15 @@ void main(){
         expect(tester.getRect(title).right,lessThan(tester.getRect(price).left)); // roberto-only
       } // roberto-only
       if(id=='outing') { // roberto-only
+        final distance=find.byKey(const ValueKey('walk-detail-distance')); // roberto-only
+        final duration=find.byKey(const ValueKey('walk-detail-duration')); // roberto-only
+        final pace=find.byKey(const ValueKey('walk-average-pace')); // roberto-only
+        expect(tester.getRect(distance).top,closeTo(tester.getRect(duration).top,1)); // roberto-only
+        expect(tester.getRect(pace).top,closeTo(tester.getRect(distance).top,1)); // roberto-only
+        expect(tester.getRect(distance).right,lessThan(tester.getRect(duration).left)); // roberto-only
+        expect(tester.getRect(duration).right,lessThan(tester.getRect(pace).left)); // roberto-only
+        final metricValue=find.descendant(of:distance,matching:find.byType(Text)).first; // roberto-only
+        expect(tester.widget<Text>(metricValue).style?.fontFamily,AppTextStyles.sans); // roberto-only
         final count=find.byKey(const ValueKey('walk-photo-count')); // roberto-only
         expect(tester.widget<Text>(count).data,'1'); // roberto-only
         final preview=find.byKey(const ValueKey('walk-photo-preview-canvas-walk-photo')); // roberto-only

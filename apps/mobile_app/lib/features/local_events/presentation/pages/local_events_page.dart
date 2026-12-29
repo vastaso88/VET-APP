@@ -545,6 +545,13 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       ),
     ];
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compactFlat = _flatPlaces && screenWidth >= 360 && screenWidth <= 500 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 18;
+    final radarStatusEmpty = radar != null && !radar.isStale &&
+        radar.searchRadiusKm >= _radiusKm &&
+        radar.coverageLevel == RadarCoverageLevel.complete;
+
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
@@ -560,13 +567,13 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
             radius: radiusLabel,
             onTap: _openSettings,
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: compactFlat ? AppSpacing.xs : AppSpacing.sm),
           _RadiusSelector(
             options: _radiusOptionsKm,
             selected: _radiusKm,
             onSelected: (value) => _setFilters(radiusKm: value),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: compactFlat ? AppSpacing.xs : AppSpacing.sm),
           _QuickCategoryBar(
             categories: _quickCategories,
             selected: _exoticOnly ? const {} : _categories,
@@ -584,7 +591,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
               radiusKm: _radiusKm,
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: compactFlat ? AppSpacing.md : AppSpacing.lg),
           _MapPreview(
             center: data.referenceLocation,
             radiusKm: _radiusKm,
@@ -593,7 +600,10 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           ),
           const SizedBox(height: AppSpacing.sm),
           RadarLegend(categories: mapItems.map((item) => item.category).toSet()),
-          const SizedBox(height: AppSpacing.md),
+          // In a fresh complete result the status is deliberately empty.
+          // Do not reserve a second invisible gap above the actual places.
+          if (!compactFlat || !radarStatusEmpty)
+            const SizedBox(height: AppSpacing.md),
           _RadarStatus(result: radarResult, radiusKm: _radiusKm, onRetry: _retryRadarPlaces),
           const SizedBox(height: AppSpacing.md),
           if (_flatPlaces && entries.isNotEmpty) ...[
@@ -608,6 +618,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
             ],
             _EntryList(
               entries: entries,
+              entryGap: compactFlat ? 0 : AppSpacing.sm,
               expanded: _flatExpanded,
               collapsedRows: _collapsedRows,
               emptyLabel: context.l10n.localEventsNoServices,
@@ -1074,8 +1085,10 @@ class _EntryList extends StatelessWidget {
     required this.emptyLabel,
     required this.onToggleExpanded,
     required this.rowBuilder,
+    this.entryGap = AppSpacing.sm,
   });
 
+  final double entryGap;
   final List<_RadarEntry> entries;
   final bool expanded;
   final int collapsedRows;
@@ -1094,7 +1107,7 @@ class _EntryList extends StatelessWidget {
       children: [
         ...visible.map(
           (entry) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: EdgeInsets.only(bottom: entryGap),
             child: rowBuilder(entry),
           ),
         ),

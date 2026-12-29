@@ -63,6 +63,28 @@ void main() {
     expect(find.descendant(of: find.byKey(const ValueKey('walk-average-pace')), matching: find.text('22:27')), findsOneWidget);
   });
 
+  testWidgets('ordinary mobile completed-walk metrics share one unframed row', (tester) async {
+    tester.view.physicalSize = const Size(390, 824);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await _pump(tester, (_) async => []);
+    final distance = find.byKey(const ValueKey('walk-detail-distance'));
+    final duration = find.byKey(const ValueKey('walk-detail-duration'));
+    final pace = find.byKey(const ValueKey('walk-average-pace'));
+    final a = tester.getRect(distance);
+    final b = tester.getRect(duration);
+    final c = tester.getRect(pace);
+    expect(a.top, closeTo(b.top, 1));
+    expect(b.top, closeTo(c.top, 1));
+    expect(a.right, lessThan(b.left));
+    expect(b.right, lessThan(c.left));
+    expect(find.descendant(of: pace, matching: find.text('22:27')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('several photos give several pins', (tester) async {
     await _pump(
       tester,
