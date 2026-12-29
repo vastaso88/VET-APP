@@ -76,29 +76,75 @@ PAGES = [
         "wide": True,
         "title": "Quokka",
         "description": "Quokka helps you understand your animal: why it does what it does, how to manage it day by day, your duties and when it needs a vet.",
-        "body": """<section class="hero on-brand" aria-labelledby="titolo">
+        "body": """<section class="hero" aria-labelledby="titolo">
 <div class="wrap-wide">
-<img class="hero-logo" src="/assets/logo.svg" alt="" width="208" height="208">
-<div>
-<h1 id="titolo">Quokka</h1>
-<p class="lead">Quokka helps you understand your animal: why it does what it does, how to manage it day by day, what your duties are and when it needs a vet. Answers in plain words, written for your animal's species.</p>
+<div class="hero-text">
+<h1 id="titolo">Understand your animal, every day</h1>
+<p class="lead">Quokka helps you understand why it does what it does, how to manage it day by day, what your duties are and when it needs a vet. In plain words, for your animal's species.</p>
 <!--PLAY-->
 </div>
+<div class="hero-art">
+<img class="island" src="/assets/isola.svg" alt="" width="640" height="420">
+<img class="phone" src="/assets/app/en/home.webp" alt="Quokka's Home page: today's tasks for three animals, with the next one highlighted." width="780" height="1688">
 </div>
+</div>
+<div class="sea"><!--WAVE lagoon 2--></div>
+<!--WAVE coral-->
 </section>
 
-<section class="band" aria-labelledby="cosa-trovi">
+<section class="strip coral" aria-labelledby="chat">
 <div class="wrap-wide">
-<h2 id="cosa-trovi">What you find in the app</h2>
-<ul class="grid three">
-<li class="tile"><h3>A chat for your questions</h3><p>Answers in plain words, written for your animal's species. The chat uses artificial intelligence: it is not a vet and it can make mistakes.</p></li>
-<li class="tile"><h3>Your animals' records</h3><p>Reports, vaccinations and weight in one place, with the weight trend over time.</p></li>
-<li class="tile"><h3>Reminders</h3><p>Medicines, vaccinations, check-ups and birthdays: the app reminds you with a notification.</p></li>
-<li class="tile"><h3>Dog walks</h3><p>Record your walks, with route and duration.</p></li>
-<li class="tile"><h3>Services, news and events</h3><p>Pet services near you on a map, news from the animal world and events.</p></li>
-<li class="tile"><h3>Second-hand marketplace</h3><p>Used items for animals, between private people. Never animals for sale.</p></li>
+<div>
+<h2 id="chat">Not sure? Ask</h2>
+<p>A chat for your questions, with answers in plain words written for your animal's species.</p>
+<p class="small">The chat uses artificial intelligence: it is not a vet and it can make mistakes.</p>
+</div>
+<ul class="bubbles" aria-label="Example questions">
+<li>Why does my cat scratch the sofa?</li>
+<li>Can my dog come to a restaurant?</li>
+<li>How much space does a hamster need?</li>
 </ul>
 </div>
+<!--WAVE lagoon 2-->
+</section>
+
+<section class="strip lagoon flip" aria-labelledby="animali">
+<div class="wrap-wide">
+<div>
+<h2 id="animali">All your animals, in one place</h2>
+<p>Reports, vaccinations, photos and weight for each one, with the weight trend over time.</p>
+</div>
+<img class="phone" src="/assets/app/en/animali.webp" alt="The list of animals: Luna, a cat, Dante, a dog, and Kiwi, a parrot." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE sunny-->
+</section>
+
+<section class="strip sunny" aria-labelledby="promemoria">
+<div class="wrap-wide">
+<div>
+<h2 id="promemoria">It reminds you what to do</h2>
+<p>Medicines, vaccinations, check-ups and birthdays: the app reminds you with a notification. The calendar shows them all together, animal by animal.</p>
+</div>
+<img class="phone" src="/assets/app/en/calendario.webp" alt="The calendar for the month, with a mark for each animal's tasks." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE leaf 2-->
+</section>
+
+<section class="strip leaf flip" aria-labelledby="fuori">
+<div class="wrap-wide">
+<div>
+<h2 id="fuori">Out and about too</h2>
+<ul class="ticks">
+<li><strong>Near me</strong>: pet services in your area on a map.</li>
+<li><strong>Walks</strong>: your outings with the dog, with route and duration.</li>
+<li><strong>News and events</strong> from the animal world.</li>
+<li><strong>Going away?</strong> A list of things to check before the trip.</li>
+<li><strong>Marketplace</strong>: used items for animals, between private people. Never animals for sale.</li>
+</ul>
+</div>
+<img class="phone" src="/assets/app/en/attivita.webp" alt="The Activities page: Calendar, Near me, Events, News, Gallery, Second-hand marketplace and Going away?" width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE paper-->
 </section>
 
 <section class="band" aria-labelledby="per-chi">
@@ -221,7 +267,7 @@ PAGES = [
 </ul>
 
 <h2 id="verifica">How we checked it</h2>
-<p>The last check was on 21 December 2026, on every page, on a wide screen and on a phone screen (down to 320 pixels wide): an automatic check (contrast, language, headings, text alternatives, link names, size of controls, fit to the screen, focus outline, tables) and a test with the keyboard alone from the beginning to the end of the longest page, the privacy policy. It found no problems.</p>
+<p>The last check was on 29 December 2026, on every page, on a wide screen and on a phone screen (down to 320 pixels wide): an automatic check (contrast, language, headings, text alternatives, link names, size of controls, fit to the screen, focus outline, tables) and a test with the keyboard alone from the beginning to the end of the longest page, the privacy policy. It found no problems.</p>
 <p>Known limits: on a narrow screen, wide tables scroll sideways. We have not yet tested the site with a screen reader.</p>
 <p><strong>What this statement is.</strong> We publish it for transparency. We have no certification and no check by an outside expert: the tests described above are our own. If the answer to your report does not satisfy you, write to us again explaining what is wrong: we will look for another solution.</p>
 
@@ -237,7 +283,6 @@ PAGES = [
         "title": "Contact and company details",
         "description": "How to contact Quokka and the details of the company that runs it.",
         "body": f"""<h1>Contact and company details</h1>
-<p>[in attesa del sì del proprietario su questa pagina con i dati della società: il 27/11 aveva approvato solo la riga nel piè di pagina]</p>
 <h2 id="scrivici">Write to us</h2>
 <p>For questions about the app, your account or your data, write to <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Do not send us passwords or documents about your own health or anyone else's.</p>
 <p><strong>Reports and point of contact.</strong> To report illegal content on the second-hand marketplace, or to discuss a decision about your account or your listings, write to <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. The same address is the point of contact for authorities and users under Articles 11 and 12 of Regulation (EU) 2022/2065 (Digital Services Act). You can write in Italian or English.</p>

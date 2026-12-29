@@ -100,6 +100,22 @@ def _released(lang_mod: ModuleType, page: dict[str, Any]) -> bool:
     return fingerprint is not None and fingerprint == italian_fingerprint(page["slug"])
 
 
+# The app's bands end in a wave of the colour below them. In a page: <!--WAVE coral-->, with
+# " 2" for the second shape; the colours are the .to-* classes of style.css.
+_WAVE_MARK = re.compile(r"<!--WAVE (\w+)( 2)?-->")
+_WAVE_SHAPES = (
+    "M0 34C240 4 420 58 720 36S1200 8 1440 30V60H0Z",
+    "M0 22C260 56 480 6 760 28S1230 54 1440 20V60H0Z",
+)
+
+
+def _wave(mark: re.Match[str]) -> str:
+    return (
+        f'<svg class="wave to-{mark[1]}" viewBox="0 0 1440 60" preserveAspectRatio="none" '
+        f'aria-hidden="true" focusable="false"><path d="{_WAVE_SHAPES[bool(mark[2])]}"/></svg>'
+    )
+
+
 def is_pointer(lang_mod: ModuleType, page: dict[str, Any]) -> bool:
     """A legal page in a language whose text Normativa has not released yet, or whose Italian
     text has changed since: the site shows a short page in that language that leads to the
@@ -611,6 +627,7 @@ def render_page(lang_mod: ModuleType, page: dict[str, Any], published: set[str])
             body = mdlite.PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", body)
     body = body.replace("<!--CARDS-->", _cards(lang_mod, published))
     body = body.replace("<!--PLAY-->", _play_block(lang_mod))
+    body = _WAVE_MARK.sub(_wave, body)
     plans = getattr(lang_mod, "PLANS", "") if getattr(lang_mod, "SHOW_PLANS", False) else ""
     body = body.replace("<!--PLANS-->", plans)
     if lang_mod.LANG != BASE_LANG and page.get("legal") and not pointer:

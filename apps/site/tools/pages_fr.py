@@ -65,29 +65,75 @@ PAGES = [
         "wide": True,
         "title": "Quokka",
         "description": "Quokka vous aide à comprendre votre animal : pourquoi il fait ce qu'il fait, comment le gérer au quotidien, vos obligations et quand il a besoin du vétérinaire.",
-        "body": """<section class="hero on-brand" aria-labelledby="titolo">
+        "body": """<section class="hero" aria-labelledby="titolo">
 <div class="wrap-wide">
-<img class="hero-logo" src="/assets/logo.svg" alt="" width="208" height="208">
-<div>
-<h1 id="titolo">Quokka</h1>
-<p class="lead">Quokka vous aide à comprendre votre animal : pourquoi il fait ce qu'il fait, comment le gérer au quotidien, quelles sont vos obligations et quand il a besoin du vétérinaire. Des réponses en mots simples, pensées pour l'espèce de votre animal.</p>
+<div class="hero-text">
+<h1 id="titolo">Comprendre votre animal, chaque jour</h1>
+<p class="lead">Quokka vous aide à comprendre pourquoi il fait ce qu'il fait, comment le gérer au quotidien, quelles sont vos obligations et quand il a besoin du vétérinaire. En mots simples, pour l'espèce de votre animal.</p>
 <!--PLAY-->
 </div>
+<div class="hero-art">
+<img class="island" src="/assets/isola.svg" alt="" width="640" height="420">
+<img class="phone" src="/assets/app/fr/home.webp" alt="L'accueil de Quokka : les tâches du jour de trois animaux, avec la prochaine mise en avant." width="780" height="1688">
 </div>
+</div>
+<div class="sea"><!--WAVE lagoon 2--></div>
+<!--WAVE coral-->
 </section>
 
-<section class="band" aria-labelledby="cosa-trovi">
+<section class="strip coral" aria-labelledby="chat">
 <div class="wrap-wide">
-<h2 id="cosa-trovi">Ce que vous trouvez dans l'application</h2>
-<ul class="grid three">
-<li class="tile"><h3>Une conversation pour vos questions</h3><p>Des réponses en mots simples, pensées pour l'espèce de votre animal. L'assistant utilise une intelligence artificielle : ce n'est pas un vétérinaire et il peut se tromper.</p></li>
-<li class="tile"><h3>Les fiches de vos animaux</h3><p>Comptes rendus, vaccins et poids au même endroit, avec l'évolution du poids dans le temps.</p></li>
-<li class="tile"><h3>Rappels</h3><p>Médicaments, vaccins, contrôles et anniversaires : l'application vous les rappelle par une notification.</p></li>
-<li class="tile"><h3>Promenades avec le chien</h3><p>Enregistrez vos sorties, avec le parcours et la durée.</p></li>
-<li class="tile"><h3>Services, actualités et événements</h3><p>Les services pour animaux près de chez vous sur une carte, les actualités du monde animal et les événements.</p></li>
-<li class="tile"><h3>Marché de l'occasion</h3><p>Des objets d'occasion pour animaux, entre particuliers. Jamais d'animaux à vendre.</p></li>
+<div>
+<h2 id="chat">Un doute ? Demandez</h2>
+<p>Une conversation pour vos questions, avec des réponses en mots simples, pensées pour l'espèce de votre animal.</p>
+<p class="small">L'assistant utilise une intelligence artificielle : ce n'est pas un vétérinaire et il peut se tromper.</p>
+</div>
+<ul class="bubbles" aria-label="Exemples de questions">
+<li>Pourquoi mon chat griffe-t-il le canapé ?</li>
+<li>Mon chien peut-il venir au restaurant ?</li>
+<li>De combien d'espace un hamster a-t-il besoin ?</li>
 </ul>
 </div>
+<!--WAVE lagoon 2-->
+</section>
+
+<section class="strip lagoon flip" aria-labelledby="animali">
+<div class="wrap-wide">
+<div>
+<h2 id="animali">Tous vos animaux au même endroit</h2>
+<p>Comptes rendus, vaccins, photos et poids de chacun, avec l'évolution du poids dans le temps.</p>
+</div>
+<img class="phone" src="/assets/app/fr/animali.webp" alt="La liste des animaux : Luna, une chatte, Dante, un chien, et Kiwi, un perroquet." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE sunny-->
+</section>
+
+<section class="strip sunny" aria-labelledby="promemoria">
+<div class="wrap-wide">
+<div>
+<h2 id="promemoria">Un rappel de ce qu'il y a à faire</h2>
+<p>Médicaments, vaccins, contrôles et anniversaires : l'application vous les rappelle par une notification. Le calendrier les montre tous ensemble, animal par animal.</p>
+</div>
+<img class="phone" src="/assets/app/fr/calendario.webp" alt="Le calendrier du mois, avec les repères des tâches de chaque animal." width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE leaf 2-->
+</section>
+
+<section class="strip leaf flip" aria-labelledby="fuori">
+<div class="wrap-wide">
+<div>
+<h2 id="fuori">En dehors de la maison aussi</h2>
+<ul class="ticks">
+<li><strong>Près de chez moi</strong> : les services pour animaux de votre secteur sur une carte.</li>
+<li><strong>Promenades</strong> : vos sorties avec le chien, avec le parcours et la durée.</li>
+<li><strong>Actualités et événements</strong> du monde animal.</li>
+<li><strong>Vous partez ?</strong> Une liste de choses à vérifier avant le voyage.</li>
+<li><strong>Marché de l'occasion</strong> : des objets d'occasion pour animaux, entre particuliers. Jamais d'animaux à vendre.</li>
+</ul>
+</div>
+<img class="phone" src="/assets/app/fr/attivita.webp" alt="La page Activités : Calendrier, Près de chez moi, Événements, Actualités, Galerie, Marché de l'occasion et Vous partez ?" width="780" height="1688" loading="lazy">
+</div>
+<!--WAVE paper-->
 </section>
 
 <section class="band" aria-labelledby="per-chi">
@@ -210,7 +256,7 @@ PAGES = [
 </ul>
 
 <h2 id="verifica">Comment nous l'avons vérifié</h2>
-<p>La dernière vérification date du 21 décembre 2026, sur toutes les pages, sur un écran large et sur celui d'un téléphone (jusqu'à 320 pixels de large) : un contrôle automatique (contraste, langue, titres, alternatives textuelles, noms des liens, taille des commandes, adaptation à l'écran, contour de l'élément actif, tableaux) et un essai avec le clavier seul du début à la fin de la page la plus longue, la politique de confidentialité. Il n'a trouvé aucun problème.</p>
+<p>La dernière vérification date du 29 décembre 2026, sur toutes les pages, sur un écran large et sur celui d'un téléphone (jusqu'à 320 pixels de large) : un contrôle automatique (contraste, langue, titres, alternatives textuelles, noms des liens, taille des commandes, adaptation à l'écran, contour de l'élément actif, tableaux) et un essai avec le clavier seul du début à la fin de la page la plus longue, la politique de confidentialité. Il n'a trouvé aucun problème.</p>
 <p>Limites connues : sur un écran étroit, les tableaux larges défilent horizontalement. Nous n'avons pas encore testé le site avec un lecteur d'écran.</p>
 <p><strong>Ce qu'est cette déclaration.</strong> Nous la publions par souci de transparence. Nous n'avons ni certification ni vérification par un expert externe : les essais décrits ci-dessus sont les nôtres. Si la réponse à votre signalement ne vous satisfait pas, écrivez-nous à nouveau en expliquant ce qui ne va pas : nous chercherons une autre solution.</p>
 
@@ -226,7 +272,6 @@ PAGES = [
         "title": "Contact et informations sur la société",
         "description": "Comment contacter Quokka et les informations sur la société qui la gère.",
         "body": f"""<h1>Contact et informations sur la société</h1>
-<p>[in attesa del sì del proprietario su questa pagina con i dati della società: il 27/11 aveva approvato solo la riga nel piè di pagina]</p>
 <h2 id="scrivici">Écrivez-nous</h2>
 <p>Pour toute question sur l'application, votre compte ou vos données, écrivez à <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Ne nous envoyez ni mots de passe ni documents sur votre santé ou celle d'autres personnes.</p>
 <p><strong>Signalements et point de contact.</strong> Pour signaler un contenu illicite sur le marché de l'occasion, ou pour parler d'une décision concernant votre compte ou vos annonces, écrivez à <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. La même adresse est le point de contact pour les autorités et les utilisateurs au sens des articles 11 et 12 du règlement (UE) 2022/2065 (règlement sur les services numériques). Vous pouvez écrire en italien ou en anglais.</p>

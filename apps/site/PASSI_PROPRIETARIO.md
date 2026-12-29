@@ -16,18 +16,17 @@ Il generatore pubblica solo le pagine pronte: nessun segno aperto e nessun colle
 | Informativa privacy (`/it/privacy/`) | ferma: manca solo la data (`DATA`); il testo è quello allineato al codice di oggi (21/12) | esce |
 | Cancellazione dell'account (`/it/cancellazione-account/`) | ferma: rimanda all'informativa | esce |
 | Avviso sull'intelligenza artificiale (`/it/avviso-ia/`) | ferma: rimanda all'informativa | esce |
-| Contatti e dati della società (`/it/contatti/`) | ferma: aspetta il sì del proprietario su una pagina con tutti i dati della società (il 27/11 aveva detto sì solo alla riga nel piè di pagina); contiene il punto di contatto DSA (testo della Normativa) con l'indirizzo dei contatti | esce dopo il suo sì; non obbligatoria (i dati obbligatori sono già nel piè di pagina) |
+| Contatti e dati della società (`/it/contatti/`) | pronta: sì del proprietario il 29/12; contiene il punto di contatto DSA (testo della Normativa) con l'indirizzo dei contatti | esce |
 | Fonti e licenze (`/it/fonti-e-licenze/`) | ferma: manca solo la sua data (`DATA_FONTI`); la voce OMS è chiusa il 21/12 | esce |
 | Cookie (`/it/cookie/`) | pronta: testo della Normativa (21/12) sui registri di Firebase Hosting | esce |
-| Dichiarazione di accessibilità (`/it/accessibilita/`) | pronta: dichiarazione volontaria (microimpresa), testo della Normativa (21/12), nessun riferimento di legge | esce; la Normativa chiede al proprietario se pubblicarla: se dice no, va fermata prima del deploy |
+| Dichiarazione di accessibilità (`/it/accessibilita/`) | pronta: dichiarazione volontaria (microimpresa), testo della Normativa (21/12), nessun riferimento di legge | esce: sì del proprietario il 29/12 |
 | Assistenza (`/it/supporto/`) | ferma: punti in attesa del codice (cancellazione automatica, ciò che resta disponibile) | resta ferma finché la Normativa non li chiude |
 | Termini (`/it/termini/`) | ferma: 40 punti aperti (prezzi, preavviso, recesso, punti ⚖ della Normativa) | resta ferma |
 
-I dati della società sono nel file `.local/site/owner.env` di questo computer, che non va mai su GitHub. Da confermare dal proprietario prima del via:
+I dati della società sono nel file `.local/site/owner.env` di questo computer, che non va mai su GitHub. Confermati dal proprietario il 29/12:
 
-- **indirizzo per le segnalazioni di sicurezza** (`QUOKKA_SITE_EMAIL_SICUREZZA`, nell'informativa): oggi c'è, provvisorio, l'indirizzo generale dei contatti;
-- **capitale sociale versato**: deve essere quello di oggi, come risulta dalla visura;
-- il **sì sulla pagina costruita con i dati veri** (lo si può dare già ora, su una prova con una data finta).
+- **indirizzo per le segnalazioni di sicurezza** (`QUOKKA_SITE_EMAIL_SICUREZZA`, nell'informativa): è lo stesso indirizzo generale dei contatti;
+- **capitale sociale versato**: quello nel file è ancora giusto.
 
 ## B. Il giorno del via (in quest'ordine)
 
@@ -47,7 +46,7 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
 
    (Su questo computer, se `uv run` si ferma per il certificato dell'antivirus, lo stesso comando con `.venv/Scripts/python` al posto di `uv run python`.)
 
-   Controllo: la cartella `apps/site/dist` deve contenere esattamente `index.html`, `404.html`, `it/index.html` e le pagine che nella tabella «escono» (oggi privacy, cancellazione-account, avviso-ia, fonti-e-licenze, cookie, accessibilita; contatti dopo il sì del proprietario), più `assets/` e `robots.txt`. Finché le traduzioni non sono approvate, solo `it/`: niente cartelle `en/`, `es/`, `de/`, `fr/`, `intl/`, e il build scrive «en: not published …» per ogni lingua. Se manca una di queste o ce n'è una in più, ci si ferma.
+   Controllo: la cartella `apps/site/dist` deve contenere esattamente `index.html`, `404.html`, `it/index.html` e le pagine che nella tabella «escono» (oggi privacy, cancellazione-account, avviso-ia, fonti-e-licenze, cookie, accessibilita, contatti), più `assets/` e `robots.txt`. Le stesse pagine escono in `en/`, `es/`, `de/`, `fr/`, con le cartelle `intl/`; se una lingua non è approvata il build scrive «en: not published …». Se manca una di queste o ce n'è una in più, ci si ferma.
 3. **Deploy:**
 
    ```bash
@@ -55,20 +54,20 @@ Prima di cominciare, un controllo: l'accesso a Firebase da questo computer è an
    npx firebase-tools deploy --only hosting --project vetapp-test2
    ```
 
-4. **Controllo delle pagine online** su `https://quokkapet.web.app`:
+4. **Controllo delle pagine online** su `https://vetapp-test2.web.app`:
    - `/` porta a `/it/`; le pagine si aprono, il logo c'è, la riga della società è in fondo;
    - nessuna risposta ha l'intestazione `Set-Cookie` (lo chiede la Normativa: la pagina Cookie dice che non ce ne sono);
    - **quando esce la prima lingua tradotta**: con il browser in inglese (o un'altra lingua pubblicata) `/` deve portare a `/en/`, con il browser in un'altra lingua a `/it/`. È la funzione «i18n» di Firebase (`firebase.json`) e in locale non si può provare;
    - le intestazioni di sicurezza ci sono (mai verificate finora: in locale Firebase non le mostra) e i collegamenti del menu portano solo a pagine pubblicate.
 5. **Dominio** (parte C, la fai tu su Firebase e Aruba): servono da 15 minuti a qualche ora, il lucchetto HTTPS a volte arriva entro 24 ore. Poi controlla di nuovo le pagine del punto 4 su `https://quokkapet.net`.
-6. **Solo dopo il punto 5**, la build dell'app con `--dart-define=SOURCES_PAGE_ONLINE=true`. La voce «Fonti e licenze» delle Impostazioni apre `https://quokkapet.net/it/fonti-e-licenze/` (il dominio, non `quokkapet.web.app`): se il dominio non risponde ancora, l'utente trova una pagina vuota. Quindi il giorno del via è «pochi minuti» per il sito, ma la build dell'app aspetta il dominio.
+6. **Solo dopo il punto 5**, la build dell'app con `--dart-define=SOURCES_PAGE_ONLINE=true`. La voce «Fonti e licenze» delle Impostazioni apre `https://quokkapet.net/it/fonti-e-licenze/` (il dominio, non `vetapp-test2.web.app`): se il dominio non risponde ancora, l'utente trova una pagina vuota. Quindi il giorno del via è «pochi minuti» per il sito, ma la build dell'app aspetta il dominio.
 7. **Regola di rilascio:** le note della chat con fonti CC BY o OGL vanno su `main` solo dopo che la pagina «Fonti e licenze» è online sul dominio. Ogni volta che le note cambiano, si aggiorna `QUOKKA_SITE_DATA_FONTI` e la pagina si ricostruisce e si ripubblica (punti 2-4) prima o insieme alle note.
 
 ## C. Collegare quokkapet.net (Firebase + Aruba)
 
 ### C1. Su Firebase
 1. Apri console.firebase.google.com, progetto **VetApp Test2**, voce **Hosting**.
-2. Nel sito **quokkapet** tocca **Aggiungi dominio personalizzato** e scrivi `quokkapet.net`.
+2. Nel sito **vetapp-test2** (quello a cui il dominio è stato aggiunto il 29/12/2026; il sito «quokkapet» resta vuoto) tocca **Aggiungi dominio personalizzato** e scrivi `quokkapet.net`.
 3. Firebase mostra dei record: di solito un `TXT` (prova che il dominio è tuo) e uno o due record `A` (indirizzi IP). **Copia i valori che mostra Firebase.**
 4. Ripeti con `www.quokkapet.net`, scegliendo di **reindirizzarlo** a `quokkapet.net`.
 

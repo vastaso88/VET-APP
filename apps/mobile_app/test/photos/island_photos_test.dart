@@ -94,7 +94,42 @@ PetProfile _pet(String id, String name, String species, String breed, Color colo
       identityColor: colour,
     );
 
-final _luna = _pet('luna', 'Luna', 'Gatto', 'Europeo', AppIdentityColors.coral);
+/// What a person would have written themselves, in the language of the photo: these
+/// pictures are also the ones of the public site (apps/site/assets/app).
+const _written = {
+  'en': {
+    'Europeo': 'European Shorthair',
+    'Antiparassitario': 'Flea and tick treatment',
+    'Passeggiata al parco': 'Walk in the park',
+    'Pesata': 'Weigh-in',
+    'Sciroppo': 'Syrup',
+  },
+  'es': {
+    'Europeo': 'Europeo común',
+    'Antiparassitario': 'Antiparasitario',
+    'Passeggiata al parco': 'Paseo por el parque',
+    'Pesata': 'Control de peso',
+    'Sciroppo': 'Jarabe',
+  },
+  'de': {
+    'Europeo': 'Europäisch Kurzhaar',
+    'Antiparassitario': 'Parasitenschutz',
+    'Passeggiata al parco': 'Spaziergang im Park',
+    'Pesata': 'Wiegen',
+    'Sciroppo': 'Sirup',
+  },
+  'fr': {
+    'Europeo': 'Européen',
+    'Antiparassitario': 'Antiparasitaire',
+    'Passeggiata al parco': 'Promenade au parc',
+    'Pesata': 'Pesée',
+    'Sciroppo': 'Sirop',
+  },
+};
+
+String _said(String italian) => _written[_lang]?[italian] ?? italian;
+
+final _luna = _pet('luna', 'Luna', 'Gatto', _said('Europeo'), AppIdentityColors.coral);
 final _dante = _pet('dante', 'Dante', 'Cane', 'Barboncino', AppIdentityColors.teal);
 final _kiwi = _pet('kiwi', 'Kiwi', 'Uccello', 'Pappagallo cenerino', AppIdentityColors.green);
 
@@ -104,7 +139,7 @@ ReminderEntry _reminder(String id, String title, PetProfile pet, DateTime due,
       id: id,
       petName: pet.name,
       petId: pet.id,
-      title: title,
+      title: _said(title),
       kind: every != null
           ? EventKind.recurring
           : days != null
