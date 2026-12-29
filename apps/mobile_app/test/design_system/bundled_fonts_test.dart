@@ -87,6 +87,10 @@ void main() {
       expect(declared.keys, contains(family));
       final weight = style.fontWeight!.value;
       expect(declared[family]!.keys, contains(weight), reason: '$family $weight');
+      for (final fallback in style.fontFamilyFallback ?? const <String>[]) {
+        expect(declared.keys, contains(fallback));
+        expect(declared[fallback]!.keys, contains(weight), reason: '$fallback $weight');
+      }
     }
     for (final faces in declared.values) {
       for (final asset in faces.values) {
@@ -98,6 +102,13 @@ void main() {
     }
     // The weights the screens ask for (copyWith(fontWeight: ...)) have their own face.
     expect(declared['Figtree']!.keys, containsAll([400, 500, 600, 700, 800]));
+  });
+
+  test('serif headings have a bundled symbol fallback for route arrows', () {
+    for (final style in [AppTextStyles.display, AppTextStyles.heading, AppTextStyles.title]) {
+      expect(style.fontFamily, AppTextStyles.serif);
+      expect(style.fontFamilyFallback, [AppTextStyles.sans]);
+    }
   });
 
   test('the fonts licences are on the licences page', () async {

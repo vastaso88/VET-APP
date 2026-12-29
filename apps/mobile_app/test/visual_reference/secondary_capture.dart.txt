@@ -1627,6 +1627,10 @@ void main(){
         expect(result,findsOneWidget);
         expect(tester.widget<PageHeader>(find.byType(PageHeader)).title,'Italia → Francia'); // roberto-only
         expect(tester.widget<PageHeader>(find.byType(PageHeader)).subtitle,appL10n.aroundWorldTitle); // roberto-only
+        final figure=tester.widget<SpeciesFigure>(find.byKey(ValueKey('travel-result-pet-${milo.id}'))); // roberto-only
+        expect(figure.species,milo.species); // roberto-only
+        expect(figure.breed,milo.breed); // roberto-only
+        expect(figure.portraitTone,AppIdentityColors.shown(milo.identityColor)); // roberto-only
       }
       if (id == 'dogmonitor' || id == 'fav') {
         final stateFinder=find.byKey(ValueKey(id=='dogmonitor'?'activity-chart':'favorite-${walk.id}'));

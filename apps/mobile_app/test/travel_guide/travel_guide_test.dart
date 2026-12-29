@@ -6,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/design_system/canvas/canvas_artwork.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_result_view.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_countries.dart';
@@ -285,6 +290,47 @@ void main() {
   });
 
   group('screen', () {
+    for (final dark in [false, true]) {
+      testWidgets('result uses actual pet identity at 320px 2x dark=$dark', (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        AppColors.use(dark ? AppPalette.dark : AppPalette.light);
+        addTearDown(() {
+          AppColors.use(AppPalette.light);
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+        const pet = PetProfile(
+          id: 'travel-qa-cat', name: 'Nina', species: 'Gatto', breed: '',
+          birthDateLabel: '', sex: '', weightLabel: '', medicalNote: '',
+          healthBadge: '', nextVisitLabel: '', avatarEmoji: 'N',
+          accentColor: Colors.white, identityColor: Colors.blue,
+        );
+        await tester.pumpWidget(_app(const Scaffold(
+          body: SingleChildScrollView(
+            child: TravelResultView(sections: [
+              TravelResultSection(title: 'Nina: da Italia a Francia',
+                answer: NoTravelCardAnswer(), pet: pet),
+              TravelResultSection(title: 'Cane: da Italia a Francia',
+                answer: NoTravelCardAnswer()),
+            ]),
+          ),
+        )));
+        await tester.pumpAndSettle();
+        final figure = tester.widget<SpeciesFigure>(find.byKey(
+          const ValueKey('travel-result-pet-travel-qa-cat'),
+        ));
+        expect(figure.species, pet.species);
+        expect(figure.portraitTone, AppIdentityColors.shown(pet.identityColor));
+        expect(figure.size, 48);
+        expect(find.byType(SpeciesFigure), findsOneWidget);
+        expect(find.byType(CanvasArtwork), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('it asks for the three choices before showing anything', (tester) async {
       _tall(tester);
       await tester.pumpWidget(_app(TravelGuidePage(repository: _FakeRepository([]))));

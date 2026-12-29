@@ -66,3 +66,9 @@ Next: explicit localized timeline title and retained actual pet context, native 
 
 
 Next: real contextual travel result title with matching request generation; no stale guidance if trip changes, no change to disclosures, repository or data.
+
+
+**#991 checkpoint:** `e7187d9f`, run `52473596757`, visual `162330881246` and Flutter `162330881205` GREEN, 3054 passed / 8 skipped, 112 navigation/a11y, 111 Roberto each theme, 106 Francesco, all required gates green, Firebase skipped. Atlas `18123384633`, HTML ZIP `18124502496`: 117 distinct native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Verified exact hashes and 346 embedded images, all 8 switch states, zero external requests. HTML Library `libfile_0352dc87a8b481919319b950518f929c`, per-screen QA Library `libfile_c7c07b58c8948191ae7257213d3e9e99`. 115/117 identical in each theme; travelinfo real route title and preserved disclosures, but the new arrow renders a missing glyph in Fraunces; fontTools confirmed U+2192 only in bundled Figtree SemiBold. Splash indicator frame only. Highest 14 differing screens re-reviewed, all 117 remain OPEN.
+
+Next: explicit bundled Figtree fallback for serif symbols and real selected pet portrait/species on travel result cards with narrow light/dark tests; no new animal state or altered travel guidance.
+

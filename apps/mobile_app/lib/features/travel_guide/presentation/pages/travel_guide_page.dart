@@ -39,10 +39,11 @@ class TravelGuidePage extends StatefulWidget {
 
 /// One traveller of the answer: a pet of the owner, or a species.
 class _Traveller {
-  const _Traveller(this.label, this.species);
+  const _Traveller(this.label, this.species, {this.pet});
 
   final String label;
   final TravelSpecies? species;
+  final PetProfile? pet;
 }
 
 class _TravelGuidePageState extends State<TravelGuidePage> {
@@ -119,7 +120,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final to = _to;
     final travellers = <_Traveller>[
       for (final pet in _pets)
-        if (_petIds.contains(pet.id)) _Traveller(pet.name, travelSpeciesOfPet(pet)),
+        if (_petIds.contains(pet.id)) _Traveller(pet.name, travelSpeciesOfPet(pet), pet: pet),
       for (final species in _species) _Traveller(_speciesLabel(species), species),
     ];
     if (from == null || to == null || travellers.isEmpty) {
@@ -151,6 +152,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
           for (final traveller in travellers)
             TravelResultSection(
               title: l10n.aroundWorldResultHeader(traveller.label, from.name, to.name),
+              pet: traveller.pet,
               answer: resolveTravel(
                 cards: cards,
                 fromCode: from.code,

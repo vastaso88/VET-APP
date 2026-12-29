@@ -8,15 +8,20 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../pets/domain/pet_models.dart';
+import '../../../pets/domain/pet_value_labels.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_resolver.dart';
 
 /// The answer for one traveller: its heading and what was found.
 class TravelResultSection {
-  const TravelResultSection({required this.title, required this.answer});
+  const TravelResultSection({required this.title, required this.answer, this.pet});
 
   final String title;
   final TravelAnswer answer;
+  // The actual selected profile, not a second portrait or species selection.
+  final PetProfile? pet;
 }
 
 /// The blocks that carry steps with timings or serious consequences: they get
@@ -42,9 +47,30 @@ class TravelResultView extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.large)),
             child: Row(children: [
-              Expanded(child: Semantics(header: true, child: Text(section.title, style: AppTextStyles.title))),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(header: true, child: Text(section.title, style: AppTextStyles.title)),
+                    if (section.pet case final pet?)
+                      Text(localizedSpeciesLabel(pet.species), style: AppTextStyles.caption),
+                  ],
+                ),
+              ),
               const SizedBox(width: AppSpacing.sm),
-              const CanvasArtwork(CanvasArt.plane, size: 56),
+              ExcludeSemantics(
+                child: section.pet != null
+                    ? SpeciesFigure(
+                        key: ValueKey('travel-result-pet-${section.pet!.id}'),
+                        species: section.pet!.species,
+                        breed: section.pet!.breed,
+                        portraitTone: AppIdentityColors.shown(section.pet!.identityColor),
+                        size: MediaQuery.sizeOf(context).width >= 360 &&
+                            MediaQuery.textScalerOf(context).scale(14) <= 19 ? 64 : 48,
+                        showBackground: false,
+                      )
+                    : const CanvasArtwork(CanvasArt.plane, size: 56),
+              ),
             ]),
           ),
           const SizedBox(height: AppSpacing.sm),
