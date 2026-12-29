@@ -32,6 +32,8 @@ class LocalActivityDetailPage extends StatelessWidget {
     final shortServiceDescription = !isEvent && activity.description != null && activity.description!.trim().isNotEmpty && activity.description!.length <= 100;
     final validLocation = activity.location.latitude.isFinite && activity.location.longitude.isFinite &&
       activity.location.latitude.abs() <= 85 && activity.location.longitude.abs() <= 180;
+    final compactService = !isEvent && MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: PageHeader(title: localActivityKindLabel(activity.kind)),
@@ -102,12 +104,12 @@ class LocalActivityDetailPage extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.large),
                 child: SizedBox(
-                  height: 244,
+                  height: compactService ? 210 : 244,
                   child: PublicVenueMap(coordinates: activity.location, label: activity.title, mapKey: const ValueKey('service-location-map')),
                 ),
               ),
             ],
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: compactService ? AppSpacing.sm : AppSpacing.lg),
             if (activity.category != null || distanceMeters != null) Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
@@ -122,14 +124,15 @@ class LocalActivityDetailPage extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
+            SizedBox(height: compactService ? AppSpacing.md : AppSpacing.xl),
             if (isEvent && timeLabel != null) ...[
               _DetailLine(icon: Icons.schedule_rounded,
                 label: timeLabel),
               const SizedBox(height: AppSpacing.sm),
             ],
             if (activity.addressLabel != null)
-              _DetailLine(icon: Icons.place_outlined, label: activity.addressLabel!),
+              _DetailLine(key: const ValueKey('local-activity-address'), icon: Icons.place_outlined,
+                heading: context.l10n.settingsSectionLocation, label: activity.addressLabel!),
             if (activity.description != null && !shortServiceDescription) ...[
               const SizedBox(height: AppSpacing.xl),
               AppCard(canvasStyle: CanvasCardStyle.paper,
@@ -144,9 +147,10 @@ class LocalActivityDetailPage extends StatelessWidget {
 
 /// Rows remain vertically expandable for longer localized addresses and text scaling.
 class _DetailLine extends StatelessWidget {
-  const _DetailLine({required this.icon, required this.label});
+  const _DetailLine({super.key, required this.icon, required this.label, this.heading});
   final IconData icon;
   final String label;
+  final String? heading;
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -159,7 +163,13 @@ class _DetailLine extends StatelessWidget {
         child: Icon(icon, color: AppColors.primary),
       )),
       const SizedBox(width: AppSpacing.md),
-      Expanded(child: Text(label, style: AppTextStyles.body)),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (heading != null) ...[
+          Text(heading!, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        Text(label, style: heading == null ? AppTextStyles.body : AppTextStyles.bodySmall),
+      ])),
     ]),
   );
 }

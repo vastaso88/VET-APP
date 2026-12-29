@@ -1405,7 +1405,10 @@ void main(){
         final map=tester.widget<FlutterMap>(find.byKey(const ValueKey('service-location-map'))); // roberto-only
         expect(map.options.initialCenter.latitude,monza.latitude); // roberto-only
         expect(map.options.initialCenter.longitude,monza.longitude); // roberto-only
-        expect(tester.getSize(find.byKey(const ValueKey('service-location-map'))).height,244); // roberto-only
+        expect(tester.getSize(find.byKey(const ValueKey('service-location-map'))).height,210); // roberto-only
+        final addressRow=find.byKey(const ValueKey('local-activity-address')); // roberto-only
+        expect(find.descendant(of:addressRow,matching:find.text(appL10n.settingsSectionLocation)),findsOneWidget); // roberto-only
+        expect(find.descendant(of:addressRow,matching:find.text('Ingresso del parco')).hitTestable(),findsOneWidget); // roberto-only
         expect(find.textContaining('OpenStreetMap contributors'),findsOneWidget); // roberto-only
       } // roberto-only
       if (id == 'document') {
@@ -1466,6 +1469,17 @@ void main(){
       if(id=='walks') { // roberto-only
         expect(tester.widget<Text>(find.byKey(const ValueKey('walk-week-count'))).data, '3'); // roberto-only
         expect(find.byKey(const ValueKey('walks-compact-actions')),findsOneWidget); // roberto-only
+        final summary=find.byKey(const ValueKey('walk-week-flat-summary')); // roberto-only
+        expect(summary,findsOneWidget); // roberto-only
+        expect(find.descendant(of:summary,matching:find.text(walkDistanceLabel(6400))),findsOneWidget); // roberto-only
+        expect(find.descendant(of:summary,matching:find.text(walkDurationLabel(5880))),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('walks-badges-action')).hitTestable(),findsOneWidget); // roberto-only
+      } // roberto-only
+      if(id=='badge') { // roberto-only
+        expect(tester.getSize(find.byKey(const ValueKey('badge-earned-art'))),const Size(112,112)); // roberto-only
+        expect(find.text(appL10n.walksBadgeNameFirstWalk),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('badge-review-walk')).hitTestable(),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('badge-all-achievements')).hitTestable(),findsOneWidget); // roberto-only
       } // roberto-only
       if(id=='legal') {
         expect(find.byType(LegalTextPage),findsOneWidget);
@@ -1489,6 +1503,8 @@ void main(){
         expect(disclosure,findsOneWidget); // roberto-only
         expect(send,findsOneWidget); // roberto-only
         expect(tester.getRect(disclosure).bottom,lessThan(tester.getRect(send).top)); // roberto-only
+        expect(tester.getRect(send).bottom,lessThanOrEqualTo(tester.getRect(find.byType(ReportMissingPlacePage)).bottom)); // roberto-only
+        expect(tester.getSize(find.byKey(const ValueKey('report-map'))).height,greaterThanOrEqualTo(160)); // roberto-only
         expect(tester.widget<FilledButton>(send).onPressed,isNull); // roberto-only
       } // roberto-only
       if(id=='service') expect(tester.widget<Text>(find.text('Passeggiata di gruppo')).style?.fontFamily,AppTextStyles.sans); // roberto-only
@@ -1859,6 +1875,7 @@ void main(){
         expect(tester.takeException(), isNull); // roberto-only
         if(id=='walks') { // roberto-only
           expect(find.byKey(const ValueKey('walks-compact-actions')),findsNothing); // roberto-only
+          expect(find.byKey(const ValueKey('walk-week-flat-summary')),findsNothing); // roberto-only
           expect(find.byKey(const ValueKey('walks-start-action')),findsOneWidget); // roberto-only
           expect(find.byKey(const ValueKey('walks-badges-action')),findsOneWidget); // roberto-only
         } // roberto-only
@@ -2002,6 +2019,7 @@ void main(){
           final map=find.byKey(const ValueKey('service-location-map')); // roberto-only
           await tester.scrollUntilVisible(map.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           expect(map.hitTestable(),findsOneWidget); // roberto-only
+          expect(tester.getSize(map).height,244); // roberto-only
           final address=find.text('Ingresso del parco'); // roberto-only
           await tester.scrollUntilVisible(address.hitTestable(),150,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           expect(address.hitTestable(),findsOneWidget); // roberto-only

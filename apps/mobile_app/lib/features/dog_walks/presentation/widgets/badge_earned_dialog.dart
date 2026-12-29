@@ -56,6 +56,8 @@ class _BadgeEarnedDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = reviewWalk;
+    final compact = MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Dialog.fullscreen(
       backgroundColor: AppColors.background,
       child: SafeArea(
@@ -70,7 +72,7 @@ class _BadgeEarnedDialog extends StatelessWidget {
                 icon: Icons.arrow_back_rounded,
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: compact ? AppSpacing.xs : AppSpacing.md),
             Center(child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
               duration: MediaQuery.disableAnimationsOf(context)
@@ -79,13 +81,14 @@ class _BadgeEarnedDialog extends StatelessWidget {
               builder: (context, value, child) =>
                   Transform.scale(scale: value, child: child),
               child: Container(
-                width: 128,
-                height: 128,
+                width: compact ? 116 : 128,
+                height: compact ? 116 : 128,
                 alignment: Alignment.center,
-                child: const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 124)),
+                child: ExcludeSemantics(child: CanvasArtwork(CanvasArt.award,
+                  key: const ValueKey('badge-earned-art'), size: compact ? 112 : 124)),
               ),
             )),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: compact ? AppSpacing.xs : AppSpacing.md),
             Semantics(header: true, child: Text(
               context.l10n.walksBadgeEarnedTitle(badgeIds.length),
               style: AppTextStyles.bodySmall,
@@ -97,7 +100,7 @@ class _BadgeEarnedDialog extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: _AchievementText(badgeId: badgeId),
               ),
-            const SizedBox(height: AppSpacing.lg),
+            SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
             if (completed != null && completed.status == WalkStatus.completed &&
                 petName != null && walksForPet.any((walk) => walk.id == completed.id &&
                   walk.petId == completed.petId && walk.status == WalkStatus.completed)) ...[

@@ -181,7 +181,7 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadii.xl),
           child: AspectRatio(
-            aspectRatio: compact ? 1.7 : 1.5,
+            aspectRatio: compact ? 2.0 : 1.5,
             child: CenterPinMapPicker(
               key: const ValueKey('report-map'),
               initialPosition: widget.initialPosition,

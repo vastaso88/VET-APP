@@ -1447,16 +1447,16 @@ class _WalkWeekCard extends StatelessWidget {
       (walkDurationLabel(week.durationSeconds), context.l10n.walksStatDuration),
       (week.walkCount.toString(), context.l10n.petsDetailTabWalks),
     ];
-    return AppCard(
-      canvasStyle: CanvasCardStyle.mint,
-      child: Column(
+    final compactSummary = MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
+    final content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(header: true, child: Text(
             context.l10n.monitoringActivityWeekOf(formatAppDate(week.weekStart, 'd MMM')),
             style: AppTextStyles.title,
           )),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: compactSummary ? AppSpacing.xs : AppSpacing.sm),
           LayoutBuilder(builder: (context, constraints) {
             final compact = constraints.maxWidth < 300 ||
                 MediaQuery.textScalerOf(context).scale(14) > 20;
@@ -1478,8 +1478,13 @@ class _WalkWeekCard extends StatelessWidget {
             );
           }),
         ],
-      ),
-    );
+      );
+    // The standard weekly summary shares the unframed metric hierarchy of
+    // the completed walk. Keep the roomy card and wrapped metrics at large text.
+    return compactSummary
+        ? Padding(key: const ValueKey('walk-week-flat-summary'),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs), child: content)
+        : AppCard(canvasStyle: CanvasCardStyle.mint, child: content);
   }
 }
 
