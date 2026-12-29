@@ -244,7 +244,7 @@ PAGES = [
 <p>Prima di eliminare puoi scaricare una copia dei tuoi dati da <strong>Impostazioni → Account → Scarica i miei dati</strong>.</p>
 
 <h2 id="ripensamento">Se cambi idea</h2>
-<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app, sotto «Accedi», e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>. Se annulli l'eliminazione, i consensi facoltativi (come quello alle comunicazioni commerciali e quello alla lettura della cartella clinica da parte della chat) tornano a «non dato»: li ridai da Impostazioni, se vuoi.</p>
+<p>Per 30 giorni dalla richiesta puoi annullare l'eliminazione: apri l'app e accedi con la stessa e-mail. Se non ricordi la password, tocca <strong>Recupera account</strong> nella prima schermata dell'app e reimpostala con il link che ti mandiamo per e-mail. Poi tocca <strong>Annulla l'eliminazione</strong>. Se invece vuoi chiudere subito, tocca <strong>Elimina subito</strong>. Se annulli l'eliminazione, i consensi facoltativi (come quello alle comunicazioni commerciali e quello alla lettura della cartella clinica da parte della chat) tornano a «non dato»: li ridai da Impostazioni, se vuoi.</p>
 
 <h2 id="tempi">Quando cancelliamo i dati</h2>
 <ul>
@@ -287,6 +287,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 <li>I messaggi che ci scrivi e le nostre risposte scritte a mano (assistenza, richieste sui tuoi dati): 12 mesi dopo l'ultimo messaggio; quelli che chiedono la cancellazione dell'account, 30 giorni dopo la conferma.</li>
 <li>Le segnalazioni e i voti che hai dato sui luoghi della mappa si cancellano con l'account. Le correzioni che il team ha già fatto ai luoghi in base a essi possono restare, senza alcun riferimento a te.</li>
 <li>I testi che la chat ha già inviato al fornitore di intelligenza artificiale per scriverti le risposte: di norma il fornitore li cancella entro 30 giorni dall'invio; più a lungo solo in casi eccezionali, descritti nell'informativa.</li>
+<li>I file dei referti e delle chat di un animale che hai eliminato <strong>prima</strong> di eliminare l'account: una copia può restare nel nostro archivio. Scrivici e la cancelliamo.</li>
 <li>Eventuali copie di sicurezza si cancellano entro 30 giorni dalla cancellazione definitiva.</li>
 </ul>
 <p>Il dettaglio è nell'<a href="/it/privacy/">informativa sulla privacy</a>, sezione «Per quanto tempo conserviamo i dati».</p>""",
@@ -314,7 +315,7 @@ Cancelliamo l'account e ti confermiamo per e-mail, al massimo entro un mese. Per
 </ul>
 
 <h2 id="puo-sbagliare">Può sbagliare</h2>
-<p>Le risposte possono essere incomplete o sbagliate. Usale come informazione generale e controlla ogni cosa importante con il tuo veterinario. Se una risposta su un tema di salute non ti convince, tocca «Non mi ha aiutato» e scrivi cosa non ti è stato utile: la risposta successiva viene preparata con più attenzione. Per segnalarci un errore scrivici da Impostazioni → Assistenza → Contattaci.</p>
+<p>Le risposte possono essere incomplete o sbagliate. Usale come informazione generale e controlla ogni cosa importante con il tuo veterinario. Se una risposta su un tema di salute non ti convince, tocca «Non mi ha aiutato» e scrivi cosa non ti è stato utile: la risposta successiva viene preparata con più attenzione, entro i limiti del tuo piano. Per segnalarci un errore scrivici da Impostazioni → Assistenza → Contattaci.</p>
 
 <h2 id="emergenze">Se il tuo animale sta male</h2>
 <div class="callout">

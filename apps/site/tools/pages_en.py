@@ -21,7 +21,7 @@ _MAIL = f"[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})"
 # «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
 # contatti approved (the legal pages wait for Normativa).
 REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
-LEGAL_RELEASED: dict[str, str] = {"privacy": "cae3890bfc8b"}
+LEGAL_RELEASED: dict[str, str] = {"privacy": "5b9924bf25e9"}
 
 UI = {
     "skip": "Skip to content",
@@ -235,7 +235,7 @@ PAGES = [
         "description": "Quokka's website uses no cookies, analytics or advertising tools.",
         "draft": True,
         "body": """<h1>Cookies and tracking tools</h1>
-<p class="lead">This site uses no cookies, neither technical nor profiling ones, and no analytics, advertising or social network buttons. That is why it does not ask for your consent.</p>
+<p class="lead">This site uses no cookies, neither technical nor profiling ones, and no analytics tools, advertising or social network buttons. That is why it does not ask for your consent.</p>
 <ul>
 <li>Pages, typefaces and images come only from this site: your browser contacts no other site while you read it.</li>
 <li>The site runs no programs (JavaScript) and stores nothing in your browser.</li>
