@@ -72,3 +72,9 @@ Next: real contextual travel result title with matching request generation; no s
 
 Next: explicit bundled Figtree fallback for serif symbols and real selected pet portrait/species on travel result cards with narrow light/dark tests; no new animal state or altered travel guidance.
 
+
+
+**#992 checkpoint:** `695f7831`, run `52475339746`, visual `162336606006` and Flutter `162336606272` GREEN, 3057 passed / 8 skipped, 112 navigation/a11y, 111 Roberto each theme, 106 Francesco, all required gates green, Firebase skipped. Atlas `18124384139`, HTML ZIP `18125722561`: 117 distinct native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Verified exact hashes and 346 embedded images, all 8 switch states, zero external requests. HTML Library `libfile_523336ba5eb081918145c1a0bb213d9a`, per-screen QA Library `libfile_a484940f44a08191816eaba1a09a70a4`. Actual arrow now rendered in both themes and selected Milo's real portrait/species shown; 115/117 light, 116/117 dark and 112/112 Francesco byte-identical. Other change spinner frame only. All 117 remain OPEN.
+
+Next: event artwork from real published category (cat/dog show and group walk), secondary CTA tonal, genuine pet name/date in latest badge card; no invented events, awards or backend changes. Native tests and captures required.
+

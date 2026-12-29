@@ -9,6 +9,7 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/date/calendar_days.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../settings/data/unit_settings_store.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../territory/domain/territory.dart';
 import '../../data/events_repository.dart';
@@ -302,6 +303,7 @@ class _EventsPageState extends State<EventsPage> {
                   if (visible.isNotEmpty) ...[
                     FilledButton.tonalIcon(
                       key: const ValueKey('events-suggest-inline'),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text),
                       onPressed: _openSuggest,
                       icon: const Icon(Icons.add_circle_outline_rounded),
                       label: Text(context.l10n.eventsSuggestAction),
@@ -471,7 +473,7 @@ class _EventCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
         onTap: url == null ? null : () => launcher(url),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 30, color: AppColors.primary)),
+          _EventTypeArtwork(event: event),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(event.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,
@@ -555,7 +557,7 @@ class _EventCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!featured) ...[
-                ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 30, color: AppColors.primary)),
+                _EventTypeArtwork(event: event),
                 const SizedBox(width: AppSpacing.sm),
               ],
               Expanded(
@@ -645,6 +647,22 @@ class _EventCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Use published category, never infer an event type from its title.
+class _EventTypeArtwork extends StatelessWidget {
+  const _EventTypeArtwork({required this.event});
+  final EventEntry event;
+  @override
+  Widget build(BuildContext context) {
+    final key = ValueKey('event-type-art-${event.id}');
+    return ExcludeSemantics(child: switch (event.eventType) {
+      'group_walk' => CanvasArtwork(CanvasArt.walk, key: key, size: 36),
+      'cat_show' => SpeciesFigure(key: key, species: 'Gatto', size: 36, showBackground: false),
+      'dog_show' => SpeciesFigure(key: key, species: 'Cane', size: 36, showBackground: false),
+      _ => Icon(_eventIcon(event.eventType), key: key, size: 30, color: AppColors.primary),
+    });
   }
 }
 

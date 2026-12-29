@@ -73,7 +73,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Builder(builder: (context) => Scaffold(
         body: TextButton(
-          onPressed: () => unawaited(showBadgeGalleryDialog(context, petId:'nina', walksForPet:walks)),
+          onPressed: () => unawaited(showBadgeGalleryDialog(context, petId:'nina', petName:'Nina', walksForPet:walks)),
           child: const Text('gallery'),
         ),
       )),
@@ -83,7 +83,7 @@ void main() {
     final hero = find.byType(AppCard);
     expect(hero, findsOneWidget);
     expect(find.descendant(of:hero, matching:find.text(appL10n.walksBadgeNameKm('1'))), findsOneWidget);
-    expect(find.descendant(of:hero, matching:find.text(walkDateLabel(second))), findsOneWidget);
+    expect(find.descendant(of:hero, matching:find.text('Nina · ${walkDateLabel(second)}')), findsOneWidget);
     expect(find.descendant(of:hero, matching:find.text(appL10n.walksBadgeNameKm('50'))), findsNothing);
     final firstTile = find.byKey(const ValueKey('walk-achievement-first_walk_pet_'));
     final kmTile = find.byKey(const ValueKey('walk-achievement-distance_1km_pet_'));

@@ -105,6 +105,7 @@ _BadgeCatalogEntry _walkCountEntry(int count, IconData icon) => _BadgeCatalogEnt
 Future<void> showBadgeGalleryDialog(
   BuildContext context, {
   required String petId,
+  String? petName,
   required List<WalkSession> walksForPet,
 }) {
   final completed = walksForPet.where((walk) => walk.petId == petId && walk.status == WalkStatus.completed).toList()
@@ -147,6 +148,7 @@ Future<void> showBadgeGalleryDialog(
                             entries: _walkBadgeCatalog.where((entry) =>
                                 recent.$1.contains('${entry.idPrefix}$petId')).toList(),
                             date: recent.$2,
+                            petName: petName,
                             onOpen: () => _showBadgeDetails(context,
                               _walkBadgeCatalog.where((entry) => recent.$1.contains('${entry.idPrefix}$petId')).toList(),
                               unlockDates, petId),
@@ -235,10 +237,11 @@ Future<void> _showBadgeDetails(BuildContext context, List<_BadgeCatalogEntry> en
 );
 
 class _LatestBadgeCard extends StatelessWidget {
-  const _LatestBadgeCard({required this.entries, required this.date, required this.onOpen});
+  const _LatestBadgeCard({required this.entries, required this.date, required this.petName, required this.onOpen});
 
   final List<_BadgeCatalogEntry> entries;
   final DateTime date;
+  final String? petName;
   final VoidCallback onOpen;
 
   @override
@@ -269,7 +272,11 @@ class _LatestBadgeCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(walkDateLabel(date), style: AppTextStyles.bodySmall),
+                Text(
+                  [if (petName?.trim().isNotEmpty ?? false) petName!.trim(), walkDateLabel(date)].join(' · '),
+                  key: const ValueKey('walk-achievement-latest-context'),
+                  style: AppTextStyles.bodySmall,
+                ),
                 TextButton.icon(key: const ValueKey('walk-achievement-latest-open'),
                   onPressed: onOpen, iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.arrow_forward_rounded, size: 18),

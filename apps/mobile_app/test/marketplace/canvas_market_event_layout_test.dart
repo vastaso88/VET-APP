@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
+import 'package:vet_app_mobile/design_system/canvas/canvas_artwork.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
@@ -113,6 +114,15 @@ void main() {
       await tester.scrollUntilVisible(secondHeading, 160,
         scrollable: find.byType(Scrollable).first);
       expect(secondHeading, findsOneWidget);
+      final walkArt = find.byKey(const ValueKey('event-type-art-jan'));
+      await tester.scrollUntilVisible(walkArt, 120, scrollable: find.byType(Scrollable).first);
+      expect(tester.widget<CanvasArtwork>(walkArt).art, CanvasArt.walk);
+      final suggest = find.byKey(const ValueKey('events-suggest-inline'));
+      await tester.scrollUntilVisible(suggest, 120, scrollable: find.byType(Scrollable).first);
+      expect(suggest.hitTestable(), findsOneWidget);
+      final style = tester.widget<FilledButton>(suggest).style!;
+      expect(style.backgroundColor!.resolve({}), AppColors.secondarySoft);
+      expect(style.foregroundColor!.resolve({}), AppColors.text);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

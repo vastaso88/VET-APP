@@ -1211,7 +1211,7 @@ class _WalksTabState extends State<_WalksTab> {
     await _history.settled;
     if (!mounted) return;
     await showBadgeGalleryDialog(context,
-        petId: widget.pet.id, walksForPet: _history.walks ?? const <WalkSession>[]);
+        petId: widget.pet.id, petName: widget.pet.name, walksForPet: _history.walks ?? const <WalkSession>[]);
   }
 
   @override

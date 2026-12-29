@@ -1222,7 +1222,9 @@ void main(){
         unawaited(showBadgeEarnedDialog(tester.element(find.byType(PetDetailPage)),['first_walk_pet_${nina.id}'])); // francesco-only
       }
       if (id == 'badges') {
-        unawaited(showBadgeGalleryDialog(tester.element(find.byType(PetDetailPage)),petId:nina.id,walksForPet:[walk]));
+        unawaited(showBadgeGalleryDialog(tester.element(find.byType(PetDetailPage)),petId:nina.id,
+          petName:nina.name, // roberto-only
+          walksForPet:[walk]));
       }
       if (id == 'place') {
         await _tap(tester,find.text(park.name)); // roberto-only
@@ -1256,6 +1258,8 @@ void main(){
         if(id=='badges') { // roberto-only
           final more=find.byKey(const ValueKey('walk-achievement-latest-more')); // roberto-only
           expect(tester.widget<Text>(more).data,'+2'); // roberto-only
+          final latestContext=find.byKey(const ValueKey('walk-achievement-latest-context')); // roberto-only
+          expect(tester.widget<Text>(latestContext).data,startsWith('${nina.name} · ')); // roberto-only
         } // roberto-only
       }
       if (id == 'live' || id == 'control') {
@@ -1538,6 +1542,9 @@ void main(){
         expect(tester.getRect(venue).right,lessThanOrEqualTo(tester.getRect(art).left)); // roberto-only
         expect(tester.getRect(venue).top,greaterThan(tester.getRect(find.text('Una giornata al parco')).bottom)); // roberto-only
         expect(find.byKey(const ValueKey('event-details-e1')).hitTestable(),findsOneWidget); // roberto-only
+        expect(tester.widget<SpeciesFigure>(find.byKey(const ValueKey('event-type-art-e2'))).species,'Gatto'); // roberto-only
+        expect(tester.widget<CanvasArtwork>(find.byKey(const ValueKey('event-type-art-e3'))).art,CanvasArt.walk); // roberto-only
+        expect(tester.widget<Icon>(find.byKey(const ValueKey('event-type-art-e4'))).icon,Icons.event_available_rounded); // roberto-only
       } // roberto-only
       if(id=='report') { // roberto-only
         final disclosure=find.byKey(const ValueKey('report-disclosure')); // roberto-only
