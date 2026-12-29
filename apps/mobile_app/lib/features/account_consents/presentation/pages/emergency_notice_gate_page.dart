@@ -72,7 +72,9 @@ class _EmergencyNoticeGatePageState extends State<EmergencyNoticeGatePage> {
             ],
             Semantics(
               header: true,
-              child: Text(l10n.firstChatTitle, style: AppTextStyles.title,
+              child: Text(l10n.firstChatTitle,
+                key: const ValueKey('first-chat-title'),
+                style: showArt ? AppTextStyles.heading : AppTextStyles.title,
                 textAlign: showArt ? TextAlign.center : TextAlign.start),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -83,7 +85,9 @@ class _EmergencyNoticeGatePageState extends State<EmergencyNoticeGatePage> {
                 color: AppColors.secondarySoft,
                 borderRadius: BorderRadius.circular(AppRadii.medium),
               ),
-              child: Text(_body(l10n), style: AppTextStyles.body),
+              child: Text(_body(l10n),
+                key: const ValueKey('first-chat-disclosure'),
+                style: AppTextStyles.body),
             ),
             Align(
               alignment: Alignment.centerLeft,

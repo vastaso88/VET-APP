@@ -1376,6 +1376,16 @@ void main(){
         expect(tester.getRect(title).top,greaterThanOrEqualTo(tester.getRect(metadata).bottom)); // roberto-only
         expect(tester.getRect(host).top,greaterThanOrEqualTo(tester.getRect(title).bottom)); // roberto-only
       } // roberto-only
+      if(id=='notice') { // roberto-only
+        final title=find.byKey(const ValueKey('first-chat-title')); // roberto-only
+        final disclosure=find.byKey(const ValueKey('first-chat-disclosure')); // roberto-only
+        expect(tester.widget<Text>(title).style,AppTextStyles.heading); // roberto-only
+        expect(tester.widget<Text>(disclosure).data,appL10n.firstChatBody); // roberto-only
+        final viewport=tester.getRect(find.descendant(of:find.byType(EmergencyNoticeGatePage),matching:find.byType(ListView))); // roberto-only
+        expect(tester.getRect(disclosure).bottom,lessThanOrEqualTo(viewport.bottom)); // roberto-only
+        expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).value,isFalse); // roberto-only
+        expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton,appL10n.firstChatAccept)).onPressed,isNull); // roberto-only
+      } // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
       if(id=='news') { // roberto-only
         final read=find.byKey(const ValueKey('news-featured-read')); // roberto-only
