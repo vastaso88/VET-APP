@@ -17,6 +17,7 @@ from packages.core.application.ports.new_chat_engine import (
     NewChatRequest,
     NewChatTurn,
 )
+from packages.core.domain.llm_usage.pricing import price_for, spend_usd
 from packages.core.domain.medical_record.models import ClinicalEvent, PetCondition
 from packages.core.domain.pet_profile.models import FishStock, HabitatDetails, PetProfile
 from packages.core.domain.pet_profile.weight_measurement import WeightMeasurement
@@ -110,6 +111,21 @@ def test_errors_are_known_by_kind_and_carry_no_words(error: ErroreQuokka, kind: 
     assert caught.value.kind == kind
     assert "parole della persona" not in str(caught.value)
     assert (caught.value.usage is None) == (not error.gettoni)
+
+
+def test_what_is_kept_for_an_hour_is_counted_at_its_own_price() -> None:
+    tokens = {"ingresso": 100, "scritti_in_memoria": 2000, "letti_da_memoria": 0, "uscita": 200}
+    tokens |= {"scritti_un_ora": 1500, "scritti_5_minuti": 500}
+    usage = _engine(FakePackage())._usage(tokens)
+    assert usage is not None
+    spent = spend_usd(
+        price_for("claude-sonnet-5-6"),
+        prompt_tokens=usage.prompt_tokens,
+        completion_tokens=usage.output_tokens,
+        cached_prompt_tokens=usage.cache_read_tokens,
+        cache_write_tokens=usage.cache_write_tokens,
+    )
+    assert spent == pytest.approx((100 * 2 + 1500 * 4 + 500 * 2.5 + 200 * 10) / 1_000_000)
 
 
 def test_a_package_that_cannot_choose_the_region_is_refused() -> None:

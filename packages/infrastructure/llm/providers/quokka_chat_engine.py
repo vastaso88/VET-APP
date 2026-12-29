@@ -23,6 +23,7 @@ from packages.core.application.ports.new_chat_engine import (
     NewChatRequest,
     NewChatUsage,
 )
+from packages.core.domain.llm_usage.pricing import HOUR_WRITE_IN_FIVE_MINUTE_WRITES
 from packages.infrastructure.llm.providers.quokka_chat_record import pet_sheet
 
 logger = logging.getLogger(__name__)
@@ -122,10 +123,13 @@ class QuokkaChatEngine:
         """Always under the name the daily cap prices: the provider may answer with a dated one."""
         if not tokens:
             return None
+        written = tokens.get("scritti_in_memoria", 0)
+        for_an_hour = min(written, tokens.get("scritti_un_ora", 0))
         return NewChatUsage(
             model=self._model,
             input_tokens=tokens.get("ingresso", 0),
-            cache_write_tokens=tokens.get("scritti_in_memoria", 0),
+            cache_write_tokens=written
+            + round(for_an_hour * (HOUR_WRITE_IN_FIVE_MINUTE_WRITES - 1)),
             cache_read_tokens=tokens.get("letti_da_memoria", 0),
             output_tokens=tokens.get("uscita", 0),
         )

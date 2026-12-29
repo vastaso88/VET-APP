@@ -67,7 +67,8 @@ class NewChatRequest:
 
 @dataclass(frozen=True)
 class NewChatUsage:
-    """The tokens the provider counted for one call. [input_tokens] excludes the cached ones."""
+    """The tokens the provider counted for one call. [input_tokens] excludes the cached ones.
+    [cache_write_tokens] is in 5-minute writes: one kept for an hour, dearer, counts 1.6 times."""
 
     model: str
     input_tokens: int = 0

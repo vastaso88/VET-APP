@@ -16,7 +16,9 @@ What is not modelled, on purpose:
   ($0.50 / $2.50, cache read $0.05): a chat prompt here is under 10,000, far
   from it. A call over the limit would be counted at the cheaper tier (and
   that tier carries the same inference-region multiplier);
-* the 1-hour cache write ($0.20): the client uses the 5-minute cache;
+* a separate price for the 1-hour cache write: the chat of today uses the
+  5-minute cache; the new chat counts its 1-hour writes as 5-minute ones
+  (HOUR_WRITE_IN_FIVE_MINUTE_WRITES);
 * batch and fast-mode multipliers: neither is used.
 
 A model that is not Claude costs nothing: the local stand-in, and the old rows
@@ -72,6 +74,11 @@ class ModelPrice:
     def is_paid(self) -> bool:
         return max(self.input, self.output, self.cache_read, self.cache_write) > 0
 
+
+# Writing to the 1-hour cache costs twice the input price, to the 5-minute one
+# 1.25 times: an hour-long write is worth 1.6 short ones. The ledger has one
+# column for the writes, so the new chat stores them in short ones.
+HOUR_WRITE_IN_FIVE_MINUTE_WRITES = 1.6
 
 FREE = ModelPrice(input=0.0, output=0.0, cache_read=0.0, cache_write=0.0)
 
