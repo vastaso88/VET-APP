@@ -338,7 +338,9 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
   Widget _buildPage(BuildContext context) {
     final pet = _pet;
     return PetsScaffold(
-      title: context.l10n.petsMediaGalleryOf(pet.name),
+      // Keep the real pet context while identifying the active presentation.
+      title: _grid ? context.l10n.petsMediaGalleryOf(pet.name) : context.l10n.petsMediaTimelineView,
+      subtitle: _grid ? null : context.l10n.petsMediaGalleryOf(pet.name),
       onBack: () => Navigator.of(context).maybePop(),
       actions: [
         if (!_readOnly)
@@ -388,13 +390,20 @@ class _PetGalleryPageState extends State<PetGalleryPage> {
                 children: [
                   Wrap(
                     spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
                     children: [
                       ChoiceChip(
+                        key: const ValueKey('gallery-view-grid'),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        visualDensity: VisualDensity.standard,
                         label: Text(context.l10n.petsMediaGridView),
                         selected: _grid,
                         onSelected: (_) => setState(() => _grid = true),
                       ),
                       ChoiceChip(
+                        key: const ValueKey('gallery-view-timeline'),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        visualDensity: VisualDensity.standard,
                         label: Text(context.l10n.petsMediaTimelineView),
                         selected: !_grid,
                         onSelected: (_) => setState(() => _grid = false),

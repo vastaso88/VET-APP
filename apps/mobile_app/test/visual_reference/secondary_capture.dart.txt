@@ -60,6 +60,7 @@ import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_edit_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_memories_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_gallery_page.dart';
+import 'package:vet_app_mobile/shared/widgets/page_header.dart'; // roberto-only
 import 'package:vet_app_mobile/features/pets/presentation/pages/gallery_folders_page.dart';
 import 'package:vet_app_mobile/features/events/presentation/pages/events_page.dart';
 import 'package:vet_app_mobile/features/events/data/events_repository.dart';
@@ -1464,12 +1465,22 @@ void main(){
       if (id == 'gallery') { // roberto-only
         expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
         expect(find.byType(PhotoThumb),findsNWidgets(galleryEntries.length)); // roberto-only
-        await tester.tap(find.text(appL10n.petsMediaTimelineView)); // roberto-only
+        final grid=find.byKey(const ValueKey('gallery-view-grid')); // roberto-only
+        final timeline=find.byKey(const ValueKey('gallery-view-timeline')); // roberto-only
+        expect(tester.widget<ChoiceChip>(grid).selected,isTrue); // roberto-only
+        expect(tester.getSize(grid).height,greaterThanOrEqualTo(48)); // roberto-only
+        expect(tester.getSize(timeline).height,greaterThanOrEqualTo(48)); // roberto-only
+        await tester.tap(timeline); // roberto-only
         await tester.pumpAndSettle(); // roberto-only
         expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
-        await tester.tap(find.text(appL10n.petsMediaGridView)); // roberto-only
+        expect(tester.widget<ChoiceChip>(timeline).selected,isTrue); // roberto-only
+        expect(tester.widget<PageHeader>(find.byType(PageHeader)).title,appL10n.petsMediaTimelineView); // roberto-only
+        expect(tester.widget<PageHeader>(find.byType(PageHeader)).subtitle,appL10n.petsMediaGalleryOf(nina.name)); // roberto-only
+        await tester.tap(grid); // roberto-only
         await tester.pumpAndSettle(); // roberto-only
         expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
+        expect(tester.widget<ChoiceChip>(grid).selected,isTrue); // roberto-only
+        expect(tester.widget<PageHeader>(find.byType(PageHeader)).title,appL10n.petsMediaGalleryOf(nina.name)); // roberto-only
       } // roberto-only
       if (id == 'timeline') {
         expect(find.byType(PhotoTimelineView),findsOneWidget);
@@ -2110,6 +2121,17 @@ void main(){
           expect(AgeStore.instance.status.guardianConfirmed,isFalse); // roberto-only
         } // roberto-only
         if(id=='timeline') { // roberto-only
+          final grid=find.byKey(const ValueKey('gallery-view-grid')); // roberto-only
+          final timeline=find.byKey(const ValueKey('gallery-view-timeline')); // roberto-only
+          expect(tester.widget<ChoiceChip>(timeline).selected,isTrue); // roberto-only
+          expect(tester.getSize(grid).height,greaterThanOrEqualTo(48)); // roberto-only
+          expect(grid.hitTestable(),findsOneWidget); // roberto-only
+          expect(timeline.hitTestable(),findsOneWidget); // roberto-only
+          await _tap(tester,grid); // roberto-only
+          expect(find.byType(PhotoMonthGrid),findsOneWidget); // roberto-only
+          await _tap(tester,timeline); // roberto-only
+          expect(find.byType(PhotoTimelineView),findsOneWidget); // roberto-only
+          expect(tester.widget<PageHeader>(find.byType(PageHeader)).subtitle,appL10n.petsMediaGalleryOf(nina.name)); // roberto-only
           final day=find.byKey(ValueKey('timeline-day-${groupPhotosByDay(galleryEntries).first.label}')); // roberto-only
           expect(day,findsOneWidget); // roberto-only
           expect(tester.getSize(day).height,greaterThan(30)); // roberto-only
