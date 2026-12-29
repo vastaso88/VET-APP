@@ -11,6 +11,7 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/chat_models.dart';
 import '../../../settings/data/layout_settings_store.dart';
+import 'chat_linked_text.dart';
 
 class ChatMessageBubble extends StatelessWidget {
   const ChatMessageBubble({
@@ -373,7 +374,6 @@ class _MarkdownLiteText extends StatelessWidget {
   final String text;
   final TextStyle style;
 
-  static final _boldPattern = RegExp(r'\*\*(.+?)\*\*');
   static final _bulletPattern = RegExp(r'^[*-]\s+(.*)');
   static final _numberedPattern = RegExp(r'^(\d{1,2})[.)]\s+(.*)');
 
@@ -434,23 +434,5 @@ class _MarkdownLiteText extends StatelessWidget {
     );
   }
 
-  Widget _richText(String line) {
-    final spans = <TextSpan>[];
-    var cursor = 0;
-    for (final match in _boldPattern.allMatches(line)) {
-      if (match.start > cursor) {
-        spans.add(TextSpan(text: line.substring(cursor, match.start)));
-      }
-      spans.add(TextSpan(
-        text: match.group(1),
-        style: const TextStyle(fontWeight: FontWeight.bold),
-      ));
-      cursor = match.end;
-    }
-    if (cursor < line.length) {
-      spans.add(TextSpan(text: line.substring(cursor)));
-    }
-    // Text.rich, not RichText: only the first follows the phone's text size.
-    return Text.rich(TextSpan(children: spans), style: style);
-  }
+  Widget _richText(String line) => ChatLinkedText(line: line, style: style);
 }
