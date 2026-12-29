@@ -114,6 +114,9 @@ class Settings(BaseSettings):
     account_deletion_purge_enabled: bool = Field(
         default=False, alias="ACCOUNT_DELETION_PURGE_ENABLED"
     )
+    # The stored attachments without a row (deleted animals): the hourly job only counts
+    # them until this is true, because the files have no backup.
+    media_storage_sweep_enabled: bool = Field(default=False, alias="MEDIA_STORAGE_SWEEP_ENABLED")
     # Server-side check that the Terms and the Privacy notice are accepted at the
     # current version: while they are not, the protected routes answer 403
     # `consent_required`. OFF until the app that shows the acceptance screen is

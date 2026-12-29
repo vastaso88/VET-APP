@@ -191,6 +191,7 @@ PUBLIC_NAMES = [
     "submit_competence_claim_service",
     "submit_event_service",
     "submit_radar_report_service",
+    "sweep_media_storage_service",
     "travel_cards_service",
     "travel_documentation",
     "underage_review_dry_run_service",

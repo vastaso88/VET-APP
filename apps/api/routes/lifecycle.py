@@ -83,6 +83,30 @@ def prune_removed_listings(
     )
 
 
+@router.post("/chat-maintenance")
+def scheduled_chat_maintenance(
+    x_vetapp_scheduler: str | None = Header(default=None, alias="X-VetApp-Scheduler"),
+) -> dict[str, object]:
+    """The retention of the chat (docs/features/chat_retention.md), the same run as
+    POST /chat/maintenance: conversations past their months with their files, files uploaded
+    and used by nothing, the usage counters. Counts only; scheduler token, no user session."""
+    _require_scheduler_token(x_vetapp_scheduler)
+    return get_container().chat_usage_maintenance_service().run().model_dump(mode="json")
+
+
+@router.post("/sweep-media-storage")
+def sweep_media_storage(
+    x_vetapp_scheduler: str | None = Header(default=None, alias="X-VetApp-Scheduler"),
+) -> dict[str, object]:
+    """Deletes the stored attachments no row points at any more (the app deletes an animal
+    straight in the database, and only the rows go with it). Off until
+    MEDIA_STORAGE_SWEEP_ENABLED is true: until then it only counts. Counts only; scheduler token,
+    no user session. 502 when the rows or the storage cannot be read: then nothing has been
+    deleted."""
+    _require_scheduler_token(x_vetapp_scheduler)
+    return get_container().sweep_media_storage_service().run().model_dump(mode="json")
+
+
 @router.post("/underage-dry-run")
 def underage_review_dry_run(
     x_vetapp_scheduler: str | None = Header(default=None, alias="X-VetApp-Scheduler"),

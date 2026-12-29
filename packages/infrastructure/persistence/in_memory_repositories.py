@@ -636,6 +636,9 @@ class InMemoryChatAttachmentRepository(ChatAttachmentRepository):
         )
         return orphans[offset : offset + limit]
 
+    def storage_keys_in_use(self, storage_keys: list[str]) -> set[str]:
+        return {a.storage_key for a in self._items.values()} & set(storage_keys)
+
     def delete(self, attachment_id: str) -> None:
         self._items.pop(attachment_id, None)
 

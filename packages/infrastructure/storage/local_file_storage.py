@@ -1,10 +1,12 @@
+from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage, StoredObject
 from packages.shared.config.settings import Settings
 
 
-class LocalFileStorage(MediaStorage):
+class LocalFileStorage(ListableMediaStorage):
     """Chat attachments are stored on local disk, not an external
     service (product decision: keep the MVP simple and avoid taking on a
     cloud storage dependency for this). `key` is always an id this
@@ -30,6 +32,22 @@ class LocalFileStorage(MediaStorage):
         path = self._resolve(key)
         if path.is_file():
             path.unlink()
+
+    def list_page(self, *, limit: int, offset: int = 0) -> list[StoredObject]:
+        entries = sorted(self._base_dir.iterdir(), key=lambda path: path.name)
+        return [
+            StoredObject(
+                path.name,
+                datetime.fromtimestamp(path.stat().st_mtime, UTC) if path.is_file() else None,
+            )
+            for path in entries[offset : offset + limit]
+        ]
+
+    def delete_many(self, keys: Sequence[str]) -> int:
+        found = [key for key in keys if self._resolve(key).is_file()]
+        for key in found:
+            self.delete(key)
+        return len(found)
 
     def _resolve(self, key: str) -> Path:
         safe_key = key.replace("..", "").replace("/", "").replace("\\", "")

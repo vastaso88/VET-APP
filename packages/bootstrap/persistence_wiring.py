@@ -9,7 +9,7 @@ from packages.core.application.ports.chat_response_report_repository import (
 from packages.core.application.ports.clinical_event_repository import ClinicalEventRepository
 from packages.core.application.ports.conversation_repository import ConversationRepository
 from packages.core.application.ports.dog_walk_repository import DogWalkRepository
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage
 from packages.core.application.ports.message_key_repository import MessageKeyRepository
 from packages.core.application.ports.owner_contact_lookup import OwnerContactLookup
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
@@ -282,7 +282,7 @@ class PersistenceWiring(ContainerState):
                 raise
         return InMemoryMessageKeyRepository()
 
-    def _build_media_storage(self) -> MediaStorage:
+    def _build_media_storage(self) -> ListableMediaStorage:
         if self.settings.persistence_backend == "supabase":
             try:
                 from packages.infrastructure.persistence.supabase.client import (

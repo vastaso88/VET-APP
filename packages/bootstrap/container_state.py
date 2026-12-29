@@ -39,7 +39,7 @@ from packages.core.application.ports.marketplace_listing_repository import (
 from packages.core.application.ports.marketplace_messaging_repository import (
     MarketplaceMessagingRepository,
 )
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage
 from packages.core.application.ports.message_key_repository import MessageKeyRepository
 from packages.core.application.ports.owner_contact_lookup import OwnerContactLookup
 from packages.core.application.ports.pet_condition_repository import PetConditionRepository
@@ -114,7 +114,7 @@ class ContainerState:
     chat_response_report_repository: ChatResponseReportRepository
     chat_attachment_repository: ChatAttachmentRepository
     chat_message_key_repository: MessageKeyRepository
-    media_storage: MediaStorage
+    media_storage: ListableMediaStorage
     image_analyzer: ImageAnalyzer
     chat_orchestrator: ChatOrchestrator
     _pet_news_service: GetPetNewsService | None

@@ -21,6 +21,11 @@ class ChatAttachmentRepository(Protocol):
 
     def delete(self, attachment_id: str) -> None: ...
 
+    def storage_keys_in_use(self, storage_keys: list[str]) -> set[str]:
+        """The keys among [storage_keys] that a row points at. Raises when the answer fails
+        or is not whole: a missing key means "no row", never "not told"."""
+        ...
+
 
 class AttachmentReferences(Protocol):
     """A table that points at uploaded files (the medical record, the ongoing illnesses):

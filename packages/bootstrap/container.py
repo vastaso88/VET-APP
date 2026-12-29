@@ -22,7 +22,7 @@ from packages.core.application.ports.event_submission_repository import (
     EventSubmissionRepository,
 )
 from packages.core.application.ports.llm_client import LLMClient
-from packages.core.application.ports.media_storage import MediaStorage
+from packages.core.application.ports.media_storage import ListableMediaStorage
 from packages.core.application.ports.owner_limits import OwnerLimitsLookup
 from packages.core.application.ports.radar_places_source import RadarPlacesSource
 from packages.core.application.ports.store_billing import (
@@ -92,6 +92,7 @@ from packages.core.application.services.set_medical_record_consent import (
 )
 from packages.core.application.services.situation_model_builder import SituationModelBuilder
 from packages.core.application.services.store_billing import StoreBillingService
+from packages.core.application.services.sweep_media_storage import SweepMediaStorageService
 from packages.core.application.services.update_pet_profile import UpdatePetProfileService
 from packages.core.application.services.upload_chat_attachment import UploadChatAttachmentService
 from packages.core.application.services.urgency_classifier import UrgencyClassifier
@@ -204,7 +205,7 @@ class ApplicationContainer(
         self.chat_response_report_repository = self._build_chat_response_report_repository()
         self.chat_attachment_repository = self._build_chat_attachment_repository()
         self.chat_message_key_repository = self._build_chat_message_key_repository()
-        self.media_storage: MediaStorage = self._build_media_storage()
+        self.media_storage: ListableMediaStorage = self._build_media_storage()
         self.image_analyzer = self._build_image_analyzer()
         self.chat_orchestrator = ChatOrchestrator(
             self.llm_client,
@@ -489,6 +490,14 @@ class ApplicationContainer(
                 retention_months=self.settings.chat_conversation_retention_months,
                 orphan_days=self.settings.chat_orphan_attachment_retention_days,
             ),
+        )
+
+    def sweep_media_storage_service(self) -> SweepMediaStorageService:
+        return SweepMediaStorageService(
+            self.media_storage,
+            self.chat_attachment_repository,
+            enabled=self.settings.media_storage_sweep_enabled,
+            references=(self.clinical_event_repository, self.pet_condition_repository),
         )
 
     def list_conversations_service(self) -> ListConversationsService:

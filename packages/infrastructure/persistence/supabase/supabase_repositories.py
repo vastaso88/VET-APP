@@ -77,6 +77,7 @@ from packages.infrastructure.persistence.supabase.missing_table import (
     is_missing_column,
     is_missing_function,
 )
+from packages.shared.errors.base import ProviderError
 
 if TYPE_CHECKING:
     from supabase import Client
@@ -1218,6 +1219,20 @@ class SupabaseChatAttachmentRepository(ChatAttachmentRepository):
             .execute()
         )
         return [ChatAttachment.model_validate(item) for item in response.data or []]
+
+    def storage_keys_in_use(self, storage_keys: list[str]) -> set[str]:
+        if not storage_keys:
+            return set()
+        response = (
+            self._client.table(self._table)
+            .select("storage_key", count="exact")  # type: ignore[arg-type]
+            .in_("storage_key", storage_keys)
+            .execute()
+        )
+        rows = cast(list[dict[str, Any]], response.data or [])
+        if response.count is None or response.count != len(rows):
+            raise ProviderError("the rows of the stored files came back incomplete")
+        return {str(row["storage_key"]) for row in rows}
 
     def delete(self, attachment_id: str) -> None:
         self._client.table(self._table).delete().eq("id", attachment_id).execute()
