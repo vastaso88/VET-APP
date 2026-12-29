@@ -41,3 +41,8 @@ Next acquisition: listing location/distance hierarchy and memorial date-step her
 **#985 checkpoint:** `70ec183c`, run `52426216507`, visual `162174286248` RED (110/111 Roberto each theme: noninteractive narrow distance badge hit-test), Flutter `162174286112` GREEN 3049 passed / 8 skipped, 112 navigation/a11y, all other required gates green, Firebase skipped. Atlas `18105512191`, HTML ZIP `18105092264`: 117 native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Independently verified exact hashes, standalone 346 embedded images, browser switch defaults and no external requests. Both changed standard screens visually compared; all 117 remain OPEN.
 
 Next acquisition: corrected narrow listing geometry test, compact memorial check, sources map section hierarchy and decorative dark-theme landscape contrast; actual content and attribution preserved.
+
+
+**#986 checkpoint:** `922f602a`, run `52457906981`, visual `162279502429` and Flutter `162279502397` GREEN; 3049 passed / 8 skipped, 112 navigation/a11y, 111 Roberto each theme, 106 Francesco, all required gates green, Firebase skipped. Atlas `18119330094`, HTML ZIP `18118935810`: 117 native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Verified exact hashes and standalone 346 embedded images, all 8 switch states, zero external requests; HTML saved Library `libfile_e3ed0a3f60208191ac32badc2e432dd4`. Listing 2× and memorial narrow gates green; changed screens independently reviewed. 117 QA rows remain OPEN.
+
+Next: localized featured read label and dark artwork, optional first-party explicitly authorized plain-text news summary; no backend changes or fabricated content; canonical article capture remains headline-only because the current feed supplies no summary.

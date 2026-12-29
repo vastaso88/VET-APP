@@ -4,6 +4,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../home/presentation/widgets/home_news_section.dart';
 import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../domain/pet_news_item.dart';
@@ -50,11 +51,22 @@ class PetNewsCard extends StatelessWidget {
               ],
               Text(item.title, style: AppTextStyles.display.copyWith(fontSize: 24)),
               const SizedBox(height: AppSpacing.sm),
-              ExcludeSemantics(child: Icon(Icons.arrow_forward_rounded, color: AppColors.primary)),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.xs,
+                children: [
+                  Text(context.l10n.canvasReadStory,
+                    key: const ValueKey('news-featured-read'),
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.primary, fontWeight: FontWeight.w700)),
+                  ExcludeSemantics(child: Icon(Icons.arrow_forward_rounded,
+                    size: 18, color: AppColors.primary)),
+                ],
+              ),
             ]),
           ),
           ExcludeSemantics(child: SizedBox(height: 106, child: Stack(fit: StackFit.expand, children: [
-            CustomPaint(painter: _NewsLandscape(AppColors.secondary, AppColors.secondaryMid, AppColors.primary, AppColors.surface)),
+            CustomPaint(painter: _NewsLandscape(AppColors.secondary, AppColors.secondaryMid, AppColors.primary, AppColors.isDark ? AppColors.text.withValues(alpha: .72) : AppColors.surface)),
             Align(alignment: const Alignment(.18, 1), child: SpeciesFigure(species: item.species, size: 100, showBackground: false)),
           ]))),
         ],

@@ -13,9 +13,9 @@ import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../domain/pet_news_item.dart';
 import '../pet_news_category_label.dart';
 
-/// Displays only the headline and source supplied by our news feed.
-/// PetNewsItem.extract currently contains the publisher's name, not article
-/// text; no publisher page is fetched and no summary is fabricated.
+/// Displays the headline, optional explicitly authorized summary and source
+/// supplied by our news service. [PetNewsItem.extract] is the publisher's
+/// name, never article text; no publisher page is fetched.
 class PetNewsArticlePage extends StatelessWidget {
   const PetNewsArticlePage({super.key, required this.item});
 
@@ -33,6 +33,7 @@ class PetNewsArticlePage extends StatelessWidget {
         : null;
     final published = item.publishedAt?.toLocal();
     final source = item.extract.trim();
+    final summary = item.authorizedSummary?.trim();
     final figure = SpeciesFigure.figureFor(item.species);
     final companionArt = figure == AnimalFigure.cat || figure == AnimalFigure.dog;
 
@@ -102,6 +103,12 @@ class PetNewsArticlePage extends StatelessWidget {
             child: Text(item.title, key: const ValueKey('news-article-title'),
                 style: AppTextStyles.display),
           ),
+          if (summary != null && summary.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            SelectableText(summary,
+              key: const ValueKey('news-article-authorized-summary'),
+              style: AppTextStyles.body),
+          ],
           if (original != null) ...[
             const SizedBox(height: AppSpacing.md),
             Text(t.placesSourceLine(original.host),

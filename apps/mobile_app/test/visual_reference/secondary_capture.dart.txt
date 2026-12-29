@@ -1377,6 +1377,11 @@ void main(){
         expect(tester.getRect(host).top,greaterThanOrEqualTo(tester.getRect(title).bottom)); // roberto-only
       } // roberto-only
       if(id=='news' && prefix=='light') expect(find.textContaining('Fonte di esempio',findRichText:true), findsWidgets); // roberto-only
+      if(id=='news') { // roberto-only
+        final read=find.byKey(const ValueKey('news-featured-read')); // roberto-only
+        expect(tester.widget<Text>(read).data,appL10n.canvasReadStory); // roberto-only
+        expect(tester.getRect(read).overlaps(tester.getRect(find.byKey(const ValueKey('news-featured-card')))),isTrue); // roberto-only
+      } // roberto-only
       if(id=='memories') expect(find.text('Neve'), findsOneWidget);
       if(id=='empty') { // roberto-only
         final headline=find.text('Il giorno dedicato agli animali'); // roberto-only

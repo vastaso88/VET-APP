@@ -50,8 +50,29 @@ void main() {
     expect(tester.getRect(publisher).top, closeTo(tester.getRect(date).top, 4));
     expect(tester.getRect(host).top, greaterThan(tester.getRect(metadata).top));
     expect(find.byIcon(Icons.open_in_new), findsOneWidget);
+    expect(find.byKey(const ValueKey('news-article-authorized-summary')), findsNothing,
+      reason: 'The publisher label is not an article summary.');
     expect(tester.takeException(), isNull);
     handle.dispose();
+  });
+
+  testWidgets('only an explicitly authorized summary displays as selectable text', (tester) async {
+    const summary = 'Riepilogo sintetico autorizzato per verificare la lettura interna.';
+    await tester.pumpWidget(const MaterialApp(home: PetNewsArticlePage(item: PetNewsItem(
+      species: 'Gatto',
+      title: 'Titolo dimostrativo',
+      extract: 'Fonte di esempio',
+      sourceUrl: 'https://example.com/',
+      authorizedSummary: summary,
+    ))));
+    await tester.pumpAndSettle();
+    final summaryFinder = find.byKey(const ValueKey('news-article-authorized-summary'));
+    expect(tester.widget<SelectableText>(summaryFinder).data, summary);
+    expect(find.text('Fonte di esempio'), findsOneWidget);
+    expect(tester.getRect(summaryFinder).top, greaterThan(tester.getRect(find.byKey(const ValueKey('news-article-title'))).bottom));
+    expect(tester.getRect(find.byKey(const ValueKey('news-article-original'))).top,
+      greaterThan(tester.getRect(summaryFinder).bottom));
+    expect(tester.takeException(), isNull);
   });
 
   for (final dark in [false, true]) {
@@ -70,6 +91,7 @@ void main() {
         title: headline,
         extract: 'Fonte autorizzata',
         sourceUrl: 'javascript:alert(1)',
+        authorizedSummary: 'Testo autorizzato dimostrativo, leggibile anche con caratteri ingranditi.',
         publishedAt: DateTime(2026, 12, 20),
       );
       await tester.pumpWidget(
@@ -105,6 +127,15 @@ void main() {
       expect(headlineRect.left, greaterThanOrEqualTo(viewportRect.left));
       expect(headlineRect.right, lessThanOrEqualTo(viewportRect.right));
       expect(tester.widget<Text>(headlineFinder).maxLines, isNull);
+      final summary = find.byKey(const ValueKey('news-article-authorized-summary'));
+      await tester.scrollUntilVisible(summary, 120, scrollable: articleScrollable);
+      await tester.ensureVisible(summary);
+      await tester.pumpAndSettle();
+      final summaryRect = tester.getRect(summary);
+      expect(summaryRect.overlaps(viewportRect), isTrue);
+      expect(summaryRect.left, greaterThanOrEqualTo(viewportRect.left));
+      expect(summaryRect.right, lessThanOrEqualTo(viewportRect.right));
+      expect(tester.widget<SelectableText>(summary).maxLines, isNull);
       expect(tester.state<ScrollableState>(articleScrollable).position.maxScrollExtent,
           greaterThan(0));
       expect(find.byIcon(Icons.open_in_new), findsNothing,

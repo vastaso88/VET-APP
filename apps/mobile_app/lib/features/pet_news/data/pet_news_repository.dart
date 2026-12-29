@@ -221,6 +221,11 @@ class BackendPetNewsRepository implements PetNewsRepository {
       species: category,
       title: title,
       extract: (item['source'] ?? '').toString(),
+      // Only a dedicated, first-party authorization field may supply article
+      // prose. Ordinary RSS descriptions or unmarked summaries are ignored.
+      authorizedSummary: item['authorized_summary'] is String
+          ? (item['authorized_summary'] as String).trim()
+          : null,
       sourceUrl: link,
       publishedAt: DateTime.tryParse((item['published_at'] ?? '').toString()),
       tone: (item['tone'] ?? 'neutral').toString(),
