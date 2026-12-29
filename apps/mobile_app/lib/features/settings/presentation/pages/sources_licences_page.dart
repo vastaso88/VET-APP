@@ -61,7 +61,9 @@ class SourcesLicencesPage extends StatelessWidget {
             ),
             if (showMapSourcesLink) ...[
             const SizedBox(height: 24),
-            Semantics(header: true, child: Text(t.placesSourcesTitle, style: AppTextStyles.heading)),
+            Semantics(header: true, child: Text(t.placesMapShortTitle,
+              key: const ValueKey('sources-licences-map-heading'),
+              style: AppTextStyles.heading)),
             ListTile(
               key: const ValueKey('sources-licences-map'),
               contentPadding: EdgeInsets.zero,

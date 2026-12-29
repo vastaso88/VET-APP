@@ -100,7 +100,7 @@ class HomeNowCard extends StatelessWidget {
           if (illustrated) ...[
             const SizedBox(height:4),
             ExcludeSemantics(child: SizedBox(height:106, child: Stack(fit:StackFit.expand,children:[
-              CustomPaint(painter:_HomeLandscape(AppColors.secondarySoft,AppColors.secondary,AppColors.secondaryMid,AppColors.primary,AppColors.surface)),
+              CustomPaint(painter:_HomeLandscape(AppColors.secondarySoft,AppColors.secondary,AppColors.secondaryMid,AppColors.primary,AppColors.isDark ? AppColors.text.withValues(alpha:.72) : AppColors.surface)),
               Align(alignment:Alignment.bottomCenter,child:SpeciesFigure(species:pet.species,breed:pet.breed,size:92,showBackground:false)),
               const Align(alignment:Alignment(.48,1),child:CanvasArtwork(CanvasArt.ball,size:38)),
             ]))),

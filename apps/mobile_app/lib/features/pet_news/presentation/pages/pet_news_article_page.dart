@@ -56,7 +56,7 @@ class PetNewsArticlePage extends StatelessWidget {
                         sky: AppColors.secondarySoft,
                         hill: AppColors.secondary,
                         foreground: AppColors.secondaryMid,
-                        sun: AppColors.surface,
+                        sun: AppColors.isDark ? AppColors.text.withValues(alpha: .72) : AppColors.surface,
                       ),
                     ),
                     Align(

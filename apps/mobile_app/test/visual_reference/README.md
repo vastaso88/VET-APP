@@ -36,3 +36,8 @@ Verified #974: original and Roberto each 117 unique hashes, baseline 111 unique/
 **#984 checkpoint:** `4e53b7d2`, run `52424186322`, visual `162167434024` and Flutter `162167433768` GREEN; 3049 passed / 8 skipped, 112 navigation/a11y, 111 Roberto secondary each theme, 106 Francesco. Atlas `18104051818`, HTML ZIP `18102913829`: 117 native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Independent manifest/hash/HTML/browser checks passed; standalone saved Library `libfile_b77e5dd843d48191b3410849621ab665`. Four changed screens independently viewed light/dark; 117 QA rows remain OPEN. No final signoff.
 
 Next acquisition: listing location/distance hierarchy and memorial date-step hero/heading; actual product data and narrow fallback preserved.
+
+
+**#985 checkpoint:** `70ec183c`, run `52426216507`, visual `162174286248` RED (110/111 Roberto each theme: noninteractive narrow distance badge hit-test), Flutter `162174286112` GREEN 3049 passed / 8 skipped, 112 navigation/a11y, all other required gates green, Firebase skipped. Atlas `18105512191`, HTML ZIP `18105092264`: 117 native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Independently verified exact hashes, standalone 346 embedded images, browser switch defaults and no external requests. Both changed standard screens visually compared; all 117 remain OPEN.
+
+Next acquisition: corrected narrow listing geometry test, compact memorial check, sources map section hierarchy and decorative dark-theme landscape contrast; actual content and attribution preserved.

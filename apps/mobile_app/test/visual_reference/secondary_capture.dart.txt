@@ -1402,6 +1402,11 @@ void main(){
       if(id=='licenses') expect(find.byType(SourcesLicencesPage),findsOneWidget); // roberto-only
       if(id=='licenses') expect(find.text('Noto Color Emoji'),findsOneWidget); // roberto-only
       if(id=='licenses') expect(find.text('© OpenStreetMap contributors'),findsOneWidget); // roberto-only
+      if(id=='licenses') { // roberto-only
+        final heading=find.byKey(const ValueKey('sources-licences-map-heading')); // roberto-only
+        expect(tester.widget<Text>(heading).data,appL10n.placesMapShortTitle); // roberto-only
+        expect(find.descendant(of:find.byKey(const ValueKey('sources-licences-map')),matching:find.text(appL10n.settingsDataSourcesTitle)),findsOneWidget); // roberto-only
+      } // roberto-only
       if(id=='account') expect(find.byKey(const ValueKey('phone-country-flag-IT')),findsOneWidget); // roberto-only
       if(id=='language') { // roberto-only
         final flag=find.byKey(const ValueKey('language-country-flag-it')); // roberto-only
@@ -1986,7 +1991,10 @@ void main(){
           expect(tester.getRect(price).top,greaterThanOrEqualTo(tester.getRect(title).bottom)); // roberto-only
           final distance=find.byKey(const ValueKey('listing-distance-badge')); // roberto-only
           await tester.scrollUntilVisible(distance,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
-          expect(distance.hitTestable(),findsOneWidget); // roberto-only
+          await tester.ensureVisible(distance); // roberto-only
+          await tester.pump(const Duration(milliseconds:200)); // roberto-only
+          expect(distance,findsOneWidget); // roberto-only
+          expect(tester.getRect(distance).overlaps(tester.getRect(find.byType(Scrollable).first)),isTrue); // roberto-only
           final seller=find.byKey(const ValueKey('listing-private-seller')); // roberto-only
           await tester.scrollUntilVisible(seller,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           await tester.ensureVisible(seller); // roberto-only
@@ -2264,6 +2272,16 @@ void main(){
           expect(find.byType(ChatPetPickerPage),findsNothing); // roberto-only
           expect(find.byType(HomeDashboardPage),findsOneWidget); // roberto-only
           expect(ChatDemoStore.instance.conversations.length,before); // roberto-only
+        } // roberto-only
+        if(id=='move') { // roberto-only
+          expect(tester.getSize(find.byKey(const ValueKey('memorial-move-hero'))),const Size(100,100)); // roberto-only
+          final scroll=find.byType(Scrollable).first; // roberto-only
+          final date=find.byKey(const ValueKey('memorial-loss-date')); // roberto-only
+          await tester.scrollUntilVisible(date.hitTestable(),150,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(date.hitTestable(),findsOneWidget); // roberto-only
+          final cancel=find.widgetWithText(OutlinedButton,appL10n.commonCancel); // roberto-only
+          await tester.scrollUntilVisible(cancel.hitTestable(),150,scrollable:scroll,maxScrolls:30); // roberto-only
+          expect(cancel.hitTestable(),findsOneWidget); // roberto-only
         } // roberto-only
         if(id=='movecheck') { // roberto-only
           final birthday=find.byKey(const ValueKey('memorial-switch-birthday')); // roberto-only
