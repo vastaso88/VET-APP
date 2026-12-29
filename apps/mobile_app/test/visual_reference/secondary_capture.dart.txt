@@ -1475,6 +1475,22 @@ void main(){
       if(id=='events') expect(find.text('Una giornata al parco'),findsOneWidget);
       if(id=='events') expect(tester.getSize(find.byKey(const ValueKey('events-feature-artwork'))),const Size(72,72)); // roberto-only
       if(id=='events') expect(tester.widget<Text>(find.text('Una giornata al parco')).style?.fontFamily,AppTextStyles.sans); // roberto-only
+      if(id=='events') { // roberto-only
+        final art=find.byKey(const ValueKey('events-feature-artwork')); // roberto-only
+        final venue=find.text('Ingresso principale'); // roberto-only
+        expect(venue,findsOneWidget); // roberto-only
+        expect(tester.getRect(venue).right,lessThanOrEqualTo(tester.getRect(art).left)); // roberto-only
+        expect(tester.getRect(venue).top,greaterThan(tester.getRect(find.text('Una giornata al parco')).bottom)); // roberto-only
+        expect(find.byKey(const ValueKey('event-details-e1')).hitTestable(),findsOneWidget); // roberto-only
+      } // roberto-only
+      if(id=='report') { // roberto-only
+        final disclosure=find.byKey(const ValueKey('report-disclosure')); // roberto-only
+        final send=find.widgetWithText(FilledButton,appL10n.placesReportSubmit); // roberto-only
+        expect(disclosure,findsOneWidget); // roberto-only
+        expect(send,findsOneWidget); // roberto-only
+        expect(tester.getRect(disclosure).bottom,lessThan(tester.getRect(send).top)); // roberto-only
+        expect(tester.widget<FilledButton>(send).onPressed,isNull); // roberto-only
+      } // roberto-only
       if(id=='service') expect(tester.widget<Text>(find.text('Passeggiata di gruppo')).style?.fontFamily,AppTextStyles.sans); // roberto-only
       final tonalAction=switch(id) { // roberto-only
         'events'||'category' => find.widgetWithIcon(IconButton,Icons.add_rounded), // roberto-only
@@ -2297,6 +2313,14 @@ void main(){
           final map=find.byKey(const ValueKey('report-map')); // roberto-only
           await tester.scrollUntilVisible(map,160,scrollable:scroll,maxScrolls:30); // roberto-only
           expect(map,findsOneWidget); // roberto-only
+          final disclosure=find.byKey(const ValueKey('report-disclosure')); // roberto-only
+          for(var attempt=0;attempt<12&&disclosure.evaluate().isEmpty;attempt++) { // roberto-only
+            await tester.dragFrom(const Offset(8,450),const Offset(0,-160)); // roberto-only
+            await tester.pump(const Duration(milliseconds:150)); // roberto-only
+          } // roberto-only
+          expect(disclosure,findsOneWidget); // roberto-only
+          await tester.ensureVisible(disclosure); // roberto-only
+          await tester.pump(); // roberto-only
           final send=find.widgetWithText(FilledButton,appL10n.placesReportSubmit); // roberto-only
           for(var attempt=0;attempt<12&&send.evaluate().isEmpty;attempt++) { // roberto-only
             await tester.dragFrom(const Offset(8,450),const Offset(0,-160)); // roberto-only

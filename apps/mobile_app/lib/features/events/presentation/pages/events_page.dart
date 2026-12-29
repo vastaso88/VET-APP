@@ -505,6 +505,45 @@ class _EventCard extends StatelessWidget {
         ]),
       );
     }
+    final compactFeatured = featured && MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
+    final locationRows = <Widget>[
+          if (place.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.place_rounded, size: 18, color: AppColors.secondaryStrong),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      text: place,
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.text,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      children: [
+                        for (final name in around)
+                          TextSpan(
+                            text: ' · $name',
+                            style: AppTextStyles.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (event.venueName != null) ...[
+            const SizedBox(height: 2),
+            Padding(
+              padding: const EdgeInsets.only(left: 22),
+              child: Text(event.venueName!, style: AppTextStyles.bodySmall),
+            ),
+          ],
+    ];
     return AppCard(
       canvasStyle: featured ? CanvasCardStyle.mint : CanvasCardStyle.row,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: featured ? AppSpacing.md : AppSpacing.sm),
@@ -543,6 +582,7 @@ class _EventCard extends StatelessWidget {
                         danger: true,
                       ),
                     ],
+                    if (compactFeatured) ...locationRows,
                   ],
                 ),
               ),
@@ -554,8 +594,7 @@ class _EventCard extends StatelessWidget {
                   CanvasArtwork(
                     CanvasArt.calendar,
                     key: const ValueKey('events-feature-artwork'),
-                    size: MediaQuery.sizeOf(context).width >= 360 &&
-                        MediaQuery.textScalerOf(context).scale(14) <= 19 ? 72 : 48,
+                    size: compactFeatured ? 72 : 48,
                   ),
               ] else IconButton(
                 key: ValueKey('event-details-${event.id}'),
@@ -565,41 +604,7 @@ class _EventCard extends StatelessWidget {
               ),
             ],
           ),
-          if (place.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.place_rounded, size: 18, color: AppColors.secondaryStrong),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      text: place,
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.text,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      children: [
-                        for (final name in around)
-                          TextSpan(
-                            text: ' · $name',
-                            style: AppTextStyles.bodySmall,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          if (event.venueName != null) ...[
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.only(left: 22),
-              child: Text(event.venueName!, style: AppTextStyles.bodySmall),
-            ),
-          ],
+          if (!compactFeatured) ...locationRows,
           SizedBox(height: featured ? AppSpacing.md : AppSpacing.xs),
           Row(
             children: [
