@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -56,6 +57,13 @@ class _FakeRepository implements TravelCardsRepository {
     if (fail) throw const TravelCardsUnavailable();
     return cards;
   }
+}
+
+class _DeferredRepository implements TravelCardsRepository {
+  final pending = Completer<List<TravelCard>>();
+
+  @override
+  Future<List<TravelCard>> fetchAll() => pending.future;
 }
 
 Widget _app(Widget home) => MaterialApp(
@@ -310,6 +318,7 @@ void main() {
       await tester.tap(find.text('Mostra le informazioni'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Italia → Germania'), findsOneWidget);
       expect(find.textContaining('da Italia a Germania'), findsOneWidget);
       expect(find.text('Titolo'), findsOneWidget);
       expect(find.text('Apri la fonte ufficiale'), findsOneWidget);
@@ -320,6 +329,35 @@ void main() {
       expect(find.text('Consiglio di Quokka (non della fonte)'), findsOneWidget);
       expect(find.textContaining('Verificato il'), findsOneWidget);
       expect(find.textContaining('Le regole ufficiali prevalgono'), findsOneWidget);
+      await tester.tap(find.text('Cane'));
+      await tester.pumpAndSettle();
+      expect(find.text('Italia → Germania'), findsNothing);
+      expect(find.text('Around the world'), findsOneWidget);
+      expect(find.text('Titolo'), findsNothing);
+    });
+
+    testWidgets('a changed traveller invalidates pending route guidance', (tester) async {
+      _tall(tester);
+      final repository = _DeferredRepository();
+      await tester.pumpWidget(_app(TravelGuidePage(repository: repository)));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(pickerNamed('Dove vai'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'germania');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Germania'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cane'));
+      await tester.pump();
+      await tester.tap(find.text('Mostra le informazioni'));
+      await tester.pump();
+      await tester.tap(find.text('Cane'));
+      await tester.pump();
+      repository.pending.complete([_card('EU', TravelSpecies.dog)]);
+      await tester.pumpAndSettle();
+      expect(find.text('Italia → Germania'), findsNothing);
+      expect(find.text('Around the world'), findsOneWidget);
+      expect(find.text('Titolo'), findsNothing);
     });
 
     testWidgets('a trip with no card says so, and an old card warns', (tester) async {

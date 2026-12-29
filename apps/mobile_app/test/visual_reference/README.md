@@ -61,3 +61,8 @@ Next: existing distance/time metric controls as accessible pills, ensure actual 
 
 
 Next: explicit localized timeline title and retained actual pet context, native padded gallery mode choices, standard and narrow actual toggle checks. No media or ownership changes.
+
+**#990 checkpoint:** `31dac006`, run `52463477816`, visual `162297754776` and Flutter `162297754787` GREEN, 3053 passed / 8 skipped, 112 navigation/a11y, 111 Roberto each theme, 106 Francesco, all required gates green, Firebase skipped. Atlas `18118894910`, HTML ZIP `18121365375`: 117 distinct native captures each theme; 112 triples + 5 Roberto-only, 0 missing. Verified exact hashes and 346 embedded images, all 8 switch states, zero external requests. HTML Library `libfile_3f9881ae14b48191b883d5e52885eb22`, per-screen QA Library `libfile_80b82fd23a8c8191990e1d563d806aa8` (snapshot visual green; Android subsequently passed). Actual timeline heading now Cronologia with true Galleria di Nina subtitle, all eight images and four groups retained; mode choice 48px and native narrow toggle tests green. All 117 remain OPEN.
+
+
+Next: real contextual travel result title with matching request generation; no stale guidance if trip changes, no change to disclosures, repository or data.

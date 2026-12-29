@@ -1625,6 +1625,8 @@ void main(){
         await tester.ensureVisible(result);
         await tester.pump();
         expect(result,findsOneWidget);
+        expect(tester.widget<PageHeader>(find.byType(PageHeader)).title,'Italia → Francia'); // roberto-only
+        expect(tester.widget<PageHeader>(find.byType(PageHeader)).subtitle,appL10n.aroundWorldTitle); // roberto-only
       }
       if (id == 'dogmonitor' || id == 'fav') {
         final stateFinder=find.byKey(ValueKey(id=='dogmonitor'?'activity-chart':'favorite-${walk.id}'));

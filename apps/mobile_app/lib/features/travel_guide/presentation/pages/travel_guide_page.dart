@@ -58,6 +58,19 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   bool _failed = false;
   String? _message;
   List<TravelResultSection>? _sections;
+  String? _resultRoute;
+  int _requestGeneration = 0;
+
+  // Changing a choice invalidates pending responses, keeping the route
+  // title and quoted guidance from the same completed request.
+  void _invalidateResult() {
+    _requestGeneration++;
+    _sections = null;
+    _resultRoute = null;
+    _loading = false;
+    _failed = false;
+    _message = null;
+  }
 
   @override
   void initState() {
@@ -96,8 +109,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       } else {
         _to = picked;
       }
-      _sections = null;
-      _message = null;
+      _invalidateResult();
     });
   }
 
@@ -112,29 +124,29 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     ];
     if (from == null || to == null || travellers.isEmpty) {
       setState(() {
+        _invalidateResult();
         _message = l10n.aroundWorldPickAll;
-        _sections = null;
       });
       return;
     }
     if (from.code == to.code) {
       setState(() {
+        _invalidateResult();
         _message = l10n.aroundWorldSameCountry;
-        _sections = null;
       });
       return;
     }
     setState(() {
+      _invalidateResult();
       _loading = true;
-      _failed = false;
-      _message = null;
-      _sections = null;
     });
+    final generation = _requestGeneration;
     try {
       final cards = await _repository.fetchAll();
-      if (!mounted) return;
+      if (!mounted || generation != _requestGeneration) return;
       setState(() {
         _loading = false;
+        _resultRoute = '${from.name} → ${to.name}';
         _sections = [
           for (final traveller in travellers)
             TravelResultSection(
@@ -149,7 +161,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
         ];
       });
     } on TravelCardsUnavailable {
-      if (!mounted) return;
+      if (!mounted || generation != _requestGeneration) return;
       setState(() {
         _loading = false;
         _failed = true;
@@ -175,7 +187,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final canReport = (AgeStore.instance.status.supportContactEmail ?? '').isNotEmpty;
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: PageHeader(title: l10n.aroundWorldTitle),
+      appBar: PageHeader(
+        title: _resultRoute ?? l10n.aroundWorldTitle,
+        subtitle: _resultRoute == null ? null : l10n.aroundWorldTitle,
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -217,7 +232,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                       selected: _petIds.contains(pet.id),
                       onSelected: (on) => setState(() {
                         on ? _petIds.add(pet.id) : _petIds.remove(pet.id);
-                        _sections = null;
+                        _invalidateResult();
                       }),
                     ),
                 ],
@@ -236,7 +251,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                     selected: _species.contains(species),
                     onSelected: (on) => setState(() {
                       on ? _species.add(species) : _species.remove(species);
-                      _sections = null;
+                      _invalidateResult();
                     }),
                   ),
               ],
