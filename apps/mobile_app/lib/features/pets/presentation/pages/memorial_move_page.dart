@@ -147,17 +147,22 @@ class _MemorialMovePageState extends State<MemorialMovePage> {
 
   Widget _dateStep(BuildContext context) {
     final pet = widget.pet;
+    final spacious = MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Center(
-          child: CanvasArtwork(CanvasArt.memoryPlant, size: 100),
+        Center(
+          child: CanvasArtwork(CanvasArt.memoryPlant,
+            key: const ValueKey('memorial-move-hero'),
+            size: spacious ? 116 : 100),
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
           context.l10n.memorialMoveSorry(pet.name),
+          key: const ValueKey('memorial-move-heading'),
           textAlign: TextAlign.center,
-          style: AppTextStyles.title,
+          style: spacious ? AppTextStyles.heading : AppTextStyles.title,
         ),
         const SizedBox(height: AppSpacing.md),
         Text(

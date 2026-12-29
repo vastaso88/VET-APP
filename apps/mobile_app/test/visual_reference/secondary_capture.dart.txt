@@ -1320,6 +1320,17 @@ void main(){
         final price=find.byKey(const ValueKey('listing-price')); // roberto-only
         expect(tester.getRect(price).right,greaterThan(350)); // roberto-only
         expect(tester.getRect(title).right,lessThan(tester.getRect(price).left)); // roberto-only
+        final location=find.byKey(const ValueKey('listing-place')); // roberto-only
+        final distance=find.byKey(const ValueKey('listing-distance-inline')); // roberto-only
+        expect(tester.getRect(distance).top,closeTo(tester.getRect(location).top,4)); // roberto-only
+        expect(tester.getRect(distance).left,greaterThan(tester.getRect(location).left)); // roberto-only
+        expect(find.byKey(const ValueKey('listing-distance-badge')),findsNothing); // roberto-only
+      } // roberto-only
+      if(id=='move') { // roberto-only
+        expect(tester.getSize(find.byKey(const ValueKey('memorial-move-hero'))),const Size(116,116)); // roberto-only
+        expect(find.byKey(const ValueKey('memorial-move-heading')),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('memorial-loss-date')).hitTestable(),findsOneWidget); // roberto-only
+        expect(find.byKey(const ValueKey('memorial-return-needs-place')),findsOneWidget); // roberto-only
       } // roberto-only
       if(id=='outing') { // roberto-only
         final distance=find.byKey(const ValueKey('walk-detail-distance')); // roberto-only
@@ -1965,6 +1976,7 @@ void main(){
         if (id == 'listing') { // roberto-only
           final art=find.byKey(const ValueKey('listing-category-hero')); // roberto-only
           expect(tester.getSize(art),const Size(116,116)); // roberto-only
+          expect(find.byKey(const ValueKey('listing-distance-inline')),findsNothing); // roberto-only
           final title=find.byKey(const ValueKey('listing-title')); // roberto-only
           final price=find.byKey(const ValueKey('listing-price')); // roberto-only
           await tester.scrollUntilVisible(title,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
@@ -1972,6 +1984,9 @@ void main(){
           await tester.scrollUntilVisible(price,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           expect(price.hitTestable(),findsOneWidget); // roberto-only
           expect(tester.getRect(price).top,greaterThanOrEqualTo(tester.getRect(title).bottom)); // roberto-only
+          final distance=find.byKey(const ValueKey('listing-distance-badge')); // roberto-only
+          await tester.scrollUntilVisible(distance,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
+          expect(distance.hitTestable(),findsOneWidget); // roberto-only
           final seller=find.byKey(const ValueKey('listing-private-seller')); // roberto-only
           await tester.scrollUntilVisible(seller,120,scrollable:find.byType(Scrollable).first,maxScrolls:30); // roberto-only
           await tester.ensureVisible(seller); // roberto-only

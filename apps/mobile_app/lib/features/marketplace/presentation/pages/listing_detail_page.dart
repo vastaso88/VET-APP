@@ -225,6 +225,10 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   Widget build(BuildContext context) {
     final listing = widget.listing;
     final isOwner = canManageListing(listing, _currentOwnerId);
+    final place = listingPlaceLabel(listing);
+    final inlineDistance = place != null && widget.distanceMeters != null &&
+        MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(title: context.l10n.canvasListingTitle),
@@ -285,11 +289,24 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               ]);
             }),
             const SizedBox(height: AppSpacing.sm),
-            if (listingPlaceLabel(listing) case final place?) ...[
-              Text(
-                listing.cityLabel == null ? place : context.l10n.marketplaceDetailApproxZone(place),
-                key: const ValueKey('listing-place'),
-                style: AppTextStyles.bodySmall,
+            if (place != null) ...[
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    listing.cityLabel == null ? place : context.l10n.marketplaceDetailApproxZone(place),
+                    key: const ValueKey('listing-place'),
+                    style: AppTextStyles.bodySmall,
+                  ),
+                  if (inlineDistance)
+                    Text(
+                      listingDistanceLabel(widget.distanceMeters),
+                      key: const ValueKey('listing-distance-inline'),
+                      style: AppTextStyles.bodySmall,
+                    ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
@@ -307,8 +324,9 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                     tone: DashboardTone.neutral,
                   ),
                 ],
-                if (widget.distanceMeters != null)
+                if (widget.distanceMeters != null && !inlineDistance)
                   DashboardBadge(
+                    key: const ValueKey('listing-distance-badge'),
                     label: listingDistanceLabel(widget.distanceMeters),
                     icon: Icons.location_on_outlined,
                     tone: DashboardTone.primary,
