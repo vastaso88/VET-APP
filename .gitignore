@@ -43,3 +43,7 @@ apps/mobile_app/dart-defines.json
 **/google-services.json
 **/serviceAccount*.json
 **/firebase-service-account*.json
+
+# The new chat's package: it carries the texts of the laws, added to a deployment by hand
+# (docs/features/new_chat.md), never committed here.
+/quokka_chat/

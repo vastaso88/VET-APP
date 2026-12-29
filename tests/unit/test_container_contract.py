@@ -37,6 +37,7 @@ IN_MEMORY = {
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "InMemoryChatAttachmentRepository",
     "chat_message_key_repository": "InMemoryMessageKeyRepository",
+    "chat_answerer": "ChatOrchestrator",
     "chat_orchestrator": "ChatOrchestrator",
     "chat_response_report_repository": "InMemoryChatResponseReportRepository",
     "clinical_event_repository": "InMemoryClinicalEventRepository",
@@ -80,6 +81,7 @@ SUPABASE = {
     "auth_provider": "AgeGuardedAuthProvider",
     "chat_attachment_repository": "SupabaseChatAttachmentRepository",
     "chat_message_key_repository": "SupabaseMessageKeyRepository",
+    "chat_answerer": "ChatOrchestrator",
     "chat_orchestrator": "ChatOrchestrator",
     "chat_response_report_repository": "SupabaseChatResponseReportRepository",
     "clinical_event_repository": "SupabaseClinicalEventRepository",
@@ -210,6 +212,7 @@ BUILD_HOOKS = [
     "_build_account_eraser",
     "_build_account_exporter",
     "_build_auth_provider",
+    "_build_chat_answerer",
     "_build_chat_attachment_repository",
     "_build_chat_message_key_repository",
     "_build_chat_response_report_repository",
@@ -247,6 +250,7 @@ BUILD_HOOKS = [
     "_build_user_device_repository",
     "_build_user_location_repository",
     "_build_weight_measurement_repository",
+    "_medical_record_context_retriever",
 ]
 
 # Attributes that are not collaborators (plain values, caches, the in-memory `None`).

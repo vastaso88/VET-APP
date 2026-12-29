@@ -83,6 +83,8 @@ PRICES_USD_PER_MILLION: dict[str, ModelPrice] = {
     "claude-haiku-4-5": ModelPrice(
         input=1.00, output=5.00, cache_read=0.10, cache_write=1.25, geo_priced=False
     ),
+    # The new chat (NEW_CHAT_ENABLED); price page read on 26 December 2026.
+    "claude-sonnet-5-6": ModelPrice(input=2.00, output=10.00, cache_read=0.10, cache_write=2.50),
     "claude-sonnet-5-5": ModelPrice(input=2.00, output=10.00, cache_read=0.10, cache_write=2.50),
     "claude-sonnet-5": ModelPrice(input=2.00, output=10.00, cache_read=0.20, cache_write=2.50),
     "claude-opus-5-5": ModelPrice(input=4.00, output=20.00, cache_read=0.20, cache_write=5.00),

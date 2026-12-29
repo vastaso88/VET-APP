@@ -469,6 +469,11 @@ class Settings(BaseSettings):
     # triggered by keywords (clarifying questions, emergency openings, off-topic refusal);
     # they become prompt rules, the safety guards stay. Off = the chat of today.
     chat_answer_v2: bool = Field(default=False, alias="CHAT_ANSWER_V2")
+    # The new chat («Forte 120», rebuilt from zero): every message goes to the `quokka_chat`
+    # package, which is not in this repository (it carries the texts of the laws) and is added
+    # to the deploy that needs it. Off = the chat of today; on without the package, the server
+    # refuses to start (docs/features/new_chat.md).
+    new_chat_enabled: bool = Field(default=False, alias="NEW_CHAT_ENABLED")
     # Test-2 comparison arm only: v2 with the earlier urgency lane (fixed legal opening).
     chat_answer_v2_urgent_lane: bool = Field(default=False, alias="CHAT_ANSWER_V2_URGENT_LANE")
     # The 112 line for a hurt person under v2: removed by the owner (2026-11-20), kept as an
@@ -547,6 +552,8 @@ class Settings(BaseSettings):
                     "ANTHROPIC_MODEL": self.anthropic_model,
                 },
             )
+        if self.new_chat_enabled:
+            self._require_fields("NEW_CHAT_ENABLED", {"ANTHROPIC_API_KEY": self.anthropic_api_key})
         for name, value in (
             ("ANTHROPIC_EFFORT", self.anthropic_effort),
             ("ANTHROPIC_EFFORT_LIGHT", self.anthropic_effort_light),

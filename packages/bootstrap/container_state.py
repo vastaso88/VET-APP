@@ -64,6 +64,7 @@ from packages.core.application.services.get_pet_news import GetPetNewsService
 from packages.core.application.services.llm_budget import LlmBudget
 from packages.core.application.services.plan_access_sync import PlanAccessSync
 from packages.core.application.services.radar_reports import RadarReportSettings
+from packages.core.application.services.send_chat_message import ChatAnswerer
 from packages.core.application.services.store_billing import StoreBillingService
 from packages.core.domain.subscription.limits import PlanLimits
 from packages.shared.config.settings import Settings
@@ -117,6 +118,7 @@ class ContainerState:
     media_storage: ListableMediaStorage
     image_analyzer: ImageAnalyzer
     chat_orchestrator: ChatOrchestrator
+    chat_answerer: ChatAnswerer
     _pet_news_service: GetPetNewsService | None
     _event_submission_repository: EventSubmissionRepository | None
     _event_catalog_repository: EventCatalogRepository | None

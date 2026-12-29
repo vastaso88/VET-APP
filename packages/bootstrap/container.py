@@ -70,6 +70,7 @@ from packages.core.application.services.medical_record_context_retriever import 
     MedicalRecordContextRetriever,
 )
 from packages.core.application.services.message_claims import MessageClaims
+from packages.core.application.services.new_chat_answerer import NewChatAnswerer
 from packages.core.application.services.plan_access_sync import PlanAccessSync
 from packages.core.application.services.register_device import RegisterDeviceService
 from packages.core.application.services.reminder_context_retriever import (
@@ -85,7 +86,10 @@ from packages.core.application.services.resolve_chat_response_report import (
 from packages.core.application.services.retention_dry_run import RetentionDryRunService
 from packages.core.application.services.safety_gate import SafetyGate
 from packages.core.application.services.select_plan import SelectPlanService
-from packages.core.application.services.send_chat_message import SendChatMessageService
+from packages.core.application.services.send_chat_message import (
+    ChatAnswerer,
+    SendChatMessageService,
+)
 from packages.core.application.services.set_account_consent import SetAccountConsentService
 from packages.core.application.services.set_medical_record_consent import (
     SetMedicalRecordConsentService,
@@ -105,6 +109,7 @@ from packages.core.domain.subscription.limits import (
 from packages.core.domain.subscription.store import ProductCatalog, Store
 from packages.infrastructure.documents.pypdf_reader import PypdfReader
 from packages.infrastructure.geocoding.nominatim_geocoder import NominatimGeocoder
+from packages.infrastructure.llm.providers.quokka_chat_engine import QuokkaChatEngine
 from packages.infrastructure.persistence.in_memory_store_billing import (
     InMemoryStoreEntitlementRepository,
 )
@@ -214,16 +219,7 @@ class ApplicationContainer(
             safety_gate=SafetyGate(),
             situation_model_builder=SituationModelBuilder(self.llm_client),
             interview_planner=InterviewPlanner(self.llm_client),
-            medical_record_context_retriever=MedicalRecordContextRetriever(
-                self.clinical_event_repository,
-                attachment_repository=self.chat_attachment_repository,
-                condition_repository=self.pet_condition_repository,
-                # A record file saved without consent is read when the chat consults the
-                # record with consent (2/12/2026).
-                pending_reader=lambda attachment, names: (
-                    self.upload_chat_attachment_service().read_deferred(attachment, names)
-                ),
-            ),
+            medical_record_context_retriever=self._medical_record_context_retriever(),
             consent_interpreter=ConsentInterpreter(self.llm_client),
             enable_interview_loop=settings.enable_interview_loop,
             answer_v2=settings.chat_answer_v2,
@@ -264,6 +260,7 @@ class ApplicationContainer(
             history_recent_messages=settings.llm_history_recent_messages,
             history_message_chars=settings.llm_history_message_chars,
         )
+        self.chat_answerer = self._build_chat_answerer()
 
     def create_pet_profile_service(self) -> CreatePetProfileService:
         return CreatePetProfileService(
@@ -457,10 +454,42 @@ class ApplicationContainer(
             pets=self.pet_profile_repository,
         )
 
+    def _medical_record_context_retriever(self) -> MedicalRecordContextRetriever:
+        return MedicalRecordContextRetriever(
+            self.clinical_event_repository,
+            attachment_repository=self.chat_attachment_repository,
+            condition_repository=self.pet_condition_repository,
+            # A record file saved without consent is read when the chat consults the
+            # record with consent (2/12/2026).
+            pending_reader=lambda attachment, names: (
+                self.upload_chat_attachment_service().read_deferred(attachment, names)
+            ),
+        )
+
+    def _build_chat_answerer(self) -> ChatAnswerer:
+        """The chat of today, or the new one (NEW_CHAT_ENABLED, docs/features/new_chat.md)."""
+        if not self.settings.new_chat_enabled:
+            return self.chat_orchestrator
+        engine = QuokkaChatEngine(
+            api_key=self.settings.anthropic_api_key,
+            inference_geo=self.settings.anthropic_inference_geo,
+        )
+        engine.warm_up()
+        return NewChatAnswerer(
+            engine,
+            pets=self.pet_profile_repository,
+            records=self._medical_record_context_retriever(),
+            reminders=self.reminder_repository,
+            weighings=self.weight_measurement_repository,
+            locations=self.user_location_repository,
+            budget=self.llm_budget,
+            usage=self.llm_usage_repository,
+        )
+
     def send_chat_message_service(self) -> SendChatMessageService:
         return SendChatMessageService(
             self.conversation_repository,
-            self.chat_orchestrator,
+            self.chat_answerer,
             self.pet_profile_repository,
             attachment_repository=self.chat_attachment_repository,
             reminder_context_retriever=ReminderContextRetriever(self.reminder_repository),
