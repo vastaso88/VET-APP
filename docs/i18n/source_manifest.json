@@ -23308,5 +23308,50 @@
       "de": "711aaf4e64db580d6d79b097d1d10b61df8a6cb1c3d56be40b2994d008c62756",
       "fr": "b7ac5dac0bf82e68adf12516f40a239762e0465b9a5bddce1524dc07735c5cd3"
     }
+  },
+  "backend:new_chat_personal_data": {
+    "source": "a72d03ae179e9a7783b476d6ed84a9eeedabbdf4418cf03f2cd703a28ee93f44",
+    "targets": {
+      "en": "4eb7130d7d173f44c8605698407b7dc766b1cca72d2badf3deace0cdc2379b1d",
+      "es": "cf2975dd7f7eb24e94ce82940f6ada2cf8815bf99255154c9a64c42b73c694db",
+      "de": "2b8143563ab320f31b16ec57f1e68d56cf0d5701f8806afa24d5697e72b4482b",
+      "fr": "2f87b2618c4b52a9e60aa1d18e896f8e900ccf7f41c91fc28497f5776ad4cced"
+    }
+  },
+  "backend:new_chat_refused": {
+    "source": "78f8c10bbcb67b8d6a7f43d010fa6eb7ed1df73f912fdb60645e5d73047d2cd3",
+    "targets": {
+      "en": "9bee7d5003faa456b4cc2556d2a9df483eddda54084a8f39111bb71bf1a961b3",
+      "es": "d2f90efe3662937a57835c1c337fc570abdecdcc79c3ffb4ec98c75f1de7fb23",
+      "de": "d0f7d6c8d1db5eb121daab395f87f59e1e40e57224807c6137ca4a1c999e5ae9",
+      "fr": "4de8809027ee02d43fe650a6601dbef8dddf42e18d88599de09713dac78442b9"
+    }
+  },
+  "backend:new_chat_too_long": {
+    "source": "865ee94fac6efbf8e54ec07b70ec4fbef4d09cf2733a8965afadba79ae2a8da7",
+    "targets": {
+      "en": "2939004e4b4ec50dd0f5d1eebb8d2de2640f340a39905ce38fe73e39fd3e0dd3",
+      "es": "71b1e88bd55610e0cd7d4872afb42c5df65bfb072c25330367dc042f2c86b840",
+      "de": "16acd45ca1f35f7ac9ceace63f43239c41bfd3d053bc6fd07feb7ce383ba22a6",
+      "fr": "2e734032d7e752afd73d58f69f05f9111422981ffc2d8b29974eae04633c2cca"
+    }
+  },
+  "backend:new_chat_official_text": {
+    "source": "01e85d78fd6f986098f5eb811f5af533a55de82534fe790405d101930aaf2752",
+    "targets": {
+      "en": "85aa1dd9fb7ccc6c7d65d37e69c0ef85fc3f32e7f0345117bd89bdb97801ec64",
+      "es": "48fc59830ec9b1ded0e8615267b04dadbccff5321af3cc541fcf7d5f73c952b6",
+      "de": "346d7151075900aa96cdc8cf12f87d6237461bc9eb356e0f053de9aa8f6351a4",
+      "fr": "0768e288a13233469419cd36103436601008579a7e3c8d5f6f8975f5daec5cd0"
+    }
+  },
+  "backend:new_chat_document_text": {
+    "source": "15125f2f7ef963666faec11cc578273e6903d787284b190f60cb322dc99c3771",
+    "targets": {
+      "en": "6aeb14843b60165d55eaada76daebb7c4c76a32ecab75bd54bcea1158404bd90",
+      "es": "9af45c4362907a986b6ca65665be6ec9331c88d0d2893763e6061b376cca0624",
+      "de": "f39b8b922eecdb1ab2631d83603e726e6ca745c734f264d8f400e83397998765",
+      "fr": "cfdbef7d2f488c07e6b802279fcf439d9b24234bbe86675bc90407bde61f3b3d"
+    }
   }
 }
