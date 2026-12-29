@@ -339,10 +339,18 @@ void main() {
     expect(tester.getRect(create).left, closeTo(20, 1));
     expect(tester.getSize(create).width, closeTo(350, 1));
     expect(create.hitTestable(), findsOneWidget);
+    final list = find.byType(ListView);
+    final scrollable = find.descendant(of: list, matching: find.byType(Scrollable)).first;
+    expect(tester.getRect(list).bottom, lessThanOrEqualTo(tester.getRect(create).top));
+    final lastCard = find.byKey(const ValueKey('marketplace-card-Gioco a 40 km'));
+    await tester.scrollUntilVisible(lastCard, 120, scrollable: scrollable);
+    await tester.ensureVisible(lastCard);
+    await tester.pumpAndSettle();
+    expect(lastCard.hitTestable(), findsOneWidget);
+    expect(tester.getRect(lastCard).bottom, lessThanOrEqualTo(tester.getRect(create).top));
     final price = find.byKey(const ValueKey('marketplace-card-price-Pallina vicina'));
     final meta = find.byKey(const ValueKey('marketplace-card-meta-Pallina vicina'));
-    await tester.scrollUntilVisible(price, 120,
-      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
+    await tester.ensureVisible(price);
     await tester.pumpAndSettle();
     expect(tester.getRect(price).bottom, lessThanOrEqualTo(tester.getRect(meta).top + 1));
     expect(tester.widget<Text>(meta).data, contains('Buono'));

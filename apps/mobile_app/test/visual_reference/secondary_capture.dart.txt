@@ -1488,6 +1488,12 @@ void main(){
         // The card check may scroll; capture the actual entry state, not clipped legal text. // roberto-only
         final list=find.descendant(of:find.byType(MarketplacePage),matching:find.byType(ListView)).first; // roberto-only
         final position=tester.state<ScrollableState>(find.descendant(of:list,matching:find.byType(Scrollable)).first).position; // roberto-only
+        expect(tester.getRect(list).bottom,lessThanOrEqualTo(tester.getRect(create).top)); // roberto-only
+        final lastCard=find.byKey(const ValueKey('marketplace-card-d')); // roberto-only
+        await tester.ensureVisible(lastCard); // roberto-only
+        await tester.pump(); // roberto-only
+        expect(lastCard.hitTestable(),findsOneWidget); // roberto-only
+        expect(tester.getRect(lastCard).bottom,lessThanOrEqualTo(tester.getRect(create).top)); // roberto-only
         position.jumpTo(0); // roberto-only
         await tester.pump(const Duration(milliseconds:200)); // roberto-only
         expect(position.pixels,0); // roberto-only

@@ -259,6 +259,14 @@ class _MarketplacePageState extends State<MarketplacePage> {
     final fullWidthCreate = viewport.width >= 360 && viewport.width <= 500 &&
         viewport.height >= 650 && MediaQuery.textScalerOf(context).scale(14) <= 18 &&
         MediaQuery.viewInsetsOf(context).bottom == 0;
+    final showCreate = canCreate && _hasReference != false;
+    final dockCreate = showCreate && fullWidthCreate;
+    Widget createAction() => FloatingActionButton.extended(
+      key: const ValueKey('marketplace-create-floating'),
+      onPressed: _openCreateListing,
+      icon: const Icon(Icons.add),
+      label: Text(context.l10n.marketplaceNewListing),
+    );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
@@ -269,22 +277,18 @@ class _MarketplacePageState extends State<MarketplacePage> {
             onOpen: () => _openSection(MarketplaceSection.inbox)),
         ],
       ),
-      floatingActionButtonLocation: fullWidthCreate
-          ? FloatingActionButtonLocation.centerFloat
-          : FloatingActionButtonLocation.endFloat,
-      floatingActionButton: !canCreate || _hasReference == false
-          ? null
-          : SizedBox(
-              width: fullWidthCreate
-                  ? viewport.width - MediaQuery.paddingOf(context).horizontal - 2 * AppSpacing.page
-                  : null,
-              child: FloatingActionButton.extended(
-                key: const ValueKey('marketplace-create-floating'),
-                onPressed: _openCreateListing,
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.marketplaceNewListing),
+      // Keep the standard full-width action outside the scroll viewport:
+      // listing cards and their metadata must not sit underneath it.
+      bottomNavigationBar: dockCreate
+          ? SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.md,
               ),
-            ),
+              child: createAction(),
+            )
+          : null,
+      floatingActionButton: showCreate && !dockCreate ? createAction() : null,
       body: SafeArea(
         child: FutureBuilder<_MarketplaceViewData>(
           future: _dataFuture,
@@ -323,11 +327,11 @@ class _MarketplacePageState extends State<MarketplacePage> {
               Expanded(child: RefreshIndicator(
               onRefresh: _reload,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.page,
                   0,
                   AppSpacing.page,
-                  AppSpacing.xxxxl + AppSpacing.xl,
+                  dockCreate ? AppSpacing.md : AppSpacing.xxxxl + AppSpacing.xl,
                 ),
                 children: [
                   if (!pinTabs) ...[tabs, const SizedBox(height: AppSpacing.sm)],
