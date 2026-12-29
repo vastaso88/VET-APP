@@ -1521,6 +1521,11 @@ void main(){
         final ruleRect=tester.getRect(rules), listRect=tester.getRect(list); // roberto-only
         expect(ruleRect.top,greaterThanOrEqualTo(listRect.top)); // roberto-only
         expect(ruleRect.bottom,lessThanOrEqualTo(listRect.bottom)); // roberto-only
+        // At entry, both second-row prices must be readable before scrolling. // roberto-only
+        for(final key in ['marketplace-card-price-c','marketplace-card-price-d']) { // roberto-only
+          final secondRowPrice=find.byKey(ValueKey(key)); // roberto-only
+          expect(tester.getRect(secondRowPrice).bottom,lessThanOrEqualTo(listRect.bottom)); // roberto-only
+        } // roberto-only
       }
       if (id == 'switch') { // roberto-only
         await _tap(tester,find.byKey(const ValueKey('canvas-home-family-picker'))); // roberto-only
@@ -1727,6 +1732,7 @@ void main(){
         final match=find.byKey(const ValueKey('location-search-match')); // roberto-only
         expect(find.descendant(of:match,matching:find.text('Monza, Lombardia, Italia')),findsOneWidget); // roberto-only
         expect(tester.getRect(match).top,greaterThanOrEqualTo(tester.getRect(find.byType(FlutterMap)).bottom)); // roberto-only
+        expect(tester.getSize(find.byType(FlutterMap)).height,closeTo(264,1)); // roberto-only
         final pin=find.byKey(const ValueKey('map-picker-fixed-pin')); // roberto-only
         expect((tester.getRect(pin).bottomCenter-tester.getCenter(find.byType(FlutterMap))).distance,lessThan(1)); // roberto-only
         expect(find.byKey(const ValueKey('location-confirm-point')).hitTestable(),findsOneWidget); // roberto-only
@@ -1746,6 +1752,10 @@ void main(){
         expect(tester.getRect(heading).center.dx,closeTo(tester.getRect(art).center.dx,1)); // roberto-only
       } // roberto-only
       if(prefix=='light' && id=='agenda') { // roberto-only
+        final gameArt=find.byKey(ValueKey('calendar-reminder-art-${game.id}')); // roberto-only
+        final brushArt=find.byKey(ValueKey('calendar-reminder-art-${brush.id}')); // roberto-only
+        expect(tester.widget<CanvasArtwork>(gameArt).art,CanvasArt.ball); // roberto-only
+        expect(tester.widget<CanvasArtwork>(brushArt).art,CanvasArt.brush); // roberto-only
         final create=find.byKey(const ValueKey('reminder-calendar-create')); // roberto-only
         expect(create.hitTestable(),findsOneWidget); // roberto-only
         expect(tester.getRect(create).bottom,lessThanOrEqualTo(tester.getRect(find.byType(ShellBottomBar)).top+1)); // roberto-only

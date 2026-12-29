@@ -871,9 +871,11 @@ class _ReminderTile extends StatelessWidget {
         children: [
           if (compact) ExcludeSemantics(child: CanvasArtwork(switch(reminder.effectiveCategory) {
             ReminderCategory.grooming => CanvasArt.brush,
-            ReminderCategory.other => CanvasArt.calendar,
+            // Same decorative category artwork as the actual detail hero.
+            // Do not guess a subtype from a translated/user-entered title.
+            ReminderCategory.other => CanvasArt.ball,
             _ => CanvasArt.med,
-          }, size: iconSize)) else Container(
+          }, key: ValueKey('calendar-reminder-art-${reminder.id}'), size: iconSize)) else Container(
             width: iconSize,
             height: iconSize,
             decoration: BoxDecoration(

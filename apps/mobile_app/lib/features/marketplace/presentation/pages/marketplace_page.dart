@@ -317,6 +317,12 @@ class _MarketplacePageState extends State<MarketplacePage> {
             );
 
             final pinTabs = MediaQuery.viewInsetsOf(context).bottom == 0;
+            // Keep the genuine legal copy and all three filter controls.
+            // In the normal two-column viewport, tighten only their gaps
+            // and card insets; touch targets, text and compact fallback stay.
+            final compactGrid = fullWidthCreate && viewport.width >= 360 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 16;
+            final filterGap = compactGrid ? AppSpacing.xs : AppSpacing.sm;
             final tabs = MarketplaceSectionTabs(selected: MarketplaceSection.listings,
               onSelected: _openSection, showMap: !limited);
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -375,20 +381,20 @@ class _MarketplacePageState extends State<MarketplacePage> {
                         onChanged: (query) => setState(() => _filter = _filter.withQuery(query)),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(height: filterGap),
                     ],
                     _CategoryFilterRow(
                       selected: _filter.category,
                       onSelected: (category) =>
                           setState(() => _filter = _filter.withCategory(category)),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: filterGap),
                     _SpeciesFilterRow(
                       selected: _filter.species,
                       onSelected: (species) =>
                           setState(() => _filter = _filter.withSpecies(species)),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: filterGap),
                   ],
                   // Without a position there is nothing to measure from.
                   if (data.referenceLocation != null)
@@ -397,7 +403,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       onSelected: _selectRadius,
                       onOther: _askOtherRadius,
                     ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: compactGrid ? AppSpacing.sm : AppSpacing.lg),
                   if (data.referenceLocation == null) ...[
                     EmptyState(
                       padding: EdgeInsets.zero,
@@ -430,10 +436,12 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     LayoutBuilder(builder: (context, constraints) {
                       final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
                       final columns = constraints.maxWidth >= 320 && scale <= 1.35 ? 2 : 1;
-                      final width = (constraints.maxWidth - (columns - 1) * AppSpacing.md) / columns;
+                      final compactCards = compactGrid && columns == 2;
+                      final gap = compactCards ? AppSpacing.sm : AppSpacing.md;
+                      final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
                       return Wrap(
-                        spacing: AppSpacing.md,
-                        runSpacing: AppSpacing.md,
+                        spacing: gap,
+                        runSpacing: gap,
                         children: [
                           for (var index = 0; index < matches.length; index++)
                             SizedBox(
@@ -442,6 +450,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                                 match: matches[index],
                                 onTap: () => _openListing(matches[index]),
                                 mint: index.isOdd,
+                                compact: compactCards,
                               ),
                             ),
                         ],
@@ -466,11 +475,14 @@ class _MarketplaceViewData {
 }
 
 class _ListingRow extends StatelessWidget {
-  const _ListingRow({required this.match, required this.onTap, required this.mint});
+  const _ListingRow({
+    required this.match, required this.onTap, required this.mint, required this.compact,
+  });
 
   final ListingMatch match;
   final VoidCallback onTap;
   final bool mint;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -483,10 +495,13 @@ class _ListingRow extends StatelessWidget {
       if (!listing.isLimited) listingConditionLabel(listing.condition),
       if (listingPlaceLabel(listing) case final place?) place,
     ];
+    final artExtent = compact
+        ? (listing.photoUrls.isNotEmpty ? 44.0 : 38.0)
+        : (listing.photoUrls.isNotEmpty ? 52.0 : 44.0);
     return AppCard(
       key: ValueKey('marketplace-card-${listing.id}'),
       canvasStyle: mint ? CanvasCardStyle.mint : CanvasCardStyle.standard,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,18 +512,18 @@ class _ListingRow extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.medium),
                 child: SizedBox(
-                  width: listing.photoUrls.isNotEmpty ? 52 : 44,
-                  height: listing.photoUrls.isNotEmpty ? 52 : 44,
+                  width: artExtent,
+                  height: artExtent,
                   child: listing.photoUrls.isNotEmpty
                       ? ListingPhoto(url: listing.photoUrls.first)
-                      : ListingCategoryArtwork(listing: listing, size: 44),
+                      : ListingCategoryArtwork(listing: listing, size: artExtent),
                 ),
               ),
               const Spacer(),
               Icon(Icons.arrow_outward_rounded, color: AppColors.primary, size: 18),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: compact ? AppSpacing.xs : AppSpacing.sm),
           Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpacing.xs),
           Text(

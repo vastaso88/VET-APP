@@ -195,6 +195,12 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     final belowMapMatch = !keyboard && matched != null && size.width >= 360 && size.height >= 650 &&
         matched.displayLabel.length <= 120 && MediaQuery.textScalerOf(context).scale(14) <= 19
         ? matched : null;
+    // Once a short result is matched on an ordinary phone, use a bounded
+    // map preview above the genuine result instead of filling the entire
+    // remaining screen. Keep the larger flexible pan area in narrow,
+    // keyboard, large-text and unmatched states.
+    final boundedMatchMap = belowMapMatch != null && size.width <= 500 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 16;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: PageHeader(title: context.l10n.settingsLocationChooseTitle),
@@ -206,21 +212,30 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
               child: SingleChildScrollView(child: _searchPanel(context, showMatch: belowMapMatch == null)),
             ),
             if (!keyboard) ...[
-              Expanded(flex: 4, child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: IgnorePointer(
-                    ignoring: _searching || _confirming,
-                    child: CenterPinMapPicker(
-                      key: ValueKey(_mapRevision),
-                      initialPosition: _position,
-                      initialZoom: _matched == null ? 16 : 13,
-                      onCenterChanged: _onCenterChanged,
+              Flexible(
+                flex: 4,
+                fit: boundedMatchMap ? FlexFit.loose : FlexFit.tight,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                  child: ConstrainedBox(
+                    constraints: boundedMatchMap
+                        ? const BoxConstraints(maxHeight: 264)
+                        : const BoxConstraints(),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: IgnorePointer(
+                        ignoring: _searching || _confirming,
+                        child: CenterPinMapPicker(
+                          key: ValueKey(_mapRevision),
+                          initialPosition: _position,
+                          initialZoom: _matched == null ? 16 : 13,
+                          onCenterChanged: _onCenterChanged,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              )),
+              ),
               if (belowMapMatch != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
