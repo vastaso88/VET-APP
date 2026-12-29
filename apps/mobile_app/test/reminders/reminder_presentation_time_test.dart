@@ -11,12 +11,17 @@ void main() {
 
   test('a reminder with a time shows it next to the day', () {
     final label = ReminderPresentation.of(spot(DateTime(2026, 10, 8, 15, 30)), now: now).dateLabel;
-    expect(label, endsWith(' · 15:30'));
+    expect(label, 'domani · 15:30');
   });
 
   test('a date-only reminder shows just the day', () {
     final label = ReminderPresentation.of(spot(DateTime(2026, 10, 8)), now: now).dateLabel;
-    expect(label, isNot(contains('·')));
+    expect(label, 'domani');
+  });
+
+  test('relative text uses the same injected clock for past and present', () {
+    expect(ReminderPresentation.of(spot(DateTime(2026, 10, 6)), now: now).dateLabel, 'ieri');
+    expect(ReminderPresentation.of(spot(DateTime(2026, 10, 7)), now: now).dateLabel, 'oggi');
   });
 
   test('a course lists its dose times', () {

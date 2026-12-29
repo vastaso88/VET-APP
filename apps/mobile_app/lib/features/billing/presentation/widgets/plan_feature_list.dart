@@ -31,7 +31,7 @@ class PlanFeatureList extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(feature.label, style: AppTextStyles.bodySmall),
+                      Text(feature.labelFor(context.l10n), style: AppTextStyles.bodySmall),
                       // The owner's answers to the chat's clarifying questions are questions too.
                       if (feature.id == PlanFeatureId.limitQuestions)
                         Text(

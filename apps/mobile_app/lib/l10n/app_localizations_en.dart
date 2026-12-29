@@ -2525,6 +2525,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petsDetailWalksFavorites => 'Favorites ⭐';
 
   @override
+  String get petsDetailWalksFavoritesTitle => 'Favorites';
+
+  @override
   String get petsDetailWalksRecent => 'Recent';
 
   @override
@@ -4489,6 +4492,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersTodayCapitalized => 'Today';
 
   @override
+  String get remindersPreviousDays => 'Previous days';
+
+  @override
   String get remindersEditTitle => 'Edit reminder';
 
   @override
@@ -4721,6 +4727,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTextSizeExtraLarge => 'Extra large';
+
+  @override
+  String get settingsLocationSearchCity => 'Search city';
+
+  @override
+  String get settingsLocationChooseTitle => 'Choose location';
 
   @override
   String get settingsLocationPickerTitle => 'Choose on the map';
@@ -5402,6 +5414,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountExportIntro =>
       'Get a file with all the data of your account: profile, pets, medical record, chats, reminders, walks, consents and listings. It includes links to your files (photos, attachments), valid for 15 minutes.';
+
+  @override
+  String get accountExportOverview => 'Receive a copy of your account data.';
+
+  @override
+  String get accountExportFileLinks => 'Links to photos and attachments are valid for 15 minutes.';
 
   @override
   String get accountExportSensitive =>
@@ -8142,4 +8160,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'The profile was not created: your plan allows $limit pets and all of them are already there. You can free up a spot (Memories or deleting a pet) or switch to the $plan plan in Settings → Subscription and payments.';
   }
+
+  @override
+  String get homeFamilyChooserTitle => 'Show on Home';
+
+  @override
+  String get walksFavoritesEmpty => 'No favorite walks yet.';
+  @override
+  String get marketplaceSectionListings => 'Listings';
+
+  @override
+  String get marketplaceSectionMine => 'Mine';
+
+  @override
+  String get marketplaceSectionChat => 'Chat';
+
+  @override
+  String get marketplaceMapHeading => 'Listing map';
+
+  @override
+  String get marketplaceSectionRecent => 'Recent';
+
+  @override
+  String get walksAchievementsTitle => 'Achievements';
+
+  @override
+  String get walksAchievementLocked => 'Not unlocked yet';
+
+  @override
+  String get walksAchievementOpen => 'Open';
+
+  @override
+  String get placesShowByDistance => 'List by distance';
+
+  @override
+  String get placesShowByCategory => 'Group by category';
+
+  @override
+  String get placesNearbyListTitle => 'Places';
+
+  @override
+  String get placesMapShortTitle => 'Map';
+
+  @override
+  String get placesShowListOnly => 'Show list only';
+
+  @override
+  String get placesShowMapAndList => 'Show map and list';
+
+  @override
+  String get canvasUsePortrait => 'Use this portrait';
+
 }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../domain/clock_time.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -81,6 +83,7 @@ Future<bool> askToCompleteReminder(
   final answer = await showModalBottomSheet<ReminderAnswer>(
     context: context,
     isScrollControlled: true,
+    showDragHandle: true,
     useRootNavigator: true,
     backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
@@ -88,6 +91,7 @@ Future<bool> askToCompleteReminder(
     ),
     builder: (_) => _CompletionSheet(
       reminder: reminder,
+      now: now,
       askPostpone: (sheetContext) => askPostponeMoment(
         sheetContext,
         reminder,
@@ -98,7 +102,7 @@ Future<bool> askToCompleteReminder(
   );
   if (answer == null) return false;
 
-  final completion = service ?? ReminderCompletionService();
+  final completion = service ?? ReminderCompletionService(now: now);
   final l10n = appL10n;
   String? message;
   var handled = true;
@@ -144,10 +148,11 @@ Future<bool> askToCompleteReminder(
 }
 
 class _CompletionSheet extends StatefulWidget {
-  const _CompletionSheet({required this.reminder, required this.askPostpone});
+  const _CompletionSheet({required this.reminder, required this.askPostpone, required this.now});
 
   final ReminderEntry reminder;
   final Future<DateTime?> Function(BuildContext context) askPostpone;
+  final DateTime Function() now;
 
   @override
   State<_CompletionSheet> createState() => _CompletionSheetState();
@@ -159,7 +164,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   String? _subtype;
   late final TextEditingController _title = TextEditingController(text: widget.reminder.title);
   late final TextEditingController _date = TextEditingController(
-    text: formatDateForInput(defaultEventDay(widget.reminder, DateTime.now())),
+    text: formatDateForInput(defaultEventDay(widget.reminder, widget.now())),
   );
   final TextEditingController _notes = TextEditingController();
   String? _dateError;
@@ -188,12 +193,12 @@ class _CompletionSheetState extends State<_CompletionSheet> {
   }
 
   Future<void> _pickDate() async {
-    final current = parseStrictDate(_date.text) ?? DateTime.now();
+    final current = parseStrictDate(_date.text) ?? widget.now();
     final picked = await showDatePicker(
       context: context,
       initialDate: current,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: widget.now(),
       initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) {
@@ -213,7 +218,7 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     Navigator.of(context).pop(
       ReminderDone(
         category: _category,
-        eventDate: date ?? DateTime.now(),
+        eventDate: date ?? widget.now(),
         title: _title.text.trim(),
         subtype: _subtype,
         notes: _notes.text.trim(),
@@ -234,103 +239,176 @@ class _CompletionSheetState extends State<_CompletionSheet> {
     final reminder = widget.reminder;
     final clinical = _category.isClinical;
     final petName = reminderPetName(reminder);
-
+    final art = switch (reminder.effectiveCategory) {
+      ReminderCategory.grooming => CanvasArt.brush,
+      ReminderCategory.other => CanvasArt.ball,
+      _ => CanvasArt.med,
+    };
+    final fields = <Widget>[
+      Row(
+        children: [
+          Expanded(child: Text(l10n.remindersDoneTitle,
+              style: AppTextStyles.heading)),
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Row(
+        key: const ValueKey('reminder-complete-summary'),
+        children: [
+          ExcludeSemantics(child: CanvasArtwork(art, size: 48)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+              reminder.title,
+              key: const ValueKey('reminder-complete-title'),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            ),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                if (petName.isNotEmpty)
+                  Text(petName, style: AppTextStyles.bodySmall),
+                if (reminder.dueAt.hour != 0 || reminder.dueAt.minute != 0)
+                  Text(formatClockTime(reminder.dueAt.hour, reminder.dueAt.minute), style: AppTextStyles.bodySmall),
+              ],
+            ),
+          ])),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      Text(
+        clinical && petName.isNotEmpty
+            ? l10n.remindersDoneRecordHint(petName)
+            : l10n.remindersDonePlainHint,
+        style: AppTextStyles.bodySmall,
+      ),
+      const SizedBox(height: AppSpacing.md),
+      ReminderCategoryPicker(
+        offered: _offered,
+        category: _category,
+        subtype: _subtype,
+        showSubtypes: clinical,
+        onCategory: (category) => setState(() {
+          _category = category;
+          if (!category.subtypes.contains(_subtype)) _subtype = null;
+        }),
+        onSubtype: (subtype) => setState(() => _subtype = subtype),
+      ),
+      if (clinical) ...[
+        const SizedBox(height: AppSpacing.md),
+        AppField(
+          label: l10n.remindersDoneFieldTitle,
+          child: TextField(controller: _title, decoration: _decoration()),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppField(
+          label: l10n.remindersDoneFieldDate,
+          child: TypedDateField(
+            controller: _date,
+            onPick: _pickDate,
+            pickIcon: Icon(Icons.calendar_today_outlined,
+                size: 18, color: AppColors.primary),
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+            decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
+            onChanged: (_) {
+              if (_dateError != null) setState(() => _dateError = null);
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppField(
+          label: l10n.remindersDoneFieldNotes,
+          child: TextField(
+            controller: _notes,
+            minLines: 1,
+            maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: _decoration(),
+          ),
+        ),
+      ],
+    ];
+    final actions = <Widget>[
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          key: const ValueKey('reminder-complete-confirm'),
+          onPressed: _confirm,
+          icon: const Icon(Icons.check_rounded),
+          label: Text(clinical
+              ? l10n.remindersDoneConfirmRecord
+              : l10n.remindersDoneConfirmPlain),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      SizedBox(width: double.infinity, child: FilledButton.tonalIcon(
+        style: FilledButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text),
+        onPressed: _postpone, icon: const Icon(Icons.schedule_rounded),
+        label: Text(l10n.remindersDonePostpone),
+      )),
+      Row(
+        children: [
+          Expanded(child: TextButton(
+            key: const ValueKey('reminder-complete-cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
+          )),
+          Expanded(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(const ReminderNotDone()),
+              child: Text(l10n.remindersDoneNotDone),
+            ),
+          ),
+        ],
+      ),
+    ];
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.remindersDoneTitle, style: AppTextStyles.heading),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                petName.isEmpty ? reminder.title : '${reminder.title} · $petName',
-                style: AppTextStyles.body,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                clinical && petName.isNotEmpty
-                    ? l10n.remindersDoneRecordHint(petName)
-                    : l10n.remindersDonePlainHint,
-                style: AppTextStyles.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ReminderCategoryPicker(
-                offered: _offered,
-                category: _category,
-                subtype: _subtype,
-                showSubtypes: clinical,
-                onCategory: (category) => setState(() {
-                  _category = category;
-                  if (!category.subtypes.contains(_subtype)) _subtype = null;
-                }),
-                onSubtype: (subtype) => setState(() => _subtype = subtype),
-              ),
-              if (clinical) ...[
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldTitle,
-                  child: TextField(controller: _title, decoration: _decoration()),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Keep the genuine clinical decision actions visible even with
+            // long clinical fields. Under a small keyboard viewport, let
+            // the entire sheet scroll rather than overflow.
+            if (constraints.maxHeight < 320) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [...fields, const SizedBox(height: AppSpacing.lg), ...actions],
                 ),
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldDate,
-                  child: TypedDateField(
-                    controller: _date,
-                    onPick: _pickDate,
-                    pickIcon: Icon(Icons.calendar_today_outlined,
-                        size: 18, color: AppColors.primary),
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                    decoration: _decoration(hint: l10n.remindersDatePlaceholder, error: _dateError),
-                    onChanged: (_) {
-                      if (_dateError != null) setState(() => _dateError = null);
-                    },
+              );
+            }
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: fields,
+                    ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                AppField(
-                  label: l10n.remindersDoneFieldNotes,
-                  child: TextField(
-                    controller: _notes,
-                    minLines: 1,
-                    maxLines: 3,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: _decoration(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
                   ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: actions),
                 ),
               ],
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _confirm,
-                  child: Text(clinical
-                      ? l10n.remindersDoneConfirmRecord
-                      : l10n.remindersDoneConfirmPlain),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      onPressed: _postpone,
-                      child: Text(l10n.remindersDonePostpone),
-                    ),
-                  ),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(const ReminderNotDone()),
-                      child: Text(l10n.remindersDoneNotDone),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

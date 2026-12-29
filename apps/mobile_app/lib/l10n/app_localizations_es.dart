@@ -2537,6 +2537,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get petsDetailWalksFavorites => 'Favoritos ⭐';
 
   @override
+  String get petsDetailWalksFavoritesTitle => 'Favoritos';
+
+  @override
   String get petsDetailWalksRecent => 'Recientes';
 
   @override
@@ -4514,6 +4517,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersTodayCapitalized => 'Hoy';
 
   @override
+  String get remindersPreviousDays => 'Días anteriores';
+
+  @override
   String get remindersEditTitle => 'Editar recordatorio';
 
   @override
@@ -4750,6 +4756,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsTextSizeExtraLarge => 'Muy grande';
+
+  @override
+  String get settingsLocationSearchCity => 'Buscar ciudad';
+
+  @override
+  String get settingsLocationChooseTitle => 'Elegir localidad';
 
   @override
   String get settingsLocationPickerTitle => 'Elegir en el mapa';
@@ -5438,6 +5450,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get accountExportIntro =>
       'Recibe un archivo con todos los datos de tu cuenta: perfil, animales, historial clínico, chats, recordatorios, paseos, consentimientos y anuncios. Incluye enlaces a tus archivos (fotos, adjuntos), válidos durante 15 minutos.';
+
+  @override
+  String get accountExportOverview => 'Recibe una copia de los datos de tu cuenta.';
+
+  @override
+  String get accountExportFileLinks => 'Los enlaces a fotos y archivos adjuntos son válidos durante 15 minutos.';
 
   @override
   String get accountExportSensitive =>
@@ -8189,4 +8207,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String petsCreateRefusedLimitUpgrade(int limit, String plan) {
     return 'No se ha creado el perfil: tu plan permite $limit animales y ya están todos. Puedes liberar una plaza (Recuerdos o eliminar un animal) o pasar al plan $plan en Ajustes → Suscripción y pagos.';
   }
+
+  @override
+  String get homeFamilyChooserTitle => 'Mostrar en Inicio';
+
+  @override
+  String get walksFavoritesEmpty => 'Todavía no hay paseos favoritos.';
+  @override
+  String get marketplaceSectionListings => 'Anuncios';
+
+  @override
+  String get marketplaceSectionMine => 'Mis anuncios';
+
+  @override
+  String get marketplaceSectionChat => 'Chat';
+
+  @override
+  String get marketplaceMapHeading => 'Mapa de anuncios';
+
+  @override
+  String get marketplaceSectionRecent => 'Recientes';
+
+  @override
+  String get walksAchievementsTitle => 'Logros';
+
+  @override
+  String get walksAchievementLocked => 'Aún no desbloqueado';
+
+  @override
+  String get walksAchievementOpen => 'Abrir';
+
+  @override
+  String get placesShowByDistance => 'Lista por distancia';
+
+  @override
+  String get placesShowByCategory => 'Agrupar por categoría';
+
+  @override
+  String get placesNearbyListTitle => 'Lugares';
+
+  @override
+  String get placesMapShortTitle => 'Mapa';
+
+  @override
+  String get placesShowListOnly => 'Mostrar solo lista';
+
+  @override
+  String get placesShowMapAndList => 'Mostrar mapa y lista';
+
+  @override
+  String get canvasUsePortrait => 'Usar este retrato';
+
 }

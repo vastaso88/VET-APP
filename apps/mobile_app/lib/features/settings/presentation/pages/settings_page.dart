@@ -1,4 +1,5 @@
 import '../../../account_consents/presentation/widgets/account_consents_group.dart';
+import '../../../account_consents/presentation/widgets/consent_activation.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -55,19 +56,24 @@ import '../../data/layout_settings_store.dart';
 import '../../data/unit_settings_store.dart';
 import '../../domain/unit_system.dart';
 import '../../../auth/presentation/pages/legal_text_page.dart';
+import 'sources_licences_page.dart';
 import '../sources_and_licences.dart';
 import '../widgets/collapsible_section.dart';
 import 'location_picker_page.dart';
 import '../../../../l10n/regional_defaults.dart';
 import '../../../../shared/widgets/app_field.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
+import '../../../reminders/presentation/pages/reminders_pages.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, this.showSourcesAndLicences = sourcesPageOnline});
+  const SettingsPage({super.key, this.showSourcesAndLicences = sourcesPageOnline, this.consentsDataSource});
 
   /// The «Fonti e licenze» entry: hidden until the site page is online
   /// (`--dart-define=SOURCES_PAGE_ONLINE=true`).
   final bool showSourcesAndLicences;
+  /// Injectable read/write boundary for isolated widget tests.
+  final AccountConsentsRemoteDataSource? consentsDataSource;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -76,7 +82,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   bool _notifications = true;
 
-  final _consentsDataSource = HttpAccountConsentsRemoteDataSource();
+  late final _consentsDataSource = widget.consentsDataSource ?? HttpAccountConsentsRemoteDataSource();
   AccountConsentsSnapshot? _consents;
   bool _loadingConsents = true;
   String? _consentsError;
@@ -317,15 +323,20 @@ class _SettingsPageState extends State<SettingsPage> {
           ? context.l10n.settingsConsentToConfirm
           : null;
 
-  Future<void> _setConsent(String key, bool granted) async {
+  Future<void> _setConsent(String key, bool granted, {String? shownVersion}) async {
     final previous = _consents;
+    if (granted && (shownVersion == null || previous?.catalog[key]?.version != shownVersion)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.consentTextChanged)));
+      await _loadConsents();
+      return;
+    }
     // Optimistic flip so the toggle feels immediate; reverted below on failure.
     if (previous != null) {
       setState(() {
         _consents = AccountConsentsSnapshot(
           decisions: {
             ...previous.decisions,
-            key: ConsentDecision(granted: granted, version: '', decidedAt: DateTime.now()),
+            key: ConsentDecision(granted: granted, version: shownVersion ?? previous.catalog[key]?.version ?? '', decidedAt: DateTime.now()),
           },
           catalog: previous.catalog,
         );
@@ -334,7 +345,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final result = await _consentsDataSource.setConsent(
       consentKey: key,
       granted: granted,
-      shownVersion: previous?.catalog[key]?.version,
+      shownVersion: shownVersion ?? previous?.catalog[key]?.version,
     );
     if (!mounted) return;
     result.fold(
@@ -347,6 +358,21 @@ class _SettingsPageState extends State<SettingsPage> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
       },
     );
+  }
+
+  Future<void> _requestOptionalConsent(String key, String title, bool granted) async {
+    if (!granted) {
+      await _setConsent(key, false);
+      return;
+    }
+    final entry = _consents?.catalog[key];
+    if (entry == null || entry.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.settingsConsentsUnavailable)));
+      return;
+    }
+    final ok = await askToActivateConsent(context, title: title, summary: entry.text);
+    if (!ok || !mounted) return;
+    await _setConsent(key, true, shownVersion: entry.version);
   }
 
   Future<void> _openProfile() async {
@@ -401,10 +427,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _openSourcesAndLicences() async {
-    final title = context.l10n.settingsSourcesLicencesTitle;
-    if (!await openSourcesAndLicences() && mounted) {
-      _showInfoDialog(title, sourcesAndLicencesPage.toString());
-    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SourcesLicencesPage(onlineAvailable: widget.showSourcesAndLicences)));
   }
 
   void _openHelpCenter() {
@@ -423,6 +446,7 @@ class _SettingsPageState extends State<SettingsPage> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.large)),
         title: Text(title, style: AppTextStyles.title.copyWith(fontSize: 17)),
@@ -475,6 +499,15 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Widget _fullPrivacyRow() => _Row(
+    key: const ValueKey('settings-full-privacy'),
+    icon: Icons.description_outlined,
+    iconColor: AppColors.info,
+    title: context.l10n.settingsPrivacyPolicyFullTitle,
+    subtitle: context.l10n.settingsPrivacyPolicyFullSubtitle,
+    onTap: _openFullPrivacyPolicy,
+  );
+
   List<Widget> _buildConsentRows() {
     if (_loadingConsents) {
       return [
@@ -483,6 +516,7 @@ class _SettingsPageState extends State<SettingsPage> {
           iconColor: AppColors.mutedText,
           title: context.l10n.commonLoading,
         ),
+        _fullPrivacyRow(),
       ];
     }
     if (_consentsError != null) {
@@ -494,11 +528,13 @@ class _SettingsPageState extends State<SettingsPage> {
           subtitle: context.l10n.settingsConsentsTapToRetry,
           onTap: _loadConsents,
         ),
+        _fullPrivacyRow(),
       ];
     }
 
     final consents = _consents!;
     return [
+      Text(context.l10n.petsDataSectionDocuments, style: AppTextStyles.heading),
       _buildMandatoryConsentRow(
         key: AccountConsentKeys.termsOfService,
         title: context.l10n.settingsConsentTerms,
@@ -509,15 +545,19 @@ class _SettingsPageState extends State<SettingsPage> {
         title: context.l10n.settingsConsentPrivacy,
         icon: Icons.shield_outlined,
       ),
+      _fullPrivacyRow(),
+      const SizedBox(height: AppSpacing.md),
+      Text(context.l10n.accountExportReadmeConsents, style: AppTextStyles.heading),
       // Never shown to a declared minor (privacy notice §9).
       if (marketingConsentOffered(AgeStore.instance.status.band))
       _ToggleRow(
+        key: const ValueKey('settings-marketing-consent'),
         icon: Icons.mail_outline_rounded,
         iconColor: AppColors.secondaryStrong,
         title: context.l10n.settingsConsentMarketingEmail,
         value: _isOn(consents, AccountConsentKeys.marketingEmail),
         subtitle: _confirmNote(consents, AccountConsentKeys.marketingEmail),
-        onChanged: (value) => _setConsent(AccountConsentKeys.marketingEmail, value),
+        onChanged: (value) => _requestOptionalConsent(AccountConsentKeys.marketingEmail, context.l10n.settingsConsentMarketingEmail, value),
       ),
       // Hidden until the app has an analytics tool: a switch for something
       // that does not exist would make this page false.
@@ -528,7 +568,7 @@ class _SettingsPageState extends State<SettingsPage> {
         title: context.l10n.settingsConsentAnalytics,
         value: _isOn(consents, AccountConsentKeys.analytics),
         subtitle: _confirmNote(consents, AccountConsentKeys.analytics),
-        onChanged: (value) => _setConsent(AccountConsentKeys.analytics, value),
+        onChanged: (value) => _requestOptionalConsent(AccountConsentKeys.analytics, context.l10n.settingsConsentAnalytics, value),
       ),
       // Only in a build that can send error reports at all (CRASH_REPORTING
       // flag and Sentry address): elsewhere the switch would do nothing.
@@ -539,7 +579,7 @@ class _SettingsPageState extends State<SettingsPage> {
           title: context.l10n.settingsConsentDiagnostics,
           value: _isOn(consents, AccountConsentKeys.diagnostics),
         subtitle: _confirmNote(consents, AccountConsentKeys.diagnostics),
-          onChanged: (value) => _setConsent(AccountConsentKeys.diagnostics, value),
+          onChanged: (value) => _requestOptionalConsent(AccountConsentKeys.diagnostics, context.l10n.settingsConsentDiagnostics, value),
         ),
       ValueListenableBuilder<int>(
         valueListenable: PetDemoStore.changes,
@@ -560,9 +600,10 @@ class _SettingsPageState extends State<SettingsPage> {
     final entry = consents.catalog[key];
     final text = entry?.text ?? '';
     // A text that changed since the owner accepted it must be confirmed again.
-    final accepted = decision != null && (entry == null || decision.version == entry.version);
+    final accepted = decision != null && decision.granted && (entry == null || decision.version == entry.version);
 
     return _Row(
+      key: ValueKey('settings-consent-document-$key'),
       icon: icon,
       iconColor: AppColors.mutedText,
       title: title,
@@ -572,11 +613,13 @@ class _SettingsPageState extends State<SettingsPage> {
               _numericDate(decision.decidedAt),
             )
           : context.l10n.settingsConsentToConfirm,
-      onTap: () => _showInfoDialog(
-        title,
-        text,
-        onConfirm: accepted ? null : () => _setConsent(key, true),
-      ),
+      onTap: text.trim().isEmpty
+          ? _loadConsents
+          : () => _showInfoDialog(
+                title,
+                text,
+                onConfirm: accepted ? null : () => _setConsent(key, true, shownVersion: entry!.version),
+              ),
     );
   }
 
@@ -591,7 +634,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final user = CurrentUser.get();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([
@@ -603,14 +646,7 @@ class _SettingsPageState extends State<SettingsPage> {
             final layout = LayoutSettingsStore.instance.settings;
             final location = LocationPreferenceStore.instance.preference;
 
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                PageHeader.top,
-                AppSpacing.page,
-                AppSpacing.xxxl,
-              ),
-              children: [
+            final entries = <Widget>[
                 PageHeader(
                   title: context.l10n.settingsTitle,
                   root: true,
@@ -636,7 +672,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     key: const ValueKey('canvas-settings-plan'),
                     art: CanvasArt.award,
                     warm: true,
-                    title: context.l10n.settingsSubscriptionAndPayments,
+                    title: context.l10n.canvasYourPlan,
+                    actionLabel: context.l10n.canvasManage,
                     subtitle: BillingDemoStore.instance.isTestPeriod
                         ? context.l10n.billingTestPeriodShort(BillingDemoStore.instance.currentPlan?.displayName ?? '')
                         : BillingDemoStore.instance.isOnTrial
@@ -645,13 +682,23 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: _openBilling,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 20),
+                Text(context.l10n.canvasPreferences,style:AppTextStyles.heading),
+                const SizedBox(height: 8),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'notifiche',
                   expanded: _openSection == 'notifiche',
                   onToggle: _toggleSection,
                   title: context.l10n.settingsSectionPushNotifications,
+                  subtitle: context.l10n.canvasAlertSummary,
                   children: [
+                    CanvasFeature(art: CanvasArt.calendar,
+                      title: context.l10n.remindersTitle,
+                      subtitle: context.l10n.canvasAlertSummary,
+                      actionLabel: context.l10n.commonOpenCalendar,
+                      onTap: () => _openPage(const RemindersListPage())),
+                    const SizedBox(height: 12),
                     _ToggleRow(
                       icon: Icons.notifications_active_outlined,
                       iconColor: AppColors.secondaryStrong,
@@ -661,100 +708,112 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     // The browser can't receive scheduled notifications.
                     if (!kIsWeb) const _NotificationCategoryToggles(),
+                    const SizedBox(height: 18),
+                    Text(context.l10n.settingsSectionPhotosVideos, style: AppTextStyles.heading),
+                    _ToggleRow(
+                       key: const ValueKey('settings-alerts-gallery'),
+                      icon: Icons.photo_library_outlined,
+                      iconColor: AppColors.secondaryStrong,
+                      title: context.l10n.settingsGallerySaveTitle,
+                      subtitle: context.l10n.settingsGallerySaveSubtitle,
+                      value: GallerySaveSettingsStore.instance.enabled,
+                      onChanged: (value) => unawaited(GallerySaveSettingsStore.instance.setEnabled(value)),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(onPressed: () => _toggleSection('notifiche'),
+                      icon: const Icon(Icons.check_rounded), label: Text(context.l10n.commonSave)),
                   ],
                 ),
-                LanguageSettingsSection(
-                  expanded: _openSection == LanguageSettingsSection.sectionId,
-                  onToggle: _toggleSection,
-                ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'layout',
                   expanded: _openSection == 'layout',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionLayout,
+                  title: context.l10n.canvasAppearance,
+                  subtitle: context.l10n.canvasAppearanceSummary,
                   children: [
-                    _StepperRow(
-                      icon: Icons.view_week_outlined,
-                      iconColor: AppColors.secondaryStrong,
+                    _OptionsRow<HomeSummaryStyle>(
+                      title: context.l10n.canvasHomeVariant,
+                      options: [
+                        (value: HomeSummaryStyle.classic, label: context.l10n.canvasHomeClassic),
+                        (value: HomeSummaryStyle.essential, label: context.l10n.canvasHomeEssential),
+                        (value: HomeSummaryStyle.illustrated, label: context.l10n.canvasHomeIllustrated),
+                      ],
+                      selected: layout.homeSummaryStyle,
+                      onSelected: (value) => _updateLayout(layout.copyWith(homeSummaryStyle: value)),
+                    ),
+                    const SizedBox(height:6),
+                    Text(context.l10n.remindersViewCalendar, style: AppTextStyles.heading),
+                    const SizedBox(height: 4),
+                    _OptionsRow<int>(
                       title: context.l10n.settingsLayoutWeeksTitle,
-                      subtitle: context.l10n.settingsLayoutWeeksSubtitle,
-                      value: layout.weeksShown,
-                      minValue: 1,
-                      maxValue: 4,
-                      onChanged: (value) => _updateLayout(layout.copyWith(weeksShown: value)),
+                      options: [for (var week = 1; week <= 4; week++) (value: week, label: '$week')],
+                      selected: layout.weeksShown,
+                      onSelected: (week) => _updateLayout(layout.copyWith(weeksShown: week)),
                     ),
-                    _ChoiceRow(
-                      icon: Icons.calendar_view_week_outlined,
-                      iconColor: AppColors.info,
+                    _OptionsRow<WeekStartDay>(
                       title: context.l10n.settingsLayoutWeekStartTitle,
-                      leftLabel: _capitalized(appLongWeekdaysMondayFirst()[0]),
-                      rightLabel: _capitalized(appLongWeekdaysMondayFirst()[6]),
-                      isLeftSelected: layout.weekStartDay == WeekStartDay.monday,
-                      onSelectLeft: () =>
-                          _updateLayout(layout.copyWith(weekStartDay: WeekStartDay.monday)),
-                      onSelectRight: () =>
-                          _updateLayout(layout.copyWith(weekStartDay: WeekStartDay.sunday)),
+                      options: [
+                        (value: WeekStartDay.monday, label: _capitalized(appLongWeekdaysMondayFirst()[0])),
+                        (value: WeekStartDay.sunday, label: _capitalized(appLongWeekdaysMondayFirst()[6])),
+                      ],
+                      selected: layout.weekStartDay,
+                      onSelected: (day) => _updateLayout(layout.copyWith(weekStartDay: day)),
                     ),
+                    const SizedBox(height: 6),
                     _OptionsRow<ChatTextSize>(
-                      icon: Icons.text_fields_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      heading: true,
                       title: context.l10n.settingsLayoutChatTextSizeTitle,
                       options: [
                         for (final size in ChatTextSize.values) (value: size, label: size.label),
                       ],
                       selected: layout.chatTextSize,
                       onSelected: (size) => _updateLayout(layout.copyWith(chatTextSize: size)),
-                      preview: Text(
-                        context.l10n.settingsLayoutChatTextSizePreview,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          fontSize:
-                              (AppTextStyles.bodySmall.fontSize ?? 14) * layout.chatTextSize.scale,
+                      preview: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius: const BorderRadiusDirectional.only(
+                              topStart: Radius.circular(20), topEnd: Radius.circular(20),
+                              bottomStart: Radius.circular(20), bottomEnd: Radius.circular(4),
+                            ),
+                          ),
+                          child: Text(context.l10n.settingsLayoutChatTextSizePreview,
+                            style: AppTextStyles.body.copyWith(color: AppColors.text,
+                              fontSize: (AppTextStyles.body.fontSize ?? 16) * layout.chatTextSize.scale)),
                         ),
                       ),
                     ),
+                    const SizedBox(height: 6),
                     ListenableBuilder(
                       listenable: UnitSettingsStore.instance,
                       builder: (context, _) => _OptionsRow<UnitSystem>(
-                        icon: Icons.straighten_rounded,
-                        iconColor: AppColors.info,
+                        heading: true,
                         title: context.l10n.settingsLayoutUnitsTitle,
                         options: [
-                          for (final system in UnitSystem.values)
-                            (value: system, label: system.label),
+                          for (final system in UnitSystem.values) (value: system, label: system.label),
                         ],
                         selected: UnitSettingsStore.instance.system,
                         onSelected: (system) =>
                             unawaited(UnitSettingsStore.instance.setSystem(system)),
-                        preview: Text(
-                          UnitSettingsStore.instance.system.description,
-                          style: AppTextStyles.bodySmall,
-                        ),
+                        preview: Text(UnitSettingsStore.instance.system.description,
+                            style: AppTextStyles.bodySmall),
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(key: const ValueKey('settings-layout-save'), onPressed: () => _toggleSection('layout'),
+                      icon: const Icon(Icons.check_rounded), label: Text(context.l10n.commonSave)),
                   ],
                 ),
                 CollapsibleSection(
-                  sectionId: 'foto_e_video',
-                  expanded: _openSection == 'foto_e_video',
-                  onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionPhotosVideos,
-                  children: [
-                    _ToggleRow(
-                      icon: Icons.photo_library_outlined,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsGallerySaveTitle,
-                      subtitle: context.l10n.settingsGallerySaveSubtitle,
-                      value: GallerySaveSettingsStore.instance.enabled,
-                      onChanged: (value) =>
-                          unawaited(GallerySaveSettingsStore.instance.setEnabled(value)),
-                    ),
-                  ],
-                ),
-                CollapsibleSection(
+                  detail: true,
                   sectionId: 'localita',
                   expanded: _openSection == 'localita',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionLocation,
+                  title: context.l10n.canvasLocation,
+                  subtitle: location.homeLabel == null ? null : _shortPlaceLabel(location.homeLabel!),
                   children: [
                     Text(
                       context.l10n.settingsLocationIntro,
@@ -773,29 +832,44 @@ class _SettingsPageState extends State<SettingsPage> {
                       onSelectRight: () =>
                           _updateLocation(location.copyWith(mode: LocationMode.homeResidence)),
                     ),
-                    _Row(
-                      icon: Icons.gps_fixed_rounded,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsLocationCurrentTitle,
-                      subtitle: _capturingLocation
-                          ? context.l10n.settingsLocationDetecting
-                          : location.current != null
-                              ? _formatCoordinates(location.current!)
-                              : context.l10n.settingsLocationCurrentNotSet,
-                      trailingText: _capturingLocation ? null : context.l10n.settingsLocationRefresh,
-                      onTap: _captureCurrentPosition,
-                    ),
-                    _Row(
-                      icon: Icons.home_outlined,
-                      iconColor: AppColors.secondaryStrong,
-                      title: context.l10n.settingsLocationHomeTitle,
-                      subtitle: location.home != null
-                          ? _shortPlaceLabel(
-                              location.homeLabel ?? _formatCoordinates(location.home!))
-                          : context.l10n.settingsLocationHomeNotSet,
-                      trailingText: location.home != null ? context.l10n.commonEdit : context.l10n.settingsLocationSet,
-                      onTap: () => _showSetHomeLocationDialog(location),
-                    ),
+                    // Prioritize the configured reference without automatically
+                    // requesting GPS or loading location-bearing map tiles.
+                    for (final mode in [
+                      location.mode,
+                      location.mode == LocationMode.currentPosition
+                          ? LocationMode.homeResidence
+                          : LocationMode.currentPosition,
+                    ]) ...[
+                      if (mode == LocationMode.currentPosition)
+                        _Row(
+                          key: const ValueKey('settings-location-current'),
+                          emphasized: mode == location.mode && location.current != null,
+                          icon: Icons.gps_fixed_rounded,
+                          iconColor: AppColors.secondaryStrong,
+                          title: context.l10n.settingsLocationCurrentTitle,
+                          subtitle: _capturingLocation
+                              ? context.l10n.settingsLocationDetecting
+                              : location.current != null
+                                  ? _formatCoordinates(location.current!)
+                                  : context.l10n.settingsLocationCurrentNotSet,
+                          trailingText: _capturingLocation ? null : context.l10n.settingsLocationRefresh,
+                          onTap: _captureCurrentPosition,
+                        )
+                      else
+                        _Row(
+                          key: const ValueKey('settings-location-home'),
+                          emphasized: mode == location.mode && location.home != null,
+                          icon: Icons.home_outlined,
+                          iconColor: AppColors.secondaryStrong,
+                          title: context.l10n.settingsLocationHomeTitle,
+                          subtitle: location.home != null
+                              ? _shortPlaceLabel(
+                                  location.homeLabel ?? _formatCoordinates(location.home!))
+                              : context.l10n.settingsLocationHomeNotSet,
+                          trailingText: location.home != null ? context.l10n.commonEdit : context.l10n.settingsLocationSet,
+                          onTap: () => _showSetHomeLocationDialog(location),
+                        ),
+                    ],
                     if (_locationError != null) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(_locationError!,
@@ -803,37 +877,70 @@ class _SettingsPageState extends State<SettingsPage> {
                     ],
                   ],
                 ),
+                LanguageSettingsSection(
+                  detail: true,
+                  expanded: _openSection == LanguageSettingsSection.sectionId,
+                  onToggle: _toggleSection,
+                ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'permessi',
                   expanded: _openSection == 'permessi',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionPermissions,
+                  title: context.l10n.canvasPrivacy,
                   children: [
                     ..._buildConsentRows(),
-                    _Row(
-                      icon: Icons.description_outlined,
-                      iconColor: AppColors.info,
-                      title: context.l10n.settingsPrivacyPolicyFullTitle,
-                      subtitle: context.l10n.settingsPrivacyPolicyFullSubtitle,
-                      onTap: _openFullPrivacyPolicy,
+                    OutlinedButton(
+                      key: const ValueKey('settings-privacy-close'),
+                      onPressed: () => _toggleSection('permessi'),
+                      child: Text(context.l10n.commonClose),
                     ),
                   ],
                 ),
                 CollapsibleSection(
+                  detail: true,
+                  sectionId: 'foto_e_video',
+                  expanded: _openSection == 'foto_e_video',
+                  onToggle: _toggleSection,
+                  title: context.l10n.settingsSectionPhotosVideos,
+                  children: [
+                    _ToggleRow(
+                      icon: Icons.photo_library_outlined,
+                      iconColor: AppColors.secondaryStrong,
+                      title: context.l10n.settingsGallerySaveTitle,
+                      subtitle: context.l10n.settingsGallerySaveSubtitle,
+                      value: GallerySaveSettingsStore.instance.enabled,
+                      onChanged: (value) =>
+                          unawaited(GallerySaveSettingsStore.instance.setEnabled(value)),
+                    ),
+                  ],
+                ),
+                CollapsibleSection(
+                  detail: true,
                   sectionId: 'assistenza',
                   expanded: _openSection == 'assistenza',
                   onToggle: _toggleSection,
-                  title: context.l10n.settingsSectionSupport,
+                  title: context.l10n.canvasHelp,
+                  detailTitle: context.l10n.settingsSectionSupport,
                   children: [
+                    Center(child: Column(children: [
+                      const SizedBox(height: 18),
+                      const QuokkaHeadRound(size: 82),
+                      const SizedBox(height: 14),
+                      Text(context.l10n.appTitle, style: AppTextStyles.display.copyWith(fontSize: 33)),
+                      const SizedBox(height: 4),
+                      Text(context.l10n.canvasHelp, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
+                      const SizedBox(height: 20),
+                    ])),
                     _Row(
-                      icon: Icons.help_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      icon: Icons.menu_book_outlined,
+                      iconColor: AppColors.primary,
                       title: context.l10n.settingsHelpCenterTitle,
                       onTap: _openHelpCenter,
                     ),
                     _Row(
                       icon: Icons.mail_outline_rounded,
-                      iconColor: AppColors.secondaryStrong,
+                      iconColor: AppColors.primary,
                       title: context.l10n.settingsContactUs,
                       // The address comes from the backend (SUPPORT_CONTACT_EMAIL):
                       // none is shown until it is known, rather than a hardcoded
@@ -842,14 +949,34 @@ class _SettingsPageState extends State<SettingsPage> {
                       onTap: () => unawaited(_contactSupport()),
                     ),
                     _Row(
-                      icon: Icons.star_outline_rounded,
-                      iconColor: AppColors.warning,
+                      icon: Icons.favorite_border_rounded,
+                      iconColor: AppColors.primary,
                       title: context.l10n.settingsRateApp,
                       onTap: _rateApp,
+                    ),
+                    _Row(
+                      icon: Icons.language_rounded,
+                      iconColor: AppColors.primary,
+                      title: context.l10n.settingsDataSourcesTitle,
+                      onTap: _openDataSources,
+                    ),
+                    _Row(
+                         key: const ValueKey('settings-help-sources'),
+                        icon: Icons.description_outlined,
+                        iconColor: AppColors.primary,
+                        title: context.l10n.settingsSourcesLicencesTitle,
+                        onTap: _openSourcesAndLicences,
+                      ),
+                    _Row(
+                      icon: Icons.lock_outline,
+                      iconColor: AppColors.primary,
+                      title: context.l10n.settingsPrivacyPolicyFullTitle,
+                      onTap: _openFullPrivacyPolicy,
                     ),
                   ],
                 ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'info',
                   expanded: _openSection == 'info',
                   onToggle: _toggleSection,
@@ -862,8 +989,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       subtitle: context.l10n.settingsDataSourcesSubtitle,
                       onTap: _openDataSources,
                     ),
-                    if (widget.showSourcesAndLicences)
-                      _Row(
+                    _Row(
                         icon: Icons.menu_book_outlined,
                         iconColor: AppColors.info,
                         title: context.l10n.settingsSourcesLicencesTitle,
@@ -879,6 +1005,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
                 CollapsibleSection(
+                  detail: true,
                   sectionId: 'account',
                   expanded: _openSection == 'account',
                   onToggle: _toggleSection,
@@ -933,7 +1060,20 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                   ],
                 ),
-              ],
+            ];
+            final selected = entries.where((entry) =>
+                entry is CollapsibleSection && entry.sectionId == _openSection ||
+                entry is LanguageSettingsSection && _openSection == LanguageSettingsSection.sectionId).toList();
+            return PopScope(
+              canPop: selected.isEmpty,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop && _openSection != null) _toggleSection(_openSection!);
+              },
+              child: ListView(
+                key: ValueKey(_openSection),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, PageHeader.top, AppSpacing.page, AppSpacing.xxxl),
+                children: selected.isEmpty ? entries : selected,
+              ),
             );
           },
         ),
@@ -1009,7 +1149,9 @@ class _IconBadge extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({
+    super.key,
     this.leading,
+    this.emphasized = false,
     this.icon,
     this.iconColor,
     required this.title,
@@ -1020,6 +1162,7 @@ class _Row extends StatelessWidget {
   });
 
   final Widget? leading;
+  final bool emphasized;
   final IconData? icon;
   final Color? iconColor;
   final String title;
@@ -1052,12 +1195,17 @@ class _Row extends StatelessWidget {
         (icon != null ? _IconBadge(icon: icon!, color: iconColor ?? AppColors.primary) : null);
 
     return Material(
-      color: Colors.transparent,
+      color: emphasized ? AppColors.secondarySoft : Colors.transparent,
+      borderRadius: emphasized ? BorderRadius.circular(AppRadii.large) : null,
+      clipBehavior: emphasized ? Clip.antiAlias : Clip.none,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          decoration: BoxDecoration(
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.md,
+            horizontal: emphasized ? AppSpacing.md : 0,
+          ),
+          decoration: emphasized ? null : BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Row(
@@ -1097,6 +1245,7 @@ class _Row extends StatelessWidget {
 
 class _ToggleRow extends StatelessWidget {
   const _ToggleRow({
+    super.key,
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -1114,7 +1263,7 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return MergeSemantics(child: Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -1139,7 +1288,7 @@ class _ToggleRow extends StatelessWidget {
           Switch(value: value, onChanged: onChanged),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -1186,77 +1335,6 @@ class _NotificationCategoryToggles extends StatelessWidget {
   }
 }
 
-class _StepperRow extends StatelessWidget {
-  const _StepperRow({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.minValue,
-    required this.maxValue,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final int value;
-  final int minValue;
-  final int maxValue;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
-      child: Row(
-        children: [
-          _IconBadge(icon: icon, color: iconColor),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.body
-                      .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(subtitle,
-                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: context.l10n.commonDecrease,
-            onPressed: value > minValue ? () => onChanged(value - 1) : null,
-            icon: const Icon(Icons.remove_circle_outline),
-            color: AppColors.secondaryStrong,
-          ),
-          Text(
-            '$value',
-            style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w700),
-          ),
-          IconButton(
-            tooltip: context.l10n.commonIncrease,
-            onPressed: value < maxValue ? () => onChanged(value + 1) : null,
-            icon: const Icon(Icons.add_circle_outline),
-            color: AppColors.secondaryStrong,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({
     required this.icon,
@@ -1285,22 +1363,20 @@ class _ChoiceRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _IconBadge(icon: icon, color: iconColor),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-            ),
-          ),
-          _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
-          const SizedBox(width: AppSpacing.xs),
-          _ChoicePill(label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
+          Row(children: [
+            _IconBadge(icon: icon, color: iconColor),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: Text(title,
+              style: AppTextStyles.body.copyWith(color: AppColors.text, fontWeight: FontWeight.w600))),
+          ]),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+            _ChoicePill(label: leftLabel, selected: isLeftSelected, onTap: onSelectLeft),
+            _ChoicePill(label: rightLabel, selected: !isLeftSelected, onTap: onSelectRight),
+          ]),
         ],
       ),
     );
@@ -1311,71 +1387,36 @@ class _ChoiceRow extends StatelessWidget {
 /// preview line underneath (used when two choices are not enough).
 class _OptionsRow<T> extends StatelessWidget {
   const _OptionsRow({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.options,
-    required this.selected,
-    required this.onSelected,
-    this.preview,
+    required this.title, required this.options, required this.selected,
+    required this.onSelected, this.preview, this.heading = false,
   });
-
-  final IconData icon;
-  final Color iconColor;
   final String title;
   final List<({T value, String label})> options;
   final T selected;
   final ValueChanged<T> onSelected;
   final Widget? preview;
+  final bool heading;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: AppColors.border)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _IconBadge(icon: icon, color: iconColor),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTextStyles.body
-                      .copyWith(color: AppColors.text, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final option in options)
-                _ChoicePill(
-                  label: option.label,
-                  selected: option.value == selected,
-                  onTap: () => onSelected(option.value),
-                ),
-            ],
-          ),
-          if (preview != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            preview!,
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: heading ? AppTextStyles.heading : AppTextStyles.bodySmall),
+      const SizedBox(height: 4),
+      Wrap(spacing: 6, runSpacing: 4, children: [
+        for (final option in options)
+          _ChoicePill(label: option.label, selected: option.value == selected,
+            onTap: () => onSelected(option.value), filled: true),
+      ]),
+      if (preview != null) ...[const SizedBox(height: 8), preview!],
+    ]),
+  );
 }
 
 class _ChoicePill extends StatelessWidget {
-  const _ChoicePill({required this.label, required this.selected, required this.onTap});
+  const _ChoicePill({required this.label, required this.selected, required this.onTap, this.filled = false});
+
+  final bool filled;
 
   final String label;
   final bool selected;
@@ -1392,16 +1433,16 @@ class _ChoicePill extends StatelessWidget {
       child: MinTapTarget(
         onTap: onTap,
         child: Material(
-          color: selected ? AppColors.primary : AppColors.surface,
+          color: selected ? AppColors.primary : (filled ? AppColors.secondarySoft : AppColors.surface),
           borderRadius: BorderRadius.circular(AppRadii.pill),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadii.pill),
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: filled ? 10 : AppSpacing.md, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
-                border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
+                border: filled ? null : Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
               ),
               child: Text(
                 label,

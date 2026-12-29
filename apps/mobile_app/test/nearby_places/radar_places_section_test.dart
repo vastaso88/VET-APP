@@ -385,6 +385,24 @@ void main() {
         find.textContaining('Versione 2026-09-23.1, importata il 4 ottobre 2026'), findsOneWidget);
     // The contact shown is the one the backend configures, never a hardcoded one.
     expect(find.textContaining('Scrivi a aiuto@esempio.example'), findsOneWidget);
+    expect(find.byKey(const ValueKey('radar-user-source')), findsOneWidget);
+    final osm = find.byKey(const ValueKey('radar-source-openstreetmap_overpass'));
+    await tester.tap(find.descendant(of: osm, matching: find.text('OpenStreetMap')));
+    await tester.pumpAndSettle();
+    final link = find.byKey(const ValueKey('radar-source-link-openstreetmap_overpass'));
+    expect(tester.widget<TextButton>(link).onPressed, isNotNull);
+    expect(find.textContaining('Mappa libera curata da volontari'), findsOneWidget);
+  });
+
+  testWidgets('source index opens the real nearby page only on explicit tap', (tester) async {
+    final repository = _repositoryWith([_clinic]);
+    await tester.pumpWidget(MaterialApp(home: DataSourcesPage(repository: repository)));
+    await _settle(tester);
+    expect(repository.requestedRadii, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('radar-source-nearby')));
+    await _settle(tester);
+    expect(find.byType(LocalEventsPage), findsOneWidget);
+    expect(repository.requestedCenters, [_milan]);
   });
 
   testWidgets('a quick category filter narrows lists without a new request', (tester) async {

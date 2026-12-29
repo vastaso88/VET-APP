@@ -123,6 +123,8 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
   }
 
   Widget _buildForm(RadarReportOptions options) {
+    final compact = MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.page,
@@ -148,22 +150,26 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
             );
           }).toList(),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        AppField(
-          label: _nameIsOptional
-                ? context.l10n.placesReportNameOptional
-                : context.l10n.placesReportNameLabel,
-          child: TextField(
-            controller: _nameController,
-            maxLength: _maxNameLength,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              helperText: context.l10n.placesReportNameHelper,
+        SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppField(
+              key: const ValueKey('report-name'),
+              label: _nameIsOptional
+                  ? context.l10n.placesReportNameOptional
+                  : context.l10n.placesReportNameLabel,
+              child: TextField(
+                controller: _nameController,
+                maxLength: _maxNameLength,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+              ),
             ),
-          ),
+            Text(context.l10n.placesReportNameHelper, style: AppTextStyles.caption),
+          ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
         Text(context.l10n.placesReportWhere,
             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: AppSpacing.xs),
@@ -175,22 +181,26 @@ class _ReportMissingPlacePageState extends State<ReportMissingPlacePage> {
         ClipRRect(
           borderRadius: BorderRadius.circular(AppRadii.xl),
           child: AspectRatio(
-            aspectRatio: 1.2,
+            aspectRatio: compact ? 2.0 : 1.5,
             child: CenterPinMapPicker(
+              key: const ValueKey('report-map'),
               initialPosition: widget.initialPosition,
               onCenterChanged: (center) => _position = center,
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
+        // Public visibility and expiry are part of informed reporting.
+        // Keep this disclosure in reading order before the submission action.
+        Text(
+          context.l10n.placesReportFootnote(options.expiryDays),
+          key: const ValueKey('report-disclosure'),
+          style: AppTextStyles.caption,
+        ),
+        const SizedBox(height: AppSpacing.sm),
         FilledButton(
           onPressed: _canSend ? _send : null,
           child: _sending ? const PetLoader.small() : Text(context.l10n.placesReportSubmit),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          context.l10n.placesReportFootnote(options.expiryDays),
-          style: AppTextStyles.caption,
         ),
       ],
     );

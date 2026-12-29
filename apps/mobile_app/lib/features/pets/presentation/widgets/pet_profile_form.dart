@@ -30,6 +30,7 @@ import '../../../../shared/widgets/typed_date_field.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
 import 'pet_avatar.dart';
+import '../pages/pet_portrait_page.dart';
 import 'pet_form_fields.dart';
 import 'pet_sections.dart';
 import '../../../../shared/widgets/app_field.dart';
@@ -278,7 +279,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
       withData: true,
     );
     final bytes = result?.files.single.bytes;
-    if (bytes == null) return;
+    if (bytes == null || !mounted) return;
     setState(() {
       _photoBytes = bytes;
       _photoTouched = true;
@@ -430,6 +431,25 @@ class _PetProfileFormState extends State<PetProfileForm> {
 
   // ---- fields (shared by the single page and the steps) --------------------
 
+  Future<void> _openPortrait() async {
+    final species = _species;
+    if (species == null) return;
+    var choosePhoto = false;
+    final color = await Navigator.of(context).push<Color>(
+      MaterialPageRoute<Color>(
+        builder: (_) => PetPortraitPage(
+          species: species,
+          breed: _breed,
+          initialColor: _identityColor,
+          onChoosePhoto: () => choosePhoto = true,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (color != null) setState(() => _identityColor = color);
+    if (choosePhoto) await _pickPhoto();
+  }
+
   Widget _photoField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,11 +461,12 @@ class _PetProfileFormState extends State<PetProfileForm> {
           photoPath: _photoTouched ? null : widget.initialPet?.photoPath,
           identityColor: _identityColor,
           onPick: _pickPhoto,
+          onPortrait: _species == null ? null : _openPortrait,
           onRemove: _photoBytes == null && (_photoTouched || widget.initialPet?.photoPath == null)
               ? null
               : _removePhoto,
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         FieldLabel(context.l10n.petsFormIdentityColor),
         _IdentityColorPicker(
           value: _identityColor,
@@ -891,20 +912,30 @@ class _PetProfileFormState extends State<PetProfileForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // The profile identity fields lead the edit page. Keep all existing
+            // species-dependent fields in the same form and never persist
+            // draft changes until the explicit save.
+            if (widget.initialPet == null) ...[
+              Text(widget.title, style: AppTextStyles.heading),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            _fields([
+              _speciesDropdown(),
+              _profileTypeField(),
+              _nameField(),
+              _breedOrStockField(),
+              _birthDateField(),
+              _sexField(),
+              _photoField(),
+            ]),
+            const SizedBox(height: AppSpacing.lg),
             PetSection(
-              title: widget.title,
+              flat: true,
+              title: context.l10n.petsWizardStep3Title,
               children: [
-                _photoField(),
-                const SizedBox(height: AppSpacing.lg),
                 _fields([
-                  _nameField(),
-                  _speciesDropdown(),
-                  _profileTypeField(),
-                  _breedOrStockField(),
                   _dogSizeField(),
                   _habitatField(),
-                  _birthDateField(),
-                  _sexField(),
                   _sterilizedField(),
                   _weightField(),
                   _bodyConditionField(),
@@ -919,6 +950,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
+                key: const ValueKey('pet-form-save'),
                 onPressed: _submitting ? null : _submit,
                 icon: _submitting
                     ? PetLoader.small(color: AppColors.onPrimary)
@@ -971,6 +1003,7 @@ class _PetProfileFormState extends State<PetProfileForm> {
               PetStepDots(current: _step, total: _kWizardSteps),
               const SizedBox(height: AppSpacing.md),
               PetSection(
+                flat: true,
                 title: titles[_step],
                 subtitle: subtitles[_step],
                 children: [_stepFields(_step)],
@@ -1473,6 +1506,7 @@ class _PhotoPicker extends StatelessWidget {
     required this.onPick,
     this.photoPath,
     this.onRemove,
+    this.onPortrait,
   });
 
   final String species;
@@ -1482,46 +1516,75 @@ class _PhotoPicker extends StatelessWidget {
   final Color identityColor;
   final VoidCallback onPick;
   final VoidCallback? onRemove;
+  final VoidCallback? onPortrait;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    // One identity block, instead of an unrelated full-width portrait button.
+    // Keep distinct real commands for photo selection, illustration and removal.
+    final compactStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+    );
+    final avatar = PetRingAvatar.draft(
+      species: species,
+      breed: breed,
+      photoBytes: photoBytes,
+      photoPath: photoPath,
+      color: identityColor,
+      size: 56,
+    );
+    final actions = Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
       children: [
-        PetRingAvatar.draft(
-          species: species,
-          breed: breed,
-          photoBytes: photoBytes,
-          photoPath: photoPath,
-          color: identityColor,
-          size: 64,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onPick,
-                icon: const Icon(Icons.add_a_photo_outlined, size: 16),
-                label: Text(
-                  photoBytes == null && photoPath == null
-                      ? context.l10n.petsFormPhotoAdd
-                      : context.l10n.petsFormPhotoChange,
-                ),
-              ),
-              if (onRemove != null)
-                TextButton.icon(
-                  onPressed: onRemove,
-                  icon: const Icon(Icons.delete_outline, size: 16),
-                  label: Text(context.l10n.petsFormPhotoRemove),
-                ),
-            ],
+        OutlinedButton.icon(
+          key: const ValueKey('pet-form-photo'),
+          style: compactStyle,
+          onPressed: onPick,
+          icon: const Icon(Icons.add_a_photo_outlined, size: 16),
+          label: Text(
+            photoBytes == null && photoPath == null
+                ? context.l10n.petsFormPhotoAdd
+                : context.l10n.petsFormPhotoChange,
           ),
         ),
+        if (onPortrait != null)
+          OutlinedButton.icon(
+            key: const ValueKey('pet-form-portrait'),
+            style: compactStyle,
+            icon: const Icon(Icons.pets, size: 16),
+            label: Text(context.l10n.canvasPortraitTitle),
+            onPressed: onPortrait,
+          ),
+        if (onRemove != null)
+          TextButton.icon(
+            onPressed: onRemove,
+            icon: const Icon(Icons.delete_outline, size: 16),
+            label: Text(context.l10n.petsFormPhotoRemove),
+          ),
       ],
     );
+    return LayoutBuilder(builder: (context, constraints) {
+      // International labels may wrap naturally. At narrow/large-text sizes
+      // give all commands the full form width and keep their original hit areas.
+      if (constraints.maxWidth < 300 ||
+          MediaQuery.textScalerOf(context).scale(14) > 18) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [avatar, const SizedBox(height: AppSpacing.sm), actions],
+        );
+      }
+      return Row(
+        children: [
+          avatar,
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: actions),
+        ],
+      );
+    });
   }
 }
 
@@ -1714,27 +1777,32 @@ class _StockRow extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: _SexCounter(
-                  icon: Icons.male_rounded,
-                  color: AppColors.info,
-                  count: item.maleCount,
-                  onChanged: onChangeMale,
-                ),
-              ),
+          LayoutBuilder(builder: (context, constraints) {
+            final male = _SexCounter(
+              icon: Icons.male_rounded,
+              label: context.l10n.petsValueSexMale,
+              color: AppColors.info,
+              count: item.maleCount,
+              onChanged: onChangeMale,
+            );
+            final female = _SexCounter(
+              icon: Icons.female_rounded,
+              label: context.l10n.petsValueSexFemale,
+              color: AppColors.secondaryStrong,
+              count: item.femaleCount,
+              onChanged: onChangeFemale,
+            );
+            if (constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(14) > 20) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                male, const SizedBox(height: AppSpacing.xs), female,
+              ]);
+            }
+            return Row(children: [
+              Expanded(child: male),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _SexCounter(
-                  icon: Icons.female_rounded,
-                  color: AppColors.secondaryStrong,
-                  count: item.femaleCount,
-                  onChanged: onChangeFemale,
-                ),
-              ),
-            ],
-          ),
+              Expanded(child: female),
+            ]);
+          }),
         ],
       ),
     );
@@ -1746,22 +1814,27 @@ class _StockRow extends StatelessWidget {
 class _SexCounter extends StatelessWidget {
   const _SexCounter({
     required this.icon,
+    required this.label,
     required this.color,
     required this.count,
     required this.onChanged,
   });
 
   final IconData icon;
+  final String label;
   final Color color;
   final int count;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Semantics(
+      container: true,
+      label: label,
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: color),
+        ExcludeSemantics(child: Icon(icon, size: 18, color: color)),
         const SizedBox(width: 2),
         _CompactIconButton(
           onPressed: count > 0 ? () => onChanged(count - 1) : null,
@@ -1790,13 +1863,13 @@ class _SexCounter extends StatelessWidget {
           tooltip: context.l10n.commonIncrease,
         ),
       ],
+      ),
     );
   }
 }
 
-/// A small, tight-footprint icon button for dense rows (steppers, remove
-/// actions) where the default [IconButton] 48×48 minimum would crowd out
-/// the content next to it on a narrow phone screen.
+/// Full-sized touch target for stock counters; narrow layouts stack instead
+/// of shrinking the interactive area.
 class _CompactIconButton extends StatelessWidget {
   const _CompactIconButton({
     required this.onPressed,
@@ -1818,7 +1891,7 @@ class _CompactIconButton extends StatelessWidget {
       icon: Icon(icon, size: 20),
       color: color,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
     );
   }
 }

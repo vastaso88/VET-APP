@@ -1,8 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as latlong;
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_radii.dart';
+import '../../../dog_walks/presentation/walk_labels.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -12,8 +16,11 @@ import '../../../location/domain/coordinates.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/listing_filters.dart';
 import '../marketplace_labels.dart';
+import '../widgets/listing_category_artwork.dart';
 import 'listing_detail_page.dart';
+import '../widgets/marketplace_section_tabs.dart';
 import '../../../../shared/widgets/page_header.dart';
+import '../../../../shared/maps/map_point_pin.dart';
 
 /// Milano center, the same fallback the marketplace list uses when nothing
 /// else gives the map a center.
@@ -57,12 +64,14 @@ class MarketplaceMapPage extends StatefulWidget {
     this.reference,
     this.radiusKm,
     this.repository,
+    this.onSectionSelected,
   });
 
   final List<ListingMatch> matches;
   final Coordinates? reference;
   final double? radiusKm;
   final MarketplaceRepository? repository;
+  final ValueChanged<MarketplaceSection>? onSectionSelected;
 
   @override
   State<MarketplaceMapPage> createState() => _MarketplaceMapPageState();
@@ -144,11 +153,39 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
     final radiusKm = widget.radiusKm;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(title: context.l10n.marketplaceMapTitle),
-      body: Stack(
-        children: [
-          FlutterMap(
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: context.l10n.marketplaceMapHeading),
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(builder: (context, constraints) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.onSectionSelected != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+                child: MarketplaceSectionTabs(selected: MarketplaceSection.map, showMap: true,
+                  onSelected: (section) {
+                    widget.onSectionSelected!(section);
+                    Navigator.of(context).pop();
+                  }),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+              child: Text(
+                widget.matches.isEmpty
+                    ? context.l10n.marketplaceMapEmpty
+                    : context.l10n.marketplaceMapSummary(widget.matches.length),
+                style: AppTextStyles.caption,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.sm),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.large),
+                child: SizedBox(
+                  height: math.min(380.0, constraints.maxHeight *
+                      (MediaQuery.textScalerOf(context).scale(14) > 18 ? .32 : .53)),
+                  child: FlutterMap(
             options: MapOptions(
               initialCenter: centerPoint,
               initialZoom: marketplaceZoomForRadius(radiusKm),
@@ -194,6 +231,9 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
                       point: latlong.LatLng(cluster.location.latitude, cluster.location.longitude),
                       width: 44,
                       height: 44,
+                      // Single listings point to their existing privacy-snapped cell.
+                      alignment: cluster.matches.length == 1 ? Alignment.topCenter : Alignment.center,
+                      rotate: true,
                       child: _ClusterMarker(
                         cluster: cluster,
                         onTap: () => _openCluster(cluster),
@@ -204,29 +244,48 @@ class _MarketplaceMapPageState extends State<MarketplaceMapPage> {
               ),
               buildWalkMapAttribution(),
             ],
-          ),
-          Positioned(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            top: AppSpacing.md,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceElevated.withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                widget.matches.isEmpty
-                    ? context.l10n.marketplaceMapEmpty
-                    : context.l10n.marketplaceMapSummary(widget.matches.length),
-                style: AppTextStyles.caption,
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+                itemCount: widget.matches.length,
+                separatorBuilder: (_, __) => const Divider(),
+                itemBuilder: (context, index) {
+                  final match = widget.matches[index];
+                  final listing = match.listing;
+                  return LayoutBuilder(builder: (context, rowConstraints) {
+                    final compact = rowConstraints.maxWidth < 310 ||
+                        MediaQuery.textScalerOf(context).scale(14) > 18;
+                    final price = listingPriceLabel(listing.priceCents, country: listing.country);
+                    final distance = walkDistanceLabel(match.distanceMeters);
+                    return ListTile(
+                      key: ValueKey('market-map-listing-${listing.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: ListingCategoryArtwork(listing: listing, size: 36),
+                      title: Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                      subtitle: Text([
+                        if (compact) price,
+                        distance,
+                        if (isForeignListing(listing)) listing.country.toUpperCase(),
+                      ].join(' · ')),
+                      trailing: compact
+                          ? const Icon(Icons.chevron_right_rounded)
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text(price, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
+                              const SizedBox(width: AppSpacing.xs),
+                              const Icon(Icons.chevron_right_rounded),
+                            ]),
+                      onTap: () => _openListing(match),
+                    );
+                  });
+                },
+              ),
+            ),
+          ],
+        )),
       ),
     );
   }
@@ -246,22 +305,28 @@ class _ClusterMarker extends StatelessWidget {
       button: true,
       label: single?.title ?? context.l10n.marketplaceListingsCount(count),
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.map.warning,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.onMedia, width: 2.5),
-            boxShadow: [BoxShadow(color: AppColors.map.shadow, blurRadius: 6)],
-          ),
-          alignment: Alignment.center,
-          child: single != null
-              ? Icon(listingCategoryIcon(single.category), color: AppColors.onMedia, size: 20)
-              : Text(
+        child: single != null
+            ? Align(alignment: Alignment.bottomCenter, child: MapPointPin(
+                fill: AppColors.map.primary,
+                outline: AppColors.onMedia,
+                ink: AppColors.onMedia,
+                icon: listingCategoryIcon(single.category),
+              ))
+            : Container(
+                decoration: BoxDecoration(
+                  color: AppColors.map.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.onMedia, width: 2.5),
+                  boxShadow: [BoxShadow(color: AppColors.map.shadow, blurRadius: 6)],
+                ),
+                alignment: Alignment.center,
+                child: Text(
                   '$count',
                   style: AppTextStyles.button.copyWith(color: AppColors.onMedia),
                 ),
-        ),
+              ),
       ),
     );
   }

@@ -5,7 +5,6 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
-import '../../../../shared/widgets/quokka_logo.dart';
 
 /// "Chiedi a Quokka": the way from Home into a new chat.
 class HomeAskQuokkaBand extends StatelessWidget {
@@ -31,25 +30,24 @@ class HomeAskQuokkaBand extends StatelessWidget {
         // and the petrol stays a small share of the first screen (the owner
         // on the aesthetics round, 9 Dec). The quokka's petrol disc is the accent.
         child: Material(
-          color: AppColors.primarySoft,
+          color: AppColors.primary,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: AppColors.borderStrong),
+            borderRadius: BorderRadius.circular(17),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const ValueKey('home-ask-quokka'),
             onTap: opening ? null : onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 80),
+              constraints: const BoxConstraints(minHeight: 53),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.md,
+                  vertical: 8,
                 ),
                 child: Row(
                   children: [
-                    const QuokkaHeadRound(),
+                    Icon(Icons.chat_bubble_outline_rounded,color:AppColors.onPrimary,size:22),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
@@ -58,30 +56,21 @@ class HomeAskQuokkaBand extends StatelessWidget {
                         children: [
                           Text(
                             context.l10n.homeAskQuokka,
-                            style: AppTextStyles.title.copyWith(
-                              fontSize: 23,
-                              height: 1.25,
-                              color: AppColors.text,
+                            style: AppTextStyles.button.copyWith(
+                              fontSize: 16,
+                              height: 1.2,
+                              color: AppColors.onPrimary,
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              fontSize: 13,
-                              color: AppColors.secondaryText,
-                            ),
-                          ),
+                          Semantics(label:subtitle,child:const SizedBox.shrink()),
                         ],
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     if (opening)
-                      PetLoader.small(color: AppColors.primary)
+                      PetLoader.small(color: AppColors.onPrimary)
                     else
-                      Icon(Icons.arrow_forward_rounded, color: AppColors.primary),
+                      Icon(Icons.arrow_forward_rounded, color: AppColors.onPrimary),
                   ],
                 ),
               ),

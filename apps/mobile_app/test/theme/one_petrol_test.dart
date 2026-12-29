@@ -64,7 +64,7 @@ void main() {
     expect(theme.secondarySelectedColor, AppColors.primary);
   });
 
-  testWidgets('the round commands of a header are outlined', (tester) async {
+  testWidgets('the header commands are borderless with a full touch target', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
@@ -82,8 +82,8 @@ void main() {
     final material = tester.widget<Material>(
       find.descendant(of: find.byType(OutlineIconButton), matching: find.byType(Material)).first,
     );
-    expect(material.color, AppColors.surfaceElevated);
-    expect((material.shape! as OutlinedBorder).side.color, AppColors.borderStrong);
+    expect(material.color, Colors.transparent);
+    expect((material.shape! as OutlinedBorder).side, BorderSide.none);
     final size = tester.getSize(find.byType(OutlineIconButton));
     expect(size.shortestSide, greaterThanOrEqualTo(48));
   });

@@ -11,24 +11,33 @@ class AppTextStyles {
 
   static TextStyle get display => TextStyle(
         fontFamily: serif,
-        fontSize: 36,
-        height: 1.12,
+        // Fraunces has no right-arrow glyph; use the bundled Figtree for
+        // symbols (including real route headings), independent of OS fonts.
+        fontFamilyFallback: const [sans],
+        fontSize: 33,
+        height: 1.07,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.7,
+        letterSpacing: -1.25,
         color: AppColors.text,
       );
 
   static TextStyle get heading => TextStyle(
         fontFamily: serif,
-        fontSize: 24,
-        height: 1.2,
+        // Fraunces has no right-arrow glyph; use the bundled Figtree for
+        // symbols (including real route headings), independent of OS fonts.
+        fontFamilyFallback: const [sans],
+        fontSize: 23,
+        height: 1.13,
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.35,
+        letterSpacing: -0.6,
         color: AppColors.text,
       );
 
   static TextStyle get title => TextStyle(
         fontFamily: serif,
+        // Fraunces has no right-arrow glyph; use the bundled Figtree for
+        // symbols (including real route headings), independent of OS fonts.
+        fontFamilyFallback: const [sans],
         fontSize: 20,
         height: 1.3,
         fontWeight: FontWeight.w600,
@@ -39,7 +48,7 @@ class AppTextStyles {
   static TextStyle get body => TextStyle(
         fontFamily: sans,
         fontSize: 16,
-        height: 1.5,
+        height: 1.45,
         fontWeight: FontWeight.w400,
         color: AppColors.secondaryText,
       );
@@ -47,7 +56,7 @@ class AppTextStyles {
   static TextStyle get bodySmall => TextStyle(
         fontFamily: sans,
         fontSize: 14,
-        height: 1.45,
+        height: 1.36,
         fontWeight: FontWeight.w400,
         color: AppColors.secondaryText,
       );

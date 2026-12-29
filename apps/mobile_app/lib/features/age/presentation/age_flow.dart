@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../design_system/tokens/app_colors.dart';
+import '../../../design_system/canvas/canvas_artwork.dart';
+import '../../../design_system/tokens/app_text_styles.dart';
 import '../../../shared/errors/app_error.dart';
 import '../../account/data/account_deletion_remote_data_source.dart';
 import '../../account/presentation/pages/restore_account_page.dart';
@@ -67,20 +70,45 @@ Future<bool> ensureCanChoosePaidPlan(BuildContext context) async {
   // A declared minor.
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(dialogContext.l10n.ageGuardianTitle),
-      content: Text(dialogContext.l10n.ageGuardianBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(dialogContext.l10n.commonCancel),
+    builder: (dialogContext) => Dialog.fullscreen(
+      backgroundColor: AppColors.surface,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BackButton(onPressed: () => Navigator.of(dialogContext).pop(false)),
+              ),
+              const SizedBox(height: 32),
+              const Center(child: CanvasArtwork(CanvasArt.guardianHeart, size: 96)),
+              const SizedBox(height: 20),
+              Semantics(
+                header: true,
+                child: Text(dialogContext.l10n.ageGuardianTitle,
+                  textAlign: TextAlign.center, style: AppTextStyles.display),
+              ),
+              const SizedBox(height: 12),
+              Text(dialogContext.l10n.ageGuardianBody,
+                textAlign: TextAlign.center, style: AppTextStyles.body),
+              const SizedBox(height: 28),
+              FilledButton(
+                key: const ValueKey('guardian-confirm-authorisation'),
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(dialogContext.l10n.ageGuardianConfirm),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                key: const ValueKey('guardian-cancel-authorisation'),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(dialogContext.l10n.commonCancel),
+              ),
+            ],
+          ),
         ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          style: FilledButton.styleFrom(minimumSize: Size.zero),
-          child: Text(dialogContext.l10n.ageGuardianConfirm),
-        ),
-      ],
+      ),
     ),
   );
   if (confirmed != true || !context.mounted) return false;

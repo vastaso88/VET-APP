@@ -75,8 +75,8 @@ class _ReminderCreatePageState extends State<ReminderCreatePage> {
     return ReminderPageShell(
       title: widget.petName.isEmpty
           ? context.l10n.remindersCreateTitle
-          : context.l10n.remindersCreateTitleForPet(widget.petName),
-      subtitle: context.l10n.remindersCreateSubtitle,
+          : context.l10n.petsDetailRemindersNew,
+      subtitle: '',
       petName: widget.petName,
       petId: widget.petId,
       child: ReminderForm(
@@ -121,8 +121,8 @@ class _ReminderEditPageState extends State<ReminderEditPage> {
   @override
   Widget build(BuildContext context) {
     return ReminderPageShell(
-      title: context.l10n.remindersEditTitle,
-      subtitle: context.l10n.remindersEditSubtitle,
+      title: context.l10n.commonEdit,
+      subtitle: '',
       petName: widget.reminder?.petName,
       petId: widget.reminder?.petId,
       child: ReminderForm(

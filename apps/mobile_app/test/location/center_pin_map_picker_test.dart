@@ -25,6 +25,29 @@ class _RecordingGeocoder extends ReverseGeocoder {
   }
 }
 
+class _RecordingCityGeocoder implements AddressGeocoder {
+  int calls = 0;
+  @override
+  Future<GeocodedAddress?> geocode({
+    required String street,
+    required String postalCode,
+    required String city,
+    required String country,
+  }) async {
+    calls++;
+    expect(street, isEmpty);
+    expect(postalCode, isEmpty);
+    expect(country, 'Italia');
+    if (city != 'Monza') return null;
+    return const GeocodedAddress(
+      coordinates: Coordinates(latitude: 45.58, longitude: 9.27),
+      displayLabel: 'Monza, Lombardia, Italia',
+      countryCode: 'IT',
+      city: 'Monza',
+    );
+  }
+}
+
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -59,7 +82,7 @@ void main() {
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.initialCenter.latitude, _milan.latitude);
     expect(map.options.initialCenter.longitude, _milan.longitude);
-    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.byKey(const ValueKey('map-picker-fixed-pin')), findsOneWidget);
     // OSM's tile policy: the credit is on screen without any tap.
     expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
     expect(find.text('Segnala un errore della mappa'), findsOneWidget);
@@ -71,21 +94,25 @@ void main() {
       _app(CenterPinMapPicker(initialPosition: _milan, onCenterChanged: centres.add)),
     );
     await _settle(tester);
-    final pinBefore = tester.getCenter(find.byIcon(Icons.location_on));
+    final pin = find.byKey(const ValueKey('map-picker-fixed-pin'));
+    final pinBefore = tester.getRect(pin).bottomCenter;
+    final mapCenter = tester.getCenter(find.byType(FlutterMap));
+    expect((pinBefore - mapCenter).distance, lessThan(1.0));
 
     await _pan(tester);
 
     expect(centres, isNotEmpty);
     expect(_movedFromMilan(centres.last), isTrue);
-    expect(tester.getCenter(find.byIcon(Icons.location_on)), pinBefore);
+    expect(tester.getRect(pin).bottomCenter, pinBefore);
   });
 
   group('home-address picker (Impostazioni)', () {
     Future<GeocodedAddress?> openAndAct(
       WidgetTester tester,
       _RecordingGeocoder geocoder,
-      Future<void> Function() act,
-    ) async {
+      Future<void> Function() act, {
+      AddressGeocoder? cityGeocoder,
+    }) async {
       GeocodedAddress? result;
       var closed = false;
       await tester.pumpWidget(
@@ -96,7 +123,7 @@ void main() {
                 result = await Navigator.of(context).push<GeocodedAddress>(
                   MaterialPageRoute(
                     builder: (_) =>
-                        LocationPickerPage(initialPosition: _milan, reverseGeocoder: geocoder),
+                        LocationPickerPage(initialPosition: _milan, reverseGeocoder: geocoder, addressGeocoder: cityGeocoder),
                   ),
                 );
                 closed = true;
@@ -150,6 +177,36 @@ void main() {
       expect(geocoder.asked, isNull);
     });
 
+    testWidgets('explicit city search returns the actual confirmed provider result without reverse lookup',
+        (tester) async {
+      final reverse = _RecordingGeocoder();
+      final city = _RecordingCityGeocoder();
+      final result = await openAndAct(tester, reverse, () async {
+        final field = find.byKey(const ValueKey('location-city-search'));
+        final country = find.byKey(const ValueKey('location-country-search'));
+        final search = find.byKey(const ValueKey('location-search-city'));
+        await tester.enterText(country, 'Italia');
+        await tester.tap(search);
+        await _settle(tester);
+        expect(city.calls, 0);
+        await tester.enterText(field, 'Monza');
+        expect(city.calls, 0);
+        await tester.tap(search);
+        await _settle(tester);
+        expect(city.calls, 1);
+        expect(find.text('Monza, Lombardia, Italia'), findsOneWidget);
+        expect(reverse.asked, isNull);
+        final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+        expect(map.options.initialCenter.latitude, 45.58);
+        expect(map.options.initialCenter.longitude, 9.27);
+        await tester.tap(find.byKey(const ValueKey('location-confirm-point')));
+      }, cityGeocoder: city);
+      expect(result?.city, 'Monza');
+      expect(result?.countryCode, 'IT');
+      expect(result?.coordinates.latitude, 45.58);
+      expect(reverse.asked, isNull);
+    });
+
     testWidgets('the map credit is visible on this screen too', (tester) async {
       await tester.pumpWidget(
         _app(LocationPickerPage(initialPosition: _milan, reverseGeocoder: _RecordingGeocoder())),
@@ -157,7 +214,7 @@ void main() {
       await _settle(tester);
 
       expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
-      expect(find.byIcon(Icons.location_on), findsOneWidget);
+      expect(find.byKey(const ValueKey('map-picker-fixed-pin')), findsOneWidget);
     });
   });
 }

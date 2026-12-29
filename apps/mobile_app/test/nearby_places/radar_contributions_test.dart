@@ -713,7 +713,9 @@ void main() {
 
     expect(find.byType(QuokkaMapAttribution), findsOneWidget);
     expect(find.text(kOsmAttribution), findsOneWidget);
-    expect(find.byIcon(Icons.location_on), findsOneWidget);
+    expect(find.byKey(const ValueKey('map-picker-fixed-pin')), findsOneWidget);
+    expect((tester.getRect(find.byKey(const ValueKey('map-picker-fixed-pin'))).bottomCenter -
+        tester.getCenter(find.byType(FlutterMap))).distance, lessThan(1.0));
 
     await tester.tap(find.widgetWithText(RadarChip, 'Toelettatura'));
     await tester.enterText(find.byType(TextField), 'Toelettatura Bau');

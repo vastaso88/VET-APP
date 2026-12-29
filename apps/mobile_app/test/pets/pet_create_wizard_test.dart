@@ -581,7 +581,8 @@ void main() {
     await tester.pumpWidget(_app(const PetsListPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Senzachip'), findsOneWidget);
+    final cards = find.byWidgetPredicate((widget) => widget.key is ValueKey<String> && (widget.key as ValueKey<String>).value.startsWith('canvas-pet-card-'));
+    expect(find.descendant(of: cards, matching: find.text('Senzachip')), findsOneWidget);
     expect(find.text('Microchip mancante'), findsNothing);
   });
 }

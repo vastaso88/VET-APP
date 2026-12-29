@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
@@ -10,6 +12,8 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/coming_soon_page.dart';
 import '../../../../app/launch/restorable_pages.dart';
 import '../../../travel_guide/data/travel_cards_repository.dart';
+import '../../../location/data/location_preference_store.dart';
+import '../../../location/domain/coordinates.dart';
 import '../../../travel_guide/presentation/pages/travel_guide_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 
@@ -25,7 +29,7 @@ class ActivitiesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -37,31 +41,33 @@ class ActivitiesPage extends StatelessWidget {
           children: [
             PageHeader(
               title: context.l10n.activitiesTitle,
-              subtitle: context.l10n.activitiesSubtitle,
               root: true,
               showBack: false,
               padding: EdgeInsets.zero,
             ),
-            const SizedBox(height: AppSpacing.md),
-            CanvasFeature(
-              key: const ValueKey('canvas-activity-nearby'),
-              art: CanvasArt.pin,
-              title: context.l10n.activitiesNearbyTitle,
-              subtitle: context.l10n.activitiesNearbySubtitle,
-              onTap: () => Navigator.of(context).push(restorableRoute<void>('local_events')),
-            ),
+            const SizedBox(height: 7),
+            const _NearbyFeature(),
             const SizedBox(height: 12),
             LayoutBuilder(builder: (context, constraints) {
               final items = [
-                CanvasFeature(key: const ValueKey('canvas-activity-events'), art: CanvasArt.calendar, compact: true, warm: true, title: context.l10n.activitiesEventsTitle, subtitle: context.l10n.activitiesEventsSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('events'))),
-                CanvasFeature(key: const ValueKey('canvas-activity-news'), art: CanvasArt.news, compact: true, warm: false, title: context.l10n.petNewsTitle, subtitle: context.l10n.activitiesNewsSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('news_feed'))),
-                CanvasFeature(key: const ValueKey('canvas-activity-gallery'), art: CanvasArt.gallery, compact: true, warm: false, title: context.l10n.activitiesGalleryTitle, subtitle: context.l10n.activitiesGallerySubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('gallery_folders'))),
-                CanvasFeature(key: const ValueKey('canvas-activity-marketplace'), art: CanvasArt.bag, compact: true, warm: true, title: context.l10n.activitiesMarketplaceTitle, subtitle: context.l10n.activitiesMarketplaceSubtitle, onTap: () => Navigator.of(context).push(restorableRoute<void>('marketplace'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-events'), art: CanvasArt.calendar, compact: true, warm: true, title: context.l10n.activitiesEventsTitle, subtitle: context.l10n.eventsWindowDefault(30), onTap: () => Navigator.of(context).push(restorableRoute<void>('events'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-news'), art: CanvasArt.news, compact: true, warm: false, title: context.l10n.petNewsTitle, subtitle: context.l10n.canvasNewsForYou, onTap: () => Navigator.of(context).push(restorableRoute<void>('news_feed'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-gallery'), art: CanvasArt.gallery, compact: true, warm: false, title: context.l10n.activitiesGalleryTitle, subtitle: context.l10n.settingsSectionPhotosVideos, onTap: () => Navigator.of(context).push(restorableRoute<void>('gallery_folders'))),
+                CanvasFeature(key: const ValueKey('canvas-activity-marketplace'), art: CanvasArt.bag, compact: true, warm: true, title: context.l10n.canvasMarket, subtitle: context.l10n.canvasUsedItems, onTap: () => Navigator.of(context).push(restorableRoute<void>('marketplace'))),
               ];
               final twoColumns = constraints.maxWidth >= 280 && MediaQuery.textScalerOf(context).scale(16) <= 23;
-              final width = twoColumns ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
-              return Wrap(spacing: 12, runSpacing: 12, children: [
-                for (final tile in items) SizedBox(width: width, child: tile),
+              if (!twoColumns) {
+                return Column(children: [
+                  for (final tile in items) Padding(padding:const EdgeInsets.only(bottom:12), child:tile),
+                ]);
+              }
+              return Column(children: [
+                for (var i=0;i<items.length;i+=2) ...[
+                  IntrinsicHeight(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                    Expanded(child:items[i]), const SizedBox(width:12), Expanded(child:items[i+1]),
+                  ])),
+                  if(i+2<items.length) const SizedBox(height:12),
+                ],
               ]);
             }),
             const SizedBox(height: 12),
@@ -89,6 +95,41 @@ class ActivitiesPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Only show the locally saved city when residence is the chosen reference.
+/// Never request GPS or display a street address on this dashboard.
+class _NearbyFeature extends StatefulWidget {
+  const _NearbyFeature();
+
+  @override
+  State<_NearbyFeature> createState() => _NearbyFeatureState();
+}
+
+class _NearbyFeatureState extends State<_NearbyFeature> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(LocationPreferenceStore.instance.ensureLoaded());
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: LocationPreferenceStore.instance,
+        builder: (context, _) {
+          final preference = LocationPreferenceStore.instance.preference;
+          final city = preference.mode == LocationMode.homeResidence && preference.home != null
+              ? preference.homeCity?.trim() : null;
+          return CanvasFeature(
+            key: const ValueKey('canvas-activity-nearby'),
+            art: CanvasArt.pin,
+            title: context.l10n.activitiesNearbyTitle,
+            subtitle: city != null && city.isNotEmpty ? city : context.l10n.activitiesNearbySubtitle,
+            actionLabel: context.l10n.canvasExploreMap,
+            onTap: () => Navigator.of(context).push(restorableRoute<void>('local_events')),
+          );
+        },
+      );
 }
 
 /// "Around the world": shown only once at least one approved travel card exists
@@ -122,11 +163,14 @@ class _AroundWorldRowState extends State<_AroundWorldRow> {
       future: _available,
       builder: (context, snapshot) {
         if (snapshot.data != true) return const SizedBox.shrink();
-        return CanvasFeature(
-          art: CanvasArt.plane,
-          warm: true,
-          title: context.l10n.aroundWorldTitle,
-          subtitle: context.l10n.aroundWorldActivitySubtitle,
+        return ListTile(
+          key: const ValueKey('canvas-activity-travel'),
+          contentPadding: EdgeInsets.zero,
+          leading: const CanvasArtwork(CanvasArt.plane, size: 44),
+          title: Text(context.l10n.aroundWorldTitle,
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          subtitle: Text(context.l10n.aroundWorldActivitySubtitle, style: AppTextStyles.bodySmall),
+          trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => TravelGuidePage(repository: widget.repository),

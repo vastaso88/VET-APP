@@ -31,6 +31,10 @@ void main() {
   tearDown(() => ChatDemoStore.instance.reset());
 
   testWidgets('a filter of Animali answers 5 px under its drawn edge', (tester) async {
+    // The filter is shown for a larger animal family in the Canvas design.
+    for (var i = 0; i < 3; i++) {
+      await PetDemoStore.instance.create(name: 'Test $i', species: 'Cane', breed: null, birthDate: DateTime(2020, 1, 1), sex: 'Maschio', identityColor: Colors.green);
+    }
     await tester.pumpWidget(_app(const PetsListPage()));
     await tester.pump();
 

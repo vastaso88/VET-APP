@@ -72,7 +72,8 @@ Future<void> finishActiveWalk(
   onSaved?.call();
   if (!context.mounted) return;
   if (newlyEarned.isNotEmpty) {
-    await showBadgeEarnedDialog(context, newlyEarned);
+    await showBadgeEarnedDialog(context, newlyEarned,
+      reviewWalk: justStopped, petName: pet.name, walksForPet: afterWalks);
   }
 
   final finishedWalk = ActiveWalkController.instance.walk;

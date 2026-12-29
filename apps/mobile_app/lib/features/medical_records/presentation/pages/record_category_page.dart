@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/launch/route_restoration.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -107,21 +108,42 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
   Widget _buildPage(BuildContext context) {
     final l10n = context.l10n;
     final category = widget.category;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(title: category.tileLabel(l10n)),
-      floatingActionButton: _readOnly
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _add,
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l10n.medAddAction),
-            ),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) {
-            if (_controller.records == null && !_controller.recordsFailed) {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final records =
+            (_controller.records ?? const <MedicalRecordEntry>[])
+                .where(
+                  (record) =>
+                      recordIsOfPet(record, widget.pet) &&
+                      record.category == category,
+                )
+                .toList()
+              ..sort((a, b) => b.sortDate.compareTo(a.sortDate));
+
+        return Scaffold(
+          backgroundColor: AppColors.surface,
+          appBar: PageHeader(title: category.tileLabel(l10n), actions: [
+            if (!_readOnly && records.isNotEmpty)
+              OutlineIconButton(
+                tonal: true,
+                tooltip: l10n.medAddAction,
+                icon: Icons.add_rounded,
+                onPressed: _add,
+              ),
+          ]),
+          // Keep the original sole floating action for an empty category.
+          floatingActionButton: _readOnly || records.isNotEmpty
+              ? null
+              : FloatingActionButton.extended(
+                  key: const ValueKey('record-category-add'),
+                  onPressed: _add,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.medAddAction),
+                ),
+          body: SafeArea(
+            child: Builder(builder: (context) {
+              if (_controller.records == null && !_controller.recordsFailed) {
               return const Center(child: PetLoader());
             }
             if (_controller.recordsFailed) {
@@ -137,23 +159,12 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
               );
             }
 
-            final records =
-                (_controller.records ?? const <MedicalRecordEntry>[])
-                    .where(
-                      (record) =>
-                          recordIsOfPet(record, widget.pet) &&
-                          record.category == category,
-                    )
-                    .toList()
-                  ..sort((a, b) => b.sortDate.compareTo(a.sortDate));
-
             if (records.isEmpty) {
               return CenteredPageState(
                 child: EmptyState.icon(
                   icon: category.icon,
                   title: category.emptyTitle(l10n),
                   text: category.emptyBody(l10n, widget.pet.name),
-                  // No button here: the "Aggiungi" button floating over the page is the one.
                 ),
               );
             }
@@ -163,7 +174,7 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                 AppSpacing.page,
                 0,
                 AppSpacing.page,
-                96,
+                AppSpacing.xl,
               ),
               children: [
                 Text(
@@ -193,11 +204,20 @@ class _RecordCategoryPageState extends State<RecordCategoryPage> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
+                if (!_readOnly)
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('record-category-add'),
+                    onPressed: _add,
+                    style: FilledButton.styleFrom(backgroundColor: AppColors.primarySoft, foregroundColor: AppColors.primary),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.medicalUploadAction),
+                  ),
               ],
             );
-          },
-        ),
-      ),
+            }),
+          ),
+        );
+      },
     );
   }
 }
@@ -219,9 +239,16 @@ class _EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final subtype = record.subtype;
+    // Upload stores extension and size in subtitle. Do not claim a file
+    // format (or availability) from a free-form document title.
+    final format = RegExp(
+      r'^(PDF|JPG|JPEG|PNG|WEBP)\s+(?:·|-)\s',
+      caseSensitive: false,
+    ).firstMatch(record.subtitle.trim())?.group(1)?.toUpperCase();
     final subtitle = [
       formatAppDate(record.sortDate, 'd MMM y'),
       if (subtype != null) recordSubtypeLabel(l10n, subtype),
+      if (format != null) format,
     ].join(' · ');
     // Only a proposal, shown for a plain document whose title says more.
     final suggestion = record.category == RecordCategory.document
@@ -229,6 +256,7 @@ class _EntryRow extends StatelessWidget {
         : null;
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.row,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
@@ -249,8 +277,10 @@ class _EntryRow extends StatelessWidget {
             child: Icon(
               selected
                   ? Icons.check_circle_rounded
-                  : isPdfFileName(record.title)
+                  : format == 'PDF' || (format == null && isPdfFileName(record.title))
                   ? Icons.picture_as_pdf_outlined
+                  : format != null
+                  ? Icons.image_outlined
                   : record.category.icon,
               size: 17,
               color: AppColors.secondaryStrong,
@@ -263,42 +293,33 @@ class _EntryRow extends StatelessWidget {
               children: [
                 Text(
                   record.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.text,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption,
-                ),
+                Text(subtitle, key: ValueKey('record-category-meta-${record.id}'),
+                  style: AppTextStyles.caption),
+                if (suggestion != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.secondarySoft,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    ),
+                    child: Text(
+                      l10n.medSuggestPill(suggestion.singularLabel(l10n)),
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          if (suggestion != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 3,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.secondarySoft,
-                borderRadius: BorderRadius.circular(AppRadii.pill),
-              ),
-              child: Text(
-                l10n.medSuggestPill(suggestion.singularLabel(l10n)),
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
           const SizedBox(width: AppSpacing.xs),
           Icon(
             Icons.chevron_right_rounded,

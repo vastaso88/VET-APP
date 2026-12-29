@@ -28,48 +28,121 @@ class AuthScreenScaffold extends StatelessWidget {
     required this.subtitle,
     required this.child,
     this.allowBack = true,
+    this.pageTitle,
+    this.compactForm = false,
+    this.headerArtwork,
+    this.centeredArtworkHeader = false,
+    this.languageAtBottom = false,
   });
 
   final String title;
   final String subtitle;
   final Widget child;
   final bool allowBack;
+  final String? pageTitle;
+  final bool compactForm;
+  final Widget? headerArtwork;
+  final bool centeredArtworkHeader;
+  final bool languageAtBottom;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: LayoutBuilder(
-          builder: (ctx, viewport) => SingleChildScrollView(
+          builder: (ctx, viewport) {
+            // Preserve a directly visible language control on compact/short or
+            // large-text forms; the spacious welcome/login can use the footer.
+            final footerLanguage = languageAtBottom && (pageTitle == null ||
+              (viewport.maxHeight >= 820 && viewport.maxWidth >= 380 && MediaQuery.textScalerOf(context).scale(16) <= 21));
+            return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
+              AppSpacing.page,
+              AppSpacing.sm,
+              AppSpacing.page,
               AppSpacing.xxl,
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: viewport.maxHeight - AppSpacing.lg - AppSpacing.xxl,
+                minHeight: (viewport.maxHeight - AppSpacing.lg - AppSpacing.xxl).clamp(0.0, double.infinity).toDouble(),
               ),
-              child: Center(
+              child: Align(
+                alignment: compactForm ? Alignment.topCenter : Alignment.center,
                 child: ConstrainedBox(
                   constraints:
                       const BoxConstraints(maxWidth: _kAuthContentMaxWidth),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _BrandRow(
+                      if (compactForm) ...[
+                        if (centeredArtworkHeader && headerArtwork != null &&
+                            viewport.maxWidth >= 360 && viewport.maxHeight >= 580 &&
+                            MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                          if (allowBack && Navigator.of(context).canPop())
+                            IconButton(
+                              tooltip: context.l10n.commonBack,
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(Icons.arrow_back_rounded),
+                            ),
+                          const SizedBox(height: AppSpacing.md),
+                          Center(child: headerArtwork!),
+                          const SizedBox(height: AppSpacing.sm),
+                          Semantics(
+                            header: true,
+                            child: Center(child: Text(title,
+                              key: const ValueKey('auth-artwork-heading'),
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.display.copyWith(fontSize: 33),
+                            )),
+                          ),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Center(child: Text(subtitle, textAlign: TextAlign.center,
+                              style: AppTextStyles.bodySmall)),
+                          ],
+                        ] else ...[
+                          Row(children: [
+                            if (allowBack && Navigator.of(context).canPop()) IconButton(tooltip: context.l10n.commonBack, onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                            Expanded(child: Text(pageTitle ?? title, style: AppTextStyles.display.copyWith(fontSize: 33))),
+                          ]),
+                          if (headerArtwork != null && viewport.maxHeight >= 580 && MediaQuery.textScalerOf(context).scale(14) <= 18) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Center(child: headerArtwork!),
+                          ],
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(subtitle, style: AppTextStyles.bodySmall),
+                          ],
+                        ],
+                        const SizedBox(height: 18),
+                      ] else ...[
+                      if (pageTitle != null) LayoutBuilder(builder: (context, constraints) {
+                        final header = Row(children: [
+                          if (allowBack && Navigator.of(context).canPop())
+                            IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                          Expanded(child: Text(pageTitle!, style: AppTextStyles.display)),
+                          if (!footerLanguage && constraints.maxWidth >= 320 && MediaQuery.textScalerOf(context).scale(16) <= 23)
+                            const Flexible(child: LanguageSelector()),
+                        ]);
+                        if (!footerLanguage && (constraints.maxWidth < 320 || MediaQuery.textScalerOf(context).scale(16) > 23)) {
+                          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            header, const SizedBox(height: 8),
+                            const Align(alignment: Alignment.centerRight, child: LanguageSelector()),
+                          ]);
+                        }
+                        return header;
+                      }) else if (!footerLanguage) _BrandRow(
                         onBack: allowBack && Navigator.of(context).canPop()
                             ? () => Navigator.of(context).pop()
                             : null,
                       ),
-                      const SizedBox(height: AppSpacing.xl),
+                      const SizedBox(height: 32),
                       Center(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const QuokkaHeadTile(size: 90),
+                            QuokkaHeadRound(size: languageAtBottom && pageTitle == null ? 106 : 82),
                             const SizedBox(height: 18),
                             Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 33)),
                             const SizedBox(height: 10),
@@ -77,15 +150,21 @@ class AuthScreenScaffold extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
+                      ],
                       child,
+                      if (compactForm || footerLanguage) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        const Align(alignment: Alignment.center, child: LanguageSelector()),
+                      ],
 
                     ],
                   ),
                 ),
               ),
             ),
-          ),
+          );
+          },
         ),
       ),
     );
@@ -231,28 +310,34 @@ class AuthFooterLink extends StatelessWidget {
     super.key,
     required this.label,
     required this.onTap,
+    this.panel = false,
   });
 
   final String label;
   final VoidCallback onTap;
+  final bool panel;
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: TextButton(
-        style: TextButton.styleFrom(
-            padding: EdgeInsets.zero, minimumSize: Size.zero),
-        onPressed: onTap,
-        child: Text(
-          label,
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w700,
-          ),
+    final button = TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        backgroundColor: panel ? AppColors.secondarySoft : null,
+      ),
+      onPressed: onTap,
+      child: Text(
+        label,
+        textAlign: panel ? TextAlign.center : TextAlign.start,
+        style: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
+    return panel
+        ? SizedBox(width: double.infinity, child: button)
+        : Align(alignment: Alignment.centerLeft, child: button);
   }
 }
 

@@ -27,6 +27,8 @@ class HomePetsSection extends StatelessWidget {
     required this.onOpenPet,
     required this.onAdd,
     required this.onRetry,
+    this.firstPetHero = false,
+    this.ownerName = '',
   });
 
   final List<PetProfile> pets;
@@ -39,6 +41,8 @@ class HomePetsSection extends StatelessWidget {
 
   /// No animal here, but at least one in Ricordi: no push to add another.
   final bool onlyMemories;
+  final bool firstPetHero;
+  final String ownerName;
 
   final ValueChanged<PetProfile> onOpenPet;
   final VoidCallback onAdd;
@@ -46,6 +50,11 @@ class HomePetsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Only the confirmed first-time state uses the open hero. Loading,
+    // failure and only-memorial states keep their existing separate messages.
+    if (firstPetHero && pets.isEmpty && !loading && !failed && !onlyMemories) {
+      return _NoPets(onlyMemories: false, onAdd: onAdd, hero: true, ownerName: ownerName);
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -225,10 +234,12 @@ class _AddCard extends StatelessWidget {
 /// No animal here. For an owner whose animals are all in Ricordi the wording is
 /// the soft one of the Animali page: nothing is asked of them.
 class _NoPets extends StatelessWidget {
-  const _NoPets({required this.onlyMemories, required this.onAdd});
+  const _NoPets({required this.onlyMemories, required this.onAdd, this.hero = false, this.ownerName = ''});
 
   final bool onlyMemories;
   final VoidCallback onAdd;
+  final bool hero;
+  final String ownerName;
 
   @override
   Widget build(BuildContext context) {
@@ -237,25 +248,28 @@ class _NoPets extends StatelessWidget {
     // with the quokka who will answer rather than a generic paw
     // (col-est-artdirector, 9 Dec).
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      key: hero ? const ValueKey('home-first-pet-hero') : null,
+      padding: hero ? const EdgeInsets.symmetric(vertical: AppSpacing.lg) :
+          const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       child: Column(
         children: [
           if (!onlyMemories) ...[
-            QuokkaHeadRound(size: petRingAvatarExtent(context, _faceSize)),
+            QuokkaHeadRound(size: hero ? 100 : petRingAvatarExtent(context, _faceSize)),
             const SizedBox(height: AppSpacing.md),
           ],
-          Text(
-            onlyMemories ? l10n.petsListEmptyOnlyMemoriesTitle : l10n.petsListEmptyTitle,
+          Semantics(header: hero, child: Text(
+            onlyMemories ? l10n.petsListEmptyOnlyMemoriesTitle :
+                hero && ownerName.isNotEmpty ? '${l10n.homeGreeting}, $ownerName' : l10n.petsListEmptyTitle,
             textAlign: TextAlign.center,
-            style: AppTextStyles.title.copyWith(fontSize: 17),
-          ),
+            style: hero ? AppTextStyles.display.copyWith(fontSize: 30) : AppTextStyles.title.copyWith(fontSize: 17),
+          )),
           const SizedBox(height: AppSpacing.xs),
           Text(
             onlyMemories ? l10n.petsListEmptyOnlyMemoriesSubtitle : l10n.petsListEmptySubtitle,
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySmall,
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: hero ? AppSpacing.lg : AppSpacing.md),
           if (onlyMemories)
             TextButton(
               key: const ValueKey('home-add-pet'),
@@ -265,9 +279,12 @@ class _NoPets extends StatelessWidget {
           else
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
-                key: const ValueKey('home-add-pet'),
-                onPressed: onAdd,
+              child: hero ? FilledButton.icon(
+                key: const ValueKey('home-add-pet'), onPressed: onAdd,
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.petsListEmptyOnlyMemoriesAction, textAlign: TextAlign.center),
+              ) : FilledButton(
+                key: const ValueKey('home-add-pet'), onPressed: onAdd,
                 child: Text(l10n.petsListEmptyOnlyMemoriesAction, textAlign: TextAlign.center),
               ),
             ),

@@ -9,6 +9,8 @@ import '../../design_system/tokens/app_spacing.dart';
 /// The one card of the app: white, round, no shadow. When it can be tapped its
 /// edge is the visible one (3 to 1) and the ripple is painted on the card, under
 /// the text; a card that is only read keeps the hairline.
+enum CanvasCardStyle { standard, row, mint, paper }
+
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -21,6 +23,7 @@ class AppCard extends StatelessWidget {
     this.borderColor,
     this.width,
     this.margin = EdgeInsets.zero,
+    this.canvasStyle = CanvasCardStyle.standard,
   });
 
   final Widget child;
@@ -41,6 +44,7 @@ class AppCard extends StatelessWidget {
   final double? width;
 
   final EdgeInsetsGeometry margin;
+  final CanvasCardStyle canvasStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -55,11 +59,13 @@ class AppCard extends StatelessWidget {
                   : AppColors.border),
       width: selected ? 2 : 1,
     );
+    final isRow = canvasStyle == CanvasCardStyle.row && !selected && !dashed && borderColor == null;
+    final isPanel = canvasStyle != CanvasCardStyle.standard && !selected && !dashed && borderColor == null;
     final card = Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        side: dashed ? BorderSide.none : side,
+      color: switch(canvasStyle) {CanvasCardStyle.standard || CanvasCardStyle.row => AppColors.surface, CanvasCardStyle.mint => AppColors.secondarySoft, CanvasCardStyle.paper => AppColors.background},
+      shape: isRow ? Border(bottom: BorderSide(color:AppColors.border)) : RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(isPanel ? 24 : AppRadii.large),
+        side: dashed || isPanel ? BorderSide.none : side,
       ),
       clipBehavior: Clip.antiAlias,
       child: tappable

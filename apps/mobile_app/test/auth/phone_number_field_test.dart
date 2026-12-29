@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/features/auth/presentation/widgets/phone_number_field.dart';
 import 'package:vet_app_mobile/l10n/l10n.dart';
@@ -92,6 +93,14 @@ void main() {
     });
   });
 
+  test('every supported phone country has a bundled PNG flag', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final code in supportedFormatCountries) {
+      final data = await rootBundle.load('assets/flags/$code.png');
+      expect(data.buffer.asUint8List(data.offsetInBytes, 8), [137, 80, 78, 71, 13, 10, 26, 10], reason: code);
+    }
+  });
+
   testWidgets('the picker lists flag, dial code and country name, and applies the choice',
       (tester) async {
     final controller = PhoneInputController(defaultCountry: 'IT');
@@ -105,7 +114,9 @@ void main() {
     expect(find.text('Scegli il prefisso'), findsOneWidget);
     expect(find.text('Regno Unito'), findsOneWidget);
     expect(find.text('+44'), findsOneWidget);
-    expect(find.text(countryFlagEmoji('GB')), findsOneWidget);
+    final flag = find.byKey(const ValueKey('phone-country-flag-GB'));
+    expect(flag, findsOneWidget);
+    expect((tester.widget<Image>(flag).image as AssetImage).assetName, 'assets/flags/GB.png');
 
     await tester.tap(find.text('Regno Unito'));
     await tester.pumpAndSettle();

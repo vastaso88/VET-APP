@@ -6,6 +6,7 @@ import 'package:vet_app_mobile/features/age/data/age_store.dart';
 import 'package:vet_app_mobile/features/age/domain/age_status.dart';
 import 'package:vet_app_mobile/features/account/presentation/pages/delete_account_page.dart';
 import 'package:vet_app_mobile/features/age/presentation/pages/closed_account_page.dart';
+import 'package:vet_app_mobile/features/age/presentation/age_flow.dart';
 import 'package:vet_app_mobile/features/age/presentation/pages/underage_notice_page.dart';
 import 'package:vet_app_mobile/features/age/presentation/widgets/birth_date_form.dart';
 import 'package:vet_app_mobile/features/age/presentation/widgets/marketplace_age_gate.dart';
@@ -28,6 +29,7 @@ class _FakeBackend implements AccountAgeRemoteDataSource {
 
   AgeStatus? declared;
   int declareCalls = 0;
+  int guardianCalls = 0;
   bool offline = false;
   DateTime? lastDate;
 
@@ -53,6 +55,7 @@ class _FakeBackend implements AccountAgeRemoteDataSource {
 
   @override
   Future<Result<AgeStatus>> confirmGuardian() async {
+    guardianCalls++;
     declared = _status(AgeBand.minor, confirmed: true);
     return Result.success(declared!);
   }
@@ -152,6 +155,39 @@ void main() {
     });
   });
 
+  testWidgets('guardian gate cancels without write and explicitly confirms once', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final backend = _FakeBackend(declared: _status(AgeBand.minor));
+    AgeStore.useForTest(backend);
+    bool? allowed;
+    await tester.pumpWidget(_app(Scaffold(body: Builder(builder: (context) => TextButton(
+      onPressed: () async { allowed = await ensureCanChoosePaidPlan(context); },
+      child: const Text('QA piano'),
+    )))));
+    await tester.tap(find.text('QA piano'));
+    await tester.pumpAndSettle();
+    final cancel = find.byKey(const ValueKey('guardian-cancel-authorisation'));
+    await tester.ensureVisible(cancel);
+    await tester.tap(cancel);
+    await tester.pumpAndSettle();
+    expect(allowed, isFalse);
+    expect(backend.guardianCalls, 0);
+    await tester.tap(find.text('QA piano'));
+    await tester.pumpAndSettle();
+    final confirm = find.byKey(const ValueKey('guardian-confirm-authorisation'));
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(allowed, isTrue);
+    expect(backend.guardianCalls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   group('BirthDateForm', () {
     testWidgets('only a real, past date is accepted', (tester) async {
       DateTime? sent;
@@ -193,7 +229,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(UnderageNoticePage), findsOneWidget);
-      expect(find.text('Quokka è per chi ha almeno 14 anni'), findsOneWidget);
+      final title = find.text('Quokka è per chi ha almeno 14 anni');
+      expect(title, findsOneWidget);
+      expect(tester.getTopLeft(title).dy, greaterThan(tester.getBottomLeft(
+        find.byKey(const ValueKey('underage-brand')),
+      ).dy));
       expect(find.textContaining('nessun dato'), findsOneWidget);
       expect(backend.declareCalls, 0);
       final preferences = await SharedPreferences.getInstance();
@@ -261,6 +301,7 @@ void main() {
       await openGate(tester, _status(AgeBand.minor));
       expect(find.text('IL MERCATINO'), findsNothing);
       expect(find.text('Il Mercatino è per chi ha almeno 18 anni'), findsOneWidget);
+      expect(find.textContaining('quando compirai 18 anni'), findsOneWidget);
     });
 
     testWidgets('no date yet: the date is asked, and an adult answer opens the page', (

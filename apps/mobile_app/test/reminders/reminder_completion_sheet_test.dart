@@ -211,6 +211,40 @@ void main() {
     expect(await ReminderCompletionService().postponedUntil(reminder), isNull);
   });
 
+  testWidgets('clinical decision actions stay reachable at 320px and 2x text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+    final reminder = _reminder('sheet-narrow', category: ReminderCategory.vaccine);
+    await RemindersRepository().saveReminder(reminder);
+    await _open(tester, reminder);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Sì, registra').hitTestable(), findsOneWidget);
+    expect(find.text('Rimanda').hitTestable(), findsOneWidget);
+    expect(find.text('Non fatto').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Non fatto'));
+    await tester.pumpAndSettle();
+    expect(_recordsOf('sheet-narrow'), isEmpty);
+  });
+
+  testWidgets('explicit cancel closes without completing or postponing', (tester) async {
+    final reminder = _reminder('sheet-cancel', category: ReminderCategory.other);
+    final repository = RemindersRepository();
+    await repository.saveReminder(reminder);
+    await _open(tester, reminder);
+    await tester.tap(find.byKey(const ValueKey('reminder-complete-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.text('Fatto?'), findsNothing);
+    expect(_recordsOf('sheet-cancel'), isEmpty);
+    expect(await ReminderCompletionService().postponedUntil(reminder), isNull);
+    expect((await repository.loadReminders()).firstWhere((r) => r.id == reminder.id).isDone, isFalse);
+  });
+
   testWidgets('a non-clinical reminder only asks to tick it, no record fields', (tester) async {
     final reminder = _reminder('sheet-groom', category: ReminderCategory.grooming);
     await RemindersRepository().saveReminder(reminder);

@@ -12,19 +12,21 @@ class AccountPageScaffold extends StatelessWidget {
     required this.title,
     required this.child,
     this.showBack = true,
+    this.showHeader = true,
   });
 
   final String title;
 
   /// False for a page the owner cannot leave (the closed account).
   final bool showBack;
+  final bool showHeader;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(
+      backgroundColor: AppColors.surface,
+      appBar: !showHeader ? null : PageHeader(
         title: title,
         showBack: showBack ? null : false,
       ),

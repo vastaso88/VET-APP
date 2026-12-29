@@ -3,19 +3,25 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../pets/domain/pet_models.dart';
+import '../../../pets/domain/pet_value_labels.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_resolver.dart';
 
 /// The answer for one traveller: its heading and what was found.
 class TravelResultSection {
-  const TravelResultSection({required this.title, required this.answer});
+  const TravelResultSection({required this.title, required this.answer, this.pet});
 
   final String title;
   final TravelAnswer answer;
+  // The actual selected profile, not a second portrait or species selection.
+  final PetProfile? pet;
 }
 
 /// The blocks that carry steps with timings or serious consequences: they get
@@ -37,11 +43,40 @@ class TravelResultView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final section in sections) ...[
-          Text(section.title, style: AppTextStyles.title),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.large)),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(header: true, child: Text(section.title, style: AppTextStyles.title)),
+                    if (section.pet case final pet?)
+                      Text(localizedSpeciesLabel(pet.species), style: AppTextStyles.caption),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              ExcludeSemantics(
+                child: section.pet != null
+                    ? SpeciesFigure(
+                        key: ValueKey('travel-result-pet-${section.pet!.id}'),
+                        species: section.pet!.species,
+                        breed: section.pet!.breed,
+                        portraitTone: AppIdentityColors.shown(section.pet!.identityColor),
+                        size: MediaQuery.sizeOf(context).width >= 360 &&
+                            MediaQuery.textScalerOf(context).scale(14) <= 19 ? 64 : 48,
+                        showBackground: false,
+                      )
+                    : const CanvasArtwork(CanvasArt.plane, size: 56),
+              ),
+            ]),
+          ),
           const SizedBox(height: AppSpacing.sm),
           _AnswerView(answer: section.answer, onReportError: onReportError),
           const SizedBox(height: AppSpacing.lg),
-          _Fixed(l10n.aroundWorldFinal),
+          _Box(text: l10n.aroundWorldFinal, warning: true),
           const Divider(height: AppSpacing.xxl),
         ],
         // Not a trip, transport companies, local customs: said once at the end.
@@ -89,16 +124,34 @@ class _AnswerView extends StatelessWidget {
                 text: l10n.aroundWorldOldCard(_date(context, card.checkedOn)),
                 warning: true,
               ),
-            for (final block in blocks) _BlockView(block: block),
-            const SizedBox(height: AppSpacing.sm),
-            if (card.checkedOn != null)
-              Text(l10n.aroundWorldCheckedOn(_date(context, card.checkedOn)), style: AppTextStyles.caption),
-            for (final source in card.sources)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(source.citation, style: AppTextStyles.caption),
+            // The real source, title and verification date are shown before
+            // the content, not buried after a potentially lengthy guide.
+            if (card.title.trim().isNotEmpty || card.checkedOn != null || card.sources.isNotEmpty || card.officialUrl.isNotEmpty) Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(AppRadii.medium),
               ),
-            _OfficialLink(url: card.officialUrl),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (card.title.trim().isNotEmpty)
+                    Semantics(header: true, child: Text(card.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700))),
+                  if (card.checkedOn != null)
+                    Text(l10n.aroundWorldCheckedOn(_date(context, card.checkedOn)), style: AppTextStyles.caption),
+                  for (final source in card.sources)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(source.citation, style: AppTextStyles.caption),
+                    ),
+                  _OfficialLink(url: card.officialUrl),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            for (final block in blocks) _BlockView(block: block),
             if (onReportError != null)
               TextButton(
                 onPressed: () => onReportError!(card),
@@ -147,7 +200,15 @@ class _BlockView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_title(context), style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          Row(children: [
+            ExcludeSemantics(child: Container(
+              width: 36, height: 36,
+              decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(AppRadii.small)),
+              child: Icon(_timedBlocks.contains(block.kind) ? Icons.event_outlined : Icons.description_outlined, color: AppColors.primary),
+            )),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Semantics(header: true, child: Text(_title(context), style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)))),
+          ]),
           const SizedBox(height: AppSpacing.xs),
           for (final sentence in block.sentences)
             Padding(
@@ -224,7 +285,9 @@ class _OfficialLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uri = Uri.tryParse(url);
-    if (uri == null || !uri.hasScheme) return const SizedBox.shrink();
+    if (uri == null || !const {'http', 'https'}.contains(uri.scheme) || uri.host.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(

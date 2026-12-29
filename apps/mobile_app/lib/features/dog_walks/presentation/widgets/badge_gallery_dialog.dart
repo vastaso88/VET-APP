@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/canvas/canvas_artwork.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../walk_labels.dart';
+
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../shared/widgets/page_header.dart';
 import '../../domain/badges.dart';
 import '../../domain/walk_session.dart';
 
@@ -14,6 +19,7 @@ class _BadgeCatalogEntry {
     required this.icon,
     required this.name,
     required this.description,
+    this.art,
   });
 
   /// Matched against an earned badge id as `'$idPrefix$petId'` - exact
@@ -22,21 +28,17 @@ class _BadgeCatalogEntry {
   /// than one pet's walks.
   final String idPrefix;
   final IconData icon;
+  final CanvasArt? art;
   final String Function(AppLocalizations l10n) name;
   final String Function(AppLocalizations l10n) description;
 }
 
-/// All 13 badges evaluateBadges can award (badges.dart): the owner's
-/// requested 12 (Prima passeggiata, 1/5/10/50 km, 30 min, 1 ora, 7 giorni
-/// di fila, alba, notte, 10/50 uscite) plus 100 km and 30 uscite, kept from
-/// the catalog that shipped before this gallery existed - dropping them
-/// would have made a pet that already earned one lose it from view, since
-/// badges are recomputed from walk history rather than stored on their own
-/// (2026-09-29).
+/// All current badge thresholds from evaluateBadges; exact pet-specific matching.
 final List<_BadgeCatalogEntry> _walkBadgeCatalog = [
   _BadgeCatalogEntry(
     idPrefix: firstWalkBadgePrefix,
     icon: Icons.pets_rounded,
+    art: CanvasArt.walk,
     name: (l10n) => l10n.walksBadgeNameFirstWalk,
     description: (l10n) => l10n.walksBadgeDescFirstWalk,
   ),
@@ -76,12 +78,15 @@ final List<_BadgeCatalogEntry> _walkBadgeCatalog = [
     description: (l10n) => l10n.walksBadgeDescNight,
   ),
   _walkCountEntry(10, Icons.looks_one_rounded),
+  _walkCountEntry(30, Icons.looks_3_rounded),
   _walkCountEntry(50, Icons.military_tech_rounded),
+  _walkCountEntry(100, Icons.emoji_events_rounded),
 ];
 
 _BadgeCatalogEntry _kmEntry(int km, IconData icon) => _BadgeCatalogEntry(
       idPrefix: 'distance_${km}km_pet_',
       icon: icon,
+      art: CanvasArt.pin,
       name: (l10n) => l10n.walksBadgeNameKm('$km'),
       description: (l10n) => l10n.walksBadgeDescKm('$km'),
     );
@@ -93,54 +98,91 @@ _BadgeCatalogEntry _walkCountEntry(int count, IconData icon) => _BadgeCatalogEnt
       description: (l10n) => l10n.walksBadgeDescWalkCount('$count'),
     );
 
-/// Almost-full-screen gallery of every badge, greyed out until earned
+/// Full-screen gallery of every badge, with explicit locked status
 /// (owner request, 2026-09-29) - reuses evaluateBadges (badges.dart) rather
 /// than any separate persisted "earned" state, since a badge is entirely a
 /// function of [walksForPet]'s stored distance/duration/startedAt fields.
 Future<void> showBadgeGalleryDialog(
   BuildContext context, {
   required String petId,
+  String? petName,
   required List<WalkSession> walksForPet,
 }) {
-  final earned = evaluateBadges(walksForPet).toSet();
+  final completed = walksForPet.where((walk) => walk.petId == petId && walk.status == WalkStatus.completed).toList()
+    ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  final earned = evaluateBadges(completed).toSet();
+  final recent = _latestUnlock(completed, earned);
+  final unlockDates = <String, DateTime>{
+    for (final id in earned)
+      if (_latestUnlock(completed, {id}) case final unlock?) id: unlock.$2,
+  };
+  // Keep the entire threshold catalogue, with achieved badges first.
+  final orderedCatalog = [
+    for (final entry in _walkBadgeCatalog)
+      if (earned.contains('${entry.idPrefix}$petId')) entry,
+    for (final entry in _walkBadgeCatalog)
+      if (!earned.contains('${entry.idPrefix}$petId')) entry,
+  ];
 
   return showDialog<void>(
     context: context,
     builder: (context) {
-      final size = MediaQuery.sizeOf(context);
-      return Dialog(
-        insetPadding:
-            EdgeInsets.symmetric(horizontal: 12, vertical: size.height * 0.05),
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadii.xl)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+      return Dialog.fullscreen(
+        backgroundColor: AppColors.background,
+        child: SafeArea(
           child: Column(
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text(context.l10n.walksBadgeGalleryTitle, style: AppTextStyles.title)),
-                  IconButton(
-                    tooltip: context.l10n.commonClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
-              ),
+              PageHeader(title: context.l10n.walksAchievementsTitle, showBack: true),
               Expanded(
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: AppSpacing.md,
-                    crossAxisSpacing: AppSpacing.md,
-                    childAspectRatio: 0.7,
-                  ),
-                  itemCount: _walkBadgeCatalog.length,
-                  itemBuilder: (context, index) {
-                    final entry = _walkBadgeCatalog[index];
-                    final isEarned = earned.contains('${entry.idPrefix}$petId');
-                    return _BadgeTile(entry: entry, earned: isEarned);
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final available = constraints.maxWidth - 2 * AppSpacing.page;
+                    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                    final columns = available >= 320 && scale <= 1.35 ? 2 : 1;
+                    final width = (available - (columns - 1) * AppSpacing.md) / columns;
+                    return ListView(
+                      padding: const EdgeInsets.all(AppSpacing.page),
+                      children: [
+                        if (recent != null) ...[
+                          _LatestBadgeCard(
+                            entries: _walkBadgeCatalog.where((entry) =>
+                                recent.$1.contains('${entry.idPrefix}$petId')).toList(),
+                            date: recent.$2,
+                            petName: petName,
+                            onOpen: () => _showBadgeDetails(context,
+                              _walkBadgeCatalog.where((entry) => recent.$1.contains('${entry.idPrefix}$petId')).toList(),
+                              unlockDates, petId),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                        ],
+                        Semantics(header: true, child: Text(context.l10n.walksBadgeCollection, style: AppTextStyles.title)),
+                        const SizedBox(height: AppSpacing.sm),
+                        for (var start = 0; start < orderedCatalog.length; start += columns) ...[
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (var column = 0; column < columns; column++) ...[
+                                  if (column > 0) const SizedBox(width: AppSpacing.md),
+                                  SizedBox(
+                                    width: width,
+                                    child: start + column < orderedCatalog.length
+                                        ? _BadgeTile(
+                                            entry: orderedCatalog[start + column],
+                                            earned: earned.contains('${orderedCatalog[start + column].idPrefix}$petId'),
+                                            date: unlockDates['${orderedCatalog[start + column].idPrefix}$petId'],
+                                            onOpen: () => _showBadgeDetails(context, [orderedCatalog[start + column]], unlockDates, petId),
+                                          )
+                                        : null,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      ],
+                    );
                   },
                 ),
               ),
@@ -152,65 +194,172 @@ Future<void> showBadgeGalleryDialog(
   );
 }
 
-class _BadgeTile extends StatelessWidget {
-  const _BadgeTile({required this.entry, required this.earned});
+/// All unlocked badges are computed from completed walk history, never from
+/// fabricated dates or a second badge store. Binary search the earliest prefix
+/// containing every currently earned badge to find the newest unlock.
+(Set<String>, DateTime)? _latestUnlock(List<WalkSession> ordered, Set<String> all) {
+  if (ordered.isEmpty || all.isEmpty) return null;
+  var low = 1;
+  var high = ordered.length;
+  while (low < high) {
+    final mid = (low + high) ~/ 2;
+    final partial = evaluateBadges(ordered.take(mid).toList()).toSet();
+    if (partial.containsAll(all)) {
+      high = mid;
+    } else {
+      low = mid + 1;
+    }
+  }
+  final before = evaluateBadges(ordered.take(low - 1).toList()).toSet();
+  return (all.difference(before), ordered[low - 1].startedAt);
+}
 
-  final _BadgeCatalogEntry entry;
-  final bool earned;
+Future<void> _showBadgeDetails(BuildContext context, List<_BadgeCatalogEntry> entries,
+    Map<String, DateTime> unlockDates, String petId) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    scrollable: true,
+    title: Text(context.l10n.walksAchievementsTitle),
+    content: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      for (final entry in entries) ...[
+        Text(entry.name(context.l10n), style: AppTextStyles.title),
+        const SizedBox(height: AppSpacing.xs),
+        Text(entry.description(context.l10n)),
+        const SizedBox(height: AppSpacing.xs),
+        if (unlockDates['${entry.idPrefix}$petId'] case final date?)
+          Text(walkDateLabel(date), style: AppTextStyles.bodySmall)
+        else Text(context.l10n.walksAchievementLocked, style: AppTextStyles.bodySmall),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ]),
+    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonClose))],
+  ),
+);
+
+class _LatestBadgeCard extends StatelessWidget {
+  const _LatestBadgeCard({required this.entries, required this.date, required this.petName, required this.onOpen});
+
+  final List<_BadgeCatalogEntry> entries;
+  final DateTime date;
+  final String? petName;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
-    // Earned: full-color gold circle + white icon + a matching border, so
-    // it reads as "won" at a glance. Not earned: desaturated grey and
-    // dimmed further with Opacity - the previous version only changed a
-    // couple of mid-tone colors, which didn't read as a clear on/off state
-    // (owner report, 2026-09-30: "non si capisce bene").
+    return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (entries.isNotEmpty)
+                      Text(entries.first.name(context.l10n),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                    if (entries.length > 1)
+                      Tooltip(
+                        message: entries.skip(1).map((entry) => entry.name(context.l10n)).join(', '),
+                        child: Text('+${entries.length - 1}',
+                            key: const ValueKey('walk-achievement-latest-more'),
+                            style: AppTextStyles.bodySmall),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  [if (petName?.trim().isNotEmpty ?? false) petName!.trim(), walkDateLabel(date)].join(' · '),
+                  key: const ValueKey('walk-achievement-latest-context'),
+                  style: AppTextStyles.bodySmall,
+                ),
+                TextButton.icon(key: const ValueKey('walk-achievement-latest-open'),
+                  onPressed: onOpen, iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: Text(context.l10n.walksAchievementOpen)),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          const ExcludeSemantics(child: CanvasArtwork(CanvasArt.award, size: 78)),
+        ],
+      ),
+    );
+  }
+}
+
+class _BadgeTile extends StatelessWidget {
+  const _BadgeTile({required this.entry, required this.earned, required this.date, required this.onOpen});
+
+  final _BadgeCatalogEntry entry;
+  final bool earned;
+  final DateTime? date;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
     final tile = Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: earned ? AppColors.surfaceElevated : AppColors.surface,
-        border: Border.all(color: earned ? AppColors.warning : AppColors.border, width: earned ? 2 : 1),
+        color: earned ? AppColors.secondarySoft : AppColors.surface,
+        border: Border.all(color: earned ? AppColors.secondaryMid : AppColors.border),
         borderRadius: BorderRadius.circular(AppRadii.large),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: earned ? AppColors.warning : AppColors.border,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              entry.icon,
-              color: earned ? AppColors.onPrimary : AppColors.mutedText,
-              size: 24,
-            ),
-          ),
+          Row(children: [
+            if (earned && entry.art != null)
+              CanvasArtwork(entry.art!, size: 42)
+            else
+              ExcludeSemantics(child: Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: earned ? AppColors.secondaryMid : AppColors.backgroundDeep,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                earned ? entry.icon : Icons.lock_outline_rounded,
+                color: earned ? AppColors.text : AppColors.secondaryText,
+                size: 24,
+              ),
+            )),
+            const Spacer(),
+            ExcludeSemantics(child: Icon(Icons.north_east_rounded,
+              size: 17, color: AppColors.secondaryText)),
+          ]),
           const SizedBox(height: AppSpacing.sm),
           Text(
             entry.name(context.l10n),
-            textAlign: TextAlign.center,
+            textAlign: TextAlign.start,
             style: AppTextStyles.bodySmall.copyWith(
-              color: earned ? AppColors.text : AppColors.mutedText,
+              color: AppColors.text,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 2),
-          Expanded(
-            child: Text(
-              entry.description(context.l10n),
-              textAlign: TextAlign.center,
-              style: AppTextStyles.caption
-                  .copyWith(color: earned ? AppColors.secondaryText : AppColors.mutedText),
-            ),
+          Text(
+            date == null ? entry.description(context.l10n) : walkDateLabel(date!),
+            textAlign: TextAlign.start,
+            style: AppTextStyles.caption.copyWith(color: AppColors.secondaryText),
           ),
         ],
       ),
     );
 
-    return earned ? tile : Opacity(opacity: 0.45, child: tile);
+    return Semantics(checked: earned, button: true, child: InkWell(
+      key: ValueKey('walk-achievement-${entry.idPrefix}'),
+      borderRadius: BorderRadius.circular(AppRadii.large),
+      onTap: onOpen,
+      child: tile,
+    ));
   }
 }

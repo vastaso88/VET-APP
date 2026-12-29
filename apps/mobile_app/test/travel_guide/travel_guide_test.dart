@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:vet_app_mobile/features/activities/presentation/pages/activities_page.dart';
+import 'package:vet_app_mobile/design_system/canvas/canvas_artwork.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/species_figure.dart';
+import 'package:vet_app_mobile/features/travel_guide/presentation/widgets/travel_result_view.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_countries.dart';
@@ -56,6 +62,13 @@ class _FakeRepository implements TravelCardsRepository {
     if (fail) throw const TravelCardsUnavailable();
     return cards;
   }
+}
+
+class _DeferredRepository implements TravelCardsRepository {
+  final pending = Completer<List<TravelCard>>();
+
+  @override
+  Future<List<TravelCard>> fetchAll() => pending.future;
 }
 
 Widget _app(Widget home) => MaterialApp(
@@ -277,6 +290,47 @@ void main() {
   });
 
   group('screen', () {
+    for (final dark in [false, true]) {
+      testWidgets('result uses actual pet identity at 320px 2x dark=$dark', (tester) async {
+        tester.view.physicalSize = const Size(320, 568);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        AppColors.use(dark ? AppPalette.dark : AppPalette.light);
+        addTearDown(() {
+          AppColors.use(AppPalette.light);
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+        const pet = PetProfile(
+          id: 'travel-qa-cat', name: 'Nina', species: 'Gatto', breed: '',
+          birthDateLabel: '', sex: '', weightLabel: '', medicalNote: '',
+          healthBadge: '', nextVisitLabel: '', avatarEmoji: 'N',
+          accentColor: Colors.white, identityColor: Colors.blue,
+        );
+        await tester.pumpWidget(_app(const Scaffold(
+          body: SingleChildScrollView(
+            child: TravelResultView(sections: [
+              TravelResultSection(title: 'Nina: da Italia a Francia',
+                answer: NoTravelCardAnswer(), pet: pet),
+              TravelResultSection(title: 'Cane: da Italia a Francia',
+                answer: NoTravelCardAnswer()),
+            ]),
+          ),
+        )));
+        await tester.pumpAndSettle();
+        final figure = tester.widget<SpeciesFigure>(find.byKey(
+          const ValueKey('travel-result-pet-travel-qa-cat'),
+        ));
+        expect(figure.species, pet.species);
+        expect(figure.portraitTone, AppIdentityColors.shown(pet.identityColor));
+        expect(figure.size, 48);
+        expect(find.byType(SpeciesFigure), findsOneWidget);
+        expect(find.byType(CanvasArtwork), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('it asks for the three choices before showing anything', (tester) async {
       _tall(tester);
       await tester.pumpWidget(_app(TravelGuidePage(repository: _FakeRepository([]))));
@@ -310,13 +364,46 @@ void main() {
       await tester.tap(find.text('Mostra le informazioni'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Italia → Germania'), findsOneWidget);
       expect(find.textContaining('da Italia a Germania'), findsOneWidget);
+      expect(find.text('Titolo'), findsOneWidget);
+      expect(find.text('Apri la fonte ufficiale'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('Titolo')).dy, lessThan(tester.getTopLeft(find.text('Frase per tutti.')).dy));
       expect(find.text('Frase per tutti.'), findsOneWidget);
       expect(find.text('Solo da UE.'), findsOneWidget);
       expect(find.text('Solo da fuori UE.'), findsNothing);
       expect(find.text('Consiglio di Quokka (non della fonte)'), findsOneWidget);
       expect(find.textContaining('Verificato il'), findsOneWidget);
       expect(find.textContaining('Le regole ufficiali prevalgono'), findsOneWidget);
+      await tester.tap(find.text('Cane'));
+      await tester.pumpAndSettle();
+      expect(find.text('Italia → Germania'), findsNothing);
+      expect(find.text('Around the world'), findsOneWidget);
+      expect(find.text('Titolo'), findsNothing);
+    });
+
+    testWidgets('a changed traveller invalidates pending route guidance', (tester) async {
+      _tall(tester);
+      final repository = _DeferredRepository();
+      await tester.pumpWidget(_app(TravelGuidePage(repository: repository)));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(pickerNamed('Dove vai'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'germania');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Germania'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cane'));
+      await tester.pump();
+      await tester.tap(find.text('Mostra le informazioni'));
+      await tester.pump();
+      await tester.tap(find.text('Cane'));
+      await tester.pump();
+      repository.pending.complete([_card('EU', TravelSpecies.dog)]);
+      await tester.pumpAndSettle();
+      expect(find.text('Italia → Germania'), findsNothing);
+      expect(find.text('Around the world'), findsOneWidget);
+      expect(find.text('Titolo'), findsNothing);
     });
 
     testWidgets('a trip with no card says so, and an old card warns', (tester) async {
@@ -360,6 +447,7 @@ void main() {
       await tester.tap(find.text('Mostra le informazioni'));
       await tester.pumpAndSettle();
       expect(find.textContaining('non la mostriamo'), findsOneWidget);
+      expect(find.text('Titolo'), findsNothing, reason: 'A hidden card must not reveal stale content');
       expect(find.text('Apri la fonte ufficiale'), findsOneWidget);
     });
 

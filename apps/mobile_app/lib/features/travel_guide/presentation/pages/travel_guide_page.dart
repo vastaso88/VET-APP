@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
@@ -11,6 +12,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../age/data/age_store.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_models.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../data/travel_cards_repository.dart';
 import '../../domain/travel_card.dart';
 import '../../domain/travel_countries.dart';
@@ -37,10 +39,11 @@ class TravelGuidePage extends StatefulWidget {
 
 /// One traveller of the answer: a pet of the owner, or a species.
 class _Traveller {
-  const _Traveller(this.label, this.species);
+  const _Traveller(this.label, this.species, {this.pet});
 
   final String label;
   final TravelSpecies? species;
+  final PetProfile? pet;
 }
 
 class _TravelGuidePageState extends State<TravelGuidePage> {
@@ -56,6 +59,19 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   bool _failed = false;
   String? _message;
   List<TravelResultSection>? _sections;
+  String? _resultRoute;
+  int _requestGeneration = 0;
+
+  // Changing a choice invalidates pending responses, keeping the route
+  // title and quoted guidance from the same completed request.
+  void _invalidateResult() {
+    _requestGeneration++;
+    _sections = null;
+    _resultRoute = null;
+    _loading = false;
+    _failed = false;
+    _message = null;
+  }
 
   @override
   void initState() {
@@ -81,7 +97,12 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
   }
 
   Future<void> _pickCountry({required bool origin}) async {
-    final picked = await showTravelCountrySheet(context, selected: origin ? _from : _to);
+    final l10n = context.l10n;
+    final picked = await showTravelCountrySheet(
+      context,
+      selected: origin ? _from : _to,
+      title: origin ? l10n.aroundWorldFromLabel : l10n.aroundWorldToLabel,
+    );
     if (picked == null || !mounted) return;
     setState(() {
       if (origin) {
@@ -89,8 +110,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       } else {
         _to = picked;
       }
-      _sections = null;
-      _message = null;
+      _invalidateResult();
     });
   }
 
@@ -100,38 +120,39 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final to = _to;
     final travellers = <_Traveller>[
       for (final pet in _pets)
-        if (_petIds.contains(pet.id)) _Traveller(pet.name, travelSpeciesOfPet(pet)),
+        if (_petIds.contains(pet.id)) _Traveller(pet.name, travelSpeciesOfPet(pet), pet: pet),
       for (final species in _species) _Traveller(_speciesLabel(species), species),
     ];
     if (from == null || to == null || travellers.isEmpty) {
       setState(() {
+        _invalidateResult();
         _message = l10n.aroundWorldPickAll;
-        _sections = null;
       });
       return;
     }
     if (from.code == to.code) {
       setState(() {
+        _invalidateResult();
         _message = l10n.aroundWorldSameCountry;
-        _sections = null;
       });
       return;
     }
     setState(() {
+      _invalidateResult();
       _loading = true;
-      _failed = false;
-      _message = null;
-      _sections = null;
     });
+    final generation = _requestGeneration;
     try {
       final cards = await _repository.fetchAll();
-      if (!mounted) return;
+      if (!mounted || generation != _requestGeneration) return;
       setState(() {
         _loading = false;
+        _resultRoute = '${from.name} → ${to.name}';
         _sections = [
           for (final traveller in travellers)
             TravelResultSection(
               title: l10n.aroundWorldResultHeader(traveller.label, from.name, to.name),
+              pet: traveller.pet,
               answer: resolveTravel(
                 cards: cards,
                 fromCode: from.code,
@@ -142,7 +163,7 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
         ];
       });
     } on TravelCardsUnavailable {
-      if (!mounted) return;
+      if (!mounted || generation != _requestGeneration) return;
       setState(() {
         _loading = false;
         _failed = true;
@@ -167,8 +188,11 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
     final l10n = context.l10n;
     final canReport = (AgeStore.instance.status.supportContactEmail ?? '').isNotEmpty;
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(title: l10n.aroundWorldTitle),
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(
+        title: _resultRoute ?? l10n.aroundWorldTitle,
+        subtitle: _resultRoute == null ? null : l10n.aroundWorldTitle,
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -182,11 +206,11 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
             _NoticeBox(text: l10n.aroundWorldNotice),
             const SizedBox(height: AppSpacing.md),
             _InfoTile(title: l10n.aroundWorldInfoTitle, body: l10n.aroundWorldInfoBody),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.sm),
             _countryField(l10n.aroundWorldFromLabel, _from, origin: true),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             _countryField(l10n.aroundWorldToLabel, _to, origin: false),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
             Text(l10n.aroundWorldWhoLabel, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpacing.sm),
             if (_pets.isNotEmpty) ...[
@@ -198,11 +222,19 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                 children: [
                   for (final pet in _pets)
                     FilterChip(
+                      avatar: ExcludeSemantics(
+                        child: SpeciesFigure(
+                          species: pet.species,
+                          breed: pet.breed,
+                          size: 24,
+                          portraitTone: AppIdentityColors.shown(pet.identityColor),
+                        ),
+                      ),
                       label: Text(pet.name),
                       selected: _petIds.contains(pet.id),
                       onSelected: (on) => setState(() {
                         on ? _petIds.add(pet.id) : _petIds.remove(pet.id);
-                        _sections = null;
+                        _invalidateResult();
                       }),
                     ),
                 ],
@@ -221,15 +253,16 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
                     selected: _species.contains(species),
                     onSelected: (on) => setState(() {
                       on ? _species.add(species) : _species.remove(species);
-                      _sections = null;
+                      _invalidateResult();
                     }),
                   ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
+            FilledButton.icon(
               onPressed: _loading ? null : _show,
-              child: Text(l10n.aroundWorldShow),
+              icon: const Icon(Icons.menu_book_outlined),
+              label: Text(l10n.aroundWorldShow),
             ),
             if (_message != null) ...[
               const SizedBox(height: AppSpacing.md),
@@ -264,10 +297,10 @@ class _TravelGuidePageState extends State<TravelGuidePage> {
       child: PickerField(
         text: country == null
             ? context.l10n.aroundWorldCountryHint
-            : '${country.flag}  ${country.name}',
+            : country.name,
         placeholder: country == null,
         onTap: () => _pickCountry(origin: origin),
-        trailing: Icon(Icons.search, color: AppColors.mutedText),
+        icon: origin ? Icons.location_on_outlined : Icons.public_rounded,
       ),
     );
   }
@@ -281,7 +314,7 @@ class _NoticeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.warningSoft,
         borderRadius: BorderRadius.circular(AppRadii.medium),
@@ -311,11 +344,27 @@ class _InfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        title: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700)),
-        children: [Text(body, style: AppTextStyles.bodySmall)],
+      child: Material(
+        color: AppColors.secondarySoft,
+        borderRadius: BorderRadius.circular(AppRadii.large),
+        clipBehavior: Clip.antiAlias,
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+          title: Row(
+            children: [
+              Expanded(child: Text(title, style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w700))),
+              const SizedBox(width: AppSpacing.xs),
+              CanvasArtwork(
+                CanvasArt.plane,
+                key: const ValueKey('travel-info-artwork'),
+                size: MediaQuery.sizeOf(context).width >= 360 &&
+                    MediaQuery.textScalerOf(context).scale(14) <= 19 ? 52 : 36,
+              ),
+            ],
+          ),
+          children: [Text(body, style: AppTextStyles.bodySmall)],
+        ),
       ),
     );
   }

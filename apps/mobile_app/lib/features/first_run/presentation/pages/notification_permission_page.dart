@@ -5,7 +5,7 @@ import '../../../../shared/widgets/pet_loader.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -42,55 +42,55 @@ class _NotificationPermissionPageState extends State<NotificationPermissionPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 96,
-                height: 96,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.info.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadii.xxl),
-                ),
-                child: Icon(Icons.notifications_active_outlined, size: 44, color: AppColors.info),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.xxl, AppSpacing.page, AppSpacing.xl,
               ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                context.l10n.firstRunNotificationsTitle,
-                style: AppTextStyles.title.copyWith(fontSize: 22),
-                textAlign: TextAlign.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: CanvasArtwork(CanvasArt.calendar, size: 112)),
+                  const SizedBox(height: AppSpacing.lg),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      context.l10n.firstRunNotificationsTitle,
+                      style: AppTextStyles.display.copyWith(fontSize: 30),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    context.l10n.firstRunNotificationsBody,
+                    style: AppTextStyles.body,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  FilledButton(
+                    onPressed: _requesting ? null : _requestPermission,
+                    child: _requesting
+                        ? const SizedBox(width: 20, height: 20, child: PetLoader.small())
+                        : Text(context.l10n.firstRunNotificationsEnable, textAlign: TextAlign.center),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.secondarySoft,
+                      foregroundColor: AppColors.text,
+                      side: BorderSide(color: AppColors.borderStrong),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(context.l10n.firstRunNotificationsLater, textAlign: TextAlign.center),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                context.l10n.firstRunNotificationsBody,
-                style: AppTextStyles.body,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _requesting ? null : _requestPermission,
-                  child: _requesting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: PetLoader.small(),
-                        )
-                      : Text(context.l10n.firstRunNotificationsEnable),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(context.l10n.firstRunNotificationsLater),
-              ),
-            ],
+            ),
           ),
         ),
       ),

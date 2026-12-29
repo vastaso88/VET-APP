@@ -143,6 +143,7 @@ class _SpeciesChoiceChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.pill),
           onTap: onTap,
           child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
               vertical: AppSpacing.sm,
@@ -166,8 +167,7 @@ class _SpeciesChoiceChip extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    softWrap: true,
                     style: AppTextStyles.caption.copyWith(
                       color: selected
                           ? AppColors.onPrimary

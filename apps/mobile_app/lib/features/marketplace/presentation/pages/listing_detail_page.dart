@@ -17,9 +17,12 @@ import '../../domain/marketplace_listing.dart';
 import '../marketplace_labels.dart';
 import '../widgets/limited_marketplace_notice.dart';
 import '../widgets/listing_photo.dart';
+import '../widgets/listing_category_artwork.dart';
 import '../widgets/listing_removal_notice.dart';
 import 'create_listing_page.dart';
 import 'marketplace_conversation_page.dart';
+import 'marketplace_info_page.dart';
+import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/page_header.dart';
 
 /// Pops `true` whenever the listing changed (edited, deleted, removed by
@@ -222,9 +225,13 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
   Widget build(BuildContext context) {
     final listing = widget.listing;
     final isOwner = canManageListing(listing, _currentOwnerId);
+    final place = listingPlaceLabel(listing);
+    final inlineDistance = place != null && widget.distanceMeters != null &&
+        MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: PageHeader(title: listing.title),
+      appBar: PageHeader(title: context.l10n.canvasListingTitle),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -238,13 +245,74 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               ListingRemovalNotice(removal: removal),
               const SizedBox(height: AppSpacing.xl),
             ],
-            if (listing.photoUrls.isNotEmpty) ...[
-              _PhotoCarousel(urls: listing.photoUrls),
-              const SizedBox(height: AppSpacing.xl),
+            if (listing.photoUrls.isNotEmpty)
+              _PhotoCarousel(urls: listing.photoUrls)
+            else if (!listing.isLimited)
+              // A category symbol, not a purported photo of the seller's item.
+              LayoutBuilder(builder: (context, constraints) {
+                final compact = constraints.maxWidth < 310 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 19;
+                return AppCard(
+                  canvasStyle: CanvasCardStyle.mint,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Center(
+                    child: ListingCategoryArtwork(
+                      key: const ValueKey('listing-category-hero'),
+                      listing: listing,
+                      size: compact ? 116 : 156,
+                    ),
+                  ),
+                );
+              }),
+            const SizedBox(height: AppSpacing.md),
+            LayoutBuilder(builder: (context, constraints) {
+              final title = Semantics(header: true, child: Text(listing.title,
+                key: const ValueKey('listing-title'), style: AppTextStyles.heading));
+              final priceLabel = listingPriceLabel(listing.priceCents, country: listing.country);
+              final stacked = constraints.maxWidth < 290 || MediaQuery.textScalerOf(context).scale(14) > 19;
+              final price = Text(priceLabel, key: const ValueKey('listing-price'),
+                textAlign: stacked ? TextAlign.start : TextAlign.end,
+                style: AppTextStyles.title);
+              if (stacked) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  title, const SizedBox(height: AppSpacing.xs), price,
+                ]);
+              }
+              return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: title), const SizedBox(width: AppSpacing.md),
+                // Preserve the localized price at the trailing edge without
+                // allocating half the row to a short price.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.42),
+                  child: price,
+                ),
+              ]);
+            }),
+            const SizedBox(height: AppSpacing.sm),
+            if (place != null) ...[
+              Wrap(
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    listing.cityLabel == null ? place : context.l10n.marketplaceDetailApproxZone(place),
+                    key: const ValueKey('listing-place'),
+                    style: AppTextStyles.bodySmall,
+                  ),
+                  if (inlineDistance)
+                    Text(
+                      listingDistanceLabel(widget.distanceMeters),
+                      key: const ValueKey('listing-distance-inline'),
+                      style: AppTextStyles.bodySmall,
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
             ],
             Wrap(
               spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
               children: [
                 if (!listing.isLimited) ...[
                   DashboardBadge(
@@ -256,31 +324,15 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                     tone: DashboardTone.neutral,
                   ),
                 ],
-                if (widget.distanceMeters != null)
+                if (widget.distanceMeters != null && !inlineDistance)
                   DashboardBadge(
+                    key: const ValueKey('listing-distance-badge'),
                     label: listingDistanceLabel(widget.distanceMeters),
                     icon: Icons.location_on_outlined,
                     tone: DashboardTone.primary,
                   ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(listingPriceLabel(listing.priceCents, country: listing.country),
-                style: AppTextStyles.heading),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.marketplaceDetailPrivateSeller,
-              key: const ValueKey('listing-private-seller'),
-              style: AppTextStyles.caption,
-            ),
-            if (listingPlaceLabel(listing) case final place?) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                listing.cityLabel == null ? place : context.l10n.marketplaceDetailApproxZone(place),
-                key: const ValueKey('listing-place'),
-                style: AppTextStyles.bodySmall,
-              ),
-            ],
             if (listing.species.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               Text(
@@ -291,14 +343,31 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
               ),
             ],
             if (listing.description != null) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.md),
               Text(listing.description!, style: AppTextStyles.body),
             ],
+            const SizedBox(height: AppSpacing.md),
+            AppCard(
+              canvasStyle: CanvasCardStyle.paper,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ExcludeSemantics(child: Icon(Icons.person_outline_rounded, color: AppColors.primary)),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(child: Text(
+                    context.l10n.marketplaceDetailPrivateSeller,
+                    key: const ValueKey('listing-private-seller'),
+                    style: AppTextStyles.bodySmall,
+                  )),
+                ],
+              ),
+            ),
             if (listing.isLimited) ...[
               const SizedBox(height: AppSpacing.xl),
               const LimitedMarketplaceNotice(),
             ],
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.lg),
             // Without a plan the only action left is reporting (owner decision
             // 2026-11-08): the backend accepts it from everyone.
             if (listing.isLimited && !isOwner)
@@ -335,7 +404,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                 DashboardActionButton(
                   key: const ValueKey('marketplace-write-to-seller'),
                   label: context.l10n.marketplaceMessagesWriteToSeller,
-                  icon: Icons.mail_outline_rounded,
+                  icon: Icons.chat_bubble_outline_rounded,
                   onPressed: _busy ? null : _writeToSeller,
                 )
               else
@@ -355,6 +424,14 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                 onPressed: _busy ? null : _reportListing,
               ),
             ],
+            const SizedBox(height: AppSpacing.md),
+            TextButton.icon(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const MarketplaceInfoPage()),
+              ),
+              icon: const Icon(Icons.info_outline_rounded),
+              label: Text(context.l10n.marketplaceInfoTitle),
+            ),
           ],
         ),
       ),

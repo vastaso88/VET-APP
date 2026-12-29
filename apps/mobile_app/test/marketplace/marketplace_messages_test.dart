@@ -290,6 +290,25 @@ void main() {
       expect(find.byKey(const ValueKey('marketplace-messages-safety-notice')), findsOneWidget);
     });
 
+    testWidgets('a longer thread retains its reverse scroll anchor at the latest actual message', (tester) async {
+      final backend = _Backend((request) {
+        if (request.url.path.endsWith('/read')) return _json({'ok': true});
+        if (request.url.path.endsWith('/unread-count')) return _json({'unread_total': 0});
+        return _json({
+          'conversation': _conversation(role: 'seller'),
+          'messages': [
+            for (var i = 0; i < 20; i++) _message('Messaggio $i', mine: i.isEven, id: 'm$i'),
+          ],
+        });
+      });
+      await pump(tester, backend, conversationId: 'c1');
+      final thread = find.byKey(const ValueKey('marketplace-thread-list'));
+      expect(tester.widget<ListView>(thread).reverse, isTrue);
+      expect(tester.widget<ListView>(thread).shrinkWrap, isFalse);
+      expect(find.text('Messaggio 19').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('what people write is shown as it is', (tester) async {
       const markup = '<b>grassetto</b> <a href="https://example.com">x</a>';
       final backend = _Backend((request) {
@@ -608,11 +627,33 @@ void main() {
       await tester.pump();
 
       expect(find.text('Come funziona il Mercatino'), findsOneWidget);
+      expect(find.textContaining('solo per maggiorenni'), findsOneWidget);
+      final list = find.byKey(const ValueKey('marketplace-info'));
+      final scroll = find.descendant(of: list, matching: find.byType(Scrollable));
+      // Expand each native section, then verify every original legal topic.
+      Future<void> open(String key) async {
+        final section = find.byKey(ValueKey(key));
+        await tester.scrollUntilVisible(section.hitTestable(), 160, scrollable: scroll, maxScrolls: 50);
+        await tester.tap(find.descendant(of: section, matching: find.byType(ExpansionTile)));
+        await tester.pumpAndSettle();
+      }
+      await open('market-info-access');
       expect(find.textContaining('non è parte di nessun accordo'), findsOneWidget);
-      expect(find.textContaining("guarda l'oggetto prima di pagare"), findsOneWidget);
-      await tester.scrollUntilVisible(find.textContaining('Termini di Servizio'), 200);
-      expect(find.textContaining('scorretto, segnalalo'), findsOneWidget);
-      expect(find.textContaining('chiede conferma per cibo, integratori'), findsOneWidget);
+      await open('market-info-rules');
+      for (final clause in [
+        "guarda l'oggetto prima di pagare",
+        'chiede conferma per cibo, integratori',
+        'Termini di Servizio',
+      ]) {
+        final paragraph = find.textContaining(clause);
+        await tester.scrollUntilVisible(paragraph, 180, scrollable: scroll, maxScrolls: 50);
+        expect(paragraph, findsOneWidget);
+      }
+      await open('market-info-messages');
+      final report = find.textContaining('scorretto, segnalalo');
+      await tester.scrollUntilVisible(report, 180, scrollable: scroll, maxScrolls: 50);
+      expect(report, findsOneWidget);
+      expect(find.byKey(const ValueKey('market-info-return-listings')), findsNothing);
     });
 
     testWidgets('without a plan an ad can still be reported, and says it is from a private',

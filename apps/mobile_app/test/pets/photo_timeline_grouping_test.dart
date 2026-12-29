@@ -25,6 +25,19 @@ void main() {
     expect(groups.first.photos.map((p) => p.id), ['c', 'b']);
   });
 
+  test('month grid uses real upload months, preserves order and does not merge years', () {
+    final photos = [
+      _photo('a', DateTime(2026, 3, 10, 9)),
+      _photo('b', DateTime(2026, 3, 12, 8)),
+      _photo('c', DateTime(2026, 1, 2, 12)),
+      _photo('d', DateTime(2025, 3, 2, 12)),
+    ];
+    final groups = groupPhotosByMonth(photos);
+    expect(groups.map((g) => g.monthLabel), ['marzo 2026', 'gennaio 2026', 'marzo 2025']);
+    expect(groups.first.photos.map((p) => p.id), ['b', 'a']);
+    expect(groupPhotosByMonth(const []), isEmpty);
+  });
+
   test('an empty gallery has no day headings', () {
     expect(groupPhotosByDay(const []), isEmpty);
   });

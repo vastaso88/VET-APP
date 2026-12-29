@@ -8,6 +8,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/regional_defaults.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
 import '../../../age/data/age_store.dart';
 import '../../../auth/data/auth_repository_factory.dart';
 import '../../data/account_deletion_remote_data_source.dart';
@@ -61,6 +62,7 @@ class _RestoreAccountPageState extends State<RestoreAccountPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(dialogContext.l10n.accountRestoreDeleteNow),
         content: Text(dialogContext.l10n.accountRestoreDeleteNowBody),
         actions: [
@@ -72,7 +74,7 @@ class _RestoreAccountPageState extends State<RestoreAccountPage> {
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.danger,
-              minimumSize: Size.zero,
+              minimumSize: const Size(48, 48),
             ),
             child: Text(dialogContext.l10n.accountRestoreDeleteNow),
           ),
@@ -117,13 +119,18 @@ class _RestoreAccountPageState extends State<RestoreAccountPage> {
       child: AccountPageScaffold(
         title: l10n.accountRestoreTitle,
         showBack: false,
+        showHeader: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.hourglass_bottom_rounded, size: 40, color: AppColors.mutedText),
+            const SizedBox(height: AppSpacing.xxl),
+            const Center(child: QuokkaHeadRound(size: 96)),
+            const SizedBox(height: AppSpacing.lg),
+            Text(l10n.accountRestoreTitle, style: AppTextStyles.display.copyWith(fontSize: 32), textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.accountRestoreBody(date),
+              textAlign: TextAlign.center,
               style: AppTextStyles.body.copyWith(color: AppColors.text),
             ),
             if (_error != null) ...[
@@ -132,6 +139,7 @@ class _RestoreAccountPageState extends State<RestoreAccountPage> {
             ],
             const SizedBox(height: AppSpacing.xl),
             FilledButton(
+              key: const ValueKey('restore-account-button'),
               onPressed: _busy ? null : _cancel,
               child: _busy ? const PetLoader.small() : Text(l10n.accountRestoreCancel),
             ),
@@ -139,6 +147,7 @@ class _RestoreAccountPageState extends State<RestoreAccountPage> {
             OutlinedButton(onPressed: _busy ? null : _signOut, child: Text(l10n.settingsLogout)),
             const SizedBox(height: AppSpacing.sm),
             TextButton(
+              key: const ValueKey('restore-delete-now'),
               onPressed: _busy ? null : _deleteNow,
               style: TextButton.styleFrom(foregroundColor: AppColors.danger),
               child: Text(l10n.accountRestoreDeleteNow),

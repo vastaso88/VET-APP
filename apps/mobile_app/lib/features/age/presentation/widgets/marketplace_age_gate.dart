@@ -7,6 +7,7 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
+import '../../../../shared/widgets/quokka_logo.dart';
 import '../../../account/presentation/widgets/account_page_scaffold.dart';
 import '../../data/age_store.dart';
 import '../../domain/age_status.dart';
@@ -105,10 +106,34 @@ class _MarketplaceAgeGateState extends State<MarketplaceAgeGate> {
             );
           case AgeBand.minor:
             return AccountPageScaffold(
-              title: l10n.ageMarketplaceTitle,
-              child: Text(
-                l10n.ageMarketplaceBody,
-                style: AppTextStyles.body.copyWith(color: AppColors.text),
+              title: '',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.lg),
+                  const Center(child: QuokkaHeadRound(
+                    key: ValueKey('marketplace-age-brand'),
+                    size: 96,
+                  )),
+                  const SizedBox(height: AppSpacing.lg),
+                  Semantics(
+                    header: true,
+                    child: Text(l10n.ageMarketplaceTitle, textAlign: TextAlign.center, style: AppTextStyles.heading),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.ageMarketplaceBody,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.body.copyWith(color: AppColors.text),
+                  ),
+                  if (Navigator.of(context).canPop()) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(l10n.commonBack),
+                    ),
+                  ],
+                ],
               ),
             );
           case AgeBand.underMinimum:

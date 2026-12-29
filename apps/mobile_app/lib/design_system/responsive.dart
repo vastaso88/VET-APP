@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 /// scale factor from the current screen width relative to this reference,
 /// so the same proportions hold on narrower or wider phones instead of
 /// clipping/overflowing at one fixed size or floating unchanged on another.
-const double referenceScreenWidth = 339;
+const double referenceScreenWidth = 390;
 
 /// Scale factor for non-text sizes (avatars, icons, calendar markers) that
 /// don't go through [TextScaler] and so need to opt into scaling

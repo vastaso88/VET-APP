@@ -47,6 +47,24 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('pet context remains read-only and the selected pet ID is retained on save', (tester) async {
+    saved = [];
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(_app(ReminderForm(
+      petName: 'Moka', petId: 'moka-unique-id',
+      initial: null, onSave: saved.add, onCancel: () {},
+    )));
+    final petContext = find.byKey(const ValueKey('reminder-pet-context'));
+    expect(find.descendant(of: petContext, matching: find.text('Moka')), findsOneWidget);
+    expect(find.descendant(of: petContext, matching: find.byType(TextFormField)), findsNothing);
+    await tester.enterText(_titleField, 'Controllo');
+    await tester.enterText(_dateField, formatDateForInput(_daysFromToday(3)));
+    await _save(tester);
+    expect(saved.single.petId, 'moka-unique-id');
+    expect(saved.single.petName, 'Moka');
+  });
+
   testWidgets('a title of only spaces is refused', (tester) async {
     await pumpNew(tester);
 
@@ -97,6 +115,41 @@ void main() {
     } else {
       expect(saved, hasLength(1));
     }
+  });
+
+  testWidgets('editing daily recurrence shows and preserves its actual interval', (tester) async {
+    saved = [];
+    await tester.binding.setSurfaceSize(const Size(420, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final daily = ReminderEntry(
+      id: 'daily-1', petName: 'Moka', title: 'Gioco',
+      kind: EventKind.recurring, dueAt: _daysFromToday(3),
+      intervalUnit: IntervalUnit.days, intervalValue: 1,
+    );
+    await tester.pumpWidget(_app(ReminderForm(
+      petName: 'Moka', initial: daily, onSave: saved.add, onCancel: () {},
+    )));
+    final field = find.descendant(
+      of: find.byKey(const ValueKey('reminder-custom-interval')),
+      matching: find.byType(TextFormField));
+    expect(tester.widget<TextFormField>(field).controller!.text, '1');
+    await _save(tester);
+    expect(saved.single.intervalValue, 1);
+    expect(saved.single.intervalUnit, IntervalUnit.days);
+
+    // Reopening custom after a preset reflects the new value, not stale text.
+    final l10n = lookupAppLocalizations(const Locale('it'));
+    await tester.ensureVisible(find.text(l10n.remindersPreset7Days));
+    await tester.tap(find.text(l10n.remindersPreset7Days));
+    await tester.pump();
+    expect(field, findsNothing);
+    await tester.ensureVisible(find.text(l10n.remindersPresetCustom));
+    await tester.tap(find.text(l10n.remindersPresetCustom));
+    await tester.pump();
+    expect(tester.widget<TextFormField>(field).controller!.text, '7');
+    await _save(tester);
+    expect(saved.last.intervalValue, 7);
+    expect(saved.last.intervalUnit, IntervalUnit.days);
   });
 
   testWidgets('editing keeps a reminder whose date has already passed', (tester) async {

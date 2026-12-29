@@ -117,6 +117,43 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => AppColors.use(AppPalette.light));
 
+  for (final dark in [false, true]) {
+    testWidgets('native modal barriers follow the active palette and block the background (dark=$dark)', (tester) async {
+      final theme = dark ? AppTheme.dark() : AppTheme.light();
+      final expected = dark ? AppColors.scrim : AppPalette.light.primary.withValues(alpha: .36);
+      final palette = dark ? AppPalette.dark : AppPalette.light;
+      expect(theme.bottomSheetTheme.dragHandleColor, palette.borderStrong);
+      expect(theme.bottomSheetTheme.dragHandleSize, const Size(44, 4));
+      var backgroundTaps = 0;
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Scaffold(body: Builder(builder: (context) => Column(children: [
+          TextButton(onPressed: () => backgroundTaps++, child: const Text('Background action')),
+          TextButton(onPressed: () => showModalBottomSheet<void>(
+            context: context, isDismissible: false, showDragHandle: true,
+            builder: (_) => const SizedBox(height: 180, child: Text('Sheet')),
+          ), child: const Text('Open sheet')),
+          TextButton(onPressed: () => showDialog<void>(
+            context: context, barrierDismissible: false,
+            builder: (_) => const AlertDialog(content: Text('Dialog')),
+          ), child: const Text('Open dialog')),
+        ]))),
+      ));
+      final underneath = tester.getCenter(find.text('Background action'));
+      for (final entry in ['Open sheet', 'Open dialog']) {
+        await tester.tap(find.text(entry));
+        await tester.pumpAndSettle();
+        final barrier = find.byWidgetPredicate((w) => w is ModalBarrier && w.color == expected);
+        expect(barrier, findsOneWidget);
+        await tester.tapAt(underneath);
+        await tester.pumpAndSettle();
+        expect(backgroundTaps, 0);
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
   test('colours that do not change with the theme are written only where they belong', () {
     final offenders = <String>[];
     for (final (path, line, text) in _lines()) {
@@ -139,6 +176,16 @@ void main() {
     expect(offenders, isEmpty,
         reason: 'It would keep the light value in the dark theme. Offenders:\n'
             '${offenders.join('\n')}');
+  });
+
+  test('transparent thumbnail backing distinguishes light and dark brand artwork', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance();
+      final y = b.computeLuminance();
+      return x > y ? (x + .05) / (y + .05) : (y + .05) / (x + .05);
+    }
+    expect(contrast(AppColors.mediaThumbnailBacking, AppColors.brandDeep), greaterThanOrEqualTo(3));
+    expect(contrast(AppColors.mediaThumbnailBacking, AppColors.brandPaper), greaterThanOrEqualTo(3));
   });
 
   test('the two palettes name the same roles, and the dark one is dark', () {
@@ -171,7 +218,7 @@ void main() {
     // Built while the dark palette is in use, the light theme is still light.
     AppColors.use(AppPalette.dark);
     expect(AppTheme.light().textTheme.displayLarge!.color, AppPalette.light.text);
-    expect(AppTheme.light().scaffoldBackgroundColor, AppPalette.light.background);
+    expect(AppTheme.light().scaffoldBackgroundColor, AppPalette.light.surface);
   });
 
   testWidgets('the app follows the phone: dark at the start, light after a switch', (tester) async {
@@ -200,7 +247,7 @@ void main() {
     await tester.pump();
     expect(AppColors.isDark, isFalse);
     expect(probe(), AppPalette.light.surfaceElevated);
-    expect(page(), AppPalette.light.background);
+    expect(page(), AppPalette.light.surface);
   });
 
   testWidgets('in the dark theme the shared pieces paint no light ground', (tester) async {

@@ -6,6 +6,7 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/maps/map_tiles.dart';
+import '../../../../shared/maps/map_point_pin.dart';
 import '../../../location/domain/coordinates.dart';
 import '../radar_category.dart';
 import '../../../../l10n/l10n.dart';
@@ -143,14 +144,16 @@ class _ClusteredMarkers extends StatelessWidget {
         );
         return Marker(
           point: center,
-          width: 36,
-          height: 36,
+          width: 44,
+          height: 44,
           child: Semantics(
             label: context.l10n.placesMapClusterSemantics(group.length),
-            button: true,
+            button: interactive,
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: interactive ? () => controller.move(center, camera.zoom + 2) : null,
-              child: Container(
+              child: Center(child: Container(
+                width: 36, height: 36,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.map.text,
@@ -164,7 +167,7 @@ class _ClusteredMarkers extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
+              )),
             ),
           ),
         );
@@ -175,37 +178,31 @@ class _ClusteredMarkers extends StatelessWidget {
   Marker _itemMarker(BuildContext context, RadarMapItem item) {
     return Marker(
       point: latlong.LatLng(item.location.latitude, item.location.longitude),
-      width: 30,
-      height: 30,
+      width: 44,
+      height: 44,
+      // In flutter_map v8 a top-centred marker is above its coordinate.
+      // The visible tip is at the bottom centre, never a displaced location.
+      alignment: Alignment.topCenter,
+      rotate: true,
       child: Semantics(
         label: item.pending
             ? context.l10n.placesMapMarkerPending(item.category.label, item.label)
             : context.l10n.placesMapMarker(item.category.label, item.label),
-        button: true,
+        button: interactive,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: interactive ? item.onTap : null,
           child: Stack(
-            clipBehavior: Clip.none,
+            alignment: Alignment.bottomCenter,
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: item.pending ? AppColors.onMedia : item.category.mapColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: item.pending ? item.category.mapColor : AppColors.onMedia,
-                    width: 2,
-                  ),
-                ),
-                child: Icon(
-                  item.category.icon,
-                  color: item.pending ? item.category.mapColor : AppColors.onMedia,
-                  size: 16,
-                ),
+              MapPointPin(
+                fill: item.pending ? AppColors.onMedia : item.category.mapColor,
+                outline: item.pending ? item.category.mapColor : AppColors.onMedia,
+                ink: item.pending ? item.category.mapColor : AppColors.onMedia,
+                icon: item.category.icon,
               ),
               if (item.pending)
-                const Positioned(top: -5, right: -5, child: RadarPendingMark(size: 14)),
+                const Positioned(top: 0, right: 0, child: RadarPendingMark(size: 14)),
             ],
           ),
         ),
@@ -244,3 +241,41 @@ class RadarLegend extends StatelessWidget {
     );
   }
 }
+
+/// A public venue's actual coordinate, never a fabricated surrounding POI or
+/// a route. The marker is visible without map gestures and address stays text.
+class PublicVenueMap extends StatelessWidget {
+  const PublicVenueMap({super.key, required this.coordinates, required this.label, this.mapKey});
+  final Coordinates coordinates;
+  final String label;
+  final Key? mapKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final point = latlong.LatLng(coordinates.latitude, coordinates.longitude);
+    return FlutterMap(
+      key: mapKey,
+      options: MapOptions(
+        initialCenter: point,
+        initialZoom: 15,
+        interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+      ),
+      children: [
+        quokkaTileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        MarkerLayer(markers: [
+          Marker(
+            point: point,
+            width: 44,
+            height: 44,
+            child: Semantics(
+              label: label,
+              child: Icon(Icons.location_on_rounded, color: AppColors.map.primary, size: 40),
+            ),
+          ),
+        ]),
+        const QuokkaMapAttribution(),
+      ],
+    );
+  }
+}
+

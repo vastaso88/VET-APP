@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_router.dart';
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
@@ -20,6 +22,7 @@ import '../../data/account_deletion_remote_data_source.dart';
 import '../../data/profile_photo_repository.dart';
 import '../widgets/account_page_scaffold.dart';
 import 'change_password_page.dart';
+import 'export_data_page.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 /// Account deletion (required by the App Store, Google Play and GDPR art. 17).
@@ -148,6 +151,40 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ...[
+            if (_hasPeriod) ...[
+              const Center(child: CanvasArtwork(CanvasArt.memoryPlant, size: 78)),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                key: const ValueKey('delete-export-first'),
+                onPressed: _deleting ? null : () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const ExportDataPage()),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide.none,
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: AppColors.text,
+                  minimumSize: const Size.fromHeight(48),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  alignment: Alignment.centerLeft,
+                ),
+                child: Row(children: [
+                  ExcludeSemantics(child: Container(
+                    key: const ValueKey('delete-export-art'),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: _deleting ? AppColors.surfaceElevated : AppColors.secondarySoft,
+                      borderRadius: BorderRadius.circular(AppRadii.medium),
+                    ),
+                    child: Icon(Icons.download_outlined,
+                      color: _deleting ? AppColors.mutedText : AppColors.secondaryStrong, size: 20),
+                  )),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(child: Text(l10n.accountExportTitle)),
+                  ExcludeSemantics(child: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText)),
+                ]),
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             AppCard(
               borderColor: AppColors.danger,
@@ -208,7 +245,14 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               Text(_failure!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger)),
             ],
             const SizedBox(height: AppSpacing.lg),
+            OutlinedButton(
+              key: const ValueKey('delete-cancel'),
+              onPressed: _deleting ? null : () => Navigator.of(context).maybePop(),
+              child: Text(l10n.commonCancel),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             FilledButton(
+              key: const ValueKey('delete-account-confirm'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.danger,
                 foregroundColor: AppColors.onPrimary,

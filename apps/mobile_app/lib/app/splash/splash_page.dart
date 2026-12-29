@@ -211,19 +211,24 @@ class _SplashPageState extends State<SplashPage> {
                 right: 0,
                 bottom: 0,
                 child: _FadeIn(
-                  child: SingleChildScrollView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                    child: Column(
-                      children: [
-                        const QuokkaWordmark.onDark(width: 170),
-                        const SizedBox(height: AppSpacing.lg),
-                        const PetLoader(size: 52, color: AppColors.brandPaper),
-                        const SizedBox(height: AppSpacing.md),
-                        const SplashRotatingMessages(color: AppColors.brandPaper),
-                      ],
-                    ),
-                  ),
+                  child: LayoutBuilder(builder: (context, footer) {
+                    final full = footer.maxHeight >= MediaQuery.textScalerOf(context).scale(150);
+                    return SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                      child: Column(
+                        children: [
+                          const QuokkaWordmark.onDark(width: 170),
+                          SizedBox(height: full ? AppSpacing.lg : AppSpacing.sm),
+                          PetLoader(size: full ? 52 : 36, color: AppColors.brandPaper),
+                          if (full) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            const SplashRotatingMessages(color: AppColors.brandPaper),
+                          ],
+                        ],
+                      ),
+                    );
+                  }),
                 ),
               ),
             ],

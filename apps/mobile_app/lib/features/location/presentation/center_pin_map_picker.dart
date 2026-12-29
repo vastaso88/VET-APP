@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart' as latlong;
 
 import '../../../design_system/tokens/app_colors.dart';
 import '../../../shared/maps/map_tiles.dart';
+import '../../../shared/maps/map_point_pin.dart';
 import '../domain/coordinates.dart';
 import '../../../shared/maps/map_attribution.dart';
 
@@ -68,12 +69,18 @@ class _CenterPinMapPickerState extends State<CenterPinMapPicker> {
             const QuokkaMapAttribution(),
           ],
         ),
-        // Fixed pin at the center: the map moves under it. The padding lifts
-        // the icon so its tip, not its middle, marks the spot.
+        // Use the same outlined map symbol as Radar. Its painted tip is
+        // at the exact map centre, and the camera still moves underneath.
         IgnorePointer(
-          child: Padding(
-            padding: EdgeInsets.only(bottom: 36),
-            child: Icon(Icons.location_on, size: 44, color: AppColors.map.danger),
+          child: Transform.translate(
+            offset: const Offset(0, -18),
+            child: MapPointPin(
+              key: const ValueKey('map-picker-fixed-pin'),
+              fill: AppColors.map.primary,
+              outline: AppColors.map.onPrimary,
+              ink: AppColors.map.onPrimary,
+              icon: Icons.gps_fixed,
+            ),
           ),
         ),
       ],

@@ -119,13 +119,13 @@ class ReminderKindChip extends StatelessWidget {
                     color: selected ? AppColors.onPrimary : AppColors.text),
                 const SizedBox(width: 6),
               ],
-              Text(
+              Flexible(child: Text(
                 label,
                 style: AppTextStyles.caption.copyWith(
                   color: selected ? AppColors.onPrimary : AppColors.text,
                   fontWeight: FontWeight.w700,
                 ),
-              ),
+              )),
             ],
           ),
         ),

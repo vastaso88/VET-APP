@@ -41,10 +41,10 @@ class AiDisclosureBadge extends StatelessWidget {
         children: [
           Icon(Icons.auto_awesome_rounded, size: 12, color: AppColors.info),
           const SizedBox(width: AppSpacing.xs),
-          Text(
+          Flexible(child: Text(
             _label(context.l10n),
             style: AppTextStyles.caption.copyWith(color: AppColors.info),
-          ),
+          )),
         ],
       ),
     );

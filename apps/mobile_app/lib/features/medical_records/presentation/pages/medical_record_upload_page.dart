@@ -10,6 +10,7 @@ import '../../../../shared/files/attachment_media_type.dart';
 import '../../../../shared/formatters/date_input_formatter.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../../shared/widgets/typed_date_field.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -477,6 +478,16 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                         MedicalRecordConsentCard(pet: consentPet),
                         const SizedBox(height: AppSpacing.md),
                       ],
+                      // A native file choice is available before entering details.
+                      // The consent notice stays first and upload is still explicit.
+                      if (!_editing) ...[
+                        FieldLabel(l10n.medFieldFile),
+                        if (picked == null)
+                          _PickArea(onTap: _pickFile)
+                        else
+                          _PickedFileCard(file: picked, onChangeFile: _pickFile),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                       const SizedBox(height: AppSpacing.xs),
                       FieldLabel(l10n.medFieldCategory),
                       Wrap(
@@ -570,17 +581,6 @@ class _MedicalRecordUploadPageState extends State<MedicalRecordUploadPage> {
                           decoration: _decoration(hint: l10n.medDatePlaceholder),
                         ),
                       ),
-                      if (!_editing) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        FieldLabel(l10n.medFieldFile),
-                        if (picked == null)
-                          _PickArea(onTap: _pickFile)
-                        else
-                          _PickedFileCard(
-                            file: picked,
-                            onChangeFile: _pickFile,
-                          ),
-                      ],
                       const SizedBox(height: AppSpacing.lg),
                       AppField(
                         label: l10n.medFieldNotes,
@@ -687,25 +687,13 @@ class _PickArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      key: const ValueKey('medical-record-pick-file'),
+      canvasStyle: CanvasCardStyle.mint,
+      padding: const EdgeInsets.all(AppSpacing.md),
       width: double.infinity,
       onTap: onTap,
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.secondarySoft,
-              borderRadius: BorderRadius.circular(AppRadii.medium),
-            ),
-            child: Icon(
-              Icons.upload_file_outlined,
-              size: 22,
-              color: AppColors.secondaryStrong,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -724,6 +712,8 @@ class _PickArea extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.md),
+          const ExcludeSemantics(child: CanvasArtwork(CanvasArt.med, size: 54)),
         ],
       ),
     );

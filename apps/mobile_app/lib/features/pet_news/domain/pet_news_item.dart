@@ -4,6 +4,7 @@ class PetNewsItem {
     required this.title,
     required this.extract,
     required this.sourceUrl,
+    this.authorizedSummary,
     this.imageUrl,
     this.publishedAt,
     this.tone = 'neutral',
@@ -13,6 +14,11 @@ class PetNewsItem {
   final String title;
   final String extract;
   final String sourceUrl;
+
+  /// Optional plain-text summary explicitly authorized by the first-party
+  /// news service. The current headline-only feeds do not supply this value.
+  /// Never infer it from [extract] (publisher name) or a publisher page.
+  final String? authorizedSummary;
   final String? imageUrl;
 
   /// From the feed's `pubDate` — null if the feed didn't provide one, in

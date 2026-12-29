@@ -15,9 +15,10 @@ import '../../../../design_system/atoms/outline_icon_button.dart';
 /// not keep asking); it asks again at once when the owner is back. Push
 /// notifications do not exist in the app yet.
 class MarketplaceMessagesButton extends StatefulWidget {
-  const MarketplaceMessagesButton({super.key, this.repository});
+  const MarketplaceMessagesButton({super.key, this.repository, this.onOpen});
 
   final MarketplaceMessagesRepository? repository;
+  final VoidCallback? onOpen;
 
   @override
   State<MarketplaceMessagesButton> createState() => _MarketplaceMessagesButtonState();
@@ -58,7 +59,7 @@ class _MarketplaceMessagesButtonState extends State<MarketplaceMessagesButton> {
       builder: (context, count, _) => OutlineIconButton(
         key: const ValueKey('marketplace-messages-button'),
         tooltip: context.l10n.marketplaceMessagesOpen(count),
-        onPressed: _open,
+        onPressed: widget.onOpen ?? _open,
         icon: Icons.mail_outline_rounded,
         child: Badge(
           key: const ValueKey('marketplace-messages-badge'),

@@ -95,7 +95,8 @@ AccountExportFile _file() => AccountExportFile(
 
 /// First step: asks the server and waits for the "ready" choice.
 Future<void> _fetch(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('export-data-button')));
+  await tester.ensureVisible(find.byKey(const ValueKey('export-data-button')));
+      await tester.tap(find.byKey(const ValueKey('export-data-button')));
   await tester.pumpAndSettle();
 }
 
@@ -190,6 +191,7 @@ void main() {
         return true;
       });
 
+      await tester.ensureVisible(find.byKey(const ValueKey('export-data-button')));
       await tester.tap(find.byKey(const ValueKey('export-data-button')));
       await tester.pumpAndSettle();
 
@@ -207,6 +209,7 @@ void main() {
       );
       await _pump(tester, source: source);
 
+      await tester.ensureVisible(find.byKey(const ValueKey('export-data-button')));
       await tester.tap(find.byKey(const ValueKey('export-data-button')));
       await tester.pumpAndSettle();
 
@@ -233,6 +236,7 @@ void main() {
       final source = _SlowSource(gate.future);
       await _pump(tester, source: source, saver: (_, __) async => true);
 
+      await tester.ensureVisible(find.byKey(const ValueKey('export-data-button')));
       await tester.tap(find.byKey(const ValueKey('export-data-button')));
       await tester.pump();
 

@@ -22,6 +22,15 @@ void main() {
     });
   });
 
+  test('pace uses active seconds, kilometres or miles, never missing distance', () {
+    expect(averagePaceIn(2400, 1920, UnitSystem.metric), '13:20');
+    expect(averagePaceIn(2400, 1920, UnitSystem.us), '21:27');
+    expect(paceUnitLabel(UnitSystem.uk), 'min/mi');
+    expect(averagePaceIn(0, 120, UnitSystem.metric), isNull);
+    expect(averagePaceIn(2400, 0, UnitSystem.metric), isNull);
+    expect(averagePaceIn(double.nan, 120, UnitSystem.metric), isNull);
+  });
+
   group('weight', () {
     test('kg to lb and back', () {
       expect(displayToKg(22.0462, UnitSystem.uk), closeTo(10, 0.001));

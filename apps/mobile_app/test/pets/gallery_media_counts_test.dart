@@ -178,13 +178,38 @@ void main() {
       expect(find.text(samplePets.first.name), findsOneWidget);
       // No backend here: nothing to count but the face.
       expect(find.text('1 foto'), findsOneWidget);
-      expect(find.byType(StoredPetPhoto), findsNWidgets(2), reason: 'the cover and the face');
+      expect(find.byType(StoredPetPhoto), findsOneWidget, reason: 'one real cover, no duplicate face');
+      expect(tester.widget<StoredPetPhoto>(find.byType(StoredPetPhoto)).path, 'owner/pet/face.jpg');
 
       await tester.tap(find.text(samplePets.first.name));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(tester.widget<PetGalleryPage>(find.byType(PetGalleryPage)).startAdding, isFalse);
+    });
+
+    testWidgets('the overview sums only visible actual folder counts in the shared request', (tester) async {
+      final second = samplePets[1];
+      await store.upsert(second);
+      final requests = _Requests()..pages = [[
+        _row(samplePets.first.id, type: 'photo'),
+        _row(second.id, type: 'video'),
+        _row(second.id, type: 'video'),
+        _row('someone-elses-pet', type: 'photo'),
+      ]];
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('it'),
+        home: GalleryFoldersPage(repository: _repository(requests)),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final overview = find.byKey(const ValueKey('gallery-folders-overview'));
+      expect(find.descendant(of: overview, matching: find.text('1 foto · 2 video')), findsOneWidget);
+      expect(requests.calls, hasLength(1));
+      expect(find.text('1 foto'), findsOneWidget);
+      expect(find.text('2 video'), findsOneWidget);
     });
 
     testWidgets('a pet without photos is an invitation, which opens the ways to add one',

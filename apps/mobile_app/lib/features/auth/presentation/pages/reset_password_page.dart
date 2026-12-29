@@ -92,6 +92,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return AuthScreenScaffold(
+      compactForm: true,
       title: context.l10n.authResetTitle,
       subtitle: context.l10n.authResetSubtitle,
       child: Form(

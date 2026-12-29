@@ -90,7 +90,7 @@ void main() {
   for (final locale in AppLocalizations.supportedLocales) {
     for (final status in statuses.entries) {
       testWidgets(
-          '${locale.languageCode}, ${status.key}: «Abbonamento e pagamenti» breaks between words',
+          '${locale.languageCode}, ${status.key}: Canvas plan card breaks between words',
           (tester) async {
         final l10n = lookupAppLocalizations(locale);
         AppLocaleHolder.current = locale;
@@ -107,12 +107,14 @@ void main() {
             tester.platformDispatcher.textScaleFactorTestValue = scale;
             await tester.pumpWidget(_app(locale));
             await tester.pump(const Duration(milliseconds: 300));
-            final title = find.text(l10n.settingsSubscriptionAndPayments);
+            final title = find.text(l10n.canvasYourPlan);
             expect(title, findsOneWidget, reason: '${size.key} x$scale');
             _expectNoWordBroken(tester, title);
             final row = find.ancestor(of: title, matching: find.byType(CanvasFeature));
-            final trailing = find.descendant(of: row, matching: find.byType(Text)).last;
-            _expectNoWordBroken(tester, trailing);
+            final labels = find.descendant(of: row, matching: find.byType(Text));
+            for (var index = 0; index < labels.evaluate().length; index++) {
+              _expectNoWordBroken(tester, labels.at(index));
+            }
             expect(tester.takeException(), isNull, reason: '${size.key} x$scale');
             // Fresh page for the next size: the open section is remembered.
             await tester.pumpWidget(const SizedBox());

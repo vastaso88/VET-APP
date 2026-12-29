@@ -257,12 +257,8 @@ class _PetMemorialPageState extends State<PetMemorialPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return PetsScaffold(
-      title: _pet.name,
+      title: context.l10n.petsMemoriesTitle,
       onBack: () => Navigator.of(context).maybePop(),
-      badge: Icon(
-        Icons.auto_awesome_outlined,
-        color: AppColors.mutedText,
-      ),
       body: FutureBuilder<MemorialMoments>(
         future: _moments,
         builder: (context, snapshot) {
@@ -280,6 +276,7 @@ class _PetMemorialPageState extends State<PetMemorialPage> {
               // without hunting for it.
               AppCard(
                 key: const ValueKey('memorial-read-only-notice'),
+                canvasStyle: CanvasCardStyle.mint,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,8 +414,11 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        PetRingAvatar(pet: pet, size: 112),
-        const SizedBox(height: AppSpacing.md),
+        PetRingAvatar(pet: pet, size: 112, showRing: false),
+        const SizedBox(height: AppSpacing.sm),
+        Semantics(header: true, child: Text(pet.name,
+          textAlign: TextAlign.center, style: AppTextStyles.display)),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           '${pet.speciesDisplayLabel} · ${pet.breedLabel}',
           textAlign: TextAlign.center,

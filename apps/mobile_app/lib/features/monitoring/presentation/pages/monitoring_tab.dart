@@ -318,22 +318,33 @@ class _MonitoringTabState extends State<MonitoringTab> {
     final byAge = chart?.mode == WeightChartMode.byAge;
     final l10n = context.l10n;
 
+    final addButton = FilledButton.icon(
+      key: const ValueKey('monitoring-add'),
+      onPressed: _addMeasurement,
+      icon: const Icon(Icons.add_rounded, size: 20),
+      label: Text(l10n.monitoringAddMeasurement),
+    );
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        FilledButton.icon(
-          key: const ValueKey('monitoring-add'),
-          onPressed: _addMeasurement,
-          icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text(l10n.monitoringAddMeasurement),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        if (measurements.isEmpty) ...[
+          addButton,
+          const SizedBox(height: AppSpacing.md),
+        ],
         _CurrentWeightCard(
           pet: pet,
           measurements: measurements,
           system: system,
-          onAssess: _assessBodyCondition,
+          chart: chart,
         ),
+        if (measurements.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          addButton,
+          if (supportsBodyCondition(pet)) ...[
+            const SizedBox(height: AppSpacing.md),
+            _CurrentConditionCard(measurements: measurements, onAssess: _assessBodyCondition),
+          ],
+        ],
         if (chart != null) ...[
           const SizedBox(height: AppSpacing.md),
           PetSection(
@@ -404,20 +415,17 @@ class _CurrentWeightCard extends StatelessWidget {
     required this.pet,
     required this.measurements,
     required this.system,
-    required this.onAssess,
+    this.chart,
   });
 
+  final WeightChartData? chart;
   final PetProfile pet;
   final List<WeightMeasurement> measurements;
   final UnitSystem system;
-  final VoidCallback onAssess;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hasBodyCondition = supportsBodyCondition(pet);
     final latest = latestMeasurement(measurements);
-    final withCondition = latestWithBodyCondition(measurements);
     final change = weightChangeKg(measurements);
     final sorted = sortedByDate(measurements);
     final alwaysKg = isAlwaysWeighedInKg(pet.species, pet.breed);
@@ -433,6 +441,7 @@ class _CurrentWeightCard extends StatelessWidget {
     }
 
     return AppCard(
+      canvasStyle: CanvasCardStyle.mint,
       child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -443,7 +452,7 @@ class _CurrentWeightCard extends StatelessWidget {
                     Text(formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg), key: const ValueKey('current-weight'), style: AppTextStyles.display),
                   ])),
                   const SizedBox(width: 8),
-                  const CanvasArtwork(CanvasArt.scale, size: 76),
+                  const CanvasArtwork(CanvasArt.scale, size: 62),
                 ]),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -463,51 +472,63 @@ class _CurrentWeightCard extends StatelessWidget {
                       style: AppTextStyles.bodySmall,
                     ),
                   ),
-                if (hasBodyCondition) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(l10n.monitoringBcsTitle.toUpperCase(),
-                            style: AppTextStyles.caption),
-                      ),
-                      if (withCondition != null) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        Flexible(
-                          child: Text(
-                            '${withCondition.bodyCondition!.score}/5 · ${withCondition.bodyCondition!.label}',
-                            key: const ValueKey('current-bcs'),
-                            textAlign: TextAlign.end,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.text,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  BodyConditionBar(selected: withCondition?.bodyCondition),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    withCondition == null
-                        ? l10n.monitoringBcsNone
-                        : l10n.monitoringBcsAsOf(
-                            formatAppDate(withCondition.measuredOn, 'd MMM y')),
-                    style: AppTextStyles.caption
-                        .copyWith(fontWeight: FontWeight.w500),
-                  ),
+                if (chart case final preview? when preview.mode == WeightChartMode.overTime && preview.points.length > 1) ...[
                   const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    key: const ValueKey('monitoring-assess-bcs'),
-                    onPressed: onAssess,
-                    icon: const Icon(Icons.straighten_rounded, size: 18),
-                    label: Text(l10n.monitoringBcsAssess),
-                  ),
+                  ExcludeSemantics(child: SizedBox(
+                    key: const ValueKey('weight-trend-preview'),
+                    height: 74,
+                    width: double.infinity,
+                    child: CustomPaint(painter: _WeightTrendPreview(preview, AppColors.primary)),
+                  )),
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Flexible(child: Text(formatAppDate(sorted.first.measuredOn, 'd MMM'), style: AppTextStyles.caption)),
+                    Flexible(child: Text(formatAppDate(sorted.last.measuredOn, 'd MMM'), textAlign: TextAlign.end, style: AppTextStyles.caption)),
+                  ]),
                 ],
               ],
             ),
+    );
+  }
+}
+
+/// Separate real body-condition panel; keep body condition and date independent
+/// of the decorative weight trend. The guide and existing save flow are unchanged.
+class _CurrentConditionCard extends StatelessWidget {
+  const _CurrentConditionCard({required this.measurements, required this.onAssess});
+  final List<WeightMeasurement> measurements;
+  final VoidCallback onAssess;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final withCondition = latestWithBodyCondition(measurements);
+    return AppCard(
+      key: const ValueKey('monitoring-assess-bcs'),
+      onTap: onAssess,
+      canvasStyle: CanvasCardStyle.row,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(l10n.monitoringBcsAssess, style: AppTextStyles.title)),
+          const SizedBox(width: AppSpacing.xs),
+          Icon(Icons.chevron_right_rounded, color: AppColors.primary),
+        ]),
+        if (withCondition != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text('${withCondition.bodyCondition!.score}/5 · ${withCondition.bodyCondition!.label}',
+            key: const ValueKey('current-bcs'), style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.text, fontWeight: FontWeight.w800)),
+        ],
+        const SizedBox(height: AppSpacing.xs),
+        BodyConditionBar(selected: withCondition?.bodyCondition),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          withCondition == null
+              ? l10n.monitoringBcsNone
+              : l10n.monitoringBcsAsOf(formatAppDate(withCondition.measuredOn, 'd MMM y')),
+          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500),
+        ),
+      ]),
     );
   }
 }
@@ -646,30 +667,62 @@ class _ActivityCard extends StatelessWidget {
             style: AppTextStyles.bodySmall,
           )
         else ...[
-          _ActivityTotals(weeks: weeks, system: system),
-          const SizedBox(height: AppSpacing.md),
-          SegmentedButton<ActivityMetric>(
+          Wrap(
             key: const ValueKey('activity-metric'),
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: ActivityMetric.distance,
-                label: Text(l10n.monitoringActivityDistance),
-              ),
-              ButtonSegment(
-                  value: ActivityMetric.time,
-                  label: Text(l10n.monitoringActivityTime)),
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              for (final (option, label) in [
+                (ActivityMetric.distance, l10n.monitoringActivityDistance),
+                (ActivityMetric.time, l10n.monitoringActivityTime),
+              ])
+                ChoiceChip(
+                  key: ValueKey('activity-metric-${option.name}'),
+                  label: Text(label),
+                  selected: metric == option,
+                  showCheckmark: false,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
+                  selectedColor: AppColors.primary,
+                  backgroundColor: AppColors.secondarySoft,
+                  labelStyle: AppTextStyles.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: metric == option ? AppColors.onPrimary : AppColors.text,
+                  ),
+                  onSelected: (_) => onMetric(option),
+                ),
             ],
-            selected: {metric},
-            onSelectionChanged: (selection) => onMetric(selection.first),
           ),
           const SizedBox(height: AppSpacing.md),
-          ActivityChartView(
-            key: const ValueKey('activity-chart'),
-            weeks: weeks,
-            metric: metric,
-            system: system,
+          AppCard(
+            canvasStyle: CanvasCardStyle.mint,
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  metric == ActivityMetric.distance
+                    ? formatDistanceIn(weeks.last.distanceMeters, system)
+                    : walkDurationLabel(weeks.last.durationSeconds),
+                  key: const ValueKey('activity-current-week'),
+                  style: AppTextStyles.display,
+                ),
+                Text(l10n.monitoringActivityWeekOf(formatAppDate(weeks.last.weekStart, 'd MMM')),
+                  style: AppTextStyles.caption),
+                const SizedBox(height: AppSpacing.sm),
+                ActivityChartView(
+                  key: const ValueKey('activity-chart'),
+                  weeks: weeks,
+                  metric: metric,
+                  system: system,
+                ),
+              ],
+            ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.monitoringActivityPeriodTotal, style: AppTextStyles.title),
+          const SizedBox(height: AppSpacing.xs),
+          _ActivityTotals(weeks: weeks, system: system),
         ],
       ],
     );
@@ -717,4 +770,56 @@ class _ActivityTotals extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// A compact preview of the same real adult-weight points in the detailed chart.
+/// Uses its actual time and weight domains (including padding), never inferred
+/// or interpolated trend data. The accessible full history remains below.
+class _WeightTrendPreview extends CustomPainter {
+  const _WeightTrendPreview(this.data, this.ink);
+  final WeightChartData data;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final xSpan = data.maxX - data.minX;
+    final ySpan = data.maxY - data.minY;
+    if (size.width <= 8 || size.height <= 8 || xSpan <= 0 || ySpan <= 0) {
+      return;
+    }
+    final rect = (Offset.zero & size).deflate(4);
+    final points = [
+      for (final p in data.points)
+        Offset(
+          rect.left + rect.width * ((p.x - data.minX) / xSpan),
+          rect.bottom - rect.height * ((p.y - data.minY) / ySpan),
+        ),
+    ];
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    final area = Path.from(path)
+      ..lineTo(points.last.dx, rect.bottom)
+      ..lineTo(points.first.dx, rect.bottom)
+      ..close();
+    canvas.drawPath(area, Paint()..color = ink.withValues(alpha: .13));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+    for (final p in points) {
+      canvas.drawCircle(p, 2.6, Paint()..color = ink);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeightTrendPreview oldDelegate) =>
+      data != oldDelegate.data || ink != oldDelegate.ink;
 }

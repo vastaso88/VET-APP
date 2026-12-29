@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -57,7 +59,33 @@ class ActivityChartView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(right: 8, top: 8),
         // The axes cannot grow with the text; a bar that is touched says its value.
-        child: MediaQuery.withClampedTextScaling(
+        child: LayoutBuilder(builder: (context, constraints) {
+          final yLabelWidth = WeightChartView.axisLabelsWidth(
+            context, minY: 0, maxY: maxY, interval: interval,
+            digits: digits, style: labelStyle, minimum: 36,
+          );
+          final count = math.max(1, weeks.length);
+          final plotWidth = math.max(1.0, constraints.maxWidth - 18 - yLabelWidth);
+          final stepWidth = plotWidth / count;
+          final rodWidth = (stepWidth * .68).clamp(4.0, 14.0).toDouble();
+          // Measure the localized dates at the chart's actual clamped axis
+          // scale. Keep the latest date and thin only the labels, never bars.
+          final scaler = MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: WeightChartView.axisMaxTextScale);
+          final effective = DefaultTextStyle.of(context).style.merge(labelStyle);
+          var widestDate = 0.0;
+          for (final week in weeks) {
+            final painter = TextPainter(
+              text: TextSpan(text: formatAppDate(week.weekStart, 'd MMM'), style: effective),
+              textDirection: Directionality.of(context),
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout();
+            widestDate = math.max(widestDate, painter.width);
+            painter.dispose();
+          }
+          final dateStride = math.max(3, ((widestDate + 8) / stepWidth).ceil());
+          return MediaQuery.withClampedTextScaling(
           maxScaleFactor: WeightChartView.axisMaxTextScale,
           child: BarChart(
             BarChartData(
@@ -79,15 +107,7 @@ class ActivityChartView extends StatelessWidget {
                   axisNameWidget: Text(unit, style: labelStyle),
                   sideTitles: SideTitles(
                     showTitles: true,
-                    reservedSize: WeightChartView.axisLabelsWidth(
-                      context,
-                      minY: 0,
-                      maxY: maxY,
-                      interval: interval,
-                      digits: digits,
-                      style: labelStyle,
-                      minimum: 36,
-                    ),
+                    reservedSize: yLabelWidth,
                     interval: interval,
                     getTitlesWidget: (value, meta) => SideTitleWidget(
                       meta: meta,
@@ -103,16 +123,18 @@ class ActivityChartView extends StatelessWidget {
                     interval: 1,
                     getTitlesWidget: (value, meta) {
                       final index = value.round();
-                      // Every third week is named, so the labels never touch.
+                      // Every third week or fewer when the date labels need room.
                       if (index < 0 ||
                           index >= weeks.length ||
-                          (weeks.length - 1 - index) % 3 != 0) {
+                          (weeks.length - 1 - index) % dateStride != 0) {
                         return const SizedBox.shrink();
                       }
                       return SideTitleWidget(
                         meta: meta,
                         child: Text(
                             formatAppDate(weeks[index].weekStart, 'd MMM'),
+                            key: ValueKey('activity-axis-date-$index'),
+                            maxLines: 1, softWrap: false,
                             style: labelStyle),
                       );
                     },
@@ -145,17 +167,17 @@ class ActivityChartView extends StatelessWidget {
                     barRods: [
                       BarChartRodData(
                         toY: values[i],
-                        width: 14,
-                        color: AppColors.primary,
-                        borderRadius:
-                            const BorderRadius.vertical(top: Radius.circular(4)),
+                        width: rodWidth,
+                        color: i == weeks.length - 1 ? AppColors.primary : AppColors.secondaryStrong,
+                        borderRadius: const BorderRadius.all(Radius.circular(6)),
                       ),
                     ],
                   ),
               ],
             ),
           ),
-        ),
+        );
+        }),
       ),
     );
   }

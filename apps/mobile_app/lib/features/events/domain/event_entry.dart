@@ -182,7 +182,7 @@ class EventEntry {
     final raw = sourceUrl?.trim();
     if (raw == null || raw.isEmpty) return null;
     final uri = Uri.tryParse(raw);
-    if (uri == null || !uri.hasAuthority) return null;
+    if (uri == null || !uri.hasAuthority || uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
     if (uri.scheme != 'http' && uri.scheme != 'https') return null;
     return uri;
   }

@@ -9,12 +9,11 @@ import 'package:vet_app_mobile/design_system/atoms/outline_icon_button.dart';
 import 'package:vet_app_mobile/design_system/responsive.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
 import 'package:vet_app_mobile/design_system/tokens/app_spacing.dart';
-import 'package:vet_app_mobile/design_system/tokens/app_text_styles.dart';
 import 'package:vet_app_mobile/l10n/app_localizations.dart';
 import 'package:vet_app_mobile/shared/widgets/page_header.dart';
 
-Widget _app(Widget page) => MaterialApp(
-      theme: AppTheme.light(),
+Widget _app(Widget page, {bool dark = false}) => MaterialApp(
+      theme: dark ? AppTheme.dark() : AppTheme.light(),
       locale: const Locale('it'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -47,7 +46,7 @@ void _phone(WidgetTester tester, Size size, {double text = 1}) {
 
 /// One header for the sister pages (test round, card X07).
 void main() {
-  testWidgets('arrow in an outlined circle, big title beside it, one margin', (tester) async {
+  testWidgets('plain arrow, Canvas title beside it, one margin', (tester) async {
     _phone(tester, const Size(390, 844));
     await tester.pumpWidget(_app(_page('Eventi')));
     await tester.pumpAndSettle();
@@ -56,15 +55,39 @@ void main() {
     expect(arrow, findsOneWidget);
     expect(tester.getTopLeft(arrow).dx, AppSpacing.page);
     final title = tester.widget<Text>(find.text('Eventi'));
-    expect(title.style!.fontSize, AppTextStyles.heading.fontSize);
+    expect(title.style!.fontSize, 33);
     expect(tester.getTopLeft(find.text('Eventi')).dx, greaterThan(tester.getTopRight(arrow).dx));
     // The header takes only what it needs: the page starts right under it.
     expect(tester.getTopLeft(find.text('corpo')).dy, lessThan(90));
     final scaffold = tester.widget<Material>(
       find.descendant(of: find.byType(Scaffold), matching: find.byType(Material)).first,
     );
-    expect(scaffold.color, AppColors.background);
+    expect(scaffold.color, AppColors.surface);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('tonal trailing action retains plain back and reachable command (dark=$dark)', (tester) async {
+      _phone(tester, const Size(320, 568), text: 2);
+      AppColors.use(dark ? AppPalette.dark : AppPalette.light);
+      addTearDown(() => AppColors.use(AppPalette.light));
+      var tapped = false;
+      await tester.pumpWidget(_app(_page('Eventi', actions: [
+        OutlineIconButton(icon: Icons.add_rounded, tooltip: 'Aggiungi',
+          tonal: true, onPressed: () => tapped = true),
+      ]), dark: dark));
+      await tester.pumpAndSettle();
+      final back = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.arrow_back_rounded));
+      final action = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add_rounded));
+      expect(back.style!.backgroundColor!.resolve({}), Colors.transparent);
+      expect(action.style!.backgroundColor!.resolve({}), AppColors.secondarySoft);
+      expect(action.style!.foregroundColor!.resolve({}), AppColors.secondaryStrong);
+      expect(action.style!.tapTargetSize, MaterialTapTargetSize.padded);
+      expect(tester.getSize(find.byTooltip('Aggiungi')).shortestSide, greaterThanOrEqualTo(40));
+      await tester.tap(find.byTooltip('Aggiungi'));
+      expect(tapped, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('the arrow goes back, and a page that asks first is still asked', (tester) async {
     var asked = 0;

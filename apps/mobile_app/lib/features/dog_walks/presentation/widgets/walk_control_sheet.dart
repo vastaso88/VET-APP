@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_text_styles.dart';
+import '../walk_labels.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../pets/domain/pet_models.dart';
@@ -19,38 +22,70 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
 
   final action = await showModalBottomSheet<String>(
     context: context,
+    isScrollControlled: true,
+    backgroundColor: AppColors.surface,
+    showDragHandle: true,
     builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.md),
         children: [
-          ListTile(
-            leading: const Icon(Icons.map_outlined),
-            title: Text(context.l10n.walksSheetOpen),
-            onTap: () => Navigator.of(context).pop('open'),
+          Row(children: [
+            Expanded(child: Semantics(header: true, child: Text(context.l10n.walksNotifTitleWithPet(pet.name), style: AppTextStyles.title))),
+            IconButton(tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+          ]),
+          LayoutBuilder(builder: (context, constraints) {
+              final metrics = [
+                _WalkSheetMetric(label: context.l10n.walksStatDistance, value: walkDistanceLabel(walk.distanceMeters)),
+                _WalkSheetMetric(label: context.l10n.walksStatDuration, value: walkDurationLabel(ActiveWalkController.instance.activeSeconds)),
+              ];
+              if (constraints.maxWidth < 220 || MediaQuery.textScalerOf(context).scale(14) > 18) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: metrics);
+              }
+              return Row(children: [for (final metric in metrics) Expanded(child: metric)]);
+            }),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton.icon(
+            key: const ValueKey('walk-control-finish'),
+            onPressed: () => Navigator.of(context).pop('finish'),
+            icon: const Icon(Icons.stop_circle_outlined),
+            label: Text(context.l10n.walksSheetFinish),
           ),
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(context.l10n.walksCaptureTakePhoto),
-            onTap: () => Navigator.of(context).pop('photo'),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const ValueKey('walk-control-pause-resume'),
+            style: OutlinedButton.styleFrom(backgroundColor: AppColors.secondarySoft,
+              foregroundColor: AppColors.text, side: BorderSide.none),
+            onPressed: () => Navigator.of(context).pop(walk.isPaused ? 'resume' : 'pause'),
+            icon: Icon(walk.isPaused ? Icons.play_circle_outline : Icons.pause_circle_outline),
+            label: Text(walk.isPaused ? context.l10n.walksActionResume : context.l10n.walksActionPause),
           ),
-          ListTile(
-            leading: const Icon(Icons.videocam_outlined),
-            title: Text(context.l10n.walksCaptureRecordVideo),
-            onTap: () => Navigator.of(context).pop('video'),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            key: const ValueKey('walk-control-open'),
+            onPressed: () => Navigator.of(context).pop('open'),
+            icon: const Icon(Icons.map_outlined),
+            label: Text(context.l10n.walksSheetOpen),
           ),
-          ListTile(
-            leading: Icon(
-              walk.isPaused ? Icons.play_circle_outline : Icons.pause_circle_outline,
-            ),
-            title: Text(
-              walk.isPaused ? context.l10n.walksActionResume : context.l10n.walksActionPause,
-            ),
-            onTap: () => Navigator.of(context).pop(walk.isPaused ? 'resume' : 'pause'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.stop_circle_outlined),
-            title: Text(context.l10n.walksSheetFinish),
-            onTap: () => Navigator.of(context).pop('finish'),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              TextButton.icon(
+                key: const ValueKey('walk-control-photo'),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(context.l10n.walksCaptureTakePhoto),
+                onPressed: () => Navigator.of(context).pop('photo'),
+              ),
+              TextButton.icon(
+                key: const ValueKey('walk-control-video'),
+                icon: const Icon(Icons.videocam_outlined),
+                label: Text(context.l10n.walksCaptureRecordVideo),
+                onPressed: () => Navigator.of(context).pop('video'),
+              ),
+            ],
           ),
         ],
       ),
@@ -81,6 +116,21 @@ Future<void> showWalkControlSheet(BuildContext context, {required PetProfile pet
     case 'finish':
       await _finishWithProgress(context, pet);
   }
+}
+
+class _WalkSheetMetric extends StatelessWidget {
+  const _WalkSheetMetric({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(value, style: AppTextStyles.title),
+      Text(label, style: AppTextStyles.caption),
+    ]),
+  );
 }
 
 /// "Termina" on the walk notification (WalkTrackingService.kt): the app

@@ -85,6 +85,18 @@ String describeTileError(Object error) {
   return 'tile not shown: ${error.runtimeType}$status';
 }
 
+// Debug-only injection for widget tests: data and geometry still come from
+// the actual FlutterMap, while the tile server is never contacted.
+TileProvider Function()? _testTileProviderFactory;
+
+@visibleForTesting
+void setMapTileProviderForTesting(TileProvider Function()? factory) {
+  assert(() {
+    _testTileProviderFactory = factory;
+    return true;
+  }());
+}
+
 /// Every map of the app takes its tiles from here, so that the name is always the same.
 /// `panBuffer: 0`: only the tiles on screen are asked for, never a ring around them in advance
 /// (the OSM policy forbids prefetching).
@@ -98,7 +110,7 @@ TileLayer quokkaTileLayer({
     userAgentPackageName: 'net.quokkapet.app',
     errorTileCallback: _onTileError,
     panBuffer: 0,
-    tileProvider: NetworkTileProvider(
+    tileProvider: _testTileProviderFactory?.call() ?? NetworkTileProvider(
       headers: kIsWeb ? null : <String, String>{'User-Agent': kMapUserAgent},
       httpClient: _tileHttpClient,
       cachingProvider: _tileCacheOff

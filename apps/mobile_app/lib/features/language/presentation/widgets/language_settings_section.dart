@@ -16,11 +16,13 @@ class LanguageSettingsSection extends StatelessWidget {
     super.key,
     required this.expanded,
     required this.onToggle,
+    this.detail = false,
   });
 
   static const sectionId = 'lingua';
 
   final bool expanded;
+  final bool detail;
   final ValueChanged<String> onToggle;
 
   @override
@@ -34,9 +36,10 @@ class LanguageSettingsSection extends StatelessWidget {
         return CollapsibleSection(
           sectionId: sectionId,
           expanded: expanded,
+          detail: detail,
           onToggle: onToggle,
-          title: '${store.variant.flag} ${l10n.languageSectionTitle} · '
-              '${store.variant.nativeName.split(' (').first}',
+          title: detail ? l10n.languageSectionTitle : '${l10n.languageSectionTitle} · ${store.variant.nativeName}',
+          subtitle: detail ? store.variant.nativeName.split(' (').first : null,
           children: [
             const Align(
                 alignment: Alignment.centerLeft, child: LanguageSelector()),

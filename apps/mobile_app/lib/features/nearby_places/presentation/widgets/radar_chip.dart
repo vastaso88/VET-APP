@@ -14,10 +14,12 @@ class RadarChip extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.iconColor,
+    this.compact = false,
   });
 
   final String label;
   final bool selected;
+  final bool compact;
   final VoidCallback onTap;
   final IconData? icon;
 
@@ -30,13 +32,16 @@ class RadarChip extends StatelessWidget {
     final foreground = selected ? AppColors.onPrimary : AppColors.text;
     return ChoiceChip(
       label: Text(label),
+      padding: compact ? const EdgeInsets.symmetric(horizontal: 2, vertical: 3) : null,
+      labelPadding: compact ? const EdgeInsets.symmetric(horizontal: 3) : null,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       labelStyle: (Theme.of(context).chipTheme.labelStyle ?? const TextStyle()).copyWith(
         color: foreground,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
       avatar: icon == null
           ? null
-          : Icon(icon, size: 18, color: selected ? foreground : iconColor ?? foreground),
+          : Icon(icon, size: compact ? 16 : 18, color: selected ? foreground : iconColor ?? foreground),
       selected: selected,
       showCheckmark: false,
       selectedColor: AppColors.primary,

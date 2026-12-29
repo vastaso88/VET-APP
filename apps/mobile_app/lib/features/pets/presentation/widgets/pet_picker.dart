@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_colors.dart';
+import '../../../../shared/widgets/page_header.dart';
+import '../../domain/pet_format.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../domain/pet_models.dart';
@@ -59,4 +62,66 @@ Future<PetProfile?> showPetPicker(BuildContext context, List<PetProfile> pets) {
       ],
     ),
   );
+}
+
+
+/// Home chat's own full-screen chooser. The shared modal picker still serves
+/// reminders and other actions. The selected profile (not its name) is returned
+/// to the existing chat consent and limit flow; dismissing returns null.
+Future<PetProfile?> showChatPetPicker(
+  BuildContext context, List<PetProfile> pets, {DateTime? now}
+) => Navigator.of(context).push<PetProfile>(MaterialPageRoute(
+  builder: (_) => ChatPetPickerPage(pets: pets, now: now),
+));
+
+class ChatPetPickerPage extends StatelessWidget {
+  const ChatPetPickerPage({required this.pets, this.now, super.key});
+
+  final List<PetProfile> pets;
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: t.homeAskQuokka, showBack: true),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page, vertical: AppSpacing.md),
+          children: [
+            Text(t.remindersChoosePet, style: AppTextStyles.bodySmall),
+            const SizedBox(height: AppSpacing.md),
+            for (final pet in pets) ...[
+              Semantics(
+                button: true,
+                child: InkWell(
+                  key: ValueKey('pick-pet-${pet.id}'),
+                  onTap: () => Navigator.of(context).pop(pet),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 72),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: Row(children: [
+                      PetRingAvatar(pet: pet, size: 48, showRing: false),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(pet.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                        Text([
+                          petShortLine(pet),
+                          if (petAgeLabel(pet.birthDateLabel, now: now, l10n: t) case final age?) age,
+                        ].join(' · '), style: AppTextStyles.bodySmall),
+                      ])),
+                      Icon(Icons.chevron_right_rounded, color: AppColors.secondaryStrong),
+                    ]),
+                  ),
+                ),
+              ),
+              Divider(height: 1, color: AppColors.border),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

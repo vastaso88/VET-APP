@@ -235,6 +235,10 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
       backgroundColor: AppColors.background,
       appBar: PageHeader(
         title: conversation?.listingTitle ?? widget.listingTitle,
+        compactTitle: true,
+        subtitle: conversation == null ? null : conversation.isBuyer
+            ? context.l10n.marketplaceMessagesRoleBuyer
+            : context.l10n.marketplaceMessagesRoleSeller,
         actions: [
           const MarketplaceInfoButton(),
           if (conversation != null) _menu(context, conversation),
@@ -298,13 +302,20 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
     final reversed = _messages.reversed.toList();
     // One reminder, under the latest message that needs it, whoever wrote it.
     final cautionAt = reversed.indexWhere((message) => message.caution);
+    final shortThread = reversed.length <= 8;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Column(
       children: [
         Expanded(
-          // Reversed, so the newest message sits above the composer and the list
-          // stays there when the keyboard opens. The last item is the top one.
-          child: ListView.builder(
+          // Keep the reverse anchor for long threads and when typing. A
+          // genuinely short conversation can sit at the top when the keyboard
+          // is closed, with its safety notice before the first message.
+          child: Align(
+            alignment: keyboardOpen ? Alignment.bottomCenter : Alignment.topCenter,
+            child: ListView.builder(
+            key: const ValueKey('marketplace-thread-list'),
             reverse: true,
+            shrinkWrap: shortThread,
             padding: const EdgeInsets.all(AppSpacing.md),
             itemCount: reversed.length + 1,
             itemBuilder: (context, index) {
@@ -328,7 +339,7 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                 ],
               );
             },
-          ),
+          )),
         ),
         _footer(context),
       ],
@@ -375,9 +386,17 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                   )
                 : const SizedBox.shrink(),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
+          Container(
+            key: const ValueKey('marketplace-composer-frame'),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceElevated,
+              border: Border.all(color: AppColors.borderStrong, width: 1.5),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
               Expanded(
                 child: TextField(
                   key: const ValueKey('marketplace-messages-field'),
@@ -389,17 +408,31 @@ class _MarketplaceConversationPageState extends State<MarketplaceConversationPag
                   decoration: InputDecoration(
                     hintText: context.l10n.marketplaceMessagesHint,
                     counterText: '',
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: Theme.of(context).inputDecorationTheme.focusedBorder,
+                    filled: false,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm, vertical: AppSpacing.md),
+
                   ),
                 ),
               ),
-              IconButton(
+              IconButton.filled(
                 key: const ValueKey('marketplace-messages-send'),
                 tooltip: context.l10n.marketplaceMessagesSend,
                 onPressed: _busy ? null : _send,
-                color: AppColors.primary,
-                icon: const Icon(Icons.send_rounded),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  fixedSize: const Size(40, 40),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  visualDensity: VisualDensity.standard,
+                ),
+                icon: const Icon(Icons.send_rounded, size: 18),
               ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

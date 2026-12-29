@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../design_system/tokens/app_colors.dart';
+import '../../../design_system/canvas/canvas_artwork.dart';
+import '../../../l10n/date_formats.dart';
+import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/app_card.dart';
 import '../../../design_system/tokens/app_spacing.dart';
 import '../../../design_system/tokens/app_text_styles.dart';
 import '../../../l10n/l10n.dart';
@@ -73,6 +77,17 @@ Future<void> showRecordActions(
                   style: AppTextStyles.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis),
+            ),
+            ListTile(
+              key: const ValueKey('record-details-action'),
+              leading: const Icon(Icons.info_outline_rounded),
+              title: Text(sheetContext.l10n.eventsDetails),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => RecordDetailsPage(record: record),
+                ));
+              },
             ),
             if (hasFile)
               ListTile(
@@ -301,6 +316,103 @@ void _showMessage(BuildContext context, String text) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 }
 
+/// Read-only metadata, using the same actual record already selected in the
+/// clinical folder. The attachment is opened only on explicit request; no
+/// sensitive bytes are downloaded or rendered in the summary.
+class RecordDetailsPage extends StatelessWidget {
+  const RecordDetailsPage({required this.record, super.key});
+  final MedicalRecordEntry record;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final date = record.eventDate ?? record.createdOn;
+    final cached = MedicalRecordFileCache.instance.get(record.id);
+    final fileName = cached?.fileName ?? record.title;
+    final type = isPdfFileName(fileName) ? 'PDF' :
+      (cached?.mimeType == 'image/png' ? 'PNG' :
+       cached?.mimeType == 'image/jpeg' ? 'JPG' : null);
+    final hasFile = recordHasFile(record);
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: record.title),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          children: [
+            const SizedBox(height: AppSpacing.lg),
+            const Center(child: CanvasArtwork(CanvasArt.med, size: 96)),
+            const SizedBox(height: AppSpacing.md),
+            Text(record.title, textAlign: TextAlign.center, style: AppTextStyles.display),
+            const SizedBox(height: AppSpacing.xs),
+            Text([
+              record.petName,
+              if (date != null) formatAppDate(date, 'd MMM y'),
+              if (hasFile && type != null) type,
+            ].join(' · '), textAlign: TextAlign.center, style: AppTextStyles.bodySmall),
+            const SizedBox(height: AppSpacing.xl),
+            if (hasFile)
+              AppCard(
+                canvasStyle: CanvasCardStyle.mint,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      key: const ValueKey('record-details-open-file'),
+                      onPressed: () => openRecordFile(context, record),
+                      icon: const Icon(Icons.open_in_new_rounded),
+                      label: Text(t.medicalActionOpen),
+                    ),
+                    if (record.meta.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(record.meta, style: AppTextStyles.bodySmall),
+                    ],
+                  ],
+                ),
+              ),
+            const SizedBox(height: AppSpacing.md),
+            AppCard(
+              canvasStyle: CanvasCardStyle.row,
+              child: Row(children: [
+                Icon(record.category.icon, color: AppColors.primary),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(child: Text(t.medFieldCategory, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700))),
+                Flexible(child: Text(record.category.tileLabel(t), textAlign: TextAlign.end, style: AppTextStyles.bodySmall)),
+              ]),
+            ),
+            if (record.subtype != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Text(recordSubtypeLabel(t, record.subtype!), style: AppTextStyles.bodySmall),
+              ),
+            if (record.notes.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                canvasStyle: CanvasCardStyle.paper,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.medFieldNotes, style: AppTextStyles.title),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(record.notes, style: AppTextStyles.body),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton.icon(
+              key: const ValueKey('record-details-back'),
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back_rounded),
+              label: Text(t.commonBack),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Full-screen view of an image record, with pinch to zoom.
 class RecordImageViewer extends StatelessWidget {
   const RecordImageViewer(
@@ -316,6 +428,13 @@ class RecordImageViewer extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.mediaBackground,
         foregroundColor: AppColors.onMedia,
+        // The global app-bar theme carries normal page ink, which is dark in
+        // light mode. Media viewers have a fixed black background in both themes.
+        titleTextStyle: Theme.of(context).appBarTheme.titleTextStyle?.copyWith(
+              color: AppColors.onMedia,
+            ),
+        iconTheme: const IconThemeData(color: AppColors.onMedia),
+        actionsIconTheme: const IconThemeData(color: AppColors.onMedia),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: InteractiveViewer(

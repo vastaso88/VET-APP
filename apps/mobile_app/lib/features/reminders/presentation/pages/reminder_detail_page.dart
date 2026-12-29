@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import '../../../../design_system/canvas/canvas_artwork.dart';
 
@@ -10,18 +8,24 @@ import '../../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../../l10n/l10n.dart';
 import '../../data/reminders_repository.dart';
 import '../../domain/reminder_presentation.dart';
+import '../../domain/reminder_category.dart';
+import 'package:vet_app_mobile/l10n/date_formats.dart';
+import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
+import 'package:vet_app_mobile/features/notifications/presentation/exact_alarm_permission.dart';
+import '../widgets/reminder_postpone_sheet.dart';
 import '../reminder_category_labels.dart';
 import '../widgets/reminder_completion_sheet.dart';
 import '../widgets/reminder_page_parts.dart';
 import 'reminder_create_edit_pages.dart';
-import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../design_system/atoms/outline_icon_button.dart';
 
 class ReminderDetailPage extends StatefulWidget {
-  const ReminderDetailPage({super.key, this.reminder});
+  const ReminderDetailPage({super.key, this.reminder, this.clock = DateTime.now, this.alertsCanRing});
 
   final ReminderEntry? reminder;
+  final DateTime Function() clock;
+  final Future<bool> Function(ReminderEntry reminder)? alertsCanRing;
 
   @override
   State<ReminderDetailPage> createState() => _ReminderDetailPageState();
@@ -79,6 +83,24 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _postpone(ReminderEntry reminder) async {
+    final until = await askPostponeMoment(context, reminder, now: widget.clock, alertsCanRing: widget.alertsCanRing);
+    if (until == null || !mounted) return;
+    try {
+      await ReminderCompletionService().postpone(reminder, until);
+    } on ReminderSyncException catch (error) {
+      if (mounted) showReminderFailure(error.message);
+      return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(context.l10n.remindersPostponedTo(
+        postponeMomentLabel(until, widget.clock()),
+      )),
+    ));
+    await maybeAskExactAlarmPermission(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final reminder = _reminder;
@@ -100,13 +122,14 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
       );
     }
 
-    final presentation = ReminderPresentation.of(reminder);
+    final presentation = ReminderPresentation.of(reminder, now: widget.clock());
 
     return ReminderPageShell(
-      title: context.l10n.remindersDetailTitle,
-      subtitle: context.l10n.remindersDetailSubtitle,
+      title: context.l10n.remindersTitle,
+      subtitle: '',
       actions: [
         OutlineIconButton(
+          tonal: true,
           tooltip: context.l10n.commonEdit,
           onPressed: _openEdit,
           icon: Icons.edit_outlined,
@@ -117,169 +140,181 @@ class _ReminderDetailPageState extends State<ReminderDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SummaryCard(
-            title: reminder.title,
-            body: reminder.note.isEmpty
-                ? context.l10n.remindersNoNote
-                : reminder.note,
-            icon: presentation.icon,
-          ),
+          _ReminderHero(reminder: reminder),
           const SizedBox(height: AppSpacing.lg),
-          _FormPanel(
-            title: context.l10n.remindersSummaryTitle,
-            items: [
-              _FormItem(
-                  label: context.l10n.remindersSummaryPet,
-                  value: reminder.petName.isEmpty ? '—' : reminder.petName),
-              _FormItem(label: context.l10n.remindersFormKind, value: presentation.kindLabel),
-              _FormItem(
-                  label: context.l10n.remindersFormCategory,
-                  value: reminder.effectiveCategory.label(context.l10n)),
-              _FormItem(label: context.l10n.remindersSummaryStatus, value: presentation.dateLabel),
-            ],
-            onSave: _openEdit,
-            onCancel: () => Navigator.of(context).pop(),
+          _DetailRow(
+            icon: Icons.schedule_rounded,
+            label: reminder.kind == EventKind.course
+                ? context.l10n.remindersSummaryStatus
+                : reminder.dueAt.hour == 0 && reminder.dueAt.minute == 0
+                    ? context.l10n.remindersFieldDate : context.l10n.remindersFieldTime,
+            value: presentation.dateLabel,
           ),
+          _DetailRow(
+            icon: Icons.repeat_rounded,
+            label: context.l10n.remindersFormKind,
+            value: presentation.kindLabel,
+          ),
+          _DetailRow(
+            icon: presentation.icon,
+            label: context.l10n.remindersFormCategory,
+            value: reminder.effectiveCategory.label(context.l10n),
+          ),
+          if (reminder.note.isNotEmpty)
+            _DetailRow(
+              icon: Icons.notes_rounded,
+              label: context.l10n.remindersFormNote,
+              value: reminder.note,
+            ),
           const SizedBox(height: AppSpacing.md),
           if (!reminder.isDone) ...[
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
+                key: const ValueKey('reminder-detail-complete'),
                 onPressed: () async {
                   final navigator = Navigator.of(context);
-                  final handled = await askToCompleteReminder(context, reminder);
+                  final handled = await askToCompleteReminder(context, reminder, now: widget.clock, alertsCanRing: widget.alertsCanRing);
                   if (handled && mounted) navigator.pop();
                 },
-                icon: const Icon(Icons.check_circle_outline, size: 18),
+                icon: const Icon(Icons.check_rounded, size: 18),
                 label: Text(context.l10n.remindersDoneTitle),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const ValueKey('reminder-detail-postpone'),
+                onPressed: () => _postpone(reminder),
+                icon: const Icon(Icons.schedule_rounded, size: 18),
+                label: Text(context.l10n.remindersDonePostpone),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
+          LayoutBuilder(builder: (context, constraints) {
+            final edit = OutlinedButton(
+              key: const ValueKey('reminder-detail-edit-footer'),
+              onPressed: _openEdit,
+              child: Text(context.l10n.commonEdit, textAlign: TextAlign.center),
+            );
+            final delete = TextButton.icon(
+              key: const ValueKey('reminder-detail-delete'),
               onPressed: _delete,
               icon: Icon(Icons.delete_outline_rounded,
                   size: 18, color: AppColors.danger),
               label: Text(context.l10n.remindersDeleteButton,
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.danger)),
-            ),
-          ),
+            );
+            // Keep both existing actions explicit; on compact or high-scale
+            // layouts they retain full-width targets rather than truncating.
+            final sideBySide = constraints.maxWidth >= 340 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 17;
+            return sideBySide
+                ? Row(key: const ValueKey('reminder-detail-footer-inline'), children: [
+                    Expanded(child: edit),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: delete),
+                  ])
+                : Column(key: const ValueKey('reminder-detail-footer-stacked'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [edit, delete]);
+          }),
         ],
       ),
     );
   }
 }
 
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.title,
-    required this.body,
+/// A compact, open hero: the category artwork is chosen from the stored
+/// category, not by guessing a particular activity from a localized title.
+class _ReminderHero extends StatelessWidget {
+  const _ReminderHero({required this.reminder});
+
+  final ReminderEntry reminder;
+
+  @override
+  Widget build(BuildContext context) {
+    final category = reminder.effectiveCategory;
+    final art = switch (category) {
+      ReminderCategory.grooming => CanvasArt.brush,
+      ReminderCategory.visit || ReminderCategory.exam ||
+      ReminderCategory.vaccine || ReminderCategory.therapy => CanvasArt.med,
+      ReminderCategory.other => CanvasArt.ball,
+    };
+    final date = formatAppWeekdayDayMonth(reminder.dueAt);
+    final petName = reminderPetName(reminder);
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        children: [
+          CanvasArtwork(art, size: 128),
+          const SizedBox(height: AppSpacing.sm),
+          Semantics(
+            header: true,
+            child: Text(reminder.title,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.display.copyWith(fontSize: 28)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(petName.isEmpty ? date : '$petName · $date',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// Allow multiline values at larger text scales; there is no fixed row height
+/// and no truncation of recurrence or clinical notes.
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
     required this.icon,
+    required this.label,
+    required this.value,
   });
 
-  final String title;
-  final String body;
   final IconData icon;
+  final String label;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
-      width: double.infinity,
-      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24)),
-      child: Column(
-        children: [
-          const CanvasArtwork(CanvasArt.calendar, size: 64),
-          const SizedBox(height: 8),
-          Text(title, textAlign: TextAlign.center, style: AppTextStyles.display.copyWith(fontSize: 26)),
-          const SizedBox(height: 8),
-          Text(body, textAlign: TextAlign.center, style: AppTextStyles.body),
-          const SizedBox(height: 8),
-          Icon(icon, color: AppColors.primary),
-        ],
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-    );
-  }
-}
-
-class _FormPanel extends StatelessWidget {
-  const _FormPanel({
-    required this.title,
-    required this.items,
-    required this.onSave,
-    required this.onCancel,
-  });
-
-  final String title;
-  final List<_FormItem> items;
-  final VoidCallback onSave;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(title, style: AppTextStyles.title),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton(
-                    onPressed: onSave, child: Text(context.l10n.commonEdit)),
+          ExcludeSemantics(
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.secondarySoft,
+                borderRadius: BorderRadius.circular(AppRadii.medium),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                  child: OutlinedButton(
-                      onPressed: onCancel, child: Text(context.l10n.commonBack))),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          ...items.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: _ReadValue(label: item.label, value: item.value),
+              child: Icon(icon, size: 21, color: AppColors.primary),
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            flex: 2,
+            child: Text(label, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            flex: 3,
+            child: Text(value,
+                textAlign: TextAlign.end,
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.text)),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _FormItem {
-  const _FormItem({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-}
-
-class _ReadValue extends StatelessWidget {
-  const _ReadValue({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTextStyles.caption),
-        const SizedBox(height: 2),
-        Text(value, style: AppTextStyles.body.copyWith(color: AppColors.text)),
-      ],
     );
   }
 }

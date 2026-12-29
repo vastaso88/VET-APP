@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
+
 import '../../../../app/shell/home_shell_page.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
@@ -109,6 +111,10 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   /// Service categories whose list is expanded past the first rows.
   final Set<RadarCategory> _expandedCategories = {};
   bool _showAllClinics = false;
+  // The grouped view remains the default to avoid hiding scarce categories.
+  // The owner can explicitly choose the same filtered results by distance.
+  bool _flatPlaces = false;
+  bool _flatExpanded = false;
   late Future<_LocalEventsViewData?> _dataFuture;
 
   /// False until the first radar answer (success or failure) arrived:
@@ -353,6 +359,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       _categories = categories ?? _categories;
       _expandedCategories.clear();
       _showAllClinics = false;
+      _flatExpanded = false;
     });
   }
 
@@ -422,8 +429,21 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: PageHeader(title: context.l10n.localEventsTitle),
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(
+        title: context.l10n.localEventsTitle,
+        actions: [IconButton(
+          key: const ValueKey('nearby-list-mode'),
+          tooltip: _flatPlaces ? context.l10n.placesShowByCategory : context.l10n.placesShowByDistance,
+          onPressed: () => setState(() => _flatPlaces = !_flatPlaces),
+          icon: Icon(_flatPlaces ? Icons.view_agenda_outlined : Icons.list_rounded),
+        ), IconButton(
+          style: OutlineIconButton.tonalLook,
+          tooltip: context.l10n.localEventsOpenSettings,
+          onPressed: _openSettings,
+          icon: const Icon(Icons.settings_outlined),
+        )],
+      ),
       body: SafeArea(
         child: FutureBuilder<_LocalEventsViewData?>(
           future: _dataFuture,
@@ -525,6 +545,13 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
       ),
     ];
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final compactFlat = _flatPlaces && screenWidth >= 360 && screenWidth <= 500 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 18;
+    final radarStatusEmpty = radar != null && !radar.isStale &&
+        radar.searchRadiusKm >= _radiusKm &&
+        radar.coverageLevel == RadarCoverageLevel.complete;
+
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
@@ -535,12 +562,18 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           AppSpacing.xxxl,
         ),
         children: [
+          _LocationSummary(
+            preference: LocationPreferenceStore.instance.preference,
+            radius: radiusLabel,
+            onTap: _openSettings,
+          ),
+          SizedBox(height: compactFlat ? AppSpacing.xs : AppSpacing.sm),
           _RadiusSelector(
             options: _radiusOptionsKm,
             selected: _radiusKm,
             onSelected: (value) => _setFilters(radiusKm: value),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: compactFlat ? AppSpacing.xs : AppSpacing.sm),
           _QuickCategoryBar(
             categories: _quickCategories,
             selected: _exoticOnly ? const {} : _categories,
@@ -558,7 +591,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
               radiusKm: _radiusKm,
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
+          SizedBox(height: compactFlat ? AppSpacing.md : AppSpacing.lg),
           _MapPreview(
             center: data.referenceLocation,
             radiusKm: _radiusKm,
@@ -567,9 +600,35 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
           ),
           const SizedBox(height: AppSpacing.sm),
           RadarLegend(categories: mapItems.map((item) => item.category).toSet()),
-          const SizedBox(height: AppSpacing.md),
+          // In a fresh complete result the status is deliberately empty.
+          // Do not reserve a second invisible gap above the actual places.
+          if (!compactFlat || !radarStatusEmpty)
+            const SizedBox(height: AppSpacing.md),
           _RadarStatus(result: radarResult, radiusKm: _radiusKm, onRetry: _retryRadarPlaces),
           const SizedBox(height: AppSpacing.md),
+          if (_flatPlaces && entries.isNotEmpty) ...[
+            DashboardSectionHeader(
+              title: context.l10n.placesNearbyListTitle,
+              actionLabel: context.l10n.placesMapShortTitle,
+              onActionPressed: () => _openMap(data.referenceLocation, mapItems),
+            ),
+            if (clinics.isNotEmpty) ...[
+              Text(context.l10n.placesDisclaimerClinic, style: AppTextStyles.caption),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            _EntryList(
+              entries: entries,
+              entryGap: compactFlat ? 0 : AppSpacing.sm,
+              expanded: _flatExpanded,
+              collapsedRows: _collapsedRows,
+              emptyLabel: context.l10n.localEventsNoServices,
+              onToggleExpanded: () => setState(() => _flatExpanded = !_flatExpanded),
+              rowBuilder: (entry) => entry.category == RadarCategory.veterinary
+                  ? _ClinicRow(entry: entry, onTap: () => _openEntry(entry))
+                  : _ServiceRow(entry: entry, onTap: () => _openEntry(entry)),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
@@ -578,6 +637,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
               label: Text(context.l10n.localEventsReportMissing),
             ),
           ),
+          if (!_flatPlaces || entries.isEmpty) ...[
           const SizedBox(height: AppSpacing.xxl),
           DashboardSectionHeader(title: context.l10n.localEventsServicesHeader),
           const SizedBox(height: AppSpacing.md),
@@ -628,6 +688,7 @@ class _LocalEventsPageState extends State<LocalEventsPage> {
                 ],
               ),
             ),
+          ],
         ],
       ),
     );
@@ -672,6 +733,43 @@ class _RadarEntry {
   final double distanceMeters;
   final String? addressLabel;
   final String? typeLabel;
+}
+
+/// A city-level summary only: never expose the actual saved home address or
+/// precise coordinates on the radar screen. Location consent remains in the
+/// existing flow before this card can be rendered.
+class _LocationSummary extends StatelessWidget {
+  const _LocationSummary({
+    required this.preference,
+    required this.radius,
+    required this.onTap,
+  });
+
+  final UserLocationPreference preference;
+  final String radius;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final home = preference.mode == LocationMode.homeResidence;
+    final city = home ? preference.homeCity?.trim() : null;
+    final label = city != null && city.isNotEmpty
+        ? city
+        : home
+            ? context.l10n.settingsLocationHomeTitle
+            : context.l10n.settingsLocationCurrentTitle;
+    return Material(
+      color: AppColors.secondarySoft,
+      borderRadius: BorderRadius.circular(AppRadii.large),
+      child: ListTile(
+        onTap: onTap,
+        leading: ExcludeSemantics(child: Icon(Icons.location_on_outlined, color: AppColors.primary)),
+        title: Text(label, style: AppTextStyles.title),
+        subtitle: Text(radius, style: AppTextStyles.bodySmall),
+        trailing: const Icon(Icons.chevron_right_rounded),
+      ),
+    );
+  }
 }
 
 class _RadiusSelector extends StatelessWidget {
@@ -720,12 +818,14 @@ class _QuickCategoryBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      key: const ValueKey('nearby-quick-categories'),
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: RadarChip(
+              compact: true,
               label: context.l10n.localEventsAll,
               selected: selected.isEmpty && !exoticOnly,
               onTap: onClear,
@@ -733,8 +833,9 @@ class _QuickCategoryBar extends StatelessWidget {
           ),
           ...categories.map(
             (category) => Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: RadarChip(
+              compact: true,
                 label: category.label,
                 icon: category.icon,
                 iconColor: category.color,
@@ -744,8 +845,9 @@ class _QuickCategoryBar extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
             child: RadarChip(
+              compact: true,
               label: context.l10n.localEventsExoticChip,
               icon: Icons.cruelty_free_outlined,
               iconColor: RadarCategory.veterinary.color,
@@ -835,7 +937,7 @@ class _MapPreview extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadii.xl),
       child: AspectRatio(
-        aspectRatio: 16 / 10,
+        aspectRatio: 1.9,
         child: Stack(
           children: [
             RadarMap(center: center, radiusKm: radiusKm, items: items),
@@ -983,8 +1085,10 @@ class _EntryList extends StatelessWidget {
     required this.emptyLabel,
     required this.onToggleExpanded,
     required this.rowBuilder,
+    this.entryGap = AppSpacing.sm,
   });
 
+  final double entryGap;
   final List<_RadarEntry> entries;
   final bool expanded;
   final int collapsedRows;
@@ -1003,7 +1107,7 @@ class _EntryList extends StatelessWidget {
       children: [
         ...visible.map(
           (entry) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: EdgeInsets.only(bottom: entryGap),
             child: rowBuilder(entry),
           ),
         ),

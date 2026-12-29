@@ -91,6 +91,22 @@ void main() {
         isFalse);
   });
 
+  testWidgets('title search and clear preserve the chosen radius', (tester) async {
+    await _pumpPage(tester, reference: _me);
+    await tester.tap(find.widgetWithText(ChoiceChip, '10 km'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('marketplace-search')), 'GIOCO 8');
+    await tester.pumpAndSettle();
+    expect(find.text('Gioco a 8 km'), findsOneWidget);
+    expect(find.text('Pallina vicina'), findsNothing);
+    expect(find.text('Gioco a 40 km'), findsNothing);
+    await tester.tap(find.byTooltip('Azzera la ricerca'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pallina vicina'), findsOneWidget);
+    expect(find.text('Gioco a 40 km'), findsNothing);
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '10 km')).selected, isTrue);
+  });
+
   testWidgets('the distance filter narrows and widens the list', (tester) async {
     await _pumpPage(tester, reference: _me);
 
@@ -256,6 +272,7 @@ void main() {
 
     expect(find.text('Pallina vicina'), findsNothing);
     expect(find.text('Gioco lontano'), findsNothing);
+    expect(find.byKey(const ValueKey('marketplace-search')), findsNothing);
     expect(find.textContaining('Imposta la tua posizione'), findsOneWidget);
     // Nothing to measure from: the distances are not there, rather than pale.
     expect(find.widgetWithText(ChoiceChip, '10 km'), findsNothing);
@@ -302,6 +319,42 @@ void main() {
     await _pumpPage(tester, reference: _me);
     expect(find.byType(FloatingActionButton), findsOneWidget);
     expect(find.byKey(const ValueKey('marketplace-new-listing-inline')), findsNothing);
+  });
+
+  testWidgets('standard mobile create action spans the content and price precedes metadata', (tester) async {
+    tester.view.physicalSize = const Size(390, 824);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: MarketplacePage(
+        repository: MarketplaceRepository.inMemory(_listings()),
+        referenceLoader: () async => _me,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final create = find.byKey(const ValueKey('marketplace-create-floating'));
+    expect(tester.getRect(create).left, closeTo(20, 1));
+    expect(tester.getSize(create).width, closeTo(350, 1));
+    expect(create.hitTestable(), findsOneWidget);
+    final list = find.byType(ListView);
+    final scrollable = find.descendant(of: list, matching: find.byType(Scrollable)).first;
+    expect(tester.getRect(list).bottom, lessThanOrEqualTo(tester.getRect(create).top));
+    final lastCard = find.byKey(const ValueKey('marketplace-card-Gioco a 40 km'));
+    await tester.scrollUntilVisible(lastCard, 120, scrollable: scrollable);
+    await tester.ensureVisible(lastCard);
+    await tester.pumpAndSettle();
+    expect(lastCard.hitTestable(), findsOneWidget);
+    expect(tester.getRect(lastCard).bottom, lessThanOrEqualTo(tester.getRect(create).top));
+    final price = find.byKey(const ValueKey('marketplace-card-price-Pallina vicina'));
+    final meta = find.byKey(const ValueKey('marketplace-card-meta-Pallina vicina'));
+    await tester.ensureVisible(price);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(price).bottom, lessThanOrEqualTo(tester.getRect(meta).top + 1));
+    expect(tester.widget<Text>(meta).data, contains('Buono'));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('with a position there is no set-location button', (tester) async {

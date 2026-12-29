@@ -13,7 +13,6 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../../shared/widgets/pill_row.dart';
-import '../../../home/presentation/widgets/home_dashboard_primitives.dart';
 import '../../../location/data/location_preference_store.dart';
 import '../../../location/domain/coordinates.dart';
 import '../../../location/presentation/reference_location.dart';
@@ -31,12 +30,17 @@ import '../widgets/limited_marketplace_notice.dart';
 import '../widgets/marketplace_messages_button.dart';
 import 'marketplace_info_page.dart';
 import '../widgets/listing_photo.dart';
+import '../widgets/listing_category_artwork.dart';
 import 'create_listing_page.dart';
 import 'listing_detail_page.dart';
 import 'marketplace_map_page.dart';
+import 'marketplace_conversations_page.dart';
+import '../widgets/marketplace_section_tabs.dart';
 import 'my_listings_page.dart';
 import '../../../../shared/widgets/page_header.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_field.dart';
 
 /// The user's position for distances: the Località preference (its mode
 /// decides between current position and residence), or null when neither
@@ -72,6 +76,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
   // then; there is no "everywhere". Always km, whatever unit is shown.
   late ListingFilter _filter = ListingFilter(maxDistanceKm: ListingRadiusStore.instance.radiusKm);
   late Future<_MarketplaceViewData> _dataFuture;
+  final _queryController = TextEditingController();
 
   // Set when the moderation team kept this owner out of the Mercatino: the page
   // says so and offers no new ad. Asked once; a failure leaves the page as it is.
@@ -108,6 +113,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
 
   @override
   void dispose() {
+    _queryController.dispose();
     LocationPreferenceStore.instance.removeListener(_onLocationChanged);
     super.dispose();
   }
@@ -160,20 +166,16 @@ class _MarketplacePageState extends State<MarketplacePage> {
     if (km != null) _selectRadius(km);
   }
 
-  Future<void> _openCreateListing() async {
+  Future<bool> _openCreateListing() async {
     // Publishing needs the accepted rules (browsing does not).
-    if (!await ensureMarketplaceRulesAccepted(context) || !mounted) return;
+    if (!BillingDemoStore.instance.hasAccess || _restriction != null) return false;
+    if (!await ensureMarketplaceRulesAccepted(context) || !mounted) return false;
+    if (!BillingDemoStore.instance.hasAccess || _restriction != null) return false;
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(builder: (_) => CreateListingPage(repository: _repository)),
     );
-    if (created == true) await _reload();
-  }
-
-  Future<void> _openMyListings() async {
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => MyListingsPage(repository: _repository)),
-    );
-    if (changed == true) await _reload();
+    if (created == true && mounted) await _reload();
+    return created == true;
   }
 
   Future<void> _openListing(ListingMatch match) async {
@@ -190,19 +192,60 @@ class _MarketplacePageState extends State<MarketplacePage> {
     if (changed == true) await _reload();
   }
 
-  Future<void> _openMap(_MarketplaceViewData data) async {
-    final reference = data.referenceLocation;
-    final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => MarketplaceMapPage(
-          matches: applyListingFilter(data.listings, _filter, reference: reference),
-          reference: reference,
-          radiusKm: reference == null ? null : _filter.maxDistanceKm,
-          repository: _repository,
-        ),
-      ),
-    );
-    if (changed == true) await _reload();
+  Future<void> _openSection(MarketplaceSection section) async {
+    final navigator = Navigator.of(context);
+    while (mounted && navigator.mounted && section != MarketplaceSection.listings) {
+      final current = section;
+      var next = MarketplaceSection.listings;
+      void select(MarketplaceSection value) => next = value;
+      bool? changed;
+      final showMap = BillingDemoStore.instance.hasAccess;
+      switch (current) {
+        case MarketplaceSection.listings:
+          return;
+        case MarketplaceSection.map:
+          if (!showMap) return;
+          final _MarketplaceViewData data;
+          try {
+            data = await _dataFuture;
+          } catch (_) {
+            return; // the existing list displays the load error and retry
+          }
+          if (!mounted || !navigator.mounted) return;
+          final reference = data.referenceLocation;
+          changed = await navigator.push<bool>(MaterialPageRoute<bool>(
+            builder: (_) => MarketplaceMapPage(
+              matches: applyListingFilter(data.listings, _filter, reference: reference),
+              reference: reference,
+              radiusKm: reference == null ? null : _filter.maxDistanceKm,
+              repository: _repository,
+              onSectionSelected: select,
+            ),
+          ));
+        case MarketplaceSection.mine:
+          changed = await navigator.push<bool>(MaterialPageRoute<bool>(
+            builder: (_) => MyListingsPage(
+              repository: _repository, onSectionSelected: select, showMap: showMap,
+              onCreate: showMap && _restriction == null ? _openCreateListing : null,
+            ),
+          ));
+        case MarketplaceSection.inbox:
+          await navigator.push<void>(MaterialPageRoute<void>(
+            builder: (_) => MarketplaceConversationsPage(
+              repository: widget.messagesRepository, onSectionSelected: select, showMap: showMap,
+            ),
+          ));
+      }
+      if (!mounted) return;
+      if (changed == true) {
+        try {
+          await _reload();
+        } catch (_) {
+          return; // list retains the normal retry path
+        }
+      }
+      section = next;
+    }
   }
 
   @override
@@ -212,22 +255,40 @@ class _MarketplacePageState extends State<MarketplacePage> {
     // need the details it withholds.
     final limited = !BillingDemoStore.instance.hasAccess;
     final canCreate = !limited && _restriction == null;
+    final viewport = MediaQuery.sizeOf(context);
+    final fullWidthCreate = viewport.width >= 360 && viewport.width <= 500 &&
+        viewport.height >= 650 && MediaQuery.textScalerOf(context).scale(14) <= 18 &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
+    final showCreate = canCreate && _hasReference != false;
+    final dockCreate = showCreate && fullWidthCreate;
+    Widget createAction() => FloatingActionButton.extended(
+      key: const ValueKey('marketplace-create-floating'),
+      onPressed: _openCreateListing,
+      icon: const Icon(Icons.add),
+      label: Text(context.l10n.marketplaceNewListing),
+    );
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: PageHeader(
-        title: context.l10n.marketplacePageTitle,
+        title: context.l10n.canvasMarket,
         actions: [
-          const MarketplaceInfoButton(),
-          MarketplaceMessagesButton(repository: widget.messagesRepository),
+          const MarketplaceInfoButton(returnToListings: true),
+          MarketplaceMessagesButton(repository: widget.messagesRepository,
+            onOpen: () => _openSection(MarketplaceSection.inbox)),
         ],
       ),
-      floatingActionButton: !canCreate || _hasReference == false
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: _openCreateListing,
-              icon: const Icon(Icons.add),
-              label: Text(context.l10n.marketplaceNewListing),
-            ),
+      // Keep the standard full-width action outside the scroll viewport:
+      // listing cards and their metadata must not sit underneath it.
+      bottomNavigationBar: dockCreate
+          ? SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(
+                AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.md,
+              ),
+              child: createAction(),
+            )
+          : null,
+      floatingActionButton: showCreate && !dockCreate ? createAction() : null,
       body: SafeArea(
         child: FutureBuilder<_MarketplaceViewData>(
           future: _dataFuture,
@@ -255,16 +316,31 @@ class _MarketplacePageState extends State<MarketplacePage> {
               reference: data.referenceLocation,
             );
 
-            return RefreshIndicator(
+            final pinTabs = MediaQuery.viewInsetsOf(context).bottom == 0;
+            // Keep the genuine legal copy and all three filter controls.
+            // In the normal two-column viewport, tighten only their gaps
+            // and card insets; touch targets, text and compact fallback stay.
+            final compactGrid = fullWidthCreate && viewport.width >= 360 &&
+                MediaQuery.textScalerOf(context).scale(14) <= 16;
+            final filterGap = compactGrid ? AppSpacing.xs : AppSpacing.sm;
+            final tabs = MarketplaceSectionTabs(selected: MarketplaceSection.listings,
+              onSelected: _openSection, showMap: !limited);
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (pinTabs) Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+                child: tabs,
+              ),
+              Expanded(child: RefreshIndicator(
               onRefresh: _reload,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.page,
                   0,
                   AppSpacing.page,
-                  AppSpacing.xxxxl + AppSpacing.xl,
+                  dockCreate ? AppSpacing.md : AppSpacing.xxxxl + AppSpacing.xl,
                 ),
                 children: [
+                  if (!pinTabs) ...[tabs, const SizedBox(height: AppSpacing.sm)],
                   Text(
                     context.l10n.marketplaceIntro,
                     style: AppTextStyles.bodySmall,
@@ -275,15 +351,6 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     key: const ValueKey('marketplace-rules'),
                     style: AppTextStyles.caption,
                   ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      key: const ValueKey('marketplace-my-listings'),
-                      onPressed: _openMyListings,
-                      icon: const Icon(Icons.inventory_2_outlined),
-                      label: Text(context.l10n.marketplaceMyListings),
-                    ),
-                  ),
                   const SizedBox(height: AppSpacing.sm),
                   if (_restriction case final restriction?) ...[
                     _RestrictionNotice(text: restriction.message(context.l10n)),
@@ -293,28 +360,41 @@ class _MarketplacePageState extends State<MarketplacePage> {
                     const LimitedMarketplaceNotice(),
                     const SizedBox(height: AppSpacing.lg),
                   ] else ...[
-                    // Not in the app bar: with the info and messages icons it
-                    // left the title only "Merca...".
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: TextButton.icon(
-                        onPressed: () => _openMap(data),
-                        icon: const Icon(Icons.map_outlined),
-                        label: Text(context.l10n.marketplaceMapAction),
+                    if (data.referenceLocation != null) ...[
+                      AppField(
+                        label: context.l10n.marketplaceSearchNearby,
+                        child: TextField(
+                        key: const ValueKey('marketplace-search'),
+                        controller: _queryController,
+                        textInputAction: TextInputAction.search,
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _filter.query.isEmpty ? null : IconButton(
+                            tooltip: context.l10n.marketplaceSearchClear,
+                            icon: const Icon(Icons.clear_rounded),
+                            onPressed: () {
+                              _queryController.clear();
+                              setState(() => _filter = _filter.withQuery(''));
+                            },
+                          ),
+                        ),
+                        onChanged: (query) => setState(() => _filter = _filter.withQuery(query)),
+                        ),
                       ),
-                    ),
+                      SizedBox(height: filterGap),
+                    ],
                     _CategoryFilterRow(
                       selected: _filter.category,
                       onSelected: (category) =>
                           setState(() => _filter = _filter.withCategory(category)),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: filterGap),
                     _SpeciesFilterRow(
                       selected: _filter.species,
                       onSelected: (species) =>
                           setState(() => _filter = _filter.withSpecies(species)),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: filterGap),
                   ],
                   // Without a position there is nothing to measure from.
                   if (data.referenceLocation != null)
@@ -323,7 +403,7 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       onSelected: _selectRadius,
                       onOther: _askOtherRadius,
                     ),
-                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(height: compactGrid ? AppSpacing.sm : AppSpacing.lg),
                   if (data.referenceLocation == null) ...[
                     EmptyState(
                       padding: EdgeInsets.zero,
@@ -353,15 +433,33 @@ class _MarketplacePageState extends State<MarketplacePage> {
                       text: context.l10n.marketplaceEmptyFiltered,
                     )
                   else
-                    ...matches.map(
-                      (match) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: _ListingRow(match: match, onTap: () => _openListing(match)),
-                      ),
-                    ),
+                    LayoutBuilder(builder: (context, constraints) {
+                      final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                      final columns = constraints.maxWidth >= 320 && scale <= 1.35 ? 2 : 1;
+                      final compactCards = compactGrid && columns == 2;
+                      final gap = compactCards ? AppSpacing.sm : AppSpacing.md;
+                      final width = (constraints.maxWidth - (columns - 1) * gap) / columns;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (var index = 0; index < matches.length; index++)
+                            SizedBox(
+                              width: width,
+                              child: _ListingRow(
+                                match: matches[index],
+                                onTap: () => _openListing(matches[index]),
+                                mint: index.isOdd,
+                                compact: compactCards,
+                              ),
+                            ),
+                        ],
+                      );
+                    }),
                 ],
               ),
-            );
+            )),
+            ]);
           },
         ),
       ),
@@ -377,41 +475,70 @@ class _MarketplaceViewData {
 }
 
 class _ListingRow extends StatelessWidget {
-  const _ListingRow({required this.match, required this.onTap});
+  const _ListingRow({
+    required this.match, required this.onTap, required this.mint, required this.compact,
+  });
 
   final ListingMatch match;
   final VoidCallback onTap;
+  final bool mint;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final listing = match.listing;
-    final details = [
-      if (!listing.isLimited) listingConditionLabel(listing.condition),
+    final priceAndDistance = [
       listingPriceLabel(listing.priceCents, country: listing.country),
       listingDistanceLabel(match.distanceMeters),
+    ].join(' · ');
+    final details = [
+      if (!listing.isLimited) listingConditionLabel(listing.condition),
       if (listingPlaceLabel(listing) case final place?) place,
     ];
-    return DashboardListRow(
-      title: listing.title,
-      subtitle: details.join(' · '),
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadii.medium),
-        child: SizedBox(
-          width: 52,
-          height: 52,
-          child: listing.photoUrls.isNotEmpty
-              ? ListingPhoto(url: listing.photoUrls.first)
-              : ColoredBox(
-                  color: AppColors.warning.withValues(alpha: 0.14),
-                  child: Icon(
-                    listing.isLimited ? Icons.sell_outlined : listingCategoryIcon(listing.category),
-                    color: AppColors.warning,
-                  ),
-                ),
-        ),
-      ),
-      trailing: Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
+    final artExtent = compact
+        ? (listing.photoUrls.isNotEmpty ? 44.0 : 38.0)
+        : (listing.photoUrls.isNotEmpty ? 52.0 : 44.0);
+    return AppCard(
+      key: ValueKey('marketplace-card-${listing.id}'),
+      canvasStyle: mint ? CanvasCardStyle.mint : CanvasCardStyle.standard,
+      padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
       onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.medium),
+                child: SizedBox(
+                  width: artExtent,
+                  height: artExtent,
+                  child: listing.photoUrls.isNotEmpty
+                      ? ListingPhoto(url: listing.photoUrls.first)
+                      : ListingCategoryArtwork(listing: listing, size: artExtent),
+                ),
+              ),
+              const Spacer(),
+              Icon(Icons.arrow_outward_rounded, color: AppColors.primary, size: 18),
+            ],
+          ),
+          SizedBox(height: compact ? AppSpacing.xs : AppSpacing.sm),
+          Text(listing.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            priceAndDistance,
+            key: ValueKey('marketplace-card-price-${listing.id}'),
+            style: AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (details.isNotEmpty)
+            Text(
+              details.join(' · '),
+              key: ValueKey('marketplace-card-meta-${listing.id}'),
+              style: AppTextStyles.caption,
+            ),
+        ],
+      ),
     );
   }
 }

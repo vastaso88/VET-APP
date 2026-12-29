@@ -9,6 +9,7 @@ import '../../../../l10n/l10n.dart';
 import '../../application/memorial_service.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_models.dart';
+import '../../domain/pet_format.dart';
 import '../memorial_restore_message.dart';
 import '../widgets/pet_avatar.dart';
 import '../widgets/pets_scaffold.dart';
@@ -84,12 +85,17 @@ class _MemorialChoosePageState extends State<MemorialChoosePage> {
           }
           return ListView(
             children: [
-              Text(context.l10n.memorialChoosePrompt, style: AppTextStyles.title),
+              Text(context.l10n.memorialChoosePrompt, style: AppTextStyles.body),
               const SizedBox(height: AppSpacing.md),
               for (final pet in pets) ...[
                 _PetRow(pet: pet, onTap: () => _choose(pet)),
                 const SizedBox(height: AppSpacing.sm),
               ],
+              const SizedBox(height: AppSpacing.md),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(context.l10n.commonCancel),
+              ),
             ],
           );
         },
@@ -109,12 +115,23 @@ class _PetRow extends StatelessWidget {
     return AppCard(
       key: ValueKey('memorial-choose-${pet.id}'),
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      canvasStyle: CanvasCardStyle.row,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(
             children: [
-              PetRingAvatar(pet: pet, size: 44),
+              PetRingAvatar(pet: pet, size: 44, showRing: false),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(pet.name, style: AppTextStyles.body)),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(pet.name, style: AppTextStyles.body.copyWith(
+                    color: AppColors.text, fontWeight: FontWeight.w700)),
+                  Text([
+                    pet.speciesDisplayLabel,
+                    if (petAgeLabel(pet.birthDateLabel) case final age?) age,
+                  ].join(' · '), style: AppTextStyles.caption),
+                ],
+              )),
               Icon(Icons.chevron_right_rounded, color: AppColors.mutedText),
             ],
           ),

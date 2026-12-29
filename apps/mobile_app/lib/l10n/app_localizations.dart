@@ -2630,6 +2630,36 @@ abstract class AppLocalizations {
   /// **'Invio segnalazione...'**
   String get marketplaceReporting;
 
+  /// No description provided for @marketplaceSectionListings.
+  ///
+  /// In it, this message translates to:
+  /// **'Annunci'**
+  String get marketplaceSectionListings;
+
+  /// No description provided for @marketplaceSectionMine.
+  ///
+  /// In it, this message translates to:
+  /// **'I miei'**
+  String get marketplaceSectionMine;
+
+  /// No description provided for @marketplaceSectionChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Chat'**
+  String get marketplaceSectionChat;
+
+  /// No description provided for @marketplaceMapHeading.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa annunci'**
+  String get marketplaceMapHeading;
+
+  /// No description provided for @marketplaceSectionRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Recenti'**
+  String get marketplaceSectionRecent;
+
   /// No description provided for @marketplaceMapTitle.
   ///
   /// In it, this message translates to:
@@ -4315,6 +4345,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Preferite ⭐'**
   String get petsDetailWalksFavorites;
+
+  /// No description provided for @petsDetailWalksFavoritesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Preferite'**
+  String get petsDetailWalksFavoritesTitle;
 
   /// No description provided for @petsDetailWalksRecent.
   ///
@@ -6098,6 +6134,42 @@ abstract class AppLocalizations {
   /// **'Segnalato dagli utenti Quokka'**
   String get placesSourceUsersAttribution;
 
+  /// No description provided for @placesShowByDistance.
+  ///
+  /// In it, this message translates to:
+  /// **'Elenco per distanza'**
+  String get placesShowByDistance;
+
+  /// No description provided for @placesShowByCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Raggruppa per categoria'**
+  String get placesShowByCategory;
+
+  /// No description provided for @placesNearbyListTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Luoghi'**
+  String get placesNearbyListTitle;
+
+  /// No description provided for @placesMapShortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mappa'**
+  String get placesMapShortTitle;
+
+  /// No description provided for @placesShowListOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra solo elenco'**
+  String get placesShowListOnly;
+
+  /// No description provided for @placesShowMapAndList.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra mappa ed elenco'**
+  String get placesShowMapAndList;
+
   /// No description provided for @placesMapTitle.
   ///
   /// In it, this message translates to:
@@ -7418,6 +7490,12 @@ abstract class AppLocalizations {
   /// **'Oggi'**
   String get remindersTodayCapitalized;
 
+  /// No description provided for @remindersPreviousDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni precedenti'**
+  String get remindersPreviousDays;
+
   /// No description provided for @remindersEditTitle.
   ///
   /// In it, this message translates to:
@@ -7843,6 +7921,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Molto grande'**
   String get settingsTextSizeExtraLarge;
+
+  /// No description provided for @settingsLocationSearchCity.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca città'**
+  String get settingsLocationSearchCity;
+
+  /// No description provided for @settingsLocationChooseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli località'**
+  String get settingsLocationChooseTitle;
 
   /// No description provided for @settingsLocationPickerTitle.
   ///
@@ -8816,6 +8906,30 @@ abstract class AppLocalizations {
   /// **'Evviva!'**
   String get walksBadgeEarnedAction;
 
+  /// No description provided for @walksAchievementsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Traguardi'**
+  String get walksAchievementsTitle;
+
+  /// No description provided for @walksAchievementLocked.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ancora sbloccato'**
+  String get walksAchievementLocked;
+
+  /// No description provided for @walksAchievementOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri'**
+  String get walksAchievementOpen;
+
+  /// No description provided for @canvasUsePortrait.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa questo ritratto'**
+  String get canvasUsePortrait;
+
   /// No description provided for @walksBadgeGalleryTitle.
   ///
   /// In it, this message translates to:
@@ -8983,6 +9097,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ricevi un file con tutti i dati del tuo account: profilo, animali, cartella clinica, chat, promemoria, passeggiate, consensi e annunci. Include i link ai tuoi file (foto, allegati), validi 15 minuti.'**
   String get accountExportIntro;
+
+  /// No description provided for @accountExportOverview.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricevi una copia dei dati del tuo account.'**
+  String get accountExportOverview;
+
+  /// No description provided for @accountExportFileLinks.
+  ///
+  /// In it, this message translates to:
+  /// **'I link a foto e allegati sono validi 15 minuti.'**
+  String get accountExportFileLinks;
 
   /// No description provided for @accountExportSensitive.
   ///
@@ -13525,6 +13651,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il profilo non è stato creato: il tuo piano consente {limit} animali e sono già tutti presenti. Puoi liberare un posto (Ricordi o eliminazione di un animale) oppure passare al piano {plan} da Impostazioni → Abbonamento e pagamenti.'**
   String petsCreateRefusedLimitUpgrade(int limit, String plan);
+
+  /// No description provided for @homeFamilyChooserTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra in Home'**
+  String get homeFamilyChooserTitle;
+
+  /// No description provided for @walksFavoritesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna passeggiata preferita.'**
+  String get walksFavoritesEmpty;
 }
 
 class _AppLocalizationsDelegate

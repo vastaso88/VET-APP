@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -46,11 +45,15 @@ Future<MeasurementDraft?> showMeasurementSheet(
 }) {
   return showModalBottomSheet<MeasurementDraft>(
     context: context,
+    // A measurement is a modal data-entry task. Cover the tab shell so
+    // navigation cannot be activated underneath the unfinished form.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: AppColors.surface,
+    showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.large)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) =>
         MeasurementSheet(pet: pet, system: system, initial: initial, now: now),
@@ -209,7 +212,7 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.lg),
         child: Form(
           key: _formKey,
           child: Column(
@@ -219,33 +222,25 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      widget.initial == null
-                          ? l10n.monitoringSheetTitleNew
-                          : l10n.monitoringSheetTitleEdit,
-                      style: AppTextStyles.title,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        widget.initial == null
+                            ? l10n.monitoringSheetTitleNew
+                            : l10n.monitoringSheetTitleEdit,
+                        style: AppTextStyles.title,
+                      ),
                     ),
                   ),
-                  TextButton(
+                  IconButton(
+                    key: const ValueKey('measurement-close'),
+                    tooltip: l10n.commonClose,
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.commonClose),
+                    icon: const Icon(Icons.close_rounded),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
-              AppField(
-                label: l10n.monitoringFieldDate,
-                child: TypedDateField(
-                  controller: _dateController,
-                  validator: _validateDate,
-                  onPick: _pickDate,
-                  pickIcon: Icon(Icons.calendar_today_outlined,
-                      size: 18, color: AppColors.primary),
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
-                  decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               AppField(
                 key: const ValueKey('measurement-weight'),
                 label: switch (weightEntryUnit(widget.system, small: _small)) {
@@ -269,15 +264,30 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
                     }),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.sm),
+              AppField(
+                key: const ValueKey('measurement-date'),
+                label: l10n.monitoringFieldDate,
+                child: TypedDateField(
+                  controller: _dateController,
+                  validator: _validateDate,
+                  onPick: _pickDate,
+                  pickIcon: Icon(Icons.calendar_today_outlined,
+                      size: 18, color: AppColors.primary),
+                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.text),
+                  decoration: InputDecoration(hintText: l10n.remindersDatePlaceholder),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               if (_guide != null) ...[
                 BodyConditionPicker(
                   kind: _guide!,
+                  compact: true,
                   petName: widget.pet.name,
                   value: _bodyCondition,
                   onChanged: (value) => setState(() => _bodyCondition = value),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.sm),
               ],
               AppField(
                 key: const ValueKey('measurement-note'),
@@ -293,10 +303,11 @@ class _MeasurementSheetState extends State<MeasurementSheet> {
               const SizedBox(height: AppSpacing.sm),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: FilledButton.icon(
                   key: const ValueKey('measurement-save'),
                   onPressed: _save,
-                  child: Text(l10n.commonSave),
+                  icon: const Icon(Icons.check_rounded),
+                  label: Text(l10n.commonSave),
                 ),
               ),
             ],

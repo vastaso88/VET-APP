@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../../pet_news/presentation/pages/pet_news_article_page.dart';
 
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
+import '../../../../design_system/tokens/app_text_styles.dart';
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_user.dart';
@@ -22,6 +24,7 @@ import '../../../pets/domain/pet_value_labels.dart';
 import '../../../pets/presentation/pet_create_refused_message.dart';
 import '../../../pets/presentation/pages/pet_detail_page.dart';
 import '../../../pets/presentation/widgets/pet_picker.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../reminders/data/reminders_repository.dart';
 import '../../../reminders/domain/reminder_calendar.dart';
 import '../../../reminders/presentation/pages/reminders_pages.dart';
@@ -184,6 +187,86 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     _syncHomeWidget();
   }
 
+  Future<void> _showFamilyChooser(List<PetProfile> pets) async {
+    final selectedId = pets.any((pet) => pet.id == _selectedPetId) ? _selectedPetId : null;
+    final choice = await showModalBottomSheet<({String? petId, bool add})>(
+      context: context,
+      useSafeArea: true,
+      useRootNavigator: true,
+      barrierColor: AppColors.familyChooserBarrier,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * .78),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [
+                  Expanded(child: Semantics(header: true, child: Text(
+                    sheetContext.l10n.homeFamilyChooserTitle, style: AppTextStyles.heading,
+                  ))),
+                  IconButton(
+                    tooltip: sheetContext.l10n.commonClose,
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ]),
+                ListTile(
+                  key: const ValueKey('home-family-all'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(backgroundColor: AppColors.secondarySoft,
+                    child: Icon(Icons.pets_outlined, color: AppColors.primary)),
+                  title: Text(sheetContext.l10n.marketplaceFilterAllSpecies,
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.text)),
+                  subtitle: Text(pets.map((pet) => pet.name).join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  selected: selectedId == null,
+                  trailing: selectedId == null ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                  onTap: () => Navigator.of(sheetContext).pop((petId: null, add: false)),
+                ),
+                for (final pet in pets) ...[
+                  Divider(height: 1, color: AppColors.border),
+                  ListTile(
+                    key: ValueKey('home-family-pet-${pet.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: SpeciesFigure(species: pet.species, breed: pet.breed, size: 44, showBackground: false),
+                    title: Text(pet.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,color: AppColors.text)),
+                    subtitle: Text(localizedSpeciesLabel(pet.species)),
+                    selected: selectedId == pet.id,
+                    trailing: selectedId == pet.id ? Icon(Icons.check_rounded,color:AppColors.primary) : null,
+                    onTap: () => Navigator.of(sheetContext).pop((petId: pet.id, add: false)),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  key: const ValueKey('home-family-add'),
+                  style: OutlinedButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text, side: BorderSide.none),
+                  onPressed: () => Navigator.of(sheetContext).pop((petId: null, add: true)),
+                  icon: const Icon(Icons.add),
+                  label: Text(sheetContext.l10n.petsListEmptyOnlyMemoriesAction),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice.add) {
+      await _addPet();
+      return;
+    }
+    final id = choice.petId;
+    if (id == null || PetDemoStore.instance.list().any((pet) => pet.id == id)) {
+      setState(() => _selectedPetId = id);
+    }
+  }
+
   /// The phone's home-screen widget lists the animals too (as the Animali page
   /// does after the same two pages).
   void _syncHomeWidget() =>
@@ -197,9 +280,13 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       final pets = PetDemoStore.instance.list();
       final selected = pets.where((p) => p.id == _selectedPetId).firstOrNull;
       if (pets.isEmpty) return;
-      final pet = selected ??
-          (pets.length == 1 ? pets.single : await showPetPicker(context, pets));
-      if (pet == null || !mounted) return;
+      final picked = selected ??
+          (pets.length == 1 ? pets.single : await showChatPetPicker(context, pets, now: widget.clock()));
+      if (picked == null || !mounted) return;
+      // A stale picker selection cannot start a chat after a profile is moved
+      // or the active account changes while that route is open.
+      final pet = PetDemoStore.instance.list().where((p) => p.id == picked.id).firstOrNull;
+      if (pet == null) return;
       setState(() => _openingChat = true);
       try {
         await ChatDemoStore.instance.ensureHydrated().timeout(_chatsWait);
@@ -225,7 +312,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
       open(item);
       return;
     }
-    launchUrl(Uri.parse(item.sourceUrl), webOnlyWindowName: '_blank');
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PetNewsArticlePage(item:item)));
   }
 
   /// One read of the reminders per change of them, shared by the header line,
@@ -265,7 +352,10 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
         future: _remindersFor(tick),
         builder: (context, snapshot) => ValueListenableBuilder<int>(
           valueListenable: PetDemoStore.changes,
-          builder: (context, _, __) => _page(context, snapshot),
+          builder: (context, _, __) => ListenableBuilder(
+            listenable: LayoutSettingsStore.instance,
+            builder: (context, _) => _page(context, snapshot),
+          ),
         ),
       ),
     );
@@ -277,11 +367,15 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     final ownerName = CurrentUser.firstName(fallback: l10n.sharedGuestName);
     // A short phone gets a little less air, so the calendar is reached sooner.
     final compact = MediaQuery.sizeOf(context).width <= 375;
+    final essential = LayoutSettingsStore.instance.settings.homeSummaryStyle == HomeSummaryStyle.essential;
+    final dense = essential && MediaQuery.textScalerOf(context).scale(14) <= 19;
     final sectionGap = SizedBox(
-        height: compact ? AppSpacing.lg + AppSpacing.xs : AppSpacing.xl);
+        height: dense ? AppSpacing.xs : compact ? AppSpacing.sm : AppSpacing.md);
 
     final now = widget.clock();
     final allPets = PetDemoStore.instance.list();
+    final firstPetHero = _petsChecked && allPets.isEmpty &&
+        !PetDemoStore.instance.lastHydrationFailed && PetDemoStore.instance.memorialPets().isEmpty;
     final selectedPet = allPets.where((pet) => pet.id == _selectedPetId).firstOrNull;
     final loaded = reminders.data;
     final scoped = selectedPet == null ? loaded : loaded?.where((r) => petOfReminder([selectedPet], r) != null).toList();
@@ -307,7 +401,7 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
 
     return SizedBox.expand(
       child: ColoredBox(
-        color: AppColors.background,
+        color: AppColors.surface,
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -322,27 +416,25 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                   name: ownerName,
                   todayLine: todayLine,
                   compact: compact,
-                  trailing: allPets.isEmpty ? null : PopupMenuButton<String>(
+                  showMascot: !firstPetHero,
+                  trailing: allPets.isEmpty ? null : Tooltip(
+                    message: l10n.homeFamilyChooserTitle,
+                    child: InkWell(
                     key: const ValueKey('canvas-home-family-picker'),
-                    tooltip: l10n.remindersChoosePet,
-                    initialValue: selectedPet?.id ?? '',
-                    onSelected: (value) => setState(() => _selectedPetId = value.isEmpty ? null : value),
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: '', child: Text(localizedSpeciesLabel('Tutti'))),
-                      for (final pet in allPets) PopupMenuItem(value: pet.id, child: Text(pet.name)),
-                    ],
+                    borderRadius: BorderRadius.circular(24),
+                    onTap: () => unawaited(_showFamilyChooser(allPets)),
                     child: Container(
                       constraints: const BoxConstraints(maxWidth: 140, minHeight: 48),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.borderStrong)),
+                      decoration: BoxDecoration(color: AppColors.secondarySoft, borderRadius: BorderRadius.circular(24)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.pets_rounded, color: AppColors.primary, size: 20),
+                        if (selectedPet == null) Icon(Icons.pets_rounded, color: AppColors.primary, size: 20) else SpeciesFigure(species: selectedPet.species, breed: selectedPet.breed, size: 30, showBackground: false),
                         const SizedBox(width: 6),
                         Flexible(child: Text(selectedPet?.name ?? localizedSpeciesLabel('Tutti'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                         Icon(Icons.expand_more_rounded, color: AppColors.primary, size: 18),
                       ]),
                     ),
-                  ),
+                  )),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -355,17 +447,39 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                             today: today, failed: failed, now: now, showSchedule: false,
                             onRetry: _retryReminders,
                             onOpenReminders: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
+                              MaterialPageRoute<void>(builder: (_) => RemindersListPage(initialCalendar: true, repository: _remindersRepository, clock: widget.clock))),
                           ),
                           sectionGap,
                         ],
                         if (next != null && nextPet != null) ...[
                           HomeNowCard(reminder: next, pet: nextPet, now: now,
                             doneToday: today!.doneToday, totalToday: today.totalToday,
+                            showPetIdentity: selectedPet==null && allPets.length>1,
+                            familyOverview: selectedPet == null && today.todayOpen
+                                .map((r) => petOfReminder(allPets, r)?.id)
+                                .whereType<String>().toSet().length > 1,
+                            onOpenCalendar:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>RemindersListPage(initialCalendar: true, repository: _remindersRepository, clock: widget.clock))),
+                            beforeReminder: HomeAskQuokkaBand(
+                              subtitle: selectedPet != null
+                                  ? l10n.chatComposerHint(selectedPet.name)
+                                  : allPets.length == 1
+                                      ? l10n.chatComposerHint(allPets.single.name)
+                                      : l10n.remindersChoosePet,
+                              opening: _openingChat,
+                              onTap: () => unawaited(_askQuokka()),
+                            ),
                             onDone: () => unawaited(_markDone(next))),
                           sectionGap,
-                        ],
-                        if (allPets.isNotEmpty) ...[
+                        ] else if (allPets.isNotEmpty) ...[
+                          if (today != null && today.todayOpen.isEmpty) ...[
+                            _HomeDayStateCard(
+                              today: today,
+                              onOpenCalendar: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => RemindersListPage(initialCalendar: true, repository: _remindersRepository, clock: widget.clock)),
+                              ),
+                            ),
+                            sectionGap,
+                          ],
                           HomeAskQuokkaBand(
                             subtitle: selectedPet != null
                                 ? l10n.chatComposerHint(selectedPet.name)
@@ -377,16 +491,25 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
                           ),
                           sectionGap,
                         ],
-                        if (today != null && allPets.isNotEmpty) ...[
+                        // The actual free-day hero already explains an empty
+                        // day. A single reminder shown in Adesso must not
+                        // create a contradictory "no activities" agenda.
+                        if (today != null && allPets.isNotEmpty &&
+                            (today.todayOpen.any((r) => r.id != next?.id) ||
+                              (today.todayOpen.isEmpty &&
+                               (today.completedToday.isNotEmpty || next != null)))) ...[
                           HomeAgendaRows(
                             today: today,
+                            dense: dense,
+                            excludeReminderId: next?.id,
                             onOpenReminder: (reminder) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReminderDetailPage(reminder: reminder))),
                             onOpenAll: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RemindersListPage())),
                           ),
                           sectionGap,
                         ],
-                        if (allPets.isEmpty) ...[_petsPanel(context), sectionGap],
+                        if (allPets.isEmpty) ...[_petsPanel(context, firstPetHero: firstPetHero), sectionGap],
                         HomeNewsSection(
+                          dense: dense,
                           news: _petNewsFuture, onRetry: _retryPetNews,
                           onOpen: _openNews,
                           onMore: () => Navigator.of(context).push(
@@ -405,21 +528,22 @@ class _HomeDashboardPageState extends State<HomeDashboardPage> {
     );
   }
 
-  Widget _petsPanel(BuildContext context) {
+  Widget _petsPanel(BuildContext context, {bool firstPetHero = false}) {
     final store = PetDemoStore.instance;
     return Container(
       key: const ValueKey('home-pets-card'),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: firstPetHero ? EdgeInsets.zero : const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.secondarySoft,
+        color: firstPetHero ? AppColors.surface : AppColors.secondarySoft,
         borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.borderStrong),
       ),
       child: HomePetsSection(
         pets: store.list(),
         loading: !_petsChecked,
         failed: store.lastHydrationFailed,
         onlyMemories: store.memorialPets().isNotEmpty,
+        firstPetHero: firstPetHero,
+        ownerName: CurrentUser.firstName(fallback: ''),
         onOpenPet: (pet) => unawaited(_openPet(pet)),
         onAdd: () => unawaited(_addPet()),
         onRetry: _retryPets,
@@ -502,4 +626,62 @@ List<PetNewsItem> selectHomeNewsSlots({
     result.insert(result.length >= 2 ? 2 : result.length, generic);
   }
   return result;
+}
+
+/// A real calendar state, shown when there is no eligible upcoming reminder.
+/// An unloaded or failed repository must never look like a free day.
+class _HomeDayStateCard extends StatelessWidget {
+  const _HomeDayStateCard({required this.today, required this.onOpenCalendar});
+
+  final HomeToday today;
+  final VoidCallback onOpenCalendar;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final done = today.doneToday > 0;
+    // Keep the decorative ball larger at standard phone sizes, but leave
+    // the real state and calendar action room at narrow/high text scales.
+    final compactArt = MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(14) > 19;
+    return Container(
+      key: ValueKey(done ? 'home-day-completed' : 'home-day-free'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.secondarySoft,
+        borderRadius: BorderRadius.circular(AppRadii.large),
+      ),
+      child: Row(
+        children: [
+          if (done) ...[
+            HomeTodayProgressRing(done: today.doneToday, total: today.totalToday,
+              colour: AppColors.primary),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(done ? t.canvasTasksLeft(0) : t.homeTodayLine(0),
+                  style: AppTextStyles.heading),
+                if (!done)
+                  Text(t.remindersNothingThisDay, style: AppTextStyles.bodySmall),
+                TextButton(
+                  onPressed: onOpenCalendar,
+                  child: Text(t.remindersViewCalendar),
+                ),
+              ],
+            ),
+          ),
+          if (!done) ...[
+            const SizedBox(width: AppSpacing.xs),
+            ExcludeSemantics(child: CanvasArtwork(
+              CanvasArt.ball, key: const ValueKey('home-free-day-art'),
+              size: compactArt ? 48 : 78,
+            )),
+          ],
+        ],
+      ),
+    );
+  }
 }

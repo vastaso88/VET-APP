@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/features/pets/application/memorial_service.dart';
@@ -48,7 +49,11 @@ ReminderEntry _reminder(String id, {String petName = 'Moka', String? petId}) => 
       dueAt: DateTime(2026, 12, 1),
     );
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home, {double? textScale}) => MaterialApp(
+      builder: textScale == null ? null : (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       theme: AppTheme.light(),
       locale: const Locale('it'),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -283,14 +288,38 @@ void main() {
       await tester.pumpWidget(_app(const PetsListPage()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Rex'), findsOneWidget);
+      final rexCard = find.byKey(const ValueKey('canvas-pet-card-new'));
+      expect(find.descendant(of: rexCard, matching: find.text('Rex')), findsOneWidget);
       expect(find.text('Briciola'), findsNothing);
       expect(find.byKey(const ValueKey('memories-row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pets-memories-shortcut-artwork')), findsOneWidget);
       expect(find.text('Gli animali che hanno condiviso la tua strada'), findsOneWidget);
       expect(find.byTooltip('Ricordi'), findsNothing);
-      final rexY = tester.getTopLeft(find.text('Rex')).dy;
+      final rexY = tester.getTopLeft(rexCard).dy;
       final rowY = tester.getTopLeft(find.byKey(const ValueKey('memories-row'))).dy;
       expect(rowY, greaterThan(rexY));
+    });
+
+    testWidgets('the quiet memories subtitle wraps at 320px and 2x, and opens the actual list', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await PetDemoStore.instance.upsert(_pet(id: 'old', name: 'Briciola', memorial: true));
+      await PetDemoStore.instance.upsert(_pet(id: 'new', name: 'Rex'));
+      await tester.pumpWidget(_app(const PetsListPage(), textScale: 2));
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('memories-row'));
+      final scroll = find.descendant(of: find.byType(PetsListPage), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(row, 150, scrollable: scroll, maxScrolls: 20);
+      await tester.pumpAndSettle();
+      final subtitle = find.text('Gli animali che hanno condiviso la tua strada');
+      final paragraph = tester.renderObject<RenderParagraph>(subtitle);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(tester.getRect(subtitle).bottom, lessThanOrEqualTo(tester.getRect(row).bottom));
+      expect(tester.takeException(), isNull);
+      await _tap(tester, row);
+      expect(find.text('Briciola'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('only memories left: no pressure to add a pet', (tester) async {
@@ -300,6 +329,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Nessun animale nella lista'), findsOneWidget);
       expect(find.byKey(const ValueKey('memories-row')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pets-memories-shortcut-artwork')), findsNothing);
     });
 
     testWidgets('no memories, no row', (tester) async {

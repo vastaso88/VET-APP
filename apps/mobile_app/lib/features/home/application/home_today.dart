@@ -14,7 +14,7 @@ class HomeToday {
   const HomeToday._({
     required this.open,
     required this.todayOpen,
-    required this.doneToday,
+    required this.completedToday,
     required this.next,
   });
 
@@ -32,14 +32,14 @@ class HomeToday {
       for (final reminder in open)
         if (reminderActiveOnDay(reminder, today)) reminder,
     ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
-    final doneToday = [
+    final completedToday = [
       for (final reminder in active)
         if (reminder.isDone && reminderActiveOnDay(reminder, today)) reminder,
-    ].length;
+    ]..sort((a, b) => homeMinuteOfDay(a).compareTo(homeMinuteOfDay(b)));
     return HomeToday._(
       open: open,
       todayOpen: todayOpen,
-      doneToday: doneToday,
+      completedToday: completedToday,
       next: _nextFor(
         todayOpen,
         open,
@@ -59,7 +59,8 @@ class HomeToday {
   /// Today's reminders already closed. A repeating reminder that was done moves
   /// on to its next date, so it is no longer counted here: the number is the
   /// best the stored reminders can tell.
-  final int doneToday;
+  final List<ReminderEntry> completedToday;
+  int get doneToday => completedToday.length;
 
   /// What «Adesso» shows; null when there is nothing (the card is not shown).
   final ReminderEntry? next;

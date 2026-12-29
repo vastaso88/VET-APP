@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../design_system/canvas/canvas_artwork.dart';
 import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
@@ -8,6 +9,7 @@ import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../shared/date/calendar_days.dart';
 import '../../../../shared/widgets/pet_loader.dart';
 import '../../../settings/data/unit_settings_store.dart';
+import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../settings/domain/unit_conversion.dart';
 import '../../../territory/domain/territory.dart';
 import '../../data/events_repository.dart';
@@ -16,6 +18,7 @@ import '../../domain/event_filter.dart';
 import '../event_labels.dart';
 import 'submit_event_page.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../../l10n/date_formats.dart';
 import '../../../../l10n/regional_defaults.dart' show appCountryName;
 import '../../../../shared/widgets/min_tap_target.dart';
 import '../../../../shared/widgets/page_header.dart';
@@ -33,7 +36,9 @@ Future<void> _launchExternal(Uri url) async {
 /// paese, gli internazionali e quelli appena oltre confine.
 /// Si apre sulla finestra "prossimi 30 giorni"; date, regione e tipo sono
 /// filtri dell'utente. Toccare una card apre il sito ufficiale dell'evento (se
-/// c'è un link: altrimenti la card non fa nulla). Date e link sono verificati
+/// c'è un link: altrimenti la card non fa nulla). L'azione Dettagli apre
+/// sempre la scheda nativa dell'evento, anche quando il link non è disponibile.
+/// Date e link sono verificati
 /// dal curatore sul sito dell'organizzatore e possono cambiare: l'avviso in
 /// fondo lo dice.
 class EventsPage extends StatefulWidget {
@@ -189,11 +194,12 @@ class _EventsPageState extends State<EventsPage> {
     final today = dayOnly(widget.now());
     if (_followToday(today)) _future = _load();
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: context.l10n.eventsTitle,
         actions: [
           OutlineIconButton(
+            tonal: true,
             tooltip: context.l10n.eventsSuggestAction,
             icon: Icons.add_rounded,
             onPressed: _openSuggest,
@@ -276,26 +282,52 @@ class _EventsPageState extends State<EventsPage> {
                       textAlign: TextAlign.center,
                     ),
                   ] else
-                    for (final event in visible) ...[
-                      _EventCard(event: event, launcher: widget.launcher),
-                      const SizedBox(height: AppSpacing.md),
+                    for (var index = 0; index < visible.length; index++) ...[
+                      if (index == 0 ||
+                          visible[index - 1].startsOn.month != visible[index].startsOn.month ||
+                          visible[index - 1].startsOn.year != visible[index].startsOn.year)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              formatAppDate(visible[index].startsOn, 'MMMM y'),
+                              style: AppTextStyles.title,
+                            ),
+                          ),
+                        ),
+                      _EventCard(event: visible[index], launcher: widget.launcher, featured: index == 0),
+                      SizedBox(height: index == 0 ? AppSpacing.md : AppSpacing.xs),
                     ],
                   const SizedBox(height: AppSpacing.sm),
+                  if (visible.isNotEmpty) ...[
+                    FilledButton.tonalIcon(
+                      key: const ValueKey('events-suggest-inline'),
+                      style: FilledButton.styleFrom(backgroundColor: AppColors.secondarySoft, foregroundColor: AppColors.text),
+                      onPressed: _openSuggest,
+                      icon: const Icon(Icons.add_circle_outline_rounded),
+                      label: Text(context.l10n.eventsSuggestAction),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   // An empty page is one centred block; under a list it stays on the left.
                   Text(
                     context.l10n.eventsDisclaimer,
                     style: AppTextStyles.caption,
                     textAlign: visible.isEmpty ? TextAlign.center : TextAlign.start,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Align(
-                    alignment: visible.isEmpty ? Alignment.center : Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _openSuggest,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                      label: Text(context.l10n.eventsSuggestAction),
+                  if (visible.isEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton.icon(
+                        key: const ValueKey('events-suggest-inline'),
+                        onPressed: _openSuggest,
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                        label: Text(context.l10n.eventsSuggestAction),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             );
@@ -354,12 +386,12 @@ class _FilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Wrap(
       // The pills' own 48 px to touch already keep the rows apart.
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _FilterChip(icon: Icons.event_outlined, label: dateLabel, active: datesActive, onTap: onPickDates),
-        _FilterChip(icon: Icons.place_outlined, label: regionLabel, active: regionActive, onTap: onPickRegion),
-        _FilterChip(icon: Icons.category_outlined, label: typeLabel, active: typeActive, onTap: onPickType),
+        _FilterChip(label: dateLabel, active: datesActive || (!regionActive && !typeActive), onTap: onPickDates),
+        _FilterChip(label: regionLabel, active: regionActive, onTap: onPickRegion),
+        _FilterChip(label: typeLabel, active: typeActive, onTap: onPickType),
         if (onReset != null)
           TextButton(onPressed: onReset, child: Text(context.l10n.eventsReset)),
       ],
@@ -368,9 +400,7 @@ class _FilterBar extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.icon, required this.label, required this.active, required this.onTap});
-
-  final IconData icon;
+  const _FilterChip({required this.label, required this.active, required this.onTap});
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -381,31 +411,27 @@ class _FilterChip extends StatelessWidget {
     return MinTapTarget(
       onTap: onTap,
       child: Material(
-        color: active ? AppColors.primary : AppColors.surface,
+        color: active ? AppColors.primary : AppColors.secondarySoft,
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadii.pill),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              border: Border.all(color: active ? AppColors.primary : AppColors.borderStrong),
+              border: Border.all(color: active ? AppColors.primary : AppColors.secondarySoft),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     label,
-                    style: AppTextStyles.bodySmall
+                    style: AppTextStyles.caption
                         .copyWith(color: foreground, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(width: 2),
-                Icon(Icons.arrow_drop_down_rounded, size: 18, color: foreground),
               ],
             ),
           ),
@@ -416,10 +442,11 @@ class _FilterChip extends StatelessWidget {
 }
 
 class _EventCard extends StatelessWidget {
-  const _EventCard({required this.event, required this.launcher});
+  const _EventCard({required this.event, required this.launcher, required this.featured});
 
   final EventEntry event;
   final EventLinkLauncher launcher;
+  final bool featured;
 
   @override
   Widget build(BuildContext context) {
@@ -433,38 +460,56 @@ class _EventCard extends StatelessWidget {
         appCountryName(event.country) ?? event.country,
     ];
 
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      onTap: url == null ? null : () => launcher(url),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  eventDateRangeLabel(event.startsOn, event.endsOn),
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (cancelled || postponed) _Pill(
-                  label: cancelled
-                      ? context.l10n.eventsStatusCancelled
-                      : context.l10n.eventsStatusPostponed,
-                  danger: true,
-                ),
-            ],
+    void openDetails() => Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => EventDetailPage(event: event, launcher: launcher),
+    ));
+    // Retain every published field and the separate official-link/detail
+    // actions. Compact the normal list; large text keeps the roomy layout.
+    final compact = !featured && MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
+    if (compact) {
+      return AppCard(
+        canvasStyle: CanvasCardStyle.row,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        onTap: url == null ? null : () => launcher(url),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _EventTypeArtwork(event: event),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(event.title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,
+              decoration: cancelled ? TextDecoration.lineThrough : null)),
+            const SizedBox(height: 2),
+            Wrap(spacing: AppSpacing.xs, runSpacing: 2, children: [
+              Text(eventDateRangeLabel(event.startsOn, event.endsOn),
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary)),
+              if (place.isNotEmpty)
+                Text([place, ...around].join(' · '), style: AppTextStyles.bodySmall),
+            ]),
+            if (event.venueName != null)
+              Text(event.venueName!, style: AppTextStyles.bodySmall),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(spacing: AppSpacing.xs, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (cancelled || postponed)
+                _Pill(label: cancelled ? context.l10n.eventsStatusCancelled : context.l10n.eventsStatusPostponed, danger: true),
+              _Pill(label: eventTypeLabel(event.eventType)),
+              _Pill(label: event.level.label, emphasized: true),
+              if (url != null) Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
+            ]),
+            if (event.organizerName != null)
+              Text(context.l10n.eventsOrganizedBy(event.organizerName!), style: AppTextStyles.caption),
+          ])),
+          IconButton(
+            key: ValueKey('event-details-${event.id}'),
+            tooltip: context.l10n.eventsDetails,
+            onPressed: openDetails,
+            icon: const Icon(Icons.chevron_right_rounded),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            event.title,
-            style: AppTextStyles.title.copyWith(
-              decoration: cancelled ? TextDecoration.lineThrough : null,
-            ),
-          ),
+        ]),
+      );
+    }
+    final compactFeatured = featured && MediaQuery.sizeOf(context).width >= 360 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 19;
+    final locationRows = <Widget>[
           if (place.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Row(
@@ -500,7 +545,69 @@ class _EventCard extends StatelessWidget {
               child: Text(event.venueName!, style: AppTextStyles.bodySmall),
             ),
           ],
-          const SizedBox(height: AppSpacing.md),
+    ];
+    return AppCard(
+      canvasStyle: featured ? CanvasCardStyle.mint : CanvasCardStyle.row,
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: featured ? AppSpacing.md : AppSpacing.sm),
+      onTap: url == null ? null : () => launcher(url),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!featured) ...[
+                _EventTypeArtwork(event: event),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: AppTextStyles.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                        decoration: cancelled ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      eventDateRangeLabel(event.startsOn, event.endsOn),
+                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
+                    ),
+                    if (cancelled || postponed) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      _Pill(
+                        label: cancelled ? context.l10n.eventsStatusCancelled : context.l10n.eventsStatusPostponed,
+                        danger: true,
+                      ),
+                    ],
+                    if (compactFeatured) ...locationRows,
+                  ],
+                ),
+              ),
+              if (featured) ...[
+                const SizedBox(width: AppSpacing.sm),
+                if (cancelled || postponed)
+                  ExcludeSemantics(child: Icon(_eventIcon(event.eventType), size: 48, color: AppColors.primary))
+                else
+                  CanvasArtwork(
+                    CanvasArt.calendar,
+                    key: const ValueKey('events-feature-artwork'),
+                    size: compactFeatured ? 72 : 48,
+                  ),
+              ] else IconButton(
+                key: ValueKey('event-details-${event.id}'),
+                tooltip: context.l10n.eventsDetails,
+                onPressed: openDetails,
+                icon: const Icon(Icons.chevron_right_rounded),
+              ),
+            ],
+          ),
+          if (!compactFeatured) ...locationRows,
+          SizedBox(height: featured ? AppSpacing.md : AppSpacing.xs),
           Row(
             children: [
               Expanded(
@@ -515,6 +622,19 @@ class _EventCard extends StatelessWidget {
               ),
               if (url != null)
                 Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.mutedText),
+              if (featured)
+                if (MediaQuery.sizeOf(context).width >= 360 && MediaQuery.textScalerOf(context).scale(14) <= 19)
+                  TextButton(
+                    key: ValueKey('event-details-${event.id}'),
+                    onPressed: openDetails,
+                    child: Text(context.l10n.eventsDetails),
+                  )
+                else IconButton(
+                  key: ValueKey('event-details-${event.id}'),
+                  tooltip: context.l10n.eventsDetails,
+                  onPressed: openDetails,
+                  icon: const Icon(Icons.chevron_right_rounded),
+                ),
             ],
           ),
           if (event.organizerName != null) ...[
@@ -529,6 +649,30 @@ class _EventCard extends StatelessWidget {
     );
   }
 }
+
+/// Use published category, never infer an event type from its title.
+class _EventTypeArtwork extends StatelessWidget {
+  const _EventTypeArtwork({required this.event});
+  final EventEntry event;
+  @override
+  Widget build(BuildContext context) {
+    final key = ValueKey('event-type-art-${event.id}');
+    return ExcludeSemantics(child: switch (event.eventType) {
+      'group_walk' => CanvasArtwork(CanvasArt.walk, key: key, size: 36),
+      'cat_show' => SpeciesFigure(key: key, species: 'Gatto', size: 36, showBackground: false),
+      'dog_show' => SpeciesFigure(key: key, species: 'Cane', size: 36, showBackground: false),
+      _ => Icon(_eventIcon(event.eventType), key: key, size: 30, color: AppColors.primary),
+    });
+  }
+}
+
+IconData _eventIcon(String type) => switch (type) {
+  'group_walk' => Icons.directions_walk_rounded,
+  'cat_show' || 'dog_show' || 'breed_gathering' => Icons.pets_rounded,
+  'adoption_day' || 'shelter_open_day' || 'charity_event' => Icons.favorite_outline_rounded,
+  'dog_sport' || 'work_trial' => Icons.sports_rounded,
+  _ => Icons.event_available_rounded,
+};
 
 class _Pill extends StatelessWidget {
   const _Pill({required this.label, this.emphasized = false, this.danger = false});
@@ -560,4 +704,127 @@ class _Pill extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Native read-only detail for the exact published catalogue entry. No
+/// inferred opening hours, address, price, or official link are manufactured.
+class EventDetailPage extends StatelessWidget {
+  const EventDetailPage({super.key, required this.event, this.launcher = _launchExternal});
+
+  final EventEntry event;
+  final EventLinkLauncher launcher;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = event.launchableUrl;
+    final country = appCountryName(event.country) ?? event.country;
+    final location = [
+      if (event.placeLabel.isNotEmpty) event.placeLabel,
+      if (event.region != null && event.region!.trim().isNotEmpty &&
+          event.region != event.placeLabel) event.region!,
+      country,
+      if (event.venueName != null && event.venueName!.trim().isNotEmpty) event.venueName!,
+    ];
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: PageHeader(title: context.l10n.eventsDetailTitle),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          children: [
+            const Center(child: ExcludeSemantics(child: CanvasArtwork(CanvasArt.calendar, size: 116))),
+            const SizedBox(height: AppSpacing.md),
+            Semantics(
+              header: true,
+              child: Text(event.title, style: AppTextStyles.display, textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  _Pill(label: eventTypeLabel(event.eventType)),
+                  _Pill(label: event.level.label, emphasized: true),
+                  if (event.status != EventStatus.published)
+                    _Pill(
+                      label: event.status == EventStatus.cancelled
+                          ? context.l10n.eventsStatusCancelled
+                          : context.l10n.eventsStatusPostponed,
+                      danger: true,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _EventDetailRow(
+              icon: Icons.calendar_today_outlined,
+              label: context.l10n.eventsSuggestFieldDates,
+              value: eventDateRangeLabel(event.startsOn, event.endsOn),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _EventDetailRow(icon: Icons.place_outlined, label: context.l10n.settingsSectionLocation, value: location.join(' · ')),
+            if (event.organizerName != null && event.organizerName!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _EventDetailRow(
+                icon: Icons.groups_outlined,
+                value: context.l10n.eventsOrganizedBy(event.organizerName!),
+              ),
+            ],
+            if (event.description != null && event.description!.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(event.description!, style: AppTextStyles.body),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            Text(context.l10n.eventsDisclaimer, style: AppTextStyles.caption),
+            if (url != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              FilledButton.icon(
+                key: const ValueKey('event-official-source'),
+                onPressed: () => launcher(url),
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: Text(context.l10n.eventsOfficialSource),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EventDetailRow extends StatelessWidget {
+  const _EventDetailRow({required this.icon, required this.value, this.label});
+
+  final IconData icon;
+  final String value;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    canvasStyle: CanvasCardStyle.row,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
+    child: Row(
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(color: AppColors.secondarySoft, shape: BoxShape.circle),
+            child: Icon(icon, color: AppColors.primary),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (label != null) ...[
+            Text(label!, style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.text, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+          ],
+          Text(value, style: label == null ? AppTextStyles.body : AppTextStyles.bodySmall),
+        ])),
+      ],
+    ),
+  );
 }

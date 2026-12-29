@@ -5,7 +5,7 @@ class AppSpacing {
   static const lg = 16.0;
 
   /// From the edge of the screen to what a page shows, the same on every page.
-  static const page = lg;
+  static const page = 20.0;
 
   static const xl = 24.0;
   static const xxl = 32.0;

@@ -146,6 +146,8 @@ void main() {
       expect(_event('e', startsOn: today, sourceUrl: 'javascript:alert(1)').launchableUrl, isNull);
       expect(_event('f', startsOn: today, sourceUrl: 'tel:+390000000').launchableUrl, isNull);
       expect(_event('g', startsOn: today, sourceUrl: 'solo testo').launchableUrl, isNull);
+      expect(_event('h', startsOn: today, sourceUrl: 'https://trusted.example@untrusted.example').launchableUrl, isNull);
+      expect(_event('i', startsOn: today, sourceUrl: 'https:///path').launchableUrl, isNull);
     });
 
     test('place label shows city with province, falling back to the region', () {

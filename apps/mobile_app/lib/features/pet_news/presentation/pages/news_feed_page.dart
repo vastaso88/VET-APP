@@ -12,16 +12,21 @@ import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
-import '../../../pets/presentation/widgets/species_figure.dart';
 import '../../../../shared/widgets/min_tap_target.dart';
 import '../../data/pet_news_repository.dart';
 import '../../domain/pet_news_item.dart';
 import '../widgets/pet_news_card.dart';
+import '../pet_news_category_label.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/page_header.dart';
 
+export '../pet_news_category_label.dart' show petNewsCategoryLabel;
+
 class NewsFeedPage extends StatefulWidget {
-  const NewsFeedPage({super.key});
+  const NewsFeedPage({super.key, this.repository, this.random});
+
+  final PetNewsRepository? repository;
+  final Random? random;
 
   @override
   State<NewsFeedPage> createState() => _NewsFeedPageState();
@@ -31,8 +36,8 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   static const _categories = allPetNewsCategories;
   static const _cardsPerRefresh = 6;
 
-  final _repository = BackendPetNewsRepository();
-  final _random = Random();
+  late final _repository = widget.repository ?? BackendPetNewsRepository();
+  late final _random = widget.random ?? Random();
 
   bool _loading = true;
   bool _refreshing = false;
@@ -135,7 +140,7 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.surface,
       appBar: PageHeader(
         title: context.l10n.petNewsTitle,
         showBack: true,
@@ -181,8 +186,23 @@ class _NewsFeedPageState extends State<NewsFeedPage> {
                                 AppSpacing.xxxl,
                               ),
                               itemCount: _shown.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-                              itemBuilder: (_, index) => PetNewsCard(item: _shown[index]),
+                              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+                              itemBuilder: (context, index) {
+                                final card = PetNewsCard(
+                                  item: _shown[index],
+                                  featured: index == 0,
+                                );
+                                if (index != 1) return card;
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: AppSpacing.sm),
+                                    Text(context.l10n.homeNewsMore,
+                                        style: AppTextStyles.title),
+                                    card,
+                                  ],
+                                );
+                              },
                             ),
                     ),
             ),
@@ -211,15 +231,13 @@ class _CategoryBar extends StatelessWidget {
       children: [
         _CategoryChip(
           label: context.l10n.petNewsCategoryAll,
-          isAll: true,
           selected: selected == null,
           onTap: () => onSelect(null),
         ),
-        for (final category in categories) ...[
+        for (final category in ['Gatto', 'Cane', 'Generale', ...categories.where((c) => !['Gatto', 'Cane', 'Generale'].contains(c))].where(categories.contains)) ...[
           const SizedBox(width: AppSpacing.sm),
           _CategoryChip(
             label: petNewsCategoryLabel(context, category),
-            species: category,
             selected: selected == category,
             onTap: () => onSelect(category),
           ),
@@ -229,49 +247,24 @@ class _CategoryBar extends StatelessWidget {
   }
 }
 
-/// Display name of a news category; [category] stays the technical value
-/// (species key used by the repository and the picking logic).
-String petNewsCategoryLabel(BuildContext context, String category) {
-  final l10n = context.l10n;
-  return switch (category) {
-    'Cane' => l10n.petNewsCategoryDog,
-    'Gatto' => l10n.petNewsCategoryCat,
-    'Piccoli mammiferi' => l10n.petNewsCategorySmallMammals,
-    'Uccello' => l10n.petNewsCategoryBird,
-    'Rettili e anfibi' => l10n.petNewsCategoryReptiles,
-    'Pesce' => l10n.petNewsCategoryFish,
-    'Altro' => l10n.petNewsCategoryOther,
-    'Generale' => l10n.petNewsCategoryGeneral,
-    _ => category,
-  };
-}
-
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
     required this.label,
     required this.selected,
     required this.onTap,
-    this.species,
-    this.isAll = false,
   });
 
   final String label;
 
-  /// The technical category (also the species key); null for the "all" chip.
-  final String? species;
-  final bool isAll;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final isGenerale = species == 'Generale';
-    final isTutti = isAll;
-
     return MinTapTarget(
       onTap: onTap,
-      child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
+      child: Semantics(selected: selected, button: true, child: Material(
+      color: selected ? AppColors.primary : AppColors.secondarySoft,
       borderRadius: BorderRadius.circular(AppRadii.pill),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -280,34 +273,17 @@ class _CategoryChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.borderStrong),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isTutti)
-                Icon(Icons.apps_rounded, size: 15, color: selected ? AppColors.onPrimary : AppColors.text)
-              else if (isGenerale)
-                Icon(Icons.campaign_outlined, size: 15, color: selected ? AppColors.onPrimary : AppColors.text)
-              else
-                SpeciesFigure.glyph(
-                  species: species ?? label,
-                  size: 20,
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: AppTextStyles.caption.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.text,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+          child: Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: selected ? AppColors.onPrimary : AppColors.text,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
-    ),
+    )),
     );
   }
 }

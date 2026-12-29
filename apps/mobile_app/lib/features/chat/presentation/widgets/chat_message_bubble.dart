@@ -42,12 +42,11 @@ class ChatMessageBubble extends StatelessWidget {
       fontSize: (AppTextStyles.bodySmall.fontSize ?? 14) * textSize.scale,
     );
     final isUser = message.author == ChatMessageAuthor.user;
-    final backgroundColor = isUser ? AppColors.primarySoft : AppColors.surface;
     final foregroundColor = AppColors.text;
     final showAiDisclosure = !isUser && message.aiGenerated;
 
     final sender = isUser ? context.l10n.chatSenderYou : context.l10n.chatSenderAssistant;
-    final bubble = Row(
+    final bubble = LayoutBuilder(builder: (context, constraints) => Row(
       mainAxisAlignment:
           isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: [
@@ -59,17 +58,25 @@ class ChatMessageBubble extends StatelessWidget {
             child: GestureDetector(
             onLongPress: onLongPress,
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: backgroundColor,
-                borderRadius: isUser
-                    ? const BorderRadius.only(topLeft: Radius.circular(21), topRight: Radius.circular(21), bottomLeft: Radius.circular(21), bottomRight: Radius.circular(4))
-                    : BorderRadius.circular(16),
-                border: isUser ? null : Border.all(color: AppColors.border),
-              ),
+              key: ValueKey('chat-message-${message.id}'),
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth *
+                  (isUser && MediaQuery.textScalerOf(context).scale(14) <= 20 ? .88 : 1)),
+              padding: isUser
+                  ? const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md)
+                  : const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              decoration: isUser ? BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: const BorderRadius.only(topLeft: Radius.circular(21), topRight: Radius.circular(21), bottomLeft: Radius.circular(21), bottomRight: Radius.circular(4)),
+              ) : null,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Identify AI answers before their content, without adding an
+                  // invented time, author or clinical endorsement.
+                  if (showAiDisclosure) ...[
+                    const AiDisclosureBadge(),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
                   if (message.attachmentImageBytes != null) ...[
                     ClipRRect(
                       borderRadius: BorderRadius.circular(AppRadii.medium),
@@ -95,12 +102,6 @@ class ChatMessageBubble extends StatelessWidget {
                             color: foregroundColor,
                           ),
                         ),
-                  // A reply says only that an AI wrote it: no date, no time (owner decision
-                  // of 25 November 2026).
-                  if (showAiDisclosure) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    const AiDisclosureBadge(),
-                  ],
                   if (isUser) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Row(
@@ -128,7 +129,7 @@ class ChatMessageBubble extends StatelessWidget {
           ),
         ),
       ],
-    );
+    ));
 
     if (!message.canReportNotHelpful || (onNotHelpful == null && !message.notHelpful)) return bubble;
     return Column(

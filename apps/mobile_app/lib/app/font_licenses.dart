@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The app's fonts travel inside the app (pubspec `fonts:`): nothing is
-/// fetched from Google or anyone else while it runs. Both are SIL Open Font
-/// License 1.1; their licence texts are shown on the licences page.
+/// fetched from Google or anyone else while it runs. Both fonts and the local
+/// Noto Color Emoji flag artwork use SIL Open Font License 1.1; their licence
+/// texts are shown on the licences page.
 ///
 /// Origin: github.com/google/fonts, `ofl/figtree/Figtree[wght].ttf` and
 /// `ofl/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf` (26 Nov 2026). The static
@@ -14,6 +15,7 @@ import 'package:flutter/services.dart';
 const fontLicenseAssets = <String, String>{
   'Figtree': 'assets/fonts/figtree/OFL.txt',
   'Fraunces': 'assets/fonts/fraunces/OFL.txt',
+  'Noto Color Emoji': 'assets/licences/noto_emoji/OFL.txt',
 };
 
 /// Adds the fonts' licences to [LicenseRegistry] (read lazily, only when the
