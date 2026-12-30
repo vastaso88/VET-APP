@@ -14,6 +14,7 @@ import '../domain/pet_breeds.dart';
 import '../domain/pet_details.dart';
 import '../domain/pet_format.dart';
 import '../domain/pet_species_breeds.dart';
+import 'pet_avatar_store.dart';
 import 'pet_photo_repository.dart';
 import '../domain/pet_identity_colors.dart';
 import '../domain/memorial_profile.dart';
@@ -785,6 +786,7 @@ class PetDemoStore {
     }
     _unsynced.remove(id);
     _saveToCache();
+    await PetAvatarStore.instance.remove(id);
     await PetPhotoRepository().deleteAllForPet(id);
   }
 

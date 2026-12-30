@@ -38,7 +38,10 @@ import 'package:vet_app_mobile/features/marketplace/presentation/pages/marketpla
 import 'package:vet_app_mobile/features/marketplace/domain/listing_content.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/my_listings_page.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/widgets/listing_content_dialog.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/pets/presentation/pages/pet_avatar_editor_page.dart';
 import 'package:vet_app_mobile/features/pets/presentation/pages/pet_create_page.dart';
+import 'package:vet_app_mobile/features/pets/presentation/widgets/pet_avatar_card.dart';
 import 'package:vet_app_mobile/features/travel_guide/data/travel_cards_repository.dart';
 import 'package:vet_app_mobile/features/travel_guide/domain/travel_card.dart';
 import 'package:vet_app_mobile/features/travel_guide/presentation/pages/travel_guide_page.dart';
@@ -83,6 +86,10 @@ final _pages = <String, Widget Function()>{
   'tutorial': () => const TutorialPage(),
   'add first pet': () => const AddFirstPetPromptPage(),
   'pet create': () => const PetCreatePage(),
+  'pet avatar editor': () => PetAvatarEditorPage(pet: samplePets.first),
+  'pet avatar card': () => Scaffold(
+        body: SingleChildScrollView(child: PetAvatarCard(pet: samplePets.first)),
+      ),
   'billing': () => const BillingPage(),
   'marketplace messages': () => const MarketplaceConversationsPage(),
   'marketplace info': () => const MarketplaceInfoPage(),

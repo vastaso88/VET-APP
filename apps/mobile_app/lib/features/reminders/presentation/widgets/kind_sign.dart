@@ -157,6 +157,7 @@ class CalendarFace extends StatelessWidget {
                 padding: EdgeInsets.all(recurring ? size * 0.16 : ring),
                 child: LayoutBuilder(
                   builder: (context, constraints) => PetFace(
+                    petId: pet?.id,
                     species: pet?.species ?? '',
                     breed: pet?.breed,
                     photoBytes: pet?.photoBytes,

@@ -8622,4 +8622,370 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aroundWorldAskTitle => 'Who to ask';
+
+  @override
+  String get petAvatarTitle => 'Avatar';
+
+  @override
+  String petAvatarIntro(String name) {
+    return 'Draw $name by choosing shapes and colours: the drawing moves here and can take the place of the photo. It stays on this phone only, until you sign out.';
+  }
+
+  @override
+  String get petAvatarCreate => 'Create avatar';
+
+  @override
+  String get petAvatarEdit => 'Edit avatar';
+
+  @override
+  String petAvatarOf(String name) {
+    return '$name\'s avatar';
+  }
+
+  @override
+  String get petAvatarShow => 'Show it instead of the photo';
+
+  @override
+  String get petAvatarShowHint => 'The photo stays saved.';
+
+  @override
+  String get petAvatarRemove => 'Delete avatar';
+
+  @override
+  String petAvatarRemoveTitle(String name) {
+    return 'Delete $name\'s avatar?';
+  }
+
+  @override
+  String get petAvatarNotSaved =>
+      'The change to the avatar was not saved. Try again.';
+
+  @override
+  String get petAvatarOther =>
+      'The saved avatar can\'t be shown with this profile. If you save a new one, it replaces it.';
+
+  @override
+  String get petAvatarPlay => 'Start the animation';
+
+  @override
+  String get petAvatarPause => 'Stop the animation';
+
+  @override
+  String get petAvatarUndo => 'Undo the last change';
+
+  @override
+  String get petAvatarRedo => 'Redo the change';
+
+  @override
+  String get petAvatarRandom => 'Try a random mix';
+
+  @override
+  String get petAvatarModels => 'Start from an example';
+
+  @override
+  String petAvatarModel(int number) {
+    return 'Example $number';
+  }
+
+  @override
+  String get petAvatarTabBody => 'Body';
+
+  @override
+  String get petAvatarTabFace => 'Face';
+
+  @override
+  String get petAvatarTabCoat => 'Coat';
+
+  @override
+  String get petAvatarTabMarks => 'Patches';
+
+  @override
+  String get petAvatarBuildLabel => 'Body shape';
+
+  @override
+  String get petAvatarFurLabel => 'Fur';
+
+  @override
+  String get petAvatarProportionsLabel => 'Proportions';
+
+  @override
+  String get petAvatarProportionHeight => 'Height';
+
+  @override
+  String get petAvatarProportionWidth => 'Width';
+
+  @override
+  String get petAvatarProportionHead => 'Head';
+
+  @override
+  String get petAvatarTailLabel => 'Tail shape';
+
+  @override
+  String get petAvatarHeadLabel => 'Face shape';
+
+  @override
+  String get petAvatarSideLabel => 'Side of the animal';
+
+  @override
+  String get petAvatarSideHint => 'Its right is on the left of the screen.';
+
+  @override
+  String get petAvatarEarLabel => 'Ear';
+
+  @override
+  String get petAvatarNotch => 'Notch on the edge';
+
+  @override
+  String get petAvatarEarColor => 'Ear colour';
+
+  @override
+  String get petAvatarIrisLabel => 'Eye colour';
+
+  @override
+  String get petAvatarBothSides => 'Copy to the other side';
+
+  @override
+  String get petAvatarBaseColor => 'Main colour';
+
+  @override
+  String get petAvatarMarkColor => 'Colour of patches, chest and blaze';
+
+  @override
+  String get petAvatarChestLabel => 'Chest';
+
+  @override
+  String get petAvatarBlazeLabel => 'Blaze on the face';
+
+  @override
+  String get petAvatarTailColor => 'Tail colour';
+
+  @override
+  String get petAvatarTipLabel => 'Tip of the tail';
+
+  @override
+  String get petAvatarMarksHint =>
+      'Tap a patch to add it, then move it with the sliders.';
+
+  @override
+  String get petAvatarMarkPlaceX => 'Horizontal';
+
+  @override
+  String get petAvatarMarkPlaceY => 'Vertical';
+
+  @override
+  String get petAvatarMarkPlaceScale => 'Size';
+
+  @override
+  String get petAvatarMarkRemove => 'Remove the patch';
+
+  @override
+  String get petAvatarLongFurNote =>
+      'This shape needs long fur: it is long now.';
+
+  @override
+  String get petAvatarShortFurNote =>
+      'With short fur there are no tufts, mane or ruff.';
+
+  @override
+  String get petAvatarBodyAthletic => 'Athletic';
+
+  @override
+  String get petAvatarBodyLow => 'Low';
+
+  @override
+  String get petAvatarBodyPowerful => 'Powerful';
+
+  @override
+  String get petAvatarBodySlender => 'Slender';
+
+  @override
+  String get petAvatarBodyCompact => 'Compact';
+
+  @override
+  String get petAvatarBodyStocky => 'Sturdy';
+
+  @override
+  String get petAvatarBodyDwarf => 'Dwarf';
+
+  @override
+  String get petAvatarBodyLop => 'Lop';
+
+  @override
+  String get petAvatarBodyLion => 'Lionhead';
+
+  @override
+  String get petAvatarHeadTapered => 'Long';
+
+  @override
+  String get petAvatarHeadBroad => 'Broad';
+
+  @override
+  String get petAvatarHeadShepherd => 'Wedge';
+
+  @override
+  String get petAvatarHeadWedge => 'Pointed';
+
+  @override
+  String get petAvatarHeadRound => 'Round';
+
+  @override
+  String get petAvatarHeadTufted => 'Tufted';
+
+  @override
+  String get petAvatarHeadButton => 'Short';
+
+  @override
+  String get petAvatarHeadFull => 'Full';
+
+  @override
+  String get petAvatarHeadMane => 'With mane';
+
+  @override
+  String get petAvatarHeadPouch => 'Full cheeks';
+
+  @override
+  String get petAvatarHeadFine => 'Slim';
+
+  @override
+  String get petAvatarEarDrop => 'Hanging';
+
+  @override
+  String get petAvatarEarUpright => 'Upright';
+
+  @override
+  String get petAvatarEarFolded => 'Folded';
+
+  @override
+  String get petAvatarEarHigh => 'Tall';
+
+  @override
+  String get petAvatarEarRound => 'Rounded';
+
+  @override
+  String get petAvatarEarShort => 'Short';
+
+  @override
+  String get petAvatarEarSpoon => 'Short';
+
+  @override
+  String get petAvatarEarLance => 'Long';
+
+  @override
+  String get petAvatarEarPendant => 'Hanging';
+
+  @override
+  String get petAvatarEarCup => 'Cupped';
+
+  @override
+  String get petAvatarEarPetal => 'Folded over';
+
+  @override
+  String get petAvatarEarDisc => 'Round';
+
+  @override
+  String get petAvatarTailSaber => 'Sabre';
+
+  @override
+  String get petAvatarTailCurl => 'Curled';
+
+  @override
+  String get petAvatarTailFeather => 'Fringed';
+
+  @override
+  String get petAvatarTailSlim => 'Slim';
+
+  @override
+  String get petAvatarTailCurved => 'Curved';
+
+  @override
+  String get petAvatarTailPlume => 'Plumed';
+
+  @override
+  String get petAvatarDetailShort => 'Short';
+
+  @override
+  String get petAvatarDetailLong => 'Long';
+
+  @override
+  String get petAvatarDetailNone => 'None';
+
+  @override
+  String get petAvatarDetailSlim => 'Slim';
+
+  @override
+  String get petAvatarDetailRuff => 'Ruff';
+
+  @override
+  String get petAvatarDetailThin => 'Thin';
+
+  @override
+  String get petAvatarDetailWide => 'Wide';
+
+  @override
+  String get petAvatarDetailSolid => 'Plain';
+
+  @override
+  String get petAvatarDetailContrast => 'Contrasting';
+
+  @override
+  String get petAvatarMarkEyePatch => 'Eye';
+
+  @override
+  String get petAvatarMarkHalfMuzzle => 'Cheek';
+
+  @override
+  String get petAvatarMarkFlankOval => 'Flank';
+
+  @override
+  String get petAvatarMarkSock => 'Paw';
+
+  @override
+  String get petAvatarSideRight => 'Right';
+
+  @override
+  String get petAvatarSideLeft => 'Left';
+
+  @override
+  String petAvatarMarkOnSide(String mark, String side) {
+    return '$mark: $side';
+  }
+
+  @override
+  String get petAvatarColorAuto => 'Automatic';
+
+  @override
+  String get petAvatarColorInk => 'Petrol';
+
+  @override
+  String get petAvatarColorPaper => 'White';
+
+  @override
+  String get petAvatarColorBlack => 'Black';
+
+  @override
+  String get petAvatarColorAsh => 'Ash';
+
+  @override
+  String get petAvatarColorTaupe => 'Taupe';
+
+  @override
+  String get petAvatarColorCocoa => 'Cocoa';
+
+  @override
+  String get petAvatarColorChestnut => 'Chestnut';
+
+  @override
+  String get petAvatarColorTawny => 'Tawny';
+
+  @override
+  String get petAvatarColorHoney => 'Honey';
+
+  @override
+  String get petAvatarColorCream => 'Cream';
+
+  @override
+  String get petAvatarColorSage => 'Light green';
+
+  @override
+  String get petAvatarColorDeepSage => 'Dark green';
 }

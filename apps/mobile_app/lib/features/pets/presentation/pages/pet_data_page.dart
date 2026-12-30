@@ -16,6 +16,7 @@ import '../../domain/pet_format.dart';
 import '../../domain/pet_models.dart';
 import '../../domain/pet_value_labels.dart';
 import '../widgets/pet_avatar.dart';
+import '../widgets/pet_avatar_card.dart';
 import '../widgets/pet_sections.dart';
 import '../widgets/pets_scaffold.dart';
 import 'pet_edit_page.dart';
@@ -102,6 +103,7 @@ class _PetDataPageState extends State<PetDataPage> {
             PetSection(title: t.petsDataSectionPhysical, children: _physicalRows(context, pet)),
             const SizedBox(height: AppSpacing.md),
             PetSection(title: t.petsDataSectionDocuments, children: _documentRows(context, pet)),
+            PetAvatarCard(pet: pet),
             const SizedBox(height: AppSpacing.lg),
           ],
         ),
