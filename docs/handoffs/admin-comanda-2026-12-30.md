@@ -45,6 +45,8 @@ Come funziona: `docs/features/radar_places_overpass.md`, «Paesi, zone e bolle»
   «Ingestion jobs». Senza paesi in programma non si aggiorna nulla. Circa 250 MB stimati per l'Europa.
 - **La bolla è spenta**: servono una fonte dal vivo (fornitore da scegliere, che ammetta richieste
   ravvicinate), i raggi, la durata e l'attesa in «Fonti luoghi», e la riga nell'inventario fornitori.
+- **BLOCCO, 30/12/2026**: il `robots.txt` di Geofabrik vieta i file `.osm.pbf` (controllo automatico, prova su
+  GitHub). Host escluso, fonti spente. Il lavoro mensile su `main` non legge il robots.txt: va disattivato.
 - **Non verificato**: download vero (`radar-places-import.yml` con `check_file`), tempi della bolla.
 - Le variabili `RADAR_COUNTRIES` di GitHub e il primo punto della sezione 3 sull'import mensile dei luoghi
   non valgono più dopo il merge. Overture resta a mano, per paese.

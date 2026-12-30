@@ -9,6 +9,7 @@ Stato (22/12/2026):
 > **Dal 31/12/2026 (issue #148) OpenStreetMap si importa dalle programmazioni del pannello admin**, un paese
 > per volta: `docs/features/radar_places_overpass.md`, «Paesi, zone e bolle». I passi 2 e 3 del §2 e il punto 5 del §7
 > (variabile `RADAR_COUNTRIES`, `--country`, `--cache-hours`) non valgono più. Le misure restano utili.
+> **Dal 30/12/2026 Geofabrik è fermo**: il suo `robots.txt` vieta i file.
 > Overture si importa ancora a mano per paese.
 
 Paesi: Italia, Regno Unito, Stati Uniti, Australia, Germania, Francia, Spagna.

@@ -21,7 +21,7 @@ def _load() -> Any:
     return importlib.import_module("osm_pbf")
 
 
-ITALY = "https://download.geofabrik.de/europe/italy-latest.osm.pbf"
+ITALY = "https://files.example.com/europe/italy-latest.osm.pbf"
 
 
 def test_file_names() -> None:

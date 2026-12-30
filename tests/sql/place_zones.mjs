@@ -86,7 +86,7 @@ assert.deepEqual(await country(45.9, 9.0), [{ country: "CH" }]);
 assert.deepEqual(await country(52, 5), []);
 assert.deepEqual(await rows("select * from public.place_users_by_country() order by country"),
   [{ country: "IT", users: 1 }, { country: null, users: 1 }]);
-assert.equal(await one("select count(*)::int from public.place_sources where kind = 'file'"), 50);
+assert.equal(await one("select count(*)::int from public.place_sources where kind = 'file' and not enabled and terms_status = 'denied'"), 50);
 await db.exec("update public.admin_ingestion_schedules set last_status = 'skipped' where id = 'milano'");
 // The code released before calls it with the count only.
 assert.deepEqual(await rows("select id from public.admin_claim_due_schedules(limit_count => 1)"), [{ id: "solo-eventi" }]);

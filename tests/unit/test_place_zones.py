@@ -708,6 +708,15 @@ def test_a_second_live_source_is_refused(
     assert refused.status_code == 422 and "sito escluso" in refused.json()["detail"]
 
 
+def test_the_files_whose_robots_forbids_cannot_be_switched_on(
+    portal: _Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    api = _sign_in(monkeypatch, "admin@example.com")
+    source = _source(url="https://download.geofabrik.de/europe/malta-latest.osm.pbf")
+    answer = api.post("/admin/place-sources", json={"source": source})
+    assert answer.status_code == 422 and "robots.txt" in answer.json()["detail"]
+
+
 def test_opening_the_app_uses_the_signed_in_owner(monkeypatch: pytest.MonkeyPatch) -> None:
     api = _sign_in(monkeypatch, "utente@example.com")
     zones, _ = _bubble(live := _Live())

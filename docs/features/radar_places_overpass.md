@@ -245,7 +245,9 @@ rapida che si allarga. SQL: `supabase/migrations/20261231090000_place_zones.sql`
 - **Zone**: centro e raggio, senza massimo. Servono agli eventi; con una fonte importano anche i luoghi. Senza
   utenti si saltano.
 - **Fonti** («Fonti luoghi», tabella `place_sources`): i file OpenStreetMap, di un paese o di una regione, e la
-  fonte dal vivo. Lo script SQL mette quelli europei. Azzorre e Canarie hanno un file proprio. Gli indirizzi dei
+  fonte dal vivo. **Fermo dal 30/12/2026**: il `robots.txt` di download.geofabrik.de vieta i file (prova su
+  GitHub, nessun file scaricato). Lo script SQL li mette tutti spenti, e l'host è tra quelli esclusi. Serve un
+  permesso scritto o un'altra fonte. Azzorre e Canarie hanno un file proprio. Gli indirizzi dei
   paesi aggiunti il 31/12 vengono dall'elenco del pacchetto pyrosm 0.9.1 e vanno provati con `check_file`.
   Russia esclusa dai dati di partenza (file a parte, molto grande).
 - **Un solo scheduler**: `admin-scheduler.yml` chiede ogni ora al backend che cosa è scaduto e avvia
