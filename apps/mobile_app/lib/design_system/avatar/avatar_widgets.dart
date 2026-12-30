@@ -7,13 +7,13 @@ import 'avatar_motion.dart';
 import 'avatar_scene.dart';
 import 'avatar_spec.dart';
 
-/// The ground behind an avatar: the band of the portrait of its species, so that dark
-/// and light coats are seen in both themes.
-Color avatarGroundOf(AvatarSpec spec) => AppBandColors.underAvatar(switch (spec.species) {
+/// The ground behind an avatar: the band of the portrait of its species, in its original
+/// colour at night too. Dimmed, a dark coat would be lost on it.
+Color avatarGroundOf(AvatarSpec spec) => switch (spec.species) {
       AvatarSpecies.dog => AppBandColors.lagoon,
       AvatarSpecies.cat || AvatarSpecies.rabbit => AppBandColors.coral,
       AvatarSpecies.rodent => spec.body == 'hamster' ? AppBandColors.leaf : AppBandColors.sunny,
-    });
+    };
 
 /// The still face of an avatar on its disc, [size] wide, in place of a photo.
 class AvatarPortraitDisc extends StatelessWidget {

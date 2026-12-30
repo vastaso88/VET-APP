@@ -320,6 +320,8 @@ class PetDemoStore {
       _hydratedOwnerId = ownerId;
       _lastHydrationFailed = false;
       changes.value++;
+      // Their avatars, that belong to animals the server knows.
+      unawaited(PetAvatarStore.instance.sync());
       unawaited(_cache.write(ownerId, [
         for (final row in rows) Map<String, dynamic>.from(row as Map),
       ]));
@@ -786,7 +788,7 @@ class PetDemoStore {
     }
     _unsynced.remove(id);
     _saveToCache();
-    await PetAvatarStore.instance.remove(id);
+    await PetAvatarStore.instance.forget(id);
     await PetPhotoRepository().deleteAllForPet(id);
   }
 

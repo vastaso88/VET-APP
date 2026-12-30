@@ -16,7 +16,8 @@ Origine: laboratorio `apps/avatar_lab` e dossier `docs/design/avatars/` sul ramo
 | Disegno (volto, cane e gatto, coniglio e roditori) | `avatar_face.dart`, `avatar_profile.dart`, `avatar_small.dart` |
 | Pose nel tempo e scelta dell'azione | `avatar_motion.dart` |
 | Widget riusabili: `AvatarPortraitDisc`, `AvatarStill`, `AvatarRunner` | `avatar_widgets.dart` |
-| Archivio sul telefono | `lib/features/pets/data/pet_avatar_store.dart` |
+| Archivio (telefono e server) | `lib/features/pets/data/pet_avatar_store.dart`, `pet_avatar_remote.dart` |
+| Tabella | `scripts/setup/pet_avatars.sql` (anche in `supabase_schema.sql`) |
 | Legame con il profilo | `lib/features/pets/domain/pet_avatar_rules.dart` |
 | Editor e scheda | `pet_avatar_editor_page.dart`, `pet_avatar_card.dart` |
 
@@ -36,9 +37,19 @@ disegni del laboratorio nel browser; il test fallisce se l'app disegna qualcosa 
 - **Versione futura o dato rovinato**: non si disegna e non si riscrive.
 - **Movimento**: si ferma con il pulsante (la scelta resta), quando esce dalla vista, sotto un'altra pagina e con l'app
   chiusa. Con «riduci movimento» del telefono parte fermo. I ritratti piccoli e i Ricordi sono sempre fermi.
-- **Dati**: solo sul telefono, svuotati all'uscita dall'account (`docs/security/06_inventario_dati_fornitori.md`).
+- **Dati**: tabella `pet_avatars`, una riga per animale collegata a `pet_profiles`. La raggiunge solo il proprietario;
+  sparisce con l'animale e con l'account ed è nell'esportazione. Valgono le regole delle altre tabelle dell'animale:
+  piano, Ricordi in sola lettura, account in chiusura.
+- **Senza rete**: la modifica resta sul telefono e parte alla prossima lettura degli animali. Se si esce dall'account
+  prima, è persa. Fra due telefoni vince l'ultimo salvataggio.
+- **Tema notte**: il fondo ha i colori originali di Isola, non attenuati.
 
 ## Fuori da questa versione
 
-Sincronizzazione fra dispositivi, foto → avatar, suono delle fusa, trascinamento delle macchie sulla figura, colori
+Foto → avatar, suono delle fusa, trascinamento delle macchie sulla figura, colori
 liberi oltre ai dieci campioni, avatar nei widget del telefono e nelle notifiche.
+
+## Messa in produzione
+
+`scripts/setup/pet_avatars.sql` va eseguito una volta dal proprietario, prima di rilanciare `plan_access_rules.sql` o
+`ricordi_animali.sql`, che ora nominano la tabella. Finché non c'è, l'app tiene gli avatar sul telefono e li carica dopo.

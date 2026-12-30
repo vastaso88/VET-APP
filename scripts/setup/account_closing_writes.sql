@@ -51,6 +51,7 @@ begin
         'dog_walks',
         'pet_weight_measurements',
         'pet_photos',
+        'pet_avatars',
         'local_activities',
         'user_locations',
         'marketplace_listing_reports',

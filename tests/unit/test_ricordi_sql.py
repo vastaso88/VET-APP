@@ -19,6 +19,7 @@ CHILD_TABLES = (
     "dog_walks",
     "pet_weight_measurements",
     "pet_photos",
+    "pet_avatars",
 )
 
 

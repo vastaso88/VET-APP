@@ -8722,7 +8722,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String petAvatarIntro(String name) {
-    return 'Dessinez $name en choisissant des formes et des couleurs : le dessin s\'anime ici et peut remplacer la photo. Il reste uniquement sur ce téléphone, jusqu\'à votre déconnexion.';
+    return 'Dessinez $name en choisissant des formes et des couleurs : le dessin s\'anime ici et peut remplacer la photo. Il est enregistré avec son profil.';
   }
 
   @override

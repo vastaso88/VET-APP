@@ -8628,7 +8628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String petAvatarIntro(String name) {
-    return 'Draw $name by choosing shapes and colours: the drawing moves here and can take the place of the photo. It stays on this phone only, until you sign out.';
+    return 'Draw $name by choosing shapes and colours: the drawing moves here and can take the place of the photo. It is saved with the profile.';
   }
 
   @override

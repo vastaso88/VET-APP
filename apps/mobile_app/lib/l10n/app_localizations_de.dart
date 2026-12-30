@@ -8704,7 +8704,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String petAvatarIntro(String name) {
-    return 'Zeichnen Sie $name mit Formen und Farben: Das Bild bewegt sich hier und kann das Foto ersetzen. Es bleibt nur auf diesem Telefon, bis Sie sich abmelden.';
+    return 'Zeichnen Sie $name mit Formen und Farben: Das Bild bewegt sich hier und kann das Foto ersetzen. Es wird mit dem Profil gespeichert.';
   }
 
   @override

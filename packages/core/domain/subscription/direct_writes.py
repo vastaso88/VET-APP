@@ -24,6 +24,7 @@ GATED_TABLES: tuple[str, ...] = (
     "dog_walks",
     "pet_weight_measurements",
     "pet_photos",
+    "pet_avatars",
     "local_activities",
 )
 

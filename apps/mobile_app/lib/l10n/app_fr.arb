@@ -5088,7 +5088,7 @@
   "aroundWorldWhenAsk": "Demandez tout de suite : c'est le pays qui fixe les délais",
   "aroundWorldAskTitle": "À qui demander",
   "petAvatarTitle": "Avatar",
-  "petAvatarIntro": "Dessinez {name} en choisissant des formes et des couleurs : le dessin s'anime ici et peut remplacer la photo. Il reste uniquement sur ce téléphone, jusqu'à votre déconnexion.",
+  "petAvatarIntro": "Dessinez {name} en choisissant des formes et des couleurs : le dessin s'anime ici et peut remplacer la photo. Il est enregistré avec son profil.",
   "petAvatarCreate": "Créer un avatar",
   "petAvatarEdit": "Modifier l'avatar",
   "petAvatarOf": "Avatar de {name}",

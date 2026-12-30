@@ -33,6 +33,7 @@ di usare il servizio senza pagare e oltre i limiti, con costi di archiviazione.
 | `dog_walks` | upsert, update, delete | `dog_walks/data/dog_walks_repository.dart:177-301` | solo lettura dopo la prova |
 | `pet_weight_measurements` | insert, update, delete | `monitoring/data/weight_measurements_repository.dart:109-135` | solo lettura dopo la prova |
 | `pet_photos` (righe) | insert, update, delete | `pets/data/pet_photo_repository.dart:295-347` | solo lettura dopo la prova |
+| `pet_avatars` (dal 2026-12-30) | upsert, delete | `pets/data/pet_avatar_remote.dart` | solo lettura dopo la prova |
 | bucket `pet-photos` | upload, remove | `pet_photo_repository.dart:273`, `account/data/profile_photo_repository.dart:49` | solo lettura dopo la prova; **costo di archiviazione** (fino a 20 MB a file) |
 | bucket `marketplace-photos` | upload, remove | `marketplace/data/listing_photo_store.dart:58` | foto caricate anche se l'annuncio poi è rifiutato dal backend (file orfani) |
 | `user_locations` | upsert | `location/data/location_repository.dart:46` | nessuna regola di piano significativa (consiglio: esente) |

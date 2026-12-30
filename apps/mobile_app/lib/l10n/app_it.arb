@@ -5289,7 +5289,7 @@
   "aroundWorldWhenAsk": "Chiedilo subito: i tempi li decide il Paese",
   "aroundWorldAskTitle": "A chi chiedere",
   "petAvatarTitle": "Avatar",
-  "petAvatarIntro": "Disegna {name} scegliendo forme e colori: si muoverà qui e potrà prendere il posto della foto. Resta solo su questo telefono, finché non esci dall'account.",
+  "petAvatarIntro": "Disegna {name} scegliendo forme e colori: si muoverà qui e potrà prendere il posto della foto. Si salva con il suo profilo.",
   "@petAvatarIntro": {"placeholders": {"name": {"type": "String"}}},
   "petAvatarCreate": "Crea avatar",
   "petAvatarEdit": "Modifica avatar",

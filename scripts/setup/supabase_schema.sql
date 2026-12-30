@@ -2107,6 +2107,67 @@ for delete
 using (owner_id = auth.uid()::text);
 
 -- ---------------------------------------------------------------------------
+-- Avatar disegnati degli animali (2026-12-30, docs/features/pet_avatars.md): uno per
+-- animale. L'app legge e scrive direttamente. Database esistente: scripts/setup/pet_avatars.sql.
+create table if not exists public.pet_avatars (
+    pet_id text primary key references public.pet_profiles(id) on delete cascade,
+    owner_id text not null,
+    -- Forme, colori e macchie da un elenco chiuso (AvatarSpec dell'app): nessun testo libero.
+    recipe jsonb not null
+        constraint pet_avatars_recipe_check
+        check (jsonb_typeof(recipe) = 'object' and octet_length(recipe::text) <= 4096),
+    -- Se l'app lo mostra al posto della foto.
+    shown boolean not null default true,
+    updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_pet_avatars_owner_id on public.pet_avatars(owner_id);
+
+alter table public.pet_avatars enable row level security;
+
+drop policy if exists pet_avatars_select_own on public.pet_avatars;
+create policy pet_avatars_select_own
+on public.pet_avatars
+for select
+using (owner_id = auth.uid()::text);
+
+-- Anche l'animale deve essere di chi scrive, pure quando una modifica cambia pet_id.
+drop policy if exists pet_avatars_insert_own on public.pet_avatars;
+create policy pet_avatars_insert_own
+on public.pet_avatars
+for insert
+with check (
+    owner_id = auth.uid()::text
+    and exists (
+        select 1
+        from public.pet_profiles
+        where public.pet_profiles.id = public.pet_avatars.pet_id
+          and public.pet_profiles.owner_id = auth.uid()::text
+    )
+);
+
+drop policy if exists pet_avatars_update_own on public.pet_avatars;
+create policy pet_avatars_update_own
+on public.pet_avatars
+for update
+using (owner_id = auth.uid()::text)
+with check (
+    owner_id = auth.uid()::text
+    and exists (
+        select 1
+        from public.pet_profiles
+        where public.pet_profiles.id = public.pet_avatars.pet_id
+          and public.pet_profiles.owner_id = auth.uid()::text
+    )
+);
+
+drop policy if exists pet_avatars_delete_own on public.pet_avatars;
+create policy pet_avatars_delete_own
+on public.pet_avatars
+for delete
+using (owner_id = auth.uid()::text);
+
+-- ---------------------------------------------------------------------------
 -- Curiosità per i tuoi animali (GET /news). Il backend legge i feed RSS e tiene
 -- qui l'ultima copia valida (una riga per pubblico, oggi 'it'): se le fonti non
 -- rispondono si serve questa. Solo service role (RLS attiva, nessuna policy).

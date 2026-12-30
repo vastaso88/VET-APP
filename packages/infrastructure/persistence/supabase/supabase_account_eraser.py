@@ -57,6 +57,7 @@ OWNER_TABLES: tuple[tuple[str, str], ...] = (
     ("chat_message_keys", "owner_id"),
     ("chat_attachments", "owner_id"),
     ("pet_photos", "owner_id"),
+    ("pet_avatars", "owner_id"),
     ("pet_weight_measurements", "owner_id"),
     ("pet_conditions", "owner_id"),
     ("dog_walks", "owner_id"),

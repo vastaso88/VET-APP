@@ -5088,7 +5088,7 @@
   "aroundWorldWhenAsk": "Ask right away: the country sets the timing",
   "aroundWorldAskTitle": "Who to ask",
   "petAvatarTitle": "Avatar",
-  "petAvatarIntro": "Draw {name} by choosing shapes and colours: the drawing moves here and can take the place of the photo. It stays on this phone only, until you sign out.",
+  "petAvatarIntro": "Draw {name} by choosing shapes and colours: the drawing moves here and can take the place of the photo. It is saved with the profile.",
   "petAvatarCreate": "Create avatar",
   "petAvatarEdit": "Edit avatar",
   "petAvatarOf": "{name}'s avatar",

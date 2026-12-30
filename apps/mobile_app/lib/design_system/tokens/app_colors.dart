@@ -437,10 +437,6 @@ abstract final class AppBandColors {
       ? HSLColor.fromColor(band).withSaturation(0.42).withLightness(0.27).toColor()
       : band;
 
-  /// Under an avatar, whose coat can be as dark as [AppColors.ink]: in the dark theme
-  /// halfway to the light band, where that coat still stands out 3 to 1.
-  static Color underAvatar(Color band) => Color.lerp(shown(band), band, 0.56)!;
-
   /// Text and marks on a band.
   static Color get on => AppColors.isDark ? AppColors.onInk : AppColors.ink;
 }

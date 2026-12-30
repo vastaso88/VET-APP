@@ -1,14 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:vet_app_mobile/app/theme/app_theme.dart';
 import 'package:vet_app_mobile/design_system/avatar/avatar_models.dart';
 import 'package:vet_app_mobile/design_system/avatar/avatar_motion.dart';
 import 'package:vet_app_mobile/design_system/avatar/avatar_spec.dart';
 import 'package:vet_app_mobile/design_system/avatar/avatar_widgets.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_avatar_remote.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_avatar_store.dart';
 import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_avatar_rules.dart';
@@ -22,6 +25,38 @@ import 'package:vet_app_mobile/l10n/app_localizations.dart';
 final _dog = samplePets.firstWhere((pet) => pet.species == 'Cane');
 final _store = PetAvatarStore.instance;
 final _model = avatarModels[AvatarSpecies.dog]![2];
+
+class _Server implements PetAvatarRemote {
+  final rows = <String, Map<String, dynamic>>{};
+  Object? error;
+
+  /// Holds the answer to [fetch] back until it completes.
+  Completer<void>? slow;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetch() async {
+    final answer = [...rows.values];
+    await slow?.future;
+    if (error case final error?) throw error;
+    return answer;
+  }
+
+  @override
+  Future<void> save(String petId, {required Object recipe, required bool shown}) async {
+    if (error case final error?) throw error;
+    rows[petId] = {
+      'pet_id': petId,
+      'recipe': jsonDecode(jsonEncode(recipe)),
+      'shown': shown,
+    };
+  }
+
+  @override
+  Future<void> delete(String petId) async {
+    if (error case final error?) throw error;
+    rows.remove(petId);
+  }
+}
 
 Widget _app(Widget home, {bool calm = false}) => MaterialApp(
       theme: AppTheme.light(),
@@ -134,6 +169,102 @@ void main() {
       expect(_store.of('other'), isNull);
       expect(_store.still, isFalse);
       expect((await SharedPreferences.getInstance()).getKeys(), isEmpty);
+    });
+  });
+
+  group('with the account', () {
+    late _Server server;
+    final other = avatarModels[AvatarSpecies.dog]!.first;
+    setUp(() => _store.debugRemote = server = _Server());
+
+    /// The phone signed out and in again, or another phone.
+    Future<void> signInAgain() async {
+      await _store.clear();
+      expect(_store.of('a'), isNull);
+      await _store.sync();
+    }
+
+    test('an avatar is found again after signing out', () async {
+      expect(await _store.save('a', PetAvatar(_model, shown: false)), isTrue);
+      await signInAgain();
+      expect(_store.of('a')!.spec, _model);
+      expect(_store.of('a')!.shown, isFalse);
+      expect(await _store.remove('a'), isTrue);
+      expect(server.rows, isEmpty);
+      await _store.sync();
+      expect(_store.of('a'), isNull);
+    });
+
+    test('without a connection it waits on the phone, and goes later', () async {
+      await _store.save('gone', PetAvatar(_model));
+      server.error = TimeoutException('offline');
+      expect(await _store.save('a', PetAvatar(_model)), isTrue);
+      expect(await _store.remove('gone'), isTrue);
+      await _store.sync();
+      _store.debugReset();
+      _store.debugRemote = server..error = null;
+      await _store.ensureLoaded();
+      expect(_store.of('a')!.spec, _model);
+      expect(_store.of('gone'), isNull);
+      expect(_store.isUnreadable('gone'), isFalse);
+      await _store.sync();
+      expect(server.rows.keys, ['a']);
+      expect(_store.of('gone'), isNull);
+    });
+
+    test('the table still to be created: as without a connection', () async {
+      server.error = const PostgrestException(message: 'no table', code: 'PGRST205');
+      expect(await _store.save('a', PetAvatar(_model)), isTrue);
+      expect(_store.of('a'), isNotNull);
+    });
+
+    test('refused by the server, the one before comes back', () async {
+      await _store.save('a', PetAvatar(other));
+      for (final (message, code) in [('pet_in_memories', 'PT409'), ('row-level', '42501')]) {
+        server.error = PostgrestException(message: message, code: code);
+        expect(await _store.save('a', PetAvatar(_model)), isFalse, reason: code);
+        expect(_store.of('a')!.spec, other);
+      }
+    });
+
+    test('what another phone changed or deleted wins over the copy', () async {
+      await _store.save('a', PetAvatar(_model));
+      await _store.save('b', PetAvatar(_model));
+      server.rows['a']!['recipe'] = other.toJson();
+      server.rows.remove('b');
+      await _store.sync();
+      expect(_store.of('a')!.spec, other);
+      expect(_store.of('b'), isNull);
+    });
+
+    test('an answer already old does not undo what is saved meanwhile', () async {
+      await _store.save('a', PetAvatar(other));
+      server.slow = Completer();
+      final sync = _store.sync();
+      await pumpEventQueue();
+      await _store.save('a', PetAvatar(_model));
+      server.slow!.complete();
+      await sync;
+      expect(_store.of('a')!.spec, _model);
+    });
+
+    test('an answer for the account before never fills the next one', () async {
+      await _store.save('a', PetAvatar(_model));
+      server.slow = Completer();
+      final sync = _store.sync();
+      await pumpEventQueue();
+      await _store.clear();
+      server.slow!.complete();
+      await sync;
+      expect(_store.of('a'), isNull);
+    });
+
+    test('two choices in a row arrive in their order', () async {
+      await Future.wait([
+        _store.save('a', PetAvatar(other)),
+        _store.save('a', PetAvatar(_model)),
+      ]);
+      expect(server.rows['a']!['recipe'], _model.toJson());
     });
   });
 

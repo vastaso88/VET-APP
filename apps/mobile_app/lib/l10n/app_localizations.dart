@@ -14262,7 +14262,7 @@ abstract class AppLocalizations {
   /// No description provided for @petAvatarIntro.
   ///
   /// In it, this message translates to:
-  /// **'Disegna {name} scegliendo forme e colori: si muoverà qui e potrà prendere il posto della foto. Resta solo su questo telefono, finché non esci dall\'account.'**
+  /// **'Disegna {name} scegliendo forme e colori: si muoverà qui e potrà prendere il posto della foto. Si salva con il suo profilo.'**
   String petAvatarIntro(String name);
 
   /// No description provided for @petAvatarCreate.
