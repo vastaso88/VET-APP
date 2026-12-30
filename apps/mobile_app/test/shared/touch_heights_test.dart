@@ -73,4 +73,17 @@ void main() {
     await tester.tapAt(Offset(x, row.bottom - 1));
     expect(taps, 2);
   });
+
+  testWidgets('the choices of a reminder, also for the screen reader', (tester) async {
+    final handle = tester.ensureSemantics();
+    setPhone(tester, const Size(390, 844));
+    await tester.pumpWidget(phoneApp(Scaffold(
+      body: Center(
+        child: ReminderKindChip(label: 'Tutto il giorno', selected: true, onTap: () {}),
+      ),
+    )));
+    final chip = find.bySemanticsLabel('Tutto il giorno');
+    expect(tester.getSemantics(chip).rect.height, greaterThanOrEqualTo(48));
+    handle.dispose();
+  });
 }

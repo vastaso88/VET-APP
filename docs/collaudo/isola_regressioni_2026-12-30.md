@@ -69,4 +69,12 @@ Telefono reale (fluidità, widget, notifiche, lettore di schermo), backend e dat
 - R4, R5: parole intere e testo su due righe.
 - Link legali: fuori dalla parte che scorre, sempre visibili.
 
-Restano aperti gli altri difetti nuovi e i sospetti elencati sopra. Le immagini citate erano nella sessione di lavoro e non sono nel repository.
+Corretti anche i difetti minori:
+
+- «Salta» del tutorial ha un fondo del colore del cielo: si legge anche sopra gli abeti.
+- «Tutto il giorno» e «Aggiungi ora» si toccavano già su 48 (il disegno da 44 è voluto): ora anche lo screen reader legge un'area di 48.
+- La regola sulla mascotte copre anche `QuokkaFace`: ammessa solo nel fumetto della chat, nei piani e nel calendario.
+- La freccia di «Italia → Francia» è disegnata da Figtree, perché Fraunces non l'ha.
+- `pubspec.lock` coincide con Flutter 3.47.6, la versione della CI.
+
+Restano da verificare su un telefono: widget Android già posati in formato piccolo, domande «Fatto?» con rete lenta, scorrimento con storici lunghi. Le immagini citate erano nella sessione di lavoro e non sono nel repository.
