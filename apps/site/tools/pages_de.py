@@ -12,7 +12,7 @@ _MAIL = f"[{CONTACT_EMAIL}](mailto:{CONTACT_EMAIL})"
 # «Revisione traduzioni EN ES DE FR», 21/12/2026: home and shared words, cookie, accessibilita,
 # contatti approved (the legal pages wait for Normativa).
 REVIEWED: frozenset[str] = frozenset({"", "cookie", "accessibilita", "contatti"})
-LEGAL_RELEASED: dict[str, str] = {"privacy": "5b9924bf25e9"}
+LEGAL_RELEASED: dict[str, str] = {"privacy": "25736b3ba3d7"}
 
 UI = {
     "skip": "Zum Inhalt springen",
