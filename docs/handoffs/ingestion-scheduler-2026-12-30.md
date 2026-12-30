@@ -1,0 +1,20 @@
+# Handoff Codex — Quokka ingestion (30/12/2026)
+Priorità proposta P0 pre-lancio. Audit e fix end-to-end, riusando l'infrastruttura esistente.
+## Evidenze
+- Admin v0.4: https://github.com/vastaso88/VET-APP/commit/7249932099c2ba76323d5309348869befa4ddac2 introduce API, persistenza scheduler, Run now e runner.
+- .github/workflows/admin-scheduler.yml su main: cron orario al minuto 17, POST /admin/scheduler/tick, massimo 10 chiamate, timeout job 10 minuti; 404 trattato come skip verde.
+- https://github.com/vastaso88/VET-APP/actions/runs/52590343799 del 29/12: entrambi ADMIN_SCHEDULER_SECRET e RADAR_SUPABASE_SERVICE_ROLE_KEY assenti, ingestion saltata.
+- https://github.com/vastaso88/VET-APP/actions/runs/52707333588 del 30/12 08:57 CET: autenticazione OK, claimed=0, outcomes=[]; nessuna ingestion provata. Anche run 301 verde. Events import run 52308294920 fallito.
+- Radar: https://github.com/vastaso88/VET-APP/commit/328b1210227f2810f7f9c5fc0da983510e0cfc96 descrive cache geografica e Overpass come ultima risorsa; Overture e import eventi curati risultano nella storia. Provider effettivi in produzione non verificati.
+- Supabase condiviso vastaso88 non accessibile durante audit preliminare; copertura Italia dichiarata da Francesco NON verificata.
+## Istruzioni
+1. Leggere AGENTS.md, stato main e branch concorrenti; aggiornare branch dedicato senza sovrascrivere lavoro altrui. Inventariare API, schema/migrazioni, admin UI, workflow, provider e configurazioni effettive. Non creare scheduler parallelo.
+2. Leggere log recenti Actions e Vercel e stato DB: distinguere errore autenticazione, provider/rate limit, timeout, schema, job disabilitato/non dovuto, coda vuota. Verificare secret dedicato coerente tra GitHub e Vercel senza stampare valori. Evitare falsi verdi per endpoint 404 in produzione. Non rompere job lifecycle indipendenti.
+3. Audit read-only della copertura Italia: conteggi distinti per categoria (luoghi pet-friendly, veterinari/cliniche, eventi), regioni/province/comuni o celle geografiche, ultimo import riuscito, duplicati, dati scaduti, fonti e lacune; distinguere copertura nominale da effettiva e documentare denominatori. Non affermare copertura completa senza evidenza.
+4. Identificare provider realmente configurati per categoria e fallback (OSM/Overpass, Overture, fonti eventi ed eventuali altri), limiti, licenze, costi e qualità. Non sostituire provider senza motivazione e approvazione se implica costi.
+5. Ripristinare refresh periodico via GitHub Actions + FastAPI + persistenza Supabase esistenti. Frequenze concordate iniziali: eventi 24h, luoghi 7 giorni, veterinari 30 giorni, configurabili. Verificare claim atomico, retry/backoff, idempotenza, dedup, timeout, lease e recupero job bloccati. Niente VM per ora.
+6. Ripristinare trigger geografico on-demand quando utente cerca zona non coperta: priorità bassa latenza, cache immediata se disponibile, import mirato tramite FastAPI, stato esplicito e aggiornamento risultati; non attendere cron orario. Deduplicare richieste concorrenti, rispettare limiti Vercel e privacy; se necessario coda persistente e worker compatibile, senza promettere background inaffidabile.
+7. Admin: riusare scheduler e mappa esistenti, mostrare stato, provider, frequenza, prossima esecuzione, ultimo successo, job/record importati, errori sanitizzati e riferimenti log, copertura e freshness per categoria. Run now deve avviare realmente un job autorizzato.
+8. Test automatici e smoke test controllato su area coperta e non coperta, refresh dovuto/non dovuto, provider failure, secret mancante, duplicati, concorrenza, Run now. Non eseguire import nazionale massivo o modifiche DB distruttive senza approvazione. Se accessi mancanti, documentare blocchi e istruzioni precise, non simulare risultati.
+## Definition of done
+Report audit con evidenze e conteggi reali o blocchi espliciti; almeno un import periodico e uno on-demand verificati con persistenza e risultati visibili; errori diagnosticabili; test e CI verdi; PR con migrazioni, rollback, configurazioni richieste e documentazione. Nessun merge/deploy produzione senza autorizzazione.
