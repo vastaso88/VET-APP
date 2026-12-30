@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vet_app_mobile/features/home/presentation/widgets/home_dashboard_primitives.dart';
 import 'package:vet_app_mobile/features/location/data/device_location_service.dart';
 import 'package:vet_app_mobile/features/location/domain/coordinates.dart';
 import 'package:vet_app_mobile/features/marketplace/data/area_label_geocoder.dart';
 import 'package:vet_app_mobile/features/marketplace/data/marketplace_repository.dart';
 import 'package:vet_app_mobile/features/marketplace/domain/marketplace_listing.dart';
 import 'package:vet_app_mobile/features/marketplace/presentation/pages/create_listing_page.dart';
+
+import '../support/fields.dart';
 
 class _FakeLocationSampler implements LocationSampler {
   const _FakeLocationSampler(this.result);
@@ -86,12 +89,12 @@ void main() {
     // Only the rounded point is sent to the geocoding service.
     expect(resolver.requested, [const Coordinates(latitude: 45.46, longitude: 9.19)]);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Titolo'), 'Guinzaglio test');
+    await tester.enterText(fieldNamed('Titolo'), 'Guinzaglio test');
     await _pickCategory(tester, 'Guinzagli, collari e pettorine');
     await tester.tap(find.text('Come nuovo'));
     await tester.tap(find.text('Cane'));
-    await tester.enterText(find.widgetWithText(TextFormField, 'Prezzo in €'), '12,50');
-    await tester.tap(find.text('Pubblica annuncio'));
+    await tester.enterText(fieldNamed('Prezzo in €'), '12,50');
+    await _tapPublish(tester);
     await tester.pumpAndSettle();
 
     final created = (await repository.loadActiveListings()).single;
@@ -107,6 +110,54 @@ void main() {
     expect(find.text('apri'), findsOneWidget);
   });
 
+  // Collaudo giro 54: with empty fields the button at the bottom seemed to do nothing.
+  testWidgets('with empty fields it scrolls to the first error', (tester) async {
+    await _open(
+      tester,
+      CreateListingPage(
+        locationSampler: _gps,
+        areaLabelResolver: _FakeAreaLabelResolver(),
+        repository: MarketplaceRepository.inMemory(const []),
+      ),
+    );
+    await tester.binding.setSurfaceSize(const Size(400, 700));
+    await tester.pumpAndSettle();
+    await _tapPublish(tester);
+    await tester.pumpAndSettle();
+
+    final title = tester.getRect(fieldNamed('Titolo'));
+    expect(title.top, greaterThan(0));
+    expect(title.bottom, lessThan(700));
+  });
+
+  // Collaudo giro 54: two quick taps published the ad twice and closed two pages.
+  testWidgets('two quick taps on «Pubblica annuncio» publish one ad', (tester) async {
+    final repository = MarketplaceRepository.inMemory(const []);
+    await _open(
+      tester,
+      CreateListingPage(
+        locationSampler: _gps,
+        areaLabelResolver: _FakeAreaLabelResolver(),
+        repository: repository,
+        currentOwnerId: 'seller-1',
+      ),
+    );
+    await tester.enterText(fieldNamed('Titolo'), 'Guinzaglio doppio');
+    await _pickCategory(tester, 'Guinzagli, collari e pettorine');
+    await tester.tap(find.text('Cane'));
+    await tester.enterText(fieldNamed('Prezzo in €'), '12,50');
+    await _declarePrivateSeller(tester);
+    // Both before the page has a chance to redraw, as two quick taps do.
+    final publish = tester.widget<DashboardActionButton>(
+        find.widgetWithText(DashboardActionButton, 'Pubblica annuncio'));
+    publish.onPressed!();
+    publish.onPressed!();
+    await tester.pumpAndSettle();
+
+    expect(await repository.loadActiveListings(), hasLength(1));
+    expect(find.text('apri'), findsOneWidget);
+  });
+
   testWidgets('"In regalo" hides the price and saves no price', (tester) async {
     final repository = MarketplaceRepository.inMemory(const []);
     await _open(
@@ -118,14 +169,14 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Titolo'), 'Ciotole');
+    await tester.enterText(fieldNamed('Titolo'), 'Ciotole');
     await _pickCategory(tester, 'Ciotole e alimentazione');
     await tester.tap(find.text('Tutte le specie'));
     await tester.tap(find.text('In regalo'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextFormField, 'Prezzo in €'), findsNothing);
+    expect(fieldNamed('Prezzo in €'), findsNothing);
 
-    await tester.tap(find.text('Pubblica annuncio'));
+    await _tapPublish(tester);
     await tester.pumpAndSettle();
 
     final created = (await repository.loadActiveListings()).single;
@@ -146,11 +197,11 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Titolo'), 'Senza posizione');
+    await tester.enterText(fieldNamed('Titolo'), 'Senza posizione');
     await _pickCategory(tester, 'Giochi');
     await tester.tap(find.text('Gatto'));
     await tester.tap(find.text('In regalo'));
-    await tester.tap(find.text('Pubblica annuncio'));
+    await _tapPublish(tester);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Non riesco a rilevare la tua posizione'), findsOneWidget);
@@ -169,9 +220,9 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Titolo'), 'Ciotola test');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Prezzo in €'), '-5');
-    await tester.tap(find.text('Pubblica annuncio'));
+    await tester.enterText(fieldNamed('Titolo'), 'Ciotola test');
+    await tester.enterText(fieldNamed('Prezzo in €'), '-5');
+    await _tapPublish(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Scegli una categoria'), findsOneWidget);
@@ -213,7 +264,13 @@ void main() {
     expect(find.text('20,00'), findsOneWidget);
     expect(find.text('Città Studi, Milano'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Titolo'), 'Trasportino grande');
+    await tester.enterText(fieldNamed('Titolo'), 'Trasportino grande');
+    await _declarePrivateSeller(tester);
+    await tester.scrollUntilVisible(
+      find.text('Salva modifiche'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Salva modifiche'));
     await tester.pumpAndSettle();
 
@@ -250,6 +307,12 @@ void main() {
       ),
     );
 
+    await _declarePrivateSeller(tester);
+    await tester.scrollUntilVisible(
+      find.text('Salva modifiche'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Salva modifiche'));
     await tester.pumpAndSettle();
 
@@ -284,4 +347,30 @@ void main() {
     expect(selected('Pesce'), isTrue);
     expect(selected('Tutte le specie'), isFalse);
   });
+}
+
+/// The legal note above the button (owner decision 2026-11-08) can push it out
+/// of the lazily built list: scroll to it first.
+Future<void> _tapPublish(WidgetTester tester) async {
+  await _declarePrivateSeller(tester);
+  await tester.scrollUntilVisible(
+    find.text('Pubblica annuncio'),
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(find.text('Pubblica annuncio'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Pubblica annuncio'));
+}
+
+/// Owner decision 2026-11-09: every publication declares a private seller.
+Future<void> _declarePrivateSeller(WidgetTester tester) async {
+  final box = find.byKey(const ValueKey('marketplace-private-seller'));
+  await tester.scrollUntilVisible(box, 300, scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(box);
+  await tester.pumpAndSettle();
+  if (tester.widget<CheckboxListTile>(box).value != true) {
+    await tester.tap(box);
+    await tester.pump();
+  }
 }

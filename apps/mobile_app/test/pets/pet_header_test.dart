@@ -78,11 +78,11 @@ void main() {
 
   group('petHeaderSubtitle', () {
     test('species, breed and age', () {
-      expect(petHeaderSubtitle(_pet(), now: _now), 'Cane · Labrador Retriever · 3 anni');
+      expect(petHeaderSubtitle(_pet(), now: _now), 'Cane · Labrador Retriever · 3\u00a0anni');
     });
 
     test('a missing breed is left out, not shown as a placeholder', () {
-      expect(petHeaderSubtitle(_pet(breed: ''), now: _now), 'Cane · 3 anni');
+      expect(petHeaderSubtitle(_pet(breed: ''), now: _now), 'Cane · 3\u00a0anni');
     });
 
     test('a missing birth date leaves species and breed', () {
@@ -94,10 +94,10 @@ void main() {
     });
 
     test('the bare "Altro" breed is hidden, but with a size it says so', () {
-      expect(petHeaderSubtitle(_pet(breed: 'Altro'), now: _now), 'Cane · 3 anni');
+      expect(petHeaderSubtitle(_pet(breed: 'Altro'), now: _now), 'Cane · 3\u00a0anni');
       expect(
         petHeaderSubtitle(_pet(breed: 'Altro', dogSizeCategory: 'Media'), now: _now),
-        'Cane · Altro · Taglia Media · 3 anni',
+        'Cane · Altro · Taglia Media · 3\u00a0anni',
       );
     });
 
@@ -110,70 +110,6 @@ void main() {
       );
 
       expect(petHeaderSubtitle(aquarium, now: _now), 'Acquario · 1 specie · 5 pesci');
-    });
-  });
-
-  group('PetTabLabel', () {
-    const labels = ['Promemoria', 'Chat', 'Referti', 'Monitoraggio', 'Passeggiate'];
-
-    Future<void> pumpTabs(WidgetTester tester, double width, {int selected = 0}) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: width,
-                child: DefaultTabController(
-                  length: labels.length,
-                  initialIndex: selected,
-                  child: TabBar(
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-                    tabs: [for (final label in labels) PetTabLabel(label)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('every title has the same font size', (tester) async {
-      await pumpTabs(tester, 300);
-
-      final sizes = {
-        for (final label in labels)
-          DefaultTextStyle.of(tester.element(find.text(label))).style.fontSize,
-      };
-      expect(sizes, hasLength(1), reason: 'no title may be smaller than the others');
-    });
-
-    testWidgets('the bar scrolls sideways instead of shrinking the titles', (tester) async {
-      await pumpTabs(tester, 300);
-
-      final bar = tester.widget<TabBar>(find.byType(TabBar));
-      expect(bar.isScrollable, isTrue);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('the selected tab is scrolled into view', (tester) async {
-      await pumpTabs(tester, 300, selected: 4);
-
-      final bar = tester.getRect(find.byType(TabBar));
-      final rect = tester.getRect(find.text('Passeggiate'));
-      expect(rect.left, greaterThanOrEqualTo(bar.left));
-      expect(rect.right, lessThanOrEqualTo(bar.right));
-    });
-
-    testWidgets('the label text is never truncated with an ellipsis', (tester) async {
-      await pumpTabs(tester, 300);
-
-      final text = tester.widget<Text>(find.text('Passeggiate'));
-      expect(text.overflow, isNot(TextOverflow.ellipsis));
-      expect(text.maxLines, 1);
     });
   });
 }

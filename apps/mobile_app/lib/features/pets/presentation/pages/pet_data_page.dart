@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design_system/atoms/outline_icon_button.dart';
 import '../../../../design_system/tokens/app_colors.dart';
-import '../../../../design_system/tokens/app_radii.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
@@ -9,7 +9,7 @@ import '../../../monitoring/data/weight_measurements_repository.dart';
 import '../../../monitoring/domain/body_condition.dart';
 import '../../../monitoring/domain/body_condition_guide.dart';
 import '../../../settings/data/unit_settings_store.dart';
-import '../../../settings/domain/unit_conversion.dart';
+import '../../../monitoring/domain/weight_units.dart';
 import '../../data/pet_demo_store.dart';
 import '../../domain/pet_details.dart';
 import '../../domain/pet_format.dart';
@@ -19,76 +19,6 @@ import '../widgets/pet_avatar.dart';
 import '../widgets/pet_sections.dart';
 import '../widgets/pets_scaffold.dart';
 import 'pet_edit_page.dart';
-
-/// One line under the pet's header that opens [PetDataPage]: sex, weight and
-/// whether the microchip is on file, at a glance.
-class PetDataSummaryRow extends StatelessWidget {
-  const PetDataSummaryRow({required this.pet, super.key});
-
-  final PetProfile pet;
-
-  String _summary(BuildContext context) {
-    final t = context.l10n;
-    final weight = pet.weightLabel.trim();
-    final parts = <String>[
-      if (pet.species != 'Pesce' && pet.sex.trim().isNotEmpty)
-        localizedSexLabel(pet.sex),
-      if (weight.isNotEmpty && speciesHasWeight(pet.species))
-        weightLabelIn(weight, UnitSettingsStore.instance.system),
-      if (pet.isSterilized == true && speciesHasNeutering(pet.species, breed: pet.breed))
-        t.petsDataSummarySterilized,
-    ];
-    return parts.join(' · ');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final missingChip = isMicrochipMissingForDog(pet);
-    final summary = _summary(context);
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.large),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => PetDataPage(petId: pet.id, initialPet: pet)),
-        ),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.large),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.badge_outlined, size: 16, color: AppColors.secondaryStrong),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  summary.isEmpty
-                      ? context.l10n.petsDataTitle
-                      : '${context.l10n.petsDataTitle} · $summary',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (missingChip) ...[
-                const Icon(Icons.info_outline_rounded, size: 14, color: AppColors.warning),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-              const Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.mutedText),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// "Dati animale": the profile in three blocks — who the animal is, what it is
 /// like, and its documents (microchip, neutering).
@@ -152,22 +82,16 @@ class _PetDataPageState extends State<PetDataPage> {
       title: t.petsDataTitle,
       subtitle: pet.name,
       onBack: () => Navigator.of(context).maybePop(),
-      badge: PetAvatar(
-        label: pet.avatarEmoji,
-        backgroundColor: pet.accentColor,
-        photoBytes: pet.photoBytes,
-        photoPath: pet.photoPath,
-        identityColor: pet.identityColor,
-        size: 36,
-      ),
+      badge: PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
+      // A pet in Ricordi: the profile is shown as it was, never edited
+      // (docs/product/17_ricordi_animali.md).
       actions: [
-        IconButton(
-          tooltip: t.commonEdit,
-          onPressed: _edit,
-          icon: const Icon(Icons.edit_outlined),
-          color: AppColors.onPrimary,
-          style: IconButton.styleFrom(backgroundColor: AppColors.primaryStrong),
-        ),
+        if (!pet.isMemorial)
+          OutlineIconButton(
+            tooltip: t.commonEdit,
+            onPressed: _edit,
+            icon: Icons.edit_outlined,
+          ),
       ],
       body: SingleChildScrollView(
         child: Column(
@@ -232,7 +156,11 @@ class _PetDataPageState extends State<PetDataPage> {
           label: t.petsDataWeightLabel,
           value: _orNotProvided(
             context,
-            weight.isEmpty ? null : weightLabelIn(weight, UnitSettingsStore.instance.system),
+            weight.isEmpty ? null : weightLabelIn(
+          weight,
+          UnitSettingsStore.instance.system,
+          alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
+        ),
           ),
         ),
       // Corporatura exists only for species with a published guide.
@@ -267,6 +195,9 @@ class _PetDataPageState extends State<PetDataPage> {
       if (speciesHasMicrochip(pet.species, breed: pet.breed))
         chip.isNotEmpty
             ? PetInfoRow(label: t.petsFormMicrochipLabel, value: formatMicrochip(chip))
+            // No "mandatory, add it" nudge for a pet that passed away.
+            : pet.isMemorial
+            ? PetInfoRow(label: t.petsFormMicrochipLabel, value: t.petsDataNotProvided)
             : _MissingMicrochipRow(
                 dog: pet.species == 'Cane',
                 onAdd: _edit,
@@ -307,7 +238,7 @@ class _MissingMicrochipRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: 106,
+                width: 120,
                 child: Text(
                   t.petsFormMicrochipLabel,
                   style: AppTextStyles.caption.copyWith(
@@ -316,7 +247,7 @@ class _MissingMicrochipRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
+              Icon(Icons.info_outline_rounded, size: 16, color: AppColors.warning),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(

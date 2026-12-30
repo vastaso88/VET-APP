@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../local_activities/domain/local_activity.dart';
+import '../domain/radar_competence.dart';
 import '../domain/radar_place.dart';
 import '../../../design_system/tokens/app_colors.dart';
 
@@ -22,13 +23,16 @@ enum RadarCategory {
   breeder(Icons.pets, AppCategoryColors.breeder),
   other(Icons.place, AppCategoryColors.other);
 
-  const RadarCategory(this.icon, this.color);
+  const RadarCategory(this.icon, this.mapColor);
 
   final IconData icon;
 
-  /// Dark enough for a white icon on top (map markers) and for the icon
-  /// itself on the app's light surfaces.
-  final Color color;
+  /// On the map tiles (light in both themes): dark enough for a white icon
+  /// on top of a marker.
+  final Color mapColor;
+
+  /// The icon itself on the app's own grounds, in the theme in use.
+  Color get color => AppCategoryColors.shown(mapColor);
 
   /// Plural label, used for filters and the legend.
   String get label {
@@ -57,6 +61,25 @@ enum RadarCategory {
       case RadarCategory.other:
         return l10n.placesCategoryOther;
     }
+  }
+}
+
+/// Label of an exotic group (null: "exotic animals", groups not stated).
+String exoticGroupLabel(ExoticGroup? group) {
+  final l10n = appL10n;
+  switch (group) {
+    case ExoticGroup.reptileAmphibian:
+      return l10n.exoticGroupReptileAmphibian;
+    case ExoticGroup.bird:
+      return l10n.exoticGroupBird;
+    case ExoticGroup.smallMammal:
+      return l10n.exoticGroupSmallMammal;
+    case ExoticGroup.fish:
+      return l10n.exoticGroupFish;
+    case ExoticGroup.other:
+      return l10n.exoticGroupOther;
+    case null:
+      return l10n.exoticGroupGeneral;
   }
 }
 
@@ -218,7 +241,7 @@ class RadarPendingMark extends StatelessWidget {
           fontSize: size * 0.62,
           height: 1,
           fontWeight: FontWeight.w800,
-          color: AppColors.text,
+          color: AppColors.onWarning,
         ),
       ),
     );

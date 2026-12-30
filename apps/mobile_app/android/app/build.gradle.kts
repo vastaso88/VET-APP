@@ -51,6 +51,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["mainActivityCategory"] = "android.intent.category.LAUNCHER"
     }
 
     signingConfigs {
@@ -84,6 +85,10 @@ android {
             dimension = "track"
             applicationIdSuffix = ".francesco"
             resValue("string", "app_name", "Quokka Francesco")
+            // Its launcher entries are the aliases with the icon of the holidays
+            // (src/francesco/AndroidManifest.xml). INFO is what Android looks for first when
+            // asked how to open an app: always the activity, whichever alias is on.
+            manifestPlaceholders["mainActivityCategory"] = "android.intent.category.INFO"
         }
         create("roberto") {
             dimension = "track"
@@ -137,6 +142,17 @@ flutter {
     source = "../.."
 }
 
+// Never treat the JNI merge step as up to date. On 2026-11-23 a collaudo APK was packaged with the
+// previous build's libapp.so (merged_jni_libs kept its old output while the freshly compiled
+// Dart code sat in intermediates/flutter/<variant>/jniLibs), so the tester app silently lacked
+// the newest strings. Re-running this step is cheap; shipping stale Dart code is not.
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
+    outputs.upToDateWhen { false }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    testImplementation("junit:junit:4.13.2")
+    // The one inside Android is only a stub in tests that run on the PC.
+    testImplementation("org.json:json:20180813")
 }

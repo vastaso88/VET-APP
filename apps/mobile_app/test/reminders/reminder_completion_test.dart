@@ -4,12 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/medical_records/data/medical_records_repository.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/history_event.dart';
 import 'package:vet_app_mobile/features/medical_records/domain/record_category.dart';
+import 'package:vet_app_mobile/features/notifications/domain/notification_plan.dart';
 import 'package:vet_app_mobile/features/pets/domain/pet_details.dart';
 import 'package:vet_app_mobile/features/reminders/application/reminder_completion_service.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
 import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+import 'package:vet_app_mobile/features/reminders/domain/reminder_calendar.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_category.dart';
 import 'package:vet_app_mobile/features/reminders/domain/reminder_completion.dart';
 import 'package:vet_app_mobile/features/reminders/presentation/reminder_completion_prompter.dart';
+import 'package:vet_app_mobile/shared/navigation/open_forms.dart';
 
 final _now = DateTime(2026, 10, 21, 12);
 
@@ -26,6 +30,7 @@ ReminderEntry _reminder(
   int? count,
   DateTime? endDate,
   int? courseDays,
+  List<String> doses = const [],
 }) {
   return ReminderEntry(
     id: id,
@@ -39,6 +44,7 @@ ReminderEntry _reminder(
     occurrenceCount: count,
     recurrenceEndDate: endDate,
     courseDurationDays: courseDays,
+    doseTimes: doses,
     category: category,
     subtype: subtype,
   );
@@ -185,11 +191,64 @@ void main() {
       expect(stored.dueAt, DateTime(2026, 11, 20, 9));
     });
 
-    test('"Rimanda" changes nothing now and asks again tomorrow morning', () async {
+    // Collaudo giro 2: "Non fatto" on a 6-day course starting the next day
+    // emptied all its days from the list and the calendar.
+    test('"Non fatto" on a course not started yet keeps every day of it', () async {
+      final course = _reminder('skip-course-ahead',
+          title: 'Compressa antiparassitaria',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 22, 8),
+          courseDays: 6);
+      await reminders.saveReminder(course);
+
+      final closed = await service.dismiss(course);
+
+      expect(closed, isFalse);
+      expect(_recordsOf('skip-course-ahead'), isEmpty);
+      final stored = await _stored(reminders, 'skip-course-ahead');
+      expect(stored.isDone, isFalse);
+      expect(stored.dueAt, DateTime(2026, 10, 22, 8));
+      expect(stored.courseDurationDays, 6);
+      expect(isOpenReminder(stored), isTrue);
+    });
+
+    test('"Non fatto" on a course under way keeps it; later answers are still possible', () async {
+      final course = _reminder('skip-course-running',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 19, 8),
+          courseDays: 6);
+      await reminders.saveReminder(course);
+
+      expect(await service.dismiss(course), isFalse);
+      expect(await service.dismiss(course), isFalse);
+      expect((await _stored(reminders, 'skip-course-running')).isDone, isFalse);
+
+      // "Sì, registra" still works on it afterwards.
+      final current = await _stored(reminders, 'skip-course-running');
+      await service.confirmDone(current,
+          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 21));
+      expect(_recordsOf('skip-course-running'), hasLength(1));
+    });
+
+    test('"Non fatto" on a course whose last day has ended closes it', () async {
+      final course = _reminder('skip-course-ended',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 14, 8),
+          courseDays: 7);
+      await reminders.saveReminder(course);
+
+      expect(await service.dismiss(course), isTrue);
+      expect((await _stored(reminders, 'skip-course-ended')).isDone, isTrue);
+    });
+
+    test('"Rimanda" changes nothing now and asks again at the chosen moment', () async {
       final reminder = _reminder('snooze');
       await reminders.saveReminder(reminder);
 
-      await service.postpone(reminder);
+      await service.postpone(reminder, DateTime(2026, 10, 22, 9));
 
       expect(_recordsOf('snooze'), isEmpty);
       final stored = await _stored(reminders, 'snooze');
@@ -309,6 +368,155 @@ void main() {
       expect(stored.category, RecordCategory.therapy);
       expect(stored.id, 'reminder-course-20261020');
       expect((await _stored(reminders, 'course')).isDone, isTrue);
+    });
+  });
+
+  test('two doses in a day: «Annulla» after the second leaves the entry of the first', () async {
+    SharedPreferences.setMockInitialValues({});
+    final reminders = RemindersRepository();
+    final service = ReminderCompletionService(now: () => _now);
+    final course = _reminder(
+      'due-dosi',
+      kind: EventKind.course,
+      category: ReminderCategory.therapy,
+      courseDays: 5,
+      doses: const ['08:00', '20:00'],
+    );
+    await reminders.saveReminder(course);
+
+    Future<MedicalRecordEntry?> dose(String notes) => service.confirmDone(
+          course,
+          category: ReminderCategory.therapy,
+          eventDate: _now,
+          notes: notes,
+        );
+    final first = await dose('mattina');
+    final second = await dose('sera');
+    expect(second!.id, first!.id, reason: 'one entry a day');
+
+    await service.undo(course, written: second);
+    expect(_recordsOf('due-dosi').single.notes, 'mattina');
+
+    // And the only one of the day goes, as for any other reminder.
+    await service.undo(course, written: first);
+    expect(_recordsOf('due-dosi'), isEmpty);
+  });
+
+  // Collaudo giro 54: «Fatto» on the first day of a course took away every day left.
+  group('«Fatto» on a course', () {
+    ReminderEntry course(String id, {ReminderCategory category = ReminderCategory.therapy}) => _reminder(id,
+        kind: EventKind.course,
+        category: category,
+        due: DateTime(2026, 10, 21, 8),
+        courseDays: 4,
+        doses: const ['08:00', '20:00'],
+        title: 'Ciclo antibiotico');
+
+    ReminderCompletionService at(DateTime now) => ReminderCompletionService(now: () => now);
+
+    test('records the day and keeps the course with its days and its notifications', () async {
+      await reminders.saveReminder(course('cure-day'));
+
+      await service.confirmDone(course('cure-day'),
+          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 21));
+
+      final stored = await _stored(reminders, 'cure-day');
+      expect(stored.isDone, isFalse);
+      expect(stored.dueAt, DateTime(2026, 10, 21, 8));
+      expect(stored.courseDurationDays, 4);
+      for (var day = 21; day <= 24; day++) {
+        expect(reminderActiveOnDay(stored, DateTime(2026, 10, day)), isTrue, reason: '$day');
+      }
+      final rings = planNotifications(reminders: [stored], pets: const [], now: _now);
+      expect(rings.map((n) => n.at), [
+        DateTime(2026, 10, 21, 20),
+        for (var day = 22; day <= 24; day++) ...[
+          DateTime(2026, 10, day, 8),
+          DateTime(2026, 10, day, 20),
+        ],
+      ]);
+    });
+
+    test('writes one entry per day, never two for the same day', () async {
+      await reminders.saveReminder(course('cure-ids'));
+      for (final now in [
+        DateTime(2026, 10, 21, 8, 5),
+        DateTime(2026, 10, 21, 20, 5),
+        DateTime(2026, 10, 22, 8, 5),
+      ]) {
+        await at(now).confirmDone(await _stored(reminders, 'cure-ids'),
+            category: ReminderCategory.therapy, eventDate: DateTime(now.year, now.month, now.day));
+      }
+
+      expect(_recordsOf('cure-ids').map((r) => r.id).toSet(),
+          {'reminder-cure-ids-20261021', 'reminder-cure-ids-20261022'});
+      expect((await _stored(reminders, 'cure-ids')).isDone, isFalse);
+    });
+
+    test('on the last day closes it only once no dose is left', () async {
+      await reminders.saveReminder(course('cure-last'));
+
+      await at(DateTime(2026, 10, 24, 8, 5)).confirmDone(await _stored(reminders, 'cure-last'),
+          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 24));
+      expect((await _stored(reminders, 'cure-last')).isDone, isFalse);
+
+      // Given a few minutes early.
+      await at(DateTime(2026, 10, 24, 19, 50)).confirmDone(await _stored(reminders, 'cure-last'),
+          category: ReminderCategory.therapy, eventDate: DateTime(2026, 10, 24));
+      expect((await _stored(reminders, 'cure-last')).isDone, isTrue);
+      expect(_recordsOf('cure-last'), hasLength(1));
+    });
+
+    test('without dose times the last day closes it', () async {
+      final plain = _reminder('cure-plain',
+          kind: EventKind.course,
+          category: ReminderCategory.therapy,
+          due: DateTime(2026, 10, 19, 8),
+          courseDays: 3);
+      expect(advanceReminder(plain, DateTime(2026, 10, 20, 23)).isDone, isFalse);
+      expect(advanceReminder(plain, DateTime(2026, 10, 21, 7)).isDone, isTrue);
+    });
+
+    test('that is not clinical writes nothing and goes on all the same', () async {
+      await reminders.saveReminder(course('cure-other', category: ReminderCategory.other));
+      final record = await service.confirmDone(course('cure-other'),
+          category: ReminderCategory.other, eventDate: _now);
+      expect(record, isNull);
+      expect((await _stored(reminders, 'cure-other')).isDone, isFalse);
+    });
+
+    test('the dose of yesterday told today is of yesterday; «Annulla» takes back only that one',
+        () async {
+      final told = course('cure-late');
+      await reminders.saveReminder(told);
+      await service.confirmDone(told, category: ReminderCategory.therapy, eventDate: _now);
+      final yesterday = _now.subtract(const Duration(days: 1));
+      final record = await service.confirmDone(told,
+          category: ReminderCategory.therapy, eventDate: yesterday);
+      List<int> days() => [
+            for (final answer in ReminderAnswersStore.instance.answers)
+              if (answer.reminderId == 'cure-late') answer.at.day,
+          ];
+      expect(days(), [_now.day, yesterday.day]);
+
+      await service.undo(told, written: record);
+      expect(days(), [_now.day]);
+    });
+
+    test('«Concludi il ciclo» closes it, says how many days it takes away, writes nothing',
+        () async {
+      await reminders.saveReminder(course('cure-end'));
+      expect(courseDaysAfterToday(course('cure-end'), _now), 3);
+      expect(courseDaysAfterToday(course('cure-end'), DateTime(2026, 10, 19, 12)), 4);
+      expect(courseDaysAfterToday(course('cure-end'), DateTime(2026, 10, 24, 12)), 0);
+
+      await service.concludeCourse(course('cure-end'));
+
+      expect((await _stored(reminders, 'cure-end')).isDone, isTrue);
+      expect(_recordsOf('cure-end'), isEmpty);
+      // The calendar ends its bar on that day.
+      expect(ReminderAnswersStore.instance.answers.last.reminderId, 'cure-end');
+      expect(ReminderAnswersStore.instance.answers.last.at, _now);
     });
   });
 
@@ -454,9 +662,36 @@ void main() {
       expect(asked, isEmpty);
     });
 
-    test('a postponed one is left alone until tomorrow morning', () async {
+    // Collaudo giro 54: the sheet opened over a form being filled in.
+    test('a form being filled in is not covered: the question waits for it to close', () async {
+      final asked = <String>[];
+      final prompter = ReminderCompletionPrompter(
+        repository: _FixedReminders([_reminder('p-form', due: DateTime(2026, 10, 21, 8))]),
+        service: service,
+        now: () => _now,
+        ask: (reminder) async {
+          asked.add(reminder.id);
+          return true;
+        },
+      );
+      OpenForms.instance.opened();
+      await prompter.checkDue();
+      expect(asked, isEmpty);
+
+      OpenForms.instance.closed();
+      await pumpEventQueue();
+      expect(asked, ['p-form']);
+
+      // Later forms ask nothing by themselves.
+      OpenForms.instance.opened();
+      OpenForms.instance.closed();
+      await pumpEventQueue();
+      expect(asked, ['p-form']);
+    });
+
+    test('a postponed one is left alone until the chosen moment', () async {
       final reminder = _reminder('p-postponed', due: DateTime(2026, 10, 21, 8));
-      await service.postpone(reminder);
+      await service.postpone(reminder, DateTime(2026, 10, 22, 9));
 
       expect(await run([reminder]), isEmpty);
       expect(await run([reminder], at: DateTime(2026, 10, 22, 9, 30)), ['p-postponed']);
@@ -470,6 +705,84 @@ void main() {
       expect(asked, hasLength(ReminderCompletionPrompter.maxAutoPrompts));
     });
   });
+
+  group('the notification the owner tapped', () {
+    final fallenDue = [
+      for (var i = 2; i <= 5; i++) _reminder('allarme-$i', due: DateTime(2026, 10, 21, 8)),
+    ];
+
+    /// [onFirstQuestion] runs while the first question is on screen.
+    Future<List<String>> run(
+      Future<void> Function(ReminderCompletionPrompter prompter) start, {
+      Future<void> Function(ReminderCompletionPrompter prompter)? onFirstQuestion,
+    }) async {
+      final asked = <String>[];
+      late final ReminderCompletionPrompter prompter;
+      prompter = ReminderCompletionPrompter(
+        repository: _FixedReminders(fallenDue),
+        service: service,
+        now: () => _now,
+        ask: (reminder) async {
+          asked.add(reminder.id);
+          if (asked.length == 1) await onFirstQuestion?.call(prompter);
+          return true;
+        },
+      );
+      await start(prompter);
+      return asked;
+    }
+
+    test('a tap that started the app is asked, not the others that fell due', () async {
+      final asked = await run((prompter) async {
+        final tap = prompter.promptFor('allarme-5');
+        await Future.wait([tap, prompter.checkDue()]);
+      });
+      expect(asked, ['allarme-5']);
+    });
+
+    test('a tap while a question on another reminder is on screen is not dropped', () async {
+      // The automatic questions started before the tap arrived (a slow start): the tapped one
+      // comes right after the question on screen, and the rest of the queue is left.
+      final asked = await run(
+        (prompter) => prompter.checkDue(),
+        onFirstQuestion: (prompter) => prompter.promptFor('allarme-5'),
+      );
+      expect(asked, ['allarme-2', 'allarme-5']);
+    });
+
+    test('two taps while a question is on screen: only the last one is asked', () async {
+      final asked = await run(
+        (prompter) => prompter.checkDue(),
+        onFirstQuestion: (prompter) async {
+          await prompter.promptFor('allarme-4');
+          await prompter.promptFor('allarme-5');
+        },
+      );
+      expect(asked, ['allarme-2', 'allarme-5']);
+    });
+
+    test('no screen to ask on: nothing is asked and the next pass still runs', () async {
+      final repository = _CountingReminders(fallenDue);
+      final prompter = ReminderCompletionPrompter(
+        repository: repository,
+        service: service,
+        now: () => _now,
+        contextProvider: () => null,
+      );
+      await prompter.checkDue();
+      await prompter.checkDue();
+      await prompter.promptFor('allarme-5');
+      expect(repository.loads, 3);
+    });
+
+    test('a tap while the tapped question is on screen asks the new one next', () async {
+      final asked = await run(
+        (prompter) => prompter.promptFor('allarme-3'),
+        onFirstQuestion: (prompter) => prompter.promptFor('allarme-5'),
+      );
+      expect(asked, ['allarme-3', 'allarme-5']);
+    });
+  });
 }
 
 class _FixedReminders extends RemindersRepository {
@@ -479,4 +792,16 @@ class _FixedReminders extends RemindersRepository {
 
   @override
   Future<List<ReminderEntry>> loadReminders() async => _reminders;
+}
+
+class _CountingReminders extends _FixedReminders {
+  _CountingReminders(super.reminders);
+
+  int loads = 0;
+
+  @override
+  Future<List<ReminderEntry>> loadReminders() {
+    loads++;
+    return super.loadReminders();
+  }
 }

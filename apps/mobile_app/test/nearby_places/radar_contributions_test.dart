@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,12 +15,14 @@ import 'package:vet_app_mobile/features/nearby_places/data/radar_contributions_r
 import 'package:vet_app_mobile/features/nearby_places/data/radar_places_repository.dart';
 import 'package:vet_app_mobile/features/nearby_places/data/reverse_geocoder.dart';
 import 'package:vet_app_mobile/features/nearby_places/domain/radar_community.dart';
+import 'package:vet_app_mobile/features/nearby_places/domain/radar_competence.dart';
 import 'package:vet_app_mobile/features/nearby_places/domain/radar_place.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/pages/report_missing_place_page.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_category.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/radar_contributions.dart';
 import 'package:vet_app_mobile/features/nearby_places/presentation/widgets/radar_chip.dart';
 import 'package:vet_app_mobile/shared/errors/app_network_error.dart';
+import 'package:vet_app_mobile/shared/maps/map_attribution.dart';
 import 'package:vet_app_mobile/shared/types/result.dart';
 
 const _milan = Coordinates(latitude: 45.4642, longitude: 9.1900);
@@ -115,6 +118,20 @@ class _FakeContributions extends RadarContributionsRepository {
   }
 
   @override
+  Future<Result<void>> claimCompetence(
+    RadarPlace place, {
+    required Set<ExoticGroup> groups,
+    required CompetenceEvidence evidence,
+  }) async {
+    final names = [
+      for (final group in ExoticGroup.values)
+        if (groups.contains(group)) group.apiValue,
+    ];
+    calls.add('competence:${place.id}:${names.join(',')}:${evidence.apiValue}');
+    return _gate<void>(null);
+  }
+
+  @override
   Future<Result<void>> rate(RadarPlace place, int stars) async {
     calls.add('rate:${place.id}:$stars');
     return _slowGate();
@@ -140,6 +157,7 @@ class _FakeConsents implements AccountConsentsRemoteDataSource {
   Future<Result<AccountConsentsSnapshot>> setConsent({
     required String consentKey,
     required bool granted,
+    String? shownVersion,
   }) async {
     _contributions.rulesAccepted = granted;
     return Result.success(_snapshot);
@@ -149,6 +167,17 @@ class _FakeConsents implements AccountConsentsRemoteDataSource {
 class _FakeReverseGeocoder extends ReverseGeocoder {
   @override
   Future<String?> addressOf(Coordinates position) async => 'Via Esempio 10, Milano';
+}
+
+/// Remembers the point the report was sent for.
+class _RecordingReverseGeocoder extends ReverseGeocoder {
+  Coordinates? asked;
+
+  @override
+  Future<String?> addressOf(Coordinates position) async {
+    asked = position;
+    return 'Via Esempio 10, Milano';
+  }
 }
 
 const _noGps = _NoGps();
@@ -313,14 +342,14 @@ void main() {
     await _pumpRadar(tester, [_reportedDogPark]);
 
     expect(
-      find.textContaining('Segnalata dagli utenti, verifica che sia un’area pubblica (1/5)'),
+      find.textContaining("Segnalata dagli utenti, verifica che sia un'area pubblica (1/5)"),
       findsOneWidget,
     );
 
     await tester.tap(find.text('Area cani'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Non è un’area pubblica? Scrivici'), findsOneWidget);
+    expect(find.text("Non è un'area pubblica? Scrivici"), findsOneWidget);
     // Not confirmed yet: it can be confirmed or denied, but not rated.
     expect(find.text('Confermo'), findsOneWidget);
     expect(find.byTooltip('Dai 5 stelle'), findsNothing);
@@ -332,7 +361,7 @@ void main() {
     await tester.tap(find.text('Negozio Mio'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('L’hai segnalato tu'), findsOneWidget);
+    expect(find.textContaining("L'hai segnalato tu"), findsOneWidget);
     expect(find.text('Confermo'), findsNothing);
     expect(find.text('Non è così'), findsNothing);
     expect(find.text('Scade tra 5 giorni se nessuno conferma.'), findsOneWidget);
@@ -427,7 +456,7 @@ void main() {
     await tester.tap(find.text('Area cani Nuova'));
     await tester.pumpAndSettle();
     expect(find.text('Voto della community: nessun voto ancora'), findsOneWidget);
-    expect(find.textContaining('Tocca una stella per dare il tuo voto'), findsOneWidget);
+    expect(find.text('Dai un voto a quest\'area cani.'), findsOneWidget);
     await tester.tap(find.byTooltip('Dai 4 stelle'));
     await _settle(tester);
     Navigator.of(tester.element(find.textContaining('Il tuo voto: 4 su 5'))).pop();
@@ -479,7 +508,7 @@ void main() {
     contributions.hold!.complete();
     await _settle(tester);
 
-    expect(find.textContaining('Tocca una stella per dare il tuo voto'), findsOneWidget);
+    expect(find.text('Dai un voto a quest\'area cani.'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsNothing);
     expect(find.text('Il server non ha risposto.'), findsOneWidget);
   });
@@ -535,6 +564,40 @@ void main() {
 
     expect(find.text('Segnalazione ritirata.'), findsOneWidget);
     expect(find.text('Ritira la mia segnalazione'), findsNothing);
+  });
+
+  testWidgets('a vet card sends an exotic-competence claim with groups and evidence',
+      (tester) async {
+    final (places, contributions) = await _pumpRadar(tester, [_clinic]);
+
+    await tester.tap(find.text('Clinica Duomo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cura animali esotici? Segnalalo'));
+    await tester.pumpAndSettle();
+
+    final send = find.widgetWithText(FilledButton, 'Invia');
+    expect(tester.widget<FilledButton>(send).onPressed, isNull);
+    await tester.tap(find.text('Uccelli'));
+    await tester.tap(find.text('Rettili e anfibi'));
+    await tester.tap(find.text('Sul sito della struttura'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('dopo un controllo sulla loro pagina'), findsOneWidget);
+    await tester.tap(send);
+    await _settle(tester);
+
+    expect(contributions.calls, ['competence:clinic:reptile_amphibian,bird:website']);
+    expect(find.text('Grazie: la controlliamo prima di mostrarla.'), findsOneWidget);
+    // Pending claims change nothing on the map: no reload.
+    expect(places.requests, 1);
+  });
+
+  testWidgets('only vet cards offer the exotic-competence claim', (tester) async {
+    await _pumpRadar(tester, [_dogPark]);
+
+    await tester.tap(find.text('Area cani Sempione'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cura animali esotici? Segnalalo'), findsNothing);
   });
 
   testWidgets('places that are not dog parks have no stars', (tester) async {
@@ -625,5 +688,42 @@ void main() {
 
     expect(repository.calls, ['missing:grooming:Toelettatura Bau:Via Esempio 10, Milano']);
     expect(reloaded, 1);
+  });
+
+  testWidgets('the report map shows its credit and sends the point under the pin (QK-24)',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final repository = _FakeContributions();
+    final geocoder = _RecordingReverseGeocoder();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ReportMissingPlacePage(
+          contributions: RadarContributions(
+            repository: repository,
+            consents: _FakeConsents(repository),
+            onChanged: () {},
+          ),
+          initialPosition: _milan,
+          reverseGeocoder: geocoder,
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    expect(find.byType(QuokkaMapAttribution), findsOneWidget);
+    expect(find.text(kOsmAttribution), findsOneWidget);
+    expect(find.byIcon(Icons.location_on), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(RadarChip, 'Toelettatura'));
+    await tester.enterText(find.byType(TextField), 'Toelettatura Bau');
+    await tester.pump();
+    await tester.drag(find.byType(FlutterMap), const Offset(-120, 80));
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Invia segnalazione'));
+    await _settle(tester);
+
+    final sent = geocoder.asked!;
+    expect(sent.latitude != _milan.latitude || sent.longitude != _milan.longitude, isTrue);
   });
 }

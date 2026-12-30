@@ -49,6 +49,31 @@ void main() {
     });
   });
 
+  group('eventPeriodDays', () {
+    test('the weekend: the coming one, or what is left of the one under way', () {
+      final saturday = DateTime(2026, 10, 10), sunday = DateTime(2026, 10, 11);
+      for (final day in [DateTime(2026, 10, 5), DateTime(2026, 10, 9), saturday]) {
+        expect(eventPeriodDays(EventPeriod.weekend, day), (from: saturday, to: sunday));
+      }
+      expect(eventPeriodDays(EventPeriod.weekend, sunday), (from: sunday, to: sunday));
+      // Across a month and a year.
+      expect(
+        eventPeriodDays(EventPeriod.weekend, DateTime(2026, 12, 31)),
+        (from: DateTime(2027, 1, 2), to: DateTime(2027, 1, 3)),
+      );
+    });
+
+    test('the month goes to its last day, today is one day, chosen dates have no rule', () {
+      expect(
+        eventPeriodDays(EventPeriod.month, DateTime(2026, 12, 25, 18)),
+        (from: DateTime(2026, 12, 25), to: DateTime(2026, 12, 31)),
+      );
+      expect(eventPeriodDays(EventPeriod.month, DateTime(2028, 2, 3))!.to, DateTime(2028, 2, 29));
+      expect(eventPeriodDays(EventPeriod.today, today), (from: today, to: today));
+      expect(eventPeriodDays(EventPeriod.custom, today), isNull);
+    });
+  });
+
   group('eventOverlapsWindow', () {
     final from = DateTime(2026, 10, 4);
     final to = DateTime(2026, 11, 3);

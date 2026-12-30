@@ -11,9 +11,11 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/current_owner.dart';
 import '../../../dog_walks/data/dog_walks_repository.dart';
 import '../../../dog_walks/domain/walk_eligibility.dart';
+import '../../../dog_walks/domain/walk_session.dart';
 import '../../../dog_walks/presentation/walk_labels.dart';
 import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/domain/pet_format.dart';
+import '../../../pets/domain/pet_details.dart';
 import '../../../pets/domain/pet_models.dart';
 import '../../../pets/presentation/widgets/pet_sections.dart';
 import '../../../settings/data/unit_settings_store.dart';
@@ -33,6 +35,9 @@ import '../widgets/body_condition_guide_dialog.dart';
 import '../widgets/growth_reference_notes.dart';
 import '../widgets/measurement_sheet.dart';
 import '../widgets/weight_chart_view.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/empty_state.dart';
+import '../../../pets/presentation/widgets/pet_avatar.dart';
 
 /// "Monitoraggio" tab of one pet: current weight and body condition, the
 /// weight chart (a growth curve for a pet under a year), the history of
@@ -105,7 +110,20 @@ class _MonitoringTabState extends State<MonitoringTab> {
 
   Future<void> _load() async {
     final token = ++_loadToken;
-    var measurements = await _repository.load(widget.pet.id);
+    // The four reads do not depend on each other: started together they cost
+    // the slowest one, not their sum (they used to run one after another).
+    final (loaded, walks, bands, sizeClass) = await (
+      _repository.load(widget.pet.id),
+      _showsActivity
+          ? _walksRepository
+              .loadWalkSummaries(resolveCurrentOwnerId())
+              .then<List<WalkSession>?>((walks) => walks)
+          : Future<List<WalkSession>?>.value(),
+      _growthRepository.loadBands(),
+      _growthRepository.loadSizeClass(widget.pet.id),
+    ).wait;
+
+    var measurements = loaded;
     if (!supportsBodyCondition(_pet)) {
       // No published guide for this species: no body condition, whatever an
       // older version of the app stored.
@@ -114,16 +132,12 @@ class _MonitoringTabState extends State<MonitoringTab> {
           m.bodyCondition == null ? m : m.copyWith(clearBodyCondition: true),
       ];
     }
-    List<WeeklyActivity>? activity;
-    if (_showsActivity) {
-      final walks = await _walksRepository.loadWalks(resolveCurrentOwnerId());
-      activity = aggregateWeeklyActivity(
-        walks.where((walk) => walk.petId == widget.pet.id),
-        now: _now,
-      );
-    }
-    final bands = await _growthRepository.loadBands();
-    final sizeClass = await _growthRepository.loadSizeClass(widget.pet.id);
+    final activity = walks == null
+        ? null
+        : aggregateWeeklyActivity(
+            walks.where((walk) => walk.petId == widget.pet.id),
+            now: _now,
+          );
     if (!mounted || token != _loadToken) return;
     setState(() {
       _measurements = measurements;
@@ -298,11 +312,23 @@ class _MonitoringTabState extends State<MonitoringTab> {
       now: _now,
       system: system,
       reference: reference,
+      alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
     );
     final byAge = chart?.mode == WeightChartMode.byAge;
     final l10n = context.l10n;
+    // How to read the curve, behind the «i»; source and notice stay in view under it.
+    final chartInfo = [
+      if (byAge)
+        reference != null
+            ? l10n.monitoringChartGrowthHintReference(pet.name)
+            : l10n.monitoringChartGrowthHint(pet.name),
+      if (reference != null) l10n.monitoringGrowthLegend,
+    ];
 
+    // It scrolls with the page of the animal.
     return ListView(
+      shrinkWrap: true,
+      primary: false,
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         FilledButton.icon(
@@ -324,11 +350,7 @@ class _MonitoringTabState extends State<MonitoringTab> {
             title: byAge
                 ? l10n.monitoringChartTitleGrowth
                 : l10n.monitoringChartTitleWeight,
-            subtitle: byAge
-                ? (reference != null
-                    ? l10n.monitoringChartGrowthHintReference(pet.name)
-                    : l10n.monitoringChartGrowthHint(pet.name))
-                : null,
+            info: chartInfo.isEmpty ? null : chartInfo.join('\n\n'),
             children: [
               WeightChartView(
                   key: const ValueKey('weight-chart'),
@@ -369,6 +391,7 @@ class _MonitoringTabState extends State<MonitoringTab> {
                 _HistoryRow(
                   measurement: measurement,
                   system: system,
+                  alwaysKg: isAlwaysWeighedInKg(pet.species, pet.breed),
                   onEdit: () => _editMeasurement(measurement),
                   onDelete: () => _deleteMeasurement(measurement),
                 ),
@@ -403,32 +426,27 @@ class _CurrentWeightCard extends StatelessWidget {
     final withCondition = latestWithBodyCondition(measurements);
     final change = weightChangeKg(measurements);
     final sorted = sortedByDate(measurements);
+    final alwaysKg = isAlwaysWeighedInKg(pet.species, pet.breed);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: latest == null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.monitoringEmptyTitle, style: AppTextStyles.title),
-                const SizedBox(height: AppSpacing.xs),
-                Text(l10n.monitoringEmptyBody(pet.name),
-                    style: AppTextStyles.bodySmall),
-              ],
-            )
-          : Column(
+    // Nothing weighed yet: the app's one empty state, with the animal's face.
+    if (latest == null) {
+      return EmptyState.figure(
+        figure: PetRingAvatar(pet: pet, size: 64),
+        title: l10n.monitoringEmptyTitle,
+        text: l10n.monitoringEmptyBody(pet.name),
+        padding: EdgeInsets.zero,
+      );
+    }
+
+    return AppCard(
+      child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.monitoringCurrentWeight,
                     style: AppTextStyles.caption),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  formatMeasuredWeight(latest.weightKg, system),
+                  formatMeasuredWeight(latest.weightKg, system, alwaysKg: alwaysKg),
                   key: const ValueKey('current-weight'),
                   style: AppTextStyles.display,
                 ),
@@ -443,7 +461,7 @@ class _CurrentWeightCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       l10n.monitoringChangeSince(
-                        formatWeightChange(change, system),
+                        formatWeightChange(change, system, alwaysKg: alwaysKg),
                         formatAppDate(
                             sorted[sorted.length - 2].measuredOn, 'd MMM'),
                       ),
@@ -466,7 +484,7 @@ class _CurrentWeightCard extends StatelessWidget {
                             key: const ValueKey('current-bcs'),
                             textAlign: TextAlign.end,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: withCondition.bodyCondition!.color,
+                              color: AppColors.text,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -476,15 +494,15 @@ class _CurrentWeightCard extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   BodyConditionBar(selected: withCondition?.bodyCondition),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    withCondition == null
-                        ? l10n.monitoringBcsNone
-                        : l10n.monitoringBcsAsOf(
-                            formatAppDate(withCondition.measuredOn, 'd MMM y')),
-                    style: AppTextStyles.caption
-                        .copyWith(fontWeight: FontWeight.w500),
-                  ),
+                  if (withCondition != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      l10n.monitoringBcsAsOf(
+                          formatAppDate(withCondition.measuredOn, 'd MMM y')),
+                      style: AppTextStyles.caption
+                          .copyWith(fontWeight: FontWeight.w500),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   OutlinedButton.icon(
                     key: const ValueKey('monitoring-assess-bcs'),
@@ -503,12 +521,14 @@ class _HistoryRow extends StatelessWidget {
   const _HistoryRow({
     required this.measurement,
     required this.system,
+    required this.alwaysKg,
     required this.onEdit,
     required this.onDelete,
   });
 
   final WeightMeasurement measurement;
   final UnitSystem system;
+  final bool alwaysKg;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -520,7 +540,13 @@ class _HistoryRow extends StatelessWidget {
       if (measurement.note.isNotEmpty) measurement.note,
     ].join('\n');
 
-    return Padding(
+    // The whole row opens the correction (a wrong weighing is fixed by tapping
+    // it); the menu keeps "Modifica" and "Elimina" in plain sight.
+    return InkWell(
+      key: ValueKey('history-row-${measurement.id}'),
+      onTap: onEdit,
+      borderRadius: BorderRadius.circular(AppRadii.small),
+      child: Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,7 +583,7 @@ class _HistoryRow extends StatelessWidget {
                       ),
                     Flexible(
                       child: Text(
-                        formatMeasuredWeight(measurement.weightKg, system),
+                        formatMeasuredWeight(measurement.weightKg, system, alwaysKg: alwaysKg),
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.text,
@@ -574,7 +600,7 @@ class _HistoryRow extends StatelessWidget {
           ),
           PopupMenuButton<bool>(
             key: ValueKey('history-menu-${measurement.id}'),
-            icon: const Icon(Icons.more_vert_rounded,
+            icon: Icon(Icons.more_vert_rounded,
                 size: 20, color: AppColors.mutedText),
             onSelected: (edit) => edit ? onEdit() : onDelete(),
             itemBuilder: (context) => [
@@ -585,6 +611,7 @@ class _HistoryRow extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -613,7 +640,6 @@ class _ActivityCard extends StatelessWidget {
     final weeks = this.weeks;
     return PetSection(
       title: l10n.monitoringActivityTitle,
-      subtitle: l10n.monitoringActivitySubtitle(pet.name),
       children: [
         if (weeks == null)
           const Center(child: CircularProgressIndicator())

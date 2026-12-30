@@ -1,0 +1,148 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vet_app_mobile/design_system/tokens/app_colors.dart';
+import 'package:vet_app_mobile/features/home/application/home_today.dart';
+import 'package:vet_app_mobile/features/pets/data/pet_demo_store.dart';
+import 'package:vet_app_mobile/features/pets/domain/pet_models.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminder_answers_store.dart';
+import 'package:vet_app_mobile/features/reminders/data/reminders_repository.dart';
+
+final _now = DateTime(2026, 12, 24, 12);
+final _late = DateTime(2026, 12, 9);
+final _today = DateTime(2026, 12, 24, 18);
+final _tomorrow = DateTime(2026, 12, 25, 9);
+
+final _pet = PetProfile(
+  id: 'furia',
+  name: 'Furia',
+  species: 'Gatto',
+  breed: '',
+  birthDateLabel: '',
+  sex: 'Sconosciuto',
+  weightLabel: '',
+  medicalNote: '',
+  healthBadge: '',
+  nextVisitLabel: '',
+  avatarEmoji: 'F',
+  accentColor: PetDemoStore.optionForSpecies('Gatto').accentColor,
+  identityColor: AppIdentityColors.amber,
+);
+
+ReminderEntry _reminder(String id, DateTime dueAt, {bool done = false}) => ReminderEntry(
+      id: id,
+      petName: 'Furia',
+      petId: 'furia',
+      title: id,
+      kind: EventKind.spot,
+      dueAt: dueAt,
+      isDone: done,
+    );
+
+HomeToday _of(List<ReminderEntry> reminders, {List<AnsweredOccurrence> answers = const []}) =>
+    HomeToday.from(reminders, [_pet], _now, answers: answers);
+
+AnsweredOccurrence _answer(String id, {DateTime? due, DateTime? at, bool done = true}) =>
+    AnsweredOccurrence(reminderId: id, dueAt: due ?? _today, at: at ?? _now, done: done);
+
+void main() {
+  test('tomorrow never covers what is late', () {
+    final home = _of([_reminder('domani', _tomorrow), _reminder('pesata', _late)]);
+    expect(home.next, isNull);
+    expect(home.overdue.map((r) => r.id), ['pesata']);
+    expect(home.toDoCount, 1);
+  });
+
+  test('something of today heads the block, late or not the rest', () {
+    final home = _of([
+      _reminder('domani', _tomorrow),
+      _reminder('pesata', _late),
+      _reminder('oggi', _today),
+    ]);
+    expect(home.next?.id, 'oggi');
+    expect(home.toDoCount, 2);
+  });
+
+  test('nothing late and nothing today: what comes within 24 hours', () {
+    expect(_of([_reminder('domani', _tomorrow)]).next?.id, 'domani');
+    // Done today does not count as something left.
+    final home = _of([_reminder('domani', _tomorrow), _reminder('fatto', _today, done: true)]);
+    expect(home.next?.id, 'domani');
+  });
+
+  group('the answers of today', () {
+    final repeating = ReminderEntry(
+      id: 'vitamine',
+      petName: 'Furia',
+      petId: 'furia',
+      title: 'Vitamine',
+      kind: EventKind.recurring,
+      dueAt: DateTime(2026, 12, 31, 9),
+      intervalUnit: IntervalUnit.days,
+      intervalValue: 7,
+    );
+
+    test('a repeating one done today counts, at the time it had', () {
+      final home =
+          _of([repeating], answers: [_answer('vitamine', due: DateTime(2026, 12, 24, 9))]);
+      expect(home.todayDone.single.dueAt, DateTime(2026, 12, 24, 9));
+      expect((home.doneToday, home.totalToday), (1, 1));
+    });
+
+    test('done late or early, it stands at the time it was done', () {
+      for (final due in [_late, _tomorrow]) {
+        final home = _of([repeating], answers: [_answer('vitamine', due: due)]);
+        expect(home.todayDone.single.dueAt, _now);
+      }
+    });
+
+    test('«Non fatto» and yesterday\'s answers are not things done today', () {
+      expect(_of([repeating], answers: [_answer('vitamine', done: false)]).todayDone, isEmpty);
+      expect(
+          _of([repeating], answers: [_answer('vitamine', at: DateTime(2026, 12, 23, 9))]).todayDone,
+          isEmpty);
+      // Closed by «Non fatto» it is saved as done, but it was not.
+      expect(
+          _of([_reminder('oggi', _today, done: true)], answers: [_answer('oggi', done: false)])
+              .todayDone,
+          isEmpty);
+    });
+
+    test('a single one opened again is to be done, whatever was answered', () {
+      final home = _of([_reminder('oggi', _today)], answers: [_answer('oggi')]);
+      expect(home.todayDone, isEmpty);
+      expect(home.next?.id, 'oggi');
+    });
+
+    test('a day of a course is done with the last of its doses', () {
+      final course = ReminderEntry(
+        id: 'ciclo',
+        petName: 'Furia',
+        petId: 'furia',
+        title: 'Antibiotico',
+        kind: EventKind.course,
+        dueAt: _late.add(const Duration(days: 14)),
+        courseDurationDays: 5,
+        doseTimes: const ['08:00', '20:00'],
+      );
+      final once = _of([course], answers: [_answer('ciclo')]);
+      expect((once.doneToday, once.totalToday), (0, 1));
+      expect(once.dosesGiven, {'ciclo': 1});
+      final twice = _of([course], answers: [_answer('ciclo'), _answer('ciclo')]);
+      expect((twice.doneToday, twice.totalToday), (1, 1));
+    });
+  });
+
+  test('the two numbers agree: a late one is part of the total', () {
+    final home = _of([_reminder('pesata', _late), _reminder('fatto', _today, done: true)]);
+    expect(home.toDoCount, 1);
+    expect((home.doneToday, home.totalToday), (1, 2));
+    for (final reminders in [
+      [_reminder('pesata', _late)],
+      [_reminder('fatto', _today, done: true)],
+      [_reminder('oggi', _today), _reminder('pesata', _late)],
+      <ReminderEntry>[],
+    ]) {
+      final home = _of(reminders);
+      expect(home.totalToday - home.doneToday, home.toDoCount);
+    }
+  });
+}

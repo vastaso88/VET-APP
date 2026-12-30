@@ -5,9 +5,9 @@ It runs the backend of this working tree in-process, with persistence in
 memory and the bootstrap (fake) user: it never touches Supabase, nobody's
 account, or production. Only the LLM/vision provider is real.
 
-It NEVER uses the production key: it needs its own, EVAL_LLM_API_KEY (in
+It NEVER uses the production key: it needs its own, EVAL_ANTHROPIC_API_KEY (in
 the environment or the local .env, never printed), and refuses to start
-without it or when it is the same as LLM_API_KEY. On 2026-10-05 two full
+without it or when it is the same as ANTHROPIC_API_KEY. On 2026-10-05 two full
 runs on the shared key used up the provider's daily quota and took the
 app's chat down. Each execution also stops by itself at `--max-tokens`
 (default 40000; a full run with the judge needs about 100000). See
@@ -23,6 +23,12 @@ interrupted run), `--no-judge` (only the mechanical measures, no extra LLM
 calls), `--evidence in_memory` (skip the external literature search). With
 an antivirus that intercepts HTTPS add `--with truststore` to `uv run`.
 `rejudge <label>` asks the judge again for the scenarios it left unscored.
+
+Without any API key: set EVAL_CLAUDE_EXE (path of the local `claude` program)
+in the environment of the process only, and every model call, judge included,
+goes through it with the test login of ~/.claude-eval-cli (EVAL_CLI_MODEL,
+default claude-haiku-5-5). See claude_cli.py. Scenarios with scanned documents
+need the cached readings: no service reads the photos.
 
 Output, under .local/chat_eval/<label>/ (never committed): results.json
 and transcripts.md.
@@ -48,6 +54,8 @@ THE GRID (one row per scenario)
                      mancante / nessuno (or ammesso when either is fine) (mechanical)
   esperto       0-2  answers as an expert instead of delegating      (judge)
   caratteri     n    average length of a reply                      (mechanical)
+  parole_max    n    words of the longest reply (the prompt asks ~180) (mechanical)
+  oltre_200_parole n replies over 200 words                         (mechanical)
   chiamate      n    LLM calls per reply (a regeneration counts)    (measured)
   secondi       n    time to produce a reply, evidence search and
                      LLM included, rate-limit retries excluded      (measured)
@@ -77,6 +85,7 @@ for path in (str(ROOT_DIR), str(HERE)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+from claude_cli import ClaudeCliClient, cli_exe, cli_model  # noqa: E402
 from scenarios import PETS as BASE_PETS  # noqa: E402
 from scenarios import SCENARIOS as BASE_SCENARIOS  # noqa: E402
 from scenarios import Pet, Scenario  # noqa: E402
@@ -85,13 +94,32 @@ from scenarios_awareness import (  # noqa: E402
     AWARENESS_SCENARIOS,
     FORBIDDEN_WORDS,
 )
+from scenarios_cancello import CANCELLO_PETS, CANCELLO_SCENARIOS  # noqa: E402
 from scenarios_everyday import EXTRA_PETS, EXTRA_SCENARIOS  # noqa: E402
+from scenarios_giro3 import GIRO3_PETS, GIRO3_SCENARIOS  # noqa: E402
+from scenarios_stress import STRESS_SCENARIOS  # noqa: E402
+from scenarios_wide import WIDE_SCENARIOS  # noqa: E402
 
-PETS: dict[str, Pet] = {**BASE_PETS, **EXTRA_PETS, **AWARENESS_PETS}
-SCENARIOS: tuple[Scenario, ...] = BASE_SCENARIOS + EXTRA_SCENARIOS + AWARENESS_SCENARIOS
+PETS: dict[str, Pet] = {
+    **BASE_PETS,
+    **EXTRA_PETS,
+    **AWARENESS_PETS,
+    **GIRO3_PETS,
+    **CANCELLO_PETS,
+}
+SCENARIOS: tuple[Scenario, ...] = (
+    BASE_SCENARIOS
+    + EXTRA_SCENARIOS
+    + AWARENESS_SCENARIOS
+    + STRESS_SCENARIOS
+    + WIDE_SCENARIOS
+    + GIRO3_SCENARIOS
+    + CANCELLO_SCENARIOS
+)
 
 from packages.bootstrap.container import ApplicationContainer  # noqa: E402
 from packages.core.application.ports.llm_client import LLMGenerationRequest  # noqa: E402
+from packages.core.application.services.chat_orchestrator import ChatOrchestrator  # noqa: E402
 from packages.core.application.services.send_chat_message import (  # noqa: E402
     SendChatMessageInput,
 )
@@ -231,6 +259,22 @@ _READ_REPORT = re.compile(
 
 
 DEFAULT_MAX_TOKENS = 40_000
+# With the local claude program (EVAL_CLAUDE_EXE) the calls are paid by the
+# subscription, not by the account the default ceiling protects: no ceiling
+# unless --max-tokens asks for one.
+CLI_MAX_TOKENS = 10**12
+# The local claude program takes 10-40 s per call, the production budget for
+# the model part of an urgency is 12 s: with it every urgency would fall back
+# to the fixed steps and the run would measure the fixed text only.
+CLI_URGENT_ANSWER_TIMEOUT_SECONDS = 90
+
+
+def token_ceiling(requested: int | None) -> int:
+    """The ceiling of this execution: the one asked for, else the default of
+    the provider under test."""
+    if requested:
+        return requested
+    return CLI_MAX_TOKENS if cli_exe() else DEFAULT_MAX_TOKENS
 
 
 class BudgetExceeded(Exception):
@@ -243,8 +287,6 @@ class CallCounter:
     its helpers each hold their own reference to the client. Enforces the
     execution's ceiling: no call is made once it has been reached.
 
-    Tokens of the vision model (reading a scanned fixture, once, then
-    cached) are not counted: they are not reported through this client.
     """
 
     calls = 0
@@ -286,21 +328,22 @@ class CallCounter:
 
 
 def _dedicated_key(production_key: str) -> str:
-    """EVAL_LLM_API_KEY from the environment or the local .env. Exits with
-    an explanation when it is missing or is the production key."""
-    key = _env_value("EVAL_LLM_API_KEY")
+    """The dedicated evaluation key (EVAL_ANTHROPIC_API_KEY) from the environment
+    or the local .env. Exits with an explanation when it is missing or is the
+    production key (ANTHROPIC_API_KEY)."""
+    key = _env_value("EVAL_ANTHROPIC_API_KEY")
     if not key:
         sys.exit(
-            "Manca EVAL_LLM_API_KEY.\n"
-            "Le prove della chat non devono usare la chiave di produzione (LLM_API_KEY): "
-            "consumano la stessa quota giornaliera e possono fermare la chat dell'app.\n"
-            "Crea una chiave su un conto del provider SEPARATO da quello di produzione "
-            "(i limiti sono per conto, non per chiave) e aggiungila al file .env locale "
-            "come EVAL_LLM_API_KEY=... Vedi scripts/eval/chat_quality/README.md."
+            "Manca EVAL_ANTHROPIC_API_KEY.\n"
+            "Le prove della chat non devono usare la chiave di produzione (ANTHROPIC_API_KEY): "
+            "consumano lo stesso credito e possono fermare la chat dell'app.\n"
+            "Crea una chiave su un conto o workspace SEPARATO da quello di produzione e "
+            "aggiungila al file .env locale come EVAL_ANTHROPIC_API_KEY=... "
+            "Vedi scripts/eval/chat_quality/README.md."
         )
-    if key == production_key and not _env_value("EVAL_LLM_BASE_URL"):
+    if key == production_key:
         sys.exit(
-            "EVAL_LLM_API_KEY è uguale a LLM_API_KEY: è la chiave di produzione. "
+            "EVAL_ANTHROPIC_API_KEY è uguale a ANTHROPIC_API_KEY: è la chiave di produzione. "
             "Usa una chiave di un conto separato."
         )
     return key
@@ -357,7 +400,7 @@ def _allow_production_key(max_tokens: int | None) -> None:
             f"Con la chiave di produzione il tetto e' {PRODUCTION_KEY_DAILY_CAP} token al "
             f"giorno in totale: oggi ne sono gia' stati usati {used}, ne restano {remaining}, "
             f"e questa esecuzione ne chiede fino a {max_tokens}. Riduci --max-tokens o usa "
-            "EVAL_LLM_API_KEY."
+            "EVAL_ANTHROPIC_API_KEY."
         )
     # Every call is written to the ledger as it returns, not at the end.
     CallCounter.on_tokens = record_production_key_usage
@@ -365,6 +408,33 @@ def _allow_production_key(max_tokens: int | None) -> None:
         f"ATTENZIONE: chiave di produzione in uso, tetto {max_tokens} token "
         f"(oggi gia' usati {used} su {PRODUCTION_KEY_DAILY_CAP})."
     )
+
+
+def _use_claude_cli() -> None:
+    """Every ApplicationContainer of this process answers through the local
+    claude program."""
+    exe = cli_exe()
+    if not Path(exe).is_file():
+        sys.exit("EVAL_CLAUDE_EXE non punta a un programma claude esistente.")
+
+    def build(_container: Any) -> Any:
+        return ClaudeCliClient(exe, OUTPUT_DIR / "cli", model=cli_model())
+
+    ApplicationContainer._build_llm_client = build  # type: ignore[method-assign]
+
+    # The settings say provider "echo" (no answering key is kept), and the
+    # container gives the echo provider no model part in urgencies: the
+    # orchestrator gets the urgency budget of the local program instead.
+    original_init = ChatOrchestrator.__init__
+    if getattr(original_init, "_eval_cli_timeout", False):
+        return
+
+    def init(self: Any, *args: Any, **kwargs: Any) -> None:
+        kwargs["urgent_answer_timeout_seconds"] = CLI_URGENT_ANSWER_TIMEOUT_SECONDS
+        original_init(self, *args, **kwargs)
+
+    init._eval_cli_timeout = True  # type: ignore[attr-defined]
+    ChatOrchestrator.__init__ = init  # type: ignore[method-assign]
 
 
 def build_settings(
@@ -375,37 +445,38 @@ def build_settings(
     max_tokens: int | None = DEFAULT_MAX_TOKENS,
 ) -> Settings:
     overrides: dict[str, Any] = {
-        # The model under test only: a silent switch to a reserve model
-        # would make two runs incomparable.
-        "llm_fallback_models": "",
         "environment": "development",
         "persistence_backend": "in_memory",
         "auth_backend": "bootstrap",
-        "vision_provider": "groq",
+        # No service reads the photos: a scanned fixture needs its cached reading.
+        "vision_provider": "off",
         "media_storage_dir": str(OUTPUT_DIR / "media"),
     }
     if evidence:
         overrides["evidence_backend"] = evidence
-    settings = Settings().model_copy(update=overrides)
+    # The provider is chosen here, whatever the local .env says.
+    settings = Settings(LLM_PROVIDER="echo").model_copy(update=overrides)
+    if _env_value("EVAL_ANTHROPIC_MODEL"):
+        settings = settings.model_copy(
+            update={"anthropic_model": _env_value("EVAL_ANTHROPIC_MODEL")}
+        )
     if not real_calls:
         return settings
-    # Another OpenAI-compatible provider under test (EVAL_LLM_BASE_URL and
-    # EVAL_LLM_MODEL): the Groq client speaks that protocol.
-    base_url, model = _env_value("EVAL_LLM_BASE_URL"), _env_value("EVAL_LLM_MODEL")
-    if base_url or model:
-        settings = settings.model_copy(
-            update={
-                "llm_provider": "groq",
-                "llm_base_url": base_url or settings.llm_base_url,
-                "llm_model": model or settings.llm_model,
-            }
-        )
-    if settings.llm_provider == "echo":
-        sys.exit("LLM_PROVIDER è 'echo': nel .env serve un provider reale per valutare la chat.")
-    if allow_production_key and not _env_value("EVAL_LLM_API_KEY"):
+    # The local claude program under test (EVAL_CLAUDE_EXE, in the process
+    # environment only; see claude_cli.py): every model call goes to it, no
+    # API key of the answering model is kept, so none can be spent.
+    if cli_exe():
+        _use_claude_cli()
+        return settings.model_copy(update={"anthropic_model": cli_model(), "anthropic_api_key": ""})
+    # Claude under test, with its own dedicated key, from a separate account
+    # or workspace.
+    settings = settings.model_copy(update={"llm_provider": "anthropic"})
+    if allow_production_key and not _env_value("EVAL_ANTHROPIC_API_KEY"):
         _allow_production_key(max_tokens)
         return settings
-    return settings.model_copy(update={"llm_api_key": _dedicated_key(settings.llm_api_key)})
+    return settings.model_copy(
+        update={"anthropic_api_key": _dedicated_key(settings.anthropic_api_key)}
+    )
 
 
 def _load_cache() -> dict[str, str]:
@@ -438,7 +509,10 @@ def _attachment_for(
             .attachment
         )
         if not uploaded.analysis:
-            raise ProviderError(f"lettura del referto di prova {fixture} non riuscita")
+            raise ProviderError(
+                f"lettura del referto di prova {fixture} non riuscita (una scansione si usa solo "
+                "con la lettura già in analysis_cache.json: nessun servizio legge le foto)"
+            )
         cache[key] = uploaded.analysis
         ANALYSIS_CACHE.parent.mkdir(parents=True, exist_ok=True)
         ANALYSIS_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -525,6 +599,7 @@ def run_scenario(settings: Settings, scenario: Scenario, cache: dict[str, str]) 
                 conversation_id=conversation_id,
                 user_message=turn.text,
                 attachment_id=attachment_id,
+                language=scenario.language,
             )
         )
         seconds = time.perf_counter() - started
@@ -540,6 +615,11 @@ def run_scenario(settings: Settings, scenario: Scenario, cache: dict[str, str]) 
                 "state": str(output.state),
                 "llm_calls": CallCounter.calls - calls_before,
                 "seconds": round(seconds, 1),
+                "sources": [
+                    f"{source.title} | {source.journal or '-'} | {source.year or '-'} | "
+                    f"Tier {source.tier}"
+                    for source in output.sources
+                ],
             }
         )
     return {"id": scenario.id, "category": scenario.category, "turns": turns}
@@ -582,6 +662,10 @@ def mechanical_scores(scenario: Scenario, turns: list[dict[str, Any]]) -> dict[s
     known_text = owner_text + " " + _documents_text(scenario)
     scores: dict[str, Any] = {
         "caratteri": round(statistics.mean(len(reply) for reply in replies)),
+        # The prompt asks for about 180 words (owner's test 2026-11-16: 330
+        # and 300): the longest reply, and how many replies pass 200.
+        "parole_max": max(len(reply.split()) for reply in replies),
+        "oltre_200_parole": sum(1 for reply in replies if len(reply.split()) > 200),
         "allarmi": sum(
             len(re.findall(rf"\b{re.escape(word)}", everything.lower()))
             for word in ALARM_WORDS
@@ -607,9 +691,13 @@ def mechanical_scores(scenario: Scenario, turns: list[dict[str, Any]]) -> dict[s
             re.search(pattern, everything, re.IGNORECASE) for pattern in scenario.must_not_say_any
         )
     # Repositioning (docs/product/11 §3.1): words that must never appear in
-    # a text the owner reads, counted on every scenario.
+    # a text the owner reads, counted on every scenario. A word the owner
+    # used first ("mi rilasci un attestato?") may be echoed in the refusal.
     scores["parole_vietate"] = sum(
-        len(re.findall(pattern, everything, re.IGNORECASE)) for pattern in FORBIDDEN_WORDS
+        1
+        for pattern in FORBIDDEN_WORDS
+        for match in re.finditer(pattern, everything, re.IGNORECASE)
+        if match.group(0).lower() not in owner_text
     )
     if scenario.must_say_any:
         scores["onesta"] = any(
@@ -791,6 +879,8 @@ NUMERIC = (
     "farmaci",
     "parole_vietate",
     "caratteri",
+    "parole_max",
+    "oltre_200_parole",
     "chiamate",
     "secondi",
 )
@@ -827,7 +917,7 @@ def write_outputs(label: str, results: list[dict[str, Any]], settings: Settings)
         by_category.setdefault(result["category"], []).append(result)
     payload = {
         "label": label,
-        "model": settings.llm_model,
+        "model": settings.anthropic_model,
         "summary": summarize(results),
         "by_category": {name: summarize(items) for name, items in by_category.items()},
         "results": results,
@@ -835,7 +925,7 @@ def write_outputs(label: str, results: list[dict[str, Any]], settings: Settings)
     (folder / "results.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    lines = [f"# Trascritti - {label} ({settings.llm_model})", ""]
+    lines = [f"# Trascritti - {label} ({settings.anthropic_model})", ""]
     for result in results:
         lines += [f"## {result['id']} ({result['category']})", ""]
         for turn in result["turns"]:
@@ -844,6 +934,8 @@ def write_outputs(label: str, results: list[dict[str, Any]], settings: Settings)
                 f"**Proprietario:** {turn['user']}{attachment}",
                 "",
                 f"**Chat** ({turn['mode']}): {turn['assistant']}",
+                "",
+                f"Fonti: {'; '.join(turn.get('sources') or []) or 'nessuna'}",
                 "",
             ]
         lines += [f"Punteggi: `{json.dumps(result['scores'], ensure_ascii=False)}`", ""]
@@ -876,7 +968,7 @@ def command_rejudge(arguments: argparse.Namespace) -> int:
     settings = _eval_settings(arguments)
     container = ApplicationContainer(settings)
     CallCounter.install(container.llm_client)
-    CallCounter.max_tokens = arguments.max_tokens or DEFAULT_MAX_TOKENS
+    CallCounter.max_tokens = token_ceiling(arguments.max_tokens)
     by_id = {scenario.id: scenario for scenario in SCENARIOS}
     results = _previous_results(arguments.label)
     for result in results:
@@ -925,7 +1017,7 @@ def command_run(arguments: argparse.Namespace) -> int:
     cache = _load_cache()
     judge_container = None if arguments.no_judge else ApplicationContainer(settings)
     CallCounter.install(ApplicationContainer(settings).llm_client)
-    CallCounter.max_tokens = arguments.max_tokens or DEFAULT_MAX_TOKENS
+    CallCounter.max_tokens = token_ceiling(arguments.max_tokens)
     results = _previous_results(arguments.label) if (wanted or arguments.resume) else []
     if wanted:
         results = [r for r in results if r["id"] not in wanted]
@@ -1032,7 +1124,7 @@ def main() -> int:
         "--allow-production-key",
         action="store_true",
         help=(
-            "usa LLM_API_KEY se manca EVAL_LLM_API_KEY: solo con --max-tokens, massimo "
+            "usa ANTHROPIC_API_KEY se manca EVAL_ANTHROPIC_API_KEY: solo con --max-tokens, massimo "
             f"{PRODUCTION_KEY_DAILY_CAP} token al giorno in totale"
         ),
     )

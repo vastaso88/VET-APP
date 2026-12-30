@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The icon of the holidays (SeasonalIcon.kt): the head of every day, as it is,
+     with something of the season behind and on it. The badge is the one of
+     ic_launcher_foreground.xml. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:pathData="M14,82C34,72 74,72 94,82V96H14Z"
+                android:fillColor="#57B25A" />
+            <group
+                android:translateX="31"
+                android:translateY="77"
+                android:rotation="-14">
+                <path
+                    android:pathData="M0,-5.2C3.8,-5.2 4.6,4 0,4C-4.6,4 -3.8,-5.2 0,-5.2Z"
+                    android:fillColor="#FF8FB8" />
+                <path
+                    android:pathData="M-2.8,-1H2.8M-2.2,3.5H2.2"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeWidth="2"
+                    android:strokeLineCap="round" />
+            </group>
+            <group
+                android:translateX="79"
+                android:translateY="77"
+                android:rotation="12">
+                <path
+                    android:pathData="M0,-5.2C3.8,-5.2 4.6,4 0,4C-4.6,4 -3.8,-5.2 0,-5.2Z"
+                    android:fillColor="#FFD45C" />
+                <path
+                    android:pathData="M-2.8,-1H2.8M-2.2,3.5H2.2"
+                    android:strokeColor="#FF9A6B"
+                    android:strokeWidth="2"
+                    android:strokeLineCap="round" />
+            </group>
+        </vector>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_art" />
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:translateX="65.708"
+                android:translateY="28.1708"
+                android:scaleX="0.1522"
+                android:scaleY="0.1522"
+                android:rotation="0">
+                <group
+                    android:rotation="0"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="45"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="90"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="135"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="180"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="225"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="270"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <group
+                    android:rotation="315"
+                    android:pivotX="50"
+                    android:pivotY="50">
+                    <path
+                        android:pathData="M39,24a11,17 0 1,0 22,0a11,17 0 1,0 -22,0z"
+                        android:fillColor="#FFFFFF" />
+                </group>
+                <path
+                    android:pathData="M37,50a13,13 0 1,0 26,0a13,13 0 1,0 -26,0z"
+                    android:fillColor="#FFC531" />
+            </group>
+        </vector>
+    </item>
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:pathData="M70,70m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0"
+                android:fillColor="#FFFFFF" />
+            <path
+                android:pathData="M70,70m-8.5,0a8.5,8.5 0,1 1,17 0a8.5,8.5 0,1 1,-17 0"
+                android:fillColor="#2F7DD1" />
+        </vector>
+    </item>
+</layer-list>

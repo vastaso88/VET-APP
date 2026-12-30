@@ -101,7 +101,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             AuthInputField(
               controller: _current,
               label: l10n.accountPasswordCurrent,
-              hintText: '',
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               serverError: _currentError,
@@ -129,7 +128,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
             AuthInputField(
               controller: _repeat,
               label: l10n.accountPasswordRepeat,
-              hintText: l10n.authConfirmPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               validator: (value) => value != _next.text ? l10n.authPasswordsMismatch : null,

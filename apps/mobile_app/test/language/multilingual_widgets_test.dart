@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:vet_app_mobile/features/auth/presentation/pages/register_page.dart';
@@ -22,7 +21,6 @@ Widget _app(Widget page) => ListenableBuilder(
 
 void main() {
   setUp(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
     SharedPreferences.setMockInitialValues({});
     LanguageStore.instance.resetForTest();
   });
@@ -34,13 +32,13 @@ void main() {
       body: LanguageSettingsSection(expanded: false, onToggle: (_) {}),
     )));
     await tester.pumpAndSettle();
-    expect(find.text('🇮🇹 LINGUA · ITALIANO'), findsOneWidget);
+    expect(find.text('🇮🇹 Lingua · Italiano'), findsOneWidget);
     await LanguageStore.instance.choose(languageVariantById('es')!);
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(LanguageSettingsSection));
     expect(
         find.text(
-            '🇪🇸 ${context.l10n.languageSectionTitle.toUpperCase()} · ESPAÑOL'),
+            '🇪🇸 ${context.l10n.languageSectionTitle} · Español'),
         findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -86,7 +84,10 @@ void main() {
         expect(
             find.descendant(
                 of: find.byType(LanguageSelector),
-                matching: find.text(LanguageStore.instance.variant.flag)),
+                // On the petrol of the access pages a globe and the name, no flag.
+                matching: find.text(entry.key == 'settings'
+                    ? LanguageStore.instance.variant.flag
+                    : LanguageStore.instance.variant.nativeName.split(' (').first)),
             findsOneWidget);
         await tester.tap(find.byType(LanguageSelector));
         await tester.pumpAndSettle();

@@ -78,7 +78,7 @@ def test_overpass_source_posts_query_and_maps_osm_elements(
         OVERPASS_BASE_URL="https://overpass.example/api/interpreter",
         OVERPASS_TIMEOUT_SECONDS=25,
         OVERPASS_MAX_RADIUS_KM=10,
-        OVERPASS_USER_AGENT="VET-APP-test/1.0",
+        OVERPASS_USER_AGENT="Quokka-test/1.0",
     )
     source = OverpassRadarPlacesSource(settings)
 
@@ -98,7 +98,7 @@ def test_overpass_source_posts_query_and_maps_osm_elements(
 
     assert http_request.full_url == "https://overpass.example/api/interpreter"
     assert http_request.get_method() == "POST"
-    assert http_request.get_header("User-agent") == "VET-APP-test/1.0"
+    assert http_request.get_header("User-agent") == "Quokka-test/1.0"
     assert captured["timeout"] == 20
     assert "around:10000,45.464200,9.189900" in overpass_query
     assert '["amenity"="veterinary"]' in overpass_query
@@ -204,10 +204,12 @@ def test_animal_associations_are_classified_by_their_tag_or_name() -> None:
 
 def test_the_overpass_query_asks_for_associations() -> None:
     from packages.infrastructure.radar_places.overpass_places_source import (
-        build_overpass_area_query,
+        _build_overpass_query,
     )
 
-    query = build_overpass_area_query(iso_3166_2="IT-25", timeout_seconds=90)
+    query = _build_overpass_query(
+        latitude=45.46, longitude=9.19, radius_meters=1000, timeout_seconds=90
+    )
 
     assert '["club"]["name"~' in query
     assert '["office"~"^(association|ngo|charity|foundation)$"]["association"~"animal",i]' in query

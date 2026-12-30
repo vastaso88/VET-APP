@@ -1,5 +1,27 @@
 # 07 — Roadmap Operativa 12 Settimane
 
+**Revisione del 16 dicembre 2026 — proposta collegata alla issue #85, da approvare congiuntamente.** La revisione distingue funzionalità presenti nel codice, accettazione del prodotto e disponibilità pubblica; nessuna attività è considerata completata soltanto perché implementata.
+
+## Roadmap per gate, non più calendario dall'ideazione
+
+La roadmap storica di dodici settimane descriveva una fase precedente di costruzione della demo. Non va riavviata né usata per stimare il lavoro residuo. Il piano operativo attuale è quello del [lancio](../launch/README.md), con avanzamento su prove e dipendenze, non su date presunte.
+
+| Gate | Output richiesto | Dipendenza |
+|---|---|---|
+| G0 — Allineamento | scope, territori, modalità beta/commerciale, backlog/owner e governance approvati | Decisioni umane |
+| G1 — Candidato stabile | commit candidato, CI, ambiente, prove di sicurezza e QA | G0 |
+| G2 — Readiness amministrativa e legale | console, condizioni economiche se rilevanti, documenti pubblicati e dichiarazioni verificate | G0; può procedere in parallelo a G1 |
+| G3 — Distribuzione controllata | build firmate per piattaforme incluse, test su dispositivi, sandbox billing se applicabile | G1 e prerequisiti di G2 |
+| G4 — Validazione e pre-lancio | beta autorizzata, core loop, feedback, metriche, materiali e supporto pronti | G3 e conformità al test |
+| G5 — Go/No-Go | evidenze complete, approvazione congiunta, piano di rilascio/rollback | G2–G4 |
+| G6 — Post-lancio | monitoraggio qualità, utilizzo, operazioni e costi; decisione iterativa | G5 e rilascio effettivo |
+
+Il percorso può avanzare in parallelo per attività indipendenti; la revisione degli store e le approvazioni esterne non hanno durata garantita. Non annunciare una data senza autorizzazione. Dettagli operativi e risultati riservati restano nel registro privato.
+
+---
+
+## Versione precedente (riferimento storico, non criterio di rilascio)
+
 ## Obiettivo della roadmap
 Portare il progetto da idea organizzata a v1 testabile con utenti reali, senza aprire fronti secondari.
 

@@ -1,10 +1,12 @@
-import '../../../app/launch/warm_start_store.dart';
 import '../../../l10n/date_formats.dart';
 import '../../../l10n/l10n.dart';
 import '../../medical_records/data/medical_records_repository.dart';
+import '../data/reminder_answers_store.dart';
+import '../data/reminder_postponement_store.dart';
 import '../data/reminders_repository.dart';
 import '../domain/reminder_category.dart';
 import '../domain/reminder_completion.dart';
+import '../domain/reminder_postponement.dart';
 
 /// "Fatto? Registralo nello storico": what each answer does to the reminder and
 /// to the pet's cartella clinica.
@@ -12,8 +14,13 @@ import '../domain/reminder_completion.dart';
 /// * [confirmDone] - a clinical reminder writes a record (category, type, the
 ///   real date, the owner's notes); then the reminder moves on (next due date
 ///   of a repeating one, finished otherwise). A non-clinical one is only ticked.
-/// * [dismiss] - "Non fatto": same moving on, no record.
-/// * [postpone] - "Rimanda": nothing changes, the question comes back tomorrow.
+///   On a course with days still to come it records that day and nothing else
+///   changes.
+/// * [concludeCourse] - "Concludi il ciclo": the owner ends a course early.
+/// * [dismiss] - "Non fatto": same moving on, no record; a course that has not
+///   ended yet stays as it is, every day of it.
+/// * [postpone] - "Rimanda": the reminder does not change; a notification rings at
+///   the moment the owner chose and the question comes back from then on.
 ///
 /// Nothing here ever completes a reminder by itself: deleting a record later
 /// leaves the reminder as it is (it already moved on), so it never "completes
@@ -22,22 +29,33 @@ class ReminderCompletionService {
   ReminderCompletionService({
     RemindersRepository? reminders,
     MedicalRecordsRepository? records,
-    WarmStartStore store = const WarmStartStore(),
+    ReminderPostponementStore? postponements,
+    ReminderAnswersStore? answers,
     DateTime Function()? now,
   })  : _reminders = reminders ?? RemindersRepository(),
         _records = records ?? MedicalRecordsRepository(),
-        _store = store,
+        _postponements = postponements ?? ReminderPostponementStore.instance,
+        _answers = answers ?? ReminderAnswersStore.instance,
         _now = now ?? DateTime.now;
 
   final RemindersRepository _reminders;
   final MedicalRecordsRepository _records;
-  final WarmStartStore _store;
+  final ReminderPostponementStore _postponements;
+  final ReminderAnswersStore _answers;
   final DateTime Function() _now;
+
+  /// The entries of a course's day written over by a second «Fatto» of the same day (two
+  /// doses a day), by id: [undo] puts them back instead of deleting the first one too.
+  final Map<String, MedicalRecordEntry> _writtenOver = {};
+
+  /// The reminders whose answer, given through this service, is in [_answers].
+  final Set<String> _noted = {};
 
   /// The record written for [reminder]'s current occurrence, or null when its
   /// category is not clinical (nothing is written then).
   ///
-  /// The record goes first: if it cannot be saved the reminder is untouched and
+  /// The owner sees it done at once, without waiting for the server. There the
+  /// record goes first: if it cannot be saved the reminder is as it was again and
   /// the owner can try again; if the reminder then fails to save, trying again
   /// rewrites the same record (its id is fixed, see [completedRecordId]).
   /// Throws [MedicalRecordSaveException] / [ReminderSyncException].
@@ -54,8 +72,10 @@ class ReminderCompletionService {
     final recordCategory = category.recordCategory;
     if (recordCategory != null) {
       record = MedicalRecordEntry(
-        id: completedRecordId(reminder),
+        id: completedRecordId(reminder, on: courseGoesOn(reminder, now) ? eventDate : null),
         petName: reminder.petName,
+        // The reminder's pet by id: two pets may share a name.
+        petId: reminder.petId,
         title: (title ?? reminder.title).trim().isEmpty ? reminder.title : (title ?? reminder.title).trim(),
         subtitle: '',
         meta: '',
@@ -70,41 +90,127 @@ class ReminderCompletionService {
         createdOn: now,
         timeline: const [],
       );
-      await _records.saveRecord(record);
     }
+    final entry = record;
 
     final confirmed = reminder.copyWith(
       category: category,
       subtype: subtype,
       clearSubtype: subtype == null,
     );
-    await _reminders.saveReminder(advanceReminder(confirmed, now));
+    await _saveAnswered(
+      reminder,
+      advanceReminder(confirmed, now),
+      // The dose of yesterday told today is of yesterday.
+      courseGoesOn(reminder, now)
+          ? DateTime(eventDate.year, eventDate.month, eventDate.day, now.hour, now.minute)
+          : now,
+      done: true,
+      first: entry == null
+          ? null
+          : () async {
+              final sameDay =
+                  courseGoesOn(reminder, now) ? await _recordWithId(entry.id) : null;
+              await _records.saveRecord(entry);
+              if (sameDay != null) _writtenOver[entry.id] = sameDay;
+            },
+    );
     await _forgetPostponement(reminder);
     return record;
   }
 
-  /// "Non fatto": the occurrence is closed without a record.
-  Future<void> dismiss(ReminderEntry reminder) async {
-    await _reminders.saveReminder(advanceReminder(reminder, _now()));
-    await _forgetPostponement(reminder);
+  /// Saves [after] with the answer about [before] noted first: the save tells the
+  /// pages at once, and Home would lose sight of what was just done.
+  /// [first]: see [RemindersRepository.saveReminder].
+  Future<void> _saveAnswered(ReminderEntry before, ReminderEntry after, DateTime at,
+      {required bool done, Future<void> Function()? first}) async {
+    await _answers.add(AnsweredOccurrence(
+        reminderId: before.id, dueAt: before.dueAt, at: at, done: done));
+    _noted.add(before.id);
+    try {
+      await _reminders.saveReminder(after, first: first);
+    } catch (_) {
+      await _forgetAnswer(before);
+      rethrow;
+    }
   }
 
-  /// "Rimanda": asked again tomorrow morning.
-  Future<void> postpone(ReminderEntry reminder) =>
-      _store.saveDraft(_snoozeKey(reminder), snoozeUntil(_now()).toIso8601String());
+  Future<void> _forgetAnswer(ReminderEntry reminder) async {
+    if (_noted.remove(reminder.id)) await _answers.removeLast(reminder.id);
+  }
+
+  /// "Non fatto": the occurrence is closed without a record. Returns false when
+  /// the reminder stays as it was: a course that has not ended yet keeps all
+  /// its days (see [keepsRunningWhenNotDone]); after its last day it closes.
+  Future<bool> dismiss(ReminderEntry reminder) async {
+    final now = _now();
+    if (keepsRunningWhenNotDone(reminder, now)) {
+      await _forgetPostponement(reminder);
+      return false;
+    }
+    await _saveAnswered(reminder, advanceReminder(reminder, now), now, done: false);
+    await _forgetPostponement(reminder);
+    return true;
+  }
+
+  /// "Concludi il ciclo": the days left go, at the owner's request. The days
+  /// already recorded stay in the Storico.
+  Future<void> concludeCourse(ReminderEntry course) async {
+    await _saveAnswered(course, course.copyWith(isDone: true), _now(), done: true);
+    await _forgetPostponement(course);
+  }
+
+  /// "Annulla" right after an answer: [before] is the reminder as it was, [written]
+  /// the record the answer added, which goes too (or back to what it was before, see
+  /// [_writtenOver]). Nothing to do for a reminder
+  /// deleted meanwhile.
+  Future<void> undo(ReminderEntry before, {MedicalRecordEntry? written}) async {
+    await _forgetAnswer(before);
+    if (written != null) {
+      final earlier = _writtenOver.remove(written.id);
+      earlier == null
+          ? await _records.deleteRecord(written.id)
+          : await _records.saveRecord(earlier);
+    }
+    final all = await _reminders.loadReminders();
+    if (all.any((reminder) => reminder.id == before.id)) await _reminders.saveReminder(before);
+  }
+
+  /// Throws [MedicalRecordSaveException] when the history cannot be read: writing over an
+  /// entry without knowing it would make «Annulla» delete it.
+  Future<MedicalRecordEntry?> _recordWithId(String id) async {
+    try {
+      return (await _records.loadRecords()).where((record) => record.id == id).firstOrNull;
+    } catch (_) {
+      throw MedicalRecordSaveException(appL10n.medicalSaveFailed);
+    }
+  }
+
+  /// "Segna da fare": [reminder] is open again. What it left in the pet's history
+  /// stays, being the owner's to delete; returns whether there is any.
+  Future<bool> reopen(ReminderEntry reminder) async {
+    await _answers.removeLast(reminder.id);
+    await _reminders.saveReminder(reminder.copyWith(isDone: false));
+    if (!reminder.effectiveCategory.isClinical) return false;
+    try {
+      final records = await _records.loadRecords();
+      return records.any((record) => record.id.startsWith('reminder-${reminder.id}-'));
+    } catch (_) {
+      // The reminder is open: that the history could not be read changes nothing.
+      return false;
+    }
+  }
+
+  /// "Rimanda": the owner is reminded at [until]. Neither the reminder's date nor
+  /// its state changes; NotificationScheduler follows the store and schedules the
+  /// notification.
+  Future<void> postpone(ReminderEntry reminder, DateTime until) =>
+      _postponements.save(reminder, toMinute(until), now: _now());
 
   /// Until when the question about [reminder]'s current occurrence is on hold.
-  Future<DateTime?> postponedUntil(ReminderEntry reminder) async {
-    final stored = await _store.loadDraft(_snoozeKey(reminder));
-    return stored == null ? null : DateTime.tryParse(stored);
-  }
+  Future<DateTime?> postponedUntil(ReminderEntry reminder) => _postponements.load(reminder);
 
-  Future<void> _forgetPostponement(ReminderEntry reminder) =>
-      _store.saveDraft(_snoozeKey(reminder), '');
-
-  // Per occurrence: the answer to one due date does not silence the next.
-  // Kept with the other small per-user leftovers WarmStartStore clears at sign-out.
-  static String _snoozeKey(ReminderEntry reminder) => 'reminder_snooze.${completedRecordId(reminder)}';
+  Future<void> _forgetPostponement(ReminderEntry reminder) => _postponements.forget(reminder);
 
   static String _formatCreatedAt(DateTime date) {
     final months = appShortMonths();

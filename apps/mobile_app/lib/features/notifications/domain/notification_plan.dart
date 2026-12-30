@@ -1,13 +1,29 @@
+import '../../../design_system/atoms/animal_figure.dart';
 import '../../../l10n/l10n.dart';
 import '../../pets/domain/pet_format.dart';
 import '../../pets/domain/pet_models.dart';
+import '../../pets/domain/pet_figure.dart';
 import '../../reminders/data/reminders_repository.dart';
+import '../../reminders/domain/memorial_reminders.dart';
 import '../../../shared/date/calendar_days.dart';
+import '../../../l10n/date_formats.dart';
 import '../../reminders/domain/clock_time.dart';
+import 'memory_notifications.dart';
 
-/// The three kinds of phone notification, each with its own switch in
-/// Impostazioni.
-enum NotificationCategory { reminders, medicines, birthdays }
+/// The kinds of phone notification. The first three have their own switch in
+/// Impostazioni; [memories] (Ricordi, docs/product/17_ricordi_animali.md) is
+/// switched on and off per pet, on that pet's memorial page.
+enum NotificationCategory {
+  reminders,
+  medicines,
+  birthdays,
+  memories;
+
+  /// The hour was chosen by the owner, so the phone must ring exactly then.
+  /// Birthdays and memories come at an hour of the app's own, where a few
+  /// minutes more or less change nothing.
+  bool get ringsAtChosenTime => this == reminders || this == medicines;
+}
 
 class NotificationPreferences {
   const NotificationPreferences({
@@ -24,6 +40,8 @@ class NotificationPreferences {
         NotificationCategory.reminders => reminders,
         NotificationCategory.medicines => medicines,
         NotificationCategory.birthdays => birthdays,
+        // Chosen pet by pet in Ricordi, all off by default: no global switch.
+        NotificationCategory.memories => true,
       };
 
   NotificationPreferences copyWith({bool? reminders, bool? medicines, bool? birthdays}) {
@@ -45,6 +63,9 @@ class PlannedNotification {
     required this.body,
     required this.category,
     this.payload,
+    this.about,
+    this.petId,
+    this.figure = AnimalFigure.paw,
   });
 
   final DateTime at;
@@ -52,9 +73,42 @@ class PlannedNotification {
   final String body;
   final NotificationCategory category;
 
+  /// The pet it is about, when known: lets the app take that pet's
+  /// notifications out of the phone's notification shade the moment it is
+  /// moved to Ricordi.
+  final String? petId;
+
+  /// The drawn figure next to the words (never the photo): the animal's kind.
+  final AnimalFigure figure;
+
+  /// «Fatto» and «Tra 1 ora» in the opened notification: on a reminder that is
+  /// due, or due again. Never on a medicine: see [kCoursePayloadPrefix].
+  bool get hasActions =>
+      category == NotificationCategory.reminders &&
+      (payload?.startsWith(kReminderPayloadPrefix) ?? false);
+
+  PlannedNotification withFigure(AnimalFigure figure) => PlannedNotification(
+        at: at,
+        title: title,
+        body: body,
+        category: category,
+        payload: payload,
+        about: about,
+        petId: petId,
+        figure: figure,
+      );
+
   /// What tapping the notification opens: `reminder:<id>` on the one that
-  /// arrives when a reminder is due (it asks "Fatto?"), nothing otherwise.
+  /// arrives when a reminder is due, or at the moment it was postponed to (it
+  /// asks "Fatto?"), nothing otherwise.
   final String? payload;
+
+  /// What it is about when a tap only opens the app ([payload] is null).
+  final String? about;
+
+  /// Written in its tag, so that the app knows what each notification in the shade
+  /// is about (Android does not give the payload back).
+  String? get subject => payload ?? about;
 
   @override
   String toString() => '$at · $title · $body';
@@ -63,8 +117,68 @@ class PlannedNotification {
 /// Start of the payload of a notification that belongs to a reminder.
 const kReminderPayloadPrefix = 'reminder:';
 
-/// Time used for a reminder saved before a time could be picked (midnight),
-/// a course without dose times, and birthdays.
+/// Start of the payload of a medicine dose: `course:<reminderId>`. A tap opens
+/// the course's page, where its days are, and not "Fatto?" (which, for a course
+/// under way, is about today only).
+const kCoursePayloadPrefix = 'course:';
+
+/// Start of [PlannedNotification.about] on the one of the evening before.
+const kTomorrowSubjectPrefix = 'tomorrow:';
+
+/// [PlannedNotification.about] of a birthday and of its heads-up.
+const kBirthdaySubject = 'birthday';
+
+/// The id each notification of [plan] is given on the phone: the same for the
+/// same notification at every re-plan, different between notifications. Android
+/// keys what a tap opens by this id and rewrites it when another notification
+/// arrives with the same one: ids by position in the plan let a notification
+/// already in the shade open another reminder after a re-plan.
+List<int> notificationIds(List<PlannedNotification> plan) {
+  final used = <int>{};
+  return [
+    for (final notification in plan) _freeId(_stableHash(_identity(notification)), used),
+  ];
+}
+
+String _identity(PlannedNotification n) => [
+      n.category.name,
+      n.petId ?? '',
+      n.payload ?? '',
+      n.at.toIso8601String(),
+      n.title,
+    ].join('|');
+
+/// FNV-1a over the UTF-16 code units, 31 bits (Android ids are positive ints).
+int _stableHash(String text) {
+  var hash = 0x811c9dc5;
+  for (final unit in text.codeUnits) {
+    hash ^= unit;
+    // × 16777619, in shifts: no product beyond 2^53 where ints are doubles (web).
+    hash = (hash + (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24)) &
+        0xffffffff;
+  }
+  return hash & 0x7fffffff;
+}
+
+int _freeId(int id, Set<int> used) {
+  var candidate = id;
+  while (!used.add(candidate)) {
+    candidate = (candidate + 1) & 0x7fffffff;
+  }
+  return candidate;
+}
+
+/// Start of the payload of a memory notification (Ricordi):
+/// `memory:<petId>:birthday`, `memory:<petId>:walk:<walkId>`,
+/// `memory:<petId>:photos`.
+const kMemoryPayloadPrefix = 'memory:';
+
+/// Memory notifications arrive at 10:00: not on waking up, not in the
+/// evening (doc 17 §5.1).
+const kMemoryNotificationHour = 10;
+
+/// When an all-day reminder rings (never shown as its time), like a course
+/// without dose times, and birthdays.
 const kDefaultNotificationHour = 9;
 
 /// The evening before a visit or vaccine, "Domani: ..." arrives at this hour.
@@ -89,37 +203,71 @@ List<PlannedNotification> planNotifications({
   NotificationPreferences preferences = const NotificationPreferences(),
   Duration horizon = kPlanHorizon,
   int maxCount = kMaxPlannedNotifications,
+  Map<String, List<MemoryWalk>> favouriteWalksByPet = const {},
+  Map<String, List<DateTime>> photoDatesByPet = const {},
+  Map<String, DateTime> postponedUntilByReminder = const {},
 }) {
   // A calendar horizon: `now.add(Duration)` would count 24-hour days and slip an
   // hour across the summer-time change.
   final until = addCalendarDays(now, horizon.inDays);
-  final memorialNames = {for (final pet in pets) if (pet.isMemorial) pet.name};
   final planned = <PlannedNotification>[];
+  final postponed = <PlannedNotification>[];
 
-  for (final reminder in reminders) {
-    if (reminder.isDone || memorialNames.contains(reminder.petName)) continue;
-    if (reminder.kind == EventKind.course) {
-      planned.addAll(_courseNotifications(reminder, now, until));
-    } else {
-      planned.addAll(_eventNotifications(reminder, now, until));
+  // Everything about a pet in Ricordi stops: its reminders, courses and
+  // ordinary birthday (doc 17 §4). Only the memories chosen for it remain.
+  for (final reminder in remindersOfActivePets(reminders, pets)) {
+    if (reminder.isDone) continue;
+    final petId = reminder.petId ?? _petIdByName(pets, reminder.petName);
+    final own = reminder.kind == EventKind.course
+        ? _courseNotifications(reminder, now, until, petId).toList()
+        : _eventNotifications(reminder, now, until, petId).toList();
+    final postponedUntil = postponedUntilByReminder[reminder.id];
+    if (postponedUntil != null) {
+      final again = _postponedNotification(reminder, postponedUntil, petId);
+      // Not twice in the same minute: a daily reminder postponed to tomorrow at
+      // its own hour would ring there anyway.
+      own.removeWhere((n) => n.payload == again.payload && n.at == again.at);
+      postponed.add(again);
     }
+    planned.addAll(own);
   }
   for (final pet in pets) {
-    if (pet.isMemorial) continue;
-    planned.addAll(_birthdayNotifications(pet, now));
+    if (pet.isMemorial) {
+      planned.addAll(memoryNotifications(
+        pet,
+        now: now,
+        until: until,
+        favouriteWalks: favouriteWalksByPet[pet.id] ?? const [],
+        photoDates: photoDatesByPet[pet.id] ?? const [],
+      ));
+    } else {
+      planned.addAll(_birthdayNotifications(pet, now));
+    }
   }
 
-  final allowed = planned
-      .where((n) => preferences.allows(n.category) && n.at.isAfter(now))
-      .toList()
-    ..sort((a, b) => a.at.compareTo(b.at));
-  return allowed.length > maxCount ? allowed.sublist(0, maxCount) : allowed;
+  List<PlannedNotification> earliest(List<PlannedNotification> all, int count) {
+    final allowed = all
+        .where((n) => preferences.allows(n.category) && n.at.isAfter(now))
+        .toList()
+      ..sort((a, b) => a.at.compareTo(b.at));
+    return allowed.length > count ? allowed.sublist(0, count) : allowed;
+  }
+
+  // A moment the owner picked ("Rimanda") is never the one left out, however far
+  // ahead: the horizon does not apply to it and the others make room under the cap.
+  final kept = earliest(postponed, maxCount);
+  final figures = {for (final pet in pets) pet.id: animalFigureOf(pet.species, pet.breed)};
+  return [
+    for (final notification in [...earliest(planned, maxCount - kept.length), ...kept])
+      notification.withFigure(figures[notification.petId] ?? AnimalFigure.paw),
+  ]..sort((a, b) => a.at.compareTo(b.at));
 }
 
-/// The reminder's own time, or [kDefaultNotificationHour] when it was saved
-/// date-only (midnight).
-DateTime reminderTime(DateTime dueAt) {
-  if (dueAt.hour == 0 && dueAt.minute == 0) {
+/// When [reminder] rings on its day: its own time, or [kDefaultNotificationHour]
+/// when it is all day.
+DateTime reminderTime(ReminderEntry reminder) {
+  final dueAt = reminder.dueAt;
+  if (reminder.isAllDay) {
     return DateTime(dueAt.year, dueAt.month, dueAt.day, kDefaultNotificationHour);
   }
   return dueAt;
@@ -128,7 +276,7 @@ DateTime reminderTime(DateTime dueAt) {
 /// Occurrences of a spot or recurring reminder up to [until]: the due date
 /// itself, then every interval after it, until the series ends.
 List<DateTime> reminderOccurrences(ReminderEntry reminder, DateTime until) {
-  final first = reminderTime(reminder.dueAt);
+  final first = reminderTime(reminder);
   final step = reminder.intervalValue ?? 0;
   if (reminder.kind != EventKind.recurring || reminder.intervalUnit == null || step <= 0) {
     return first.isAfter(until) ? const [] : [first];
@@ -143,7 +291,7 @@ List<DateTime> reminderOccurrences(ReminderEntry reminder, DateTime until) {
   for (var index = 0; index < 5000; index++) {
     if (maxCount != null && index >= maxCount) break;
     final at = reminder.intervalUnit == IntervalUnit.months
-        ? addMonthsClamped(first, step * index)
+        ? addMonthsClamped(first, step * index, anchorDay: reminder.anchorDay)
         : DateTime(first.year, first.month, first.day + step * index, first.hour, first.minute);
     if (at.isAfter(until)) break;
     if (lastDay != null && dayOnly(at).isAfter(dayOnly(lastDay))) break;
@@ -154,46 +302,89 @@ List<DateTime> reminderOccurrences(ReminderEntry reminder, DateTime until) {
 
 /// [date] moved by [months], kept on the same day of the month or, when that
 /// month is shorter, on its last day (31 Jan + 1 month = 28/29 Feb).
-DateTime addMonthsClamped(DateTime date, int months) {
+///
+/// With [anchorDay] (the day the series started on) the series returns to that
+/// day whenever the month is long enough: 31 Jan, 28 Feb, 31 Mar, never stuck on 28.
+DateTime addMonthsClamped(DateTime date, int months, {int? anchorDay}) {
   final firstOfTarget = DateTime(date.year, date.month + months);
   final lastDay = DateTime(firstOfTarget.year, firstOfTarget.month + 1, 0).day;
-  final day = date.day > lastDay ? lastDay : date.day;
+  final wanted = anchorDay != null && anchorDay > date.day ? anchorDay : date.day;
+  final day = wanted > lastDay ? lastDay : wanted;
   return DateTime(firstOfTarget.year, firstOfTarget.month, day, date.hour, date.minute);
+}
+
+String? _petIdByName(List<PetProfile> pets, String name) {
+  final normalized = name.trim().toLowerCase();
+  for (final pet in pets) {
+    if (!pet.isMemorial && pet.name.trim().toLowerCase() == normalized) {
+      return pet.id;
+    }
+  }
+  return null;
 }
 
 Iterable<PlannedNotification> _eventNotifications(
   ReminderEntry reminder,
   DateTime now,
   DateTime until,
+  String? petId,
 ) sync* {
   final l10n = appL10n;
   for (final at in reminderOccurrences(reminder, until)) {
-    final time = formatClockTime(at.hour, at.minute);
+    final time = formatDisplayTime(at.hour, at.minute);
     yield PlannedNotification(
       at: at,
       title: reminder.title,
-      body: l10n.notificationsReminderTodayBody(reminder.petName, time),
+      body: reminder.isAllDay
+          ? l10n.notificationsReminderTodayAllDayBody(reminder.petName)
+          : l10n.notificationsReminderTodayBody(reminder.petName, time),
       category: NotificationCategory.reminders,
       payload: '$kReminderPayloadPrefix${reminder.id}',
+      petId: petId,
     );
     yield PlannedNotification(
       at: DateTime(at.year, at.month, at.day - 1, kDayBeforeHour),
       title: l10n.notificationsReminderTomorrowTitle(reminder.title),
-      body: l10n.notificationsReminderTomorrowBody(reminder.petName, time),
+      body: reminder.isAllDay
+          ? reminder.petName
+          : l10n.notificationsReminderTomorrowBody(reminder.petName, time),
       category: NotificationCategory.reminders,
+      about: '$kTomorrowSubjectPrefix${reminder.id}',
+      petId: petId,
     );
   }
 }
 
+/// The switch in Impostazioni [reminder]'s notifications answer to.
+NotificationCategory reminderNotificationCategory(ReminderEntry reminder) =>
+    reminder.kind == EventKind.course
+        ? NotificationCategory.medicines
+        : NotificationCategory.reminders;
+
+/// "Rimanda": the reminder once more, at the moment the owner chose. Tapping it
+/// asks "Fatto?" like the one that came when it was due.
+PlannedNotification _postponedNotification(ReminderEntry reminder, DateTime at, String? petId) {
+  return PlannedNotification(
+    at: at,
+    title: reminder.title,
+    body: appL10n.notificationsReminderPostponedBody(reminder.petName),
+    category: reminderNotificationCategory(reminder),
+    payload: '$kReminderPayloadPrefix${reminder.id}',
+    petId: petId,
+  );
+}
+
 /// One notification per dose time on every day of the course, or one a day
-/// at the course's time when no dose time was set.
+/// at the course's time when no dose time was set. A tap opens the course's
+/// page (see [kCoursePayloadPrefix]).
 Iterable<PlannedNotification> _courseNotifications(
   ReminderEntry course,
   DateTime now,
   DateTime until,
+  String? petId,
 ) sync* {
   final l10n = appL10n;
-  final start = reminderTime(course.dueAt);
+  final start = reminderTime(course);
   final days = course.courseDurationDays ?? 1;
   final times = course.doseTimes.map(parseClockTime).whereType<({int hour, int minute})>().toList();
   if (times.isEmpty) times.add((hour: start.hour, minute: start.minute));
@@ -208,8 +399,10 @@ Iterable<PlannedNotification> _courseNotifications(
         body: course.doseTimes.isEmpty
             ? l10n.notificationsMedicineDayBody(course.title, day + 1, days)
             : l10n.notificationsMedicineDoseBody(
-                course.title, formatClockTime(time.hour, time.minute)),
+                course.title, formatDisplayTime(time.hour, time.minute)),
         category: NotificationCategory.medicines,
+        payload: '$kCoursePayloadPrefix${course.id}',
+        petId: petId,
       );
     }
   }
@@ -234,6 +427,8 @@ Iterable<PlannedNotification> _birthdayNotifications(PetProfile pet, DateTime no
       title: l10n.notificationsBirthdayTitle(pet.name),
       body: l10n.notificationsBirthdayBody(years),
       category: NotificationCategory.birthdays,
+      about: kBirthdaySubject,
+      petId: pet.id,
     );
   }
 
@@ -245,6 +440,8 @@ Iterable<PlannedNotification> _birthdayNotifications(PetProfile pet, DateTime no
     title: l10n.notificationsBirthdayUpcomingTitle,
     body: l10n.notificationsBirthdayUpcomingBody(pet.name),
     category: NotificationCategory.birthdays,
+    about: kBirthdaySubject,
+    petId: pet.id,
   );
 }
 

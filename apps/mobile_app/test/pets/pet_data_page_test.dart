@@ -144,14 +144,6 @@ void main() {
     expect(find.text('Sesso'), findsNothing);
   });
 
-  testWidgets('the summary row on the pet page shows sex, weight and neutering', (tester) async {
-    final pet = _pet(sterilized: true);
-
-    await tester.pumpWidget(_app(Scaffold(body: PetDataSummaryRow(pet: pet))));
-
-    expect(find.textContaining('Dati animale · Maschio · 23 kg · sterilizzato'), findsOneWidget);
-  });
-
   testWidgets('editing a pet saved with "Femmina sterilizzata" shows Femmina and the switch on',
       (tester) async {
     _tallView(tester);

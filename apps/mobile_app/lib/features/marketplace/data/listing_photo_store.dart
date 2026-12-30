@@ -1,10 +1,9 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../shared/config/app_runtime_config_loader.dart';
 import '../../../shared/files/image_metadata.dart';
+import '../../../shared/files/media_id.dart';
 import '../../pets/data/pet_photo_repository.dart';
 
 /// Most photos one listing can carry.
@@ -45,8 +44,7 @@ class ListingPhotoStore {
     required String listingId,
     required Uint8List preparedJpeg,
   }) async {
-    final photoId =
-        '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32).toRadixString(16)}';
+    final photoId = newMediaId();
     final client = _resolveClient();
     if (client == null) {
       final url = '$_memoryScheme$listingId/$photoId';
@@ -87,6 +85,20 @@ class ListingPhotoStore {
       return null;
     }
   }
+}
+
+final _listingPhotoPath = RegExp(r'^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.jpg$');
+
+/// True for a photo of the app's own public bucket, as the backend writes the link: the
+/// configured server, the whole path, nothing to decode and no query. [supabaseUrl] is the
+/// app's own configuration (tests pass it).
+bool isListingPhotoUrl(String url, {String? supabaseUrl}) {
+  final base = (supabaseUrl ?? const AppRuntimeConfigLoader().load().supabaseUrl)
+      .trim()
+      .replaceFirst(RegExp(r'/+$'), '');
+  if (base.isEmpty) return false;
+  final prefix = '$base/storage/v1/object/public/${ListingPhotoStore.bucket}/';
+  return url.startsWith(prefix) && _listingPhotoPath.hasMatch(url.substring(prefix.length));
 }
 
 /// `.../storage/v1/object/public/marketplace-photos/<path>` -> `<path>`.

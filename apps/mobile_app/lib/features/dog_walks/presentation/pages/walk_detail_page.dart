@@ -8,8 +8,10 @@ import '../../../../design_system/tokens/app_colors.dart';
 import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../design_system/tokens/app_text_styles.dart';
 import '../../../../l10n/l10n.dart';
+import '../../../pets/data/pet_demo_store.dart';
 import '../../../pets/data/pet_photo_repository.dart';
 import '../../../pets/presentation/pages/pet_gallery_page.dart';
+import '../../../pets/presentation/widgets/pet_avatar.dart';
 import '../../domain/photo_walk_match.dart';
 import '../../domain/walk_photo_pins.dart';
 import '../../domain/walk_route_markers.dart';
@@ -18,6 +20,7 @@ import '../../domain/walk_session.dart';
 import '../walk_labels.dart';
 import '../widgets/walk_map_style.dart';
 import '../widgets/walk_route_markers_layer.dart';
+import '../../../../shared/widgets/page_header.dart';
 
 /// The pet's photo rows, for the pins on the map.
 typedef WalkPhotosLoader = Future<List<PetPhotoEntry>> Function(String petId);
@@ -99,14 +102,13 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
     final segments = splitRouteIntoSegments(walk.route);
     final pauseCount = segments.isEmpty ? 0 : segments.length - 1;
     final markers = computeWalkRouteMarkers(walk.route, isFinished: true);
+    final pet = PetDemoStore.instance.byId(walk.petId);
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        elevation: 0,
-        foregroundColor: AppColors.text,
-        title: Text(context.l10n.walksPageTitle(widget.petName), style: AppTextStyles.title),
+      appBar: PageHeader(
+        title: context.l10n.walksPageTitle(widget.petName),
+        badge: pet == null ? null : PetRingAvatar(pet: pet, size: PetRingAvatar.headerSize),
       ),
       body: SafeArea(
         child: Column(
@@ -121,7 +123,7 @@ class _WalkDetailPageState extends State<WalkDetailPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: const EdgeInsets.all(AppSpacing.page),
               child: Column(
                 children: [
                   Text(walkDateLabel(walk.startedAt), style: AppTextStyles.caption),
@@ -217,7 +219,7 @@ class _WalkDetailMap extends StatelessWidget {
                   points: segment
                       .map((point) => latlong.LatLng(point.coordinates.latitude, point.coordinates.longitude))
                       .toList(),
-                  color: AppColors.primary,
+                  color: AppColors.map.primary,
                   strokeWidth: 4,
                 ),
           ],
@@ -289,17 +291,17 @@ class _WalkPhotoPinMarkerState extends State<WalkPhotoPinMarker> {
                 builder: (context, snapshot) {
                   final bytes = snapshot.data;
                   if (bytes == null) {
-                    return const Icon(Icons.photo_camera_rounded, size: 20, color: AppColors.mutedText);
+                    return Icon(Icons.photo_camera_rounded, size: 20, color: AppColors.mutedText);
                   }
                   return Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 120);
                 },
               ),
             ),
-            const Positioned(
+            Positioned(
               right: 0,
               bottom: 0,
               child: DecoratedBox(
-                decoration: BoxDecoration(color: AppColors.secondaryStrong, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: AppColors.map.secondaryStrong, shape: BoxShape.circle),
                 child: Padding(
                   padding: EdgeInsets.all(3),
                   child: Icon(Icons.photo_camera_rounded, size: 10, color: AppColors.onMedia),

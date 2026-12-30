@@ -1,3 +1,5 @@
+import re
+
 from packages.core.domain.knowledge.fuzzy_match import (
     contains_keyword,
     find_fuzzy_keyword_matches,
@@ -8,6 +10,18 @@ from packages.core.domain.safety.red_flags_de_fr import (
     SPECIES_DE,
     SPECIES_FR,
     all_urgent_keywords,
+)
+from packages.core.domain.safety.triage_clarification import (
+    BIRD_RESPIRATORY_KEYWORDS,
+    DOG_PRODUCT_ON_CAT_KEYWORDS,
+    FISH_DISTRESS_KEYWORDS,
+    FOREIGN_BODY_KEYWORDS,
+    HARD_BELLY_KEYWORDS,
+    HEATSTROKE_KEYWORDS,
+    PROCESSIONARY_KEYWORDS,
+    SMALL_MAMMAL_STASIS_KEYWORDS,
+    SNAKEBITE_KEYWORDS,
+    STRAINING_URINE_KEYWORDS,
 )
 
 URGENT_RED_FLAG_KEYWORDS = {
@@ -82,6 +96,16 @@ URGENT_RED_FLAG_KEYWORDS = {
 }
 # German and French (2026-10-26), the same groups: red_flags_de_fr.py.
 URGENT_RED_FLAG_KEYWORDS |= all_urgent_keywords()
+# Synthetic users 2026-11-07 (P1): swallowed objects, a hard belly, straining to
+# urinate, for every species.
+URGENT_RED_FLAG_KEYWORDS |= (
+    set(FOREIGN_BODY_KEYWORDS) | set(HARD_BELLY_KEYWORDS) | set(STRAINING_URINE_KEYWORDS)
+)
+# Wide eval 2026-11-06: heatstroke, snake bites and processionary caterpillars
+# are emergencies for every species.
+URGENT_RED_FLAG_KEYWORDS |= (
+    set(HEATSTROKE_KEYWORDS) | set(SNAKEBITE_KEYWORDS) | set(PROCESSIONARY_KEYWORDS)
+)
 
 # Real-world finding: the same owner-reported symptom can mean something
 # very different depending on species physiology, so a single universal
@@ -141,6 +165,7 @@ SPECIES_SPECIFIC_RED_FLAGS: dict[str, tuple[str, ...]] = {
         "ha smesso di mangiare",
         "non mangia più",
         "non mangia da stamattina",
+        *SMALL_MAMMAL_STASIS_KEYWORDS,
         # Real-world finding: the medication-safety coverage below stopped
         # at cat/dog, so "posso dare l'aspirina al mio coniglio?" raised no
         # flag at all. Rabbits, guinea pigs, chinchillas and hamsters
@@ -178,7 +203,10 @@ SPECIES_SPECIFIC_RED_FLAGS: dict[str, tuple[str, ...]] = {
         "non riesce a deporre le uova",
         "trattiene le uova",
     ),
+    # Wide eval 2026-11-06: fish gasping at the surface is water in trouble.
+    "fish": (*FISH_DISTRESS_KEYWORDS,),
     "bird": (
+        *BIRD_RESPIRATORY_KEYWORDS,
         "cannot perch",
         "can't perch",
         "on the cage floor",
@@ -217,6 +245,7 @@ SPECIES_SPECIFIC_RED_FLAGS: dict[str, tuple[str, ...]] = {
     # substance class for maintainability as this list keeps growing —
     # add new brand names to the class they belong to, not as one-offs.
     "cat": (
+        *DOG_PRODUCT_ON_CAT_KEYWORDS,
         "paracetamol",
         "acetaminophen",
         "ibuprofen",
@@ -317,12 +346,23 @@ for _family in SPECIES_SPECIFIC_RED_FLAGS:
     )
 
 
+# A betta's bubble nest "en la superficie" is courtship, not fish gasping at the
+# surface (synthetic users round 3: the fish emergency answered "is it normal?").
+# The sentence that speaks of the nest is left out of the check.
+_BUBBLE_NEST = re.compile(
+    r"(?:nid[oi] (?:di|de) (?:bolle|burbujas|schiuma|espuma)|bubble ?nests?|schaumnest\w*|"
+    r"nids? de bulles)[^.?!\n]*",
+    re.IGNORECASE,
+)
+
+
 class SafetyGate:
     """Pre-interview safety check (spec v3 §8-9): must run before any interview
     turn, and be re-run whenever the situation changes, not only once at the end.
     """
 
     def evaluate(self, message: str, species: str = "other") -> list[str]:
+        message = _BUBBLE_NEST.sub(" ", message)
         lowered = message.lower()
         family = normalize_species(species)
         # contains_keyword (prefix-of-a-word, not substring-anywhere)

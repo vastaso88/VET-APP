@@ -2,16 +2,26 @@ import io
 import logging
 from typing import Any
 
-from pypdf import PdfReader as _PypdfReader
-from pypdf import PdfWriter
-from pypdf.errors import PyPdfError
-
 from packages.core.application.ports.pdf_reader import PdfContent, PdfReader
 from packages.shared.errors.base import ValidationError
 
 logger = logging.getLogger("vetgpt.documents")
 
+# What pypdf raises, besides its own errors, for a malformed file or for a compression it
+# cannot undo (NotImplementedError). DependencyError, a compression that needs an optional
+# tool, is not one of pypdf's own errors either: both methods add it to these.
+_UNREADABLE = (
+    ValueError,
+    KeyError,
+    TypeError,
+    AttributeError,
+    RecursionError,
+    NotImplementedError,
+)
+
 _JPEG_FILTER = "/DCTDecode"
+# pypdf is imported in the methods that read a file, not at the top: the container imports this
+# module at every cold start, and only an uploaded PDF needs the library.
 
 
 class PypdfReader(PdfReader):
@@ -29,6 +39,9 @@ class PypdfReader(PdfReader):
         self._max_image_pages = max_image_pages
 
     def read(self, content: bytes) -> PdfContent:
+        from pypdf import PdfReader as _PypdfReader
+        from pypdf.errors import DependencyError, PyPdfError
+
         try:
             reader = _PypdfReader(io.BytesIO(content))
             if reader.is_encrypted:
@@ -46,7 +59,7 @@ class PypdfReader(PdfReader):
             ]
         except ValidationError:
             raise
-        except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+        except (PyPdfError, DependencyError, *_UNREADABLE) as exc:
             # pypdf surfaces a malformed file through several exception
             # types; none of them is something the caller can act on other
             # than "this PDF can't be read".
@@ -64,6 +77,10 @@ class PypdfReader(PdfReader):
         # The document is cloned object by object (no content stream is
         # decoded or re-compressed) and written back without its Info
         # dictionary and XMP packet.
+        from pypdf import PdfReader as _PypdfReader
+        from pypdf import PdfWriter
+        from pypdf.errors import DependencyError, PyPdfError
+
         try:
             writer = PdfWriter(clone_from=_PypdfReader(io.BytesIO(content)))
             writer.metadata = None
@@ -71,7 +88,7 @@ class PypdfReader(PdfReader):
             buffer = io.BytesIO()
             writer.write(buffer)
             return buffer.getvalue()
-        except (PyPdfError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        except (PyPdfError, DependencyError, *_UNREADABLE):
             logger.warning("pdf metadata could not be stripped; file kept as uploaded")
             return content
 

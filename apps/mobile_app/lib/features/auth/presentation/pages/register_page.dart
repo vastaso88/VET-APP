@@ -12,7 +12,9 @@ import '../../../../design_system/tokens/app_spacing.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/auth/auth.dart';
 import '../../../account_consents/data/account_consents_remote_data_source.dart';
+import '../../../account_consents/data/signup_consents.dart';
 import '../../../account_consents/domain/account_consent_models.dart';
+import '../../../account_consents/presentation/pages/consent_choices_page.dart';
 import '../../../billing/data/subscription_remote_data_source.dart';
 import '../../../first_run/presentation/pages/add_first_pet_prompt_page.dart';
 import '../../../first_run/presentation/pages/notification_permission_page.dart';
@@ -20,8 +22,13 @@ import '../../../first_run/presentation/pages/plan_intro_page.dart';
 import '../../../first_run/presentation/pages/tutorial_page.dart';
 import '../../data/auth_repository_factory.dart';
 import '../../domain/auth_error_messages.dart';
+import '../../../age/data/age_store.dart';
+import '../../../age/domain/age_status.dart';
+import '../../../age/presentation/pages/underage_notice_page.dart';
+import '../../../age/presentation/widgets/birth_date_form.dart';
 import '../widgets/auth_widgets.dart';
 import '../widgets/phone_number_field.dart';
+import '../widgets/resend_confirmation_button.dart';
 import 'legal_text_page.dart';
 import 'login_page.dart';
 
@@ -51,7 +58,7 @@ class _TermsAcceptanceTextState extends State<_TermsAcceptanceText> {
 
   @override
   Widget build(BuildContext context) {
-    const base = TextStyle(
+    final base = TextStyle(
         fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text);
     final link = base.copyWith(
         color: AppColors.primary, decoration: TextDecoration.underline);
@@ -87,7 +94,10 @@ class _TermsAcceptanceTextState extends State<_TermsAcceptanceText> {
 }
 
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  const RegisterPage({super.key, @visibleForTesting this.initialBirthDate});
+
+  /// Skips the first (date of birth) step; for tests of the form itself.
+  final DateTime? initialBirthDate;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -102,12 +112,18 @@ class _RegisterPageState extends State<RegisterPage> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  /// Declared on the first step, before name and e-mail. Compared with the
+  /// minimum age on the phone; it only leaves the phone once the account
+  /// exists, so a child's date is never sent anywhere.
+  late DateTime? _birthDate = widget.initialBirthDate;
   bool _acceptTerms = false;
   bool _isLoading = false;
   AuthBannerStatus? _status;
   String Function(AppLocalizations) _title = (_) => '';
   String Function(AppLocalizations) _message = (_) => '';
   bool _hasValidated = false;
+  // Set when the account exists but waits for the e-mail link: the address it went to.
+  String? _confirmationSentTo;
   String Function()? _emailServerError;
   String Function()? _passwordServerError;
 
@@ -137,6 +153,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     setState(() {
       _isLoading = true;
+      _confirmationSentTo = null;
       _emailServerError = null;
       _passwordServerError = null;
       _status = AuthBannerStatus.loading;
@@ -165,12 +182,31 @@ class _RegisterPageState extends State<RegisterPage> {
         return true;
       },
       onFailure: (error) {
+        // The account exists but waits for e-mail confirmation (no session to
+        // write the date with yet): keep the date for the first sign-in.
+        if (error.code == 'sign_up_confirmation_required' && _birthDate != null) {
+          unawaited(AgeStore.instance.rememberPending(_birthDate!));
+        }
+        if (error.code == 'sign_up_confirmation_required') {
+          // Not a failure: the e-mail with the link is on its way.
+          final sentTo = _emailController.text.trim();
+          setState(() {
+            _isLoading = false;
+            _confirmationSentTo = sentTo;
+            _status = AuthBannerStatus.info;
+            _title = (l10n) => l10n.authRegisterCheckEmailTitle;
+            _message = (l10n) => l10n.authRegisterCheckEmailMessage(sentTo);
+          });
+          return false;
+        }
         final presented = presentAuthError(error);
         setState(() {
           _isLoading = false;
           _status = AuthBannerStatus.error;
           _title = (l10n) => l10n.authRegisterFailureTitle;
-          _message = (_) => presentAuthError(error).message;
+          _message = (l10n) => presented.field == AuthErrorField.email
+              ? '${presentAuthError(error).message} ${l10n.authRegisterEmailInUseRecoverHint}'
+              : presentAuthError(error).message;
           if (presented.field == AuthErrorField.email) {
             _emailServerError = () => presentAuthError(error).message;
           }
@@ -188,21 +224,19 @@ class _RegisterPageState extends State<RegisterPage> {
       // Settings "Permessi e consensi" section shows a "Da confermare"
       // fallback for exactly this case (and for accounts that predate this
       // feature entirely).
-      final consentsDataSource = HttpAccountConsentsRemoteDataSource();
-      unawaited(
-        Future.wait([
-          consentsDataSource.setConsent(
-            consentKey: AccountConsentKeys.termsOfService,
-            granted: true,
-          ),
-          consentsDataSource.setConsent(
-            consentKey: AccountConsentKeys.privacyPolicy,
-            granted: true,
-          ),
-        ]),
-      );
+      // Awaited, so the acceptance is on record before the first calls that follow
+      // (the server can refuse them with `consent_required` until it is).
+      // One after the other (the server kept only one of two parallel calls).
+      await SignUpConsents.send(HttpAccountConsentsRemoteDataSource());
 
-      // Starts the 10-day free trial server-side (first status lookup for
+      // The declared date goes to the backend now that a session exists; if
+      // that fails it waits on the phone and is sent at the next start.
+      final declared = await AgeStore.instance.declare(_birthDate!);
+      if (declared.isFailure) {
+        await AgeStore.instance.rememberPending(_birthDate!);
+      }
+
+      // Starts the 14-day free trial server-side (first status lookup for
       // this owner_id creates it — see GetOrCreateSubscriptionService).
       await HttpSubscriptionRemoteDataSource().fetchStatus();
 
@@ -230,6 +264,15 @@ class _RegisterPageState extends State<RegisterPage> {
   /// page pops itself when done, so this just runs them in sequence before
   /// landing on the real home.
   Future<void> _runFirstRunFlow() async {
+    // "Cosa vuoi attivare?": the optional consents, once, before the plan
+    // and the tutorial (never on the same screen as the terms or the plan).
+    // An unknown birth date counts as a minor: nothing commercial is offered.
+    final birthDate = _birthDate;
+    final isAdult = birthDate != null && ageOn(birthDate, DateTime.now()) >= 18;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => ConsentChoicesPage(isAdult: isAdult)),
+    );
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const PlanIntroPage()),
     );
@@ -248,11 +291,40 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
+  void _onBirthDate(DateTime date) {
+    if (ageOn(date, DateTime.now()) < kMinimumAge) {
+      // No account, nothing saved or sent: only the message.
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const UnderageNoticePage()),
+      );
+      return;
+    }
+    setState(() => _birthDate = date);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_birthDate == null) {
+      return AuthScreenScaffold(
+        title: context.l10n.ageStepTitle,
+        subtitle: context.l10n.ageStepBody,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BirthDateForm(onSubmit: _onBirthDate),
+            const SizedBox(height: AppSpacing.md),
+            AuthFooterLink(
+              label: context.l10n.authHaveAccountLoginLink,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return AuthScreenScaffold(
       title: context.l10n.authRegisterTitle,
-      subtitle: context.l10n.authRegisterSubtitle,
       child: Form(
         key: _formKey,
         autovalidateMode:
@@ -265,6 +337,12 @@ class _RegisterPageState extends State<RegisterPage> {
                   status: _status!,
                   title: _title(context.l10n),
                   message: _message(context.l10n)),
+            if (_confirmationSentTo != null)
+              ResendConfirmationButton(
+                email: _confirmationSentTo!,
+                resend: _authRepository.resendConfirmation,
+                startWaiting: true,
+              ),
             PhoneNumberField(
               controller: _phone,
               label: context.l10n.authPhoneLabel,
@@ -274,7 +352,6 @@ class _RegisterPageState extends State<RegisterPage> {
             AuthInputField(
               controller: _nameController,
               label: context.l10n.authNameLabel,
-              hintText: context.l10n.authNameHint,
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
                   return context.l10n.authNameRequired;
@@ -286,7 +363,6 @@ class _RegisterPageState extends State<RegisterPage> {
             AuthInputField(
               controller: _emailController,
               label: context.l10n.authEmailLabel,
-              hintText: context.l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               serverError: _emailServerError?.call(),
@@ -316,7 +392,6 @@ class _RegisterPageState extends State<RegisterPage> {
             AuthInputField(
               controller: _confirmPasswordController,
               label: context.l10n.authConfirmPasswordLabel,
-              hintText: context.l10n.authConfirmPasswordHint,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               validator: (value) {

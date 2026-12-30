@@ -9,6 +9,7 @@ import '../../../shared/errors/app_network_error.dart';
 import '../../../shared/types/result.dart';
 import '../../location/domain/coordinates.dart';
 import '../domain/radar_community.dart';
+import '../domain/radar_competence.dart';
 import '../domain/radar_place.dart';
 import '../../../l10n/l10n.dart';
 
@@ -120,6 +121,31 @@ class RadarContributionsRepository {
       'POST',
       '/local-services/reports/$reportId/vote',
       body: {'vote': confirm ? 'confirm' : 'deny'},
+    );
+    return result.map((_) {});
+  }
+
+  /// "This practice treats exotic animals": stays pending, and invisible,
+  /// until the team has checked the practice's own public page.
+  Future<Result<void>> claimCompetence(
+    RadarPlace place, {
+    required Set<ExoticGroup> groups,
+    required CompetenceEvidence evidence,
+  }) async {
+    final result = await _send(
+      'POST',
+      '/local-services/competence-claims',
+      body: {
+        'source': place.sourceName,
+        'source_id': place.sourceExternalId,
+        'latitude': place.location.latitude,
+        'longitude': place.location.longitude,
+        'groups': [
+          for (final group in ExoticGroup.values)
+            if (groups.contains(group)) group.apiValue,
+        ],
+        'evidence_kind': evidence.apiValue,
+      },
     );
     return result.map((_) {});
   }
@@ -244,6 +270,10 @@ String localizedBackendMessage(String raw) {
     "scrivi il nome dell'attività, come appare sull'insegna.": l10n.placesBackendNameRequired,
     'nel nome non inserire telefoni, email o siti web.': l10n.placesBackendNameNoContacts,
     'il nome contiene parole non ammesse.': l10n.placesBackendNameBlockedWords,
+    'scrivi il nome della struttura, non quello di una persona.': l10n.placesBackendNamePerson,
+    'si può segnalare solo per un veterinario.': l10n.placesBackendClaimVetOnly,
+    'scegli almeno un gruppo di animali tra quelli proposti.': l10n.placesBackendClaimGroups,
+    'struttura non trovata.': l10n.placesBackendPlaceNotFound,
   };
   final exact = known[key];
   if (exact != null) {

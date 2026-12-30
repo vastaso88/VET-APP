@@ -31,8 +31,15 @@ messaggio di rilascio o nel PR.
       crash all'avvio: vedi incidente ADMIN_EMAILS del 2026-10-06).
 - [ ] `ENVIRONMENT=production` su Vercel, `LLM_PROVIDER` e chiavi corrette,
       `PII_ANONYMIZER_BACKEND` nel valore previsto.
+- [ ] Il ramo `collaudo` non entra in main con le sue variabili; nessuna chiave di
+      produzione nelle variabili Vercel «Preview (tutti i rami)»; l'ultimo
+      `gemello.py controllo` è verde.
 
 ### Database (Supabase)
+- [ ] Fotografia dei nomi di produzione rifatta (`scripts/security/production_tables.json`,
+      query in `13_righe_orfane.md` §3) e `test_production_tables_covered.py` verde; parte 1 di
+      `scripts/maintenance/erase_orphan_rows.sql` a zero. Nessun account, nemmeno di prova, eliminato dalla dashboard:
+      si usa la nostra cancellazione (`13_righe_orfane.md` §4).
 - [ ] Ogni tabella nuova in `scripts/setup/*.sql` ha `enable row level
       security` e policy `*_own` oppure un commento che spiega perché è
       pubblica o solo backend.
@@ -41,6 +48,9 @@ messaggio di rilascio o nel PR.
 - [ ] Controllo passivo di esposizione eseguito con la sola chiave publishable
       (vedi `scripts/security/check_anon_exposure.py`): nessuna tabella con dati
       personali restituisce righe senza login.
+- [ ] Pagamenti veri: `SUBSCRIPTION_TEST_PLAN` tolto su Vercel e, dopo un controllo dello
+      stato, `select test_plan from public.plan_access_config` restituisce `null`
+      (altrimenti il database fa scrivere tutti come sul piano Pro).
 - [ ] Nessuna funzione `security definer` nuova senza `set search_path` e
       `revoke ... from public, anon, authenticated`.
 
@@ -104,6 +114,11 @@ nuovo permesso del telefono, nuovo uso della chat.
       serve, la sezione Data safety di Google Play.
 - [ ] Aggiornato `04_registro_rischi.md` se cambia un rischio.
 - [ ] Checklist A completata.
+
+## C0. Ogni mese
+
+- [ ] Elenco delle copie manuali dei dati (fuori dal repository): ogni copia
+      scaduta è cancellata, anche dai cestini, e annotata (`12_copie_dati_e_backup.md`).
 
 ## C. Ogni 3 mesi (manutenzione)
 
